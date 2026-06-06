@@ -1,0 +1,38 @@
+{
+  "name": "satvaseekr-os",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "next lint",
+    "seed": "tsx scripts/seed.ts",
+    "seed:generic-store": "tsx scripts/seed-generic-store.ts",
+    "seed:palki-demo": "tsx scripts/seed-palki-demo.ts",
+    "backend:smoke": "tsx scripts/backend-smoke.ts",
+    "seed:phase1": "tsx scripts/seed-phase.ts phase1",
+    "seed:phase2": "tsx scripts/seed-phase.ts phase2",
+    "seed:phase3": "tsx scripts/seed-phase.ts phase3",
+    "seed:phase4": "tsx scripts/seed-phase.ts phase4",
+    "seed:phase5": "tsx scripts/seed-phase.ts phase5"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4",
+    "lucide-react": "^0.468.0",
+    "next": "^15.0.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^15.0.3",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

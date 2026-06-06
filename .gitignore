@@ -1,0 +1,7 @@
+.next/
+node_modules/
+.env*.local
+*.tsbuildinfo
+npm-debug.log*
+.playwright-mcp/
+satvaseekr-*.png

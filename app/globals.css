@@ -1,0 +1,48 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --background: #FAFAF8;
+  --foreground: #1A1A2E;
+  --satva: #1A1A2E;
+  --seekr: #8B9EC4;
+  --healthy: #3D7A5A;
+  --watch: #E6C75A;
+  --urgent: #A84444;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 500;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: "Tiro Devanagari Hindi", Inter, ui-serif, serif;
+  letter-spacing: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.safe-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(31, 38, 51, 0.25) transparent;
+}
