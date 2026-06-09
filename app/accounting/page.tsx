@@ -8,12 +8,12 @@ import { WorkspaceHeader } from "@/components/os/WorkspaceHeader";
 import { formatHumanLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 
-const tabs = ["purchase", "sales", "jobwork", "notes", "gst", "exports", "outstanding", "reports"] as const;
+const tabs = ["journal", "ledger", "purchase", "sales", "jobwork", "payables", "receivables", "notes", "gst", "tds", "expenses", "assets", "valuation", "close", "reports", "exports"] as const;
 type AccountingTab = typeof tabs[number];
 
 export default function AccountingPage() {
   const s = useOSStore();
-  const [tab, setTab] = useState<AccountingTab>("purchase");
+  const [tab, setTab] = useState<AccountingTab>("journal");
   const canView = ["owner", "admin", "accounts"].includes(s.activeUser.role);
 
   useEffect(() => {
@@ -34,24 +34,29 @@ export default function AccountingPage() {
 
   return (
     <div>
-      <WorkspaceHeader title="Accounting" purpose="CA-friendly ledgers, jobwork costs, debit/credit notes, GST review, exports, and outstanding balances." icon={Calculator} metrics={[
+      <WorkspaceHeader title="Accounting" purpose="Complete CA-friendly accounting: journal, ledgers, GST review, TDS, valuation, period close, reports, and exports." icon={Calculator} metrics={[
         { label: "Purchases", value: purchaseTx.length, tone: "active" },
         { label: "Sales", value: salesTx.length, tone: "success" },
         { label: "Jobwork Costs", value: costTx.length, tone: "warning" },
         { label: "Notes", value: s.debitCreditNotes.length, tone: "neutral" },
         { label: "Warnings", value: warnings.length, tone: "danger" },
       ]} />
-      <div className="mb-4 flex flex-wrap gap-2">{tabs.map((x) => <button key={x} onClick={() => changeTab(x)} className={(tab === x ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-ink/10") + " min-h-10 rounded-full px-4 text-sm font-black"}>{formatHumanLabel(x === "gst" ? "GST Review" : x === "notes" ? "Debit / Credit Notes" : x)}</button>)}</div>
+      <div className="mb-4 flex flex-wrap gap-2">{tabs.map((x) => <button key={x} onClick={() => changeTab(x)} className={(tab === x ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-ink/10") + " min-h-10 rounded-full px-4 text-sm font-black"}>{x === "journal" ? "Journal" : x === "ledger" ? "Ledger" : x === "purchase" ? "Purchase Ledger" : x === "sales" ? "Sales Ledger" : x === "jobwork" ? "Jobwork Costs" : x === "payables" ? "Payables" : x === "receivables" ? "Receivables" : x === "notes" ? "Debit / Credit Notes" : x === "gst" ? "GST Review" : x === "tds" ? "TDS" : x === "expenses" ? "Expenses" : x === "assets" ? "Fixed Assets" : x === "valuation" ? "Inventory Valuation" : x === "close" ? "Period Close" : x === "reports" ? "Reports" : "Exports"}</button>)}</div>
 
-      {(tab === "purchase" || tab === "sales" || tab === "jobwork") && <section className="overflow-hidden rounded-2xl bg-white shadow-satva ring-1 ring-ink/5">
-        <table className="w-full text-left text-sm"><thead className="bg-mist text-xs uppercase text-ink/55"><tr><th className="p-3">Type</th><th>Reference</th><th>Entity</th><th>Amount</th><th>Status</th></tr></thead><tbody>{(tab === "purchase" ? purchaseTx : tab === "sales" ? salesTx : costTx).map((a) => <tr key={a.id} className="border-t border-ink/10"><td className="p-3 font-bold">{formatHumanLabel(a.transaction_type)}</td><td>{a.related_entity_type}</td><td>{s.companyEntities.find((e) => e.id === a.company_entity_id)?.name}</td><td>Rs {a.amount.toLocaleString("en-IN")}</td><td><StatusBadge value={a.export_status} /></td></tr>)}</tbody></table>
+      {(tab === "journal" || tab === "ledger" || tab === "purchase" || tab === "sales" || tab === "jobwork") && <section className="overflow-hidden rounded-2xl bg-white shadow-satva ring-1 ring-ink/5">
+        <table className="w-full text-left text-sm"><thead className="bg-mist text-xs uppercase text-ink/55"><tr><th className="p-3">Date</th><th>Entry</th><th>Reference</th><th>Account</th><th>Amount</th><th>Status</th></tr></thead><tbody>{(tab === "purchase" ? purchaseTx : tab === "sales" ? salesTx : tab === "jobwork" ? costTx : s.accounting).map((a) => <tr key={a.id} className="border-t border-ink/10"><td className="p-3 font-bold">{a.transaction_date}</td><td>{formatHumanLabel(a.transaction_type)}</td><td>{a.related_entity_type}</td><td>{a.debit_account || "Ledger account"}</td><td>Rs {a.amount.toLocaleString("en-IN")}</td><td><StatusBadge value={a.export_status} /></td></tr>)}</tbody></table>
       </section>}
 
       {tab === "notes" && <section className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><div className="flex items-center justify-between"><h3 className="text-xl font-black">Debit / Credit Notes</h3><div className="flex gap-2"><QuickActionButton tone="light" onClick={() => s.createDebitCreditNote("debit")}>Debit note</QuickActionButton><QuickActionButton tone="light" onClick={() => s.createDebitCreditNote("credit")}>Credit note</QuickActionButton></div></div><div className="mt-4 grid gap-3 md:grid-cols-2">{s.debitCreditNotes.map((n) => <div key={n.id} className="rounded-2xl bg-mist p-3"><StatusBadge value={n.note_type} /><p className="mt-2 font-black">Rs {n.amount}</p><p className="text-sm text-ink/55">{n.reason}</p></div>)}</div></section>}
-      {tab === "gst" && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{warnings.map((w) => <div key={w} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value="needs review" /><p className="mt-3 font-black">{w}</p><p className="mt-2 text-sm text-ink/55">Review HSN, GSTIN, CGST/SGST/IGST, threshold, and missing fields.</p></div>)}</section>}
-      {tab === "exports" && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">{["Purchase CSV", "Sales CSV", "GST Summary", "Tally/ClearTax placeholder"].map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="font-black">{x}</p><p className="mt-2 text-sm text-ink/55">Generated from captured workflow records.</p><div className="mt-4"><QuickActionButton icon={Download} tone="light">Export</QuickActionButton></div></div>)}</section>}
-      {tab === "outstanding" && <section className="grid gap-3 md:grid-cols-3">{["Supplier outstanding", "Karigar outstanding", "Customer outstanding"].map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="font-black">{x}</p><p className="mt-2 text-sm text-ink/55">Payment status is optional in this MVP.</p></div>)}</section>}
-      {tab === "reports" && <section className="grid gap-3 md:grid-cols-3">{["Purchase report", "Sales report", "Jobwork cost report"].map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="font-black">{x}</p><p className="mt-2 text-sm text-ink/55">Basic CA-friendly report placeholder.</p></div>)}</section>}
+      {tab === "gst" && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{["Missing GSTIN/HSN", "Wrong rate", "Rs 1000 threshold", "Place of supply", "RCM applicability", "Input tax credit", "HSN-wise outward summary", "Monthly GSTR-3B summary"].map((w) => <div key={w} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value="needs review" /><p className="mt-3 font-black">{w}</p><p className="mt-2 text-sm text-ink/55">Review GSTIN, HSN, taxable value, rate, CGST/SGST/IGST, invoice number, and date.</p></div>)}</section>}
+      {(tab === "payables" || tab === "receivables") && <section className="grid gap-3 md:grid-cols-3">{(tab === "payables" ? ["Supplier outstanding", "Jobwork outstanding", "Supplier advances"] : ["Customer outstanding", "Inter-entity receivables", "Customer advances"]).map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="font-black">{x}</p><p className="mt-2 text-sm text-ink/55">Aged 0-30 / 31-60 / 61-90 / 90+ with printable party statement placeholder.</p></div>)}</section>}
+      {(tab === "tds" || tab === "expenses" || tab === "assets" || tab === "valuation" || tab === "close") && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">{[
+        tab === "tds" ? "Section 194C thresholds" : tab === "expenses" ? "Expense categories" : tab === "assets" ? "Fixed asset register" : tab === "valuation" ? "Weighted average valuation" : "April-March close",
+        tab === "tds" ? "Per-party TDS summary" : tab === "expenses" ? "Petty cash tracking" : tab === "assets" ? "Depreciation entry" : tab === "valuation" ? "Raw/WIP/finished value" : "Lock accounting period",
+        tab === "tds" ? "TDS payable liability" : tab === "expenses" ? "Recurring expense flag" : tab === "assets" ? "Disposal/write-off" : tab === "valuation" ? "Category rollups" : "Carry forward balances",
+      ].map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="font-black">{x}</p><p className="mt-2 text-sm text-ink/55">Structured placeholder connected to accounting events and reports.</p></div>)}</section>}
+      {tab === "exports" && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">{["Purchase CSV", "Sales CSV", "Jobwork cost report", "GST summary", "GSTR-1 HSN export", "Trial balance", "P&L", "Balance sheet", "Tally XML placeholder"].map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="font-black">{x}</p><p className="mt-2 text-sm text-ink/55">Includes company name, GSTIN, date range, and generated timestamp.</p><div className="mt-4"><QuickActionButton icon={Download} tone="light">Export</QuickActionButton></div></div>)}</section>}
+      {tab === "reports" && <section className="grid gap-3 md:grid-cols-3">{["Trial balance", "Profit & Loss", "Balance sheet", "Cash flow", "Trading account", "Capital account", "Party statement", "Daybook", "Inventory valuation statement"].map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="font-black">{x}</p><p className="mt-2 text-sm text-ink/55">Date-filterable, printable, PDF/CSV export placeholder.</p></div>)}</section>}
     </div>
   );
 }

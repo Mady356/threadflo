@@ -4,6 +4,7 @@ import * as seed from "@/lib/os-data";
 import type * as T from "@/lib/os-types";
 import { extractInvoiceFields } from "@/lib/os-ai";
 import { getClientActivePhase } from "@/lib/phase-utils";
+import { createProductId, productCodesFromId } from "@/lib/product-ids";
 
 type LogInput = { entity_type: string; entity_id?: string | null; event_type: string; actor_user_id?: string | null; source: string; raw_payload: Record<string, unknown>; normalized_payload?: Record<string, unknown> | null; notes?: string | null };
 type CreateInwardProductInput = {
@@ -23,6 +24,112 @@ type CreateInwardProductInput = {
   file_name?: string | null;
   mime_type?: string | null;
   run_ocr?: boolean;
+};
+type PurchaseEntryLineInput = {
+  supplier_code?: string;
+  raw_description: string;
+  category: string;
+  product_id?: string | null;
+  internal_code?: string | null;
+  quantity: number;
+  unit: string;
+  rate: number;
+  hsn_code?: string | null;
+  gst_rate?: number | null;
+  location_id?: string | null;
+};
+type PurchaseEntryAttachmentInput = {
+  media_url: string;
+  media_type: T.ProductMedia["media_type"];
+  purpose: T.MediaPurpose;
+  file_name?: string | null;
+};
+type CreatePurchaseEntryInput = {
+  supplier_id: string;
+  company_entity_id?: string;
+  invoice_number?: string | null;
+  invoice_date?: string | null;
+  gstin_supplier?: string | null;
+  gstin_buyer?: string | null;
+  lines: PurchaseEntryLineInput[];
+  attachments?: PurchaseEntryAttachmentInput[];
+  notes?: string | null;
+};
+type PurchaseReturnEntryInput = {
+  purchase_entry_id: string;
+  item_code: string;
+  reason: string;
+  quantity: number;
+  media_url?: string | null;
+  media_type?: T.ProductMedia["media_type"];
+  file_name?: string | null;
+};
+type DebitNoteEntryInput = {
+  purchase_entry_id: string;
+  item_code: string;
+  reason: string;
+  quantity: number;
+  amount?: number | null;
+  media_url?: string | null;
+  media_type?: T.ProductMedia["media_type"];
+  file_name?: string | null;
+};
+type WorkflowMediaInput = {
+  media_url: string;
+  media_type: T.ProductMedia["media_type"];
+  file_name?: string | null;
+  notes?: string | null;
+};
+type JobIssueLineInput = {
+  item_code: string;
+  quantity: number;
+  unit: string;
+  rate: number;
+};
+type JobIssueEntryInput = {
+  party_id: string;
+  stage: T.JobStage;
+  expected_return_date?: string | null;
+  instructions: string;
+  design_intent?: string | null;
+  lines: JobIssueLineInput[];
+  media?: WorkflowMediaInput[];
+};
+type JobReceiveEntryInput = {
+  issue_slip_id: string;
+  output_title: string;
+  output_category: string;
+  received_location_id: string;
+  quantity_received: number;
+  quantity_rejected: number;
+  karigar_quoted_rate: number;
+  owner_agreed_rate: number;
+  rate_cut_reason?: string | null;
+  quality_status?: string | null;
+  notes?: string | null;
+  returned_slip_media?: WorkflowMediaInput | null;
+  returned_product_media?: WorkflowMediaInput | null;
+};
+type GodownTransferEntryInput = {
+  item_code: string;
+  from_location_id?: string | null;
+  to_location_id: string;
+  quantity: number;
+  reason: string;
+};
+type FinishedGoodsTaggingInput = {
+  source_product_id: string;
+  finished_title: string;
+  category: string;
+  location_id: string;
+  fabric_cost: number;
+  karigar_cost: number;
+  dyeing_cost: number;
+  finishing_cost: number;
+  overhead_cost: number;
+  final_rate: number;
+  notes?: string | null;
+  photo?: WorkflowMediaInput | null;
 };
 type Store = ReturnType<typeof useBuildStore>;
 const Ctx = createContext<Store | null>(null);
@@ -59,6 +166,8 @@ function useBuildStore() {
   const [activity, setActivity] = useState(seed.activity);
   const [jobIssueSlips, setJobIssueSlips] = useState<T.JobIssueSlip[]>([]);
   const [jobReceiveRecords, setJobReceiveRecords] = useState<T.JobReceiveRecord[]>([]);
+  const [finishedGoodsTags, setFinishedGoodsTags] = useState<T.FinishedGoodsTag[]>([]);
+  const [printQueue, setPrintQueue] = useState<T.PrintQueueItem[]>([]);
   const [alterationRequests, setAlterationRequests] = useState<T.AlterationRequest[]>([]);
   const [purchaseReturns, setPurchaseReturns] = useState<T.PurchaseReturn[]>([]);
   const [debitCreditNotes, setDebitCreditNotes] = useState<T.DebitCreditNote[]>([]);
@@ -106,8 +215,11 @@ function useBuildStore() {
   const createPurchaseDraft = () => {
     const mediaId = addPhotoEvidence({ entity_type: "purchase_entry", entity_id: null, purpose: "invoice", uploaded_by: "u-warehouse", notes: "Invoice photo placeholder" });
     const pur: T.PurchaseEntry = { id: id("pur"), company_entity_id: defaultEntity.id, supplier_id: "party-supplier", invoice_number: "NEW-DRAFT", invoice_date: new Date().toISOString().slice(0, 10), gstin_supplier: "07AAACR1111A1Z5", gstin_buyer: defaultEntity.gstin, hsn_summary: { "5407": 12 }, subtotal: 12000, tax_total: 1440, total: 13440, status: "pending_review", source_media_id: mediaId, raw_ocr_payload: {}, created_by: activeUser.id, created_at: new Date().toISOString() };
-    const product: T.Product = { id: id("prod"), title: "Manual inward product", product_type: "saree", category: "saree", status: "pending_inward", origin_entity_id: defaultEntity.id, current_entity_id: defaultEntity.id, current_location_id: defaultStockLocation.id, parent_product_id: null, advayam_design_id: null, palki_sku: null, barcode: null, supplier_id: "party-supplier", created_at: pur.created_at, updated_at: pur.created_at, color_note: "manual note", price_band: "₹8k-₹15k" };
-    const line: T.PurchaseLineItem = { id: id("pl"), purchase_entry_id: pur.id, product_id: product.id, raw_description: product.title, normalized_description: product.title, supplier_code: "SUP-NEW", internal_code: "STORE-SUP-NEW", quantity: 1, unit: "pcs", rate: 12000, hsn_code: "5407", gst_rate: 12, line_total: 13440, is_new_product: true };
+    const category = "saree";
+    const productId = createProductId(products, defaultEntity.id, category, category);
+    const codes = productCodesFromId(productId);
+    const product: T.Product = { id: productId, title: "Manual inward product", product_type: category, category, status: "pending_inward", origin_entity_id: defaultEntity.id, current_entity_id: defaultEntity.id, current_location_id: defaultStockLocation.id, parent_product_id: null, advayam_design_id: null, palki_sku: codes.palkiSku, barcode: codes.barcode, supplier_id: "party-supplier", created_at: pur.created_at, updated_at: pur.created_at, color_note: "manual note", price_band: "₹8k-₹15k" };
+    const line: T.PurchaseLineItem = { id: id("pl"), purchase_entry_id: pur.id, product_id: product.id, raw_description: product.title, normalized_description: product.title, supplier_code: "SUP-NEW", internal_code: codes.internalCode, quantity: 1, unit: "pcs", rate: 12000, hsn_code: "5407", gst_rate: 12, line_total: 13440, is_new_product: true };
     setProducts((x) => [product, ...x]); setPurchases((x) => [pur, ...x]); setPurchaseLines((x) => [line, ...x]);
     logEvent({ entity_type: "purchase_entry", entity_id: pur.id, event_type: "purchase_draft_created", actor_user_id: "u-warehouse", source: "inward", raw_payload: { pur, line }, normalized_payload: { status: pur.status }, notes: "Purchase draft created from invoice photo/manual entry" });
   };
@@ -152,9 +264,231 @@ function useBuildStore() {
     });
   };
 
+  const createPurchaseEntryFromInvoice = async (input: CreatePurchaseEntryInput) => {
+    const created_at = new Date().toISOString();
+    const companyEntityId = input.company_entity_id || defaultEntity.id;
+    const supplier = parties.find((p) => p.id === input.supplier_id);
+    const cleanLines = input.lines.filter((line) => line.raw_description.trim() || line.supplier_code?.trim());
+    const purchaseId = id("pur");
+    const sourceMediaId = input.attachments?.[0]?.media_url ? id("media") : null;
+    const newProducts: T.Product[] = [];
+    const newUnits: T.InventoryUnit[] = [];
+    const newMovements: T.InventoryMovement[] = [];
+    const lines: T.PurchaseLineItem[] = cleanLines.map((entryLine) => {
+      const category = entryLine.category.trim() || "saree";
+      const locationId = entryLine.location_id || defaultStockLocation.id;
+      const existingProduct = products.find((product) => (
+        product.id === entryLine.product_id ||
+        product.id === entryLine.internal_code ||
+        product.barcode === entryLine.internal_code ||
+        product.palki_sku === entryLine.internal_code
+      ));
+      const productId = existingProduct?.id || createProductId([...products, ...newProducts], companyEntityId, category, category);
+      const codes = productCodesFromId(productId);
+      const quantity = Number.isFinite(entryLine.quantity) && entryLine.quantity > 0 ? entryLine.quantity : 1;
+      const rate = Number.isFinite(entryLine.rate) && entryLine.rate >= 0 ? entryLine.rate : 0;
+      const gstRate = Number.isFinite(entryLine.gst_rate || 0) ? Number(entryLine.gst_rate || 0) : 0;
+      const taxable = Math.round(quantity * rate * 100) / 100;
+      const lineTotal = Math.round((taxable + (taxable * gstRate / 100)) * 100) / 100;
+
+      if (!existingProduct) {
+        const product: T.Product = {
+          id: productId,
+          title: entryLine.raw_description.trim() || `New ${category}`,
+          product_type: category,
+          category,
+          status: "in_stock",
+          origin_entity_id: companyEntityId,
+          current_entity_id: companyEntityId,
+          current_location_id: locationId,
+          parent_product_id: null,
+          advayam_design_id: null,
+          palki_sku: codes.palkiSku,
+          barcode: codes.barcode,
+          supplier_id: input.supplier_id,
+          created_at,
+          updated_at: created_at,
+          color_note: input.notes || "purchase entry",
+          price_band: rate ? `₹${Math.round(rate).toLocaleString("en-IN")}` : "Price pending",
+        };
+        const unit: T.InventoryUnit = {
+          id: id("unit"),
+          product_id: productId,
+          company_entity_id: companyEntityId,
+          location_id: locationId,
+          sku: codes.palkiSku || codes.internalCode,
+          barcode: codes.barcode,
+          quantity,
+          status: "in_stock",
+          cost_price: rate,
+          selling_price: rate ? Math.round(rate * 1.6) : null,
+          received_date: input.invoice_date || created_at.slice(0, 10),
+          created_at,
+        };
+        const movement: T.InventoryMovement = {
+          id: id("mov"),
+          product_id: productId,
+          from_entity_id: null,
+          to_entity_id: companyEntityId,
+          from_location_id: null,
+          to_location_id: locationId,
+          movement_type: "inward",
+          quantity,
+          reason: `Purchase entry ${input.invoice_number || purchaseId}`,
+          authorized_by: activeUser.id,
+          related_document_id: purchaseId,
+          created_at,
+        };
+        newProducts.push(product);
+        newUnits.push(unit);
+        newMovements.push(movement);
+      } else {
+        newUnits.push({
+          id: id("unit"),
+          product_id: productId,
+          company_entity_id: companyEntityId,
+          location_id: locationId,
+          sku: existingProduct.palki_sku || codes.palkiSku || codes.internalCode,
+          barcode: existingProduct.barcode || codes.barcode,
+          quantity,
+          status: "in_stock",
+          cost_price: rate,
+          selling_price: rate ? Math.round(rate * 1.6) : null,
+          received_date: input.invoice_date || created_at.slice(0, 10),
+          created_at,
+        });
+        newMovements.push({
+          id: id("mov"),
+          product_id: productId,
+          from_entity_id: null,
+          to_entity_id: companyEntityId,
+          from_location_id: null,
+          to_location_id: locationId,
+          movement_type: "inward",
+          quantity,
+          reason: `Purchase entry ${input.invoice_number || purchaseId}`,
+          authorized_by: activeUser.id,
+          related_document_id: purchaseId,
+          created_at,
+        });
+      }
+
+      return {
+        id: id("pl"),
+        purchase_entry_id: purchaseId,
+        product_id: productId,
+        raw_description: entryLine.raw_description,
+        normalized_description: existingProduct?.title || entryLine.raw_description,
+        supplier_code: entryLine.supplier_code || null,
+        internal_code: existingProduct?.id || codes.internalCode,
+        quantity,
+        unit: entryLine.unit || "pcs",
+        rate,
+        hsn_code: entryLine.hsn_code || null,
+        gst_rate: gstRate,
+        line_total: lineTotal,
+        is_new_product: !existingProduct,
+        linked_previous_product_id: existingProduct?.id || null,
+        location_id: locationId,
+      };
+    });
+    const subtotal = Math.round(lines.reduce((sum, line) => sum + line.quantity * line.rate, 0) * 100) / 100;
+    const tax_total = Math.round(lines.reduce((sum, line) => sum + (line.quantity * line.rate * Number(line.gst_rate || 0) / 100), 0) * 100) / 100;
+    const total = Math.round((subtotal + tax_total) * 100) / 100;
+    const hsn_summary = lines.reduce<Record<string, number>>((summary, line) => {
+      const key = line.hsn_code || "needs_review";
+      summary[key] = line.gst_rate || 0;
+      return summary;
+    }, {});
+    const purchase: T.PurchaseEntry = {
+      id: purchaseId,
+      company_entity_id: companyEntityId,
+      supplier_id: input.supplier_id,
+      invoice_number: input.invoice_number || `PE-${Date.now()}`,
+      invoice_date: input.invoice_date || created_at.slice(0, 10),
+      gstin_supplier: input.gstin_supplier || supplier?.gstin || null,
+      gstin_buyer: input.gstin_buyer || companyEntities.find((entity) => entity.id === companyEntityId)?.gstin || null,
+      hsn_summary,
+      subtotal,
+      tax_total,
+      total,
+      status: "confirmed",
+      source_media_id: sourceMediaId,
+      raw_ocr_payload: { source: "purchase_entry_form", review_required: true, attachments: input.attachments?.map((attachment) => attachment.file_name || attachment.purpose) || [] },
+      created_by: activeUser.id,
+      created_at,
+    };
+    const mediaItems: T.ProductMedia[] = (input.attachments || []).map((attachment, index) => ({
+      id: index === 0 && sourceMediaId ? sourceMediaId : id("media"),
+      entity_type: "purchase_entry",
+      entity_id: purchaseId,
+      media_type: attachment.media_type,
+      media_url: attachment.media_url,
+      purpose: attachment.purpose,
+      uploaded_by: activeUser.id,
+      uploaded_at: created_at,
+      notes: attachment.file_name ? `Purchase attachment: ${attachment.file_name}` : "Purchase attachment",
+    }));
+    const accountingRow: T.AccountingTransaction = {
+      id: id("acct"),
+      company_entity_id: companyEntityId,
+      transaction_type: "purchase",
+      related_entity_type: "purchase_entry",
+      related_entity_id: purchaseId,
+      transaction_date: purchase.invoice_date || created_at.slice(0, 10),
+      debit_account: "Stock",
+      credit_account: supplier?.name || "Supplier",
+      amount: total,
+      gst_fields: { gstin_supplier: purchase.gstin_supplier, gstin_buyer: purchase.gstin_buyer, hsn_summary, taxable_value: subtotal, tax_total, total },
+      export_status: "not_exported",
+      created_at,
+    };
+    const notificationBoard = boards.find((b) => b.external_party_id === input.supplier_id) || boards.find((b) => b.board_type === "internal") || boards[0];
+    const notificationMessage: T.BoardMessage | null = notificationBoard ? {
+      id: id("msg"),
+      board_id: notificationBoard.id,
+      sender_user_id: activeUser.id,
+      message_type: "text",
+      text: `Purchase entry recorded: ${purchase.invoice_number} · ${supplier?.name || "Supplier"} · ${lines.length} items · Rs ${total.toLocaleString("en-IN")}`,
+      linked_product_id: lines[0]?.product_id || null,
+      linked_order_id: null,
+      linked_job_id: null,
+      created_at,
+    } : null;
+
+    setProducts((current) => [...newProducts, ...current]);
+    setPurchases((current) => [purchase, ...current]);
+    setPurchaseLines((current) => [...lines, ...current]);
+    setInventoryUnits((current) => [...newUnits, ...current]);
+    setMovements((current) => [...newMovements, ...current]);
+    setMedia((current) => [...mediaItems, ...current]);
+    setAccounting((current) => [accountingRow, ...current]);
+    if (notificationMessage) setBoardMessages((current) => [notificationMessage, ...current]);
+    logEvent({
+      entity_type: "purchase_entry",
+      entity_id: purchaseId,
+      event_type: "purchase_entry_posted",
+      actor_user_id: activeUser.id,
+      source: "purchase_entry",
+      raw_payload: { purchase, lines, accounting: accountingRow, attachments: mediaItems, notification: notificationMessage },
+      normalized_payload: { purchase_id: purchaseId, line_count: lines.length, new_products: newProducts.length, accounting_created: true, notification_created: Boolean(notificationMessage) },
+      notes: "Accounting-style purchase entry posted with inventory, media, and board notification",
+    });
+    return {
+      purchaseId,
+      lineCount: lines.length,
+      newProductCount: newProducts.length,
+      accountingId: accountingRow.id,
+      notificationBoardId: notificationBoard?.id || null,
+      barcodeProductIds: lines.map((line) => line.product_id).filter(Boolean) as string[],
+    };
+  };
+
   const createInwardProduct = async (input: CreateInwardProductInput) => {
     const created_at = new Date().toISOString();
-    const productId = id("prod");
+    const category = input.category.trim() || "saree";
+    const productId = createProductId(products, defaultEntity.id, category, input.product_type || category);
+    const codes = productCodesFromId(productId);
     const purchaseId = id("pur");
     const mediaId = input.media_url ? id("media") : null;
     const supplierId = input.supplier_id || parties.find((p) => p.party_type === "supplier")?.id || parties[0]?.id || "party-unknown";
@@ -169,7 +503,6 @@ function useBuildStore() {
     const tax_total = Math.round(subtotal * gstRate) / 100;
     const total = Math.round((subtotal + tax_total) * 100) / 100;
     const title = input.title.trim() || String(ocrResult?.line_items?.[0]?.raw_description || "New inward product");
-    const category = input.category.trim() || "saree";
     const product: T.Product = {
       id: productId,
       title,
@@ -181,8 +514,8 @@ function useBuildStore() {
       current_location_id: locationId,
       parent_product_id: null,
       advayam_design_id: null,
-      palki_sku: null,
-      barcode: null,
+      palki_sku: codes.palkiSku,
+      barcode: codes.barcode,
       supplier_id: supplierId,
       created_at,
       updated_at: created_at,
@@ -214,7 +547,7 @@ function useBuildStore() {
       raw_description: title,
       normalized_description: title,
       supplier_code: input.file_name || "MANUAL",
-      internal_code: `STORE-${Date.now()}`,
+      internal_code: codes.internalCode,
       quantity,
       unit: "pcs",
       rate,
@@ -228,8 +561,8 @@ function useBuildStore() {
       product_id: productId,
       company_entity_id: defaultEntity.id,
       location_id: locationId,
-      sku: line.internal_code || productId,
-      barcode: line.internal_code || null,
+      sku: codes.palkiSku || codes.internalCode,
+      barcode: codes.barcode,
       quantity,
       status: "in_stock",
       cost_price: rate,
@@ -265,6 +598,18 @@ function useBuildStore() {
       export_status: "not_exported",
       created_at,
     };
+    const notificationBoard = boards.find((b) => b.external_party_id === supplierId) || boards.find((b) => b.board_type === "internal") || boards[0];
+    const notificationMessage: T.BoardMessage | null = notificationBoard ? {
+      id: id("msg"),
+      board_id: notificationBoard.id,
+      sender_user_id: activeUser.id,
+      message_type: "text",
+      text: `New product recorded: ${product.title} · Code ${codes.internalCode} · Barcode ${codes.barcode} · Qty ${quantity}`,
+      linked_product_id: productId,
+      linked_order_id: null,
+      linked_job_id: null,
+      created_at,
+    } : null;
     if (mediaId && input.media_url) {
       const mediaItem: T.ProductMedia = {
         id: mediaId,
@@ -296,14 +641,15 @@ function useBuildStore() {
     setInventoryUnits((x) => [unit, ...x]);
     setMovements((x) => [movement, ...x]);
     setAccounting((x) => [accountingRow, ...x]);
+    if (notificationMessage) setBoardMessages((x) => [notificationMessage, ...x]);
     logEvent({
       entity_type: "purchase_entry",
       entity_id: purchaseId,
       event_type: "purchase_confirmed",
       actor_user_id: activeUser.id,
       source: shouldRunOCR ? "upload_ocr_inward" : "upload_manual_inward",
-      raw_payload: { product, purchase, line, movement, file_name: input.file_name, ocr_status: ocrResult?.status || "not_requested" },
-      normalized_payload: { product_id: productId, status: "confirmed", inventory_created: true, accounting_created: true, ocr_status: ocrResult?.status || "not_requested" },
+      raw_payload: { product, purchase, line, movement, accounting: accountingRow, notification: notificationMessage, file_name: input.file_name, ocr_status: ocrResult?.status || "not_requested" },
+      normalized_payload: { product_id: productId, status: "confirmed", inventory_created: true, accounting_created: true, notification_created: Boolean(notificationMessage), ocr_status: ocrResult?.status || "not_requested" },
       notes: "Product added, inward confirmed, stock and accounting created",
     });
     if (ocrResult) {
@@ -318,14 +664,26 @@ function useBuildStore() {
         notes: ocrResult.status === "extracted" ? "OCR assist extracted invoice fields for human review" : "OCR assist kept purchase in manual review mode",
       });
     }
-    return { productId, purchaseId, ocrStatus: ocrResult?.status || "not_requested" };
+    return {
+      productId,
+      purchaseId,
+      ocrStatus: ocrResult?.status || "not_requested",
+      internalCode: codes.internalCode,
+      barcode: codes.barcode,
+      palkiSku: codes.palkiSku,
+      mediaId,
+      inventoryUnitId: unit.id,
+      movementId: movement.id,
+      accountingId: accountingRow.id,
+      notificationBoardId: notificationBoard?.id || null,
+    };
   };
 
   const moveInventory = (productId: string, movement_type: T.MovementType, toEntity = retailEntity?.id, toLocation = retailLocation?.id) => {
     const product = products.find((p) => p.id === productId); if (!product) return;
     const mov: T.InventoryMovement = { id: id("mov"), product_id: productId, from_entity_id: product.current_entity_id, to_entity_id: toEntity, from_location_id: product.current_location_id, to_location_id: toLocation, movement_type, quantity: 1, reason: movement_type === "inter_entity_sale" ? "Entity transfer, pricing pending" : "Stock moved", authorized_by: activeUser.id, created_at: new Date().toISOString() };
     setMovements((x) => [mov, ...x]);
-    setProducts((x) => x.map((p) => p.id === productId ? { ...p, current_entity_id: toEntity, current_location_id: toLocation, status: movement_type === "inter_entity_sale" ? "transferred" : p.status, palki_sku: p.palki_sku || `SKU-${p.id.toUpperCase()}`, updated_at: mov.created_at } : p));
+    setProducts((x) => x.map((p) => p.id === productId ? { ...p, current_entity_id: toEntity, current_location_id: toLocation, status: movement_type === "inter_entity_sale" ? "transferred" : p.status, palki_sku: p.palki_sku || productCodesFromId(p.id).palkiSku, updated_at: mov.created_at } : p));
     setInventoryUnits((x) => x.map((u) => u.product_id === productId ? { ...u, company_entity_id: toEntity, location_id: toLocation, status: movement_type === "write_off" ? "written_off" : movement_type === "sale" ? "sold" : "transferred" } : u));
     if (movement_type === "inter_entity_sale") setAccounting((x) => [{ id: id("acct"), company_entity_id: toEntity, transaction_type: "inter_entity_sale", related_entity_type: "inventory_movement", related_entity_id: mov.id, transaction_date: mov.created_at.slice(0, 10), amount: 0, gst_fields: { warning: "Transfer price pending owner confirmation" }, export_status: "not_exported", created_at: mov.created_at }, ...x]);
     logEvent({ entity_type: "inventory_movement", entity_id: mov.id, event_type: "inventory_moved", actor_user_id: "u-owner", source: "inventory", raw_payload: mov, normalized_payload: { movement_type, lineage_retained: true }, notes: `Inventory moved: ${movement_type}` });
@@ -336,6 +694,49 @@ function useBuildStore() {
     if (patch.payment_ready && !job.quality_status) patch.payment_ready = false;
     setJobs((x) => x.map((j) => j.id === jobId ? { ...j, ...patch } : j));
     logEvent({ entity_type: "production_job", entity_id: jobId, event_type: "job_updated", actor_user_id: "u-warehouse", source: "production", raw_payload: patch, normalized_payload: patch, notes: "Work updated with human workflow evidence" });
+  };
+
+  const findProductForCode = (itemCode: string) => {
+    const code = itemCode.trim().toLowerCase();
+    if (!code) return null;
+    return products.find((product) => [
+      product.id,
+      product.barcode,
+      product.palki_sku,
+    ].some((value) => String(value || "").toLowerCase() === code)) || null;
+  };
+
+  const createWorkflowMedia = (
+    input: WorkflowMediaInput | null | undefined,
+    purpose: T.MediaPurpose,
+    entity_type: string,
+    entity_id: string,
+    product_id?: string | null
+  ) => {
+    if (!input?.media_url) return null;
+    const created_at = new Date().toISOString();
+    const mediaItem: T.ProductMedia = {
+      id: id("media"),
+      product_id: product_id || null,
+      entity_type,
+      entity_id,
+      media_type: input.media_type,
+      media_url: input.media_url,
+      purpose,
+      uploaded_by: activeUser.id,
+      uploaded_at: created_at,
+      notes: input.notes || input.file_name || `${purpose.replaceAll("_", " ")} evidence`,
+    };
+    setMedia((current) => [mediaItem, ...current]);
+    return mediaItem.id;
+  };
+
+  const findBoardForParty = (partyId?: string | null) => boards.find((board) => board.external_party_id === partyId) || boards[0] || null;
+
+  const queuePrint = (input: Omit<T.PrintQueueItem, "id" | "requested_by" | "requested_at" | "status">) => {
+    const item: T.PrintQueueItem = { id: id("pq"), status: "queued", requested_by: activeUser.id, requested_at: new Date().toISOString(), ...input };
+    setPrintQueue((current) => [item, ...current]);
+    return item;
   };
 
   const createJobIssueSlip = (jobId: string) => {
@@ -358,8 +759,104 @@ function useBuildStore() {
       created_at,
     };
     setJobIssueSlips((x) => [slip, ...x]);
+    queuePrint({ document_type: "job_issue_slip", document_id: slip.id, printable_url: `/print/job-issue/${slip.id}`, copies: 1, notes: "Job issue slip ready to print" });
     logEvent({ entity_type: "job_issue_slip", entity_id: slip.id, event_type: "job_issue_created", actor_user_id: activeUser.id, source: "production", raw_payload: slip as unknown as Record<string, unknown>, normalized_payload: { job_id: job.id, product_id: job.product_id, printable_url: slip.printable_url }, notes: "Job issue slip created" });
     return slip;
+  };
+
+  const createJobIssueEntry = (input: JobIssueEntryInput) => {
+    const created_at = new Date().toISOString();
+    const resolvedLines = input.lines
+      .map((line) => ({ line, product: findProductForCode(line.item_code) }))
+      .filter((item): item is { line: JobIssueLineInput; product: T.Product } => Boolean(item.product));
+    if (!resolvedLines.length) return null;
+    const firstProduct = resolvedLines[0].product;
+    const job: T.ProductionJob = {
+      id: id("job"),
+      product_id: firstProduct.id,
+      component_id: null,
+      stage: input.stage,
+      assigned_party_id: input.party_id,
+      instructions_text: input.instructions,
+      due_date: input.expected_return_date || null,
+      status: "sent",
+      quoted_rate: null,
+      agreed_rate: null,
+      quality_status: null,
+      created_by: activeUser.id,
+      created_at,
+    };
+    const movementsForLines: T.InventoryMovement[] = resolvedLines.map(({ line, product }) => ({
+      id: id("mov"),
+      product_id: product.id,
+      from_entity_id: product.current_entity_id,
+      to_entity_id: defaultEntity.id,
+      from_location_id: product.current_location_id || defaultStockLocation.id,
+      to_location_id: locations.find((location) => location.location_type === "transit")?.id || defaultStockLocation.id,
+      movement_type: "job_issue",
+      quantity: Number.isFinite(line.quantity) && line.quantity > 0 ? line.quantity : 1,
+      reason: `Issued to ${parties.find((party) => party.id === input.party_id)?.name || "worker"} for ${input.stage}`,
+      authorized_by: activeUser.id,
+      related_document_id: job.id,
+      created_at,
+    }));
+    const slip: T.JobIssueSlip = {
+      id: id("jis"),
+      job_id: job.id,
+      slip_number: `JIS-${Date.now()}`,
+      issued_to_party_id: input.party_id,
+      product_id: firstProduct.id,
+      component_id: null,
+      quantity: resolvedLines.reduce((sum, item) => sum + (Number.isFinite(item.line.quantity) ? item.line.quantity : 1), 0),
+      instructions: input.instructions,
+      expected_return_date: input.expected_return_date || null,
+      issued_by: activeUser.id,
+      issue_date: created_at.slice(0, 10),
+      printable_url: `/print/job-issue/${job.id}`,
+      created_at,
+      design_intent: input.design_intent || input.instructions,
+      design_media_ids: [],
+      lines: resolvedLines.map(({ line, product }, index) => {
+        const codes = productCodesFromId(product.id);
+        return {
+          id: id("jil"),
+          product_id: product.id,
+          item_code: product.id || product.barcode || codes.barcode,
+          description: product.title,
+          quantity: Number.isFinite(line.quantity) && line.quantity > 0 ? line.quantity : 1,
+          unit: line.unit || "pcs",
+          rate: Number.isFinite(line.rate) ? line.rate : inventoryUnits.find((unit) => unit.product_id === product.id)?.cost_price || 0,
+          from_location_id: product.current_location_id || null,
+          movement_id: movementsForLines[index]?.id,
+        };
+      }),
+    };
+    const mediaIds = (input.media || [])
+      .map((item) => createWorkflowMedia(item, item.media_type === "voice" ? "job_issue" : "job_issue", "job_issue_slip", slip.id, firstProduct.id))
+      .filter((item): item is string => Boolean(item));
+    slip.design_media_ids = mediaIds;
+    const board = findBoardForParty(input.party_id);
+    const message: T.BoardMessage | null = board ? {
+      id: id("msg"),
+      board_id: board.id,
+      sender_user_id: activeUser.id,
+      message_type: mediaIds.length ? "document" : "text",
+      text: `Job issue posted: ${slip.slip_number} · ${resolvedLines.length} item(s) · ${input.instructions}`,
+      media_id: mediaIds[0] || null,
+      linked_product_id: firstProduct.id,
+      linked_job_id: job.id,
+      created_at,
+    } : null;
+    slip.board_message_id = message?.id || null;
+    const printItem = queuePrint({ document_type: "job_issue_slip", document_id: slip.id, printable_url: `/print/job-issue/${slip.id}`, copies: 1, notes: "Job issue slip ready to print" });
+    setJobs((current) => [job, ...current]);
+    setJobIssueSlips((current) => [slip, ...current]);
+    setMovements((current) => [...movementsForLines, ...current]);
+    setProducts((current) => current.map((product) => resolvedLines.some((item) => item.product.id === product.id) ? { ...product, status: "in_production", current_entity_id: defaultEntity.id, current_location_id: movementsForLines.find((movement) => movement.product_id === product.id)?.to_location_id || product.current_location_id, updated_at: created_at } : product));
+    setInventoryUnits((current) => current.map((unit) => resolvedLines.some((item) => item.product.id === unit.product_id) ? { ...unit, status: "in_production", location_id: movementsForLines.find((movement) => movement.product_id === unit.product_id)?.to_location_id || unit.location_id } : unit));
+    if (message) setBoardMessages((current) => [message, ...current]);
+    logEvent({ entity_type: "job_issue_slip", entity_id: slip.id, event_type: "job_issue_posted", actor_user_id: activeUser.id, source: "production_job_issue", raw_payload: { job, slip, movements: movementsForLines, media_ids: mediaIds, notification: message }, normalized_payload: { job_id: job.id, line_count: resolvedLines.length, notification_created: Boolean(message) }, notes: "Job issue sheet posted with design intent and inventory movements" });
+    return { slipId: slip.id, jobId: job.id, slipNumber: slip.slip_number, printQueueId: printItem.id, notificationBoardId: board?.id || null };
   };
 
   const receiveJob = (jobId: string, input?: Partial<T.JobReceiveRecord>) => {
@@ -394,6 +891,188 @@ function useBuildStore() {
     return record;
   };
 
+  const createJobReceiveEntry = (input: JobReceiveEntryInput) => {
+    const created_at = new Date().toISOString();
+    const slip = jobIssueSlips.find((item) => item.id === input.issue_slip_id || item.slip_number === input.issue_slip_id) || jobIssueSlips[0];
+    if (!slip) return null;
+    const job = jobs.find((item) => item.id === slip.job_id) || jobs[0];
+    if (!job) return null;
+    const parentProduct = products.find((item) => item.id === slip.product_id);
+    const outputProductId = createProductId(products, defaultEntity.id, input.output_category, input.output_category);
+    const outputCodes = productCodesFromId(outputProductId);
+    const outputProduct: T.Product = {
+      id: outputProductId,
+      title: input.output_title || `${input.output_category} new`,
+      product_type: input.output_category,
+      category: input.output_category,
+      status: "wip_received",
+      origin_entity_id: defaultEntity.id,
+      current_entity_id: defaultEntity.id,
+      current_location_id: input.received_location_id,
+      parent_product_id: parentProduct?.id || null,
+      advayam_design_id: parentProduct?.advayam_design_id || null,
+      palki_sku: outputCodes.palkiSku,
+      barcode: outputCodes.barcode,
+      supplier_id: job.assigned_party_id,
+      created_at,
+      updated_at: created_at,
+      color_note: parentProduct?.color_note || "WIP receive",
+      price_band: `Cost Rs ${input.owner_agreed_rate}`,
+    };
+    const slipMediaId = createWorkflowMedia(input.returned_slip_media, "job_receive", "job_receive_record", "pending", parentProduct?.id);
+    const productMediaId = createWorkflowMedia(input.returned_product_media, "job_receive", "job_receive_record", "pending", outputProduct.id);
+    const accountingRow: T.AccountingTransaction = {
+      id: id("acct"),
+      company_entity_id: defaultEntity.id,
+      transaction_type: "cost_entry",
+      related_entity_type: "job_receive_record",
+      related_entity_id: "pending",
+      transaction_date: created_at.slice(0, 10),
+      debit_account: "WIP / Jobwork Cost",
+      credit_account: parties.find((party) => party.id === job.assigned_party_id)?.name || "External Party",
+      amount: input.owner_agreed_rate,
+      gst_fields: { issue_slip_id: slip.id, quoted_rate: input.karigar_quoted_rate, agreed_rate: input.owner_agreed_rate, rate_difference: input.karigar_quoted_rate - input.owner_agreed_rate, consumed_lines: slip.lines || [] },
+      export_status: "not_exported",
+      created_at,
+    };
+    const record: T.JobReceiveRecord = {
+      id: id("jrr"),
+      job_id: job.id,
+      issue_slip_id: slip.id,
+      received_by: activeUser.id,
+      received_date: created_at.slice(0, 10),
+      quantity_received: Number.isFinite(input.quantity_received) && input.quantity_received > 0 ? input.quantity_received : 1,
+      quantity_rejected: Number.isFinite(input.quantity_rejected) ? input.quantity_rejected : 0,
+      returned_slip_media_id: slipMediaId,
+      returned_product_media_id: productMediaId,
+      quality_status: input.quality_status || "needs_review",
+      karigar_quoted_rate: input.karigar_quoted_rate,
+      owner_agreed_rate: input.owner_agreed_rate,
+      rate_difference: input.karigar_quoted_rate - input.owner_agreed_rate,
+      rate_cut_reason: input.rate_cut_reason || (input.karigar_quoted_rate > input.owner_agreed_rate ? "Owner finalized lower work rate" : null),
+      approved_by: activeUser.id,
+      notes: input.notes || "Job receive posted against issue slip. Input material consumption mapped to WIP output.",
+      output_product_id: outputProduct.id,
+      output_internal_code: outputCodes.internalCode,
+      output_barcode: outputCodes.barcode,
+      output_title: outputProduct.title,
+      output_category: outputProduct.category,
+      received_location_id: input.received_location_id,
+      accounting_id: accountingRow.id,
+      created_at,
+    };
+    accountingRow.related_entity_id = record.id;
+    setMedia((current) => current.map((item) => [slipMediaId, productMediaId].includes(item.id) ? { ...item, entity_id: record.id } : item));
+    const unit: T.InventoryUnit = { id: id("unit"), product_id: outputProduct.id, company_entity_id: defaultEntity.id, location_id: input.received_location_id, sku: outputCodes.palkiSku || outputCodes.barcode, barcode: outputCodes.barcode, quantity: record.quantity_received, status: "in_production", cost_price: input.owner_agreed_rate, selling_price: null, received_date: record.received_date, created_at };
+    const movement: T.InventoryMovement = { id: id("mov"), product_id: outputProduct.id, from_entity_id: defaultEntity.id, to_entity_id: defaultEntity.id, from_location_id: locations.find((location) => location.location_type === "transit")?.id || null, to_location_id: input.received_location_id, movement_type: "job_receive", quantity: record.quantity_received, reason: `Received WIP output against ${slip.slip_number}`, authorized_by: activeUser.id, related_document_id: record.id, created_at };
+    const board = findBoardForParty(job.assigned_party_id);
+    const message: T.BoardMessage | null = board ? {
+      id: id("msg"),
+      board_id: board.id,
+      sender_user_id: activeUser.id,
+      message_type: productMediaId ? "image" : "text",
+      text: `Job receive posted: ${slip.slip_number} · ${outputProduct.title} · ${outputCodes.internalCode} · quoted Rs ${input.karigar_quoted_rate.toLocaleString("en-IN")} · agreed Rs ${input.owner_agreed_rate.toLocaleString("en-IN")}`,
+      media_id: productMediaId,
+      linked_product_id: outputProduct.id,
+      linked_job_id: job.id,
+      created_at,
+    } : null;
+    record.board_message_id = message?.id || null;
+    const printItem = queuePrint({ document_type: "job_receive_record", document_id: record.id, printable_url: `/print/job-receive/${record.id}`, copies: 1, notes: "Job receive record ready to print" });
+    queuePrint({ document_type: "barcode_label", document_id: outputProduct.id, printable_url: `/print/barcode-labels/${outputProduct.id}`, copies: record.quantity_received, notes: "WIP barcode label ready to print" });
+    setProducts((current) => [outputProduct, ...current]);
+    setInventoryUnits((current) => [unit, ...current]);
+    setMovements((current) => [movement, ...current]);
+    setAccounting((current) => [accountingRow, ...current]);
+    setJobReceiveRecords((current) => [record, ...current]);
+    setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: "returned", quoted_rate: input.karigar_quoted_rate, agreed_rate: input.owner_agreed_rate, quality_status: record.quality_status, completed_at: created_at } : item));
+    if (message) setBoardMessages((current) => [message, ...current]);
+    logEvent({ entity_type: "job_receive_record", entity_id: record.id, event_type: "job_receive_posted", actor_user_id: activeUser.id, source: "production_job_receive", raw_payload: { record, output_product: outputProduct, accounting: accountingRow, movement, notification: message }, normalized_payload: { issue_slip_id: slip.id, output_product_id: outputProduct.id, accounting_created: true, notification_created: Boolean(message) }, notes: "Job receive accounting entry posted with WIP output identity" });
+    return { receiveId: record.id, jobId: job.id, outputProductId: outputProduct.id, internalCode: outputCodes.internalCode, barcode: outputCodes.barcode, accountingId: accountingRow.id, printQueueId: printItem.id, notificationBoardId: board?.id || null };
+  };
+
+  const createGodownTransferEntry = (input: GodownTransferEntryInput) => {
+    const created_at = new Date().toISOString();
+    const product = findProductForCode(input.item_code) || products[0];
+    if (!product) return null;
+    const fromLocation = input.from_location_id || product.current_location_id || defaultStockLocation.id;
+    const movement: T.InventoryMovement = {
+      id: id("mov"),
+      product_id: product.id,
+      from_entity_id: product.current_entity_id,
+      to_entity_id: locations.find((location) => location.id === input.to_location_id)?.company_entity_id || product.current_entity_id,
+      from_location_id: fromLocation,
+      to_location_id: input.to_location_id,
+      movement_type: "transfer",
+      quantity: Number.isFinite(input.quantity) && input.quantity > 0 ? input.quantity : 1,
+      reason: input.reason || "Godown transfer",
+      authorized_by: activeUser.id,
+      related_document_id: null,
+      created_at,
+    };
+    const board = boards.find((item) => item.company_entity_id === movement.to_entity_id) || boards[0] || null;
+    const message: T.BoardMessage | null = board ? {
+      id: id("msg"),
+      board_id: board.id,
+      sender_user_id: activeUser.id,
+      message_type: "text",
+      text: `Godown transfer posted: ${product.id} · ${locations.find((location) => location.id === fromLocation)?.name || "Source"} to ${locations.find((location) => location.id === input.to_location_id)?.name || "Destination"} · Qty ${movement.quantity}`,
+      linked_product_id: product.id,
+      created_at,
+    } : null;
+    const printItem = queuePrint({ document_type: "godown_transfer", document_id: movement.id, printable_url: `/print/godown-transfer/${movement.id}`, copies: 1, notes: "Godown transfer slip ready to print" });
+    setMovements((current) => [movement, ...current]);
+    setProducts((current) => current.map((item) => item.id === product.id ? { ...item, current_entity_id: movement.to_entity_id || item.current_entity_id, current_location_id: input.to_location_id, updated_at: created_at } : item));
+    setInventoryUnits((current) => current.map((unit) => unit.product_id === product.id ? { ...unit, company_entity_id: movement.to_entity_id || unit.company_entity_id, location_id: input.to_location_id, status: "transferred" } : unit));
+    if (message) setBoardMessages((current) => [message, ...current]);
+    logEvent({ entity_type: "inventory_movement", entity_id: movement.id, event_type: "godown_transfer_posted", actor_user_id: activeUser.id, source: "godown_transfer", raw_payload: { movement, notification: message }, normalized_payload: { product_id: product.id, from_location_id: fromLocation, to_location_id: input.to_location_id, notification_created: Boolean(message) }, notes: "Godown transfer posted from sheet entry" });
+    return { movementId: movement.id, productId: product.id, printQueueId: printItem.id, notificationBoardId: board?.id || null };
+  };
+
+  const createFinishedGoodsTagging = (input: FinishedGoodsTaggingInput) => {
+    const created_at = new Date().toISOString();
+    const source = products.find((item) => item.id === input.source_product_id) || products[0];
+    if (!source) return null;
+    const finishedProductId = createProductId(products, defaultEntity.id, input.category || source.category, input.category || source.product_type);
+    const codes = productCodesFromId(finishedProductId);
+    const totalCost = Math.round((input.fabric_cost + input.karigar_cost + input.dyeing_cost + input.finishing_cost + input.overhead_cost) * 100) / 100;
+    const finalRate = Number.isFinite(input.final_rate) && input.final_rate > 0 ? input.final_rate : totalCost;
+    const finishedProduct: T.Product = {
+      id: finishedProductId,
+      title: input.finished_title || source.title,
+      product_type: input.category || source.product_type,
+      category: input.category || source.category,
+      status: "in_stock",
+      origin_entity_id: source.origin_entity_id || defaultEntity.id,
+      current_entity_id: locations.find((location) => location.id === input.location_id)?.company_entity_id || defaultEntity.id,
+      current_location_id: input.location_id,
+      parent_product_id: source.id,
+      advayam_design_id: source.advayam_design_id || null,
+      palki_sku: codes.palkiSku,
+      barcode: codes.barcode,
+      supplier_id: source.supplier_id || null,
+      created_at,
+      updated_at: created_at,
+      color_note: source.color_note,
+      price_band: `Rs ${finalRate.toLocaleString("en-IN")}`,
+    };
+    const photoId = createWorkflowMedia(input.photo, "product_photo", "finished_goods_tag", "pending", finishedProduct.id);
+    const unit: T.InventoryUnit = { id: id("unit"), product_id: finishedProduct.id, company_entity_id: finishedProduct.current_entity_id, location_id: input.location_id, sku: codes.palkiSku || codes.barcode, barcode: codes.barcode, quantity: 1, status: "in_stock", cost_price: totalCost, selling_price: finalRate, received_date: created_at.slice(0, 10), created_at };
+    const movement: T.InventoryMovement = { id: id("mov"), product_id: finishedProduct.id, from_entity_id: source.current_entity_id, to_entity_id: finishedProduct.current_entity_id, from_location_id: source.current_location_id || null, to_location_id: input.location_id, movement_type: "job_receive", quantity: 1, reason: `Finished goods tagged from ${source.id}`, authorized_by: activeUser.id, related_document_id: null, created_at };
+    const accountingRow: T.AccountingTransaction = { id: id("acct"), company_entity_id: finishedProduct.current_entity_id, transaction_type: "cost_entry", related_entity_type: "finished_goods_tag", related_entity_id: "pending", transaction_date: created_at.slice(0, 10), debit_account: "Finished Goods Stock", credit_account: "WIP / Production Cost", amount: totalCost, gst_fields: { source_product_id: source.id, finished_product_id: finishedProduct.id, fabric_cost: input.fabric_cost, karigar_cost: input.karigar_cost, dyeing_cost: input.dyeing_cost, finishing_cost: input.finishing_cost, overhead_cost: input.overhead_cost, total_cost: totalCost, final_rate: finalRate, markup_amount: finalRate - totalCost }, export_status: "not_exported", created_at };
+    const printItem = queuePrint({ document_type: "barcode_label", document_id: finishedProduct.id, printable_url: `/print/barcode-labels/${finishedProduct.id}`, copies: 1, notes: "Finished goods barcode ready to print" });
+    const tag: T.FinishedGoodsTag = { id: id("fgt"), source_product_id: source.id, finished_product_id: finishedProduct.id, stock_unit_id: unit.id, location_id: input.location_id, fabric_cost: input.fabric_cost, karigar_cost: input.karigar_cost, dyeing_cost: input.dyeing_cost, finishing_cost: input.finishing_cost, overhead_cost: input.overhead_cost, total_cost: totalCost, markup_amount: finalRate - totalCost, final_rate: finalRate, photo_media_id: photoId, accounting_id: accountingRow.id, print_queue_id: printItem.id, approved_by: activeUser.id, created_at, notes: input.notes || "Finished goods tagged after owner pricing approval" };
+    accountingRow.related_entity_id = tag.id;
+    setMedia((current) => current.map((item) => item.id === photoId ? { ...item, entity_id: tag.id } : item));
+    setProducts((current) => [finishedProduct, ...current.map((item) => item.id === source.id ? { ...item, status: "completed", updated_at: created_at } : item)]);
+    setInventoryUnits((current) => [unit, ...current.map((item) => item.product_id === source.id ? { ...item, status: "transferred" as const } : item)]);
+    setMovements((current) => [movement, ...current]);
+    setAccounting((current) => [accountingRow, ...current]);
+    setFinishedGoodsTags((current) => [tag, ...current]);
+    logEvent({ entity_type: "finished_goods_tag", entity_id: tag.id, event_type: "finished_goods_tagged", actor_user_id: activeUser.id, source: "finished_goods_tagging", raw_payload: { tag, product: finishedProduct, unit, movement, accounting: accountingRow, print_queue: printItem }, normalized_payload: { source_product_id: source.id, finished_product_id: finishedProduct.id, barcode: codes.barcode, total_cost: totalCost, final_rate: finalRate, accounting_created: true, print_queued: true }, notes: "Finished goods stock entry created with final barcode and cost sheet" });
+    return { tagId: tag.id, productId: finishedProduct.id, internalCode: codes.internalCode, barcode: codes.barcode, stockUnitId: unit.id, accountingId: accountingRow.id, printQueueId: printItem.id };
+  };
+
   const createPurchaseReturn = (purchaseId?: string) => {
     const purchase = purchases.find((p) => p.id === purchaseId) || purchases[0];
     if (!purchase) return null;
@@ -404,6 +1083,103 @@ function useBuildStore() {
     return ret;
   };
 
+  const findPurchaseLineForCode = (purchaseId: string, itemCode: string) => {
+    const code = itemCode.trim().toLowerCase();
+    const lines = purchaseLines.filter((line) => line.purchase_entry_id === purchaseId);
+    return lines.find((line) => {
+      const product = products.find((item) => item.id === line.product_id);
+      return [
+        line.product_id,
+        line.internal_code,
+        line.supplier_code,
+        product?.id,
+        product?.barcode,
+        product?.palki_sku,
+      ].some((value) => String(value || "").toLowerCase() === code);
+    }) || lines[0];
+  };
+
+  const createPurchaseReturnEntry = (input: PurchaseReturnEntryInput) => {
+    const created_at = new Date().toISOString();
+    const purchase = purchases.find((entry) => entry.id === input.purchase_entry_id) || purchases[0];
+    if (!purchase) return null;
+    const line = findPurchaseLineForCode(purchase.id, input.item_code);
+    if (!line) return null;
+    const supplier = parties.find((party) => party.id === purchase.supplier_id);
+    const product = products.find((item) => item.id === line.product_id);
+    const quantity = Number.isFinite(input.quantity) && input.quantity > 0 ? Math.min(input.quantity, line.quantity) : 1;
+    const taxable = Math.round(quantity * line.rate * 100) / 100;
+    const tax = Math.round(((taxable * Number(line.gst_rate || 0)) / 100) * 100) / 100;
+    const total = Math.round((taxable + tax) * 100) / 100;
+    const mediaId = input.media_url ? id("media") : null;
+    const returnRow: T.PurchaseReturn = {
+      id: id("pret"),
+      purchase_entry_id: purchase.id,
+      supplier_id: purchase.supplier_id,
+      reason: input.reason || "Purchase return",
+      status: "posted",
+      total_amount: total,
+      product_id: line.product_id || null,
+      purchase_line_id: line.id,
+      supplier_code: line.supplier_code || null,
+      internal_code: line.internal_code || product?.barcode || line.product_id || null,
+      quantity,
+      unit: line.unit,
+      rate: line.rate,
+      hsn_code: line.hsn_code || null,
+      gst_rate: line.gst_rate || null,
+      source_media_id: mediaId,
+      created_at,
+    };
+    const accountingRow: T.AccountingTransaction = {
+      id: id("acct"),
+      company_entity_id: purchase.company_entity_id,
+      transaction_type: "return",
+      related_entity_type: "purchase_return",
+      related_entity_id: returnRow.id,
+      transaction_date: created_at.slice(0, 10),
+      debit_account: supplier?.name || "Supplier",
+      credit_account: "Purchase Return / Stock",
+      amount: total,
+      gst_fields: { original_purchase_entry_id: purchase.id, supplier_code: line.supplier_code, internal_code: returnRow.internal_code, taxable_value: taxable, tax_total: tax, total, hsn_code: line.hsn_code, gst_rate: line.gst_rate },
+      export_status: "not_exported",
+      created_at,
+    };
+    returnRow.accounting_id = accountingRow.id;
+    const mediaItem: T.ProductMedia | null = mediaId && input.media_url ? {
+      id: mediaId,
+      product_id: line.product_id || null,
+      entity_type: "purchase_return",
+      entity_id: returnRow.id,
+      media_type: input.media_type || "image",
+      media_url: input.media_url,
+      purpose: "other",
+      uploaded_by: activeUser.id,
+      uploaded_at: created_at,
+      notes: input.file_name ? `Purchase return proof: ${input.file_name}` : "Purchase return proof",
+    } : null;
+    const board = boards.find((item) => item.external_party_id === purchase.supplier_id) || boards[0];
+    const message: T.BoardMessage | null = board ? {
+      id: id("msg"),
+      board_id: board.id,
+      sender_user_id: activeUser.id,
+      message_type: "text",
+      text: `Purchase return posted: ${purchase.invoice_number} · ${returnRow.internal_code || line.raw_description} · Qty ${quantity} · Rs ${total.toLocaleString("en-IN")} · ${returnRow.reason}`,
+      linked_product_id: line.product_id || null,
+      linked_order_id: null,
+      linked_job_id: null,
+      media_id: mediaId,
+      created_at,
+    } : null;
+    setPurchaseReturns((current) => [returnRow, ...current]);
+    setAccounting((current) => [accountingRow, ...current]);
+    if (mediaItem) setMedia((current) => [mediaItem, ...current]);
+    if (message) setBoardMessages((current) => [message, ...current]);
+    if (line.product_id) setInventoryUnits((current) => current.map((unit) => unit.product_id === line.product_id ? { ...unit, status: "returned" } : unit));
+    logEvent({ entity_type: "purchase_return", entity_id: returnRow.id, event_type: "purchase_return_posted", actor_user_id: activeUser.id, source: "purchase_returns", raw_payload: { return: returnRow, accounting: accountingRow, media: mediaItem, notification: message }, normalized_payload: { purchase_entry_id: purchase.id, product_id: line.product_id, accounting_created: true, notification_created: Boolean(message) }, notes: "Purchase return accounting entry posted" });
+    return { returnId: returnRow.id, accountingId: accountingRow.id, mediaId, notificationBoardId: board?.id || null, productId: line.product_id || null };
+  };
+
   const createDebitCreditNote = (note_type: "debit" | "credit", related_entity_type = "purchase_entry", related_entity_id?: string) => {
     const purchase = purchases[0];
     const partyId = purchase?.supplier_id || parties[0]?.id || "party-unknown";
@@ -412,6 +1188,87 @@ function useBuildStore() {
     setDebitCreditNotes((x) => [note, ...x]);
     logEvent({ entity_type: "debit_credit_note", entity_id: note.id, event_type: note_type === "debit" ? "debit_note_created" : "credit_note_created", actor_user_id: activeUser.id, source: "accounting", raw_payload: note as unknown as Record<string, unknown>, normalized_payload: { note_type, amount: note.amount, status: note.status }, notes: `${note_type === "debit" ? "Debit" : "Credit"} note created` });
     return note;
+  };
+
+  const createDebitNoteEntry = (input: DebitNoteEntryInput) => {
+    const created_at = new Date().toISOString();
+    const purchase = purchases.find((entry) => entry.id === input.purchase_entry_id) || purchases[0];
+    if (!purchase) return null;
+    const line = findPurchaseLineForCode(purchase.id, input.item_code);
+    if (!line) return null;
+    const supplier = parties.find((party) => party.id === purchase.supplier_id);
+    const product = products.find((item) => item.id === line.product_id);
+    const quantity = Number.isFinite(input.quantity) && input.quantity > 0 ? input.quantity : 1;
+    const taxable = typeof input.amount === "number" && input.amount > 0 ? input.amount : Math.round(quantity * line.rate * 100) / 100;
+    const tax = Math.round(((taxable * Number(line.gst_rate || 0)) / 100) * 100) / 100;
+    const total = Math.round((taxable + tax) * 100) / 100;
+    const mediaId = input.media_url ? id("media") : null;
+    const note: T.DebitCreditNote = {
+      id: id("dn"),
+      note_type: "debit",
+      related_entity_type: "purchase_entry",
+      related_entity_id: purchase.id,
+      party_id: purchase.supplier_id,
+      amount: total,
+      reason: input.reason || "Supplier debit adjustment",
+      gst_fields: { original_purchase_entry_id: purchase.id, supplier_code: line.supplier_code, internal_code: line.internal_code, taxable_value: taxable, tax_total: tax, total, hsn_code: line.hsn_code, gst_rate: line.gst_rate },
+      status: "posted",
+      product_id: line.product_id || null,
+      purchase_entry_id: purchase.id,
+      supplier_code: line.supplier_code || null,
+      internal_code: line.internal_code || product?.barcode || line.product_id || null,
+      quantity,
+      unit: line.unit,
+      rate: line.rate,
+      source_media_id: mediaId,
+      created_at,
+    };
+    const accountingRow: T.AccountingTransaction = {
+      id: id("acct"),
+      company_entity_id: purchase.company_entity_id,
+      transaction_type: "debit_note",
+      related_entity_type: "debit_note",
+      related_entity_id: note.id,
+      transaction_date: created_at.slice(0, 10),
+      debit_account: supplier?.name || "Supplier",
+      credit_account: "Purchase Adjustment",
+      amount: total,
+      gst_fields: note.gst_fields,
+      export_status: "not_exported",
+      created_at,
+    };
+    note.accounting_id = accountingRow.id;
+    const mediaItem: T.ProductMedia | null = mediaId && input.media_url ? {
+      id: mediaId,
+      product_id: line.product_id || null,
+      entity_type: "debit_note",
+      entity_id: note.id,
+      media_type: input.media_type || "image",
+      media_url: input.media_url,
+      purpose: "other",
+      uploaded_by: activeUser.id,
+      uploaded_at: created_at,
+      notes: input.file_name ? `Debit note proof: ${input.file_name}` : "Debit note proof",
+    } : null;
+    const board = boards.find((item) => item.external_party_id === purchase.supplier_id) || boards[0];
+    const message: T.BoardMessage | null = board ? {
+      id: id("msg"),
+      board_id: board.id,
+      sender_user_id: activeUser.id,
+      message_type: "text",
+      text: `Debit note posted: ${purchase.invoice_number} · ${note.internal_code || line.raw_description} · Rs ${total.toLocaleString("en-IN")} · ${note.reason}`,
+      linked_product_id: line.product_id || null,
+      linked_order_id: null,
+      linked_job_id: null,
+      media_id: mediaId,
+      created_at,
+    } : null;
+    setDebitCreditNotes((current) => [note, ...current]);
+    setAccounting((current) => [accountingRow, ...current]);
+    if (mediaItem) setMedia((current) => [mediaItem, ...current]);
+    if (message) setBoardMessages((current) => [message, ...current]);
+    logEvent({ entity_type: "debit_credit_note", entity_id: note.id, event_type: "debit_note_posted", actor_user_id: activeUser.id, source: "purchase_debit_note", raw_payload: { note, accounting: accountingRow, media: mediaItem, notification: message }, normalized_payload: { purchase_entry_id: purchase.id, product_id: line.product_id, accounting_created: true, notification_created: Boolean(message) }, notes: "Debit note accounting entry posted" });
+    return { noteId: note.id, accountingId: accountingRow.id, mediaId, notificationBoardId: board?.id || null, productId: line.product_id || null };
   };
 
   const createAlterationRequest = (productId?: string) => {
@@ -460,7 +1317,7 @@ function useBuildStore() {
     logEvent({ entity_type: "legacy_erp_record", entity_id: legacyId, event_type: "legacy_linked", actor_user_id: "u-owner", source: "legacy_archive", raw_payload: { legacyId, productId }, normalized_payload: { enrichment_status: "partially_enriched" }, notes: "Legacy row linked but not treated as source of truth" });
   };
 
-  return { businessGroup, activeUser, activeEntityId, setActiveEntityId, companyEntities, users, entityAccess, parties, locations, products, components, media, purchases, purchaseLines, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, interactions, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobReceiveRecords, alterationRequests, purchaseReturns, debitCreditNotes, logEvent, addPhotoEvidence, createPurchaseDraft, createInwardProduct, confirmPurchase, applyInvoiceOCR, moveInventory, updateJob, logQC, createJobIssueSlip, receiveJob, createPurchaseReturn, createDebitCreditNote, createAlterationRequest, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  return { businessGroup, activeUser, activeEntityId, setActiveEntityId, companyEntities, users, entityAccess, parties, locations, products, components, media, purchases, purchaseLines, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, interactions, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, purchaseReturns, debitCreditNotes, logEvent, addPhotoEvidence, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, confirmPurchase, applyInvoiceOCR, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }

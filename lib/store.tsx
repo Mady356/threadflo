@@ -34,6 +34,7 @@ import {
 } from "@/lib/mock-data";
 import { createEvent } from "@/lib/events";
 import { getClientActivePhase } from "@/lib/phase-utils";
+import { createProductId, productCodesFromId } from "@/lib/product-ids";
 import type {
   ActivityLog,
   BusinessEvent,
@@ -228,8 +229,9 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
   const createDesignProduct = (draft: DesignDraft) => {
     const stamp = Date.now();
     const designId = `des-${stamp}`;
-    const productId = `prod-${stamp}`;
-    const productSku = `SAT-${String(products.length + 1).padStart(4, "0")}`;
+    const productId = createProductId(products, "ent-advayam", draft.category, draft.garment_type);
+    const codes = productCodesFromId(productId);
+    const productSku = codes.palkiSku || codes.barcode;
     const design: Design = {
       id: designId,
       design_code: `DSN-${String(designs.length + 1).padStart(4, "0")}`,

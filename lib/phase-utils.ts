@@ -73,22 +73,18 @@ export function getNavItems(phaseId?: PhaseId) {
   const phase = phaseId ?? getEnvPhase();
   const items = [
     { href: "/", label: "Home", module: "home" as ModuleId },
-    { href: "/products", label: "Products", module: "products" as ModuleId },
-    { href: "/work", label: "Work", module: "inward" as ModuleId },
+    { href: "/messages", label: "Messages", module: "messages" as ModuleId },
+    { href: "/purchase", label: "Purchase", module: "inward" as ModuleId },
+    { href: "/production", label: "Production", module: "production" as ModuleId },
+    { href: "/sales", label: "Sales", module: "retail" as ModuleId },
+    { href: "/profiles", label: "Profiles", module: "settings" as ModuleId },
     { href: "/inventory", label: "Inventory", module: "inventory" as ModuleId },
-    { href: "/sell", label: "Sell", module: "retail" as ModuleId },
-    { href: "/finance", label: "Finance", module: "accounting" as ModuleId },
+    { href: "/accounting", label: "Accounting", module: "accounting" as ModuleId },
     { href: "/settings", label: "Settings", module: "settings" as ModuleId },
   ];
 
-  const legacy = [
-    { href: "/discover", label: "Discover", module: "discover" as ModuleId },
-    { href: "/vocabulary", label: "Vocabulary", module: "vocabulary" as ModuleId },
-    { href: "/exports", label: "Exports", module: "exports" as ModuleId },
-  ];
-
   const config = getCurrentPhaseConfig(phase);
-  return [...items, ...legacy].filter((item) => config.visibleModules.includes(item.module));
+  return items.filter((item) => config.visibleModules.includes(item.module));
 }
 
 export const PREVIEW_STORAGE_KEY = "satvaseekr_phase_preview";

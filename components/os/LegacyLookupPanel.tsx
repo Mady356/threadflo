@@ -19,7 +19,7 @@ export function LegacyLookupPanel({ productId }: { productId?: string }) {
       <div className="overflow-hidden rounded-xl ring-1 ring-ink/10">
         <table className="w-full text-left text-sm">
           <thead className="bg-mist text-xs uppercase text-ink/55"><tr><th className="p-3">Old record</th><th>Details</th><th>Status</th><th></th></tr></thead>
-          <tbody>{rows.map((l) => <tr key={l.id} className="border-t border-ink/10"><td className="p-3 font-bold">{l.legacy_system_name}<p className="text-xs text-ink/50">{l.legacy_record_id}</p></td><td className="max-w-[420px] truncate">{JSON.stringify(l.raw_payload)}</td><td><StatusBadge value={l.enrichment_status} /></td><td><button onClick={() => s.linkLegacy(l.id, productId || "prod-1")} className="rounded-md bg-ink px-3 py-2 text-xs font-black text-white">Link</button></td></tr>)}</tbody>
+          <tbody>{rows.map((l) => <tr key={l.id} className="border-t border-ink/10"><td className="p-3 font-bold">{l.legacy_system_name}<p className="text-xs text-ink/50">{l.legacy_record_id}</p></td><td className="max-w-[420px] truncate">{JSON.stringify(l.raw_payload)}</td><td><StatusBadge value={l.enrichment_status} /></td><td><button onClick={() => { const target = productId || s.products[0]?.id; if (target) s.linkLegacy(l.id, target); }} className="rounded-md bg-ink px-3 py-2 text-xs font-black text-white">Link</button></td></tr>)}</tbody>
         </table>
       </div>
     </section>

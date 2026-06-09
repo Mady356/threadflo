@@ -24,7 +24,7 @@ export function PhaseHomeDashboard() {
   const allCards: CardDef[] = [
     // Phase 1
     { name: "Purchase review", count: s.purchases.filter((p) => p.status === "pending_review").length, href: "/inward", phases: ["phase1", "phase2", "phase3", "phase4", "phase5", "internal"] },
-    { name: "Products without photos", count: s.products.filter((p) => !s.media.some((m) => m.product_id === p.id && m.purpose === "product_photo")).length, href: "/products", phases: ["phase1", "phase2", "phase3", "phase4", "phase5", "internal"] },
+    { name: "Items without photos", count: s.products.filter((p) => !s.media.some((m) => m.product_id === p.id && m.purpose === "product_photo")).length, href: "/inventory?tab=passport", phases: ["phase1", "phase2", "phase3", "phase4", "phase5", "internal"] },
     { name: "Godown mismatches", count: s.movements.filter((m) => m.movement_type === "adjustment").length, href: "/inventory", phases: ["phase1", "phase2", "phase3", "phase4", "phase5", "internal"] },
     { name: "Accounting export pending", count: notExported.length, href: "/accounting", phases: ["phase1", "phase2", "phase3", "phase4", "phase5", "internal"] },
     { name: "Legacy enrichment", count: s.legacy.filter((l) => l.enrichment_status === "not_started").length, href: "/legacy", phases: ["phase1", "phase2", "phase3", "phase4", "phase5", "internal"] },
@@ -77,7 +77,7 @@ export function PhaseHomeDashboard() {
       <section className="mt-6 grid gap-4 lg:grid-cols-2">
         <OSCard
           title="OS-first shift"
-          subtitle="AI is not required. Workflow events, photos, movements, message boards, and GST side-effects drive the system."
+          subtitle="AI is not required. Workflow events, photos, movements, messages, and accounting side-effects drive the system."
           tone="bg-white"
         />
         <OSCard

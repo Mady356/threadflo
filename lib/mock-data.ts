@@ -30,8 +30,24 @@ import type {
   User,
   VocabularyTerm
 } from "@/lib/types";
+import { formatProductId, productCodesFromId, categoryCode } from "@/lib/product-ids";
 
 const now = new Date("2026-06-05T09:00:00+05:30").toISOString();
+
+function mockCategoryKey(category: string): string {
+  if (category.toLowerCase().includes("saree")) return "saree";
+  if (category.toLowerCase().includes("lehenga")) return "lehenga";
+  if (category.toLowerCase().includes("ghagra")) return "ghagra set";
+  if (category.toLowerCase().includes("anarkali")) return "set";
+  return category.toLowerCase();
+}
+
+const mockProductSeq: Record<string, number> = {};
+function nextMockProductId(entityId: string, category: string) {
+  const key = `${entityId}-${categoryCode(category)}`;
+  mockProductSeq[key] = (mockProductSeq[key] || 0) + 1;
+  return formatProductId(entityId, category, mockProductSeq[key]);
+}
 
 export const companies: Company[] = [{ id: "co-advayam", name: "Advayam by Palki", type: "retail_manufacturer" }];
 
@@ -107,32 +123,40 @@ export const designs: Design[] = Array.from({ length: 12 }, (_, i) => ({
   approved_at: i % 5 === 2 ? now : null
 }));
 
-export const products: Product[] = Array.from({ length: 20 }, (_, i) => {
-  const n = i + 1;
-  const category = categories[i % categories.length];
-  const statusList: Product["status"][] = ["discover", "saved", "sample_requested", "ordered", "in_production", "in_stock", "sold", "dead_stock"];
-  return {
-    id: `prod-${n}`,
-    design_id: designs[i % designs.length].id,
-    sku: `SAT-${String(n).padStart(4, "0")}`,
-    title: `${colors[i % colors.length]} ${category}`,
-    category,
-    status: statusList[i % statusList.length],
-    origin_entity: partners[i % partners.length].name,
-    current_entity: i % 3 === 0 ? "Advayam Flagship" : partners[(i + 1) % partners.length].name,
-    current_location: i % 4 === 0 ? "Showroom rack A" : i % 4 === 1 ? "Production table" : i % 4 === 2 ? "Supplier feed" : "Stock room",
-    manufacturer_id: partners[(i + 2) % partners.length].id,
-    supplier_id: partners[i % partners.length].id,
-    parent_product_id: i > 14 ? `prod-${i - 9}` : null,
-    created_at: new Date(Date.now() - n * 86400000).toISOString(),
-    image_url: `https://source.unsplash.com/900x1100/?${imageTerms[i % imageTerms.length]},${encodeURIComponent(colors[i % colors.length])}&sig=${n}`,
-    price: 15500 + i * 2400,
-    stock: i % 6,
-    occasion: occasions[i % occasions.length],
-    fabric: fabrics[i % fabrics.length],
-    color: colors[i % colors.length]
-  };
-});
+export const products: Product[] = (() => {
+  const ids: string[] = [];
+  return Array.from({ length: 20 }, (_, i) => {
+    const n = i + 1;
+    const category = categories[i % categories.length];
+    const catKey = mockCategoryKey(category);
+    const entityId = i % 3 === 0 ? "ent-palki" : "ent-advayam";
+    const productId = nextMockProductId(entityId, catKey);
+    ids.push(productId);
+    const codes = productCodesFromId(productId);
+    const statusList: Product["status"][] = ["discover", "saved", "sample_requested", "ordered", "in_production", "in_stock", "sold", "dead_stock"];
+    return {
+      id: productId,
+      design_id: designs[i % designs.length].id,
+      sku: codes.palkiSku || codes.barcode,
+      title: `${colors[i % colors.length]} ${category}`,
+      category,
+      status: statusList[i % statusList.length],
+      origin_entity: partners[i % partners.length].name,
+      current_entity: i % 3 === 0 ? "Advayam Flagship" : partners[(i + 1) % partners.length].name,
+      current_location: i % 4 === 0 ? "Showroom rack A" : i % 4 === 1 ? "Production table" : i % 4 === 2 ? "Supplier feed" : "Stock room",
+      manufacturer_id: partners[(i + 2) % partners.length].id,
+      supplier_id: partners[i % partners.length].id,
+      parent_product_id: i > 14 ? ids[i - 9] : null,
+      created_at: new Date(Date.now() - n * 86400000).toISOString(),
+      image_url: `https://source.unsplash.com/900x1100/?${imageTerms[i % imageTerms.length]},${encodeURIComponent(colors[i % colors.length])}&sig=${n}`,
+      price: 15500 + i * 2400,
+      stock: i % 6,
+      occasion: occasions[i % occasions.length],
+      fabric: fabrics[i % fabrics.length],
+      color: colors[i % colors.length]
+    };
+  });
+})();
 
 export const components: ProductComponent[] = products.flatMap((product) => {
   const base = product.category.includes("Saree") ? ["body", "border", "pallu", "blouse"] : ["lehenga", "dupatta", "chunni", "sleeve", "neckline"];
@@ -398,9 +422,9 @@ export const attachments: Attachment[] = products.slice(0, 5).map((product, inde
 }));
 
 export const businessEvents: BusinessEvent[] = [
-  { id: "ev-1", product_id: "prod-1", user_id: "u-owner", event_type: "discover_saved", event_data: { action: "Save from supplier feed" }, created_at: now, entity_type: "product", entity_id: "prod-1", actor_user_id: "u-owner", source: "discover", raw_payload: { action: "save" }, normalized_payload: { status: "saved" }, notes: "Saved from supplier feed" },
-  { id: "ev-2", product_id: "prod-2", user_id: "u-designer", event_type: "attribute_verified", event_data: { attribute_type: "motif" }, created_at: now, entity_type: "design_attribute", entity_id: "attr-prod-2-comp-body-motif", actor_user_id: "u-designer", source: "passport", raw_payload: { attribute_type: "motif" }, normalized_payload: { human_verified: true }, notes: "Designer verified motif" },
-  { id: "ev-3", product_id: "prod-3", user_id: "u-sales", event_type: "customer_liked", event_data: { customer_id: "c-1" }, created_at: now, entity_type: "sales_event", entity_id: "prod-3", actor_user_id: "u-sales", source: "retail", raw_payload: { action: "liked" }, normalized_payload: { sentiment: "positive" }, notes: "Customer liked product" }
+  { id: "ev-1", product_id: products[0].id, user_id: "u-owner", event_type: "discover_saved", event_data: { action: "Save from supplier feed" }, created_at: now, entity_type: "product", entity_id: products[0].id, actor_user_id: "u-owner", source: "discover", raw_payload: { action: "save" }, normalized_payload: { status: "saved" }, notes: "Saved from supplier feed" },
+  { id: "ev-2", product_id: products[1].id, user_id: "u-designer", event_type: "attribute_verified", event_data: { attribute_type: "motif" }, created_at: now, entity_type: "design_attribute", entity_id: `attr-${products[1].id}-comp-body-motif`, actor_user_id: "u-designer", source: "passport", raw_payload: { attribute_type: "motif" }, normalized_payload: { human_verified: true }, notes: "Designer verified motif" },
+  { id: "ev-3", product_id: products[2].id, user_id: "u-sales", event_type: "customer_liked", event_data: { customer_id: "c-1" }, created_at: now, entity_type: "sales_event", entity_id: products[2].id, actor_user_id: "u-sales", source: "retail", raw_payload: { action: "liked" }, normalized_payload: { sentiment: "positive" }, notes: "Customer liked product" }
 ];
 
 export const rawDataEvents: RawDataEvent[] = businessEvents.map((event) => ({

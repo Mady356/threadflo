@@ -20,10 +20,9 @@ const MAIN_NAV = [
 ] as const;
 
 const INTERNAL_TOOLS = [
-  { href: "/finance?tab=legacy", label: "Import old data" },
-  { href: "/settings/phase-readiness", label: "Phase Config" },
-  { href: "/settings?section=maturity", label: "Maturity checks" },
-  { href: "/settings?section=seed", label: "Demo data" },
+  { href: "/settings?tab=legacy", label: "Legacy Import" },
+  { href: "/settings?tab=phase", label: "Phase / Demo Mode" },
+  { href: "/settings?tab=internal", label: "Internal Tools" },
 ];
 
 export function AppSidebar() {

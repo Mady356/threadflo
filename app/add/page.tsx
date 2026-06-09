@@ -2,7 +2,7 @@
 
 import { ChangeEvent, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Camera, Check, FileUp, Keyboard, Loader2, PackageSearch } from "lucide-react";
+import { ArrowLeft, Barcode, Camera, Check, FileUp, Keyboard, Loader2, PackageSearch, ReceiptText } from "lucide-react";
 import { UploadMethodCard } from "@/components/os/UploadMethodCard";
 import { ConfirmChip } from "@/components/os/ConfirmChip";
 import { ProductThumbnailCard } from "@/components/os/ProductThumbnailCard";
@@ -44,7 +44,7 @@ export default function AddInventoryPage() {
   const [mediaPurpose, setMediaPurpose] = useState<MediaPurpose>("invoice");
   const [runOCR, setRunOCR] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState<{ productId: string; purchaseId: string; ocrStatus: string } | null>(null);
+  const [saved, setSaved] = useState<Awaited<ReturnType<typeof s.createInwardProduct>> | null>(null);
   const [statusText, setStatusText] = useState("");
   const [form, setForm] = useState({
     title: "New saree",
@@ -159,7 +159,7 @@ export default function AddInventoryPage() {
             <div className="mt-5 flex flex-wrap gap-2">{chips.map((chip) => <ConfirmChip key={chip}>{chip}</ConfirmChip>)}</div>
             <div className="mt-6 grid gap-3 md:grid-cols-2">
               <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Name<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.title} onChange={(e) => update("title", e.target.value)} /></label>
-              <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Category<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.category} onChange={(e) => update("category", e.target.value)}><option value="saree">Saree</option><option value="lehenga">Lehenga</option><option value="dupatta">Dupatta</option><option value="blouse">Blouse</option><option value="ghagra set">Ghagra set</option></select></label>
+              <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Category<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.category} onChange={(e) => update("category", e.target.value)}><option value="saree">Saree</option><option value="fabric">Fabric</option><option value="lehenga">Lehenga</option><option value="dupatta">Dupatta</option><option value="blouse">Blouse</option><option value="ghagra set">Ghagra set</option></select></label>
               <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Color / note<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.color} onChange={(e) => update("color", e.target.value)} /></label>
               <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Fall<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.fall} onChange={(e) => update("fall", e.target.value)}><option>None</option><option>Light</option><option>Medium</option><option>Heavy</option></select></label>
               <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Price<input className="mt-2 w-full bg-transparent text-ink outline-none" inputMode="numeric" value={form.price} onChange={(e) => update("price", e.target.value)} placeholder="₹" /></label>
@@ -183,10 +183,25 @@ export default function AddInventoryPage() {
       {step === "saved" && saved && <SoftCard className="mx-auto max-w-xl text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-leaf text-white"><Check size={26}/></div>
         <h2 className="mt-4 font-display text-3xl text-ink">Product saved</h2>
-        <p className="mt-2 text-sm text-ink/60">Stock, inward entry, accounting review, photo evidence, and activity events were created.</p>
+        <p className="mt-2 text-sm text-ink/60">Stock, inward entry, accounting row, photo evidence, barcode, activity event, and WhatsApp notification were created.</p>
         <p className="mt-3 rounded-2xl bg-mist px-3 py-2 text-sm font-bold text-ink/65">OCR status: {saved.ocrStatus.replaceAll("_", " ")}</p>
+        <div className="mt-4 grid gap-2 text-left">
+          <div className="rounded-2xl bg-mist p-3">
+            <div className="flex items-center gap-2 text-sm font-black text-ink/55"><Barcode size={16} /> Item codes</div>
+            <p className="mt-2 font-mono text-sm font-black text-ink">{saved.internalCode}</p>
+            <p className="mt-1 font-mono text-sm text-ink/65">Barcode: {saved.barcode}</p>
+            <p className="mt-1 font-mono text-sm text-ink/65">SKU: {saved.palkiSku || "Not generated"}</p>
+          </div>
+          <div className="rounded-2xl bg-mist p-3">
+            <div className="flex items-center gap-2 text-sm font-black text-ink/55"><ReceiptText size={16} /> Posted records</div>
+            <p className="mt-2 text-sm font-bold text-ink/65">Purchase {saved.purchaseId} · Stock {saved.inventoryUnitId}</p>
+            <p className="mt-1 text-sm font-bold text-ink/65">Movement {saved.movementId} · Accounting {saved.accountingId}</p>
+            <p className="mt-1 text-sm font-bold text-ink/65">Media {saved.mediaId || "Manual entry"} · Board {saved.notificationBoardId || "No board"}</p>
+          </div>
+        </div>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Link href={`/products/${saved.productId}`} className="inline-flex min-h-10 items-center rounded-md bg-ink px-3 text-sm font-black text-white">Open product</Link>
+          <Link href={`/print/barcode-labels/${saved.productId}`} className="inline-flex min-h-10 items-center rounded-md bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print barcode</Link>
           <button onClick={() => { setSaved(null); setUploaded(null); setStep("choose"); }} className="inline-flex min-h-10 items-center rounded-md bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Add another</button>
         </div>
       </SoftCard>}

@@ -32,7 +32,7 @@ export default function HomePage() {
           </div>
         </div>
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <NeedsAttentionCard href="/purchase?tab=entry" title="Purchase review" count={pendingPurchase} />
+          <NeedsAttentionCard href="/purchase?tab=purchases" title="Purchase review" count={pendingPurchase} />
           <NeedsAttentionCard href="/production?tab=receive" title="Job receive" count={jobIssues} tone="warning" />
           <NeedsAttentionCard href="/sales?tab=record" title="Sales confirm" count={saleConfirm} />
           <NeedsAttentionCard href="/inventory?tab=movement" title="Transfer approval" count={transferApprovals} />
