@@ -131,6 +131,48 @@ type FinishedGoodsTaggingInput = {
   notes?: string | null;
   photo?: WorkflowMediaInput | null;
 };
+type SaleLineInput = {
+  product_id: string;
+  quantity: number;
+  rate: number;
+  discount: number;
+  hsn_code?: string | null;
+  gst_rate?: number | null;
+};
+type CreateSaleEntryInput = {
+  customer_name: string;
+  customer_phone: string;
+  occasion?: string | null;
+  age_range?: string | null;
+  looking_for?: string | null;
+  sale_channel: "retail" | "wholesale";
+  lines: SaleLineInput[];
+  notes?: string | null;
+  note_media?: WorkflowMediaInput | null;
+  payment_amount: number;
+  payment_mode: string;
+  transport_mode?: string | null;
+  alteration_requested?: boolean;
+  alteration_notes?: string | null;
+};
+type SalesReturnEntryInput = {
+  sale_id: string;
+  product_id: string;
+  reason: string;
+  condition: string;
+  refund_amount: number;
+  media?: WorkflowMediaInput | null;
+};
+type AlterationEntryInput = {
+  sale_id?: string | null;
+  product_id: string;
+  customer_id?: string | null;
+  instructions: string;
+  request_type: string;
+  assigned_party_id?: string | null;
+  charging_decision: T.AlterationRequest["charging_decision"];
+  media?: WorkflowMediaInput | null;
+};
 type Store = ReturnType<typeof useBuildStore>;
 const Ctx = createContext<Store | null>(null);
 const id = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -140,7 +182,7 @@ function useBuildStore() {
   const [companyEntities] = useState(seed.companyEntities);
   const [users] = useState(seed.users);
   const [entityAccess] = useState(seed.entityAccess);
-  const [parties] = useState(seed.parties);
+  const [parties, setParties] = useState(seed.parties);
   const [locations] = useState(seed.locations);
   const [products, setProducts] = useState(seed.products);
   const [components, setComponents] = useState(seed.components);
@@ -155,6 +197,7 @@ function useBuildStore() {
   const [qcRecords, setQcRecords] = useState(seed.qcRecords);
   const [saleEntries, setSaleEntries] = useState(seed.saleEntries);
   const [saleLines, setSaleLines] = useState(seed.saleLines);
+  const [salesReturns, setSalesReturns] = useState<T.SalesReturn[]>([]);
   const [interactions, setInteractions] = useState(seed.interactions);
   const [orders, setOrders] = useState(seed.orders);
   const [orderItems] = useState(seed.orderItems);
@@ -1282,6 +1325,106 @@ function useBuildStore() {
     return req;
   };
 
+  const createAlterationEntry = (input: AlterationEntryInput) => {
+    const product = products.find((p) => p.id === input.product_id) || products[0];
+    if (!product) return null;
+    const created_at = new Date().toISOString();
+    const mediaId = createWorkflowMedia(input.media, "alteration", "alteration_request", "pending", product.id);
+    const req: T.AlterationRequest = {
+      id: id("alt"),
+      sale_id: input.sale_id || null,
+      product_id: product.id,
+      customer_id: input.customer_id || null,
+      request_type: input.request_type || "customization",
+      instructions: input.instructions,
+      media_id: mediaId,
+      charging_decision: input.charging_decision,
+      status: "open",
+      linked_production_job_id: null,
+      party_grn_number: `GRN-${Date.now()}`,
+      party_out_number: null,
+      assigned_party_id: input.assigned_party_id || companyEntities.find((entity) => entity.entity_type === "production")?.id || null,
+      created_at,
+    };
+    setMedia((current) => current.map((item) => item.id === mediaId ? { ...item, entity_id: req.id } : item));
+    setAlterationRequests((current) => [req, ...current]);
+    const board = boards.find((item) => item.company_entity_id === defaultEntity.id) || boards[0] || null;
+    if (board) setBoardMessages((current) => [{ id: id("msg"), board_id: board.id, sender_user_id: activeUser.id, message_type: mediaId ? "document" : "text", text: `Alteration/customization request: ${product.title} · ${req.instructions} · ${req.party_grn_number}`, media_id: mediaId, linked_product_id: product.id, created_at }, ...current]);
+    queuePrint({ document_type: "alteration_request", document_id: req.id, printable_url: `/print/alteration-request/${req.id}`, copies: 1, notes: "Alteration request ready to print" });
+    logEvent({ entity_type: "alteration_request", entity_id: req.id, event_type: "alteration_request_posted", actor_user_id: activeUser.id, source: "sales_alteration", raw_payload: req as unknown as Record<string, unknown>, normalized_payload: { sale_id: req.sale_id, product_id: product.id, party_grn_number: req.party_grn_number }, notes: "Alteration/customization request posted with party GRN tracking" });
+    return { alterationId: req.id, grnNumber: req.party_grn_number, printUrl: `/print/alteration-request/${req.id}` };
+  };
+
+  const createSaleEntry = (input: CreateSaleEntryInput) => {
+    const created_at = new Date().toISOString();
+    const phone = input.customer_phone.trim();
+    const existingCustomer = parties.find((party) => party.party_type === "customer" && party.phone === phone);
+    const customer: T.ExternalParty = existingCustomer || {
+      id: id("cust"),
+      name: input.customer_name || "Walk-in customer",
+      party_type: "customer",
+      phone,
+      location: null,
+      notes: [input.occasion, input.age_range, input.looking_for].filter(Boolean).join(" · "),
+      created_at,
+    };
+    if (!existingCustomer) setParties((current) => [customer, ...current]);
+    const lineRows: T.SaleLineItem[] = input.lines.map((line) => {
+      const product = products.find((item) => item.id === line.product_id);
+      const taxable = Math.max(0, line.quantity * line.rate - line.discount);
+      const tax = Math.round(((taxable * Number(line.gst_rate || 5)) / 100) * 100) / 100;
+      return { id: id("sl"), sale_entry_id: "pending", product_id: line.product_id, quantity: line.quantity, selling_price: line.rate, discount: line.discount, hsn_code: line.hsn_code || "6214", gst_rate: line.gst_rate ?? 5, line_total: Math.round((taxable + tax) * 100) / 100, item_code: product?.id || line.product_id, unit: "pcs" };
+    });
+    const subtotal = Math.round(lineRows.reduce((sum, line) => sum + line.quantity * line.selling_price, 0) * 100) / 100;
+    const discountTotal = Math.round(lineRows.reduce((sum, line) => sum + line.discount, 0) * 100) / 100;
+    const total = Math.round(lineRows.reduce((sum, line) => sum + line.line_total, 0) * 100) / 100;
+    const taxTotal = Math.round((total - subtotal + discountTotal) * 100) / 100;
+    const mediaId = createWorkflowMedia(input.note_media, "customer_fitting", "sale_entry", "pending", lineRows[0]?.product_id);
+    const sale: T.SaleEntry = { id: id("sale"), company_entity_id: defaultEntity.id, customer_id: customer.id, salesperson_id: activeUser.id, invoice_number: `SALE-${Date.now()}`, sale_date: created_at.slice(0, 10), subtotal, discount_total: discountTotal, tax_total: taxTotal, total, status: "confirmed", created_at, sale_channel: input.sale_channel, customer_name: customer.name, customer_phone: customer.phone, occasion: input.occasion || null, age_range: input.age_range || null, looking_for: input.looking_for || null, notes: input.notes || null, source_media_id: mediaId, payment_amount: input.payment_amount, payment_mode: input.payment_mode, e_invoice_required: true, e_way_bill_required: total > 50000 && input.transport_mode !== "hand", accounting_id: null };
+    lineRows.forEach((line) => { line.sale_entry_id = sale.id; });
+    const accountingSale: T.AccountingTransaction = { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "sale", related_entity_type: "sale_entry", related_entity_id: sale.id, transaction_date: sale.sale_date, debit_account: customer.name, credit_account: "Sales", amount: total, gst_fields: { taxable_value: subtotal - discountTotal, tax_total: taxTotal, total, e_invoice_required: true, e_way_bill_required: sale.e_way_bill_required, channel: input.sale_channel, line_count: lineRows.length }, export_status: "not_exported", created_at };
+    const paymentRow: T.AccountingTransaction | null = input.payment_amount > 0 ? { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "payment", related_entity_type: "sale_entry", related_entity_id: sale.id, transaction_date: sale.sale_date, debit_account: input.payment_mode || "Cash/Bank", credit_account: customer.name, amount: input.payment_amount, gst_fields: { payment_mode: input.payment_mode, sale_total: total, balance: total - input.payment_amount }, export_status: "not_exported", created_at } : null;
+    sale.accounting_id = accountingSale.id;
+    const board = boards.find((item) => item.external_party_id === customer.id) || boards.find((item) => item.company_entity_id === sale.company_entity_id) || boards[0] || null;
+    const message: T.BoardMessage | null = board ? { id: id("msg"), board_id: board.id, sender_user_id: activeUser.id, message_type: mediaId ? "document" : "text", text: `Sale recorded: ${sale.invoice_number} · ${customer.name} · ${lineRows.length} item(s) · Rs ${total.toLocaleString("en-IN")} · paid Rs ${input.payment_amount.toLocaleString("en-IN")}`, media_id: mediaId, linked_product_id: lineRows[0]?.product_id || null, created_at } : null;
+    sale.board_message_id = message?.id || null;
+    setMedia((current) => current.map((item) => item.id === mediaId ? { ...item, entity_id: sale.id } : item));
+    setSaleEntries((current) => [sale, ...current]);
+    setSaleLines((current) => [...lineRows, ...current]);
+    setAccounting((current) => [accountingSale, ...(paymentRow ? [paymentRow] : []), ...current]);
+    setProducts((current) => current.map((product) => lineRows.some((line) => line.product_id === product.id) ? { ...product, status: "sold", updated_at: created_at } : product));
+    setInventoryUnits((current) => current.map((unit) => lineRows.some((line) => line.product_id === unit.product_id) ? { ...unit, status: "sold" as const } : unit));
+    setMovements((current) => [...lineRows.map((line) => ({ id: id("mov"), product_id: line.product_id, from_entity_id: sale.company_entity_id, to_entity_id: sale.company_entity_id, from_location_id: products.find((product) => product.id === line.product_id)?.current_location_id || null, to_location_id: null, movement_type: "sale" as const, quantity: line.quantity, reason: `Sale ${sale.invoice_number}`, authorized_by: activeUser.id, related_document_id: sale.id, created_at })), ...current]);
+    setInteractions((current) => [...lineRows.map((line) => ({ id: id("ci"), customer_id: customer.id, product_id: line.product_id, salesperson_id: activeUser.id, interaction_type: "sold" as const, occasion: input.occasion || null, notes: input.notes || null, created_at })), ...current]);
+    if (message) setBoardMessages((current) => [message, ...current]);
+    const printItem = queuePrint({ document_type: "sale_invoice", document_id: sale.id, printable_url: `/print/sale-invoice/${sale.id}`, copies: 1, notes: "Sale invoice ready to print/share" });
+    let alterationResult: ReturnType<typeof createAlterationEntry> | null = null;
+    if (input.alteration_requested && lineRows[0]) alterationResult = createAlterationEntry({ sale_id: sale.id, product_id: lineRows[0].product_id, customer_id: customer.id, instructions: input.alteration_notes || input.notes || "Customer customization request", request_type: "customization", charging_decision: "customer_pays", media: input.note_media });
+    logEvent({ entity_type: "sale_entry", entity_id: sale.id, event_type: "sale_session_ended", actor_user_id: activeUser.id, source: "sales_entry", raw_payload: { sale, lines: lineRows, payment: paymentRow, notification: message, alteration: alterationResult }, normalized_payload: { customer_id: customer.id, total, paid: input.payment_amount, e_invoice_required: true, e_way_bill_required: sale.e_way_bill_required, print_queued: true }, notes: "Sale entry, payment, customer session, and invoice queue created" });
+    return { saleId: sale.id, invoiceNumber: sale.invoice_number, accountingId: accountingSale.id, paymentAccountingId: paymentRow?.id || null, printQueueId: printItem.id, customerId: customer.id, alterationId: alterationResult?.alterationId || null };
+  };
+
+  const createSalesReturnEntry = (input: SalesReturnEntryInput) => {
+    const created_at = new Date().toISOString();
+    const sale = saleEntries.find((entry) => entry.id === input.sale_id) || saleEntries[0];
+    const product = products.find((item) => item.id === input.product_id) || products.find((item) => item.id === saleLines.find((line) => line.sale_entry_id === sale?.id)?.product_id);
+    if (!sale || !product) return null;
+    const mediaId = createWorkflowMedia(input.media, "other", "sales_return", "pending", product.id);
+    const ret: T.SalesReturn = { id: id("sret"), sale_id: sale.id, product_id: product.id, customer_id: sale.customer_id || null, reason: input.reason, condition: input.condition, refund_amount: input.refund_amount, status: "posted", source_media_id: mediaId, created_at };
+    const accountingRow: T.AccountingTransaction = { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "return", related_entity_type: "sales_return", related_entity_id: ret.id, transaction_date: created_at.slice(0, 10), debit_account: "Sales Return", credit_account: sale.customer_name || "Customer", amount: input.refund_amount, gst_fields: { original_sale_id: sale.id, product_id: product.id, reason: input.reason, condition: input.condition }, export_status: "not_exported", created_at };
+    ret.accounting_id = accountingRow.id;
+    setMedia((current) => current.map((item) => item.id === mediaId ? { ...item, entity_id: ret.id } : item));
+    setSalesReturns((current) => [ret, ...current]);
+    setAccounting((current) => [accountingRow, ...current]);
+    setSaleEntries((current) => current.map((entry) => entry.id === sale.id ? { ...entry, status: "returned" } : entry));
+    setProducts((current) => current.map((item) => item.id === product.id ? { ...item, status: "in_stock", updated_at: created_at } : item));
+    setInventoryUnits((current) => current.map((unit) => unit.product_id === product.id ? { ...unit, status: "in_stock" as const } : unit));
+    setMovements((current) => [{ id: id("mov"), product_id: product.id, from_entity_id: sale.company_entity_id, to_entity_id: sale.company_entity_id, from_location_id: null, to_location_id: product.current_location_id || defaultStockLocation.id, movement_type: "return", quantity: 1, reason: `Sales return: ${input.reason}`, authorized_by: activeUser.id, related_document_id: ret.id, created_at }, ...current]);
+    queuePrint({ document_type: "sales_return", document_id: ret.id, printable_url: `/print/sales-return/${ret.id}`, copies: 1, notes: "Sales return ready to print" });
+    logEvent({ entity_type: "sales_return", entity_id: ret.id, event_type: "sales_return_posted", actor_user_id: activeUser.id, source: "sales_returns", raw_payload: { return: ret, accounting: accountingRow }, normalized_payload: { sale_id: sale.id, product_id: product.id, refund_amount: input.refund_amount, accounting_created: true }, notes: "Sales return posted with inventory and accounting impact" });
+    return { returnId: ret.id, accountingId: accountingRow.id, productId: product.id };
+  };
+
   const logQC = (productId: string, jobId?: string) => {
     const rec: T.QCRecord = { id: id("qc"), product_id: productId, production_job_id: jobId, issue_type: "human QC check", severity: "medium", description: "Manual quality check required before payment.", media_id: addPhotoEvidence({ product_id: productId, purpose: "job_receive", uploaded_by: "u-warehouse" }), detected_by: "u-warehouse", resolution_status: "open", created_at: new Date().toISOString() };
     setQcRecords((x) => [rec, ...x]);
@@ -1317,7 +1460,7 @@ function useBuildStore() {
     logEvent({ entity_type: "legacy_erp_record", entity_id: legacyId, event_type: "legacy_linked", actor_user_id: "u-owner", source: "legacy_archive", raw_payload: { legacyId, productId }, normalized_payload: { enrichment_status: "partially_enriched" }, notes: "Legacy row linked but not treated as source of truth" });
   };
 
-  return { businessGroup, activeUser, activeEntityId, setActiveEntityId, companyEntities, users, entityAccess, parties, locations, products, components, media, purchases, purchaseLines, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, interactions, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, purchaseReturns, debitCreditNotes, logEvent, addPhotoEvidence, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, confirmPurchase, applyInvoiceOCR, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  return { businessGroup, activeUser, activeEntityId, setActiveEntityId, companyEntities, users, entityAccess, parties, locations, products, components, media, purchases, purchaseLines, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, purchaseReturns, debitCreditNotes, logEvent, addPhotoEvidence, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, confirmPurchase, applyInvoiceOCR, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createSaleEntry, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }
