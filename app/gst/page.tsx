@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { GstScreen } from "@/components/persona/RoleScreens";
 
-export default function GstRedirect() {
-  redirect("/accounting?tab=gst");
+export default function GstPage() {
+  return <GstScreen />;
 }

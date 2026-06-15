@@ -1,0 +1,255 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Plus, Save, Search } from "lucide-react";
+import { PerformancePersonCard } from "@/components/profiles/PerformancePersonCard";
+import { ProfileMiniCard } from "@/components/profiles/ProfileIdentityCard";
+import { ProfileShell } from "@/components/profiles/ProfileShell";
+import { QuickActionButton } from "@/components/os/QuickActionButton";
+import { formatHumanLabel } from "@/lib/os-format";
+import { isMakerRole } from "@/lib/persona";
+import { useOSStore } from "@/lib/os-store";
+import type * as T from "@/lib/os-types";
+
+type DisplayGroup =
+  | "suppliers"
+  | "manufacturers"
+  | "karigars"
+  | "tailors"
+  | "dyers"
+  | "finishers"
+  | "staff"
+  | "customers";
+
+const groupLabels: Record<DisplayGroup, string> = {
+  suppliers: "Suppliers",
+  manufacturers: "Manufacturers",
+  karigars: "Karigars",
+  tailors: "Tailors",
+  dyers: "Dyers",
+  finishers: "Finishers",
+  staff: "Staff",
+  customers: "Customers",
+};
+
+const groupOrder: DisplayGroup[] = [
+  "suppliers",
+  "manufacturers",
+  "karigars",
+  "tailors",
+  "dyers",
+  "finishers",
+  "staff",
+  "customers",
+];
+
+function personDisplayGroup(person: T.PersonProfile): DisplayGroup {
+  const partyType = person.metadata?.party_type || person.metadata?.external_party_type;
+  if (partyType === "supplier") return "suppliers";
+  if (partyType === "manufacturer") return "manufacturers";
+  if (partyType === "karigar" || person.role_label === "karigar") return "karigars";
+  if (partyType === "tailor" || person.role_label === "tailor") return "tailors";
+  if (partyType === "dyer" || person.role_label === "dyer") return "dyers";
+  if (partyType === "finisher" || person.role_label === "finisher") return "finishers";
+  if (partyType === "customer" || person.role_label === "customer") return "customers";
+  if (person.linked_user_id) return "staff";
+  return "customers";
+}
+
+function canSeeProfile(viewerRole: string, activePersonId: string | null, profile: T.PersonProfile) {
+  if (["owner", "admin", "accounts"].includes(viewerRole)) return true;
+  if (activePersonId && profile.id === activePersonId) return true;
+  if (viewerRole === "warehouse") return ["warehouse", "production_partner", "supplier_manufacturer"].includes(profile.role_category);
+  if (["designer", "production_manager"].includes(viewerRole)) return ["production_partner", "warehouse", "supplier_manufacturer", "owner"].includes(profile.role_category);
+  if (viewerRole === "salesperson") return profile.role_category === "salesperson";
+  if (isMakerRole(viewerRole)) return profile.id === activePersonId;
+  return profile.role_category === "viewer";
+}
+
+export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
+  const s = useOSStore();
+  const activePersonId = s.personForUser(s.activeUser.id)?.id || null;
+  const activePerson = activePersonId ? s.personProfiles.find((p) => p.id === activePersonId) : null;
+  const [query, setQuery] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [formKind, setFormKind] = useState<"staff" | "contact">("contact");
+  const [saveStatus, setSaveStatus] = useState("");
+  const [staffForm, setStaffForm] = useState({ name: "", role: "warehouse", phone: "", email: "", entityId: s.activeEntityId });
+  const [contactForm, setContactForm] = useState({ name: "", party_type: "karigar" as T.PartyType, phone: "", gstin: "", location: "", capability: "", notes: "" });
+
+  const visibleProfiles = useMemo(() => {
+    const clean = query.trim().toLowerCase();
+    return s.personProfiles.filter((person) => {
+      if (!canSeeProfile(s.activeUser.role, activePersonId, person)) return false;
+      if (group && personDisplayGroup(person) !== group) return false;
+      if (!clean) return true;
+      return [person.name, person.phone, person.role_label, person.notes, person.access_level]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(clean));
+    });
+  }, [s.personProfiles, s.activeUser.role, activePersonId, query, group]);
+
+  const saveProfile = () => {
+    if (formKind === "staff") {
+      const result = s.createUserProfile({
+        name: staffForm.name,
+        role: staffForm.role,
+        phone: staffForm.phone,
+        email: staffForm.email,
+        default_company_entity_id: staffForm.entityId,
+      });
+      setSaveStatus(result ? `${result.name} added.` : "Add a name first.");
+      if (result) setStaffForm({ name: "", role: "warehouse", phone: "", email: "", entityId: s.activeEntityId });
+      return;
+    }
+    const result = s.createExternalParty(contactForm);
+    setSaveStatus(result ? `${result.name} added.` : "Add a name first.");
+    if (result) setContactForm({ name: "", party_type: "karigar", phone: "", gstin: "", location: "", capability: "", notes: "" });
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-end gap-4">
+        <QuickActionButton icon={Plus} onClick={() => setShowForm((v) => !v)}>
+          Add person
+        </QuickActionButton>
+      </div>
+
+      <ProfileShell>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <label className="flex min-h-11 flex-1 max-w-md items-center gap-3 rounded-xl bg-white/[0.06] px-4 ring-1 ring-white/[0.08]">
+            <Search size={17} className="text-white/35" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search name, role, phone..."
+              className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/30"
+            />
+          </label>
+          {activePerson && (
+            <p className="text-xs font-medium text-white/40">
+              {activePerson.name} · {formatHumanLabel(s.activeUser.role)}
+            </p>
+          )}
+        </div>
+      </ProfileShell>
+
+      {showForm && (
+        <section className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex gap-2">
+              {(["contact", "staff"] as const).map((kind) => (
+                <button
+                  key={kind}
+                  onClick={() => setFormKind(kind)}
+                  className={(formKind === kind ? "bg-ink text-white" : "bg-mist text-ink") + " rounded-full px-4 py-2 text-sm font-black"}
+                >
+                  {kind === "staff" ? "Staff login" : "External contact"}
+                </button>
+              ))}
+            </div>
+            <QuickActionButton icon={Save} tone="success" onClick={saveProfile}>
+              Save
+            </QuickActionButton>
+          </div>
+          {formKind === "staff" ? (
+            <div className="mt-4 grid gap-3 md:grid-cols-5">
+              <input value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} placeholder="Name" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+              <select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
+                {["owner", "admin", "warehouse", "designer", "salesperson", "accounts", "production_manager", "viewer"].map((role) => (
+                  <option key={role} value={role}>{formatHumanLabel(role)}</option>
+                ))}
+              </select>
+              <input value={staffForm.phone} onChange={(e) => setStaffForm({ ...staffForm, phone: e.target.value })} placeholder="Phone" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+              <input value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} placeholder="Email" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+              <select value={staffForm.entityId} onChange={(e) => setStaffForm({ ...staffForm, entityId: e.target.value })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
+                {s.companyEntities.map((entity) => <option key={entity.id} value={entity.id}>{entity.name}</option>)}
+              </select>
+            </div>
+          ) : (
+            <div className="mt-4 grid gap-3 md:grid-cols-3">
+              <input value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Name" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+              <select value={contactForm.party_type} onChange={(e) => setContactForm({ ...contactForm, party_type: e.target.value as T.PartyType })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
+                {["supplier", "manufacturer", "karigar", "tailor", "dyer", "finisher", "customer", "other"].map((type) => (
+                  <option key={type} value={type}>{formatHumanLabel(type)}</option>
+                ))}
+              </select>
+              <input value={contactForm.phone} onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })} placeholder="Phone / WhatsApp" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+              <input value={contactForm.gstin} onChange={(e) => setContactForm({ ...contactForm, gstin: e.target.value })} placeholder="GSTIN, if any" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+              <input value={contactForm.location} onChange={(e) => setContactForm({ ...contactForm, location: e.target.value })} placeholder="Location" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+              <input value={contactForm.capability} onChange={(e) => setContactForm({ ...contactForm, capability: e.target.value })} placeholder="Capability / work type" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+              <textarea value={contactForm.notes} onChange={(e) => setContactForm({ ...contactForm, notes: e.target.value })} placeholder="Notes" className="min-h-20 rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none md:col-span-3" />
+            </div>
+          )}
+          {saveStatus && <p className="mt-3 rounded-2xl bg-mist px-3 py-2 text-sm font-black text-ink/60">{saveStatus}</p>}
+        </section>
+      )}
+
+      <div className="space-y-6">
+        {(group ? [group] : groupOrder).map((displayGroup) => {
+          const people = visibleProfiles.filter((profile) => personDisplayGroup(profile) === displayGroup);
+          if (!people.length) return <section key={displayGroup} className="rounded-2xl bg-white p-5 shadow-satva ring-1 ring-ink/5"><p className="font-black text-ink">No {groupLabels[displayGroup].toLowerCase()} yet.</p></section>;
+          const showPerformance = ["owner", "admin"].includes(s.activeUser.role);
+          return (
+            <section key={displayGroup}>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink/40">{groupLabels[displayGroup]}</h2>
+                {showPerformance && (
+                  <button
+                    onClick={() => {
+                      setShowForm(true);
+                      setFormKind(displayGroup === "staff" ? "staff" : "contact");
+                      const partyType =
+                        displayGroup === "suppliers" ? "supplier"
+                        : displayGroup === "manufacturers" ? "manufacturer"
+                        : displayGroup === "karigars" ? "karigar"
+                        : displayGroup === "tailors" ? "tailor"
+                        : displayGroup === "dyers" ? "dyer"
+                        : displayGroup === "finishers" ? "finisher"
+                        : displayGroup === "customers" ? "customer"
+                        : "karigar";
+                      if (displayGroup !== "staff") setContactForm((current) => ({ ...current, party_type: partyType }));
+                    }}
+                    className="text-xs font-bold text-peacock hover:underline"
+                  >
+                    Add
+                  </button>
+                )}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {people.map((person) => {
+                  const snapshot = s.personPerformanceSnapshots.find((item) => item.person_profile_id === person.id);
+                  if (showPerformance) {
+                    return (
+                      <PerformancePersonCard
+                        key={person.id}
+                        person={person}
+                        snapshot={snapshot}
+                        href={`/profiles/${person.id}`}
+                      />
+                    );
+                  }
+                  const entity = person.entity_id
+                    ? s.companyEntities.find((item) => item.id === person.entity_id)?.name
+                    : person.linked_external_party_id
+                      ? s.parties.find((item) => item.id === person.linked_external_party_id)?.location
+                      : null;
+                  return (
+                    <ProfileMiniCard
+                      key={person.id}
+                      name={person.name}
+                      subtitle={[formatHumanLabel(person.role_label), entity].filter(Boolean).join(" · ")}
+                      photoUrl={person.photo_url}
+                      href={`/profiles/${person.id}`}
+                      metric={formatHumanLabel(person.status)}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

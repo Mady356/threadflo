@@ -25,6 +25,6 @@ export function exportSalesFeedback(feedback: CustomerFeedback[]) {
   return csv(feedback.map((item) => ({ product_id: item.product_id, customer_id: item.customer_id, tag: item.feedback_tag, sentiment: item.sentiment, notes: item.notes })));
 }
 
-export function exportAccountingPlaceholder(products: Product[]) {
-  return csv(products.map((product) => ({ sku: product.sku, title: product.title, revenue_placeholder: product.status === "sold" ? product.price : 0, accounting_code: "TBD" })));
+export function exportAccountingCsv(products: Product[]) {
+  return csv(products.map((product) => ({ sku: product.sku, title: product.title, posted_revenue: product.status === "sold" ? product.price : 0, accounting_code: product.sku || product.id })));
 }

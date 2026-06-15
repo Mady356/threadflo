@@ -33,7 +33,7 @@ export type FeatureId =
   | "ai_similarity"
   | "customer_crm"
   | "full_procurement"
-  | "reorder_placeholder"
+  | "reorder_flow"
   | "visual_insights"
   | "supplier_intelligence"
   | "karigar_intelligence"
@@ -54,7 +54,7 @@ export type FeatureId =
   | "module_maturity_metadata"
   | "phase_preview"
   | "experimental_modules"
-  | "mock_services";
+  | "local_services";
 
 export type ModuleMaturity = "prototype" | "demo" | "pilot_ready" | "production_ready";
 
@@ -62,7 +62,7 @@ export type ModuleStatusLabel =
   | "ready_for_pilot"
   | "internal_only"
   | "coming_next_phase"
-  | "placeholder"
+  | "needs_setup"
   | "disabled_in_phase";
 
 export type ChecklistItem = {
@@ -102,6 +102,23 @@ export const ROUTE_MODULE_MAP: { prefix: string; module: ModuleId }[] = [
   { prefix: "/settings/phase-readiness", module: "settings" },
   { prefix: "/settings", module: "settings" },
   { prefix: "/onboarding", module: "settings" },
+  { prefix: "/approvals", module: "home" },
+  { prefix: "/receive", module: "inward" },
+  { prefix: "/issue", module: "production" },
+  { prefix: "/transfer", module: "inventory" },
+  { prefix: "/stock", module: "inventory" },
+  { prefix: "/my-work", module: "production" },
+  { prefix: "/materials", module: "production" },
+  { prefix: "/rates", module: "production" },
+  { prefix: "/catalogue", module: "retail" },
+  { prefix: "/customers", module: "retail" },
+  { prefix: "/alterations", module: "retail" },
+  { prefix: "/purchases", module: "accounting" },
+  { prefix: "/payments", module: "accounting" },
+  { prefix: "/reports", module: "accounting" },
+  { prefix: "/requests", module: "orders" },
+  { prefix: "/supplier-products", module: "products" },
+  { prefix: "/flow", module: "home" },
   { prefix: "/add", module: "inward" },
   { prefix: "/products/new", module: "inward" },
   { prefix: "/products", module: "inventory" },
@@ -137,9 +154,9 @@ export const ALL_MODULES: ModuleId[] = [
 
 export const MODULE_METADATA: Record<ModuleId, ModuleMetadata> = {
   home: { id: "home", name: "Home / Needs Attention", route: "/", maturity: "pilot_ready", owner: "core-team", last_updated: "2026-06-01", known_risks: [], next_steps: ["Phase-specific dashboard cards"] },
-  inward: { id: "inward", name: "Inward & Purchase Entry", route: "/inward", maturity: "pilot_ready", owner: "warehouse-team", last_updated: "2026-06-01", known_risks: ["OCR is placeholder"], next_steps: ["Real invoice OCR integration"] },
+  inward: { id: "inward", name: "Inward & Purchase Entry", route: "/inward", maturity: "pilot_ready", owner: "warehouse-team", last_updated: "2026-06-01", known_risks: ["OCR requires a real uploaded image or data URL"], next_steps: ["Validate more real invoice samples"] },
   products: { id: "products", name: "Product Passport", route: "/inventory?tab=passport", maturity: "pilot_ready", owner: "design-team", last_updated: "2026-06-01", known_risks: [], next_steps: ["Barcode scanning"] },
-  inventory: { id: "inventory", name: "Inventory & Godown Movements", route: "/inventory", maturity: "pilot_ready", owner: "warehouse-team", last_updated: "2026-06-01", known_risks: ["Stock valuation method TBD with CA"], next_steps: ["Confirm valuation method"] },
+  inventory: { id: "inventory", name: "Inventory & Godown Movements", route: "/inventory", maturity: "pilot_ready", owner: "warehouse-team", last_updated: "2026-06-01", known_risks: ["Stock valuation method needs CA confirmation"], next_steps: ["Confirm valuation method"] },
   production: { id: "production", name: "Production work", route: "/production", maturity: "demo", owner: "production-team", last_updated: "2026-06-01", known_risks: ["Payment-ready without QC edge cases"], next_steps: ["Karigar rate workflows"] },
   retail: { id: "retail", name: "Sales", route: "/sales", maturity: "demo", owner: "sales-team", last_updated: "2026-06-01", known_risks: ["Discount approval flow incomplete"], next_steps: ["Partial set sale handling"] },
   orders: { id: "orders", name: "Supplier Orders", route: "/purchase?tab=purchases", maturity: "prototype", owner: "orders-team", last_updated: "2026-06-01", known_risks: ["Full ordering not pilot-ready"], next_steps: ["Keep supplier orders inside Purchase/Production context"] },
@@ -201,9 +218,9 @@ const PHASE5_CHECKLIST: ChecklistItem[] = [
 ];
 
 const PHASE1_MODULES: ModuleId[] = ["home", "inward", "products", "inventory", "legacy", "accounting", "settings", "orders"];
-const PHASE1_FEATURES: FeatureId[] = ["basic_gst_export", "reorder_placeholder", "settings_limited"];
+const PHASE1_FEATURES: FeatureId[] = ["basic_gst_export", "reorder_flow", "settings_limited"];
 const PHASE2_MODULES: ModuleId[] = [...PHASE1_MODULES.filter((m) => m !== "orders"), "production", "orders"];
-const PHASE2_FEATURES: FeatureId[] = [...PHASE1_FEATURES, "wip_dashboard", "khaka_design_records", "production_jobs", "qc_records", "jobwork_cost_entries", "reorder_placeholder"];
+const PHASE2_FEATURES: FeatureId[] = [...PHASE1_FEATURES, "wip_dashboard", "khaka_design_records", "production_jobs", "qc_records", "jobwork_cost_entries", "reorder_flow"];
 const PHASE3_MODULES: ModuleId[] = [...PHASE2_MODULES, "retail", "insights"];
 const PHASE3_FEATURES: FeatureId[] = [...PHASE2_FEATURES, "discount_approval", "partial_set_sale", "dead_stock_gallery", "customer_crm", "settings_limited"];
 const PHASE4_MODULES: ModuleId[] = [...PHASE3_MODULES, "messages"];
@@ -211,12 +228,12 @@ const PHASE4_FEATURES: FeatureId[] = [...PHASE3_FEATURES, "board_message_search"
 const PHASE5_MODULES: ModuleId[] = [...PHASE4_MODULES, "discover", "vocabulary", "exports"];
 const ALL_FEATURES: FeatureId[] = [
   "basic_gst_export", "advanced_gst_export", "ocr_automation", "ai_similarity", "customer_crm",
-  "full_procurement", "reorder_placeholder", "visual_insights", "supplier_intelligence",
+  "full_procurement", "reorder_flow", "visual_insights", "supplier_intelligence",
   "karigar_intelligence", "customer_preference_insights", "similar_product_search",
   "board_message_search", "external_party_boards", "discount_approval", "partial_set_sale",
   "dead_stock_gallery", "wip_dashboard", "khaka_design_records", "production_jobs", "qc_records",
   "jobwork_cost_entries", "settings_limited", "settings_full", "module_maturity_metadata",
-  "phase_preview", "experimental_modules", "mock_services",
+  "phase_preview", "experimental_modules", "local_services",
 ];
 
 export const PHASES: Record<PhaseId, PhaseConfig> = {
@@ -315,7 +332,7 @@ export const PHASES: Record<PhaseId, PhaseConfig> = {
     name: "Intelligence / AI Layer",
     description: "Full OS exposure including visual insights, supplier/karigar intelligence, and AI assist.",
     visibleModules: PHASE5_MODULES,
-    enabledFeatures: ALL_FEATURES.filter((f) => f !== "experimental_modules" && f !== "mock_services"),
+    enabledFeatures: ALL_FEATURES.filter((f) => f !== "experimental_modules" && f !== "local_services"),
     disabledFeatures: [],
     warningBanner: "Phase 5: Full Satvaseekr OS with intelligence layer enabled.",
     requiredWorkflows: [

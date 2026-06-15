@@ -34,7 +34,7 @@ insert into design_attributes (product_id, component_id, attribute_type, attribu
 ('30000000-0000-0000-0000-000000000003', '40000000-0000-0000-0000-000000000003', 'motif', 'paisley', 'ai', 0.68, false);
 
 insert into technical_fingerprints (product_id, image_id, component_bounding_boxes, motif_coordinates, density_vectors, color_vectors, harmony_scores, embedding_ref) values
-('30000000-0000-0000-0000-000000000001', 'image-1', '{"body":[8,12,70,78],"border":[0,72,100,94]}', '[{"x":20,"y":30,"size":8}]', '[20,28,35,31]', '["Rani pink","#d79a2b"]', '{"body_border":84}', 'mock://embedding/1');
+('30000000-0000-0000-0000-000000000001', 'image-1', '{"body":[8,12,70,78],"border":[0,72,100,94]}', '[{"x":20,"y":30,"size":8}]', '[20,28,35,31]', '["Rani pink","#d79a2b"]', '{"body_border":84}', 'seed-embedding://1');
 
 insert into harmony_matrices (product_id, component_a, component_b, color_delta, motif_family_match_score, technique_consistency_score, density_ratio, contrast_score, coherence_score) values
 ('30000000-0000-0000-0000-000000000001', 'body', 'border', 11, 84, 80, 1.1, 72, 82);

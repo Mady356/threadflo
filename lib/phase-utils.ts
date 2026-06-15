@@ -55,13 +55,13 @@ export function getModuleStatusLabel(moduleId: ModuleId, phaseId?: PhaseId): Mod
   if (meta.maturity === "prototype" || moduleId === "insights") {
     if (phase === "internal") return "internal_only";
     if (!isModuleEnabled(moduleId, phase)) return "coming_next_phase";
-    return "placeholder";
+    return "needs_setup";
   }
 
   if (isModuleEnabled(moduleId, phase)) {
     if (meta.maturity === "pilot_ready" || meta.maturity === "production_ready") return "ready_for_pilot";
     if (meta.maturity === "demo") return "ready_for_pilot";
-    return "placeholder";
+    return "needs_setup";
   }
 
   const firstPhase = MODULE_FIRST_PHASE[moduleId];

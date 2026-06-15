@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/os/StatusBadge";
 import { WorkspaceHeader } from "@/components/os/WorkspaceHeader";
 import { usePhase } from "@/lib/phase-context";
 import { useOSStore } from "@/lib/os-store";
+import { filterTabs } from "@/lib/role-access";
 
 const tabs = ["business", "entities", "locations", "users", "permissions", "categories", "supplier_rules", "price_rules", "barcode_rules", "gst", "legacy", "phase", "internal"] as const;
 type SettingsTab = typeof tabs[number];
@@ -33,11 +34,13 @@ export default function SettingsPage() {
   const s = useOSStore();
   const { isInternalMode } = usePhase();
   const [tab, setTab] = useState<SettingsTab>("business");
-  const visibleTabs = tabs.filter((x) => x !== "internal" || isInternalMode);
+  const roleTabs = filterTabs(s.activeUser.role, "settings", tabs) as SettingsTab[];
+  const visibleTabs = roleTabs.filter((x) => x !== "internal" || isInternalMode);
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get("tab") as SettingsTab | null;
-    if (value && tabs.includes(value)) setTab(value);
-  }, []);
+    if (value && visibleTabs.includes(value)) setTab(value);
+    else if (!visibleTabs.includes(tab)) setTab(visibleTabs[0] || "business");
+  }, [s.activeUser.role, isInternalMode]);
 
   return <div>
     <WorkspaceHeader title="Settings" purpose="Business setup, entities, roles, coding rules, GST lookup, legacy import, and pilot/demo mode." icon={Settings} metrics={[

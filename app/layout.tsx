@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
-import { AppStoreProvider } from "@/lib/store";
 import { OSStoreProvider } from "@/lib/os-store";
 import { PhaseProvider } from "@/lib/phase-context";
 
@@ -11,11 +10,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <PhaseProvider>
-          <AppStoreProvider>
-            <OSStoreProvider>
-              <AppShell>{children}</AppShell>
-            </OSStoreProvider>
-          </AppStoreProvider>
+          <OSStoreProvider>
+            <AppShell>{children}</AppShell>
+          </OSStoreProvider>
         </PhaseProvider>
       </body>
     </html>

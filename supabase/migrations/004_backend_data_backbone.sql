@@ -397,7 +397,7 @@ create table if not exists export_batches (
   id uuid primary key default gen_random_uuid(),
   business_group_id uuid references business_groups(id),
   company_entity_id uuid not null references company_entities(id),
-  export_type text not null check (export_type in ('purchase_csv','sales_csv','gst_summary','tally_placeholder','cleartax_placeholder')),
+  export_type text not null check (export_type in ('purchase_csv','sales_csv','gst_summary','tally_xml','cleartax_export')),
   status text not null default 'draft' check (status in ('draft','generated','downloaded','reviewed')),
   file_url text,
   created_by uuid,

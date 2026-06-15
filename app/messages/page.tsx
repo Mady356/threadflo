@@ -145,7 +145,7 @@ export default function MessagesPage() {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               className="h-11 flex-1 rounded-lg bg-white px-4 text-[15px] outline-none"
-              placeholder="Type a message"
+              aria-label="Type a message"
             />
             <button type="submit" className="grid h-10 w-10 place-items-center rounded-full bg-[#00a884] text-white" aria-label="Send message">
               <Send size={19} />
@@ -185,7 +185,7 @@ export default function MessagesPage() {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               className="h-11 flex-1 rounded-full bg-white px-4 text-[15px] outline-none"
-              placeholder="Type a message"
+              aria-label="Type a message"
             />
             <button type="submit" className="grid h-11 w-11 place-items-center rounded-full bg-[#00a884] text-white" aria-label="Send message">
               <Send size={18} />

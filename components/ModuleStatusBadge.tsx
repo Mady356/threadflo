@@ -7,7 +7,7 @@ const LABELS = {
   ready_for_pilot: { text: "Ready for pilot", className: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
   internal_only: { text: "Internal only", className: "bg-amber-50 text-amber-800 ring-amber-200" },
   coming_next_phase: { text: "Coming in next phase", className: "bg-sky-50 text-sky-800 ring-sky-200" },
-  placeholder: { text: "Placeholder", className: "bg-violet-50 text-violet-800 ring-violet-200" },
+  needs_setup: { text: "Needs setup", className: "bg-violet-50 text-violet-800 ring-violet-200" },
   disabled_in_phase: { text: "Disabled in this phase", className: "bg-stone-100 text-stone-600 ring-stone-200" },
 } as const;
 

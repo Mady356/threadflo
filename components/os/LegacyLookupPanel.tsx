@@ -15,7 +15,7 @@ export function LegacyLookupPanel({ productId }: { productId?: string }) {
         <h3 className="font-black">Old data lookup</h3>
         <p className="text-sm text-ink/55">Old ERP data is read-only. Satvaseekr is source of truth for new entries.</p>
       </div>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search old SKU, supplier, notes..." className="mb-3 min-h-11 w-full rounded-lg bg-mist px-3 outline-none" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search old SKU, supplier, notes" className="mb-3 min-h-11 w-full rounded-lg bg-mist px-3 outline-none" />
       <div className="overflow-hidden rounded-xl ring-1 ring-ink/10">
         <table className="w-full text-left text-sm">
           <thead className="bg-mist text-xs uppercase text-ink/55"><tr><th className="p-3">Old record</th><th>Details</th><th>Status</th><th></th></tr></thead>

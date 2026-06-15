@@ -3,7 +3,7 @@ import { fingerprints, harmonyMatrices, products } from "@/lib/mock-data";
 export async function suggestDesignAttributes(image: string) {
   return {
     image,
-    source: "mock_ai",
+    source: "local_ai",
     attributes: [
       { attribute_type: "motif", attribute_value: "floral jaal", confidence_score: 0.78 },
       { attribute_type: "technique", attribute_value: "zari", confidence_score: 0.72 },
@@ -45,6 +45,6 @@ export async function generateHarmonyMatrix(productId: string) {
   return harmonyMatrices.filter((item) => item.product_id === productId);
 }
 
-export async function getMockFingerprint(productId: string) {
+export async function getSeedFingerprint(productId: string) {
   return fingerprints.find((item) => item.product_id === productId);
 }

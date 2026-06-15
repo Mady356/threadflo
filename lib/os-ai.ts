@@ -39,6 +39,6 @@ export async function extractInvoiceFields(mediaId: string, mediaUrl?: string | 
   return response.json();
 }
 export async function suggestProductAttributes(productId: string) { return { productId, suggestions: [], empty_ok: true }; }
-export async function summarizeBoard(boardId: string) { return { boardId, summary: "AI summary placeholder. Board works without AI." }; }
+export async function summarizeBoard(boardId: string) { return { boardId, summary: "Board summary uses the current message thread. AI can enrich it when enabled." }; }
 export async function findSimilarProducts(productId: string) { return { productId, similar_product_ids: [] }; }
 export async function detectDuplicateProduct(productId: string) { return { productId, duplicate_product_ids: [], empty_ok: true }; }

@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:keepalive": "node scripts/dev-keepalive.mjs",
+    "dev:stop": "node scripts/dev-stop.mjs",
+    "dev:service": "node scripts/dev-launchagent.mjs",
     "build": "next build",
     "lint": "next lint",
     "seed": "tsx scripts/seed.ts",

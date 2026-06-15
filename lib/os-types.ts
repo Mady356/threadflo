@@ -1,5 +1,5 @@
 export type EntityType = "production" | "retail" | "supplier" | "customer" | "other";
-export type PartyType = "supplier" | "karigar" | "tailor" | "dyer" | "finisher" | "customer" | "other";
+export type PartyType = "supplier" | "manufacturer" | "karigar" | "tailor" | "dyer" | "finisher" | "customer" | "other";
 export type MediaPurpose = "invoice" | "inward_photo" | "product_photo" | "khaka" | "job_issue" | "job_receive" | "alteration" | "customer_fitting" | "catalog" | "reference" | "other";
 export type MovementType = "inward" | "transfer" | "inter_entity_sale" | "job_issue" | "job_receive" | "sale" | "return" | "alteration_send" | "alteration_receive" | "adjustment" | "write_off";
 export type JobStage = "design" | "dyer" | "karigar" | "tailor" | "finishing" | "qc";
@@ -8,7 +8,7 @@ export type InteractionType = "shown" | "liked" | "rejected" | "asked_similar" |
 
 export type CompanyEntity = { id: string; name: string; legal_name: string; entity_type: EntityType; gstin?: string | null; owner_user_id: string; parent_group_id?: string | null; created_at: string };
 export type BusinessGroup = { id: string; name: string; business_type: string; created_at: string };
-export type User = { id: string; name: string; phone: string; email: string; role: string; default_company_entity_id: string; created_at: string };
+export type User = { id: string; name: string; phone: string; email: string; role: string; default_company_entity_id: string; created_at: string; external_party_id?: string | null };
 export type EntityAccess = { id: string; user_id: string; company_entity_id: string; permissions: Record<string, boolean> };
 export type ExternalParty = { id: string; name: string; party_type: PartyType; phone?: string | null; gstin?: string | null; location?: string | null; notes: string; created_at: string };
 export type InventoryLocation = { id: string; company_entity_id: string; name: string; location_type: "godown" | "shop_floor" | "display" | "external_party" | "transit" | "other" };
@@ -45,3 +45,69 @@ export type AlterationRequest = { id: string; sale_id?: string | null; product_i
 export type SalesReturn = { id: string; sale_id: string; product_id: string; customer_id?: string | null; reason: string; condition: string; refund_amount: number; status: "draft" | "posted" | "cancelled"; source_media_id?: string | null; accounting_id?: string | null; created_at: string };
 export type PurchaseReturn = { id: string; purchase_entry_id: string; supplier_id: string; reason: string; status: string; total_amount: number; created_at: string; product_id?: string | null; purchase_line_id?: string | null; supplier_code?: string | null; internal_code?: string | null; quantity?: number | null; unit?: string | null; rate?: number | null; hsn_code?: string | null; gst_rate?: number | null; source_media_id?: string | null; accounting_id?: string | null };
 export type DebitCreditNote = { id: string; note_type: "debit" | "credit"; related_entity_type: string; related_entity_id: string; party_id: string; amount: number; reason: string; gst_fields: Record<string, unknown>; status: string; created_at: string; product_id?: string | null; purchase_entry_id?: string | null; purchase_return_id?: string | null; supplier_code?: string | null; internal_code?: string | null; quantity?: number | null; unit?: string | null; rate?: number | null; source_media_id?: string | null; accounting_id?: string | null };
+
+export type PersonRoleCategory = "owner" | "warehouse" | "production_partner" | "salesperson" | "accounts" | "supplier_manufacturer" | "viewer";
+export type PersonStatus = "active" | "invited" | "inactive" | "blocked";
+export type PersonDocumentType = "pan" | "aadhaar" | "gstin" | "contract" | "id_card" | "other";
+
+export type PersonProfile = {
+  id: string;
+  linked_user_id?: string | null;
+  linked_external_party_id?: string | null;
+  business_group_id: string;
+  name: string;
+  photo_url?: string | null;
+  phone?: string | null;
+  role_label: string;
+  role_category: PersonRoleCategory;
+  entity_id?: string | null;
+  access_level: string;
+  status: PersonStatus;
+  joined_or_added_date: string;
+  notes?: string | null;
+  payment_terms?: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PersonDocument = {
+  id: string;
+  person_profile_id: string;
+  document_type: PersonDocumentType;
+  document_number?: string | null;
+  media_id?: string | null;
+  verified: boolean;
+  created_at: string;
+};
+
+export type PersonCapability = {
+  id: string;
+  person_profile_id: string;
+  capability_type: string;
+  capability_name: string;
+  notes?: string | null;
+  created_at: string;
+};
+
+export type PersonAssignment = {
+  id: string;
+  person_profile_id: string;
+  linked_entity_type: string;
+  linked_entity_id: string;
+  assignment_type: string;
+  status: string;
+  start_date?: string | null;
+  due_date?: string | null;
+  completed_at?: string | null;
+  created_at: string;
+};
+
+export type PersonPerformanceSnapshot = {
+  id: string;
+  person_profile_id: string;
+  period_start: string;
+  period_end: string;
+  metrics: Record<string, number | string | boolean | null>;
+  created_at: string;
+};

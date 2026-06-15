@@ -64,9 +64,9 @@ insert into product_attributes (product_id, component_id, attribute_type, attrib
 on conflict do nothing;
 
 insert into media_assets (id, business_group_id, uploaded_by, media_type, storage_url, purpose, source, metadata) values
-('00000000-0000-4000-8000-000000000601', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000202', 'image', 'mock://invoice/rt-441', 'invoice', 'upload', '{"demo": true}'),
-('00000000-0000-4000-8000-000000000602', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000204', 'image', 'mock://product/blue-chanderi', 'product_photo', 'camera', '{"demo": true}'),
-('00000000-0000-4000-8000-000000000603', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000203', 'image', 'mock://khaka/pink-lehenga', 'khaka', 'camera', '{"demo": true}')
+('00000000-0000-4000-8000-000000000601', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000202', 'image', 'seed-evidence://invoice/rt-441', 'invoice', 'upload', '{"demo": true}'),
+('00000000-0000-4000-8000-000000000602', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000204', 'image', 'seed-evidence://product/blue-chanderi', 'product_photo', 'camera', '{"demo": true}'),
+('00000000-0000-4000-8000-000000000603', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000203', 'image', 'seed-evidence://khaka/pink-lehenga', 'khaka', 'camera', '{"demo": true}')
 on conflict (id) do nothing;
 
 insert into media_links (media_id, linked_entity_type, linked_entity_id, relationship_type, notes) values

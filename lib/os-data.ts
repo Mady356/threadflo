@@ -17,6 +17,15 @@ const c2 = productCodesFromId(SEED_PRODUCT_IDS.raniGhagra);
 const c3 = productCodesFromId(SEED_PRODUCT_IDS.ivoryLehenga);
 const c4 = productCodesFromId(SEED_PRODUCT_IDS.lotusBlouse);
 const c5 = productCodesFromId(SEED_PRODUCT_IDS.goldDupatta);
+const evidenceImage = (title: string, subtitle: string, fill: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="675" viewBox="0 0 900 675">
+  <rect width="900" height="675" fill="#FAFAF8"/>
+  <rect x="42" y="42" width="816" height="591" rx="34" fill="${fill}" opacity="0.16"/>
+  <rect x="96" y="96" width="708" height="483" rx="28" fill="#FFFFFF"/>
+  <text x="450" y="285" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="46" font-weight="700" fill="#1A1A2E">${title}</text>
+  <text x="450" y="346" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#8B9EC4">${subtitle}</text>
+  <path d="M280 430 C345 378 400 472 450 420 C512 357 579 466 628 420" fill="none" stroke="${fill}" stroke-width="18" stroke-linecap="round"/>
+</svg>`)}`
 export const businessGroup: T.BusinessGroup = { id: "grp-generic", name: "Ambala Fashion", business_type: "hybrid production + retail", created_at: now };
 export const companyEntities: T.CompanyEntity[] = [
   { id: "ent-advayam", name: "Main Workshop", legal_name: "Ambala Fashion Workshop", entity_type: "production", gstin: "07AADCA1111A1Z1", owner_user_id: "u-owner", parent_group_id: "grp-generic", created_at: now },
@@ -24,10 +33,18 @@ export const companyEntities: T.CompanyEntity[] = [
 ];
 export const users: T.User[] = [
   { id: "u-owner", name: "Asha", phone: "9000000000", email: "owner@satvaseekr.local", role: "owner", default_company_entity_id: "ent-palki", created_at: now },
+  { id: "u-admin", name: "Kabir", phone: "9000000005", email: "admin@satvaseekr.local", role: "admin", default_company_entity_id: "ent-palki", created_at: now },
   { id: "u-designer", name: "Aarav", phone: "9000000001", email: "design@satvaseekr.local", role: "designer", default_company_entity_id: "ent-advayam", created_at: now },
   { id: "u-warehouse", name: "Nisha", phone: "9000000002", email: "godown@satvaseekr.local", role: "warehouse", default_company_entity_id: "ent-advayam", created_at: now },
-  { id: "u-sales", name: "Ritika", phone: "9000000003", email: "sales@satvaseekr.local", role: "salesperson", default_company_entity_id: "ent-palki", created_at: now },
-  { id: "u-accounts", name: "Dev", phone: "9000000004", email: "accounts@satvaseekr.local", role: "accounts", default_company_entity_id: "ent-palki", created_at: now }
+  { id: "u-production", name: "Farah", phone: "9000000006", email: "production@satvaseekr.local", role: "production_manager", default_company_entity_id: "ent-advayam", created_at: now },
+  { id: "u-sales", name: "Anjali", phone: "9000000003", email: "sales@satvaseekr.local", role: "salesperson", default_company_entity_id: "ent-palki", created_at: now },
+  { id: "u-accounts", name: "Kavita", phone: "9000000004", email: "accounts@satvaseekr.local", role: "accounts", default_company_entity_id: "ent-palki", created_at: now },
+  { id: "u-karigar", name: "Ramesh", phone: "9810000002", email: "ramesh@satvaseekr.local", role: "karigar", default_company_entity_id: "ent-advayam", external_party_id: "party-karigar", created_at: now },
+  { id: "u-tailor", name: "Mehta", phone: "9810000003", email: "tailor@satvaseekr.local", role: "tailor", default_company_entity_id: "ent-advayam", external_party_id: "party-tailor", created_at: now },
+  { id: "u-dyer", name: "Mehta Dyeing", phone: "9810000004", email: "dyer@satvaseekr.local", role: "dyer", default_company_entity_id: "ent-advayam", external_party_id: "party-dyer", created_at: now },
+  { id: "u-supplier", name: "Rajesh", phone: "9810000001", email: "supplier@satvaseekr.local", role: "supplier", default_company_entity_id: "ent-advayam", external_party_id: "party-supplier", created_at: now },
+  { id: "u-manufacturer", name: "Sample Manufacturer", phone: "9810000008", email: "manufacturer@satvaseekr.local", role: "manufacturer", default_company_entity_id: "ent-advayam", external_party_id: "party-supplier", created_at: now },
+  { id: "u-viewer", name: "Meera", phone: "9000000007", email: "viewer@satvaseekr.local", role: "viewer", default_company_entity_id: "ent-palki", created_at: now }
 ];
 export const entityAccess: T.EntityAccess[] = companyEntities.flatMap((entity) => users.map((user) => ({ id: `access-${entity.id}-${user.id}`, user_id: user.id, company_entity_id: entity.id, permissions: user.role === "owner" ? { view: true, edit: true, approve: true } : { view: true, edit: user.default_company_entity_id === entity.id, approve: false } })));
 export const parties: T.ExternalParty[] = [
@@ -59,11 +76,11 @@ export const components: T.ProductComponent[] = [
   { id: "comp-3-blouse", product_id: SEED_PRODUCT_IDS.ivoryLehenga, component_type: "blouse", status: "qc", notes: "Neckline issue", created_at: now }
 ];
 export const media: T.ProductMedia[] = [
-  { id: "media-inv-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: "mock://invoice/rajesh-001", purpose: "invoice", uploaded_by: "u-warehouse", uploaded_at: now, notes: "Supplier invoice photo" },
-  { id: "media-prod-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: "mock://product/blue-saree", purpose: "product_photo", uploaded_by: "u-sales", uploaded_at: now, notes: "Finished product photo" },
-  { id: "media-khaka-2", product_id: SEED_PRODUCT_IDS.raniGhagra, media_type: "image", media_url: "mock://khaka/rani-set", purpose: "khaka", uploaded_by: "u-designer", uploaded_at: now, notes: "Khaka photo" },
-  { id: "media-job-3", product_id: SEED_PRODUCT_IDS.ivoryLehenga, media_type: "image", media_url: "mock://job/return-photo", purpose: "job_receive", uploaded_by: "u-warehouse", uploaded_at: now, notes: "Karigar return photo" },
-  { id: "media-fit-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: "mock://customer/fitting", purpose: "customer_fitting", uploaded_by: "u-sales", uploaded_at: now, notes: "Customer fitting photo" }
+  { id: "media-inv-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: evidenceImage("Invoice Evidence", "Rajesh Textiles RT-441", "#8B9EC4"), purpose: "invoice", uploaded_by: "u-warehouse", uploaded_at: now, notes: "Supplier invoice photo" },
+  { id: "media-prod-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: evidenceImage("Finished Product", "Blue Chanderi Saree", "#3D7A5A"), purpose: "product_photo", uploaded_by: "u-sales", uploaded_at: now, notes: "Finished product photo" },
+  { id: "media-khaka-2", product_id: SEED_PRODUCT_IDS.raniGhagra, media_type: "image", media_url: evidenceImage("Khaka Photo", "Rani Ghagra Set", "#E6C75A"), purpose: "khaka", uploaded_by: "u-designer", uploaded_at: now, notes: "Khaka photo" },
+  { id: "media-job-3", product_id: SEED_PRODUCT_IDS.ivoryLehenga, media_type: "image", media_url: evidenceImage("Job Receive", "Ivory Lehenga return", "#A84444"), purpose: "job_receive", uploaded_by: "u-warehouse", uploaded_at: now, notes: "Karigar return photo" },
+  { id: "media-fit-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: evidenceImage("Customer Fitting", "Blue Chanderi Saree", "#8B9EC4"), purpose: "customer_fitting", uploaded_by: "u-sales", uploaded_at: now, notes: "Customer fitting photo" }
 ];
 export const purchases: T.PurchaseEntry[] = [
   { id: "pur-1", company_entity_id: "ent-advayam", supplier_id: "party-supplier", invoice_number: "RT-441", invoice_date: "2026-06-05", gstin_supplier: "07AAACR1111A1Z5", gstin_buyer: "07AADCA1111A1Z1", hsn_summary: { "5407": 12 }, subtotal: 22000, tax_total: 2640, total: 24640, status: "pending_review", source_media_id: "media-inv-1", raw_ocr_payload: {}, created_by: "u-warehouse", created_at: now }
@@ -117,3 +134,170 @@ export const legacy: T.LegacyERPRecord[] = [
 ];
 export const rawEvents: T.RawDataEvent[] = [{ id: "raw-1", entity_type: "product", entity_id: SEED_PRODUCT_IDS.blueSaree, event_type: "seeded", actor_user_id: "u-owner", source: "seed", raw_payload: { product: SEED_PRODUCT_IDS.blueSaree }, normalized_payload: { status: "in_stock" }, notes: "Seed event", created_at: now }];
 export const activity: T.ActivityLog[] = [{ id: "act-1", entity_type: "product", entity_id: SEED_PRODUCT_IDS.blueSaree, action: "seeded", actor_user_id: "u-owner", summary: "Product lineage seeded from workshop to store", created_at: now }];
+
+const personAvatar = (name: string, fill: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <rect width="400" height="400" rx="96" fill="#FAFAF8"/>
+  <circle cx="200" cy="164" r="74" fill="${fill}" opacity="0.24"/>
+  <path d="M82 352c18-78 71-122 118-122s100 44 118 122" fill="${fill}" opacity="0.18"/>
+  <text x="200" y="220" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="88" font-weight="800" fill="#1A1A2E">${name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</text>
+</svg>`)}`
+
+const roleCategoryForRole = (role: string): T.PersonRoleCategory => {
+  if (["owner", "admin", "designer", "production_manager"].includes(role)) return "owner";
+  if (role === "warehouse") return "warehouse";
+  if (["karigar", "tailor", "dyer", "finisher"].includes(role)) return "production_partner";
+  if (role === "salesperson") return "salesperson";
+  if (role === "accounts") return "accounts";
+  if (["supplier", "manufacturer"].includes(role)) return "supplier_manufacturer";
+  return "viewer";
+};
+
+const roleCategoryForParty = (partyType: T.PartyType): T.PersonRoleCategory => {
+  if (["karigar", "tailor", "dyer", "finisher"].includes(partyType)) return "production_partner";
+  if (["supplier", "manufacturer"].includes(partyType)) return "supplier_manufacturer";
+  if (partyType === "customer") return "salesperson";
+  return "viewer";
+};
+
+const accessLevelForRole = (role: string) => {
+  if (["owner", "admin"].includes(role)) return "full";
+  if (role === "accounts") return "accounts";
+  if (role === "warehouse") return "operations";
+  if (["karigar", "tailor", "dyer", "finisher"].includes(role)) return "assigned_work_only";
+  if (role === "salesperson") return "sales_floor";
+  if (["supplier", "manufacturer"].includes(role)) return "supplier_portal";
+  return "read_only";
+};
+
+const partyUserIds = new Set(users.map((user) => user.external_party_id).filter(Boolean));
+
+export const personProfiles: T.PersonProfile[] = [
+  ...users.map((user, index) => {
+    const party = user.external_party_id ? parties.find((item) => item.id === user.external_party_id) : null;
+    const roleCategory = roleCategoryForRole(user.role);
+    return {
+      id: `person-${user.id}`,
+      linked_user_id: user.id,
+      linked_external_party_id: party?.id || null,
+      business_group_id: businessGroup.id,
+      name: user.name,
+      photo_url: personAvatar(user.name, ["#8B9EC4", "#3D7A5A", "#E6C75A", "#A84444"][index % 4]),
+      phone: user.phone || party?.phone || null,
+      role_label: user.role,
+      role_category: roleCategory,
+      entity_id: user.default_company_entity_id,
+      access_level: accessLevelForRole(user.role),
+      status: "active" as const,
+      joined_or_added_date: now.slice(0, 10),
+      notes: party?.notes || `${user.name} uses the ${user.role.replaceAll("_", " ")} workspace.`,
+      payment_terms: roleCategory === "production_partner" ? "Weekly settlement after job receive and QC." : roleCategory === "supplier_manufacturer" ? "As per purchase invoice and agreed credit days." : null,
+      metadata: { source: "seed_user", external_party_type: party?.party_type || null },
+      created_at: now,
+      updated_at: now,
+    };
+  }),
+  ...parties.filter((party) => !partyUserIds.has(party.id)).map((party, index) => ({
+    id: `person-${party.id}`,
+    linked_user_id: null,
+    linked_external_party_id: party.id,
+    business_group_id: businessGroup.id,
+    name: party.name,
+    photo_url: personAvatar(party.name, ["#3D7A5A", "#8B9EC4", "#E6C75A", "#A84444"][index % 4]),
+    phone: party.phone || null,
+    role_label: party.party_type === "customer" ? "customer" : `${party.party_type} contact`,
+    role_category: roleCategoryForParty(party.party_type),
+    entity_id: null,
+    access_level: party.party_type === "customer" ? "relationship_record" : "external_profile",
+    status: "active" as const,
+    joined_or_added_date: party.created_at.slice(0, 10),
+    notes: party.notes,
+    payment_terms: ["karigar", "tailor", "dyer", "finisher"].includes(party.party_type) ? "Settlement after receive and owner approval." : null,
+    metadata: { source: "seed_external_party", party_type: party.party_type },
+    created_at: now,
+    updated_at: now,
+  })),
+];
+
+const personIdForUser = (userId: string) => personProfiles.find((profile) => profile.linked_user_id === userId)?.id || `person-${userId}`;
+const personIdForParty = (partyId: string) => personProfiles.find((profile) => profile.linked_external_party_id === partyId)?.id || `person-${partyId}`;
+
+export const personDocuments: T.PersonDocument[] = [
+  { id: "pdoc-owner-id", person_profile_id: personIdForUser("u-owner"), document_type: "id_card", document_number: "OWNER-001", media_id: null, verified: true, created_at: now },
+  { id: "pdoc-warehouse-id", person_profile_id: personIdForUser("u-warehouse"), document_type: "id_card", document_number: "OPS-002", media_id: null, verified: true, created_at: now },
+  { id: "pdoc-sales-id", person_profile_id: personIdForUser("u-sales"), document_type: "id_card", document_number: "SALE-003", media_id: null, verified: true, created_at: now },
+  { id: "pdoc-karigar-pan", person_profile_id: personIdForParty("party-karigar"), document_type: "pan", document_number: "ABCDE1234F", media_id: null, verified: false, created_at: now },
+  { id: "pdoc-supplier-gstin", person_profile_id: personIdForParty("party-supplier"), document_type: "gstin", document_number: "07AAACR1111A1Z5", media_id: null, verified: true, created_at: now },
+  { id: "pdoc-tailor-contract", person_profile_id: personIdForParty("party-tailor"), document_type: "contract", document_number: "TAILOR-RET-26", media_id: null, verified: false, created_at: now },
+];
+
+export const personCapabilities: T.PersonCapability[] = [
+  { id: "pcap-karigar-zardozi", person_profile_id: personIdForParty("party-karigar"), capability_type: "work_type", capability_name: "Zardozi", notes: "Best for medium-heavy lehenga work.", created_at: now },
+  { id: "pcap-karigar-mukesh", person_profile_id: personIdForParty("party-karigar"), capability_type: "work_type", capability_name: "Mukesh", notes: "Owner review recommended for dense work.", created_at: now },
+  { id: "pcap-tailor-blouse", person_profile_id: personIdForParty("party-tailor"), capability_type: "garment", capability_name: "Blouse fitting", notes: "Handles alterations and neckline corrections.", created_at: now },
+  { id: "pcap-dyer-color", person_profile_id: personIdForParty("party-dyer"), capability_type: "process", capability_name: "Color matching", notes: "Send clear reference photo.", created_at: now },
+  { id: "pcap-supplier-chanderi", person_profile_id: personIdForParty("party-supplier"), capability_type: "supply", capability_name: "Chanderi fabric", notes: "Repeatable blue chanderi supply.", created_at: now },
+  { id: "pcap-sales-wedding", person_profile_id: personIdForUser("u-sales"), capability_type: "customer", capability_name: "Wedding styling", notes: "Strong with occasion-based selling.", created_at: now },
+  { id: "pcap-warehouse-coding", person_profile_id: personIdForUser("u-warehouse"), capability_type: "operations", capability_name: "Barcode and inward", notes: "Primary stock receive owner.", created_at: now },
+];
+
+export const personAssignments: T.PersonAssignment[] = [
+  ...jobs.map((job) => ({
+    id: `passignment-${job.id}`,
+    person_profile_id: personIdForParty(job.assigned_party_id),
+    linked_entity_type: "production_job",
+    linked_entity_id: job.id,
+    assignment_type: job.stage,
+    status: job.status,
+    start_date: job.created_at.slice(0, 10),
+    due_date: job.due_date || null,
+    completed_at: job.completed_at || null,
+    created_at: job.created_at,
+  })),
+  ...purchases.map((purchase) => ({
+    id: `passignment-${purchase.id}`,
+    person_profile_id: personIdForParty(purchase.supplier_id),
+    linked_entity_type: "purchase_entry",
+    linked_entity_id: purchase.id,
+    assignment_type: "supplier_purchase",
+    status: purchase.status,
+    start_date: purchase.created_at.slice(0, 10),
+    due_date: null,
+    completed_at: purchase.status === "confirmed" ? purchase.created_at : null,
+    created_at: purchase.created_at,
+  })),
+  ...saleEntries.map((sale) => ({
+    id: `passignment-${sale.id}`,
+    person_profile_id: personIdForUser(sale.salesperson_id),
+    linked_entity_type: "sale_entry",
+    linked_entity_id: sale.id,
+    assignment_type: "sale",
+    status: sale.status,
+    start_date: sale.sale_date,
+    due_date: null,
+    completed_at: sale.status === "confirmed" ? sale.created_at : null,
+    created_at: sale.created_at,
+  })),
+  ...movements.map((movement) => ({
+    id: `passignment-${movement.id}`,
+    person_profile_id: personIdForUser(movement.authorized_by || "u-warehouse"),
+    linked_entity_type: "inventory_movement",
+    linked_entity_id: movement.id,
+    assignment_type: movement.movement_type,
+    status: "completed",
+    start_date: movement.created_at.slice(0, 10),
+    due_date: null,
+    completed_at: movement.created_at,
+    created_at: movement.created_at,
+  })),
+];
+
+export const personPerformanceSnapshots: T.PersonPerformanceSnapshot[] = [
+  { id: "psnap-owner", person_profile_id: personIdForUser("u-owner"), period_start: "2026-06-01", period_end: "2026-06-30", metrics: { approvals_pending: 5, flow_bottlenecks: 2, value_at_risk: 64000 }, created_at: now },
+  { id: "psnap-warehouse", person_profile_id: personIdForUser("u-warehouse"), period_start: "2026-06-01", period_end: "2026-06-30", metrics: { inward_entries_processed: 1, job_issues_created: 1, job_receipts_handled: 1, transfers_completed: 2, pending_mismatches: 0 }, created_at: now },
+  { id: "psnap-karigar", person_profile_id: personIdForParty("party-karigar"), period_start: "2026-06-01", period_end: "2026-06-30", metrics: { current_jobs: 1, completed_jobs: 3, average_turnaround_days: 6, quoted_vs_agreed_difference: 300, quality_issues: 0, outstanding_payment: 3900 }, created_at: now },
+  { id: "psnap-tailor", person_profile_id: personIdForParty("party-tailor"), period_start: "2026-06-01", period_end: "2026-06-30", metrics: { current_jobs: 1, completed_jobs: 2, average_turnaround_days: 4, quoted_vs_agreed_difference: 50, quality_issues: 1, outstanding_payment: 850 }, created_at: now },
+  { id: "psnap-sales", person_profile_id: personIdForUser("u-sales"), period_start: "2026-06-01", period_end: "2026-06-30", metrics: { sales_value: 18900, products_shown: 3, products_sold: 1, conversion_rate: 33, discount_requests: 1, returns: 0 }, created_at: now },
+  { id: "psnap-accounts", person_profile_id: personIdForUser("u-accounts"), period_start: "2026-06-01", period_end: "2026-06-30", metrics: { transactions_reviewed: 3, exports_generated: 0, gst_warnings_resolved: 1, pending_accounting_issues: 5 }, created_at: now },
+  { id: "psnap-supplier", person_profile_id: personIdForParty("party-supplier"), period_start: "2026-06-01", period_end: "2026-06-30", metrics: { purchase_orders: 1, supplied_products: 2, invoice_value: 24640, returns: 0, outstanding_amount: 24640, average_lead_time_days: 7 }, created_at: now },
+];
