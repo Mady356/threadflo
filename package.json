@@ -13,6 +13,7 @@
     "seed:generic-store": "tsx scripts/seed-generic-store.ts",
     "seed:palki-demo": "tsx scripts/seed-palki-demo.ts",
     "backend:smoke": "tsx scripts/backend-smoke.ts",
+    "ocr:smoke": "tsx scripts/ocr-smoke.ts",
     "seed:phase1": "tsx scripts/seed-phase.ts phase1",
     "seed:phase2": "tsx scripts/seed-phase.ts phase2",
     "seed:phase3": "tsx scripts/seed-phase.ts phase3",

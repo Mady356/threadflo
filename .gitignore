@@ -6,3 +6,4 @@ npm-debug.log*
 .playwright-mcp/
 satvaseekr-*.png
 .satvaseekr-dev.log
+.satvaseekr/

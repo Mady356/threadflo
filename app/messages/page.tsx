@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Camera, CheckCheck, MoreVertical, Paperclip, Phone, Search, Send, Smile, Video } from "lucide-react";
+import { Camera, CheckCheck, MoreVertical, Phone, Search, Send, Video } from "lucide-react";
 import { formatHumanLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 
@@ -135,12 +135,6 @@ export default function MessagesPage() {
           </div>
 
           <form onSubmit={sendMessage} className="flex min-h-[62px] items-center gap-3 bg-[#f0f2f5] px-4 py-2">
-            <button type="button" className="grid h-10 w-10 place-items-center text-[#54656f]" aria-label="Emoji">
-              <Smile size={24} />
-            </button>
-            <button type="button" className="grid h-10 w-10 place-items-center text-[#54656f]" aria-label="Attach">
-              <Paperclip size={23} />
-            </button>
             <input
               value={draft}
               onChange={(event) => setDraft(event.target.value)}

@@ -2,12 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Settings } from "lucide-react";
 import { ContextThread } from "@/components/os/ContextThread";
 import { EcosystemCard } from "@/components/os/EcosystemCard";
 import { SoftCard } from "@/components/os/SoftCard";
 import { StatusBadge } from "@/components/os/StatusBadge";
-import { WorkspaceHeader } from "@/components/os/WorkspaceHeader";
 import { usePhase } from "@/lib/phase-context";
 import { useOSStore } from "@/lib/os-store";
 import { filterTabs } from "@/lib/role-access";
@@ -43,15 +41,10 @@ export default function SettingsPage() {
   }, [s.activeUser.role, isInternalMode]);
 
   return <div>
-    <WorkspaceHeader title="Settings" purpose="Business setup, entities, roles, coding rules, GST lookup, legacy import, and pilot/demo mode." icon={Settings} metrics={[
-      { label: "Entities", value: s.companyEntities.length, tone: "active" },
-      { label: "Locations", value: s.locations.length, tone: "success" },
-      { label: "Team", value: s.users.length, tone: "active" },
-      { label: "Profiles", value: s.parties.length, tone: "warning" }
-    ]}/>
+    <h1 className="mb-4 font-display text-4xl text-ink">Settings</h1>
     <div className="mb-4 flex flex-wrap gap-2">{visibleTabs.map((x) => <button key={x} onClick={() => setTab(x)} className={(tab === x ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-ink/10") + " min-h-10 rounded-full px-4 text-sm font-black"}>{tabLabels[x]}</button>)}</div>
 
-    {tab === "business" && <SoftCard><div className="flex items-center justify-between gap-3"><div><h3 className="text-2xl font-black text-ink">{s.businessGroup.name}</h3><p className="text-sm text-ink/55">Business setup and onboarding.</p></div><Link href="/onboarding" className="rounded-full bg-ink px-4 py-2 text-sm font-black text-white">Open setup</Link></div></SoftCard>}
+    {tab === "business" && <SoftCard><div><h3 className="text-2xl font-black text-ink">{s.businessGroup.name}</h3><p className="text-sm text-ink/55">Business setup is configured for this workspace.</p></div></SoftCard>}
     {tab === "entities" && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{s.companyEntities.map((e) => <div key={e.id} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={e.entity_type} /><p className="mt-3 font-black">{e.name}</p><p className="text-sm text-ink/55">{e.legal_name} · {e.gstin || "GSTIN optional"}</p></div>)}</section>}
     {tab === "locations" && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">{s.locations.map((l) => <div key={l.id} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={l.location_type} /><p className="mt-3 font-black">{l.name}</p><p className="text-sm text-ink/55">{s.companyEntities.find((e) => e.id === l.company_entity_id)?.name}</p></div>)}</section>}
     {tab === "users" && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">{s.users.map((u) => <div key={u.id} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={u.role} /><p className="mt-3 font-black">{u.name}</p><p className="text-sm text-ink/55">{u.phone} · {u.email}</p></div>)}</section>}

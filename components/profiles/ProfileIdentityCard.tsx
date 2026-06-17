@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Download, Printer, Share2, Shuffle } from "lucide-react";
+import { Printer } from "lucide-react";
 import { formatHumanLabel } from "@/lib/os-format";
 
 const palette = [
@@ -85,26 +85,11 @@ export function ProfileIdentityCard({
         </div>
       </article>
 
-      {!compact && (
+      {!compact && printHref && (
         <div className="mt-3 flex items-center justify-center gap-1">
-          <button type="button" className="grid h-9 w-9 place-items-center rounded-xl text-white/35 transition hover:bg-white/5 hover:text-white/60" aria-label="Share">
-            <Share2 size={16} />
-          </button>
-          {printHref ? (
-            <Link href={printHref} className="grid h-9 w-9 place-items-center rounded-xl text-white/35 transition hover:bg-white/5 hover:text-white/60" aria-label="Print ID">
-              <Printer size={16} />
-            </Link>
-          ) : (
-            <button type="button" className="grid h-9 w-9 place-items-center rounded-xl text-white/35 transition hover:bg-white/5 hover:text-white/60" aria-label="Print">
-              <Printer size={16} />
-            </button>
-          )}
-          <button type="button" className="grid h-9 w-9 place-items-center rounded-xl text-white/35 transition hover:bg-white/5 hover:text-white/60" aria-label="Download">
-            <Download size={16} />
-          </button>
-          <button type="button" className="grid h-9 w-9 place-items-center rounded-xl text-white/35 transition hover:bg-white/5 hover:text-white/60" aria-label="Shuffle card style">
-            <Shuffle size={16} />
-          </button>
+          <Link href={printHref} className="grid h-9 w-9 place-items-center rounded-xl text-white/35 transition hover:bg-white/5 hover:text-white/60" aria-label="Print ID">
+            <Printer size={16} />
+          </Link>
         </div>
       )}
     </div>

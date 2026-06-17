@@ -1,3 +1,5 @@
-"use client";
-import { ProductionWorkspace } from "@/components/master/ProductionWorkspace";
-export default function ProductionAnalysisPage() { return <ProductionWorkspace initialTab="analysis" />; }
+import { redirect } from "next/navigation";
+
+export default function ProductionAnalysisPage() {
+  redirect("/production");
+}

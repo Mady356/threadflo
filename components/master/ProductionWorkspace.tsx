@@ -2,17 +2,16 @@
 
 import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRightLeft, Factory, FileText, PackageCheck, Plus, Upload } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, Factory, FileText, PackageCheck, Plus, Upload } from "lucide-react";
 import { EmptyState } from "@/components/os/EmptyState";
 import { IndustrySheet, SheetBlock, SheetField, SheetTabs, sheetInputClass, sheetSelectClass } from "@/components/os/IndustrySheet";
 import { QuickActionButton } from "@/components/os/QuickActionButton";
 import { StatusBadge } from "@/components/os/StatusBadge";
-import { WorkspaceHeader } from "@/components/os/WorkspaceHeader";
 import { formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 import { filterTabs } from "@/lib/role-access";
 
-const tabs = ["issue", "receive", "transfer", "finished", "wip", "analysis"] as const;
+const tabs = ["issue", "wip", "receive", "finished", "transfer", "qc", "analysis"] as const;
 type ProductionTab = typeof tabs[number];
 type IssueLineDraft = { itemCode: string; quantity: number; unit: string; rate: number };
 type MediaDraft = { media_url: string; media_type: "image" | "video" | "voice" | "pdf" | "document"; file_name?: string | null; notes?: string | null };
@@ -39,6 +38,7 @@ const productionRoutes: Record<ProductionTab, string> = {
   transfer: "/production/godown-transfer",
   finished: "/production/finished-goods-tagging",
   wip: "/production/wip",
+  qc: "/production/qc-correction",
   analysis: "/production/analysis",
 };
 
@@ -66,6 +66,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
     inventoryAccount: "Jobber Stock / WIP",
     openingEntry: false,
     stage: "karigar" as const,
+    expectedNextStage: "embroidered_fabric" as const,
     expectedReturnDate: "",
     instructions: "Embroidery as per khaka. Return with signed slip and product photo.",
     designIntent: "Use medium weight work. Keep border clean for owner review.",
@@ -77,6 +78,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
   const [issueLines, setIssueLines] = useState<IssueLineDraft[]>([{ itemCode: firstProduct?.id || "", quantity: 1, unit: "pcs", rate: 0 }]);
   const [issueMedia, setIssueMedia] = useState<MediaDraft[]>([]);
   const [savedIssue, setSavedIssue] = useState<Awaited<ReturnType<typeof s.createJobIssueEntry>> | null>(null);
+  const [issueStatus, setIssueStatus] = useState("");
   const [receiveForm, setReceiveForm] = useState({
     series: "Main",
     receivePrefix: "SWR",
@@ -103,6 +105,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
   const [receiveSlipMedia, setReceiveSlipMedia] = useState<MediaDraft | null>(null);
   const [receiveProductMedia, setReceiveProductMedia] = useState<MediaDraft | null>(null);
   const [savedReceive, setSavedReceive] = useState<Awaited<ReturnType<typeof s.createJobReceiveEntry>> | null>(null);
+  const [receiveStatus, setReceiveStatus] = useState("");
   const [transferForm, setTransferForm] = useState({
     series: "Main",
     transferPrefix: "GWT",
@@ -119,6 +122,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
     gstMode: "GST",
   });
   const [savedTransfer, setSavedTransfer] = useState<Awaited<ReturnType<typeof s.createGodownTransferEntry>> | null>(null);
+  const [transferStatus, setTransferStatus] = useState("");
   const firstWip = s.products.find((p) => ["wip_received", "in_production", "qc_pending"].includes(p.status)) || firstProduct;
   const [finishedForm, setFinishedForm] = useState({
     sourceProductId: firstWip?.id || "",
@@ -135,6 +139,10 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
   });
   const [finishedPhoto, setFinishedPhoto] = useState<MediaDraft | null>(null);
   const [savedFinished, setSavedFinished] = useState<Awaited<ReturnType<typeof s.createFinishedGoodsTagging>> | null>(null);
+  const [qcJobId, setQcJobId] = useState(openJobs[0]?.id || "");
+  const [savedQcId, setSavedQcId] = useState<string | null>(null);
+  const [finishedStatus, setFinishedStatus] = useState("");
+  const [qcStatus, setQcStatus] = useState("");
 
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get("tab") as ProductionTab | null;
@@ -144,8 +152,40 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
   }, [s.activeUser.role, initialTab]);
 
   useEffect(() => {
+    if (initialTab !== "issue") return;
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("product");
+    const versionId = params.get("version");
+    const product = productId ? s.products.find((item) => item.id === productId) : null;
+    const version = versionId ? s.productVersions.find((item) => item.id === versionId) : product ? s.getCurrentProductVersion(product.id) : null;
+    if (product) setIssueLines([{ itemCode: product.id, quantity: version?.available_quantity || version?.quantity || 1, unit: version?.unit || "pcs", rate: s.inventoryUnits.find((unit) => unit.product_id === product.id)?.cost_price || 0 }]);
+    if (version) setIssueForm((current) => ({ ...current, expectedNextStage: current.expectedNextStage, godownId: version.location || current.godownId }));
+  }, [initialTab, s.productVersions, s.products, s.inventoryUnits]);
+
+  useEffect(() => {
+    if (initialTab !== "transfer") return;
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("product");
+    const product = productId ? s.products.find((item) => item.id === productId) : null;
+    if (product) setTransferForm((current) => ({ ...current, itemCode: product.id, fromLocationId: product.current_location_id || current.fromLocationId }));
+  }, [initialTab, s.products]);
+
+  useEffect(() => {
+    if (initialTab !== "receive") return;
+    const params = new URLSearchParams(window.location.search);
+    const slipId = params.get("slip");
+    if (slipId && s.jobIssueSlips.some((slip) => slip.id === slipId || slip.slip_number === slipId)) {
+      setReceiveForm((current) => ({ ...current, issueSlipId: slipId }));
+    }
+  }, [initialTab, s.jobIssueSlips]);
+
+  useEffect(() => {
     if (!receiveForm.issueSlipId && s.jobIssueSlips[0]) setReceiveForm((current) => ({ ...current, issueSlipId: s.jobIssueSlips[0].id }));
   }, [receiveForm.issueSlipId, s.jobIssueSlips]);
+
+  useEffect(() => {
+    if (!qcJobId && openJobs[0]) setQcJobId(openJobs[0].id);
+  }, [qcJobId, openJobs]);
 
   const changeTab = (next: ProductionTab) => {
     setTab(next);
@@ -180,31 +220,85 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
   };
 
   const postIssue = () => {
-    const result = s.createJobIssueEntry({ party_id: issueForm.partyId, stage: issueForm.stage, expected_return_date: issueForm.expectedReturnDate || null, instructions: issueForm.instructions, design_intent: issueForm.designIntent, lines: issueLines.map((line) => ({ item_code: line.itemCode, quantity: line.quantity, unit: line.unit, rate: line.rate })), media: issueMedia });
+    const firstProduct = productForCode(issueLines[0]?.itemCode || "");
+    if (!firstProduct) {
+      setIssueStatus("Select an existing stored item/version before creating an issue slip.");
+      return;
+    }
+    if (!issueForm.partyId || !issueForm.stage || !issueForm.expectedReturnDate || !issueForm.expectedNextStage || !issueForm.instructions.trim()) {
+      setIssueStatus("Party, stage, expected return, next stage, and instructions are required.");
+      return;
+    }
+    if (issueLines.some((line) => !productForCode(line.itemCode) || !Number.isFinite(line.quantity) || line.quantity <= 0 || !line.unit.trim())) {
+      setIssueStatus("Every issue row needs an existing item, quantity, and unit.");
+      return;
+    }
+    const sourceVersion = firstProduct ? s.getCurrentProductVersion(firstProduct.id) : null;
+    const result = s.createJobIssueEntry({ party_id: issueForm.partyId, stage: issueForm.stage, source_version_id: sourceVersion?.id || null, expected_next_stage: issueForm.expectedNextStage, work_type: issueForm.stage, expected_return_date: issueForm.expectedReturnDate || null, instructions: issueForm.instructions, design_intent: issueForm.designIntent, lines: issueLines.map((line) => ({ item_code: line.itemCode, quantity: line.quantity, unit: line.unit, rate: line.rate })), media: issueMedia });
     setSavedIssue(result);
-    if (result) setReceiveForm((current) => ({ ...current, issueSlipId: result.slipId }));
+    if (result) {
+      setIssueStatus(`Issue slip created: ${result.slipNumber}.`);
+      setReceiveForm((current) => ({ ...current, issueSlipId: result.slipId }));
+    } else {
+      setIssueStatus("Could not create issue slip. Check item codes and try again.");
+    }
   };
   const postReceive = () => {
+    if (!receiveForm.issueSlipId || !selectedIssueSlip) {
+      setReceiveStatus("Select an existing issue slip before receiving.");
+      return;
+    }
+    if (!Number.isFinite(receiveForm.quantityReceived) || receiveForm.quantityReceived <= 0 || !receiveForm.qualityStatus || !Number.isFinite(receiveForm.quotedRate)) {
+      setReceiveStatus("Quantity received, QC status, and quoted rate are required.");
+      return;
+    }
     const result = s.createJobReceiveEntry({ issue_slip_id: receiveForm.issueSlipId, output_title: receiveForm.outputTitle, output_category: receiveForm.outputCategory, received_location_id: receiveForm.receivedLocationId, quantity_received: receiveForm.quantityReceived, quantity_rejected: receiveForm.quantityRejected, karigar_quoted_rate: receiveForm.quotedRate, owner_agreed_rate: receiveForm.agreedRate, rate_cut_reason: receiveForm.rateCutReason, quality_status: receiveForm.qualityStatus, notes: receiveForm.notes, returned_slip_media: receiveSlipMedia, returned_product_media: receiveProductMedia });
     setSavedReceive(result);
+    setReceiveStatus(result ? `Receive posted: ${result.receiveId}.` : "Could not post receive. Check issue slip and returned quantity.");
   };
-  const postTransfer = () => setSavedTransfer(s.createGodownTransferEntry({ item_code: transferForm.itemCode, from_location_id: transferForm.fromLocationId || null, to_location_id: transferForm.toLocationId, quantity: transferForm.quantity, reason: transferForm.reason }));
-  const postFinished = () => setSavedFinished(s.createFinishedGoodsTagging({ source_product_id: finishedForm.sourceProductId, finished_title: finishedForm.finishedTitle, category: finishedForm.category, location_id: finishedForm.locationId, fabric_cost: finishedForm.fabricCost, karigar_cost: finishedForm.karigarCost, dyeing_cost: finishedForm.dyeingCost, finishing_cost: finishedForm.finishingCost, overhead_cost: finishedForm.overheadCost, final_rate: finishedForm.finalRate, notes: finishedForm.notes, photo: finishedPhoto }));
+  const postTransfer = () => {
+    if (!productForCode(transferForm.itemCode) || !transferForm.toLocationId || !Number.isFinite(transferForm.quantity) || transferForm.quantity <= 0 || !transferForm.reason.trim()) {
+      setTransferStatus("Product, destination, quantity, and reason are required.");
+      return;
+    }
+    const result = s.createGodownTransferEntry({ item_code: transferForm.itemCode, from_location_id: transferForm.fromLocationId || null, to_location_id: transferForm.toLocationId, quantity: transferForm.quantity, reason: transferForm.reason });
+    setSavedTransfer(result);
+    setTransferStatus(result ? `Transfer saved: ${result.movementId}.` : "Could not save transfer.");
+  };
+  const postFinished = () => {
+    if (!finishedForm.sourceProductId || !finishedForm.finishedTitle.trim() || !finishedForm.locationId || !Number.isFinite(finishedForm.finalRate) || finishedForm.finalRate <= 0) {
+      setFinishedStatus("Source item, finished name, location, and selling price are required.");
+      return;
+    }
+    const result = s.createFinishedGoodsTagging({ source_product_id: finishedForm.sourceProductId, finished_title: finishedForm.finishedTitle, category: finishedForm.category, location_id: finishedForm.locationId, fabric_cost: finishedForm.fabricCost, karigar_cost: finishedForm.karigarCost, dyeing_cost: finishedForm.dyeingCost, finishing_cost: finishedForm.finishingCost, overhead_cost: finishedForm.overheadCost, final_rate: finishedForm.finalRate, notes: finishedForm.notes, photo: finishedPhoto });
+    setSavedFinished(result);
+    setFinishedStatus(result ? `Finished good tagged: ${result.internalCode}.` : "Could not tag finished good.");
+  };
+  const postCorrection = () => {
+    const job = s.jobs.find((item) => item.id === qcJobId) || openJobs[0];
+    const product = job ? s.products.find((item) => item.id === job.product_id) : s.products[0];
+    if (!product) {
+      setQcStatus("Select a product/job before creating correction.");
+      return;
+    }
+    const record = s.logQC(product.id, job?.id);
+    if (record) {
+      setSavedQcId(record.id);
+      setQcStatus(`Correction saved: ${record.id}.`);
+    }
+  };
   const finishedTotalCost = finishedForm.fabricCost + finishedForm.karigarCost + finishedForm.dyeingCost + finishedForm.finishingCost + finishedForm.overheadCost;
+  const tabTitle = tab === "issue" ? "Job Issue" : tab === "receive" ? "Job Receive" : tab === "transfer" ? "Godown Transfer" : tab === "finished" ? "Finished Goods Tagging" : tab === "wip" ? "WIP" : tab === "qc" ? "QC / Correction" : "Analysis";
 
   return (
-    <div>
-      <WorkspaceHeader title="Production" purpose="Making, moving, issuing, receiving, and costing work-in-progress." icon={Factory} metrics={[
-        { label: "WIP", value: openJobs.length, tone: "active" },
-        { label: "Issue Slips", value: s.jobIssueSlips.length, tone: "warning" },
-        { label: "Receives", value: s.jobReceiveRecords.length, tone: "success" },
-        { label: "QC Pending", value: s.jobs.filter((j) => j.status === "returned" && !j.quality_status).length, tone: "danger" },
-        { label: "Cost Pending", value: s.jobs.filter((j) => j.quoted_rate && !j.agreed_rate).length, tone: "warning" },
-      ]} />
-      <div className="mb-4 flex flex-wrap gap-2">{visibleTabs.map((x) => <button key={x} onClick={() => changeTab(x)} className={(tab === x ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-ink/10") + " min-h-10 rounded-full px-4 text-sm font-black"}>{x === "issue" ? "Job Issue" : x === "receive" ? "Job Receive" : x === "transfer" ? "Godown Transfer" : x === "finished" ? "Finished Goods Tagging" : x === "wip" ? "WIP" : "Analysis"}</button>)}</div>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-4xl text-ink">{tabTitle}</h1>
+        <Link href="/production" className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Production</Link>
+      </div>
 
       {tab === "issue" && <section className="grid gap-4 xl:grid-cols-[1fr_360px]">
-        <IndustrySheet title="Jobber Issue" actions={<QuickActionButton icon={Upload} onClick={() => issueFileRef.current?.click()}>Intent proof</QuickActionButton>}>
+        <IndustrySheet title="Job Issue" actions={<QuickActionButton icon={Upload} onClick={() => issueFileRef.current?.click()}>Photo</QuickActionButton>}>
           <input ref={issueFileRef} type="file" multiple accept="image/*,video/*,audio/*,.pdf" className="hidden" onChange={handleIssueFiles} />
           <SheetBlock>
             <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-6">
@@ -215,6 +309,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
               <SheetField label="Godown"><select value={issueForm.godownId} onChange={(e) => setIssueForm({ ...issueForm, godownId: e.target.value })} className={sheetSelectClass}>{s.locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></SheetField>
               <SheetField label="Inventory A/c"><input value={issueForm.inventoryAccount} onChange={(e) => setIssueForm({ ...issueForm, inventoryAccount: e.target.value })} className={sheetInputClass} /></SheetField>
               <SheetField label="Stage"><select value={issueForm.stage} onChange={(e) => setIssueForm({ ...issueForm, stage: e.target.value as typeof issueForm.stage })} className={sheetSelectClass}>{["karigar", "tailor", "dyer", "finishing", "qc"].map((x) => <option key={x} value={x}>{formatStatusLabel(x)}</option>)}</select></SheetField>
+              <SheetField label="Next Stage"><select value={issueForm.expectedNextStage} onChange={(e) => setIssueForm({ ...issueForm, expectedNextStage: e.target.value as typeof issueForm.expectedNextStage })} className={sheetSelectClass}>{["dyed_fabric", "embroidered_fabric", "stitched_garment", "finished_good", "correction"].map((x) => <option key={x} value={x}>{formatStatusLabel(x)}</option>)}</select></SheetField>
               <SheetField label="Expected Return"><input type="date" value={issueForm.expectedReturnDate} onChange={(e) => setIssueForm({ ...issueForm, expectedReturnDate: e.target.value })} className={sheetInputClass} /></SheetField>
               <SheetField label="Opening Entry"><select value={issueForm.openingEntry ? "yes" : "no"} onChange={(e) => setIssueForm({ ...issueForm, openingEntry: e.target.value === "yes" })} className={sheetSelectClass}><option value="no">No stock effect</option><option value="yes">Opening entry</option></select></SheetField>
               <SheetField label="Evidence"><input readOnly value={`${issueMedia.length} file(s)`} className={`${sheetInputClass} bg-mist`} /></SheetField>
@@ -232,7 +327,8 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
             </div>
           </SheetBlock>
           <div className="mt-3"><SheetTabs tabs={productionBillingTabs} /></div>
-          {savedIssue && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/print/job-issue/${savedIssue.slipId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print issue slip</Link><Link href="/messages" className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Open board</Link></div>}
+          {issueStatus && <p className="mt-3 rounded-2xl bg-mist p-3 text-sm font-black text-ink/60">{issueStatus}</p>}
+          {savedIssue && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/print/job-issue/${savedIssue.slipId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print issue slip</Link></div>}
         </IndustrySheet>
         <aside className="space-y-3 rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><h3 className="font-black">Issue slips</h3>{s.jobIssueSlips.length ? s.jobIssueSlips.map((slip) => <div key={slip.id} className="rounded-xl bg-mist p-3 text-sm"><p className="font-black">{slip.slip_number}</p><p className="text-ink/55">{s.parties.find((p) => p.id === slip.issued_to_party_id)?.name} · {slip.lines?.length || 1} item(s)</p><Link href={`/print/job-issue/${slip.id}`} className="mt-2 inline-block font-black text-ink">Print</Link></div>) : <EmptyState title="No issue slips" body="Post the sheet to create the first slip." />}</aside>
       </section>}
@@ -266,7 +362,8 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
             <div className="rounded-xl bg-ink p-3 text-white"><p className="text-xs font-black uppercase text-white/55">Net Amt</p><p className="font-black">Rs {receiveForm.agreedRate.toLocaleString("en-IN")}</p></div>
           </div>
           <div className="mt-3 flex flex-wrap gap-2"><QuickActionButton icon={PackageCheck} tone="success" onClick={postReceive}>Post receive record</QuickActionButton>{receiveSlipMedia && <span className="rounded-md bg-mist px-3 py-2 text-sm font-black">Slip proof attached</span>}{receiveProductMedia && <span className="rounded-md bg-mist px-3 py-2 text-sm font-black">Goods proof attached</span>}</div>
-          {savedReceive && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/print/job-receive/${savedReceive.receiveId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print receive record</Link><Link href={`/print/barcode-labels/${savedReceive.outputProductId}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print WIP barcode</Link><Link href="/messages" className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Open board</Link></div>}
+          {receiveStatus && <p className="mt-3 rounded-2xl bg-mist p-3 text-sm font-black text-ink/60">{receiveStatus}</p>}
+          {savedReceive && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/print/job-receive/${savedReceive.receiveId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print receive record</Link><Link href={`/print/barcode-labels/${savedReceive.outputProductId}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print WIP barcode</Link></div>}
         </IndustrySheet>
         <aside className="space-y-3 rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><h3 className="font-black">Receive records</h3>{s.jobReceiveRecords.map((r) => <div key={r.id} className="rounded-xl bg-mist p-3 text-sm"><p className="font-black">{r.output_internal_code || r.id}</p><p className="text-ink/55">Quoted Rs {r.karigar_quoted_rate} · Agreed Rs {r.owner_agreed_rate} · Difference Rs {r.rate_difference}</p><Link href={`/print/job-receive/${r.id}`} className="mt-2 inline-block font-black text-ink">Print</Link></div>)}</aside>
       </section>}
@@ -296,7 +393,8 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
               <SheetField label="Total Qty"><input readOnly value={`${transferForm.quantity} PCS`} className={`${sheetInputClass} bg-mist`} /></SheetField>
             </div>
           </SheetBlock>
-          <div className="mt-3 flex flex-wrap gap-2"><QuickActionButton icon={ArrowRightLeft} tone="success" onClick={postTransfer}>Post transfer</QuickActionButton>{savedTransfer && <><Link href={`/print/godown-transfer/${savedTransfer.movementId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print transfer</Link><Link href="/messages" className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Open board</Link></>}</div>
+          <div className="mt-3 flex flex-wrap gap-2"><QuickActionButton icon={ArrowRightLeft} tone="success" onClick={postTransfer}>Post transfer</QuickActionButton>{savedTransfer && <Link href={`/print/godown-transfer/${savedTransfer.movementId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print transfer</Link>}</div>
+          {transferStatus && <p className="mt-3 rounded-2xl bg-mist p-3 text-sm font-black text-ink/60">{transferStatus}</p>}
         </IndustrySheet>
         <aside className="space-y-3 rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><h3 className="font-black">Transfers</h3>{s.movements.filter((m) => ["transfer","inter_entity_sale"].includes(m.movement_type)).map((m) => <div key={m.id} className="rounded-xl bg-mist p-3 text-sm"><StatusBadge value={m.movement_type} /><p className="mt-2 font-black">{s.products.find((p) => p.id === m.product_id)?.title}</p><p className="text-ink/55">{s.locations.find((l) => l.id === m.from_location_id)?.name || "Source"} to {s.locations.find((l) => l.id === m.to_location_id)?.name || "Destination"}</p><Link href={`/print/godown-transfer/${m.id}`} className="mt-2 inline-block font-black text-ink">Print</Link></div>)}</aside>
       </section>}
@@ -315,6 +413,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
           <div className="mt-4 grid gap-3 md:grid-cols-4"><label className="text-xs font-black uppercase text-ink/45">Total cost<input readOnly value={`Rs ${finishedTotalCost.toLocaleString("en-IN")}`} className="mt-1 w-full rounded-md border border-ink/10 bg-mist px-3 py-2 text-sm font-black" /></label><label className="text-xs font-black uppercase text-ink/45">Final rate<input type="number" value={finishedForm.finalRate} onChange={(e) => setFinishedForm({ ...finishedForm, finalRate: Number(e.target.value) })} className="mt-1 w-full rounded-md border border-ink/10 px-3 py-2 text-sm font-bold" /></label><label className="text-xs font-black uppercase text-ink/45">Markup<input readOnly value={`Rs ${(finishedForm.finalRate - finishedTotalCost).toLocaleString("en-IN")}`} className="mt-1 w-full rounded-md border border-ink/10 bg-mist px-3 py-2 text-sm font-black" /></label><label className="text-xs font-black uppercase text-ink/45">Photo<input readOnly value={finishedPhoto?.file_name || "Not attached"} className="mt-1 w-full rounded-md border border-ink/10 bg-mist px-3 py-2 text-sm font-black" /></label></div>
           <label className="mt-4 block text-xs font-black uppercase text-ink/45">Owner pricing notes<textarea value={finishedForm.notes} onChange={(e) => setFinishedForm({ ...finishedForm, notes: e.target.value })} className="mt-1 min-h-20 w-full rounded-md border border-ink/10 px-3 py-2 text-sm font-bold" /></label>
           <div className="mt-3 flex flex-wrap gap-2"><QuickActionButton icon={PackageCheck} tone="success" onClick={postFinished}>Create stock entry</QuickActionButton>{savedFinished && <><Link href={`/print/barcode-labels/${savedFinished.productId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print barcode</Link><Link href={`/products/${savedFinished.productId}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Open product</Link></>}</div>
+          {finishedStatus && <p className="mt-3 rounded-2xl bg-mist p-3 text-sm font-black text-ink/60">{finishedStatus}</p>}
           {savedFinished && <div className="mt-4 rounded-2xl bg-mist p-3 text-sm"><p className="font-black">{savedFinished.internalCode}</p><p className="text-ink/60">Barcode {savedFinished.barcode} · stock unit {savedFinished.stockUnitId} · accounting {savedFinished.accountingId}</p></div>}
         </div>
         <aside className="space-y-3 rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><h3 className="font-black">Tagged finished goods</h3>{s.finishedGoodsTags.length ? s.finishedGoodsTags.map((tag) => { const product = s.products.find((p) => p.id === tag.finished_product_id); return <div key={tag.id} className="rounded-xl bg-mist p-3 text-sm"><p className="font-black">{product?.title || tag.finished_product_id}</p><p className="text-ink/55">Cost Rs {tag.total_cost.toLocaleString("en-IN")} · Rate Rs {tag.final_rate.toLocaleString("en-IN")}</p><Link href={`/print/barcode-labels/${tag.finished_product_id}`} className="mt-2 inline-block font-black text-ink">Print barcode</Link></div>; }) : <EmptyState title="No tagged goods" body="Create a stock entry to assign the final barcode." />}</aside>
@@ -322,8 +421,23 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
       {tab === "wip" && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{openJobs.map((job) => {
         const product = s.products.find((item) => item.id === job.product_id);
         const party = s.parties.find((item) => item.id === job.assigned_party_id);
-        return <Link key={job.id} href={`/products/${job.product_id}`} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><div className="flex items-start justify-between gap-3"><div><p className="font-black">{product?.title || "WIP item"}</p><p className="mt-1 text-sm text-ink/55">{party?.name || "Party"} · Due {job.due_date || "not set"}</p></div><StatusBadge value={job.status} /></div><div className="mt-3 flex flex-wrap gap-2"><StatusBadge value={job.stage} /><StatusBadge value={`${Math.max(0, Math.floor((Date.now() - new Date(job.created_at).getTime()) / 86400000))} days`} /></div></Link>;
+        const slip = s.jobIssueSlips.find((item) => item.job_id === job.id);
+        return <article key={job.id} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><div className="flex items-start justify-between gap-3"><div><p className="font-black">{product?.title || "WIP item"}</p><p className="mt-1 text-sm text-ink/55">{party?.name || "Party"} · Due {job.due_date || "not set"}</p></div><StatusBadge value={job.status} /></div><div className="mt-3 flex flex-wrap gap-2"><StatusBadge value={job.stage} /><StatusBadge value={`${Math.max(0, Math.floor((Date.now() - new Date(job.created_at).getTime()) / 86400000))} days`} /></div><div className="mt-4 flex flex-wrap gap-2"><Link href={`/products/${job.product_id}`} className="rounded-md bg-mist px-3 py-2 text-sm font-black text-ink">Open</Link>{slip && <Link href={`/production/job-receive?slip=${slip.id}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Receive</Link>}</div></article>;
       })}{!openJobs.length && <EmptyState title="No WIP" body="Production work is clear." />}</section>}
+      {tab === "qc" && <section className="grid gap-4 xl:grid-cols-[1fr_360px]">
+        <div className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5">
+          <div className="grid gap-3 md:grid-cols-2">
+            <label className="text-xs font-black uppercase text-ink/45">Product / Job<select value={qcJobId} onChange={(event) => setQcJobId(event.target.value)} className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink">{openJobs.map((job) => <option key={job.id} value={job.id}>{s.products.find((product) => product.id === job.product_id)?.title || job.id} · {formatStatusLabel(job.stage)}</option>)}</select></label>
+            <label className="text-xs font-black uppercase text-ink/45">Issue type<select className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink">{["Stitching issue", "Embroidery issue", "Dye issue", "Damage", "Missing component", "Wrong measurement", "Other"].map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label className="text-xs font-black uppercase text-ink/45">Responsible person<select className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink">{s.parties.filter((party) => ["karigar", "tailor", "dyer", "finisher"].includes(party.party_type)).map((party) => <option key={party.id}>{party.name}</option>)}</select></label>
+            <label className="text-xs font-black uppercase text-ink/45">Priority<select className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink"><option>Needs review</option><option>Urgent</option><option>Normal</option></select></label>
+          </div>
+          <label className="mt-3 block text-xs font-black uppercase text-ink/45">Correction needed<textarea className="mt-1 min-h-24 w-full rounded-md border border-ink/10 px-3 py-2 text-sm font-bold" defaultValue="Check returned work and create correction issue if needed." /></label>
+          <div className="mt-3 flex flex-wrap gap-2"><QuickActionButton icon={AlertTriangle} tone="warning" onClick={postCorrection}>Create correction</QuickActionButton><Link href="/production/job-issue" className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Create Job Issue</Link></div>
+          {qcStatus && <p className="mt-3 rounded-2xl bg-mist p-3 text-sm font-black text-ink/60">{qcStatus}</p>}
+        </div>
+        <aside className="space-y-3 rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><h3 className="font-black">Open issues</h3>{s.qcRecords.filter((record) => record.resolution_status === "open").map((record) => <div key={record.id} className="rounded-xl bg-mist p-3 text-sm"><p className="font-black">{record.issue_type}</p><p className="text-ink/55">{s.products.find((product) => product.id === record.product_id)?.title} · {formatStatusLabel(record.severity)}</p></div>)}</aside>
+      </section>}
       {tab === "analysis" && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">{["Cost per unit", "Cost by stage", "Karigar quoted vs agreed", "Karigar turnaround time", "Gross margin by product", "Karigar x product map", "Designer x product map", "Fabric x product map"].map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="font-black">{x}</p><p className="mt-2 text-sm text-ink/55">Built from job issue, receive, QC, WIP, and cost events.</p></div>)}</section>}
     </div>
   );

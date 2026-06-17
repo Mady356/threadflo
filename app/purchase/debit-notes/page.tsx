@@ -1,3 +1,5 @@
-"use client";
-import { PurchaseWorkspace } from "@/components/master/PurchaseWorkspace";
-export default function PurchaseDebitNotesPage() { return <PurchaseWorkspace initialTab="debit" />; }
+import { redirect } from "next/navigation";
+
+export default function PurchaseDebitNotesPage() {
+  redirect("/purchase");
+}

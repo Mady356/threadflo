@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
-import { Barcode, Camera, FileText, FileUp, Plus, Printer, ReceiptText, RotateCcw, Save, Search, Trash2 } from "lucide-react";
+import { Barcode, Camera, FileText, FileUp, Plus, RotateCcw, Save, Search, Send, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/os/EmptyState";
 import { EvidenceMediaCard } from "@/components/os/EvidenceMediaCard";
 import { IndustrySheet, SheetBlock, SheetField, SheetTabs, sheetInputClass, sheetSelectClass } from "@/components/os/IndustrySheet";
 import { QuickActionButton } from "@/components/os/QuickActionButton";
 import { StatusBadge } from "@/components/os/StatusBadge";
-import { WorkspaceHeader } from "@/components/os/WorkspaceHeader";
 import { formatHumanLabel } from "@/lib/os-format";
-import { extractInvoiceFields } from "@/lib/os-ai";
+import { extractInvoiceFields, extractProductPhotoFields, getOCRStatus, type InvoiceOCRResult, type OCRStatusResult } from "@/lib/os-ai";
 import { useOSStore } from "@/lib/os-store";
 import { createProductId, productCodesFromId } from "@/lib/product-ids";
 import { filterTabs } from "@/lib/role-access";
@@ -26,6 +25,8 @@ const operationalPartyTypes = ["supplier", "manufacturer", "karigar", "tailor", 
 const billingTermTabs = ["Billing Terms [Ctrl+1]", "Adj Details [Ctrl+2]", "LR / Courier [Ctrl+3]", "Other Details [Ctrl+4]", "Attachment [Ctrl+5]"];
 const isPurchaseParty = (partyType: string) => purchasePartyTypes.includes(partyType as (typeof purchasePartyTypes)[number]);
 const isOperationalParty = (partyType: string) => operationalPartyTypes.includes(partyType as (typeof operationalPartyTypes)[number]);
+const MAX_OCR_BYTES = 10 * 1024 * 1024;
+const OCR_INVOICE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 
 const fileToDataUrl = (file: File) => new Promise<string>((resolve, reject) => {
   const reader = new FileReader();
@@ -57,15 +58,6 @@ const draftLine = (locationId: string, index = 1): PurchaseDraftLine => ({
   locationId,
 });
 
-const purchaseRoutes: Record<PurchaseTab, string> = {
-  inventory_master: "/purchase/inventory-master",
-  purchases: "/purchase/purchases",
-  returns: "/purchase/purchase-returns",
-  debit: "/purchase/debit-notes",
-  credit: "/purchase/credit-notes",
-  analysis: "/purchase/analysis",
-};
-
 export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initialTab?: PurchaseTab }) {
   const s = useOSStore();
   const invoiceInputRef = useRef<HTMLInputElement>(null);
@@ -78,7 +70,6 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
   const firstPurchaseParty = purchaseParties[0] || s.parties[0];
   const [tab, setTab] = useState<PurchaseTab>(initialTab);
   const [inventorySearch, setInventorySearch] = useState("");
-  const [codeCategory, setCodeCategory] = useState("saree");
   const [purchaseForm, setPurchaseForm] = useState({
     series: "Main",
     billPrefix: "PIN",
@@ -103,6 +94,9 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
   const [purchaseAttachments, setPurchaseAttachments] = useState<PurchaseAttachmentDraft[]>([]);
   const [entryLines, setEntryLines] = useState<PurchaseDraftLine[]>(() => [draftLine(s.locations[0]?.id || "", 1), draftLine(s.locations[0]?.id || "", 2)]);
   const [purchaseStatus, setPurchaseStatus] = useState("");
+  const [ocrStatus, setOcrStatus] = useState<OCRStatusResult | null>(null);
+  const [invoiceOcrResult, setInvoiceOcrResult] = useState<InvoiceOCRResult | null>(null);
+  const [invoiceOcrLoading, setInvoiceOcrLoading] = useState(false);
   const [savingPurchase, setSavingPurchase] = useState(false);
   const [savedPurchase, setSavedPurchase] = useState<Awaited<ReturnType<typeof s.createPurchaseEntryFromInvoice>> | null>(null);
   const [returnForm, setReturnForm] = useState({
@@ -178,8 +172,7 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
   const [savedReturn, setSavedReturn] = useState<Awaited<ReturnType<typeof s.createPurchaseReturnEntry>> | null>(null);
   const [savedDebit, setSavedDebit] = useState<Awaited<ReturnType<typeof s.createDebitNoteEntry>> | null>(null);
   const visibleTabs = filterTabs(s.activeUser.role, "purchase", tabs) as PurchaseTab[];
-  const pending = s.purchases.filter((p) => p.status === "pending_review");
-  const nextProductId = createProductId(s.products, s.activeEntityId, codeCategory, codeCategory);
+  const nextProductId = createProductId(s.products, s.activeEntityId, photoProductForm.category, photoProductForm.category);
   const nextCodes = productCodesFromId(nextProductId);
   const inventoryRows = useMemo(() => {
     const query = inventorySearch.trim().toLowerCase();
@@ -210,10 +203,19 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
     else if (initialTab && visibleTabs.includes(initialTab)) setTab(initialTab);
     else if (!visibleTabs.includes(tab)) setTab(visibleTabs[0] || "inventory_master");
   }, [s.activeUser.role, initialTab]);
-  const changeTab = (next: PurchaseTab) => {
-    setTab(next);
-    window.history.pushState(null, "", purchaseRoutes[next]);
-  };
+  useEffect(() => {
+    let alive = true;
+    getOCRStatus(s.businessGroup.id)
+      .then((status) => {
+        if (alive) setOcrStatus(status);
+      })
+      .catch(() => {
+        if (alive) setOcrStatus({ configured: false, provider: "none", message: "OCR status unavailable." });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [s.businessGroup.id]);
   const updatePurchaseForm = (key: keyof typeof purchaseForm, value: string) => setPurchaseForm((current) => {
     if (key === "supplierId") {
       const supplier = s.parties.find((party) => party.id === value);
@@ -242,44 +244,108 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
   const purchaseSubtotal = Math.round(entryLines.reduce((sum, line) => sum + lineTaxable(line), 0) * 100) / 100;
   const purchaseTax = Math.round(entryLines.reduce((sum, line) => sum + lineTax(line), 0) * 100) / 100;
   const purchaseTotal = Math.round((purchaseSubtotal + purchaseTax) * 100) / 100;
+  const isAdminForOcr = ["owner", "admin"].includes(s.activeUser.role);
+  const latestInvoiceAttachment = purchaseAttachments.filter((attachment) => attachment.purpose === "invoice").at(-1) || null;
+
+  const applyProductPhotoOCRSuggestions = (result: InvoiceOCRResult) => {
+    const attrs = result.product_attributes || {};
+    setPhotoProductForm((current) => ({
+      ...current,
+      title: String(attrs.item_type || attrs.category || attrs.suggested_title || current.title),
+      printName: String(attrs.suggested_title || attrs.item_type || current.printName),
+      category: String(attrs.category || current.category),
+      material: String(attrs.fabric || current.material),
+      styleWork: String(attrs.work_type || current.styleWork),
+      color: String(attrs.color || current.color),
+      embroidery: String(attrs.motif || current.embroidery),
+      occasion: String(attrs.occasion || current.occasion),
+      description: String(attrs.suggested_notes || attrs.visible_text || current.description),
+      notes: [current.notes, result.notes].filter(Boolean).join("\n"),
+    }));
+  };
+
+  const applyInvoiceOCRSuggestions = (result: InvoiceOCRResult) => {
+    setPurchaseForm((current) => ({
+      ...current,
+      invoiceNumber: result.invoice_number || current.invoiceNumber,
+      invoiceDate: result.invoice_date || current.invoiceDate,
+      supplierGstin: result.gstin_supplier || current.supplierGstin,
+      buyerGstin: result.gstin_buyer || current.buyerGstin,
+      notes: result.notes || current.notes,
+    }));
+    if (result.line_items?.length) {
+      setEntryLines(result.line_items.map((item, index) => {
+        const row = item as Record<string, unknown>;
+        return {
+          ...draftLine(s.locations[0]?.id || "", index + 1),
+          supplierCode: String(row.supplier_code || row.item_code || ""),
+          description: String(row.raw_description || row.description || ""),
+          quantity: String(row.quantity || "1"),
+          unit: String(row.unit || "pcs"),
+          rate: String(row.rate || "0"),
+          hsnCode: String(row.hsn_code || ""),
+          gstRate: String(row.gst_rate || "12"),
+        };
+      }));
+    }
+  };
+
+  const runInvoiceOCR = async (attachment: PurchaseAttachmentDraft) => {
+    setInvoiceOcrLoading(true);
+    setPurchaseStatus("Reading invoice. Review suggestions before posting.");
+    try {
+      const result = await extractInvoiceFields(`draft-${Date.now()}`, attachment.dataUrl, attachment.name, {
+        businessGroupId: s.businessGroup.id,
+        actorUserId: s.activeUser.id,
+        fileName: attachment.name,
+        mimeType: attachment.file.type,
+        fileSize: attachment.file.size,
+        file: attachment.file,
+      });
+      setInvoiceOcrResult(result);
+      if (result.status === "extracted") {
+        applyInvoiceOCRSuggestions(result);
+        setPurchaseStatus("OCR suggestions filled. Review and edit before posting.");
+      } else if (result.status === "not_configured") {
+        setPurchaseStatus(isAdminForOcr ? "OCR not configured. Manual purchase entry remains ready." : "Invoice attached. Review manually.");
+      } else {
+        setPurchaseStatus(result.error || "OCR could not read this invoice. Manual purchase entry remains ready.");
+      }
+    } catch (error) {
+      setInvoiceOcrResult({
+        media_id: `draft-${Date.now()}`,
+        status: "failed",
+        confidence: 0,
+        review_required: true,
+        error: error instanceof Error ? error.message : "OCR failed.",
+      });
+      setPurchaseStatus(error instanceof Error ? error.message : "OCR could not read this invoice.");
+    } finally {
+      setInvoiceOcrLoading(false);
+    }
+  };
 
   const handlePurchaseAttachment = async (event: ChangeEvent<HTMLInputElement>, purpose: MediaPurpose) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+    if (purpose === "invoice" && (!OCR_INVOICE_TYPES.has(file.type || "") || file.size > MAX_OCR_BYTES)) {
+      setPurchaseStatus(file.size > MAX_OCR_BYTES ? "Invoice file is too large for OCR. Maximum size is 10 MB." : "Invoice OCR accepts JPG, PNG, WEBP, or PDF files.");
+      return;
+    }
     setPurchaseStatus("Reading attachment...");
     const dataUrl = await fileToDataUrl(file);
     const mediaType = mediaTypeFor(file);
-    setPurchaseAttachments((items) => [...items, { file, dataUrl, name: file.name, mediaType, purpose }]);
-    if (purpose === "invoice" && mediaType === "image") {
-      setPurchaseStatus("Autofilling invoice where possible...");
-      const result = await extractInvoiceFields(`draft-${Date.now()}`, dataUrl, file.name);
-      setPurchaseForm((current) => ({
-        ...current,
-        invoiceNumber: result.invoice_number || current.invoiceNumber,
-        invoiceDate: result.invoice_date || current.invoiceDate,
-        supplierGstin: result.gstin_supplier || current.supplierGstin,
-        buyerGstin: result.gstin_buyer || current.buyerGstin,
-        notes: result.notes || current.notes,
-      }));
-      if (result.line_items?.length) {
-        setEntryLines(result.line_items.map((item, index) => {
-          const row = item as Record<string, unknown>;
-          return {
-            ...draftLine(s.locations[0]?.id || "", index + 1),
-            supplierCode: String(row.supplier_code || row.item_code || ""),
-            description: String(row.raw_description || row.description || ""),
-            quantity: String(row.quantity || "1"),
-            unit: String(row.unit || "pcs"),
-            rate: String(row.rate || "0"),
-            hsnCode: String(row.hsn_code || ""),
-            gstRate: String(row.gst_rate || "12"),
-          };
-        }));
+    const attachment = { file, dataUrl, name: file.name, mediaType, purpose };
+    setPurchaseAttachments((items) => [...items, attachment]);
+    if (purpose === "invoice") {
+      if (ocrStatus?.configured) {
+        await runInvoiceOCR(attachment);
+      } else {
+        setPurchaseStatus(isAdminForOcr ? "Invoice attached. OCR not configured on the server." : "Invoice attached. Review manually.");
       }
-      setPurchaseStatus(result.status === "extracted" ? "OCR suggestions filled. Review before posting." : "OCR did not extract fields. Manual purchase entry remains ready.");
     } else {
-      setPurchaseStatus(`${purpose === "invoice" ? "Invoice" : "E-way bill"} attached.`);
+      setPurchaseStatus("E-way bill attached.");
     }
   };
 
@@ -289,26 +355,71 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
     if (!file) return;
     setProductPhotoStatus("Reading product photo...");
     const dataUrl = await fileToDataUrl(file);
-    setProductPhoto({ file, dataUrl, name: file.name, mediaType: mediaTypeFor(file), purpose: "product_photo" });
+    const attachment = { file, dataUrl, name: file.name, mediaType: mediaTypeFor(file), purpose: "product_photo" as const };
+    setProductPhoto(attachment);
     setSavedPhotoProduct(null);
     setPhotoProductForm((current) => ({
       ...current,
       title: current.title === "New product" ? file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ") : current.title,
     }));
-    setProductPhotoStatus("Photo ready. Confirm item details below.");
+    if (ocrStatus?.configured) {
+      try {
+        const result = await extractProductPhotoFields(`photo-${Date.now()}`, dataUrl, file.name, {
+          businessGroupId: s.businessGroup.id,
+          actorUserId: s.activeUser.id,
+          fileName: file.name,
+          mimeType: file.type,
+          fileSize: file.size,
+          file,
+        });
+        if (result.status === "extracted") {
+          applyProductPhotoOCRSuggestions(result);
+          setProductPhotoStatus("Photo read. Review suggestions before saving.");
+        } else if (result.status === "not_configured") {
+          setProductPhotoStatus("Photo ready. OCR not configured — confirm item details manually.");
+        } else {
+          setProductPhotoStatus(result.error || "Photo attached. Confirm item details manually.");
+        }
+      } catch {
+        setProductPhotoStatus("Photo ready. Confirm item details below.");
+      }
+    } else {
+      setProductPhotoStatus("Photo ready. Confirm item details below.");
+    }
   };
 
   const saveProductPhotoEntry = async () => {
-    if (!productPhoto) {
-      productPhotoInputRef.current?.click();
+    const quantity = Number(photoProductForm.quantity);
+    if (!photoProductForm.title.trim()) {
+      setProductPhotoStatus("Add item name before saving.");
+      return;
+    }
+    if (!photoProductForm.category.trim()) {
+      setProductPhotoStatus("Choose category before saving.");
+      return;
+    }
+    if (!photoProductForm.unit.trim()) {
+      setProductPhotoStatus("Add unit before saving.");
+      return;
+    }
+    if (!photoProductForm.locationId) {
+      setProductPhotoStatus("Choose location before saving.");
+      return;
+    }
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      setProductPhotoStatus("Quantity must be greater than zero.");
       return;
     }
     setProductPhotoStatus("Saving inventory master record...");
-    let storedMediaUrl = productPhoto.dataUrl;
-    const formData = new FormData();
-    formData.append("file", productPhoto.file);
-    const response = await fetch("/api/uploads", { method: "POST", body: formData });
-    if (response.ok) {
+    let storedMediaUrl: string | null = productPhoto?.dataUrl || null;
+    if (productPhoto) {
+      const formData = new FormData();
+      formData.append("file", productPhoto.file);
+      const response = await fetch("/api/uploads", { method: "POST", body: formData });
+      if (!response.ok) {
+        setProductPhotoStatus("Photo upload failed. Try again or save without photo.");
+        return;
+      }
       const savedUpload = await response.json() as { url?: string };
       storedMediaUrl = savedUpload.url || productPhoto.dataUrl;
     }
@@ -341,29 +452,58 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
       `Sale Rate C: ${photoProductForm.saleRateC || "needs review"}`,
       `Retail Rate: ${photoProductForm.retailRate || "needs review"}`,
     ].filter(Boolean).join("\n");
+    const itemType = photoProductForm.itemKind === "Raw" || photoProductForm.category === "fabric" ? "fabric_raw_material" : photoProductForm.itemKind === "Finished" ? "finished_good" : "component";
     const result = await s.createInwardProduct({
       title: photoProductForm.title,
       category: photoProductForm.category,
       product_type: photoProductForm.category,
+      item_type: itemType,
       price: Number(photoProductForm.price || photoProductForm.saleRate || photoProductForm.retailRate || 0),
-      quantity: Number(photoProductForm.quantity),
+      quantity,
+      unit: photoProductForm.unit,
       supplier_id: photoProductForm.supplierId,
       location_id: photoProductForm.locationId,
       color_note: [photoProductForm.color, photoProductForm.material, photoProductForm.styleWork].filter(Boolean).join(" · "),
       notes: itemMasterNotes,
       media_url: storedMediaUrl,
-      ocr_media_url: productPhoto.dataUrl,
-      media_type: productPhoto.mediaType,
+      ocr_media_url: productPhoto?.dataUrl || null,
+      media_type: productPhoto?.mediaType,
       media_purpose: "product_photo",
-      file_name: productPhoto.name,
-      mime_type: productPhoto.file.type,
-      run_ocr: false,
+      file_name: productPhoto?.name || null,
+      mime_type: productPhoto?.file.type || null,
+      run_ocr: Boolean(ocrStatus?.configured && productPhoto),
     });
+    if (!result) {
+      setProductPhotoStatus("Could not save item. Check required fields.");
+      return;
+    }
     setSavedPhotoProduct(result);
     setProductPhotoStatus(`Inventory master record saved: ${result.internalCode}.`);
   };
 
   const savePurchaseEntry = async () => {
+    const validLines = entryLines.filter((line) => line.description.trim() || line.supplierCode.trim() || line.productId);
+    if (!purchaseForm.supplierId) {
+      setPurchaseStatus("Select a supplier before posting.");
+      return;
+    }
+    if (!purchaseForm.invoiceDate) {
+      setPurchaseStatus("Add invoice date before posting.");
+      return;
+    }
+    if (!purchaseForm.invoiceNumber.trim() && purchaseAttachments.length === 0) {
+      setPurchaseStatus("Add invoice number or attach invoice photo/PDF.");
+      return;
+    }
+    if (!validLines.length) {
+      setPurchaseStatus("Add at least one item line.");
+      return;
+    }
+    const invalidLine = validLines.find((line) => !line.category.trim() || !line.unit.trim() || Number(line.quantity) <= 0 || Number(line.rate) < 0);
+    if (invalidLine) {
+      setPurchaseStatus("Each item line needs category, unit, quantity, and non-negative rate.");
+      return;
+    }
     setSavingPurchase(true);
     setPurchaseStatus("Posting purchase entry, stock, accounting, attachments, and message board...");
     try {
@@ -383,8 +523,9 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
         gstin_supplier: purchaseForm.supplierGstin,
         gstin_buyer: purchaseForm.buyerGstin,
         notes: purchaseForm.notes,
+        ocr_payload: invoiceOcrResult ? invoiceOcrResult as unknown as Record<string, unknown> : null,
         attachments: storedAttachments,
-        lines: entryLines.map((line) => ({
+        lines: validLines.map((line) => ({
           supplier_code: line.supplierCode,
           raw_description: line.description,
           category: line.category,
@@ -400,6 +541,8 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
       });
       setSavedPurchase(result);
       setPurchaseStatus(`Posted purchase entry ${result.purchaseId}. ${result.lineCount} items, ${result.newProductCount} new item-master records.`);
+    } catch (error) {
+      setPurchaseStatus(error instanceof Error ? error.message : "Could not post purchase entry.");
     } finally {
       setSavingPurchase(false);
     }
@@ -442,19 +585,27 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
     return { media_url: saved.url || proof.dataUrl, media_type: proof.mediaType, file_name: proof.name };
   };
   const postPurchaseReturn = async () => {
+    if (!returnForm.purchaseId || !returnForm.itemCode.trim() || Number(returnForm.quantity) <= 0 || !returnForm.reason.trim()) {
+      setReturnStatus("Purchase, item code, quantity, and reason are required.");
+      return;
+    }
     setReturnStatus("Posting purchase return, accounting row, proof, and board notification...");
-    const proof = await storeProof(returnPhoto);
-    const result = s.createPurchaseReturnEntry({
-      purchase_entry_id: returnForm.purchaseId,
-      item_code: returnForm.itemCode,
-      reason: returnForm.reason,
-      quantity: Number(returnForm.quantity),
-      media_url: proof?.media_url,
-      media_type: proof?.media_type,
-      file_name: proof?.file_name,
-    });
-    setSavedReturn(result);
-    setReturnStatus(result ? `Posted purchase return ${result.returnId}. Accounting ${result.accountingId}.` : "Could not post return. Check purchase invoice and item code.");
+    try {
+      const proof = await storeProof(returnPhoto);
+      const result = s.createPurchaseReturnEntry({
+        purchase_entry_id: returnForm.purchaseId,
+        item_code: returnForm.itemCode,
+        reason: returnForm.reason,
+        quantity: Number(returnForm.quantity),
+        media_url: proof?.media_url,
+        media_type: proof?.media_type,
+        file_name: proof?.file_name,
+      });
+      setSavedReturn(result);
+      setReturnStatus(result ? `Posted purchase return ${result.returnId}. Accounting ${result.accountingId}.` : "Could not post return. Check purchase invoice and item code.");
+    } catch (error) {
+      setReturnStatus(error instanceof Error ? error.message : "Could not post return.");
+    }
   };
   const postDebitNote = async () => {
     setDebitStatus("Posting debit note, accounting row, proof, and board notification...");
@@ -473,17 +624,15 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
     setDebitStatus(result ? `Posted debit note ${result.noteId}. Accounting ${result.accountingId}.` : "Could not post debit note. Check purchase invoice and item code.");
   };
 
+  const tabTitle = tab === "inventory_master" ? "Inventory Master" : tab === "purchases" ? "Purchases" : tab === "returns" ? "Purchase Returns" : tab === "debit" ? "Debit Notes" : tab === "credit" ? "Credit Notes" : "Analysis";
+
   return (
-    <div>
+    <div className="space-y-5">
       <input ref={productPhotoInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleProductPhoto} />
-      <WorkspaceHeader title="Purchase" purpose="Goods came in. Record, code, tag, and put them into stock." icon={ReceiptText} metrics={[
-        { label: "Need Review", value: pending.length, tone: "warning" },
-        { label: "Invoices", value: s.purchases.length, tone: "active" },
-        { label: "Returns", value: s.purchaseReturns.length, tone: "danger" },
-        { label: "Notes", value: s.debitCreditNotes.length, tone: "neutral" },
-        { label: "Inward", value: s.movements.filter((m) => m.movement_type === "inward").length, tone: "success" },
-      ]} action={<button onClick={() => { changeTab("inventory_master"); productPhotoInputRef.current?.click(); }} className="rounded-full bg-ink px-4 py-2 text-sm font-black text-white">Add product photo</button>} />
-      <div className="mb-4 flex flex-wrap gap-2">{visibleTabs.map((x) => <button key={x} onClick={() => changeTab(x)} className={(tab === x ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-ink/10") + " min-h-10 rounded-full px-4 text-sm font-black"}>{x === "inventory_master" ? "Inventory Master" : x === "purchases" ? "Purchases" : x === "returns" ? "Purchase Returns" : x === "debit" ? "Debit Notes" : x === "credit" ? "Credit Notes" : "Analysis"}</button>)}</div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-4xl text-ink">{tabTitle}</h1>
+        <Link href="/purchase" className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Purchase</Link>
+      </div>
 
       {tab === "inventory_master" && <section className="grid gap-4 xl:grid-cols-[0.85fr_1.15fr]">
         <div className="space-y-4">
@@ -497,11 +646,11 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
             </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <button onClick={() => productPhotoInputRef.current?.click()} className="rounded-2xl bg-leaf p-4 text-left font-black text-white"><Camera size={18}/><span className="mt-2 block">Add product photo</span></button>
-              <Link href={`/print/barcode-labels/${inventoryRows[0]?.id || s.products[0]?.id || "prod-1"}`} className="rounded-2xl bg-mist p-4 font-black text-ink"><Printer size={18}/><span className="mt-2 block">Print selected barcode</span></Link>
+              <button onClick={() => setProductPhotoStatus("Enter item details below, then save item.")} className="rounded-2xl bg-mist p-4 text-left font-black text-ink"><Save size={18}/><span className="mt-2 block">Enter item manually</span></button>
             </div>
           </div>
 
-          {productPhoto && <IndustrySheet title="Item Master" actions={<QuickActionButton icon={Save} tone="success" onClick={saveProductPhotoEntry}>Save item</QuickActionButton>}>
+          <IndustrySheet title="Item Master" actions={<QuickActionButton icon={Save} tone="success" onClick={saveProductPhotoEntry}>Save item</QuickActionButton>}>
             <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
               <div className="space-y-3">
                 <SheetBlock>
@@ -559,28 +708,14 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
               </div>
               <aside className="space-y-3">
                 <div className="overflow-hidden rounded-2xl bg-mist ring-1 ring-ink/10">
-                  {productPhoto.dataUrl.startsWith("data:image/") ? <img src={productPhoto.dataUrl} alt={productPhoto.name} className="aspect-[4/5] h-full w-full object-cover" /> : <div className="flex aspect-[4/5] items-center justify-center text-ink/45"><Camera size={28}/></div>}
+                  {productPhoto?.dataUrl.startsWith("data:image/") ? <img src={productPhoto.dataUrl} alt={productPhoto.name} className="aspect-[4/5] h-full w-full object-cover" /> : <button onClick={() => productPhotoInputRef.current?.click()} className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 text-ink/45"><Camera size={28}/><span className="text-sm font-black">Add photo</span></button>}
                 </div>
-                <div className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/60">{productPhoto.name}</div>
+                <div className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/60">{productPhoto?.name || "No photo attached"}</div>
                 {productPhotoStatus && <p className="rounded-2xl bg-mist px-3 py-2 text-sm font-bold text-ink/65">{productPhotoStatus}</p>}
                 {savedPhotoProduct && <div className="flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/products/${savedPhotoProduct.productId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Open product</Link><Link href={`/print/barcode-labels/${savedPhotoProduct.productId}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Print barcode</Link><button onClick={() => { setProductPhoto(null); setSavedPhotoProduct(null); setProductPhotoStatus(""); }} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Add another</button></div>}
               </aside>
             </div>
-          </IndustrySheet>}
-
-          <div className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5">
-            <h3 className="text-lg font-black">Next unique item code</h3>
-            <p className="mt-1 text-sm text-ink/55">Codes are generated from entity + category + next sequence, then posted to product, purchase line, stock unit, and barcode label.</p>
-            <label className="mt-4 block rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Category for preview<select className="mt-2 w-full bg-transparent text-ink outline-none" value={codeCategory} onChange={(e) => setCodeCategory(e.target.value)}><option value="saree">Saree</option><option value="fabric">Fabric</option><option value="lehenga">Lehenga</option><option value="dupatta">Dupatta</option><option value="blouse">Blouse</option><option value="ghagra set">Ghagra set</option></select></label>
-            <div className="mt-3 rounded-2xl bg-ink p-4 text-white">
-              <p className="text-xs font-bold text-white/55">Internal item code</p>
-              <p className="mt-1 font-mono text-lg font-black">{nextCodes.internalCode}</p>
-              <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-                <div><p className="text-white/55">Barcode</p><p className="font-mono font-black">{nextCodes.barcode}</p></div>
-                <div><p className="text-white/55">SKU</p><p className="font-mono font-black">{nextCodes.palkiSku}</p></div>
-              </div>
-            </div>
-          </div>
+          </IndustrySheet>
 
         </div>
 
@@ -613,6 +748,7 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
                   </div>
                   <div className="flex flex-row gap-2 md:flex-col">
                     <Link href={`/products/${product.id}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Open</Link>
+                    <Link href={`/production/job-issue?product=${product.id}&version=${s.getCurrentProductVersion(product.id)?.id || ""}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10"><Send size={16}/></Link>
                     <Link href={`/print/barcode-labels/${product.id}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10"><Barcode size={16}/></Link>
                   </div>
                 </article>;
@@ -666,6 +802,60 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
             {purchaseAttachments.map((attachment) => <div key={attachment.name + attachment.purpose} className="rounded-2xl bg-mist p-3"><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-black">{formatHumanLabel(attachment.purpose)}</p><p className="text-sm text-ink/55">{attachment.name}</p></div><StatusBadge value={attachment.mediaType} /></div></div>)}
             {purchaseAttachments.length === 0 && <div className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Attach invoice photograph first. OCR will fill whatever it can, then you review the sheet.</div>}
           </div>
+
+          {latestInvoiceAttachment && ocrStatus?.configured && <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-ink/10">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge value={invoiceOcrResult?.status || (invoiceOcrLoading ? "reading" : "ready")} />
+                  <StatusBadge value="human review required" />
+                </div>
+                <p className="mt-2 text-sm font-bold text-ink/60">
+                  OCR reads the invoice into this sheet only. Posting the purchase is still your confirmation.
+                </p>
+                {ocrStatus.monthly_usage_count !== undefined && <p className="mt-1 text-xs font-black text-ink/35">This month: {ocrStatus.monthly_usage_count} OCR request(s)</p>}
+              </div>
+              <button
+                onClick={() => runInvoiceOCR(latestInvoiceAttachment)}
+                disabled={invoiceOcrLoading}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-mist px-3 text-sm font-black text-ink disabled:opacity-60"
+              >
+                <RotateCcw size={15} />
+                {invoiceOcrLoading ? "Reading..." : invoiceOcrResult ? "Retry OCR" : "Read invoice"}
+              </button>
+            </div>
+
+            {invoiceOcrResult && <div className="mt-4 grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
+              <div className="rounded-2xl bg-mist p-3">
+                <p className="text-sm font-black text-ink">OCR Review</p>
+                <div className="mt-3 grid gap-2 text-sm font-bold text-ink/65">
+                  <p>Supplier: <span className="text-ink">{invoiceOcrResult.supplier_name || invoiceOcrResult.supplier_guess || "Needs review"}</span></p>
+                  <p>Invoice: <span className="text-ink">{invoiceOcrResult.invoice_number || "Needs review"}</span></p>
+                  <p>Date: <span className="text-ink">{invoiceOcrResult.invoice_date || "Needs review"}</span></p>
+                  <p>GSTIN: <span className="text-ink">{invoiceOcrResult.gstin_supplier || "Needs review"}</span></p>
+                  <p>Total: <span className="text-ink">{invoiceOcrResult.total ?? "Needs review"}</span></p>
+                  <p>Confidence: <span className="text-ink">{Math.round((invoiceOcrResult.confidence || 0) * 100)}%</span></p>
+                </div>
+                {invoiceOcrResult.error && <p className="mt-3 rounded-xl bg-urgent/10 px-3 py-2 text-sm font-bold text-urgent">{invoiceOcrResult.error}</p>}
+              </div>
+              <div className="rounded-2xl bg-mist p-3">
+                <p className="text-sm font-black text-ink">Extracted Lines</p>
+                <div className="mt-3 space-y-2">
+                  {(invoiceOcrResult.line_items || []).slice(0, 4).map((line, index) => (
+                    <div key={index} className="rounded-xl bg-white p-3 text-sm font-bold text-ink/65 ring-1 ring-ink/8">
+                      <p className="text-ink">{String(line.raw_description || line.description || "Line item needs review")}</p>
+                      <p className="mt-1">Qty {String(line.quantity || "?" )} · Rate {String(line.rate || "?")} · HSN {String(line.hsn_code || "needs review")}</p>
+                    </div>
+                  ))}
+                  {!invoiceOcrResult.line_items?.length && <p className="rounded-xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-ink/8">No line items extracted. Enter lines manually.</p>}
+                </div>
+              </div>
+            </div>}
+          </div>}
+
+          {latestInvoiceAttachment && !ocrStatus?.configured && isAdminForOcr && <div className="mt-4 rounded-2xl bg-watch/15 p-3 text-sm font-black text-ink ring-1 ring-watch/30">
+            OCR not configured. Add `OPENAI_API_KEY` on the server to enable invoice reading.
+          </div>}
           <SheetTabs tabs={billingTermTabs} />
         </IndustrySheet>
 
@@ -748,7 +938,6 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
             <div className="flex flex-wrap gap-2">
               <Link href={`/print/purchase-entry/${savedPurchase.purchaseId}`} className="inline-flex min-h-10 items-center rounded-md bg-ink px-3 text-sm font-black text-white">Print purchase entry</Link>
               {savedPurchase.barcodeProductIds.slice(0, 1).map((productId) => <Link key={productId} href={`/print/barcode-labels/${productId}`} className="inline-flex min-h-10 items-center rounded-md bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print barcodes</Link>)}
-              <Link href="/messages" className="inline-flex min-h-10 items-center rounded-md bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Open board</Link>
             </div>
           </div>
         </div>}
@@ -800,7 +989,7 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
           </div>
           <div className="mt-3"><SheetTabs tabs={billingTermTabs} /></div>
           {returnPhoto && <p className="mt-3 rounded-2xl bg-mist p-3 text-sm font-bold text-ink/60">Proof attached: {returnPhoto.name}</p>}
-          {savedReturn && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/print/purchase-return/${savedReturn.returnId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print purchase return</Link>{savedReturn.productId && <Link href={`/print/barcode-labels/${savedReturn.productId}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print barcode</Link>}<Link href="/messages" className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Open board</Link></div>}
+          {savedReturn && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/print/purchase-return/${savedReturn.returnId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print purchase return</Link>{savedReturn.productId && <Link href={`/print/barcode-labels/${savedReturn.productId}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print barcode</Link>}</div>}
         </IndustrySheet>
         <div className="grid gap-3 md:grid-cols-2">{s.purchaseReturns.map((r) => <div key={r.id} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={r.status} /><p className="mt-2 font-black">{s.parties.find((p) => p.id === r.supplier_id)?.name}</p><p className="text-sm text-ink/55">{r.internal_code || r.purchase_entry_id} · {r.reason} · Rs {r.total_amount.toLocaleString("en-IN")}</p><div className="mt-3"><Link href={`/print/purchase-return/${r.id}`} className="rounded-md bg-mist px-3 py-2 text-sm font-black text-ink">Print</Link></div></div>)}</div>
       </section>}
@@ -827,7 +1016,7 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
             </table>
           </div>
           {debitPhoto && <p className="mt-3 rounded-2xl bg-mist p-3 text-sm font-bold text-ink/60">Proof attached: {debitPhoto.name}</p>}
-          {savedDebit && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/print/debit-note/${savedDebit.noteId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print debit note</Link>{savedDebit.productId && <Link href={`/print/barcode-labels/${savedDebit.productId}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print barcode</Link>}<Link href="/messages" className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Open board</Link></div>}
+          {savedDebit && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/print/debit-note/${savedDebit.noteId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print debit note</Link>{savedDebit.productId && <Link href={`/print/barcode-labels/${savedDebit.productId}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print barcode</Link>}</div>}
         </div>
         <div className="grid gap-3 md:grid-cols-2">{s.debitCreditNotes.filter((n) => n.note_type === "debit").map((n) => <div key={n.id} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={n.status} /><p className="mt-2 font-black">Debit note · Rs {n.amount.toLocaleString("en-IN")}</p><p className="text-sm text-ink/55">{n.internal_code || n.related_entity_id} · {n.reason}</p><div className="mt-3"><Link href={`/print/debit-note/${n.id}`} className="rounded-md bg-mist px-3 py-2 text-sm font-black text-ink">Print</Link></div></div>)}</div>
       </section>}

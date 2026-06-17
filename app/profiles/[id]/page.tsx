@@ -142,19 +142,26 @@ export default function PersonPassportPage({ params }: { params: Promise<{ id: s
                 </ProfileModuleRow>
                 <ProfileModuleDivider />
                 <div className="divide-y divide-white/[0.06]">
-                  {passport.currentWork.slice(0, 5).map((item) => (
-                    <Link
-                      key={item.id}
-                      href={item.href || "#"}
-                      className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-white/[0.03]"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-white/85">{item.label}</p>
-                        <p className="truncate text-xs text-white/40">{item.detail}</p>
+                  {passport.currentWork.slice(0, 5).map((item) => {
+                    const content = (
+                      <>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-white/85">{item.label}</p>
+                          <p className="truncate text-xs text-white/40">{item.detail}</p>
+                        </div>
+                        {item.href && <ChevronRight size={16} className="shrink-0 text-white/25" />}
+                      </>
+                    );
+                    return item.href ? (
+                      <Link key={item.id} href={item.href} className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-white/[0.03]">
+                        {content}
+                      </Link>
+                    ) : (
+                      <div key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                        {content}
                       </div>
-                      <ChevronRight size={16} className="shrink-0 text-white/25" />
-                    </Link>
-                  ))}
+                    );
+                  })}
                 </div>
               </ProfileModule>
             )}

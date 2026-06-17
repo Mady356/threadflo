@@ -42,7 +42,6 @@ export default function AddInventoryPage() {
   const [step, setStep] = useState<"choose" | "confirm" | "saved">("choose");
   const [uploaded, setUploaded] = useState<UploadedEvidence | null>(null);
   const [mediaPurpose, setMediaPurpose] = useState<MediaPurpose>("invoice");
-  const [runOCR, setRunOCR] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<Awaited<ReturnType<typeof s.createInwardProduct>> | null>(null);
   const [statusText, setStatusText] = useState("");
@@ -58,7 +57,6 @@ export default function AddInventoryPage() {
     notes: "",
   });
   const chips = [form.category || "Product", form.color || "Color pending", "Manual review", "Stock inward", form.fall ? `Fall: ${form.fall}` : "Fall pending"];
-  const canRunOCR = Boolean(uploaded?.dataUrl.startsWith("data:image/"));
 
   const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
 
@@ -76,22 +74,20 @@ export default function AddInventoryPage() {
     const dataUrl = await fileToDataUrl(file);
     setUploaded({ file, dataUrl, name: file.name, type: file.type, size: file.size, mediaType: mediaTypeFor(file) });
     setMediaPurpose(nextPurposeRef.current);
-    setRunOCR(file.type.startsWith("image/") && nextPurposeRef.current === "invoice");
-    setStatusText(file.type.startsWith("image/") ? "Image ready. OCR can run on save." : "File attached. Manual review mode.");
+    setStatusText(file.type.startsWith("image/") ? "Image ready. Confirm details before saving." : "File attached. Manual review mode.");
     setStep("confirm");
   };
 
   const startManual = () => {
     setUploaded(null);
     setMediaPurpose("inward_photo");
-    setRunOCR(false);
-    setStatusText("Manual entry mode. No OCR will run.");
+    setStatusText("Manual entry mode.");
     setStep("confirm");
   };
 
   const saveInward = async () => {
     setSaving(true);
-    setStatusText(runOCR && canRunOCR ? "Reading invoice and saving stock..." : "Saving product and stock...");
+    setStatusText("Saving product and stock...");
     try {
       let storedMediaUrl = uploaded?.dataUrl;
       if (uploaded?.file) {
@@ -118,11 +114,11 @@ export default function AddInventoryPage() {
         media_purpose: mediaPurpose,
         file_name: uploaded?.name,
         mime_type: uploaded?.type,
-        run_ocr: runOCR && canRunOCR,
+        run_ocr: false,
       });
       setSaved(result);
       setStep("saved");
-      setStatusText(result.ocrStatus === "extracted" ? "Saved. OCR fields were captured for review." : "Saved. Manual review remains available.");
+      setStatusText("Saved. Manual review remains available.");
     } finally {
       setSaving(false);
     }
@@ -167,7 +163,6 @@ export default function AddInventoryPage() {
               <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Supplier<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.supplierId} onChange={(e) => update("supplierId", e.target.value)}>{s.parties.filter((p) => p.party_type !== "customer").map((p)=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
               <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Location<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.locationId} onChange={(e) => update("locationId", e.target.value)}>{s.locations.map((l)=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
               <button onClick={() => openPicker("product_photo", "file")} className="rounded-2xl bg-mist p-3 text-left text-sm font-bold text-ink/55">Add/change photo evidence<p className="mt-2 text-ink">{uploaded ? uploaded.name : "Tap to attach"}</p></button>
-              <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">OCR assist<div className="mt-2 flex items-center gap-2 text-ink"><input type="checkbox" checked={runOCR && canRunOCR} disabled={!canRunOCR} onChange={(e) => setRunOCR(e.target.checked)} /> {canRunOCR ? "Run on save" : "Image invoice needed"}</div></label>
             </div>
             <label className="mt-3 block rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Notes<textarea className="mt-2 min-h-20 w-full bg-transparent text-ink outline-none" value={form.notes} onChange={(e) => update("notes", e.target.value)} aria-label="Supplier notes, fabric expectation, damage" /></label>
             <div className="mt-6">
@@ -184,7 +179,6 @@ export default function AddInventoryPage() {
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-leaf text-white"><Check size={26}/></div>
         <h2 className="mt-4 font-display text-3xl text-ink">Product saved</h2>
         <p className="mt-2 text-sm text-ink/60">Stock, inward entry, accounting row, photo evidence, barcode, activity event, and WhatsApp notification were created.</p>
-        <p className="mt-3 rounded-2xl bg-mist px-3 py-2 text-sm font-bold text-ink/65">OCR status: {saved.ocrStatus.replaceAll("_", " ")}</p>
         <div className="mt-4 grid gap-2 text-left">
           <div className="rounded-2xl bg-mist p-3">
             <div className="flex items-center gap-2 text-sm font-black text-ink/55"><Barcode size={16} /> Item codes</div>

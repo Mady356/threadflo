@@ -1,10 +1,15 @@
+export type OCRKind = "invoice" | "product_photo" | "document";
+
 export type InvoiceOCRResult = {
   media_id: string;
+  request_id?: string;
   model?: string;
   provider?: string;
-  status: "manual_fallback" | "extracted" | "failed";
+  status: "manual_fallback" | "extracted" | "failed" | "not_configured" | "invalid_file";
+  kind?: string;
   invoice_number?: string | null;
   invoice_date?: string | null;
+  supplier_name?: string | null;
   supplier_guess?: string | null;
   gstin_supplier?: string | null;
   gstin_buyer?: string | null;
@@ -13,31 +18,122 @@ export type InvoiceOCRResult = {
   tax_total?: number | null;
   total?: number | null;
   line_items?: Array<Record<string, unknown>>;
+  product_attributes?: Record<string, unknown>;
+  document_type?: string | null;
+  extracted_text?: string | null;
+  fields?: Record<string, unknown>;
   confidence?: number;
+  monthly_usage_count?: number;
   review_required: boolean;
   notes?: string;
   error?: string;
 };
 
-export async function extractInvoiceFields(mediaId: string, mediaUrl?: string | null, notes?: string | null): Promise<InvoiceOCRResult> {
-  const response = await fetch("/api/ocr/invoice", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mediaId, mediaUrl, notes }),
-  });
+export type OCRStatusResult = {
+  configured: boolean;
+  provider: string;
+  providers_detected?: Record<string, boolean>;
+  monthly_usage_count?: number;
+  message?: string;
+};
 
-  if (!response.ok) {
-    return {
-      media_id: mediaId,
-      status: "failed",
-      confidence: 0,
-      review_required: true,
-      error: "OCR assist failed. Manual review mode is still available.",
-    };
-  }
+export type OCRRequestOptions = {
+  businessGroupId?: string | null;
+  actorUserId?: string | null;
+  fileName?: string | null;
+  mimeType?: string | null;
+  fileSize?: number | null;
+  file?: File | null;
+};
 
+export async function getOCRStatus(businessGroupId?: string | null): Promise<OCRStatusResult> {
+  const url = businessGroupId ? `/api/ocr/status?businessGroupId=${encodeURIComponent(businessGroupId)}` : "/api/ocr/status";
+  const response = await fetch(url);
+  if (!response.ok) return { configured: false, provider: "none", message: "OCR status unavailable." };
   return response.json();
 }
+
+/** Universal OCR client — accepts File upload, data URL, or stored /uploads path. */
+export async function runOCRAssist(
+  kind: OCRKind,
+  mediaId: string,
+  mediaUrl?: string | null,
+  notes?: string | null,
+  options: OCRRequestOptions = {},
+): Promise<InvoiceOCRResult> {
+  const fallback = (status: InvoiceOCRResult["status"], error: string): InvoiceOCRResult => ({
+    media_id: mediaId,
+    status,
+    kind,
+    confidence: 0,
+    review_required: true,
+    error,
+  });
+
+  try {
+    if (options.file) {
+      const form = new FormData();
+      form.append("kind", kind);
+      form.append("file", options.file);
+      form.append("mediaId", mediaId);
+      if (notes) form.append("notes", notes);
+      if (options.businessGroupId) form.append("businessGroupId", options.businessGroupId);
+      if (options.actorUserId) form.append("actorUserId", options.actorUserId);
+      const response = await fetch("/api/ocr", { method: "POST", body: form });
+      if (!response.ok) {
+        try {
+          const body = await response.json();
+          return { ...body, media_id: mediaId, kind, review_required: true };
+        } catch {
+          return fallback(response.status === 503 ? "not_configured" : "failed", "OCR assist failed. Manual review mode is still available.");
+        }
+      }
+      return response.json();
+    }
+
+    const response = await fetch("/api/ocr", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind,
+        mediaId,
+        mediaUrl,
+        notes,
+        businessGroupId: options.businessGroupId,
+        actorUserId: options.actorUserId,
+        fileName: options.fileName,
+        mimeType: options.mimeType,
+        fileSize: options.fileSize,
+      }),
+    });
+
+    if (!response.ok) {
+      try {
+        const body = await response.json();
+        return { ...body, media_id: mediaId, kind, review_required: body.review_required ?? true };
+      } catch {
+        return fallback(response.status === 503 ? "not_configured" : "failed", "OCR assist failed. Manual review mode is still available.");
+      }
+    }
+
+    return response.json();
+  } catch (error) {
+    return fallback("failed", error instanceof Error ? error.message : "OCR assist failed.");
+  }
+}
+
+export async function extractInvoiceFields(mediaId: string, mediaUrl?: string | null, notes?: string | null, options: OCRRequestOptions = {}) {
+  return runOCRAssist("invoice", mediaId, mediaUrl, notes, options);
+}
+
+export async function extractProductPhotoFields(mediaId: string, mediaUrl?: string | null, notes?: string | null, options: OCRRequestOptions = {}) {
+  return runOCRAssist("product_photo", mediaId, mediaUrl, notes, options);
+}
+
+export async function extractDocumentFields(mediaId: string, mediaUrl?: string | null, notes?: string | null, options: OCRRequestOptions = {}) {
+  return runOCRAssist("document", mediaId, mediaUrl, notes, options);
+}
+
 export async function suggestProductAttributes(productId: string) { return { productId, suggestions: [], empty_ok: true }; }
 export async function summarizeBoard(boardId: string) { return { boardId, summary: "Board summary uses the current message thread. AI can enrich it when enabled." }; }
 export async function findSimilarProducts(productId: string) { return { productId, similar_product_ids: [] }; }

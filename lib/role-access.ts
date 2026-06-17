@@ -50,17 +50,17 @@ const routeAliases: Array<[RegExp, string]> = [
 
 const defaultTabs: Record<string, Record<string, string[]>> = {
   purchase: {
-    owner: ["inventory_master", "purchases", "returns", "debit", "credit", "analysis"],
-    admin: ["inventory_master", "purchases", "returns", "debit", "credit", "analysis"],
+    owner: ["inventory_master", "purchases", "returns"],
+    admin: ["inventory_master", "purchases", "returns"],
     warehouse: ["inventory_master", "purchases", "returns"],
-    accounts: ["purchases", "returns", "debit", "credit", "analysis"],
+    accounts: ["purchases", "returns"],
   },
   production: {
-    owner: ["issue", "receive", "transfer", "finished", "wip", "analysis"],
-    admin: ["issue", "receive", "transfer", "finished", "wip", "analysis"],
-    production_manager: ["issue", "receive", "transfer", "finished", "wip", "analysis"],
-    warehouse: ["issue", "receive", "transfer", "finished", "wip"],
-    designer: ["issue", "finished", "wip", "analysis"],
+    owner: ["issue", "wip", "receive", "finished", "transfer", "qc"],
+    admin: ["issue", "wip", "receive", "finished", "transfer", "qc"],
+    production_manager: ["issue", "wip", "receive", "finished", "transfer", "qc"],
+    warehouse: ["issue", "wip", "receive", "finished", "transfer", "qc"],
+    designer: ["issue", "wip", "receive", "finished", "qc"],
   },
   sales: {
     owner: ["catalogue", "record", "alterations", "returns", "discount", "feedback", "analysis"],
@@ -97,9 +97,9 @@ const defaultTabs: Record<string, Record<string, string[]>> = {
     viewer: ["all", "finished", "passport"],
   },
   settings: {
-    owner: ["business", "entities", "locations", "users", "permissions", "categories", "supplier_rules", "price_rules", "barcode_rules", "gst", "legacy", "phase", "internal"],
-    admin: ["business", "entities", "locations", "users", "permissions", "categories", "supplier_rules", "price_rules", "barcode_rules", "gst", "legacy", "phase", "internal"],
-    accounts: ["gst", "legacy"],
+    owner: ["business", "entities", "locations", "users", "permissions", "internal"],
+    admin: ["business", "entities", "locations", "users", "permissions", "internal"],
+    accounts: ["business", "entities", "locations", "users", "permissions"],
   },
   accounting: {
     owner: ["journal", "ledger", "purchase", "sales", "jobwork", "payables", "receivables", "notes", "gst", "tds", "expenses", "assets", "valuation", "close", "reports", "exports"],

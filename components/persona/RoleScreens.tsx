@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Banknote, Camera, CheckCircle2, Factory, FileCheck2, PackageCheck, Printer, Search, Truck } from "lucide-react";
+import { ArrowRight, Banknote, Camera, CheckCircle2, Download, Factory, FileCheck2, PackageCheck, Printer, Search, ShoppingCart, ThumbsDown, ThumbsUp, Truck } from "lucide-react";
 import { SoftCard } from "@/components/os/SoftCard";
 import { StatusBadge } from "@/components/os/StatusBadge";
 import { TextileVisual } from "@/components/TextileVisual";
@@ -10,7 +10,7 @@ import { buildFlowItems } from "@/lib/flow";
 import { canPerformAction, canViewField, isMakerRole } from "@/lib/persona";
 import { formatHumanLabel, formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
-import type { ProductionJob } from "@/lib/os-types";
+import type { InteractionType, ProductionJob } from "@/lib/os-types";
 
 function PageFrame({ action, children }: { title?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -53,6 +53,57 @@ function ProductMiniCard({ product, href = true, showMoney = false }: { product:
     </article>
   );
   return href ? <Link href={`/products/${product.id}`}>{body}</Link> : body;
+}
+
+const reactionLevels: Array<{ value: number; label: string; type: InteractionType; reason: string }> = [
+  { value: 1, label: "Strong no", type: "rejected", reason: "strong no" },
+  { value: 2, label: "Not for them", type: "rejected", reason: "not preferred" },
+  { value: 3, label: "Maybe", type: "shown", reason: "maybe" },
+  { value: 4, label: "Like", type: "liked", reason: "liked" },
+  { value: 5, label: "Love", type: "liked", reason: "strong like" },
+];
+
+function CatalogueReactionControl({ productId }: { productId: string }) {
+  const s = useOSStore();
+  const [level, setLevel] = useState(3);
+  const selected = reactionLevels.find((item) => item.value === level) || reactionLevels[2];
+  const commitReaction = (nextLevel = level) => {
+    const reaction = reactionLevels.find((item) => item.value === nextLevel) || reactionLevels[2];
+    s.addInteraction(productId, reaction.type, reaction.reason);
+  };
+
+  return (
+    <div className="mt-3 rounded-[22px] bg-white p-3 shadow-sm ring-1 ring-ink/5">
+      <div className="flex items-center justify-between gap-3">
+        <ThumbsDown size={18} className="text-urgent" />
+        <div className="min-w-0 flex-1 px-1">
+          <input
+            type="range"
+            min={1}
+            max={5}
+            step={1}
+            value={level}
+            aria-label="Customer reaction"
+            onChange={(event) => setLevel(Number(event.target.value))}
+            onPointerUp={() => commitReaction()}
+            onKeyUp={(event) => {
+              if (event.key === "Enter" || event.key === " ") commitReaction();
+            }}
+            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-gradient-to-r from-urgent/45 via-watch/45 to-healthy/55 accent-ink"
+          />
+          <div className="mt-2 grid grid-cols-5 text-center text-[10px] font-black text-ink/35">
+            {reactionLevels.map((item) => <span key={item.value}>{item.value}</span>)}
+          </div>
+        </div>
+        <ThumbsUp size={18} className="text-healthy" />
+      </div>
+      <p className="mt-3 text-center text-sm font-black text-ink">{selected.label}</p>
+      <button onClick={() => s.addInteraction(productId, "wishlisted", "cart")} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-healthy px-4 text-sm font-black text-white">
+        <ShoppingCart size={18} />
+        Add to cart
+      </button>
+    </div>
+  );
 }
 
 function JobCard({ job, makerMode = false }: { job: ProductionJob; makerMode?: boolean }) {
@@ -196,11 +247,16 @@ export function RatesScreen() {
 export function CatalogueScreen() {
   const s = useOSStore();
   const [query, setQuery] = useState("");
-  const products = s.products.filter((product) => product.status !== "sold" && (!query || [product.title, product.category, product.color_note, product.price_band].join(" ").toLowerCase().includes(query.toLowerCase())));
+  const sellableStages = new Set(["finished_good", "ready_for_sale"]);
+  const products = s.products.filter((product) => {
+    const version = s.getCurrentProductVersion(product.id);
+    const sellable = product.status !== "sold" && (["in_stock", "ready", "active"].includes(product.status) || sellableStages.has(version?.stage || ""));
+    return sellable && (!query || [product.title, product.category, product.color_note, product.price_band].join(" ").toLowerCase().includes(query.toLowerCase()));
+  });
   return (
     <PageFrame title="Catalogue" action={<PrimaryButton href="/sales" icon={Banknote}>Record sale</PrimaryButton>}>
       <label className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 shadow-satva ring-1 ring-ink/5"><Search className="text-ink/35" size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search pink saree, wedding lehenga..." className="w-full bg-transparent text-sm font-black outline-none" /></label>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{products.map((product) => <div key={product.id} className="rounded-[24px] bg-white p-3 shadow-satva ring-1 ring-ink/5"><ProductMiniCard product={product} href={false} showMoney={false} /><div className="mt-3 grid grid-cols-2 gap-2 text-xs font-black"><button onClick={() => s.addInteraction(product.id, "shown")} className="rounded-full bg-mist px-3 py-2">Shown</button><button onClick={() => s.addInteraction(product.id, "liked")} className="rounded-full bg-mist px-3 py-2">Liked</button><button onClick={() => s.addInteraction(product.id, "rejected", "too expensive")} className="rounded-full bg-mist px-3 py-2">Rejected</button><button onClick={() => s.addInteraction(product.id, "sold")} className="rounded-full bg-healthy px-3 py-2 text-white">Sold</button></div></div>)}</section>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{products.map((product) => <div key={product.id} className="rounded-[24px] bg-white p-3 shadow-satva ring-1 ring-ink/5"><ProductMiniCard product={product} href={false} showMoney={false} /><CatalogueReactionControl productId={product.id} /></div>)}</section>
     </PageFrame>
   );
 }
@@ -214,9 +270,16 @@ export function CustomersScreen() {
 export function SalesEntryScreen() {
   const s = useOSStore();
   const [status, setStatus] = useState("");
-  const product = s.products.find((item) => item.status !== "sold") || s.products[0];
+  const sellableStages = new Set(["finished_good", "ready_for_sale"]);
+  const product = s.products.find((item) => {
+    const version = s.getCurrentProductVersion(item.id);
+    return item.status !== "sold" && (["in_stock", "ready", "active"].includes(item.status) || sellableStages.has(version?.stage || ""));
+  });
   const sell = () => {
-    if (!product) return;
+    if (!product) {
+      setStatus("No sellable item available. Tag a finished good first.");
+      return;
+    }
     const unit = s.inventoryUnits.find((item) => item.product_id === product.id);
     const result = s.createSaleEntry({ customer_name: "Walk-in Customer", customer_phone: "9999999999", occasion: "wedding", age_range: "30-45", looking_for: product.category, sale_channel: "retail", lines: [{ product_id: product.id, quantity: 1, rate: unit?.selling_price || 10000, discount: 0, hsn_code: "6214", gst_rate: 5 }], payment_amount: unit?.selling_price || 10000, payment_mode: "cash" });
     setStatus(result ? `Sale recorded: ${result.invoiceNumber}` : "Sale could not be recorded.");
@@ -266,13 +329,41 @@ export function GstScreen() {
 }
 
 export function ReportsScreen() {
+  const s = useOSStore();
   const reports = ["Purchase export", "Sales export", "GST summary", "Jobwork cost report", "Outstanding report"];
-  return <PageFrame title="Reports" action={<PrimaryButton icon={FileCheck2}>Generate</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{reports.map((report) => <div key={report} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="text-xl font-black text-ink">{report}</p><button className="mt-4 rounded-full bg-mist px-4 py-2 text-sm font-black text-ink">Download</button></div>)}</section></PageFrame>;
+  const downloadReport = (report: string) => {
+    const rows =
+      report === "Purchase export" ? s.purchases.map((item) => ({ invoice: item.invoice_number, supplier: s.parties.find((party) => party.id === item.supplier_id)?.name, total: item.total, status: item.status }))
+      : report === "Sales export" ? s.saleEntries.map((item) => ({ invoice: item.invoice_number, customer: item.customer_name, total: item.total, status: item.status }))
+      : report === "GST summary" ? s.accounting.map((item) => ({ type: item.transaction_type, amount: item.amount, export_status: item.export_status, gst: JSON.stringify(item.gst_fields || {}) }))
+      : report === "Jobwork cost report" ? s.jobReceiveRecords.map((item) => ({ receive: item.id, job: item.job_id, quoted: item.karigar_quoted_rate, agreed: item.owner_agreed_rate, difference: item.rate_difference }))
+      : s.accounting.filter((item) => item.export_status === "not_exported").map((item) => ({ type: item.transaction_type, account: item.credit_account || item.debit_account, amount: item.amount }));
+    const headers = Array.from(new Set(rows.flatMap((row) => Object.keys(row))));
+    const csv = [headers.join(","), ...rows.map((row) => headers.map((key) => `"${String((row as Record<string, unknown>)[key] ?? "").replaceAll('"', '""')}"`).join(","))].join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${report.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    s.logEvent({ entity_type: "report", entity_id: null, event_type: "accounting_export_generated", actor_user_id: s.activeUser.id, source: "reports", raw_payload: { report, rows: rows.length }, normalized_payload: { report, rows: rows.length }, notes: `${report} downloaded` });
+  };
+  return <PageFrame title="Reports"><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{reports.map((report) => <div key={report} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="text-xl font-black text-ink">{report}</p><button onClick={() => downloadReport(report)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-mist px-4 py-2 text-sm font-black text-ink"><Download size={15} />Download</button></div>)}</section></PageFrame>;
 }
 
 export function RequestsScreen() {
   const s = useOSStore();
-  return <PageFrame title="Requests" action={<PrimaryButton icon={CheckCircle2}>Accept next</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2">{s.orders.map((order) => <div key={order.id} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={order.status} /><p className="mt-3 font-black">{s.parties.find((p) => p.id === order.external_party_id)?.name}</p><p className="mt-1 text-sm font-semibold text-ink/55">{s.orderItems.filter((item) => item.order_request_id === order.id).length} item(s)</p></div>)}</section></PageFrame>;
+  const [status, setStatus] = useState("");
+  const nextOrder = s.orders.find((order) => ["draft", "sent"].includes(order.status));
+  const acceptNext = () => {
+    if (!nextOrder) {
+      setStatus("No pending request to accept.");
+      return;
+    }
+    s.updateOrder(nextOrder.id, "accepted");
+    setStatus(`${nextOrder.id} accepted.`);
+  };
+  return <PageFrame title="Requests" action={<PrimaryButton onClick={acceptNext} icon={CheckCircle2}>Accept next</PrimaryButton>}>{status && <p className="rounded-2xl bg-mist p-3 text-sm font-black text-ink/60">{status}</p>}<section className="grid gap-3 md:grid-cols-2">{s.orders.map((order) => <div key={order.id} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={order.status} /><p className="mt-3 font-black">{s.parties.find((p) => p.id === order.external_party_id)?.name}</p><p className="mt-1 text-sm font-semibold text-ink/55">{s.orderItems.filter((item) => item.order_request_id === order.id).length} item(s)</p></div>)}</section></PageFrame>;
 }
 
 export function SupplierProductsScreen() {

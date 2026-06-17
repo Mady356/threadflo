@@ -90,6 +90,39 @@ export const purchaseLines: T.PurchaseLineItem[] = [
   { id: "pl-2", purchase_entry_id: "pur-1", product_id: null, raw_description: "Gold dupatta", normalized_description: "Gold Dupatta", supplier_code: "RT-DUP-12", internal_code: "ADV-RT-12", quantity: 1, unit: "pcs", rate: 10000, hsn_code: "6214", gst_rate: 12, line_total: 11200, is_new_product: true }
 ];
 export const inventoryUnits: T.InventoryUnit[] = products.map((p, i) => ({ id: `unit-${p.id}`, product_id: p.id, component_id: null, company_entity_id: p.current_entity_id, location_id: p.current_location_id || "loc-adv-godown", sku: p.palki_sku || `ADV-${i + 1}`, barcode: p.barcode, quantity: 1, status: p.status === "sold" ? "sold" : p.status === "in_production" ? "in_production" : "in_stock", cost_price: [12000, 22000, 39000, 1800, 4500][i], selling_price: [18500, 42000, 78000, 3500, 9000][i], received_date: "2026-06-05", created_at: now }));
+const stageForSeedProduct = (product: T.Product): T.ProductVersionStage => {
+  if (product.category === "fabric") return "raw_fabric";
+  if (product.status === "in_production") return "embroidered_fabric";
+  if (product.status === "qc_pending") return "stitched_garment";
+  if (product.status === "sold") return "sold";
+  if (product.status === "returned") return "returned";
+  return product.current_entity_id === "ent-palki" ? "ready_for_sale" : "finished_good";
+};
+export const productVersions: T.ProductVersion[] = products.map((product, index) => {
+  const unit = inventoryUnits.find((item) => item.product_id === product.id);
+  const photo = media.find((item) => item.product_id === product.id && item.media_type === "image");
+  return {
+    id: `ver-${product.id}-1`,
+    product_passport_id: product.id,
+    version_number: 1,
+    stage: stageForSeedProduct(product),
+    name: product.title,
+    photo_url: photo?.media_url || null,
+    location: product.current_location_id || unit?.location_id || null,
+    quantity: unit?.quantity || 1,
+    unit: "pcs",
+    original_quantity: unit?.quantity || 1,
+    available_quantity: unit?.quantity || 1,
+    issued_quantity: product.status === "in_production" ? 1 : 0,
+    consumed_quantity: 0,
+    created_at: product.created_at,
+    created_by: "u-warehouse",
+    source_version_id: null,
+    linked_job_issue_id: product.status === "in_production" ? "jis-seed-job-1" : null,
+    linked_job_receive_id: product.status === "qc_pending" ? "jrr-seed-job-2" : null,
+    notes: index === 0 ? "Seed passport version; lineage continues from intake through sale." : "Seed passport version.",
+  };
+});
 export const movements: T.InventoryMovement[] = [
   { id: "mov-1", product_id: SEED_PRODUCT_IDS.blueSaree, from_entity_id: "ent-advayam", to_entity_id: "ent-palki", from_location_id: "loc-adv-godown", to_location_id: "loc-palki-display", movement_type: "inter_entity_sale", quantity: 1, reason: "Workshop finished product sent to store, transfer price pending", authorized_by: "u-owner", created_at: now },
   { id: "mov-2", product_id: SEED_PRODUCT_IDS.raniGhagra, from_entity_id: "ent-advayam", to_entity_id: "ent-advayam", from_location_id: "loc-adv-godown", to_location_id: "loc-adv-job", movement_type: "job_issue", quantity: 1, reason: "Sent to karigar", authorized_by: "u-warehouse", created_at: now }

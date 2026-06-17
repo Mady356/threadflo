@@ -1,3 +1,5 @@
-"use client";
-import { PurchaseWorkspace } from "@/components/master/PurchaseWorkspace";
-export default function PurchaseAnalysisPage() { return <PurchaseWorkspace initialTab="analysis" />; }
+import { redirect } from "next/navigation";
+
+export default function PurchaseAnalysisPage() {
+  redirect("/purchase");
+}
