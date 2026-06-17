@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Plus, Save, Search } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, Clock3, PackageCheck, Plus, ReceiptText, Save, Search, UsersRound } from "lucide-react";
 import { PerformancePersonCard } from "@/components/profiles/PerformancePersonCard";
 import { ProfileMiniCard } from "@/components/profiles/ProfileIdentityCard";
 import { ProfileShell } from "@/components/profiles/ProfileShell";
 import { QuickActionButton } from "@/components/os/QuickActionButton";
+import { SoftCard } from "@/components/os/SoftCard";
+import { StatusBadge } from "@/components/os/StatusBadge";
 import { formatHumanLabel } from "@/lib/os-format";
 import { isMakerRole } from "@/lib/persona";
 import { useOSStore } from "@/lib/os-store";
@@ -20,6 +23,8 @@ type DisplayGroup =
   | "finishers"
   | "staff"
   | "customers";
+
+type ProfilePassportFilter = DisplayGroup | "all" | "current_work" | "needs_review";
 
 const groupLabels: Record<DisplayGroup, string> = {
   suppliers: "Suppliers",
@@ -42,6 +47,20 @@ const groupOrder: DisplayGroup[] = [
   "staff",
   "customers",
 ];
+
+const passportFilterLabels: Record<ProfilePassportFilter, string> = {
+  all: "All profiles",
+  suppliers: "Suppliers",
+  manufacturers: "Manufacturers",
+  karigars: "Karigars",
+  tailors: "Tailors",
+  dyers: "Dyers",
+  finishers: "Finishers",
+  customers: "Customers",
+  staff: "Staff",
+  current_work: "Current work",
+  needs_review: "Needs review",
+};
 
 function personDisplayGroup(person: T.PersonProfile): DisplayGroup {
   const partyType = person.metadata?.party_type || person.metadata?.external_party_type;
@@ -66,11 +85,24 @@ function canSeeProfile(viewerRole: string, activePersonId: string | null, profil
   return profile.role_category === "viewer";
 }
 
+function activeJob(job: T.ProductionJob) {
+  return !["completed", "cancelled"].includes(job.status);
+}
+
+function roleTone(roleCategory: T.PersonRoleCategory) {
+  if (roleCategory === "production_partner") return "text-watch";
+  if (roleCategory === "supplier_manufacturer") return "text-seekr";
+  if (roleCategory === "salesperson") return "text-healthy";
+  if (roleCategory === "accounts") return "text-urgent";
+  return "text-ink/45";
+}
+
 export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
   const s = useOSStore();
   const activePersonId = s.personForUser(s.activeUser.id)?.id || null;
   const activePerson = activePersonId ? s.personProfiles.find((p) => p.id === activePersonId) : null;
   const [query, setQuery] = useState("");
+  const [passportFilter, setPassportFilter] = useState<ProfilePassportFilter>("all");
   const [showForm, setShowForm] = useState(false);
   const [formKind, setFormKind] = useState<"staff" | "contact">("contact");
   const [saveStatus, setSaveStatus] = useState("");
@@ -89,6 +121,106 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
     });
   }, [s.personProfiles, s.activeUser.role, activePersonId, query, group]);
 
+  const profileState = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    return visibleProfiles.map((person) => {
+      const displayGroup = personDisplayGroup(person);
+      const linkedParty = person.linked_external_party_id
+        ? s.parties.find((party) => party.id === person.linked_external_party_id) || null
+        : null;
+      const linkedUser = person.linked_user_id
+        ? s.users.find((user) => user.id === person.linked_user_id) || null
+        : null;
+      const entity = person.entity_id
+        ? s.companyEntities.find((item) => item.id === person.entity_id) || null
+        : null;
+      const assignedJobs = linkedParty
+        ? s.jobs.filter((job) => job.assigned_party_id === linkedParty.id)
+        : linkedUser
+          ? s.jobs.filter((job) => job.created_by === linkedUser.id)
+          : [];
+      const currentJobs = assignedJobs.filter(activeJob);
+      const overdueJobs = currentJobs.filter((job) => Boolean(job.due_date && job.due_date < today));
+      const completedJobs = assignedJobs.filter((job) => job.status === "completed");
+      const purchaseEntries = linkedParty
+        ? s.purchases.filter((purchase) => purchase.supplier_id === linkedParty.id)
+        : linkedUser
+          ? s.purchases.filter((purchase) => purchase.created_by === linkedUser.id)
+          : [];
+      const purchaseReturns = linkedParty
+        ? s.purchaseReturns.filter((ret) => ret.supplier_id === linkedParty.id)
+        : [];
+      const saleEntries = linkedParty
+        ? s.saleEntries.filter((sale) => sale.customer_id === linkedParty.id)
+        : linkedUser
+          ? s.saleEntries.filter((sale) => sale.salesperson_id === linkedUser.id)
+          : [];
+      const customerInteractions = linkedParty
+        ? s.interactions.filter((interaction) => interaction.customer_id === linkedParty.id)
+        : linkedUser
+          ? s.interactions.filter((interaction) => interaction.salesperson_id === linkedUser.id)
+          : [];
+      const productIdsFromJobs = new Set(assignedJobs.map((job) => job.product_id));
+      const linkedProducts = linkedParty
+        ? s.products.filter((product) => product.supplier_id === linkedParty.id || productIdsFromJobs.has(product.id))
+        : s.products.filter((product) => productIdsFromJobs.has(product.id));
+      const relatedQcIssues = s.qcRecords.filter((qc) => productIdsFromJobs.has(qc.product_id) && qc.resolution_status !== "resolved");
+      const capabilities = s.personCapabilities.filter((cap) => cap.person_profile_id === person.id);
+      const documents = s.personDocuments.filter((doc) => doc.person_profile_id === person.id);
+      const activityCount = s.activity.filter((activity) => activity.actor_user_id === person.linked_user_id || activity.entity_id === person.linked_external_party_id).length;
+      const hasReview = overdueJobs.length > 0 || relatedQcIssues.length > 0 || documents.some((doc) => !doc.verified);
+      return {
+        person,
+        displayGroup,
+        linkedParty,
+        linkedUser,
+        entity,
+        currentJobs,
+        overdueJobs,
+        completedJobs,
+        purchaseEntries,
+        purchaseReturns,
+        saleEntries,
+        customerInteractions,
+        linkedProducts,
+        relatedQcIssues,
+        capabilities,
+        documents,
+        activityCount,
+        hasReview,
+      };
+    });
+  }, [s, visibleProfiles]);
+
+  const passportCounts = useMemo<Record<ProfilePassportFilter, number>>(() => ({
+    all: profileState.length,
+    suppliers: profileState.filter((item) => item.displayGroup === "suppliers").length,
+    manufacturers: profileState.filter((item) => item.displayGroup === "manufacturers").length,
+    karigars: profileState.filter((item) => item.displayGroup === "karigars").length,
+    tailors: profileState.filter((item) => item.displayGroup === "tailors").length,
+    dyers: profileState.filter((item) => item.displayGroup === "dyers").length,
+    finishers: profileState.filter((item) => item.displayGroup === "finishers").length,
+    customers: profileState.filter((item) => item.displayGroup === "customers").length,
+    staff: profileState.filter((item) => item.displayGroup === "staff").length,
+    current_work: profileState.filter((item) => item.currentJobs.length > 0).length,
+    needs_review: profileState.filter((item) => item.hasReview).length,
+  }), [profileState]);
+
+  const passportProfiles = useMemo(() => {
+    return profileState
+      .filter((item) => {
+        if (passportFilter === "all") return true;
+        if (passportFilter === "current_work") return item.currentJobs.length > 0;
+        if (passportFilter === "needs_review") return item.hasReview;
+        return item.displayGroup === passportFilter;
+      })
+      .sort((a, b) => {
+        if (a.hasReview !== b.hasReview) return a.hasReview ? -1 : 1;
+        if (a.currentJobs.length !== b.currentJobs.length) return b.currentJobs.length - a.currentJobs.length;
+        return a.person.name.localeCompare(b.person.name);
+      });
+  }, [passportFilter, profileState]);
+
   const saveProfile = () => {
     if (formKind === "staff") {
       const result = s.createUserProfile({
@@ -106,6 +238,204 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
     setSaveStatus(result ? `${result.name} added.` : "Add a name first.");
     if (result) setContactForm({ name: "", party_type: "karigar", phone: "", gstin: "", location: "", capability: "", notes: "" });
   };
+
+  const addProfileForm = showForm && (
+    <section className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-2">
+          {(["contact", "staff"] as const).map((kind) => (
+            <button
+              key={kind}
+              onClick={() => setFormKind(kind)}
+              className={(formKind === kind ? "bg-ink text-white" : "bg-mist text-ink") + " rounded-full px-4 py-2 text-sm font-black"}
+            >
+              {kind === "staff" ? "Staff login" : "External contact"}
+            </button>
+          ))}
+        </div>
+        <QuickActionButton icon={Save} tone="success" onClick={saveProfile}>
+          Save
+        </QuickActionButton>
+      </div>
+      {formKind === "staff" ? (
+        <div className="mt-4 grid gap-3 md:grid-cols-5">
+          <input value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} placeholder="Name" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+          <select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
+            {["owner", "admin", "warehouse", "designer", "salesperson", "accounts", "production_manager", "viewer"].map((role) => (
+              <option key={role} value={role}>{formatHumanLabel(role)}</option>
+            ))}
+          </select>
+          <input value={staffForm.phone} onChange={(e) => setStaffForm({ ...staffForm, phone: e.target.value })} placeholder="Phone" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+          <input value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} placeholder="Email" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+          <select value={staffForm.entityId} onChange={(e) => setStaffForm({ ...staffForm, entityId: e.target.value })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
+            {s.companyEntities.map((entity) => <option key={entity.id} value={entity.id}>{entity.name}</option>)}
+          </select>
+        </div>
+      ) : (
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          <input value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Name" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+          <select value={contactForm.party_type} onChange={(e) => setContactForm({ ...contactForm, party_type: e.target.value as T.PartyType })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
+            {["supplier", "manufacturer", "karigar", "tailor", "dyer", "finisher", "customer", "other"].map((type) => (
+              <option key={type} value={type}>{formatHumanLabel(type)}</option>
+            ))}
+          </select>
+          <input value={contactForm.phone} onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })} placeholder="Phone / WhatsApp" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+          <input value={contactForm.gstin} onChange={(e) => setContactForm({ ...contactForm, gstin: e.target.value })} placeholder="GSTIN, if any" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+          <input value={contactForm.location} onChange={(e) => setContactForm({ ...contactForm, location: e.target.value })} placeholder="Location" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+          <input value={contactForm.capability} onChange={(e) => setContactForm({ ...contactForm, capability: e.target.value })} placeholder="Capability / work type" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
+          <textarea value={contactForm.notes} onChange={(e) => setContactForm({ ...contactForm, notes: e.target.value })} placeholder="Notes" className="min-h-20 rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none md:col-span-3" />
+        </div>
+      )}
+      {saveStatus && <p className="mt-3 rounded-2xl bg-mist px-3 py-2 text-sm font-black text-ink/60">{saveStatus}</p>}
+    </section>
+  );
+
+  if (!group) {
+    return (
+      <div className="space-y-5">
+        <SoftCard>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <label className="flex min-h-14 flex-1 items-center gap-3 rounded-2xl bg-mist px-4">
+              <Search size={18} className="text-ink/40" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search people, roles, phone, capability..."
+                className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-ink/35"
+              />
+            </label>
+            <button
+              onClick={() => setShowForm((v) => !v)}
+              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-sm font-black text-white"
+            >
+              <Plus size={18} />
+              Add profile
+            </button>
+          </div>
+
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            {(Object.keys(passportFilterLabels) as ProfilePassportFilter[]).map((key) => (
+              <button
+                key={key}
+                onClick={() => setPassportFilter(key)}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-black ring-1 transition ${
+                  passportFilter === key ? "bg-ink text-white ring-ink" : "bg-white text-ink ring-ink/10"
+                }`}
+              >
+                {passportFilterLabels[key]}
+                <span className={`rounded-full px-2 py-0.5 text-xs ${passportFilter === key ? "bg-white/15 text-white" : "bg-mist text-ink/55"}`}>{passportCounts[key]}</span>
+              </button>
+            ))}
+          </div>
+        </SoftCard>
+
+        {addProfileForm}
+
+        {passportProfiles.length === 0 ? (
+          <SoftCard>
+            <div className="flex min-h-40 flex-col items-center justify-center text-center">
+              <UsersRound className="text-ink/25" size={34} />
+              <p className="mt-3 text-lg font-black text-ink">No matching profiles</p>
+              <button onClick={() => setShowForm(true)} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-black text-white">
+                Add first profile
+              </button>
+            </div>
+          </SoftCard>
+        ) : (
+          <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {passportProfiles.map((item) => {
+              const roleLabel = item.displayGroup === "staff" ? formatHumanLabel(item.person.role_label) : groupLabels[item.displayGroup].slice(0, -1);
+              const primaryLocation = item.entity?.name || item.linkedParty?.location || s.businessGroup.name;
+              const contact = item.person.phone || item.linkedParty?.phone || item.linkedUser?.phone || "Phone pending";
+              const capabilityText = item.capabilities.slice(0, 2).map((cap) => cap.capability_name).join(" · ");
+              const metrics =
+                item.displayGroup === "suppliers" || item.displayGroup === "manufacturers"
+                  ? [
+                      ["Purchases", item.purchaseEntries.length],
+                      ["Products", item.linkedProducts.length],
+                      ["Returns", item.purchaseReturns.length],
+                    ]
+                  : ["karigars", "tailors", "dyers", "finishers"].includes(item.displayGroup)
+                    ? [
+                        ["Active", item.currentJobs.length],
+                        ["Overdue", item.overdueJobs.length],
+                        ["Done", item.completedJobs.length],
+                      ]
+                    : item.displayGroup === "customers"
+                      ? [
+                          ["Sales", item.saleEntries.length],
+                          ["Feedback", item.customerInteractions.length],
+                          ["Activity", item.activityCount],
+                        ]
+                      : [
+                          ["Work", item.currentJobs.length],
+                          ["Activity", item.activityCount],
+                          ["Docs", item.documents.length],
+                        ];
+              return (
+                <Link
+                  key={item.person.id}
+                  href={`/profiles/${item.person.id}`}
+                  className="group overflow-hidden rounded-[28px] bg-white shadow-satva ring-1 ring-ink/8 transition hover:-translate-y-0.5 hover:shadow-soft"
+                >
+                  <div className="flex items-start gap-4 p-4">
+                    {item.person.photo_url ? (
+                      <img src={item.person.photo_url} alt="" className="h-16 w-16 rounded-[22px] object-cover ring-1 ring-ink/10" />
+                    ) : (
+                      <div className="grid h-16 w-16 place-items-center rounded-[22px] bg-mist text-2xl font-black text-ink">
+                        {item.person.name.slice(0, 1)}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h2 className="truncate text-xl font-black text-ink">{item.person.name}</h2>
+                          <p className={`mt-1 text-sm font-black ${roleTone(item.person.role_category)}`}>{roleLabel}</p>
+                        </div>
+                        <ArrowRight className="mt-1 shrink-0 text-ink/25 transition group-hover:translate-x-1 group-hover:text-ink" size={20} />
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <StatusBadge value={item.hasReview ? "needs_review" : item.person.status} />
+                        {item.currentJobs.length > 0 && <StatusBadge value="in_work" />}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4 px-4 pb-4">
+                    <div className="grid grid-cols-1 gap-2 text-sm font-black text-ink/60">
+                      <span className="rounded-2xl bg-mist px-3 py-2">{contact}</span>
+                      <span className="rounded-2xl bg-mist px-3 py-2">{primaryLocation}</span>
+                      {capabilityText && <span className="rounded-2xl bg-mist px-3 py-2">{capabilityText}</span>}
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2">
+                      {metrics.map(([label, value], index) => {
+                        const Icon = index === 0 ? BriefcaseBusiness : index === 1 ? PackageCheck : ReceiptText;
+                        return (
+                          <div key={label} className="rounded-2xl bg-white p-3 text-center ring-1 ring-ink/8">
+                            <Icon className={index === 0 ? "mx-auto text-seekr" : index === 1 ? "mx-auto text-healthy" : "mx-auto text-watch"} size={18} />
+                            <p className="mt-1 text-lg font-black text-ink">{value}</p>
+                            <p className="text-[11px] font-black uppercase text-ink/35">{label}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {(item.overdueJobs.length > 0 || item.relatedQcIssues.length > 0) && (
+                      <div className="flex items-center gap-2 rounded-2xl bg-urgent/10 px-3 py-2 text-xs font-black text-urgent">
+                        <Clock3 size={15} />
+                        {item.overdueJobs.length + item.relatedQcIssues.length} needs attention
+                      </div>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </section>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -134,56 +464,7 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
         </div>
       </ProfileShell>
 
-      {showForm && (
-        <section className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex gap-2">
-              {(["contact", "staff"] as const).map((kind) => (
-                <button
-                  key={kind}
-                  onClick={() => setFormKind(kind)}
-                  className={(formKind === kind ? "bg-ink text-white" : "bg-mist text-ink") + " rounded-full px-4 py-2 text-sm font-black"}
-                >
-                  {kind === "staff" ? "Staff login" : "External contact"}
-                </button>
-              ))}
-            </div>
-            <QuickActionButton icon={Save} tone="success" onClick={saveProfile}>
-              Save
-            </QuickActionButton>
-          </div>
-          {formKind === "staff" ? (
-            <div className="mt-4 grid gap-3 md:grid-cols-5">
-              <input value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} placeholder="Name" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-              <select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
-                {["owner", "admin", "warehouse", "designer", "salesperson", "accounts", "production_manager", "viewer"].map((role) => (
-                  <option key={role} value={role}>{formatHumanLabel(role)}</option>
-                ))}
-              </select>
-              <input value={staffForm.phone} onChange={(e) => setStaffForm({ ...staffForm, phone: e.target.value })} placeholder="Phone" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-              <input value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} placeholder="Email" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-              <select value={staffForm.entityId} onChange={(e) => setStaffForm({ ...staffForm, entityId: e.target.value })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
-                {s.companyEntities.map((entity) => <option key={entity.id} value={entity.id}>{entity.name}</option>)}
-              </select>
-            </div>
-          ) : (
-            <div className="mt-4 grid gap-3 md:grid-cols-3">
-              <input value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Name" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-              <select value={contactForm.party_type} onChange={(e) => setContactForm({ ...contactForm, party_type: e.target.value as T.PartyType })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
-                {["supplier", "manufacturer", "karigar", "tailor", "dyer", "finisher", "customer", "other"].map((type) => (
-                  <option key={type} value={type}>{formatHumanLabel(type)}</option>
-                ))}
-              </select>
-              <input value={contactForm.phone} onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })} placeholder="Phone / WhatsApp" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-              <input value={contactForm.gstin} onChange={(e) => setContactForm({ ...contactForm, gstin: e.target.value })} placeholder="GSTIN, if any" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-              <input value={contactForm.location} onChange={(e) => setContactForm({ ...contactForm, location: e.target.value })} placeholder="Location" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-              <input value={contactForm.capability} onChange={(e) => setContactForm({ ...contactForm, capability: e.target.value })} placeholder="Capability / work type" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-              <textarea value={contactForm.notes} onChange={(e) => setContactForm({ ...contactForm, notes: e.target.value })} placeholder="Notes" className="min-h-20 rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none md:col-span-3" />
-            </div>
-          )}
-          {saveStatus && <p className="mt-3 rounded-2xl bg-mist px-3 py-2 text-sm font-black text-ink/60">{saveStatus}</p>}
-        </section>
-      )}
+      {addProfileForm}
 
       <div className="space-y-6">
         {(group ? [group] : groupOrder).map((displayGroup) => {

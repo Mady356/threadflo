@@ -2,29 +2,27 @@
 
 import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
-import { Barcode, Camera, FileText, FileUp, Plus, RotateCcw, Save, Search, Send, Trash2 } from "lucide-react";
+import { Barcode, Camera, FileText, FileUp, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/os/EmptyState";
 import { EvidenceMediaCard } from "@/components/os/EvidenceMediaCard";
 import { IndustrySheet, SheetBlock, SheetField, SheetTabs, sheetInputClass, sheetSelectClass } from "@/components/os/IndustrySheet";
 import { QuickActionButton } from "@/components/os/QuickActionButton";
 import { StatusBadge } from "@/components/os/StatusBadge";
 import { formatHumanLabel } from "@/lib/os-format";
-import { extractInvoiceFields, extractProductPhotoFields, getOCRStatus, type InvoiceOCRResult, type OCRStatusResult } from "@/lib/os-ai";
+import { extractInvoiceFields, getOCRStatus, type InvoiceOCRResult, type OCRStatusResult } from "@/lib/os-ai";
 import { useOSStore } from "@/lib/os-store";
 import { createProductId, productCodesFromId } from "@/lib/product-ids";
 import { filterTabs } from "@/lib/role-access";
 import type { MediaPurpose, ProductMedia } from "@/lib/os-types";
 
-const tabs = ["inventory_master", "purchases", "returns", "debit", "credit", "analysis"] as const;
+const tabs = ["purchases", "returns", "debit", "credit", "analysis"] as const;
 type PurchaseTab = typeof tabs[number];
 type PurchaseAttachmentDraft = { file: File; dataUrl: string; name: string; mediaType: ProductMedia["media_type"]; purpose: MediaPurpose };
 type PurchaseDraftLine = { id: string; supplierCode: string; description: string; note: string; category: string; productId: string; internalCode: string; quantity: string; unit: string; rate: string; discount: string; hsnCode: string; gstRate: string; locationId: string };
 
 const purchasePartyTypes = ["supplier", "manufacturer"] as const;
-const operationalPartyTypes = ["supplier", "manufacturer", "karigar", "tailor", "dyer", "finisher"] as const;
 const billingTermTabs = ["Billing Terms [Ctrl+1]", "Adj Details [Ctrl+2]", "LR / Courier [Ctrl+3]", "Other Details [Ctrl+4]", "Attachment [Ctrl+5]"];
 const isPurchaseParty = (partyType: string) => purchasePartyTypes.includes(partyType as (typeof purchasePartyTypes)[number]);
-const isOperationalParty = (partyType: string) => operationalPartyTypes.includes(partyType as (typeof operationalPartyTypes)[number]);
 const MAX_OCR_BYTES = 10 * 1024 * 1024;
 const OCR_INVOICE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 
@@ -58,18 +56,15 @@ const draftLine = (locationId: string, index = 1): PurchaseDraftLine => ({
   locationId,
 });
 
-export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initialTab?: PurchaseTab }) {
+export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: PurchaseTab }) {
   const s = useOSStore();
   const invoiceInputRef = useRef<HTMLInputElement>(null);
   const ewayInputRef = useRef<HTMLInputElement>(null);
   const returnPhotoInputRef = useRef<HTMLInputElement>(null);
   const debitPhotoInputRef = useRef<HTMLInputElement>(null);
-  const productPhotoInputRef = useRef<HTMLInputElement>(null);
   const purchaseParties = s.parties.filter((party) => isPurchaseParty(party.party_type));
-  const operationalParties = s.parties.filter((party) => isOperationalParty(party.party_type));
   const firstPurchaseParty = purchaseParties[0] || s.parties[0];
   const [tab, setTab] = useState<PurchaseTab>(initialTab);
-  const [inventorySearch, setInventorySearch] = useState("");
   const [purchaseForm, setPurchaseForm] = useState({
     series: "Main",
     billPrefix: "PIN",
@@ -124,84 +119,17 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
   });
   const [returnPhoto, setReturnPhoto] = useState<PurchaseAttachmentDraft | null>(null);
   const [debitPhoto, setDebitPhoto] = useState<PurchaseAttachmentDraft | null>(null);
-  const [productPhoto, setProductPhoto] = useState<PurchaseAttachmentDraft | null>(null);
-  const [productPhotoStatus, setProductPhotoStatus] = useState("");
-  const [savedPhotoProduct, setSavedPhotoProduct] = useState<Awaited<ReturnType<typeof s.createInwardProduct>> | null>(null);
-  const [photoProductForm, setPhotoProductForm] = useState({
-    title: "New product",
-    printName: "",
-    itemKind: "Raw",
-    category: "saree",
-    design: "",
-    unit: "PCS",
-    group: "",
-    material: "",
-    supplierCode: "",
-    styleWork: "",
-    partyItemName: "",
-    description: "",
-    catalog: "",
-    styleCut: "",
-    neck: "",
-    brand: "",
-    sleeve: "",
-    performance: "",
-    embroidery: "",
-    occasion: "",
-    printDesignType: "",
-    reorderLevel: "",
-    color: "Photo review",
-    size: "",
-    jobCategory: "",
-    finishedItem: "",
-    alias: "",
-    discount: "",
-    price: "0",
-    saleRate: "",
-    saleRateA: "",
-    saleRateB: "",
-    saleRateC: "",
-    retailRate: "",
-    quantity: "1",
-    supplierId: firstPurchaseParty?.id || "",
-    locationId: s.locations[0]?.id || "",
-    notes: "",
-  });
   const [returnStatus, setReturnStatus] = useState("");
   const [debitStatus, setDebitStatus] = useState("");
   const [savedReturn, setSavedReturn] = useState<Awaited<ReturnType<typeof s.createPurchaseReturnEntry>> | null>(null);
   const [savedDebit, setSavedDebit] = useState<Awaited<ReturnType<typeof s.createDebitNoteEntry>> | null>(null);
   const visibleTabs = filterTabs(s.activeUser.role, "purchase", tabs) as PurchaseTab[];
-  const nextProductId = createProductId(s.products, s.activeEntityId, photoProductForm.category, photoProductForm.category);
-  const nextCodes = productCodesFromId(nextProductId);
-  const inventoryRows = useMemo(() => {
-    const query = inventorySearch.trim().toLowerCase();
-    return s.products
-      .slice()
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-      .filter((product) => {
-        if (!query) return true;
-        const supplier = s.parties.find((party) => party.id === product.supplier_id)?.name || "";
-        const location = s.locations.find((loc) => loc.id === product.current_location_id)?.name || "";
-        return [
-          product.id,
-          product.barcode,
-          product.palki_sku,
-          product.title,
-          product.category,
-          product.color_note,
-          product.price_band,
-          supplier,
-          location,
-        ].some((value) => String(value || "").toLowerCase().includes(query));
-      });
-  }, [inventorySearch, s.locations, s.parties, s.products]);
 
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get("tab") as PurchaseTab | null;
     if (value && visibleTabs.includes(value)) setTab(value);
     else if (initialTab && visibleTabs.includes(initialTab)) setTab(initialTab);
-    else if (!visibleTabs.includes(tab)) setTab(visibleTabs[0] || "inventory_master");
+    else if (!visibleTabs.includes(tab)) setTab(visibleTabs[0] || "purchases");
   }, [s.activeUser.role, initialTab]);
   useEffect(() => {
     let alive = true;
@@ -246,23 +174,6 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
   const purchaseTotal = Math.round((purchaseSubtotal + purchaseTax) * 100) / 100;
   const isAdminForOcr = ["owner", "admin"].includes(s.activeUser.role);
   const latestInvoiceAttachment = purchaseAttachments.filter((attachment) => attachment.purpose === "invoice").at(-1) || null;
-
-  const applyProductPhotoOCRSuggestions = (result: InvoiceOCRResult) => {
-    const attrs = result.product_attributes || {};
-    setPhotoProductForm((current) => ({
-      ...current,
-      title: String(attrs.item_type || attrs.category || attrs.suggested_title || current.title),
-      printName: String(attrs.suggested_title || attrs.item_type || current.printName),
-      category: String(attrs.category || current.category),
-      material: String(attrs.fabric || current.material),
-      styleWork: String(attrs.work_type || current.styleWork),
-      color: String(attrs.color || current.color),
-      embroidery: String(attrs.motif || current.embroidery),
-      occasion: String(attrs.occasion || current.occasion),
-      description: String(attrs.suggested_notes || attrs.visible_text || current.description),
-      notes: [current.notes, result.notes].filter(Boolean).join("\n"),
-    }));
-  };
 
   const applyInvoiceOCRSuggestions = (result: InvoiceOCRResult) => {
     setPurchaseForm((current) => ({
@@ -347,138 +258,6 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
     } else {
       setPurchaseStatus("E-way bill attached.");
     }
-  };
-
-  const handleProductPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    setProductPhotoStatus("Reading product photo...");
-    const dataUrl = await fileToDataUrl(file);
-    const attachment = { file, dataUrl, name: file.name, mediaType: mediaTypeFor(file), purpose: "product_photo" as const };
-    setProductPhoto(attachment);
-    setSavedPhotoProduct(null);
-    setPhotoProductForm((current) => ({
-      ...current,
-      title: current.title === "New product" ? file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ") : current.title,
-    }));
-    if (ocrStatus?.configured) {
-      try {
-        const result = await extractProductPhotoFields(`photo-${Date.now()}`, dataUrl, file.name, {
-          businessGroupId: s.businessGroup.id,
-          actorUserId: s.activeUser.id,
-          fileName: file.name,
-          mimeType: file.type,
-          fileSize: file.size,
-          file,
-        });
-        if (result.status === "extracted") {
-          applyProductPhotoOCRSuggestions(result);
-          setProductPhotoStatus("Photo read. Review suggestions before saving.");
-        } else if (result.status === "not_configured") {
-          setProductPhotoStatus("Photo ready. OCR not configured — confirm item details manually.");
-        } else {
-          setProductPhotoStatus(result.error || "Photo attached. Confirm item details manually.");
-        }
-      } catch {
-        setProductPhotoStatus("Photo ready. Confirm item details below.");
-      }
-    } else {
-      setProductPhotoStatus("Photo ready. Confirm item details below.");
-    }
-  };
-
-  const saveProductPhotoEntry = async () => {
-    const quantity = Number(photoProductForm.quantity);
-    if (!photoProductForm.title.trim()) {
-      setProductPhotoStatus("Add item name before saving.");
-      return;
-    }
-    if (!photoProductForm.category.trim()) {
-      setProductPhotoStatus("Choose category before saving.");
-      return;
-    }
-    if (!photoProductForm.unit.trim()) {
-      setProductPhotoStatus("Add unit before saving.");
-      return;
-    }
-    if (!photoProductForm.locationId) {
-      setProductPhotoStatus("Choose location before saving.");
-      return;
-    }
-    if (!Number.isFinite(quantity) || quantity <= 0) {
-      setProductPhotoStatus("Quantity must be greater than zero.");
-      return;
-    }
-    setProductPhotoStatus("Saving inventory master record...");
-    let storedMediaUrl: string | null = productPhoto?.dataUrl || null;
-    if (productPhoto) {
-      const formData = new FormData();
-      formData.append("file", productPhoto.file);
-      const response = await fetch("/api/uploads", { method: "POST", body: formData });
-      if (!response.ok) {
-        setProductPhotoStatus("Photo upload failed. Try again or save without photo.");
-        return;
-      }
-      const savedUpload = await response.json() as { url?: string };
-      storedMediaUrl = savedUpload.url || productPhoto.dataUrl;
-    }
-    const itemMasterNotes = [
-      photoProductForm.notes,
-      `Print Name: ${photoProductForm.printName || photoProductForm.title}`,
-      `Type: ${photoProductForm.itemKind}`,
-      `Design: ${photoProductForm.design || "needs review"}`,
-      `Material: ${photoProductForm.material || "needs review"}`,
-      `Supplier Code: ${photoProductForm.supplierCode || "needs review"}`,
-      `Style of Work: ${photoProductForm.styleWork || "needs review"}`,
-      `Party Item Name: ${photoProductForm.partyItemName || "needs review"}`,
-      `Style/Cut: ${photoProductForm.styleCut || "needs review"}`,
-      `Neck: ${photoProductForm.neck || "needs review"}`,
-      `Brand: ${photoProductForm.brand || "needs review"}`,
-      `Sleeve: ${photoProductForm.sleeve || "needs review"}`,
-      `Performance: ${photoProductForm.performance || "needs review"}`,
-      `Embroidery: ${photoProductForm.embroidery || "needs review"}`,
-      `Occasion: ${photoProductForm.occasion || "needs review"}`,
-      `Print/Dsgn Type: ${photoProductForm.printDesignType || "needs review"}`,
-      `Reorder Level: ${photoProductForm.reorderLevel || "needs review"}`,
-      `Size: ${photoProductForm.size || "needs review"}`,
-      `Job Category: ${photoProductForm.jobCategory || "needs review"}`,
-      `Finished Item: ${photoProductForm.finishedItem || "needs review"}`,
-      `Alias: ${photoProductForm.alias || "needs review"}`,
-      `Disc %: ${photoProductForm.discount || "0"}`,
-      `Sale Rate: ${photoProductForm.saleRate || "needs review"}`,
-      `Sale Rate A: ${photoProductForm.saleRateA || "needs review"}`,
-      `Sale Rate B: ${photoProductForm.saleRateB || "needs review"}`,
-      `Sale Rate C: ${photoProductForm.saleRateC || "needs review"}`,
-      `Retail Rate: ${photoProductForm.retailRate || "needs review"}`,
-    ].filter(Boolean).join("\n");
-    const itemType = photoProductForm.itemKind === "Raw" || photoProductForm.category === "fabric" ? "fabric_raw_material" : photoProductForm.itemKind === "Finished" ? "finished_good" : "component";
-    const result = await s.createInwardProduct({
-      title: photoProductForm.title,
-      category: photoProductForm.category,
-      product_type: photoProductForm.category,
-      item_type: itemType,
-      price: Number(photoProductForm.price || photoProductForm.saleRate || photoProductForm.retailRate || 0),
-      quantity,
-      unit: photoProductForm.unit,
-      supplier_id: photoProductForm.supplierId,
-      location_id: photoProductForm.locationId,
-      color_note: [photoProductForm.color, photoProductForm.material, photoProductForm.styleWork].filter(Boolean).join(" · "),
-      notes: itemMasterNotes,
-      media_url: storedMediaUrl,
-      ocr_media_url: productPhoto?.dataUrl || null,
-      media_type: productPhoto?.mediaType,
-      media_purpose: "product_photo",
-      file_name: productPhoto?.name || null,
-      mime_type: productPhoto?.file.type || null,
-      run_ocr: Boolean(ocrStatus?.configured && productPhoto),
-    });
-    if (!result) {
-      setProductPhotoStatus("Could not save item. Check required fields.");
-      return;
-    }
-    setSavedPhotoProduct(result);
-    setProductPhotoStatus(`Inventory master record saved: ${result.internalCode}.`);
   };
 
   const savePurchaseEntry = async () => {
@@ -624,144 +403,14 @@ export function PurchaseWorkspace({ initialTab = "inventory_master" }: { initial
     setDebitStatus(result ? `Posted debit note ${result.noteId}. Accounting ${result.accountingId}.` : "Could not post debit note. Check purchase invoice and item code.");
   };
 
-  const tabTitle = tab === "inventory_master" ? "Inventory Master" : tab === "purchases" ? "Purchases" : tab === "returns" ? "Purchase Returns" : tab === "debit" ? "Debit Notes" : tab === "credit" ? "Credit Notes" : "Analysis";
+  const tabTitle = tab === "purchases" ? "Purchases" : tab === "returns" ? "Purchase Returns" : tab === "debit" ? "Debit Notes" : tab === "credit" ? "Credit Notes" : "Analysis";
 
   return (
     <div className="space-y-5">
-      <input ref={productPhotoInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleProductPhoto} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-4xl text-ink">{tabTitle}</h1>
         <Link href="/purchase" className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Purchase</Link>
       </div>
-
-      {tab === "inventory_master" && <section className="grid gap-4 xl:grid-cols-[0.85fr_1.15fr]">
-        <div className="space-y-4">
-          <div className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-xl font-black">Inventory Master</h3>
-                <p className="mt-1 text-sm text-ink/55">Add product photos, maintain item codes, barcodes, stock records, and locations.</p>
-              </div>
-              <StatusBadge value="inventory master" />
-            </div>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <button onClick={() => productPhotoInputRef.current?.click()} className="rounded-2xl bg-leaf p-4 text-left font-black text-white"><Camera size={18}/><span className="mt-2 block">Add product photo</span></button>
-              <button onClick={() => setProductPhotoStatus("Enter item details below, then save item.")} className="rounded-2xl bg-mist p-4 text-left font-black text-ink"><Save size={18}/><span className="mt-2 block">Enter item manually</span></button>
-            </div>
-          </div>
-
-          <IndustrySheet title="Item Master" actions={<QuickActionButton icon={Save} tone="success" onClick={saveProductPhotoEntry}>Save item</QuickActionButton>}>
-            <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-              <div className="space-y-3">
-                <SheetBlock>
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <SheetField label="Item Name"><input value={photoProductForm.title} onChange={(event) => setPhotoProductForm({ ...photoProductForm, title: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Print Name"><input value={photoProductForm.printName} onChange={(event) => setPhotoProductForm({ ...photoProductForm, printName: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Raw / SF / F Item"><select value={photoProductForm.itemKind} onChange={(event) => setPhotoProductForm({ ...photoProductForm, itemKind: event.target.value })} className={sheetSelectClass}><option>Raw</option><option>Semi-Finished</option><option>Finished</option></select></SheetField>
-                    <SheetField label="Design"><input value={photoProductForm.design} onChange={(event) => setPhotoProductForm({ ...photoProductForm, design: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Unit"><input value={photoProductForm.unit} onChange={(event) => setPhotoProductForm({ ...photoProductForm, unit: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Group"><input value={photoProductForm.group} onChange={(event) => setPhotoProductForm({ ...photoProductForm, group: event.target.value })} className={sheetInputClass} /></SheetField>
-                  </div>
-                </SheetBlock>
-                <SheetTabs tabs={["Details [Ctrl+1]", "Costing Evaluation [Ctrl+2]", "TAX [Ctrl+3]", "Attachment [Ctrl+4]", "MISC [Ctrl+7]"]} />
-                <SheetBlock>
-                  <div className="grid gap-3 md:grid-cols-3">
-                    <SheetField label="Category"><select value={photoProductForm.category} onChange={(event) => setPhotoProductForm({ ...photoProductForm, category: event.target.value })} className={sheetSelectClass}><option value="saree">Saree</option><option value="fabric">Fabric</option><option value="lehenga">Lehenga</option><option value="dupatta">Dupatta</option><option value="blouse">Blouse</option><option value="ghagra set">Ghagra set</option></select></SheetField>
-                    <SheetField label="Material"><input value={photoProductForm.material} onChange={(event) => setPhotoProductForm({ ...photoProductForm, material: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Supplier Code"><input value={photoProductForm.supplierCode} onChange={(event) => setPhotoProductForm({ ...photoProductForm, supplierCode: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Style of Work"><input value={photoProductForm.styleWork} onChange={(event) => setPhotoProductForm({ ...photoProductForm, styleWork: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Party Item Name"><input value={photoProductForm.partyItemName} onChange={(event) => setPhotoProductForm({ ...photoProductForm, partyItemName: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Description"><input value={photoProductForm.description} onChange={(event) => setPhotoProductForm({ ...photoProductForm, description: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Catalog"><input value={photoProductForm.catalog} onChange={(event) => setPhotoProductForm({ ...photoProductForm, catalog: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Style / Cut"><input value={photoProductForm.styleCut} onChange={(event) => setPhotoProductForm({ ...photoProductForm, styleCut: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Neck"><input value={photoProductForm.neck} onChange={(event) => setPhotoProductForm({ ...photoProductForm, neck: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Brand"><input value={photoProductForm.brand} onChange={(event) => setPhotoProductForm({ ...photoProductForm, brand: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Sleeve"><input value={photoProductForm.sleeve} onChange={(event) => setPhotoProductForm({ ...photoProductForm, sleeve: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Performance"><input value={photoProductForm.performance} onChange={(event) => setPhotoProductForm({ ...photoProductForm, performance: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Embroidery"><input value={photoProductForm.embroidery} onChange={(event) => setPhotoProductForm({ ...photoProductForm, embroidery: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Occasion"><input value={photoProductForm.occasion} onChange={(event) => setPhotoProductForm({ ...photoProductForm, occasion: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Print / Dsgn Type"><input value={photoProductForm.printDesignType} onChange={(event) => setPhotoProductForm({ ...photoProductForm, printDesignType: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Re-Order Level"><input value={photoProductForm.reorderLevel} onChange={(event) => setPhotoProductForm({ ...photoProductForm, reorderLevel: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Barcode"><input readOnly value={nextCodes.barcode} className={`${sheetInputClass} bg-mist`} /></SheetField>
-                    <SheetField label="Disc % (POS)"><input value={photoProductForm.discount} onChange={(event) => setPhotoProductForm({ ...photoProductForm, discount: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Size"><input value={photoProductForm.size} onChange={(event) => setPhotoProductForm({ ...photoProductForm, size: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Colour"><input value={photoProductForm.color} onChange={(event) => setPhotoProductForm({ ...photoProductForm, color: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Job Category"><input value={photoProductForm.jobCategory} onChange={(event) => setPhotoProductForm({ ...photoProductForm, jobCategory: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Finished Item"><input value={photoProductForm.finishedItem} onChange={(event) => setPhotoProductForm({ ...photoProductForm, finishedItem: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Alias"><input value={photoProductForm.alias} onChange={(event) => setPhotoProductForm({ ...photoProductForm, alias: event.target.value })} className={sheetInputClass} /></SheetField>
-                    <SheetField label="Supplier / Manufacturer"><select value={photoProductForm.supplierId} onChange={(event) => setPhotoProductForm({ ...photoProductForm, supplierId: event.target.value })} className={sheetSelectClass}>{operationalParties.map((party) => <option key={party.id} value={party.id}>{party.name} · {formatHumanLabel(party.party_type)}</option>)}</select></SheetField>
-                    <SheetField label="Godown / Location"><select value={photoProductForm.locationId} onChange={(event) => setPhotoProductForm({ ...photoProductForm, locationId: event.target.value })} className={sheetSelectClass}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</select></SheetField>
-                    <SheetField label="Quantity"><input value={photoProductForm.quantity} onChange={(event) => setPhotoProductForm({ ...photoProductForm, quantity: event.target.value })} inputMode="numeric" className={sheetInputClass} /></SheetField>
-                  </div>
-                </SheetBlock>
-                <SheetBlock>
-                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                    <SheetField label="Cost Rate"><input value={photoProductForm.price} onChange={(event) => setPhotoProductForm({ ...photoProductForm, price: event.target.value })} inputMode="numeric" className={sheetInputClass} /></SheetField>
-                    <SheetField label="Sale Rate"><input value={photoProductForm.saleRate} onChange={(event) => setPhotoProductForm({ ...photoProductForm, saleRate: event.target.value })} inputMode="numeric" className={sheetInputClass} /></SheetField>
-                    <SheetField label="Sale Rate A"><input value={photoProductForm.saleRateA} onChange={(event) => setPhotoProductForm({ ...photoProductForm, saleRateA: event.target.value })} inputMode="numeric" className={sheetInputClass} /></SheetField>
-                    <SheetField label="Retail Rate"><input value={photoProductForm.retailRate} onChange={(event) => setPhotoProductForm({ ...photoProductForm, retailRate: event.target.value })} inputMode="numeric" className={sheetInputClass} /></SheetField>
-                    <SheetField label="Sale Rate B"><input value={photoProductForm.saleRateB} onChange={(event) => setPhotoProductForm({ ...photoProductForm, saleRateB: event.target.value })} inputMode="numeric" className={sheetInputClass} /></SheetField>
-                    <SheetField label="Sale Rate C"><input value={photoProductForm.saleRateC} onChange={(event) => setPhotoProductForm({ ...photoProductForm, saleRateC: event.target.value })} inputMode="numeric" className={sheetInputClass} /></SheetField>
-                    <SheetField label="Remarks" className="md:col-span-2"><input value={photoProductForm.notes} onChange={(event) => setPhotoProductForm({ ...photoProductForm, notes: event.target.value })} className={sheetInputClass} /></SheetField>
-                  </div>
-                </SheetBlock>
-              </div>
-              <aside className="space-y-3">
-                <div className="overflow-hidden rounded-2xl bg-mist ring-1 ring-ink/10">
-                  {productPhoto?.dataUrl.startsWith("data:image/") ? <img src={productPhoto.dataUrl} alt={productPhoto.name} className="aspect-[4/5] h-full w-full object-cover" /> : <button onClick={() => productPhotoInputRef.current?.click()} className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 text-ink/45"><Camera size={28}/><span className="text-sm font-black">Add photo</span></button>}
-                </div>
-                <div className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/60">{productPhoto?.name || "No photo attached"}</div>
-                {productPhotoStatus && <p className="rounded-2xl bg-mist px-3 py-2 text-sm font-bold text-ink/65">{productPhotoStatus}</p>}
-                {savedPhotoProduct && <div className="flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/products/${savedPhotoProduct.productId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Open product</Link><Link href={`/print/barcode-labels/${savedPhotoProduct.productId}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Print barcode</Link><button onClick={() => { setProductPhoto(null); setSavedPhotoProduct(null); setProductPhotoStatus(""); }} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Add another</button></div>}
-              </aside>
-            </div>
-          </IndustrySheet>
-
-        </div>
-
-        <div className="space-y-4">
-          <div className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5">
-            <div className="grid gap-3 md:grid-cols-[1fr_auto]">
-              <label className="flex min-h-12 items-center gap-2 rounded-2xl bg-mist px-3 text-sm font-bold text-ink/55"><Search size={17}/><input value={inventorySearch} onChange={(e) => setInventorySearch(e.target.value)} className="min-w-0 flex-1 bg-transparent text-ink outline-none" aria-label="Search item code, barcode, supplier, colour, attribute, recency" /></label>
-              <button onClick={() => productPhotoInputRef.current?.click()} className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-ink px-4 text-sm font-black text-white">Add product photo</button>
-            </div>
-            <div className="mt-4 grid gap-3">
-              {inventoryRows.slice(0, 8).map((product) => {
-                const unit = s.inventoryUnits.find((u) => u.product_id === product.id);
-                const purchaseLine = s.purchaseLines.find((line) => line.product_id === product.id);
-                const purchase = purchaseLine ? s.purchases.find((entry) => entry.id === purchaseLine.purchase_entry_id) : null;
-                const productMedia = s.media.find((media) => media.product_id === product.id);
-                return <article key={product.id} className="grid gap-3 rounded-2xl bg-mist p-3 md:grid-cols-[96px_1fr_auto]">
-                  <div className="overflow-hidden rounded-xl bg-white">
-                    {productMedia?.media_type === "image" && productMedia.media_url ? <img src={productMedia.media_url} alt={product.title} className="aspect-square h-full w-full object-cover" /> : <div className="flex aspect-square items-center justify-center text-ink/45"><Camera size={28}/></div>}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2"><StatusBadge value={product.status} />{unit && <StatusBadge value="stock unit" />}{productMedia && <StatusBadge value="photo linked" />}</div>
-                    <h4 className="mt-2 truncate text-lg font-black">{product.title}</h4>
-                    <p className="mt-1 text-sm text-ink/55">{product.category} · {product.color_note} · {s.parties.find((party) => party.id === product.supplier_id)?.name || "Supplier pending"}</p>
-                    <div className="mt-2 grid gap-1 text-xs font-bold text-ink/55 sm:grid-cols-2">
-                      <p className="font-mono">Item: {product.id}</p>
-                      <p className="font-mono">Barcode: {product.barcode || unit?.barcode || "Pending"}</p>
-                      <p>Location: {s.locations.find((location) => location.id === product.current_location_id)?.name || "Pending"}</p>
-                      <p>Purchase: {purchase?.invoice_number || "Manual / pending invoice"}</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-row gap-2 md:flex-col">
-                    <Link href={`/products/${product.id}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Open</Link>
-                    <Link href={`/production/job-issue?product=${product.id}&version=${s.getCurrentProductVersion(product.id)?.id || ""}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10"><Send size={16}/></Link>
-                    <Link href={`/print/barcode-labels/${product.id}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10"><Barcode size={16}/></Link>
-                  </div>
-                </article>;
-              })}
-              {inventoryRows.length === 0 && <EmptyState title="No inventory matched" body="Try item code, barcode, supplier, colour, category, or recent item text." />}
-            </div>
-          </div>
-
-          <div className="grid gap-3 md:grid-cols-2">
-            {s.movements.filter((m) => m.movement_type === "inward").slice(0, 4).map((m) => <div key={m.id} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value="inventory inward" /><p className="mt-3 font-black">{s.products.find((p) => p.id === m.product_id)?.title}</p><p className="text-sm text-ink/55">To {s.locations.find((l) => l.id === m.to_location_id)?.name} · Qty {m.quantity}</p></div>)}
-          </div>
-        </div>
-      </section>}
 
       {tab === "purchases" && <section className="space-y-4">
         <input ref={invoiceInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(event) => handlePurchaseAttachment(event, "invoice")} />

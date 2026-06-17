@@ -1,3 +1,5 @@
-"use client";
-import { PurchaseWorkspace } from "@/components/master/PurchaseWorkspace";
-export default function PurchaseInventoryMasterPage() { return <PurchaseWorkspace initialTab="inventory_master" />; }
+import { InventoryMasterWorkspace } from "@/components/master/InventoryMasterWorkspace";
+
+export default function PurchaseInventoryMasterPage() {
+  return <InventoryMasterWorkspace />;
+}

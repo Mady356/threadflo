@@ -152,6 +152,36 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
   }, [s.activeUser.role, initialTab]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("product") || params.get("product_passport_id");
+    const versionId = params.get("version") || params.get("product_version_id");
+    if (!productId) return;
+    const product = s.products.find((item) => item.id === productId);
+    const version = versionId
+      ? s.getProductVersions(productId).find((item) => item.id === versionId)
+      : s.getCurrentProductVersion(productId);
+    if (initialTab === "issue" || tab === "issue") {
+      setIssueLines([{
+        itemCode: productId,
+        quantity: version?.quantity || 1,
+        unit: version?.unit || "pcs",
+        rate: 0,
+      }]);
+      if (product?.current_location_id) {
+        setIssueForm((current) => ({ ...current, godownId: product.current_location_id || current.godownId }));
+      }
+    }
+    if (initialTab === "transfer" || tab === "transfer") {
+      setTransferForm((current) => ({
+        ...current,
+        itemCode: productId,
+        fromLocationId: version?.location || product?.current_location_id || current.fromLocationId,
+        quantity: version?.quantity || current.quantity,
+      }));
+    }
+  }, [initialTab, tab, s.products, s.productVersions]);
+
+  useEffect(() => {
     if (initialTab !== "issue") return;
     const params = new URLSearchParams(window.location.search);
     const productId = params.get("product");

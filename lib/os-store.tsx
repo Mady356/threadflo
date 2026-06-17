@@ -84,6 +84,29 @@ type PurchaseReturnEntryInput = {
   media_type?: T.ProductMedia["media_type"];
   file_name?: string | null;
 };
+type ProductVersionInvoiceInput = {
+  supplier_id: string;
+  invoice_number?: string | null;
+  invoice_date?: string | null;
+  quantity: number;
+  unit: string;
+  rate?: number | null;
+  gst_rate?: number | null;
+  hsn_code?: string | null;
+  notes?: string | null;
+  media?: WorkflowMediaInput | null;
+};
+type LinkExistingInvoiceInput = {
+  purchase_entry_id: string;
+  purchase_line_item_id?: string | null;
+};
+type ProductVersionReturnInput = {
+  quantity: number;
+  unit: string;
+  reason: string;
+  notes?: string | null;
+  media?: WorkflowMediaInput | null;
+};
 type DebitNoteEntryInput = {
   purchase_entry_id: string;
   item_code: string;
@@ -305,8 +328,10 @@ function useBuildStore() {
   const getProductVersions = (productId: string) => productVersions.filter((version) => version.product_passport_id === productId).sort((a, b) => a.version_number - b.version_number);
   const getCurrentProductVersion = (productId: string) => getProductVersions(productId).at(-1) || null;
   const stageForInwardItem = (itemType: CreateInwardProductInput["item_type"], category: string): T.ProductVersionStage => {
-    if (itemType === "fabric_raw_material" || category.toLowerCase().includes("fabric")) return "raw_fabric";
+    if (itemType === "sample") return "ready_for_sale";
     if (itemType === "finished_good") return "finished_good";
+    if (itemType === "component") return "embroidered_fabric";
+    if (itemType === "fabric_raw_material" || category.toLowerCase().includes("fabric")) return "raw_fabric";
     return "ready_for_sale";
   };
   useEffect(() => {
@@ -678,6 +703,7 @@ function useBuildStore() {
       const gstRate = Number.isFinite(entryLine.gst_rate || 0) ? Number(entryLine.gst_rate || 0) : 0;
       const taxable = Math.round(quantity * rate * 100) / 100;
       const lineTotal = Math.round((taxable + (taxable * gstRate / 100)) * 100) / 100;
+      let productVersionId: string | null = null;
 
       if (!existingProduct) {
         const product: T.Product = {
@@ -728,8 +754,9 @@ function useBuildStore() {
           created_at,
         };
         const stage = stageForInwardItem(category.toLowerCase().includes("fabric") ? "fabric_raw_material" : "finished_good", category);
+        productVersionId = id("ver");
         const version: T.ProductVersion = {
-          id: id("ver"),
+          id: productVersionId,
           product_passport_id: productId,
           version_number: 1,
           stage,
@@ -754,6 +781,7 @@ function useBuildStore() {
         newUnits.push(unit);
         newMovements.push(movement);
       } else {
+        productVersionId = getCurrentProductVersion(productId)?.id || null;
         newUnits.push({
           id: id("unit"),
           product_id: productId,
@@ -788,6 +816,7 @@ function useBuildStore() {
         id: id("pl"),
         purchase_entry_id: purchaseId,
         product_id: productId,
+        product_version_id: productVersionId,
         raw_description: entryLine.raw_description,
         normalized_description: existingProduct?.title || entryLine.raw_description,
         supplier_code: entryLine.supplier_code || null,
@@ -915,6 +944,7 @@ function useBuildStore() {
     const title = input.title.trim() || "New inward product";
     const unitName = input.unit || (input.item_type === "fabric_raw_material" || category.toLowerCase().includes("fabric") ? "mtr" : "pcs");
     const itemStage = stageForInwardItem(input.item_type, category);
+    const productVersionId = id("ver");
 
     let ocrPayload: Record<string, unknown> = { status: "not_requested", review_required: true };
     let resolvedTitle = title;
@@ -988,7 +1018,7 @@ function useBuildStore() {
       total,
       status: "confirmed",
       source_media_id: mediaId,
-      raw_ocr_payload: ocrPayload,
+      raw_ocr_payload: { ...ocrPayload, document_role: "inventory_intake" },
       created_by: activeUser.id,
       created_at,
     };
@@ -996,6 +1026,7 @@ function useBuildStore() {
       id: id("pl"),
       purchase_entry_id: purchaseId,
       product_id: productId,
+      product_version_id: productVersionId,
       raw_description: resolvedTitle,
       normalized_description: resolvedTitle,
       supplier_code: input.file_name || "MANUAL",
@@ -1023,7 +1054,7 @@ function useBuildStore() {
       created_at,
     };
     const productVersion: T.ProductVersion = {
-      id: id("ver"),
+      id: productVersionId,
       product_passport_id: productId,
       version_number: 1,
       stage: itemStage,
@@ -1250,6 +1281,226 @@ function useBuildStore() {
     const item: T.PrintQueueItem = { id: id("pq"), status: "queued", requested_by: activeUser.id, requested_at: new Date().toISOString(), ...input };
     setPrintQueue((current) => [item, ...current]);
     return item;
+  };
+
+  const getSupplierDocumentsForVersion = (productVersionId?: string | null) => {
+    const version = productVersionId ? productVersions.find((item) => item.id === productVersionId) || null : null;
+    const productId = version?.product_passport_id || null;
+    const visibleInvoicePurchase = (purchase?: T.PurchaseEntry | null) => {
+      if (!purchase) return false;
+      if ((purchase.raw_ocr_payload as Record<string, unknown> | null | undefined)?.document_role === "inventory_intake") return false;
+      if ((purchase.invoice_number || "").startsWith("INW-")) return false;
+      return true;
+    };
+    const invoiceLines = purchaseLines.filter((line) => {
+      if (productVersionId && line.product_version_id === productVersionId) return true;
+      return Boolean(productId && line.product_id === productId);
+    }).filter((line) => visibleInvoicePurchase(purchases.find((purchase) => purchase.id === line.purchase_entry_id)));
+    const invoiceLineIds = new Set(invoiceLines.map((line) => line.id));
+    const invoiceIds = new Set(invoiceLines.map((line) => line.purchase_entry_id));
+    const invoices = purchases
+      .filter((purchase) => invoiceIds.has(purchase.id) && visibleInvoicePurchase(purchase))
+      .map((purchase) => ({
+        purchase,
+        lines: invoiceLines.filter((line) => line.purchase_entry_id === purchase.id),
+        media: media.filter((item) => item.entity_type === "purchase_entry" && item.entity_id === purchase.id),
+      }));
+    const returns = purchaseReturns
+      .filter((ret) => {
+        if (productVersionId && ret.product_version_id === productVersionId) return true;
+        if (productId && ret.product_id === productId) return true;
+        return Boolean(ret.purchase_line_id && invoiceLineIds.has(ret.purchase_line_id));
+      })
+      .map((ret) => ({
+        returnRow: ret,
+        media: media.filter((item) => item.entity_type === "purchase_return" && item.entity_id === ret.id),
+      }));
+    return { version, invoices, returns };
+  };
+
+  const addPurchaseInvoiceToVersion = (productVersionId: string, input: ProductVersionInvoiceInput) => {
+    const version = productVersions.find((item) => item.id === productVersionId);
+    if (!version) return null;
+    const product = products.find((item) => item.id === version.product_passport_id);
+    if (!product) return null;
+    const created_at = new Date().toISOString();
+    const supplier = parties.find((party) => party.id === input.supplier_id) || parties.find((party) => party.party_type === "supplier") || parties[0];
+    if (!supplier && !input.media?.media_url) return null;
+    const supplierId = supplier?.id || input.supplier_id || "supplier-pending";
+    const quantity = Number.isFinite(input.quantity) && input.quantity > 0 ? input.quantity : version.quantity;
+    const rate = Number.isFinite(input.rate || 0) && Number(input.rate || 0) >= 0 ? Number(input.rate || 0) : 0;
+    const gstRate = Number.isFinite(input.gst_rate || 0) ? Number(input.gst_rate || 0) : 0;
+    const subtotal = Math.round(quantity * rate * 100) / 100;
+    const tax_total = Math.round((subtotal * gstRate / 100) * 100) / 100;
+    const total = Math.round((subtotal + tax_total) * 100) / 100;
+    const purchaseId = id("pur");
+    const lineId = id("pl");
+    const mediaId = createWorkflowMedia(input.media, "invoice", "purchase_entry", purchaseId, product.id);
+    const purchase: T.PurchaseEntry = {
+      id: purchaseId,
+      company_entity_id: product.current_entity_id || defaultEntity.id,
+      supplier_id: supplierId,
+      invoice_number: input.invoice_number?.trim() || `PENDING-${Date.now()}`,
+      invoice_date: input.invoice_date || created_at.slice(0, 10),
+      gstin_supplier: supplier?.gstin || null,
+      gstin_buyer: defaultEntity.gstin,
+      hsn_summary: { [input.hsn_code || "needs_review"]: gstRate },
+      subtotal,
+      tax_total,
+      total,
+      status: "pending_review",
+      source_media_id: mediaId,
+      raw_ocr_payload: { source: "product_passport_supplier_documents", review_required: true, notes: input.notes || null },
+      created_by: activeUser.id,
+      created_at,
+    };
+    const line: T.PurchaseLineItem = {
+      id: lineId,
+      purchase_entry_id: purchaseId,
+      product_id: product.id,
+      product_version_id: productVersionId,
+      raw_description: product.title,
+      normalized_description: version.name || product.title,
+      supplier_code: product.barcode || product.palki_sku || product.id,
+      internal_code: product.id,
+      quantity,
+      unit: input.unit || version.unit,
+      rate,
+      hsn_code: input.hsn_code || null,
+      gst_rate: gstRate,
+      line_total: total,
+      is_new_product: false,
+      linked_previous_product_id: product.id,
+      location_id: version.location || product.current_location_id || defaultStockLocation.id,
+    };
+    const accountingRow: T.AccountingTransaction = {
+      id: id("acct"),
+      company_entity_id: purchase.company_entity_id,
+      transaction_type: "purchase",
+      related_entity_type: "purchase_entry",
+      related_entity_id: purchase.id,
+      transaction_date: purchase.invoice_date || created_at.slice(0, 10),
+      debit_account: "Stock",
+      credit_account: supplier?.name || "Supplier",
+      amount: total,
+      gst_fields: { gstin_supplier: purchase.gstin_supplier, gstin_buyer: purchase.gstin_buyer, hsn_code: input.hsn_code || "needs_review", taxable_value: subtotal, tax_total, total },
+      export_status: "not_exported",
+      created_at,
+    };
+    setPurchases((current) => [purchase, ...current]);
+    setPurchaseLines((current) => [line, ...current]);
+    setAccounting((current) => [accountingRow, ...current]);
+    setProducts((current) => current.map((item) => item.id === product.id ? { ...item, supplier_id: supplierId, updated_at: created_at } : item));
+    logEvent({ entity_type: "purchase_entry", entity_id: purchase.id, event_type: "purchase_entry_created", actor_user_id: activeUser.id, source: "product_passport_supplier_documents", raw_payload: { purchase, line, accounting: accountingRow, media_id: mediaId }, normalized_payload: { product_id: product.id, product_version_id: productVersionId, status: purchase.status }, notes: "Purchase invoice added inside Product Passport" });
+    logEvent({ entity_type: "product_version", entity_id: productVersionId, event_type: "purchase_invoice_linked_to_product_version", actor_user_id: activeUser.id, source: "product_passport_supplier_documents", raw_payload: { purchase_id: purchase.id, purchase_line_id: line.id }, normalized_payload: { product_id: product.id, product_version_id: productVersionId }, notes: "Supplier invoice linked to product version" });
+    if (mediaId) logEvent({ entity_type: "media", entity_id: mediaId, event_type: "supplier_document_uploaded", actor_user_id: activeUser.id, source: "product_passport_supplier_documents", raw_payload: { media_id: mediaId, purchase_id: purchase.id }, normalized_payload: { product_id: product.id, product_version_id: productVersionId, document_type: "purchase_invoice" }, notes: "Supplier invoice media uploaded" });
+    return { purchaseId: purchase.id, purchaseLineId: line.id, accountingId: accountingRow.id, mediaId };
+  };
+
+  const linkExistingInvoiceToVersion = (productVersionId: string, input: LinkExistingInvoiceInput) => {
+    const version = productVersions.find((item) => item.id === productVersionId);
+    if (!version) return null;
+    const product = products.find((item) => item.id === version.product_passport_id);
+    const purchase = purchases.find((item) => item.id === input.purchase_entry_id);
+    if (!product || !purchase) return null;
+    const line = input.purchase_line_item_id
+      ? purchaseLines.find((item) => item.id === input.purchase_line_item_id)
+      : purchaseLines.find((item) => item.purchase_entry_id === purchase.id && (!item.product_id || item.product_id === product.id)) || purchaseLines.find((item) => item.purchase_entry_id === purchase.id);
+    if (!line) return null;
+    const created_at = new Date().toISOString();
+    setPurchaseLines((current) => current.map((item) => item.id === line.id ? { ...item, product_id: product.id, product_version_id: productVersionId, internal_code: item.internal_code || product.id, linked_previous_product_id: product.id, normalized_description: item.normalized_description || version.name } : item));
+    setProducts((current) => current.map((item) => item.id === product.id ? { ...item, supplier_id: purchase.supplier_id, updated_at: created_at } : item));
+    logEvent({ entity_type: "product_version", entity_id: productVersionId, event_type: "purchase_invoice_linked_to_product_version", actor_user_id: activeUser.id, source: "product_passport_supplier_documents", raw_payload: { purchase_id: purchase.id, purchase_line_id: line.id }, normalized_payload: { product_id: product.id, product_version_id: productVersionId }, notes: "Existing invoice linked to Product Passport version" });
+    return { purchaseId: purchase.id, purchaseLineId: line.id };
+  };
+
+  const addPurchaseReturnToVersion = (productVersionId: string, input: ProductVersionReturnInput) => {
+    const version = productVersions.find((item) => item.id === productVersionId);
+    if (!version) return null;
+    const product = products.find((item) => item.id === version.product_passport_id);
+    if (!product) return null;
+    const available = version.available_quantity ?? version.quantity;
+    const quantity = Number.isFinite(input.quantity) ? Number(input.quantity) : 0;
+    if (quantity <= 0 || quantity > available) return null;
+    const docs = getSupplierDocumentsForVersion(productVersionId);
+    const invoice = docs.invoices[0]?.purchase || null;
+    const line = docs.invoices[0]?.lines[0] || purchaseLines.find((item) => item.product_id === product.id);
+    const supplierId = invoice?.supplier_id || product.supplier_id || parties.find((party) => party.party_type === "supplier")?.id || parties[0]?.id || "supplier-pending";
+    const created_at = new Date().toISOString();
+    const rate = line?.rate || 0;
+    const gstRate = Number(line?.gst_rate || 0);
+    const subtotal = Math.round(quantity * rate * 100) / 100;
+    const tax_total = Math.round((subtotal * gstRate / 100) * 100) / 100;
+    const total = Math.round((subtotal + tax_total) * 100) / 100;
+    const returnId = id("pret");
+    const mediaId = createWorkflowMedia(input.media, "other", "purchase_return", returnId, product.id);
+    const returnRow: T.PurchaseReturn = {
+      id: returnId,
+      purchase_entry_id: invoice?.id || `unlinked-${product.id}`,
+      supplier_id: supplierId,
+      reason: input.reason,
+      status: "pending_review",
+      total_amount: total,
+      product_id: product.id,
+      product_version_id: productVersionId,
+      purchase_line_id: line?.id || null,
+      supplier_code: line?.supplier_code || null,
+      internal_code: product.id,
+      quantity,
+      unit: input.unit || version.unit,
+      rate,
+      hsn_code: line?.hsn_code || null,
+      gst_rate: line?.gst_rate || null,
+      source_media_id: mediaId,
+      created_at,
+    };
+    const accountingRow: T.AccountingTransaction = {
+      id: id("acct"),
+      company_entity_id: product.current_entity_id || defaultEntity.id,
+      transaction_type: "return",
+      related_entity_type: "purchase_return",
+      related_entity_id: returnRow.id,
+      transaction_date: created_at.slice(0, 10),
+      debit_account: parties.find((party) => party.id === supplierId)?.name || "Supplier",
+      credit_account: "Purchase Return / Stock",
+      amount: total,
+      gst_fields: { original_purchase_entry_id: invoice?.id || null, product_id: product.id, product_version_id: productVersionId, taxable_value: subtotal, tax_total, total, hsn_code: line?.hsn_code || null, gst_rate: line?.gst_rate || null },
+      export_status: "not_exported",
+      created_at,
+    };
+    returnRow.accounting_id = accountingRow.id;
+    const movement: T.InventoryMovement = {
+      id: id("mov"),
+      product_id: product.id,
+      from_entity_id: product.current_entity_id || defaultEntity.id,
+      to_entity_id: null,
+      from_location_id: version.location || product.current_location_id || defaultStockLocation.id,
+      to_location_id: null,
+      movement_type: "return",
+      quantity,
+      reason: `Return to supplier: ${input.reason}`,
+      authorized_by: activeUser.id,
+      related_document_id: returnRow.id,
+      created_at,
+    };
+    let remainingToReturn = quantity;
+    setInventoryUnits((current) => current.map((unit) => {
+      if (unit.product_id !== product.id || remainingToReturn <= 0) return unit;
+      const taken = Math.min(unit.quantity, remainingToReturn);
+      remainingToReturn -= taken;
+      const nextQuantity = Math.max(0, unit.quantity - taken);
+      return { ...unit, quantity: nextQuantity, status: nextQuantity === 0 ? "returned" : unit.status };
+    }));
+    setProductVersions((current) => current.map((item) => item.id === productVersionId ? { ...item, available_quantity: Math.max(0, available - quantity), notes: [item.notes, `Returned ${quantity} ${input.unit || item.unit} to supplier: ${input.reason}`].filter(Boolean).join("\n") } : item));
+    setProducts((current) => current.map((item) => item.id === product.id ? { ...item, status: available - quantity <= 0 ? "returned" : item.status, updated_at: created_at } : item));
+    setPurchaseReturns((current) => [returnRow, ...current]);
+    setAccounting((current) => [accountingRow, ...current]);
+    setMovements((current) => [movement, ...current]);
+    logEvent({ entity_type: "purchase_return", entity_id: returnRow.id, event_type: "purchase_return_created", actor_user_id: activeUser.id, source: "product_passport_supplier_documents", raw_payload: { return: returnRow, accounting: accountingRow, movement, media_id: mediaId, notes: input.notes || null }, normalized_payload: { product_id: product.id, product_version_id: productVersionId, quantity, remaining_quantity: Math.max(0, available - quantity) }, notes: "Purchase return created from Product Passport" });
+    logEvent({ entity_type: "product_version", entity_id: productVersionId, event_type: "purchase_return_linked_to_product_version", actor_user_id: activeUser.id, source: "product_passport_supplier_documents", raw_payload: { return_id: returnRow.id, purchase_entry_id: returnRow.purchase_entry_id }, normalized_payload: { product_id: product.id, product_version_id: productVersionId }, notes: "Purchase return linked to product version" });
+    logEvent({ entity_type: "inventory_movement", entity_id: movement.id, event_type: "stock_returned_to_supplier", actor_user_id: activeUser.id, source: "product_passport_supplier_documents", raw_payload: movement as unknown as Record<string, unknown>, normalized_payload: { product_id: product.id, product_version_id: productVersionId, quantity }, notes: "Stock quantity returned to supplier" });
+    if (mediaId) logEvent({ entity_type: "media", entity_id: mediaId, event_type: "supplier_document_uploaded", actor_user_id: activeUser.id, source: "product_passport_supplier_documents", raw_payload: { media_id: mediaId, return_id: returnRow.id }, normalized_payload: { product_id: product.id, product_version_id: productVersionId, document_type: "purchase_return" }, notes: "Purchase return media uploaded" });
+    return { returnId: returnRow.id, movementId: movement.id, accountingId: accountingRow.id, mediaId, remainingQuantity: Math.max(0, available - quantity) };
   };
 
   const createJobIssueSlip = (jobId: string) => {
@@ -2083,7 +2334,7 @@ function useBuildStore() {
     logEvent({ entity_type: "legacy_erp_record", entity_id: legacyId, event_type: "legacy_linked", actor_user_id: "u-owner", source: "legacy_archive", raw_payload: { legacyId, productId }, normalized_payload: { enrichment_status: "partially_enriched" }, notes: "Legacy row linked but not treated as source of truth" });
   };
 
-  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, productVersions, getProductVersions, getCurrentProductVersion, components, media, purchases, purchaseLines, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, addPhotoEvidence, createExternalParty, createUserProfile, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, confirmPurchase, applyInvoiceOCR, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, productVersions, getProductVersions, getCurrentProductVersion, components, media, purchases, purchaseLines, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, addPhotoEvidence, createExternalParty, createUserProfile, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }

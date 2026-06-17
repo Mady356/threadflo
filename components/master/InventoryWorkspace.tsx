@@ -235,6 +235,12 @@ export function InventoryWorkspace({ view = "passport" }: { view?: InventoryView
             const unit = s.inventoryUnits.find((item) => item.product_id === product.id);
             const location = s.locations.find((loc) => loc.id === product.current_location_id || loc.id === unit?.location_id);
             const version = s.getCurrentProductVersion(product.id);
+            const docs = version ? s.getSupplierDocumentsForVersion(version.id) : null;
+            const invoiceStatus = docs?.invoices[0]?.purchase.status;
+            const documentStatus = invoiceStatus
+              ? invoiceStatus === "pending_review" ? "Needs Review" : invoiceStatus === "confirmed" ? "Confirmed" : "Invoice Linked"
+              : "Invoice Pending";
+            const returnsStatus = docs?.returns.length ? "Return Recorded" : "No Returns";
             return (
               <article key={product.id} className="rounded-[22px] bg-white p-4 shadow-sm ring-1 ring-ink/8">
                 <div className="flex items-start justify-between gap-3">
@@ -243,6 +249,10 @@ export function InventoryWorkspace({ view = "passport" }: { view?: InventoryView
                     <p className="mt-1 text-xs font-semibold text-ink/50">{product.id}</p>
                   </div>
                   <StatusBadge value={product.status} />
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <StatusBadge value={documentStatus} />
+                  <StatusBadge value={returnsStatus} />
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-bold text-ink/55">
                   <span>{location?.name || "Location pending"}</span>
