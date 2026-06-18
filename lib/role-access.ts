@@ -139,8 +139,8 @@ export function filterTabs<T extends readonly string[]>(role: RoleName, workspac
 }
 
 export function primaryActionForRole(role: RoleName) {
-  if (["owner", "admin", "warehouse"].includes(role)) return { href: "/purchase/inventory-master", label: "Add entry" };
-  if (["production_manager", "designer"].includes(role)) return { href: "/production/job-issue", label: "Job issue" };
+  if (["owner", "admin", "warehouse"].includes(role)) return { href: "/purchase", label: "Add entry" };
+  if (["production_manager", "designer"].includes(role)) return { href: "/production", label: "Production" };
   if (role === "salesperson") return { href: "/sales/record-sale", label: "Record sale" };
   if (role === "accounts") return { href: "/accounting?tab=gst", label: "Review GST" };
   if (["karigar", "tailor", "dyer", "finisher"].includes(role)) return { href: "/flow?scope=my", label: "My work" };

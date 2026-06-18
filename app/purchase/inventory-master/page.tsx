@@ -1,5 +1,5 @@
-import { InventoryMasterWorkspace } from "@/components/master/InventoryMasterWorkspace";
+import { redirect } from "next/navigation";
 
 export default function PurchaseInventoryMasterPage() {
-  return <InventoryMasterWorkspace />;
+  redirect("/purchase");
 }

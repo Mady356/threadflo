@@ -151,6 +151,23 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
   const location = (locationId?: string | null) => s.locations.find((item) => item.id === locationId)?.name || "No Location";
   const versionQuantity = currentVersion?.available_quantity ?? currentVersion?.quantity ?? 1;
   const versionUnit = currentVersion?.unit || "pcs";
+  const productInteractions = s.interactions.filter((interaction) => interaction.product_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const productSaleRows = s.saleLines
+    .filter((line) => line.product_id === p.id)
+    .map((line) => ({ line, sale: s.saleEntries.find((sale) => sale.id === line.sale_entry_id) || null }))
+    .filter((row) => row.sale)
+    .sort((a, b) => String(b.sale?.created_at).localeCompare(String(a.sale?.created_at)));
+  const productAlterations = s.alterationRequests.filter((item) => item.product_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const productReturns = s.salesReturns.filter((item) => item.product_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const linkedCustomerIds = Array.from(new Set([
+    ...productInteractions.map((item) => item.customer_passport_id || item.customer_id || ""),
+    ...productSaleRows.map((item) => item.sale?.customer_passport_id || item.sale?.customer_id || ""),
+    ...productAlterations.map((item) => item.customer_passport_id || item.customer_id || ""),
+    ...productReturns.map((item) => item.customer_passport_id || item.customer_id || ""),
+  ].filter(Boolean)));
+  const linkedCustomers = linkedCustomerIds
+    .map((customerId) => s.getCustomerPassport(customerId))
+    .filter(Boolean) as T.CustomerPassport[];
 
   const openInvoiceForm = () => {
     setSupplierPanel("invoice");
@@ -300,8 +317,8 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
             {canViewField(s.activeUser.role, "customer_sales") && <div><p className="text-2xl font-black">{s.interactions.filter((item) => item.product_id === p.id).length}</p><p className="text-xs text-white/55">Customer Events</p></div>}
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
-            {canPerformAction(s.activeUser.role, "transfer") && <QuickActionButton icon={PackagePlus} tone="light" href={`/production/godown-transfer?product=${p.id}`}>Move Stock</QuickActionButton>}
-            {canPerformAction(s.activeUser.role, "issue") && <Link href={`/production/job-issue?product=${p.id}&version=${currentVersion?.id || ""}`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10"><Send size={16} />Issue to Work</Link>}
+            {canPerformAction(s.activeUser.role, "transfer") && <QuickActionButton icon={PackagePlus} tone="light" href={`/production/passport/${p.id}?action=transfer`}>Move Stock</QuickActionButton>}
+            {canPerformAction(s.activeUser.role, "issue") && <Link href={`/production/passport/${p.id}?action=issue`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10"><Send size={16} />Issue to Work</Link>}
             {canPerformAction(s.activeUser.role, "show_product") && <QuickActionButton icon={ShoppingBag} tone="success" onClick={() => s.addInteraction(p.id, "shown")}>Mark Shown</QuickActionButton>}
             {!isMakerRole(s.activeUser.role) && <QuickActionButton icon={Camera} tone="light" onClick={() => s.addPhotoEvidence({ product_id: p.id, purpose: "product_photo", uploaded_by: s.activeUser.id })}>Add Photo</QuickActionButton>}
           </div>
@@ -490,7 +507,82 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
         {tab === "Components" && <div className="grid gap-3 md:grid-cols-3">{s.components.filter((component) => component.product_id === p.id).map((component) => <article key={component.id} className="rounded-xl bg-mist p-4"><p className="text-xl font-black">{formatStatusLabel(component.component_type)}</p><StatusBadge value={component.status} /><p className="mt-2 text-sm text-ink/60">{component.notes}</p><button onClick={() => s.addPhotoEvidence({ product_id: p.id, component_id: component.id, purpose: "product_photo", uploaded_by: s.activeUser.id, notes: `Photo linked to ${formatStatusLabel(component.component_type)}` })} className="mt-4 rounded-md bg-white px-3 py-2 text-sm font-black ring-1 ring-ink/10">Link photo</button></article>)}</div>}
         {tab === "Production" && <div className="space-y-3">{jobs.map((job) => <article key={job.id} className="rounded-xl bg-mist p-4"><div className="flex items-start justify-between"><div><p className="font-black">{formatStatusLabel(job.stage)}</p><p className="text-sm text-ink/60">{s.parties.find((party) => party.id === job.assigned_party_id)?.name}{showCosts ? ` · quoted Rs ${job.quoted_rate || 0} · agreed Rs ${job.agreed_rate || 0}` : ""}</p></div><StatusBadge value={job.status} /></div></article>)}</div>}
         {tab === "Inventory" && <div className="grid gap-3 md:grid-cols-2">{s.inventoryUnits.filter((unit) => unit.product_id === p.id).map((unit) => <article key={unit.id} className="rounded-xl bg-mist p-4"><p className="font-black">{unit.sku}</p><p className="text-sm text-ink/60">{entity(unit.company_entity_id)} · {location(unit.location_id)} · {unit.quantity}</p><StatusBadge value={unit.status} /></article>)}{movements.map((movement) => <article key={movement.id} className="rounded-xl bg-white p-4 ring-1 ring-ink/10"><p className="font-black">{formatStatusLabel(movement.movement_type)}</p><p className="text-sm text-ink/60">{location(movement.from_location_id)} → {location(movement.to_location_id)} · {movement.quantity}</p></article>)}</div>}
-        {tab === "Sales & Customer" && <div className="space-y-3">{s.interactions.filter((interaction) => interaction.product_id === p.id).map((interaction) => <article key={interaction.id} className="rounded-xl bg-mist p-4"><p className="font-black">{formatStatusLabel(interaction.interaction_type)}</p><p className="text-sm text-ink/60">{interaction.reason || interaction.notes || "Captured from catalogue"} · {interaction.occasion}</p></article>)}</div>}
+        {tab === "Sales & Customer" && (
+          <div className="space-y-5">
+            <div className="grid gap-3 md:grid-cols-4">
+              <div className="rounded-2xl bg-mist p-4"><p className="text-3xl font-black text-ink">{productInteractions.filter((item) => item.interaction_type === "shown").length}</p><p className="text-sm font-bold text-ink/45">Shown</p></div>
+              <div className="rounded-2xl bg-mist p-4"><p className="text-3xl font-black text-healthy">{productInteractions.filter((item) => item.interaction_type === "liked").length}</p><p className="text-sm font-bold text-ink/45">Liked</p></div>
+              <div className="rounded-2xl bg-mist p-4"><p className="text-3xl font-black text-urgent">{productInteractions.filter((item) => item.interaction_type === "rejected").length}</p><p className="text-sm font-bold text-ink/45">Rejected</p></div>
+              <div className="rounded-2xl bg-mist p-4"><p className="text-3xl font-black text-ink">{productSaleRows.length}</p><p className="text-sm font-bold text-ink/45">Sales</p></div>
+            </div>
+
+            <div className="grid gap-4 xl:grid-cols-2">
+              <div className="rounded-2xl bg-mist p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-lg font-black text-ink">Linked Customers</h3>
+                  <Link href="/sales" className="text-sm font-black text-healthy">Open Sales</Link>
+                </div>
+                <div className="mt-3 space-y-2">
+                  {linkedCustomers.length ? linkedCustomers.map((customer) => (
+                    <Link key={customer.id} href={`/sales/customers/${customer.id}`} className="flex items-center justify-between rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+                      <div>
+                        <p className="font-black text-ink">{customer.display_name}</p>
+                        <p className="text-xs font-bold text-ink/45">{customer.primary_phone || "Phone pending"}</p>
+                      </div>
+                      <StatusBadge value={customer.status} />
+                    </Link>
+                  )) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No customer links yet.</p>}
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-mist p-4">
+                <h3 className="text-lg font-black text-ink">Recent Customer Actions</h3>
+                <div className="mt-3 space-y-2">
+                  {productInteractions.length ? productInteractions.slice(0, 6).map((interaction) => {
+                    const customer = interaction.customer_passport_id ? s.getCustomerPassport(interaction.customer_passport_id) : null;
+                    return (
+                      <article key={interaction.id} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="font-black text-ink">{formatStatusLabel(interaction.interaction_type)}</p>
+                            <p className="text-xs font-bold text-ink/45">{customer?.display_name || "Walk-in"}{interaction.reason ? ` · ${interaction.reason}` : ""}</p>
+                          </div>
+                          <StatusBadge value={new Date(interaction.created_at).toLocaleDateString("en-IN")} />
+                        </div>
+                      </article>
+                    );
+                  }) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No sales interactions yet.</p>}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid gap-4 xl:grid-cols-3">
+              <div className="rounded-2xl bg-mist p-4">
+                <h3 className="text-lg font-black text-ink">Sale History</h3>
+                <div className="mt-3 space-y-2">
+                  {productSaleRows.length ? productSaleRows.map(({ line, sale }) => (
+                    <Link key={line.id} href={`/print/sale-invoice/${sale?.id}`} className="block rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+                      <p className="font-black text-ink">Rs {line.line_total.toLocaleString("en-IN")}</p>
+                      <p className="text-xs font-bold text-ink/45">{sale?.customer_name || "Customer"} · {sale?.sale_date}</p>
+                    </Link>
+                  )) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No sales yet.</p>}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-mist p-4">
+                <h3 className="text-lg font-black text-ink">Alterations</h3>
+                <div className="mt-3 space-y-2">
+                  {productAlterations.length ? productAlterations.map((item) => <article key={item.id} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10"><p className="font-black text-ink">{formatStatusLabel(item.status)}</p><p className="text-xs font-bold text-ink/45">{item.instructions}</p></article>) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No alterations yet.</p>}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-mist p-4">
+                <h3 className="text-lg font-black text-ink">Returns</h3>
+                <div className="mt-3 space-y-2">
+                  {productReturns.length ? productReturns.map((item) => <Link key={item.id} href={`/print/sales-return/${item.id}`} className="block rounded-2xl bg-white p-3 ring-1 ring-ink/10"><p className="font-black text-ink">{item.reason}</p><p className="text-xs font-bold text-ink/45">{item.condition} · Rs {item.refund_amount.toLocaleString("en-IN")}</p></Link>) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No returns yet.</p>}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
         {tab === "Accounting" && <div className="space-y-3">{productAccounting.map((row) => <article key={row.id} className="rounded-xl bg-mist p-4"><p className="font-black">{formatStatusLabel(row.transaction_type)}</p><p className="text-sm text-ink/60">Rs {row.amount.toLocaleString("en-IN")} · {row.export_status}</p></article>)}{!productAccounting.length && <p className="text-sm font-semibold text-ink/45">No accounting rows for this product yet.</p>}</div>}
         {tab === "Activity" && <div className="grid gap-4 xl:grid-cols-2"><ContextThread productId={p.id} title="Product Thread" /><ActivityTimeline items={s.activity.filter((activity) => activity.entity_id === p.id).concat(s.activity.slice(0, 3))} />{["owner", "admin"].includes(s.activeUser.role) && <LegacyLookupPanel productId={p.id} />}</div>}
       </section>

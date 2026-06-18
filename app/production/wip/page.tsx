@@ -1,3 +1,5 @@
-"use client";
-import { ProductionWorkspace } from "@/components/master/ProductionWorkspace";
-export default function ProductionWipPage() { return <ProductionWorkspace initialTab="wip" />; }
+import { redirect } from "next/navigation";
+
+export default function ProductionWipRedirect() {
+  redirect("/production");
+}

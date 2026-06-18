@@ -112,7 +112,7 @@ export function InventoryWorkspace({ view = "passport" }: { view?: InventoryView
                   className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-ink/35"
                 />
               </label>
-              <Link href="/purchase/inventory-master" className="inline-flex min-h-14 items-center justify-center rounded-2xl bg-ink px-5 text-sm font-black text-white">
+              <Link href="/purchase" className="inline-flex min-h-14 items-center justify-center rounded-2xl bg-ink px-5 text-sm font-black text-white">
                 Add item
               </Link>
             </div>
@@ -138,7 +138,7 @@ export function InventoryWorkspace({ view = "passport" }: { view?: InventoryView
               <div className="flex min-h-40 flex-col items-center justify-center text-center">
                 <PackageSearch className="text-ink/25" size={34} />
                 <p className="mt-3 text-lg font-black text-ink">No matching passports</p>
-                <Link href="/purchase/inventory-master" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-black text-white">
+                <Link href="/purchase" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-black text-white">
                   Add first item
                 </Link>
               </div>
@@ -262,8 +262,8 @@ export function InventoryWorkspace({ view = "passport" }: { view?: InventoryView
                 </div>
                 <div className="mt-4 grid gap-2 sm:grid-cols-4">
                   <Link href={`/products/${product.id}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-mist px-3 text-xs font-black text-ink">Open Passport</Link>
-                  <Link href={`/production/job-issue?product=${product.id}&version=${version?.id || ""}`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-ink px-3 text-xs font-black text-white"><Send size={15}/>Issue</Link>
-                  <Link href={`/production/godown-transfer?product=${product.id}`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-mist px-3 text-xs font-black text-ink"><ArrowRightLeft size={15}/>Transfer</Link>
+                  <Link href={`/production/passport/${product.id}?action=issue`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-ink px-3 text-xs font-black text-white"><Send size={15}/>Issue</Link>
+                  <Link href={`/production/passport/${product.id}?action=transfer`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-mist px-3 text-xs font-black text-ink"><ArrowRightLeft size={15}/>Transfer</Link>
                   <Link href={`/print/barcode-labels/${product.id}`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-mist px-3 text-xs font-black text-ink"><Barcode size={15}/>Print</Link>
                 </div>
               </article>
@@ -290,7 +290,7 @@ export function InventoryWorkspace({ view = "passport" }: { view?: InventoryView
 
       {view === "movements" && <section className="space-y-3">
         <div className="flex justify-end">
-          <QuickActionButton icon={ArrowRightLeft} href="/production/godown-transfer">Create movement</QuickActionButton>
+          <QuickActionButton icon={ArrowRightLeft} href="/production">Create movement</QuickActionButton>
         </div>
         {s.movements.map((movement) => <article key={movement.id} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-black">{s.products.find((product) => product.id === movement.product_id)?.title || "Stock item"}</p><p className="mt-1 text-sm font-bold text-ink/55">{s.locations.find((location) => location.id === movement.from_location_id)?.name || "Source"} → {s.locations.find((location) => location.id === movement.to_location_id)?.name || "Destination"}</p></div><StatusBadge value={movement.movement_type} /></div></article>)}
       </section>}

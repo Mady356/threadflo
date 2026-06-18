@@ -51,7 +51,7 @@ export default function ProductsPage() {
             <Search size={18} className="text-ink/40" />
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search blue chanderi, barcode, supplier, karigar, location, or note" className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-ink/35" />
           </label>
-          <Link href="/purchase/inventory-master" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-sm font-black text-white">
+          <Link href="/purchase" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-sm font-black text-white">
             Add product <ArrowRight size={15} />
           </Link>
         </div>

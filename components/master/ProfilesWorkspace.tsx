@@ -6,6 +6,7 @@ import { ArrowRight, BriefcaseBusiness, Clock3, PackageCheck, Plus, ReceiptText,
 import { PerformancePersonCard } from "@/components/profiles/PerformancePersonCard";
 import { ProfileMiniCard } from "@/components/profiles/ProfileIdentityCard";
 import { ProfileShell } from "@/components/profiles/ProfileShell";
+import { FilterDropdown } from "@/components/os/FilterDropdown";
 import { QuickActionButton } from "@/components/os/QuickActionButton";
 import { SoftCard } from "@/components/os/SoftCard";
 import { StatusBadge } from "@/components/os/StatusBadge";
@@ -24,7 +25,7 @@ type DisplayGroup =
   | "staff"
   | "customers";
 
-type ProfilePassportFilter = DisplayGroup | "all" | "current_work" | "needs_review";
+type ProfilePassportFilter = DisplayGroup | "all";
 
 const groupLabels: Record<DisplayGroup, string> = {
   suppliers: "Suppliers",
@@ -49,7 +50,7 @@ const groupOrder: DisplayGroup[] = [
 ];
 
 const passportFilterLabels: Record<ProfilePassportFilter, string> = {
-  all: "All profiles",
+  all: "All Profiles",
   suppliers: "Suppliers",
   manufacturers: "Manufacturers",
   karigars: "Karigars",
@@ -58,9 +59,12 @@ const passportFilterLabels: Record<ProfilePassportFilter, string> = {
   finishers: "Finishers",
   customers: "Customers",
   staff: "Staff",
-  current_work: "Current work",
-  needs_review: "Needs review",
 };
+
+const profileFilterOptions = (Object.keys(passportFilterLabels) as ProfilePassportFilter[]).map((value) => ({
+  value,
+  label: passportFilterLabels[value],
+}));
 
 function personDisplayGroup(person: T.PersonProfile): DisplayGroup {
   const partyType = person.metadata?.party_type || person.metadata?.external_party_type;
@@ -115,11 +119,19 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
       if (!canSeeProfile(s.activeUser.role, activePersonId, person)) return false;
       if (group && personDisplayGroup(person) !== group) return false;
       if (!clean) return true;
-      return [person.name, person.phone, person.role_label, person.notes, person.access_level]
+      const capabilities = s.personCapabilities.filter((cap) => cap.person_profile_id === person.id);
+      return [
+        person.name,
+        person.phone,
+        person.role_label,
+        person.notes,
+        person.access_level,
+        ...capabilities.flatMap((cap) => [cap.capability_type, cap.capability_name, cap.notes]),
+      ]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(clean));
     });
-  }, [s.personProfiles, s.activeUser.role, activePersonId, query, group]);
+  }, [s.personProfiles, s.personCapabilities, s.activeUser.role, activePersonId, query, group]);
 
   const profileState = useMemo(() => {
     const today = new Date().toISOString().slice(0, 10);
@@ -192,26 +204,10 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
     });
   }, [s, visibleProfiles]);
 
-  const passportCounts = useMemo<Record<ProfilePassportFilter, number>>(() => ({
-    all: profileState.length,
-    suppliers: profileState.filter((item) => item.displayGroup === "suppliers").length,
-    manufacturers: profileState.filter((item) => item.displayGroup === "manufacturers").length,
-    karigars: profileState.filter((item) => item.displayGroup === "karigars").length,
-    tailors: profileState.filter((item) => item.displayGroup === "tailors").length,
-    dyers: profileState.filter((item) => item.displayGroup === "dyers").length,
-    finishers: profileState.filter((item) => item.displayGroup === "finishers").length,
-    customers: profileState.filter((item) => item.displayGroup === "customers").length,
-    staff: profileState.filter((item) => item.displayGroup === "staff").length,
-    current_work: profileState.filter((item) => item.currentJobs.length > 0).length,
-    needs_review: profileState.filter((item) => item.hasReview).length,
-  }), [profileState]);
-
   const passportProfiles = useMemo(() => {
     return profileState
       .filter((item) => {
         if (passportFilter === "all") return true;
-        if (passportFilter === "current_work") return item.currentJobs.length > 0;
-        if (passportFilter === "needs_review") return item.hasReview;
         return item.displayGroup === passportFilter;
       })
       .sort((a, b) => {
@@ -313,19 +309,13 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
             </button>
           </div>
 
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-            {(Object.keys(passportFilterLabels) as ProfilePassportFilter[]).map((key) => (
-              <button
-                key={key}
-                onClick={() => setPassportFilter(key)}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-black ring-1 transition ${
-                  passportFilter === key ? "bg-ink text-white ring-ink" : "bg-white text-ink ring-ink/10"
-                }`}
-              >
-                {passportFilterLabels[key]}
-                <span className={`rounded-full px-2 py-0.5 text-xs ${passportFilter === key ? "bg-white/15 text-white" : "bg-mist text-ink/55"}`}>{passportCounts[key]}</span>
-              </button>
-            ))}
+          <div className="mt-4 max-w-sm">
+            <FilterDropdown
+              label="View"
+              value={passportFilter}
+              options={profileFilterOptions}
+              onChange={setPassportFilter}
+            />
           </div>
         </SoftCard>
 

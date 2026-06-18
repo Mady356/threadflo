@@ -55,6 +55,36 @@ export const parties: T.ExternalParty[] = [
   { id: "party-finisher", name: "Finishing Partner", party_type: "finisher", phone: "9810000005", location: "Delhi", notes: "Finishing and fall.", created_at: now },
   { id: "cust-sharma", name: "Mrs Sharma", party_type: "customer", phone: "9810000006", location: "Delhi", notes: "Wedding purchase, likes blue chanderi.", created_at: now }
 ];
+export const customerPassports: T.CustomerPassport[] = [
+  {
+    id: "cp-cust-sharma",
+    customer_id: "cust-sharma",
+    business_group_id: businessGroup.id,
+    display_name: "Mrs Sharma",
+    primary_phone: "9810000006",
+    status: "active",
+    otp_verified_at: null,
+    preferred_budget_min: 15000,
+    preferred_budget_max: 50000,
+    preferred_categories: ["saree", "dupatta"],
+    preferred_colours: ["blue", "pastel"],
+    preferred_fabrics: ["chanderi", "lightweight"],
+    preferred_occasions: ["wedding"],
+    fit_notes: "Prefers lightweight drape.",
+    style_notes: "Likes soft blues and subtle zari.",
+    internal_notes: "Family usually approves final choice.",
+    created_at: now,
+    updated_at: now,
+  },
+];
+export const customerPreferences: T.CustomerPreference[] = [
+  { id: "pref-sharma-budget", customer_passport_id: "cp-cust-sharma", preference_type: "budget", preference_value: "15000-50000", source: "salesperson", confidence: 0.9, created_at: now },
+  { id: "pref-sharma-fabric", customer_passport_id: "cp-cust-sharma", preference_type: "fabric", preference_value: "chanderi", source: "inferred", confidence: 0.8, created_at: now },
+];
+export const customerAuthIdentities: T.CustomerAuthIdentity[] = [
+  { id: "auth-cust-sharma", customer_id: "cust-sharma", phone: "9810000006", otp_verified_at: null, auth_provider_user_id: null, created_at: now },
+];
+export const discountRequests: T.DiscountRequest[] = [];
 export const locations: T.InventoryLocation[] = [
   { id: "loc-adv-godown", company_entity_id: "ent-advayam", name: "Main Godown", location_type: "godown" },
   { id: "loc-adv-job", company_entity_id: "ent-advayam", name: "Production Transit", location_type: "transit" },
@@ -138,12 +168,12 @@ export const jobs: T.ProductionJob[] = [
   { id: "job-2", product_id: SEED_PRODUCT_IDS.ivoryLehenga, component_id: "comp-3-blouse", stage: "qc", assigned_party_id: "party-tailor", instructions_text: "Check neckline and fitting", due_date: "2026-06-06", status: "returned", quoted_rate: 900, agreed_rate: 850, quality_status: "needs check", created_by: "u-warehouse", created_at: now }
 ];
 export const qcRecords: T.QCRecord[] = [{ id: "qc-1", product_id: SEED_PRODUCT_IDS.ivoryLehenga, component_id: "comp-3-blouse", production_job_id: "job-2", issue_type: "neckline mismatch", severity: "medium", description: "Human QC required before payment.", media_id: "media-job-3", detected_by: "u-warehouse", resolution_status: "open", created_at: now }];
-export const saleEntries: T.SaleEntry[] = [{ id: "sale-1", company_entity_id: "ent-palki", customer_id: "cust-sharma", salesperson_id: "u-sales", invoice_number: "PK-1001", sale_date: "2026-06-05", subtotal: 18500, discount_total: 500, tax_total: 900, total: 18900, status: "draft", created_at: now }];
+export const saleEntries: T.SaleEntry[] = [{ id: "sale-1", company_entity_id: "ent-palki", customer_id: "cust-sharma", customer_passport_id: "cp-cust-sharma", salesperson_id: "u-sales", invoice_number: "PK-1001", sale_date: "2026-06-05", subtotal: 18500, discount_total: 500, tax_total: 900, total: 18900, status: "draft", created_at: now }];
 export const saleLines: T.SaleLineItem[] = [{ id: "sl-1", sale_entry_id: "sale-1", product_id: SEED_PRODUCT_IDS.blueSaree, component_id: null, quantity: 1, selling_price: 18500, discount: 500, hsn_code: "5407", gst_rate: 5, line_total: 18900 }];
 export const interactions: T.CustomerInteraction[] = [
-  { id: "ci-1", customer_id: "cust-sharma", product_id: SEED_PRODUCT_IDS.blueSaree, salesperson_id: "u-sales", interaction_type: "shown", occasion: "wedding", notes: "Sweta aunty wala blue chanderi", created_at: now },
-  { id: "ci-2", customer_id: "cust-sharma", product_id: SEED_PRODUCT_IDS.blueSaree, salesperson_id: "u-sales", interaction_type: "liked", occasion: "wedding", notes: "Liked lightness", created_at: now },
-  { id: "ci-3", customer_id: "cust-sharma", product_id: SEED_PRODUCT_IDS.goldDupatta, salesperson_id: "u-sales", interaction_type: "rejected", reason: "too expensive", occasion: "wedding", notes: "Family rejected", created_at: now }
+  { id: "ci-1", customer_id: "cust-sharma", customer_passport_id: "cp-cust-sharma", product_id: SEED_PRODUCT_IDS.blueSaree, salesperson_id: "u-sales", interaction_type: "shown", occasion: "wedding", notes: "Sweta aunty wala blue chanderi", created_at: now },
+  { id: "ci-2", customer_id: "cust-sharma", customer_passport_id: "cp-cust-sharma", product_id: SEED_PRODUCT_IDS.blueSaree, salesperson_id: "u-sales", interaction_type: "liked", occasion: "wedding", notes: "Liked lightness", created_at: now },
+  { id: "ci-3", customer_id: "cust-sharma", customer_passport_id: "cp-cust-sharma", product_id: SEED_PRODUCT_IDS.goldDupatta, salesperson_id: "u-sales", interaction_type: "rejected", reason: "too expensive", occasion: "wedding", notes: "Family rejected", created_at: now }
 ];
 export const orders: T.OrderRequest[] = [{ id: "ord-1", company_entity_id: "ent-advayam", external_party_id: "party-supplier", status: "sent", created_by: "u-owner", created_at: now }];
 export const orderItems: T.OrderItem[] = [{ id: "oi-1", order_request_id: "ord-1", product_id: SEED_PRODUCT_IDS.blueSaree, description: "Repeat blue chanderi saree", quantity_requested: 2, expected_price: 12000, notes: "Generated WhatsApp preview available" }];

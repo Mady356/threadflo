@@ -20,6 +20,10 @@ export type TemporaryLocalData = {
   saleLines?: T.SaleLineItem[];
   salesReturns?: T.SalesReturn[];
   interactions?: T.CustomerInteraction[];
+  customerPassports?: T.CustomerPassport[];
+  customerPreferences?: T.CustomerPreference[];
+  customerAuthIdentities?: T.CustomerAuthIdentity[];
+  discountRequests?: T.DiscountRequest[];
   orders?: T.OrderRequest[];
   boards?: T.MessageBoard[];
   boardMessages?: T.BoardMessage[];

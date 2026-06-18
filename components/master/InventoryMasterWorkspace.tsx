@@ -245,13 +245,6 @@ export function InventoryMasterWorkspace() {
       <input ref={photoInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handlePrimaryPhoto} />
       <input ref={manualPhotoInputRef} type="file" accept="image/*" className="hidden" onChange={handleOptionalPhoto} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl text-ink md:text-4xl">Inventory Master</h1>
-        <Link href="/purchase" className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">
-          Purchase
-        </Link>
-      </div>
-
       <section className="rounded-[28px] bg-white p-5 shadow-satva ring-1 ring-ink/5 md:p-6">
         <div className="grid gap-3 sm:grid-cols-2">
           <button
@@ -312,13 +305,13 @@ export function InventoryMasterWorkspace() {
                       Open Passport
                     </Link>
                     <Link
-                      href={`/production/job-issue?product=${product.id}&version=${version?.id || ""}`}
+                      href={`/production/passport/${product.id}?action=issue`}
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10"
                     >
                       <Send size={15} /> Issue to Work
                     </Link>
                     <Link
-                      href={`/production/godown-transfer?product=${product.id}&version=${version?.id || ""}`}
+                      href={`/production/passport/${product.id}?action=transfer`}
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10"
                     >
                       <ArrowRightLeft size={15} /> Transfer

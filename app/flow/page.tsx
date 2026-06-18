@@ -48,7 +48,7 @@ const deskConfig: Record<string, DeskConfig> = {
     stages: ["review", "work_receive", "quality_check", "accounts_review", "inventory", "sales"],
     actions: [
       { label: "Review exceptions", href: "/flow?scope=all", icon: ShieldAlert },
-      { label: "Approve rates", href: "/production/job-receive", icon: Banknote },
+      { label: "Approve rates", href: "/production", icon: Banknote },
       { label: "Check stock", href: "/inventory", icon: Warehouse },
     ],
   },
@@ -57,7 +57,7 @@ const deskConfig: Record<string, DeskConfig> = {
     stages: ["intake", "review", "coding", "work_issue", "work_receive", "accounts_review"],
     actions: [
       { label: "Assign work", href: "/flow?scope=all", icon: UserRoundCog },
-      { label: "Review intake", href: "/purchase/inventory-master", icon: PackageCheck },
+      { label: "Review intake", href: "/purchase", icon: PackageCheck },
       { label: "Open production", href: "/production", icon: Factory },
     ],
   },
@@ -65,8 +65,8 @@ const deskConfig: Record<string, DeskConfig> = {
     title: "Warehouse Desk",
     stages: ["intake", "coding", "inventory", "finished_goods", "work_receive"],
     actions: [
-      { label: "Add product photo", href: "/purchase/inventory-master", icon: Camera },
-      { label: "Code / barcode", href: "/purchase/inventory-master", icon: PackageCheck },
+      { label: "Add product photo", href: "/purchase", icon: Camera },
+      { label: "Code / barcode", href: "/purchase", icon: PackageCheck },
       { label: "Move stock", href: "/inventory", icon: Truck },
     ],
   },
@@ -75,17 +75,17 @@ const deskConfig: Record<string, DeskConfig> = {
     stages: ["review", "work_issue", "finished_goods"],
     actions: [
       { label: "Review flagged items", href: "/flow?stage=review", icon: ShieldAlert },
-      { label: "Add khaka", href: "/production/job-issue", icon: Camera },
-      { label: "Send to work", href: "/production/job-issue", icon: Factory },
+      { label: "Add khaka", href: "/production", icon: Camera },
+      { label: "Send to work", href: "/production", icon: Factory },
     ],
   },
   production_manager: {
     title: "Production Desk",
     stages: ["work_issue", "work_receive", "quality_check", "finished_goods"],
     actions: [
-      { label: "Issue work", href: "/production/job-issue", icon: Factory },
-      { label: "Receive work", href: "/production/job-receive", icon: PackageCheck },
-      { label: "Settle rates", href: "/production/job-receive", icon: Banknote },
+      { label: "Issue work", href: "/production", icon: Factory },
+      { label: "Receive work", href: "/production", icon: PackageCheck },
+      { label: "Settle rates", href: "/production", icon: Banknote },
     ],
   },
   salesperson: {

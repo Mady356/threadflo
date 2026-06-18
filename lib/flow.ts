@@ -135,9 +135,9 @@ function assignment(input: FlowInput, role: string) {
 
 function stageAction(stage: FlowStageId) {
   switch (stage) {
-    case "intake": return { href: "/purchase/inventory-master", label: "Open Intake" };
+    case "intake": return { href: "/purchase", label: "Open Intake" };
     case "review": return { href: "/flow?scope=my", label: "Review" };
-    case "coding": return { href: "/purchase/inventory-master", label: "Code / Barcode" };
+    case "coding": return { href: "/purchase", label: "Code / Barcode" };
     case "inventory": return { href: "/inventory?tab=movement", label: "Move Stock" };
     case "work_issue": return { href: "/production?tab=issue", label: "Issue Work" };
     case "work_receive": return { href: "/production?tab=receive", label: "Receive Work" };

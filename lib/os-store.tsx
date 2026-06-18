@@ -177,6 +177,13 @@ type FinishedGoodsTaggingInput = {
   notes?: string | null;
   photo?: WorkflowMediaInput | null;
 };
+type FinishProductVersionInput = {
+  finished_title: string;
+  location_id: string;
+  final_rate: number;
+  notes?: string | null;
+  photo?: WorkflowMediaInput | null;
+};
 type SaleLineInput = {
   product_id: string;
   quantity: number;
@@ -208,6 +215,49 @@ type SalesReturnEntryInput = {
   condition: string;
   refund_amount: number;
   media?: WorkflowMediaInput | null;
+};
+type CustomerPassportInput = {
+  name?: string | null;
+  phone?: string | null;
+  status?: T.CustomerStatus;
+  notes?: string | null;
+};
+type CustomerPassportUpdateInput = Partial<Pick<T.CustomerPassport, "display_name" | "primary_phone" | "preferred_budget_min" | "preferred_budget_max" | "preferred_categories" | "preferred_colours" | "preferred_fabrics" | "preferred_occasions" | "fit_notes" | "style_notes" | "internal_notes" | "status">>;
+type CustomerInteractionInput = {
+  customer_passport_id?: string | null;
+  product_id: string;
+  interaction_type: T.InteractionType;
+  reason?: string | null;
+  notes?: string | null;
+  occasion?: string | null;
+};
+type PassportSaleInput = {
+  customer_passport_id?: string | null;
+  product_id: string;
+  sale_price: number;
+  discount: number;
+  occasion?: string | null;
+  payment_status?: "paid" | "pending_payment";
+};
+type DiscountRequestInput = {
+  customer_passport_id?: string | null;
+  product_id: string;
+  requested_price: number;
+  reason: string;
+};
+type PassportAlterationInput = {
+  customer_passport_id?: string | null;
+  product_id: string;
+  sale_id?: string | null;
+  instructions: string;
+  charging_decision: T.AlterationRequest["charging_decision"];
+};
+type PassportSalesReturnInput = {
+  customer_passport_id?: string | null;
+  sale_id: string;
+  product_id: string;
+  reason: string;
+  inventory_status_after_return: "Back to stock" | "Needs alteration" | "Damaged" | "Write-off";
 };
 type AlterationEntryInput = {
   sale_id?: string | null;
@@ -295,6 +345,10 @@ function useBuildStore() {
   const [saleLines, setSaleLines] = useState<T.SaleLineItem[]>(initialData?.saleLines ?? seed.saleLines);
   const [salesReturns, setSalesReturns] = useState<T.SalesReturn[]>(initialData?.salesReturns ?? []);
   const [interactions, setInteractions] = useState<T.CustomerInteraction[]>(initialData?.interactions ?? seed.interactions);
+  const [customerPassports, setCustomerPassports] = useState<T.CustomerPassport[]>(initialData?.customerPassports ?? seed.customerPassports);
+  const [customerPreferences, setCustomerPreferences] = useState<T.CustomerPreference[]>(initialData?.customerPreferences ?? seed.customerPreferences);
+  const [customerAuthIdentities, setCustomerAuthIdentities] = useState<T.CustomerAuthIdentity[]>(initialData?.customerAuthIdentities ?? seed.customerAuthIdentities);
+  const [discountRequests, setDiscountRequests] = useState<T.DiscountRequest[]>(initialData?.discountRequests ?? seed.discountRequests);
   const [orders, setOrders] = useState<T.OrderRequest[]>(initialData?.orders ?? seed.orders);
   const [orderItems] = useState(seed.orderItems);
   const [boards, setBoards] = useState<T.MessageBoard[]>(initialData?.boards ?? seed.boards);
@@ -353,6 +407,10 @@ function useBuildStore() {
       saleLines,
       salesReturns,
       interactions,
+      customerPassports,
+      customerPreferences,
+      customerAuthIdentities,
+      discountRequests,
       orders,
       boards,
       boardMessages,
@@ -393,6 +451,10 @@ function useBuildStore() {
     saleLines,
     salesReturns,
     interactions,
+    customerPassports,
+    customerPreferences,
+    customerAuthIdentities,
+    discountRequests,
     orders,
     boards,
     boardMessages,
@@ -1900,6 +1962,102 @@ function useBuildStore() {
     return { tagId: tag.id, productId: finishedProduct.id, internalCode: codes.internalCode, barcode: codes.barcode, stockUnitId: unit.id, accountingId: accountingRow.id, printQueueId: printItem.id };
   };
 
+  const tagProductVersionFinished = (productId: string, versionId: string, input: FinishProductVersionInput) => {
+    const product = products.find((item) => item.id === productId);
+    const sourceVersion = productVersions.find((item) => item.id === versionId) || getCurrentProductVersion(productId);
+    if (!product || !sourceVersion || !input.location_id || !Number.isFinite(input.final_rate) || input.final_rate <= 0) return null;
+    const created_at = new Date().toISOString();
+    const codes = productCodesFromId(product.id);
+    const existingUnit = inventoryUnits.find((unit) => unit.product_id === product.id);
+    const totalCost = existingUnit?.cost_price || accounting.filter((row) => row.related_entity_id === product.id).reduce((sum, row) => sum + row.amount, 0) || 0;
+    const photoId = createWorkflowMedia(input.photo, "product_photo", "finished_goods_tag", "pending", product.id);
+    const readyVersion: T.ProductVersion = {
+      id: id("ver"),
+      product_passport_id: product.id,
+      version_number: getProductVersions(product.id).length + 1,
+      stage: "ready_for_sale",
+      name: input.finished_title || product.title,
+      photo_url: input.photo?.media_url || sourceVersion.photo_url || null,
+      location: input.location_id,
+      quantity: sourceVersion.available_quantity ?? sourceVersion.quantity,
+      unit: sourceVersion.unit || "pcs",
+      original_quantity: sourceVersion.original_quantity ?? sourceVersion.quantity,
+      available_quantity: sourceVersion.available_quantity ?? sourceVersion.quantity,
+      issued_quantity: 0,
+      consumed_quantity: sourceVersion.consumed_quantity || 0,
+      created_at,
+      created_by: activeUser.id,
+      source_version_id: sourceVersion.id,
+      linked_job_issue_id: null,
+      linked_job_receive_id: null,
+      notes: input.notes || "Tagged as finished good and made ready for sale.",
+    };
+    const unit: T.InventoryUnit = existingUnit
+      ? { ...existingUnit, location_id: input.location_id, company_entity_id: product.current_entity_id || defaultEntity.id, sku: existingUnit.sku || product.palki_sku || codes.palkiSku || codes.barcode, barcode: existingUnit.barcode || product.barcode || codes.barcode, status: "in_stock", selling_price: input.final_rate }
+      : { id: id("unit"), product_id: product.id, company_entity_id: product.current_entity_id || defaultEntity.id, location_id: input.location_id, sku: product.palki_sku || codes.palkiSku || codes.barcode, barcode: product.barcode || codes.barcode, quantity: readyVersion.quantity, status: "in_stock", cost_price: totalCost || null, selling_price: input.final_rate, received_date: created_at.slice(0, 10), created_at };
+    const movement: T.InventoryMovement = {
+      id: id("mov"),
+      product_id: product.id,
+      from_entity_id: product.current_entity_id,
+      to_entity_id: product.current_entity_id || defaultEntity.id,
+      from_location_id: product.current_location_id || sourceVersion.location || null,
+      to_location_id: input.location_id,
+      movement_type: "adjustment",
+      quantity: readyVersion.quantity,
+      reason: "Finished goods tagged and made ready for sale",
+      authorized_by: activeUser.id,
+      related_document_id: readyVersion.id,
+      created_at,
+    };
+    const accountingRow: T.AccountingTransaction = {
+      id: id("acct"),
+      company_entity_id: product.current_entity_id || defaultEntity.id,
+      transaction_type: "cost_entry",
+      related_entity_type: "finished_goods_tag",
+      related_entity_id: "pending",
+      transaction_date: created_at.slice(0, 10),
+      debit_account: "Finished Goods Stock",
+      credit_account: "WIP / Production Cost",
+      amount: totalCost,
+      gst_fields: { product_id: product.id, product_version_id: readyVersion.id, final_rate: input.final_rate, source_version_id: sourceVersion.id },
+      export_status: "not_exported",
+      created_at,
+    };
+    const printItem = queuePrint({ document_type: "barcode_label", document_id: product.id, printable_url: `/print/barcode-labels/${product.id}`, copies: 1, notes: "Finished goods barcode ready to print" });
+    const tag: T.FinishedGoodsTag = {
+      id: id("fgt"),
+      source_product_id: product.id,
+      finished_product_id: product.id,
+      stock_unit_id: unit.id,
+      location_id: input.location_id,
+      fabric_cost: totalCost,
+      karigar_cost: 0,
+      dyeing_cost: 0,
+      finishing_cost: 0,
+      overhead_cost: 0,
+      total_cost: totalCost,
+      markup_amount: input.final_rate - totalCost,
+      final_rate: input.final_rate,
+      photo_media_id: photoId,
+      accounting_id: accountingRow.id,
+      print_queue_id: printItem.id,
+      approved_by: activeUser.id,
+      created_at,
+      notes: input.notes || "Finished on production passport.",
+    };
+    accountingRow.related_entity_id = tag.id;
+    setMedia((current) => current.map((item) => item.id === photoId ? { ...item, entity_id: tag.id } : item));
+    setProducts((current) => current.map((item) => item.id === product.id ? { ...item, title: input.finished_title || item.title, status: "in_stock", current_location_id: input.location_id, palki_sku: item.palki_sku || codes.palkiSku, barcode: item.barcode || codes.barcode, price_band: `Rs ${input.final_rate.toLocaleString("en-IN")}`, updated_at: created_at } : item));
+    setProductVersions((current) => [readyVersion, ...current]);
+    setInventoryUnits((current) => existingUnit ? current.map((item) => item.id === existingUnit.id ? unit : item) : [unit, ...current]);
+    setMovements((current) => [movement, ...current]);
+    setAccounting((current) => [accountingRow, ...current]);
+    setFinishedGoodsTags((current) => [tag, ...current]);
+    logEvent({ entity_type: "finished_goods_tag", entity_id: tag.id, event_type: "finished_good_tagged", actor_user_id: activeUser.id, source: "production_passport", raw_payload: { tag, product_id: product.id, product_version: readyVersion, inventory_unit: unit, movement, accounting: accountingRow }, normalized_payload: { product_id: product.id, product_version_id: readyVersion.id, source_version_id: sourceVersion.id, final_rate: input.final_rate, print_queued: true }, notes: "Product Passport version tagged as ready for sale" });
+    logEvent({ entity_type: "product_version", entity_id: readyVersion.id, event_type: "product_version_created", actor_user_id: activeUser.id, source: "production_passport", raw_payload: readyVersion as unknown as Record<string, unknown>, normalized_payload: { product_id: product.id, stage: readyVersion.stage, source_version_id: sourceVersion.id }, notes: "Ready-for-sale version added to existing Product Passport" });
+    return { tagId: tag.id, productId: product.id, productVersionId: readyVersion.id, barcode: unit.barcode || product.barcode || codes.barcode, stockUnitId: unit.id, accountingId: accountingRow.id, printQueueId: printItem.id };
+  };
+
   const createPurchaseReturn = (purchaseId?: string) => {
     const purchase = purchases.find((p) => p.id === purchaseId) || purchases[0];
     if (!purchase) return null;
@@ -2157,6 +2315,298 @@ function useBuildStore() {
     return { alterationId: req.id, grnNumber: req.party_grn_number, printUrl: `/print/alteration-request/${req.id}` };
   };
 
+  const normalizeCustomerPhone = (phone?: string | null) => String(phone || "").replace(/[^\d+]/g, "").trim();
+
+  const customerPassportForCustomer = (customerId?: string | null) => customerId ? customerPassports.find((passport) => passport.customer_id === customerId) || null : null;
+
+  const getCustomerPassport = (passportId?: string | null) => {
+    if (!passportId) return null;
+    return customerPassports.find((passport) => passport.id === passportId || passport.customer_id === passportId) || null;
+  };
+
+  const createCustomer = (input: CustomerPassportInput) => {
+    const created_at = new Date().toISOString();
+    const cleanPhone = normalizeCustomerPhone(input.phone);
+    const cleanName = String(input.name || "").trim();
+    if (!cleanName && !cleanPhone) return null;
+    const existingCustomer = cleanPhone ? parties.find((party) => party.party_type === "customer" && normalizeCustomerPhone(party.phone) === cleanPhone) : null;
+    const existingPassport = existingCustomer ? customerPassportForCustomer(existingCustomer.id) : null;
+    if (existingCustomer && existingPassport) return { customer: existingCustomer, passport: existingPassport };
+    const customer: T.ExternalParty = existingCustomer || {
+      id: id("cust"),
+      name: cleanName || "Walk-in customer",
+      party_type: "customer",
+      phone: cleanPhone || null,
+      location: null,
+      notes: input.notes || "",
+      created_at,
+    };
+    const passport: T.CustomerPassport = {
+      id: id("cp"),
+      customer_id: customer.id,
+      business_group_id: businessGroup.id,
+      display_name: customer.name,
+      primary_phone: customer.phone || null,
+      status: input.status || (customer.phone ? "active" : "walk_in"),
+      otp_verified_at: null,
+      preferred_budget_min: null,
+      preferred_budget_max: null,
+      preferred_categories: [],
+      preferred_colours: [],
+      preferred_fabrics: [],
+      preferred_occasions: [],
+      fit_notes: null,
+      style_notes: null,
+      internal_notes: input.notes || null,
+      created_at,
+      updated_at: created_at,
+    };
+    if (!existingCustomer) {
+      setParties((current) => [customer, ...current]);
+      setPersonProfiles((current) => [{
+        id: id("person"),
+        linked_user_id: null,
+        linked_external_party_id: customer.id,
+        business_group_id: businessGroup.id,
+        name: customer.name,
+        photo_url: personAvatar(customer.name),
+        phone: customer.phone || null,
+        role_label: "customer",
+        role_category: "salesperson",
+        entity_id: defaultEntity.id,
+        access_level: "relationship_record",
+        status: "active",
+        joined_or_added_date: created_at.slice(0, 10),
+        notes: customer.notes,
+        payment_terms: null,
+        metadata: { source: "customer_passport" },
+        created_at,
+        updated_at: created_at,
+      }, ...current]);
+    }
+    setCustomerPassports((current) => [passport, ...current]);
+    const authPhone = customer.phone;
+    if (authPhone) setCustomerAuthIdentities((current) => [{
+      id: id("cauth"),
+      customer_id: customer.id,
+      phone: authPhone,
+      otp_verified_at: null,
+      auth_provider_user_id: null,
+      created_at,
+    }, ...current]);
+    logEvent({ entity_type: "customer_passport", entity_id: passport.id, event_type: "customer_passport_created", actor_user_id: activeUser.id, source: "sales_customer", raw_payload: { customer, passport }, normalized_payload: { customer_id: customer.id, customer_passport_id: passport.id, status: passport.status }, notes: "Customer Passport created" });
+    return { customer, passport };
+  };
+
+  const getOrCreateCustomerPassport = (customerId?: string | null) => {
+    const existing = customerPassportForCustomer(customerId);
+    if (existing) return existing;
+    const customer = parties.find((party) => party.id === customerId && party.party_type === "customer");
+    if (!customer) return null;
+    return createCustomer({ name: customer.name, phone: customer.phone, status: "active", notes: customer.notes })?.passport || null;
+  };
+
+  const updateCustomerPassport = (passportId: string, input: CustomerPassportUpdateInput) => {
+    const passport = getCustomerPassport(passportId);
+    if (!passport) return null;
+    const updated: T.CustomerPassport = { ...passport, ...input, updated_at: new Date().toISOString() };
+    setCustomerPassports((current) => current.map((item) => item.id === passport.id ? updated : item));
+    if (input.display_name || input.primary_phone) {
+      setParties((current) => current.map((party) => party.id === passport.customer_id ? { ...party, name: input.display_name || party.name, phone: input.primary_phone ?? party.phone } : party));
+    }
+    logEvent({ entity_type: "customer_passport", entity_id: passport.id, event_type: "customer_passport_updated", actor_user_id: activeUser.id, source: "sales_customer", raw_payload: input as Record<string, unknown>, normalized_payload: { customer_id: passport.customer_id }, notes: "Customer Passport updated" });
+    return updated;
+  };
+
+  const addCustomerPreference = (customerPassportId: string, preference_type: string, preference_value: string, source: T.CustomerPreferenceSource = "salesperson") => {
+    if (!customerPassports.some((passport) => passport.id === customerPassportId) || !preference_value.trim()) return null;
+    const preference: T.CustomerPreference = { id: id("pref"), customer_passport_id: customerPassportId, preference_type, preference_value: preference_value.trim(), source, confidence: source === "inferred" ? 0.7 : 1, created_at: new Date().toISOString() };
+    setCustomerPreferences((current) => [preference, ...current]);
+    logEvent({ entity_type: "customer_preference", entity_id: preference.id, event_type: "customer_preference_added", actor_user_id: activeUser.id, source: "sales_customer", raw_payload: preference as unknown as Record<string, unknown>, normalized_payload: { customer_passport_id: customerPassportId, preference_type, preference_value }, notes: "Customer preference added" });
+    return preference;
+  };
+
+  const inferPreferenceFromInteraction = (passportId: string | null | undefined, productId: string, interactionType: T.InteractionType) => {
+    if (!passportId || !["liked", "asked_similar", "shortlisted"].includes(interactionType)) return;
+    const product = products.find((item) => item.id === productId);
+    if (!product) return;
+    const candidates = [
+      ["category", product.category],
+      ["colour", product.color_note],
+      ["budget", product.price_band],
+    ] as const;
+    candidates.forEach(([type, value]) => {
+      if (value && !customerPreferences.some((pref) => pref.customer_passport_id === passportId && pref.preference_type === type && pref.preference_value === value)) {
+        addCustomerPreference(passportId, type, value, "inferred");
+      }
+    });
+  };
+
+  const recordCustomerInteraction = (input: CustomerInteractionInput) => {
+    const product = products.find((item) => item.id === input.product_id);
+    if (!product) return null;
+    const passport = getCustomerPassport(input.customer_passport_id);
+    if (!passport && ["liked", "rejected", "asked_similar", "shortlisted"].includes(input.interaction_type)) return null;
+    const created_at = new Date().toISOString();
+    const version = getCurrentProductVersion(product.id);
+    const interaction: T.CustomerInteraction = {
+      id: id("ci"),
+      customer_id: passport?.customer_id || null,
+      customer_passport_id: passport?.id || null,
+      product_id: product.id,
+      product_version_id: version?.id || null,
+      salesperson_id: activeUser.id,
+      interaction_type: input.interaction_type,
+      reason: input.reason || null,
+      occasion: input.occasion || null,
+      notes: input.notes || null,
+      created_at,
+    };
+    setInteractions((current) => [interaction, ...current]);
+    inferPreferenceFromInteraction(passport?.id, product.id, input.interaction_type);
+    const eventType = input.interaction_type === "shown" ? "product_shown" : input.interaction_type === "liked" ? "product_liked" : input.interaction_type === "rejected" ? "product_rejected" : input.interaction_type === "asked_similar" ? "asked_similar_recorded" : "customer_interaction_recorded";
+    logEvent({ entity_type: "customer_interaction", entity_id: interaction.id, event_type: eventType, actor_user_id: activeUser.id, source: "sales_workspace", raw_payload: interaction as unknown as Record<string, unknown>, normalized_payload: { customer_passport_id: interaction.customer_passport_id || null, product_id: product.id, interaction_type: input.interaction_type }, notes: `Customer ${input.interaction_type}` });
+    return interaction;
+  };
+
+  const currentSellingPrice = (productId: string) => {
+    const unit = inventoryUnits.find((item) => item.product_id === productId);
+    return unit?.selling_price || Number(products.find((product) => product.id === productId)?.price_band.match(/\d+/)?.[0] || 0) * 1000 || 10000;
+  };
+
+  const recordPassportSale = (input: PassportSaleInput) => {
+    const product = products.find((item) => item.id === input.product_id);
+    if (!product || input.sale_price <= 0) return null;
+    const passport = getCustomerPassport(input.customer_passport_id) || createCustomer({ name: "Walk-in customer", status: "walk_in" })?.passport || null;
+    if (!passport) return null;
+    const customer = parties.find((party) => party.id === passport.customer_id) || null;
+    const created_at = new Date().toISOString();
+    const version = getCurrentProductVersion(product.id);
+    const taxable = Math.max(0, input.sale_price - input.discount);
+    const tax = Math.round(taxable * 0.05 * 100) / 100;
+    const total = Math.round((taxable + tax) * 100) / 100;
+    const sale: T.SaleEntry = {
+      id: id("sale"),
+      company_entity_id: product.current_entity_id || retailEntity.id,
+      customer_id: passport.customer_id,
+      customer_passport_id: passport.id,
+      salesperson_id: activeUser.id,
+      invoice_number: `SALE-${Date.now()}`,
+      sale_date: created_at.slice(0, 10),
+      subtotal: input.sale_price,
+      discount_total: input.discount,
+      tax_total: tax,
+      total,
+      status: input.payment_status === "pending_payment" ? "draft" : "confirmed",
+      discount_approval_status: input.discount > 0 ? "requested" : "not_required",
+      created_at,
+      sale_channel: "retail",
+      customer_name: passport.display_name,
+      customer_phone: passport.primary_phone || customer?.phone || null,
+      occasion: input.occasion || null,
+      payment_amount: input.payment_status === "pending_payment" ? 0 : total,
+      payment_mode: input.payment_status === "pending_payment" ? "pending" : "cash",
+    };
+    const line: T.SaleLineItem = { id: id("sl"), sale_entry_id: sale.id, product_id: product.id, quantity: 1, selling_price: input.sale_price, discount: input.discount, hsn_code: "6214", gst_rate: 5, line_total: total, item_code: product.barcode || product.id, unit: version?.unit || "pcs" };
+    const accountingRow: T.AccountingTransaction = { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "sale", related_entity_type: "sale_entry", related_entity_id: sale.id, transaction_date: sale.sale_date, debit_account: passport.display_name, credit_account: "Sales", amount: total, gst_fields: { customer_passport_id: passport.id, product_id: product.id, taxable_value: taxable, tax_total: tax, total }, export_status: "not_exported", created_at };
+    setSaleEntries((current) => [sale, ...current]);
+    setSaleLines((current) => [line, ...current]);
+    setAccounting((current) => [accountingRow, ...current]);
+    setProducts((current) => current.map((item) => item.id === product.id ? { ...item, status: "sold", updated_at: created_at } : item));
+    setInventoryUnits((current) => current.map((unit) => unit.product_id === product.id ? { ...unit, status: "sold" as const } : unit));
+    if (version) setProductVersions((current) => [{
+      ...version,
+      id: id("ver"),
+      version_number: getProductVersions(product.id).length + 1,
+      stage: "sold",
+      available_quantity: 0,
+      source_version_id: version.id,
+      created_at,
+      created_by: activeUser.id,
+      notes: `Sold to ${passport.display_name}.`,
+    }, ...current]);
+    setMovements((current) => [{ id: id("mov"), product_id: product.id, from_entity_id: sale.company_entity_id, to_entity_id: sale.company_entity_id, from_location_id: product.current_location_id || null, to_location_id: null, movement_type: "sale", quantity: 1, reason: `Sale ${sale.invoice_number}`, authorized_by: activeUser.id, related_document_id: sale.id, created_at }, ...current]);
+    const interaction: T.CustomerInteraction = { id: id("ci"), customer_id: passport.customer_id, customer_passport_id: passport.id, product_id: product.id, product_version_id: version?.id || null, salesperson_id: activeUser.id, interaction_type: "sold", occasion: input.occasion || null, notes: `Sold for Rs ${total.toLocaleString("en-IN")}`, created_at };
+    setInteractions((current) => [interaction, ...current]);
+    logEvent({ entity_type: "sale_entry", entity_id: sale.id, event_type: "sale_recorded", actor_user_id: activeUser.id, source: "sales_workspace", raw_payload: { sale, line, interaction, accounting: accountingRow }, normalized_payload: { customer_passport_id: passport.id, product_id: product.id, product_version_id: version?.id || null, total }, notes: "Sale recorded from Sales workspace" });
+    return { sale, line, interaction };
+  };
+
+  const createDiscountRequest = (input: DiscountRequestInput) => {
+    const product = products.find((item) => item.id === input.product_id);
+    if (!product || input.requested_price <= 0 || !input.reason.trim()) return null;
+    const originalPrice = currentSellingPrice(product.id);
+    const created_at = new Date().toISOString();
+    const passport = getCustomerPassport(input.customer_passport_id);
+    const request: T.DiscountRequest = {
+      id: id("disc"),
+      product_id: product.id,
+      product_version_id: getCurrentProductVersion(product.id)?.id || null,
+      customer_id: passport?.customer_id || null,
+      customer_passport_id: passport?.id || null,
+      salesperson_id: activeUser.id,
+      original_price: originalPrice,
+      requested_price: input.requested_price,
+      discount_percent: originalPrice ? Math.round(((originalPrice - input.requested_price) / originalPrice) * 10000) / 100 : 0,
+      reason: input.reason.trim(),
+      status: "pending",
+      approved_by: null,
+      created_at,
+      updated_at: created_at,
+    };
+    setDiscountRequests((current) => [request, ...current]);
+    logEvent({ entity_type: "discount_request", entity_id: request.id, event_type: "discount_approval_requested", actor_user_id: activeUser.id, source: "sales_workspace", raw_payload: request as unknown as Record<string, unknown>, normalized_payload: { product_id: product.id, customer_passport_id: request.customer_passport_id, status: request.status }, notes: "Discount approval requested" });
+    return request;
+  };
+
+  const decideDiscountRequest = (discountRequestId: string, status: T.DiscountRequestStatus) => {
+    const request = discountRequests.find((item) => item.id === discountRequestId);
+    if (!request) return null;
+    const updated: T.DiscountRequest = { ...request, status, approved_by: activeUser.id, updated_at: new Date().toISOString() };
+    setDiscountRequests((current) => current.map((item) => item.id === request.id ? updated : item));
+    logEvent({ entity_type: "discount_request", entity_id: request.id, event_type: status === "approved" ? "discount_approved" : "discount_rejected", actor_user_id: activeUser.id, source: "sales_workspace", raw_payload: updated as unknown as Record<string, unknown>, normalized_payload: { status }, notes: `Discount ${status}` });
+    return updated;
+  };
+
+  const createPassportAlteration = (input: PassportAlterationInput) => {
+    const passport = getCustomerPassport(input.customer_passport_id);
+    const product = products.find((item) => item.id === input.product_id);
+    if (!product || !input.instructions.trim()) return null;
+    const created_at = new Date().toISOString();
+    const alteration: T.AlterationRequest = { id: id("alt"), sale_id: input.sale_id || null, product_id: product.id, customer_id: passport?.customer_id || null, customer_passport_id: passport?.id || null, request_type: "alteration", instructions: input.instructions.trim(), media_id: null, charging_decision: input.charging_decision, status: "requested", linked_production_job_id: null, created_at };
+    setAlterationRequests((current) => [alteration, ...current]);
+    logEvent({ entity_type: "alteration_request", entity_id: alteration.id, event_type: "alteration_request_created", actor_user_id: activeUser.id, source: "sales_workspace", raw_payload: alteration as unknown as Record<string, unknown>, normalized_payload: { customer_passport_id: alteration.customer_passport_id || null, product_id: product.id }, notes: "Alteration request created from Sales workspace" });
+    return alteration;
+  };
+
+  const createPassportSalesReturn = (input: PassportSalesReturnInput) => {
+    const sale = saleEntries.find((entry) => entry.id === input.sale_id);
+    const product = products.find((item) => item.id === input.product_id);
+    if (!sale || !product || !input.reason.trim()) return null;
+    const created_at = new Date().toISOString();
+    const passport = getCustomerPassport(input.customer_passport_id || sale.customer_passport_id);
+    const ret: T.SalesReturn = { id: id("sret"), sale_id: sale.id, product_id: product.id, customer_id: passport?.customer_id || sale.customer_id || null, customer_passport_id: passport?.id || null, reason: input.reason.trim(), condition: input.inventory_status_after_return, refund_amount: sale.total, status: "posted", created_at };
+    setSalesReturns((current) => [ret, ...current]);
+    setSaleEntries((current) => current.map((entry) => entry.id === sale.id ? { ...entry, status: "returned" } : entry));
+    setProducts((current) => current.map((item) => item.id === product.id ? { ...item, status: input.inventory_status_after_return === "Damaged" ? "damaged" : "returned", updated_at: created_at } : item));
+    setMovements((current) => [{ id: id("mov"), product_id: product.id, from_entity_id: sale.company_entity_id, to_entity_id: sale.company_entity_id, from_location_id: null, to_location_id: product.current_location_id || defaultStockLocation.id, movement_type: "return", quantity: 1, reason: `Sales return: ${input.reason}`, authorized_by: activeUser.id, related_document_id: ret.id, created_at }, ...current]);
+    logEvent({ entity_type: "sales_return", entity_id: ret.id, event_type: "sales_return_created", actor_user_id: activeUser.id, source: "sales_workspace", raw_payload: ret as unknown as Record<string, unknown>, normalized_payload: { customer_passport_id: ret.customer_passport_id || null, product_id: product.id, inventory_status_after_return: input.inventory_status_after_return }, notes: "Sales return created from Sales workspace" });
+    return ret;
+  };
+
+  const startCustomerOtpLogin = (phone: string) => {
+    const cleanPhone = normalizeCustomerPhone(phone);
+    if (!cleanPhone) return { configured: false, error: "Phone is required." };
+    logEvent({ entity_type: "customer_auth", entity_id: cleanPhone, event_type: "customer_otp_requested", actor_user_id: activeUser.id, source: "customer_portal", raw_payload: { phone: cleanPhone }, normalized_payload: { configured: false }, notes: "Customer OTP requested; provider not configured" });
+    return { configured: false, error: "OTP provider is not configured." };
+  };
+
+  const verifyCustomerOtp = (phone: string) => {
+    const cleanPhone = normalizeCustomerPhone(phone);
+    logEvent({ entity_type: "customer_auth", entity_id: cleanPhone || null, event_type: "customer_otp_verification_unavailable", actor_user_id: activeUser.id, source: "customer_portal", raw_payload: { phone: cleanPhone }, normalized_payload: { configured: false }, notes: "Customer OTP verification unavailable without provider" });
+    return { configured: false, error: "OTP provider is not configured." };
+  };
+
   const createSaleEntry = (input: CreateSaleEntryInput) => {
     const created_at = new Date().toISOString();
     const phone = input.customer_phone.trim();
@@ -2190,10 +2640,32 @@ function useBuildStore() {
       created_at,
       updated_at: created_at,
     };
+    const existingCustomerPassport = existingCustomer ? customerPassportForCustomer(existingCustomer.id) : null;
+    const saleCustomerPassport: T.CustomerPassport = existingCustomerPassport || {
+      id: id("cp"),
+      customer_id: customer.id,
+      business_group_id: businessGroup.id,
+      display_name: customer.name,
+      primary_phone: customer.phone || null,
+      status: customer.phone ? "active" : "walk_in",
+      otp_verified_at: null,
+      preferred_budget_min: null,
+      preferred_budget_max: null,
+      preferred_categories: input.looking_for ? [input.looking_for] : [],
+      preferred_colours: [],
+      preferred_fabrics: [],
+      preferred_occasions: input.occasion ? [input.occasion] : [],
+      fit_notes: null,
+      style_notes: null,
+      internal_notes: customer.notes,
+      created_at,
+      updated_at: created_at,
+    };
     if (!existingCustomer) {
       setParties((current) => [customer, ...current]);
       if (customerPersonProfile) setPersonProfiles((current) => [customerPersonProfile, ...current]);
     }
+    if (!existingCustomerPassport) setCustomerPassports((current) => [saleCustomerPassport, ...current]);
     const lineRows: T.SaleLineItem[] = input.lines.map((line) => {
       const product = products.find((item) => item.id === line.product_id);
       const taxable = Math.max(0, line.quantity * line.rate - line.discount);
@@ -2205,7 +2677,7 @@ function useBuildStore() {
     const total = Math.round(lineRows.reduce((sum, line) => sum + line.line_total, 0) * 100) / 100;
     const taxTotal = Math.round((total - subtotal + discountTotal) * 100) / 100;
     const mediaId = createWorkflowMedia(input.note_media, "customer_fitting", "sale_entry", "pending", lineRows[0]?.product_id);
-    const sale: T.SaleEntry = { id: id("sale"), company_entity_id: defaultEntity.id, customer_id: customer.id, salesperson_id: activeUser.id, invoice_number: `SALE-${Date.now()}`, sale_date: created_at.slice(0, 10), subtotal, discount_total: discountTotal, tax_total: taxTotal, total, status: "confirmed", discount_approval_status: discountTotal > 0 ? "requested" : "not_required", discount_approved_by: null, discount_approved_at: null, created_at, sale_channel: input.sale_channel, customer_name: customer.name, customer_phone: customer.phone, occasion: input.occasion || null, age_range: input.age_range || null, looking_for: input.looking_for || null, notes: input.notes || null, source_media_id: mediaId, payment_amount: input.payment_amount, payment_mode: input.payment_mode, e_invoice_required: true, e_way_bill_required: total > 50000 && input.transport_mode !== "hand", accounting_id: null };
+    const sale: T.SaleEntry = { id: id("sale"), company_entity_id: defaultEntity.id, customer_id: customer.id, customer_passport_id: saleCustomerPassport.id, salesperson_id: activeUser.id, invoice_number: `SALE-${Date.now()}`, sale_date: created_at.slice(0, 10), subtotal, discount_total: discountTotal, tax_total: taxTotal, total, status: "confirmed", discount_approval_status: discountTotal > 0 ? "requested" : "not_required", discount_approved_by: null, discount_approved_at: null, created_at, sale_channel: input.sale_channel, customer_name: customer.name, customer_phone: customer.phone, occasion: input.occasion || null, age_range: input.age_range || null, looking_for: input.looking_for || null, notes: input.notes || null, source_media_id: mediaId, payment_amount: input.payment_amount, payment_mode: input.payment_mode, e_invoice_required: true, e_way_bill_required: total > 50000 && input.transport_mode !== "hand", accounting_id: null };
     lineRows.forEach((line) => { line.sale_entry_id = sale.id; });
     const accountingSale: T.AccountingTransaction = { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "sale", related_entity_type: "sale_entry", related_entity_id: sale.id, transaction_date: sale.sale_date, debit_account: customer.name, credit_account: "Sales", amount: total, gst_fields: { taxable_value: subtotal - discountTotal, tax_total: taxTotal, total, e_invoice_required: true, e_way_bill_required: sale.e_way_bill_required, channel: input.sale_channel, line_count: lineRows.length }, export_status: "not_exported", created_at };
     const paymentRow: T.AccountingTransaction | null = input.payment_amount > 0 ? { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "payment", related_entity_type: "sale_entry", related_entity_id: sale.id, transaction_date: sale.sale_date, debit_account: input.payment_mode || "Cash/Bank", credit_account: customer.name, amount: input.payment_amount, gst_fields: { payment_mode: input.payment_mode, sale_total: total, balance: total - input.payment_amount }, export_status: "not_exported", created_at } : null;
@@ -2243,7 +2715,7 @@ function useBuildStore() {
       .filter((version): version is T.ProductVersion => version !== null);
     if (soldVersions.length) setProductVersions((current) => [...soldVersions, ...current]);
     setMovements((current) => [...lineRows.map((line) => ({ id: id("mov"), product_id: line.product_id, from_entity_id: sale.company_entity_id, to_entity_id: sale.company_entity_id, from_location_id: products.find((product) => product.id === line.product_id)?.current_location_id || null, to_location_id: null, movement_type: "sale" as const, quantity: line.quantity, reason: `Sale ${sale.invoice_number}`, authorized_by: activeUser.id, related_document_id: sale.id, created_at })), ...current]);
-    setInteractions((current) => [...lineRows.map((line) => ({ id: id("ci"), customer_id: customer.id, product_id: line.product_id, salesperson_id: activeUser.id, interaction_type: "sold" as const, occasion: input.occasion || null, notes: input.notes || null, created_at })), ...current]);
+    setInteractions((current) => [...lineRows.map((line) => ({ id: id("ci"), customer_id: customer.id, customer_passport_id: saleCustomerPassport.id, product_id: line.product_id, product_version_id: getCurrentProductVersion(line.product_id)?.id || null, salesperson_id: activeUser.id, interaction_type: "sold" as const, occasion: input.occasion || null, notes: input.notes || null, created_at })), ...current]);
     if (message) setBoardMessages((current) => [message, ...current]);
     const printItem = queuePrint({ document_type: "sale_invoice", document_id: sale.id, printable_url: `/print/sale-invoice/${sale.id}`, copies: 1, notes: "Sale invoice ready to print/share" });
     let alterationResult: ReturnType<typeof createAlterationEntry> | null = null;
@@ -2305,17 +2777,11 @@ function useBuildStore() {
   };
 
   const addInteraction = (productId: string, interaction_type: T.InteractionType, reason?: string) => {
-    const ci: T.CustomerInteraction = { id: id("ci"), customer_id: "cust-sharma", product_id: productId, salesperson_id: "u-sales", interaction_type, reason, occasion: "wedding", notes: "Phone catalog quick action", created_at: new Date().toISOString() };
-    setInteractions((x) => [ci, ...x]);
+    const passport = customerPassports[0] || createCustomer({ name: "Walk-in customer", status: "walk_in" })?.passport || null;
     if (interaction_type === "sold") {
-      const product = products.find((p) => p.id === productId);
-      const sale: T.SaleEntry = { id: id("sale"), company_entity_id: product?.current_entity_id || retailEntity.id, customer_id: "cust-sharma", salesperson_id: "u-sales", invoice_number: `SALE-${Date.now()}`, sale_date: ci.created_at.slice(0, 10), subtotal: 18000, discount_total: 0, tax_total: 900, total: 18900, status: "confirmed", created_at: ci.created_at };
-      setSaleEntries((x) => [sale, ...x]); setSaleLines((x) => [{ id: id("sl"), sale_entry_id: sale.id, product_id: productId, quantity: 1, selling_price: 18000, discount: 0, hsn_code: "5407", gst_rate: 5, line_total: 18900 }, ...x]);
-      moveInventory(productId, "sale", product?.current_entity_id || retailEntity.id, product?.current_location_id || retailLocation.id);
-      setAccounting((x) => [{ id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "sale", related_entity_type: "sale_entry", related_entity_id: sale.id, transaction_date: sale.sale_date, amount: sale.total, gst_fields: { hsn: "5407", taxable_value: sale.subtotal, tax_total: sale.tax_total, total: sale.total }, export_status: "not_exported", created_at: ci.created_at }, ...x]);
+      return recordPassportSale({ customer_passport_id: passport?.id || null, product_id: productId, sale_price: currentSellingPrice(productId), discount: 0, occasion: "wedding", payment_status: "paid" })?.interaction || null;
     }
-    logEvent({ entity_type: "customer_interaction", entity_id: ci.id, event_type: `customer_${interaction_type}`, actor_user_id: "u-sales", source: "catalog", raw_payload: ci, normalized_payload: { interaction_type, reason }, notes: `Customer ${interaction_type}` });
-    return ci;
+    return recordCustomerInteraction({ customer_passport_id: passport?.id || null, product_id: productId, interaction_type, reason, occasion: "wedding", notes: "Catalog quick action" });
   };
 
   const addBoardMessage = (boardId: string, text: string, linked_product_id?: string) => {
@@ -2334,7 +2800,7 @@ function useBuildStore() {
     logEvent({ entity_type: "legacy_erp_record", entity_id: legacyId, event_type: "legacy_linked", actor_user_id: "u-owner", source: "legacy_archive", raw_payload: { legacyId, productId }, normalized_payload: { enrichment_status: "partially_enriched" }, notes: "Legacy row linked but not treated as source of truth" });
   };
 
-  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, productVersions, getProductVersions, getCurrentProductVersion, components, media, purchases, purchaseLines, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, addPhotoEvidence, createExternalParty, createUserProfile, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, productVersions, getProductVersions, getCurrentProductVersion, components, media, purchases, purchaseLines, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, addPhotoEvidence, createExternalParty, createUserProfile, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }
