@@ -1,4 +1,5 @@
 import type { PersonaNavItem, PersonaRole } from "@/lib/persona-types";
+import type { PassportLens } from "@/lib/passport-lens";
 
 const makerNav: PersonaNavItem[] = [
   { href: "/my-work", label: "My Work", icon: "work" },
@@ -79,6 +80,15 @@ export function getRoleNavigation(role: PersonaRole): PersonaNavItem[] {
 
 export function getDefaultRouteForRole(role: PersonaRole): string {
   return getRoleNavigation(role)[0]?.href || "/products";
+}
+
+export function getLensForRole(role: PersonaRole): PassportLens {
+  if (["owner", "admin"].includes(role)) return "default";
+  if (["warehouse", "designer", "production_manager", "karigar", "tailor", "dyer", "finisher"].includes(role)) return "production";
+  if (role === "salesperson") return "sales";
+  if (role === "accounts") return "purchase";
+  if (["supplier", "manufacturer"].includes(role)) return "purchase";
+  return "inventory";
 }
 
 export function normalizePersonaHref(pathname: string): string {

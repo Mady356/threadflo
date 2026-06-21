@@ -61,7 +61,7 @@ export default function CustomerPassportPage({ params }: { params: Promise<{ id:
       .filter((interaction) => interaction.customer_passport_id === passport.id || interaction.customer_id === passport.customer_id)
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
     const productFor = (productId: string) => s.products.find((product) => product.id === productId) || null;
-    const liked = interactions.filter((interaction) => ["liked", "wishlisted", "shortlisted"].includes(interaction.interaction_type));
+    const liked = interactions.filter((interaction) => ["liked", "wishlisted", "shortlisted", "carted"].includes(interaction.interaction_type));
     const rejected = interactions.filter((interaction) => interaction.interaction_type === "rejected");
     const shown = interactions.filter((interaction) => interaction.interaction_type === "shown");
     const sales = s.saleEntries
@@ -74,6 +74,8 @@ export default function CustomerPassportPage({ params }: { params: Promise<{ id:
       .filter((returnRow) => returnRow.customer_passport_id === passport.id || returnRow.customer_id === passport.customer_id)
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
     const preferences = s.customerPreferences.filter((preference) => preference.customer_passport_id === passport.id);
+    const activeCart = s.getActiveCustomerCart(passport.id);
+    const cartItems = activeCart ? s.customerCartItems.filter((item) => item.customer_cart_id === activeCart.id && item.status === "active") : [];
     const timeline = [
       ...interactions.map((interaction) => ({
         id: interaction.id,
@@ -108,7 +110,7 @@ export default function CustomerPassportPage({ params }: { params: Promise<{ id:
         href: `/products/${returnRow.product_id}`,
       })),
     ].sort((a, b) => b.date.localeCompare(a.date));
-    return { customer, auth, interactions, liked, rejected, shown, sales, alterations, returns, preferences, productFor, timeline };
+    return { customer, auth, interactions, liked, rejected, shown, sales, alterations, returns, preferences, activeCart, cartItems, productFor, timeline };
   }, [passport, s]);
 
   if (!passport || !data) {
@@ -150,7 +152,7 @@ export default function CustomerPassportPage({ params }: { params: Promise<{ id:
         <SoftCard><p className="text-3xl font-black text-ink">{data.shown.length}</p><p className="text-sm font-bold text-ink/45">Shown</p></SoftCard>
         <SoftCard><p className="text-3xl font-black text-healthy">{data.liked.length}</p><p className="text-sm font-bold text-ink/45">Liked</p></SoftCard>
         <SoftCard><p className="text-3xl font-black text-urgent">{data.rejected.length}</p><p className="text-sm font-bold text-ink/45">Rejected</p></SoftCard>
-        <SoftCard><p className="text-3xl font-black text-ink">{data.sales.length}</p><p className="text-sm font-bold text-ink/45">Purchases</p></SoftCard>
+        <SoftCard><p className="text-3xl font-black text-ink">{data.cartItems.length}</p><p className="text-sm font-bold text-ink/45">Cart / Shortlist</p></SoftCard>
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[1fr_1fr]">
@@ -180,6 +182,13 @@ export default function CustomerPassportPage({ params }: { params: Promise<{ id:
       </section>
 
       <section className="grid gap-5 xl:grid-cols-2">
+        <Section title="Cart / Shortlist">
+          {data.cartItems.length ? <div className="grid gap-3">{data.cartItems.map((item) => {
+            const product = data.productFor(item.product_passport_id);
+            return product ? <MiniProductCard key={item.id} product={product} note="Currently shortlisted" /> : null;
+          })}</div> : <p className="text-sm font-bold text-ink/45">No products shortlisted yet.</p>}
+        </Section>
+
         <Section title="Liked / Shortlisted">
           {data.liked.length ? <div className="grid gap-3">{data.liked.slice(0, 6).map((interaction) => {
             const product = data.productFor(interaction.product_id);

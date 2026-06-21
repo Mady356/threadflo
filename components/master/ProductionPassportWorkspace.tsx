@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowRight, ArrowRightLeft, Barcode, CheckCircle2, Clock3, Factory, PackageCheck, Search, Send, Tags, Upload } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, Barcode, CheckCircle2, Clock3, Factory, PackageCheck, Search, Send, Tags, Upload } from "lucide-react";
+import { BulkActionBar, PassportSelectionToolbar, PassportSelectButton } from "@/components/os/BulkActionBar";
 import { EmptyState } from "@/components/os/EmptyState";
 import { FilterDropdown } from "@/components/os/FilterDropdown";
 import { QuickActionButton } from "@/components/os/QuickActionButton";
@@ -42,6 +43,7 @@ type ProductionCheckpoint = {
   tone: "success" | "warning" | "danger" | "active" | "neutral";
   primaryAction: ProductionAction | "catalogue" | null;
   secondaryActions: ProductionAction[];
+  allowedForms: Array<"create_issue_slip" | "receive_work" | "qc_correction" | "rate_approval" | "finished_goods_tagging" | "transfer" | "issue_slip_view" | "open_sales">;
   missingRequirements: string[];
 };
 
@@ -106,6 +108,14 @@ const partyStageLabel = (stage?: string | null) => {
   return "In Work";
 };
 
+const nextStageForUi = (stage: T.JobStage): T.ProductVersionStage => {
+  if (stage === "dyer") return "dyed_fabric";
+  if (stage === "karigar") return "embroidered_fabric";
+  if (stage === "tailor") return "stitched_garment";
+  if (stage === "finishing") return "finished_good";
+  return "correction";
+};
+
 function getProductionSnapshots(s: OSStore): ProductionSnapshot[] {
   return s.products.map((product) => {
     const versions = s.getProductVersions(product.id);
@@ -154,6 +164,7 @@ export function getProductionCheckpoint(item: ProductionSnapshot): ProductionChe
       tone: "danger",
       primaryAction: "correction",
       secondaryActions: ["issue", "transfer"],
+      allowedForms: ["qc_correction", "create_issue_slip", "transfer"],
       missingRequirements: item.openQc ? [] : ["Issue details"],
     };
   }
@@ -164,6 +175,7 @@ export function getProductionCheckpoint(item: ProductionSnapshot): ProductionChe
       tone: item.isOverdue ? "danger" : "active",
       primaryAction: "receive",
       secondaryActions: ["correction", "transfer"],
+      allowedForms: ["receive_work", "qc_correction", "transfer", "issue_slip_view"],
       missingRequirements: item.activeSlip ? [] : ["Issue slip"],
     };
   }
@@ -174,6 +186,7 @@ export function getProductionCheckpoint(item: ProductionSnapshot): ProductionChe
       tone: "warning",
       primaryAction: "finish",
       secondaryActions: ["transfer", "correction"],
+      allowedForms: ["finished_goods_tagging", "transfer", "qc_correction"],
       missingRequirements: item.currentVersion?.photo_url ? [] : ["Final photo"],
     };
   }
@@ -184,6 +197,7 @@ export function getProductionCheckpoint(item: ProductionSnapshot): ProductionChe
       tone: "success",
       primaryAction: "catalogue",
       secondaryActions: ["transfer"],
+      allowedForms: ["open_sales", "transfer"],
       missingRequirements: [],
     };
   }
@@ -194,6 +208,7 @@ export function getProductionCheckpoint(item: ProductionSnapshot): ProductionChe
       tone: missing.length ? "warning" : "success",
       primaryAction: "issue",
       secondaryActions: ["transfer"],
+      allowedForms: ["create_issue_slip", "transfer"],
       missingRequirements: missing,
     };
   }
@@ -203,6 +218,7 @@ export function getProductionCheckpoint(item: ProductionSnapshot): ProductionChe
     tone: "neutral",
     primaryAction: "issue",
     secondaryActions: ["transfer"],
+    allowedForms: ["create_issue_slip", "transfer"],
     missingRequirements: [],
   };
 }
@@ -230,10 +246,22 @@ function isProductionRelevant(item: ProductionSnapshot) {
   return false;
 }
 
+function isIssueableForSlip(item: ProductionSnapshot, checkpoint = getProductionCheckpoint(item)) {
+  const stage = item.currentVersion?.stage;
+  if (item.product.status === "sold" || stage === "sold") return false;
+  if (item.activeJob && !item.latestReceive) return false;
+  return checkpoint.allowedForms.includes("create_issue_slip");
+}
+
 export function ProductionWorkQueue() {
   const s = useOSStore();
   const [filter, setFilter] = useState<ProductionFilter>("all");
   const [query, setQuery] = useState("");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [issueDrawerItems, setIssueDrawerItems] = useState<ProductionSnapshot[] | null>(null);
+  const [bulkTransferOpen, setBulkTransferOpen] = useState(false);
+  const [bulkCorrectionOpen, setBulkCorrectionOpen] = useState(false);
   const snapshots = useMemo(() => getProductionSnapshots(s).filter(isProductionRelevant), [s]);
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -256,6 +284,37 @@ export function ProductionWorkQueue() {
         return rank(aCheckpoint.label) - rank(bCheckpoint.label) || new Date(b.currentVersion?.created_at || b.product.updated_at).getTime() - new Date(a.currentVersion?.created_at || a.product.updated_at).getTime();
       });
   }, [filter, query, snapshots]);
+  const selectedItems = useMemo(() => selectedIds.map((id) => snapshots.find((item) => item.product.id === id)).filter(Boolean) as ProductionSnapshot[], [selectedIds, snapshots]);
+  const selectedIssueableItems = useMemo(() => selectedItems.filter((item) => isIssueableForSlip(item)), [selectedItems]);
+  const bulkActions = useMemo(() => {
+    const actions: Array<{ label: string; onClick: () => void; tone?: "primary" | "light" | "healthy" | "urgent"; disabled?: boolean }> = [];
+    if (selectedIssueableItems.length === selectedItems.length && selectedItems.length > 0) {
+      actions.push({ label: "Create Issue Slip", onClick: () => setIssueDrawerItems(selectedIssueableItems) });
+    }
+    if (selectedItems.length > 0) {
+      actions.push({ label: "Transfer", onClick: () => setBulkTransferOpen(true), tone: "light" });
+      actions.push({ label: "Create Correction", onClick: () => setBulkCorrectionOpen(true), tone: "light" });
+    }
+    return actions;
+  }, [selectedIssueableItems, selectedItems]);
+  const toggleSelected = (productId: string) => {
+    setSelectionMode(true);
+    setSelectedIds((current) => current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId]);
+  };
+  const clearSelection = () => {
+    setSelectedIds([]);
+    setSelectionMode(false);
+  };
+  const toggleSelectionMode = () => {
+    setSelectionMode((current) => {
+      if (current) setSelectedIds([]);
+      return !current;
+    });
+  };
+  const selectAllVisible = () => {
+    setSelectionMode(true);
+    setSelectedIds(visible.map((item) => item.product.id));
+  };
 
   return (
     <div className="space-y-5">
@@ -279,21 +338,84 @@ export function ProductionWorkQueue() {
         </div>
       </section>
 
+      <PassportSelectionToolbar
+        active={selectionMode}
+        selectedCount={selectedIds.length}
+        totalCount={visible.length}
+        onToggle={toggleSelectionMode}
+        onClear={clearSelection}
+        onSelectAll={selectAllVisible}
+        label="Select production passports"
+      />
+
+      <BulkActionBar
+        count={selectedItems.length}
+        actions={bulkActions}
+        onClear={clearSelection}
+      />
+
       {visible.length ? (
-        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visible.map((item) => <ProductionPassportCard key={item.product.id} item={item} checkpoint={getProductionCheckpoint(item)} />)}
+        <section className="grid gap-4">
+          {visible.map((item) => (
+            <ProductionPassportCard
+              key={item.product.id}
+              item={item}
+              checkpoint={getProductionCheckpoint(item)}
+              selectionMode={selectionMode}
+              selected={selectedIds.includes(item.product.id)}
+              onToggle={() => toggleSelected(item.product.id)}
+              onCreateIssue={() => setIssueDrawerItems([item])}
+            />
+          ))}
         </section>
       ) : (
         <EmptyState title={snapshots.length ? "No items in this view" : "No items in production yet"} action={<Link href="/purchase" className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-black text-white">Add item</Link>} />
+      )}
+
+      {issueDrawerItems?.length ? (
+        <CreateIssueSlipDrawer
+          items={issueDrawerItems}
+          onClose={() => setIssueDrawerItems(null)}
+          onCreated={clearSelection}
+        />
+      ) : null}
+      {bulkCorrectionOpen && selectedItems[0] && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-ink/40 p-4">
+          <div className="mx-auto max-w-3xl">
+            <BulkCorrectionAction items={selectedItems} onClose={() => setBulkCorrectionOpen(false)} onDone={() => { setBulkCorrectionOpen(false); clearSelection(); }} />
+          </div>
+        </div>
+      )}
+      {bulkTransferOpen && selectedItems[0] && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-ink/40 p-4">
+          <div className="mx-auto max-w-3xl">
+            <BulkTransferAction items={selectedItems} onClose={() => setBulkTransferOpen(false)} onDone={() => { setBulkTransferOpen(false); clearSelection(); }} />
+          </div>
+        </div>
       )}
     </div>
   );
 }
 
-function ProductionPassportCard({ item, checkpoint }: { item: ProductionSnapshot; checkpoint: ProductionCheckpoint }) {
+function ProductionPassportCard({
+  item,
+  checkpoint,
+  selectionMode = false,
+  selected = false,
+  onToggle,
+  onCreateIssue,
+}: {
+  item: ProductionSnapshot;
+  checkpoint: ProductionCheckpoint;
+  selectionMode?: boolean;
+  selected?: boolean;
+  onToggle?: () => void;
+  onCreateIssue?: () => void;
+}) {
   const product = item.product;
   const quantity = item.currentVersion?.available_quantity ?? item.currentVersion?.quantity ?? item.unit?.quantity ?? 0;
   const unit = item.currentVersion?.unit || "pcs";
+  const issueable = isIssueableForSlip(item, checkpoint);
   const primaryHref = checkpoint.primaryAction === "catalogue"
     ? "/sales/catalogue"
     : checkpoint.primaryAction
@@ -302,38 +424,56 @@ function ProductionPassportCard({ item, checkpoint }: { item: ProductionSnapshot
   const primaryLabel = checkpoint.primaryAction === "catalogue" ? "Open in Catalogue" : checkpoint.primaryAction ? actionLabel(checkpoint.primaryAction) : "Open Passport";
 
   return (
-    <article className="overflow-hidden rounded-[28px] bg-white shadow-satva ring-1 ring-ink/8">
-      <Link href={`/production/passport/${product.id}`} className="group block">
-        <div className="relative aspect-[4/3] overflow-hidden bg-mist">
-          <TextileVisual title={product.title} color={textileColor(product)} category={checkpoint.label} />
-          <div className="absolute left-3 top-3 flex flex-wrap gap-2">
+    <article className="overflow-hidden rounded-[24px] bg-white shadow-satva ring-1 ring-ink/5">
+      <div className="grid gap-4 p-4 md:grid-cols-[120px_1fr_auto]">
+        <Link href={`/products/${product.id}?tab=production`} className="overflow-hidden rounded-2xl bg-mist">
+          <div className="relative aspect-[4/5] w-full">
+            <TextileVisual title={product.title} color={textileColor(product)} category={checkpoint.label} />
+          </div>
+        </Link>
+
+        <div className="min-w-0">
+          <div className="flex flex-wrap gap-2">
             <StatusBadge value={checkpoint.label} />
             {item.isOverdue && <StatusBadge value="overdue" />}
+            <StatusBadge value={formatStatusLabel(item.currentVersion?.stage || product.status)} />
+            <StatusBadge value={item.activeJob ? partyStageLabel(item.activeJob.stage) : item.unit?.status || product.status} />
           </div>
-        </div>
-      </Link>
-      <div className="space-y-4 p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="truncate text-xl font-black text-ink">{product.title}</h2>
-            <p className="mt-1 text-sm font-bold text-ink/45">{product.barcode || product.palki_sku || product.id}</p>
+          <h3 className="mt-2 text-xl font-black text-ink">{product.title}</h3>
+          <p className="mt-1 text-sm font-semibold text-ink/50">
+            {formatStatusLabel(item.currentVersion?.stage || product.status)} · {item.activeJob ? item.assignedParty?.name || "Assigned person pending" : checkpoint.question}
+          </p>
+          <div className="mt-3 grid gap-1 text-sm font-bold text-ink/55 sm:grid-cols-2">
+            <p>{quantity} {unit}</p>
+            <p>{item.locationName}</p>
+            <p className="font-mono text-xs">Code {product.id}</p>
+            <p className="font-mono text-xs">Barcode {product.barcode || product.palki_sku || "—"}</p>
+            {item.activeJob && <p className="sm:col-span-2">{partyStageLabel(item.activeJob.stage)} · Due {item.activeJob.due_date || "not set"} · {item.daysInStage} days</p>}
           </div>
-          <ArrowRight className="mt-1 shrink-0 text-ink/25" size={20} />
+          {checkpoint.missingRequirements.length > 0 && (
+            <p className="mt-3 rounded-2xl bg-mist px-3 py-2 text-xs font-black text-ink/55">
+              Needs: {checkpoint.missingRequirements.join(", ")}
+            </p>
+          )}
         </div>
-        <div className="grid grid-cols-2 gap-2 text-sm font-black text-ink/60">
-          <span className="rounded-2xl bg-mist px-3 py-2">{formatStatusLabel(item.currentVersion?.stage || product.status)}</span>
-          <span className="rounded-2xl bg-mist px-3 py-2">{item.locationName}</span>
-          <span className="rounded-2xl bg-mist px-3 py-2">{quantity} {unit}</span>
-          <span className="rounded-2xl bg-mist px-3 py-2">{item.assignedParty?.name || item.supplierName}</span>
-        </div>
-        {item.activeJob && (
-          <div className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/60">
-            {partyStageLabel(item.activeJob.stage)} · Due {item.activeJob.due_date || "not set"} · {item.daysInStage} days
-          </div>
-        )}
-        <div className="grid grid-cols-[1fr_auto] gap-2">
-          <Link href={primaryHref} className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-ink px-4 text-sm font-black text-white">{primaryLabel}</Link>
-          <Link href={`/production/passport/${product.id}`} className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-mist px-4 text-sm font-black text-ink">Open</Link>
+
+        <div className="flex flex-row flex-wrap gap-2 md:flex-col md:items-stretch">
+          {selectionMode && onToggle ? (
+            <PassportSelectButton selected={selected} onToggle={onToggle} />
+          ) : issueable && onCreateIssue ? (
+            <button onClick={onCreateIssue} className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-sm font-black text-white">Add to Issue Slip</button>
+          ) : (
+            <Link href={primaryHref} className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-sm font-black text-white">{primaryLabel}</Link>
+          )}
+          <Link href={`/products/${product.id}?tab=production`} className="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+            Open Passport
+          </Link>
+          <Link href={`/production/passport/${product.id}?action=transfer`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+            <ArrowRightLeft size={15} /> Transfer
+          </Link>
+          <Link href={`/print/barcode-labels/${product.id}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+            <Barcode size={15} /> Print Barcode
+          </Link>
         </div>
       </div>
     </article>
@@ -346,9 +486,17 @@ export function ProductionPassportView({ productId }: { productId: string }) {
   const searchParams = useSearchParams();
   const actionParam = searchParams.get("action") as ProductionAction | null;
   const item = useMemo(() => getProductionSnapshots(s).find((snapshot) => snapshot.product.id === productId) || null, [s, productId]);
-  const [action, setAction] = useState<ProductionAction | null>(actionParam);
+  const [action, setAction] = useState<ProductionAction | null>(actionParam === "issue" ? null : actionParam);
+  const [issueDrawerOpen, setIssueDrawerOpen] = useState(actionParam === "issue");
 
-  useEffect(() => setAction(actionParam), [actionParam]);
+  useEffect(() => {
+    if (actionParam === "issue") {
+      setIssueDrawerOpen(Boolean(item && isIssueableForSlip(item)));
+      setAction(null);
+      return;
+    }
+    setAction(actionParam);
+  }, [actionParam, item]);
 
   if (!item) {
     return <EmptyState title="Product passport not found" action={<Link href="/production" className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-black text-white">Back to Production</Link>} />;
@@ -358,6 +506,11 @@ export function ProductionPassportView({ productId }: { productId: string }) {
   const quantity = item.currentVersion?.available_quantity ?? item.currentVersion?.quantity ?? item.unit?.quantity ?? 0;
   const unit = item.currentVersion?.unit || "pcs";
   const setActionRoute = (next: ProductionAction | null) => {
+    if (next === "issue") {
+      setIssueDrawerOpen(isIssueableForSlip(item));
+      router.replace(`/production/passport/${item.product.id}`, { scroll: false });
+      return;
+    }
     setAction(next);
     router.replace(next ? `/production/passport/${item.product.id}?action=${next}` : `/production/passport/${item.product.id}`, { scroll: false });
   };
@@ -398,13 +551,19 @@ export function ProductionPassportView({ productId }: { productId: string }) {
       <section className="grid gap-5 xl:grid-cols-[1fr_420px]">
         <div className="space-y-5">
           <CheckpointPanel item={item} checkpoint={checkpoint} />
-          <JourneyPanel item={item} />
+          <HistoryPanel item={item} />
           <ActivityPanel item={item} />
         </div>
         <div className="space-y-5">
           {action ? <ActionPanel item={item} action={action} onClose={() => setActionRoute(null)} /> : <NextActionPrompt productId={item.product.id} checkpoint={checkpoint} />}
         </div>
       </section>
+      {issueDrawerOpen && (
+        <CreateIssueSlipDrawer
+          items={[item]}
+          onClose={() => setIssueDrawerOpen(false)}
+        />
+      )}
     </div>
   );
 }
@@ -440,10 +599,10 @@ function CheckpointPanel({ item, checkpoint }: { item: ProductionSnapshot; check
   );
 }
 
-function JourneyPanel({ item }: { item: ProductionSnapshot }) {
+function HistoryPanel({ item }: { item: ProductionSnapshot }) {
   return (
     <section className="rounded-[28px] bg-white p-5 shadow-satva ring-1 ring-ink/8">
-      <h2 className="text-2xl font-black text-ink">Journey</h2>
+      <h2 className="text-2xl font-black text-ink">History</h2>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         {item.versions.map((version) => (
           <article key={version.id} className={`rounded-2xl p-4 ring-1 ${version.id === item.currentVersion?.id ? "bg-ink text-white ring-ink" : "bg-mist text-ink ring-ink/5"}`}>
@@ -492,57 +651,153 @@ function NextActionPrompt({ productId, checkpoint }: { productId: string; checkp
 }
 
 function ActionPanel({ item, action, onClose }: { item: ProductionSnapshot; action: ProductionAction; onClose: () => void }) {
-  if (action === "issue") return <IssueAction item={item} onClose={onClose} />;
+  if (action === "issue") return null;
   if (action === "receive") return <ReceiveAction item={item} onClose={onClose} />;
   if (action === "finish") return <FinishAction item={item} onClose={onClose} />;
   if (action === "transfer") return <TransferAction item={item} onClose={onClose} />;
   return <CorrectionAction item={item} onClose={onClose} />;
 }
 
-function IssueAction({ item, onClose }: { item: ProductionSnapshot; onClose: () => void }) {
+function CreateIssueSlipDrawer({
+  items,
+  onClose,
+  onCreated,
+  defaultJobStage,
+  defaultInstructions = "",
+}: {
+  items: ProductionSnapshot[];
+  onClose: () => void;
+  onCreated?: () => void;
+  defaultJobStage?: T.JobStage;
+  defaultInstructions?: string;
+}) {
+  if (!items[0]) return null;
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-ink/40 p-4">
+      <div className="mx-auto max-w-3xl">
+        <IssueAction items={items} onClose={onClose} onCreated={onCreated} defaultJobStage={defaultJobStage} defaultInstructions={defaultInstructions} />
+      </div>
+    </div>
+  );
+}
+
+function IssueAction({
+  items,
+  onClose,
+  onCreated,
+  defaultJobStage = "karigar",
+  defaultInstructions = "",
+}: {
+  items: ProductionSnapshot[];
+  onClose: () => void;
+  onCreated?: () => void;
+  defaultJobStage?: T.JobStage;
+  defaultInstructions?: string;
+}) {
   const s = useOSStore();
+  const issueItems = items;
   const defaultParty = s.parties.find((party) => ["karigar", "tailor", "dyer", "finisher"].includes(party.party_type)) || s.parties[0];
+  const defaultNextStage = nextStageForUi(defaultJobStage);
+  const [lineForms, setLineForms] = useState(() => issueItems.map((snapshot) => ({
+    productId: snapshot.product.id,
+    sourceVersionId: snapshot.currentVersion?.id || "",
+    itemName: snapshot.product.title,
+    stage: snapshot.currentVersion?.stage || "raw_fabric" as T.ProductVersionStage,
+    availableQuantity: snapshot.currentVersion?.available_quantity ?? snapshot.currentVersion?.quantity ?? snapshot.unit?.quantity ?? 1,
+    quantity: String(snapshot.currentVersion?.available_quantity ?? snapshot.currentVersion?.quantity ?? snapshot.unit?.quantity ?? 1),
+    unit: snapshot.currentVersion?.unit || "pcs",
+    expectedNextStage: defaultNextStage,
+    notes: "",
+  })));
   const [form, setForm] = useState({
-    quantity: String(item.currentVersion?.available_quantity ?? item.currentVersion?.quantity ?? 1),
-    unit: item.currentVersion?.unit || "pcs",
     partyId: defaultParty?.id || "",
-    stage: "karigar" as T.JobStage,
-    nextStage: "embroidered_fabric" as T.ProductVersionStage,
+    stage: defaultJobStage,
     expectedReturn: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
-    instructions: "",
+    instructions: defaultInstructions,
   });
   const [status, setStatus] = useState("");
   const [result, setResult] = useState<ReturnType<typeof s.createJobIssueEntry> | null>(null);
+  const [createdNotified, setCreatedNotified] = useState(false);
+  const updateLine = (productId: string, patch: Partial<(typeof lineForms)[number]>) => setLineForms((current) => current.map((line) => line.productId === productId ? { ...line, ...patch } : line));
+  const removeLine = (productId: string) => setLineForms((current) => current.filter((line) => line.productId !== productId));
+  const updateWorkType = (stage: T.JobStage) => {
+    setForm((current) => ({ ...current, stage }));
+    setLineForms((current) => current.map((line) => ({ ...line, expectedNextStage: nextStageForUi(stage) })));
+  };
   const submit = () => {
-    if (!item.currentVersion || !form.partyId || !form.expectedReturn || !form.instructions.trim() || Number(form.quantity) <= 0) {
-      setStatus("Item, quantity, party, expected return, and instructions are required.");
+    if (!lineForms.length || !form.partyId || !form.stage || !form.expectedReturn) {
+      setStatus("At least one item, assigned person, work type, and expected return are required.");
+      return;
+    }
+    const invalidLine = lineForms.find((line) => !line.sourceVersionId || Number(line.quantity) <= 0 || Number(line.quantity) > line.availableQuantity || !line.unit || !line.expectedNextStage);
+    if (invalidLine) {
+      setStatus(`Check quantity and next stage for ${invalidLine.itemName}.`);
       return;
     }
     const created = s.createJobIssueEntry({
       party_id: form.partyId,
       stage: form.stage,
-      source_version_id: item.currentVersion.id,
-      expected_next_stage: form.nextStage,
+      source_version_id: lineForms[0]?.sourceVersionId || null,
+      expected_next_stage: lineForms[0]?.expectedNextStage || nextStageForUi(form.stage),
       work_type: form.stage,
       expected_return_date: form.expectedReturn,
       instructions: form.instructions,
-      lines: [{ item_code: item.product.id, quantity: Number(form.quantity), unit: form.unit, rate: item.unit?.cost_price || 0 }],
+      lines: lineForms.map((line) => ({
+        item_code: line.productId,
+        source_version_id: line.sourceVersionId,
+        expected_next_stage: line.expectedNextStage,
+        line_notes: line.notes,
+        quantity: Number(line.quantity),
+        unit: line.unit,
+        rate: s.inventoryUnits.find((unit) => unit.product_id === line.productId)?.cost_price || 0,
+      })),
     });
     setResult(created);
     setStatus(created ? `Issue slip created: ${created.slipNumber}.` : "Could not create issue slip.");
+    if (created && !createdNotified) {
+      setCreatedNotified(true);
+      onCreated?.();
+    }
   };
   return (
-    <FormCard title="Issue to Work" onClose={onClose}>
-      <ReadOnlyLine label="Item" value={`${item.product.title} · ${formatStatusLabel(item.currentVersion?.stage)}`} />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Quantity"><input className={fieldClass} type="number" value={form.quantity} onChange={(event) => setForm({ ...form, quantity: event.target.value })} /></Field>
-        <Field label="Unit"><input className={fieldClass} value={form.unit} onChange={(event) => setForm({ ...form, unit: event.target.value })} /></Field>
-        <Field label="Person / party"><select className={fieldClass} value={form.partyId} onChange={(event) => setForm({ ...form, partyId: event.target.value })}>{s.parties.filter((party) => ["karigar", "tailor", "dyer", "finisher"].includes(party.party_type)).map((party) => <option key={party.id} value={party.id}>{party.name} · {formatStatusLabel(party.party_type)}</option>)}</select></Field>
-        <Field label="Work type"><select className={fieldClass} value={form.stage} onChange={(event) => setForm({ ...form, stage: event.target.value as T.JobStage })}>{jobStageOptions.map((stage) => <option key={stage} value={stage}>{formatStatusLabel(stage)}</option>)}</select></Field>
-        <Field label="Expected next stage"><select className={fieldClass} value={form.nextStage} onChange={(event) => setForm({ ...form, nextStage: event.target.value as T.ProductVersionStage })}>{stageOptions.map((stage) => <option key={stage} value={stage}>{formatStatusLabel(stage)}</option>)}</select></Field>
-        <Field label="Expected return"><input className={fieldClass} type="date" value={form.expectedReturn} onChange={(event) => setForm({ ...form, expectedReturn: event.target.value })} /></Field>
+    <FormCard title="Create Issue Slip" onClose={onClose}>
+      <div className="rounded-2xl bg-mist p-3">
+        <p className="text-xs font-black uppercase text-ink/35">Step 1 · Items</p>
+        <div className="mt-3 space-y-3">
+          {lineForms.map((line) => (
+            <article key={line.productId} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-black text-ink">{line.itemName}</p>
+                  <p className="text-xs font-bold text-ink/45">{formatStatusLabel(line.stage)} · available {line.availableQuantity} {line.unit}</p>
+                </div>
+                {lineForms.length > 1 && <button onClick={() => removeLine(line.productId)} className="rounded-full bg-mist px-3 py-1 text-xs font-black text-ink/55">Remove</button>}
+              </div>
+              <div className="mt-3 grid gap-2 sm:grid-cols-4">
+                <input className={fieldClass} type="number" value={line.quantity} onChange={(event) => updateLine(line.productId, { quantity: event.target.value })} aria-label={`${line.itemName} quantity`} />
+                <input className={fieldClass} value={line.unit} onChange={(event) => updateLine(line.productId, { unit: event.target.value })} aria-label={`${line.itemName} unit`} />
+                <select className={`${fieldClass} sm:col-span-2`} value={line.expectedNextStage} onChange={(event) => updateLine(line.productId, { expectedNextStage: event.target.value as T.ProductVersionStage })}>
+                  {stageOptions.map((stage) => <option key={stage} value={stage}>{formatStatusLabel(stage)}</option>)}
+                </select>
+              </div>
+              <input className={fieldClass} value={line.notes} onChange={(event) => updateLine(line.productId, { notes: event.target.value })} placeholder="Line notes" />
+            </article>
+          ))}
+        </div>
       </div>
-      <Field label="Instructions"><textarea className={`${fieldClass} min-h-24 py-3`} value={form.instructions} onChange={(event) => setForm({ ...form, instructions: event.target.value })} /></Field>
+      <div className="rounded-2xl bg-mist p-3">
+        <p className="text-xs font-black uppercase text-ink/35">Step 2 · Assignment</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <Field label="Person / party"><select className={fieldClass} value={form.partyId} onChange={(event) => setForm({ ...form, partyId: event.target.value })}>{s.parties.filter((party) => ["karigar", "tailor", "dyer", "finisher"].includes(party.party_type)).map((party) => <option key={party.id} value={party.id}>{party.name} · {formatStatusLabel(party.party_type)}</option>)}</select></Field>
+        <Field label="Work type"><select className={fieldClass} value={form.stage} onChange={(event) => updateWorkType(event.target.value as T.JobStage)}>{jobStageOptions.map((stage) => <option key={stage} value={stage}>{formatStatusLabel(stage)}</option>)}</select></Field>
+        <Field label="Expected return"><input className={fieldClass} type="date" value={form.expectedReturn} onChange={(event) => setForm({ ...form, expectedReturn: event.target.value })} /></Field>
+        </div>
+        <Field label="General instructions"><textarea className={`${fieldClass} min-h-24 py-3`} value={form.instructions} onChange={(event) => setForm({ ...form, instructions: event.target.value })} /></Field>
+      </div>
+      <div className="rounded-2xl bg-mist p-3">
+        <p className="text-xs font-black uppercase text-ink/35">Step 3 · Review Slip</p>
+        <p className="mt-2 text-sm font-black text-ink">{lineForms.length} line item{lineForms.length === 1 ? "" : "s"} · {s.parties.find((party) => party.id === form.partyId)?.name || "Worker"} · due {form.expectedReturn}</p>
+      </div>
       <button onClick={submit} className="min-h-12 w-full rounded-2xl bg-ink px-4 text-sm font-black text-white">Create Issue Slip</button>
       {status && <p className="rounded-2xl bg-mist p-3 text-sm font-black text-ink/60">{status}</p>}
       {result && <Link href={`/print/job-issue/${result.slipId}`} className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">Print Issue Slip</Link>}
@@ -554,18 +809,48 @@ function ReceiveAction({ item, onClose }: { item: ProductionSnapshot; onClose: (
   const s = useOSStore();
   const fileRef = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<WorkflowMediaDraft | null>(null);
+  const issueLines = (item.activeSlip?.line_items?.length
+    ? item.activeSlip.line_items
+    : s.jobIssueLineItems.filter((line) => line.job_issue_id === item.activeJob?.id).length
+      ? s.jobIssueLineItems.filter((line) => line.job_issue_id === item.activeJob?.id)
+      : (item.activeSlip?.lines || []).map((line) => ({
+        id: line.id,
+        job_issue_id: item.activeJob?.id || "",
+        product_passport_id: line.product_id,
+        source_product_version_id: line.source_version_id || s.getCurrentProductVersion(line.product_id)?.id || "",
+        item_name: line.description,
+        source_stage: s.getProductVersions(line.product_id).find((version) => version.id === line.source_version_id)?.stage || "raw_fabric" as T.ProductVersionStage,
+        quantity_issued: line.quantity,
+        unit: line.unit,
+        expected_next_stage: line.expected_next_stage || "embroidered_fabric" as T.ProductVersionStage,
+        line_notes: null,
+        status: "issued" as const,
+        created_at: item.activeSlip?.created_at || new Date().toISOString(),
+        updated_at: item.activeSlip?.created_at || new Date().toISOString(),
+      })));
   const [form, setForm] = useState({
-    quantityReceived: String(item.activeSlip?.quantity || 1),
-    quantityRejected: "0",
-    qcStatus: "needs_review",
-    quotedRate: "",
-    agreedRate: "",
-    nextStage: item.activeSlip?.expected_next_stage || "embroidered_fabric" as T.ProductVersionStage,
     locationId: item.currentVersion?.location || item.product.current_location_id || s.locations[0]?.id || "",
     notes: "",
   });
+  const [lineForms, setLineForms] = useState(() => issueLines.map((line) => ({
+    lineItemId: line.id,
+    productId: line.product_passport_id,
+    sourceVersionId: line.source_product_version_id,
+    itemName: line.item_name,
+    sourceStage: line.source_stage,
+    quantityIssued: line.quantity_issued,
+    quantityReceived: String(line.quantity_issued),
+    quantityRejected: "0",
+    unit: line.unit,
+    qcStatus: "needs_review",
+    quotedRate: "",
+    agreedRate: "",
+    returnedStage: line.expected_next_stage || "embroidered_fabric" as T.ProductVersionStage,
+    notes: line.line_notes || "",
+  })));
   const [status, setStatus] = useState("");
   const [result, setResult] = useState<ReturnType<typeof s.createJobReceiveEntry> | null>(null);
+  const updateLine = (lineItemId: string, patch: Partial<(typeof lineForms)[number]>) => setLineForms((current) => current.map((line) => line.lineItemId === lineItemId ? { ...line, ...patch } : line));
   const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -577,25 +862,45 @@ function ReceiveAction({ item, onClose }: { item: ProductionSnapshot; onClose: (
       setStatus("No active issue slip found for this passport.");
       return;
     }
-    if (Number(form.quantityReceived) <= 0 || !form.qcStatus || !form.quotedRate) {
-      setStatus("Quantity received, QC status, and quoted rate are required.");
+    const invalidLine = lineForms.find((line) => {
+      const received = Number(line.quantityReceived || 0);
+      const rejected = Number(line.quantityRejected || 0);
+      return received < 0 || rejected < 0 || received + rejected <= 0 || received + rejected > line.quantityIssued || !line.qcStatus || !line.quotedRate || !line.returnedStage;
+    });
+    if (!lineForms.length || invalidLine) {
+      setStatus(invalidLine ? `Check receive details for ${invalidLine.itemName}.` : "At least one line is required.");
       return;
     }
-    const quoted = Number(form.quotedRate);
-    const agreed = form.agreedRate ? Number(form.agreedRate) : quoted;
+    const totalReceived = lineForms.reduce((sum, line) => sum + Number(line.quantityReceived || 0), 0);
+    const totalRejected = lineForms.reduce((sum, line) => sum + Number(line.quantityRejected || 0), 0);
+    const quoted = lineForms.reduce((sum, line) => sum + Number(line.quotedRate || 0), 0);
+    const agreed = lineForms.reduce((sum, line) => sum + Number(line.agreedRate || line.quotedRate || 0), 0);
     const created = s.createJobReceiveEntry({
       issue_slip_id: item.activeSlip.id,
       output_title: item.product.title,
       output_category: item.product.category,
       received_location_id: form.locationId,
-      quantity_received: Number(form.quantityReceived),
-      quantity_rejected: Number(form.quantityRejected || 0),
+      quantity_received: totalReceived,
+      quantity_rejected: totalRejected,
       karigar_quoted_rate: quoted,
       owner_agreed_rate: agreed,
       rate_cut_reason: quoted !== agreed ? "Owner finalized rate during receive." : null,
-      quality_status: form.qcStatus,
-      notes: form.notes || `Returned as ${formatStatusLabel(form.nextStage)}.`,
+      quality_status: lineForms.some((line) => line.qcStatus === "correction_needed") ? "correction_needed" : lineForms.some((line) => line.qcStatus === "needs_review") ? "needs_review" : "passed",
+      notes: form.notes || "Line-based receive captured.",
       returned_product_media: photo,
+      line_receives: lineForms.map((line) => ({
+        job_issue_line_item_id: line.lineItemId,
+        product_passport_id: line.productId,
+        source_product_version_id: line.sourceVersionId,
+        quantity_received: Number(line.quantityReceived || 0),
+        quantity_rejected: Number(line.quantityRejected || 0),
+        unit: line.unit,
+        qc_status: line.qcStatus,
+        quoted_rate: Number(line.quotedRate || 0),
+        agreed_rate: line.agreedRate ? Number(line.agreedRate) : null,
+        returned_stage: line.returnedStage,
+        notes: line.notes,
+      })),
     });
     setResult(created);
     setStatus(created ? "Work received and new version created." : "Could not receive work.");
@@ -604,13 +909,29 @@ function ReceiveAction({ item, onClose }: { item: ProductionSnapshot; onClose: (
     <FormCard title="Receive Work" onClose={onClose}>
       <input ref={fileRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={handleFile} />
       <ReadOnlyLine label="Issue slip" value={item.activeSlip?.slip_number || "No active slip"} />
+      <div className="rounded-2xl bg-mist p-3">
+        <p className="text-xs font-black uppercase text-ink/35">Line items</p>
+        <div className="mt-3 space-y-3">
+          {lineForms.map((line) => (
+            <article key={line.lineItemId} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+              <div>
+                <p className="font-black text-ink">{line.itemName}</p>
+                <p className="text-xs font-bold text-ink/45">{formatStatusLabel(line.sourceStage)} · issued {line.quantityIssued} {line.unit}</p>
+              </div>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                <input className={fieldClass} type="number" value={line.quantityReceived} onChange={(event) => updateLine(line.lineItemId, { quantityReceived: event.target.value })} aria-label={`${line.itemName} received`} />
+                <input className={fieldClass} type="number" value={line.quantityRejected} onChange={(event) => updateLine(line.lineItemId, { quantityRejected: event.target.value })} aria-label={`${line.itemName} rejected`} />
+                <select className={fieldClass} value={line.qcStatus} onChange={(event) => updateLine(line.lineItemId, { qcStatus: event.target.value })}><option value="passed">Passed</option><option value="needs_review">Needs review</option><option value="correction_needed">Correction needed</option></select>
+                <input className={fieldClass} type="number" value={line.quotedRate} onChange={(event) => updateLine(line.lineItemId, { quotedRate: event.target.value })} placeholder="Quoted rate" />
+                <input className={fieldClass} type="number" value={line.agreedRate} onChange={(event) => updateLine(line.lineItemId, { agreedRate: event.target.value })} placeholder="Agreed rate" />
+                <select className={fieldClass} value={line.returnedStage} onChange={(event) => updateLine(line.lineItemId, { returnedStage: event.target.value as T.ProductVersionStage })}>{stageOptions.map((stage) => <option key={stage} value={stage}>{formatStatusLabel(stage)}</option>)}</select>
+              </div>
+              <input className={fieldClass} value={line.notes} onChange={(event) => updateLine(line.lineItemId, { notes: event.target.value })} placeholder="Line notes" />
+            </article>
+          ))}
+        </div>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Quantity received"><input className={fieldClass} type="number" value={form.quantityReceived} onChange={(event) => setForm({ ...form, quantityReceived: event.target.value })} /></Field>
-        <Field label="Quantity rejected"><input className={fieldClass} type="number" value={form.quantityRejected} onChange={(event) => setForm({ ...form, quantityRejected: event.target.value })} /></Field>
-        <Field label="QC status"><select className={fieldClass} value={form.qcStatus} onChange={(event) => setForm({ ...form, qcStatus: event.target.value })}><option value="passed">Passed</option><option value="needs_review">Needs review</option><option value="correction_needed">Correction needed</option></select></Field>
-        <Field label="Returned stage"><select className={fieldClass} value={form.nextStage} onChange={(event) => setForm({ ...form, nextStage: event.target.value as T.ProductVersionStage })}>{stageOptions.map((stage) => <option key={stage} value={stage}>{formatStatusLabel(stage)}</option>)}</select></Field>
-        <Field label="Quoted rate"><input className={fieldClass} type="number" value={form.quotedRate} onChange={(event) => setForm({ ...form, quotedRate: event.target.value })} /></Field>
-        <Field label="Agreed rate"><input className={fieldClass} type="number" value={form.agreedRate} onChange={(event) => setForm({ ...form, agreedRate: event.target.value })} placeholder="Defaults to quoted" /></Field>
         <Field label="Receive location"><select className={fieldClass} value={form.locationId} onChange={(event) => setForm({ ...form, locationId: event.target.value })}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</select></Field>
         <Field label="Photo"><button type="button" onClick={() => fileRef.current?.click()} className={`${fieldClass} text-left`}>{photo?.file_name || "Attach returned photo"}</button></Field>
       </div>
@@ -690,17 +1011,117 @@ function TransferAction({ item, onClose }: { item: ProductionSnapshot; onClose: 
   );
 }
 
+function BulkTransferAction({ items, onClose, onDone }: { items: ProductionSnapshot[]; onClose: () => void; onDone: () => void }) {
+  const s = useOSStore();
+  const [toLocationId, setToLocationId] = useState(s.locations[0]?.id || "");
+  const [reason, setReason] = useState("Production movement");
+  const [quantities, setQuantities] = useState<Record<string, string>>(() => Object.fromEntries(items.map((item) => [item.product.id, String(item.currentVersion?.available_quantity ?? item.currentVersion?.quantity ?? 1)])));
+  const [status, setStatus] = useState("");
+  const submit = () => {
+    if (!toLocationId || !reason.trim()) {
+      setStatus("Destination and reason are required.");
+      return;
+    }
+    let saved = 0;
+    items.forEach((item) => {
+      const quantity = Number(quantities[item.product.id] || 0);
+      if (quantity <= 0) return;
+      const result = s.createGodownTransferEntry({
+        item_code: item.product.id,
+        from_location_id: item.currentVersion?.location || item.product.current_location_id || null,
+        to_location_id: toLocationId,
+        quantity,
+        reason,
+      });
+      if (result) saved += 1;
+    });
+    if (!saved) {
+      setStatus("Add a quantity for at least one selected item.");
+      return;
+    }
+    setStatus(`${saved} transfer${saved === 1 ? "" : "s"} saved.`);
+    onDone();
+  };
+  return (
+    <FormCard title="Transfer Selected Items" onClose={onClose}>
+      <Field label="To"><select className={fieldClass} value={toLocationId} onChange={(event) => setToLocationId(event.target.value)}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</select></Field>
+      <Field label="Reason"><input className={fieldClass} value={reason} onChange={(event) => setReason(event.target.value)} /></Field>
+      <div className="grid gap-2">
+        {items.map((item) => (
+          <label key={item.product.id} className="rounded-2xl bg-mist p-3 text-sm font-black text-ink">
+            {item.product.title}
+            <input className="mt-2 w-full rounded-xl bg-white px-3 py-2 outline-none" type="number" value={quantities[item.product.id] || ""} onChange={(event) => setQuantities((current) => ({ ...current, [item.product.id]: event.target.value }))} />
+            <span className="mt-1 block text-xs text-ink/45">{item.locationName} · {item.currentVersion?.unit || "pcs"}</span>
+          </label>
+        ))}
+      </div>
+      <button onClick={submit} className="min-h-12 w-full rounded-2xl bg-ink px-4 text-sm font-black text-white">Confirm Transfer</button>
+      {status && <p className="rounded-2xl bg-mist p-3 text-sm font-black text-ink/60">{status}</p>}
+    </FormCard>
+  );
+}
+
+function BulkCorrectionAction({ items, onClose, onDone }: { items: ProductionSnapshot[]; onClose: () => void; onDone: () => void }) {
+  const s = useOSStore();
+  const [form, setForm] = useState({ issueType: "Quality issue", priority: "medium", correction: "", responsibleId: "" });
+  const [status, setStatus] = useState("");
+  const submit = () => {
+    if (!items.length || !form.issueType || !form.correction.trim()) {
+      setStatus("Select at least one item and add the correction needed.");
+      return;
+    }
+    let saved = 0;
+    items.forEach((item) => {
+      const record = s.logQC(item.product.id, item.activeJob?.id, {
+        issue_type: form.issueType,
+        severity: form.priority as T.QCRecord["severity"],
+        description: form.correction,
+        responsible_person_id: form.responsibleId || null,
+      });
+      if (record) saved += 1;
+    });
+    if (!saved) {
+      setStatus("Could not create correction records.");
+      return;
+    }
+    setStatus(`${saved} correction${saved === 1 ? "" : "s"} created.`);
+    onDone();
+  };
+  return (
+    <FormCard title="Create Correction" onClose={onClose}>
+      <div className="rounded-2xl bg-mist p-3">
+        <p className="text-xs font-black uppercase text-ink/35">Selected items</p>
+        <p className="mt-1 text-sm font-black text-ink">{items.length} product passport{items.length === 1 ? "" : "s"}</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Issue type"><select className={fieldClass} value={form.issueType} onChange={(event) => setForm({ ...form, issueType: event.target.value })}>{["Stitching issue", "Embroidery issue", "Dye issue", "Damage", "Missing component", "Wrong measurement", "Quality issue", "Other"].map((issue) => <option key={issue}>{issue}</option>)}</select></Field>
+        <Field label="Priority"><select className={fieldClass} value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value })}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></Field>
+        <Field label="Responsible person"><select className={fieldClass} value={form.responsibleId} onChange={(event) => setForm({ ...form, responsibleId: event.target.value })}><option value="">Not assigned</option>{s.parties.filter((party) => ["karigar", "tailor", "dyer", "finisher"].includes(party.party_type)).map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}</select></Field>
+      </div>
+      <Field label="Correction needed"><textarea className={`${fieldClass} min-h-24 py-3`} value={form.correction} onChange={(event) => setForm({ ...form, correction: event.target.value })} /></Field>
+      <button onClick={submit} className="min-h-12 w-full rounded-2xl bg-ink px-4 text-sm font-black text-white">Create Correction</button>
+      {status && <p className="rounded-2xl bg-mist p-3 text-sm font-black text-ink/60">{status}</p>}
+    </FormCard>
+  );
+}
+
 function CorrectionAction({ item, onClose }: { item: ProductionSnapshot; onClose: () => void }) {
   const s = useOSStore();
   const [form, setForm] = useState({ issueType: "Embroidery issue", priority: "medium", correction: "", responsibleId: item.assignedParty?.id || "" });
   const [status, setStatus] = useState("");
   const [qcId, setQcId] = useState("");
+  const [issueCorrectionOpen, setIssueCorrectionOpen] = useState(false);
   const submit = () => {
     if (!form.issueType || !form.correction.trim()) {
       setStatus("Issue type and correction needed are required.");
       return;
     }
-    const record = s.logQC(item.product.id, item.activeJob?.id);
+    const record = s.logQC(item.product.id, item.activeJob?.id, {
+      issue_type: form.issueType,
+      severity: form.priority as T.QCRecord["severity"],
+      description: form.correction,
+      responsible_person_id: form.responsibleId || null,
+    });
     setQcId(record?.id || "");
     setStatus(record ? "Correction created." : "Could not create correction.");
   };
@@ -713,8 +1134,17 @@ function CorrectionAction({ item, onClose }: { item: ProductionSnapshot; onClose
       </div>
       <Field label="Correction needed"><textarea className={`${fieldClass} min-h-24 py-3`} value={form.correction} onChange={(event) => setForm({ ...form, correction: event.target.value })} /></Field>
       <button onClick={submit} className="min-h-12 w-full rounded-2xl bg-ink px-4 text-sm font-black text-white">Create Correction</button>
+      <button onClick={() => setIssueCorrectionOpen(true)} className="min-h-12 w-full rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">Issue Correction Work</button>
       {status && <p className="rounded-2xl bg-mist p-3 text-sm font-black text-ink/60">{status}</p>}
       {qcId && <button onClick={() => onClose()} className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">Done</button>}
+      {issueCorrectionOpen && (
+        <CreateIssueSlipDrawer
+          items={[item]}
+          onClose={() => setIssueCorrectionOpen(false)}
+          defaultJobStage="qc"
+          defaultInstructions={form.correction || "Correction work"}
+        />
+      )}
     </FormCard>
   );
 }
@@ -740,7 +1170,7 @@ function ReadOnlyLine({ label, value }: { label: string; value: string }) {
 }
 
 function actionLabel(action: ProductionAction) {
-  if (action === "issue") return "Issue to Work";
+  if (action === "issue") return "Add to Issue Slip";
   if (action === "receive") return "Receive Work";
   if (action === "finish") return "Tag Finished Good";
   if (action === "transfer") return "Transfer";

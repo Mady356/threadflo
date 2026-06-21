@@ -2,33 +2,44 @@
 
 import { ChangeEvent, use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Camera, FileText, Link2, PackagePlus, RotateCcw, Save, Send, ShoppingBag } from "lucide-react";
-import { ActivityTimeline } from "@/components/os/ActivityTimeline";
-import { ContextThread } from "@/components/os/ContextThread";
-import { LegacyLookupPanel } from "@/components/os/LegacyLookupPanel";
-import { ProductJourneyTimeline } from "@/components/os/ProductJourneyTimeline";
-import { ProductPhotoStrip } from "@/components/os/ProductPhotoStrip";
-import { QuickActionButton } from "@/components/os/QuickActionButton";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Camera, FileText, Link2, RotateCcw, Save } from "lucide-react";
 import { StatusBadge } from "@/components/os/StatusBadge";
-import { TextileVisual } from "@/components/TextileVisual";
+import { DesignDnaTab } from "@/components/product-passport/DesignDnaTab";
+import { getCustomerFacingProductImage } from "@/lib/customerFacingImages";
 import { formatHumanLabel, formatStatusLabel } from "@/lib/os-format";
 import { canPerformAction, canViewField, getDefaultRouteForRole, isMakerRole } from "@/lib/persona";
+import { getPassportLensContext } from "@/lib/passport-lens";
 import { useOSStore } from "@/lib/os-store";
 import type * as T from "@/lib/os-types";
 
 const tabs = [
-  "Journey",
-  "Supplier Documents",
-  "Photos & Evidence",
-  "Components",
+  "Purchase",
   "Production",
   "Inventory",
-  "Sales & Customer",
-  "Accounting",
-  "Activity",
+  "Sales",
+  "Visual Fingerprint",
 ] as const;
 
 type PassportTab = (typeof tabs)[number];
+const tabQueryValues: Record<PassportTab, string> = {
+  Purchase: "purchase",
+  Production: "production",
+  Inventory: "inventory",
+  Sales: "sales",
+  "Visual Fingerprint": "visual-fingerprint",
+};
+
+const normalizePassportTab = (value?: string | null): PassportTab | null => {
+  const normalized = String(value || "").trim().toLowerCase().replaceAll("_", "-");
+  if (normalized === "purchase") return "Purchase";
+  if (normalized === "production") return "Production";
+  if (normalized === "inventory") return "Inventory";
+  if (normalized === "sales") return "Sales";
+  if (["visual-fingerprint", "visual", "fingerprint", "design", "design-dna"].includes(normalized)) return "Visual Fingerprint";
+  return null;
+};
+
 type SupplierPanel = "invoice" | "link" | "return" | null;
 type DocumentDraft = { file: File; dataUrl: string; name: string; mediaType: T.ProductMedia["media_type"] };
 
@@ -45,16 +56,121 @@ const mediaTypeFor = (file: File): T.ProductMedia["media_type"] => {
   return "document";
 };
 
+type PassportTabContext = {
+  product?: T.Product;
+  currentVersion: T.ProductVersion | null;
+  supplierDocs: ReturnType<ReturnType<typeof useOSStore>["getSupplierDocumentsForVersion"]> | null;
+  jobs: T.ProductionJob[];
+  movements: T.InventoryMovement[];
+  qcRecords: T.QCRecord[];
+  saleRows: Array<{ line: T.SaleLineItem; sale: T.SaleEntry | null }>;
+  interactions: T.CustomerInteraction[];
+  alterations: T.AlterationRequest[];
+  returns: T.SalesReturn[];
+  media: T.ProductMedia[];
+  inventoryUnits: T.InventoryUnit[];
+  role: string;
+};
+
+type CustomerFacingReadiness = {
+  status: "ready" | "not_ready" | "needs_review";
+  label: string;
+  missing: string[];
+};
+
+const hasApprovedCataloguePhoto = (media: T.ProductMedia[]) => media.some((item) =>
+  item.catalogue_approved ||
+  item.typed_media_type === "final_catalogue_photo" ||
+  (item.purpose === "catalog" && !/reject/i.test(item.notes || ""))
+);
+
+const getCustomerFacingReadiness = (
+  product: T.Product,
+  currentVersion: T.ProductVersion | null,
+  media: T.ProductMedia[],
+  inventoryUnits: T.InventoryUnit[],
+  qcRecords: T.QCRecord[],
+): CustomerFacingReadiness => {
+  const missing: string[] = [];
+  const salePrice = inventoryUnits.find((unit) => unit.product_id === product.id)?.selling_price;
+  const hasStock = inventoryUnits.some((unit) => unit.product_id === product.id && unit.quantity > 0 && unit.status !== "sold");
+  if (!["ready", "active", "ready_for_sale"].includes(product.status) && currentVersion?.stage !== "ready_for_sale") missing.push("Ready for sale status");
+  if (!salePrice || salePrice <= 0) missing.push("Selling price");
+  if (!hasStock) missing.push("Available stock");
+  if (!hasApprovedCataloguePhoto(media)) missing.push("Approved catalogue photo");
+  if (qcRecords.some((record) => record.product_id === product.id && record.resolution_status === "open")) missing.push("QC resolution");
+  if (product.status === "sold" || currentVersion?.stage === "sold") missing.push("Available item");
+  if (!missing.length) return { status: "ready", label: "Customer Ready", missing };
+  if (missing.some((item) => item.includes("QC"))) return { status: "needs_review", label: `Needs: ${missing[0]}`, missing };
+  return { status: "not_ready", label: `Needs: ${missing[0]}`, missing };
+};
+
+const getDefaultProductPassportTab = (context: PassportTabContext): PassportTab => {
+  const product = context.product;
+  const stage = context.currentVersion?.stage || product?.status || "";
+  const status = product?.status || "";
+  const productionRelevant = Boolean(
+    context.jobs.length ||
+    context.qcRecords.some((record) => record.product_id === product?.id) ||
+    context.movements.some((movement) => ["job_issue", "job_receive"].includes(movement.movement_type)) ||
+    ["dyed_fabric", "embroidered_fabric", "stitched_garment", "finished_good", "returned", "correction"].includes(stage) ||
+    /production|work|qc|karigar|tailor|dyer|finisher/i.test(status),
+  );
+  if (productionRelevant) return "Production";
+  const hasSalesPrice = context.inventoryUnits.some((unit) => unit.product_id === product?.id && Number(unit.selling_price || 0) > 0);
+  const hasCatalogueMedia = context.media.some((item) => ["final_catalogue_photo", "catalogue_candidate", "ai_preview"].includes(item.typed_media_type || ""));
+  const salesRelevant = Boolean(
+    ["ready_for_sale", "sold", "returned"].includes(status) ||
+    ["ready_for_sale", "sold", "returned"].includes(stage) ||
+    hasSalesPrice ||
+    hasCatalogueMedia ||
+    context.saleRows.length ||
+    context.interactions.length ||
+    context.alterations.length ||
+    context.returns.length,
+  );
+  if (salesRelevant) return "Sales";
+  const purchaseRelevant = Boolean(
+    product?.supplier_id ||
+    context.supplierDocs?.invoices.length ||
+    context.supplierDocs?.returns.length ||
+    context.supplierDocs?.documents.length ||
+    context.currentVersion?.stage === "raw_fabric",
+  );
+  if (purchaseRelevant) return "Purchase";
+  return "Inventory";
+};
+
+const movementBusinessLabel = (movementType: T.MovementType) => ({
+  inward: "Inward",
+  transfer: "Transfer",
+  inter_entity_sale: "Transfer",
+  job_issue: "Job Issue",
+  job_receive: "Job Receive",
+  sale: "Sale",
+  return: "Return",
+  alteration_send: "Alteration Send",
+  alteration_receive: "Alteration Receive",
+  adjustment: "Adjustment",
+  write_off: "Write-off",
+})[movementType] || formatStatusLabel(movementType);
+
 export default function ProductPassport({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const s = useOSStore();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const requestedTab = normalizePassportTab(searchParams.get("tab") || searchParams.get("lens"));
+  const selectedCustomer = s.getCustomerPassport(searchParams.get("customer"));
   const p = s.products.find((product) => product.id === id);
   const versions = s.getProductVersions(id);
   const currentVersion = versions.at(-1) || null;
   const makerPartyId = s.activeUser.external_party_id;
-  const [tab, setTab] = useState<PassportTab>("Journey");
+  const [tab, setTab] = useState<PassportTab | null>(null);
   const [supplierPanel, setSupplierPanel] = useState<SupplierPanel>(null);
   const [supplierStatus, setSupplierStatus] = useState("");
+  const [salesStatus, setSalesStatus] = useState("");
   const [supplierSearch, setSupplierSearch] = useState("");
   const [selectedPurchaseLineId, setSelectedPurchaseLineId] = useState("");
   const [invoiceFile, setInvoiceFile] = useState<DocumentDraft | null>(null);
@@ -87,22 +203,39 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     return productJobs.filter((job) => job.assigned_party_id === makerPartyId);
   }, [s.jobs, s.activeUser.role, makerPartyId, id]);
   const makerCanView = !isMakerRole(s.activeUser.role) || assignedJobs.length > 0;
-  const visibleTabs = (isMakerRole(s.activeUser.role)
-    ? ["Journey", "Photos & Evidence", "Production"]
-    : s.activeUser.role === "warehouse"
-      ? ["Journey", "Supplier Documents", "Photos & Evidence", "Components", "Production", "Inventory"]
-      : s.activeUser.role === "salesperson"
-        ? ["Journey", "Photos & Evidence", "Inventory", "Sales & Customer"]
-        : s.activeUser.role === "accounts"
-          ? ["Journey", "Supplier Documents", "Inventory", "Accounting"]
-          : tabs.filter((item) => item !== "Activity" || ["owner", "admin"].includes(s.activeUser.role))) as PassportTab[];
-
   const showCosts = canViewField(s.activeUser.role, "jobwork_cost");
-  const productAccounting = s.accounting.filter((row) => row.related_entity_id === p?.id && row.related_entity_type === "product");
+  const showFinancials = canViewField(s.activeUser.role, "accounting");
   const supplierDocs = currentVersion ? s.getSupplierDocumentsForVersion(currentVersion.id) : null;
   const media = p ? s.media.filter((item) => item.product_id === p.id) : [];
   const jobs = assignedJobs;
   const movements = p ? s.movements.filter((movement) => movement.product_id === p.id) : [];
+  const productQcRecords = p ? s.qcRecords.filter((record) => record.product_id === p.id) : [];
+  const openQc = p ? s.qcRecords.some((record) => record.product_id === p.id && record.resolution_status === "open") : false;
+  const productInteractions = p ? s.interactions.filter((interaction) => interaction.product_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) : [];
+  const productSaleRows = p ? s.saleLines
+    .filter((line) => line.product_id === p.id)
+    .map((line) => ({ line, sale: s.saleEntries.find((sale) => sale.id === line.sale_entry_id) || null }))
+    .filter((row) => row.sale)
+    .sort((a, b) => String(b.sale?.created_at).localeCompare(String(a.sale?.created_at))) : [];
+  const productAlterations = p ? s.alterationRequests.filter((item) => item.product_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) : [];
+  const productReturns = p ? s.salesReturns.filter((item) => item.product_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at)) : [];
+  const defaultTab = getDefaultProductPassportTab({
+    product: p,
+    currentVersion,
+    supplierDocs,
+    jobs,
+    movements,
+    qcRecords: productQcRecords,
+    saleRows: productSaleRows,
+    interactions: productInteractions,
+    alterations: productAlterations,
+    returns: productReturns,
+    media,
+    inventoryUnits: p ? s.inventoryUnits.filter((unit) => unit.product_id === p.id) : [],
+    role: s.activeUser.role,
+  });
+  const visibleTabs = tabs;
+  const activeTab = tab || requestedTab || defaultTab;
 
   const purchaseLineOptions = useMemo(() => {
     const q = supplierSearch.trim().toLowerCase();
@@ -131,8 +264,17 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
   }, [s.purchaseLines, s.purchases, s.parties, supplierSearch]);
 
   useEffect(() => {
-    if (!visibleTabs.includes(tab)) setTab("Journey");
-  }, [s.activeUser.role]);
+    const nextTab = requestedTab || defaultTab;
+    if (!tab || (requestedTab && tab !== requestedTab)) setTab(nextTab);
+  }, [requestedTab, defaultTab, tab]);
+
+  const selectTab = (nextTab: PassportTab) => {
+    setTab(nextTab);
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.set("tab", tabQueryValues[nextTab]);
+    nextParams.delete("lens");
+    router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false });
+  };
 
   if (!p) return <p>Product not found</p>;
   if (!makerCanView) {
@@ -151,14 +293,6 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
   const location = (locationId?: string | null) => s.locations.find((item) => item.id === locationId)?.name || "No Location";
   const versionQuantity = currentVersion?.available_quantity ?? currentVersion?.quantity ?? 1;
   const versionUnit = currentVersion?.unit || "pcs";
-  const productInteractions = s.interactions.filter((interaction) => interaction.product_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const productSaleRows = s.saleLines
-    .filter((line) => line.product_id === p.id)
-    .map((line) => ({ line, sale: s.saleEntries.find((sale) => sale.id === line.sale_entry_id) || null }))
-    .filter((row) => row.sale)
-    .sort((a, b) => String(b.sale?.created_at).localeCompare(String(a.sale?.created_at)));
-  const productAlterations = s.alterationRequests.filter((item) => item.product_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const productReturns = s.salesReturns.filter((item) => item.product_id === p.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const linkedCustomerIds = Array.from(new Set([
     ...productInteractions.map((item) => item.customer_passport_id || item.customer_id || ""),
     ...productSaleRows.map((item) => item.sale?.customer_passport_id || item.sale?.customer_id || ""),
@@ -168,7 +302,88 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
   const linkedCustomers = linkedCustomerIds
     .map((customerId) => s.getCustomerPassport(customerId))
     .filter(Boolean) as T.CustomerPassport[];
-
+  const selectedCustomerCart = selectedCustomer ? s.getActiveCustomerCart(selectedCustomer.id) : null;
+  const selectedCustomerInCart = Boolean(selectedCustomerCart && s.customerCartItems.some((item) => item.customer_cart_id === selectedCustomerCart.id && item.product_passport_id === p.id && item.status === "active"));
+  const recordSalesLensAction = (interactionType: T.InteractionType, reason?: string | null) => {
+    if (!selectedCustomer) {
+      setSalesStatus("Open Sales and select a customer first.");
+      return;
+    }
+    const result = s.recordCustomerInteraction({ customer_passport_id: selectedCustomer.id, product_id: p.id, interaction_type: interactionType, reason });
+    setSalesStatus(result ? `${formatHumanLabel(interactionType)} saved for ${selectedCustomer.display_name}.` : "Could not save customer action.");
+  };
+  const toggleSalesLensCart = () => {
+    if (!selectedCustomer) {
+      setSalesStatus("Open Sales and select a customer first.");
+      return;
+    }
+    const result = selectedCustomerInCart ? s.removeProductFromCustomerCart(selectedCustomer.id, p.id) : s.addProductToCustomerCart(selectedCustomer.id, p.id);
+    setSalesStatus(result ? (selectedCustomerInCart ? "Removed from cart / shortlist." : "Added to cart / shortlist.") : "Could not update cart / shortlist.");
+  };
+  const lensData = {
+    locationName: location(currentVersion?.location || p.current_location_id),
+    quantity: versionQuantity,
+    unit: versionUnit,
+    invoiceStatus: supplierDocs?.invoices[0]?.purchase.status || "Invoice Pending",
+    activeJobLabel: jobs[0] ? `${formatStatusLabel(jobs[0].stage)} with ${s.parties.find((party) => party.id === jobs[0].assigned_party_id)?.name || "worker"}` : undefined,
+    hasActiveJob: jobs.some((job) => !["completed", "cancelled"].includes(job.status)),
+    hasOpenQc: openQc,
+    saleCount: productSaleRows.length,
+    selectedCustomerId: selectedCustomer?.id || null,
+  };
+  const purchaseLensContext = getPassportLensContext("purchase", p, currentVersion, lensData);
+  const productionLensContext = getPassportLensContext("production", p, currentVersion, lensData);
+  const salesLensContext = getPassportLensContext("sales", p, currentVersion, lensData);
+  const inventoryLensContext = getPassportLensContext("inventory", p, currentVersion, lensData);
+  const inventoryUnitsForProduct = s.inventoryUnits.filter((unit) => unit.product_id === p.id);
+  const customerFacingImage = getCustomerFacingProductImage(media);
+  const customerReadiness = getCustomerFacingReadiness(p, currentVersion, media, inventoryUnitsForProduct, productQcRecords);
+  const primaryMedia = media.find((item) =>
+    item.catalogue_approved ||
+    ["final_catalogue_photo", "catalogue_candidate", "ai_preview", "operational_photo", "intake_photo", "full_unfolded_photo", "full_set_photo"].includes(item.typed_media_type || "") ||
+    ["product_photo", "catalog"].includes(item.purpose)
+  );
+  const activeProductionJob = jobs.find((job) => !["completed", "cancelled"].includes(job.status)) || null;
+  const activeIssueSlip = activeProductionJob ? s.jobIssueSlips.find((slip) => slip.job_id === activeProductionJob.id) || null : null;
+  const productJobReceiveRecords = s.jobReceiveRecords.filter((record) =>
+    jobs.some((job) => job.id === record.job_id) ||
+    record.output_product_id === p.id ||
+    versions.some((version) => version.id === record.output_version_id || version.id === record.source_version_id),
+  );
+  const productJobReceiveLines = s.jobReceiveLines.filter((line) =>
+    line.product_passport_id === p.id ||
+    versions.some((version) => version.id === line.returned_product_version_id || version.id === line.source_product_version_id),
+  );
+  const productionEvidence = media.filter((item) =>
+    ["job_issue", "job_receive", "khaka", "reference"].includes(item.purpose) ||
+    ["khaka_photo", "job_issue_reference", "job_receive_photo", "qc_photo"].includes(item.typed_media_type || "")
+  );
+  const historyItems = [
+    ...versions.map((version) => ({
+      id: `version-${version.id}`,
+      label: `Version ${version.version_number} · ${formatStatusLabel(version.stage)}`,
+      meta: version.created_at.slice(0, 10),
+      created_at: version.created_at,
+    })),
+    ...movements.map((movement) => ({
+      id: `movement-${movement.id}`,
+      label: `${movementBusinessLabel(movement.movement_type)} · ${movement.quantity}`,
+      meta: movement.created_at.slice(0, 10),
+      created_at: movement.created_at,
+    })),
+    ...jobs.map((job) => ({
+      id: `job-${job.id}`,
+      label: `${formatStatusLabel(job.stage)} · ${s.parties.find((party) => party.id === job.assigned_party_id)?.name || "Worker"}`,
+      meta: job.status,
+      created_at: job.created_at,
+    })),
+    ...productInteractions.map((interaction) => ({
+      id: `interaction-${interaction.id}`,
+      label: formatStatusLabel(interaction.interaction_type),
+      meta: interaction.reason || interaction.created_at.slice(0, 10),
+      created_at: interaction.created_at,
+    })),
+  ].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 8);
   const openInvoiceForm = () => {
     setSupplierPanel("invoice");
     setSupplierStatus("");
@@ -293,69 +508,60 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     if (result) setSupplierPanel(null);
   };
 
+  const productionPrimaryHref = productionLensContext.primaryActionId === "receive"
+    ? `/production/passport/${p.id}?action=receive`
+    : productionLensContext.primaryActionId === "finish"
+      ? `/production/passport/${p.id}?action=finish`
+      : productionLensContext.primaryActionId === "correction"
+        ? `/production/passport/${p.id}?action=correction`
+      : `/production/passport/${p.id}?action=issue`;
+
+  const runPurchasePrimaryAction = () => {
+    selectTab("Purchase");
+    if (purchaseLensContext.primaryActionId === "add_purchase_invoice") openInvoiceForm();
+    else if (purchaseLensContext.primaryActionId === "review_supplier_document") setSupplierPanel("link");
+  };
+
   return (
     <div>
       <Link href={s.activeUser.role === "warehouse" ? "/stock" : s.activeUser.role === "salesperson" ? "/catalogue" : "/inventory"} className="mb-4 inline-block text-sm font-black text-ink/55">
         Back
       </Link>
 
-      <section className="mb-5 grid gap-5 lg:grid-cols-[420px_1fr]">
-        <div className="overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-ink/10">
-          <div className="relative aspect-[4/5]">
-            <TextileVisual title={p.title} color={p.color_note.includes("blue") ? "Peacock teal" : p.color_note.includes("rani") ? "Rani pink" : "Ivory gold"} category={p.category} />
+      <section className="mb-4 rounded-2xl bg-white p-3 shadow-soft ring-1 ring-ink/10">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-mist">
+            {primaryMedia ? (
+              <img src={primaryMedia.media_url} alt={p.title} className="h-full w-full object-cover" />
+            ) : (
+              <Camera size={22} className="text-ink/30" />
+            )}
           </div>
-        </div>
-        <div className="rounded-2xl bg-ink p-5 text-white shadow-soft">
-          <StatusBadge value={p.status} />
-          <h2 className="mt-4 text-3xl font-black">{p.title}</h2>
-          <p className="mt-2 text-white/70">{p.id} · {entity(p.current_entity_id)} · {location(currentVersion?.location || p.current_location_id)} · {p.palki_sku || p.barcode || "SKU pending"}</p>
-          {currentVersion && <p className="mt-2 text-sm font-black text-white/70">{formatStatusLabel(currentVersion.stage)} · {versionQuantity} {versionUnit}</p>}
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div><p className="text-2xl font-black">{media.length}</p><p className="text-xs text-white/55">Evidence</p></div>
-            <div><p className="text-2xl font-black">{jobs.length}</p><p className="text-xs text-white/55">Jobs</p></div>
-            <div><p className="text-2xl font-black">{movements.length}</p><p className="text-xs text-white/55">Movements</p></div>
-            {canViewField(s.activeUser.role, "customer_sales") && <div><p className="text-2xl font-black">{s.interactions.filter((item) => item.product_id === p.id).length}</p><p className="text-xs text-white/55">Customer Events</p></div>}
-          </div>
-          <div className="mt-5 flex flex-wrap gap-2">
-            {canPerformAction(s.activeUser.role, "transfer") && <QuickActionButton icon={PackagePlus} tone="light" href={`/production/passport/${p.id}?action=transfer`}>Move Stock</QuickActionButton>}
-            {canPerformAction(s.activeUser.role, "issue") && <Link href={`/production/passport/${p.id}?action=issue`} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10"><Send size={16} />Issue to Work</Link>}
-            {canPerformAction(s.activeUser.role, "show_product") && <QuickActionButton icon={ShoppingBag} tone="success" onClick={() => s.addInteraction(p.id, "shown")}>Mark Shown</QuickActionButton>}
-            {!isMakerRole(s.activeUser.role) && <QuickActionButton icon={Camera} tone="light" onClick={() => s.addPhotoEvidence({ product_id: p.id, purpose: "product_photo", uploaded_by: s.activeUser.id })}>Add Photo</QuickActionButton>}
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-xl font-black text-ink">{p.title}</h1>
+            <p className="mt-1 text-xs font-bold text-ink/45">
+              {p.id} · {p.barcode || p.palki_sku || "Barcode pending"}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <StatusBadge value={currentVersion?.stage || p.status} />
+              <StatusBadge value={location(currentVersion?.location || p.current_location_id)} />
+              <StatusBadge value={`${versionQuantity} ${versionUnit}`} />
+              <StatusBadge value={p.status} />
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-9">
+      <div className="mb-4 flex gap-1 overflow-x-auto rounded-2xl bg-white p-1 shadow-soft ring-1 ring-ink/10">
         {visibleTabs.map((item) => (
-          <button key={item} onClick={() => setTab(item)} className={(tab === item ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-ink/10") + " min-h-11 rounded-md px-2 text-sm font-black"}>
+          <button key={item} onClick={() => selectTab(item)} className={(activeTab === item ? "bg-ink text-white" : "bg-transparent text-ink/60 hover:bg-mist") + " min-h-10 shrink-0 rounded-xl px-4 text-sm font-black"}>
             {item}
           </button>
         ))}
       </div>
 
       <section className="rounded-2xl bg-white p-4 shadow-soft ring-1 ring-ink/10">
-        {tab === "Journey" && (
-          <div className="space-y-4">
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {versions.map((version) => (
-                <article key={version.id} className="rounded-xl bg-mist p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-black">{formatStatusLabel(version.stage)}</p>
-                      <p className="mt-1 text-sm font-bold text-ink/55">{location(version.location)} · {version.available_quantity ?? version.quantity} {version.unit}</p>
-                    </div>
-                    <StatusBadge value={`v${version.version_number}`} />
-                  </div>
-                  <p className="mt-3 text-sm text-ink/55">{version.notes || version.name}</p>
-                  {version.source_version_id && <p className="mt-2 text-xs font-black text-ink/40">From {version.source_version_id}</p>}
-                </article>
-              ))}
-            </div>
-            <ProductJourneyTimeline items={["Raw Fabric", "Dyed", "Karigar Work", "Stitching", "Finished", "Ready for Sale", "Sold / Return"].map((label) => ({ label, status: versions.some((version) => formatStatusLabel(version.stage).toLowerCase().includes(label.split(" ")[0].toLowerCase())) ? "done" : "pending", meta: "" }))} />
-          </div>
-        )}
-
-        {tab === "Supplier Documents" && (
+        {activeTab === "Purchase" && (
           <div className="space-y-4">
             <input ref={invoiceInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(event) => handleDocumentFile(event, "invoice")} />
             <input ref={returnInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(event) => handleDocumentFile(event, "return")} />
@@ -363,8 +569,10 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
             <div className="rounded-2xl bg-mist p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-lg font-black">Current Version</p>
-                  <p className="text-sm font-bold text-ink/55">{currentVersion ? `Version ${currentVersion.version_number} · ${formatStatusLabel(currentVersion.stage)} · ${versionQuantity} ${versionUnit}` : "No version yet"}</p>
+                  <p className="text-lg font-black">Supplier / Source</p>
+                  <p className="text-sm font-bold text-ink/55">
+                    {s.parties.find((party) => party.id === p.supplier_id)?.name || "Supplier pending"} · {currentVersion ? `Version ${currentVersion.version_number} · ${formatStatusLabel(currentVersion.stage)} · ${versionQuantity} ${versionUnit}` : "No version yet"}
+                  </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button onClick={openInvoiceForm} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-black text-white"><FileText size={16} />Add Purchase Invoice</button>
@@ -447,7 +655,8 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                             <p className="font-black">{purchase.invoice_number || "Purchase invoice"}</p>
                             <p className="mt-1 text-sm font-bold text-ink/55">Supplier: {s.parties.find((party) => party.id === purchase.supplier_id)?.name || "Supplier"}</p>
                             <p className="text-sm font-bold text-ink/55">Date: {purchase.invoice_date || "Pending"} · Qty: {lines.reduce((sum, line) => sum + line.quantity, 0)} {lines[0]?.unit || versionUnit}</p>
-                            <p className="text-sm font-bold text-ink/55">Rate: Rs {(lines[0]?.rate || 0).toLocaleString("en-IN")} · GST: {lines[0]?.gst_rate || 0}% · Total: Rs {purchase.total.toLocaleString("en-IN")}</p>
+                            {showFinancials && <p className="text-sm font-bold text-ink/55">Rate: Rs {(lines[0]?.rate || 0).toLocaleString("en-IN")} · GST: {lines[0]?.gst_rate || 0}% · Total: Rs {purchase.total.toLocaleString("en-IN")}</p>}
+                            <p className="text-sm font-bold text-ink/55">Mapping: {lines.map((line) => formatStatusLabel(line.mapping_status || "mapped")).join(", ")}</p>
                           </div>
                           <StatusBadge value={purchase.status} />
                         </div>
@@ -500,27 +709,280 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                 )}
               </div>
             </div>
+
+            <div className="grid gap-4 lg:grid-cols-3">
+              <section className="rounded-2xl bg-mist p-4">
+                <h3 className="text-lg font-black text-ink">Invoice Line Mapping</h3>
+                <div className="mt-3 space-y-2">
+                  {supplierDocs?.invoices.flatMap(({ lines }) => lines).length ? supplierDocs.invoices.flatMap(({ purchase, lines }) => lines.map((line) => (
+                    <article key={line.id} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+                      <p className="font-black text-ink">{line.raw_description}</p>
+                      <p className="mt-1 text-xs font-bold text-ink/45">{purchase.invoice_number || purchase.id} · {line.quantity} {line.unit} · {formatStatusLabel(line.mapping_status || "mapped")}</p>
+                    </article>
+                  ))) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No mapped invoice lines yet.</p>}
+                </div>
+              </section>
+              <section className="rounded-2xl bg-mist p-4">
+                <h3 className="text-lg font-black text-ink">Intake Evidence</h3>
+                <div className="mt-3 space-y-2">
+                  {media.filter((item) => item.purpose === "inward_photo" || item.purpose === "invoice").slice(0, 4).map((item) => (
+                    <article key={item.id} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+                      <p className="font-black text-ink">{formatStatusLabel(item.typed_media_type || item.purpose)}</p>
+                      <p className="text-xs font-bold text-ink/45">{item.notes || item.uploaded_at.slice(0, 10)}</p>
+                    </article>
+                  ))}
+                  {!media.some((item) => item.purpose === "inward_photo" || item.purpose === "invoice") && <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No intake evidence attached.</p>}
+                </div>
+              </section>
+              <section className="rounded-2xl bg-mist p-4">
+                <h3 className="text-lg font-black text-ink">Purchase Notes</h3>
+                <p className="mt-3 rounded-2xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-ink/10">
+                  {supplierDocs?.documents[0]?.status ? `Document status: ${formatStatusLabel(supplierDocs.documents[0].status)}` : "No purchase notes recorded."}
+                </p>
+              </section>
+            </div>
           </div>
         )}
 
-        {tab === "Photos & Evidence" && <ProductPhotoStrip media={media} onAdd={() => s.addPhotoEvidence({ product_id: p.id, purpose: "other", uploaded_by: s.activeUser.id })} />}
-        {tab === "Components" && <div className="grid gap-3 md:grid-cols-3">{s.components.filter((component) => component.product_id === p.id).map((component) => <article key={component.id} className="rounded-xl bg-mist p-4"><p className="text-xl font-black">{formatStatusLabel(component.component_type)}</p><StatusBadge value={component.status} /><p className="mt-2 text-sm text-ink/60">{component.notes}</p><button onClick={() => s.addPhotoEvidence({ product_id: p.id, component_id: component.id, purpose: "product_photo", uploaded_by: s.activeUser.id, notes: `Photo linked to ${formatStatusLabel(component.component_type)}` })} className="mt-4 rounded-md bg-white px-3 py-2 text-sm font-black ring-1 ring-ink/10">Link photo</button></article>)}</div>}
-        {tab === "Production" && <div className="space-y-3">{jobs.map((job) => <article key={job.id} className="rounded-xl bg-mist p-4"><div className="flex items-start justify-between"><div><p className="font-black">{formatStatusLabel(job.stage)}</p><p className="text-sm text-ink/60">{s.parties.find((party) => party.id === job.assigned_party_id)?.name}{showCosts ? ` · quoted Rs ${job.quoted_rate || 0} · agreed Rs ${job.agreed_rate || 0}` : ""}</p></div><StatusBadge value={job.status} /></div></article>)}</div>}
-        {tab === "Inventory" && <div className="grid gap-3 md:grid-cols-2">{s.inventoryUnits.filter((unit) => unit.product_id === p.id).map((unit) => <article key={unit.id} className="rounded-xl bg-mist p-4"><p className="font-black">{unit.sku}</p><p className="text-sm text-ink/60">{entity(unit.company_entity_id)} · {location(unit.location_id)} · {unit.quantity}</p><StatusBadge value={unit.status} /></article>)}{movements.map((movement) => <article key={movement.id} className="rounded-xl bg-white p-4 ring-1 ring-ink/10"><p className="font-black">{formatStatusLabel(movement.movement_type)}</p><p className="text-sm text-ink/60">{location(movement.from_location_id)} → {location(movement.to_location_id)} · {movement.quantity}</p></article>)}</div>}
-        {tab === "Sales & Customer" && (
+        {activeTab === "Visual Fingerprint" && <DesignDnaTab product={p} currentVersion={currentVersion} />}
+        {activeTab === "Production" && (
           <div className="space-y-5">
-            <div className="grid gap-3 md:grid-cols-4">
-              <div className="rounded-2xl bg-mist p-4"><p className="text-3xl font-black text-ink">{productInteractions.filter((item) => item.interaction_type === "shown").length}</p><p className="text-sm font-bold text-ink/45">Shown</p></div>
-              <div className="rounded-2xl bg-mist p-4"><p className="text-3xl font-black text-healthy">{productInteractions.filter((item) => item.interaction_type === "liked").length}</p><p className="text-sm font-bold text-ink/45">Liked</p></div>
-              <div className="rounded-2xl bg-mist p-4"><p className="text-3xl font-black text-urgent">{productInteractions.filter((item) => item.interaction_type === "rejected").length}</p><p className="text-sm font-bold text-ink/45">Rejected</p></div>
-              <div className="rounded-2xl bg-mist p-4"><p className="text-3xl font-black text-ink">{productSaleRows.length}</p><p className="text-sm font-bold text-ink/45">Sales</p></div>
+            <section className="rounded-2xl bg-mist p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-ink/35">Current Checkpoint</p>
+                  <h3 className="mt-2 text-2xl font-black text-ink">{productionLensContext.status}</h3>
+                  <p className="mt-1 text-sm font-bold text-ink/55">{productionLensContext.question}</p>
+                </div>
+                <Link href={productionPrimaryHref} className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-black text-white">{productionLensContext.primaryAction || "Open Production"}</Link>
+              </div>
+              <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                {[
+                  ["Assigned worker", activeProductionJob ? s.parties.find((party) => party.id === activeProductionJob.assigned_party_id)?.name || "Assigned" : "Not assigned"],
+                  ["Work type", activeProductionJob ? formatStatusLabel(activeProductionJob.stage) : "No active work"],
+                  ["Expected return", activeProductionJob?.due_date || "Not set"],
+                  ["Issue slip", activeIssueSlip?.slip_number || "Not created"],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
+                    <p className="text-xs font-black uppercase text-ink/35">{label}</p>
+                    <p className="mt-1 text-sm font-black text-ink">{value}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <div className="grid gap-4 xl:grid-cols-3">
+              <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+                <h3 className="text-lg font-black text-ink">Work History</h3>
+                <div className="mt-3 space-y-3">
+                  {jobs.length ? jobs.map((job) => {
+                    const slip = s.jobIssueSlips.find((item) => item.job_id === job.id);
+                    return (
+                      <article key={job.id} className="rounded-2xl bg-mist p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="font-black text-ink">{formatStatusLabel(job.stage)}</p>
+                            <p className="text-sm font-bold text-ink/55">{s.parties.find((party) => party.id === job.assigned_party_id)?.name || "Worker"} · Due {job.due_date || "not set"}</p>
+                            {showCosts && <p className="text-sm font-bold text-ink/55">Quoted Rs {job.quoted_rate || 0} · Agreed Rs {job.agreed_rate || 0}</p>}
+                          </div>
+                          <StatusBadge value={job.status} />
+                        </div>
+                        {slip && <Link href={`/print/job-issue/${slip.id}`} className="mt-3 inline-flex min-h-9 items-center rounded-full bg-white px-3 text-xs font-black text-ink ring-1 ring-ink/10">Print Issue Slip</Link>}
+                      </article>
+                    );
+                  }) : <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No production work recorded.</p>}
+                </div>
+              </section>
+
+              <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+                <h3 className="text-lg font-black text-ink">Receive Records</h3>
+                <div className="mt-3 space-y-3">
+                  {productJobReceiveRecords.length ? productJobReceiveRecords.map((record) => (
+                    <article key={record.id} className="rounded-2xl bg-mist p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-black text-ink">{record.output_title || "Work received"}</p>
+                          <p className="text-sm font-bold text-ink/55">{record.quantity_received} received · {record.quantity_rejected} rejected</p>
+                          <p className="text-sm font-bold text-ink/55">QC: {formatStatusLabel(record.quality_status)}</p>
+                          {showCosts && <p className="text-sm font-bold text-ink/55">Quoted Rs {record.karigar_quoted_rate.toLocaleString("en-IN")} · Agreed Rs {record.owner_agreed_rate.toLocaleString("en-IN")}</p>}
+                        </div>
+                        <StatusBadge value={record.output_stage || record.quality_status} />
+                      </div>
+                    </article>
+                  )) : productJobReceiveLines.length ? productJobReceiveLines.map((line) => (
+                    <article key={line.id} className="rounded-2xl bg-mist p-4">
+                      <p className="font-black text-ink">Line received</p>
+                      <p className="text-sm font-bold text-ink/55">{line.quantity_received} {line.unit} received · {line.quantity_rejected} rejected</p>
+                      <p className="text-sm font-bold text-ink/55">QC: {formatStatusLabel(line.qc_status)}</p>
+                    </article>
+                  )) : <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No receive records yet.</p>}
+                </div>
+              </section>
+
+              <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+                <h3 className="text-lg font-black text-ink">QC / Correction</h3>
+                <div className="mt-3 space-y-3">
+                  {productQcRecords.length ? productQcRecords.map((record) => (
+                    <article key={record.id} className="rounded-2xl bg-mist p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-black text-ink">{record.issue_type}</p>
+                          <p className="mt-1 text-sm font-bold text-ink/55">{record.description}</p>
+                        </div>
+                        <StatusBadge value={record.resolution_status} />
+                      </div>
+                    </article>
+                  )) : <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No correction issues.</p>}
+                </div>
+              </section>
             </div>
+
+            <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+              <h3 className="text-lg font-black text-ink">Production Evidence</h3>
+              <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                {productionEvidence.slice(0, 8).map((item) => (
+                  <article key={item.id} className="rounded-2xl bg-mist p-3">
+                    <p className="font-black text-ink">{formatStatusLabel(item.typed_media_type || item.purpose)}</p>
+                    <p className="mt-1 text-xs font-bold text-ink/45">{item.notes || item.uploaded_at.slice(0, 10)}</p>
+                  </article>
+                ))}
+                {!productionEvidence.length && <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No production evidence attached.</p>}
+              </div>
+            </section>
+          </div>
+        )}
+        {activeTab === "Inventory" && (
+          <div className="space-y-5">
+            <section className="rounded-2xl bg-mist p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-ink/35">Stock / Location</p>
+                  <h3 className="mt-2 text-2xl font-black text-ink">{inventoryLensContext.status}</h3>
+                  <p className="mt-1 text-sm font-bold text-ink/55">{location(currentVersion?.location || p.current_location_id)} · {versionQuantity} {versionUnit}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Link href={`/production/passport/${p.id}?action=transfer`} className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-black text-white">Transfer</Link>
+                  <Link href={`/print/barcode-labels/${p.id}`} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">Print Barcode</Link>
+                </div>
+              </div>
+              <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                {[
+                  ["Barcode", p.barcode || inventoryUnitsForProduct[0]?.barcode || "Barcode pending"],
+                  ["Item code", p.palki_sku || p.id],
+                  ["Stock status", formatStatusLabel(inventoryUnitsForProduct[0]?.status || p.status)],
+                  ["Movements", String(movements.length)],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
+                    <p className="text-xs font-black uppercase text-ink/35">{label}</p>
+                    <p className="mt-1 text-sm font-black text-ink">{value}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <div className="grid gap-4 xl:grid-cols-2">
+              <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+                <h3 className="text-lg font-black text-ink">Stock Records</h3>
+                <div className="mt-3 space-y-3">
+                  {inventoryUnitsForProduct.length ? inventoryUnitsForProduct.map((unit) => (
+                    <article key={unit.id} className="rounded-2xl bg-mist p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-black text-ink">{unit.sku}</p>
+                          <p className="text-sm font-bold text-ink/55">{entity(unit.company_entity_id)} · {location(unit.location_id)} · {unit.quantity} {versionUnit}</p>
+                        </div>
+                        <StatusBadge value={unit.status} />
+                      </div>
+                    </article>
+                  )) : <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No stock records yet.</p>}
+                </div>
+              </section>
+
+              <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+                <h3 className="text-lg font-black text-ink">Movements</h3>
+                <div className="mt-3 space-y-3">
+                  {movements.length ? movements.map((movement) => (
+                    <article key={movement.id} className="rounded-2xl bg-mist p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-black text-ink">{movementBusinessLabel(movement.movement_type)}</p>
+                          <p className="text-sm font-bold text-ink/55">{location(movement.from_location_id)} to {location(movement.to_location_id)} · {movement.quantity}</p>
+                          {movement.reason && <p className="text-xs font-bold text-ink/45">{movement.reason}</p>}
+                        </div>
+                        <StatusBadge value={movement.created_at.slice(0, 10)} />
+                      </div>
+                    </article>
+                  )) : <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No inventory movements yet.</p>}
+                </div>
+              </section>
+            </div>
+          </div>
+        )}
+        {activeTab === "Sales" && (
+          <div className="space-y-5">
+            <section className="rounded-2xl bg-mist p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-ink/35">Sales Readiness</p>
+                  <h3 className="mt-2 text-2xl font-black text-ink">{customerReadiness.label}</h3>
+                  <p className="mt-1 text-sm font-bold text-ink/55">{salesLensContext.question}</p>
+                </div>
+                <Link href="/sales" className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-black text-white">Open Sales</Link>
+              </div>
+              <div className="mt-4 grid gap-4 lg:grid-cols-[180px_1fr]">
+                <div className="flex min-h-[180px] items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-ink/10">
+                  {customerFacingImage.imageUrl ? (
+                    <img src={customerFacingImage.imageUrl} alt={p.title} className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="px-4 text-center">
+                      <Camera size={28} className="mx-auto text-ink/25" />
+                      <p className="mt-2 text-sm font-black text-ink/45">Catalogue photo needed</p>
+                    </div>
+                  )}
+                </div>
+                <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-ink/35">Customer-facing Photo</p>
+                  <p className="mt-2 text-lg font-black text-ink">
+                    {customerFacingImage.status === "available" ? "Approved for customer display" : "Customer-facing image missing"}
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-ink/50">{customerFacingImage.reason}</p>
+                </div>
+              </div>
+              <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                {[
+                  ["Selling price", inventoryUnitsForProduct.find((unit) => unit.selling_price)?.selling_price ? `Rs ${Number(inventoryUnitsForProduct.find((unit) => unit.selling_price)?.selling_price).toLocaleString("en-IN")}` : "Price pending"],
+                  ["Customer-facing image", customerFacingImage.status === "available" ? "Approved" : "Missing"],
+                  ["Availability", inventoryUnitsForProduct.some((unit) => unit.quantity > 0 && unit.status !== "sold") ? "Available" : "Not available"],
+                  ["Customer context", selectedCustomer ? selectedCustomer.display_name : "Needs customer context"],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
+                    <p className="text-xs font-black uppercase text-ink/35">{label}</p>
+                    <p className="mt-1 text-sm font-black text-ink">{value}</p>
+                  </div>
+                ))}
+              </div>
+              {customerReadiness.missing.length > 0 && (
+                <p className="mt-3 rounded-2xl bg-watch/20 p-3 text-sm font-black text-ink/65">Needs: {customerReadiness.missing.join(", ")}</p>
+              )}
+              {customerFacingImage.status !== "available" && (
+                <p className="mt-3 rounded-2xl bg-watch/20 p-3 text-sm font-black text-ink/65">Customer-facing image missing.</p>
+              )}
+              {selectedCustomer ? (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button onClick={() => recordSalesLensAction("shown")} className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Mark Shown</button>
+                  <button onClick={() => recordSalesLensAction("liked")} className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Like</button>
+                  <button onClick={toggleSalesLensCart} className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink ring-1 ring-ink/10">{selectedCustomerInCart ? "Remove Shortlist" : "Add to Shortlist"}</button>
+                  <Link href="/sales" className="rounded-full bg-healthy px-4 py-2 text-sm font-black text-white">Sell</Link>
+                </div>
+              ) : (
+                <p className="mt-4 rounded-2xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-ink/10">Needs: Customer context for liked, rejected, shortlist, and customer-specific actions.</p>
+              )}
+            </section>
 
             <div className="grid gap-4 xl:grid-cols-2">
               <div className="rounded-2xl bg-mist p-4">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-lg font-black text-ink">Linked Customers</h3>
-                  <Link href="/sales" className="text-sm font-black text-healthy">Open Sales</Link>
                 </div>
                 <div className="mt-3 space-y-2">
                   {linkedCustomers.length ? linkedCustomers.map((customer) => (
@@ -583,8 +1045,17 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
             </div>
           </div>
         )}
-        {tab === "Accounting" && <div className="space-y-3">{productAccounting.map((row) => <article key={row.id} className="rounded-xl bg-mist p-4"><p className="font-black">{formatStatusLabel(row.transaction_type)}</p><p className="text-sm text-ink/60">Rs {row.amount.toLocaleString("en-IN")} · {row.export_status}</p></article>)}{!productAccounting.length && <p className="text-sm font-semibold text-ink/45">No accounting rows for this product yet.</p>}</div>}
-        {tab === "Activity" && <div className="grid gap-4 xl:grid-cols-2"><ContextThread productId={p.id} title="Product Thread" /><ActivityTimeline items={s.activity.filter((activity) => activity.entity_id === p.id).concat(s.activity.slice(0, 3))} />{["owner", "admin"].includes(s.activeUser.role) && <LegacyLookupPanel productId={p.id} />}</div>}
+        <details className="mt-5 rounded-2xl bg-mist p-4">
+          <summary className="cursor-pointer text-sm font-black text-ink">History</summary>
+          <div className="mt-3 grid gap-2 md:grid-cols-2">
+            {historyItems.length ? historyItems.map((item) => (
+              <article key={item.id} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+                <p className="text-sm font-black text-ink">{item.label}</p>
+                <p className="mt-1 text-xs font-bold text-ink/45">{formatStatusLabel(item.meta)}</p>
+              </article>
+            )) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No history recorded yet.</p>}
+          </div>
+        </details>
       </section>
     </div>
   );

@@ -3,42 +3,41 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, Plus, Search, ShoppingBag, UserRound, X } from "lucide-react";
-import { FilterDropdown } from "@/components/os/FilterDropdown";
+import { ArrowRight, LogIn, Phone, Search, ShoppingBag, Sparkles, Store, UserPlus, X } from "lucide-react";
+import { BulkActionBar, PassportSelectionToolbar, PassportSelectButton } from "@/components/os/BulkActionBar";
 import { SoftCard } from "@/components/os/SoftCard";
 import { StatusBadge } from "@/components/os/StatusBadge";
 import { TextileVisual } from "@/components/TextileVisual";
+import { getCustomerFacingProductImage } from "@/lib/customerFacingImages";
 import { formatHumanLabel, formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 import type * as T from "@/lib/os-types";
 
-type SalesView = "ready" | "shown" | "liked" | "rejected" | "sold" | "alteration" | "returns" | "discount";
+type SalesView = "for_you" | "cart" | "all" | "discount";
+type SalesBudgetFilter = "all" | "under_10000" | "10000_25000" | "25000_50000" | "50000_plus";
 type SalesAction = { kind: "sell" | "discount" | "reject" | "alteration" | "return"; productId: string } | null;
+type SalesProductResult = { product: T.Product; reason: string };
 
-const salesViewOptions: Array<{ value: SalesView; label: string }> = [
-  { value: "ready", label: "Ready to Sell" },
-  { value: "shown", label: "Shown Recently" },
-  { value: "liked", label: "Liked" },
-  { value: "rejected", label: "Rejected" },
-  { value: "sold", label: "Sold" },
-  { value: "alteration", label: "Alteration Pending" },
-  { value: "returns", label: "Return Requested" },
-  { value: "discount", label: "Discount Pending" },
+const salesShelfOptions: Array<{ value: SalesView; label: string; icon: typeof Sparkles }> = [
+  { value: "for_you", label: "For You", icon: Sparkles },
+  { value: "cart", label: "Cart", icon: ShoppingBag },
+  { value: "all", label: "Inventory", icon: Store },
 ];
-const salesViewValues = salesViewOptions.map((option) => option.value);
+const salesViewValues = [...salesShelfOptions.map((option) => option.value), "discount"];
 const salesViewAliases: Record<string, SalesView> = {
-  "ready-to-sell": "ready",
-  catalogue: "ready",
-  "shown-recently": "shown",
-  "customer-feedback": "shown",
-  "record-sale": "ready",
-  "alteration-pending": "alteration",
-  alterations: "alteration",
-  "return-requested": "returns",
-  "sales-returns": "returns",
+  "ready-to-sell": "all",
+  ready: "all",
+  catalogue: "all",
+  "shown-recently": "for_you",
+  "customer-feedback": "for_you",
+  "record-sale": "all",
+  "alteration-pending": "for_you",
+  alterations: "for_you",
+  "return-requested": "for_you",
+  "sales-returns": "for_you",
   "discount-pending": "discount",
   "discount-approval": "discount",
-  analysis: "ready",
+  analysis: "for_you",
 };
 
 const rejectionReasons = [
@@ -50,6 +49,14 @@ const rejectionReasons = [
   "blouse/dupatta mismatch",
   "family rejected",
   "other",
+];
+
+const budgetOptions: Array<{ value: SalesBudgetFilter; label: string }> = [
+  { value: "all", label: "All budgets" },
+  { value: "under_10000", label: "Under Rs 10k" },
+  { value: "10000_25000", label: "Rs 10k-25k" },
+  { value: "25000_50000", label: "Rs 25k-50k" },
+  { value: "50000_plus", label: "Rs 50k+" },
 ];
 
 const textileColor = (product: T.Product) => {
@@ -70,47 +77,160 @@ function isReadyToSell(store: ReturnType<typeof useOSStore>, product: T.Product)
   return product.status !== "sold" && ["finished_good", "ready_for_sale"].includes(stage || "");
 }
 
+function getSalesRecommendations(store: ReturnType<typeof useOSStore>, customer: T.CustomerPassport | null, products: T.Product[]) {
+  const readyProducts = products.filter((product) => isReadyToSell(store, product));
+  const asResult = (product: T.Product, reason = "Ready to sell"): SalesProductResult => ({ product, reason });
+  if (!customer) {
+    return {
+      forCustomer: readyProducts.map((product) => asResult(product)),
+      previousCart: [] as SalesProductResult[],
+      similarToLiked: [] as SalesProductResult[],
+      withinBudget: [] as SalesProductResult[],
+      occasionPicks: [] as SalesProductResult[],
+      history: [] as SalesProductResult[],
+      allProducts: readyProducts.map((product) => asResult(product)),
+    };
+  }
+  const interactions = store.interactions.filter((item) => item.customer_passport_id === customer.id || item.customer_id === customer.customer_id);
+  const rejectedIds = new Set(interactions.filter((item) => item.interaction_type === "rejected").map((item) => item.product_id));
+  const likedIds = new Set(interactions.filter((item) => ["liked", "shortlisted", "wishlisted", "carted", "asked_similar"].includes(item.interaction_type)).map((item) => item.product_id));
+  const shownIds = new Set(interactions.filter((item) => ["shown", "liked", "rejected", "asked_similar", "carted", "removed_from_cart", "sold", "returned"].includes(item.interaction_type)).map((item) => item.product_id));
+  const cart = store.getActiveCustomerCart(customer.id);
+  const cartIds = new Set(store.customerCartItems.filter((item) => cart && item.customer_cart_id === cart.id && item.status === "active").map((item) => item.product_passport_id));
+  const likedProducts = store.products.filter((product) => likedIds.has(product.id));
+  const likedCategories = new Set(likedProducts.map((product) => product.category));
+  const likedTypes = new Set(likedProducts.map((product) => product.product_type));
+  const preferenceText = [
+    ...customer.preferred_categories,
+    ...customer.preferred_colours,
+    ...customer.preferred_fabrics,
+    ...customer.preferred_occasions,
+    ...store.customerPreferences.filter((pref) => pref.customer_passport_id === customer.id).map((pref) => pref.preference_value),
+  ].join(" ").toLowerCase();
+  const reasonFor = (product: T.Product) => {
+    const price = productPrice(store, product);
+    const text = `${product.title} ${product.category} ${product.product_type} ${product.color_note}`.toLowerCase();
+    const reasons: string[] = [];
+    if (customer.preferred_budget_min || customer.preferred_budget_max) {
+      const min = customer.preferred_budget_min || 0;
+      const max = customer.preferred_budget_max || Number.MAX_SAFE_INTEGER;
+      if (price >= min && price <= max) reasons.push("Within budget");
+    }
+    if (customer.preferred_categories.some((value) => text.includes(value.toLowerCase()))) reasons.push("Preferred category");
+    if (customer.preferred_colours.some((value) => text.includes(value.toLowerCase()))) reasons.push("Preferred colour");
+    if (customer.preferred_fabrics.some((value) => text.includes(value.toLowerCase()))) reasons.push("Preferred fabric");
+    if (customer.preferred_occasions.some((value) => text.includes(value.toLowerCase()) || preferenceText.includes(value.toLowerCase()))) reasons.push(`${customer.preferred_occasions[0]} occasion`);
+    if (likedCategories.has(product.category) || likedTypes.has(product.product_type)) reasons.push("Similar to liked");
+    if (cartIds.has(product.id)) reasons.push("In shortlist");
+    return reasons[0] || "Ready to sell";
+  };
+  const scoreFor = (product: T.Product) => {
+    if (rejectedIds.has(product.id)) return -20;
+    const reason = reasonFor(product);
+    let score = reason === "Ready to sell" ? 0 : 3;
+    if (likedCategories.has(product.category)) score += 2;
+    if (likedTypes.has(product.product_type)) score += 1;
+    if (cartIds.has(product.id)) score += 4;
+    if (shownIds.has(product.id)) score -= 1;
+    return score;
+  };
+  const ranked = readyProducts
+    .map((product) => ({ product, reason: reasonFor(product), score: scoreFor(product) }))
+    .filter((item) => item.score >= 0)
+    .sort((a, b) => b.score - a.score || a.product.title.localeCompare(b.product.title))
+    .map(({ product, reason }) => ({ product, reason }));
+  const historyIds = new Set([...Array.from(shownIds), ...Array.from(rejectedIds), ...Array.from(likedIds)]);
+  return {
+    forCustomer: ranked.length ? ranked : readyProducts.map((product) => asResult(product)),
+    previousCart: readyProducts.filter((product) => cartIds.has(product.id)).map((product) => asResult(product, "In shortlist")),
+    similarToLiked: readyProducts.filter((product) => !rejectedIds.has(product.id) && !likedIds.has(product.id) && (likedCategories.has(product.category) || likedTypes.has(product.product_type))).map((product) => asResult(product, "Similar to liked")),
+    withinBudget: readyProducts.filter((product) => {
+      const price = productPrice(store, product);
+      const min = customer.preferred_budget_min || 0;
+      const max = customer.preferred_budget_max || Number.MAX_SAFE_INTEGER;
+      return !rejectedIds.has(product.id) && (customer.preferred_budget_min || customer.preferred_budget_max) && price >= min && price <= max;
+    }).map((product) => asResult(product, "Within budget")),
+    occasionPicks: readyProducts.filter((product) => !rejectedIds.has(product.id) && customer.preferred_occasions.some((occasion) => `${product.title} ${product.category} ${product.color_note}`.toLowerCase().includes(occasion.toLowerCase()) || preferenceText.includes(occasion.toLowerCase()))).map((product) => asResult(product, "Matches occasion")),
+    history: store.products.filter((product) => historyIds.has(product.id)).map((product) => {
+      const latest = interactions.find((item) => item.product_id === product.id);
+      return asResult(product, latest ? formatHumanLabel(latest.interaction_type) : "Customer history");
+    }),
+    allProducts: readyProducts.map((product) => asResult(product, reasonFor(product))),
+  };
+}
+
+function SalesFilterBar({
+  query,
+  onQueryChange,
+  category,
+  onCategoryChange,
+  productType,
+  onProductTypeChange,
+  location,
+  onLocationChange,
+  budget,
+  onBudgetChange,
+}: {
+  query: string;
+  onQueryChange: (value: string) => void;
+  category: string;
+  onCategoryChange: (value: string) => void;
+  productType: string;
+  onProductTypeChange: (value: string) => void;
+  location: string;
+  onLocationChange: (value: string) => void;
+  budget: SalesBudgetFilter;
+  onBudgetChange: (value: SalesBudgetFilter) => void;
+}) {
+  const s = useOSStore();
+  const readyProducts = s.products.filter((product) => isReadyToSell(s, product));
+  const categories = Array.from(new Set(readyProducts.map((product) => product.category).filter(Boolean))).sort();
+  const productTypes = Array.from(new Set(readyProducts.map((product) => product.product_type).filter(Boolean))).sort();
+  const locations = Array.from(new Set(readyProducts.map((product) => s.locations.find((item) => item.id === product.current_location_id)?.name).filter(Boolean) as string[])).sort();
+
+  return (
+    <SoftCard>
+      <div className="grid gap-3">
+        <label className="flex min-h-14 items-center gap-3 rounded-2xl bg-mist px-4">
+          <Search size={18} className="text-ink/40" />
+          <input value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder="Search product, colour, fabric, occasion, barcode..." className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-ink/35" />
+        </label>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <select value={category} onChange={(event) => onCategoryChange(event.target.value)} className="min-h-11 rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+            <option value="all">All categories</option>
+            {categories.map((item) => <option key={item} value={item}>{formatHumanLabel(item)}</option>)}
+          </select>
+          <select value={productType} onChange={(event) => onProductTypeChange(event.target.value)} className="min-h-11 rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+            <option value="all">All products</option>
+            {productTypes.map((item) => <option key={item} value={item}>{formatHumanLabel(item)}</option>)}
+          </select>
+          <select value={location} onChange={(event) => onLocationChange(event.target.value)} className="min-h-11 rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+            <option value="all">All locations</option>
+            {locations.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
+          <select value={budget} onChange={(event) => onBudgetChange(event.target.value as SalesBudgetFilter)} className="min-h-11 rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+            {budgetOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+          </select>
+        </div>
+      </div>
+    </SoftCard>
+  );
+}
+
 function CustomerSelector({
   selectedPassport,
   onSelect,
-  openCreateSignal = 0,
 }: {
   selectedPassport: T.CustomerPassport | null;
   onSelect: (passportId: string | null) => void;
-  openCreateSignal?: number;
 }) {
   const s = useOSStore();
   const [customerQuery, setCustomerQuery] = useState("");
-  const [showCreate, setShowCreate] = useState(false);
-  const [showPrefs, setShowPrefs] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "signup" | null>(null);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
+  const [phoneLogin, setPhoneLogin] = useState("");
   const [customerStatus, setCustomerStatus] = useState("");
-  const [prefs, setPrefs] = useState({
-    budgetMin: selectedPassport?.preferred_budget_min ? String(selectedPassport.preferred_budget_min) : "",
-    budgetMax: selectedPassport?.preferred_budget_max ? String(selectedPassport.preferred_budget_max) : "",
-    categories: selectedPassport?.preferred_categories.join(", ") || "",
-    colours: selectedPassport?.preferred_colours.join(", ") || "",
-    fabrics: selectedPassport?.preferred_fabrics.join(", ") || "",
-    occasions: selectedPassport?.preferred_occasions.join(", ") || "",
-    notes: selectedPassport?.style_notes || "",
-  });
-
-  useEffect(() => {
-    setPrefs({
-      budgetMin: selectedPassport?.preferred_budget_min ? String(selectedPassport.preferred_budget_min) : "",
-      budgetMax: selectedPassport?.preferred_budget_max ? String(selectedPassport.preferred_budget_max) : "",
-      categories: selectedPassport?.preferred_categories.join(", ") || "",
-      colours: selectedPassport?.preferred_colours.join(", ") || "",
-      fabrics: selectedPassport?.preferred_fabrics.join(", ") || "",
-      occasions: selectedPassport?.preferred_occasions.join(", ") || "",
-      notes: selectedPassport?.style_notes || "",
-    });
-  }, [selectedPassport]);
-
-  useEffect(() => {
-    if (openCreateSignal > 0) setShowCreate(true);
-  }, [openCreateSignal]);
 
   const customers = useMemo(() => {
     const q = customerQuery.trim().toLowerCase();
@@ -133,164 +253,187 @@ function CustomerSelector({
     }
     setCustomerName("");
     setCustomerPhone("");
-    setShowCreate(false);
+    setAuthMode(null);
     setCustomerStatus(`${result.passport.display_name} selected.`);
     onSelect(result.passport.id);
   };
 
-  const savePreferences = () => {
-    if (!selectedPassport) return;
-    const split = (value: string) => value.split(",").map((item) => item.trim()).filter(Boolean);
-    const updated = s.updateCustomerPassport(selectedPassport.id, {
-      preferred_budget_min: prefs.budgetMin ? Number(prefs.budgetMin) : null,
-      preferred_budget_max: prefs.budgetMax ? Number(prefs.budgetMax) : null,
-      preferred_categories: split(prefs.categories),
-      preferred_colours: split(prefs.colours),
-      preferred_fabrics: split(prefs.fabrics),
-      preferred_occasions: split(prefs.occasions),
-      style_notes: prefs.notes || null,
-    });
-    setCustomerStatus(updated ? "Preferences saved." : "Could not save preferences.");
-    if (updated) setShowPrefs(false);
+  const findOrCreateByPhone = () => {
+    const phone = phoneLogin.replace(/[^\d+]/g, "").trim();
+    if (!phone) {
+      setCustomerStatus("Enter a phone number.");
+      return;
+    }
+    const existing = s.customerPassports.find((passport) => String(passport.primary_phone || "").replace(/[^\d+]/g, "") === phone)
+      || s.customerPassports.find((passport) => {
+        const party = s.parties.find((item) => item.id === passport.customer_id);
+        return String(party?.phone || "").replace(/[^\d+]/g, "") === phone;
+      });
+    if (existing) {
+      onSelect(existing.id);
+      setAuthMode(null);
+      setCustomerStatus(`${existing.display_name} selected.`);
+      return;
+    }
+    const result = s.createCustomer({ phone, status: "active", notes: "Created from internal Sales phone lookup." });
+    if (!result) {
+      setCustomerStatus("Could not create customer.");
+      return;
+    }
+    onSelect(result.passport.id);
+    setAuthMode(null);
+    setCustomerStatus("Customer shell created from phone.");
   };
-
-  const selectedParty = selectedPassport ? s.parties.find((party) => party.id === selectedPassport.customer_id) || null : null;
-  const selectedInteractions = selectedPassport ? s.interactions.filter((item) => item.customer_passport_id === selectedPassport.id || item.customer_id === selectedPassport.customer_id) : [];
-  const selectedPurchases = selectedPassport ? s.saleEntries.filter((sale) => sale.customer_passport_id === selectedPassport.id || sale.customer_id === selectedPassport.customer_id) : [];
 
   return (
     <SoftCard>
-      <div className="grid gap-3 lg:grid-cols-[1fr_auto_auto]">
-        <label className="flex min-h-14 items-center gap-3 rounded-2xl bg-mist px-4">
-          <UserRound size={18} className="text-ink/40" />
-          <input value={customerQuery} onChange={(event) => setCustomerQuery(event.target.value)} placeholder="Search customer name or phone..." className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-ink/35" />
-        </label>
-        <select value={selectedPassport?.id || ""} onChange={(event) => onSelect(event.target.value || null)} className="min-h-14 rounded-2xl bg-white px-4 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">
-          <option value="">No customer selected</option>
-          {customers.map(({ passport }) => <option key={passport.id} value={passport.id}>{passport.display_name}{passport.primary_phone ? ` · ${passport.primary_phone}` : ""}</option>)}
-        </select>
-        <button onClick={() => setShowCreate((value) => !value)} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-sm font-black text-white">
-          <Plus size={18} />
-          Create customer
+      <div className="flex flex-col items-start gap-2">
+        <button onClick={() => setAuthMode("login")} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-ink px-4 text-xs font-black text-white">
+          <LogIn size={14} />
+          Login
+        </button>
+        <button onClick={() => setAuthMode("signup")} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-white px-4 text-xs font-black text-ink ring-1 ring-ink/10">
+          <UserPlus size={14} />
+          Sign up
         </button>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button onClick={() => createCustomer(true)} className="rounded-full bg-mist px-4 py-2 text-sm font-black text-ink">Walk-in customer</button>
-        {selectedPassport && <button onClick={() => onSelect(null)} className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Clear customer</button>}
-      </div>
-
-      {showCreate && (
-        <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_auto]">
-          <input value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Customer name" className="min-h-12 rounded-2xl bg-mist px-4 text-sm font-black outline-none" />
-          <input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="Phone" className="min-h-12 rounded-2xl bg-mist px-4 text-sm font-black outline-none" />
-          <button onClick={() => createCustomer(false)} className="rounded-2xl bg-healthy px-5 text-sm font-black text-white">Save</button>
-        </div>
-      )}
-
-      {selectedPassport && (
-        <div className="mt-4 rounded-[24px] bg-mist p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div className="flex flex-wrap gap-2"><StatusBadge value={selectedPassport.status} />{selectedPassport.otp_verified_at && <StatusBadge value="OTP verified" />}</div>
-              <h2 className="mt-2 text-2xl font-black text-ink">{selectedPassport.display_name}</h2>
-              <p className="mt-1 text-sm font-bold text-ink/55">{selectedPassport.primary_phone || selectedParty?.phone || "Phone pending"}</p>
-              <p className="mt-2 text-sm font-bold text-ink/60">
-                Budget: {selectedPassport.preferred_budget_min || selectedPassport.preferred_budget_max ? `Rs ${(selectedPassport.preferred_budget_min || 0).toLocaleString("en-IN")} - Rs ${(selectedPassport.preferred_budget_max || 0).toLocaleString("en-IN")}` : "Not set"}
-              </p>
-              <p className="mt-1 text-sm font-bold text-ink/60">Likes: {[...selectedPassport.preferred_colours, ...selectedPassport.preferred_fabrics, ...selectedPassport.preferred_occasions].slice(0, 5).join(", ") || "Not captured yet"}</p>
-              <p className="mt-1 text-sm font-bold text-ink/60">Recent: {selectedInteractions.filter((item) => item.interaction_type === "liked").length} liked, {selectedPurchases.length} purchase, {s.alterationRequests.filter((item) => item.customer_passport_id === selectedPassport.id || item.customer_id === selectedPassport.customer_id).length} alteration</p>
+      {authMode && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 md:items-center">
+          <div className="w-full max-w-md rounded-[28px] bg-white p-5 shadow-satva ring-1 ring-ink/10">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <StatusBadge value={authMode === "login" ? "Customer Login" : "Customer Sign Up"} />
+                <h2 className="mt-2 text-2xl font-black text-ink">{authMode === "login" ? "Login" : "Sign up"}</h2>
+              </div>
+              <button onClick={() => setAuthMode(null)} className="rounded-full bg-mist p-2 text-ink" aria-label="Close"><X size={18} /></button>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href={`/sales/customers/${selectedPassport.id}`} className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-black text-white">Open Customer Passport</Link>
-              <button onClick={() => setShowPrefs((value) => !value)} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">Edit preferences</button>
+
+            <div className="mt-5 grid gap-3">
+              <button disabled className="flex min-h-12 items-center justify-center rounded-2xl bg-mist px-4 text-sm font-black text-ink/35">
+                Continue with Google · Not configured
+              </button>
+              <div className="grid gap-2">
+                <label className="flex min-h-12 items-center gap-3 rounded-2xl bg-mist px-4">
+                  <Phone size={16} className="text-ink/40" />
+                  <input value={phoneLogin} onChange={(event) => setPhoneLogin(event.target.value)} placeholder="Phone number" className="w-full bg-transparent text-sm font-black outline-none placeholder:text-ink/35" />
+                </label>
+                <button onClick={findOrCreateByPhone} className="min-h-12 rounded-2xl bg-ink px-4 text-sm font-black text-white">Continue with phone</button>
+              </div>
+
+              {authMode === "login" && (
+                <div className="grid gap-2">
+                  <input value={customerQuery} onChange={(event) => setCustomerQuery(event.target.value)} placeholder="Search existing customer" className="min-h-12 rounded-2xl bg-mist px-4 text-sm font-black outline-none" />
+                  <select value={selectedPassport?.id || ""} onChange={(event) => { onSelect(event.target.value || null); if (event.target.value) setAuthMode(null); }} className="min-h-12 rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+                    <option value="">Select customer</option>
+                    {customers.map(({ passport }) => <option key={passport.id} value={passport.id}>{passport.display_name}{passport.primary_phone ? ` · ${passport.primary_phone}` : ""}</option>)}
+                  </select>
+                </div>
+              )}
+
+              {authMode === "signup" && (
+                <div className="grid gap-2">
+                  <input value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Customer name" className="min-h-12 rounded-2xl bg-mist px-4 text-sm font-black outline-none" />
+                  <input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="Phone" className="min-h-12 rounded-2xl bg-mist px-4 text-sm font-black outline-none" />
+                  <button onClick={() => createCustomer(false)} className="min-h-12 rounded-2xl bg-healthy px-4 text-sm font-black text-white">Create customer</button>
+                </div>
+              )}
+
+              <button onClick={() => createCustomer(true)} className="min-h-11 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">Continue as walk-in customer</button>
+              {customerStatus && <p className="rounded-2xl bg-mist px-3 py-2 text-sm font-black text-ink/60">{customerStatus}</p>}
+              <p className="text-xs font-bold text-ink/40">Phone lookup opens or creates a Customer Passport. OTP and Google sign-in stay hidden until providers are configured.</p>
             </div>
           </div>
-          {showPrefs && (
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
-              <input value={prefs.budgetMin} onChange={(event) => setPrefs({ ...prefs, budgetMin: event.target.value })} placeholder="Budget min" className="min-h-11 rounded-2xl bg-white px-3 text-sm font-black outline-none" />
-              <input value={prefs.budgetMax} onChange={(event) => setPrefs({ ...prefs, budgetMax: event.target.value })} placeholder="Budget max" className="min-h-11 rounded-2xl bg-white px-3 text-sm font-black outline-none" />
-              <input value={prefs.categories} onChange={(event) => setPrefs({ ...prefs, categories: event.target.value })} placeholder="Categories" className="min-h-11 rounded-2xl bg-white px-3 text-sm font-black outline-none" />
-              <input value={prefs.colours} onChange={(event) => setPrefs({ ...prefs, colours: event.target.value })} placeholder="Colours" className="min-h-11 rounded-2xl bg-white px-3 text-sm font-black outline-none" />
-              <input value={prefs.fabrics} onChange={(event) => setPrefs({ ...prefs, fabrics: event.target.value })} placeholder="Fabrics" className="min-h-11 rounded-2xl bg-white px-3 text-sm font-black outline-none" />
-              <input value={prefs.occasions} onChange={(event) => setPrefs({ ...prefs, occasions: event.target.value })} placeholder="Occasions" className="min-h-11 rounded-2xl bg-white px-3 text-sm font-black outline-none" />
-              <textarea value={prefs.notes} onChange={(event) => setPrefs({ ...prefs, notes: event.target.value })} placeholder="Style notes" className="min-h-20 rounded-2xl bg-white px-3 py-3 text-sm font-black outline-none md:col-span-2" />
-              <button onClick={savePreferences} className="min-h-11 rounded-full bg-healthy px-4 text-sm font-black text-white md:col-span-2">Save preferences</button>
-            </div>
-          )}
         </div>
       )}
-      {customerStatus && <p className="mt-3 rounded-2xl bg-white px-3 py-2 text-sm font-black text-ink/60 ring-1 ring-ink/10">{customerStatus}</p>}
     </SoftCard>
   );
 }
 
 function SalesProductCard({
   product,
+  reason,
   selectedPassport,
-  currentView,
+  inCart,
+  selectionMode,
+  selected,
+  onToggleSelected,
+  onCart,
   onAction,
-  onStatus,
 }: {
   product: T.Product;
+  reason: string;
   selectedPassport: T.CustomerPassport | null;
-  currentView: SalesView;
+  inCart: boolean;
+  selectionMode: boolean;
+  selected: boolean;
+  onToggleSelected: () => void;
+  onCart: (productId: string, nextInCart: boolean) => void;
   onAction: (action: SalesAction) => void;
-  onStatus: (message: string) => void;
 }) {
   const s = useOSStore();
   const unit = s.inventoryUnits.find((item) => item.product_id === product.id);
   const location = s.locations.find((item) => item.id === product.current_location_id || item.id === unit?.location_id);
   const version = s.getCurrentProductVersion(product.id);
   const price = productPrice(s, product);
-  const hasSale = s.saleLines.some((line) => line.product_id === product.id && s.saleEntries.some((sale) => sale.id === line.sale_entry_id));
+  const imageState = getCustomerFacingProductImage(s.media.filter((item) => item.product_id === product.id));
+  const passportHref = `/products/${product.id}?tab=sales${selectedPassport ? `&customer=${selectedPassport.id}` : ""}`;
   const matchNote = selectedPassport
-    ? [
+    ? reason !== "Ready to sell" ? reason : [
         selectedPassport.preferred_categories.includes(product.category) ? product.category : null,
         selectedPassport.preferred_colours.some((colour) => product.color_note.toLowerCase().includes(colour.toLowerCase())) ? product.color_note : null,
         selectedPassport.preferred_occasions[0] || null,
       ].filter(Boolean).slice(0, 2).join(" match · ") || "No clear match yet"
     : "Select customer for match";
 
-  const record = (interaction_type: T.InteractionType, reason?: string) => {
-    if (!selectedPassport && ["liked", "rejected", "asked_similar", "shortlisted"].includes(interaction_type)) {
-      onStatus("Select or create a customer first.");
-      return;
-    }
-    const result = s.recordCustomerInteraction({ customer_passport_id: selectedPassport?.id || null, product_id: product.id, interaction_type, reason });
-    onStatus(result ? `${formatHumanLabel(interaction_type)} saved.` : "Could not save action.");
-  };
-
   return (
-    <article className="overflow-hidden rounded-[28px] bg-white shadow-satva ring-1 ring-ink/8">
-      <div className="relative aspect-[4/3] overflow-hidden bg-mist">
-        <TextileVisual title={product.title} color={textileColor(product)} category={product.category} />
-        <div className="absolute left-3 top-3 flex flex-wrap gap-2"><StatusBadge value={formatStatusLabel(version?.stage || product.status)} /></div>
-      </div>
-      <div className="space-y-4 p-4">
-        <div>
-          <h2 className="text-xl font-black text-ink">{product.title}</h2>
-          <p className="mt-1 text-sm font-bold text-ink/50">{location?.name || "Location pending"} · {unit?.status || product.status}</p>
-        </div>
-        <div className="grid grid-cols-2 gap-2 text-sm font-black">
-          <div className="rounded-2xl bg-mist p-3">Rs {price.toLocaleString("en-IN")}<br /><span className="text-xs text-ink/45">Price</span></div>
-          <div className="rounded-2xl bg-mist p-3">{product.barcode || product.palki_sku || product.id}<br /><span className="text-xs text-ink/45">Code</span></div>
-        </div>
-        <p className="rounded-2xl bg-mist px-3 py-2 text-xs font-black text-ink/55">{matchNote}</p>
-        <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => record("shown")} className="min-h-11 rounded-full bg-mist px-3 text-sm font-black text-ink">Shown</button>
-          <button onClick={() => record("liked")} className="min-h-11 rounded-full bg-mist px-3 text-sm font-black text-ink">Liked</button>
-          <button onClick={() => onAction({ kind: "reject", productId: product.id })} className="min-h-11 rounded-full bg-mist px-3 text-sm font-black text-ink">Rejected</button>
-          <button onClick={() => record("asked_similar")} className="min-h-11 rounded-full bg-mist px-3 text-sm font-black text-ink">Asked Similar</button>
-        </div>
-        <div className="grid gap-2">
-          <button onClick={() => onAction({ kind: "sell", productId: product.id })} className="min-h-12 rounded-full bg-healthy px-4 text-sm font-black text-white">Sell</button>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <button onClick={() => onAction({ kind: "discount", productId: product.id })} className="min-h-10 rounded-full bg-white px-3 text-xs font-black text-ink ring-1 ring-ink/10">Discount</button>
-            {selectedPassport && <button onClick={() => onAction({ kind: "alteration", productId: product.id })} className="min-h-10 rounded-full bg-white px-3 text-xs font-black text-ink ring-1 ring-ink/10">Alteration</button>}
-            {(hasSale || currentView === "sold") && <button onClick={() => onAction({ kind: "return", productId: product.id })} className="min-h-10 rounded-full bg-white px-3 text-xs font-black text-ink ring-1 ring-ink/10">Return</button>}
-            <Link href={`/products/${product.id}`} className="inline-flex min-h-10 items-center justify-center rounded-full bg-white px-3 text-xs font-black text-ink ring-1 ring-ink/10">Passport</Link>
+    <article className="overflow-hidden rounded-[24px] bg-white shadow-satva ring-1 ring-ink/5">
+      <div className="grid gap-4 p-4 md:grid-cols-[120px_1fr_auto]">
+        <Link href={passportHref} className="overflow-hidden rounded-2xl bg-mist">
+          <div className="relative aspect-[4/5] w-full">
+            {imageState.imageUrl ? (
+              <img src={imageState.imageUrl} alt={product.title} className="h-full w-full object-cover" />
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center">
+                <TextileVisual title={product.title} color={textileColor(product)} category={product.category} />
+                <span className="absolute bottom-3 left-3 right-3 rounded-full bg-white/90 px-3 py-2 text-xs font-black text-ink shadow-sm">
+                  {imageState.status === "pending_review" ? "Catalogue photo pending review" : imageState.status === "rejected" ? "Catalogue photo rejected" : "Catalogue photo needed"}
+                </span>
+              </div>
+            )}
           </div>
+        </Link>
+
+        <div className="min-w-0">
+          <div className="flex flex-wrap gap-2">
+            <StatusBadge value={formatStatusLabel(version?.stage || product.status)} />
+            <StatusBadge value={unit?.status || product.status} />
+            <StatusBadge value="Ready to sell" />
+          </div>
+          <h3 className="mt-2 text-xl font-black text-ink">{product.title}</h3>
+          <p className="mt-1 text-sm font-semibold text-ink/50">
+            {formatHumanLabel(product.product_type)} · Rs {price.toLocaleString("en-IN")}
+          </p>
+          <div className="mt-3 grid gap-1 text-sm font-bold text-ink/55 sm:grid-cols-2">
+            <p>{unit?.quantity ?? version?.quantity ?? 1} {version?.unit || "pcs"}</p>
+            <p>{location?.name || "Location pending"}</p>
+            <p className="font-mono text-xs">Code {product.id}</p>
+            <p className="font-mono text-xs">Barcode {product.barcode || product.palki_sku || "—"}</p>
+          </div>
+          <p className="mt-3 rounded-2xl bg-mist px-3 py-2 text-xs font-black text-ink/55">{matchNote}</p>
+        </div>
+
+        <div className="flex flex-row flex-wrap gap-2 md:flex-col md:items-stretch">
+          {selectionMode && <PassportSelectButton selected={selected} onToggle={onToggleSelected} />}
+          <Link href={passportHref} className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-sm font-black text-white">
+            Open Passport
+          </Link>
+          <button onClick={() => onCart(product.id, !inCart)} className={`inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-black ${inCart ? "bg-white text-ink ring-1 ring-ink/10" : "bg-mist text-ink"}`}>
+            {inCart ? "Remove Cart" : "Add to Cart"}
+          </button>
+          <button onClick={() => onAction({ kind: "sell", productId: product.id })} className="inline-flex min-h-11 items-center justify-center rounded-full bg-healthy px-4 text-sm font-black text-white">
+            Sell
+          </button>
         </div>
       </div>
     </article>
@@ -301,9 +444,14 @@ export function SalesWorkspace() {
   const s = useOSStore();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState("");
-  const [view, setView] = useState<SalesView>("ready");
+  const [view, setView] = useState<SalesView>("for_you");
   const [selectedPassportId, setSelectedPassportId] = useState<string | null>(null);
-  const [createCustomerSignal, setCreateCustomerSignal] = useState(0);
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [productTypeFilter, setProductTypeFilter] = useState("all");
+  const [locationFilter, setLocationFilter] = useState("all");
+  const [budgetFilter, setBudgetFilter] = useState<SalesBudgetFilter>("all");
   const [action, setAction] = useState<SalesAction>(null);
   const [status, setStatus] = useState("");
   const [salePrice, setSalePrice] = useState("");
@@ -326,41 +474,58 @@ export function SalesWorkspace() {
     if (salesViewValues.includes(normalized as SalesView)) setView(normalized as SalesView);
   }, [searchParams]);
 
-  const productsForView = useMemo(() => {
+  const selectedCart = selectedPassport ? s.getActiveCustomerCart(selectedPassport.id) : null;
+  const selectedCartProductIds = useMemo(() => new Set(s.customerCartItems.filter((item) => selectedCart && item.customer_cart_id === selectedCart.id && item.status === "active").map((item) => item.product_passport_id)), [s.customerCartItems, selectedCart]);
+  const recommendations = useMemo(() => getSalesRecommendations(s, selectedPassport, s.products), [s, selectedPassport]);
+  const productsForView = useMemo<SalesProductResult[]>(() => {
     const q = query.trim().toLowerCase();
-    const selectedInteractionIds = new Set(
-      s.interactions
-        .filter((interaction) => !selectedPassport || interaction.customer_passport_id === selectedPassport.id || interaction.customer_id === selectedPassport.customer_id)
-        .filter((interaction) => {
-          if (view === "shown") return interaction.interaction_type === "shown";
-          if (view === "liked") return ["liked", "wishlisted", "shortlisted"].includes(interaction.interaction_type);
-          if (view === "rejected") return interaction.interaction_type === "rejected";
-          return false;
-        })
-        .map((interaction) => interaction.product_id)
-    );
-    const soldIds = new Set(s.saleLines.filter((line) => s.saleEntries.some((sale) => sale.id === line.sale_entry_id && (!selectedPassport || sale.customer_passport_id === selectedPassport.id || sale.customer_id === selectedPassport.customer_id))).map((line) => line.product_id));
-    const alterationIds = new Set(s.alterationRequests.filter((item) => !["delivered", "cancelled"].includes(item.status) && (!selectedPassport || item.customer_passport_id === selectedPassport.id || item.customer_id === selectedPassport.customer_id)).map((item) => item.product_id));
-    const returnIds = new Set(s.salesReturns.filter((item) => !selectedPassport || item.customer_passport_id === selectedPassport.id || item.customer_id === selectedPassport.customer_id).map((item) => item.product_id));
     const discountIds = new Set(s.discountRequests.filter((item) => item.status === "pending" && (!selectedPassport || item.customer_passport_id === selectedPassport.id || item.customer_id === selectedPassport.customer_id)).map((item) => item.product_id));
-    return s.products
-      .filter((product) => {
-        if (view === "ready") return isReadyToSell(s, product);
-        if (["shown", "liked", "rejected"].includes(view)) return selectedInteractionIds.has(product.id);
-        if (view === "sold") return soldIds.has(product.id) || product.status === "sold";
-        if (view === "alteration") return alterationIds.has(product.id);
-        if (view === "returns") return returnIds.has(product.id);
-        if (view === "discount") return discountIds.has(product.id);
-        return true;
-      })
-      .filter((product) => {
+    const source = !selectedPassport
+      ? recommendations.allProducts
+      : view === "cart"
+        ? recommendations.previousCart
+        : view === "all"
+          ? recommendations.allProducts
+          : view === "discount"
+            ? recommendations.allProducts.filter((item) => discountIds.has(item.product.id))
+            : recommendations.forCustomer;
+    return source.filter(({ product }) => {
         const location = s.locations.find((item) => item.id === product.current_location_id)?.name || "";
-        const customerText = selectedPassport ? `${selectedPassport.display_name} ${selectedPassport.primary_phone}` : "";
-        return !q || [product.title, product.category, product.color_note, product.barcode, product.palki_sku, location, customerText].some((value) => String(value || "").toLowerCase().includes(q));
+        const stage = s.getCurrentProductVersion(product.id)?.stage || "";
+        const price = productPrice(s, product);
+        const matchesQuery = !q || [product.title, product.category, product.product_type, product.color_note, product.barcode, product.palki_sku, product.price_band, stage, location].some((value) => String(value || "").toLowerCase().includes(q));
+        const matchesCategory = categoryFilter === "all" || product.category === categoryFilter;
+        const matchesType = productTypeFilter === "all" || product.product_type === productTypeFilter;
+        const matchesLocation = locationFilter === "all" || location === locationFilter;
+        const matchesBudget =
+          budgetFilter === "all"
+          || (budgetFilter === "under_10000" && price < 10000)
+          || (budgetFilter === "10000_25000" && price >= 10000 && price <= 25000)
+          || (budgetFilter === "25000_50000" && price > 25000 && price <= 50000)
+          || (budgetFilter === "50000_plus" && price > 50000);
+        return matchesQuery && matchesCategory && matchesType && matchesLocation && matchesBudget;
       });
-  }, [query, s, selectedPassport, view]);
+  }, [query, s, selectedPassport, view, recommendations, categoryFilter, productTypeFilter, locationFilter, budgetFilter]);
 
   const actionProduct = action ? s.products.find((product) => product.id === action.productId) || null : null;
+  const toggleSelectedProduct = (productId: string) => {
+    setSelectionMode(true);
+    setSelectedProductIds((current) => current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId]);
+  };
+  const clearSelection = () => {
+    setSelectedProductIds([]);
+    setSelectionMode(false);
+  };
+  const toggleSelectionMode = () => {
+    setSelectionMode((current) => {
+      if (current) setSelectedProductIds([]);
+      return !current;
+    });
+  };
+  const selectAllVisible = () => {
+    setSelectionMode(true);
+    setSelectedProductIds(productsForView.map((item) => item.product.id));
+  };
 
   const openAction = (next: SalesAction) => {
     setAction(next);
@@ -434,28 +599,65 @@ export function SalesWorkspace() {
   };
 
   const pendingDiscounts = s.discountRequests.filter((item) => item.status === "pending");
+  const addSelectedToCart = () => {
+    if (!selectedPassport) {
+      setStatus("Select or create a customer first.");
+      return;
+    }
+    let saved = 0;
+    selectedProductIds.forEach((productId) => {
+      if (s.addProductToCustomerCart(selectedPassport.id, productId)) saved += 1;
+    });
+    setStatus(saved ? `${saved} product${saved === 1 ? "" : "s"} added to cart / shortlist.` : "Could not update cart / shortlist.");
+    if (saved) clearSelection();
+  };
+  const toggleCustomerCart = (productId: string, addToCart: boolean) => {
+    if (!selectedPassport) {
+      setStatus("Select or create a customer first.");
+      return;
+    }
+    const result = addToCart
+      ? s.addProductToCustomerCart(selectedPassport.id, productId)
+      : s.removeProductFromCustomerCart(selectedPassport.id, productId);
+    setStatus(result ? (addToCart ? "Added to cart / shortlist." : "Removed from cart / shortlist.") : "Could not update cart / shortlist.");
+  };
 
   return (
-    <div className="space-y-5">
-      <SoftCard>
-        <div className="grid gap-3 lg:grid-cols-[1fr_auto]">
-          <label className="flex min-h-14 items-center gap-3 rounded-2xl bg-mist px-4">
-            <Search size={18} className="text-ink/40" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products, customers, phone, barcode..." className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-ink/35" />
-          </label>
-          <button onClick={() => { setSelectedPassportId(null); setCreateCustomerSignal((value) => value + 1); }} className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-sm font-black text-white">
-            <UserRound size={18} />
-            New customer
-          </button>
-        </div>
-        <div className="mt-4 max-w-sm">
-          <FilterDropdown label="View" value={view} options={salesViewOptions} onChange={setView} />
-        </div>
-      </SoftCard>
+    <div className="space-y-5 pb-24">
+      <CustomerSelector selectedPassport={selectedPassport} onSelect={setSelectedPassportId} />
 
-      <CustomerSelector selectedPassport={selectedPassport} onSelect={setSelectedPassportId} openCreateSignal={createCustomerSignal} />
+      <SalesFilterBar
+        query={query}
+        onQueryChange={setQuery}
+        category={categoryFilter}
+        onCategoryChange={setCategoryFilter}
+        productType={productTypeFilter}
+        onProductTypeChange={setProductTypeFilter}
+        location={locationFilter}
+        onLocationChange={setLocationFilter}
+        budget={budgetFilter}
+        onBudgetChange={setBudgetFilter}
+      />
+
+      <PassportSelectionToolbar
+        active={selectionMode}
+        selectedCount={selectedProductIds.length}
+        totalCount={productsForView.length}
+        onToggle={toggleSelectionMode}
+        onClear={clearSelection}
+        onSelectAll={selectAllVisible}
+        label="Select sales passports"
+      />
 
       {status && <p className="rounded-2xl bg-white px-4 py-3 text-sm font-black text-ink/65 shadow-sm ring-1 ring-ink/10">{status}</p>}
+
+      <BulkActionBar
+        count={selectedProductIds.length}
+        actions={[
+          { label: "Add to cart", onClick: addSelectedToCart },
+        ]}
+        onClear={clearSelection}
+      />
 
       {view === "discount" && pendingDiscounts.length > 0 && (
         <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -479,20 +681,51 @@ export function SalesWorkspace() {
       )}
 
       {productsForView.length ? (
-        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {productsForView.map((product) => (
-            <SalesProductCard key={product.id} product={product} selectedPassport={selectedPassport} currentView={view} onAction={openAction} onStatus={setStatus} />
+        <section className="grid gap-4">
+          {productsForView.map(({ product, reason }) => (
+            <SalesProductCard
+              key={product.id}
+              product={product}
+              reason={reason}
+              selectedPassport={selectedPassport}
+              inCart={selectedCartProductIds.has(product.id)}
+              selectionMode={selectionMode}
+              selected={selectedProductIds.includes(product.id)}
+              onToggleSelected={() => toggleSelectedProduct(product.id)}
+              onCart={toggleCustomerCart}
+              onAction={openAction}
+            />
           ))}
         </section>
       ) : (
         <SoftCard>
           <div className="flex min-h-36 flex-col items-center justify-center text-center">
             <ShoppingBag className="text-ink/25" size={34} />
-            <p className="mt-3 text-lg font-black text-ink">No products in this view</p>
-            <Link href="/production" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-black text-white">Open Production</Link>
+            <p className="mt-3 text-lg font-black text-ink">{selectedPassport && view !== "all" ? "No saved customer history yet." : "No sellable products yet."}</p>
+            <p className="mt-1 text-sm font-bold text-ink/45">{selectedPassport && view !== "all" ? "Open Inventory to see all sales-ready passports." : "Tag finished goods to make products sellable."}</p>
+            <Link href={selectedPassport && view !== "all" ? "/sales?view=all" : "/production"} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-black text-white">{selectedPassport && view !== "all" ? "View all products" : "Open Production"}</Link>
           </div>
         </SoftCard>
       )}
+
+      <nav className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 gap-2 rounded-full bg-white/95 p-2 shadow-satva ring-1 ring-ink/10 backdrop-blur">
+        {salesShelfOptions.map((option) => {
+          const Icon = option.icon;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setView(option.value)}
+              aria-label={option.label}
+              title={option.label}
+              className={`flex h-12 min-w-12 items-center justify-center rounded-full px-3 text-sm font-black transition ${view === option.value ? "bg-ink text-white" : "bg-mist text-ink"}`}
+            >
+              <Icon size={19} />
+              <span className="ml-2 hidden sm:inline">{option.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {action && actionProduct && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 md:items-center">

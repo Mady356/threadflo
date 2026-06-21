@@ -36,16 +36,16 @@ export function isFeatureEnabled(featureName: FeatureId, phaseId?: PhaseId): boo
 
 export function getModuleForPath(pathname: string): ModuleId {
   const sorted = [...ROUTE_MODULE_MAP].sort((a, b) => b.prefix.length - a.prefix.length);
-  for (const { prefix, module } of sorted) {
-    if (prefix === "/" && pathname === "/") return module;
-    if (prefix !== "/" && (pathname === prefix || pathname.startsWith(`${prefix}/`))) return module;
+  for (const { prefix, module: routeModule } of sorted) {
+    if (prefix === "/" && pathname === "/") return routeModule;
+    if (prefix !== "/" && (pathname === prefix || pathname.startsWith(`${prefix}/`))) return routeModule;
   }
   return "home";
 }
 
 export function isPathEnabled(pathname: string, phaseId?: PhaseId): boolean {
-  const module = getModuleForPath(pathname);
-  return isModuleEnabled(module, phaseId);
+  const routeModule = getModuleForPath(pathname);
+  return isModuleEnabled(routeModule, phaseId);
 }
 
 export function getModuleStatusLabel(moduleId: ModuleId, phaseId?: PhaseId): ModuleStatusLabel {

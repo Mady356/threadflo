@@ -9,9 +9,16 @@ export type TemporaryLocalData = {
   products?: T.Product[];
   productVersions?: T.ProductVersion[];
   components?: T.ProductComponent[];
+  visualFingerprints?: T.ProductVisualFingerprint[];
+  visualAttributes?: T.ProductVisualAttribute[];
+  visualComponents?: T.ProductVisualComponent[];
+  visualEmbeddings?: T.ProductVisualEmbedding[];
+  visualSuggestions?: T.ProductVisualSuggestion[];
   media?: T.ProductMedia[];
   purchases?: T.PurchaseEntry[];
   purchaseLines?: T.PurchaseLineItem[];
+  purchaseLineAllocations?: T.PurchaseLineItemAllocation[];
+  supplierDocuments?: T.SupplierDocument[];
   inventoryUnits?: T.InventoryUnit[];
   movements?: T.InventoryMovement[];
   jobs?: T.ProductionJob[];
@@ -23,6 +30,8 @@ export type TemporaryLocalData = {
   customerPassports?: T.CustomerPassport[];
   customerPreferences?: T.CustomerPreference[];
   customerAuthIdentities?: T.CustomerAuthIdentity[];
+  customerCarts?: T.CustomerCart[];
+  customerCartItems?: T.CustomerCartItem[];
   discountRequests?: T.DiscountRequest[];
   orders?: T.OrderRequest[];
   boards?: T.MessageBoard[];
@@ -32,6 +41,11 @@ export type TemporaryLocalData = {
   rawEvents?: T.RawDataEvent[];
   activity?: T.ActivityLog[];
   jobIssueSlips?: T.JobIssueSlip[];
+  jobIssueLineItems?: T.JobIssueLineItem[];
+  jobReceives?: T.JobReceive[];
+  jobReceiveLines?: T.JobReceiveLine[];
+  productionOutputs?: T.ProductionOutput[];
+  productionOutputInputs?: T.ProductionOutputInput[];
   jobReceiveRecords?: T.JobReceiveRecord[];
   finishedGoodsTags?: T.FinishedGoodsTag[];
   printQueue?: T.PrintQueueItem[];

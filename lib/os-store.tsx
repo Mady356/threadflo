@@ -96,6 +96,39 @@ type ProductVersionInvoiceInput = {
   notes?: string | null;
   media?: WorkflowMediaInput | null;
 };
+type InvoiceMappingLineInput = {
+  description: string;
+  quantity: number;
+  unit: string;
+  rate?: number | null;
+  gst_rate?: number | null;
+  hsn_code?: string | null;
+  total?: number | null;
+  mapping_status?: T.PurchaseLineMappingStatus;
+  allocations?: Array<{
+    product_id?: string | null;
+    product_version_id?: string | null;
+    create_new?: boolean;
+    name?: string | null;
+    item_type?: "fabric_raw_material" | "finished_good" | "component" | "sample";
+    category?: string | null;
+    location_id?: string | null;
+    quantity: number;
+    unit: string;
+  }>;
+};
+type CreateMappedInvoiceInput = {
+  supplier_id?: string | null;
+  supplier_name?: string | null;
+  gstin_supplier?: string | null;
+  invoice_number?: string | null;
+  invoice_date?: string | null;
+  total_amount?: number | null;
+  tax_amount?: number | null;
+  media?: WorkflowMediaInput | null;
+  ocr_payload?: Record<string, unknown> | null;
+  lines: InvoiceMappingLineInput[];
+};
 type LinkExistingInvoiceInput = {
   purchase_entry_id: string;
   purchase_line_item_id?: string | null;
@@ -128,6 +161,9 @@ type JobIssueLineInput = {
   quantity: number;
   unit: string;
   rate: number;
+  source_version_id?: string | null;
+  expected_next_stage?: T.ProductVersionStage | null;
+  line_notes?: string | null;
 };
 type JobIssueEntryInput = {
   party_id: string;
@@ -155,6 +191,19 @@ type JobReceiveEntryInput = {
   notes?: string | null;
   returned_slip_media?: WorkflowMediaInput | null;
   returned_product_media?: WorkflowMediaInput | null;
+  line_receives?: Array<{
+    job_issue_line_item_id?: string | null;
+    product_passport_id: string;
+    source_product_version_id?: string | null;
+    quantity_received: number;
+    quantity_rejected: number;
+    unit: string;
+    qc_status: string;
+    quoted_rate: number;
+    agreed_rate?: number | null;
+    returned_stage: T.ProductVersionStage;
+    notes?: string | null;
+  }>;
 };
 type GodownTransferEntryInput = {
   item_code: string;
@@ -259,6 +308,38 @@ type PassportSalesReturnInput = {
   reason: string;
   inventory_status_after_return: "Back to stock" | "Needs alteration" | "Damaged" | "Write-off";
 };
+type VisualAttributeInput = {
+  product_passport_id: string;
+  product_version_id?: string | null;
+  attribute_group: string;
+  attribute_key: string;
+  attribute_value: string;
+  source?: T.VisualAttributeSource;
+  confidence?: number | null;
+  approved?: boolean;
+  evidence_media_ids?: string[] | null;
+  notes?: string | null;
+};
+type VisualComponentInput = {
+  product_passport_id: string;
+  product_version_id?: string | null;
+  component_type: string;
+  component_name: string;
+  description?: string | null;
+  colour_family?: string | null;
+  fabric?: string | null;
+  work_type?: string | null;
+  embroidery_type?: string | null;
+  pattern_type?: string | null;
+  motif_type?: string | null;
+  placement_notes?: string | null;
+  density_score?: number | null;
+  media_id?: string | null;
+  source?: T.VisualAttributeSource;
+  confidence?: number | null;
+  evidence_media_ids?: string[] | null;
+  notes?: string | null;
+};
 type AlterationEntryInput = {
   sale_id?: string | null;
   product_id: string;
@@ -332,9 +413,16 @@ function useBuildStore() {
   const [products, setProducts] = useState<T.Product[]>(initialData?.products ?? seed.products);
   const [productVersions, setProductVersions] = useState<T.ProductVersion[]>(initialData?.productVersions ?? seed.productVersions);
   const [components, setComponents] = useState<T.ProductComponent[]>(initialData?.components ?? seed.components);
+  const [visualFingerprints, setVisualFingerprints] = useState<T.ProductVisualFingerprint[]>(initialData?.visualFingerprints ?? []);
+  const [visualAttributes, setVisualAttributes] = useState<T.ProductVisualAttribute[]>(initialData?.visualAttributes ?? []);
+  const [visualComponents, setVisualComponents] = useState<T.ProductVisualComponent[]>(initialData?.visualComponents ?? []);
+  const [visualEmbeddings, setVisualEmbeddings] = useState<T.ProductVisualEmbedding[]>(initialData?.visualEmbeddings ?? []);
+  const [visualSuggestions, setVisualSuggestions] = useState<T.ProductVisualSuggestion[]>(initialData?.visualSuggestions ?? []);
   const [media, setMedia] = useState<T.ProductMedia[]>(initialData?.media ?? seed.media);
   const [purchases, setPurchases] = useState<T.PurchaseEntry[]>(initialData?.purchases ?? seed.purchases);
   const [purchaseLines, setPurchaseLines] = useState<T.PurchaseLineItem[]>(initialData?.purchaseLines ?? seed.purchaseLines);
+  const [purchaseLineAllocations, setPurchaseLineAllocations] = useState<T.PurchaseLineItemAllocation[]>(initialData?.purchaseLineAllocations ?? []);
+  const [supplierDocuments, setSupplierDocuments] = useState<T.SupplierDocument[]>(initialData?.supplierDocuments ?? []);
   const [inventoryUnits, setInventoryUnits] = useState<T.InventoryUnit[]>(initialData?.inventoryUnits ?? seed.inventoryUnits);
   const [movements, setMovements] = useState<T.InventoryMovement[]>(initialData?.movements ?? seed.movements);
   const [designs] = useState(seed.designs);
@@ -348,6 +436,8 @@ function useBuildStore() {
   const [customerPassports, setCustomerPassports] = useState<T.CustomerPassport[]>(initialData?.customerPassports ?? seed.customerPassports);
   const [customerPreferences, setCustomerPreferences] = useState<T.CustomerPreference[]>(initialData?.customerPreferences ?? seed.customerPreferences);
   const [customerAuthIdentities, setCustomerAuthIdentities] = useState<T.CustomerAuthIdentity[]>(initialData?.customerAuthIdentities ?? seed.customerAuthIdentities);
+  const [customerCarts, setCustomerCarts] = useState<T.CustomerCart[]>(initialData?.customerCarts ?? []);
+  const [customerCartItems, setCustomerCartItems] = useState<T.CustomerCartItem[]>(initialData?.customerCartItems ?? []);
   const [discountRequests, setDiscountRequests] = useState<T.DiscountRequest[]>(initialData?.discountRequests ?? seed.discountRequests);
   const [orders, setOrders] = useState<T.OrderRequest[]>(initialData?.orders ?? seed.orders);
   const [orderItems] = useState(seed.orderItems);
@@ -358,6 +448,11 @@ function useBuildStore() {
   const [rawEvents, setRawEvents] = useState<T.RawDataEvent[]>(initialData?.rawEvents ?? seed.rawEvents);
   const [activity, setActivity] = useState<T.ActivityLog[]>(initialData?.activity ?? seed.activity);
   const [jobIssueSlips, setJobIssueSlips] = useState<T.JobIssueSlip[]>(initialData?.jobIssueSlips ?? []);
+  const [jobIssueLineItems, setJobIssueLineItems] = useState<T.JobIssueLineItem[]>(initialData?.jobIssueLineItems ?? []);
+  const [jobReceives, setJobReceives] = useState<T.JobReceive[]>(initialData?.jobReceives ?? []);
+  const [jobReceiveLines, setJobReceiveLines] = useState<T.JobReceiveLine[]>(initialData?.jobReceiveLines ?? []);
+  const [productionOutputs, setProductionOutputs] = useState<T.ProductionOutput[]>(initialData?.productionOutputs ?? []);
+  const [productionOutputInputs, setProductionOutputInputs] = useState<T.ProductionOutputInput[]>(initialData?.productionOutputInputs ?? []);
   const [jobReceiveRecords, setJobReceiveRecords] = useState<T.JobReceiveRecord[]>(initialData?.jobReceiveRecords ?? []);
   const [finishedGoodsTags, setFinishedGoodsTags] = useState<T.FinishedGoodsTag[]>(initialData?.finishedGoodsTags ?? []);
   const [printQueue, setPrintQueue] = useState<T.PrintQueueItem[]>(initialData?.printQueue ?? []);
@@ -396,9 +491,16 @@ function useBuildStore() {
       products,
       productVersions,
       components,
+      visualFingerprints,
+      visualAttributes,
+      visualComponents,
+      visualEmbeddings,
+      visualSuggestions,
       media,
       purchases,
       purchaseLines,
+      purchaseLineAllocations,
+      supplierDocuments,
       inventoryUnits,
       movements,
       jobs,
@@ -410,6 +512,8 @@ function useBuildStore() {
       customerPassports,
       customerPreferences,
       customerAuthIdentities,
+      customerCarts,
+      customerCartItems,
       discountRequests,
       orders,
       boards,
@@ -419,6 +523,11 @@ function useBuildStore() {
       rawEvents,
       activity,
       jobIssueSlips,
+      jobIssueLineItems,
+      jobReceives,
+      jobReceiveLines,
+      productionOutputs,
+      productionOutputInputs,
       jobReceiveRecords,
       finishedGoodsTags,
       printQueue,
@@ -440,9 +549,16 @@ function useBuildStore() {
     products,
     productVersions,
     components,
+    visualFingerprints,
+    visualAttributes,
+    visualComponents,
+    visualEmbeddings,
+    visualSuggestions,
     media,
     purchases,
     purchaseLines,
+    purchaseLineAllocations,
+    supplierDocuments,
     inventoryUnits,
     movements,
     jobs,
@@ -454,6 +570,8 @@ function useBuildStore() {
     customerPassports,
     customerPreferences,
     customerAuthIdentities,
+    customerCarts,
+    customerCartItems,
     discountRequests,
     orders,
     boards,
@@ -463,6 +581,11 @@ function useBuildStore() {
     rawEvents,
     activity,
     jobIssueSlips,
+    jobIssueLineItems,
+    jobReceives,
+    jobReceiveLines,
+    productionOutputs,
+    productionOutputInputs,
     jobReceiveRecords,
     finishedGoodsTags,
     printQueue,
@@ -521,10 +644,266 @@ function useBuildStore() {
   };
 
   const addPhotoEvidence = (input: Partial<T.ProductMedia> & { purpose: T.MediaPurpose }) => {
+    // TODO: Production media must use durable storage such as Supabase Storage, S3, or Cloudinary.
+    // The generated/local fallback keeps development workflows usable but is not a production photo store.
     const item: T.ProductMedia = { id: id("media"), media_type: "image", media_url: generatedEvidenceImage(input.purpose), uploaded_by: "u-warehouse", uploaded_at: new Date().toISOString(), notes: "Evidence attached to workflow action", ...input } as T.ProductMedia;
     setMedia((x) => [item, ...x]);
     logEvent({ entity_type: input.product_id ? "product" : input.entity_type || "media", entity_id: input.product_id || input.entity_id || item.id, event_type: "photo_evidence_added", actor_user_id: item.uploaded_by, source: "photo_upload", raw_payload: item, normalized_payload: { media_id: item.id, purpose: item.purpose }, notes: `Photo added: ${item.purpose}` });
     return item.id;
+  };
+
+  const ensureVisualFingerprint = (productId: string, productVersionId?: string | null) => {
+    const existing = visualFingerprints.find((item) => item.product_passport_id === productId && (productVersionId ? item.product_version_id === productVersionId : true));
+    if (existing) return existing;
+    const product = products.find((item) => item.id === productId);
+    const created_at = new Date().toISOString();
+    const fingerprint: T.ProductVisualFingerprint = {
+      id: id("vfp"),
+      product_passport_id: productId,
+      product_version_id: productVersionId || getCurrentProductVersion(productId)?.id || null,
+      product_type: product?.product_type || null,
+      primary_category: product?.category || null,
+      fabric: product?.product_type?.toLowerCase().includes("fabric") ? product.product_type : null,
+      colour_family: product?.color_note || null,
+      colour_notes: product?.color_note || null,
+      occasion: null,
+      style_tags: [],
+      work_type: null,
+      embroidery_type: null,
+      print_type: null,
+      weave_type: null,
+      texture_notes: null,
+      drape_notes: null,
+      density_score: null,
+      contrast_score: null,
+      harmony_score: null,
+      extraction_status: "not_started",
+      component_status: "not_started",
+      embedding_status: "not_started",
+      ai_preview_status: "not_generated",
+      catalogue_photo_status: "photo_needed",
+      design_completion_status: "empty",
+      created_at,
+      updated_at: created_at,
+    };
+    setVisualFingerprints((current) => [fingerprint, ...current]);
+    return fingerprint;
+  };
+
+  const fingerprintPatchForAttribute = (attribute: VisualAttributeInput): Partial<T.ProductVisualFingerprint> => {
+    const key = attribute.attribute_key;
+    if (key === "product_type") return { product_type: attribute.attribute_value };
+    if (key === "category") return { primary_category: attribute.attribute_value };
+    if (key === "fabric_type") return { fabric: attribute.attribute_value };
+    if (key === "colour_family") return { colour_family: attribute.attribute_value };
+    if (key === "exact_colour_note") return { colour_notes: attribute.attribute_value };
+    if (key === "occasion") return { occasion: attribute.attribute_value };
+    if (key === "work_type") return { work_type: attribute.attribute_value };
+    if (key === "embroidery_type") return { embroidery_type: attribute.attribute_value };
+    if (key === "print_type") return { print_type: attribute.attribute_value };
+    if (key === "weave_type") return { weave_type: attribute.attribute_value };
+    if (key === "texture") return { texture_notes: attribute.attribute_value };
+    if (key === "drape") return { drape_notes: attribute.attribute_value };
+    if (key === "ai_preview_status") return { ai_preview_status: attribute.attribute_value as T.AIPreviewStatus };
+    if (key === "catalogue_photo_status") return { catalogue_photo_status: attribute.attribute_value as T.CataloguePhotoStatus };
+    if (key === "style_tags") return { style_tags: attribute.attribute_value.split(",").map((item) => item.trim()).filter(Boolean) };
+    return {};
+  };
+
+  const upsertVisualAttribute = (input: VisualAttributeInput) => {
+    const value = input.attribute_value.trim();
+    if (!input.product_passport_id || !input.attribute_group || !input.attribute_key || !value) return null;
+    const created_at = new Date().toISOString();
+    const fingerprint = ensureVisualFingerprint(input.product_passport_id, input.product_version_id || null);
+    const existing = visualAttributes.find((item) =>
+      item.product_passport_id === input.product_passport_id &&
+      item.product_version_id === (input.product_version_id || null) &&
+      item.attribute_group === input.attribute_group &&
+      item.attribute_key === input.attribute_key,
+    );
+    const approved = input.approved ?? ["owner", "admin"].includes(activeUser.role);
+    const row: T.ProductVisualAttribute = {
+      id: existing?.id || id("vattr"),
+      product_passport_id: input.product_passport_id,
+      product_version_id: input.product_version_id || null,
+      visual_fingerprint_id: fingerprint.id,
+      attribute_group: input.attribute_group,
+      attribute_key: input.attribute_key,
+      attribute_value: value,
+      source: input.source || "manual",
+      confidence: input.confidence ?? (input.source === "manual" || !input.source ? 1 : null),
+      approved,
+      approved_by: approved ? activeUser.id : null,
+      evidence_media_ids: input.evidence_media_ids || existing?.evidence_media_ids || null,
+      notes: input.notes || existing?.notes || null,
+      created_at: existing?.created_at || created_at,
+      updated_at: created_at,
+    };
+    setVisualAttributes((current) => existing ? current.map((item) => item.id === existing.id ? row : item) : [row, ...current]);
+    const fingerprintPatch = fingerprintPatchForAttribute({ ...input, attribute_value: value });
+    setVisualFingerprints((current) => current.map((item) => item.id === fingerprint.id ? { ...item, ...fingerprintPatch, extraction_status: item.extraction_status === "not_started" ? "draft" : item.extraction_status, design_completion_status: item.design_completion_status === "empty" ? "draft" : item.design_completion_status, updated_at: created_at } : item));
+    logEvent({ entity_type: "product", entity_id: input.product_passport_id, event_type: "design_dna_attribute_saved", actor_user_id: activeUser.id, source: "design_dna", raw_payload: row as unknown as Record<string, unknown>, normalized_payload: { attribute_group: row.attribute_group, attribute_key: row.attribute_key, source: row.source, approved: row.approved }, notes: `${row.attribute_key.replaceAll("_", " ")} saved in Visual Fingerprint` });
+    return row;
+  };
+
+  const approveVisualAttribute = (attributeId: string) => {
+    const existing = visualAttributes.find((item) => item.id === attributeId);
+    if (!existing) return null;
+    const updated_at = new Date().toISOString();
+    const row = { ...existing, approved: true, approved_by: activeUser.id, updated_at };
+    setVisualAttributes((current) => current.map((item) => item.id === attributeId ? row : item));
+    logEvent({ entity_type: "product", entity_id: row.product_passport_id, event_type: "design_dna_attribute_approved", actor_user_id: activeUser.id, source: "design_dna", raw_payload: row as unknown as Record<string, unknown>, normalized_payload: { attribute_key: row.attribute_key }, notes: `${row.attribute_key.replaceAll("_", " ")} approved` });
+    return row;
+  };
+
+  const addVisualComponent = (input: VisualComponentInput) => {
+    if (!input.product_passport_id || !input.component_type || !input.component_name.trim()) return null;
+    const created_at = new Date().toISOString();
+    const fingerprint = ensureVisualFingerprint(input.product_passport_id, input.product_version_id || null);
+    const row: T.ProductVisualComponent = {
+      id: id("vcomp"),
+      product_passport_id: input.product_passport_id,
+      product_version_id: input.product_version_id || null,
+      visual_fingerprint_id: fingerprint.id,
+      component_type: input.component_type,
+      component_name: input.component_name.trim(),
+      description: input.description || null,
+      colour_family: input.colour_family || null,
+      fabric: input.fabric || null,
+      work_type: input.work_type || null,
+      embroidery_type: input.embroidery_type || null,
+      pattern_type: input.pattern_type || null,
+      motif_type: input.motif_type || null,
+      placement_notes: input.placement_notes || null,
+      density_score: input.density_score ?? null,
+      media_id: input.media_id || null,
+      source: input.source || "manual",
+      confidence: input.confidence ?? (input.source === "manual" || !input.source ? 1 : null),
+      approved: ["owner", "admin"].includes(activeUser.role),
+      approved_by: ["owner", "admin"].includes(activeUser.role) ? activeUser.id : null,
+      evidence_media_ids: input.evidence_media_ids || null,
+      approval_status: ["owner", "admin"].includes(activeUser.role) ? "approved" : "needs_review",
+      notes: input.notes || null,
+      sort_order: visualComponents.filter((component) => component.product_passport_id === input.product_passport_id).length + 1,
+      created_at,
+      updated_at: created_at,
+    };
+    setVisualComponents((current) => [row, ...current]);
+    setVisualFingerprints((current) => current.map((item) => item.id === fingerprint.id ? { ...item, component_status: "in_progress", design_completion_status: item.design_completion_status === "empty" ? "draft" : item.design_completion_status, updated_at: created_at } : item));
+    logEvent({ entity_type: "product", entity_id: input.product_passport_id, event_type: "design_dna_component_created", actor_user_id: activeUser.id, source: "design_dna", raw_payload: row as unknown as Record<string, unknown>, normalized_payload: { component_type: row.component_type, approved: row.approved }, notes: `${row.component_name} component added` });
+    return row;
+  };
+
+  const updateVisualComponent = (componentId: string, updates: Partial<VisualComponentInput> & { approval_status?: T.VisualApprovalStatus; approved?: boolean }) => {
+    const existing = visualComponents.find((item) => item.id === componentId);
+    if (!existing) return null;
+    const updated_at = new Date().toISOString();
+    const row: T.ProductVisualComponent = {
+      ...existing,
+      ...updates,
+      component_name: updates.component_name?.trim() || existing.component_name,
+      approved: updates.approved ?? existing.approved,
+      approved_by: updates.approved ? activeUser.id : existing.approved_by,
+      updated_at,
+    };
+    setVisualComponents((current) => current.map((item) => item.id === componentId ? row : item));
+    logEvent({ entity_type: "product", entity_id: row.product_passport_id, event_type: "design_dna_component_updated", actor_user_id: activeUser.id, source: "design_dna", raw_payload: row as unknown as Record<string, unknown>, normalized_payload: { component_type: row.component_type, approval_status: row.approval_status }, notes: `${row.component_name} component updated` });
+    return row;
+  };
+
+  const approveVisualComponent = (componentId: string) => updateVisualComponent(componentId, { approved: true, approval_status: "approved" });
+
+  const addDesignEvidence = (input: { product_id: string; product_version_id?: string | null; evidence_role: string; typed_media_type: T.ProductMediaType; caption?: string | null; customer_facing?: boolean }) => {
+    const mediaId = addPhotoEvidence({
+      product_id: input.product_id,
+      product_version_id: input.product_version_id || getCurrentProductVersion(input.product_id)?.id || null,
+      purpose: input.typed_media_type === "catalogue_candidate" || input.typed_media_type === "final_catalogue_photo" || input.typed_media_type === "ai_preview" ? "catalog" : "product_photo",
+      typed_media_type: input.typed_media_type,
+      evidence_role: input.evidence_role,
+      approval_status: "needs_review",
+      customer_facing: input.customer_facing || false,
+      catalogue_approved: false,
+      uploaded_by: activeUser.id,
+      caption: input.caption || null,
+      notes: input.caption || input.evidence_role.replaceAll("_", " "),
+    });
+    logEvent({ entity_type: "product", entity_id: input.product_id, event_type: "design_dna_evidence_uploaded", actor_user_id: activeUser.id, source: "design_dna", raw_payload: { media_id: mediaId, ...input }, normalized_payload: { media_id: mediaId, evidence_role: input.evidence_role }, notes: `${input.evidence_role.replaceAll("_", " ")} evidence added` });
+    return mediaId;
+  };
+
+  const updateProductMedia = (mediaId: string, updates: Partial<T.ProductMedia>) => {
+    const existing = media.find((item) => item.id === mediaId);
+    if (!existing) return null;
+    const row = { ...existing, ...updates, updated_at: new Date().toISOString() };
+    setMedia((current) => current.map((item) => item.id === mediaId ? row : item));
+    logEvent({ entity_type: "media", entity_id: mediaId, event_type: "product_media_updated", actor_user_id: activeUser.id, source: "design_dna", raw_payload: row as unknown as Record<string, unknown>, normalized_payload: { product_id: row.product_id || null, approval_status: row.approval_status || null, typed_media_type: row.typed_media_type || null }, notes: "Product media updated" });
+    return row;
+  };
+
+  const approveProductMedia = (mediaId: string, customerFacing = false) => {
+    const row = updateProductMedia(mediaId, { approval_status: "approved", customer_facing: customerFacing, catalogue_approved: customerFacing });
+    if (row?.product_id && customerFacing) {
+      const fingerprint = ensureVisualFingerprint(row.product_id, row.product_version_id || null);
+      setVisualFingerprints((current) => current.map((item) => item.id === fingerprint.id ? { ...item, catalogue_photo_status: "approved", ai_preview_status: row.typed_media_type === "ai_preview" ? "approved" : item.ai_preview_status, updated_at: new Date().toISOString() } : item));
+    }
+    return row;
+  };
+
+  const rejectProductMedia = (mediaId: string) => updateProductMedia(mediaId, { approval_status: "rejected", customer_facing: false, catalogue_approved: false });
+
+  const approveDesignDna = (productId: string) => {
+    const fingerprint = ensureVisualFingerprint(productId, getCurrentProductVersion(productId)?.id || null);
+    const updated_at = new Date().toISOString();
+    const row = { ...fingerprint, extraction_status: "approved" as T.VisualFingerprintStatus, component_status: "approved" as T.VisualComponentStatus, design_completion_status: "approved" as T.DesignCompletionStatus, updated_at };
+    setVisualFingerprints((current) => current.map((item) => item.id === fingerprint.id ? row : item));
+    logEvent({ entity_type: "product", entity_id: productId, event_type: "design_dna_approved", actor_user_id: activeUser.id, source: "design_dna", raw_payload: row as unknown as Record<string, unknown>, normalized_payload: { design_completion_status: row.design_completion_status }, notes: "Visual Fingerprint profile approved" });
+    return row;
+  };
+
+  const rejectVisualSuggestion = (suggestionId: string) => {
+    const suggestion = visualSuggestions.find((item) => item.id === suggestionId);
+    if (!suggestion) return null;
+    const row = { ...suggestion, status: "rejected" as const, updated_at: new Date().toISOString() };
+    setVisualSuggestions((current) => current.map((item) => item.id === suggestionId ? row : item));
+    logEvent({ entity_type: "product", entity_id: row.product_passport_id, event_type: "design_dna_suggestion_rejected", actor_user_id: activeUser.id, source: "design_dna", raw_payload: row as unknown as Record<string, unknown>, normalized_payload: { suggestion_type: row.suggestion_type }, notes: "Visual Fingerprint suggestion rejected" });
+    return row;
+  };
+
+  const acceptVisualSuggestion = (suggestionId: string, edits?: Partial<T.ProductVisualSuggestion>) => {
+    const suggestion = visualSuggestions.find((item) => item.id === suggestionId);
+    if (!suggestion) return null;
+    const merged = { ...suggestion, ...edits };
+    if (merged.suggestion_type === "attribute" && merged.attribute_group && merged.attribute_key && merged.attribute_value) {
+      upsertVisualAttribute({
+        product_passport_id: merged.product_passport_id,
+        product_version_id: merged.product_version_id || null,
+        attribute_group: merged.attribute_group,
+        attribute_key: merged.attribute_key,
+        attribute_value: merged.attribute_value,
+        source: "ai_extracted",
+        confidence: merged.confidence ?? null,
+        approved: false,
+        evidence_media_ids: merged.evidence_media_ids || null,
+        notes: merged.notes || null,
+      });
+    }
+    if (merged.suggestion_type === "component" && merged.component_type && merged.component_name) {
+      addVisualComponent({
+        product_passport_id: merged.product_passport_id,
+        product_version_id: merged.product_version_id || null,
+        component_type: merged.component_type,
+        component_name: merged.component_name,
+        description: merged.description || null,
+        source: "ai_extracted",
+        confidence: merged.confidence ?? null,
+        evidence_media_ids: merged.evidence_media_ids || null,
+        notes: merged.notes || null,
+      });
+    }
+    const row = { ...merged, status: "accepted" as const, updated_at: new Date().toISOString() };
+    setVisualSuggestions((current) => current.map((item) => item.id === suggestionId ? row : item));
+    logEvent({ entity_type: "product", entity_id: row.product_passport_id, event_type: "design_dna_suggestion_accepted", actor_user_id: activeUser.id, source: "design_dna", raw_payload: row as unknown as Record<string, unknown>, normalized_payload: { suggestion_type: row.suggestion_type }, notes: "Visual Fingerprint suggestion accepted for review" });
+    return row;
   };
 
   const createExternalParty = (input: CreateExternalPartyInput) => {
@@ -1345,6 +1724,245 @@ function useBuildStore() {
     return item;
   };
 
+  const createMappedPurchaseInvoice = (input: CreateMappedInvoiceInput) => {
+    const created_at = new Date().toISOString();
+    const cleanLines = input.lines.filter((line) => line.description.trim() || line.allocations?.length);
+    if (!cleanLines.length) return null;
+    let supplier = input.supplier_id ? parties.find((party) => party.id === input.supplier_id) || null : null;
+    const supplierName = input.supplier_name?.trim();
+    if (!supplier && supplierName) supplier = parties.find((party) => party.party_type === "supplier" && party.name.toLowerCase() === supplierName.toLowerCase()) || null;
+    const createdSupplier: T.ExternalParty | null = !supplier && supplierName ? {
+      id: id("party"),
+      name: supplierName,
+      party_type: "supplier",
+      phone: null,
+      gstin: input.gstin_supplier || null,
+      location: null,
+      notes: "Created from supplier invoice mapping.",
+      created_at,
+    } : null;
+    const supplierId = supplier?.id || createdSupplier?.id || parties.find((party) => party.party_type === "supplier")?.id || parties[0]?.id || "supplier-pending";
+    const purchaseId = id("pur");
+    const mediaId = createWorkflowMedia(input.media, "invoice", "purchase_entry", purchaseId, null);
+    const newProducts: T.Product[] = [];
+    const newVersions: T.ProductVersion[] = [];
+    const newUnits: T.InventoryUnit[] = [];
+    const newMovements: T.InventoryMovement[] = [];
+    const newAllocations: T.PurchaseLineItemAllocation[] = [];
+    const newDocuments: T.SupplierDocument[] = [];
+
+    const purchaseLinesFromInvoice: T.PurchaseLineItem[] = cleanLines.map((line) => {
+      const quantity = Number.isFinite(line.quantity) && line.quantity > 0 ? line.quantity : 1;
+      const rate = Number.isFinite(Number(line.rate || 0)) ? Number(line.rate || 0) : 0;
+      const gstRate = Number.isFinite(Number(line.gst_rate || 0)) ? Number(line.gst_rate || 0) : 0;
+      const taxable = Math.round(quantity * rate * 100) / 100;
+      const lineTotal = Number.isFinite(Number(line.total || 0)) && Number(line.total || 0) > 0
+        ? Number(line.total)
+        : Math.round((taxable + taxable * gstRate / 100) * 100) / 100;
+      const purchaseLineId = id("pl");
+      const allocations = line.allocations || [];
+      const mappedAllocations = allocations.map((allocation) => {
+        let product = allocation.product_id ? products.find((item) => item.id === allocation.product_id) || newProducts.find((item) => item.id === allocation.product_id) || null : null;
+        let version = allocation.product_version_id ? productVersions.find((item) => item.id === allocation.product_version_id) || newVersions.find((item) => item.id === allocation.product_version_id) || null : null;
+        const allocationQuantity = Number.isFinite(allocation.quantity) && allocation.quantity > 0 ? allocation.quantity : quantity;
+        const allocationUnit = allocation.unit || line.unit || "pcs";
+        const locationId = allocation.location_id || version?.location || product?.current_location_id || defaultStockLocation.id;
+        const shouldCreate = allocation.create_new || !product;
+
+        if (shouldCreate) {
+          const category = allocation.category?.trim() || line.description.split(/\s+/)[0]?.toLowerCase() || "fabric";
+          const productId = createProductId([...products, ...newProducts], defaultEntity.id, category, category);
+          const codes = productCodesFromId(productId);
+          const itemType = allocation.item_type || (category.toLowerCase().includes("fabric") ? "fabric_raw_material" : "finished_good");
+          const stage = stageForInwardItem(itemType, category);
+          product = {
+            id: productId,
+            title: allocation.name?.trim() || line.description.trim() || "Invoice item",
+            product_type: itemType === "fabric_raw_material" ? "fabric" : category,
+            category,
+            status: "in_stock",
+            origin_entity_id: defaultEntity.id,
+            current_entity_id: defaultEntity.id,
+            current_location_id: locationId,
+            parent_product_id: null,
+            advayam_design_id: null,
+            palki_sku: codes.palkiSku,
+            barcode: codes.barcode,
+            supplier_id: supplierId,
+            created_at,
+            updated_at: created_at,
+            color_note: "Invoice mapped",
+            price_band: rate ? `₹${Math.round(rate).toLocaleString("en-IN")}` : "Price pending",
+          };
+          version = {
+            id: id("ver"),
+            product_passport_id: product.id,
+            version_number: 1,
+            stage,
+            name: product.title,
+            photo_url: null,
+            location: locationId,
+            quantity: allocationQuantity,
+            unit: allocationUnit,
+            original_quantity: allocationQuantity,
+            available_quantity: allocationQuantity,
+            issued_quantity: 0,
+            consumed_quantity: 0,
+            created_at,
+            created_by: activeUser.id,
+            source_version_id: null,
+            linked_job_issue_id: null,
+            linked_job_receive_id: null,
+            notes: "Created from mapped supplier invoice line.",
+          };
+          newProducts.push(product);
+          newVersions.push(version);
+          newUnits.push({
+            id: id("unit"),
+            product_id: product.id,
+            company_entity_id: defaultEntity.id,
+            location_id: locationId,
+            sku: codes.palkiSku || codes.internalCode,
+            barcode: codes.barcode,
+            quantity: allocationQuantity,
+            status: "in_stock",
+            cost_price: rate,
+            selling_price: rate ? Math.round(rate * 1.6) : null,
+            received_date: input.invoice_date || created_at.slice(0, 10),
+            created_at,
+          });
+          newMovements.push({
+            id: id("mov"),
+            product_id: product.id,
+            from_entity_id: null,
+            to_entity_id: defaultEntity.id,
+            from_location_id: null,
+            to_location_id: locationId,
+            movement_type: "inward",
+            quantity: allocationQuantity,
+            reason: `Mapped supplier invoice ${input.invoice_number || purchaseId}`,
+            authorized_by: activeUser.id,
+            related_document_id: purchaseId,
+            created_at,
+          });
+        }
+
+        if (!product) return null;
+        version = version || getCurrentProductVersion(product.id);
+        if (!version) return null;
+        const allocatedAmount = lineTotal && quantity ? Math.round((lineTotal * allocationQuantity / quantity) * 100) / 100 : null;
+        const row: T.PurchaseLineItemAllocation = {
+          id: id("pla"),
+          purchase_line_item_id: purchaseLineId,
+          product_passport_id: product.id,
+          product_version_id: version.id,
+          allocated_quantity: allocationQuantity,
+          allocated_unit: allocationUnit,
+          allocated_amount: allocatedAmount,
+          allocation_type: shouldCreate ? "created_new" : allocations.length > 1 ? "split" : "linked_existing",
+          created_at,
+        };
+        newAllocations.push(row);
+        newDocuments.push({
+          id: id("sdoc"),
+          document_type: "purchase_invoice",
+          purchase_entry_id: purchaseId,
+          purchase_line_item_id: purchaseLineId,
+          product_passport_id: product.id,
+          product_version_id: version.id,
+          media_id: mediaId,
+          status: "needs_review",
+          created_at,
+        });
+        return { product, version, allocation: row };
+      }).filter(Boolean) as Array<{ product: T.Product; version: T.ProductVersion; allocation: T.PurchaseLineItemAllocation }>;
+
+      const direct = mappedAllocations.length === 1 ? mappedAllocations[0] : null;
+      const mappedQuantity = mappedAllocations.reduce((sum, row) => sum + row.allocation.allocated_quantity, 0);
+      const mappingStatus: T.PurchaseLineMappingStatus = line.mapping_status === "ignored" || line.mapping_status === "needs_review"
+        ? line.mapping_status
+        : mappedAllocations.length > 1 ? "split" : mappedAllocations.length === 1 ? "mapped" : "needs_review";
+      if (mappedQuantity > quantity) throw new Error(`Allocated quantity exceeds invoice line quantity for ${line.description}.`);
+      return {
+        id: purchaseLineId,
+        purchase_entry_id: purchaseId,
+        product_id: direct?.product.id || null,
+        product_version_id: direct?.version.id || null,
+        raw_description: line.description.trim() || "Invoice line",
+        normalized_description: direct?.product.title || line.description.trim() || null,
+        supplier_code: null,
+        internal_code: direct?.product.id || null,
+        quantity,
+        unit: line.unit || "pcs",
+        rate,
+        hsn_code: line.hsn_code || null,
+        gst_rate: gstRate,
+        line_total: lineTotal,
+        is_new_product: Boolean(direct && newProducts.some((product) => product.id === direct.product.id)),
+        linked_previous_product_id: direct?.product.id || null,
+        location_id: direct?.version.location || defaultStockLocation.id,
+        mapping_status: mappingStatus,
+      };
+    });
+
+    const subtotal = Math.round(purchaseLinesFromInvoice.reduce((sum, line) => sum + line.quantity * line.rate, 0) * 100) / 100;
+    const tax_total = Number.isFinite(Number(input.tax_amount || 0)) && Number(input.tax_amount || 0) > 0
+      ? Number(input.tax_amount)
+      : Math.round(purchaseLinesFromInvoice.reduce((sum, line) => sum + (line.quantity * line.rate * Number(line.gst_rate || 0) / 100), 0) * 100) / 100;
+    const total = Number.isFinite(Number(input.total_amount || 0)) && Number(input.total_amount || 0) > 0 ? Number(input.total_amount) : Math.round((subtotal + tax_total) * 100) / 100;
+    const hasNeedsReview = purchaseLinesFromInvoice.some((line) => !["mapped", "split", "ignored"].includes(line.mapping_status || "needs_review"));
+    const purchase: T.PurchaseEntry = {
+      id: purchaseId,
+      company_entity_id: defaultEntity.id,
+      supplier_id: supplierId,
+      invoice_number: input.invoice_number?.trim() || `INV-${Date.now()}`,
+      invoice_date: input.invoice_date || created_at.slice(0, 10),
+      gstin_supplier: input.gstin_supplier || supplier?.gstin || createdSupplier?.gstin || null,
+      gstin_buyer: defaultEntity.gstin,
+      hsn_summary: purchaseLinesFromInvoice.reduce<Record<string, number>>((summary, line) => {
+        summary[line.hsn_code || "needs_review"] = Number(line.gst_rate || 0);
+        return summary;
+      }, {}),
+      subtotal,
+      tax_total,
+      total,
+      status: hasNeedsReview ? "pending_review" : "confirmed",
+      source_media_id: mediaId,
+      raw_ocr_payload: input.ocr_payload || { source: "invoice_mapping", review_required: true },
+      created_by: activeUser.id,
+      created_at,
+    };
+    const accountingRow: T.AccountingTransaction = {
+      id: id("acct"),
+      company_entity_id: purchase.company_entity_id,
+      transaction_type: "purchase",
+      related_entity_type: "purchase_entry",
+      related_entity_id: purchase.id,
+      transaction_date: purchase.invoice_date || created_at.slice(0, 10),
+      debit_account: "Stock",
+      credit_account: supplier?.name || createdSupplier?.name || "Supplier",
+      amount: total,
+      gst_fields: { gstin_supplier: purchase.gstin_supplier, gstin_buyer: purchase.gstin_buyer, hsn_summary: purchase.hsn_summary, taxable_value: subtotal, tax_total, total },
+      export_status: "not_exported",
+      created_at,
+    };
+    if (createdSupplier) setParties((current) => [createdSupplier, ...current]);
+    setProducts((current) => [...newProducts, ...current.map((product) => newAllocations.some((allocation) => allocation.product_passport_id === product.id) ? { ...product, supplier_id: product.supplier_id || supplierId, updated_at: created_at } : product)]);
+    setProductVersions((current) => [...newVersions, ...current]);
+    setInventoryUnits((current) => [...newUnits, ...current]);
+    setMovements((current) => [...newMovements, ...current]);
+    setPurchases((current) => [purchase, ...current]);
+    setPurchaseLines((current) => [...purchaseLinesFromInvoice, ...current]);
+    setPurchaseLineAllocations((current) => [...newAllocations, ...current]);
+    setSupplierDocuments((current) => [...newDocuments, ...current]);
+    setAccounting((current) => [accountingRow, ...current]);
+    logEvent({ entity_type: "purchase_entry", entity_id: purchase.id, event_type: "purchase_entry_created", actor_user_id: activeUser.id, source: "invoice_reader_mapping", raw_payload: { purchase, lines: purchaseLinesFromInvoice, allocations: newAllocations, supplier_documents: newDocuments }, normalized_payload: { line_count: purchaseLinesFromInvoice.length, allocation_count: newAllocations.length, new_products: newProducts.length, status: purchase.status }, notes: "Supplier invoice saved from invoice reader and line mapping" });
+    newAllocations.forEach((allocation) => logEvent({ entity_type: "product_version", entity_id: allocation.product_version_id, event_type: "purchase_invoice_linked_to_product_version", actor_user_id: activeUser.id, source: "invoice_reader_mapping", raw_payload: allocation as unknown as Record<string, unknown>, normalized_payload: { purchase_id: purchase.id, purchase_line_item_id: allocation.purchase_line_item_id, product_id: allocation.product_passport_id, product_version_id: allocation.product_version_id, quantity: allocation.allocated_quantity }, notes: "Invoice line allocation linked to Product Passport version" }));
+    newMovements.forEach((movement) => logEvent({ entity_type: "inventory_movement", entity_id: movement.id, event_type: "stock_inward_created", actor_user_id: activeUser.id, source: "invoice_reader_mapping", raw_payload: movement as unknown as Record<string, unknown>, normalized_payload: { product_id: movement.product_id, quantity: movement.quantity }, notes: "Stock inward created from mapped invoice line" }));
+    if (mediaId) logEvent({ entity_type: "media", entity_id: mediaId, event_type: "supplier_document_uploaded", actor_user_id: activeUser.id, source: "invoice_reader_mapping", raw_payload: { media_id: mediaId, purchase_id: purchase.id }, normalized_payload: { document_type: "purchase_invoice", purchase_id: purchase.id }, notes: "Supplier invoice document uploaded" });
+    return { purchaseId: purchase.id, lineCount: purchaseLinesFromInvoice.length, allocationCount: newAllocations.length, createdProductIds: newProducts.map((product) => product.id), mediaId };
+  };
+
   const getSupplierDocumentsForVersion = (productVersionId?: string | null) => {
     const version = productVersionId ? productVersions.find((item) => item.id === productVersionId) || null : null;
     const productId = version?.product_passport_id || null;
@@ -1354,7 +1972,14 @@ function useBuildStore() {
       if ((purchase.invoice_number || "").startsWith("INW-")) return false;
       return true;
     };
+    const allocatedLineIds = new Set(purchaseLineAllocations
+      .filter((allocation) => {
+        if (productVersionId && allocation.product_version_id === productVersionId) return true;
+        return Boolean(productId && allocation.product_passport_id === productId);
+      })
+      .map((allocation) => allocation.purchase_line_item_id));
     const invoiceLines = purchaseLines.filter((line) => {
+      if (allocatedLineIds.has(line.id)) return true;
       if (productVersionId && line.product_version_id === productVersionId) return true;
       return Boolean(productId && line.product_id === productId);
     }).filter((line) => visibleInvoicePurchase(purchases.find((purchase) => purchase.id === line.purchase_entry_id)));
@@ -1377,7 +2002,13 @@ function useBuildStore() {
         returnRow: ret,
         media: media.filter((item) => item.entity_type === "purchase_return" && item.entity_id === ret.id),
       }));
-    return { version, invoices, returns };
+    const documents = supplierDocuments.filter((document) => {
+      if (productVersionId && document.product_version_id === productVersionId) return true;
+      if (productId && document.product_passport_id === productId) return true;
+      if (document.purchase_line_item_id && invoiceLineIds.has(document.purchase_line_item_id)) return true;
+      return Boolean(document.purchase_entry_id && invoiceIds.has(document.purchase_entry_id));
+    });
+    return { version, invoices, returns, documents };
   };
 
   const addPurchaseInvoiceToVersion = (productVersionId: string, input: ProductVersionInvoiceInput) => {
@@ -1630,6 +2261,43 @@ function useBuildStore() {
       related_document_id: job.id,
       created_at,
     }));
+    const slipLines: T.JobIssueLine[] = resolvedLines.map(({ line, product }, index) => {
+      const codes = productCodesFromId(product.id);
+      const productVersion = line.source_version_id
+        ? productVersions.find((version) => version.id === line.source_version_id) || getCurrentProductVersion(product.id)
+        : product.id === firstProduct.id ? sourceVersion : getCurrentProductVersion(product.id);
+      return {
+        id: id("jil"),
+        product_id: product.id,
+        item_code: product.id || product.barcode || codes.barcode,
+        description: product.title,
+        quantity: Number.isFinite(line.quantity) && line.quantity > 0 ? line.quantity : 1,
+        unit: line.unit || "pcs",
+        rate: Number.isFinite(line.rate) ? line.rate : inventoryUnits.find((unit) => unit.product_id === product.id)?.cost_price || 0,
+        from_location_id: product.current_location_id || null,
+        movement_id: movementsForLines[index]?.id,
+        source_version_id: productVersion?.id || null,
+        expected_next_stage: line.expected_next_stage || expectedNextStage,
+      };
+    });
+    const lineItems: T.JobIssueLineItem[] = slipLines.map((line) => {
+      const source = productVersions.find((version) => version.id === line.source_version_id) || getCurrentProductVersion(line.product_id);
+      return {
+        id: id("jili"),
+        job_issue_id: job.id,
+        product_passport_id: line.product_id,
+        source_product_version_id: source?.id || line.source_version_id || "",
+        item_name: line.description,
+        source_stage: source?.stage || "raw_fabric",
+        quantity_issued: line.quantity,
+        unit: line.unit,
+        expected_next_stage: line.expected_next_stage || expectedNextStage,
+        line_notes: resolvedLines.find((item) => item.product.id === line.product_id)?.line.line_notes || null,
+        status: "issued",
+        created_at,
+        updated_at: created_at,
+      };
+    });
     const slip: T.JobIssueSlip = {
       id: id("jis"),
       job_id: job.id,
@@ -1646,23 +2314,8 @@ function useBuildStore() {
       created_at,
       design_intent: input.design_intent || input.instructions,
       design_media_ids: [],
-      lines: resolvedLines.map(({ line, product }, index) => {
-        const codes = productCodesFromId(product.id);
-        const productVersion = product.id === firstProduct.id ? sourceVersion : getCurrentProductVersion(product.id);
-        return {
-          id: id("jil"),
-          product_id: product.id,
-          item_code: product.id || product.barcode || codes.barcode,
-          description: product.title,
-          quantity: Number.isFinite(line.quantity) && line.quantity > 0 ? line.quantity : 1,
-          unit: line.unit || "pcs",
-          rate: Number.isFinite(line.rate) ? line.rate : inventoryUnits.find((unit) => unit.product_id === product.id)?.cost_price || 0,
-          from_location_id: product.current_location_id || null,
-          movement_id: movementsForLines[index]?.id,
-          source_version_id: productVersion?.id || null,
-          expected_next_stage: expectedNextStage,
-        };
-      }),
+      lines: slipLines,
+      line_items: lineItems,
       source_version_id: sourceVersion?.id || null,
       expected_next_stage: expectedNextStage,
       work_type: input.work_type || input.stage,
@@ -1687,6 +2340,7 @@ function useBuildStore() {
     const printItem = queuePrint({ document_type: "job_issue_slip", document_id: slip.id, printable_url: `/print/job-issue/${slip.id}`, copies: 1, notes: "Job issue slip ready to print" });
     setJobs((current) => [job, ...current]);
     setJobIssueSlips((current) => [slip, ...current]);
+    setJobIssueLineItems((current) => [...lineItems, ...current]);
     setMovements((current) => [...movementsForLines, ...current]);
     setProductVersions((current) => current.map((version) => {
       const line = slip.lines?.find((item) => item.source_version_id === version.id);
@@ -1698,6 +2352,8 @@ function useBuildStore() {
     setInventoryUnits((current) => current.map((unit) => resolvedLines.some((item) => item.product.id === unit.product_id) ? { ...unit, status: "in_production", location_id: movementsForLines.find((movement) => movement.product_id === unit.product_id)?.to_location_id || unit.location_id } : unit));
     if (message) setBoardMessages((current) => [message, ...current]);
     logEvent({ entity_type: "job_issue_slip", entity_id: slip.id, event_type: "job_issue_created", actor_user_id: activeUser.id, source: "production_job_issue", raw_payload: { job, slip, movements: movementsForLines, media_ids: mediaIds, notification: message }, normalized_payload: { job_id: job.id, line_count: resolvedLines.length, source_version_id: slip.source_version_id, expected_next_stage: slip.expected_next_stage, notification_created: Boolean(message) }, notes: "Job issue created from stored item/version with inventory movement" });
+    lineItems.forEach((lineItem) => logEvent({ entity_type: "job_issue_line_item", entity_id: lineItem.id, event_type: "job_issue_line_created", actor_user_id: activeUser.id, source: "production_job_issue", raw_payload: lineItem as unknown as Record<string, unknown>, normalized_payload: { job_issue_id: job.id, product_id: lineItem.product_passport_id, source_product_version_id: lineItem.source_product_version_id, quantity: lineItem.quantity_issued, unit: lineItem.unit }, notes: "Job issue line created for exact product version" }));
+    movementsForLines.forEach((movement) => logEvent({ entity_type: "inventory_movement", entity_id: movement.id, event_type: "stock_issued_to_work", actor_user_id: activeUser.id, source: "production_job_issue", raw_payload: movement as unknown as Record<string, unknown>, normalized_payload: { product_id: movement.product_id, quantity: movement.quantity, movement_type: movement.movement_type }, notes: "Stock issued to work from multi-line slip" }));
     if (sourceVersion) logEvent({ entity_type: "product_version", entity_id: sourceVersion.id, event_type: "fabric_quantity_issued", actor_user_id: activeUser.id, source: "production_job_issue", raw_payload: { source_version: sourceVersion, slip }, normalized_payload: { product_id: firstProduct.id, quantity: slip.quantity, available_quantity: Math.max(0, (sourceVersion.available_quantity ?? sourceVersion.quantity) - slip.quantity) }, notes: "Stored item quantity issued to work" });
     return { slipId: slip.id, jobId: job.id, slipNumber: slip.slip_number, printQueueId: printItem.id, notificationBoardId: board?.id || null };
   };
@@ -1834,10 +2490,124 @@ function useBuildStore() {
     };
     record.output_version_id = returnedVersion.id;
     record.output_product_id = passportProductId;
+    const issueLineItemsForSlip: T.JobIssueLineItem[] = slip.line_items?.length
+      ? slip.line_items
+      : jobIssueLineItems.filter((line) => line.job_issue_id === job.id).length
+        ? jobIssueLineItems.filter((line) => line.job_issue_id === job.id)
+        : (slip.lines || []).map((line) => ({
+          id: id("jili"),
+          job_issue_id: job.id,
+          product_passport_id: line.product_id,
+          source_product_version_id: line.source_version_id || getCurrentProductVersion(line.product_id)?.id || "",
+          item_name: line.description,
+          source_stage: productVersions.find((version) => version.id === line.source_version_id)?.stage || "raw_fabric",
+          quantity_issued: line.quantity,
+          unit: line.unit,
+          expected_next_stage: line.expected_next_stage || outputStage,
+          line_notes: null,
+          status: "issued" as const,
+          created_at: slip.created_at,
+          updated_at: slip.created_at,
+        }));
+    const lineInputs = input.line_receives?.length
+      ? input.line_receives
+      : issueLineItemsForSlip.map((line) => ({
+        job_issue_line_item_id: line.id,
+        product_passport_id: line.product_passport_id,
+        source_product_version_id: line.source_product_version_id,
+        quantity_received: line.quantity_issued,
+        quantity_rejected: 0,
+        unit: line.unit,
+        qc_status: input.quality_status || "needs_review",
+        quoted_rate: input.karigar_quoted_rate,
+        agreed_rate: input.owner_agreed_rate,
+        returned_stage: line.expected_next_stage || outputStage,
+        notes: line.line_notes || input.notes || null,
+      }));
+    const additionalLineVersions: T.ProductVersion[] = lineInputs.slice(1).map((line) => {
+      const source = productVersions.find((version) => version.id === line.source_product_version_id) || getCurrentProductVersion(line.product_passport_id);
+      const productForLine = products.find((item) => item.id === line.product_passport_id);
+      return {
+        id: id("ver"),
+        product_passport_id: line.product_passport_id,
+        version_number: getProductVersions(line.product_passport_id).length + 1,
+        stage: line.returned_stage,
+        name: productForLine?.title || "Returned work",
+        photo_url: input.returned_product_media?.media_url || null,
+        location: input.received_location_id,
+        quantity: line.quantity_received,
+        unit: line.unit,
+        original_quantity: source?.original_quantity ?? source?.quantity ?? line.quantity_received,
+        available_quantity: line.quantity_received,
+        issued_quantity: 0,
+        consumed_quantity: source ? Math.max(0, (source.consumed_quantity || 0) + line.quantity_received) : 0,
+        created_at,
+        created_by: activeUser.id,
+        source_version_id: source?.id || line.source_product_version_id || null,
+        linked_job_issue_id: slip.id,
+        linked_job_receive_id: record.id,
+        notes: line.notes || `Returned from ${job.stage} as ${line.returned_stage.replaceAll("_", " ")}.`,
+      };
+    });
+    const allReturnedVersions = [returnedVersion, ...additionalLineVersions];
+    const receiveHeader: T.JobReceive = {
+      id: id("jrecv"),
+      job_issue_id: job.id,
+      received_by_person_id: personForUser(activeUser.id)?.id || null,
+      received_date: record.received_date,
+      status: lineInputs.length >= issueLineItemsForSlip.length ? "received" : "partially_received",
+      created_at,
+    };
+    const receiveLines: T.JobReceiveLine[] = lineInputs.map((line, index) => {
+      const returned = allReturnedVersions[index] || returnedVersion;
+      return {
+        id: id("jrl"),
+        job_receive_id: receiveHeader.id,
+        job_issue_line_item_id: line.job_issue_line_item_id || issueLineItemsForSlip[index]?.id || "",
+        product_passport_id: line.product_passport_id,
+        source_product_version_id: line.source_product_version_id || returned.source_version_id || "",
+        returned_product_version_id: returned.id,
+        quantity_received: line.quantity_received,
+        quantity_rejected: line.quantity_rejected,
+        unit: line.unit,
+        qc_status: line.qc_status,
+        quoted_rate: line.quoted_rate,
+        agreed_rate: line.agreed_rate ?? null,
+        notes: line.notes || null,
+        returned_photo_url: input.returned_product_media?.media_url || null,
+        created_at,
+      };
+    });
+    const productionOutputRows: T.ProductionOutput[] = receiveLines.map((line) => {
+      const returned = allReturnedVersions.find((version) => version.id === line.returned_product_version_id);
+      return {
+        id: id("pout"),
+        job_receive_id: receiveHeader.id,
+        output_product_passport_id: line.product_passport_id,
+        output_product_version_id: line.returned_product_version_id,
+        output_name: returned?.name || products.find((product) => product.id === line.product_passport_id)?.title || "Returned output",
+        output_stage: returned?.stage || outputStage,
+        quantity: line.quantity_received,
+        unit: line.unit,
+      };
+    });
+    const productionInputRows: T.ProductionOutputInput[] = receiveLines.map((line, index) => ({
+      id: id("poin"),
+      production_output_id: productionOutputRows[index]?.id || "",
+      source_product_passport_id: line.product_passport_id,
+      source_product_version_id: line.source_product_version_id,
+      quantity_consumed: line.quantity_received,
+      unit: line.unit,
+    }));
     accountingRow.related_entity_id = record.id;
     setMedia((current) => current.map((item) => [slipMediaId, productMediaId].includes(item.id) ? { ...item, entity_id: record.id } : item));
     const unit: T.InventoryUnit = { id: id("unit"), product_id: passportProductId, company_entity_id: defaultEntity.id, location_id: input.received_location_id, sku: parentProduct?.palki_sku || outputCodes.palkiSku || outputCodes.barcode, barcode: parentProduct?.barcode || outputCodes.barcode, quantity: record.quantity_received, status: "in_production", cost_price: input.owner_agreed_rate, selling_price: null, received_date: record.received_date, created_at };
     const movement: T.InventoryMovement = { id: id("mov"), product_id: passportProductId, from_entity_id: defaultEntity.id, to_entity_id: defaultEntity.id, from_location_id: locations.find((location) => location.location_type === "transit")?.id || null, to_location_id: input.received_location_id, movement_type: "job_receive", quantity: record.quantity_received, reason: `Received WIP output against ${slip.slip_number}`, authorized_by: activeUser.id, related_document_id: record.id, created_at };
+    const additionalUnits: T.InventoryUnit[] = receiveLines.slice(1).map((line) => {
+      const product = products.find((item) => item.id === line.product_passport_id);
+      return { id: id("unit"), product_id: line.product_passport_id, company_entity_id: defaultEntity.id, location_id: input.received_location_id, sku: product?.palki_sku || product?.barcode || line.product_passport_id, barcode: product?.barcode || null, quantity: line.quantity_received, status: "in_production", cost_price: line.agreed_rate ?? line.quoted_rate, selling_price: null, received_date: record.received_date, created_at };
+    });
+    const additionalMovements: T.InventoryMovement[] = receiveLines.slice(1).map((line) => ({ id: id("mov"), product_id: line.product_passport_id, from_entity_id: defaultEntity.id, to_entity_id: defaultEntity.id, from_location_id: locations.find((location) => location.location_type === "transit")?.id || null, to_location_id: input.received_location_id, movement_type: "job_receive", quantity: line.quantity_received, reason: `Received line against ${slip.slip_number}`, authorized_by: activeUser.id, related_document_id: record.id, created_at }));
     const board = findBoardForParty(job.assigned_party_id);
     const message: T.BoardMessage | null = board ? {
       id: id("msg"),
@@ -1853,21 +2623,38 @@ function useBuildStore() {
     record.board_message_id = message?.id || null;
     const printItem = queuePrint({ document_type: "job_receive_record", document_id: record.id, printable_url: `/print/job-receive/${record.id}`, copies: 1, notes: "Job receive record ready to print" });
     queuePrint({ document_type: "barcode_label", document_id: passportProductId, printable_url: `/print/barcode-labels/${passportProductId}`, copies: record.quantity_received, notes: "WIP barcode label ready to print" });
+    const receivedProductIds = new Set(receiveLines.map((line) => line.product_passport_id));
     setProducts((current) => parentProduct
-      ? current.map((item) => item.id === parentProduct.id ? { ...item, status: "wip_received", current_entity_id: defaultEntity.id, current_location_id: input.received_location_id, updated_at: created_at } : item)
+      ? current.map((item) => receivedProductIds.has(item.id) ? { ...item, status: "wip_received", current_entity_id: defaultEntity.id, current_location_id: input.received_location_id, updated_at: created_at } : item)
       : [outputProduct, ...current]);
     setProductVersions((current) => [
-      returnedVersion,
+      ...allReturnedVersions,
       ...current.map((version) => version.id === sourceVersion?.id ? { ...version, consumed_quantity: returnedVersion.consumed_quantity, available_quantity: Math.max(0, (version.available_quantity ?? version.quantity) - record.quantity_received) } : version),
     ]);
-    setInventoryUnits((current) => [unit, ...current]);
-    setMovements((current) => [movement, ...current]);
+    setInventoryUnits((current) => [unit, ...additionalUnits, ...current]);
+    setMovements((current) => [movement, ...additionalMovements, ...current]);
     setAccounting((current) => [accountingRow, ...current]);
     setJobReceiveRecords((current) => [record, ...current]);
-    setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: "returned", quoted_rate: input.karigar_quoted_rate, agreed_rate: input.owner_agreed_rate, quality_status: record.quality_status, completed_at: created_at } : item));
+    setJobReceives((current) => [receiveHeader, ...current]);
+    setJobReceiveLines((current) => [...receiveLines, ...current]);
+    setProductionOutputs((current) => [...productionOutputRows, ...current]);
+    setProductionOutputInputs((current) => [...productionInputRows, ...current]);
+    setJobIssueLineItems((current) => current.map((line) => {
+      const receivedLine = receiveLines.find((item) => item.job_issue_line_item_id === line.id);
+      if (!receivedLine) return line;
+      const fullyReceived = receivedLine.quantity_received + receivedLine.quantity_rejected >= line.quantity_issued;
+      return { ...line, status: fullyReceived ? "received" : "partially_received", updated_at: created_at };
+    }));
+    setJobIssueSlips((current) => current.map((item) => item.id === slip.id ? { ...item, line_items: (item.line_items || issueLineItemsForSlip).map((line) => {
+      const receivedLine = receiveLines.find((row) => row.job_issue_line_item_id === line.id);
+      return receivedLine ? { ...line, status: receivedLine.quantity_received + receivedLine.quantity_rejected >= line.quantity_issued ? "received" : "partially_received", updated_at: created_at } : line;
+    }) } : item));
+    setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: receiveHeader.status === "received" ? "returned" : "in_progress", quoted_rate: input.karigar_quoted_rate, agreed_rate: input.owner_agreed_rate, quality_status: record.quality_status, completed_at: receiveHeader.status === "received" ? created_at : null } : item));
     if (message) setBoardMessages((current) => [message, ...current]);
     logEvent({ entity_type: "job_receive_record", entity_id: record.id, event_type: "job_receipt_created", actor_user_id: activeUser.id, source: "production_job_receive", raw_payload: { record, output_product: outputProduct, product_version: returnedVersion, accounting: accountingRow, movement, notification: message }, normalized_payload: { issue_slip_id: slip.id, product_id: passportProductId, output_version_id: returnedVersion.id, output_stage: outputStage, accounting_created: true, notification_created: Boolean(message) }, notes: "Job receive created a new Product Passport version" });
-    logEvent({ entity_type: "product_version", entity_id: returnedVersion.id, event_type: "product_version_created", actor_user_id: activeUser.id, source: "production_job_receive", raw_payload: returnedVersion as unknown as Record<string, unknown>, normalized_payload: { product_id: passportProductId, source_version_id: sourceVersion?.id || null, stage: outputStage }, notes: "Returned work preserved as next product version" });
+    receiveLines.forEach((line) => logEvent({ entity_type: "job_receive_line", entity_id: line.id, event_type: "job_receive_line_created", actor_user_id: activeUser.id, source: "production_job_receive", raw_payload: line as unknown as Record<string, unknown>, normalized_payload: { job_receive_id: receiveHeader.id, job_issue_line_item_id: line.job_issue_line_item_id, product_id: line.product_passport_id, returned_product_version_id: line.returned_product_version_id }, notes: "Job receive line created for exact product version" }));
+    allReturnedVersions.forEach((version) => logEvent({ entity_type: "product_version", entity_id: version.id, event_type: "product_version_created", actor_user_id: activeUser.id, source: "production_job_receive", raw_payload: version as unknown as Record<string, unknown>, normalized_payload: { product_id: version.product_passport_id, source_version_id: version.source_version_id || null, stage: version.stage }, notes: "Returned work preserved as next product version" }));
+    [movement, ...additionalMovements].forEach((row) => logEvent({ entity_type: "inventory_movement", entity_id: row.id, event_type: "stock_received_from_work", actor_user_id: activeUser.id, source: "production_job_receive", raw_payload: row as unknown as Record<string, unknown>, normalized_payload: { product_id: row.product_id, quantity: row.quantity, movement_type: row.movement_type }, notes: "Stock received from work by line" }));
     logEvent({ entity_type: "job_receive_record", entity_id: record.id, event_type: "quoted_rate_recorded", actor_user_id: activeUser.id, source: "production_job_receive", raw_payload: { quoted_rate: input.karigar_quoted_rate }, normalized_payload: { quoted_rate: input.karigar_quoted_rate }, notes: "Karigar quoted rate recorded" });
     logEvent({ entity_type: "job_receive_record", entity_id: record.id, event_type: "agreed_rate_recorded", actor_user_id: activeUser.id, source: "production_job_receive", raw_payload: { agreed_rate: input.owner_agreed_rate }, normalized_payload: { agreed_rate: input.owner_agreed_rate }, notes: "Owner agreed rate recorded" });
     if (input.karigar_quoted_rate !== input.owner_agreed_rate) logEvent({ entity_type: "job_receive_record", entity_id: record.id, event_type: "rate_cut_recorded", actor_user_id: activeUser.id, source: "production_job_receive", raw_payload: { quoted_rate: input.karigar_quoted_rate, agreed_rate: input.owner_agreed_rate, reason: record.rate_cut_reason }, normalized_payload: { rate_difference: record.rate_difference }, notes: "Rate difference recorded without overwriting quote" });
@@ -2427,7 +3214,7 @@ function useBuildStore() {
   };
 
   const inferPreferenceFromInteraction = (passportId: string | null | undefined, productId: string, interactionType: T.InteractionType) => {
-    if (!passportId || !["liked", "asked_similar", "shortlisted"].includes(interactionType)) return;
+    if (!passportId || !["liked", "asked_similar", "shortlisted", "carted"].includes(interactionType)) return;
     const product = products.find((item) => item.id === productId);
     if (!product) return;
     const candidates = [
@@ -2446,7 +3233,7 @@ function useBuildStore() {
     const product = products.find((item) => item.id === input.product_id);
     if (!product) return null;
     const passport = getCustomerPassport(input.customer_passport_id);
-    if (!passport && ["liked", "rejected", "asked_similar", "shortlisted"].includes(input.interaction_type)) return null;
+    if (!passport && ["liked", "rejected", "asked_similar", "shortlisted", "carted", "removed_from_cart"].includes(input.interaction_type)) return null;
     const created_at = new Date().toISOString();
     const version = getCurrentProductVersion(product.id);
     const interaction: T.CustomerInteraction = {
@@ -2467,6 +3254,54 @@ function useBuildStore() {
     const eventType = input.interaction_type === "shown" ? "product_shown" : input.interaction_type === "liked" ? "product_liked" : input.interaction_type === "rejected" ? "product_rejected" : input.interaction_type === "asked_similar" ? "asked_similar_recorded" : "customer_interaction_recorded";
     logEvent({ entity_type: "customer_interaction", entity_id: interaction.id, event_type: eventType, actor_user_id: activeUser.id, source: "sales_workspace", raw_payload: interaction as unknown as Record<string, unknown>, normalized_payload: { customer_passport_id: interaction.customer_passport_id || null, product_id: product.id, interaction_type: input.interaction_type }, notes: `Customer ${input.interaction_type}` });
     return interaction;
+  };
+
+  const getActiveCustomerCart = (customerPassportId?: string | null) => {
+    if (!customerPassportId) return null;
+    return customerCarts.find((cart) => cart.customer_passport_id === customerPassportId && cart.status === "active") || null;
+  };
+
+  const addProductToCustomerCart = (customerPassportId: string, productId: string) => {
+    const passport = getCustomerPassport(customerPassportId);
+    const product = products.find((item) => item.id === productId);
+    if (!passport || !product) return null;
+    const created_at = new Date().toISOString();
+    const existingCart = getActiveCustomerCart(passport.id);
+    const cart: T.CustomerCart = existingCart || { id: id("cart"), customer_passport_id: passport.id, status: "active", created_at, updated_at: created_at };
+    const version = getCurrentProductVersion(product.id);
+    const existingItem = customerCartItems.find((item) => item.customer_cart_id === cart.id && item.product_passport_id === product.id && item.status === "active");
+    if (!existingCart) setCustomerCarts((current) => [cart, ...current]);
+    else setCustomerCarts((current) => current.map((item) => item.id === cart.id ? { ...item, updated_at: created_at } : item));
+    if (existingItem) return { cart, item: existingItem, interaction: null };
+    const cartItem: T.CustomerCartItem = {
+      id: id("cartitem"),
+      customer_cart_id: cart.id,
+      product_passport_id: product.id,
+      product_version_id: version?.id || null,
+      status: "active",
+      added_by: "salesperson",
+      created_at,
+    };
+    setCustomerCartItems((current) => [cartItem, ...current]);
+    const interaction = recordCustomerInteraction({ customer_passport_id: passport.id, product_id: product.id, interaction_type: "carted", notes: "Added to internal cart / shortlist." });
+    logEvent({ entity_type: "customer_cart_item", entity_id: cartItem.id, event_type: "customer_cart_item_added", actor_user_id: activeUser.id, source: "sales_workspace", raw_payload: { cart, cartItem }, normalized_payload: { customer_passport_id: passport.id, product_id: product.id }, notes: "Product added to customer cart / shortlist" });
+    return { cart, item: cartItem, interaction };
+  };
+
+  const removeProductFromCustomerCart = (customerPassportId: string, productId: string) => {
+    const passport = getCustomerPassport(customerPassportId);
+    if (!passport) return null;
+    const cart = getActiveCustomerCart(passport.id);
+    if (!cart) return null;
+    const existingItem = customerCartItems.find((item) => item.customer_cart_id === cart.id && item.product_passport_id === productId && item.status === "active");
+    if (!existingItem) return null;
+    const updated: T.CustomerCartItem = { ...existingItem, status: "removed" };
+    const updated_at = new Date().toISOString();
+    setCustomerCartItems((current) => current.map((item) => item.id === existingItem.id ? updated : item));
+    setCustomerCarts((current) => current.map((item) => item.id === cart.id ? { ...item, updated_at } : item));
+    const interaction = recordCustomerInteraction({ customer_passport_id: passport.id, product_id: productId, interaction_type: "removed_from_cart", notes: "Removed from internal cart / shortlist." });
+    logEvent({ entity_type: "customer_cart_item", entity_id: existingItem.id, event_type: "customer_cart_item_removed", actor_user_id: activeUser.id, source: "sales_workspace", raw_payload: updated as unknown as Record<string, unknown>, normalized_payload: { customer_passport_id: passport.id, product_id: productId }, notes: "Product removed from customer cart / shortlist" });
+    return { cart, item: updated, interaction };
   };
 
   const currentSellingPrice = (productId: string) => {
@@ -2769,8 +3604,20 @@ function useBuildStore() {
     return { returnId: ret.id, accountingId: accountingRow.id, productId: product.id };
   };
 
-  const logQC = (productId: string, jobId?: string) => {
-    const rec: T.QCRecord = { id: id("qc"), product_id: productId, production_job_id: jobId, issue_type: "human QC check", severity: "medium", description: "Manual quality check required before payment.", media_id: addPhotoEvidence({ product_id: productId, purpose: "job_receive", uploaded_by: activeUser.id }), detected_by: activeUser.id, resolution_status: "open", created_at: new Date().toISOString() };
+  const logQC = (productId: string, jobId?: string, input?: { issue_type?: string; severity?: T.QCRecord["severity"]; description?: string; responsible_person_id?: string | null }) => {
+    const rec: T.QCRecord = {
+      id: id("qc"),
+      product_id: productId,
+      production_job_id: jobId,
+      issue_type: input?.issue_type || "human QC check",
+      severity: input?.severity || "medium",
+      description: input?.description || "Manual quality check required before payment.",
+      media_id: addPhotoEvidence({ product_id: productId, purpose: "job_receive", uploaded_by: activeUser.id }),
+      detected_by: activeUser.id,
+      resolution_status: "open",
+      resolution_notes: input?.responsible_person_id ? `Responsible person: ${input.responsible_person_id}` : null,
+      created_at: new Date().toISOString(),
+    };
     setQcRecords((x) => [rec, ...x]);
     logEvent({ entity_type: "qc_record", entity_id: rec.id, event_type: "correction_created", actor_user_id: activeUser.id, source: "qc", raw_payload: rec, normalized_payload: { resolution_status: "open", product_id: productId, job_id: jobId || null }, notes: "Human QC correction created" });
     return rec;
@@ -2800,7 +3647,7 @@ function useBuildStore() {
     logEvent({ entity_type: "legacy_erp_record", entity_id: legacyId, event_type: "legacy_linked", actor_user_id: "u-owner", source: "legacy_archive", raw_payload: { legacyId, productId }, normalized_payload: { enrichment_status: "partially_enriched" }, notes: "Legacy row linked but not treated as source of truth" });
   };
 
-  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, productVersions, getProductVersions, getCurrentProductVersion, components, media, purchases, purchaseLines, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, addPhotoEvidence, createExternalParty, createUserProfile, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }

@@ -70,6 +70,24 @@ function productTitle(products: T.Product[], productId?: string | null) {
   return products.find((product) => product.id === productId)?.title || productId || "Linked item";
 }
 
+function workQueueRank(item: PassportWorkItem) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (item.due_date && item.due_date < today && !["completed", "cancelled", "received"].includes(item.status)) return 0;
+  if (item.due_date === today) return 1;
+  if (/blocked|pending|needs|correction|review/i.test(item.status)) return 2;
+  if (/sale|customer|order/i.test(`${item.label} ${item.detail}`)) return 3;
+  return 4;
+}
+
+export function sortPersonWorkQueue<TWorkItem extends PassportWorkItem>(items: TWorkItem[]): TWorkItem[] {
+  return [...items].sort((a, b) => {
+    const priority = workQueueRank(a) - workQueueRank(b);
+    if (priority !== 0) return priority;
+    if (a.due_date || b.due_date) return String(a.due_date || "9999-12-31").localeCompare(String(b.due_date || "9999-12-31"));
+    return a.label.localeCompare(b.label);
+  });
+}
+
 function viewerCanSeeWorkItem(viewerRole: string, isSelf: boolean, person: T.PersonProfile, itemType: string) {
   if (isOwnerLike(viewerRole)) return true;
   if (isSelf) return true;
@@ -157,7 +175,7 @@ export function getPersonPassport(data: PersonPassportData, personProfileId: str
 
   const computedMetrics: PassportMetric[] = [
     { label: "Current work", value: assignedJobs.filter((job) => !["completed", "cancelled"].includes(job.status)).length, tone: "active" },
-    { label: "Overdue", value: assignedJobs.filter((job) => job.due_date && new Date(job.due_date) < new Date("2026-06-15") && !["completed", "cancelled"].includes(job.status)).length, tone: "danger" },
+    { label: "Overdue", value: assignedJobs.filter((job) => job.due_date && job.due_date < new Date().toISOString().slice(0, 10) && !["completed", "cancelled"].includes(job.status)).length, tone: "danger" },
     { label: "Completed", value: assignedJobs.filter((job) => job.status === "completed").length + receiveRecords.length, tone: "success" },
     { label: "Quality issues", value: qcIssues.length, tone: qcIssues.length ? "warning" : "success" },
   ];
@@ -200,7 +218,7 @@ export function getPersonPassport(data: PersonPassportData, personProfileId: str
     isSelf,
     capabilities: data.personCapabilities.filter((capability) => capability.person_profile_id === person.id),
     documents,
-    currentWork: workItems,
+    currentWork: sortPersonWorkQueue(workItems),
     performance: snapshotMetrics.length ? snapshotMetrics : computedMetrics,
     computedMetrics,
     payments: paymentSummary,
@@ -216,4 +234,8 @@ export function getPersonPassport(data: PersonPassportData, personProfileId: str
       showDocuments: documents.length > 0,
     },
   };
+}
+
+export function getPersonWorkQueue(data: PersonPassportData, personProfileId: string, viewerRole = "owner", viewerPersonId?: string | null) {
+  return getPersonPassport(data, personProfileId, viewerRole, viewerPersonId)?.currentWork || [];
 }

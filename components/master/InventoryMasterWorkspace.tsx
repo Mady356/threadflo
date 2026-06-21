@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRightLeft, Barcode, Camera, PenLine, Save, Send, X } from "lucide-react";
+import { ArrowRightLeft, Barcode, Camera, FileUp, PenLine, Save, Search, X } from "lucide-react";
 import { SheetField, sheetInputClass, sheetSelectClass } from "@/components/os/IndustrySheet";
+import { BulkActionBar, PassportSelectionToolbar, PassportSelectButton } from "@/components/os/BulkActionBar";
 import { StatusBadge } from "@/components/os/StatusBadge";
-import { extractProductPhotoFields, getOCRStatus, type OCRStatusResult } from "@/lib/os-ai";
+import { extractInvoiceFields, extractProductPhotoFields, getOCRStatus, type OCRStatusResult } from "@/lib/os-ai";
 import { formatHumanLabel, formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 import type { MediaPurpose, ProductMedia } from "@/lib/os-types";
@@ -13,6 +14,35 @@ import type { MediaPurpose, ProductMedia } from "@/lib/os-types";
 type IntakeMode = "photo" | "manual" | null;
 type ItemTypeValue = "fabric_raw_material" | "component" | "finished_good" | "sample";
 type PhotoDraft = { file: File; dataUrl: string; name: string; mediaType: ProductMedia["media_type"] };
+type InvoiceLineMode = "link_selected" | "link_existing" | "create_new" | "needs_review" | "ignored";
+type InvoiceLineDraft = {
+  id: string;
+  description: string;
+  quantity: string;
+  unit: string;
+  rate: string;
+  gst_rate: string;
+  hsn_code: string;
+  total: string;
+  mode: InvoiceLineMode;
+  existingProductId: string;
+  newName: string;
+  itemType: ItemTypeValue;
+  category: string;
+  locationId: string;
+  allocations: Record<string, string>;
+};
+type InvoiceLineAllocationDraft = {
+  product_id?: string | null;
+  product_version_id?: string | null;
+  create_new?: boolean;
+  name?: string | null;
+  item_type?: ItemTypeValue;
+  category?: string | null;
+  location_id?: string | null;
+  quantity: number;
+  unit: string;
+};
 
 const RECENT_KEY = "satvaseekr-inventory-master-recent";
 const itemTypeOptions: Array<{ value: ItemTypeValue; label: string; unit: string }> = [
@@ -73,6 +103,13 @@ export function InventoryMasterWorkspace() {
   const [saving, setSaving] = useState(false);
   const [ocrStatus, setOcrStatus] = useState<OCRStatusResult | null>(null);
   const [recentIds, setRecentIds] = useState<string[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [passportQuery, setPassportQuery] = useState("");
+  const [passportTypeFilter, setPassportTypeFilter] = useState("all");
+  const [passportLocationFilter, setPassportLocationFilter] = useState("all");
+  const [invoiceDrawerOpen, setInvoiceDrawerOpen] = useState(false);
+  const [returnDrawerOpen, setReturnDrawerOpen] = useState(false);
 
   const formOpen = intakeMode !== null;
 
@@ -103,7 +140,47 @@ export function InventoryMasterWorkspace() {
         const returnsStatus = docs?.returns.length ? "Return Recorded" : "No Returns";
         return { product: product!, version, unit, media, location, documentStatus, returnsStatus };
       });
-  }, [recentIds, s.products, s.productVersions, s.inventoryUnits, s.media, s.locations, s.purchases, s.purchaseLines, s.purchaseReturns]);
+  }, [recentIds, s.products, s.productVersions, s.inventoryUnits, s.media, s.locations, s.purchases, s.purchaseLines, s.purchaseReturns, s.purchaseLineAllocations]);
+  const visibleSavedItems = useMemo(() => {
+    const q = passportQuery.trim().toLowerCase();
+    return savedItems.filter(({ product, version, unit, location, documentStatus, returnsStatus }) => {
+      const matchesQuery = !q || [
+        product.title,
+        product.id,
+        product.barcode,
+        product.palki_sku,
+        product.category,
+        product.product_type,
+        product.color_note,
+        version?.stage,
+        unit?.status,
+        location?.name,
+        documentStatus,
+        returnsStatus,
+      ].some((value) => String(value || "").toLowerCase().includes(q));
+      const matchesType = passportTypeFilter === "all" || product.product_type === passportTypeFilter || product.category === passportTypeFilter;
+      const matchesLocation = passportLocationFilter === "all" || location?.id === passportLocationFilter || location?.name === passportLocationFilter;
+      return matchesQuery && matchesType && matchesLocation;
+    });
+  }, [passportLocationFilter, passportQuery, passportTypeFilter, savedItems]);
+  const toggleSelected = (productId: string) => {
+    setSelectionMode(true);
+    setSelectedIds((current) => current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId]);
+  };
+  const clearSelection = () => {
+    setSelectedIds([]);
+    setSelectionMode(false);
+  };
+  const toggleSelectionMode = () => {
+    setSelectionMode((current) => {
+      if (current) setSelectedIds([]);
+      return !current;
+    });
+  };
+  const selectAllVisible = () => {
+    setSelectionMode(true);
+    setSelectedIds(visibleSavedItems.map((item) => item.product.id));
+  };
 
   const openManual = () => {
     setProductPhoto(null);
@@ -246,7 +323,7 @@ export function InventoryMasterWorkspace() {
       <input ref={manualPhotoInputRef} type="file" accept="image/*" className="hidden" onChange={handleOptionalPhoto} />
 
       <section className="rounded-[28px] bg-white p-5 shadow-satva ring-1 ring-ink/5 md:p-6">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-3">
           <button
             type="button"
             onClick={openPhotoPicker}
@@ -263,14 +340,59 @@ export function InventoryMasterWorkspace() {
             <PenLine size={22} className="text-ink/55" />
             <span className="text-xl">Enter manually</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setInvoiceDrawerOpen(true)}
+            className="flex min-h-[120px] flex-col justify-between rounded-[22px] bg-mist p-5 text-left font-black text-ink transition hover:bg-mist/80"
+          >
+            <FileUp size={22} className="text-ink/55" />
+            <span className="text-xl">Upload supplier invoice</span>
+          </button>
         </div>
       </section>
 
       {savedItems.length > 0 ? (
         <section className="space-y-3">
-          <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink/40">Saved item passports</h2>
+          <section className="rounded-[28px] bg-white p-4 shadow-satva ring-1 ring-ink/5 md:p-5">
+            <label className="flex min-h-14 items-center gap-3 rounded-2xl bg-mist px-4">
+              <Search size={18} className="text-ink/40" />
+              <input
+                value={passportQuery}
+                onChange={(event) => setPassportQuery(event.target.value)}
+                placeholder="Search item, barcode, supplier document, location..."
+                className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-ink/35"
+              />
+            </label>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <select value={passportTypeFilter} onChange={(event) => setPassportTypeFilter(event.target.value)} className="min-h-11 rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+                <option value="all">All item types</option>
+                {itemTypeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+                {Array.from(new Set(savedItems.map((item) => item.product.category).filter(Boolean))).sort().map((category) => (
+                  <option key={category} value={category}>{formatHumanLabel(category)}</option>
+                ))}
+              </select>
+              <select value={passportLocationFilter} onChange={(event) => setPassportLocationFilter(event.target.value)} className="min-h-11 rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+                <option value="all">All locations</option>
+                {s.locations.map((location) => (
+                  <option key={location.id} value={location.id}>{location.name}</option>
+                ))}
+              </select>
+            </div>
+          </section>
+
+          <PassportSelectionToolbar
+            active={selectionMode}
+            selectedCount={selectedIds.length}
+            totalCount={visibleSavedItems.length}
+            onToggle={toggleSelectionMode}
+            onClear={clearSelection}
+            onSelectAll={selectAllVisible}
+            label="Select purchase passports"
+          />
           <div className="grid gap-4">
-            {savedItems.map(({ product, version, unit, media, location, documentStatus, returnsStatus }) => (
+            {visibleSavedItems.map(({ product, version, unit, media, location, documentStatus, returnsStatus }) => (
               <article key={product.id} className="overflow-hidden rounded-[24px] bg-white shadow-satva ring-1 ring-ink/5">
                 <div className="grid gap-4 p-4 md:grid-cols-[120px_1fr_auto]">
                   <div className="overflow-hidden rounded-2xl bg-mist">
@@ -301,14 +423,9 @@ export function InventoryMasterWorkspace() {
                     </div>
                   </div>
                   <div className="flex flex-row flex-wrap gap-2 md:flex-col md:items-stretch">
-                    <Link href={`/products/${product.id}`} className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-sm font-black text-white">
+                    {selectionMode && <PassportSelectButton selected={selectedIds.includes(product.id)} onToggle={() => toggleSelected(product.id)} />}
+                    <Link href={`/products/${product.id}?tab=purchase`} className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-sm font-black text-white">
                       Open Passport
-                    </Link>
-                    <Link
-                      href={`/production/passport/${product.id}?action=issue`}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10"
-                    >
-                      <Send size={15} /> Issue to Work
                     </Link>
                     <Link
                       href={`/production/passport/${product.id}?action=transfer`}
@@ -326,6 +443,11 @@ export function InventoryMasterWorkspace() {
                 </div>
               </article>
             ))}
+            {visibleSavedItems.length === 0 && (
+              <section className="rounded-[24px] bg-white px-5 py-10 text-center shadow-satva ring-1 ring-ink/5">
+                <p className="text-lg font-black text-ink/55">No matching passports.</p>
+              </section>
+            )}
           </div>
         </section>
       ) : (
@@ -339,6 +461,37 @@ export function InventoryMasterWorkspace() {
             Add product photo
           </button>
         </section>
+      )}
+
+      <BulkActionBar
+        count={selectedIds.length}
+        actions={[
+          { label: "Link to invoice", onClick: () => setInvoiceDrawerOpen(true) },
+          { label: "Add purchase return", onClick: () => setReturnDrawerOpen(true), tone: "light" },
+        ]}
+        onClear={clearSelection}
+      />
+
+      {invoiceDrawerOpen && (
+        <InvoiceMappingDrawer
+          selectedProductIds={selectedIds}
+          onClose={() => setInvoiceDrawerOpen(false)}
+          onDone={() => {
+            setInvoiceDrawerOpen(false);
+            clearSelection();
+          }}
+        />
+      )}
+
+      {returnDrawerOpen && (
+        <BulkPurchaseReturnDrawer
+          selectedProductIds={selectedIds}
+          onClose={() => setReturnDrawerOpen(false)}
+          onDone={() => {
+            setReturnDrawerOpen(false);
+            clearSelection();
+          }}
+        />
       )}
 
       {formOpen && (
@@ -443,6 +596,338 @@ export function InventoryMasterWorkspace() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+const blankInvoiceLine = (selectedProductIds: string[], defaultLocation: string): InvoiceLineDraft => ({
+  id: `line-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+  description: "",
+  quantity: "1",
+  unit: "pcs",
+  rate: "",
+  gst_rate: "",
+  hsn_code: "",
+  total: "",
+  mode: selectedProductIds.length ? "link_selected" : "create_new",
+  existingProductId: "",
+  newName: "",
+  itemType: "fabric_raw_material",
+  category: "fabric",
+  locationId: defaultLocation,
+  allocations: {},
+});
+
+const parseInvoiceLine = (row: Record<string, unknown>, selectedProductIds: string[], defaultLocation: string): InvoiceLineDraft => {
+  const quantity = Number(row.quantity ?? row.qty ?? row.pcs ?? 1) || 1;
+  const description = String(row.description ?? row.item ?? row.item_name ?? row.raw_description ?? "Invoice item");
+  return {
+    ...blankInvoiceLine(selectedProductIds, defaultLocation),
+    id: `line-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+    description,
+    quantity: String(quantity),
+    unit: String(row.unit ?? row.uom ?? (description.toLowerCase().includes("fabric") ? "mtr" : "pcs")),
+    rate: row.rate || row.unit_price ? String(row.rate ?? row.unit_price) : "",
+    gst_rate: row.tax || row.gst_rate || row.tax_rate ? String(row.tax ?? row.gst_rate ?? row.tax_rate) : "",
+    hsn_code: row.hsn || row.hsn_code ? String(row.hsn ?? row.hsn_code) : "",
+    total: row.total || row.line_total || row.amount ? String(row.total ?? row.line_total ?? row.amount) : "",
+    newName: description,
+  };
+};
+
+function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selectedProductIds: string[]; onClose: () => void; onDone: () => void }) {
+  const s = useOSStore();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const suppliers = s.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type));
+  const defaultLocation = s.locations[0]?.id || "";
+  const selectedProducts = selectedProductIds.map((id) => s.products.find((product) => product.id === id)).filter(Boolean);
+  const [fileDraft, setFileDraft] = useState<PhotoDraft | null>(null);
+  const [supplierId, setSupplierId] = useState(suppliers[0]?.id || "");
+  const [supplierName, setSupplierName] = useState("");
+  const [gstin, setGstin] = useState("");
+  const [invoiceNumber, setInvoiceNumber] = useState("");
+  const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().slice(0, 10));
+  const [totalAmount, setTotalAmount] = useState("");
+  const [taxAmount, setTaxAmount] = useState("");
+  const [lines, setLines] = useState<InvoiceLineDraft[]>(() => [blankInvoiceLine(selectedProductIds, defaultLocation)]);
+  const [status, setStatus] = useState("");
+  const [reading, setReading] = useState(false);
+  const [ocrStatus, setOcrStatus] = useState<OCRStatusResult | null>(null);
+
+  useEffect(() => {
+    getOCRStatus(s.businessGroup.id).then(setOcrStatus).catch(() => setOcrStatus({ configured: false, provider: "none" }));
+  }, [s.businessGroup.id]);
+
+  const setLine = (id: string, patch: Partial<InvoiceLineDraft>) => setLines((current) => current.map((line) => line.id === id ? { ...line, ...patch } : line));
+  const removeLine = (id: string) => setLines((current) => current.length > 1 ? current.filter((line) => line.id !== id) : current);
+
+  const chooseFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
+      setStatus("Upload an image or PDF invoice.");
+      return;
+    }
+    const dataUrl = await fileToDataUrl(file);
+    setFileDraft({ file, dataUrl, name: file.name, mediaType: mediaTypeFor(file) });
+    setStatus("");
+  };
+
+  const readInvoice = async () => {
+    if (!fileDraft || !ocrStatus?.configured) return;
+    setReading(true);
+    setStatus("Reading invoice...");
+    const result = await extractInvoiceFields(`invoice-${Date.now()}`, fileDraft.dataUrl, fileDraft.name, {
+      businessGroupId: s.businessGroup.id,
+      actorUserId: s.activeUser.id,
+      fileName: fileDraft.name,
+      mimeType: fileDraft.file.type,
+      fileSize: fileDraft.file.size,
+      file: fileDraft.file,
+    });
+    if (result.status !== "extracted" && result.status !== "manual_fallback") {
+      setStatus(result.error || "Could not read invoice. Enter details manually.");
+      setReading(false);
+      return;
+    }
+    if (result.supplier_name) {
+      const existing = suppliers.find((party) => party.name.toLowerCase() === String(result.supplier_name).toLowerCase());
+      setSupplierId(existing?.id || "");
+      setSupplierName(existing ? "" : String(result.supplier_name));
+    }
+    setGstin(String(result.gstin_supplier || gstin));
+    setInvoiceNumber(String(result.invoice_number || invoiceNumber));
+    setInvoiceDate(String(result.invoice_date || invoiceDate));
+    setTotalAmount(result.total ? String(result.total) : totalAmount);
+    setTaxAmount(result.tax_total ? String(result.tax_total) : taxAmount);
+    if (result.line_items?.length) setLines(result.line_items.map((row) => parseInvoiceLine(row, selectedProductIds, defaultLocation)));
+    setStatus("Invoice read. Review and map each line.");
+    setReading(false);
+  };
+
+  const allocationRows = (line: InvoiceLineDraft): InvoiceLineAllocationDraft[] => {
+    const quantity = Number(line.quantity || 0);
+    const unit = line.unit || "pcs";
+    if (line.mode === "ignored" || line.mode === "needs_review") return [];
+    if (line.mode === "create_new") {
+      return [{ create_new: true, name: line.newName || line.description, item_type: line.itemType, category: line.category, location_id: line.locationId || defaultLocation, quantity, unit }];
+    }
+    if (line.mode === "link_existing") {
+      const product = s.products.find((item) => item.id === line.existingProductId);
+      const version = product ? s.getCurrentProductVersion(product.id) : null;
+      return product && version ? [{ product_id: product.id, product_version_id: version.id, quantity, unit }] : [];
+    }
+    return selectedProducts.flatMap((product) => {
+      const version = s.getCurrentProductVersion(product!.id);
+      if (!version) return [];
+      return [{ product_id: product!.id, product_version_id: version.id, quantity: Number(line.allocations[product!.id] || (selectedProducts.length === 1 ? quantity : 0)), unit }];
+    });
+  };
+
+  const saveInvoice = () => {
+    try {
+      const mappedLines = lines.map((line) => ({
+        description: line.description || "Invoice line",
+        quantity: Number(line.quantity || 0),
+        unit: line.unit || "pcs",
+        rate: Number(line.rate || 0),
+        gst_rate: Number(line.gst_rate || 0),
+        hsn_code: line.hsn_code || null,
+        total: Number(line.total || 0),
+        mapping_status: line.mode === "ignored" ? "ignored" as const : line.mode === "needs_review" ? "needs_review" as const : undefined,
+        allocations: allocationRows(line),
+      }));
+      if (!mappedLines.length || mappedLines.some((line) => !line.description || line.quantity <= 0 || !line.unit)) {
+        setStatus("Each invoice line needs description, quantity, and unit.");
+        return;
+      }
+      const result = s.createMappedPurchaseInvoice({
+        supplier_id: supplierId || null,
+        supplier_name: supplierId ? null : supplierName,
+        gstin_supplier: gstin || null,
+        invoice_number: invoiceNumber || null,
+        invoice_date: invoiceDate,
+        total_amount: Number(totalAmount || 0),
+        tax_amount: Number(taxAmount || 0),
+        media: fileDraft ? { media_url: fileDraft.dataUrl, media_type: fileDraft.mediaType, file_name: fileDraft.name, notes: "Supplier invoice" } : null,
+        ocr_payload: { source: "invoice_reader_review", review_required: true },
+        lines: mappedLines,
+      });
+      if (!result) {
+        setStatus("Could not save invoice.");
+        return;
+      }
+      setStatus(`Invoice saved · ${result.allocationCount} allocation${result.allocationCount === 1 ? "" : "s"}.`);
+      onDone();
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not save invoice.");
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 md:items-center">
+      <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-[28px] bg-white shadow-satva ring-1 ring-ink/10">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink/5 bg-white px-5 py-4">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.14em] text-ink/35">Invoice Reader</p>
+            <h2 className="text-2xl font-black text-ink">Upload Supplier Invoice</h2>
+          </div>
+          <button type="button" onClick={onClose} className="rounded-full bg-mist p-2 text-ink" aria-label="Close"><X size={18} /></button>
+        </div>
+        <div className="space-y-5 p-5">
+          <input ref={fileInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={chooseFile} />
+          <div className="grid gap-3 md:grid-cols-[1fr_auto]">
+            <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-h-14 items-center gap-3 rounded-2xl bg-mist px-4 text-left text-sm font-black text-ink">
+              <FileUp size={18} /> {fileDraft ? fileDraft.name : "Choose invoice photo or PDF"}
+            </button>
+            {ocrStatus?.configured && fileDraft && (
+              <button type="button" onClick={readInvoice} disabled={reading} className="min-h-14 rounded-2xl bg-ink px-5 text-sm font-black text-white disabled:opacity-60">
+                {reading ? "Reading..." : "Read invoice"}
+              </button>
+            )}
+          </div>
+          {!ocrStatus?.configured && <p className="text-sm font-bold text-ink/45">Enter invoice details manually.</p>}
+
+          <div className="grid gap-3 md:grid-cols-3">
+            <SheetField label="Supplier"><select value={supplierId} onChange={(event) => setSupplierId(event.target.value)} className={sheetSelectClass}><option value="">New supplier</option>{suppliers.map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}</select></SheetField>
+            {!supplierId && <SheetField label="Supplier name"><input value={supplierName} onChange={(event) => setSupplierName(event.target.value)} className={sheetInputClass} /></SheetField>}
+            <SheetField label="GSTIN"><input value={gstin} onChange={(event) => setGstin(event.target.value)} className={sheetInputClass} /></SheetField>
+            <SheetField label="Invoice number"><input value={invoiceNumber} onChange={(event) => setInvoiceNumber(event.target.value)} className={sheetInputClass} /></SheetField>
+            <SheetField label="Invoice date"><input type="date" value={invoiceDate} onChange={(event) => setInvoiceDate(event.target.value)} className={sheetInputClass} /></SheetField>
+            <SheetField label="Tax"><input type="number" value={taxAmount} onChange={(event) => setTaxAmount(event.target.value)} className={sheetInputClass} /></SheetField>
+            <SheetField label="Total"><input type="number" value={totalAmount} onChange={(event) => setTotalAmount(event.target.value)} className={sheetInputClass} /></SheetField>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-lg font-black text-ink">Invoice lines</h3>
+              <button type="button" onClick={() => setLines((current) => [...current, blankInvoiceLine(selectedProductIds, defaultLocation)])} className="rounded-full bg-mist px-4 py-2 text-sm font-black text-ink">Add line</button>
+            </div>
+            {lines.map((line) => (
+              <article key={line.id} className="rounded-[22px] bg-mist p-4">
+                <div className="grid gap-3 md:grid-cols-6">
+                  <SheetField label="Description" className="md:col-span-2"><input value={line.description} onChange={(event) => setLine(line.id, { description: event.target.value, newName: event.target.value })} className={sheetInputClass} /></SheetField>
+                  <SheetField label="Qty"><input type="number" value={line.quantity} onChange={(event) => setLine(line.id, { quantity: event.target.value })} className={sheetInputClass} /></SheetField>
+                  <SheetField label="Unit"><input value={line.unit} onChange={(event) => setLine(line.id, { unit: event.target.value })} className={sheetInputClass} /></SheetField>
+                  <SheetField label="Rate"><input type="number" value={line.rate} onChange={(event) => setLine(line.id, { rate: event.target.value })} className={sheetInputClass} /></SheetField>
+                  <SheetField label="GST"><input type="number" value={line.gst_rate} onChange={(event) => setLine(line.id, { gst_rate: event.target.value })} className={sheetInputClass} /></SheetField>
+                  <SheetField label="HSN"><input value={line.hsn_code} onChange={(event) => setLine(line.id, { hsn_code: event.target.value })} className={sheetInputClass} /></SheetField>
+                  <SheetField label="Total"><input type="number" value={line.total} onChange={(event) => setLine(line.id, { total: event.target.value })} className={sheetInputClass} /></SheetField>
+                  <SheetField label="Map line" className="md:col-span-2">
+                    <select value={line.mode} onChange={(event) => setLine(line.id, { mode: event.target.value as InvoiceLineMode })} className={sheetSelectClass}>
+                      {selectedProductIds.length > 0 && <option value="link_selected">Link selected passports</option>}
+                      <option value="link_existing">Link existing passport</option>
+                      <option value="create_new">Create new Product Passport</option>
+                      <option value="needs_review">Needs review</option>
+                      <option value="ignored">Ignore</option>
+                    </select>
+                  </SheetField>
+                </div>
+
+                {line.mode === "link_selected" && selectedProducts.length > 0 && (
+                  <div className="mt-3 grid gap-2 md:grid-cols-2">
+                    {selectedProducts.map((product) => (
+                      <label key={product!.id} className="rounded-2xl bg-white p-3 text-sm font-black text-ink">
+                        {product!.title}
+                        <input
+                          type="number"
+                          value={line.allocations[product!.id] || ""}
+                          onChange={(event) => setLine(line.id, { allocations: { ...line.allocations, [product!.id]: event.target.value } })}
+                          placeholder="Allocated quantity"
+                          className="mt-2 w-full rounded-xl bg-mist px-3 py-2 text-sm outline-none"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                )}
+
+                {line.mode === "link_existing" && (
+                  <div className="mt-3">
+                    <select value={line.existingProductId} onChange={(event) => setLine(line.id, { existingProductId: event.target.value })} className={sheetSelectClass}>
+                      <option value="">Choose Product Passport</option>
+                      {s.products.map((product) => <option key={product.id} value={product.id}>{product.title} · {product.barcode || product.id}</option>)}
+                    </select>
+                  </div>
+                )}
+
+                {line.mode === "create_new" && (
+                  <div className="mt-3 grid gap-3 md:grid-cols-4">
+                    <SheetField label="Passport name"><input value={line.newName} onChange={(event) => setLine(line.id, { newName: event.target.value })} className={sheetInputClass} /></SheetField>
+                    <SheetField label="Type"><select value={line.itemType} onChange={(event) => setLine(line.id, { itemType: event.target.value as ItemTypeValue })} className={sheetSelectClass}>{itemTypeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></SheetField>
+                    <SheetField label="Category"><input value={line.category} onChange={(event) => setLine(line.id, { category: event.target.value })} className={sheetInputClass} /></SheetField>
+                    <SheetField label="Location"><select value={line.locationId} onChange={(event) => setLine(line.id, { locationId: event.target.value })} className={sheetSelectClass}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</select></SheetField>
+                  </div>
+                )}
+
+                <button type="button" onClick={() => removeLine(line.id)} className="mt-3 text-sm font-black text-urgent">Remove line</button>
+              </article>
+            ))}
+          </div>
+
+          {status && <p className="rounded-2xl bg-mist px-4 py-3 text-sm font-black text-ink/70">{status}</p>}
+          <button type="button" onClick={saveInvoice} className="flex min-h-12 w-full items-center justify-center rounded-full bg-healthy px-5 text-sm font-black text-white">Confirm Invoice</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BulkPurchaseReturnDrawer({ selectedProductIds, onClose, onDone }: { selectedProductIds: string[]; onClose: () => void; onDone: () => void }) {
+  const s = useOSStore();
+  const selectedProducts = selectedProductIds.map((id) => s.products.find((product) => product.id === id)).filter(Boolean);
+  const [reason, setReason] = useState("Quality issue");
+  const [notes, setNotes] = useState("");
+  const [quantities, setQuantities] = useState<Record<string, string>>(() => Object.fromEntries(selectedProducts.map((product) => {
+    const version = s.getCurrentProductVersion(product!.id);
+    return [product!.id, String(version?.available_quantity ?? version?.quantity ?? 1)];
+  })));
+  const [status, setStatus] = useState("");
+
+  const saveReturns = () => {
+    let saved = 0;
+    selectedProducts.forEach((product) => {
+      const version = s.getCurrentProductVersion(product!.id);
+      if (!version) return;
+      const quantity = Number(quantities[product!.id] || 0);
+      if (quantity <= 0) return;
+      const result = s.addPurchaseReturnToVersion(version.id, { quantity, unit: version.unit || "pcs", reason, notes });
+      if (result) saved += 1;
+    });
+    if (!saved) {
+      setStatus("Add a return quantity for at least one selected item.");
+      return;
+    }
+    setStatus(`${saved} return${saved === 1 ? "" : "s"} recorded.`);
+    onDone();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 md:items-center">
+      <div className="w-full max-w-2xl rounded-[28px] bg-white p-5 shadow-satva ring-1 ring-ink/10">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-2xl font-black text-ink">Add Purchase Return</h2>
+          <button type="button" onClick={onClose} className="rounded-full bg-mist p-2 text-ink" aria-label="Close"><X size={18} /></button>
+        </div>
+        <div className="mt-5 grid gap-3">
+          <select value={reason} onChange={(event) => setReason(event.target.value)} className={sheetSelectClass}>
+            {["Damaged", "Wrong item", "Quality issue", "Excess stock", "Price issue", "Other"].map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
+          {selectedProducts.map((product) => {
+            const version = s.getCurrentProductVersion(product!.id);
+            return (
+              <label key={product!.id} className="rounded-2xl bg-mist p-3 text-sm font-black text-ink">
+                {product!.title}
+                <input type="number" value={quantities[product!.id] || ""} onChange={(event) => setQuantities((current) => ({ ...current, [product!.id]: event.target.value }))} className="mt-2 w-full rounded-xl bg-white px-3 py-2 outline-none" />
+                <span className="mt-1 block text-xs text-ink/45">Available {version?.available_quantity ?? version?.quantity ?? 0} {version?.unit || "pcs"}</span>
+              </label>
+            );
+          })}
+          <textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Notes" className={`${sheetInputClass} min-h-20 py-3`} />
+        </div>
+        {status && <p className="mt-4 rounded-2xl bg-mist px-4 py-3 text-sm font-black text-ink/70">{status}</p>}
+        <button type="button" onClick={saveReturns} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-healthy px-5 text-sm font-black text-white">Save Return</button>
+      </div>
     </div>
   );
 }

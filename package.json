@@ -8,7 +8,7 @@
     "dev:stop": "node scripts/dev-stop.mjs",
     "dev:service": "node scripts/dev-launchagent.mjs",
     "build": "next build",
-    "lint": "next lint",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "seed": "tsx scripts/seed.ts",
     "seed:generic-store": "tsx scripts/seed-generic-store.ts",
     "seed:palki-demo": "tsx scripts/seed-palki-demo.ts",
