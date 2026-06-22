@@ -92,7 +92,7 @@ export function PhaseHomeDashboard() {
       </section>
       {isInternalMode && isModuleEnabled("raw_event_log") && (
         <section className="mt-4">
-          <OSCard title={`${s.rawEvents.length} raw events`} subtitle="Event log tagged with active_phase for analytics." tone="bg-mist/30" />
+          <OSCard title={`${s.rawEvents.length} raw events`} subtitle="Event log tagged with active_phase for analytics." tone="bg-sageSoft/30" />
         </section>
       )}
     </div>

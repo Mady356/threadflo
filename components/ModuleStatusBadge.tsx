@@ -4,11 +4,11 @@ import { usePhase } from "@/lib/phase-context";
 import { MODULE_FIRST_PHASE, PHASES, type ModuleId } from "@/src/config/phases";
 
 const LABELS = {
-  ready_for_pilot: { text: "Ready for pilot", className: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
-  internal_only: { text: "Internal only", className: "bg-amber-50 text-amber-800 ring-amber-200" },
-  coming_next_phase: { text: "Coming in next phase", className: "bg-sky-50 text-sky-800 ring-sky-200" },
-  needs_setup: { text: "Needs setup", className: "bg-violet-50 text-violet-800 ring-violet-200" },
-  disabled_in_phase: { text: "Disabled in this phase", className: "bg-stone-100 text-stone-600 ring-stone-200" },
+  ready_for_pilot: { text: "Ready for pilot", className: "bg-sageSoft text-sageDark ring-sageSoft" },
+  internal_only: { text: "Internal only", className: "bg-brassSoft text-brass ring-brassSoft" },
+  coming_next_phase: { text: "Coming in next phase", className: "bg-surface text-ink ring-border" },
+  needs_setup: { text: "Needs setup", className: "bg-brassSoft text-brass ring-brassSoft" },
+  disabled_in_phase: { text: "Disabled in this phase", className: "bg-surface text-muted ring-border" },
 } as const;
 
 export function ModuleStatusBadge({ moduleId }: { moduleId: ModuleId }) {
@@ -40,8 +40,8 @@ export function ModuleMaturityPanel({ moduleId }: { moduleId: ModuleId }) {
 
   const meta = getModuleMetadata(moduleId);
   return (
-    <div className="mt-4 rounded-lg border border-dashed border-amber-200 bg-amber-50/50 p-4 text-xs">
-      <p className="font-bold uppercase text-amber-800">Module maturity (internal)</p>
+    <div className="mt-4 rounded-lg border border-dashed border-brassSoft bg-brassSoft/50 p-4 text-xs">
+      <p className="font-bold uppercase text-brass">Module maturity (internal)</p>
       <dl className="mt-2 grid gap-1 text-ink/70">
         <div><dt className="inline font-semibold">Maturity: </dt><dd className="inline">{meta.maturity}</dd></div>
         <div><dt className="inline font-semibold">Owner: </dt><dd className="inline">{meta.owner}</dd></div>

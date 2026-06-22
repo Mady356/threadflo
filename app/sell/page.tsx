@@ -1,5 +1,6 @@
+// DEPRECATED - redirects to /sales
 import { redirect } from "next/navigation";
 
-export default function SellRedirect() {
-  redirect("/sales?tab=catalogue");
+export default function SellPage() {
+  redirect("/sales");
 }

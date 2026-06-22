@@ -2,6 +2,7 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { ProductPassportPrintLabel } from "@/components/os/ProductPassportLabel";
 import { useOSStore } from "@/lib/os-store";
 
 export default function PrintSelectedBarcodesPage() {
@@ -23,7 +24,7 @@ function PrintSelectedBarcodesContent() {
     <section className="mx-auto max-w-5xl bg-white p-8 text-black print:p-0">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div>
-          <h2 className="text-2xl font-black">Barcode Labels</h2>
+          <h2 className="text-2xl font-black">Product Labels</h2>
           <p className="mt-1 text-sm font-bold text-black/55">{products.length} selected item{products.length === 1 ? "" : "s"}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -44,16 +45,26 @@ function PrintSelectedBarcodesContent() {
 
       {products.length ? (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          {products.flatMap((product) => Array.from({ length: copies }).map((_, index) => (
-            <div key={`${product!.id}-${index}`} className="break-inside-avoid border border-black p-3 text-center">
-              <p className="text-xs">{s.businessGroup.name}</p>
-              <p className="mt-1 line-clamp-2 min-h-10 font-black">{product!.title}</p>
-              <p className="mt-2 border border-black py-2 font-mono text-lg font-black">{product!.barcode || product!.palki_sku || product!.id}</p>
-              <p className="mt-1 font-mono text-[10px]">Item {product!.id}</p>
-              <p className="mt-1 font-mono text-[10px]">SKU {product!.palki_sku || "Pending"}</p>
-              <p className="mt-1 text-sm">{product!.price_band}</p>
-            </div>
-          )))}
+          {products.flatMap((product) => Array.from({ length: copies }).map((_, index) => {
+            const currentVersion = s.getCurrentProductVersion(product!.id);
+            const locationName = s.locations.find((location) => location.id === (currentVersion?.location || product!.current_location_id))?.name || null;
+            return (
+              <ProductPassportPrintLabel
+                key={`${product!.id}-${index}`}
+                product={product!}
+                businessName={s.businessGroup.name}
+                currentVersion={currentVersion}
+                jobs={s.jobs.filter((job) => job.product_id === product!.id)}
+                qcRecords={s.qcRecords.filter((record) => record.product_id === product!.id)}
+                saleLines={s.saleLines.filter((line) => line.product_id === product!.id)}
+                saleEntries={s.saleEntries}
+                interactions={s.interactions.filter((item) => item.product_id === product!.id)}
+                purchases={s.purchases}
+                purchaseLines={s.purchaseLines.filter((line) => line.product_id === product!.id || line.internal_code === product!.id || line.internal_code === product!.barcode)}
+                locationName={locationName}
+              />
+            );
+          }))}
         </div>
       ) : (
         <div className="rounded-xl border border-black p-6 text-center">

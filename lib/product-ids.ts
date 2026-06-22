@@ -88,16 +88,18 @@ export function productCodesFromId(productId: string): {
   barcode: string;
   palkiSku: string | null;
   internalCode: string;
+  shortCode: string;
 } {
   const parsed = parseProductId(productId);
   if (!parsed) {
-    return { barcode: productId, palkiSku: null, internalCode: productId };
+    return { barcode: productId, palkiSku: null, internalCode: productId, shortCode: productId };
   }
   const suffix = `${parsed.category}-${String(parsed.sequence).padStart(4, "0")}`;
   return {
     barcode: `${parsed.entity}-${suffix}`,
     palkiSku: `PK-${parsed.category}-${String(parsed.sequence).padStart(3, "0")}`,
     internalCode: productId,
+    shortCode: suffix,
   };
 }
 

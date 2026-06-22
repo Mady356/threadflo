@@ -2,13 +2,20 @@
 
 import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRightLeft, Barcode, Camera, FileUp, PenLine, Save, Search, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Camera, ChevronDown, FileText, FileUp, Link2, PenLine, Plus, RotateCcw, Save, Search, X } from "lucide-react";
 import { SheetField, sheetInputClass, sheetSelectClass } from "@/components/os/IndustrySheet";
 import { BulkActionBar, PassportSelectionToolbar, PassportSelectButton } from "@/components/os/BulkActionBar";
+import { InventoryBulkTransferDrawer } from "@/components/inventory/InventoryBulkTransferDrawer";
+import { ProductCodeScannerDialog } from "@/components/os/ProductCodeScannerDialog";
 import { StatusBadge } from "@/components/os/StatusBadge";
+import { CreateIssueSlipDrawer } from "@/components/production/CreateIssueSlipDrawer";
+import { getBulkActionsForSelectedPassports } from "@/lib/bulk-actions";
 import { extractInvoiceFields, extractProductPhotoFields, getOCRStatus, type OCRStatusResult } from "@/lib/os-ai";
 import { formatHumanLabel, formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
+import { getProductLabelCodes } from "@/lib/product-labels";
+import { searchProductPassports, type ProductPassportSearchData } from "@/lib/product-search";
 import type { MediaPurpose, ProductMedia } from "@/lib/os-types";
 
 type IntakeMode = "photo" | "manual" | null;
@@ -89,6 +96,7 @@ function saveRecentIds(ids: string[]) {
 
 export function InventoryMasterWorkspace() {
   const s = useOSStore();
+  const router = useRouter();
   const photoInputRef = useRef<HTMLInputElement>(null);
   const manualPhotoInputRef = useRef<HTMLInputElement>(null);
   const suppliers = s.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type));
@@ -110,6 +118,10 @@ export function InventoryMasterWorkspace() {
   const [passportLocationFilter, setPassportLocationFilter] = useState("all");
   const [invoiceDrawerOpen, setInvoiceDrawerOpen] = useState(false);
   const [returnDrawerOpen, setReturnDrawerOpen] = useState(false);
+  const [issueDrawerOpen, setIssueDrawerOpen] = useState(false);
+  const [transferDrawerOpen, setTransferDrawerOpen] = useState(false);
+  const [productActionMenuOpen, setProductActionMenuOpen] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   const formOpen = intakeMode !== null;
 
@@ -141,28 +153,57 @@ export function InventoryMasterWorkspace() {
         return { product: product!, version, unit, media, location, documentStatus, returnsStatus };
       });
   }, [recentIds, s.products, s.productVersions, s.inventoryUnits, s.media, s.locations, s.purchases, s.purchaseLines, s.purchaseReturns, s.purchaseLineAllocations]);
+  const searchData = useMemo<ProductPassportSearchData>(() => ({
+    productVersions: s.productVersions,
+    parties: s.parties,
+    locations: s.locations,
+    purchases: s.purchases,
+    purchaseLines: s.purchaseLines,
+    purchaseLineAllocations: s.purchaseLineAllocations,
+    supplierDocuments: s.supplierDocuments,
+    inventoryUnits: s.inventoryUnits,
+    movements: s.movements,
+    jobs: s.jobs,
+    qcRecords: s.qcRecords,
+    jobIssueSlips: s.jobIssueSlips,
+    jobIssueLineItems: s.jobIssueLineItems,
+    saleEntries: s.saleEntries,
+    saleLines: s.saleLines,
+    interactions: s.interactions,
+    customerPassports: s.customerPassports,
+    customerPreferences: s.customerPreferences,
+    visualFingerprints: s.visualFingerprints,
+    visualAttributes: s.visualAttributes,
+    visualComponents: s.visualComponents,
+    media: s.media,
+  }), [s]);
+  const purchaseSearchIds = useMemo(() => new Set(searchProductPassports(s.products, passportQuery, {}, "purchase", searchData).map((result) => result.product.id)), [passportQuery, s.products, searchData]);
   const visibleSavedItems = useMemo(() => {
     const q = passportQuery.trim().toLowerCase();
-    return savedItems.filter(({ product, version, unit, location, documentStatus, returnsStatus }) => {
-      const matchesQuery = !q || [
-        product.title,
-        product.id,
-        product.barcode,
-        product.palki_sku,
-        product.category,
-        product.product_type,
-        product.color_note,
-        version?.stage,
-        unit?.status,
-        location?.name,
-        documentStatus,
-        returnsStatus,
-      ].some((value) => String(value || "").toLowerCase().includes(q));
+    return savedItems.filter(({ product, location }) => {
+      const matchesQuery = !q || purchaseSearchIds.has(product.id);
       const matchesType = passportTypeFilter === "all" || product.product_type === passportTypeFilter || product.category === passportTypeFilter;
       const matchesLocation = passportLocationFilter === "all" || location?.id === passportLocationFilter || location?.name === passportLocationFilter;
       return matchesQuery && matchesType && matchesLocation;
     });
-  }, [passportLocationFilter, passportQuery, passportTypeFilter, savedItems]);
+  }, [passportLocationFilter, passportQuery, passportTypeFilter, purchaseSearchIds, savedItems]);
+  const selectedSavedItems = useMemo(() => selectedIds
+    .map((productId) => savedItems.find((item) => item.product.id === productId))
+    .filter(Boolean), [savedItems, selectedIds]);
+  const purchaseBulkContext = useMemo(() => getBulkActionsForSelectedPassports({
+    moduleContext: "purchase",
+    userRole: s.activeUser.role,
+    selectedPassports: selectedSavedItems.map((item) => {
+      const activeJob = s.jobs.find((job) => job.product_id === item!.product.id && !["completed", "cancelled", "returned"].includes(job.status));
+      return {
+        product: item!.product,
+        currentVersion: item!.version,
+        inventoryUnit: item!.unit,
+        activeJob: activeJob || null,
+      };
+    }),
+  }), [s.activeUser.role, s.jobs, selectedSavedItems]);
+  const createJobIssueAction = purchaseBulkContext.primaryActions.find((action) => action.id === "create_job_issue");
   const toggleSelected = (productId: string) => {
     setSelectionMode(true);
     setSelectedIds((current) => current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId]);
@@ -183,6 +224,7 @@ export function InventoryMasterWorkspace() {
   };
 
   const openManual = () => {
+    setProductActionMenuOpen(false);
     setProductPhoto(null);
     setForm(defaultForm(defaultLocation, defaultSupplier, "manual"));
     setErrors({});
@@ -191,6 +233,14 @@ export function InventoryMasterWorkspace() {
   };
 
   const openPhotoPicker = () => photoInputRef.current?.click();
+  const openPhotoProductFlow = () => {
+    setProductActionMenuOpen(false);
+    openPhotoPicker();
+  };
+  const openInvoiceFlow = () => {
+    setProductActionMenuOpen(false);
+    setInvoiceDrawerOpen(true);
+  };
 
   const handlePrimaryPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -318,53 +368,81 @@ export function InventoryMasterWorkspace() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <input ref={photoInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handlePrimaryPhoto} />
       <input ref={manualPhotoInputRef} type="file" accept="image/*" className="hidden" onChange={handleOptionalPhoto} />
 
-      <section className="rounded-[28px] bg-white p-5 shadow-satva ring-1 ring-ink/5 md:p-6">
-        <div className="grid gap-3 sm:grid-cols-3">
+      <section className="flex flex-wrap items-center justify-end gap-2">
+        <div className="relative">
           <button
             type="button"
-            onClick={openPhotoPicker}
-            className="flex min-h-[120px] flex-col justify-between rounded-[22px] bg-healthy p-5 text-left font-black text-white transition hover:opacity-95"
+            onClick={() => setProductActionMenuOpen((current) => !current)}
+            aria-haspopup="menu"
+            aria-expanded={productActionMenuOpen}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-sage px-4 text-sm font-medium text-white transition hover:bg-sageDark focus:outline-none focus:ring-2 focus:ring-sage/25"
           >
-            <Camera size={22} />
-            <span className="text-xl">Add product photo</span>
+            <Plus size={16} />
+            Add product
+            <ChevronDown size={15} />
           </button>
-          <button
-            type="button"
-            onClick={openManual}
-            className="flex min-h-[120px] flex-col justify-between rounded-[22px] bg-mist p-5 text-left font-black text-ink transition hover:bg-mist/80"
-          >
-            <PenLine size={22} className="text-ink/55" />
-            <span className="text-xl">Enter manually</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setInvoiceDrawerOpen(true)}
-            className="flex min-h-[120px] flex-col justify-between rounded-[22px] bg-mist p-5 text-left font-black text-ink transition hover:bg-mist/80"
-          >
-            <FileUp size={22} className="text-ink/55" />
-            <span className="text-xl">Upload supplier invoice</span>
-          </button>
+          {productActionMenuOpen && (
+            <div role="menu" className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_4px_12px_rgba(33,30,25,0.06)] ring-1 ring-border/80">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={openPhotoProductFlow}
+                className="flex min-h-10 w-full items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink transition hover:bg-sageSoft"
+              >
+                <Camera size={16} className="text-sageDark" />
+                Add product photo
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={openManual}
+                className="flex min-h-10 w-full items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink transition hover:bg-sageSoft"
+              >
+                <PenLine size={16} className="text-sageDark" />
+                Enter manually
+              </button>
+            </div>
+          )}
         </div>
+        <button
+          type="button"
+          onClick={openInvoiceFlow}
+          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-ink ring-1 ring-border/80 transition hover:bg-surface/30 focus:outline-none focus:ring-2 focus:ring-sage/20"
+        >
+          <FileUp size={16} className="text-sageDark" />
+          Add invoice
+        </button>
       </section>
 
       {savedItems.length > 0 ? (
         <section className="space-y-3">
-          <section className="rounded-[28px] bg-white p-4 shadow-satva ring-1 ring-ink/5 md:p-5">
-            <label className="flex min-h-14 items-center gap-3 rounded-2xl bg-mist px-4">
-              <Search size={18} className="text-ink/40" />
-              <input
-                value={passportQuery}
-                onChange={(event) => setPassportQuery(event.target.value)}
-                placeholder="Search item, barcode, supplier document, location..."
-                className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-ink/35"
-              />
-            </label>
+          <section className="rounded-2xl bg-white p-3 shadow-canopy ring-1 ring-border/70">
+            <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+              <label className="flex min-h-11 items-center gap-3 rounded-xl bg-sageSoft px-3.5">
+                <Search size={18} className="text-ink/40" />
+                <input
+                  value={passportQuery}
+                  onChange={(event) => setPassportQuery(event.target.value)}
+                  placeholder="Search item, barcode, supplier document, location..."
+                  className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-ink/35"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => setScannerOpen(true)}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-medium text-ink ring-1 ring-border/80 transition hover:bg-surface/30 focus:outline-none focus:ring-2 focus:ring-sage/20"
+                aria-label="Scan barcode or QR code"
+              >
+                <Camera size={17} className="text-sageDark" />
+                <span className="hidden md:inline">Scan</span>
+              </button>
+            </div>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <select value={passportTypeFilter} onChange={(event) => setPassportTypeFilter(event.target.value)} className="min-h-11 rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+              <select value={passportTypeFilter} onChange={(event) => setPassportTypeFilter(event.target.value)} className="min-h-10 rounded-xl bg-white px-3 text-sm font-medium text-ink ring-1 ring-border/70">
                 <option value="all">All item types</option>
                 {itemTypeOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
@@ -373,7 +451,7 @@ export function InventoryMasterWorkspace() {
                   <option key={category} value={category}>{formatHumanLabel(category)}</option>
                 ))}
               </select>
-              <select value={passportLocationFilter} onChange={(event) => setPassportLocationFilter(event.target.value)} className="min-h-11 rounded-2xl bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">
+              <select value={passportLocationFilter} onChange={(event) => setPassportLocationFilter(event.target.value)} className="min-h-10 rounded-xl bg-white px-3 text-sm font-medium text-ink ring-1 ring-border/70">
                 <option value="all">All locations</option>
                 {s.locations.map((location) => (
                   <option key={location.id} value={location.id}>{location.name}</option>
@@ -392,10 +470,29 @@ export function InventoryMasterWorkspace() {
             label="Select purchase passports"
           />
           <div className="grid gap-4">
-            {visibleSavedItems.map(({ product, version, unit, media, location, documentStatus, returnsStatus }) => (
-              <article key={product.id} className="overflow-hidden rounded-[24px] bg-white shadow-satva ring-1 ring-ink/5">
-                <div className="grid gap-4 p-4 md:grid-cols-[120px_1fr_auto]">
-                  <div className="overflow-hidden rounded-2xl bg-mist">
+            {visibleSavedItems.map(({ product, version, unit, media, location, documentStatus, returnsStatus }) => {
+              const codes = getProductLabelCodes(product);
+              const passportHref = `/products/${product.id}?tab=purchase`;
+              return (
+                <article
+                  key={product.id}
+                  role="link"
+                  tabIndex={0}
+                  onClick={() => {
+                    if (!selectionMode) router.push(passportHref);
+                  }}
+                  onKeyDown={(event) => {
+                    if (selectionMode) return;
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      router.push(passportHref);
+                    }
+                  }}
+                  className="cursor-pointer overflow-hidden rounded-2xl bg-white shadow-canopy ring-1 ring-border/70 transition hover:bg-surface/20"
+                  aria-label={`Open ${product.title} passport`}
+                >
+                <div className="grid gap-3 p-3 md:grid-cols-[88px_1fr_auto]">
+                  <div className="overflow-hidden rounded-xl bg-sageSoft ring-1 ring-border/70">
                     {media?.media_url?.startsWith("data:image") || media?.media_url?.startsWith("/uploads") ? (
                       <img src={media.media_url} alt={product.title} className="aspect-[4/5] h-full w-full object-cover" />
                     ) : version?.photo_url ? (
@@ -409,54 +506,55 @@ export function InventoryMasterWorkspace() {
                       <StatusBadge value={version?.stage || product.status} />
                       <StatusBadge value={unit?.status || "in_stock"} />
                       <StatusBadge value={documentStatus} />
-                      <StatusBadge value={returnsStatus} />
+                      {returnsStatus !== "No Returns" && <StatusBadge value={returnsStatus} />}
                     </div>
-                    <h3 className="mt-2 text-xl font-black text-ink">{product.title}</h3>
-                    <p className="mt-1 text-sm font-semibold text-ink/50">
+                    <h3 className="mt-2 text-base font-semibold text-ink">{product.title}</h3>
+                    <p className="mt-1 text-sm font-medium text-ink/50">
                       {formatHumanLabel(product.product_type)} · {formatStatusLabel(version?.stage || product.status)}
                     </p>
-                    <div className="mt-3 grid gap-1 text-sm font-bold text-ink/55 sm:grid-cols-2">
+                    <div className="mt-3 grid gap-1 text-sm font-medium text-ink/55 sm:grid-cols-2">
                       <p>{version?.quantity ?? unit?.quantity ?? "—"} {version?.unit || "pcs"}</p>
                       <p>{location?.name || "Location pending"}</p>
-                      <p className="font-mono text-xs">Code {product.id}</p>
-                      <p className="font-mono text-xs">Barcode {product.barcode || unit?.barcode || "—"}</p>
+                      <p className="font-mono text-xs">Code {codes.productCode}</p>
+                      <p className="font-mono text-xs">Short {codes.shortCode}</p>
                     </div>
                   </div>
-                  <div className="flex flex-row flex-wrap gap-2 md:flex-col md:items-stretch">
+                  <div className="flex flex-row flex-wrap gap-2 md:flex-col md:items-stretch" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
                     {selectionMode && <PassportSelectButton selected={selectedIds.includes(product.id)} onToggle={() => toggleSelected(product.id)} />}
-                    <Link href={`/products/${product.id}?tab=purchase`} className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-4 text-sm font-black text-white">
-                      Open Passport
+                    <Link href={`${passportHref}&purchaseAction=invoice`} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-sage px-3.5 text-sm font-medium text-white">
+                      <FileText size={15} /> Purchase invoice
                     </Link>
                     <Link
-                      href={`/production/passport/${product.id}?action=transfer`}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10"
+                      href={`${passportHref}&purchaseAction=link`}
+                      className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-white px-3.5 text-sm font-medium text-ink ring-1 ring-border/70"
                     >
-                      <ArrowRightLeft size={15} /> Transfer
+                      <Link2 size={15} /> Link invoice
                     </Link>
                     <Link
-                      href={`/print/barcode-labels/${product.id}`}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10"
+                      href={`${passportHref}&purchaseAction=return`}
+                      className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-white px-3.5 text-sm font-medium text-ink ring-1 ring-border/70"
                     >
-                      <Barcode size={15} /> Print Barcode
+                      <RotateCcw size={15} /> Purchase return
                     </Link>
                   </div>
                 </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
             {visibleSavedItems.length === 0 && (
-              <section className="rounded-[24px] bg-white px-5 py-10 text-center shadow-satva ring-1 ring-ink/5">
-                <p className="text-lg font-black text-ink/55">No matching passports.</p>
+              <section className="rounded-2xl bg-white px-5 py-8 text-center shadow-canopy ring-1 ring-border/70">
+                <p className="text-lg font-semibold text-ink/55">No matching passports.</p>
               </section>
             )}
           </div>
         </section>
       ) : (
-        <section className="rounded-[24px] bg-white px-5 py-10 text-center shadow-satva ring-1 ring-ink/5">
-          <p className="text-lg font-black text-ink/55">No items added yet.</p>
+        <section className="rounded-2xl bg-white px-5 py-8 text-center shadow-canopy ring-1 ring-border/70">
+          <p className="text-lg font-semibold text-ink/55">No items added yet.</p>
           <button
             type="button"
             onClick={openPhotoPicker}
-            className="mt-4 inline-flex min-h-12 items-center rounded-full bg-healthy px-6 text-sm font-black text-white"
+            className="mt-4 inline-flex min-h-10 items-center rounded-full bg-sage px-4 text-sm font-medium text-white"
           >
             Add product photo
           </button>
@@ -466,11 +564,34 @@ export function InventoryMasterWorkspace() {
       <BulkActionBar
         count={selectedIds.length}
         actions={[
+          ...(createJobIssueAction ? [{
+            label: "Create Job Issue",
+            onClick: () => setIssueDrawerOpen(true),
+            disabled: createJobIssueAction.disabled,
+            disabledReason: createJobIssueAction.disabledReason,
+          }] : []),
           { label: "Link to invoice", onClick: () => setInvoiceDrawerOpen(true) },
-          { label: "Add purchase return", onClick: () => setReturnDrawerOpen(true), tone: "light" },
+          { label: "Print Labels", onClick: () => { window.location.href = `/print/barcodes?ids=${encodeURIComponent(selectedIds.join(","))}`; }, tone: "light" },
+        ]}
+        moreActions={[
+          { label: "Add Purchase Return", onClick: () => setReturnDrawerOpen(true) },
+          { label: "Transfer to Location", onClick: () => setTransferDrawerOpen(true) },
         ]}
         onClear={clearSelection}
       />
+
+      {issueDrawerOpen && (
+        <CreateIssueSlipDrawer
+          initialProductPassportIds={selectedIds}
+          initialProductVersionIds={selectedSavedItems.map((item) => item?.version?.id || "")}
+          sourceContext="purchase"
+          onClose={() => setIssueDrawerOpen(false)}
+          onSuccess={() => {
+            setIssueDrawerOpen(false);
+            clearSelection();
+          }}
+        />
+      )}
 
       {invoiceDrawerOpen && (
         <InvoiceMappingDrawer
@@ -494,19 +615,31 @@ export function InventoryMasterWorkspace() {
         />
       )}
 
+      {transferDrawerOpen && (
+        <InventoryBulkTransferDrawer
+          selectedProductIds={selectedIds}
+          title="Transfer Selected Purchase Items"
+          onClose={() => setTransferDrawerOpen(false)}
+          onDone={() => {
+            setTransferDrawerOpen(false);
+            clearSelection();
+          }}
+        />
+      )}
+
       {formOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 md:items-center">
-          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] bg-white shadow-satva ring-1 ring-ink/10">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-sage/40 p-4 md:items-center">
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-canopy ring-1 ring-border/70">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink/5 bg-white px-5 py-4">
-              <h2 className="text-xl font-black text-ink">Item Master</h2>
-              <button type="button" onClick={closeForm} className="rounded-full bg-mist p-2 text-ink" aria-label="Close">
+              <h2 className="text-xl font-semibold text-ink">Item Master</h2>
+              <button type="button" onClick={closeForm} className="rounded-full bg-sageSoft p-2 text-ink" aria-label="Close">
                 <X size={18} />
               </button>
             </div>
 
-            <div className="space-y-5 p-5">
+            <div className="space-y-4 p-4">
               {productPhoto?.dataUrl.startsWith("data:image") && (
-                <div className="overflow-hidden rounded-2xl bg-mist ring-1 ring-ink/10">
+                <div className="overflow-hidden rounded-2xl bg-sageSoft ring-1 ring-border/70">
                   <img src={productPhoto.dataUrl} alt={productPhoto.name} className="max-h-64 w-full object-cover" />
                 </div>
               )}
@@ -515,17 +648,17 @@ export function InventoryMasterWorkspace() {
                 <button
                   type="button"
                   onClick={() => manualPhotoInputRef.current?.click()}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-mist px-4 text-sm font-black text-ink"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-sageSoft px-4 text-sm font-semibold text-ink"
                 >
                   <Camera size={16} /> Add photo
                 </button>
               )}
 
               {intakeMode === "manual" && productPhoto && (
-                <div className="flex items-center gap-3 rounded-2xl bg-mist px-3 py-2 text-sm font-bold text-ink/60">
+                <div className="flex items-center gap-3 rounded-2xl bg-sageSoft px-3 py-2 text-sm font-bold text-ink/60">
                   <Camera size={16} />
                   {productPhoto.name}
-                  <button type="button" onClick={() => setProductPhoto(null)} className="ml-auto text-xs font-black text-ink/45">Remove</button>
+                  <button type="button" onClick={() => setProductPhoto(null)} className="ml-auto text-xs font-semibold text-ink/45">Remove</button>
                 </div>
               )}
 
@@ -582,13 +715,13 @@ export function InventoryMasterWorkspace() {
                 </SheetField>
               </div>
 
-              {status && <p className="rounded-2xl bg-mist px-4 py-3 text-sm font-bold text-ink">{status}</p>}
+              {status && <p className="rounded-2xl bg-sageSoft px-4 py-3 text-sm font-bold text-ink">{status}</p>}
 
               <button
                 type="button"
                 onClick={saveItem}
                 disabled={saving}
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-healthy text-sm font-black text-white disabled:opacity-60"
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-sm font-semibold text-white disabled:opacity-60"
               >
                 <Save size={16} /> {saving ? "Saving..." : "Save item"}
               </button>
@@ -596,6 +729,12 @@ export function InventoryMasterWorkspace() {
           </div>
         </div>
       )}
+
+      <ProductCodeScannerDialog
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        title="Scan product QR or barcode"
+      />
     </div>
   );
 }
@@ -766,23 +905,23 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 md:items-center">
-      <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-[28px] bg-white shadow-satva ring-1 ring-ink/10">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-sage/40 p-4 md:items-center">
+      <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-canopy ring-1 ring-border/70">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-ink/5 bg-white px-5 py-4">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-ink/35">Invoice Reader</p>
-            <h2 className="text-2xl font-black text-ink">Upload Supplier Invoice</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/35">Invoice Reader</p>
+            <h2 className="text-2xl font-semibold text-ink">Upload Supplier Invoice</h2>
           </div>
-          <button type="button" onClick={onClose} className="rounded-full bg-mist p-2 text-ink" aria-label="Close"><X size={18} /></button>
+          <button type="button" onClick={onClose} className="rounded-full bg-sageSoft p-2 text-ink" aria-label="Close"><X size={18} /></button>
         </div>
-        <div className="space-y-5 p-5">
+        <div className="space-y-4 p-4">
           <input ref={fileInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={chooseFile} />
           <div className="grid gap-3 md:grid-cols-[1fr_auto]">
-            <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-h-14 items-center gap-3 rounded-2xl bg-mist px-4 text-left text-sm font-black text-ink">
+            <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-h-11 items-center gap-3 rounded-xl bg-sageSoft px-3.5 text-left text-sm font-medium text-ink">
               <FileUp size={18} /> {fileDraft ? fileDraft.name : "Choose invoice photo or PDF"}
             </button>
             {ocrStatus?.configured && fileDraft && (
-              <button type="button" onClick={readInvoice} disabled={reading} className="min-h-14 rounded-2xl bg-ink px-5 text-sm font-black text-white disabled:opacity-60">
+              <button type="button" onClick={readInvoice} disabled={reading} className="min-h-11 rounded-xl bg-sage px-4 text-sm font-medium text-white disabled:opacity-60">
                 {reading ? "Reading..." : "Read invoice"}
               </button>
             )}
@@ -801,11 +940,11 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
 
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-lg font-black text-ink">Invoice lines</h3>
-              <button type="button" onClick={() => setLines((current) => [...current, blankInvoiceLine(selectedProductIds, defaultLocation)])} className="rounded-full bg-mist px-4 py-2 text-sm font-black text-ink">Add line</button>
+              <h3 className="text-lg font-semibold text-ink">Invoice lines</h3>
+              <button type="button" onClick={() => setLines((current) => [...current, blankInvoiceLine(selectedProductIds, defaultLocation)])} className="rounded-full bg-sageSoft px-4 py-2 text-sm font-semibold text-ink">Add line</button>
             </div>
             {lines.map((line) => (
-              <article key={line.id} className="rounded-[22px] bg-mist p-4">
+              <article key={line.id} className="rounded-[22px] bg-sageSoft p-4">
                 <div className="grid gap-3 md:grid-cols-6">
                   <SheetField label="Description" className="md:col-span-2"><input value={line.description} onChange={(event) => setLine(line.id, { description: event.target.value, newName: event.target.value })} className={sheetInputClass} /></SheetField>
                   <SheetField label="Qty"><input type="number" value={line.quantity} onChange={(event) => setLine(line.id, { quantity: event.target.value })} className={sheetInputClass} /></SheetField>
@@ -828,14 +967,14 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
                 {line.mode === "link_selected" && selectedProducts.length > 0 && (
                   <div className="mt-3 grid gap-2 md:grid-cols-2">
                     {selectedProducts.map((product) => (
-                      <label key={product!.id} className="rounded-2xl bg-white p-3 text-sm font-black text-ink">
+                      <label key={product!.id} className="rounded-2xl bg-white p-3 text-sm font-semibold text-ink">
                         {product!.title}
                         <input
                           type="number"
                           value={line.allocations[product!.id] || ""}
                           onChange={(event) => setLine(line.id, { allocations: { ...line.allocations, [product!.id]: event.target.value } })}
                           placeholder="Allocated quantity"
-                          className="mt-2 w-full rounded-xl bg-mist px-3 py-2 text-sm outline-none"
+                          className="mt-2 w-full rounded-xl bg-sageSoft px-3 py-2 text-sm outline-none"
                         />
                       </label>
                     ))}
@@ -860,13 +999,13 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
                   </div>
                 )}
 
-                <button type="button" onClick={() => removeLine(line.id)} className="mt-3 text-sm font-black text-urgent">Remove line</button>
+                <button type="button" onClick={() => removeLine(line.id)} className="mt-3 text-sm font-semibold text-urgent">Remove line</button>
               </article>
             ))}
           </div>
 
-          {status && <p className="rounded-2xl bg-mist px-4 py-3 text-sm font-black text-ink/70">{status}</p>}
-          <button type="button" onClick={saveInvoice} className="flex min-h-12 w-full items-center justify-center rounded-full bg-healthy px-5 text-sm font-black text-white">Confirm Invoice</button>
+          {status && <p className="rounded-2xl bg-sageSoft px-4 py-3 text-sm font-semibold text-ink/70">{status}</p>}
+          <button type="button" onClick={saveInvoice} className="flex min-h-12 w-full items-center justify-center rounded-full bg-sage px-5 text-sm font-semibold text-white">Confirm Invoice</button>
         </div>
       </div>
     </div>
@@ -903,11 +1042,11 @@ function BulkPurchaseReturnDrawer({ selectedProductIds, onClose, onDone }: { sel
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 md:items-center">
-      <div className="w-full max-w-2xl rounded-[28px] bg-white p-5 shadow-satva ring-1 ring-ink/10">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-sage/40 p-4 md:items-center">
+      <div className="w-full max-w-2xl rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border/70">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="text-2xl font-black text-ink">Add Purchase Return</h2>
-          <button type="button" onClick={onClose} className="rounded-full bg-mist p-2 text-ink" aria-label="Close"><X size={18} /></button>
+          <h2 className="text-2xl font-semibold text-ink">Add Purchase Return</h2>
+          <button type="button" onClick={onClose} className="rounded-full bg-sageSoft p-2 text-ink" aria-label="Close"><X size={18} /></button>
         </div>
         <div className="mt-5 grid gap-3">
           <select value={reason} onChange={(event) => setReason(event.target.value)} className={sheetSelectClass}>
@@ -916,7 +1055,7 @@ function BulkPurchaseReturnDrawer({ selectedProductIds, onClose, onDone }: { sel
           {selectedProducts.map((product) => {
             const version = s.getCurrentProductVersion(product!.id);
             return (
-              <label key={product!.id} className="rounded-2xl bg-mist p-3 text-sm font-black text-ink">
+              <label key={product!.id} className="rounded-2xl bg-sageSoft p-3 text-sm font-semibold text-ink">
                 {product!.title}
                 <input type="number" value={quantities[product!.id] || ""} onChange={(event) => setQuantities((current) => ({ ...current, [product!.id]: event.target.value }))} className="mt-2 w-full rounded-xl bg-white px-3 py-2 outline-none" />
                 <span className="mt-1 block text-xs text-ink/45">Available {version?.available_quantity ?? version?.quantity ?? 0} {version?.unit || "pcs"}</span>
@@ -925,8 +1064,8 @@ function BulkPurchaseReturnDrawer({ selectedProductIds, onClose, onDone }: { sel
           })}
           <textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Notes" className={`${sheetInputClass} min-h-20 py-3`} />
         </div>
-        {status && <p className="mt-4 rounded-2xl bg-mist px-4 py-3 text-sm font-black text-ink/70">{status}</p>}
-        <button type="button" onClick={saveReturns} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-healthy px-5 text-sm font-black text-white">Save Return</button>
+        {status && <p className="mt-4 rounded-2xl bg-sageSoft px-4 py-3 text-sm font-semibold text-ink/70">{status}</p>}
+        <button type="button" onClick={saveReturns} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-sage px-5 text-sm font-semibold text-white">Save Return</button>
       </div>
     </div>
   );

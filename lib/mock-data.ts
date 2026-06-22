@@ -213,7 +213,7 @@ export const fingerprints: TechnicalFingerprint[] = products.map((product, index
   component_bounding_boxes: { body: [8, 12, 70, 78], border: [0, 72, 100, 94] },
   motif_coordinates: Array.from({ length: 10 }, (_, n) => ({ x: (n * 17 + index * 9) % 100, y: (n * 23 + index * 5) % 100, size: 5 + (n % 4) })),
   density_vectors: [18 + index, 24 + (index % 6), 42 - (index % 8), 30 + (index % 5)],
-  color_vectors: [product.color, "#d79a2b", "#f3f1ed"],
+  color_vectors: [product.color, "#9A7A43", "#F7F3EA"],
   harmony_scores: { body_border: 72 + (index % 20), pallu_blouse: 64 + (index % 25) },
   embedding_ref: `mock://embedding/${product.id}`,
   generated_at: now

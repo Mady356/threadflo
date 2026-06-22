@@ -47,7 +47,7 @@ export function BottomNav() {
       {visibleItems.map(({ href, label, icon }) => {
         const Icon = ICONS[icon] || Route;
         const active = href === "/" ? pathname === "/" : activeHref === href;
-        return <Link key={href} href={href} className="flex min-w-[74px] flex-col items-center justify-center gap-1 text-[11px] font-bold text-ink/60"><span className={`flex h-9 w-9 items-center justify-center rounded-2xl ${active ? "bg-mist text-ink" : "text-ink/50"}`}><Icon size={19}/></span><span className={active ? "text-ink" : ""}>{label}</span></Link>;
+        return <Link key={href} href={href} className="flex min-w-[74px] flex-col items-center justify-center gap-1 text-[11px] font-bold text-ink/60"><span className={`flex h-9 w-9 items-center justify-center rounded-2xl ${active ? "bg-sageSoft text-ink" : "text-ink/50"}`}><Icon size={19}/></span><span className={active ? "text-ink" : ""}>{label}</span></Link>;
       })}
     </nav>
   );

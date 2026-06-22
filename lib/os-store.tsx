@@ -355,14 +355,14 @@ const Ctx = createContext<Store | null>(null);
 const id = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 const generatedEvidenceImage = (purpose: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="675" viewBox="0 0 900 675">
-  <rect width="900" height="675" fill="#FAFAF8"/>
+  <rect width="900" height="675" fill="#F7F3EA"/>
   <rect x="48" y="48" width="804" height="579" rx="36" fill="#FFFFFF"/>
-  <rect x="92" y="96" width="716" height="328" rx="24" fill="#8B9EC4" opacity="0.16"/>
-  <text x="450" y="280" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="700" fill="#1A1A2E">Workflow Evidence</text>
-  <text x="450" y="336" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#8B9EC4">${purpose.replaceAll("_", " ")}</text>
-  <circle cx="315" cy="498" r="34" fill="#3D7A5A" opacity="0.28"/>
-  <circle cx="450" cy="498" r="34" fill="#E6C75A" opacity="0.45"/>
-  <circle cx="585" cy="498" r="34" fill="#A84444" opacity="0.25"/>
+  <rect x="92" y="96" width="716" height="328" rx="24" fill="#3F6F5A" opacity="0.16"/>
+  <text x="450" y="280" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="700" fill="#211E19">Workflow Evidence</text>
+  <text x="450" y="336" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#3F6F5A">${purpose.replaceAll("_", " ")}</text>
+  <circle cx="315" cy="498" r="34" fill="#3F6F5A" opacity="0.28"/>
+  <circle cx="450" cy="498" r="34" fill="#9A7A43" opacity="0.45"/>
+  <circle cx="585" cy="498" r="34" fill="#963A2F" opacity="0.25"/>
 </svg>`)}`
 
 const roleCategoryForRole = (role: string): T.PersonRoleCategory => {
@@ -394,10 +394,10 @@ const accessLevelForRole = (role: string) => {
 
 const personAvatar = (name: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
-  <rect width="400" height="400" rx="96" fill="#FAFAF8"/>
-  <circle cx="200" cy="164" r="74" fill="#8B9EC4" opacity="0.24"/>
-  <path d="M82 352c18-78 71-122 118-122s100 44 118 122" fill="#3D7A5A" opacity="0.18"/>
-  <text x="200" y="220" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="88" font-weight="800" fill="#1A1A2E">${name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</text>
+  <rect width="400" height="400" rx="96" fill="#F7F3EA"/>
+  <circle cx="200" cy="164" r="74" fill="#3F6F5A" opacity="0.24"/>
+  <path d="M82 352c18-78 71-122 118-122s100 44 118 122" fill="#3F6F5A" opacity="0.18"/>
+  <text x="200" y="220" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="88" font-weight="800" fill="#211E19">${name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</text>
 </svg>`)}`
 
 function useBuildStore() {
@@ -2622,7 +2622,7 @@ function useBuildStore() {
     } : null;
     record.board_message_id = message?.id || null;
     const printItem = queuePrint({ document_type: "job_receive_record", document_id: record.id, printable_url: `/print/job-receive/${record.id}`, copies: 1, notes: "Job receive record ready to print" });
-    queuePrint({ document_type: "barcode_label", document_id: passportProductId, printable_url: `/print/barcode-labels/${passportProductId}`, copies: record.quantity_received, notes: "WIP barcode label ready to print" });
+    queuePrint({ document_type: "barcode_label", document_id: passportProductId, printable_url: `/print/barcode/${passportProductId}`, copies: record.quantity_received, notes: "WIP barcode label ready to print" });
     const receivedProductIds = new Set(receiveLines.map((line) => line.product_passport_id));
     setProducts((current) => parentProduct
       ? current.map((item) => receivedProductIds.has(item.id) ? { ...item, status: "wip_received", current_entity_id: defaultEntity.id, current_location_id: input.received_location_id, updated_at: created_at } : item)
@@ -2732,7 +2732,7 @@ function useBuildStore() {
     const unit: T.InventoryUnit = { id: id("unit"), product_id: finishedProduct.id, company_entity_id: finishedProduct.current_entity_id, location_id: input.location_id, sku: codes.palkiSku || codes.barcode, barcode: codes.barcode, quantity: 1, status: "in_stock", cost_price: totalCost, selling_price: finalRate, received_date: created_at.slice(0, 10), created_at };
     const movement: T.InventoryMovement = { id: id("mov"), product_id: finishedProduct.id, from_entity_id: source.current_entity_id, to_entity_id: finishedProduct.current_entity_id, from_location_id: source.current_location_id || null, to_location_id: input.location_id, movement_type: "job_receive", quantity: 1, reason: `Finished goods tagged from ${source.id}`, authorized_by: activeUser.id, related_document_id: null, created_at };
     const accountingRow: T.AccountingTransaction = { id: id("acct"), company_entity_id: finishedProduct.current_entity_id, transaction_type: "cost_entry", related_entity_type: "finished_goods_tag", related_entity_id: "pending", transaction_date: created_at.slice(0, 10), debit_account: "Finished Goods Stock", credit_account: "WIP / Production Cost", amount: totalCost, gst_fields: { source_product_id: source.id, finished_product_id: finishedProduct.id, fabric_cost: input.fabric_cost, karigar_cost: input.karigar_cost, dyeing_cost: input.dyeing_cost, finishing_cost: input.finishing_cost, overhead_cost: input.overhead_cost, total_cost: totalCost, final_rate: finalRate, markup_amount: finalRate - totalCost }, export_status: "not_exported", created_at };
-    const printItem = queuePrint({ document_type: "barcode_label", document_id: finishedProduct.id, printable_url: `/print/barcode-labels/${finishedProduct.id}`, copies: 1, notes: "Finished goods barcode ready to print" });
+    const printItem = queuePrint({ document_type: "barcode_label", document_id: finishedProduct.id, printable_url: `/print/barcode/${finishedProduct.id}`, copies: 1, notes: "Finished goods barcode ready to print" });
     const tag: T.FinishedGoodsTag = { id: id("fgt"), source_product_id: source.id, finished_product_id: finishedProduct.id, stock_unit_id: unit.id, location_id: input.location_id, fabric_cost: input.fabric_cost, karigar_cost: input.karigar_cost, dyeing_cost: input.dyeing_cost, finishing_cost: input.finishing_cost, overhead_cost: input.overhead_cost, total_cost: totalCost, markup_amount: finalRate - totalCost, final_rate: finalRate, photo_media_id: photoId, accounting_id: accountingRow.id, print_queue_id: printItem.id, approved_by: activeUser.id, created_at, notes: input.notes || "Finished goods tagged after owner pricing approval" };
     const sourceVersion = getCurrentProductVersion(source.id);
     const finishedVersion: T.ProductVersion = { id: id("ver"), product_passport_id: finishedProduct.id, version_number: 1, stage: "ready_for_sale", name: finishedProduct.title, photo_url: input.photo?.media_url || null, location: input.location_id, quantity: 1, unit: "pcs", original_quantity: 1, available_quantity: 1, issued_quantity: 0, consumed_quantity: 0, created_at, created_by: activeUser.id, source_version_id: sourceVersion?.id || null, linked_job_issue_id: null, linked_job_receive_id: null, notes: "Finished good tagged and ready for sale." };
@@ -2810,7 +2810,7 @@ function useBuildStore() {
       export_status: "not_exported",
       created_at,
     };
-    const printItem = queuePrint({ document_type: "barcode_label", document_id: product.id, printable_url: `/print/barcode-labels/${product.id}`, copies: 1, notes: "Finished goods barcode ready to print" });
+    const printItem = queuePrint({ document_type: "barcode_label", document_id: product.id, printable_url: `/print/barcode/${product.id}`, copies: 1, notes: "Finished goods barcode ready to print" });
     const tag: T.FinishedGoodsTag = {
       id: id("fgt"),
       source_product_id: product.id,
@@ -3261,11 +3261,11 @@ function useBuildStore() {
     return customerCarts.find((cart) => cart.customer_passport_id === customerPassportId && cart.status === "active") || null;
   };
 
-  const addProductToCustomerCart = (customerPassportId: string, productId: string) => {
-    const passport = getCustomerPassport(customerPassportId);
+  const addProductToCustomerCartForPassport = (passport: T.CustomerPassport, productId: string) => {
     const product = products.find((item) => item.id === productId);
     if (!passport || !product) return null;
     const created_at = new Date().toISOString();
+    setCustomerPassports((current) => current.some((item) => item.id === passport.id) ? current : [passport, ...current]);
     const existingCart = getActiveCustomerCart(passport.id);
     const cart: T.CustomerCart = existingCart || { id: id("cart"), customer_passport_id: passport.id, status: "active", created_at, updated_at: created_at };
     const version = getCurrentProductVersion(product.id);
@@ -3283,9 +3283,17 @@ function useBuildStore() {
       created_at,
     };
     setCustomerCartItems((current) => [cartItem, ...current]);
-    const interaction = recordCustomerInteraction({ customer_passport_id: passport.id, product_id: product.id, interaction_type: "carted", notes: "Added to internal cart / shortlist." });
+    const interaction: T.CustomerInteraction = { id: id("ci"), customer_id: passport.customer_id, customer_passport_id: passport.id, product_id: product.id, product_version_id: version?.id || null, salesperson_id: activeUser.id, interaction_type: "carted", notes: "Added to internal cart / shortlist.", created_at };
+    setInteractions((current) => [interaction, ...current]);
+    inferPreferenceFromInteraction(passport.id, product.id, "carted");
     logEvent({ entity_type: "customer_cart_item", entity_id: cartItem.id, event_type: "customer_cart_item_added", actor_user_id: activeUser.id, source: "sales_workspace", raw_payload: { cart, cartItem }, normalized_payload: { customer_passport_id: passport.id, product_id: product.id }, notes: "Product added to customer cart / shortlist" });
     return { cart, item: cartItem, interaction };
+  };
+
+  const addProductToCustomerCart = (customerPassportId: string, productId: string) => {
+    const passport = getCustomerPassport(customerPassportId);
+    if (!passport) return null;
+    return addProductToCustomerCartForPassport(passport, productId);
   };
 
   const removeProductFromCustomerCart = (customerPassportId: string, productId: string) => {
@@ -3647,7 +3655,7 @@ function useBuildStore() {
     logEvent({ entity_type: "legacy_erp_record", entity_id: legacyId, event_type: "legacy_linked", actor_user_id: "u-owner", source: "legacy_archive", raw_payload: { legacyId, productId }, normalized_payload: { enrichment_status: "partially_enriched" }, notes: "Legacy row linked but not treated as source of truth" });
   };
 
-  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }

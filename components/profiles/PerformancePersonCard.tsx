@@ -73,32 +73,32 @@ export function PerformancePersonCard({
   return (
     <Link
       href={href}
-      className="block overflow-hidden rounded-[22px] bg-white shadow-satva ring-1 ring-ink/5 transition hover:-translate-y-0.5"
+      className="block overflow-hidden rounded-2xl bg-card shadow-canopy ring-1 ring-border/70 transition hover:bg-surface/15"
     >
       <div className="flex items-start gap-3 p-4">
         {theme ? (
-          <img src={theme} alt="" className="h-12 w-12 rounded-2xl object-cover ring-1 ring-ink/10" />
+          <img src={theme} alt="" className="h-12 w-12 rounded-2xl object-cover ring-1 ring-border" />
         ) : (
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-mist text-sm font-black text-ink">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-sageSoft text-sm font-semibold text-ink">
             {person.name.slice(0, 1)}
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-black text-ink">{person.name}</p>
+          <p className="truncate font-semibold text-ink">{person.name}</p>
           <p className="text-xs font-semibold text-ink/45">{formatHumanLabel(person.role_label)}</p>
         </div>
       </div>
       {lines.length > 0 ? (
-        <div className="grid grid-cols-2 gap-px border-t border-ink/5 bg-ink/5 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-px border-t border-border/70 bg-border/70 sm:grid-cols-3">
           {lines.map(([label, value]) => (
             <div key={label} className="bg-white px-3 py-2.5">
-              <p className="text-sm font-black text-ink">{String(value ?? "—")}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wide text-ink/40">{label}</p>
+              <p className="text-sm font-semibold text-ink">{String(value ?? "—")}</p>
+              <p className="text-[10px] font-medium uppercase tracking-wide text-ink/40">{label}</p>
             </div>
           ))}
         </div>
       ) : (
-        <p className="border-t border-ink/5 px-4 py-3 text-xs font-semibold text-ink/45">{person.phone || "Open passport"}</p>
+        <p className="border-t border-border/70 px-4 py-3 text-xs font-medium text-ink/45">{person.phone || "Open passport"}</p>
       )}
     </Link>
   );

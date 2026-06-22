@@ -1,10 +1,8 @@
 import type { PersonaNavItem, PersonaRole } from "@/lib/persona-types";
-import type { PassportLens } from "@/lib/passport-lens";
+import type { PassportTab } from "@/lib/passport-tab";
 
 const makerNav: PersonaNavItem[] = [
-  { href: "/my-work", label: "My Work", icon: "work" },
-  { href: "/materials", label: "Materials", icon: "materials" },
-  { href: "/rates", label: "Rates", icon: "rates" },
+  { href: "/production", label: "My Work", icon: "work" },
 ];
 
 const navigationByRole: Record<string, PersonaNavItem[]> = {
@@ -25,51 +23,41 @@ const navigationByRole: Record<string, PersonaNavItem[]> = {
     { href: "/settings", label: "Settings", icon: "settings" },
   ],
   warehouse: [
-    { href: "/receive", label: "Receive", icon: "receive" },
-    { href: "/issue", label: "Issue", icon: "issue" },
-    { href: "/transfer", label: "Transfer", icon: "transfer" },
-    { href: "/stock", label: "Stock", icon: "stock" },
+    { href: "/production", label: "Production", icon: "production" },
+    { href: "/inventory", label: "Inventory", icon: "inventory" },
   ],
   designer: [
-    { href: "/products", label: "Products", icon: "products" },
-    { href: "/issue", label: "Issue", icon: "issue" },
-    { href: "/receive", label: "Receive", icon: "receive" },
+    { href: "/inventory", label: "Inventory", icon: "inventory" },
+    { href: "/production", label: "Production", icon: "production" },
     { href: "/profiles", label: "People", icon: "people" },
   ],
   production_manager: [
-    { href: "/flow", label: "Flow", icon: "flow" },
-    { href: "/issue", label: "Issue", icon: "issue" },
-    { href: "/receive", label: "Receive", icon: "receive" },
-    { href: "/approvals", label: "Approvals", icon: "approvals" },
+    { href: "/production", label: "Production", icon: "production" },
+    { href: "/inventory", label: "Inventory", icon: "inventory" },
+    { href: "/profiles", label: "Profiles", icon: "people" },
   ],
   karigar: makerNav,
   tailor: makerNav,
   dyer: makerNav,
   finisher: makerNav,
   salesperson: [
-    { href: "/catalogue", label: "Catalogue", icon: "catalogue" },
-    { href: "/customers", label: "Customers", icon: "customers" },
     { href: "/sales", label: "Sales", icon: "sales" },
-    { href: "/alterations", label: "Alterations", icon: "alterations" },
+    { href: "/profiles", label: "Customers", icon: "customers" },
   ],
   accounts: [
-    { href: "/purchases", label: "Purchases", icon: "purchases" },
-    { href: "/payments", label: "Payments", icon: "payments" },
-    { href: "/gst", label: "GST", icon: "gst" },
-    { href: "/reports", label: "Reports", icon: "reports" },
+    { href: "/purchase", label: "Purchase", icon: "purchase" },
+    { href: "/settings", label: "Settings", icon: "settings" },
   ],
   supplier: [
-    { href: "/requests", label: "Requests", icon: "requests" },
-    { href: "/supplier-products", label: "Products", icon: "products" },
-    { href: "/payments", label: "Payments", icon: "payments" },
+    { href: "/purchase", label: "Purchase", icon: "purchase" },
+    { href: "/inventory", label: "Products", icon: "products" },
   ],
   manufacturer: [
-    { href: "/requests", label: "Requests", icon: "requests" },
-    { href: "/supplier-products", label: "Products", icon: "products" },
-    { href: "/payments", label: "Payments", icon: "payments" },
+    { href: "/purchase", label: "Purchase", icon: "purchase" },
+    { href: "/inventory", label: "Products", icon: "products" },
   ],
   viewer: [
-    { href: "/products", label: "Products", icon: "products" },
+    { href: "/inventory", label: "Products", icon: "products" },
     { href: "/profiles", label: "People", icon: "people" },
   ],
 };
@@ -79,10 +67,10 @@ export function getRoleNavigation(role: PersonaRole): PersonaNavItem[] {
 }
 
 export function getDefaultRouteForRole(role: PersonaRole): string {
-  return getRoleNavigation(role)[0]?.href || "/products";
+  return getRoleNavigation(role)[0]?.href || "/inventory";
 }
 
-export function getLensForRole(role: PersonaRole): PassportLens {
+export function getLensForRole(role: PersonaRole): PassportTab {
   if (["owner", "admin"].includes(role)) return "default";
   if (["warehouse", "designer", "production_manager", "karigar", "tailor", "dyer", "finisher"].includes(role)) return "production";
   if (role === "salesperson") return "sales";

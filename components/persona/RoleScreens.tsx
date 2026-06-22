@@ -22,7 +22,7 @@ function PageFrame({ action, children }: { title?: string; action?: React.ReactN
 }
 
 function PrimaryButton({ children, onClick, href, icon: Icon = ArrowRight }: { children: React.ReactNode; onClick?: () => void; href?: string; icon?: typeof ArrowRight }) {
-  const cls = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-black text-white";
+  const cls = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-sage px-5 text-sm font-black text-white";
   if (href) return <Link href={href} className={cls}>{children}<Icon size={16} /></Link>;
   return <button onClick={onClick} className={cls}>{children}<Icon size={16} /></button>;
 }
@@ -34,8 +34,8 @@ function ProductMiniCard({ product, href = true, showMoney = false }: { product:
   const supplier = s.parties.find((item) => item.id === product.supplier_id);
   const margin = unit?.selling_price && unit.cost_price ? unit.selling_price - unit.cost_price : null;
   const body = (
-    <article className="overflow-hidden rounded-[24px] bg-white shadow-satva ring-1 ring-ink/5">
-      <div className="relative aspect-[4/5] bg-mist">
+    <article className="overflow-hidden rounded-[24px] bg-white shadow-canopy ring-1 ring-border">
+      <div className="relative aspect-[4/5] bg-sageSoft">
         <TextileVisual title={product.title} color={product.color_note.includes("blue") ? "Peacock teal" : product.color_note.includes("rani") ? "Rani pink" : "Ivory gold"} category={product.category} />
       </div>
       <div className="space-y-3 p-4">
@@ -47,7 +47,7 @@ function ProductMiniCard({ product, href = true, showMoney = false }: { product:
         <div className="grid grid-cols-2 gap-2 text-xs font-bold text-ink/55">
           <span>{product.barcode || product.palki_sku || product.id}</span>
           <span>{supplier?.name || "Supplier pending"}</span>
-          {showMoney && <><span>Cost Rs {(unit?.cost_price || 0).toLocaleString("en-IN")}</span><span>Sell Rs {(unit?.selling_price || 0).toLocaleString("en-IN")}</span><span className={margin && margin > 0 ? "text-healthy" : "text-urgent"}>Margin Rs {(margin || 0).toLocaleString("en-IN")}</span></>}
+          {showMoney && <><span>Cost Rs {(unit?.cost_price || 0).toLocaleString("en-IN")}</span><span>Sell Rs {(unit?.selling_price || 0).toLocaleString("en-IN")}</span><span className={margin && margin > 0 ? "text-sageDark" : "text-urgent"}>Margin Rs {(margin || 0).toLocaleString("en-IN")}</span></>}
         </div>
       </div>
     </article>
@@ -73,7 +73,7 @@ function CatalogueReactionControl({ productId }: { productId: string }) {
   };
 
   return (
-    <div className="mt-3 rounded-[22px] bg-white p-3 shadow-sm ring-1 ring-ink/5">
+    <div className="mt-3 rounded-[22px] bg-white p-3 shadow-sm ring-1 ring-border">
       <div className="flex items-center justify-between gap-3">
         <ThumbsDown size={18} className="text-urgent" />
         <div className="min-w-0 flex-1 px-1">
@@ -89,16 +89,16 @@ function CatalogueReactionControl({ productId }: { productId: string }) {
             onKeyUp={(event) => {
               if (event.key === "Enter" || event.key === " ") commitReaction();
             }}
-            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-gradient-to-r from-urgent/45 via-watch/45 to-healthy/55 accent-ink"
+            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-gradient-to-r from-urgent/45 via-brass/45 to-sage/55 accent-sage"
           />
           <div className="mt-2 grid grid-cols-5 text-center text-[10px] font-black text-ink/35">
             {reactionLevels.map((item) => <span key={item.value}>{item.value}</span>)}
           </div>
         </div>
-        <ThumbsUp size={18} className="text-healthy" />
+        <ThumbsUp size={18} className="text-sageDark" />
       </div>
       <p className="mt-3 text-center text-sm font-black text-ink">{selected.label}</p>
-      <button onClick={() => s.addInteraction(productId, "wishlisted", "cart")} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-healthy px-4 text-sm font-black text-white">
+      <button onClick={() => s.addInteraction(productId, "wishlisted", "cart")} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sage px-4 text-sm font-black text-white">
         <ShoppingCart size={18} />
         Add to cart
       </button>
@@ -117,24 +117,24 @@ function JobCard({ job, makerMode = false }: { job: ProductionJob; makerMode?: b
     s.updateJob(job.id, { quoted_rate: amount, status: job.status === "sent" ? "acknowledged" : job.status });
   };
   return (
-    <article className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5">
+    <article className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border">
       <div className="flex gap-3">
-        <Link href={`/products/${job.product_id}`} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-mist">
+        <Link href={`/products/${job.product_id}`} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-sageSoft">
           <TextileVisual title={product?.title || "Work"} color={product?.color_note.includes("rani") ? "Rani pink" : "Ivory gold"} category={product?.category || formatHumanLabel(job.stage)} />
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2"><StatusBadge value={job.status} /><StatusBadge value={job.stage} /></div>
           <p className="mt-2 font-black text-ink">{product?.title || "Production work"}</p>
           <p className="mt-1 text-sm font-semibold text-ink/55">{party?.name || "Assigned party"} · Due {job.due_date || "not set"}</p>
-          <p className="mt-2 rounded-2xl bg-mist p-3 text-sm font-bold text-ink/65">{job.instructions_text || "Instructions not added"}</p>
+          <p className="mt-2 rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/65">{job.instructions_text || "Instructions not added"}</p>
         </div>
       </div>
       {makerMode && (
         <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
-          <input type="number" value={quote} onChange={(event) => setQuote(event.target.value)} placeholder="Quoted rate" className="min-h-11 rounded-2xl bg-mist px-3 text-sm font-black outline-none" />
-          <button onClick={submitQuote} className="rounded-full bg-ink px-4 py-2 text-sm font-black text-white">Quote</button>
-          <button onClick={() => s.updateJob(job.id, { status: "in_progress" })} className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink ring-1 ring-ink/10">In progress</button>
-          <button onClick={() => { s.addPhotoEvidence({ product_id: job.product_id, purpose: "job_receive", uploaded_by: s.activeUser.id }); s.updateJob(job.id, { status: "returned" }); }} className="rounded-full bg-healthy px-4 py-2 text-sm font-black text-white">Ready</button>
+          <input type="number" value={quote} onChange={(event) => setQuote(event.target.value)} placeholder="Quoted rate" className="min-h-11 rounded-2xl bg-sageSoft px-3 text-sm font-black outline-none" />
+          <button onClick={submitQuote} className="rounded-full bg-sage px-4 py-2 text-sm font-black text-white">Quote</button>
+          <button onClick={() => s.updateJob(job.id, { status: "in_progress" })} className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink ring-1 ring-border">In progress</button>
+          <button onClick={() => { s.addPhotoEvidence({ product_id: job.product_id, purpose: "job_receive", uploaded_by: s.activeUser.id }); s.updateJob(job.id, { status: "returned" }); }} className="rounded-full bg-sage px-4 py-2 text-sm font-black text-white">Ready</button>
         </div>
       )}
     </article>
@@ -157,11 +157,11 @@ export function ReceiveScreen() {
   return (
     <PageFrame title="Receive" action={<PrimaryButton onClick={addInward} icon={PackageCheck}>Purchase inward</PrimaryButton>}>
       <section className="grid gap-4 md:grid-cols-2">
-        <button onClick={addInward} className="rounded-[28px] bg-white p-5 text-left shadow-satva ring-1 ring-ink/5"><PackageCheck className="text-healthy" /><p className="mt-4 text-2xl font-black text-ink">Purchase Inward</p></button>
-        <button onClick={receiveJob} className="rounded-[28px] bg-white p-5 text-left shadow-satva ring-1 ring-ink/5"><Factory className="text-seekr" /><p className="mt-4 text-2xl font-black text-ink">Job Receipt</p></button>
+        <button onClick={addInward} className="rounded-2xl bg-white p-4 text-left shadow-canopy ring-1 ring-border/70"><PackageCheck className="text-sageDark" /><p className="mt-3 text-xl font-semibold text-ink">Purchase Inward</p></button>
+        <button onClick={receiveJob} className="rounded-2xl bg-white p-4 text-left shadow-canopy ring-1 ring-border/70"><Factory className="text-muted" /><p className="mt-3 text-xl font-semibold text-ink">Job Receipt</p></button>
       </section>
-      {status && <div className="rounded-2xl bg-mist p-4 text-sm font-black text-ink">{status}</div>}
-      <section className="grid gap-3 md:grid-cols-2">{s.purchases.slice(0, 4).map((purchase) => <div key={purchase.id} className="rounded-[22px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={purchase.status} /><p className="mt-3 font-black">{purchase.invoice_number || purchase.id}</p></div>)}{s.jobs.slice(0, 2).map((job) => <JobCard key={job.id} job={job} />)}</section>
+      {status && <div className="rounded-2xl bg-sageSoft p-4 text-sm font-black text-ink">{status}</div>}
+      <section className="grid gap-3 md:grid-cols-2">{s.purchases.slice(0, 4).map((purchase) => <div key={purchase.id} className="rounded-[22px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={purchase.status} /><p className="mt-3 font-black">{purchase.invoice_number || purchase.id}</p></div>)}{s.jobs.slice(0, 2).map((job) => <JobCard key={job.id} job={job} />)}</section>
     </PageFrame>
   );
 }
@@ -180,7 +180,7 @@ export function IssueScreen() {
     <PageFrame title="Issue" action={<PrimaryButton onClick={issue} icon={Factory}>Create issue</PrimaryButton>}>
       <section className="grid gap-4 lg:grid-cols-[1fr_360px]">
         <SoftCard><div className="grid gap-3 md:grid-cols-2">{s.products.filter((p) => p.status !== "sold").slice(0, 6).map((product) => <ProductMiniCard key={product.id} product={product} showMoney={false} />)}</div></SoftCard>
-        <aside className="space-y-3">{s.parties.filter((p) => ["karigar", "tailor", "dyer", "finisher"].includes(p.party_type)).map((party) => <div key={party.id} className="rounded-[22px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={party.party_type} /><p className="mt-3 font-black">{party.name}</p></div>)}{result && <Link href={`/print/job-issue/${result.slipId}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-black text-white"><Printer size={16} /> Print slip</Link>}</aside>
+        <aside className="space-y-3">{s.parties.filter((p) => ["karigar", "tailor", "dyer", "finisher"].includes(p.party_type)).map((party) => <div key={party.id} className="rounded-[22px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={party.party_type} /><p className="mt-3 font-black">{party.name}</p></div>)}{result && <Link href={`/print/job-issue/${result.slipId}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-sage px-4 text-sm font-black text-white"><Printer size={16} /> Print slip</Link>}</aside>
       </section>
     </PageFrame>
   );
@@ -198,8 +198,8 @@ export function TransferScreen() {
   };
   return (
     <PageFrame title="Transfer" action={<PrimaryButton onClick={transfer} icon={Truck}>Create transfer</PrimaryButton>}>
-      <section className="grid gap-4 md:grid-cols-3">{s.locations.map((loc) => <div key={loc.id} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={loc.location_type} /><p className="mt-3 text-xl font-black">{loc.name}</p><p className="mt-2 text-3xl font-black text-ink">{s.inventoryUnits.filter((unit) => unit.location_id === loc.id && unit.status !== "sold").length}</p></div>)}</section>
-      {result && <Link href={`/print/godown-transfer/${result}`} className="inline-flex rounded-full bg-ink px-4 py-2 text-sm font-black text-white">Print transfer slip</Link>}
+      <section className="grid gap-4 md:grid-cols-3">{s.locations.map((loc) => <div key={loc.id} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={loc.location_type} /><p className="mt-3 text-xl font-black">{loc.name}</p><p className="mt-2 text-3xl font-black text-ink">{s.inventoryUnits.filter((unit) => unit.location_id === loc.id && unit.status !== "sold").length}</p></div>)}</section>
+      {result && <Link href={`/print/godown-transfer/${result}`} className="inline-flex rounded-full bg-sage px-4 py-2 text-sm font-black text-white">Print transfer slip</Link>}
     </PageFrame>
   );
 }
@@ -214,7 +214,7 @@ export function StockScreen() {
   });
   return (
     <PageFrame title="Stock" action={<PrimaryButton href="/transfer" icon={Truck}>Move stock</PrimaryButton>}>
-      <label className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 shadow-satva ring-1 ring-ink/5"><Search className="text-ink/35" size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search stock" className="w-full bg-transparent text-sm font-black outline-none" /></label>
+      <label className="flex min-h-11 items-center gap-3 rounded-xl bg-white px-3.5 shadow-canopy ring-1 ring-border/70"><Search className="text-ink/35" size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search stock" className="w-full bg-transparent text-sm font-medium outline-none" /></label>
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{products.map((product) => <ProductMiniCard key={product.id} product={product} showMoney={canViewField(s.activeUser.role, "cost_price")} />)}</section>
     </PageFrame>
   );
@@ -235,13 +235,13 @@ export function MaterialsScreen() {
   const s = useOSStore();
   const partyId = s.activeUser.external_party_id;
   const slips = s.jobIssueSlips.filter((slip) => !partyId || slip.issued_to_party_id === partyId);
-  return <PageFrame title="Materials" action={<PrimaryButton href="/my-work">Open work</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2">{slips.map((slip) => <div key={slip.id} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value="issued" /><p className="mt-3 font-black">{slip.slip_number}</p><p className="mt-2 text-sm font-semibold text-ink/55">{slip.quantity} item(s) · Due {slip.expected_return_date || "not set"}</p>{slip.lines?.map((line) => <p key={line.id} className="mt-2 rounded-2xl bg-mist p-3 text-sm font-black text-ink">{line.description} · {line.quantity} {line.unit}</p>)}</div>)}</section></PageFrame>;
+  return <PageFrame title="Materials" action={<PrimaryButton href="/my-work">Open work</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2">{slips.map((slip) => <div key={slip.id} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value="issued" /><p className="mt-3 font-black">{slip.slip_number}</p><p className="mt-2 text-sm font-semibold text-ink/55">{slip.quantity} item(s) · Due {slip.expected_return_date || "not set"}</p>{slip.lines?.map((line) => <p key={line.id} className="mt-2 rounded-2xl bg-sageSoft p-3 text-sm font-black text-ink">{line.description} · {line.quantity} {line.unit}</p>)}</div>)}</section></PageFrame>;
 }
 
 export function RatesScreen() {
   const s = useOSStore();
   const jobs = makerJobs(s);
-  return <PageFrame title="Rates" action={<PrimaryButton href="/my-work" icon={Banknote}>Quote work</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{jobs.map((job) => <div key={job.id} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={job.status} /><p className="mt-3 font-black">{s.products.find((p) => p.id === job.product_id)?.title}</p><div className="mt-4 grid grid-cols-2 gap-2 text-sm font-black"><div className="rounded-2xl bg-mist p-3">Quoted<br/>Rs {(job.quoted_rate || 0).toLocaleString("en-IN")}</div><div className="rounded-2xl bg-mist p-3">Final<br/>Rs {(job.agreed_rate || 0).toLocaleString("en-IN")}</div></div></div>)}</section></PageFrame>;
+  return <PageFrame title="Rates" action={<PrimaryButton href="/my-work" icon={Banknote}>Quote work</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{jobs.map((job) => <div key={job.id} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={job.status} /><p className="mt-3 font-black">{s.products.find((p) => p.id === job.product_id)?.title}</p><div className="mt-4 grid grid-cols-2 gap-2 text-sm font-black"><div className="rounded-2xl bg-sageSoft p-3">Quoted<br/>Rs {(job.quoted_rate || 0).toLocaleString("en-IN")}</div><div className="rounded-2xl bg-sageSoft p-3">Final<br/>Rs {(job.agreed_rate || 0).toLocaleString("en-IN")}</div></div></div>)}</section></PageFrame>;
 }
 
 export function CatalogueScreen() {
@@ -255,8 +255,8 @@ export function CatalogueScreen() {
   });
   return (
     <PageFrame title="Catalogue" action={<PrimaryButton href="/sales" icon={Banknote}>Record sale</PrimaryButton>}>
-      <label className="flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 shadow-satva ring-1 ring-ink/5"><Search className="text-ink/35" size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search pink saree, wedding lehenga..." className="w-full bg-transparent text-sm font-black outline-none" /></label>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{products.map((product) => <div key={product.id} className="rounded-[24px] bg-white p-3 shadow-satva ring-1 ring-ink/5"><ProductMiniCard product={product} href={false} showMoney={false} /><CatalogueReactionControl productId={product.id} /></div>)}</section>
+      <label className="flex min-h-11 items-center gap-3 rounded-xl bg-white px-3.5 shadow-canopy ring-1 ring-border/70"><Search className="text-ink/35" size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search pink saree, wedding lehenga..." className="w-full bg-transparent text-sm font-medium outline-none" /></label>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{products.map((product) => <div key={product.id} className="rounded-[24px] bg-white p-3 shadow-canopy ring-1 ring-border"><ProductMiniCard product={product} href={false} showMoney={false} /><CatalogueReactionControl productId={product.id} /></div>)}</section>
     </PageFrame>
   );
 }
@@ -264,7 +264,7 @@ export function CatalogueScreen() {
 export function CustomersScreen() {
   const s = useOSStore();
   const customers = s.parties.filter((party) => party.party_type === "customer");
-  return <PageFrame title="Customers" action={<PrimaryButton href="/sales" icon={Banknote}>Record sale</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{customers.map((customer) => <div key={customer.id} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="text-xl font-black text-ink">{customer.name}</p><p className="mt-1 text-sm font-semibold text-ink/55">{customer.phone || "Phone pending"}</p><div className="mt-4 grid grid-cols-2 gap-2 text-sm font-black"><div className="rounded-2xl bg-mist p-3">{s.saleEntries.filter((sale) => sale.customer_id === customer.id).length}<br/>Purchases</div><div className="rounded-2xl bg-mist p-3">{s.interactions.filter((i) => i.customer_id === customer.id).length}<br/>Feedback</div></div></div>)}</section></PageFrame>;
+  return <PageFrame title="Customers" action={<PrimaryButton href="/sales" icon={Banknote}>Record sale</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{customers.map((customer) => <div key={customer.id} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><p className="text-xl font-black text-ink">{customer.name}</p><p className="mt-1 text-sm font-semibold text-ink/55">{customer.phone || "Phone pending"}</p><div className="mt-4 grid grid-cols-2 gap-2 text-sm font-black"><div className="rounded-2xl bg-sageSoft p-3">{s.saleEntries.filter((sale) => sale.customer_id === customer.id).length}<br/>Purchases</div><div className="rounded-2xl bg-sageSoft p-3">{s.interactions.filter((i) => i.customer_id === customer.id).length}<br/>Feedback</div></div></div>)}</section></PageFrame>;
 }
 
 export function SalesEntryScreen() {
@@ -284,7 +284,7 @@ export function SalesEntryScreen() {
     const result = s.createSaleEntry({ customer_name: "Walk-in Customer", customer_phone: "9999999999", occasion: "wedding", age_range: "30-45", looking_for: product.category, sale_channel: "retail", lines: [{ product_id: product.id, quantity: 1, rate: unit?.selling_price || 10000, discount: 0, hsn_code: "6214", gst_rate: 5 }], payment_amount: unit?.selling_price || 10000, payment_mode: "cash" });
     setStatus(result ? `Sale recorded: ${result.invoiceNumber}` : "Sale could not be recorded.");
   };
-  return <PageFrame title="Sales" action={<PrimaryButton onClick={sell} icon={Banknote}>Confirm sale</PrimaryButton>}><section className="grid gap-4 lg:grid-cols-[360px_1fr]">{product && <ProductMiniCard product={product} showMoney={false} />}<SoftCard>{status ? <p className="font-black text-healthy">{status}</p> : <p className="font-black text-ink">Select product, customer, price, discount, and confirm.</p>}<div className="mt-4 grid gap-3 md:grid-cols-2">{s.saleEntries.slice(0, 4).map((sale) => <div key={sale.id} className="rounded-2xl bg-mist p-3"><StatusBadge value={sale.status} /><p className="mt-2 font-black">{sale.invoice_number}</p><p className="text-sm text-ink/55">Rs {sale.total.toLocaleString("en-IN")}</p></div>)}</div></SoftCard></section></PageFrame>;
+  return <PageFrame title="Sales" action={<PrimaryButton onClick={sell} icon={Banknote}>Confirm sale</PrimaryButton>}><section className="grid gap-4 lg:grid-cols-[360px_1fr]">{product && <ProductMiniCard product={product} showMoney={false} />}<SoftCard>{status ? <p className="font-black text-sageDark">{status}</p> : <p className="font-black text-ink">Select product, customer, price, discount, and confirm.</p>}<div className="mt-4 grid gap-3 md:grid-cols-2">{s.saleEntries.slice(0, 4).map((sale) => <div key={sale.id} className="rounded-2xl bg-sageSoft p-3"><StatusBadge value={sale.status} /><p className="mt-2 font-black">{sale.invoice_number}</p><p className="text-sm text-ink/55">Rs {sale.total.toLocaleString("en-IN")}</p></div>)}</div></SoftCard></section></PageFrame>;
 }
 
 export function AlterationsScreen() {
@@ -296,7 +296,7 @@ export function AlterationsScreen() {
     const output = s.createAlterationEntry({ product_id: product.id, instructions: "Customer fitting adjustment", request_type: "alteration", charging_decision: "customer_pays" });
     if (output) setResult(output.grnNumber || output.alterationId);
   };
-  return <PageFrame title="Alterations" action={<PrimaryButton onClick={create} icon={Factory}>Create request</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2">{s.alterationRequests.map((item) => <div key={item.id} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={item.status} /><p className="mt-3 font-black">{s.products.find((p) => p.id === item.product_id)?.title}</p><p className="mt-1 text-sm font-semibold text-ink/55">{item.instructions}</p></div>)}{result && <div className="rounded-[24px] bg-mist p-4 font-black text-ink">Created {result}</div>}</section></PageFrame>;
+  return <PageFrame title="Alterations" action={<PrimaryButton onClick={create} icon={Factory}>Create request</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2">{s.alterationRequests.map((item) => <div key={item.id} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={item.status} /><p className="mt-3 font-black">{s.products.find((p) => p.id === item.product_id)?.title}</p><p className="mt-1 text-sm font-semibold text-ink/55">{item.instructions}</p></div>)}{result && <div className="rounded-[24px] bg-sageSoft p-4 font-black text-ink">Created {result}</div>}</section></PageFrame>;
 }
 
 export function ApprovalsScreen() {
@@ -308,24 +308,24 @@ export function ApprovalsScreen() {
     ...s.purchases.filter((purchase) => purchase.status === "pending_review").map((purchase) => ({ id: `pur-${purchase.id}`, title: "Purchase review", body: `${purchase.invoice_number || purchase.id} · Rs ${purchase.total.toLocaleString("en-IN")}`, entity: "purchase_entry", entityId: purchase.id })),
   ];
   const decide = (item: typeof approvalCards[number], action: "approved" | "rejected" | "clarification_requested") => s.logEvent({ entity_type: item.entity, entity_id: item.entityId, event_type: action, actor_user_id: s.activeUser.id, source: "approvals", raw_payload: item, normalized_payload: { action }, notes: `${item.title} ${formatHumanLabel(action)}` });
-  return <PageFrame title="Approvals" action={<PrimaryButton href="/flow" icon={FileCheck2}>Open flow</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{approvalCards.map((item) => <div key={item.id} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value="needs approval" /><p className="mt-3 text-xl font-black text-ink">{item.title}</p><p className="mt-1 text-sm font-semibold text-ink/55">{item.body}</p><div className="mt-4 flex flex-wrap gap-2"><button onClick={() => decide(item, "approved")} className="rounded-full bg-healthy px-3 py-2 text-xs font-black text-white">Approve</button><button onClick={() => decide(item, "rejected")} className="rounded-full bg-urgent px-3 py-2 text-xs font-black text-white">Reject</button><button onClick={() => decide(item, "clarification_requested")} className="rounded-full bg-mist px-3 py-2 text-xs font-black text-ink">Ask</button></div></div>)}</section></PageFrame>;
+  return <PageFrame title="Approvals" action={<PrimaryButton href="/flow" icon={FileCheck2}>Open flow</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{approvalCards.map((item) => <div key={item.id} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value="needs approval" /><p className="mt-3 text-xl font-black text-ink">{item.title}</p><p className="mt-1 text-sm font-semibold text-ink/55">{item.body}</p><div className="mt-4 flex flex-wrap gap-2"><button onClick={() => decide(item, "approved")} className="rounded-full bg-sage px-3 py-2 text-xs font-black text-white">Approve</button><button onClick={() => decide(item, "rejected")} className="rounded-full bg-urgent px-3 py-2 text-xs font-black text-white">Reject</button><button onClick={() => decide(item, "clarification_requested")} className="rounded-full bg-sageSoft px-3 py-2 text-xs font-black text-ink">Ask</button></div></div>)}</section></PageFrame>;
 }
 
 export function PurchasesScreen() {
   const s = useOSStore();
-  return <PageFrame title="Purchases" action={<PrimaryButton href="/reports" icon={FileCheck2}>Export</PrimaryButton>}><section className="overflow-hidden rounded-[24px] bg-white shadow-satva ring-1 ring-ink/5"><table className="w-full text-left text-sm"><thead className="bg-mist text-xs uppercase text-ink/45"><tr><th className="p-3">Invoice</th><th className="p-3">Supplier</th><th className="p-3">Status</th><th className="p-3 text-right">Total</th></tr></thead><tbody>{s.purchases.map((purchase) => <tr key={purchase.id} className="border-t border-ink/5"><td className="p-3 font-black">{purchase.invoice_number || purchase.id}</td><td className="p-3">{s.parties.find((p) => p.id === purchase.supplier_id)?.name}</td><td className="p-3"><StatusBadge value={purchase.status} /></td><td className="p-3 text-right font-black">Rs {purchase.total.toLocaleString("en-IN")}</td></tr>)}</tbody></table></section></PageFrame>;
+  return <PageFrame title="Purchases" action={<PrimaryButton href="/reports" icon={FileCheck2}>Export</PrimaryButton>}><section className="overflow-hidden rounded-[24px] bg-white shadow-canopy ring-1 ring-border"><table className="w-full text-left text-sm"><thead className="bg-sageSoft text-xs uppercase text-ink/45"><tr><th className="p-3">Invoice</th><th className="p-3">Supplier</th><th className="p-3">Status</th><th className="p-3 text-right">Total</th></tr></thead><tbody>{s.purchases.map((purchase) => <tr key={purchase.id} className="border-t border-ink/5"><td className="p-3 font-black">{purchase.invoice_number || purchase.id}</td><td className="p-3">{s.parties.find((p) => p.id === purchase.supplier_id)?.name}</td><td className="p-3"><StatusBadge value={purchase.status} /></td><td className="p-3 text-right font-black">Rs {purchase.total.toLocaleString("en-IN")}</td></tr>)}</tbody></table></section></PageFrame>;
 }
 
 export function PaymentsScreen() {
   const s = useOSStore();
   const rows = s.accounting.filter((row) => row.export_status === "not_exported");
-  return <PageFrame title="Payments" action={<PrimaryButton href="/reports" icon={FileCheck2}>Report</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{rows.map((row) => <div key={row.id} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={row.transaction_type} /><p className="mt-3 font-black">{row.credit_account || row.debit_account || row.related_entity_type}</p><p className="mt-1 text-2xl font-black text-ink">Rs {row.amount.toLocaleString("en-IN")}</p></div>)}</section></PageFrame>;
+  return <PageFrame title="Payments" action={<PrimaryButton href="/reports" icon={FileCheck2}>Report</PrimaryButton>}><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{rows.map((row) => <div key={row.id} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={row.transaction_type} /><p className="mt-3 font-black">{row.credit_account || row.debit_account || row.related_entity_type}</p><p className="mt-1 text-2xl font-black text-ink">Rs {row.amount.toLocaleString("en-IN")}</p></div>)}</section></PageFrame>;
 }
 
 export function GstScreen() {
   const s = useOSStore();
   const warnings = s.accounting.filter((row) => row.amount === 0 || row.export_status === "not_exported" || row.gst_fields?.warning);
-  return <PageFrame title="GST" action={<PrimaryButton href="/reports" icon={FileCheck2}>Export GST</PrimaryButton>}><section className="grid gap-3 md:grid-cols-3"><div className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="text-3xl font-black text-urgent">{warnings.length}</p><p className="font-black text-ink/55">Needs review</p></div><div className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="text-3xl font-black text-healthy">{s.accounting.length - warnings.length}</p><p className="font-black text-ink/55">Ready</p></div><div className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="text-3xl font-black text-ink">{s.accounting.length}</p><p className="font-black text-ink/55">Transactions</p></div></section><section className="overflow-hidden rounded-[24px] bg-white shadow-satva ring-1 ring-ink/5"><table className="w-full text-left text-sm"><thead className="bg-mist text-xs uppercase text-ink/45"><tr><th className="p-3">Type</th><th className="p-3">Warning</th><th className="p-3 text-right">Amount</th></tr></thead><tbody>{warnings.map((row) => <tr key={row.id} className="border-t border-ink/5"><td className="p-3 font-black">{formatHumanLabel(row.transaction_type)}</td><td className="p-3">{String(row.gst_fields?.warning || row.export_status)}</td><td className="p-3 text-right font-black">Rs {row.amount.toLocaleString("en-IN")}</td></tr>)}</tbody></table></section></PageFrame>;
+  return <PageFrame title="GST" action={<PrimaryButton href="/reports" icon={FileCheck2}>Export GST</PrimaryButton>}><section className="grid gap-3 md:grid-cols-3"><div className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><p className="text-3xl font-black text-urgent">{warnings.length}</p><p className="font-black text-ink/55">Needs review</p></div><div className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><p className="text-3xl font-black text-sageDark">{s.accounting.length - warnings.length}</p><p className="font-black text-ink/55">Ready</p></div><div className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><p className="text-3xl font-black text-ink">{s.accounting.length}</p><p className="font-black text-ink/55">Transactions</p></div></section><section className="overflow-hidden rounded-[24px] bg-white shadow-canopy ring-1 ring-border"><table className="w-full text-left text-sm"><thead className="bg-sageSoft text-xs uppercase text-ink/45"><tr><th className="p-3">Type</th><th className="p-3">Warning</th><th className="p-3 text-right">Amount</th></tr></thead><tbody>{warnings.map((row) => <tr key={row.id} className="border-t border-ink/5"><td className="p-3 font-black">{formatHumanLabel(row.transaction_type)}</td><td className="p-3">{String(row.gst_fields?.warning || row.export_status)}</td><td className="p-3 text-right font-black">Rs {row.amount.toLocaleString("en-IN")}</td></tr>)}</tbody></table></section></PageFrame>;
 }
 
 export function ReportsScreen() {
@@ -348,7 +348,7 @@ export function ReportsScreen() {
     URL.revokeObjectURL(url);
     s.logEvent({ entity_type: "report", entity_id: null, event_type: "accounting_export_generated", actor_user_id: s.activeUser.id, source: "reports", raw_payload: { report, rows: rows.length }, normalized_payload: { report, rows: rows.length }, notes: `${report} downloaded` });
   };
-  return <PageFrame title="Reports"><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{reports.map((report) => <div key={report} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="text-xl font-black text-ink">{report}</p><button onClick={() => downloadReport(report)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-mist px-4 py-2 text-sm font-black text-ink"><Download size={15} />Download</button></div>)}</section></PageFrame>;
+  return <PageFrame title="Reports"><section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{reports.map((report) => <div key={report} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><p className="text-xl font-black text-ink">{report}</p><button onClick={() => downloadReport(report)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-sageSoft px-4 py-2 text-sm font-black text-ink"><Download size={15} />Download</button></div>)}</section></PageFrame>;
 }
 
 export function RequestsScreen() {
@@ -363,7 +363,7 @@ export function RequestsScreen() {
     s.updateOrder(nextOrder.id, "accepted");
     setStatus(`${nextOrder.id} accepted.`);
   };
-  return <PageFrame title="Requests" action={<PrimaryButton onClick={acceptNext} icon={CheckCircle2}>Accept next</PrimaryButton>}>{status && <p className="rounded-2xl bg-mist p-3 text-sm font-black text-ink/60">{status}</p>}<section className="grid gap-3 md:grid-cols-2">{s.orders.map((order) => <div key={order.id} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={order.status} /><p className="mt-3 font-black">{s.parties.find((p) => p.id === order.external_party_id)?.name}</p><p className="mt-1 text-sm font-semibold text-ink/55">{s.orderItems.filter((item) => item.order_request_id === order.id).length} item(s)</p></div>)}</section></PageFrame>;
+  return <PageFrame title="Requests" action={<PrimaryButton onClick={acceptNext} icon={CheckCircle2}>Accept next</PrimaryButton>}>{status && <p className="rounded-2xl bg-sageSoft p-3 text-sm font-black text-ink/60">{status}</p>}<section className="grid gap-3 md:grid-cols-2">{s.orders.map((order) => <div key={order.id} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={order.status} /><p className="mt-3 font-black">{s.parties.find((p) => p.id === order.external_party_id)?.name}</p><p className="mt-1 text-sm font-semibold text-ink/55">{s.orderItems.filter((item) => item.order_request_id === order.id).length} item(s)</p></div>)}</section></PageFrame>;
 }
 
 export function SupplierProductsScreen() {
@@ -389,11 +389,11 @@ export function FlowOwnerScreen() {
       <section className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">{stages.map((stage) => {
         const stageItems = items.filter((item) => stage.match.includes(item.stage));
         const value = stageItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-        return <Link key={stage.label} href={`/flow?scope=all`} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="font-black text-ink">{stage.label}</p><p className="mt-3 text-4xl font-black text-ink">{stageItems.length}</p><p className="mt-1 text-sm font-bold text-ink/45">Rs {value.toLocaleString("en-IN")}</p>{stageItems.some((item) => item.priority === "urgent") && <p className="mt-3 rounded-full bg-urgent/10 px-3 py-1 text-xs font-black text-urgent">Bottleneck</p>}</Link>;
+        return <Link key={stage.label} href={`/flow?scope=all`} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><p className="font-black text-ink">{stage.label}</p><p className="mt-3 text-4xl font-black text-ink">{stageItems.length}</p><p className="mt-1 text-sm font-bold text-ink/45">Rs {value.toLocaleString("en-IN")}</p>{stageItems.some((item) => item.priority === "urgent") && <p className="mt-3 rounded-full bg-urgent/10 px-3 py-1 text-xs font-black text-urgent">Bottleneck</p>}</Link>;
       })}</section>
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{items.filter((item) => item.priority === "urgent").slice(0, 8).map((item) => {
         const product = s.products.find((p) => p.id === item.productId);
-        return product ? <ProductMiniCard key={item.id} product={product} showMoney={canViewField(s.activeUser.role, "margin")} /> : <div key={item.id} className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={item.stage} /><p className="mt-3 font-black">{item.title}</p></div>;
+        return product ? <ProductMiniCard key={item.id} product={product} showMoney={canViewField(s.activeUser.role, "margin")} /> : <div key={item.id} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={item.stage} /><p className="mt-3 font-black">{item.title}</p></div>;
       })}</section>
     </PageFrame>
   );

@@ -21,12 +21,12 @@ export function FilterDropdown<T extends string = string>({
   className = "",
 }: FilterDropdownProps<T>) {
   return (
-    <label className={`flex min-h-14 items-center gap-3 rounded-2xl bg-white px-4 shadow-sm ring-1 ring-ink/10 ${className}`}>
-      <span className="shrink-0 text-xs font-black uppercase text-ink/40">{label}</span>
+    <label className={`flex min-h-10 items-center gap-3 rounded-xl bg-card px-3 shadow-none ring-1 ring-border/70 ${className}`}>
+      <span className="shrink-0 text-xs font-medium uppercase text-muted">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value as T)}
-        className="min-w-0 flex-1 bg-transparent text-sm font-black text-ink outline-none"
+        className="min-w-0 flex-1 bg-transparent text-sm font-medium text-ink outline-none"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

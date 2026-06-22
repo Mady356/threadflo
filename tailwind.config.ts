@@ -5,27 +5,50 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#1A1A2E",
-        satva: "#1A1A2E",
-        seekr: "#8B9EC4",
-        healthy: "#3D7A5A",
-        watch: "#E6C75A",
-        urgent: "#A84444",
-        clay: "#A84444",
-        marigold: "#E6C75A",
-        peacock: "#8B9EC4",
-        lotus: "#A84444",
-        leaf: "#3D7A5A",
-        mist: "#F2F3F0",
-        paper: "#FAFAF8"
+        // Warm premium textile ledger palette
+        paper: "#F7F3EA",
+        card: "#FFFFFF",
+        surface: "#F0EADD",
+        border: "#D8CDBC",
+
+        ink: "#211E19",
+        muted: "#776F63",
+
+        sage: "#3F6F5A",
+        sageDark: "#315746",
+        sageSoft: "#E7F0EA",
+
+        brass: "#9A7A43",
+        brassSoft: "#F3E8D0",
+
+        clay: "#B46A4A",
+        urgent: "#963A2F",
+        urgentSoft: "#F6E7E3",
+
+        // Backwards-compatible aliases mapped into the new canonical palette.
+        banyan: "#3F6F5A",
+        bark: "#211E19",
+        moss: "#776F63",
+        sand: "#F0EADD",
+        mist: "#E7F0EA",
+        gold: "#9A7A43",
+        satva: "#211E19",
+        seekr: "#3F6F5A",
+        healthy: "#3F6F5A",
+        watch: "#9A7A43",
+        marigold: "#9A7A43",
+        peacock: "#3F6F5A",
+        lotus: "#963A2F",
+        leaf: "#3F6F5A",
       },
       fontFamily: {
         display: ['"Tiro Devanagari Hindi"', "serif"],
         body: ["Inter", "ui-sans-serif", "system-ui"]
       },
       boxShadow: {
-        soft: "0 18px 50px rgba(26, 26, 46, 0.08)",
-        satva: "0 14px 36px rgba(26, 26, 46, 0.07)"
+        canopy: "0 1px 2px rgba(33, 30, 25, 0.035)",
+        soft: "0 1px 3px rgba(33, 30, 25, 0.045)",
+        satva: "0 1px 2px rgba(33, 30, 25, 0.035)"
       }
     }
   },

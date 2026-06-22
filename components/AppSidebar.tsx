@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Banknote, Barcode, ClipboardList, Factory, FileCheck2, HandCoins, Home, MessageSquareText, PackageCheck, PackageSearch, ReceiptText, Route, Settings, ShoppingBag, Truck, UserRoundSearch, UsersRound, WalletCards, Warehouse } from "lucide-react";
+import { Banknote, Barcode, ClipboardList, Factory, FileCheck2, HandCoins, Home, MessageSquareText, PackageCheck, PackageSearch, PanelLeftClose, PanelLeftOpen, ReceiptText, Route, Settings, ShoppingBag, Truck, UserRoundSearch, UsersRound, WalletCards, Warehouse } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
 import { getRoleNavigation, normalizePersonaHref } from "@/lib/persona";
@@ -37,29 +37,60 @@ const ICONS: Record<string, LucideIcon> = {
   requests: ClipboardList,
 };
 
-export function AppSidebar() {
+export function AppSidebar({
+  collapsed,
+  onCollapsedChange,
+}: {
+  collapsed: boolean;
+  onCollapsedChange: (next: boolean) => void;
+}) {
   const pathname = usePathname();
   const { businessGroup, activeUser } = useOSStore();
   const activeHref = normalizePersonaHref(pathname);
   const nav = getRoleNavigation(activeUser.role);
 
   return (
-    <aside className="hidden md:fixed md:bottom-auto md:left-0 md:right-auto md:top-0 md:z-30 md:block md:h-screen md:w-64 md:border-r md:border-ink/5 md:bg-white md:px-4 md:py-5">
-      <div className="mb-5 hidden items-center gap-3 md:flex">
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink text-white"><Route size={20} /></div>
-        <div>
-          <p className="font-display text-xl text-ink">Satvaseekr</p>
-          <p className="text-xs text-ink/55">{businessGroup.name}</p>
+    <aside className={`hidden md:fixed md:bottom-auto md:left-0 md:right-auto md:top-0 md:z-30 md:block md:h-screen md:w-[var(--satvaseekr-sidebar-width)] md:border-r md:border-border/70 md:bg-paper md:py-5 md:transition-[width,padding] md:duration-200 md:ease-out ${collapsed ? "md:px-3" : "md:px-4"}`}>
+      <div className={`mb-5 hidden md:flex ${collapsed ? "flex-col items-center gap-2" : "items-center justify-between gap-3"}`}>
+        <div className={`flex min-w-0 items-center ${collapsed ? "justify-center" : "gap-3"}`}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sage text-white"><Route size={20} /></div>
+          {!collapsed && (
+            <div className="min-w-0">
+              <p className="truncate font-display text-xl text-ink">Satvaseekr</p>
+              <p className="truncate text-xs font-medium text-ink/55">{businessGroup.name}</p>
+            </div>
+          )}
         </div>
+        <button
+          type="button"
+          onClick={() => onCollapsedChange(!collapsed)}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white text-sageDark ring-1 ring-border/70 transition hover:bg-sageSoft focus:outline-none focus:ring-2 focus:ring-sage/40"
+        >
+          {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+        </button>
       </div>
       <nav className="mt-3 grid gap-1.5">
         {nav.map(({ href, label, icon }) => {
           const Icon = ICONS[icon] || Route;
           const active = href === "/" ? pathname === "/" : activeHref === href;
           return (
-            <Link key={href} href={href} className={`flex min-h-12 items-center gap-3 rounded-2xl px-3 text-sm font-bold transition ${active ? "bg-mist text-ink shadow-sm" : "text-ink/58 hover:bg-mist hover:text-ink"}`}>
+            <Link
+              key={href}
+              href={href}
+              title={label}
+              aria-label={collapsed ? label : undefined}
+              className={`group relative flex min-h-10 items-center rounded-xl border-l-4 text-sm font-medium transition ${collapsed ? "justify-center px-0" : "gap-3 px-3"} ${active ? "border-sage bg-sageSoft text-sageDark shadow-none" : "border-transparent text-ink/65 hover:bg-surface/40 hover:text-ink"}`}
+            >
               <Icon size={18} />
-              <span>{label}</span>
+              <span className={collapsed ? "sr-only" : ""}>{label}</span>
+              {collapsed && (
+                <span className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 hidden -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-canopy group-hover:block group-focus-visible:block">
+                  {label}
+                </span>
+              )}
             </Link>
           );
         })}

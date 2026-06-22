@@ -11,17 +11,17 @@ export function BusinessSwitcher() {
   const visibleEntities = s.companyEntities.filter((item) => allowedEntityIds.has(item.id));
 
   return (
-    <div className="flex max-w-[520px] items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-ink/10">
+    <div className="flex max-w-[520px] items-center gap-2 rounded-xl bg-card px-3 py-1.5 shadow-none ring-1 ring-border/70">
       <div className="hidden min-w-0 pr-1 md:block">
-        <p className="truncate text-xs font-black text-ink">{s.businessGroup.name}</p>
-        <p className="truncate text-[11px] font-semibold text-ink/50">{formatHumanLabel(user.role)} · {entity?.name}</p>
+        <p className="truncate text-xs font-medium text-ink">{s.businessGroup.name}</p>
+        <p className="truncate text-[11px] font-medium text-ink/50">{formatHumanLabel(user.role)} · {entity?.name}</p>
       </div>
       <label className="sr-only" htmlFor="profile-switcher">Switch profile</label>
       <select
         id="profile-switcher"
         value={s.activeUserId}
         onChange={(event) => s.switchActiveUser(event.target.value)}
-        className="max-w-[155px] rounded-xl bg-mist px-2 py-1.5 text-xs font-black text-ink outline-none md:max-w-[190px]"
+        className="max-w-[155px] rounded-lg bg-sageSoft px-2 py-1.5 text-xs font-medium text-ink outline-none ring-1 ring-border/70 md:max-w-[190px]"
       >
         {s.users.map((item) => (
           <option key={item.id} value={item.id}>{item.name} · {formatHumanLabel(item.role)}</option>
@@ -34,7 +34,7 @@ export function BusinessSwitcher() {
             id="entity-switcher"
             value={s.activeEntityId}
             onChange={(event) => s.setActiveEntityId(event.target.value)}
-            className="hidden rounded-xl bg-paper px-2 py-1.5 text-xs font-bold text-ink/70 outline-none lg:block"
+            className="hidden rounded-lg bg-paper px-2 py-1.5 text-xs font-medium text-ink/70 outline-none ring-1 ring-border/70 lg:block"
           >
             {visibleEntities.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>

@@ -1,0 +1,261 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Barcode, Camera, CameraOff, Loader2, X } from "lucide-react";
+import { buildProductScanPath, getProductScanTab } from "@/lib/product-labels";
+import { useOSStore } from "@/lib/os-store";
+import { resolveProductByCode } from "@/lib/product-search";
+
+type DetectedBarcode = { rawValue: string };
+type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => {
+  detect: (source: CanvasImageSource) => Promise<DetectedBarcode[]>;
+};
+
+type WindowWithBarcodeDetector = Window & {
+  BarcodeDetector?: BarcodeDetectorConstructor & {
+    getSupportedFormats?: () => Promise<string[]>;
+  };
+};
+
+const requestedFormats = ["qr_code", "code_128", "code_39", "code_93", "ean_13", "ean_8", "upc_a", "upc_e"];
+
+export function ProductCodeScannerDialog({
+  open,
+  onClose,
+  title = "Scan product label",
+}: {
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+}) {
+  const router = useRouter();
+  const store = useOSStore();
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const frameRef = useRef<number | null>(null);
+  const detectorRef = useRef<InstanceType<BarcodeDetectorConstructor> | null>(null);
+  const scanningRef = useRef(false);
+  const [manualCode, setManualCode] = useState("");
+  const [status, setStatus] = useState("Point the camera at a QR code or barcode label.");
+  const [cameraState, setCameraState] = useState<"idle" | "starting" | "active" | "unsupported" | "error">("idle");
+
+  const data = useMemo(() => ({
+    jobs: store.jobs,
+    qcRecords: store.qcRecords,
+    saleLines: store.saleLines,
+    saleEntries: store.saleEntries,
+    interactions: store.interactions,
+    purchases: store.purchases,
+    purchaseLines: store.purchaseLines,
+  }), [store]);
+
+  const stopCamera = useCallback(() => {
+    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    frameRef.current = null;
+    scanningRef.current = false;
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    detectorRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  }, []);
+
+  const scanDataForProduct = (productId: string) => ({
+    currentVersion: store.getCurrentProductVersion(productId),
+    ...data,
+  });
+
+  const pathForScanValue = (rawValue: string) => {
+    const value = rawValue.trim();
+    if (!value) return null;
+    try {
+      const url = new URL(value, window.location.origin);
+      const match = url.pathname.match(/^\/products\/([^/?#]+)/);
+      if (match) {
+        const productId = decodeURIComponent(match[1]);
+        const product = store.products.find((item) => item.id === productId);
+        if (!product) return null;
+        const params = new URLSearchParams(url.search);
+        if (!params.get("source")) params.set("source", "scan");
+        if (!params.get("tab")) params.set("tab", getProductScanTab(product, scanDataForProduct(product.id)));
+        return `${url.pathname}?${params.toString()}`;
+      }
+    } catch {
+      // Not a URL; treat the scan as a product code.
+    }
+    const product = resolveProductByCode(store.products, value);
+    return product ? buildProductScanPath(product, scanDataForProduct(product.id)) : null;
+  };
+
+  const openScannedValue = (rawValue: string) => {
+    const path = pathForScanValue(rawValue);
+    if (!path) {
+      setStatus(`No Product Passport found for "${rawValue}".`);
+      return false;
+    }
+    stopCamera();
+    onClose();
+    router.push(path);
+    return true;
+  };
+
+  const scanFrame = async () => {
+    if (!open || !detectorRef.current || !videoRef.current || scanningRef.current) return;
+    const video = videoRef.current;
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      scanningRef.current = true;
+      try {
+        const results = await detectorRef.current.detect(video);
+        const found = results.find((item) => item.rawValue);
+        if (found && openScannedValue(found.rawValue)) return;
+      } catch {
+        setStatus("Camera is active, but this frame could not be read. Keep the label steady.");
+      } finally {
+        scanningRef.current = false;
+      }
+    }
+    frameRef.current = requestAnimationFrame(scanFrame);
+  };
+
+  const startCamera = async () => {
+    const browserWindow = window as WindowWithBarcodeDetector;
+    if (!browserWindow.BarcodeDetector) {
+      setCameraState("unsupported");
+      setStatus("Camera scanning is not supported in this browser. Enter the product code manually below.");
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraState("unsupported");
+      setStatus("Camera access is not available in this browser. Enter the product code manually below.");
+      return;
+    }
+    setCameraState("starting");
+    try {
+      const supportedFormats = browserWindow.BarcodeDetector.getSupportedFormats ? await browserWindow.BarcodeDetector.getSupportedFormats() : requestedFormats;
+      const formats = requestedFormats.filter((format) => supportedFormats.includes(format));
+      detectorRef.current = new browserWindow.BarcodeDetector({ formats: formats.length ? formats : undefined });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      setCameraState("active");
+      setStatus("Scanning for QR code or barcode...");
+      frameRef.current = requestAnimationFrame(scanFrame);
+    } catch (error) {
+      stopCamera();
+      setCameraState("error");
+      setStatus(error instanceof Error ? error.message : "Camera could not be started. Enter the product code manually below.");
+    }
+  };
+
+  useEffect(() => {
+    if (!open) {
+      stopCamera();
+      setCameraState("idle");
+      setStatus("Point the camera at a QR code or barcode label.");
+      setManualCode("");
+    }
+    return () => {
+      if (!open) return;
+      stopCamera();
+    };
+  }, [open, stopCamera]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        stopCamera();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose, open, stopCamera]);
+
+  const renderCameraArea = () => {
+    if (cameraState === "idle") {
+      return (
+        <div className="flex min-h-56 flex-col items-center justify-center gap-3 p-6 text-center text-white">
+          <Camera size={32} />
+          <p className="max-w-sm text-sm font-medium">Use the device camera to scan a product QR code or barcode.</p>
+          <button
+            type="button"
+            onClick={startCamera}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-card px-4 text-sm font-medium text-ink"
+          >
+            <Camera size={16} />
+            Start camera
+          </button>
+        </div>
+      );
+    }
+    if (cameraState === "unsupported" || cameraState === "error") {
+      return (
+        <div className="flex min-h-56 flex-col items-center justify-center gap-3 p-6 text-center text-white">
+          <CameraOff size={32} />
+          <p className="max-w-sm text-sm font-medium">{status}</p>
+        </div>
+      );
+    }
+    return (
+      <div className="relative min-h-56">
+        <video ref={videoRef} className="h-72 w-full bg-ink object-cover" playsInline muted />
+        {cameraState === "starting" && (
+          <div className="absolute inset-0 grid place-items-center bg-ink/70 text-white">
+            <div className="flex items-center gap-2 text-sm font-medium"><Loader2 className="animate-spin" size={18} />Starting camera...</div>
+          </div>
+        )}
+        <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-white/75" />
+      </div>
+    );
+  };
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/35 p-4 md:items-center">
+      <section className="w-full max-w-xl rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">Product lookup</p>
+            <h2 className="mt-1 text-xl font-semibold text-ink">{title}</h2>
+          </div>
+          <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-xl bg-surface text-ink ring-1 ring-border/70" aria-label="Close scanner">
+            <X size={17} />
+          </button>
+        </div>
+
+        <div className="mt-4 overflow-hidden rounded-xl bg-ink ring-1 ring-border">
+          {renderCameraArea()}
+        </div>
+
+        <p className="mt-3 rounded-xl bg-sageSoft px-3 py-2 text-sm font-medium text-ink">{status}</p>
+
+        <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+          <label className="flex min-h-10 items-center gap-3 rounded-xl bg-surface px-3.5">
+            <Barcode size={16} className="text-muted" />
+            <input
+              value={manualCode}
+              onChange={(event) => setManualCode(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") openScannedValue(manualCode);
+              }}
+              placeholder="Type product code or short code"
+              className="w-full bg-transparent text-sm font-medium text-ink outline-none placeholder:text-muted/70"
+            />
+          </label>
+          <button type="button" onClick={() => openScannedValue(manualCode)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-sage px-4 text-sm font-medium text-white">
+            <Camera size={16} />
+            Open
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}

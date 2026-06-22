@@ -10,8 +10,8 @@ export function PhaseBanner() {
 
   const tone =
     envPhase === "internal"
-      ? "border-amber-300 bg-amber-50 text-amber-950"
-      : "border-peacock/30 bg-peacock/10 text-ink";
+      ? "border-brassSoft bg-brassSoft text-brass"
+      : "border-sage/25 bg-sageSoft text-sageDark";
 
   return (
     <div className={`mb-4 inline-flex max-w-full rounded-full border px-3 py-1.5 text-xs font-semibold ${tone}`}>
@@ -42,7 +42,7 @@ export function PhasePreviewSwitcher() {
   ];
 
   return (
-    <div className="hidden rounded-2xl bg-mist/70 p-3 md:block">
+    <div className="hidden rounded-2xl bg-sageSoft/70 p-3 md:block">
       <p className="text-xs font-bold uppercase text-ink/40">Internal preview</p>
       <select
         className="mt-2 w-full rounded-xl border border-ink/10 bg-white px-2 py-1.5 text-xs font-semibold text-ink"

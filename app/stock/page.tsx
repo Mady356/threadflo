@@ -1,2 +1,6 @@
-import { StockScreen } from "@/components/persona/RoleScreens";
-export default function StockPage() { return <StockScreen />; }
+// DEPRECATED - redirects to /inventory
+import { redirect } from "next/navigation";
+
+export default function StockPage() {
+  redirect("/inventory");
+}

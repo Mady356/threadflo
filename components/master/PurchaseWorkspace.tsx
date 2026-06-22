@@ -409,7 +409,7 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-4xl text-ink">{tabTitle}</h1>
-        <Link href="/purchase" className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Purchase</Link>
+        <Link href="/purchase" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-sm ring-1 ring-border">Purchase</Link>
       </div>
 
       {tab === "purchases" && <section className="space-y-4">
@@ -423,7 +423,7 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
               <QuickActionButton icon={Save} tone="success" onClick={savePurchaseEntry}>{savingPurchase ? "Posting..." : "Post entry"}</QuickActionButton>
             </>
           }>
-          {purchaseStatus && <p className="mt-3 rounded-2xl bg-mist px-3 py-2 text-sm font-bold text-ink/65">{purchaseStatus}</p>}
+          {purchaseStatus && <p className="mt-3 rounded-2xl bg-sageSoft px-3 py-2 text-sm font-bold text-ink/65">{purchaseStatus}</p>}
 
           <SheetBlock className="mt-4">
             <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-6">
@@ -448,11 +448,11 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
           </SheetBlock>
 
           <div className="mt-4 grid gap-3 md:grid-cols-2">
-            {purchaseAttachments.map((attachment) => <div key={attachment.name + attachment.purpose} className="rounded-2xl bg-mist p-3"><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-black">{formatHumanLabel(attachment.purpose)}</p><p className="text-sm text-ink/55">{attachment.name}</p></div><StatusBadge value={attachment.mediaType} /></div></div>)}
-            {purchaseAttachments.length === 0 && <div className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Attach invoice photograph first. OCR will fill whatever it can, then you review the sheet.</div>}
+            {purchaseAttachments.map((attachment) => <div key={attachment.name + attachment.purpose} className="rounded-2xl bg-sageSoft p-3"><div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold">{formatHumanLabel(attachment.purpose)}</p><p className="text-sm text-ink/55">{attachment.name}</p></div><StatusBadge value={attachment.mediaType} /></div></div>)}
+            {purchaseAttachments.length === 0 && <div className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Attach invoice photograph first. OCR will fill whatever it can, then you review the sheet.</div>}
           </div>
 
-          {latestInvoiceAttachment && ocrStatus?.configured && <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-ink/10">
+          {latestInvoiceAttachment && ocrStatus?.configured && <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-border">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -462,12 +462,12 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
                 <p className="mt-2 text-sm font-bold text-ink/60">
                   OCR reads the invoice into this sheet only. Posting the purchase is still your confirmation.
                 </p>
-                {ocrStatus.monthly_usage_count !== undefined && <p className="mt-1 text-xs font-black text-ink/35">This month: {ocrStatus.monthly_usage_count} OCR request(s)</p>}
+                {ocrStatus.monthly_usage_count !== undefined && <p className="mt-1 text-xs font-semibold text-ink/35">This month: {ocrStatus.monthly_usage_count} OCR request(s)</p>}
               </div>
               <button
                 onClick={() => runInvoiceOCR(latestInvoiceAttachment)}
                 disabled={invoiceOcrLoading}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-mist px-3 text-sm font-black text-ink disabled:opacity-60"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-sageSoft px-3 text-sm font-semibold text-ink disabled:opacity-60"
               >
                 <RotateCcw size={15} />
                 {invoiceOcrLoading ? "Reading..." : invoiceOcrResult ? "Retry OCR" : "Read invoice"}
@@ -475,8 +475,8 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
             </div>
 
             {invoiceOcrResult && <div className="mt-4 grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
-              <div className="rounded-2xl bg-mist p-3">
-                <p className="text-sm font-black text-ink">OCR Review</p>
+              <div className="rounded-2xl bg-sageSoft p-3">
+                <p className="text-sm font-semibold text-ink">OCR Review</p>
                 <div className="mt-3 grid gap-2 text-sm font-bold text-ink/65">
                   <p>Supplier: <span className="text-ink">{invoiceOcrResult.supplier_name || invoiceOcrResult.supplier_guess || "Needs review"}</span></p>
                   <p>Invoice: <span className="text-ink">{invoiceOcrResult.invoice_number || "Needs review"}</span></p>
@@ -487,38 +487,38 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
                 </div>
                 {invoiceOcrResult.error && <p className="mt-3 rounded-xl bg-urgent/10 px-3 py-2 text-sm font-bold text-urgent">{invoiceOcrResult.error}</p>}
               </div>
-              <div className="rounded-2xl bg-mist p-3">
-                <p className="text-sm font-black text-ink">Extracted Lines</p>
+              <div className="rounded-2xl bg-sageSoft p-3">
+                <p className="text-sm font-semibold text-ink">Extracted Lines</p>
                 <div className="mt-3 space-y-2">
                   {(invoiceOcrResult.line_items || []).slice(0, 4).map((line, index) => (
-                    <div key={index} className="rounded-xl bg-white p-3 text-sm font-bold text-ink/65 ring-1 ring-ink/8">
+                    <div key={index} className="rounded-xl bg-white p-3 text-sm font-bold text-ink/65 ring-1 ring-border">
                       <p className="text-ink">{String(line.raw_description || line.description || "Line item needs review")}</p>
                       <p className="mt-1">Qty {String(line.quantity || "?" )} · Rate {String(line.rate || "?")} · HSN {String(line.hsn_code || "needs review")}</p>
                     </div>
                   ))}
-                  {!invoiceOcrResult.line_items?.length && <p className="rounded-xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-ink/8">No line items extracted. Enter lines manually.</p>}
+                  {!invoiceOcrResult.line_items?.length && <p className="rounded-xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-border">No line items extracted. Enter lines manually.</p>}
                 </div>
               </div>
             </div>}
           </div>}
 
-          {latestInvoiceAttachment && !ocrStatus?.configured && isAdminForOcr && <div className="mt-4 rounded-2xl bg-watch/15 p-3 text-sm font-black text-ink ring-1 ring-watch/30">
+          {latestInvoiceAttachment && !ocrStatus?.configured && isAdminForOcr && <div className="mt-4 rounded-2xl bg-surface p-3 text-sm font-semibold text-ink ring-1 ring-brass/30">
             OCR not configured. Add `OPENAI_API_KEY` on the server to enable invoice reading.
           </div>}
           <SheetTabs tabs={billingTermTabs} />
         </IndustrySheet>
 
-        <div className="overflow-hidden rounded-2xl bg-white shadow-satva ring-1 ring-ink/5">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-canopy ring-1 ring-border">
           <div className="flex items-center justify-between gap-3 border-b border-ink/10 p-4">
             <div>
-              <h3 className="text-lg font-black">Item Details</h3>
+              <h3 className="text-lg font-semibold">Item Details</h3>
               <p className="text-sm text-ink/55">Supplier code is mapped to business item code. Blank/new item codes create item-master records when posted.</p>
             </div>
             <QuickActionButton icon={Plus} tone="light" onClick={addEntryLine}>Add line</QuickActionButton>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1380px] border-collapse text-sm">
-              <thead className="bg-mist text-left text-xs uppercase text-ink/55">
+              <thead className="bg-sageSoft text-left text-xs uppercase text-ink/55">
                 <tr>
                   <th className="px-3 py-3">Barcode / Supplier Code</th>
                   <th className="px-3 py-3">Item</th>
@@ -541,26 +541,26 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
                   const selectedProduct = s.products.find((product) => product.id === line.productId);
                   const previewCode = line.internalCode || productCodesFromId(createProductId(s.products, purchaseForm.companyEntityId, line.category, line.category)).internalCode;
                   return <tr key={line.id} className="border-t border-ink/10 align-top">
-                    <td className="p-2"><input className="min-h-10 w-full rounded-lg bg-mist px-2 font-mono outline-none" value={line.supplierCode} onChange={(event) => updateLine(line.id, "supplierCode", event.target.value)} aria-label="Supplier code or barcode" /></td>
-                    <td className="p-2"><input className="min-h-10 w-full rounded-lg bg-mist px-2 outline-none" value={line.description} onChange={(event) => updateLine(line.id, "description", event.target.value)} aria-label="Full item name from invoice" /></td>
-                    <td className="p-2"><input className="min-h-10 w-full rounded-lg bg-mist px-2 outline-none" value={line.note} onChange={(event) => updateLine(line.id, "note", event.target.value)} aria-label="Line note" /></td>
+                    <td className="p-2"><input className="min-h-10 w-full rounded-lg bg-sageSoft px-2 font-mono outline-none" value={line.supplierCode} onChange={(event) => updateLine(line.id, "supplierCode", event.target.value)} aria-label="Supplier code or barcode" /></td>
+                    <td className="p-2"><input className="min-h-10 w-full rounded-lg bg-sageSoft px-2 outline-none" value={line.description} onChange={(event) => updateLine(line.id, "description", event.target.value)} aria-label="Full item name from invoice" /></td>
+                    <td className="p-2"><input className="min-h-10 w-full rounded-lg bg-sageSoft px-2 outline-none" value={line.note} onChange={(event) => updateLine(line.id, "note", event.target.value)} aria-label="Line note" /></td>
                     <td className="p-2">
-                      <select className="min-h-10 w-full rounded-lg bg-mist px-2 font-mono outline-none" value={line.productId} onChange={(event) => updateLine(line.id, "productId", event.target.value)}>
+                      <select className="min-h-10 w-full rounded-lg bg-sageSoft px-2 font-mono outline-none" value={line.productId} onChange={(event) => updateLine(line.id, "productId", event.target.value)}>
                         <option value="">Create new: {previewCode}</option>
                         {s.products.map((product) => <option key={product.id} value={product.id}>{product.id} · {product.title}</option>)}
                       </select>
                       <p className="mt-1 text-[11px] font-bold text-ink/45">{selectedProduct ? "Existing item master" : "Will add to item master"}</p>
                     </td>
-                    <td className="p-2"><select className="min-h-10 w-full rounded-lg bg-mist px-2 outline-none" value={line.category} onChange={(event) => updateLine(line.id, "category", event.target.value)}><option value="saree">Saree</option><option value="fabric">Fabric</option><option value="lehenga">Lehenga</option><option value="dupatta">Dupatta</option><option value="blouse">Blouse</option><option value="ghagra set">Ghagra set</option></select></td>
-                    <td className="p-2"><input className="min-h-10 w-20 rounded-lg bg-mist px-2 text-right outline-none" inputMode="decimal" value={line.quantity} onChange={(event) => updateLine(line.id, "quantity", event.target.value)} /></td>
-                    <td className="p-2"><input className="min-h-10 w-20 rounded-lg bg-mist px-2 outline-none" value={line.unit} onChange={(event) => updateLine(line.id, "unit", event.target.value)} /></td>
-                    <td className="p-2"><input className="min-h-10 w-24 rounded-lg bg-mist px-2 text-right outline-none" inputMode="decimal" value={line.rate} onChange={(event) => updateLine(line.id, "rate", event.target.value)} /></td>
-                    <td className="p-2"><input className="min-h-10 w-20 rounded-lg bg-mist px-2 text-right outline-none" inputMode="decimal" value={line.discount} onChange={(event) => updateLine(line.id, "discount", event.target.value)} /></td>
-                    <td className="p-2"><input className="min-h-10 w-24 rounded-lg bg-mist px-2 outline-none" value={line.hsnCode} onChange={(event) => updateLine(line.id, "hsnCode", event.target.value)} aria-label="HSN code" /></td>
-                    <td className="p-2"><input className="min-h-10 w-20 rounded-lg bg-mist px-2 text-right outline-none" inputMode="decimal" value={line.gstRate} onChange={(event) => updateLine(line.id, "gstRate", event.target.value)} /></td>
-                    <td className="p-2"><select className="min-h-10 w-full rounded-lg bg-mist px-2 outline-none" value={line.locationId} onChange={(event) => updateLine(line.id, "locationId", event.target.value)}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</select></td>
-                    <td className="p-2 text-right font-black">Rs {(Math.round((lineTaxable(line) + lineTax(line)) * 100) / 100).toLocaleString("en-IN")}</td>
-                    <td className="p-2"><button onClick={() => removeEntryLine(line.id)} className="grid h-10 w-10 place-items-center rounded-lg bg-mist text-ink/55"><Trash2 size={16}/></button></td>
+                    <td className="p-2"><select className="min-h-10 w-full rounded-lg bg-sageSoft px-2 outline-none" value={line.category} onChange={(event) => updateLine(line.id, "category", event.target.value)}><option value="saree">Saree</option><option value="fabric">Fabric</option><option value="lehenga">Lehenga</option><option value="dupatta">Dupatta</option><option value="blouse">Blouse</option><option value="ghagra set">Ghagra set</option></select></td>
+                    <td className="p-2"><input className="min-h-10 w-20 rounded-lg bg-sageSoft px-2 text-right outline-none" inputMode="decimal" value={line.quantity} onChange={(event) => updateLine(line.id, "quantity", event.target.value)} /></td>
+                    <td className="p-2"><input className="min-h-10 w-20 rounded-lg bg-sageSoft px-2 outline-none" value={line.unit} onChange={(event) => updateLine(line.id, "unit", event.target.value)} /></td>
+                    <td className="p-2"><input className="min-h-10 w-24 rounded-lg bg-sageSoft px-2 text-right outline-none" inputMode="decimal" value={line.rate} onChange={(event) => updateLine(line.id, "rate", event.target.value)} /></td>
+                    <td className="p-2"><input className="min-h-10 w-20 rounded-lg bg-sageSoft px-2 text-right outline-none" inputMode="decimal" value={line.discount} onChange={(event) => updateLine(line.id, "discount", event.target.value)} /></td>
+                    <td className="p-2"><input className="min-h-10 w-24 rounded-lg bg-sageSoft px-2 outline-none" value={line.hsnCode} onChange={(event) => updateLine(line.id, "hsnCode", event.target.value)} aria-label="HSN code" /></td>
+                    <td className="p-2"><input className="min-h-10 w-20 rounded-lg bg-sageSoft px-2 text-right outline-none" inputMode="decimal" value={line.gstRate} onChange={(event) => updateLine(line.id, "gstRate", event.target.value)} /></td>
+                    <td className="p-2"><select className="min-h-10 w-full rounded-lg bg-sageSoft px-2 outline-none" value={line.locationId} onChange={(event) => updateLine(line.id, "locationId", event.target.value)}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</select></td>
+                    <td className="p-2 text-right font-semibold">Rs {(Math.round((lineTaxable(line) + lineTax(line)) * 100) / 100).toLocaleString("en-IN")}</td>
+                    <td className="p-2"><button onClick={() => removeEntryLine(line.id)} className="grid h-10 w-10 place-items-center rounded-lg bg-sageSoft text-ink/55"><Trash2 size={16}/></button></td>
                   </tr>;
                 })}
               </tbody>
@@ -568,12 +568,12 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
           </div>
           <div className="grid gap-3 border-t border-ink/10 p-4 lg:grid-cols-[1fr_420px]">
             <div className="grid gap-2 sm:grid-cols-4">
-              <div className="rounded-xl bg-mist p-3"><p className="text-xs font-black uppercase text-ink/45">Total Qty</p><p className="font-black">{entryLines.reduce((sum, line) => sum + Number(line.quantity || 0), 0).toLocaleString("en-IN")} PCS</p></div>
-              <div className="rounded-xl bg-mist p-3"><p className="text-xs font-black uppercase text-ink/45">Gross Total</p><p className="font-black">Rs {entryLines.reduce((sum, line) => sum + lineGross(line), 0).toLocaleString("en-IN")}</p></div>
-              <div className="rounded-xl bg-mist p-3"><p className="text-xs font-black uppercase text-ink/45">Taxable Amt</p><p className="font-black">Rs {purchaseSubtotal.toLocaleString("en-IN")}</p></div>
-              <div className="rounded-xl bg-mist p-3"><p className="text-xs font-black uppercase text-ink/45">GST</p><p className="font-black">Rs {purchaseTax.toLocaleString("en-IN")}</p></div>
+              <div className="rounded-xl bg-sageSoft p-3"><p className="text-xs font-semibold uppercase text-ink/45">Total Qty</p><p className="font-semibold">{entryLines.reduce((sum, line) => sum + Number(line.quantity || 0), 0).toLocaleString("en-IN")} PCS</p></div>
+              <div className="rounded-xl bg-sageSoft p-3"><p className="text-xs font-semibold uppercase text-ink/45">Gross Total</p><p className="font-semibold">Rs {entryLines.reduce((sum, line) => sum + lineGross(line), 0).toLocaleString("en-IN")}</p></div>
+              <div className="rounded-xl bg-sageSoft p-3"><p className="text-xs font-semibold uppercase text-ink/45">Taxable Amt</p><p className="font-semibold">Rs {purchaseSubtotal.toLocaleString("en-IN")}</p></div>
+              <div className="rounded-xl bg-sageSoft p-3"><p className="text-xs font-semibold uppercase text-ink/45">GST</p><p className="font-semibold">Rs {purchaseTax.toLocaleString("en-IN")}</p></div>
             </div>
-            <div className="rounded-2xl bg-ink p-4 text-white">
+            <div className="rounded-2xl bg-sage p-4 text-white">
               <div className="flex justify-between text-sm"><span>Taxable Amount</span><strong>Rs {purchaseSubtotal.toLocaleString("en-IN")}</strong></div>
               <div className="mt-2 flex justify-between text-sm"><span>GST / Input Tax</span><strong>Rs {purchaseTax.toLocaleString("en-IN")}</strong></div>
               <div className="mt-3 flex justify-between border-t border-white/20 pt-3 text-lg"><span>Net Amt</span><strong>Rs {purchaseTotal.toLocaleString("en-IN")}</strong></div>
@@ -581,23 +581,23 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
           </div>
         </div>
 
-        {savedPurchase && <div className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5">
+        {savedPurchase && <div className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><h3 className="text-lg font-black">Purchase entry posted</h3><p className="text-sm text-ink/55">{savedPurchase.lineCount} items · {savedPurchase.newProductCount} new item-master records · Accounting {savedPurchase.accountingId}</p></div>
+            <div><h3 className="text-lg font-semibold">Purchase entry posted</h3><p className="text-sm text-ink/55">{savedPurchase.lineCount} items · {savedPurchase.newProductCount} new item-master records · Accounting {savedPurchase.accountingId}</p></div>
             <div className="flex flex-wrap gap-2">
-              <Link href={`/print/purchase-entry/${savedPurchase.purchaseId}`} className="inline-flex min-h-10 items-center rounded-md bg-ink px-3 text-sm font-black text-white">Print purchase entry</Link>
-              {savedPurchase.barcodeProductIds.slice(0, 1).map((productId) => <Link key={productId} href={`/print/barcode-labels/${productId}`} className="inline-flex min-h-10 items-center rounded-md bg-white px-3 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print barcodes</Link>)}
+              <Link href={`/print/purchase-entry/${savedPurchase.purchaseId}`} className="inline-flex min-h-10 items-center rounded-md bg-sage px-3 text-sm font-semibold text-white">Print purchase entry</Link>
+              {savedPurchase.barcodeProductIds.slice(0, 1).map((productId) => <Link key={productId} href={`/print/barcode/${productId}`} className="inline-flex min-h-10 items-center rounded-md bg-white px-3 text-sm font-semibold text-ink shadow-sm ring-1 ring-border">Print barcodes</Link>)}
             </div>
           </div>
         </div>}
 
         <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
-          <div className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5">
-            <h3 className="mb-3 text-xl font-black">Posted purchase entries</h3>
-            <div className="space-y-3">{s.purchases.slice(0, 5).map((purchase) => <div key={purchase.id} className="rounded-2xl bg-mist p-3"><div className="flex items-start justify-between gap-3"><div><p className="font-black">{purchase.invoice_number || "Draft invoice"}</p><p className="text-sm text-ink/55">{s.parties.find((x) => x.id === purchase.supplier_id)?.name} · Rs {purchase.total.toLocaleString("en-IN")}</p></div><StatusBadge value={purchase.status} /></div><div className="mt-3 flex flex-wrap gap-2"><Link href={`/print/purchase-entry/${purchase.id}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print</Link><Link href={`/print/barcode-labels/${s.purchaseLines.find((line) => line.purchase_entry_id === purchase.id)?.product_id || s.products[0]?.id}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Barcodes</Link></div></div>)}</div>
+          <div className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border">
+            <h3 className="mb-3 text-xl font-semibold">Posted purchase entries</h3>
+            <div className="space-y-3">{s.purchases.slice(0, 5).map((purchase) => <div key={purchase.id} className="rounded-2xl bg-sageSoft p-3"><div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{purchase.invoice_number || "Draft invoice"}</p><p className="text-sm text-ink/55">{s.parties.find((x) => x.id === purchase.supplier_id)?.name} · Rs {purchase.total.toLocaleString("en-IN")}</p></div><StatusBadge value={purchase.status} /></div><div className="mt-3 flex flex-wrap gap-2"><Link href={`/print/purchase-entry/${purchase.id}`} className="rounded-md bg-white px-3 py-2 text-sm font-semibold text-ink shadow-sm ring-1 ring-border">Print</Link><Link href={`/print/barcode/${s.purchaseLines.find((line) => line.purchase_entry_id === purchase.id)?.product_id || s.products[0]?.id}`} className="rounded-md bg-white px-3 py-2 text-sm font-semibold text-ink shadow-sm ring-1 ring-border">Barcodes</Link></div></div>)}</div>
           </div>
-          <div className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5">
-            <h3 className="mb-3 text-xl font-black">Attachments</h3>
+          <div className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border">
+            <h3 className="mb-3 text-xl font-semibold">Attachments</h3>
             <div className="grid gap-3 sm:grid-cols-2">{s.media.filter((m) => m.entity_type === "purchase_entry" || m.purpose === "invoice").slice(0, 4).map((m) => <EvidenceMediaCard key={m.id} media={m} />)}</div>
           </div>
         </div>
@@ -606,14 +606,14 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
       {tab === "returns" && <section className="space-y-4">
         <input ref={returnPhotoInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={handleReturnProof} />
         <IndustrySheet title="Purchase Return" actions={<><QuickActionButton icon={Camera} tone="light" onClick={() => returnPhotoInputRef.current?.click()}>Return photo</QuickActionButton><QuickActionButton icon={RotateCcw} tone="success" onClick={postPurchaseReturn}>Post return</QuickActionButton></>}>
-          {returnStatus && <p className="mt-3 rounded-2xl bg-mist px-3 py-2 text-sm font-bold text-ink/65">{returnStatus}</p>}
+          {returnStatus && <p className="mt-3 rounded-2xl bg-sageSoft px-3 py-2 text-sm font-bold text-ink/65">{returnStatus}</p>}
           <SheetBlock className="mt-4">
             <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-6">
               <SheetField label="Series"><input className={sheetInputClass} value={returnForm.series} onChange={(event) => setReturnForm((current) => ({ ...current, series: event.target.value }))} /></SheetField>
               <SheetField label="Bill No"><div className="grid grid-cols-[0.8fr_1fr_0.8fr] gap-1"><input className={sheetInputClass} value={returnForm.billPrefix} onChange={(event) => setReturnForm((current) => ({ ...current, billPrefix: event.target.value }))} /><input className={sheetInputClass} value={returnForm.billNo} onChange={(event) => setReturnForm((current) => ({ ...current, billNo: event.target.value }))} /><input className={sheetInputClass} value={returnForm.entryYear} onChange={(event) => setReturnForm((current) => ({ ...current, entryYear: event.target.value }))} /></div></SheetField>
               <SheetField label="Accounting Dt"><input type="date" className={sheetInputClass} value={returnForm.accountingDate} onChange={(event) => setReturnForm((current) => ({ ...current, accountingDate: event.target.value }))} /></SheetField>
               <SheetField label="Alternative Dt"><input type="date" className={sheetInputClass} value={returnForm.alternativeDate} onChange={(event) => setReturnForm((current) => ({ ...current, alternativeDate: event.target.value }))} /></SheetField>
-              <SheetField label="Party"><input readOnly className={`${sheetInputClass} bg-mist`} value={s.parties.find((p) => p.id === returnPurchase?.supplier_id)?.name || "Supplier"} /></SheetField>
+              <SheetField label="Party"><input readOnly className={`${sheetInputClass} bg-sageSoft`} value={s.parties.find((p) => p.id === returnPurchase?.supplier_id)?.name || "Supplier"} /></SheetField>
               <SheetField label="Godown"><select className={sheetSelectClass} value={returnForm.godownId} onChange={(event) => setReturnForm((current) => ({ ...current, godownId: event.target.value }))}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</select></SheetField>
               <SheetField label="Original Invoice No"><select className={sheetSelectClass} value={returnForm.purchaseId} onChange={(event) => setReturnForm((current) => ({ ...current, purchaseId: event.target.value, itemCode: s.purchaseLines.find((line) => line.purchase_entry_id === event.target.value)?.internal_code || "" }))}>{s.purchases.map((purchase) => <option key={purchase.id} value={purchase.id}>{purchase.invoice_number || purchase.id}</option>)}</select></SheetField>
               <SheetField label="Inventory A/c"><input className={sheetInputClass} value={returnForm.inventoryAccount} onChange={(event) => setReturnForm((current) => ({ ...current, inventoryAccount: event.target.value }))} /></SheetField>
@@ -624,54 +624,54 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
               <SheetField label="Reason" className="md:col-span-3"><input className={sheetInputClass} value={returnForm.reason} onChange={(event) => setReturnForm((current) => ({ ...current, reason: event.target.value }))} /></SheetField>
             </div>
           </SheetBlock>
-          <div className="mt-4 overflow-x-auto rounded-2xl ring-1 ring-ink/10">
+          <div className="mt-4 overflow-x-auto rounded-2xl ring-1 ring-border">
             <table className="w-full min-w-[900px] border-collapse text-sm">
-              <thead className="bg-mist text-left text-xs uppercase text-ink/55"><tr><th className="px-3 py-3">Barcode</th><th className="px-3 py-3">Item</th><th className="px-3 py-3">Note</th><th className="px-3 py-3 text-right">Qty</th><th className="px-3 py-3">Unit</th><th className="px-3 py-3 text-right">Rate</th><th className="px-3 py-3 text-right">Disc(%)</th><th className="px-3 py-3 text-right">Amt</th></tr></thead>
-              <tbody><tr className="border-t border-ink/10"><td className="p-3 font-mono">{returnLine?.internal_code || returnLine?.supplier_code || returnLine?.product_id || "-"}</td><td className="p-3">{returnLine?.raw_description || "Scan item code"}</td><td className="p-3">{returnForm.reason}</td><td className="p-3 text-right">{returnForm.quantity}</td><td className="p-3">{returnLine?.unit || "-"}</td><td className="p-3 text-right">Rs {(returnLine?.rate || 0).toLocaleString("en-IN")}</td><td className="p-3 text-right">0.00</td><td className="p-3 text-right font-black">Rs {(Math.round((Number(returnForm.quantity || 0) * (returnLine?.rate || 0) * (1 + Number(returnLine?.gst_rate || 0) / 100)) * 100) / 100).toLocaleString("en-IN")}</td></tr></tbody>
+              <thead className="bg-sageSoft text-left text-xs uppercase text-ink/55"><tr><th className="px-3 py-3">Barcode</th><th className="px-3 py-3">Item</th><th className="px-3 py-3">Note</th><th className="px-3 py-3 text-right">Qty</th><th className="px-3 py-3">Unit</th><th className="px-3 py-3 text-right">Rate</th><th className="px-3 py-3 text-right">Disc(%)</th><th className="px-3 py-3 text-right">Amt</th></tr></thead>
+              <tbody><tr className="border-t border-ink/10"><td className="p-3 font-mono">{returnLine?.internal_code || returnLine?.supplier_code || returnLine?.product_id || "-"}</td><td className="p-3">{returnLine?.raw_description || "Scan item code"}</td><td className="p-3">{returnForm.reason}</td><td className="p-3 text-right">{returnForm.quantity}</td><td className="p-3">{returnLine?.unit || "-"}</td><td className="p-3 text-right">Rs {(returnLine?.rate || 0).toLocaleString("en-IN")}</td><td className="p-3 text-right">0.00</td><td className="p-3 text-right font-semibold">Rs {(Math.round((Number(returnForm.quantity || 0) * (returnLine?.rate || 0) * (1 + Number(returnLine?.gst_rate || 0) / 100)) * 100) / 100).toLocaleString("en-IN")}</td></tr></tbody>
             </table>
           </div>
           <div className="mt-3 grid gap-3 md:grid-cols-4">
-            <div className="rounded-xl bg-mist p-3"><p className="text-xs font-black uppercase text-ink/45">Total Qty</p><p className="font-black">{returnForm.quantity} {returnLine?.unit || "PCS"}</p></div>
-            <div className="rounded-xl bg-mist p-3"><p className="text-xs font-black uppercase text-ink/45">Gross Total</p><p className="font-black">Rs {(Number(returnForm.quantity || 0) * (returnLine?.rate || 0)).toLocaleString("en-IN")}</p></div>
-            <div className="rounded-xl bg-mist p-3"><p className="text-xs font-black uppercase text-ink/45">GST</p><p className="font-black">{returnLine?.gst_rate || 0}%</p></div>
-            <div className="rounded-xl bg-ink p-3 text-white"><p className="text-xs font-black uppercase text-white/55">Net Amt</p><p className="font-black">Rs {(Math.round((Number(returnForm.quantity || 0) * (returnLine?.rate || 0) * (1 + Number(returnLine?.gst_rate || 0) / 100)) * 100) / 100).toLocaleString("en-IN")}</p></div>
+            <div className="rounded-xl bg-sageSoft p-3"><p className="text-xs font-semibold uppercase text-ink/45">Total Qty</p><p className="font-semibold">{returnForm.quantity} {returnLine?.unit || "PCS"}</p></div>
+            <div className="rounded-xl bg-sageSoft p-3"><p className="text-xs font-semibold uppercase text-ink/45">Gross Total</p><p className="font-semibold">Rs {(Number(returnForm.quantity || 0) * (returnLine?.rate || 0)).toLocaleString("en-IN")}</p></div>
+            <div className="rounded-xl bg-sageSoft p-3"><p className="text-xs font-semibold uppercase text-ink/45">GST</p><p className="font-semibold">{returnLine?.gst_rate || 0}%</p></div>
+            <div className="rounded-xl bg-sage p-3 text-white"><p className="text-xs font-semibold uppercase text-white/55">Net Amt</p><p className="font-semibold">Rs {(Math.round((Number(returnForm.quantity || 0) * (returnLine?.rate || 0) * (1 + Number(returnLine?.gst_rate || 0) / 100)) * 100) / 100).toLocaleString("en-IN")}</p></div>
           </div>
           <div className="mt-3"><SheetTabs tabs={billingTermTabs} /></div>
-          {returnPhoto && <p className="mt-3 rounded-2xl bg-mist p-3 text-sm font-bold text-ink/60">Proof attached: {returnPhoto.name}</p>}
-          {savedReturn && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/print/purchase-return/${savedReturn.returnId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print purchase return</Link>{savedReturn.productId && <Link href={`/print/barcode-labels/${savedReturn.productId}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print barcode</Link>}</div>}
+          {returnPhoto && <p className="mt-3 rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/60">Proof attached: {returnPhoto.name}</p>}
+          {savedReturn && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-sageSoft p-3"><Link href={`/print/purchase-return/${savedReturn.returnId}`} className="rounded-md bg-sage px-3 py-2 text-sm font-semibold text-white">Print purchase return</Link>{savedReturn.productId && <Link href={`/print/barcode/${savedReturn.productId}`} className="rounded-md bg-white px-3 py-2 text-sm font-semibold text-ink shadow-sm ring-1 ring-border">Print barcode</Link>}</div>}
         </IndustrySheet>
-        <div className="grid gap-3 md:grid-cols-2">{s.purchaseReturns.map((r) => <div key={r.id} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={r.status} /><p className="mt-2 font-black">{s.parties.find((p) => p.id === r.supplier_id)?.name}</p><p className="text-sm text-ink/55">{r.internal_code || r.purchase_entry_id} · {r.reason} · Rs {r.total_amount.toLocaleString("en-IN")}</p><div className="mt-3"><Link href={`/print/purchase-return/${r.id}`} className="rounded-md bg-mist px-3 py-2 text-sm font-black text-ink">Print</Link></div></div>)}</div>
+        <div className="grid gap-3 md:grid-cols-2">{s.purchaseReturns.map((r) => <div key={r.id} className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={r.status} /><p className="mt-2 font-semibold">{s.parties.find((p) => p.id === r.supplier_id)?.name}</p><p className="text-sm text-ink/55">{r.internal_code || r.purchase_entry_id} · {r.reason} · Rs {r.total_amount.toLocaleString("en-IN")}</p><div className="mt-3"><Link href={`/print/purchase-return/${r.id}`} className="rounded-md bg-sageSoft px-3 py-2 text-sm font-semibold text-ink">Print</Link></div></div>)}</div>
       </section>}
 
       {tab === "debit" && <section className="space-y-4">
         <input ref={debitPhotoInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={handleDebitProof} />
-        <div className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5">
+        <div className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div><h3 className="text-xl font-black">Debit Note</h3><p className="mt-1 text-sm text-ink/55">Same accounting concept as purchase return, used for supplier debit adjustments. Pull original invoice details by item code/barcode.</p></div>
+            <div><h3 className="text-xl font-semibold">Debit Note</h3><p className="mt-1 text-sm text-ink/55">Same accounting concept as purchase return, used for supplier debit adjustments. Pull original invoice details by item code/barcode.</p></div>
             <div className="flex flex-wrap gap-2"><QuickActionButton icon={Camera} tone="light" onClick={() => debitPhotoInputRef.current?.click()}>Proof photo</QuickActionButton><QuickActionButton icon={FileText} tone="success" onClick={postDebitNote}>Post debit note</QuickActionButton></div>
           </div>
-          {debitStatus && <p className="mt-3 rounded-2xl bg-mist px-3 py-2 text-sm font-bold text-ink/65">{debitStatus}</p>}
+          {debitStatus && <p className="mt-3 rounded-2xl bg-sageSoft px-3 py-2 text-sm font-bold text-ink/65">{debitStatus}</p>}
           <div className="mt-4 grid gap-3 lg:grid-cols-5">
-            <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Original purchase invoice<select className="mt-2 w-full bg-transparent text-ink outline-none" value={debitForm.purchaseId} onChange={(event) => setDebitForm((current) => ({ ...current, purchaseId: event.target.value, itemCode: s.purchaseLines.find((line) => line.purchase_entry_id === event.target.value)?.internal_code || "" }))}>{s.purchases.map((purchase) => <option key={purchase.id} value={purchase.id}>{purchase.invoice_number || purchase.id}</option>)}</select></label>
-            <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Barcode / item code<input className="mt-2 w-full bg-transparent font-mono text-ink outline-none" value={debitForm.itemCode} onChange={(event) => setDebitForm((current) => ({ ...current, itemCode: event.target.value }))} /></label>
-            <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Quantity<input className="mt-2 w-full bg-transparent text-ink outline-none" inputMode="decimal" value={debitForm.quantity} onChange={(event) => setDebitForm((current) => ({ ...current, quantity: event.target.value }))} /></label>
-            <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Debit amount<input className="mt-2 w-full bg-transparent text-ink outline-none" inputMode="decimal" value={debitForm.amount} onChange={(event) => setDebitForm((current) => ({ ...current, amount: event.target.value }))} aria-label="Debit amount" /></label>
-            <label className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/55">Reason<input className="mt-2 w-full bg-transparent text-ink outline-none" value={debitForm.reason} onChange={(event) => setDebitForm((current) => ({ ...current, reason: event.target.value }))} /></label>
+            <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Original purchase invoice<select className="mt-2 w-full bg-transparent text-ink outline-none" value={debitForm.purchaseId} onChange={(event) => setDebitForm((current) => ({ ...current, purchaseId: event.target.value, itemCode: s.purchaseLines.find((line) => line.purchase_entry_id === event.target.value)?.internal_code || "" }))}>{s.purchases.map((purchase) => <option key={purchase.id} value={purchase.id}>{purchase.invoice_number || purchase.id}</option>)}</select></label>
+            <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Barcode / item code<input className="mt-2 w-full bg-transparent font-mono text-ink outline-none" value={debitForm.itemCode} onChange={(event) => setDebitForm((current) => ({ ...current, itemCode: event.target.value }))} /></label>
+            <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Quantity<input className="mt-2 w-full bg-transparent text-ink outline-none" inputMode="decimal" value={debitForm.quantity} onChange={(event) => setDebitForm((current) => ({ ...current, quantity: event.target.value }))} /></label>
+            <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Debit amount<input className="mt-2 w-full bg-transparent text-ink outline-none" inputMode="decimal" value={debitForm.amount} onChange={(event) => setDebitForm((current) => ({ ...current, amount: event.target.value }))} aria-label="Debit amount" /></label>
+            <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Reason<input className="mt-2 w-full bg-transparent text-ink outline-none" value={debitForm.reason} onChange={(event) => setDebitForm((current) => ({ ...current, reason: event.target.value }))} /></label>
           </div>
-          <div className="mt-4 overflow-x-auto rounded-2xl ring-1 ring-ink/10">
+          <div className="mt-4 overflow-x-auto rounded-2xl ring-1 ring-border">
             <table className="w-full min-w-[900px] border-collapse text-sm">
-              <thead className="bg-mist text-left text-xs uppercase text-ink/55"><tr><th className="px-3 py-3">Supplier</th><th className="px-3 py-3">Supplier Code</th><th className="px-3 py-3">Business Item Code</th><th className="px-3 py-3">Item</th><th className="px-3 py-3">UOM</th><th className="px-3 py-3 text-right">Qty</th><th className="px-3 py-3 text-right">Rate</th><th className="px-3 py-3">HSN</th><th className="px-3 py-3 text-right">GST %</th><th className="px-3 py-3 text-right">Debit Value</th></tr></thead>
-              <tbody><tr className="border-t border-ink/10"><td className="p-3">{s.parties.find((p) => p.id === debitPurchase?.supplier_id)?.name || "Supplier"}</td><td className="p-3 font-mono">{debitLine?.supplier_code || "-"}</td><td className="p-3 font-mono">{debitLine?.internal_code || debitLine?.product_id || "-"}</td><td className="p-3">{debitLine?.raw_description || "Scan item code"}</td><td className="p-3">{debitLine?.unit || "-"}</td><td className="p-3 text-right">{debitForm.quantity}</td><td className="p-3 text-right">Rs {(debitLine?.rate || 0).toLocaleString("en-IN")}</td><td className="p-3">{debitLine?.hsn_code || "-"}</td><td className="p-3 text-right">{debitLine?.gst_rate || 0}</td><td className="p-3 text-right font-black">Rs {(Number(debitForm.amount || 0) || Math.round((Number(debitForm.quantity || 0) * (debitLine?.rate || 0) * (1 + Number(debitLine?.gst_rate || 0) / 100)) * 100) / 100).toLocaleString("en-IN")}</td></tr></tbody>
+              <thead className="bg-sageSoft text-left text-xs uppercase text-ink/55"><tr><th className="px-3 py-3">Supplier</th><th className="px-3 py-3">Supplier Code</th><th className="px-3 py-3">Business Item Code</th><th className="px-3 py-3">Item</th><th className="px-3 py-3">UOM</th><th className="px-3 py-3 text-right">Qty</th><th className="px-3 py-3 text-right">Rate</th><th className="px-3 py-3">HSN</th><th className="px-3 py-3 text-right">GST %</th><th className="px-3 py-3 text-right">Debit Value</th></tr></thead>
+              <tbody><tr className="border-t border-ink/10"><td className="p-3">{s.parties.find((p) => p.id === debitPurchase?.supplier_id)?.name || "Supplier"}</td><td className="p-3 font-mono">{debitLine?.supplier_code || "-"}</td><td className="p-3 font-mono">{debitLine?.internal_code || debitLine?.product_id || "-"}</td><td className="p-3">{debitLine?.raw_description || "Scan item code"}</td><td className="p-3">{debitLine?.unit || "-"}</td><td className="p-3 text-right">{debitForm.quantity}</td><td className="p-3 text-right">Rs {(debitLine?.rate || 0).toLocaleString("en-IN")}</td><td className="p-3">{debitLine?.hsn_code || "-"}</td><td className="p-3 text-right">{debitLine?.gst_rate || 0}</td><td className="p-3 text-right font-semibold">Rs {(Number(debitForm.amount || 0) || Math.round((Number(debitForm.quantity || 0) * (debitLine?.rate || 0) * (1 + Number(debitLine?.gst_rate || 0) / 100)) * 100) / 100).toLocaleString("en-IN")}</td></tr></tbody>
             </table>
           </div>
-          {debitPhoto && <p className="mt-3 rounded-2xl bg-mist p-3 text-sm font-bold text-ink/60">Proof attached: {debitPhoto.name}</p>}
-          {savedDebit && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-mist p-3"><Link href={`/print/debit-note/${savedDebit.noteId}`} className="rounded-md bg-ink px-3 py-2 text-sm font-black text-white">Print debit note</Link>{savedDebit.productId && <Link href={`/print/barcode-labels/${savedDebit.productId}`} className="rounded-md bg-white px-3 py-2 text-sm font-black text-ink shadow-sm ring-1 ring-ink/10">Print barcode</Link>}</div>}
+          {debitPhoto && <p className="mt-3 rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/60">Proof attached: {debitPhoto.name}</p>}
+          {savedDebit && <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-sageSoft p-3"><Link href={`/print/debit-note/${savedDebit.noteId}`} className="rounded-md bg-sage px-3 py-2 text-sm font-semibold text-white">Print debit note</Link>{savedDebit.productId && <Link href={`/print/barcode/${savedDebit.productId}`} className="rounded-md bg-white px-3 py-2 text-sm font-semibold text-ink shadow-sm ring-1 ring-border">Print barcode</Link>}</div>}
         </div>
-        <div className="grid gap-3 md:grid-cols-2">{s.debitCreditNotes.filter((n) => n.note_type === "debit").map((n) => <div key={n.id} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><StatusBadge value={n.status} /><p className="mt-2 font-black">Debit note · Rs {n.amount.toLocaleString("en-IN")}</p><p className="text-sm text-ink/55">{n.internal_code || n.related_entity_id} · {n.reason}</p><div className="mt-3"><Link href={`/print/debit-note/${n.id}`} className="rounded-md bg-mist px-3 py-2 text-sm font-black text-ink">Print</Link></div></div>)}</div>
+        <div className="grid gap-3 md:grid-cols-2">{s.debitCreditNotes.filter((n) => n.note_type === "debit").map((n) => <div key={n.id} className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={n.status} /><p className="mt-2 font-semibold">Debit note · Rs {n.amount.toLocaleString("en-IN")}</p><p className="text-sm text-ink/55">{n.internal_code || n.related_entity_id} · {n.reason}</p><div className="mt-3"><Link href={`/print/debit-note/${n.id}`} className="rounded-md bg-sageSoft px-3 py-2 text-sm font-semibold text-ink">Print</Link></div></div>)}</div>
       </section>}
 
-      {tab === "credit" && <section className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><div className="flex items-center justify-between"><h3 className="text-xl font-black">Credit Notes</h3><QuickActionButton icon={FileText} onClick={() => s.createDebitCreditNote("credit")}>Create credit note</QuickActionButton></div><div className="mt-4 grid gap-3 md:grid-cols-2">{s.debitCreditNotes.filter((n) => n.note_type === "credit").map((n) => <div key={n.id} className="rounded-2xl bg-mist p-3"><StatusBadge value={n.status} /><p className="mt-2 font-black">Credit note · Rs {n.amount}</p><p className="text-sm text-ink/55">{n.reason}</p></div>)}</div></section>}
-      {tab === "analysis" && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">{["Supplier breakdown", "Spend over time", "Top items by spend", "Dead purchase stock", "Return rate by supplier"].map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-satva ring-1 ring-ink/5"><p className="font-black">{x}</p><p className="mt-2 text-sm text-ink/55">Analysis grows from purchase entries and supplier history.</p></div>)}</section>}
+      {tab === "credit" && <section className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border"><div className="flex items-center justify-between"><h3 className="text-xl font-semibold">Credit Notes</h3><QuickActionButton icon={FileText} onClick={() => s.createDebitCreditNote("credit")}>Create credit note</QuickActionButton></div><div className="mt-4 grid gap-3 md:grid-cols-2">{s.debitCreditNotes.filter((n) => n.note_type === "credit").map((n) => <div key={n.id} className="rounded-2xl bg-sageSoft p-3"><StatusBadge value={n.status} /><p className="mt-2 font-semibold">Credit note · Rs {n.amount}</p><p className="text-sm text-ink/55">{n.reason}</p></div>)}</div></section>}
+      {tab === "analysis" && <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">{["Supplier breakdown", "Spend over time", "Top items by spend", "Dead purchase stock", "Return rate by supplier"].map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border"><p className="font-semibold">{x}</p><p className="mt-2 text-sm text-ink/55">Analysis grows from purchase entries and supplier history.</p></div>)}</section>}
     </div>
   );
 }

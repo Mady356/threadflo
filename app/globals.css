@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -6,13 +6,31 @@
 
 :root {
   color-scheme: light;
-  --background: #FAFAF8;
-  --foreground: #1A1A2E;
-  --satva: #1A1A2E;
-  --seekr: #8B9EC4;
-  --healthy: #3D7A5A;
-  --watch: #E6C75A;
-  --urgent: #A84444;
+  --background: #F7F3EA;
+  --foreground: #211E19;
+  --paper: #F7F3EA;
+  --card: #FFFFFF;
+  --surface: #F0EADD;
+  --border: #D8CDBC;
+  --ink: #211E19;
+  --muted: #776F63;
+  --sage: #3F6F5A;
+  --sage-dark: #315746;
+  --sage-soft: #E7F0EA;
+  --brass: #9A7A43;
+  --brass-soft: #F3E8D0;
+  --clay: #B46A4A;
+  --urgent: #963A2F;
+  --urgent-soft: #F6E7E3;
+  --satva: #211E19;
+  --seekr: #3F6F5A;
+  --healthy: #3F6F5A;
+  --watch: #9A7A43;
+  --banyan: #3F6F5A;
+  --bark: #211E19;
+  --moss: #776F63;
+  --sand: #F0EADD;
+  --mist: #E7F0EA;
 }
 
 * {
@@ -44,5 +62,5 @@ textarea {
 
 .safe-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(31, 38, 51, 0.25) transparent;
+  scrollbar-color: rgba(119, 111, 99, 0.36) transparent;
 }

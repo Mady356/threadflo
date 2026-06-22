@@ -5,11 +5,11 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Camera, FileText, Link2, RotateCcw, Save } from "lucide-react";
 import { StatusBadge } from "@/components/os/StatusBadge";
-import { DesignDnaTab } from "@/components/product-passport/DesignDnaTab";
+import { VisualFingerprintTab } from "@/components/product-passport/VisualFingerprintTab";
 import { getCustomerFacingProductImage } from "@/lib/customerFacingImages";
 import { formatHumanLabel, formatStatusLabel } from "@/lib/os-format";
 import { canPerformAction, canViewField, getDefaultRouteForRole, isMakerRole } from "@/lib/persona";
-import { getPassportLensContext } from "@/lib/passport-lens";
+import { getPassportTabContext } from "@/lib/passport-tab";
 import { useOSStore } from "@/lib/os-store";
 import type * as T from "@/lib/os-types";
 
@@ -161,7 +161,8 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const requestedTab = normalizePassportTab(searchParams.get("tab") || searchParams.get("lens"));
+  const requestedTab = normalizePassportTab(searchParams.get("tab"));
+  const purchaseAction = searchParams.get("purchaseAction");
   const selectedCustomer = s.getCustomerPassport(searchParams.get("customer"));
   const p = s.products.find((product) => product.id === id);
   const versions = s.getProductVersions(id);
@@ -234,8 +235,17 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     inventoryUnits: p ? s.inventoryUnits.filter((unit) => unit.product_id === p.id) : [],
     role: s.activeUser.role,
   });
-  const visibleTabs = tabs;
+  const visibleTabs = tabs.filter(tab => {
+    if (tab === "Purchase" && ["salesperson", "karigar", "tailor", "dyer", "finisher", "supplier", "manufacturer"].includes(s.activeUser.role)) return false;
+    if (tab === "Production" && ["salesperson", "customer", "supplier", "manufacturer"].includes(s.activeUser.role)) return false;
+    if (tab === "Sales" && ["karigar", "tailor", "dyer", "finisher", "supplier", "manufacturer", "warehouse"].includes(s.activeUser.role)) return false;
+    if (tab === "Inventory" && ["salesperson", "karigar", "tailor", "dyer", "finisher", "customer"].includes(s.activeUser.role)) return false;
+    if (tab === "Visual Fingerprint" && ["customer", "warehouse"].includes(s.activeUser.role)) return false;
+    return true;
+  });
   const activeTab = tab || requestedTab || defaultTab;
+  const versionQuantity = currentVersion?.available_quantity ?? currentVersion?.quantity ?? 1;
+  const versionUnit = currentVersion?.unit || "pcs";
 
   const purchaseLineOptions = useMemo(() => {
     const q = supplierSearch.trim().toLowerCase();
@@ -268,11 +278,46 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     if (!tab || (requestedTab && tab !== requestedTab)) setTab(nextTab);
   }, [requestedTab, defaultTab, tab]);
 
+  useEffect(() => {
+    if (requestedTab !== "Purchase") return;
+    if (!purchaseAction) return;
+
+    setTab("Purchase");
+    setSupplierStatus("");
+
+    if (purchaseAction === "invoice") {
+      setSupplierPanel("invoice");
+      setInvoiceFile(null);
+      setInvoiceForm({
+        supplierId: p?.supplier_id || firstSupplierId,
+        invoiceNumber: "",
+        invoiceDate: new Date().toISOString().slice(0, 10),
+        quantity: String(versionQuantity),
+        unit: versionUnit,
+        rate: "",
+        gstRate: "12",
+        hsnCode: "",
+        notes: "",
+      });
+      return;
+    }
+
+    if (purchaseAction === "link") {
+      setSupplierPanel("link");
+      return;
+    }
+
+    if (purchaseAction === "return") {
+      setSupplierPanel("return");
+      setReturnFile(null);
+      setReturnForm({ quantity: "1", unit: versionUnit, reason: "Quality issue", notes: "" });
+    }
+  }, [requestedTab, purchaseAction, p?.supplier_id, firstSupplierId, versionQuantity, versionUnit]);
+
   const selectTab = (nextTab: PassportTab) => {
     setTab(nextTab);
     const nextParams = new URLSearchParams(searchParams.toString());
     nextParams.set("tab", tabQueryValues[nextTab]);
-    nextParams.delete("lens");
     router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false });
   };
 
@@ -282,7 +327,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
       <div className="mx-auto max-w-md py-16 text-center">
         <p className="font-display text-2xl text-ink">Not in your work</p>
         <p className="mt-2 text-sm text-ink/55">This product is not assigned to you.</p>
-        <Link href={getDefaultRouteForRole(s.activeUser.role)} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-black text-white">
+        <Link href={getDefaultRouteForRole(s.activeUser.role)} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-sage px-5 text-sm font-semibold text-white">
           Back to work
         </Link>
       </div>
@@ -291,8 +336,6 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
 
   const entity = (entityId?: string | null) => s.companyEntities.find((item) => item.id === entityId)?.name || "None";
   const location = (locationId?: string | null) => s.locations.find((item) => item.id === locationId)?.name || "No Location";
-  const versionQuantity = currentVersion?.available_quantity ?? currentVersion?.quantity ?? 1;
-  const versionUnit = currentVersion?.unit || "pcs";
   const linkedCustomerIds = Array.from(new Set([
     ...productInteractions.map((item) => item.customer_passport_id || item.customer_id || ""),
     ...productSaleRows.map((item) => item.sale?.customer_passport_id || item.sale?.customer_id || ""),
@@ -320,7 +363,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     const result = selectedCustomerInCart ? s.removeProductFromCustomerCart(selectedCustomer.id, p.id) : s.addProductToCustomerCart(selectedCustomer.id, p.id);
     setSalesStatus(result ? (selectedCustomerInCart ? "Removed from cart / shortlist." : "Added to cart / shortlist.") : "Could not update cart / shortlist.");
   };
-  const lensData = {
+  const tabContextData = {
     locationName: location(currentVersion?.location || p.current_location_id),
     quantity: versionQuantity,
     unit: versionUnit,
@@ -331,10 +374,10 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     saleCount: productSaleRows.length,
     selectedCustomerId: selectedCustomer?.id || null,
   };
-  const purchaseLensContext = getPassportLensContext("purchase", p, currentVersion, lensData);
-  const productionLensContext = getPassportLensContext("production", p, currentVersion, lensData);
-  const salesLensContext = getPassportLensContext("sales", p, currentVersion, lensData);
-  const inventoryLensContext = getPassportLensContext("inventory", p, currentVersion, lensData);
+  const purchaseTabData = getPassportTabContext("purchase", p, currentVersion, tabContextData);
+  const productionTabData = getPassportTabContext("production", p, currentVersion, tabContextData);
+  const salesTabData = getPassportTabContext("sales", p, currentVersion, tabContextData);
+  const inventoryTabData = getPassportTabContext("inventory", p, currentVersion, tabContextData);
   const inventoryUnitsForProduct = s.inventoryUnits.filter((unit) => unit.product_id === p.id);
   const customerFacingImage = getCustomerFacingProductImage(media);
   const customerReadiness = getCustomerFacingReadiness(p, currentVersion, media, inventoryUnitsForProduct, productQcRecords);
@@ -508,151 +551,155 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     if (result) setSupplierPanel(null);
   };
 
-  const productionPrimaryHref = productionLensContext.primaryActionId === "receive"
+  const productionPrimaryHref = productionTabData.primaryActionId === "receive"
     ? `/production/passport/${p.id}?action=receive`
-    : productionLensContext.primaryActionId === "finish"
+    : productionTabData.primaryActionId === "finish"
       ? `/production/passport/${p.id}?action=finish`
-      : productionLensContext.primaryActionId === "correction"
+      : productionTabData.primaryActionId === "correction"
         ? `/production/passport/${p.id}?action=correction`
       : `/production/passport/${p.id}?action=issue`;
 
   const runPurchasePrimaryAction = () => {
     selectTab("Purchase");
-    if (purchaseLensContext.primaryActionId === "add_purchase_invoice") openInvoiceForm();
-    else if (purchaseLensContext.primaryActionId === "review_supplier_document") setSupplierPanel("link");
+    if (purchaseTabData.primaryActionId === "add_purchase_invoice") openInvoiceForm();
+    else if (purchaseTabData.primaryActionId === "review_supplier_document") setSupplierPanel("link");
   };
+
+  const sourceModule = searchParams.get("source");
+  const backHref = sourceModule ? `/${sourceModule}` : (
+    s.activeUser.role === "warehouse" ? "/inventory" :
+    s.activeUser.role === "salesperson" ? "/sales" :
+    "/inventory"
+  );
 
   return (
     <div>
-      <Link href={s.activeUser.role === "warehouse" ? "/stock" : s.activeUser.role === "salesperson" ? "/catalogue" : "/inventory"} className="mb-4 inline-block text-sm font-black text-ink/55">
+      <Link href={backHref} className="mb-4 inline-block text-sm font-semibold text-ink/55">
         Back
       </Link>
 
-      <section className="mb-4 rounded-2xl bg-white p-3 shadow-soft ring-1 ring-ink/10">
+      <section className="mb-3 rounded-2xl bg-card p-3 shadow-canopy ring-1 ring-border/70">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-mist">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sageSoft">
             {primaryMedia ? (
               <img src={primaryMedia.media_url} alt={p.title} className="h-full w-full object-cover" />
             ) : (
-              <Camera size={22} className="text-ink/30" />
+              <Camera size={20} className="text-ink/30" />
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-xl font-black text-ink">{p.title}</h1>
-            <p className="mt-1 text-xs font-bold text-ink/45">
-              {p.id} · {p.barcode || p.palki_sku || "Barcode pending"}
+            <h1 className="truncate text-lg font-semibold text-ink">{p.title}</h1>
+            <p className="mt-0.5 text-xs font-medium text-ink/45">
+              {p.barcode || p.palki_sku || p.id}
             </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <StatusBadge value={currentVersion?.stage || p.status} />
-              <StatusBadge value={location(currentVersion?.location || p.current_location_id)} />
-              <StatusBadge value={`${versionQuantity} ${versionUnit}`} />
-              <StatusBadge value={p.status} />
-            </div>
+            <p className="mt-0.5 text-xs font-medium text-ink/60">
+              {formatStatusLabel(currentVersion?.stage || p.status)} · {location(currentVersion?.location || p.current_location_id)} · {versionQuantity} {versionUnit}
+            </p>
           </div>
         </div>
       </section>
 
-      <div className="mb-4 flex gap-1 overflow-x-auto rounded-2xl bg-white p-1 shadow-soft ring-1 ring-ink/10">
+      <div className="mb-3 flex gap-1 overflow-x-auto rounded-xl bg-card p-1 shadow-canopy ring-1 ring-border/70">
         {visibleTabs.map((item) => (
-          <button key={item} onClick={() => selectTab(item)} className={(activeTab === item ? "bg-ink text-white" : "bg-transparent text-ink/60 hover:bg-mist") + " min-h-10 shrink-0 rounded-xl px-4 text-sm font-black"}>
+          <button key={item} onClick={() => selectTab(item)} className={(activeTab === item ? "bg-sage text-white" : "bg-transparent text-ink/60 hover:bg-sageSoft") + " min-h-9 shrink-0 rounded-lg px-3.5 text-sm font-medium"}>
             {item}
           </button>
         ))}
       </div>
 
-      <section className="rounded-2xl bg-white p-4 shadow-soft ring-1 ring-ink/10">
+      <section className="rounded-2xl bg-card p-3 shadow-canopy ring-1 ring-border/70">
         {activeTab === "Purchase" && (
           <div className="space-y-4">
             <input ref={invoiceInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(event) => handleDocumentFile(event, "invoice")} />
             <input ref={returnInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(event) => handleDocumentFile(event, "return")} />
 
-            <div className="rounded-2xl bg-mist p-4">
+            <div className="rounded-2xl bg-sageSoft p-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-lg font-black">Supplier / Source</p>
-                  <p className="text-sm font-bold text-ink/55">
+                  <p className="text-lg font-semibold">Supplier / Source</p>
+                  <p className="text-sm font-medium text-ink/55">
                     {s.parties.find((party) => party.id === p.supplier_id)?.name || "Supplier pending"} · {currentVersion ? `Version ${currentVersion.version_number} · ${formatStatusLabel(currentVersion.stage)} · ${versionQuantity} ${versionUnit}` : "No version yet"}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={openInvoiceForm} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-black text-white"><FileText size={16} />Add Purchase Invoice</button>
-                  <button onClick={() => { setSupplierPanel("link"); setSupplierStatus(""); }} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10"><Link2 size={16} />Link Existing Invoice</button>
-                  <button onClick={openReturnForm} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10"><RotateCcw size={16} />Add Purchase Return</button>
+                  <button onClick={openInvoiceForm} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-sage px-3.5 text-sm font-medium text-white"><FileText size={16} />Add Purchase Invoice</button>
+                  <button onClick={() => { setSupplierPanel("link"); setSupplierStatus(""); }} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-white px-3.5 text-sm font-medium text-ink ring-1 ring-border/70"><Link2 size={16} />Link Existing Invoice</button>
+                  <button onClick={openReturnForm} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-white px-3.5 text-sm font-medium text-ink ring-1 ring-border/70"><RotateCcw size={16} />Add Purchase Return</button>
                 </div>
               </div>
             </div>
 
-            {supplierStatus && <p className="rounded-2xl bg-mist px-4 py-3 text-sm font-black text-ink/65">{supplierStatus}</p>}
+            {supplierStatus && <p className="rounded-2xl bg-sageSoft px-3 py-2 text-sm font-medium text-ink/65">{supplierStatus}</p>}
 
             {supplierPanel === "invoice" && (
-              <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+              <div className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
                 <div className="grid gap-3 md:grid-cols-3">
-                  <label className="text-sm font-black text-ink/60">Supplier<select value={invoiceForm.supplierId} onChange={(event) => setInvoiceForm({ ...invoiceForm, supplierId: event.target.value })} className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none">{s.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type)).map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}</select></label>
-                  <label className="text-sm font-black text-ink/60">Invoice number<input value={invoiceForm.invoiceNumber} onChange={(event) => setInvoiceForm({ ...invoiceForm, invoiceNumber: event.target.value })} className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none" /></label>
-                  <label className="text-sm font-black text-ink/60">Invoice date<input type="date" value={invoiceForm.invoiceDate} onChange={(event) => setInvoiceForm({ ...invoiceForm, invoiceDate: event.target.value })} className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none" /></label>
-                  <label className="text-sm font-black text-ink/60">Quantity<input value={invoiceForm.quantity} onChange={(event) => setInvoiceForm({ ...invoiceForm, quantity: event.target.value })} inputMode="decimal" className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none" /></label>
-                  <label className="text-sm font-black text-ink/60">Unit<input value={invoiceForm.unit} onChange={(event) => setInvoiceForm({ ...invoiceForm, unit: event.target.value })} className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none" /></label>
-                  <label className="text-sm font-black text-ink/60">Rate<input value={invoiceForm.rate} onChange={(event) => setInvoiceForm({ ...invoiceForm, rate: event.target.value })} inputMode="decimal" className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none" /></label>
-                  <label className="text-sm font-black text-ink/60">GST %<input value={invoiceForm.gstRate} onChange={(event) => setInvoiceForm({ ...invoiceForm, gstRate: event.target.value })} inputMode="decimal" className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none" /></label>
-                  <label className="text-sm font-black text-ink/60">HSN<input value={invoiceForm.hsnCode} onChange={(event) => setInvoiceForm({ ...invoiceForm, hsnCode: event.target.value })} className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none" /></label>
-                  <button onClick={() => invoiceInputRef.current?.click()} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-mist px-3 text-sm font-black text-ink">{invoiceFile ? invoiceFile.name : "Attach invoice photo/PDF"}</button>
-                  <label className="text-sm font-black text-ink/60 md:col-span-3">Notes<textarea value={invoiceForm.notes} onChange={(event) => setInvoiceForm({ ...invoiceForm, notes: event.target.value })} className="mt-1 min-h-20 w-full rounded-xl bg-mist px-3 py-2 text-ink outline-none" /></label>
+                  <label className="text-sm font-medium text-ink/60">Supplier<select value={invoiceForm.supplierId} onChange={(event) => setInvoiceForm({ ...invoiceForm, supplierId: event.target.value })} className="mt-1 min-h-10 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none">{s.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type)).map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}</select></label>
+                  <label className="text-sm font-medium text-ink/60">Invoice number<input value={invoiceForm.invoiceNumber} onChange={(event) => setInvoiceForm({ ...invoiceForm, invoiceNumber: event.target.value })} className="mt-1 min-h-10 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none" /></label>
+                  <label className="text-sm font-medium text-ink/60">Invoice date<input type="date" value={invoiceForm.invoiceDate} onChange={(event) => setInvoiceForm({ ...invoiceForm, invoiceDate: event.target.value })} className="mt-1 min-h-10 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none" /></label>
+                  <label className="text-sm font-medium text-ink/60">Quantity<input value={invoiceForm.quantity} onChange={(event) => setInvoiceForm({ ...invoiceForm, quantity: event.target.value })} inputMode="decimal" className="mt-1 min-h-10 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none" /></label>
+                  <label className="text-sm font-medium text-ink/60">Unit<input value={invoiceForm.unit} onChange={(event) => setInvoiceForm({ ...invoiceForm, unit: event.target.value })} className="mt-1 min-h-10 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none" /></label>
+                  <label className="text-sm font-medium text-ink/60">Rate<input value={invoiceForm.rate} onChange={(event) => setInvoiceForm({ ...invoiceForm, rate: event.target.value })} inputMode="decimal" className="mt-1 min-h-10 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none" /></label>
+                  <label className="text-sm font-medium text-ink/60">GST %<input value={invoiceForm.gstRate} onChange={(event) => setInvoiceForm({ ...invoiceForm, gstRate: event.target.value })} inputMode="decimal" className="mt-1 min-h-10 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none" /></label>
+                  <label className="text-sm font-medium text-ink/60">HSN<input value={invoiceForm.hsnCode} onChange={(event) => setInvoiceForm({ ...invoiceForm, hsnCode: event.target.value })} className="mt-1 min-h-10 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none" /></label>
+                  <button onClick={() => invoiceInputRef.current?.click()} className="mt-5 inline-flex min-h-10 items-center justify-center rounded-xl bg-sageSoft px-3 text-sm font-medium text-ink">{invoiceFile ? invoiceFile.name : "Attach invoice photo/PDF"}</button>
+                  <label className="text-sm font-medium text-ink/60 md:col-span-3">Notes<textarea value={invoiceForm.notes} onChange={(event) => setInvoiceForm({ ...invoiceForm, notes: event.target.value })} className="mt-1 min-h-20 w-full rounded-xl bg-sageSoft px-3 py-2 text-ink outline-none" /></label>
                 </div>
                 <div className="mt-4 flex justify-end gap-2">
-                  <button onClick={() => setSupplierPanel(null)} className="min-h-10 rounded-full bg-mist px-4 text-sm font-black text-ink">Cancel</button>
-                  <button onClick={saveInvoice} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-healthy px-4 text-sm font-black text-white"><Save size={16} />Save Invoice</button>
+                  <button onClick={() => setSupplierPanel(null)} className="min-h-9 rounded-full bg-sageSoft px-3.5 text-sm font-medium text-ink">Cancel</button>
+                  <button onClick={saveInvoice} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-sage px-3.5 text-sm font-medium text-white"><Save size={16} />Save Invoice</button>
                 </div>
               </div>
             )}
 
             {supplierPanel === "link" && (
-              <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
-                <input value={supplierSearch} onChange={(event) => setSupplierSearch(event.target.value)} placeholder="Search supplier, invoice number, date, amount..." className="min-h-11 w-full rounded-xl bg-mist px-3 text-sm font-bold outline-none" />
+              <div className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
+                <input value={supplierSearch} onChange={(event) => setSupplierSearch(event.target.value)} placeholder="Search supplier, invoice number, date, amount..." className="min-h-10 w-full rounded-xl bg-sageSoft px-3 text-sm font-medium outline-none" />
                 <div className="mt-3 grid gap-2">
                   {purchaseLineOptions.map(({ line, purchase, supplier }) => (
-                    <label key={line.id} className="flex items-center gap-3 rounded-xl bg-mist p-3 text-sm font-bold text-ink/70">
+                    <label key={line.id} className="flex items-center gap-3 rounded-xl bg-sageSoft p-3 text-sm font-medium text-ink/70">
                       <input type="radio" name="purchase-line" checked={selectedPurchaseLineId === line.id} onChange={() => setSelectedPurchaseLineId(line.id)} />
                       <span>{supplier?.name || "Supplier"} · {purchase?.invoice_number || purchase?.id} · {line.raw_description} · Rs {line.line_total.toLocaleString("en-IN")}</span>
                     </label>
                   ))}
-                  {!purchaseLineOptions.length && <p className="rounded-xl bg-mist p-3 text-sm font-bold text-ink/50">No existing invoices found.</p>}
+                  {!purchaseLineOptions.length && <p className="rounded-xl bg-sageSoft p-3 text-sm font-medium text-ink/50">No existing invoices found.</p>}
                 </div>
                 <div className="mt-4 flex justify-end gap-2">
-                  <button onClick={() => setSupplierPanel(null)} className="min-h-10 rounded-full bg-mist px-4 text-sm font-black text-ink">Cancel</button>
-                  <button onClick={linkInvoice} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-healthy px-4 text-sm font-black text-white"><Link2 size={16} />Link Invoice</button>
+                  <button onClick={() => setSupplierPanel(null)} className="min-h-9 rounded-full bg-sageSoft px-3.5 text-sm font-medium text-ink">Cancel</button>
+                  <button onClick={linkInvoice} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-sage px-3.5 text-sm font-medium text-white"><Link2 size={16} />Link Invoice</button>
                 </div>
               </div>
             )}
 
             {supplierPanel === "return" && (
-              <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+              <div className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
                 <div className="grid gap-3 md:grid-cols-3">
-                  <label className="text-sm font-black text-ink/60">Quantity returning<input value={returnForm.quantity} onChange={(event) => setReturnForm({ ...returnForm, quantity: event.target.value })} inputMode="decimal" className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none" /></label>
-                  <label className="text-sm font-black text-ink/60">Unit<input value={returnForm.unit} onChange={(event) => setReturnForm({ ...returnForm, unit: event.target.value })} className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none" /></label>
-                  <label className="text-sm font-black text-ink/60">Reason<select value={returnForm.reason} onChange={(event) => setReturnForm({ ...returnForm, reason: event.target.value })} className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none">{["Damaged", "Wrong item", "Quality issue", "Excess stock", "Price issue", "Other"].map((reason) => <option key={reason} value={reason}>{reason}</option>)}</select></label>
-                  <button onClick={() => returnInputRef.current?.click()} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-mist px-3 text-sm font-black text-ink md:col-span-3">{returnFile ? returnFile.name : "Attach condition/return proof"}</button>
-                  <label className="text-sm font-black text-ink/60 md:col-span-3">Notes<textarea value={returnForm.notes} onChange={(event) => setReturnForm({ ...returnForm, notes: event.target.value })} className="mt-1 min-h-20 w-full rounded-xl bg-mist px-3 py-2 text-ink outline-none" /></label>
+                  <label className="text-sm font-medium text-ink/60">Quantity returning<input value={returnForm.quantity} onChange={(event) => setReturnForm({ ...returnForm, quantity: event.target.value })} inputMode="decimal" className="mt-1 min-h-10 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none" /></label>
+                  <label className="text-sm font-medium text-ink/60">Unit<input value={returnForm.unit} onChange={(event) => setReturnForm({ ...returnForm, unit: event.target.value })} className="mt-1 min-h-10 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none" /></label>
+                  <label className="text-sm font-medium text-ink/60">Reason<select value={returnForm.reason} onChange={(event) => setReturnForm({ ...returnForm, reason: event.target.value })} className="mt-1 min-h-10 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none">{["Damaged", "Wrong item", "Quality issue", "Excess stock", "Price issue", "Other"].map((reason) => <option key={reason} value={reason}>{reason}</option>)}</select></label>
+                  <button onClick={() => returnInputRef.current?.click()} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-sageSoft px-3 text-sm font-medium text-ink md:col-span-3">{returnFile ? returnFile.name : "Attach condition/return proof"}</button>
+                  <label className="text-sm font-medium text-ink/60 md:col-span-3">Notes<textarea value={returnForm.notes} onChange={(event) => setReturnForm({ ...returnForm, notes: event.target.value })} className="mt-1 min-h-20 w-full rounded-xl bg-sageSoft px-3 py-2 text-ink outline-none" /></label>
                 </div>
                 <div className="mt-4 flex justify-end gap-2">
-                  <button onClick={() => setSupplierPanel(null)} className="min-h-10 rounded-full bg-mist px-4 text-sm font-black text-ink">Cancel</button>
-                  <button onClick={saveReturn} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-healthy px-4 text-sm font-black text-white"><RotateCcw size={16} />Save Return</button>
+                  <button onClick={() => setSupplierPanel(null)} className="min-h-9 rounded-full bg-sageSoft px-3.5 text-sm font-medium text-ink">Cancel</button>
+                  <button onClick={saveReturn} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-sage px-3.5 text-sm font-medium text-white"><RotateCcw size={16} />Save Return</button>
                 </div>
               </div>
             )}
 
             <div className="grid gap-4 lg:grid-cols-2">
-              <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+              <div className="rounded-2xl bg-white p-4 ring-1 ring-border">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-lg font-black">Purchase Invoice</h3>
-                  <button onClick={openInvoiceForm} className="text-sm font-black text-healthy">Add</button>
+                  <h3 className="text-lg font-semibold">Purchase Invoice</h3>
+                  <button onClick={openInvoiceForm} className="text-sm font-semibold text-sageDark">Add</button>
                 </div>
                 {supplierDocs?.invoices.length ? (
                   <div className="mt-3 space-y-3">
                     {supplierDocs.invoices.map(({ purchase, lines }) => (
-                      <article key={purchase.id} className="rounded-2xl bg-mist p-3">
+                      <article key={purchase.id} className="rounded-2xl bg-sageSoft p-3">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="font-black">{purchase.invoice_number || "Purchase invoice"}</p>
+                            <p className="font-semibold">{purchase.invoice_number || "Purchase invoice"}</p>
                             <p className="mt-1 text-sm font-bold text-ink/55">Supplier: {s.parties.find((party) => party.id === purchase.supplier_id)?.name || "Supplier"}</p>
                             <p className="text-sm font-bold text-ink/55">Date: {purchase.invoice_date || "Pending"} · Qty: {lines.reduce((sum, line) => sum + line.quantity, 0)} {lines[0]?.unit || versionUnit}</p>
                             {showFinancials && <p className="text-sm font-bold text-ink/55">Rate: Rs {(lines[0]?.rate || 0).toLocaleString("en-IN")} · GST: {lines[0]?.gst_rate || 0}% · Total: Rs {purchase.total.toLocaleString("en-IN")}</p>}
@@ -661,34 +708,34 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                           <StatusBadge value={purchase.status} />
                         </div>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          <Link href={`/print/purchase-entry/${purchase.id}`} className="inline-flex min-h-9 items-center rounded-full bg-white px-3 text-xs font-black text-ink ring-1 ring-ink/10">View</Link>
+                          <Link href={`/print/purchase-entry/${purchase.id}`} className="inline-flex min-h-9 items-center rounded-full bg-white px-3 text-xs font-semibold text-ink ring-1 ring-border">View</Link>
                         </div>
                       </article>
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-3 rounded-2xl bg-mist p-4">
-                    <p className="font-black text-ink/65">No purchase invoice added.</p>
+                  <div className="mt-3 rounded-2xl bg-sageSoft p-4">
+                    <p className="font-semibold text-ink/65">No purchase invoice added.</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button onClick={openInvoiceForm} className="rounded-full bg-ink px-4 py-2 text-sm font-black text-white">Add Purchase Invoice</button>
-                      <button onClick={() => setSupplierPanel("link")} className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Link Existing Invoice</button>
+                      <button onClick={openInvoiceForm} className="rounded-full bg-sage px-4 py-2 text-sm font-semibold text-white">Add Purchase Invoice</button>
+                      <button onClick={() => setSupplierPanel("link")} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink ring-1 ring-border">Link Existing Invoice</button>
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+              <div className="rounded-2xl bg-white p-4 ring-1 ring-border">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-lg font-black">Purchase Returns</h3>
-                  <button onClick={openReturnForm} className="text-sm font-black text-healthy">Add</button>
+                  <h3 className="text-lg font-semibold">Purchase Returns</h3>
+                  <button onClick={openReturnForm} className="text-sm font-semibold text-sageDark">Add</button>
                 </div>
                 {supplierDocs?.returns.length ? (
                   <div className="mt-3 space-y-3">
                     {supplierDocs.returns.map(({ returnRow }) => (
-                      <article key={returnRow.id} className="rounded-2xl bg-mist p-3">
+                      <article key={returnRow.id} className="rounded-2xl bg-sageSoft p-3">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="font-black">{returnRow.id}</p>
+                            <p className="font-semibold">{returnRow.id}</p>
                             <p className="mt-1 text-sm font-bold text-ink/55">Supplier: {s.parties.find((party) => party.id === returnRow.supplier_id)?.name || "Supplier"}</p>
                             <p className="text-sm font-bold text-ink/55">Returned: {returnRow.quantity || 0} {returnRow.unit || versionUnit} · {returnRow.reason}</p>
                             <p className="text-sm font-bold text-ink/55">Debit/Credit: {returnRow.accounting_id ? "Attached" : "Pending"}</p>
@@ -696,47 +743,47 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                           <StatusBadge value={returnRow.status} />
                         </div>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          <Link href={`/print/purchase-return/${returnRow.id}`} className="inline-flex min-h-9 items-center rounded-full bg-white px-3 text-xs font-black text-ink ring-1 ring-ink/10">View</Link>
+                          <Link href={`/print/purchase-return/${returnRow.id}`} className="inline-flex min-h-9 items-center rounded-full bg-white px-3 text-xs font-semibold text-ink ring-1 ring-border">View</Link>
                         </div>
                       </article>
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-3 rounded-2xl bg-mist p-4">
-                    <p className="font-black text-ink/65">No purchase returns recorded.</p>
-                    <button onClick={openReturnForm} className="mt-3 rounded-full bg-ink px-4 py-2 text-sm font-black text-white">Add Purchase Return</button>
+                  <div className="mt-3 rounded-2xl bg-sageSoft p-4">
+                    <p className="font-semibold text-ink/65">No purchase returns recorded.</p>
+                    <button onClick={openReturnForm} className="mt-3 rounded-full bg-sage px-4 py-2 text-sm font-semibold text-white">Add Purchase Return</button>
                   </div>
                 )}
               </div>
             </div>
 
             <div className="grid gap-4 lg:grid-cols-3">
-              <section className="rounded-2xl bg-mist p-4">
-                <h3 className="text-lg font-black text-ink">Invoice Line Mapping</h3>
+              <section className="rounded-2xl bg-sageSoft p-4">
+                <h3 className="text-lg font-semibold text-ink">Invoice Line Mapping</h3>
                 <div className="mt-3 space-y-2">
                   {supplierDocs?.invoices.flatMap(({ lines }) => lines).length ? supplierDocs.invoices.flatMap(({ purchase, lines }) => lines.map((line) => (
-                    <article key={line.id} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10">
-                      <p className="font-black text-ink">{line.raw_description}</p>
+                    <article key={line.id} className="rounded-2xl bg-white p-3 ring-1 ring-border">
+                      <p className="font-semibold text-ink">{line.raw_description}</p>
                       <p className="mt-1 text-xs font-bold text-ink/45">{purchase.invoice_number || purchase.id} · {line.quantity} {line.unit} · {formatStatusLabel(line.mapping_status || "mapped")}</p>
                     </article>
-                  ))) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No mapped invoice lines yet.</p>}
+                  ))) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No mapped invoice lines yet.</p>}
                 </div>
               </section>
-              <section className="rounded-2xl bg-mist p-4">
-                <h3 className="text-lg font-black text-ink">Intake Evidence</h3>
+              <section className="rounded-2xl bg-sageSoft p-4">
+                <h3 className="text-lg font-semibold text-ink">Intake Evidence</h3>
                 <div className="mt-3 space-y-2">
                   {media.filter((item) => item.purpose === "inward_photo" || item.purpose === "invoice").slice(0, 4).map((item) => (
-                    <article key={item.id} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10">
-                      <p className="font-black text-ink">{formatStatusLabel(item.typed_media_type || item.purpose)}</p>
+                    <article key={item.id} className="rounded-2xl bg-white p-3 ring-1 ring-border">
+                      <p className="font-semibold text-ink">{formatStatusLabel(item.typed_media_type || item.purpose)}</p>
                       <p className="text-xs font-bold text-ink/45">{item.notes || item.uploaded_at.slice(0, 10)}</p>
                     </article>
                   ))}
-                  {!media.some((item) => item.purpose === "inward_photo" || item.purpose === "invoice") && <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No intake evidence attached.</p>}
+                  {!media.some((item) => item.purpose === "inward_photo" || item.purpose === "invoice") && <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No intake evidence attached.</p>}
                 </div>
               </section>
-              <section className="rounded-2xl bg-mist p-4">
-                <h3 className="text-lg font-black text-ink">Purchase Notes</h3>
-                <p className="mt-3 rounded-2xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-ink/10">
+              <section className="rounded-2xl bg-sageSoft p-4">
+                <h3 className="text-lg font-semibold text-ink">Purchase Notes</h3>
+                <p className="mt-3 rounded-2xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-border">
                   {supplierDocs?.documents[0]?.status ? `Document status: ${formatStatusLabel(supplierDocs.documents[0].status)}` : "No purchase notes recorded."}
                 </p>
               </section>
@@ -744,17 +791,17 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
           </div>
         )}
 
-        {activeTab === "Visual Fingerprint" && <DesignDnaTab product={p} currentVersion={currentVersion} />}
+        {activeTab === "Visual Fingerprint" && <VisualFingerprintTab product={p} currentVersion={currentVersion} />}
         {activeTab === "Production" && (
           <div className="space-y-5">
-            <section className="rounded-2xl bg-mist p-4">
+            <section className="rounded-2xl bg-sageSoft p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-ink/35">Current Checkpoint</p>
-                  <h3 className="mt-2 text-2xl font-black text-ink">{productionLensContext.status}</h3>
-                  <p className="mt-1 text-sm font-bold text-ink/55">{productionLensContext.question}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/35">Current Checkpoint</p>
+                  <h3 className="mt-2 text-2xl font-semibold text-ink">{productionTabData.status}</h3>
+                  <p className="mt-1 text-sm font-bold text-ink/55">{productionTabData.question}</p>
                 </div>
-                <Link href={productionPrimaryHref} className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-black text-white">{productionLensContext.primaryAction || "Open Production"}</Link>
+                <Link href={productionPrimaryHref} className="inline-flex min-h-11 items-center rounded-full bg-sage px-4 text-sm font-semibold text-white">{productionTabData.primaryAction || "Open Production"}</Link>
               </div>
               <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 {[
@@ -763,45 +810,45 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                   ["Expected return", activeProductionJob?.due_date || "Not set"],
                   ["Issue slip", activeIssueSlip?.slip_number || "Not created"],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
-                    <p className="text-xs font-black uppercase text-ink/35">{label}</p>
-                    <p className="mt-1 text-sm font-black text-ink">{value}</p>
+                  <div key={label} className="rounded-2xl bg-white p-3 ring-1 ring-border">
+                    <p className="text-xs font-semibold uppercase text-ink/35">{label}</p>
+                    <p className="mt-1 text-sm font-semibold text-ink">{value}</p>
                   </div>
                 ))}
               </div>
             </section>
 
             <div className="grid gap-4 xl:grid-cols-3">
-              <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
-                <h3 className="text-lg font-black text-ink">Work History</h3>
+              <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+                <h3 className="text-lg font-semibold text-ink">Work History</h3>
                 <div className="mt-3 space-y-3">
                   {jobs.length ? jobs.map((job) => {
                     const slip = s.jobIssueSlips.find((item) => item.job_id === job.id);
                     return (
-                      <article key={job.id} className="rounded-2xl bg-mist p-4">
+                      <article key={job.id} className="rounded-2xl bg-sageSoft p-4">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="font-black text-ink">{formatStatusLabel(job.stage)}</p>
+                            <p className="font-semibold text-ink">{formatStatusLabel(job.stage)}</p>
                             <p className="text-sm font-bold text-ink/55">{s.parties.find((party) => party.id === job.assigned_party_id)?.name || "Worker"} · Due {job.due_date || "not set"}</p>
                             {showCosts && <p className="text-sm font-bold text-ink/55">Quoted Rs {job.quoted_rate || 0} · Agreed Rs {job.agreed_rate || 0}</p>}
                           </div>
                           <StatusBadge value={job.status} />
                         </div>
-                        {slip && <Link href={`/print/job-issue/${slip.id}`} className="mt-3 inline-flex min-h-9 items-center rounded-full bg-white px-3 text-xs font-black text-ink ring-1 ring-ink/10">Print Issue Slip</Link>}
+                        {slip && <Link href={`/print/job-issue/${slip.id}`} className="mt-3 inline-flex min-h-9 items-center rounded-full bg-white px-3 text-xs font-semibold text-ink ring-1 ring-border">Print Issue Slip</Link>}
                       </article>
                     );
-                  }) : <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No production work recorded.</p>}
+                  }) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No production work recorded.</p>}
                 </div>
               </section>
 
-              <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
-                <h3 className="text-lg font-black text-ink">Receive Records</h3>
+              <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+                <h3 className="text-lg font-semibold text-ink">Receive Records</h3>
                 <div className="mt-3 space-y-3">
                   {productJobReceiveRecords.length ? productJobReceiveRecords.map((record) => (
-                    <article key={record.id} className="rounded-2xl bg-mist p-4">
+                    <article key={record.id} className="rounded-2xl bg-sageSoft p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-black text-ink">{record.output_title || "Work received"}</p>
+                          <p className="font-semibold text-ink">{record.output_title || "Work received"}</p>
                           <p className="text-sm font-bold text-ink/55">{record.quantity_received} received · {record.quantity_rejected} rejected</p>
                           <p className="text-sm font-bold text-ink/55">QC: {formatStatusLabel(record.quality_status)}</p>
                           {showCosts && <p className="text-sm font-bold text-ink/55">Quoted Rs {record.karigar_quoted_rate.toLocaleString("en-IN")} · Agreed Rs {record.owner_agreed_rate.toLocaleString("en-IN")}</p>}
@@ -810,59 +857,59 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                       </div>
                     </article>
                   )) : productJobReceiveLines.length ? productJobReceiveLines.map((line) => (
-                    <article key={line.id} className="rounded-2xl bg-mist p-4">
-                      <p className="font-black text-ink">Line received</p>
+                    <article key={line.id} className="rounded-2xl bg-sageSoft p-4">
+                      <p className="font-semibold text-ink">Line received</p>
                       <p className="text-sm font-bold text-ink/55">{line.quantity_received} {line.unit} received · {line.quantity_rejected} rejected</p>
                       <p className="text-sm font-bold text-ink/55">QC: {formatStatusLabel(line.qc_status)}</p>
                     </article>
-                  )) : <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No receive records yet.</p>}
+                  )) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No receive records yet.</p>}
                 </div>
               </section>
 
-              <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
-                <h3 className="text-lg font-black text-ink">QC / Correction</h3>
+              <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+                <h3 className="text-lg font-semibold text-ink">QC / Correction</h3>
                 <div className="mt-3 space-y-3">
                   {productQcRecords.length ? productQcRecords.map((record) => (
-                    <article key={record.id} className="rounded-2xl bg-mist p-4">
+                    <article key={record.id} className="rounded-2xl bg-sageSoft p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-black text-ink">{record.issue_type}</p>
+                          <p className="font-semibold text-ink">{record.issue_type}</p>
                           <p className="mt-1 text-sm font-bold text-ink/55">{record.description}</p>
                         </div>
                         <StatusBadge value={record.resolution_status} />
                       </div>
                     </article>
-                  )) : <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No correction issues.</p>}
+                  )) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No correction issues.</p>}
                 </div>
               </section>
             </div>
 
-            <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
-              <h3 className="text-lg font-black text-ink">Production Evidence</h3>
+            <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+              <h3 className="text-lg font-semibold text-ink">Production Evidence</h3>
               <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 {productionEvidence.slice(0, 8).map((item) => (
-                  <article key={item.id} className="rounded-2xl bg-mist p-3">
-                    <p className="font-black text-ink">{formatStatusLabel(item.typed_media_type || item.purpose)}</p>
+                  <article key={item.id} className="rounded-2xl bg-sageSoft p-3">
+                    <p className="font-semibold text-ink">{formatStatusLabel(item.typed_media_type || item.purpose)}</p>
                     <p className="mt-1 text-xs font-bold text-ink/45">{item.notes || item.uploaded_at.slice(0, 10)}</p>
                   </article>
                 ))}
-                {!productionEvidence.length && <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No production evidence attached.</p>}
+                {!productionEvidence.length && <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No production evidence attached.</p>}
               </div>
             </section>
           </div>
         )}
         {activeTab === "Inventory" && (
           <div className="space-y-5">
-            <section className="rounded-2xl bg-mist p-4">
+            <section className="rounded-2xl bg-sageSoft p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-ink/35">Stock / Location</p>
-                  <h3 className="mt-2 text-2xl font-black text-ink">{inventoryLensContext.status}</h3>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/35">Stock / Location</p>
+                  <h3 className="mt-2 text-2xl font-semibold text-ink">{inventoryTabData.status}</h3>
                   <p className="mt-1 text-sm font-bold text-ink/55">{location(currentVersion?.location || p.current_location_id)} · {versionQuantity} {versionUnit}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Link href={`/production/passport/${p.id}?action=transfer`} className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-black text-white">Transfer</Link>
-                  <Link href={`/print/barcode-labels/${p.id}`} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">Print Barcode</Link>
+                  <Link href={`/production/passport/${p.id}?action=transfer`} className="inline-flex min-h-11 items-center rounded-full bg-sage px-4 text-sm font-semibold text-white">Transfer</Link>
+                  <Link href={`/print/barcode/${p.id}`} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-ink ring-1 ring-border">Print Barcode</Link>
                 </div>
               </div>
               <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -872,47 +919,47 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                   ["Stock status", formatStatusLabel(inventoryUnitsForProduct[0]?.status || p.status)],
                   ["Movements", String(movements.length)],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
-                    <p className="text-xs font-black uppercase text-ink/35">{label}</p>
-                    <p className="mt-1 text-sm font-black text-ink">{value}</p>
+                  <div key={label} className="rounded-2xl bg-white p-3 ring-1 ring-border">
+                    <p className="text-xs font-semibold uppercase text-ink/35">{label}</p>
+                    <p className="mt-1 text-sm font-semibold text-ink">{value}</p>
                   </div>
                 ))}
               </div>
             </section>
 
             <div className="grid gap-4 xl:grid-cols-2">
-              <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
-                <h3 className="text-lg font-black text-ink">Stock Records</h3>
+              <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+                <h3 className="text-lg font-semibold text-ink">Stock Records</h3>
                 <div className="mt-3 space-y-3">
                   {inventoryUnitsForProduct.length ? inventoryUnitsForProduct.map((unit) => (
-                    <article key={unit.id} className="rounded-2xl bg-mist p-4">
+                    <article key={unit.id} className="rounded-2xl bg-sageSoft p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-black text-ink">{unit.sku}</p>
+                          <p className="font-semibold text-ink">{unit.sku}</p>
                           <p className="text-sm font-bold text-ink/55">{entity(unit.company_entity_id)} · {location(unit.location_id)} · {unit.quantity} {versionUnit}</p>
                         </div>
                         <StatusBadge value={unit.status} />
                       </div>
                     </article>
-                  )) : <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No stock records yet.</p>}
+                  )) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No stock records yet.</p>}
                 </div>
               </section>
 
-              <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
-                <h3 className="text-lg font-black text-ink">Movements</h3>
+              <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+                <h3 className="text-lg font-semibold text-ink">Movements</h3>
                 <div className="mt-3 space-y-3">
                   {movements.length ? movements.map((movement) => (
-                    <article key={movement.id} className="rounded-2xl bg-mist p-4">
+                    <article key={movement.id} className="rounded-2xl bg-sageSoft p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="font-black text-ink">{movementBusinessLabel(movement.movement_type)}</p>
+                          <p className="font-semibold text-ink">{movementBusinessLabel(movement.movement_type)}</p>
                           <p className="text-sm font-bold text-ink/55">{location(movement.from_location_id)} to {location(movement.to_location_id)} · {movement.quantity}</p>
                           {movement.reason && <p className="text-xs font-bold text-ink/45">{movement.reason}</p>}
                         </div>
                         <StatusBadge value={movement.created_at.slice(0, 10)} />
                       </div>
                     </article>
-                  )) : <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No inventory movements yet.</p>}
+                  )) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No inventory movements yet.</p>}
                 </div>
               </section>
             </div>
@@ -920,29 +967,29 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
         )}
         {activeTab === "Sales" && (
           <div className="space-y-5">
-            <section className="rounded-2xl bg-mist p-4">
+            <section className="rounded-2xl bg-sageSoft p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-ink/35">Sales Readiness</p>
-                  <h3 className="mt-2 text-2xl font-black text-ink">{customerReadiness.label}</h3>
-                  <p className="mt-1 text-sm font-bold text-ink/55">{salesLensContext.question}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/35">Sales Readiness</p>
+                  <h3 className="mt-2 text-2xl font-semibold text-ink">{customerReadiness.label}</h3>
+                  <p className="mt-1 text-sm font-bold text-ink/55">{salesTabData.question}</p>
                 </div>
-                <Link href="/sales" className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-black text-white">Open Sales</Link>
+                <Link href="/sales" className="inline-flex min-h-11 items-center rounded-full bg-sage px-4 text-sm font-semibold text-white">Open Sales</Link>
               </div>
               <div className="mt-4 grid gap-4 lg:grid-cols-[180px_1fr]">
-                <div className="flex min-h-[180px] items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-ink/10">
+                <div className="flex min-h-[180px] items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-border">
                   {customerFacingImage.imageUrl ? (
                     <img src={customerFacingImage.imageUrl} alt={p.title} className="h-full w-full object-cover" />
                   ) : (
                     <div className="px-4 text-center">
                       <Camera size={28} className="mx-auto text-ink/25" />
-                      <p className="mt-2 text-sm font-black text-ink/45">Catalogue photo needed</p>
+                      <p className="mt-2 text-sm font-semibold text-ink/45">Catalogue photo needed</p>
                     </div>
                   )}
                 </div>
-                <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-ink/35">Customer-facing Photo</p>
-                  <p className="mt-2 text-lg font-black text-ink">
+                <div className="rounded-2xl bg-white p-4 ring-1 ring-border">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/35">Customer-facing Photo</p>
+                  <p className="mt-2 text-lg font-semibold text-ink">
                     {customerFacingImage.status === "available" ? "Approved for customer display" : "Customer-facing image missing"}
                   </p>
                   <p className="mt-1 text-sm font-bold text-ink/50">{customerFacingImage.reason}</p>
@@ -955,105 +1002,105 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                   ["Availability", inventoryUnitsForProduct.some((unit) => unit.quantity > 0 && unit.status !== "sold") ? "Available" : "Not available"],
                   ["Customer context", selectedCustomer ? selectedCustomer.display_name : "Needs customer context"],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
-                    <p className="text-xs font-black uppercase text-ink/35">{label}</p>
-                    <p className="mt-1 text-sm font-black text-ink">{value}</p>
+                  <div key={label} className="rounded-2xl bg-white p-3 ring-1 ring-border">
+                    <p className="text-xs font-semibold uppercase text-ink/35">{label}</p>
+                    <p className="mt-1 text-sm font-semibold text-ink">{value}</p>
                   </div>
                 ))}
               </div>
               {customerReadiness.missing.length > 0 && (
-                <p className="mt-3 rounded-2xl bg-watch/20 p-3 text-sm font-black text-ink/65">Needs: {customerReadiness.missing.join(", ")}</p>
+                <p className="mt-3 rounded-2xl bg-surface p-3 text-sm font-semibold text-ink/65">Needs: {customerReadiness.missing.join(", ")}</p>
               )}
               {customerFacingImage.status !== "available" && (
-                <p className="mt-3 rounded-2xl bg-watch/20 p-3 text-sm font-black text-ink/65">Customer-facing image missing.</p>
+                <p className="mt-3 rounded-2xl bg-surface p-3 text-sm font-semibold text-ink/65">Customer-facing image missing.</p>
               )}
               {selectedCustomer ? (
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <button onClick={() => recordSalesLensAction("shown")} className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Mark Shown</button>
-                  <button onClick={() => recordSalesLensAction("liked")} className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink ring-1 ring-ink/10">Like</button>
-                  <button onClick={toggleSalesLensCart} className="rounded-full bg-white px-4 py-2 text-sm font-black text-ink ring-1 ring-ink/10">{selectedCustomerInCart ? "Remove Shortlist" : "Add to Shortlist"}</button>
-                  <Link href="/sales" className="rounded-full bg-healthy px-4 py-2 text-sm font-black text-white">Sell</Link>
+                  <button onClick={() => recordSalesLensAction("shown")} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink ring-1 ring-border">Mark Shown</button>
+                  <button onClick={() => recordSalesLensAction("liked")} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink ring-1 ring-border">Like</button>
+                  <button onClick={toggleSalesLensCart} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink ring-1 ring-border">{selectedCustomerInCart ? "Remove Shortlist" : "Add to Shortlist"}</button>
+                  <Link href="/sales" className="rounded-full bg-sage px-4 py-2 text-sm font-semibold text-white">Sell</Link>
                 </div>
               ) : (
-                <p className="mt-4 rounded-2xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-ink/10">Needs: Customer context for liked, rejected, shortlist, and customer-specific actions.</p>
+                <p className="mt-4 rounded-2xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-border">Needs: Customer context for liked, rejected, shortlist, and customer-specific actions.</p>
               )}
             </section>
 
             <div className="grid gap-4 xl:grid-cols-2">
-              <div className="rounded-2xl bg-mist p-4">
+              <div className="rounded-2xl bg-sageSoft p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-lg font-black text-ink">Linked Customers</h3>
+                  <h3 className="text-lg font-semibold text-ink">Linked Customers</h3>
                 </div>
                 <div className="mt-3 space-y-2">
                   {linkedCustomers.length ? linkedCustomers.map((customer) => (
-                    <Link key={customer.id} href={`/sales/customers/${customer.id}`} className="flex items-center justify-between rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+                    <Link key={customer.id} href={`/sales/customers/${customer.id}`} className="flex items-center justify-between rounded-2xl bg-white p-3 ring-1 ring-border">
                       <div>
-                        <p className="font-black text-ink">{customer.display_name}</p>
+                        <p className="font-semibold text-ink">{customer.display_name}</p>
                         <p className="text-xs font-bold text-ink/45">{customer.primary_phone || "Phone pending"}</p>
                       </div>
                       <StatusBadge value={customer.status} />
                     </Link>
-                  )) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No customer links yet.</p>}
+                  )) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No customer links yet.</p>}
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-mist p-4">
-                <h3 className="text-lg font-black text-ink">Recent Customer Actions</h3>
+              <div className="rounded-2xl bg-sageSoft p-4">
+                <h3 className="text-lg font-semibold text-ink">Recent Customer Actions</h3>
                 <div className="mt-3 space-y-2">
                   {productInteractions.length ? productInteractions.slice(0, 6).map((interaction) => {
                     const customer = interaction.customer_passport_id ? s.getCustomerPassport(interaction.customer_passport_id) : null;
                     return (
-                      <article key={interaction.id} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+                      <article key={interaction.id} className="rounded-2xl bg-white p-3 ring-1 ring-border">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="font-black text-ink">{formatStatusLabel(interaction.interaction_type)}</p>
+                            <p className="font-semibold text-ink">{formatStatusLabel(interaction.interaction_type)}</p>
                             <p className="text-xs font-bold text-ink/45">{customer?.display_name || "Walk-in"}{interaction.reason ? ` · ${interaction.reason}` : ""}</p>
                           </div>
                           <StatusBadge value={new Date(interaction.created_at).toLocaleDateString("en-IN")} />
                         </div>
                       </article>
                     );
-                  }) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No sales interactions yet.</p>}
+                  }) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No sales interactions yet.</p>}
                 </div>
               </div>
             </div>
 
             <div className="grid gap-4 xl:grid-cols-3">
-              <div className="rounded-2xl bg-mist p-4">
-                <h3 className="text-lg font-black text-ink">Sale History</h3>
+              <div className="rounded-2xl bg-sageSoft p-4">
+                <h3 className="text-lg font-semibold text-ink">Sale History</h3>
                 <div className="mt-3 space-y-2">
                   {productSaleRows.length ? productSaleRows.map(({ line, sale }) => (
-                    <Link key={line.id} href={`/print/sale-invoice/${sale?.id}`} className="block rounded-2xl bg-white p-3 ring-1 ring-ink/10">
-                      <p className="font-black text-ink">Rs {line.line_total.toLocaleString("en-IN")}</p>
+                    <Link key={line.id} href={`/print/sale-invoice/${sale?.id}`} className="block rounded-2xl bg-white p-3 ring-1 ring-border">
+                      <p className="font-semibold text-ink">Rs {line.line_total.toLocaleString("en-IN")}</p>
                       <p className="text-xs font-bold text-ink/45">{sale?.customer_name || "Customer"} · {sale?.sale_date}</p>
                     </Link>
-                  )) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No sales yet.</p>}
+                  )) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No sales yet.</p>}
                 </div>
               </div>
-              <div className="rounded-2xl bg-mist p-4">
-                <h3 className="text-lg font-black text-ink">Alterations</h3>
+              <div className="rounded-2xl bg-sageSoft p-4">
+                <h3 className="text-lg font-semibold text-ink">Alterations</h3>
                 <div className="mt-3 space-y-2">
-                  {productAlterations.length ? productAlterations.map((item) => <article key={item.id} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10"><p className="font-black text-ink">{formatStatusLabel(item.status)}</p><p className="text-xs font-bold text-ink/45">{item.instructions}</p></article>) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No alterations yet.</p>}
+                  {productAlterations.length ? productAlterations.map((item) => <article key={item.id} className="rounded-2xl bg-white p-3 ring-1 ring-border"><p className="font-semibold text-ink">{formatStatusLabel(item.status)}</p><p className="text-xs font-bold text-ink/45">{item.instructions}</p></article>) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No alterations yet.</p>}
                 </div>
               </div>
-              <div className="rounded-2xl bg-mist p-4">
-                <h3 className="text-lg font-black text-ink">Returns</h3>
+              <div className="rounded-2xl bg-sageSoft p-4">
+                <h3 className="text-lg font-semibold text-ink">Returns</h3>
                 <div className="mt-3 space-y-2">
-                  {productReturns.length ? productReturns.map((item) => <Link key={item.id} href={`/print/sales-return/${item.id}`} className="block rounded-2xl bg-white p-3 ring-1 ring-ink/10"><p className="font-black text-ink">{item.reason}</p><p className="text-xs font-bold text-ink/45">{item.condition} · Rs {item.refund_amount.toLocaleString("en-IN")}</p></Link>) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No returns yet.</p>}
+                  {productReturns.length ? productReturns.map((item) => <Link key={item.id} href={`/print/sales-return/${item.id}`} className="block rounded-2xl bg-white p-3 ring-1 ring-border"><p className="font-semibold text-ink">{item.reason}</p><p className="text-xs font-bold text-ink/45">{item.condition} · Rs {item.refund_amount.toLocaleString("en-IN")}</p></Link>) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No returns yet.</p>}
                 </div>
               </div>
             </div>
           </div>
         )}
-        <details className="mt-5 rounded-2xl bg-mist p-4">
-          <summary className="cursor-pointer text-sm font-black text-ink">History</summary>
+        <details className="mt-5 rounded-2xl bg-sageSoft p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-ink">History</summary>
           <div className="mt-3 grid gap-2 md:grid-cols-2">
             {historyItems.length ? historyItems.map((item) => (
-              <article key={item.id} className="rounded-2xl bg-white p-3 ring-1 ring-ink/10">
-                <p className="text-sm font-black text-ink">{item.label}</p>
+              <article key={item.id} className="rounded-2xl bg-white p-3 ring-1 ring-border">
+                <p className="text-sm font-semibold text-ink">{item.label}</p>
                 <p className="mt-1 text-xs font-bold text-ink/45">{formatStatusLabel(item.meta)}</p>
               </article>
-            )) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-ink/10">No history recorded yet.</p>}
+            )) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No history recorded yet.</p>}
           </div>
         </details>
       </section>

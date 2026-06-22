@@ -94,9 +94,9 @@ function activeJob(job: T.ProductionJob) {
 }
 
 function roleTone(roleCategory: T.PersonRoleCategory) {
-  if (roleCategory === "production_partner") return "text-watch";
-  if (roleCategory === "supplier_manufacturer") return "text-seekr";
-  if (roleCategory === "salesperson") return "text-healthy";
+  if (roleCategory === "production_partner") return "text-brass";
+  if (roleCategory === "supplier_manufacturer") return "text-muted";
+  if (roleCategory === "salesperson") return "text-sageDark";
   if (roleCategory === "accounts") return "text-urgent";
   return "text-ink/45";
 }
@@ -236,14 +236,14 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
   };
 
   const addProfileForm = showForm && (
-    <section className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5">
+    <section className="rounded-2xl bg-card p-3 shadow-canopy ring-1 ring-border/70">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
           {(["contact", "staff"] as const).map((kind) => (
             <button
               key={kind}
               onClick={() => setFormKind(kind)}
-              className={(formKind === kind ? "bg-ink text-white" : "bg-mist text-ink") + " rounded-full px-4 py-2 text-sm font-black"}
+              className={(formKind === kind ? "bg-sage text-white" : "bg-sageSoft text-ink ring-1 ring-border") + " rounded-full px-4 py-2 text-sm font-semibold"}
             >
               {kind === "staff" ? "Staff login" : "External contact"}
             </button>
@@ -255,34 +255,34 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
       </div>
       {formKind === "staff" ? (
         <div className="mt-4 grid gap-3 md:grid-cols-5">
-          <input value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} placeholder="Name" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-          <select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
+          <input value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} placeholder="Name" className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border" />
+          <select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })} className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border">
             {["owner", "admin", "warehouse", "designer", "salesperson", "accounts", "production_manager", "viewer"].map((role) => (
               <option key={role} value={role}>{formatHumanLabel(role)}</option>
             ))}
           </select>
-          <input value={staffForm.phone} onChange={(e) => setStaffForm({ ...staffForm, phone: e.target.value })} placeholder="Phone" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-          <input value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} placeholder="Email" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-          <select value={staffForm.entityId} onChange={(e) => setStaffForm({ ...staffForm, entityId: e.target.value })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
+          <input value={staffForm.phone} onChange={(e) => setStaffForm({ ...staffForm, phone: e.target.value })} placeholder="Phone" className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border" />
+          <input value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} placeholder="Email" className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border" />
+          <select value={staffForm.entityId} onChange={(e) => setStaffForm({ ...staffForm, entityId: e.target.value })} className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border">
             {s.companyEntities.map((entity) => <option key={entity.id} value={entity.id}>{entity.name}</option>)}
           </select>
         </div>
       ) : (
         <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <input value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Name" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-          <select value={contactForm.party_type} onChange={(e) => setContactForm({ ...contactForm, party_type: e.target.value as T.PartyType })} className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none">
+          <input value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Name" className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border" />
+          <select value={contactForm.party_type} onChange={(e) => setContactForm({ ...contactForm, party_type: e.target.value as T.PartyType })} className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border">
             {["supplier", "manufacturer", "karigar", "tailor", "dyer", "finisher", "customer", "other"].map((type) => (
               <option key={type} value={type}>{formatHumanLabel(type)}</option>
             ))}
           </select>
-          <input value={contactForm.phone} onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })} placeholder="Phone / WhatsApp" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-          <input value={contactForm.gstin} onChange={(e) => setContactForm({ ...contactForm, gstin: e.target.value })} placeholder="GSTIN, if any" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-          <input value={contactForm.location} onChange={(e) => setContactForm({ ...contactForm, location: e.target.value })} placeholder="Location" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-          <input value={contactForm.capability} onChange={(e) => setContactForm({ ...contactForm, capability: e.target.value })} placeholder="Capability / work type" className="rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none" />
-          <textarea value={contactForm.notes} onChange={(e) => setContactForm({ ...contactForm, notes: e.target.value })} placeholder="Notes" className="min-h-20 rounded-2xl bg-mist px-3 py-3 text-sm font-bold outline-none md:col-span-3" />
+          <input value={contactForm.phone} onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })} placeholder="Phone / WhatsApp" className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border" />
+          <input value={contactForm.gstin} onChange={(e) => setContactForm({ ...contactForm, gstin: e.target.value })} placeholder="GSTIN, if any" className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border" />
+          <input value={contactForm.location} onChange={(e) => setContactForm({ ...contactForm, location: e.target.value })} placeholder="Location" className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border" />
+          <input value={contactForm.capability} onChange={(e) => setContactForm({ ...contactForm, capability: e.target.value })} placeholder="Capability / work type" className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border" />
+          <textarea value={contactForm.notes} onChange={(e) => setContactForm({ ...contactForm, notes: e.target.value })} placeholder="Notes" className="min-h-20 rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border md:col-span-3" />
         </div>
       )}
-      {saveStatus && <p className="mt-3 rounded-2xl bg-mist px-3 py-2 text-sm font-black text-ink/60">{saveStatus}</p>}
+      {saveStatus && <p className="mt-3 rounded-xl bg-sageSoft px-3 py-2 text-sm font-semibold text-sageDark ring-1 ring-border">{saveStatus}</p>}
     </section>
   );
 
@@ -291,18 +291,18 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
       <div className="space-y-5">
         <SoftCard>
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <label className="flex min-h-14 flex-1 items-center gap-3 rounded-2xl bg-mist px-4">
+            <label className="flex min-h-11 flex-1 items-center gap-3 rounded-xl bg-sageSoft px-3.5 ring-1 ring-border/70">
               <Search size={18} className="text-ink/40" />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search people, roles, phone, capability..."
-                className="w-full bg-transparent text-sm font-bold outline-none placeholder:text-ink/35"
+                className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-ink/35"
               />
             </label>
             <button
               onClick={() => setShowForm((v) => !v)}
-              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-sm font-black text-white"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sage px-4 text-sm font-medium text-white"
             >
               <Plus size={18} />
               Add profile
@@ -325,8 +325,8 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
           <SoftCard>
             <div className="flex min-h-40 flex-col items-center justify-center text-center">
               <UsersRound className="text-ink/25" size={34} />
-              <p className="mt-3 text-lg font-black text-ink">No matching profiles</p>
-              <button onClick={() => setShowForm(true)} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-black text-white">
+              <p className="mt-3 text-lg font-semibold text-ink">No matching profiles</p>
+              <button onClick={() => setShowForm(true)} className="mt-4 inline-flex min-h-10 items-center rounded-full bg-sage px-4 text-sm font-medium text-white">
                 Add first profile
               </button>
             </div>
@@ -366,21 +366,21 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
                 <Link
                   key={item.person.id}
                   href={`/profiles/${item.person.id}`}
-                  className="group overflow-hidden rounded-[28px] bg-white shadow-satva ring-1 ring-ink/8 transition hover:-translate-y-0.5 hover:shadow-soft"
+                  className="group overflow-hidden rounded-2xl bg-card shadow-canopy ring-1 ring-border/70 transition hover:bg-surface/15"
                 >
-                  <div className="flex items-start gap-4 p-4">
+                  <div className="flex items-start gap-3 p-3">
                     {item.person.photo_url ? (
-                      <img src={item.person.photo_url} alt="" className="h-16 w-16 rounded-[22px] object-cover ring-1 ring-ink/10" />
+                      <img src={item.person.photo_url} alt="" className="h-14 w-14 rounded-2xl object-cover ring-1 ring-border" />
                     ) : (
-                      <div className="grid h-16 w-16 place-items-center rounded-[22px] bg-mist text-2xl font-black text-ink">
+                      <div className="grid h-14 w-14 place-items-center rounded-2xl bg-sageSoft text-xl font-semibold text-sageDark ring-1 ring-border">
                         {item.person.name.slice(0, 1)}
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h2 className="truncate text-xl font-black text-ink">{item.person.name}</h2>
-                          <p className={`mt-1 text-sm font-black ${roleTone(item.person.role_category)}`}>{roleLabel}</p>
+                          <h2 className="truncate text-lg font-semibold text-ink">{item.person.name}</h2>
+                          <p className={`mt-1 text-sm font-semibold ${roleTone(item.person.role_category)}`}>{roleLabel}</p>
                         </div>
                         <ArrowRight className="mt-1 shrink-0 text-ink/25 transition group-hover:translate-x-1 group-hover:text-ink" size={20} />
                       </div>
@@ -391,28 +391,28 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
                     </div>
                   </div>
 
-                  <div className="space-y-4 px-4 pb-4">
-                    <div className="grid grid-cols-1 gap-2 text-sm font-black text-ink/60">
-                      <span className="rounded-2xl bg-mist px-3 py-2">{contact}</span>
-                      <span className="rounded-2xl bg-mist px-3 py-2">{primaryLocation}</span>
-                      {capabilityText && <span className="rounded-2xl bg-mist px-3 py-2">{capabilityText}</span>}
+                    <div className="space-y-3 px-3 pb-3">
+                    <div className="grid grid-cols-1 gap-2 text-sm font-medium text-ink/60">
+                      <span className="rounded-xl bg-sageSoft px-3 py-1.5 ring-1 ring-border/70">{contact}</span>
+                      <span className="rounded-xl bg-sageSoft px-3 py-1.5 ring-1 ring-border/70">{primaryLocation}</span>
+                      {capabilityText && <span className="rounded-xl bg-sageSoft px-3 py-1.5 ring-1 ring-border/70">{capabilityText}</span>}
                     </div>
 
                     <div className="grid grid-cols-3 gap-2">
                       {metrics.map(([label, value], index) => {
                         const Icon = index === 0 ? BriefcaseBusiness : index === 1 ? PackageCheck : ReceiptText;
                         return (
-                          <div key={label} className="rounded-2xl bg-white p-3 text-center ring-1 ring-ink/8">
-                            <Icon className={index === 0 ? "mx-auto text-seekr" : index === 1 ? "mx-auto text-healthy" : "mx-auto text-watch"} size={18} />
-                            <p className="mt-1 text-lg font-black text-ink">{value}</p>
-                            <p className="text-[11px] font-black uppercase text-ink/35">{label}</p>
+                          <div key={label} className="rounded-xl bg-surface/55 p-2.5 text-center ring-1 ring-border/70">
+                            <Icon className={index === 0 ? "mx-auto text-muted" : index === 1 ? "mx-auto text-sageDark" : "mx-auto text-brass"} size={18} />
+                            <p className="mt-1 text-base font-semibold text-ink">{value}</p>
+                            <p className="text-[11px] font-medium uppercase text-ink/40">{label}</p>
                           </div>
                         );
                       })}
                     </div>
 
                     {(item.overdueJobs.length > 0 || item.relatedQcIssues.length > 0) && (
-                      <div className="flex items-center gap-2 rounded-2xl bg-urgent/10 px-3 py-2 text-xs font-black text-urgent">
+                      <div className="flex items-center gap-2 rounded-xl bg-urgent px-3 py-2 text-xs font-semibold text-white">
                         <Clock3 size={15} />
                         {item.overdueJobs.length + item.relatedQcIssues.length} needs attention
                       </div>
@@ -437,17 +437,17 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
 
       <ProfileShell>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <label className="flex min-h-11 flex-1 max-w-md items-center gap-3 rounded-xl bg-white/[0.06] px-4 ring-1 ring-white/[0.08]">
-            <Search size={17} className="text-white/35" />
+          <label className="flex min-h-11 flex-1 max-w-md items-center gap-3 rounded-xl bg-sageSoft px-4 ring-1 ring-border">
+            <Search size={17} className="text-ink/35" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name, role, phone..."
-              className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/30"
+              className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink/30"
             />
           </label>
           {activePerson && (
-            <p className="text-xs font-medium text-white/40">
+            <p className="text-xs font-medium text-ink/45">
               {activePerson.name} · {formatHumanLabel(s.activeUser.role)}
             </p>
           )}
@@ -459,7 +459,7 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
       <div className="space-y-6">
         {(group ? [group] : groupOrder).map((displayGroup) => {
           const people = visibleProfiles.filter((profile) => personDisplayGroup(profile) === displayGroup);
-          if (!people.length) return <section key={displayGroup} className="rounded-2xl bg-white p-5 shadow-satva ring-1 ring-ink/5"><p className="font-black text-ink">No {groupLabels[displayGroup].toLowerCase()} yet.</p></section>;
+          if (!people.length) return <section key={displayGroup} className="rounded-2xl bg-card p-5 shadow-canopy ring-1 ring-border"><p className="font-semibold text-ink">No {groupLabels[displayGroup].toLowerCase()} yet.</p></section>;
           const showPerformance = ["owner", "admin"].includes(s.activeUser.role);
           return (
             <section key={displayGroup}>
@@ -481,7 +481,7 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
                         : "karigar";
                       if (displayGroup !== "staff") setContactForm((current) => ({ ...current, party_type: partyType }));
                     }}
-                    className="text-xs font-bold text-peacock hover:underline"
+                    className="text-xs font-semibold text-sageDark hover:underline"
                   >
                     Add
                   </button>

@@ -13,10 +13,10 @@ const retailActions: { label: string; value: InteractionType; icon: React.Elemen
 
 export function DiscoverActions({ onAction }: { onAction: (action: "ignore" | "save" | "sample" | "order") => void }) {
   const actions = [
-    { label: "Ignore", action: "ignore" as const, icon: X, className: "bg-white text-ink ring-ink/10" },
-    { label: "Save", action: "save" as const, icon: Heart, className: "bg-peacock text-white" },
-    { label: "Sample", action: "sample" as const, icon: Check, className: "bg-marigold text-ink" },
-    { label: "Order", action: "order" as const, icon: ShoppingBag, className: "bg-ink text-white" }
+    { label: "Ignore", action: "ignore" as const, icon: X, className: "bg-white text-ink ring-border" },
+    { label: "Save", action: "save" as const, icon: Heart, className: "bg-sage text-white" },
+    { label: "Sample", action: "sample" as const, icon: Check, className: "bg-brass text-ink" },
+    { label: "Order", action: "order" as const, icon: ShoppingBag, className: "bg-sage text-white" }
   ];
   return (
     <div className="grid grid-cols-4 gap-2">
@@ -34,7 +34,7 @@ export function RetailActions({ onAction }: { onAction: (action: InteractionType
   return (
     <div className="grid grid-cols-5 gap-2">
       {retailActions.map(({ label, value, icon: Icon }) => (
-        <button key={value} onClick={() => onAction(value)} className="flex min-h-11 items-center justify-center rounded-md bg-white text-ink shadow-sm ring-1 ring-ink/10 transition hover:bg-peacock hover:text-white" title={label}>
+        <button key={value} onClick={() => onAction(value)} className="flex min-h-11 items-center justify-center rounded-md bg-white text-ink shadow-sm ring-1 ring-border transition hover:bg-sage hover:text-white" title={label}>
           <Icon size={18} />
         </button>
       ))}

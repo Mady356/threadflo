@@ -21,7 +21,7 @@ export function RoleRouteGuard({ pathname, children }: { pathname: string; child
       <p className="mt-2 text-sm text-ink/55">This area is not part of your role view.</p>
       <Link
         href={home}
-        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-black text-white"
+        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-sage px-5 text-sm font-black text-white"
       >
         <ArrowLeft size={16} /> Back to work
       </Link>

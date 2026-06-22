@@ -1,9 +1,9 @@
 import type * as T from "@/lib/os-types";
-import { attributeValue, normalizedProductType } from "@/lib/designDna";
+import { attributeValue, normalizedProductType } from "@/lib/visualFingerprint";
 import { getCustomerFacingProductImage } from "@/lib/customerFacingImages";
 import { evidenceStatusFor, getRequiredVisualEvidence } from "@/lib/visualEvidenceRequirements";
 
-export type DesignDnaReadiness = {
+export type VisualFingerprintReadiness = {
   designCompletionPercent: number;
   designCompletion: "empty" | "draft" | "partial" | "mostly_complete" | "approved";
   visualEvidenceLevel: "none" | "weak" | "partial" | "strong" | "approved";
@@ -27,7 +27,7 @@ type Input = {
   qcRecords: T.QCRecord[];
 };
 
-export const getDesignDnaReadiness = ({ product, currentVersion, attributes, components, media, inventoryUnits, qcRecords }: Input): DesignDnaReadiness => {
+export const getVisualFingerprintReadiness = ({ product, currentVersion, attributes, components, media, inventoryUnits, qcRecords }: Input): VisualFingerprintReadiness => {
   const completedRequirements: string[] = [];
   const missingRequirements: string[] = [];
   const warnings: string[] = [];
@@ -71,14 +71,14 @@ export const getDesignDnaReadiness = ({ product, currentVersion, attributes, com
   const componentScore = Math.min(components.length / 3, 1) * 10;
   const approvalScore = attributes.some((item) => item.approved) || components.some((item) => item.approved) ? 10 : 0;
   const designCompletionPercent = Math.round(manualScore + evidenceScore + componentScore + approvalScore);
-  const designCompletion: DesignDnaReadiness["designCompletion"] =
+  const designCompletion: VisualFingerprintReadiness["designCompletion"] =
     designCompletionPercent === 0 ? "empty" :
     designCompletionPercent < 35 ? "draft" :
     designCompletionPercent < 70 ? "partial" :
     designCompletionPercent < 95 ? "mostly_complete" :
     "approved";
 
-  const visualEvidenceLevel: DesignDnaReadiness["visualEvidenceLevel"] =
+  const visualEvidenceLevel: VisualFingerprintReadiness["visualEvidenceLevel"] =
     approvedEvidence.length === requirements.length && requirements.length > 0 ? "approved" :
     requirements.filter((row) => row.requiredFor === "strong").every((requirement) => evidenceRows.find((row) => row.requirement.id === requirement.id)?.result.status === "approved") ? "strong" :
     uploadedEvidence.length >= Math.max(2, Math.ceil(requirements.length * 0.35)) ? "partial" :
@@ -90,7 +90,7 @@ export const getDesignDnaReadiness = ({ product, currentVersion, attributes, com
   const strongRequirementsApproved = requirements
     .filter((requirement) => requirement.requiredFor === "strong")
     .every((requirement) => evidenceRows.find((row) => row.requirement.id === requirement.id)?.result.status === "approved");
-  let designGroundingStatus: DesignDnaReadiness["designGroundingStatus"] = "not_ready";
+  let designGroundingStatus: VisualFingerprintReadiness["designGroundingStatus"] = "not_ready";
   if (hasApprovedCatalogue) designGroundingStatus = "approved_for_customer_facing";
   else if (coreVisualDescriptionComplete && visualEvidenceLevel === "approved") designGroundingStatus = "ready_for_review";
   else if (coreVisualDescriptionComplete && strongRequirementsApproved) designGroundingStatus = "strongly_grounded";
@@ -103,14 +103,14 @@ export const getDesignDnaReadiness = ({ product, currentVersion, attributes, com
   const readyForSale = ["ready", "active", "ready_for_sale"].includes(product.status) || currentVersion?.stage === "ready_for_sale";
   const imageState = getCustomerFacingProductImage(media);
   const hasCatalogueCandidate = media.some((item) => ["final_catalogue_photo", "catalogue_candidate", "ai_preview"].includes(item.typed_media_type || ""));
-  const catalogueReadiness: DesignDnaReadiness["catalogueReadiness"] =
+  const catalogueReadiness: VisualFingerprintReadiness["catalogueReadiness"] =
     imageState.status === "available" ? "approved" :
     imageState.status === "pending_review" ? "pending_review" :
     imageState.status === "rejected" ? "rejected" :
     hasCatalogueCandidate ? "pending_review" :
     hasManualDescription || readyForSale ? "photo_needed" :
     "not_started";
-  let customerFacingReadiness: DesignDnaReadiness["customerFacingReadiness"] = "hidden";
+  let customerFacingReadiness: VisualFingerprintReadiness["customerFacingReadiness"] = "hidden";
   if (!readyForSale || hasOpenQc || product.status === "sold") customerFacingReadiness = "hidden";
   else if (imageState.status === "photo_needed" || imageState.status === "rejected") customerFacingReadiness = "needs_photo";
   else if (imageState.status === "pending_review") customerFacingReadiness = "needs_review";

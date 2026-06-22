@@ -3,7 +3,7 @@ import { SalesWorkspace } from "@/components/master/SalesWorkspace";
 
 export default function SalesLandingPage() {
   return (
-    <Suspense fallback={<div className="rounded-[24px] bg-white p-4 shadow-satva ring-1 ring-ink/5">Loading Sales...</div>}>
+    <Suspense fallback={<div className="rounded-2xl bg-white p-3 shadow-canopy ring-1 ring-border/70">Loading Sales...</div>}>
       <SalesWorkspace />
     </Suspense>
   );

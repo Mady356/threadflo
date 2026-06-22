@@ -26,17 +26,17 @@ export function ModuleLandingPage({
 }) {
   void title;
   const toneClasses = [
-    "bg-mist text-ink ring-ink/8",
-    "bg-seekr/15 text-ink ring-seekr/25",
-    "bg-watch/20 text-ink ring-watch/35",
-    "bg-healthy/10 text-healthy ring-healthy/20",
+    "bg-sageSoft text-ink ring-border",
+    "bg-sageSoft text-ink ring-border",
+    "bg-surface text-ink ring-brass/35",
+    "bg-sage/10 text-sageDark ring-border",
   ];
 
   return (
     <div className="space-y-5">
       {primaryAction && <div className="flex justify-end">{primaryAction}</div>}
 
-      <section className="rounded-[30px] bg-white p-4 shadow-satva ring-1 ring-ink/5 md:p-6">
+      <section className="rounded-2xl bg-white p-3 shadow-canopy ring-1 ring-border/70 md:p-4">
         <div className="space-y-3">
         {subtabs.map((tab, index) => {
           const Icon = tab.icon;
@@ -44,15 +44,15 @@ export function ModuleLandingPage({
             <Link
               key={tab.href}
               href={tab.href}
-              className="group grid min-h-24 gap-4 rounded-[24px] bg-white p-4 shadow-sm ring-1 ring-ink/8 transition hover:-translate-y-0.5 hover:shadow-soft md:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] md:items-center"
+              className="group grid min-h-20 gap-3 rounded-2xl bg-white p-3 shadow-canopy ring-1 ring-border/70 transition hover:bg-surface/15 md:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] md:items-center"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-mist text-xs font-black text-ink/50">{String(index + 1).padStart(2, "0")}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sageSoft text-xs font-medium text-ink/50">{String(index + 1).padStart(2, "0")}</span>
               <div className={`grid h-12 w-12 place-items-center rounded-2xl ring-1 ${toneClasses[index % toneClasses.length]}`}>
                 <Icon size={22} />
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-2xl font-black text-ink">{tab.name}</h2>
+                <h2 className="text-xl font-semibold text-ink">{tab.name}</h2>
                 {tab.status && <StatusBadge value={tab.status} />}
                 </div>
                 {tab.description && <p className="mt-1 line-clamp-1 text-sm font-black text-ink/45">{tab.description}</p>}

@@ -9,7 +9,7 @@ import { formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 import type * as T from "@/lib/os-types";
 import { getCustomerFacingProductImage } from "@/lib/customerFacingImages";
-import { getDesignDnaReadiness } from "@/lib/visualReadiness";
+import { getVisualFingerprintReadiness as getDesignDnaReadiness } from "@/lib/visualReadiness";
 import { evidenceStatusFor, getRequiredVisualEvidence, type VisualEvidenceRequirement } from "@/lib/visualEvidenceRequirements";
 
 type Props = {
@@ -45,7 +45,7 @@ const componentTypesFor = (productType: string) => {
   return ["body", "border", "motif", "texture"];
 };
 
-const pillClass = "rounded-full bg-white px-3 py-2 text-xs font-black text-ink/60 ring-1 ring-ink/10";
+const pillClass = "rounded-full bg-white px-3 py-2 text-xs font-black text-ink/60 ring-1 ring-border";
 
 const blankComponentDraft = (component_type = "body") => ({
   component_type,
@@ -68,14 +68,14 @@ const displayMediaType = (mediaType?: string | null) => {
 };
 
 const colourHexDefaults: Record<string, string> = {
-  Red: "#A84444",
+  Red: "#963A2F",
   Maroon: "#6E2432",
   "Rani Pink": "#C2185B",
   Pink: "#E8A1B5",
   Peach: "#F2B899",
   Orange: "#D8793D",
-  Yellow: "#E6C75A",
-  Green: "#3D7A5A",
+  Yellow: "#9A7A43",
+  Green: "#3F6F5A",
   Blue: "#3E6F9E",
   Navy: "#1A2C4E",
   Purple: "#6D4A8D",
@@ -84,12 +84,12 @@ const colourHexDefaults: Record<string, string> = {
   Beige: "#D8C6A4",
   Gold: "#C89B3C",
   Silver: "#B9BDC4",
-  Black: "#1A1A2E",
-  Multicolour: "#8B9EC4",
+  Black: "#211E19",
+  Multicolour: "#9A7A43",
   Pastel: "#C9D9D0",
   "Jewel Tone": "#5A2F66",
   Neutral: "#A9A29A",
-  Other: "#8B9EC4",
+  Other: "#9A7A43",
 };
 
 export function DesignDnaTab({ product, currentVersion }: Props) {
@@ -320,46 +320,46 @@ export function DesignDnaTab({ product, currentVersion }: Props) {
     <div className="space-y-5">
       <input ref={fileInputRef} type="file" accept="image/*,video/*,application/pdf" className="hidden" onChange={handleFileChange} />
 
-      <section className="rounded-2xl bg-mist p-4">
+      <section className="rounded-2xl bg-sageSoft p-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.18em] text-ink/35">Visual Fingerprint</p>
             <h3 className="mt-2 text-2xl font-black text-ink">Visual Readiness Summary</h3>
             <p className="mt-1 text-sm font-bold text-ink/55">Manual description, visual evidence, and approval status for this product.</p>
           </div>
-          {canApproveProfile && <button onClick={approveDesignProfile} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-black text-white"><Check size={16} />Approve Visual Fingerprint</button>}
+          {canApproveProfile && <button onClick={approveDesignProfile} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-sage px-4 text-sm font-black text-white"><Check size={16} />Approve Visual Fingerprint</button>}
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/5"><p className="text-3xl font-black text-ink">{readiness.designCompletionPercent}%</p><p className="text-sm font-bold text-ink/45">Visual Fingerprint Completion</p></div>
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/5"><p className="text-lg font-black text-ink">{formatStatusLabel(readiness.visualEvidenceLevel)}</p><p className="text-sm font-bold text-ink/45">Visual Evidence</p></div>
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/5"><p className="text-lg font-black text-ink">{formatStatusLabel(readiness.catalogueReadiness)}</p><p className="text-sm font-bold text-ink/45">Catalogue Readiness</p></div>
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/5"><p className="text-lg font-black text-ink">{formatStatusLabel(readiness.customerFacingStatus)}</p><p className="text-sm font-bold text-ink/45">Customer-facing Status</p></div>
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-border"><p className="text-3xl font-black text-ink">{readiness.designCompletionPercent}%</p><p className="text-sm font-bold text-ink/45">Visual Fingerprint Completion</p></div>
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-border"><p className="text-lg font-black text-ink">{formatStatusLabel(readiness.visualEvidenceLevel)}</p><p className="text-sm font-bold text-ink/45">Visual Evidence</p></div>
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-border"><p className="text-lg font-black text-ink">{formatStatusLabel(readiness.catalogueReadiness)}</p><p className="text-sm font-bold text-ink/45">Catalogue Readiness</p></div>
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-border"><p className="text-lg font-black text-ink">{formatStatusLabel(readiness.customerFacingStatus)}</p><p className="text-sm font-bold text-ink/45">Customer-facing Status</p></div>
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/5">
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-border">
             <h4 className="font-black text-ink">Completed</h4>
             <div className="mt-3 flex flex-wrap gap-2">{readiness.completedRequirements.length ? readiness.completedRequirements.slice(0, 8).map((item) => <span key={item} className={pillClass}>{formatStatusLabel(item)}</span>) : <span className={pillClass}>No Visual Fingerprint fields completed yet</span>}</div>
           </div>
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/5">
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-border">
             <h4 className="font-black text-ink">Missing Requirements</h4>
-            <div className="mt-3 flex flex-wrap gap-2">{readiness.missingRequirements.slice(0, 8).map((item) => <span key={item} className="rounded-full bg-watch/20 px-3 py-2 text-xs font-black text-ink/65">{formatStatusLabel(item)}</span>)}</div>
+            <div className="mt-3 flex flex-wrap gap-2">{readiness.missingRequirements.slice(0, 8).map((item) => <span key={item} className="rounded-full bg-surface px-3 py-2 text-xs font-black text-ink/65">{formatStatusLabel(item)}</span>)}</div>
           </div>
         </div>
-        {readiness.warnings.length > 0 && <p className="mt-4 rounded-2xl bg-watch/20 p-3 text-sm font-black text-ink/65">{readiness.warnings[0]}</p>}
-        {message && <p className="mt-4 rounded-2xl bg-white p-3 text-sm font-black text-ink/60 ring-1 ring-ink/5">{message}</p>}
+        {readiness.warnings.length > 0 && <p className="mt-4 rounded-2xl bg-surface p-3 text-sm font-black text-ink/65">{readiness.warnings[0]}</p>}
+        {message && <p className="mt-4 rounded-2xl bg-white p-3 text-sm font-black text-ink/60 ring-1 ring-border">{message}</p>}
       </section>
 
-      <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+      <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-black text-ink">Colour Palette</h3>
-          <button onClick={saveColourPalette} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-healthy px-4 text-sm font-black text-white"><Save size={16} />Save Palette</button>
+          <button onClick={saveColourPalette} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-sage px-4 text-sm font-black text-white"><Save size={16} />Save Palette</button>
         </div>
         <div className="mt-4 grid gap-3 lg:grid-cols-3">
           {paletteFields.map((field) => {
             const colour = fieldValue("colour", field.colourKey);
-            const hex = fieldValue("colour", field.hexKey, colourHexDefaults[colour] || "#8B9EC4");
+            const hex = fieldValue("colour", field.hexKey, colourHexDefaults[colour] || "#9A7A43");
             return (
-              <div key={field.colourKey} className="rounded-2xl bg-mist p-4">
+              <div key={field.colourKey} className="rounded-2xl bg-sageSoft p-4">
                 <div className="mb-3 flex items-center gap-3">
                   <span className="h-10 w-10 rounded-full ring-2 ring-white shadow-sm" style={{ backgroundColor: hex }} />
                   <div>
@@ -367,30 +367,30 @@ export function DesignDnaTab({ product, currentVersion }: Props) {
                     <p className="text-xs font-bold text-ink/40">{hex}</p>
                   </div>
                 </div>
-                <select value={colour} onChange={(event) => setDraft((current) => ({ ...current, [`colour.${field.colourKey}`]: event.target.value, [`colour.${field.hexKey}`]: colourHexDefaults[event.target.value] || current[`colour.${field.hexKey}`] || "#8B9EC4" }))} className="min-h-11 w-full rounded-xl bg-white px-3 text-sm font-bold text-ink outline-none">
+                <select value={colour} onChange={(event) => setDraft((current) => ({ ...current, [`colour.${field.colourKey}`]: event.target.value, [`colour.${field.hexKey}`]: colourHexDefaults[event.target.value] || current[`colour.${field.hexKey}`] || "#9A7A43" }))} className="min-h-11 w-full rounded-xl bg-white px-3 text-sm font-bold text-ink outline-none">
                   <option value="">Select colour family</option>
                   {designDnaOptions.colour_family.map((option) => <option key={option} value={option}>{option}</option>)}
                 </select>
-                <input value={hex} onChange={(event) => setDraft((current) => ({ ...current, [`colour.${field.hexKey}`]: event.target.value }))} placeholder="#8B9EC4" className="mt-2 min-h-10 w-full rounded-xl bg-white px-3 text-sm font-bold text-ink outline-none" />
+                <input value={hex} onChange={(event) => setDraft((current) => ({ ...current, [`colour.${field.hexKey}`]: event.target.value }))} placeholder="#9A7A43" className="mt-2 min-h-10 w-full rounded-xl bg-white px-3 text-sm font-bold text-ink outline-none" />
               </div>
             );
           })}
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <label className="text-sm font-black text-ink/60">Metallic Tone<select value={fieldValue("colour", "metallic_tone")} onChange={(event) => setDraft((current) => ({ ...current, "colour.metallic_tone": event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none"><option value="">Select</option>{designDnaOptions.metallic_tone.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
-          <label className="text-sm font-black text-ink/60">Contrast Level<select value={fieldValue("colour", "contrast_level")} onChange={(event) => setDraft((current) => ({ ...current, "colour.contrast_level": event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none"><option value="">Select</option>{designDnaOptions.contrast_level.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
-          <label className="text-sm font-black text-ink/60">Exact Colour Note<input value={fieldValue("colour", "exact_colour_note")} onChange={(event) => setDraft((current) => ({ ...current, "colour.exact_colour_note": event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl bg-mist px-3 text-ink outline-none" /></label>
+          <label className="text-sm font-black text-ink/60">Metallic Tone<select value={fieldValue("colour", "metallic_tone")} onChange={(event) => setDraft((current) => ({ ...current, "colour.metallic_tone": event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none"><option value="">Select</option>{designDnaOptions.metallic_tone.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
+          <label className="text-sm font-black text-ink/60">Contrast Level<select value={fieldValue("colour", "contrast_level")} onChange={(event) => setDraft((current) => ({ ...current, "colour.contrast_level": event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none"><option value="">Select</option>{designDnaOptions.contrast_level.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
+          <label className="text-sm font-black text-ink/60">Exact Colour Note<input value={fieldValue("colour", "exact_colour_note")} onChange={(event) => setDraft((current) => ({ ...current, "colour.exact_colour_note": event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none" /></label>
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+      <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-black text-ink">Manual Attribute Builder</h3>
-          <button onClick={saveActiveGroup} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-healthy px-4 text-sm font-black text-white"><Save size={16} />Save {activeGroupConfig.title}</button>
+          <button onClick={saveActiveGroup} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-sage px-4 text-sm font-black text-white"><Save size={16} />Save {activeGroupConfig.title}</button>
         </div>
         <div className="mt-4 flex gap-2 overflow-x-auto">
           {designDnaFieldGroups.map((group) => (
-            <button key={group.id} onClick={() => setActiveGroup(group.id)} className={(activeGroup === group.id ? "bg-ink text-white" : "bg-mist text-ink") + " min-h-10 shrink-0 rounded-full px-4 text-sm font-black"}>{group.title}</button>
+            <button key={group.id} onClick={() => setActiveGroup(group.id)} className={(activeGroup === group.id ? "bg-sage text-white" : "bg-sageSoft text-ink") + " min-h-10 shrink-0 rounded-full px-4 text-sm font-black"}>{group.title}</button>
           ))}
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -401,14 +401,14 @@ export function DesignDnaTab({ product, currentVersion }: Props) {
               <label key={`${field.group}.${field.key}`} className="text-sm font-black text-ink/60">
                 {field.label}
                 {field.input === "textarea" ? (
-                  <textarea value={value} onChange={(event) => setValue(event.target.value)} className="mt-1 min-h-24 w-full rounded-2xl bg-mist px-3 py-2 text-ink outline-none" />
+                  <textarea value={value} onChange={(event) => setValue(event.target.value)} className="mt-1 min-h-24 w-full rounded-2xl bg-sageSoft px-3 py-2 text-ink outline-none" />
                 ) : field.input === "select" ? (
-                  <select value={value} onChange={(event) => setValue(event.target.value)} className="mt-1 min-h-11 w-full rounded-2xl bg-mist px-3 text-ink outline-none">
+                  <select value={value} onChange={(event) => setValue(event.target.value)} className="mt-1 min-h-11 w-full rounded-2xl bg-sageSoft px-3 text-ink outline-none">
                     <option value="">Select</option>
                     {field.options?.map((option) => <option key={option} value={option}>{option}</option>)}
                   </select>
                 ) : (
-                  <input value={value} onChange={(event) => setValue(event.target.value)} placeholder={field.input === "tags" ? "Comma-separated tags" : ""} className="mt-1 min-h-11 w-full rounded-2xl bg-mist px-3 text-ink outline-none" />
+                  <input value={value} onChange={(event) => setValue(event.target.value)} placeholder={field.input === "tags" ? "Comma-separated tags" : ""} className="mt-1 min-h-11 w-full rounded-2xl bg-sageSoft px-3 text-ink outline-none" />
                 )}
                 {attrs.get(`${field.group}.${field.key}`) && <span className="mt-1 block text-xs font-bold text-ink/35">Source: {formatStatusLabel(attrs.get(`${field.group}.${field.key}`)?.source || "manual")} · {attrs.get(`${field.group}.${field.key}`)?.approved ? "Approved" : "Draft"}</span>}
               </label>
@@ -417,10 +417,10 @@ export function DesignDnaTab({ product, currentVersion }: Props) {
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+      <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-black text-ink">Design Features</h3>
-          <button onClick={() => saveFields(designFeatureFields, "Design Features")} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-healthy px-4 text-sm font-black text-white"><Save size={16} />Save Features</button>
+          <button onClick={() => saveFields(designFeatureFields, "Design Features")} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-sage px-4 text-sm font-black text-white"><Save size={16} />Save Features</button>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {designFeatureFields.map((field) => {
@@ -430,14 +430,14 @@ export function DesignDnaTab({ product, currentVersion }: Props) {
               <label key={`features.${field.group}.${field.key}`} className="text-sm font-black text-ink/60">
                 {field.label}
                 {field.input === "textarea" ? (
-                  <textarea value={value} onChange={(event) => setValue(event.target.value)} className="mt-1 min-h-20 w-full rounded-2xl bg-mist px-3 py-2 text-ink outline-none" />
+                  <textarea value={value} onChange={(event) => setValue(event.target.value)} className="mt-1 min-h-20 w-full rounded-2xl bg-sageSoft px-3 py-2 text-ink outline-none" />
                 ) : field.input === "select" ? (
-                  <select value={value} onChange={(event) => setValue(event.target.value)} className="mt-1 min-h-11 w-full rounded-2xl bg-mist px-3 text-ink outline-none">
+                  <select value={value} onChange={(event) => setValue(event.target.value)} className="mt-1 min-h-11 w-full rounded-2xl bg-sageSoft px-3 text-ink outline-none">
                     <option value="">Select</option>
                     {field.options?.map((option) => <option key={option} value={option}>{option}</option>)}
                   </select>
                 ) : (
-                  <input value={value} onChange={(event) => setValue(event.target.value)} placeholder={field.input === "tags" ? "Comma-separated tags" : ""} className="mt-1 min-h-11 w-full rounded-2xl bg-mist px-3 text-ink outline-none" />
+                  <input value={value} onChange={(event) => setValue(event.target.value)} placeholder={field.input === "tags" ? "Comma-separated tags" : ""} className="mt-1 min-h-11 w-full rounded-2xl bg-sageSoft px-3 text-ink outline-none" />
                 )}
               </label>
             );
@@ -445,13 +445,13 @@ export function DesignDnaTab({ product, currentVersion }: Props) {
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+      <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-black text-ink">Component Breakdown</h3>
           <StatusBadge value={`${components.length} components`} />
         </div>
         <div className="mt-4 grid gap-3 lg:grid-cols-[1fr_1.2fr]">
-          <div className="rounded-2xl bg-mist p-4">
+          <div className="rounded-2xl bg-sageSoft p-4">
             <h4 className="font-black text-ink">{editingComponentId ? "Edit Component" : "Add Component"}</h4>
             <div className="mt-3 grid gap-3">
               <select value={componentDraft.component_type} onChange={(event) => setComponentDraft({ ...componentDraft, component_type: event.target.value })} className="min-h-11 rounded-xl bg-white px-3 text-sm font-black text-ink outline-none">
@@ -471,14 +471,14 @@ export function DesignDnaTab({ product, currentVersion }: Props) {
               </div>
               <textarea value={componentDraft.notes} onChange={(event) => setComponentDraft({ ...componentDraft, notes: event.target.value })} placeholder="Notes" className="min-h-16 rounded-xl bg-white px-3 py-2 text-sm font-bold text-ink outline-none" />
               <div className="flex flex-wrap gap-2">
-                <button onClick={saveComponent} className="min-h-10 rounded-full bg-ink px-4 text-sm font-black text-white">{editingComponentId ? "Update Component" : "Save Component"}</button>
-                {editingComponentId && <button onClick={() => { setEditingComponentId(null); setComponentDraft(blankComponentDraft(componentTypesFor(productType)[0] || "body")); }} className="min-h-10 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-ink/10">Cancel Edit</button>}
+                <button onClick={saveComponent} className="min-h-10 rounded-full bg-sage px-4 text-sm font-black text-white">{editingComponentId ? "Update Component" : "Save Component"}</button>
+                {editingComponentId && <button onClick={() => { setEditingComponentId(null); setComponentDraft(blankComponentDraft(componentTypesFor(productType)[0] || "body")); }} className="min-h-10 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-border">Cancel Edit</button>}
               </div>
             </div>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             {components.length ? components.map((component) => (
-              <article key={component.id} className="rounded-2xl bg-mist p-4">
+              <article key={component.id} className="rounded-2xl bg-sageSoft p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-black text-ink">{component.component_name}</p>
@@ -487,24 +487,24 @@ export function DesignDnaTab({ product, currentVersion }: Props) {
                   <StatusBadge value={component.approval_status || (component.approved ? "approved" : "draft")} />
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button onClick={() => editComponent(component)} className="rounded-full bg-white px-3 py-2 text-xs font-black text-ink ring-1 ring-ink/10">Edit</button>
-                  <button onClick={() => chooseUpload({ mode: "component", componentId: component.id })} className="rounded-full bg-white px-3 py-2 text-xs font-black text-ink ring-1 ring-ink/10">Attach Evidence</button>
-                  {canApprove && !component.approved && <button onClick={() => s.approveVisualComponent(component.id)} className="rounded-full bg-healthy px-3 py-2 text-xs font-black text-white">Approve</button>}
+                  <button onClick={() => editComponent(component)} className="rounded-full bg-white px-3 py-2 text-xs font-black text-ink ring-1 ring-border">Edit</button>
+                  <button onClick={() => chooseUpload({ mode: "component", componentId: component.id })} className="rounded-full bg-white px-3 py-2 text-xs font-black text-ink ring-1 ring-border">Attach Evidence</button>
+                  {canApprove && !component.approved && <button onClick={() => s.approveVisualComponent(component.id)} className="rounded-full bg-sage px-3 py-2 text-xs font-black text-white">Approve</button>}
                 </div>
               </article>
-            )) : componentTypesFor(productType).slice(0, 4).map((type) => <p key={type} className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">{formatStatusLabel(type)} component not recorded.</p>)}
+            )) : componentTypesFor(productType).slice(0, 4).map((type) => <p key={type} className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">{formatStatusLabel(type)} component not recorded.</p>)}
           </div>
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+      <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
         <h3 className="text-lg font-black text-ink">Visual Evidence Checklist</h3>
         <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {requirements.map((requirement) => {
             const evidence = evidenceStatusFor(requirement, media);
             const firstMedia = evidence.media[0];
             return (
-              <article key={requirement.id} className="rounded-2xl bg-mist p-4">
+              <article key={requirement.id} className="rounded-2xl bg-sageSoft p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-black text-ink">{requirement.label}</p>
@@ -513,9 +513,9 @@ export function DesignDnaTab({ product, currentVersion }: Props) {
                   <StatusBadge value={evidence.status} />
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button onClick={() => chooseUpload({ mode: "evidence", requirement })} className="inline-flex rounded-full bg-white px-3 py-2 text-xs font-black text-ink ring-1 ring-ink/10"><ImagePlus size={14} />Upload</button>
-                  {canApprove && firstMedia && evidence.status !== "approved" && <button onClick={() => s.approveProductMedia(firstMedia.id, false)} className="rounded-full bg-healthy px-3 py-2 text-xs font-black text-white">Approve</button>}
-                  {canApprove && firstMedia && evidence.status !== "rejected" && <button onClick={() => s.rejectProductMedia(firstMedia.id)} className="rounded-full bg-white px-3 py-2 text-xs font-black text-urgent ring-1 ring-ink/10">Reject</button>}
+                  <button onClick={() => chooseUpload({ mode: "evidence", requirement })} className="inline-flex rounded-full bg-white px-3 py-2 text-xs font-black text-ink ring-1 ring-border"><ImagePlus size={14} />Upload</button>
+                  {canApprove && firstMedia && evidence.status !== "approved" && <button onClick={() => s.approveProductMedia(firstMedia.id, false)} className="rounded-full bg-sage px-3 py-2 text-xs font-black text-white">Approve</button>}
+                  {canApprove && firstMedia && evidence.status !== "rejected" && <button onClick={() => s.rejectProductMedia(firstMedia.id)} className="rounded-full bg-white px-3 py-2 text-xs font-black text-urgent ring-1 ring-border">Reject</button>}
                 </div>
               </article>
             );
@@ -524,29 +524,29 @@ export function DesignDnaTab({ product, currentVersion }: Props) {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-2">
-        <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+        <div className="rounded-2xl bg-white p-4 ring-1 ring-border">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-lg font-black text-ink">Catalogue Photo Approval</h3>
-            <button onClick={() => chooseUpload({ mode: "catalogue" })} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-black text-white"><Camera size={16} />Upload Catalogue Photo</button>
+            <button onClick={() => chooseUpload({ mode: "catalogue" })} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-sage px-4 text-sm font-black text-white"><Camera size={16} />Upload Catalogue Photo</button>
           </div>
-          <div className="mt-3 rounded-2xl bg-mist p-4">
+          <div className="mt-3 rounded-2xl bg-sageSoft p-4">
             <p className="font-black text-ink">{formatStatusLabel(readiness.catalogueReadiness)}</p>
             <p className="mt-1 text-sm font-bold text-ink/55">{imageState.reason}</p>
           </div>
           <div className="mt-3 space-y-2">
             {media.filter((item) => ["final_catalogue_photo", "catalogue_candidate", "ai_preview"].includes(item.typed_media_type || "")).length === 0 && (
-              <p className="rounded-2xl bg-mist p-3 text-sm font-bold text-ink/50">No catalogue photo candidate has been uploaded.</p>
+              <p className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/50">No catalogue photo candidate has been uploaded.</p>
             )}
             {media.filter((item) => ["final_catalogue_photo", "catalogue_candidate", "ai_preview"].includes(item.typed_media_type || "")).map((item) => (
-              <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist p-3">
+              <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-sageSoft p-3">
                 <div>
                   <p className="font-black text-ink">{displayMediaType(item.typed_media_type)}</p>
                   <p className="text-xs font-bold text-ink/45">{formatStatusLabel(item.approval_status || "needs_review")}</p>
                 </div>
                 {canApprove && (
                   <div className="flex gap-2">
-                    <button onClick={() => s.approveProductMedia(item.id, true)} className="rounded-full bg-healthy px-3 py-2 text-xs font-black text-white">Approve as Catalogue</button>
-                    <button onClick={() => s.rejectProductMedia(item.id)} className="rounded-full bg-white px-3 py-2 text-xs font-black text-urgent ring-1 ring-ink/10">Reject</button>
+                    <button onClick={() => s.approveProductMedia(item.id, true)} className="rounded-full bg-sage px-3 py-2 text-xs font-black text-white">Approve as Catalogue</button>
+                    <button onClick={() => s.rejectProductMedia(item.id)} className="rounded-full bg-white px-3 py-2 text-xs font-black text-urgent ring-1 ring-border">Reject</button>
                   </div>
                 )}
               </div>
@@ -554,30 +554,30 @@ export function DesignDnaTab({ product, currentVersion }: Props) {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+        <div className="rounded-2xl bg-white p-4 ring-1 ring-border">
           <h3 className="text-lg font-black text-ink">Similar Products</h3>
           <p className="mt-1 text-sm font-bold text-ink/45">Similar products based on shared attributes.</p>
           <div className="mt-3 space-y-2">
             {similarProducts.length ? similarProducts.map(({ item, score }) => (
-            <Link key={item.id} href={`/products/${item.id}?tab=visual-fingerprint`} className="flex items-center justify-between rounded-2xl bg-mist p-3">
+            <Link key={item.id} href={`/products/${item.id}?tab=visual-fingerprint`} className="flex items-center justify-between rounded-2xl bg-sageSoft p-3">
                 <span className="font-black text-ink">{item.title}</span>
                 <StatusBadge value={`${score} shared`} />
               </Link>
-            )) : <p className="rounded-2xl bg-mist p-4 text-sm font-bold text-ink/50">No similar products found yet.</p>}
+            )) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No similar products found yet.</p>}
           </div>
         </div>
       </section>
 
       {canApprove && (
-        <details className="rounded-2xl bg-mist p-4">
+        <details className="rounded-2xl bg-sageSoft p-4">
           <summary className="cursor-pointer text-sm font-black text-ink">Internal Learning Status</summary>
           <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl bg-white p-3 ring-1 ring-ink/5"><p className="text-xs font-black uppercase text-ink/35">Visual Fingerprint Status</p><p className="mt-1 text-sm font-black text-ink">{formatStatusLabel(fingerprint?.design_completion_status || readiness.designCompletion)}</p></div>
-            <div className="rounded-2xl bg-white p-3 ring-1 ring-ink/5"><p className="text-xs font-black uppercase text-ink/35">Visual Evidence Level</p><p className="mt-1 text-sm font-black text-ink">{formatStatusLabel(readiness.visualEvidenceLevel)}</p></div>
-            <div className="rounded-2xl bg-white p-3 ring-1 ring-ink/5"><p className="text-xs font-black uppercase text-ink/35">Catalogue Readiness</p><p className="mt-1 text-sm font-black text-ink">{formatStatusLabel(readiness.catalogueReadiness)}</p></div>
-            <div className="rounded-2xl bg-white p-3 ring-1 ring-ink/5"><p className="text-xs font-black uppercase text-ink/35">Future Extraction</p><p className="mt-1 text-sm font-black text-ink">Not configured</p></div>
-            <div className="rounded-2xl bg-white p-3 ring-1 ring-ink/5"><p className="text-xs font-black uppercase text-ink/35">Future Embedding</p><p className="mt-1 text-sm font-black text-ink">Not configured</p></div>
-            <div className="rounded-2xl bg-white p-3 ring-1 ring-ink/5"><p className="text-xs font-black uppercase text-ink/35">Last Updated</p><p className="mt-1 text-sm font-black text-ink">{(fingerprint?.updated_at || product.updated_at).slice(0, 10)}</p></div>
+            <div className="rounded-2xl bg-white p-3 ring-1 ring-border"><p className="text-xs font-black uppercase text-ink/35">Visual Fingerprint Status</p><p className="mt-1 text-sm font-black text-ink">{formatStatusLabel(fingerprint?.design_completion_status || readiness.designCompletion)}</p></div>
+            <div className="rounded-2xl bg-white p-3 ring-1 ring-border"><p className="text-xs font-black uppercase text-ink/35">Visual Evidence Level</p><p className="mt-1 text-sm font-black text-ink">{formatStatusLabel(readiness.visualEvidenceLevel)}</p></div>
+            <div className="rounded-2xl bg-white p-3 ring-1 ring-border"><p className="text-xs font-black uppercase text-ink/35">Catalogue Readiness</p><p className="mt-1 text-sm font-black text-ink">{formatStatusLabel(readiness.catalogueReadiness)}</p></div>
+            <div className="rounded-2xl bg-white p-3 ring-1 ring-border"><p className="text-xs font-black uppercase text-ink/35">Future Extraction</p><p className="mt-1 text-sm font-black text-ink">Not configured</p></div>
+            <div className="rounded-2xl bg-white p-3 ring-1 ring-border"><p className="text-xs font-black uppercase text-ink/35">Future Embedding</p><p className="mt-1 text-sm font-black text-ink">Not configured</p></div>
+            <div className="rounded-2xl bg-white p-3 ring-1 ring-border"><p className="text-xs font-black uppercase text-ink/35">Last Updated</p><p className="mt-1 text-sm font-black text-ink">{(fingerprint?.updated_at || product.updated_at).slice(0, 10)}</p></div>
           </div>
         </details>
       )}

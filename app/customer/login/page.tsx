@@ -26,13 +26,13 @@ export default function CustomerLoginPage() {
         <h1 className="font-display text-5xl text-ink">Customer Login</h1>
         <p className="mt-3 text-sm font-bold text-ink/55">Mobile OTP login is prepared but not enabled until an auth provider is configured.</p>
         <div className="mt-5 grid gap-3">
-          <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone number" className="min-h-12 rounded-2xl bg-mist px-4 text-sm font-black outline-none" />
-          <button onClick={startOtp} className="min-h-12 rounded-full bg-ink px-5 text-sm font-black text-white">Send OTP</button>
-          <button onClick={verifyOtp} className="min-h-12 rounded-full bg-white px-5 text-sm font-black text-ink ring-1 ring-ink/10">Verify OTP</button>
+          <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone number" className="min-h-12 rounded-2xl bg-sageSoft px-4 text-sm font-black outline-none" />
+          <button onClick={startOtp} className="min-h-12 rounded-full bg-sage px-5 text-sm font-black text-white">Send OTP</button>
+          <button onClick={verifyOtp} className="min-h-12 rounded-full bg-white px-5 text-sm font-black text-ink ring-1 ring-border">Verify OTP</button>
         </div>
-        {message && <p className="mt-4 rounded-2xl bg-mist p-3 text-sm font-black text-ink/65">{message}</p>}
+        {message && <p className="mt-4 rounded-2xl bg-sageSoft p-3 text-sm font-black text-ink/65">{message}</p>}
       </SoftCard>
-      <Link href="/sales" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-black text-ink ring-1 ring-ink/10">Back to Sales</Link>
+      <Link href="/sales" className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-black text-ink ring-1 ring-border">Back to Sales</Link>
     </div>
   );
 }

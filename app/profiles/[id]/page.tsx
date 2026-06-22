@@ -59,7 +59,7 @@ export default function PersonPassportPage({ params }: { params: Promise<{ id: s
   );
 
   if (!passport) {
-    return <p className="rounded-2xl bg-white p-4 font-black text-ink shadow-satva">Person not found.</p>;
+    return <p className="rounded-2xl bg-white p-4 font-black text-ink shadow-canopy">Person not found.</p>;
   }
 
   const { person, linkedParty, entity } = passport;
@@ -141,19 +141,19 @@ export default function PersonPassportPage({ params }: { params: Promise<{ id: s
                   <span>{passport.currentWork.length} active</span>
                 </ProfileModuleRow>
                 <ProfileModuleDivider />
-                <div className="divide-y divide-white/[0.06]">
+                <div className="divide-y divide-border/70">
                   {passport.currentWork.slice(0, 5).map((item) => {
                     const content = (
                       <>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-white/85">{item.label}</p>
-                          <p className="truncate text-xs text-white/40">{item.detail}</p>
+                          <p className="truncate text-sm font-medium text-ink">{item.label}</p>
+                          <p className="truncate text-xs text-muted">{item.detail}</p>
                         </div>
-                        {item.href && <ChevronRight size={16} className="shrink-0 text-white/25" />}
+                        {item.href && <ChevronRight size={16} className="shrink-0 text-muted" />}
                       </>
                     );
                     return item.href ? (
-                      <Link key={item.id} href={item.href} className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-white/[0.03]">
+                      <Link key={item.id} href={item.href} className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-sageSoft/60">
                         {content}
                       </Link>
                     ) : (
@@ -172,11 +172,11 @@ export default function PersonPassportPage({ params }: { params: Promise<{ id: s
                   <span>{passport.performance.length} metrics</span>
                 </ProfileModuleRow>
                 <ProfileModuleDivider />
-                <div className="grid grid-cols-2 gap-px bg-white/[0.06] sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-px bg-border/70 sm:grid-cols-3">
                   {passport.performance.map((metric) => (
-                    <div key={metric.label} className="bg-[#23232b] px-4 py-3">
-                      <p className="text-lg font-bold text-white">{metric.value}</p>
-                      <p className="text-[11px] text-white/40">{metric.label}</p>
+                    <div key={metric.label} className="bg-white px-4 py-3">
+                      <p className="text-lg font-bold text-ink">{metric.value}</p>
+                      <p className="text-[11px] text-muted">{metric.label}</p>
                     </div>
                   ))}
                 </div>
@@ -189,14 +189,14 @@ export default function PersonPassportPage({ params }: { params: Promise<{ id: s
                   <span>{passport.documents.length} on file</span>
                 </ProfileModuleRow>
                 <ProfileModuleDivider />
-                <div className="divide-y divide-white/[0.06]">
+                <div className="divide-y divide-border/70">
                   {passport.documents.map((doc) => (
                     <div key={doc.id} className="flex items-center justify-between gap-3 px-4 py-3">
                       <div>
-                        <p className="text-sm font-medium text-white/85">{formatHumanLabel(doc.document_type)}</p>
-                        <p className="text-xs text-white/40">{maskDocument(doc.document_number)}</p>
+                        <p className="text-sm font-medium text-ink">{formatHumanLabel(doc.document_type)}</p>
+                        <p className="text-xs text-muted">{maskDocument(doc.document_number)}</p>
                       </div>
-                      <span className={`text-[10px] font-bold uppercase ${doc.verified ? "text-leaf" : "text-watch"}`}>
+                      <span className={`text-[10px] font-bold uppercase ${doc.verified ? "text-sageDark" : "text-brass"}`}>
                         {doc.verified ? "Verified" : "Review"}
                       </span>
                     </div>
@@ -211,7 +211,7 @@ export default function PersonPassportPage({ params }: { params: Promise<{ id: s
                 <ProfileModuleDivider />
                 <div className="flex flex-wrap gap-2 px-4 pb-4">
                   {passport.capabilities.map((cap) => (
-                    <span key={cap.id} className="rounded-full bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-white/70">
+                    <span key={cap.id} className="rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink/70">
                       {cap.capability_name}
                     </span>
                   ))}
@@ -223,7 +223,7 @@ export default function PersonPassportPage({ params }: { params: Promise<{ id: s
             {passport.sections.showLinkedProducts && passport.linkedProducts.length > 0 && (
               <ProfileModule>
                 <ProfileModuleRow label="Linked products">
-                  <Link href={`/products/${passport.linkedProducts[0]?.id}`} className="text-peacock hover:underline">
+                  <Link href={`/products/${passport.linkedProducts[0]?.id}`} className="text-muted hover:underline">
                     View passport
                   </Link>
                 </ProfileModuleRow>
@@ -249,7 +249,7 @@ export default function PersonPassportPage({ params }: { params: Promise<{ id: s
       </ProfileShell>
 
       {person.notes && (
-        <p className="mt-4 rounded-2xl bg-mist px-4 py-3 text-sm text-ink/60">{person.notes}</p>
+        <p className="mt-4 rounded-2xl bg-sageSoft px-4 py-3 text-sm text-ink/60">{person.notes}</p>
       )}
     </div>
   );

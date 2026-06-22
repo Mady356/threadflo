@@ -19,11 +19,11 @@ const c4 = productCodesFromId(SEED_PRODUCT_IDS.lotusBlouse);
 const c5 = productCodesFromId(SEED_PRODUCT_IDS.goldDupatta);
 const evidenceImage = (title: string, subtitle: string, fill: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="675" viewBox="0 0 900 675">
-  <rect width="900" height="675" fill="#FAFAF8"/>
+  <rect width="900" height="675" fill="#F7F3EA"/>
   <rect x="42" y="42" width="816" height="591" rx="34" fill="${fill}" opacity="0.16"/>
   <rect x="96" y="96" width="708" height="483" rx="28" fill="#FFFFFF"/>
-  <text x="450" y="285" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="46" font-weight="700" fill="#1A1A2E">${title}</text>
-  <text x="450" y="346" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#8B9EC4">${subtitle}</text>
+  <text x="450" y="285" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="46" font-weight="700" fill="#211E19">${title}</text>
+  <text x="450" y="346" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#3F6F5A">${subtitle}</text>
   <path d="M280 430 C345 378 400 472 450 420 C512 357 579 466 628 420" fill="none" stroke="${fill}" stroke-width="18" stroke-linecap="round"/>
 </svg>`)}`
 export const businessGroup: T.BusinessGroup = { id: "grp-generic", name: "Ambala Fashion", business_type: "hybrid production + retail", created_at: now };
@@ -106,11 +106,11 @@ export const components: T.ProductComponent[] = [
   { id: "comp-3-blouse", product_id: SEED_PRODUCT_IDS.ivoryLehenga, component_type: "blouse", status: "qc", notes: "Neckline issue", created_at: now }
 ];
 export const media: T.ProductMedia[] = [
-  { id: "media-inv-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: evidenceImage("Invoice Evidence", "Rajesh Textiles RT-441", "#8B9EC4"), purpose: "invoice", uploaded_by: "u-warehouse", uploaded_at: now, notes: "Supplier invoice photo" },
-  { id: "media-prod-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: evidenceImage("Finished Product", "Blue Chanderi Saree", "#3D7A5A"), purpose: "product_photo", uploaded_by: "u-sales", uploaded_at: now, notes: "Finished product photo" },
-  { id: "media-khaka-2", product_id: SEED_PRODUCT_IDS.raniGhagra, media_type: "image", media_url: evidenceImage("Khaka Photo", "Rani Ghagra Set", "#E6C75A"), purpose: "khaka", uploaded_by: "u-designer", uploaded_at: now, notes: "Khaka photo" },
-  { id: "media-job-3", product_id: SEED_PRODUCT_IDS.ivoryLehenga, media_type: "image", media_url: evidenceImage("Job Receive", "Ivory Lehenga return", "#A84444"), purpose: "job_receive", uploaded_by: "u-warehouse", uploaded_at: now, notes: "Karigar return photo" },
-  { id: "media-fit-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: evidenceImage("Customer Fitting", "Blue Chanderi Saree", "#8B9EC4"), purpose: "customer_fitting", uploaded_by: "u-sales", uploaded_at: now, notes: "Customer fitting photo" }
+  { id: "media-inv-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: evidenceImage("Invoice Evidence", "Rajesh Textiles RT-441", "#3F6F5A"), purpose: "invoice", uploaded_by: "u-warehouse", uploaded_at: now, notes: "Supplier invoice photo" },
+  { id: "media-prod-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: evidenceImage("Finished Product", "Blue Chanderi Saree", "#3F6F5A"), purpose: "product_photo", uploaded_by: "u-sales", uploaded_at: now, notes: "Finished product photo" },
+  { id: "media-khaka-2", product_id: SEED_PRODUCT_IDS.raniGhagra, media_type: "image", media_url: evidenceImage("Khaka Photo", "Rani Ghagra Set", "#9A7A43"), purpose: "khaka", uploaded_by: "u-designer", uploaded_at: now, notes: "Khaka photo" },
+  { id: "media-job-3", product_id: SEED_PRODUCT_IDS.ivoryLehenga, media_type: "image", media_url: evidenceImage("Job Receive", "Ivory Lehenga return", "#963A2F"), purpose: "job_receive", uploaded_by: "u-warehouse", uploaded_at: now, notes: "Karigar return photo" },
+  { id: "media-fit-1", product_id: SEED_PRODUCT_IDS.blueSaree, media_type: "image", media_url: evidenceImage("Customer Fitting", "Blue Chanderi Saree", "#3F6F5A"), purpose: "customer_fitting", uploaded_by: "u-sales", uploaded_at: now, notes: "Customer fitting photo" }
 ];
 export const purchases: T.PurchaseEntry[] = [
   { id: "pur-1", company_entity_id: "ent-advayam", supplier_id: "party-supplier", invoice_number: "RT-441", invoice_date: "2026-06-05", gstin_supplier: "07AAACR1111A1Z5", gstin_buyer: "07AADCA1111A1Z1", hsn_summary: { "5407": 12 }, subtotal: 22000, tax_total: 2640, total: 24640, status: "pending_review", source_media_id: "media-inv-1", raw_ocr_payload: {}, created_by: "u-warehouse", created_at: now }
@@ -200,10 +200,10 @@ export const activity: T.ActivityLog[] = [{ id: "act-1", entity_type: "product",
 
 const personAvatar = (name: string, fill: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
-  <rect width="400" height="400" rx="96" fill="#FAFAF8"/>
+  <rect width="400" height="400" rx="96" fill="#F7F3EA"/>
   <circle cx="200" cy="164" r="74" fill="${fill}" opacity="0.24"/>
   <path d="M82 352c18-78 71-122 118-122s100 44 118 122" fill="${fill}" opacity="0.18"/>
-  <text x="200" y="220" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="88" font-weight="800" fill="#1A1A2E">${name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</text>
+  <text x="200" y="220" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="88" font-weight="800" fill="#211E19">${name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</text>
 </svg>`)}`
 
 const roleCategoryForRole = (role: string): T.PersonRoleCategory => {
@@ -245,7 +245,7 @@ export const personProfiles: T.PersonProfile[] = [
       linked_external_party_id: party?.id || null,
       business_group_id: businessGroup.id,
       name: user.name,
-      photo_url: personAvatar(user.name, ["#8B9EC4", "#3D7A5A", "#E6C75A", "#A84444"][index % 4]),
+      photo_url: personAvatar(user.name, ["#3F6F5A", "#3F6F5A", "#9A7A43", "#963A2F"][index % 4]),
       phone: user.phone || party?.phone || null,
       role_label: user.role,
       role_category: roleCategory,
@@ -266,7 +266,7 @@ export const personProfiles: T.PersonProfile[] = [
     linked_external_party_id: party.id,
     business_group_id: businessGroup.id,
     name: party.name,
-    photo_url: personAvatar(party.name, ["#3D7A5A", "#8B9EC4", "#E6C75A", "#A84444"][index % 4]),
+    photo_url: personAvatar(party.name, ["#3F6F5A", "#3F6F5A", "#9A7A43", "#963A2F"][index % 4]),
     phone: party.phone || null,
     role_label: party.party_type === "customer" ? "customer" : `${party.party_type} contact`,
     role_category: roleCategoryForParty(party.party_type),

@@ -14,7 +14,7 @@ export function ModuleDisabledScreen({ moduleId }: { moduleId: ModuleId }) {
 
   return (
     <div className="mx-auto max-w-2xl py-12 text-center">
-      <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-mist ring-1 ring-ink/10">
+      <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-sageSoft ring-1 ring-border">
         <Lock size={28} className="text-ink/50" />
       </div>
       <div className="mb-3 flex justify-center">
@@ -26,21 +26,21 @@ export function ModuleDisabledScreen({ moduleId }: { moduleId: ModuleId }) {
         Satvaseekr OS is modular — we expose workflows progressively so pilots stay focused and reliable.
       </p>
       {nextPhaseName && (
-        <p className="mt-2 text-sm font-semibold text-peacock">
+        <p className="mt-2 text-sm font-semibold text-muted">
           <Layers size={14} className="mr-1 inline" />
           Planned for: {nextPhaseName}
         </p>
       )}
       {isInternalMode && (
-        <p className="mt-4 rounded-md bg-amber-50 px-4 py-2 text-xs text-amber-900">
+        <p className="mt-4 rounded-md bg-brassSoft px-4 py-2 text-xs text-brass">
           Internal mode: use the phase preview switcher in the sidebar to simulate when this module becomes visible.
         </p>
       )}
       <div className="mt-8 flex justify-center gap-3">
-        <Link href="/" className="inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white">
+        <Link href="/" className="inline-flex items-center gap-2 rounded-md bg-sage px-4 py-2 text-sm font-semibold text-white">
           <ArrowLeft size={16} /> Back to Home
         </Link>
-        <Link href="/settings/phase-readiness" className="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-semibold text-ink ring-1 ring-ink/10">
+        <Link href="/settings/phase-readiness" className="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-semibold text-ink ring-1 ring-border">
           Phase readiness
         </Link>
       </div>

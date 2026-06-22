@@ -8,7 +8,7 @@ import type { Product } from "@/lib/types";
 
 export function ProductCard({ product, actions, compact = false }: { product: Product; actions?: React.ReactNode; compact?: boolean }) {
   return (
-    <article className="overflow-hidden rounded-lg bg-white shadow-soft ring-1 ring-ink/10">
+    <article className="overflow-hidden rounded-lg bg-white shadow-soft ring-1 ring-border">
       <Link href={`/products/${product.id}`} className="block">
         <div className={`relative ${compact ? "aspect-[5/4]" : "aspect-[4/5]"} bg-stone-200`}>
           <TextileVisual title={product.title} color={product.color} category={product.category} />
@@ -20,7 +20,7 @@ export function ProductCard({ product, actions, compact = false }: { product: Pr
       <div className="space-y-3 p-4">
         <div>
           <div className="flex items-start justify-between gap-3">
-            <Link href={`/products/${product.id}`} className="text-base font-bold leading-tight text-ink hover:text-peacock">
+            <Link href={`/products/${product.id}`} className="text-base font-bold leading-tight text-ink hover:text-muted">
               {product.title}
             </Link>
             <span className="shrink-0 text-sm font-semibold text-ink">Rs {product.price.toLocaleString("en-IN")}</span>
