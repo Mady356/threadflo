@@ -11,6 +11,7 @@ import { ProductCodeScannerDialog } from "@/components/os/ProductCodeScannerDial
 import { StatusBadge } from "@/components/os/StatusBadge";
 import { CreateIssueSlipDrawer } from "@/components/production/CreateIssueSlipDrawer";
 import { getBulkActionsForSelectedPassports } from "@/lib/bulk-actions";
+import { generateBusinessProductCode, getCategoryMasterCode, getNextPieceSerial, getSupplierMasterCode } from "@/lib/business-product-codes";
 import { extractInvoiceFields, extractProductPhotoFields, getOCRStatus, type OCRStatusResult } from "@/lib/os-ai";
 import { formatHumanLabel, formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
@@ -25,6 +26,7 @@ type InvoiceLineMode = "link_selected" | "link_existing" | "create_new" | "needs
 type InvoiceLineDraft = {
   id: string;
   description: string;
+  supplierItemCode: string;
   quantity: string;
   unit: string;
   rate: string;
@@ -67,6 +69,10 @@ const defaultForm = (locationId: string, supplierId: string, mode: IntakeMode) =
   unit: mode === "photo" ? "mtr" : "pcs",
   locationId,
   supplierId,
+  supplierItemCode: "",
+  designerCode: "",
+  designNumber: "",
+  pieceSerial: "",
   color: "",
   notes: "",
 });
@@ -124,6 +130,24 @@ export function InventoryMasterWorkspace() {
   const [scannerOpen, setScannerOpen] = useState(false);
 
   const formOpen = intakeMode !== null;
+  const selectedSupplier = suppliers.find((party) => party.id === form.supplierId) || null;
+  const supplierCodePreview = getSupplierMasterCode(selectedSupplier);
+  const categoryCodePreview = getCategoryMasterCode(form.category, form.itemType);
+  const pieceSerialPreview = form.pieceSerial || getNextPieceSerial({
+    supplierCode: supplierCodePreview,
+    designerCode: form.designerCode,
+    categoryCode: categoryCodePreview,
+    designNumber: form.designNumber,
+    existingProductCodes: s.products.map((product) => product.business_product_code || product.barcode_value || product.barcode),
+  });
+  const businessCodePreview = generateBusinessProductCode({
+    supplierCode: supplierCodePreview,
+    designerCode: form.designerCode,
+    categoryCode: categoryCodePreview,
+    designNumber: form.designNumber,
+    pieceSerial: pieceSerialPreview,
+    existingProductCodes: s.products.map((product) => product.business_product_code || product.barcode_value || product.barcode),
+  });
 
   useEffect(() => {
     setRecentIds(loadRecentIds());
@@ -330,6 +354,11 @@ export function InventoryMasterWorkspace() {
         quantity: Number(form.quantity),
         unit: form.unit,
         supplier_id: form.supplierId || undefined,
+        supplier_item_code: form.supplierItemCode || null,
+        supplier_item_description: form.title.trim() || null,
+        designer_code: form.designerCode || null,
+        design_number: form.designNumber || null,
+        piece_serial: form.pieceSerial || null,
         location_id: form.locationId,
         color_note: form.color || "—",
         notes: form.notes || undefined,
@@ -703,10 +732,29 @@ export function InventoryMasterWorkspace() {
                   <select value={form.supplierId} onChange={(e) => setForm({ ...form, supplierId: e.target.value })} className={sheetSelectClass}>
                     <option value="">None</option>
                     {suppliers.map((party) => (
-                      <option key={party.id} value={party.id}>{party.name}</option>
+                      <option key={party.id} value={party.id}>{party.name} → {getSupplierMasterCode(party)}</option>
                     ))}
                   </select>
                 </SheetField>
+                <SheetField label="Supplier item code">
+                  <input value={form.supplierItemCode} onChange={(e) => setForm({ ...form, supplierItemCode: e.target.value })} className={sheetInputClass} placeholder="UP1-442" />
+                </SheetField>
+                <SheetField label="Designer code">
+                  <input value={form.designerCode} onChange={(e) => setForm({ ...form, designerCode: e.target.value })} className={sheetInputClass} placeholder="AV" />
+                </SheetField>
+                <SheetField label="Design number">
+                  <input value={form.designNumber} onChange={(e) => setForm({ ...form, designNumber: e.target.value })} className={sheetInputClass} placeholder="1042" />
+                </SheetField>
+                <SheetField label="Piece serial">
+                  <input value={form.pieceSerial} onChange={(e) => setForm({ ...form, pieceSerial: e.target.value })} className={sheetInputClass} placeholder={pieceSerialPreview} />
+                </SheetField>
+                <div className="rounded-2xl bg-sageSoft p-3 ring-1 ring-border/70 sm:col-span-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">Code preview</p>
+                  <p className="mt-1 font-mono text-sm font-semibold text-ink">{businessCodePreview.code || "Code incomplete"}</p>
+                  <p className="mt-1 text-xs font-medium text-ink/55">
+                    {businessCodePreview.code ? "Business code will be used for barcode/QR labels." : "Designer code, design number, and piece serial can be completed now or during finished tagging."}
+                  </p>
+                </div>
                 <SheetField label="Colour">
                   <input value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} className={sheetInputClass} />
                 </SheetField>
@@ -742,6 +790,7 @@ export function InventoryMasterWorkspace() {
 const blankInvoiceLine = (selectedProductIds: string[], defaultLocation: string): InvoiceLineDraft => ({
   id: `line-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
   description: "",
+  supplierItemCode: "",
   quantity: "1",
   unit: "pcs",
   rate: "",
@@ -764,6 +813,7 @@ const parseInvoiceLine = (row: Record<string, unknown>, selectedProductIds: stri
     ...blankInvoiceLine(selectedProductIds, defaultLocation),
     id: `line-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
     description,
+    supplierItemCode: String(row.supplier_item_code ?? row.supplier_code ?? row.item_code ?? row.sku ?? ""),
     quantity: String(quantity),
     unit: String(row.unit ?? row.uom ?? (description.toLowerCase().includes("fabric") ? "mtr" : "pcs")),
     rate: row.rate || row.unit_price ? String(row.rate ?? row.unit_price) : "",
@@ -868,6 +918,8 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
     try {
       const mappedLines = lines.map((line) => ({
         description: line.description || "Invoice line",
+        supplier_item_code: line.supplierItemCode || null,
+        supplier_item_description: line.description || null,
         quantity: Number(line.quantity || 0),
         unit: line.unit || "pcs",
         rate: Number(line.rate || 0),
@@ -947,6 +999,7 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
               <article key={line.id} className="rounded-[22px] bg-sageSoft p-4">
                 <div className="grid gap-3 md:grid-cols-6">
                   <SheetField label="Description" className="md:col-span-2"><input value={line.description} onChange={(event) => setLine(line.id, { description: event.target.value, newName: event.target.value })} className={sheetInputClass} /></SheetField>
+                  <SheetField label="Supplier item code"><input value={line.supplierItemCode} onChange={(event) => setLine(line.id, { supplierItemCode: event.target.value })} className={sheetInputClass} placeholder="UP1-442" /></SheetField>
                   <SheetField label="Qty"><input type="number" value={line.quantity} onChange={(event) => setLine(line.id, { quantity: event.target.value })} className={sheetInputClass} /></SheetField>
                   <SheetField label="Unit"><input value={line.unit} onChange={(event) => setLine(line.id, { unit: event.target.value })} className={sheetInputClass} /></SheetField>
                   <SheetField label="Rate"><input type="number" value={line.rate} onChange={(event) => setLine(line.id, { rate: event.target.value })} className={sheetInputClass} /></SheetField>
@@ -985,7 +1038,7 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
                   <div className="mt-3">
                     <select value={line.existingProductId} onChange={(event) => setLine(line.id, { existingProductId: event.target.value })} className={sheetSelectClass}>
                       <option value="">Choose Product Passport</option>
-                      {s.products.map((product) => <option key={product.id} value={product.id}>{product.title} · {product.barcode || product.id}</option>)}
+                      {s.products.map((product) => <option key={product.id} value={product.id}>{product.title} · {getProductLabelCodes(product).productCode}</option>)}
                     </select>
                   </div>
                 )}

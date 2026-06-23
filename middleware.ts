@@ -1,0 +1,74 @@
+import { NextRequest, NextResponse } from "next/server";
+import { updateSupabaseSession } from "@/lib/supabase/middleware";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+
+const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
+
+const PUBLIC_PATHS = new Set([
+  "/login",
+  "/signup",
+  "/logout",
+  "/offline.html",
+  "/manifest.json",
+  "/sw.js",
+  "/icon.svg",
+]);
+
+function isPublicAsset(pathname: string) {
+  return pathname.startsWith("/_next/")
+    || pathname.startsWith("/icons/")
+    || pathname === "/favicon.ico"
+    || pathname === "/apple-touch-icon.png";
+}
+
+function loginRedirect(request: NextRequest) {
+  const login = new URL("/login", request.url);
+  const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+  login.searchParams.set("next", next);
+  return NextResponse.redirect(login);
+}
+
+function isDevelopmentFallback(request: NextRequest) {
+  return process.env.NODE_ENV !== "production"
+    && !isSupabaseConfigured()
+    && request.cookies.get(DEV_AUTH_COOKIE)?.value === "1";
+}
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (PUBLIC_PATHS.has(pathname) || isPublicAsset(pathname)) {
+    return NextResponse.next();
+  }
+
+  if (isSupabaseConfigured()) {
+    const { response, user } = await updateSupabaseSession(request);
+    if (user) return response;
+
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
+    return loginRedirect(request);
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Authentication backend is not configured." }, { status: 503 });
+    }
+    const loginUrl = new URL("/login", request.url);
+    const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+    loginUrl.searchParams.set("next", next);
+    loginUrl.searchParams.set("error", "backend_not_configured");
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (isDevelopmentFallback(request)) return NextResponse.next();
+
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
+  return loginRedirect(request);
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image).*)"],
+};

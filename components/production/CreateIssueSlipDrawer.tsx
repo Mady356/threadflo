@@ -6,6 +6,7 @@ import { Camera, X } from "lucide-react";
 import { formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 import type * as T from "@/lib/os-types";
+import { getProductDisplayCode } from "@/lib/business-product-codes";
 
 type WorkflowMediaDraft = { media_url: string; media_type: T.ProductMedia["media_type"]; file_name?: string | null; notes?: string | null };
 type SourceContext = "purchase" | "production" | "inventory";
@@ -79,7 +80,7 @@ export function CreateIssueSlipDrawer({
       productId: row!.product.id,
       sourceVersionId: row!.currentVersion?.id || "",
       itemName: row!.product.title,
-      code: row!.product.barcode || row!.product.palki_sku || row!.product.id,
+      code: getProductDisplayCode(row!.product),
       stage: row!.currentVersion?.stage || "raw_fabric" as T.ProductVersionStage,
       locationName: row!.location?.name || "Location pending",
       availableQuantity: quantity,

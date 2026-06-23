@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/os/EmptyState";
 import { IndustrySheet, SheetBlock, SheetField, SheetTabs, sheetInputClass, sheetSelectClass } from "@/components/os/IndustrySheet";
 import { QuickActionButton } from "@/components/os/QuickActionButton";
 import { StatusBadge } from "@/components/os/StatusBadge";
+import { generateBusinessProductCode, getCategoryMasterCode, getDesignerMasterCode, getNextPieceSerial, getProductDisplayCode, getSupplierMasterCode } from "@/lib/business-product-codes";
 import { formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 import { filterTabs } from "@/lib/role-access";
@@ -124,10 +125,17 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
   const [savedTransfer, setSavedTransfer] = useState<Awaited<ReturnType<typeof s.createGodownTransferEntry>> | null>(null);
   const [transferStatus, setTransferStatus] = useState("");
   const firstWip = s.products.find((p) => ["wip_received", "in_production", "qc_pending"].includes(p.status)) || firstProduct;
+  const supplierOptions = s.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type));
+  const designerOptions = s.users.filter((user) => ["designer", "owner", "admin"].includes(user.role));
   const [finishedForm, setFinishedForm] = useState({
     sourceProductId: firstWip?.id || "",
     finishedTitle: firstWip?.title || "Finished saree",
     category: firstWip?.category || "saree",
+    supplierId: firstWip?.supplier_id || supplierOptions[0]?.id || "",
+    designerId: designerOptions[0]?.id || "",
+    designNumber: firstWip?.design_number || "",
+    pieceSerial: firstWip?.piece_serial || "",
+    overrideCode: "",
     locationId: firstLocation?.id || "",
     fabricCost: 12000,
     karigarCost: 3900,
@@ -143,6 +151,28 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
   const [savedQcId, setSavedQcId] = useState<string | null>(null);
   const [finishedStatus, setFinishedStatus] = useState("");
   const [qcStatus, setQcStatus] = useState("");
+  const finishedSource = s.products.find((product) => product.id === finishedForm.sourceProductId) || firstWip || null;
+  const finishedSupplier = supplierOptions.find((supplier) => supplier.id === finishedForm.supplierId) || null;
+  const finishedDesigner = designerOptions.find((designer) => designer.id === finishedForm.designerId) || null;
+  const finishedSupplierCode = finishedSource?.supplier_code || getSupplierMasterCode(finishedSupplier);
+  const finishedDesignerCode = finishedSource?.designer_code || getDesignerMasterCode(finishedDesigner);
+  const finishedCategoryCode = finishedSource?.category_code || getCategoryMasterCode(finishedForm.category, finishedSource?.product_type);
+  const finishedPieceSerial = finishedForm.pieceSerial || getNextPieceSerial({
+    supplierCode: finishedSupplierCode,
+    designerCode: finishedDesignerCode,
+    categoryCode: finishedCategoryCode,
+    designNumber: finishedForm.designNumber,
+    existingProductCodes: s.products.map((product) => product.business_product_code || product.barcode_value || product.barcode),
+  });
+  const finishedCodePreview = generateBusinessProductCode({
+    supplierCode: finishedSupplierCode,
+    designerCode: finishedDesignerCode,
+    categoryCode: finishedCategoryCode,
+    designNumber: finishedForm.designNumber,
+    pieceSerial: finishedPieceSerial,
+    manualOverride: finishedForm.overrideCode,
+    existingProductCodes: s.products.map((product) => product.business_product_code || product.barcode_value || product.barcode),
+  });
 
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get("tab") as ProductionTab | null;
@@ -224,7 +254,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
 
   const productForCode = (code: string) => {
     const value = code.trim().toLowerCase();
-    return s.products.find((p) => [p.id, p.barcode, p.palki_sku].some((x) => String(x || "").toLowerCase() === value));
+    return s.products.find((p) => [p.id, p.barcode, p.palki_sku, p.business_product_code, p.barcode_value, p.supplier_item_code, getProductDisplayCode(p)].some((x) => String(x || "").toLowerCase() === value));
   };
   const selectedIssueSlip = useMemo(() => s.jobIssueSlips.find((slip) => slip.id === receiveForm.issueSlipId || slip.slip_number === receiveForm.issueSlipId), [receiveForm.issueSlipId, s.jobIssueSlips]);
   const selectedTransferProduct = productForCode(transferForm.itemCode);
@@ -296,13 +326,34 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
     setTransferStatus(result ? `Transfer saved: ${result.movementId}.` : "Could not save transfer.");
   };
   const postFinished = () => {
-    if (!finishedForm.sourceProductId || !finishedForm.finishedTitle.trim() || !finishedForm.locationId || !Number.isFinite(finishedForm.finalRate) || finishedForm.finalRate <= 0) {
-      setFinishedStatus("Source item, finished name, location, and selling price are required.");
+    if (!finishedForm.sourceProductId || !finishedForm.finishedTitle.trim() || !finishedForm.locationId || !Number.isFinite(finishedForm.finalRate) || finishedForm.finalRate <= 0 || !finishedCodePreview.code || finishedCodePreview.duplicate) {
+      setFinishedStatus(finishedCodePreview.errors[0] || "Source item, finished name, location, selling price, and a unique business code are required.");
       return;
     }
-    const result = s.createFinishedGoodsTagging({ source_product_id: finishedForm.sourceProductId, finished_title: finishedForm.finishedTitle, category: finishedForm.category, location_id: finishedForm.locationId, fabric_cost: finishedForm.fabricCost, karigar_cost: finishedForm.karigarCost, dyeing_cost: finishedForm.dyeingCost, finishing_cost: finishedForm.finishingCost, overhead_cost: finishedForm.overheadCost, final_rate: finishedForm.finalRate, notes: finishedForm.notes, photo: finishedPhoto });
+    const result = s.createFinishedGoodsTagging({
+      source_product_id: finishedForm.sourceProductId,
+      finished_title: finishedForm.finishedTitle,
+      category: finishedForm.category,
+      location_id: finishedForm.locationId,
+      fabric_cost: finishedForm.fabricCost,
+      karigar_cost: finishedForm.karigarCost,
+      dyeing_cost: finishedForm.dyeingCost,
+      finishing_cost: finishedForm.finishingCost,
+      overhead_cost: finishedForm.overheadCost,
+      final_rate: finishedForm.finalRate,
+      supplier_id: finishedForm.supplierId,
+      supplier_code: finishedSupplierCode,
+      designer_id: finishedForm.designerId,
+      designer_code: finishedDesignerCode,
+      category_code: finishedCategoryCode,
+      design_number: finishedForm.designNumber,
+      piece_serial: finishedPieceSerial,
+      business_product_code_override: finishedForm.overrideCode || null,
+      notes: finishedForm.notes,
+      photo: finishedPhoto,
+    });
     setSavedFinished(result);
-    setFinishedStatus(result ? `Finished good tagged: ${result.internalCode}.` : "Could not tag finished good.");
+    setFinishedStatus(result ? `Finished good tagged: ${result.businessProductCode}.` : "Could not tag finished good.");
   };
   const postCorrection = () => {
     const job = s.jobs.find((item) => item.id === qcJobId) || openJobs[0];
@@ -432,7 +483,18 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
         <div className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-xl font-semibold">Finished Goods Tagging Sheet</h3><p className="mt-1 text-sm text-ink/55">Create final stock entry with cost sheet, owner price, photo, unique code, and barcode label.</p></div><QuickActionButton icon={Upload} onClick={() => finishedPhotoRef.current?.click()}>Photo</QuickActionButton></div>
           <input ref={finishedPhotoRef} type="file" accept="image/*,video/*" className="hidden" onChange={handleFinishedPhoto} />
-          <div className="mt-4 grid gap-3 md:grid-cols-4"><label className="text-xs font-semibold uppercase text-ink/45">Source WIP / product<select value={finishedForm.sourceProductId} onChange={(e) => { const source = s.products.find((p) => p.id === e.target.value); setFinishedForm({ ...finishedForm, sourceProductId: e.target.value, finishedTitle: source?.title || finishedForm.finishedTitle, category: source?.category || finishedForm.category }); }} className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink">{s.products.filter((p) => ["wip_received","in_production","qc_pending","completed","in_stock"].includes(p.status)).map((p) => <option key={p.id} value={p.id}>{p.title} · {p.id}</option>)}</select></label><label className="text-xs font-semibold uppercase text-ink/45">Finished name<input value={finishedForm.finishedTitle} onChange={(e) => setFinishedForm({ ...finishedForm, finishedTitle: e.target.value })} className="mt-1 w-full rounded-md border border-ink/10 px-3 py-2 text-sm font-bold" /></label><label className="text-xs font-semibold uppercase text-ink/45">Category<input value={finishedForm.category} onChange={(e) => setFinishedForm({ ...finishedForm, category: e.target.value })} className="mt-1 w-full rounded-md border border-ink/10 px-3 py-2 text-sm font-bold" /></label><label className="text-xs font-semibold uppercase text-ink/45">Received location<select value={finishedForm.locationId} onChange={(e) => setFinishedForm({ ...finishedForm, locationId: e.target.value })} className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink">{s.locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
+          <div className="mt-4 grid gap-3 md:grid-cols-4"><label className="text-xs font-semibold uppercase text-ink/45">Source WIP / product<select value={finishedForm.sourceProductId} onChange={(e) => { const source = s.products.find((p) => p.id === e.target.value); setFinishedForm({ ...finishedForm, sourceProductId: e.target.value, finishedTitle: source?.title || finishedForm.finishedTitle, category: source?.category || finishedForm.category, supplierId: source?.supplier_id || finishedForm.supplierId, designNumber: source?.design_number || finishedForm.designNumber, pieceSerial: source?.piece_serial || finishedForm.pieceSerial }); }} className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink">{s.products.filter((p) => ["wip_received","in_production","qc_pending","completed","in_stock"].includes(p.status)).map((p) => <option key={p.id} value={p.id}>{p.title} · {getProductDisplayCode(p)}</option>)}</select></label><label className="text-xs font-semibold uppercase text-ink/45">Finished name<input value={finishedForm.finishedTitle} onChange={(e) => setFinishedForm({ ...finishedForm, finishedTitle: e.target.value })} className="mt-1 w-full rounded-md border border-ink/10 px-3 py-2 text-sm font-bold" /></label><label className="text-xs font-semibold uppercase text-ink/45">Category<input value={finishedForm.category} onChange={(e) => setFinishedForm({ ...finishedForm, category: e.target.value })} className="mt-1 w-full rounded-md border border-ink/10 px-3 py-2 text-sm font-bold" /></label><label className="text-xs font-semibold uppercase text-ink/45">Received location<select value={finishedForm.locationId} onChange={(e) => setFinishedForm({ ...finishedForm, locationId: e.target.value })} className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink">{s.locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
+          <div className="mt-4 rounded-xl bg-sageSoft p-3 ring-1 ring-border/70">
+            <p className="text-sm font-semibold text-ink">Business product code</p>
+            <div className="mt-3 grid gap-3 md:grid-cols-5">
+              <label className="text-xs font-semibold uppercase text-ink/45">Supplier<select value={finishedForm.supplierId} onChange={(e) => setFinishedForm({ ...finishedForm, supplierId: e.target.value })} className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink">{supplierOptions.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name} → {getSupplierMasterCode(supplier)}</option>)}</select></label>
+              <label className="text-xs font-semibold uppercase text-ink/45">Designer<select value={finishedForm.designerId} onChange={(e) => setFinishedForm({ ...finishedForm, designerId: e.target.value })} className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink">{designerOptions.map((designer) => <option key={designer.id} value={designer.id}>{designer.name} → {getDesignerMasterCode(designer)}</option>)}</select></label>
+              <label className="text-xs font-semibold uppercase text-ink/45">Design No<input value={finishedForm.designNumber} onChange={(e) => setFinishedForm({ ...finishedForm, designNumber: e.target.value })} className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink" placeholder="1042" /></label>
+              <label className="text-xs font-semibold uppercase text-ink/45">Piece<input value={finishedForm.pieceSerial} onChange={(e) => setFinishedForm({ ...finishedForm, pieceSerial: e.target.value })} className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink" placeholder={finishedPieceSerial} /></label>
+              <label className="text-xs font-semibold uppercase text-ink/45">Override<input value={finishedForm.overrideCode} onChange={(e) => setFinishedForm({ ...finishedForm, overrideCode: e.target.value })} className="mt-1 w-full rounded-md border border-ink/10 bg-white px-3 py-2 text-sm font-bold text-ink" placeholder="Optional" /></label>
+            </div>
+            <p className="mt-3 rounded-lg bg-white px-3 py-2 font-mono text-sm font-semibold text-ink ring-1 ring-border">{finishedCodePreview.code || "Code incomplete"}</p>
+          </div>
           <div className="mt-4 overflow-x-auto rounded-xl border border-ink/10"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-sageSoft text-xs uppercase text-ink/50"><tr>{["Cost head", "Amount", "Notes"].map((h) => <th key={h} className="px-3 py-2">{h}</th>)}</tr></thead><tbody>{[
             ["Fabric cost", "fabricCost", "Material consumed into this finished product"],
             ["Karigar cost", "karigarCost", "Agreed jobwork amount"],
@@ -444,7 +506,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
           <label className="mt-4 block text-xs font-semibold uppercase text-ink/45">Owner pricing notes<textarea value={finishedForm.notes} onChange={(e) => setFinishedForm({ ...finishedForm, notes: e.target.value })} className="mt-1 min-h-20 w-full rounded-md border border-ink/10 px-3 py-2 text-sm font-bold" /></label>
           <div className="mt-3 flex flex-wrap gap-2"><QuickActionButton icon={PackageCheck} tone="success" onClick={postFinished}>Create stock entry</QuickActionButton>{savedFinished && <><Link href={`/print/barcode/${savedFinished.productId}`} className="rounded-md bg-sage px-3 py-2 text-sm font-semibold text-white">Print barcode</Link><Link href={`/products/${savedFinished.productId}?tab=production&source=production`} className="rounded-md bg-white px-3 py-2 text-sm font-semibold text-ink ring-1 ring-border">Open product</Link></>}</div>
           {finishedStatus && <p className="mt-3 rounded-2xl bg-sageSoft p-3 text-sm font-semibold text-ink/60">{finishedStatus}</p>}
-          {savedFinished && <div className="mt-4 rounded-2xl bg-sageSoft p-3 text-sm"><p className="font-semibold">{savedFinished.internalCode}</p><p className="text-ink/60">Barcode {savedFinished.barcode} · stock unit {savedFinished.stockUnitId} · accounting {savedFinished.accountingId}</p></div>}
+          {savedFinished && <div className="mt-4 rounded-2xl bg-sageSoft p-3 text-sm"><p className="font-semibold">{savedFinished.businessProductCode}</p><p className="text-ink/60">Barcode {savedFinished.barcode} · stock unit {savedFinished.stockUnitId} · accounting {savedFinished.accountingId}</p></div>}
         </div>
         <aside className="space-y-3 rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border"><h3 className="font-semibold">Tagged finished goods</h3>{s.finishedGoodsTags.length ? s.finishedGoodsTags.map((tag) => { const product = s.products.find((p) => p.id === tag.finished_product_id); return <div key={tag.id} className="rounded-xl bg-sageSoft p-3 text-sm"><p className="font-semibold">{product?.title || tag.finished_product_id}</p><p className="text-ink/55">Cost Rs {tag.total_cost.toLocaleString("en-IN")} · Rate Rs {tag.final_rate.toLocaleString("en-IN")}</p><Link href={`/print/barcode/${tag.finished_product_id}`} className="mt-2 inline-block font-semibold text-ink">Print barcode</Link></div>; }) : <EmptyState title="No tagged goods" body="Create a stock entry to assign the final barcode." />}</aside>
       </section>}

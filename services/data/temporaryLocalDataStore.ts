@@ -50,6 +50,7 @@ export type TemporaryLocalData = {
   finishedGoodsTags?: T.FinishedGoodsTag[];
   printQueue?: T.PrintQueueItem[];
   alterationRequests?: T.AlterationRequest[];
+  workItems?: import("@/lib/work-items").WorkItem[];
   purchaseReturns?: T.PurchaseReturn[];
   debitCreditNotes?: T.DebitCreditNote[];
   personProfiles?: T.PersonProfile[];

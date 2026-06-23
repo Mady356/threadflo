@@ -53,6 +53,10 @@ export default function AddInventoryPage() {
     price: "12000",
     quantity: "1",
     supplierId: s.parties.find((p) => p.party_type === "supplier")?.id || s.parties[0]?.id || "",
+    supplierItemCode: "",
+    designerCode: "",
+    designNumber: "",
+    pieceSerial: "",
     locationId: s.locations[0]?.id || "",
     notes: "",
   });
@@ -105,6 +109,11 @@ export default function AddInventoryPage() {
         price: Number(form.price),
         quantity: Number(form.quantity),
         supplier_id: form.supplierId,
+        supplier_item_code: form.supplierItemCode || null,
+        supplier_item_description: form.title || null,
+        designer_code: form.designerCode || null,
+        design_number: form.designNumber || null,
+        piece_serial: form.pieceSerial || null,
         location_id: form.locationId,
         color_note: form.color,
         notes: form.notes,
@@ -161,6 +170,10 @@ export default function AddInventoryPage() {
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Price<input className="mt-2 w-full bg-transparent text-ink outline-none" inputMode="numeric" value={form.price} onChange={(e) => update("price", e.target.value)} aria-label="Price" /></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Quantity<input className="mt-2 w-full bg-transparent text-ink outline-none" inputMode="numeric" value={form.quantity} onChange={(e) => update("quantity", e.target.value)} /></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Supplier<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.supplierId} onChange={(e) => update("supplierId", e.target.value)}>{s.parties.filter((p) => p.party_type !== "customer").map((p)=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+              <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Supplier item code<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.supplierItemCode} onChange={(e) => update("supplierItemCode", e.target.value)} placeholder="UP1-442" /></label>
+              <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Designer code<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.designerCode} onChange={(e) => update("designerCode", e.target.value)} placeholder="AV" /></label>
+              <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Design number<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.designNumber} onChange={(e) => update("designNumber", e.target.value)} placeholder="1042" /></label>
+              <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Piece serial<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.pieceSerial} onChange={(e) => update("pieceSerial", e.target.value)} placeholder="001" /></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Location<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.locationId} onChange={(e) => update("locationId", e.target.value)}>{s.locations.map((l)=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
               <button onClick={() => openPicker("product_photo", "file")} className="rounded-2xl bg-sageSoft p-3 text-left text-sm font-bold text-ink/55">Add/change photo evidence<p className="mt-2 text-ink">{uploaded ? uploaded.name : "Tap to attach"}</p></button>
             </div>
@@ -182,7 +195,7 @@ export default function AddInventoryPage() {
         <div className="mt-4 grid gap-2 text-left">
           <div className="rounded-2xl bg-sageSoft p-3">
             <div className="flex items-center gap-2 text-sm font-black text-ink/55"><Barcode size={16} /> Item codes</div>
-            <p className="mt-2 font-mono text-sm font-black text-ink">{saved.internalCode}</p>
+            <p className="mt-2 font-mono text-sm font-black text-ink">{saved.businessProductCode || saved.internalCode}</p>
             <p className="mt-1 font-mono text-sm text-ink/65">Barcode: {saved.barcode}</p>
             <p className="mt-1 font-mono text-sm text-ink/65">SKU: {saved.palkiSku || "Not generated"}</p>
           </div>

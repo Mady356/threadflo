@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera } from "lucide-react";
 import { StatusBadge } from "@/components/os/StatusBadge";
+import { getProductDisplayCode } from "@/lib/business-product-codes";
 
 type ProductPassportCardProps = {
   product: {
@@ -11,6 +12,7 @@ type ProductPassportCardProps = {
     title: string;
     barcode?: string | null;
     palki_sku?: string | null;
+    business_product_code?: string | null;
     status: string;
     category?: string;
     color_note?: string;
@@ -45,6 +47,7 @@ export function ProductPassportCard({
   const router = useRouter();
   const passportHref = `/products/${product.id}?tab=${tab}${source ? `&source=${source}` : ""}${customerId ? `&customer=${customerId}` : ""}`;
   const primaryStage = stage || product.status;
+  const displayCode = getProductDisplayCode(product);
 
   return (
     <article
@@ -78,7 +81,7 @@ export function ProductPassportCard({
             <Link href={passportHref} className="min-w-0 flex-1">
               <h3 className="line-clamp-1 text-sm font-semibold text-ink">{product.title}</h3>
               <p className="mt-0.5 text-xs font-medium text-ink/45">
-                {product.barcode || product.palki_sku || product.id}
+                {displayCode}
               </p>
             </Link>
             <StatusBadge value={primaryStage} />

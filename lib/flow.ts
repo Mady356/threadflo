@@ -1,4 +1,5 @@
 import type * as T from "@/lib/os-types";
+import { getProductBarcodeValue } from "@/lib/business-product-codes";
 import { daysSince, formatHumanLabel } from "@/lib/os-format";
 
 export type FlowStageId =
@@ -166,7 +167,7 @@ function itemForProduct(input: FlowInput, product: T.Product): FlowWorkItem {
   const saleLine = productSaleLine(input, product.id);
   const sale = saleLine ? input.saleEntries.find((entry) => entry.id === saleLine.sale_entry_id) : null;
   const missingPhoto = productPhotoCount(input, product.id) === 0;
-  const missingBarcode = !product.barcode && !product.palki_sku;
+  const missingBarcode = !getProductBarcodeValue(product);
   const stage: FlowStageId =
     product.status === "sold" || sale?.status === "confirmed" ? "closed" :
     accountingWarning ? "accounts_review" :

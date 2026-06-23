@@ -7,6 +7,7 @@ import { SoftCard } from "@/components/os/SoftCard";
 import { StatusBadge } from "@/components/os/StatusBadge";
 import { TextileVisual } from "@/components/TextileVisual";
 import { buildFlowItems } from "@/lib/flow";
+import { getProductDisplayCode } from "@/lib/business-product-codes";
 import { canPerformAction, canViewField, isMakerRole } from "@/lib/persona";
 import { formatHumanLabel, formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
@@ -45,7 +46,7 @@ function ProductMiniCard({ product, href = true, showMoney = false }: { product:
         </div>
         <div className="flex flex-wrap gap-2"><StatusBadge value={product.status} /><StatusBadge value={product.category} /></div>
         <div className="grid grid-cols-2 gap-2 text-xs font-bold text-ink/55">
-          <span>{product.barcode || product.palki_sku || product.id}</span>
+          <span>{getProductDisplayCode(product)}</span>
           <span>{supplier?.name || "Supplier pending"}</span>
           {showMoney && <><span>Cost Rs {(unit?.cost_price || 0).toLocaleString("en-IN")}</span><span>Sell Rs {(unit?.selling_price || 0).toLocaleString("en-IN")}</span><span className={margin && margin > 0 ? "text-sageDark" : "text-urgent"}>Margin Rs {(margin || 0).toLocaleString("en-IN")}</span></>}
         </div>
@@ -173,7 +174,7 @@ export function IssueScreen() {
     const product = s.products.find((item) => item.status !== "sold") || s.products[0];
     const party = s.parties.find((item) => ["karigar", "tailor", "dyer", "finisher"].includes(item.party_type));
     if (!product || !party) return;
-    const output = s.createJobIssueEntry({ party_id: party.id, stage: party.party_type === "dyer" ? "dyer" : party.party_type === "tailor" ? "tailor" : "karigar", expected_return_date: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), instructions: "Work as discussed. Return with product photo and slip.", lines: [{ item_code: product.id, quantity: 1, unit: "pcs", rate: 0 }] });
+    const output = s.createJobIssueEntry({ party_id: party.id, stage: party.party_type === "dyer" ? "dyer" : party.party_type === "tailor" ? "tailor" : "karigar", expected_return_date: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), instructions: "Work as discussed. Return with product photo and slip.", lines: [{ item_code: getProductDisplayCode(product), quantity: 1, unit: "pcs", rate: 0 }] });
     if (output) setResult(output);
   };
   return (
@@ -193,7 +194,7 @@ export function TransferScreen() {
     const product = s.products[0];
     const target = s.locations.find((location) => location.id !== product?.current_location_id) || s.locations[0];
     if (!product || !target) return;
-    const output = s.createGodownTransferEntry({ item_code: product.id, to_location_id: target.id, quantity: 1, reason: "Stock transfer" });
+    const output = s.createGodownTransferEntry({ item_code: getProductDisplayCode(product), to_location_id: target.id, quantity: 1, reason: "Stock transfer" });
     if (output) setResult(output.movementId);
   };
   return (
@@ -210,7 +211,7 @@ export function StockScreen() {
   const products = s.products.filter((product) => {
     const q = query.trim().toLowerCase();
     const location = s.locations.find((item) => item.id === product.current_location_id)?.name || "";
-    return !q || [product.title, product.id, product.barcode, product.category, location].some((value) => String(value || "").toLowerCase().includes(q));
+    return !q || [product.title, product.id, product.barcode, product.business_product_code, product.barcode_value, product.supplier_item_code, product.category, location].some((value) => String(value || "").toLowerCase().includes(q));
   });
   return (
     <PageFrame title="Stock" action={<PrimaryButton href="/transfer" icon={Truck}>Move stock</PrimaryButton>}>

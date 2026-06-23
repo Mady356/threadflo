@@ -40,14 +40,17 @@ const ICONS: Record<string, LucideIcon> = {
 export function AppSidebar({
   collapsed,
   onCollapsedChange,
+  businessLabel,
 }: {
   collapsed: boolean;
   onCollapsedChange: (next: boolean) => void;
+  businessLabel?: string | null;
 }) {
   const pathname = usePathname();
   const { businessGroup, activeUser } = useOSStore();
   const activeHref = normalizePersonaHref(pathname);
   const nav = getRoleNavigation(activeUser.role);
+  const label = businessLabel || businessGroup.name;
 
   return (
     <aside className={`hidden md:fixed md:bottom-auto md:left-0 md:right-auto md:top-0 md:z-30 md:block md:h-screen md:w-[var(--satvaseekr-sidebar-width)] md:border-r md:border-border/70 md:bg-paper md:py-5 md:transition-[width,padding] md:duration-200 md:ease-out ${collapsed ? "md:px-3" : "md:px-4"}`}>
@@ -57,7 +60,7 @@ export function AppSidebar({
           {!collapsed && (
             <div className="min-w-0">
               <p className="truncate font-display text-xl text-ink">Satvaseekr</p>
-              <p className="truncate text-xs font-medium text-ink/55">{businessGroup.name}</p>
+              <p className="truncate text-xs font-medium text-ink/55">{label}</p>
             </div>
           )}
         </div>
@@ -73,22 +76,22 @@ export function AppSidebar({
         </button>
       </div>
       <nav className="mt-3 grid gap-1.5">
-        {nav.map(({ href, label, icon }) => {
+        {nav.map(({ href, label: itemLabel, icon }) => {
           const Icon = ICONS[icon] || Route;
           const active = href === "/" ? pathname === "/" : activeHref === href;
           return (
             <Link
               key={href}
               href={href}
-              title={label}
-              aria-label={collapsed ? label : undefined}
+              title={itemLabel}
+              aria-label={collapsed ? itemLabel : undefined}
               className={`group relative flex min-h-10 items-center rounded-xl border-l-4 text-sm font-medium transition ${collapsed ? "justify-center px-0" : "gap-3 px-3"} ${active ? "border-sage bg-sageSoft text-sageDark shadow-none" : "border-transparent text-ink/65 hover:bg-surface/40 hover:text-ink"}`}
             >
               <Icon size={18} />
-              <span className={collapsed ? "sr-only" : ""}>{label}</span>
+              <span className={collapsed ? "sr-only" : ""}>{itemLabel}</span>
               {collapsed && (
                 <span className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 hidden -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-canopy group-hover:block group-focus-visible:block">
-                  {label}
+                  {itemLabel}
                 </span>
               )}
             </Link>

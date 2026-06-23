@@ -29,7 +29,7 @@ const SHARED_ROUTE_PREFIXES = ["/products", "/profiles", "/print"];
 
 export function getAllowedRoutePrefixes(role: PersonaRole): string[] {
   const nav = getRoleNavigation(role).map((item) => item.href);
-  const extras: string[] = ["/"];
+  const extras: string[] = ["/", "/my-work", "/materials", "/rates"];
 
   if (["owner", "admin"].includes(role)) {
     extras.push("/settings", "/settings/phase-readiness", "/add");

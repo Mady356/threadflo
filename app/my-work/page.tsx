@@ -1,2 +1,5 @@
-import { MyWorkScreen } from "@/components/persona/RoleScreens";
-export default function MyWorkPage() { return <MyWorkScreen />; }
+import { MyWorkWorkspace } from "@/components/my-work/MyWorkWorkspace";
+
+export default function MyWorkPage() {
+  return <MyWorkWorkspace />;
+}

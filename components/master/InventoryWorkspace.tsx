@@ -353,6 +353,7 @@ export function InventoryWorkspace({ view = "passport" }: { view?: InventoryView
 
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {visibleProducts.map((product) => {
+            const codes = getProductLabelCodes(product);
             const unit = s.inventoryUnits.find((item) => item.product_id === product.id);
             const location = s.locations.find((loc) => loc.id === product.current_location_id || loc.id === unit?.location_id);
             const version = s.getCurrentProductVersion(product.id);
@@ -384,7 +385,7 @@ export function InventoryWorkspace({ view = "passport" }: { view?: InventoryView
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-ink">{product.title}</p>
-                    <p className="mt-1 text-xs font-semibold text-ink/50">{product.id}</p>
+                    <p className="mt-1 text-xs font-semibold text-ink/50">{codes.productCode}</p>
                   </div>
                   <StatusBadge value={product.status} />
                 </div>
@@ -395,7 +396,7 @@ export function InventoryWorkspace({ view = "passport" }: { view?: InventoryView
                 <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-bold text-ink/55">
                   <span>{location?.name || "Location pending"}</span>
                   <span>{version?.available_quantity ?? unit?.quantity ?? 0} {version?.unit || (unit?.quantity === 1 ? "unit" : "units")}</span>
-                  <span>{product.barcode || product.palki_sku || "Code pending"}</span>
+                  <span>{codes.productCode}</span>
                   <span>{formatStatusLabel(version?.stage || product.category)}</span>
                 </div>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2" onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>

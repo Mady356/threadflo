@@ -1,23 +1,23 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
-import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { PhaseRouteGuard } from "@/components/PhaseRouteGuard";
 import { RoleRouteGuard } from "@/components/RoleRouteGuard";
 import { AppSidebar } from "@/components/AppSidebar";
 import { BottomNav } from "@/components/os/BottomNav";
-import { BusinessSwitcher } from "@/components/os/BusinessSwitcher";
+import { PWAClient } from "@/components/pwa/PWAClient";
+import { useAuth } from "@/lib/auth";
 import { formatHumanLabel } from "@/lib/os-format";
-import { usePhase } from "@/lib/phase-context";
 import { useOSStore } from "@/lib/os-store";
-import { getRoleNavigation, getDefaultRouteForRole, normalizePersonaHref } from "@/lib/persona";
+import { getRoleNavigation, normalizePersonaHref } from "@/lib/persona";
 
 const SIDEBAR_COLLAPSED_KEY = "satvaseekr-sidebar-collapsed";
+const PUBLIC_SHELL_PATHS = new Set(["/login", "/signup", "/logout"]);
 
 const workspaceName = (pathname: string, role: string) => {
-  if (pathname === "/") {
-    const defaultRoute = getDefaultRouteForRole(role);
-    return getRoleNavigation(role).find((item) => item.href === defaultRoute)?.label || "Home";
-  }
+  if (pathname === "/" || pathname === "/my-work") return "My Work";
   const active = normalizePersonaHref(pathname);
   const navItem = getRoleNavigation(role).find((item) => item.href === active);
   if (navItem) return navItem.label;
@@ -31,14 +31,23 @@ const workspaceName = (pathname: string, role: string) => {
   if (first === "inward" || first === "orders") return "Purchase";
   if (first === "jobwork" || first === "work") return "Production";
   if (first === "legacy" || first === "vocabulary") return "Settings";
+  if (first === "scan") return "Product Scan";
   return formatHumanLabel(first);
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const auth = useAuth();
   const { activeUser } = useOSStore();
-  const { isInternalMode } = usePhase();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const isPublicShell = PUBLIC_SHELL_PATHS.has(pathname);
+  const authReady = auth.status === "authenticated";
+  const authBlocking = !isPublicShell && (
+    auth.status === "loading"
+    || auth.status === "unauthenticated"
+    || auth.status === "session_expired"
+  );
 
   useEffect(() => {
     try {
@@ -47,6 +56,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       setSidebarCollapsed(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (isPublicShell) return;
+    if (auth.status !== "unauthenticated" && auth.status !== "session_expired") return;
+    const next = `${window.location.pathname}${window.location.search}`;
+    router.replace(`/login?next=${encodeURIComponent(next)}`);
+  }, [auth.status, isPublicShell, router]);
 
   const updateSidebarCollapsed = (next: boolean) => {
     setSidebarCollapsed(next);
@@ -57,32 +73,56 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   };
 
+  if (isPublicShell) return <div className="min-h-screen bg-paper">{children}</div>;
+
   const shellStyle = {
     "--satvaseekr-sidebar-width": sidebarCollapsed ? "5rem" : "16rem",
   } as CSSProperties;
 
   return (
     <div className="min-h-screen bg-paper" style={shellStyle}>
-      <AppSidebar collapsed={sidebarCollapsed} onCollapsedChange={updateSidebarCollapsed} />
-      <main className="pb-24 transition-[margin] duration-200 ease-out md:ml-[var(--satvaseekr-sidebar-width)] md:pb-0">
-        <header className="sticky top-0 z-20 border-b border-border/70 bg-paper/90 px-4 py-2.5 backdrop-blur md:px-8">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-xs font-medium text-muted">Satvaseekr</p>
-              <h1 className="font-display text-2xl text-ink md:text-3xl">{workspaceName(pathname, activeUser.role)}</h1>
-            </div>
-            <div className="flex items-center gap-2">
-              {isInternalMode && <BusinessSwitcher />}
-            </div>
+      {authBlocking && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-paper px-4">
+          <div className="flex items-center gap-3 rounded-2xl bg-card p-5 text-sm font-medium text-ink shadow-soft ring-1 ring-border">
+            <Loader2 className="animate-spin text-sage" size={18} />
+            Opening Satvaseekr...
           </div>
-        </header>
-        <div className="mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-6">
-          <RoleRouteGuard pathname={pathname}>
-            <PhaseRouteGuard pathname={pathname}>{children}</PhaseRouteGuard>
-          </RoleRouteGuard>
         </div>
-      </main>
-      <BottomNav />
+      )}
+
+      <div className={authReady ? "min-h-screen" : "hidden"} aria-hidden={!authReady}>
+        <AppSidebar
+          collapsed={sidebarCollapsed}
+          onCollapsedChange={updateSidebarCollapsed}
+          businessLabel={auth.user?.businessName}
+        />
+        <main className="pb-24 transition-[margin] duration-200 ease-out md:ml-[var(--satvaseekr-sidebar-width)] md:pb-0">
+          <header className="sticky top-0 z-20 border-b border-border/70 bg-paper/90 px-4 py-2.5 backdrop-blur md:px-8">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-medium text-muted">Satvaseekr</p>
+                <h1 className="font-display text-2xl text-ink md:text-3xl">{workspaceName(pathname, activeUser.role)}</h1>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="hidden rounded-xl bg-card px-3 py-2 text-right ring-1 ring-border/70 sm:block">
+                  <p className="max-w-[180px] truncate text-xs font-semibold text-ink">{auth.user?.name || auth.user?.email}</p>
+                  <p className="max-w-[180px] truncate text-[11px] font-medium text-muted">
+                    {[auth.user?.businessName, auth.user?.role ? formatHumanLabel(auth.user.role) : null].filter(Boolean).join(" · ") || "Signed in"}
+                  </p>
+                </div>
+                <Link href="/logout" className="inline-flex min-h-9 items-center rounded-xl bg-card px-3 text-xs font-semibold text-ink ring-1 ring-border/70 hover:bg-surface">Logout</Link>
+              </div>
+            </div>
+          </header>
+          <div className="mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-6">
+            <RoleRouteGuard pathname={pathname}>
+              <PhaseRouteGuard pathname={pathname}>{children}</PhaseRouteGuard>
+            </RoleRouteGuard>
+          </div>
+        </main>
+        <BottomNav />
+        <PWAClient />
+      </div>
     </div>
   );
 }

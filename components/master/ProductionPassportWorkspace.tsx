@@ -12,6 +12,14 @@ import { CreateIssueSlipDrawer as SharedCreateIssueSlipDrawer } from "@/componen
 import { QuickActionButton } from "@/components/os/QuickActionButton";
 import { StatusBadge } from "@/components/os/StatusBadge";
 import { TextileVisual } from "@/components/TextileVisual";
+import {
+  generateBusinessProductCode,
+  getCategoryMasterCode,
+  getDesignerMasterCode,
+  getNextPieceSerial,
+  getProductDisplayCode,
+  getSupplierMasterCode,
+} from "@/lib/business-product-codes";
 import { formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 import { searchProductPassports, type ProductPassportSearchData } from "@/lib/product-search";
@@ -159,7 +167,7 @@ export function getProductionCheckpoint(item: ProductionSnapshot): ProductionChe
   const stage = item.currentVersion?.stage;
   const status = item.product.status;
   const missing: string[] = [];
-  if (!item.product.barcode && !item.product.palki_sku) missing.push("Item code");
+  if (!getProductDisplayCode(item.product)) missing.push("Item code");
   if (item.invoiceStatus === "Invoice Pending") missing.push("Purchase invoice");
   if (item.openQc || stage === "correction" || /qc|correction/.test(status)) {
     return {
@@ -520,7 +528,7 @@ function ProductionPassportCard({
             <p>{quantity} {unit}</p>
             <p>{item.locationName}</p>
             <p className="font-mono text-xs">Code {product.id}</p>
-            <p className="font-mono text-xs">Barcode {product.barcode || product.palki_sku || "—"}</p>
+            <p className="font-mono text-xs">Code {getProductDisplayCode(product)}</p>
             {item.activeJob && <p className="sm:col-span-2">{partyStageLabel(item.activeJob.stage)} · Due {item.activeJob.due_date || "not set"} · {item.daysInStage} days</p>}
           </div>
           {checkpoint.missingRequirements.length > 0 && (
@@ -600,7 +608,7 @@ export function ProductionPassportView({ productId }: { productId: string }) {
         <div className="rounded-2xl bg-sage p-4 text-white shadow-canopy">
           <StatusBadge value={checkpoint.label} />
           <h1 className="mt-4 text-3xl font-semibold">{item.product.title}</h1>
-          <p className="mt-2 text-sm font-medium text-white/60">{item.product.barcode || item.product.palki_sku || item.product.id}</p>
+          <p className="mt-2 text-sm font-medium text-white/60">{getProductDisplayCode(item.product)}</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <IdentityMetric label="Stage" value={formatStatusLabel(item.currentVersion?.stage || item.product.status)} />
             <IdentityMetric label="Location" value={item.locationName} />
@@ -1021,9 +1029,50 @@ function FinishAction({ item, onClose }: { item: ProductionSnapshot; onClose: ()
   const s = useOSStore();
   const fileRef = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<WorkflowMediaDraft | null>(null);
-  const [form, setForm] = useState({ title: item.product.title, locationId: item.currentVersion?.location || item.product.current_location_id || s.locations[0]?.id || "", finalRate: "", notes: "" });
+  const supplierOptions = s.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type));
+  const designerOptions = [
+    ...s.users.filter((user) => ["designer", "owner", "admin"].includes(user.role)).map((user) => ({ id: user.id, name: user.name, code: getDesignerMasterCode(user) })),
+    ...s.personProfiles.filter((profile) => profile.designer_code || String(profile.metadata?.designer_code || "")).map((profile) => ({ id: profile.id, name: profile.name, code: getDesignerMasterCode(profile) })),
+  ];
+  const initialSupplierId = item.product.supplier_id || supplierOptions[0]?.id || "";
+  const initialDesignerId = item.product.designer_id || designerOptions[0]?.id || "";
+  const [form, setForm] = useState({
+    title: item.product.title,
+    locationId: item.currentVersion?.location || item.product.current_location_id || s.locations[0]?.id || "",
+    finalRate: "",
+    supplierId: initialSupplierId,
+    designerId: initialDesignerId,
+    category: item.product.category || item.product.product_type || "saree",
+    designNumber: item.product.design_number || "",
+    pieceSerial: item.product.piece_serial || "",
+    overrideCode: "",
+    notes: "",
+  });
   const [status, setStatus] = useState("");
   const [result, setResult] = useState<ReturnType<typeof s.tagProductVersionFinished> | null>(null);
+  const selectedSupplier = supplierOptions.find((party) => party.id === form.supplierId) || null;
+  const selectedDesigner = designerOptions.find((designer) => designer.id === form.designerId) || null;
+  const supplierCode = item.product.supplier_code || getSupplierMasterCode(selectedSupplier);
+  const designerCode = item.product.designer_code || selectedDesigner?.code || "";
+  const categoryCode = item.product.category_code || getCategoryMasterCode(form.category, item.product.product_type);
+  const suggestedPieceSerial = getNextPieceSerial({
+    supplierCode,
+    designerCode,
+    categoryCode,
+    designNumber: form.designNumber,
+    existingProductCodes: s.products.map((product) => product.business_product_code || product.barcode_value || product.barcode),
+  });
+  const effectivePieceSerial = form.pieceSerial || suggestedPieceSerial;
+  const codePreview = generateBusinessProductCode({
+    supplierCode,
+    designerCode,
+    categoryCode,
+    designNumber: form.designNumber,
+    pieceSerial: effectivePieceSerial,
+    manualOverride: form.overrideCode,
+    existingProductCodes: s.products.map((product) => product.business_product_code || product.barcode_value || product.barcode),
+    currentCode: item.product.business_product_code,
+  });
   const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -1031,11 +1080,26 @@ function FinishAction({ item, onClose }: { item: ProductionSnapshot; onClose: ()
     setPhoto({ media_url: await fileToDataUrl(file), media_type: mediaTypeFor(file), file_name: file.name, notes: "Final product photo" });
   };
   const submit = () => {
-    if (!item.currentVersion || !form.title.trim() || !form.locationId || Number(form.finalRate) <= 0 || !photo) {
-      setStatus("Final photo, finished name, location, and selling price are required.");
+    if (!item.currentVersion || !form.title.trim() || !form.locationId || Number(form.finalRate) <= 0 || !photo || !codePreview.code || codePreview.duplicate) {
+      setStatus(codePreview.errors[0] || "Final photo, finished name, location, selling price, and a unique business product code are required.");
       return;
     }
-    const created = s.tagProductVersionFinished(item.product.id, item.currentVersion.id, { finished_title: form.title, location_id: form.locationId, final_rate: Number(form.finalRate), notes: form.notes, photo });
+    const created = s.tagProductVersionFinished(item.product.id, item.currentVersion.id, {
+      finished_title: form.title,
+      location_id: form.locationId,
+      final_rate: Number(form.finalRate),
+      supplier_id: form.supplierId || null,
+      supplier_code: supplierCode,
+      designer_id: form.designerId || null,
+      designer_code: designerCode,
+      category: form.category,
+      category_code: categoryCode,
+      design_number: form.designNumber,
+      piece_serial: effectivePieceSerial,
+      business_product_code_override: form.overrideCode || null,
+      notes: form.notes,
+      photo,
+    });
     setResult(created);
     setStatus(created ? "Finished good tagged and ready for catalogue." : "Could not tag finished good.");
   };
@@ -1046,6 +1110,25 @@ function FinishAction({ item, onClose }: { item: ProductionSnapshot; onClose: ()
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Selling price"><input className={fieldClass} type="number" value={form.finalRate} onChange={(event) => setForm({ ...form, finalRate: event.target.value })} /></Field>
         <Field label="Location"><select className={fieldClass} value={form.locationId} onChange={(event) => setForm({ ...form, locationId: event.target.value })}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</select></Field>
+      </div>
+      <div className="rounded-2xl bg-sageSoft p-3 ring-1 ring-border/70">
+        <p className="text-sm font-semibold text-ink">Business product code</p>
+        <p className="mt-1 text-xs font-medium text-ink/55">Autofilled from supplier, designer, category, design number, and piece serial.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Field label="Supplier"><select className={fieldClass} value={form.supplierId} onChange={(event) => setForm({ ...form, supplierId: event.target.value })}>{supplierOptions.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name} → {getSupplierMasterCode(supplier)}</option>)}</select></Field>
+          <Field label="Designer"><select className={fieldClass} value={form.designerId} onChange={(event) => setForm({ ...form, designerId: event.target.value })}>{designerOptions.map((designer) => <option key={designer.id} value={designer.id}>{designer.name} → {designer.code || "Code pending"}</option>)}</select></Field>
+          <Field label="Category"><input className={fieldClass} value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} /></Field>
+          <Field label="Design number"><input className={fieldClass} value={form.designNumber} onChange={(event) => setForm({ ...form, designNumber: event.target.value })} placeholder="1042" /></Field>
+          <Field label="Piece serial"><input className={fieldClass} value={form.pieceSerial} onChange={(event) => setForm({ ...form, pieceSerial: event.target.value })} placeholder={suggestedPieceSerial} /></Field>
+          <Field label="Manual override"><input className={fieldClass} value={form.overrideCode} onChange={(event) => setForm({ ...form, overrideCode: event.target.value })} placeholder="Optional owner override" /></Field>
+        </div>
+        <div className="mt-3 rounded-xl bg-white p-3 ring-1 ring-border">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">Generated code</p>
+          <p className="mt-1 font-mono text-sm font-semibold text-ink">{codePreview.code || "Code incomplete"}</p>
+          <p className="mt-1 text-xs font-medium text-ink/55">
+            {codePreview.code ? `${supplierCode || "Supplier"}-${designerCode || "Designer"}-${categoryCode || "Category"}-${form.designNumber || "Design"}-${effectivePieceSerial || "Piece"}` : codePreview.errors[0] || "Designer/design number/piece serial are required for final tagging."}
+          </p>
+        </div>
       </div>
       <Field label="Final photo"><button type="button" onClick={() => fileRef.current?.click()} className={`${fieldClass} text-left`}>{photo?.file_name || "Attach final photo"}</button></Field>
       <Field label="Notes"><textarea className={`${fieldClass} min-h-20 py-3`} value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} /></Field>

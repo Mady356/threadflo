@@ -17,6 +17,11 @@ const c2 = productCodesFromId(SEED_PRODUCT_IDS.raniGhagra);
 const c3 = productCodesFromId(SEED_PRODUCT_IDS.ivoryLehenga);
 const c4 = productCodesFromId(SEED_PRODUCT_IDS.lotusBlouse);
 const c5 = productCodesFromId(SEED_PRODUCT_IDS.goldDupatta);
+const b1 = "RJ-AV-SAR-1042-001";
+const b2 = "RJ-AV-GHS-2210-001";
+const b3 = "RK-AV-LEH-8840-001";
+const b4 = "MT-AV-BLU-1042-001";
+const b5 = "RJ-AV-DUP-2210-001";
 const evidenceImage = (title: string, subtitle: string, fill: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="675" viewBox="0 0 900 675">
   <rect width="900" height="675" fill="#F7F3EA"/>
@@ -48,9 +53,9 @@ export const users: T.User[] = [
 ];
 export const entityAccess: T.EntityAccess[] = companyEntities.flatMap((entity) => users.map((user) => ({ id: `access-${entity.id}-${user.id}`, user_id: user.id, company_entity_id: entity.id, permissions: user.role === "owner" ? { view: true, edit: true, approve: true } : { view: true, edit: user.default_company_entity_id === entity.id, approve: false } })));
 export const parties: T.ExternalParty[] = [
-  { id: "party-supplier", name: "Rajesh Textiles", party_type: "supplier", phone: "9810000001", gstin: "07AAACR1111A1Z5", location: "Surat", notes: "Fabric supplier. WhatsApp stays external.", created_at: now },
-  { id: "party-karigar", name: "Ramesh Karigar", party_type: "karigar", phone: "9810000002", location: "Lucknow", notes: "Zardozi, good turnaround.", created_at: now },
-  { id: "party-tailor", name: "Mehta Tailors", party_type: "tailor", phone: "9810000003", location: "Delhi", notes: "Blouse and fitting work.", created_at: now },
+  { id: "party-supplier", name: "Rajesh Textiles", party_type: "supplier", phone: "9810000001", gstin: "07AAACR1111A1Z5", location: "Surat", supplier_code: "RJ", known_supplier_prefixes: ["RT"], default_payment_terms: "30 days", notes: "Fabric supplier. WhatsApp stays external.", created_at: now },
+  { id: "party-karigar", name: "Ramesh Karigar", party_type: "karigar", phone: "9810000002", location: "Lucknow", supplier_code: "RK", notes: "Zardozi, good turnaround.", created_at: now },
+  { id: "party-tailor", name: "Mehta Tailors", party_type: "tailor", phone: "9810000003", location: "Delhi", supplier_code: "MT", notes: "Blouse and fitting work.", created_at: now },
   { id: "party-dyer", name: "Mehta Dyeing", party_type: "dyer", phone: "9810000004", location: "Jaipur", notes: "Color matching.", created_at: now },
   { id: "party-finisher", name: "Finishing Partner", party_type: "finisher", phone: "9810000005", location: "Delhi", notes: "Finishing and fall.", created_at: now },
   { id: "cust-sharma", name: "Mrs Sharma", party_type: "customer", phone: "9810000006", location: "Delhi", notes: "Wedding purchase, likes blue chanderi.", created_at: now }
@@ -92,11 +97,11 @@ export const locations: T.InventoryLocation[] = [
   { id: "loc-palki-display", company_entity_id: "ent-palki", name: "Display Area", location_type: "display" }
 ];
 export const products: T.Product[] = [
-  { id: SEED_PRODUCT_IDS.blueSaree, title: "Blue Chanderi Saree", product_type: "saree", category: "saree", status: "in_stock", origin_entity_id: "ent-advayam", current_entity_id: "ent-palki", current_location_id: "loc-palki-display", parent_product_id: null, advayam_design_id: "des-1", palki_sku: c1.palkiSku, barcode: c1.barcode, supplier_id: "party-supplier", created_at: now, updated_at: now, color_note: "blue chanderi", price_band: "₹8k-₹15k" },
-  { id: SEED_PRODUCT_IDS.raniGhagra, title: "Rani Ghagra Set", product_type: "set", category: "ghagra set", status: "in_production", origin_entity_id: "ent-advayam", current_entity_id: "ent-advayam", current_location_id: "loc-adv-job", parent_product_id: null, advayam_design_id: "des-2", palki_sku: c2.palkiSku, barcode: c2.barcode, supplier_id: "party-supplier", created_at: now, updated_at: now, color_note: "rani pink", price_band: "₹25k-₹50k" },
-  { id: SEED_PRODUCT_IDS.ivoryLehenga, title: "Ivory Lehenga", product_type: "lehenga", category: "lehenga", status: "qc_pending", origin_entity_id: "ent-advayam", current_entity_id: "ent-advayam", current_location_id: "loc-adv-godown", parent_product_id: null, advayam_design_id: "des-3", palki_sku: c3.palkiSku, barcode: c3.barcode, supplier_id: "party-karigar", created_at: now, updated_at: now, color_note: "ivory gold", price_band: "₹60k+" },
-  { id: SEED_PRODUCT_IDS.lotusBlouse, title: "Lotus Blouse", product_type: "blouse", category: "blouse", status: "in_stock", origin_entity_id: "ent-palki", current_entity_id: "ent-palki", current_location_id: "loc-palki-floor", parent_product_id: SEED_PRODUCT_IDS.blueSaree, advayam_design_id: "des-1", palki_sku: c4.palkiSku, barcode: c4.barcode, supplier_id: "party-tailor", created_at: now, updated_at: now, color_note: "lotus mauve", price_band: "₹2k-₹5k" },
-  { id: SEED_PRODUCT_IDS.goldDupatta, title: "Gold Dupatta", product_type: "dupatta", category: "dupatta", status: "reserved", origin_entity_id: "ent-advayam", current_entity_id: "ent-palki", current_location_id: "loc-palki-floor", parent_product_id: SEED_PRODUCT_IDS.raniGhagra, advayam_design_id: "des-2", palki_sku: c5.palkiSku, barcode: c5.barcode, supplier_id: "party-supplier", created_at: now, updated_at: now, color_note: "antique gold", price_band: "₹5k-₹10k" }
+  { id: SEED_PRODUCT_IDS.blueSaree, title: "Blue Chanderi Saree", product_type: "saree", category: "saree", status: "in_stock", origin_entity_id: "ent-advayam", current_entity_id: "ent-palki", current_location_id: "loc-palki-display", parent_product_id: null, advayam_design_id: "des-1", palki_sku: c1.palkiSku, barcode: b1, business_product_code: b1, supplier_item_code: "RT-BLU-77", supplier_item_description: "Blue chanderi saree", supplier_id: "party-supplier", supplier_code: "RJ", designer_id: "u-designer", designer_code: "AV", category_code: "SAR", design_number: "1042", piece_serial: "001", barcode_value: b1, qr_payload: `/products/${SEED_PRODUCT_IDS.blueSaree}?source=scan`, code_generation_status: "generated", created_at: now, updated_at: now, color_note: "blue chanderi", price_band: "₹8k-₹15k" },
+  { id: SEED_PRODUCT_IDS.raniGhagra, title: "Rani Ghagra Set", product_type: "set", category: "ghagra set", status: "in_production", origin_entity_id: "ent-advayam", current_entity_id: "ent-advayam", current_location_id: "loc-adv-job", parent_product_id: null, advayam_design_id: "des-2", palki_sku: c2.palkiSku, barcode: b2, business_product_code: b2, supplier_item_code: "RT-GHS-2210", supplier_item_description: "Rani ghagra set", supplier_id: "party-supplier", supplier_code: "RJ", designer_id: "u-designer", designer_code: "AV", category_code: "GHS", design_number: "2210", piece_serial: "001", barcode_value: b2, qr_payload: `/products/${SEED_PRODUCT_IDS.raniGhagra}?source=scan`, code_generation_status: "generated", created_at: now, updated_at: now, color_note: "rani pink", price_band: "₹25k-₹50k" },
+  { id: SEED_PRODUCT_IDS.ivoryLehenga, title: "Ivory Lehenga", product_type: "lehenga", category: "lehenga", status: "qc_pending", origin_entity_id: "ent-advayam", current_entity_id: "ent-advayam", current_location_id: "loc-adv-godown", parent_product_id: null, advayam_design_id: "des-3", palki_sku: c3.palkiSku, barcode: b3, business_product_code: b3, supplier_item_code: "RK-LEH-8840", supplier_item_description: "Ivory lehenga", supplier_id: "party-karigar", supplier_code: "RK", designer_id: "u-designer", designer_code: "AV", category_code: "LEH", design_number: "8840", piece_serial: "001", barcode_value: b3, qr_payload: `/products/${SEED_PRODUCT_IDS.ivoryLehenga}?source=scan`, code_generation_status: "generated", created_at: now, updated_at: now, color_note: "ivory gold", price_band: "₹60k+" },
+  { id: SEED_PRODUCT_IDS.lotusBlouse, title: "Lotus Blouse", product_type: "blouse", category: "blouse", status: "in_stock", origin_entity_id: "ent-palki", current_entity_id: "ent-palki", current_location_id: "loc-palki-floor", parent_product_id: SEED_PRODUCT_IDS.blueSaree, advayam_design_id: "des-1", palki_sku: c4.palkiSku, barcode: b4, business_product_code: b4, supplier_item_code: "MT-BLU-1042", supplier_item_description: "Lotus blouse", supplier_id: "party-tailor", supplier_code: "MT", designer_id: "u-designer", designer_code: "AV", category_code: "BLU", design_number: "1042", piece_serial: "001", barcode_value: b4, qr_payload: `/products/${SEED_PRODUCT_IDS.lotusBlouse}?source=scan`, code_generation_status: "generated", created_at: now, updated_at: now, color_note: "lotus mauve", price_band: "₹2k-₹5k" },
+  { id: SEED_PRODUCT_IDS.goldDupatta, title: "Gold Dupatta", product_type: "dupatta", category: "dupatta", status: "reserved", origin_entity_id: "ent-advayam", current_entity_id: "ent-palki", current_location_id: "loc-palki-floor", parent_product_id: SEED_PRODUCT_IDS.raniGhagra, advayam_design_id: "des-2", palki_sku: c5.palkiSku, barcode: b5, business_product_code: b5, supplier_item_code: "RT-DUP-12", supplier_item_description: "Gold dupatta", supplier_id: "party-supplier", supplier_code: "RJ", designer_id: "u-designer", designer_code: "AV", category_code: "DUP", design_number: "2210", piece_serial: "001", barcode_value: b5, qr_payload: `/products/${SEED_PRODUCT_IDS.goldDupatta}?source=scan`, code_generation_status: "generated", created_at: now, updated_at: now, color_note: "antique gold", price_band: "₹5k-₹10k" }
 ];
 export const components: T.ProductComponent[] = [
   { id: "comp-1-body", product_id: SEED_PRODUCT_IDS.blueSaree, component_type: "body", status: "ready", notes: "Blue chanderi body", created_at: now },
@@ -116,10 +121,10 @@ export const purchases: T.PurchaseEntry[] = [
   { id: "pur-1", company_entity_id: "ent-advayam", supplier_id: "party-supplier", invoice_number: "RT-441", invoice_date: "2026-06-05", gstin_supplier: "07AAACR1111A1Z5", gstin_buyer: "07AADCA1111A1Z1", hsn_summary: { "5407": 12 }, subtotal: 22000, tax_total: 2640, total: 24640, status: "pending_review", source_media_id: "media-inv-1", raw_ocr_payload: {}, created_by: "u-warehouse", created_at: now }
 ];
 export const purchaseLines: T.PurchaseLineItem[] = [
-  { id: "pl-1", purchase_entry_id: "pur-1", product_id: SEED_PRODUCT_IDS.blueSaree, raw_description: "Blue chanderi saree", normalized_description: "Blue Chanderi Saree", supplier_code: "RT-BLU-77", internal_code: SEED_PRODUCT_IDS.blueSaree, quantity: 1, unit: "pcs", rate: 12000, hsn_code: "5407", gst_rate: 12, line_total: 13440, is_new_product: false },
-  { id: "pl-2", purchase_entry_id: "pur-1", product_id: null, raw_description: "Gold dupatta", normalized_description: "Gold Dupatta", supplier_code: "RT-DUP-12", internal_code: "ADV-RT-12", quantity: 1, unit: "pcs", rate: 10000, hsn_code: "6214", gst_rate: 12, line_total: 11200, is_new_product: true }
+  { id: "pl-1", purchase_entry_id: "pur-1", product_id: SEED_PRODUCT_IDS.blueSaree, raw_description: "Blue chanderi saree", normalized_description: "Blue Chanderi Saree", supplier_code: "RJ", supplier_item_code: "RT-BLU-77", supplier_item_description: "Blue chanderi saree", internal_code: b1, mapped_product_passport_id: SEED_PRODUCT_IDS.blueSaree, mapped_business_product_code: b1, quantity: 1, unit: "pcs", rate: 12000, hsn_code: "5407", gst_rate: 12, line_total: 13440, is_new_product: false },
+  { id: "pl-2", purchase_entry_id: "pur-1", product_id: null, raw_description: "Gold dupatta", normalized_description: "Gold Dupatta", supplier_code: "RJ", supplier_item_code: "RT-DUP-12", supplier_item_description: "Gold dupatta", internal_code: "ADV-RT-12", quantity: 1, unit: "pcs", rate: 10000, hsn_code: "6214", gst_rate: 12, line_total: 11200, is_new_product: true }
 ];
-export const inventoryUnits: T.InventoryUnit[] = products.map((p, i) => ({ id: `unit-${p.id}`, product_id: p.id, component_id: null, company_entity_id: p.current_entity_id, location_id: p.current_location_id || "loc-adv-godown", sku: p.palki_sku || `ADV-${i + 1}`, barcode: p.barcode, quantity: 1, status: p.status === "sold" ? "sold" : p.status === "in_production" ? "in_production" : "in_stock", cost_price: [12000, 22000, 39000, 1800, 4500][i], selling_price: [18500, 42000, 78000, 3500, 9000][i], received_date: "2026-06-05", created_at: now }));
+export const inventoryUnits: T.InventoryUnit[] = products.map((p, i) => ({ id: `unit-${p.id}`, product_id: p.id, component_id: null, company_entity_id: p.current_entity_id, location_id: p.current_location_id || "loc-adv-godown", sku: p.business_product_code || p.palki_sku || `ADV-${i + 1}`, barcode: p.barcode_value || p.barcode, quantity: 1, status: p.status === "sold" ? "sold" : p.status === "in_production" ? "in_production" : "in_stock", cost_price: [12000, 22000, 39000, 1800, 4500][i], selling_price: [18500, 42000, 78000, 3500, 9000][i], received_date: "2026-06-05", created_at: now }));
 const stageForSeedProduct = (product: T.Product): T.ProductVersionStage => {
   if (product.category === "fabric") return "raw_fabric";
   if (product.status === "in_production") return "embroidered_fabric";
@@ -364,3 +369,14 @@ export const personPerformanceSnapshots: T.PersonPerformanceSnapshot[] = [
   { id: "psnap-accounts", person_profile_id: personIdForUser("u-accounts"), period_start: "2026-06-01", period_end: "2026-06-30", metrics: { transactions_reviewed: 3, exports_generated: 0, gst_warnings_resolved: 1, pending_accounting_issues: 5 }, created_at: now },
   { id: "psnap-supplier", person_profile_id: personIdForParty("party-supplier"), period_start: "2026-06-01", period_end: "2026-06-30", metrics: { purchase_orders: 1, supplied_products: 2, invoice_value: 24640, returns: 0, outstanding_amount: 24640, average_lead_time_days: 7 }, created_at: now },
 ];
+
+export const SEED_CUSTOMER_PASSPORT_IDS = new Set(["cp-cust-sharma"]);
+
+export const SEED_DEMO_RECORD_IDS = new Set<string>([
+  "cp-cust-sharma",
+  "cust-sharma",
+  "pur-1",
+  "job-1",
+  "job-2",
+  ...Object.values(SEED_PRODUCT_IDS),
+]);

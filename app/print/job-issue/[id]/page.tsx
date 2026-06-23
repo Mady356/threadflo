@@ -1,6 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { getProductDisplayCode } from "@/lib/business-product-codes";
 import { useOSStore } from "@/lib/os-store";
 
 export default function PrintJobIssuePage() {
@@ -15,7 +16,7 @@ export default function PrintJobIssuePage() {
     return {
       id: line.id,
       product_id: line.product_passport_id,
-      item_code: product?.barcode || product?.palki_sku || product?.id || line.product_passport_id,
+      item_code: product ? getProductDisplayCode(product) : line.product_passport_id,
       description: line.item_name,
       quantity: line.quantity_issued,
       unit: line.unit,

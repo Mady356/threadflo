@@ -1,5 +1,6 @@
 import { formatStatusLabel } from "@/lib/os-format";
 import type * as T from "@/lib/os-types";
+import { getProductDisplayCode } from "@/lib/business-product-codes";
 
 export type PassportLens = "purchase" | "production" | "sales" | "inventory" | "default";
 
@@ -46,7 +47,7 @@ export function getNextActionForPassport(
   const status = product.status;
   const invoiceStatus = options.invoiceStatus || "Invoice Pending";
   const hasInvoice = !["Invoice Pending", "pending", "pending_review", "Pending"].includes(invoiceStatus);
-  const hasBarcode = Boolean(product.barcode || product.palki_sku || product.id);
+  const hasBarcode = Boolean(getProductDisplayCode(product));
 
   if (lens === "purchase") {
     if (!hasInvoice) {
@@ -249,7 +250,7 @@ export function getPassportLensContext(
       highlights: [
         { label: "Location", value: locationName },
         { label: "Quantity", value: `${quantity} ${unit}` },
-        { label: "Code", value: product.barcode || product.palki_sku || product.id },
+        { label: "Code", value: getProductDisplayCode(product) },
       ],
     };
   }

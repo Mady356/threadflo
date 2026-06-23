@@ -21,7 +21,8 @@
     "seed:phase5": "tsx scripts/seed-phase.ts phase5"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.4",
+    "@supabase/ssr": "^0.6.1",
+    "@supabase/supabase-js": "^2.108.2",
     "lucide-react": "^0.468.0",
     "next": "^15.0.3",
     "react": "^18.3.1",

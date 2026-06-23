@@ -124,10 +124,24 @@ const currentVersionFor = (product: T.Product, data: ProductPassportSearchData) 
 };
 
 const productPurchaseLines = (product: T.Product, data: ProductPassportSearchData, codes = getProductLabelCodes(product)) => {
-  const codeSet = new Set([product.id, product.barcode, product.palki_sku, codes.productCode, codes.shortCode, codes.legacyBarcode, codes.barcodeValue].map(normalizeProductCode));
+  const codeSet = new Set([
+    product.id,
+    product.barcode,
+    product.palki_sku,
+    product.business_product_code,
+    product.barcode_value,
+    product.supplier_item_code,
+    codes.productCode,
+    codes.shortCode,
+    codes.legacyBarcode,
+    codes.barcodeValue,
+  ].map(normalizeProductCode));
   return (data.purchaseLines || []).filter((line) =>
     line.product_id === product.id ||
+    line.mapped_product_passport_id === product.id ||
     Boolean(line.internal_code && codeSet.has(normalizeProductCode(line.internal_code))) ||
+    Boolean(line.mapped_business_product_code && codeSet.has(normalizeProductCode(line.mapped_business_product_code))) ||
+    Boolean(line.supplier_item_code && codeSet.has(normalizeProductCode(line.supplier_item_code))) ||
     Boolean(line.supplier_code && codeSet.has(normalizeProductCode(line.supplier_code)))
   );
 };
@@ -209,6 +223,16 @@ export function getProductPassportSearchIndex(product: T.Product, data: ProductP
     product.price_band,
     product.barcode,
     product.palki_sku,
+    product.business_product_code,
+    product.barcode_value,
+    product.supplier_item_code,
+    product.supplier_item_description,
+    product.supplier_code,
+    product.designer_code,
+    product.category_code,
+    product.design_number,
+    product.piece_serial,
+    product.code_generation_status,
     codes.productCode,
     codes.shortCode,
     codes.legacyBarcode,
@@ -223,8 +247,11 @@ export function getProductPassportSearchIndex(product: T.Product, data: ProductP
     supplier?.phone,
     supplier?.gstin,
     supplier?.location,
+    supplier?.supplier_code,
+    supplier?.known_supplier_prefixes,
+    supplier?.default_payment_terms,
     purchases.map((purchase) => [purchase.invoice_number, purchase.invoice_date, purchase.status, purchase.gstin_supplier]),
-    purchaseLines.map((line) => [line.raw_description, line.normalized_description, line.supplier_code, line.internal_code, line.mapping_status, line.hsn_code, line.unit]),
+    purchaseLines.map((line) => [line.raw_description, line.normalized_description, line.supplier_code, line.supplier_item_code, line.supplier_item_description, line.internal_code, line.mapped_business_product_code, line.mapping_status, line.hsn_code, line.unit]),
     allocations.map((row) => [row.allocation_type, row.allocated_unit, row.allocated_quantity]),
     supplierDocs.map((doc) => [doc.document_type, doc.status]),
   );
@@ -287,7 +314,7 @@ export function getProductPassportSearchIndex(product: T.Product, data: ProductP
     product,
     currentVersion,
     codes,
-    exactCodes: unique(values(product.id, product.barcode, product.palki_sku, codes.productCode, codes.shortCode, codes.legacyBarcode, codes.barcodeValue)),
+    exactCodes: unique(values(product.id, product.barcode, product.palki_sku, product.business_product_code, product.barcode_value, product.supplier_item_code, product.supplier_code, product.designer_code, product.category_code, product.design_number, product.piece_serial, codes.productCode, codes.shortCode, codes.legacyBarcode, codes.barcodeValue)),
     basicFields,
     purchaseFields,
     productionFields,
@@ -427,7 +454,7 @@ export function resolveProductByCode(products: T.Product[], code: string): T.Pro
   if (!normalized) return null;
   return products.find((product) => {
     const codes = getProductLabelCodes(product);
-    return [product.id, product.barcode, product.palki_sku, codes.productCode, codes.shortCode, codes.legacyBarcode, codes.barcodeValue]
+    return [product.id, product.barcode, product.palki_sku, product.business_product_code, product.barcode_value, product.supplier_item_code, product.supplier_code, product.designer_code, product.category_code, product.design_number, product.piece_serial, codes.productCode, codes.shortCode, codes.legacyBarcode, codes.barcodeValue]
       .some((value) => normalizeProductCode(value) === normalized);
   }) || null;
 }

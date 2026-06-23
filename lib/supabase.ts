@@ -1,13 +1,17 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "@/lib/supabase/config";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+let legacyClient: SupabaseClient | null | undefined;
 
-export const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
+/** Legacy singleton for optional direct DB helpers. Auth uses SSR clients instead. */
+export function getLegacySupabaseClient(): SupabaseClient | null {
+  if (!isSupabaseConfigured()) return null;
+  if (legacyClient === undefined) {
+    legacyClient = createClient(getSupabaseUrl()!, getSupabaseAnonKey()!);
+  }
+  return legacyClient;
+}
 
-export const localUser = {
-  id: "u-owner",
-  company_id: "co-advayam",
-  name: "Meera",
-  role: "owner"
-} as const;
+export const supabase = getLegacySupabaseClient();
+
+export { isSupabaseConfigured };

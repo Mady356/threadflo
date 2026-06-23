@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Camera, FileText, Link2, RotateCcw, Save } from "lucide-react";
 import { StatusBadge } from "@/components/os/StatusBadge";
 import { VisualFingerprintTab } from "@/components/product-passport/VisualFingerprintTab";
+import { getProductBarcodeValue, getProductDisplayCode } from "@/lib/business-product-codes";
 import { getCustomerFacingProductImage } from "@/lib/customerFacingImages";
 import { formatHumanLabel, formatStatusLabel } from "@/lib/os-format";
 import { canPerformAction, canViewField, getDefaultRouteForRole, isMakerRole } from "@/lib/persona";
@@ -571,6 +572,8 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     s.activeUser.role === "salesperson" ? "/sales" :
     "/inventory"
   );
+  const displayCode = getProductDisplayCode(p);
+  const barcodeValue = getProductBarcodeValue(p);
 
   return (
     <div>
@@ -590,7 +593,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-lg font-semibold text-ink">{p.title}</h1>
             <p className="mt-0.5 text-xs font-medium text-ink/45">
-              {p.barcode || p.palki_sku || p.id}
+              {displayCode}
             </p>
             <p className="mt-0.5 text-xs font-medium text-ink/60">
               {formatStatusLabel(currentVersion?.stage || p.status)} · {location(currentVersion?.location || p.current_location_id)} · {versionQuantity} {versionUnit}
@@ -620,6 +623,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                   <p className="text-sm font-medium text-ink/55">
                     {s.parties.find((party) => party.id === p.supplier_id)?.name || "Supplier pending"} · {currentVersion ? `Version ${currentVersion.version_number} · ${formatStatusLabel(currentVersion.stage)} · ${versionQuantity} ${versionUnit}` : "No version yet"}
                   </p>
+                  {p.supplier_item_code && <p className="mt-1 text-xs font-medium text-ink/45">Supplier item code {p.supplier_item_code}</p>}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button onClick={openInvoiceForm} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-sage px-3.5 text-sm font-medium text-white"><FileText size={16} />Add Purchase Invoice</button>
@@ -914,8 +918,8 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
               </div>
               <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 {[
-                  ["Barcode", p.barcode || inventoryUnitsForProduct[0]?.barcode || "Barcode pending"],
-                  ["Item code", p.palki_sku || p.id],
+                  ["Barcode", barcodeValue || inventoryUnitsForProduct[0]?.barcode || "Barcode pending"],
+                  ["Item code", displayCode],
                   ["Stock status", formatStatusLabel(inventoryUnitsForProduct[0]?.status || p.status)],
                   ["Movements", String(movements.length)],
                 ].map(([label, value]) => (

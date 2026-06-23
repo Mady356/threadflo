@@ -8,6 +8,7 @@ import { EvidenceMediaCard } from "@/components/os/EvidenceMediaCard";
 import { IndustrySheet, SheetBlock, SheetField, SheetTabs, sheetInputClass, sheetSelectClass } from "@/components/os/IndustrySheet";
 import { QuickActionButton } from "@/components/os/QuickActionButton";
 import { StatusBadge } from "@/components/os/StatusBadge";
+import { getProductDisplayCode } from "@/lib/business-product-codes";
 import { formatHumanLabel } from "@/lib/os-format";
 import { extractInvoiceFields, getOCRStatus, type InvoiceOCRResult, type OCRStatusResult } from "@/lib/os-ai";
 import { useOSStore } from "@/lib/os-store";
@@ -330,7 +331,7 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
     const code = itemCode.trim().toLowerCase();
     return s.purchaseLines.filter((line) => line.purchase_entry_id === purchaseId).find((line) => {
       const product = s.products.find((item) => item.id === line.product_id);
-      return [line.product_id, line.internal_code, line.supplier_code, product?.barcode, product?.palki_sku].some((value) => String(value || "").toLowerCase() === code);
+      return [line.product_id, line.internal_code, line.supplier_code, line.supplier_item_code, line.mapped_business_product_code, product?.barcode, product?.palki_sku, product?.business_product_code, product?.barcode_value, product?.supplier_item_code, product ? getProductDisplayCode(product) : null].some((value) => String(value || "").toLowerCase() === code);
     }) || s.purchaseLines.find((line) => line.purchase_entry_id === purchaseId) || null;
   };
   const returnLine = lookupPurchaseLine(returnForm.purchaseId, returnForm.itemCode);

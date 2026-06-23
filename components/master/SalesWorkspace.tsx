@@ -19,6 +19,8 @@ import {
   type SalesVisualSummary,
 } from "@/lib/sales-similar";
 import { visualFingerprintOptions } from "@/lib/visualFingerprint";
+import { getVisibleCustomerPassports } from "@/lib/work-items";
+import { usePhase } from "@/lib/phase-context";
 import type * as T from "@/lib/os-types";
 
 type SalesView = "browse" | "cart" | "similar";
@@ -238,6 +240,7 @@ function CustomerSelector({
   onSelect: (passportId: string | null) => void;
 }) {
   const s = useOSStore();
+  const { isInternalMode } = usePhase();
   const [customerQuery, setCustomerQuery] = useState("");
   const [authMode, setAuthMode] = useState<"login" | "signup" | null>(null);
   const [customerName, setCustomerName] = useState("");
@@ -245,13 +248,18 @@ function CustomerSelector({
   const [phoneLogin, setPhoneLogin] = useState("");
   const [customerStatus, setCustomerStatus] = useState("");
 
+  const visibleCustomerPassports = useMemo(
+    () => getVisibleCustomerPassports(s.customerPassports, { isInternalMode }),
+    [isInternalMode, s.customerPassports],
+  );
+
   const customers = useMemo(() => {
     const q = customerQuery.trim().toLowerCase();
-    return s.customerPassports
+    return visibleCustomerPassports
       .map((passport) => ({ passport, party: s.parties.find((party) => party.id === passport.customer_id) || null }))
       .filter(({ passport, party }) => !q || [passport.display_name, passport.primary_phone, party?.phone, party?.notes].some((value) => String(value || "").toLowerCase().includes(q)))
       .sort((a, b) => a.passport.display_name.localeCompare(b.passport.display_name));
-  }, [customerQuery, s.customerPassports, s.parties]);
+  }, [customerQuery, s.parties, visibleCustomerPassports]);
 
   const createCustomer = (walkIn = false) => {
     const result = s.createCustomer({
@@ -277,8 +285,8 @@ function CustomerSelector({
       setCustomerStatus("Enter a phone number.");
       return;
     }
-    const existing = s.customerPassports.find((passport) => String(passport.primary_phone || "").replace(/[^\d+]/g, "") === phone)
-      || s.customerPassports.find((passport) => {
+    const existing = visibleCustomerPassports.find((passport) => String(passport.primary_phone || "").replace(/[^\d+]/g, "") === phone)
+      || visibleCustomerPassports.find((passport) => {
         const party = s.parties.find((item) => item.id === passport.customer_id);
         return String(party?.phone || "").replace(/[^\d+]/g, "") === phone;
       });
