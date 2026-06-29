@@ -1,5 +1,21 @@
 /** Shared invoice OCR types and normalization for Indian GST invoices / packing slips. */
 
+import {
+  parseStructuredInvoice,
+  structuredInvoiceToLegacyOcr,
+  type StructuredInvoice,
+  type StructuredInvoiceLine,
+  type StructuredInvoiceSummary,
+} from "@/lib/invoice-classification";
+import {
+  normalizeGstin,
+  normalizeInvoiceDate,
+  normalizeUnit,
+  toOcrNumber,
+} from "@/lib/invoice-utils";
+
+export { normalizeGstin, normalizeInvoiceDate, normalizeUnit, toOcrNumber } from "@/lib/invoice-utils";
+
 export type InvoiceOCRLineItem = {
   line_number?: number | null;
   raw_description?: string | null;
@@ -65,48 +81,10 @@ export type NormalizedInvoiceOCR = {
   bank_details?: InvoiceOCRBankDetails | null;
   terms?: string | null;
   notes?: string | null;
+  all_lines?: StructuredInvoiceLine[];
+  structured_invoice?: StructuredInvoice;
+  summary?: StructuredInvoiceSummary;
 };
-
-export function toOcrNumber(value: unknown): number | null {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string") {
-    const parsed = Number(value.replace(/,/g, "").replace(/[^\d.-]/g, ""));
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-}
-
-export function normalizeGstin(value: unknown): string | null {
-  const raw = String(value || "").trim().toUpperCase().replace(/\s+/g, "");
-  return raw || null;
-}
-
-/** Parse Indian invoice dates (DD/MM/YYYY, DD-MM-YYYY) to ISO YYYY-MM-DD. */
-export function normalizeInvoiceDate(value: unknown): string | null {
-  const raw = String(value || "").trim();
-  if (!raw) return null;
-
-  const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (isoMatch) return raw;
-
-  const dmy = raw.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/);
-  if (dmy) {
-    const day = dmy[1].padStart(2, "0");
-    const month = dmy[2].padStart(2, "0");
-    const year = dmy[3].length === 2 ? `20${dmy[3]}` : dmy[3];
-    return `${year}-${month}-${day}`;
-  }
-
-  const parsed = new Date(raw);
-  if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
-  return raw;
-}
-
-export function normalizeUnit(value: unknown): string {
-  const unit = String(value || "pcs").trim().toLowerCase();
-  if (unit === "pc" || unit === "piece" || unit === "pieces") return "pcs";
-  return unit || "pcs";
-}
 
 function inferGstRate(row: Record<string, unknown>, hsnSummary: Record<string, unknown>): number | null {
   const direct = toOcrNumber(row.gst_rate ?? row.gst_percent ?? row.igst_rate ?? row.igst_percent);
@@ -166,87 +144,58 @@ export function normalizeIndianInvoicePayload(payload: Record<string, unknown>):
     ? payload.hsn_summary as Record<string, unknown>
     : {};
 
-  const rawLines = Array.isArray(payload.line_items) ? payload.line_items : [];
-  const lineItems = rawLines.map((item, index) => normalizeLineItem(item, hsnSummary, index));
+  const structured = parseStructuredInvoice(payload);
+  const legacy = structuredInvoiceToLegacyOcr(structured);
+  const lineItems = (legacy.line_items || []).map((item, index) => normalizeLineItem(item, hsnSummary, index));
 
-  const freightAmount = toOcrNumber(payload.freight_amount ?? payload.freight ?? payload.freight_charges);
-  const freightLabel = String(payload.freight_label || payload.freight_description || "FREIGHT ON SALE").trim();
-  const hasFreightLine = lineItems.some((line) => line.is_freight);
-  if (freightAmount && freightAmount > 0 && !hasFreightLine) {
-    const freightGst = toOcrNumber(payload.freight_gst_rate) ?? inferFreightGstRate(hsnSummary, lineItems);
-    lineItems.push({
-      line_number: lineItems.length + 1,
-      raw_description: freightLabel,
-      supplier_code: "FREIGHT",
-      note: null,
-      quantity: 1,
-      unit: "pcs",
-      rate: freightAmount,
-      discount_percent: 0,
-      taxable_amount: freightAmount,
-      hsn_code: lineItems[0]?.hsn_code || null,
-      gst_rate: freightGst,
-      line_total: freightAmount,
-      is_freight: true,
-    });
-  }
-
-  const supplierName = String(payload.supplier_name || payload.seller_name || payload.vendor_name || "").trim();
+  const supplierName = String(legacy.supplier_name || payload.supplier_name || "").trim();
   const supplierGuess = String(payload.supplier_guess || supplierName || "").trim();
+  const freightAmount = toOcrNumber(payload.freight_amount ?? payload.freight ?? legacy.freight_amount);
+  const freightLabel = String(payload.freight_label || payload.freight_description || "FREIGHT ON SALE").trim();
 
   return {
-    document_type: String(payload.document_type || payload.invoice_type || "").trim() || null,
-    invoice_number: String(payload.invoice_number || payload.bill_number || payload.invoice_no || "").trim() || null,
-    invoice_date: normalizeInvoiceDate(payload.invoice_date || payload.bill_date || payload.date),
+    document_type: String(legacy.document_type || payload.document_type || "").trim() || null,
+    invoice_number: legacy.invoice_number || null,
+    invoice_date: legacy.invoice_date || null,
     supplier_name: supplierName || null,
     supplier_guess: supplierGuess || null,
-    supplier_address: String(payload.supplier_address || payload.seller_address || "").trim() || null,
-    supplier_phone: String(payload.supplier_phone || payload.seller_phone || "").trim() || null,
-    supplier_email: String(payload.supplier_email || payload.seller_email || "").trim() || null,
-    supplier_pan: String(payload.supplier_pan || payload.seller_pan || payload.pan_supplier || "").trim() || null,
-    gstin_supplier: normalizeGstin(payload.gstin_supplier || payload.supplier_gstin || payload.seller_gstin),
+    supplier_address: legacy.supplier_address || null,
+    supplier_phone: legacy.supplier_phone || null,
+    supplier_email: legacy.supplier_email || null,
+    supplier_pan: legacy.supplier_pan || null,
+    gstin_supplier: legacy.gstin_supplier || null,
     msme_number: String(payload.msme_number || payload.udyam_number || "").trim() || null,
-    buyer_name: String(payload.buyer_name || payload.consignee_name || payload.receiver_name || "").trim() || null,
-    buyer_address: String(payload.buyer_address || payload.consignee_address || payload.receiver_address || "").trim() || null,
+    buyer_name: legacy.buyer_name || null,
+    buyer_address: legacy.buyer_address || null,
     buyer_state_code: String(payload.buyer_state_code || payload.state_code || "").trim() || null,
     buyer_phone: String(payload.buyer_phone || payload.consignee_phone || "").trim() || null,
     buyer_pan: String(payload.buyer_pan || payload.buyer_pan_number || "").trim() || null,
-    gstin_buyer: normalizeGstin(payload.gstin_buyer || payload.buyer_gstin || payload.consignee_gstin),
-    transport: String(payload.transport || payload.transporter || payload.courier || "").trim() || null,
-    agent: String(payload.agent || "").trim() || null,
+    gstin_buyer: legacy.gstin_buyer || null,
+    transport: legacy.transport || null,
+    agent: legacy.agent || null,
     reverse_charge: typeof payload.reverse_charge === "boolean"
       ? payload.reverse_charge
       : String(payload.reverse_charge || "").toLowerCase() === "yes",
     line_items: lineItems,
+    all_lines: structured.lines,
+    structured_invoice: structured,
+    summary: structured.summary,
     freight_amount: freightAmount,
     freight_label: freightLabel || null,
-    subtotal: toOcrNumber(payload.subtotal ?? payload.sub_total ?? payload.item_total),
-    taxable_total: toOcrNumber(payload.taxable_total ?? payload.taxable_value),
-    tax_total: toOcrNumber(payload.tax_total ?? payload.total_tax ?? payload.igst_total),
-    igst_total: toOcrNumber(payload.igst_total ?? payload.output_igst),
-    cgst_total: toOcrNumber(payload.cgst_total ?? payload.output_cgst),
-    sgst_total: toOcrNumber(payload.sgst_total ?? payload.output_sgst),
-    round_off: toOcrNumber(payload.round_off ?? payload.roundoff),
-    total: toOcrNumber(payload.total ?? payload.net_amount ?? payload.grand_total),
+    subtotal: legacy.subtotal ?? null,
+    taxable_total: legacy.taxable_total ?? null,
+    tax_total: legacy.tax_total ?? null,
+    igst_total: legacy.igst_total ?? null,
+    cgst_total: legacy.cgst_total ?? null,
+    sgst_total: legacy.sgst_total ?? null,
+    round_off: legacy.round_off ?? null,
+    total: legacy.total ?? null,
     amount_in_words: String(payload.amount_in_words || payload.total_in_words || "").trim() || null,
     hsn_summary: hsnSummary,
     bank_details: normalizeBankDetails(payload.bank_details),
     terms: String(payload.terms || payload.terms_and_conditions || "").trim() || null,
-    notes: String(payload.notes || payload.invoice_note || "").trim() || null,
+    notes: legacy.notes || String(payload.notes || payload.invoice_note || "").trim() || null,
   };
-}
-
-function inferFreightGstRate(hsnSummary: Record<string, unknown>, lines: InvoiceOCRLineItem[]): number | null {
-  for (const line of lines) {
-    if (line.gst_rate) return line.gst_rate;
-    if (!line.hsn_code) continue;
-    const summary = hsnSummary[line.hsn_code];
-    if (summary && typeof summary === "object") {
-      const rate = toOcrNumber((summary as Record<string, unknown>).igst_rate ?? (summary as Record<string, unknown>).gst_rate);
-      if (rate !== null) return rate;
-    }
-  }
-  return null;
 }
 
 /** Extract financial year token like 26-27 from invoice numbers such as MB/26-27/000711. */

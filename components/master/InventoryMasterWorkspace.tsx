@@ -12,11 +12,19 @@ import { StatusBadge } from "@/components/os/StatusBadge";
 import { CreateIssueSlipDrawer } from "@/components/production/CreateIssueSlipDrawer";
 import { getBulkActionsForSelectedPassports } from "@/lib/bulk-actions";
 import { generateBusinessProductCode, getCategoryMasterCode, getNextPieceSerial, getSupplierMasterCode } from "@/lib/business-product-codes";
-import { extractInvoiceFields, extractProductPhotoFields, getOCRStatus, type OCRStatusResult } from "@/lib/os-ai";
+import { extractProductPhotoFields, getOCRStatus, type InvoiceOCRResult, type OCRStatusResult } from "@/lib/os-ai";
 import { formatHumanLabel, formatStatusLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 import { getProductLabelCodes } from "@/lib/product-labels";
 import { searchProductPassports, type ProductPassportSearchData } from "@/lib/product-search";
+import {
+  LINE_TYPE_OPTIONS,
+  matchSupplierFromInvoice,
+  type InvoiceLineType,
+  type LineConfidence,
+  type StructuredInvoiceLine,
+  type StructuredInvoiceSummary,
+} from "@/lib/invoice-classification";
 import type { MediaPurpose, ProductMedia } from "@/lib/os-types";
 
 type IntakeMode = "photo" | "manual" | null;
@@ -25,6 +33,7 @@ type PhotoDraft = { file: File; dataUrl: string; name: string; mediaType: Produc
 type InvoiceLineMode = "link_selected" | "link_existing" | "create_new" | "needs_review" | "ignored";
 type InvoiceLineDraft = {
   id: string;
+  lineType: InvoiceLineType;
   description: string;
   supplierItemCode: string;
   quantity: string;
@@ -33,6 +42,10 @@ type InvoiceLineDraft = {
   gst_rate: string;
   hsn_code: string;
   total: string;
+  chargeType: string;
+  confidence: LineConfidence;
+  needsReview: boolean;
+  classificationReason: string;
   mode: InvoiceLineMode;
   existingProductId: string;
   newName: string;
@@ -787,17 +800,22 @@ export function InventoryMasterWorkspace() {
   );
 }
 
-const blankInvoiceLine = (selectedProductIds: string[], defaultLocation: string): InvoiceLineDraft => ({
+const blankInvoiceLine = (selectedProductIds: string[], defaultLocation: string, lineType: InvoiceLineType = "product"): InvoiceLineDraft => ({
   id: `line-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+  lineType,
   description: "",
   supplierItemCode: "",
-  quantity: "1",
-  unit: "pcs",
+  quantity: lineType === "product" ? "1" : "",
+  unit: lineType === "product" ? "pcs" : "",
   rate: "",
   gst_rate: "",
   hsn_code: "",
   total: "",
-  mode: selectedProductIds.length ? "link_selected" : "create_new",
+  chargeType: "",
+  confidence: "medium",
+  needsReview: false,
+  classificationReason: "",
+  mode: lineType === "product" ? (selectedProductIds.length ? "link_selected" : "create_new") : "ignored",
   existingProductId: "",
   newName: "",
   itemType: "fabric_raw_material",
@@ -806,20 +824,37 @@ const blankInvoiceLine = (selectedProductIds: string[], defaultLocation: string)
   allocations: {},
 });
 
-const parseInvoiceLine = (row: Record<string, unknown>, selectedProductIds: string[], defaultLocation: string): InvoiceLineDraft => {
-  const quantity = Number(row.quantity ?? row.qty ?? row.pcs ?? 1) || 1;
-  const description = String(row.description ?? row.item ?? row.item_name ?? row.raw_description ?? "Invoice item");
+const defaultModeForLineType = (lineType: InvoiceLineType, selectedProductIds: string[]): InvoiceLineMode => {
+  if (lineType !== "product") return "ignored";
+  return selectedProductIds.length ? "link_selected" : "create_new";
+};
+
+const structuredLineToDraft = (
+  row: StructuredInvoiceLine | Record<string, unknown>,
+  selectedProductIds: string[],
+  defaultLocation: string,
+): InvoiceLineDraft => {
+  const raw = row as Record<string, unknown>;
+  const lineType = String(raw.line_type || "product") as InvoiceLineType;
+  const description = String(raw.description ?? raw.raw_description ?? "Invoice line");
+  const quantity = raw.quantity ?? raw.qty;
   return {
-    ...blankInvoiceLine(selectedProductIds, defaultLocation),
+    ...blankInvoiceLine(selectedProductIds, defaultLocation, lineType),
     id: `line-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+    lineType,
     description,
-    supplierItemCode: String(row.supplier_item_code ?? row.supplier_code ?? row.item_code ?? row.sku ?? ""),
-    quantity: String(quantity),
-    unit: String(row.unit ?? row.uom ?? (description.toLowerCase().includes("fabric") ? "mtr" : "pcs")),
-    rate: row.rate || row.unit_price ? String(row.rate ?? row.unit_price) : "",
-    gst_rate: row.tax || row.gst_rate || row.tax_rate ? String(row.tax ?? row.gst_rate ?? row.tax_rate) : "",
-    hsn_code: row.hsn || row.hsn_code ? String(row.hsn ?? row.hsn_code) : "",
-    total: row.total || row.line_total || row.amount ? String(row.total ?? row.line_total ?? row.amount) : "",
+    supplierItemCode: String(raw.supplier_item_code ?? raw.supplier_code ?? raw.item_code ?? ""),
+    quantity: quantity !== null && quantity !== undefined ? String(quantity) : lineType === "product" ? "1" : "",
+    unit: String(raw.unit ?? raw.uom ?? (lineType === "product" ? (description.toLowerCase().includes("fabric") ? "mtr" : "pcs") : "")),
+    rate: raw.rate ? String(raw.rate) : "",
+    gst_rate: raw.tax_rate ?? raw.gst_rate ?? raw.tax ? String(raw.tax_rate ?? raw.gst_rate ?? raw.tax) : "",
+    hsn_code: String(raw.hsn_sac ?? raw.hsn_code ?? raw.hsn ?? ""),
+    total: raw.line_total ?? raw.total ?? raw.amount ? String(raw.line_total ?? raw.total ?? raw.amount) : "",
+    chargeType: String(raw.charge_type ?? ""),
+    confidence: (String(raw.confidence || "medium") as LineConfidence),
+    needsReview: Boolean(raw.needs_review),
+    classificationReason: String(raw.classification_reason ?? ""),
+    mode: defaultModeForLineType(lineType, selectedProductIds),
     newName: description,
   };
 };
@@ -831,23 +866,34 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
   const defaultLocation = s.locations[0]?.id || "";
   const selectedProducts = selectedProductIds.map((id) => s.products.find((product) => product.id === id)).filter(Boolean);
   const [fileDraft, setFileDraft] = useState<PhotoDraft | null>(null);
-  const [supplierId, setSupplierId] = useState(suppliers[0]?.id || "");
+  const [supplierId, setSupplierId] = useState("");
   const [supplierName, setSupplierName] = useState("");
+  const [supplierMatchNote, setSupplierMatchNote] = useState("");
   const [gstin, setGstin] = useState("");
   const [invoiceNumber, setInvoiceNumber] = useState("");
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().slice(0, 10));
   const [totalAmount, setTotalAmount] = useState("");
   const [taxAmount, setTaxAmount] = useState("");
+  const [invoiceSummary, setInvoiceSummary] = useState<StructuredInvoiceSummary | null>(null);
   const [lines, setLines] = useState<InvoiceLineDraft[]>(() => [blankInvoiceLine(selectedProductIds, defaultLocation)]);
   const [status, setStatus] = useState("");
   const [reading, setReading] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [ocrStatus, setOcrStatus] = useState<OCRStatusResult | null>(null);
 
   useEffect(() => {
     getOCRStatus(s.businessGroup.id).then(setOcrStatus).catch(() => setOcrStatus({ configured: false, provider: "none" }));
   }, [s.businessGroup.id]);
 
-  const setLine = (id: string, patch: Partial<InvoiceLineDraft>) => setLines((current) => current.map((line) => line.id === id ? { ...line, ...patch } : line));
+  const setLine = (id: string, patch: Partial<InvoiceLineDraft>) => setLines((current) => current.map((line) => {
+    if (line.id !== id) return line;
+    const next = { ...line, ...patch };
+    if (patch.lineType && patch.lineType !== line.lineType) {
+      next.mode = defaultModeForLineType(patch.lineType, selectedProductIds);
+      if (patch.lineType !== "product") next.needsReview = false;
+    }
+    return next;
+  }));
   const removeLine = (id: string) => setLines((current) => current.length > 1 ? current.filter((line) => line.id !== id) : current);
 
   const chooseFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -864,35 +910,70 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
   };
 
   const readInvoice = async () => {
-    if (!fileDraft || !ocrStatus?.configured) return;
-    setReading(true);
-    setStatus("Reading invoice...");
-    const result = await extractInvoiceFields(`invoice-${Date.now()}`, fileDraft.dataUrl, fileDraft.name, {
-      businessGroupId: s.businessGroup.id,
-      actorUserId: s.activeUser.id,
-      fileName: fileDraft.name,
-      mimeType: fileDraft.file.type,
-      fileSize: fileDraft.file.size,
-      file: fileDraft.file,
-    });
-    if (result.status !== "extracted" && result.status !== "manual_fallback") {
-      setStatus(result.error || "Could not read invoice. Enter details manually.");
-      setReading(false);
+    if (!fileDraft) {
+      setStatus("Please upload an invoice file first.");
       return;
     }
-    if (result.supplier_name) {
-      const existing = suppliers.find((party) => party.name.toLowerCase() === String(result.supplier_name).toLowerCase());
-      setSupplierId(existing?.id || "");
-      setSupplierName(existing ? "" : String(result.supplier_name));
+    if (!ocrStatus?.configured) {
+      setStatus("Invoice AI reader is not configured. You can still enter invoice manually.");
+      return;
     }
-    setGstin(String(result.gstin_supplier || gstin));
-    setInvoiceNumber(String(result.invoice_number || invoiceNumber));
-    setInvoiceDate(String(result.invoice_date || invoiceDate));
-    setTotalAmount(result.total ? String(result.total) : totalAmount);
-    setTaxAmount(result.tax_total ? String(result.tax_total) : taxAmount);
-    if (result.line_items?.length) setLines(result.line_items.map((row) => parseInvoiceLine(row, selectedProductIds, defaultLocation)));
-    setStatus("Invoice read. Review and map each line.");
-    setReading(false);
+
+    setReading(true);
+    setStatus("Reading invoice...");
+    try {
+      const formData = new FormData();
+      formData.append("file", fileDraft.file);
+      formData.append("mediaId", `invoice-${Date.now()}`);
+      formData.append("businessGroupId", s.businessGroup.id);
+      formData.append("actorUserId", s.activeUser.id);
+
+      const response = await fetch("/api/invoices/read", { method: "POST", body: formData });
+      const result = await response.json() as InvoiceOCRResult & { error?: string };
+
+      if (!response.ok || (result.status !== "extracted" && result.status !== "manual_fallback")) {
+        setStatus(
+          result.error
+            || (response.status === 503
+              ? "Invoice AI reader is not configured. You can still enter invoice manually."
+              : "Could not read invoice. You can still enter the invoice manually."),
+        );
+        return;
+      }
+
+      if (result.supplier_name || result.gstin_supplier) {
+        const match = matchSupplierFromInvoice(
+          { name: result.supplier_name, gstin: result.gstin_supplier, phone: result.supplier_phone, email: result.supplier_email },
+          suppliers,
+        );
+        if (match.supplier_id) {
+          setSupplierId(match.supplier_id);
+          setSupplierName("");
+          setSupplierMatchNote(match.match_reason);
+        } else {
+          setSupplierId("");
+          setSupplierName(match.supplier_name || String(result.supplier_name || ""));
+          setSupplierMatchNote(match.is_unmatched ? "Unmatched supplier — select existing or create new." : match.match_reason);
+        }
+      }
+      setGstin(String(result.gstin_supplier || gstin));
+      setInvoiceNumber(String(result.invoice_number || invoiceNumber));
+      setInvoiceDate(String(result.invoice_date || invoiceDate));
+      setTotalAmount(result.total ? String(result.total) : totalAmount);
+      setTaxAmount(result.tax_total ? String(result.tax_total) : taxAmount);
+      setInvoiceSummary((result.summary as StructuredInvoiceSummary | undefined) || null);
+      const extractedLines = (result.all_lines as Array<StructuredInvoiceLine | Record<string, unknown>> | undefined)
+        || (result.structured_invoice as { lines?: StructuredInvoiceLine[] } | undefined)?.lines
+        || result.line_items;
+      if (extractedLines?.length) {
+        setLines(extractedLines.map((row) => structuredLineToDraft(row, selectedProductIds, defaultLocation)));
+      }
+      setStatus("Invoice read. Review product lines and charges before confirming.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not read invoice. You can still enter the invoice manually.");
+    } finally {
+      setReading(false);
+    }
   };
 
   const allocationRows = (line: InvoiceLineDraft): InvoiceLineAllocationDraft[] => {
@@ -914,25 +995,56 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
     });
   };
 
-  const saveInvoice = () => {
+  const saveInvoice = async () => {
+    const mappedLines = lines.map((line) => ({
+      line_type: line.lineType,
+      description: line.description || "Invoice line",
+      supplier_item_code: line.supplierItemCode || null,
+      supplier_item_description: line.description || null,
+      quantity: line.lineType === "product" ? Number(line.quantity || 0) : Number(line.quantity || 1),
+      unit: line.unit || (line.lineType === "product" ? "pcs" : "amt"),
+      rate: Number(line.rate || 0),
+      gst_rate: Number(line.gst_rate || 0),
+      hsn_code: line.hsn_code || null,
+      total: Number(line.total || 0),
+      charge_type: line.chargeType || null,
+      confidence: line.confidence,
+      needs_review: line.needsReview,
+      mode: line.mode,
+      newName: line.newName,
+      category: line.category,
+      locationId: line.locationId,
+      existingProductId: line.existingProductId,
+      mapping_status: line.lineType !== "product" || line.mode === "ignored" ? "ignored" as const : line.mode === "needs_review" ? "needs_review" as const : undefined,
+      allocations: allocationRows(line),
+    }));
+
+    setConfirming(true);
+    setStatus("Confirming invoice...");
     try {
-      const mappedLines = lines.map((line) => ({
-        description: line.description || "Invoice line",
-        supplier_item_code: line.supplierItemCode || null,
-        supplier_item_description: line.description || null,
-        quantity: Number(line.quantity || 0),
-        unit: line.unit || "pcs",
-        rate: Number(line.rate || 0),
-        gst_rate: Number(line.gst_rate || 0),
-        hsn_code: line.hsn_code || null,
-        total: Number(line.total || 0),
-        mapping_status: line.mode === "ignored" ? "ignored" as const : line.mode === "needs_review" ? "needs_review" as const : undefined,
-        allocations: allocationRows(line),
-      }));
-      if (!mappedLines.length || mappedLines.some((line) => !line.description || line.quantity <= 0 || !line.unit)) {
-        setStatus("Each invoice line needs description, quantity, and unit.");
+      const confirmResponse = await fetch("/api/invoices/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          supplierId: supplierId || null,
+          supplierName: supplierId ? null : supplierName,
+          gstin: gstin || null,
+          invoiceNumber: invoiceNumber || null,
+          invoiceDate,
+          tax: Number(taxAmount || 0),
+          total: Number(totalAmount || 0),
+          invoice_summary: invoiceSummary,
+          lines: mappedLines,
+          ocr_payload: { source: "invoice_reader_review", review_required: true, structured: true },
+        }),
+      });
+
+      const confirmBody = await confirmResponse.json() as { ok?: boolean; error?: string };
+      if (!confirmResponse.ok || !confirmBody.ok) {
+        setStatus(confirmBody.error || "Confirm Invoice failed because invoice data was incomplete.");
         return;
       }
+
       const result = s.createMappedPurchaseInvoice({
         supplier_id: supplierId || null,
         supplier_name: supplierId ? null : supplierName,
@@ -942,17 +1054,38 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
         total_amount: Number(totalAmount || 0),
         tax_amount: Number(taxAmount || 0),
         media: fileDraft ? { media_url: fileDraft.dataUrl, media_type: fileDraft.mediaType, file_name: fileDraft.name, notes: "Supplier invoice" } : null,
-        ocr_payload: { source: "invoice_reader_review", review_required: true },
-        lines: mappedLines,
+        ocr_payload: { source: "invoice_reader_review", review_required: true, structured: true },
+        invoice_summary: invoiceSummary,
+        lines: mappedLines.map((line) => ({
+          line_type: line.line_type,
+          description: line.description,
+          supplier_item_code: line.supplier_item_code,
+          supplier_item_description: line.supplier_item_description,
+          quantity: line.quantity,
+          unit: line.unit,
+          rate: line.rate,
+          gst_rate: line.gst_rate,
+          hsn_code: line.hsn_code,
+          total: line.total,
+          charge_type: line.charge_type,
+          confidence: line.confidence,
+          needs_review: line.needs_review,
+          mapping_status: line.mapping_status,
+          allocations: line.allocations,
+        })),
       });
+
       if (!result) {
         setStatus("Could not save invoice.");
         return;
       }
+
       setStatus(`Invoice saved · ${result.allocationCount} allocation${result.allocationCount === 1 ? "" : "s"}.`);
       onDone();
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Could not save invoice.");
+      setStatus(error instanceof Error ? error.message : "Confirm Invoice failed because invoice data was incomplete.");
+    } finally {
+      setConfirming(false);
     }
   };
 
@@ -978,32 +1111,53 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
               </button>
             )}
           </div>
-          {!ocrStatus?.configured && <p className="text-sm font-bold text-ink/45">Enter invoice details manually.</p>}
+          {!ocrStatus?.configured && <p className="text-sm font-bold text-ink/45">Invoice AI reader is not configured. You can still enter invoice details manually.</p>}
 
           <div className="grid gap-3 md:grid-cols-3">
-            <SheetField label="Supplier"><select value={supplierId} onChange={(event) => setSupplierId(event.target.value)} className={sheetSelectClass}><option value="">New supplier</option>{suppliers.map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}</select></SheetField>
-            {!supplierId && <SheetField label="Supplier name"><input value={supplierName} onChange={(event) => setSupplierName(event.target.value)} className={sheetInputClass} /></SheetField>}
+            <SheetField label="Supplier"><select value={supplierId} onChange={(event) => { setSupplierId(event.target.value); setSupplierMatchNote(""); }} className={sheetSelectClass}><option value="">New / unmatched supplier</option>{suppliers.map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}</select></SheetField>
+            {!supplierId && <SheetField label="Supplier name"><input value={supplierName} onChange={(event) => setSupplierName(event.target.value)} className={sheetInputClass} placeholder="Extracted supplier name" /></SheetField>}
             <SheetField label="GSTIN"><input value={gstin} onChange={(event) => setGstin(event.target.value)} className={sheetInputClass} /></SheetField>
             <SheetField label="Invoice number"><input value={invoiceNumber} onChange={(event) => setInvoiceNumber(event.target.value)} className={sheetInputClass} /></SheetField>
             <SheetField label="Invoice date"><input type="date" value={invoiceDate} onChange={(event) => setInvoiceDate(event.target.value)} className={sheetInputClass} /></SheetField>
             <SheetField label="Tax"><input type="number" value={taxAmount} onChange={(event) => setTaxAmount(event.target.value)} className={sheetInputClass} /></SheetField>
             <SheetField label="Total"><input type="number" value={totalAmount} onChange={(event) => setTotalAmount(event.target.value)} className={sheetInputClass} /></SheetField>
           </div>
+          {supplierMatchNote && <p className="rounded-2xl bg-sageSoft px-4 py-3 text-sm font-semibold text-ink/70">{supplierMatchNote}</p>}
+          {invoiceSummary?.reconciliation_status === "mismatch" && (
+            <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+              Totals may not reconcile (difference ₹{invoiceSummary.reconciliation_difference ?? 0}). Review before confirming.
+            </p>
+          )}
 
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-lg font-semibold text-ink">Invoice lines</h3>
-              <button type="button" onClick={() => setLines((current) => [...current, blankInvoiceLine(selectedProductIds, defaultLocation)])} className="rounded-full bg-sageSoft px-4 py-2 text-sm font-semibold text-ink">Add line</button>
-            </div>
-            {lines.map((line) => (
+          {(() => {
+            const productLines = lines.filter((line) => line.lineType === "product");
+            const financialLines = lines.filter((line) => ["charge", "tax", "discount", "roundoff", "total"].includes(line.lineType));
+            const reviewLines = lines.filter((line) => line.needsReview);
+            const noteLines = lines.filter((line) => ["note", "ignored"].includes(line.lineType));
+
+            const renderLineTypeSelect = (line: InvoiceLineDraft) => (
+              <SheetField label="Line type">
+                <select
+                  value={line.lineType}
+                  onChange={(event) => setLine(line.id, { lineType: event.target.value as InvoiceLineType })}
+                  className={sheetSelectClass}
+                >
+                  {LINE_TYPE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
+              </SheetField>
+            );
+
+            const renderProductLine = (line: InvoiceLineDraft) => (
               <article key={line.id} className="rounded-[22px] bg-sageSoft p-4">
+                {line.needsReview && <p className="mb-3 text-sm font-semibold text-amber-800">Review this line before confirming.</p>}
                 <div className="grid gap-3 md:grid-cols-6">
+                  {renderLineTypeSelect(line)}
                   <SheetField label="Description" className="md:col-span-2"><input value={line.description} onChange={(event) => setLine(line.id, { description: event.target.value, newName: event.target.value })} className={sheetInputClass} /></SheetField>
                   <SheetField label="Supplier item code"><input value={line.supplierItemCode} onChange={(event) => setLine(line.id, { supplierItemCode: event.target.value })} className={sheetInputClass} placeholder="UP1-442" /></SheetField>
                   <SheetField label="Qty"><input type="number" value={line.quantity} onChange={(event) => setLine(line.id, { quantity: event.target.value })} className={sheetInputClass} /></SheetField>
                   <SheetField label="Unit"><input value={line.unit} onChange={(event) => setLine(line.id, { unit: event.target.value })} className={sheetInputClass} /></SheetField>
                   <SheetField label="Rate"><input type="number" value={line.rate} onChange={(event) => setLine(line.id, { rate: event.target.value })} className={sheetInputClass} /></SheetField>
-                  <SheetField label="GST"><input type="number" value={line.gst_rate} onChange={(event) => setLine(line.id, { gst_rate: event.target.value })} className={sheetInputClass} /></SheetField>
+                  <SheetField label="GST %"><input type="number" value={line.gst_rate} onChange={(event) => setLine(line.id, { gst_rate: event.target.value })} className={sheetInputClass} /></SheetField>
                   <SheetField label="HSN"><input value={line.hsn_code} onChange={(event) => setLine(line.id, { hsn_code: event.target.value })} className={sheetInputClass} /></SheetField>
                   <SheetField label="Total"><input type="number" value={line.total} onChange={(event) => setLine(line.id, { total: event.target.value })} className={sheetInputClass} /></SheetField>
                   <SheetField label="Map line" className="md:col-span-2">
@@ -1016,24 +1170,17 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
                     </select>
                   </SheetField>
                 </div>
-
+                {line.classificationReason && <p className="mt-2 text-xs font-medium text-ink/45">{line.classificationReason}</p>}
                 {line.mode === "link_selected" && selectedProducts.length > 0 && (
                   <div className="mt-3 grid gap-2 md:grid-cols-2">
                     {selectedProducts.map((product) => (
                       <label key={product!.id} className="rounded-2xl bg-white p-3 text-sm font-semibold text-ink">
                         {product!.title}
-                        <input
-                          type="number"
-                          value={line.allocations[product!.id] || ""}
-                          onChange={(event) => setLine(line.id, { allocations: { ...line.allocations, [product!.id]: event.target.value } })}
-                          placeholder="Allocated quantity"
-                          className="mt-2 w-full rounded-xl bg-sageSoft px-3 py-2 text-sm outline-none"
-                        />
+                        <input type="number" value={line.allocations[product!.id] || ""} onChange={(event) => setLine(line.id, { allocations: { ...line.allocations, [product!.id]: event.target.value } })} placeholder="Allocated quantity" className="mt-2 w-full rounded-xl bg-sageSoft px-3 py-2 text-sm outline-none" />
                       </label>
                     ))}
                   </div>
                 )}
-
                 {line.mode === "link_existing" && (
                   <div className="mt-3">
                     <select value={line.existingProductId} onChange={(event) => setLine(line.id, { existingProductId: event.target.value })} className={sheetSelectClass}>
@@ -1042,7 +1189,6 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
                     </select>
                   </div>
                 )}
-
                 {line.mode === "create_new" && (
                   <div className="mt-3 grid gap-3 md:grid-cols-4">
                     <SheetField label="Passport name"><input value={line.newName} onChange={(event) => setLine(line.id, { newName: event.target.value })} className={sheetInputClass} /></SheetField>
@@ -1051,14 +1197,62 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
                     <SheetField label="Location"><select value={line.locationId} onChange={(event) => setLine(line.id, { locationId: event.target.value })} className={sheetSelectClass}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</select></SheetField>
                   </div>
                 )}
-
                 <button type="button" onClick={() => removeLine(line.id)} className="mt-3 text-sm font-semibold text-urgent">Remove line</button>
               </article>
-            ))}
-          </div>
+            );
+
+            const renderFinancialLine = (line: InvoiceLineDraft) => (
+              <article key={line.id} className="rounded-[22px] bg-white p-4 ring-1 ring-border/60">
+                {line.needsReview && <p className="mb-3 text-sm font-semibold text-amber-800">Review this line before confirming.</p>}
+                <div className="grid gap-3 md:grid-cols-4">
+                  {renderLineTypeSelect(line)}
+                  <SheetField label="Description" className="md:col-span-2"><input value={line.description} onChange={(event) => setLine(line.id, { description: event.target.value })} className={sheetInputClass} /></SheetField>
+                  <SheetField label="Amount"><input type="number" value={line.total || line.rate} onChange={(event) => setLine(line.id, { total: event.target.value })} className={sheetInputClass} /></SheetField>
+                  {line.lineType === "charge" && <SheetField label="Charge type"><input value={line.chargeType} onChange={(event) => setLine(line.id, { chargeType: event.target.value })} className={sheetInputClass} placeholder="freight, courier..." /></SheetField>}
+                </div>
+                {line.classificationReason && <p className="mt-2 text-xs font-medium text-ink/45">{line.classificationReason}</p>}
+                <button type="button" onClick={() => removeLine(line.id)} className="mt-3 text-sm font-semibold text-urgent">Remove line</button>
+              </article>
+            );
+
+            return (
+              <div className="space-y-5">
+                <section className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-semibold text-ink">Product lines to map</h3>
+                    <button type="button" onClick={() => setLines((current) => [...current, blankInvoiceLine(selectedProductIds, defaultLocation, "product")])} className="rounded-full bg-sageSoft px-4 py-2 text-sm font-semibold text-ink">Add product line</button>
+                  </div>
+                  {productLines.length ? productLines.map(renderProductLine) : <p className="text-sm text-ink/50">No product lines yet.</p>}
+                </section>
+
+                <section className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-semibold text-ink">Charges, taxes &amp; adjustments</h3>
+                    <button type="button" onClick={() => setLines((current) => [...current, blankInvoiceLine(selectedProductIds, defaultLocation, "charge")])} className="rounded-full bg-sageSoft px-4 py-2 text-sm font-semibold text-ink">Add charge line</button>
+                  </div>
+                  {financialLines.length ? financialLines.map(renderFinancialLine) : <p className="text-sm text-ink/50">No charge, tax, or summary lines extracted.</p>}
+                </section>
+
+                {reviewLines.length > 0 && (
+                  <section className="space-y-2">
+                    <h3 className="text-lg font-semibold text-ink">Needs review</h3>
+                    <p className="text-sm text-ink/55">{reviewLines.length} line{reviewLines.length === 1 ? "" : "s"} flagged for review.</p>
+                  </section>
+                )}
+
+                {noteLines.length > 0 && (
+                  <section className="space-y-2">
+                    <h3 className="text-sm font-semibold uppercase tracking-wide text-ink/40">Notes &amp; ignored ({noteLines.length})</h3>
+                  </section>
+                )}
+              </div>
+            );
+          })()}
 
           {status && <p className="rounded-2xl bg-sageSoft px-4 py-3 text-sm font-semibold text-ink/70">{status}</p>}
-          <button type="button" onClick={saveInvoice} className="flex min-h-12 w-full items-center justify-center rounded-full bg-sage px-5 text-sm font-semibold text-white">Confirm Invoice</button>
+          <button type="button" onClick={saveInvoice} disabled={confirming} className="flex min-h-12 w-full items-center justify-center rounded-full bg-sage px-5 text-sm font-semibold text-white disabled:opacity-60">
+            {confirming ? "Confirming..." : "Confirm Invoice"}
+          </button>
         </div>
       </div>
     </div>

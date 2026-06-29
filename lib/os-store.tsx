@@ -16,6 +16,12 @@ import { getClientActivePhase } from "@/lib/phase-utils";
 import { createProductId, productCodesFromId } from "@/lib/product-ids";
 import { loadTemporaryLocalData, saveTemporaryLocalData } from "@/services/data/temporaryLocalDataStore";
 import type { WorkItem } from "@/lib/work-items";
+import { createOperationalEvent, operationalEventToLogInput } from "@/lib/operational-events";
+import type { OperationalEvent } from "@/lib/operational-events-types";
+import { recordFieldProvenance, type RecordFieldProvenanceInput } from "@/lib/field-provenance";
+import type { FieldProvenance } from "@/lib/os-foundation-types";
+import { interactionEventType } from "@/lib/customer-interaction-foundation";
+import type { InvoiceLineType, StructuredInvoiceSummary } from "@/lib/invoice-classification";
 
 type LogInput = { entity_type: string; entity_id?: string | null; event_type: string; actor_user_id?: string | null; source: string; raw_payload: Record<string, unknown>; normalized_payload?: Record<string, unknown> | null; notes?: string | null };
 type CreateInwardProductInput = {
@@ -120,6 +126,7 @@ type ProductVersionInvoiceInput = {
   media?: WorkflowMediaInput | null;
 };
 type InvoiceMappingLineInput = {
+  line_type?: InvoiceLineType;
   description: string;
   supplier_item_code?: string | null;
   supplier_item_description?: string | null;
@@ -129,6 +136,9 @@ type InvoiceMappingLineInput = {
   gst_rate?: number | null;
   hsn_code?: string | null;
   total?: number | null;
+  charge_type?: string | null;
+  confidence?: string | null;
+  needs_review?: boolean;
   mapping_status?: T.PurchaseLineMappingStatus;
   allocations?: Array<{
     product_id?: string | null;
@@ -152,6 +162,7 @@ type CreateMappedInvoiceInput = {
   tax_amount?: number | null;
   media?: WorkflowMediaInput | null;
   ocr_payload?: Record<string, unknown> | null;
+  invoice_summary?: StructuredInvoiceSummary | null;
   lines: InvoiceMappingLineInput[];
 };
 type LinkExistingInvoiceInput = {
@@ -321,6 +332,8 @@ type CustomerInteractionInput = {
   reason?: string | null;
   notes?: string | null;
   occasion?: string | null;
+  linked_cart_id?: string | null;
+  linked_sale_id?: string | null;
 };
 type PassportSaleInput = {
   customer_passport_id?: string | null;
@@ -525,6 +538,8 @@ function useBuildStore() {
   const [printQueue, setPrintQueue] = useState<T.PrintQueueItem[]>(initialData?.printQueue ?? []);
   const [alterationRequests, setAlterationRequests] = useState<T.AlterationRequest[]>(initialData?.alterationRequests ?? []);
   const [workItems, setWorkItems] = useState<WorkItem[]>(initialData?.workItems ?? []);
+  const [operationalEvents, setOperationalEvents] = useState<OperationalEvent[]>(initialData?.operationalEvents ?? []);
+  const [fieldProvenance, setFieldProvenance] = useState<FieldProvenance[]>(initialData?.fieldProvenance ?? []);
   const [purchaseReturns, setPurchaseReturns] = useState<T.PurchaseReturn[]>(initialData?.purchaseReturns ?? []);
   const [debitCreditNotes, setDebitCreditNotes] = useState<T.DebitCreditNote[]>(initialData?.debitCreditNotes ?? []);
   const [personProfiles, setPersonProfiles] = useState<T.PersonProfile[]>(initialData?.personProfiles ?? seed.personProfiles);
@@ -590,6 +605,8 @@ function useBuildStore() {
       legacy,
       rawEvents,
       activity,
+      operationalEvents,
+      fieldProvenance,
       jobIssueSlips,
       jobIssueLineItems,
       jobReceives,
@@ -649,6 +666,8 @@ function useBuildStore() {
     legacy,
     rawEvents,
     activity,
+    operationalEvents,
+    fieldProvenance,
     jobIssueSlips,
     jobIssueLineItems,
     jobReceives,
@@ -704,6 +723,44 @@ function useBuildStore() {
     setRawEvents((x) => [raw, ...x]);
     setActivity((x) => [act, ...x]);
     return raw;
+  };
+
+  const emitOperationalEvent = (input: {
+    eventType: string;
+    title: string;
+    description?: string | null;
+    linkedRecords?: Parameters<typeof createOperationalEvent>[0]["linkedRecords"];
+    createdByUserId?: string | null;
+    assignedUserId?: string | null;
+    assignedRole?: string | null;
+    beforeState?: Record<string, unknown> | null;
+    afterState?: Record<string, unknown> | null;
+    metadata?: Record<string, unknown> | null;
+    source?: string | null;
+  }) => {
+    const event = createOperationalEvent({
+      businessId: businessGroup.id,
+      eventType: input.eventType,
+      title: input.title,
+      description: input.description,
+      linkedRecords: input.linkedRecords,
+      createdByUserId: input.createdByUserId || activeUser.id,
+      assignedUserId: input.assignedUserId,
+      assignedRole: input.assignedRole,
+      beforeState: input.beforeState,
+      afterState: input.afterState,
+      metadata: input.metadata,
+      source: input.source,
+    });
+    setOperationalEvents((current) => [event, ...current]);
+    logEvent(operationalEventToLogInput(event));
+    return event;
+  };
+
+  const trackFieldProvenance = (input: Omit<RecordFieldProvenanceInput, "businessId">) => {
+    const row = recordFieldProvenance({ ...input, businessId: businessGroup.id });
+    setFieldProvenance((current) => [row, ...current]);
+    return row;
   };
 
   const switchActiveUser = (userId: string) => {
@@ -1889,8 +1946,8 @@ function useBuildStore() {
       notes: "Created from supplier invoice mapping.",
       created_at,
     } : null;
-    const supplierId = supplier?.id || createdSupplier?.id || parties.find((party) => party.party_type === "supplier")?.id || parties[0]?.id || "supplier-pending";
-    const supplierForCodes = supplier || createdSupplier || parties.find((party) => party.id === supplierId) || null;
+    const supplierId = supplier?.id || createdSupplier?.id || "supplier-pending";
+    const supplierForCodes = supplier || createdSupplier || null;
     const supplierCode = getSupplierMasterCode(supplierForCodes);
     const purchaseId = id("pur");
     const mediaId = createWorkflowMedia(input.media, "invoice", "purchase_entry", purchaseId, null);
@@ -1902,15 +1959,19 @@ function useBuildStore() {
     const newDocuments: T.SupplierDocument[] = [];
 
     const purchaseLinesFromInvoice: T.PurchaseLineItem[] = cleanLines.map((line) => {
-      const quantity = Number.isFinite(line.quantity) && line.quantity > 0 ? line.quantity : 1;
+      const lineType = line.line_type || "product";
+      const isProductLine = lineType === "product" && line.mapping_status !== "ignored";
+      const quantity = isProductLine && Number.isFinite(line.quantity) && line.quantity > 0 ? line.quantity : 1;
       const rate = Number.isFinite(Number(line.rate || 0)) ? Number(line.rate || 0) : 0;
       const gstRate = Number.isFinite(Number(line.gst_rate || 0)) ? Number(line.gst_rate || 0) : 0;
       const taxable = Math.round(quantity * rate * 100) / 100;
-      const lineTotal = Number.isFinite(Number(line.total || 0)) && Number(line.total || 0) > 0
+      const lineTotal = Number.isFinite(Number(line.total || 0)) && Number(line.total || 0) !== 0
         ? Number(line.total)
-        : Math.round((taxable + taxable * gstRate / 100) * 100) / 100;
+        : isProductLine
+          ? Math.round((taxable + taxable * gstRate / 100) * 100) / 100
+          : Math.abs(Number(line.total || line.rate || 0));
       const purchaseLineId = id("pl");
-      const allocations = line.allocations || [];
+      const allocations = isProductLine ? (line.allocations || []) : [];
       const mappedAllocations = allocations.map((allocation) => {
         let product = allocation.product_id ? products.find((item) => item.id === allocation.product_id) || newProducts.find((item) => item.id === allocation.product_id) || null : null;
         let version = allocation.product_version_id ? productVersions.find((item) => item.id === allocation.product_version_id) || newVersions.find((item) => item.id === allocation.product_version_id) || null : null;
@@ -2048,10 +2109,16 @@ function useBuildStore() {
 
       const direct = mappedAllocations.length === 1 ? mappedAllocations[0] : null;
       const mappedQuantity = mappedAllocations.reduce((sum, row) => sum + row.allocation.allocated_quantity, 0);
-      const mappingStatus: T.PurchaseLineMappingStatus = line.mapping_status === "ignored" || line.mapping_status === "needs_review"
-        ? line.mapping_status
-        : mappedAllocations.length > 1 ? "split" : mappedAllocations.length === 1 ? "mapped" : "needs_review";
-      if (mappedQuantity > quantity) throw new Error(`Allocated quantity exceeds invoice line quantity for ${line.description}.`);
+      const mappingStatus: T.PurchaseLineMappingStatus = !isProductLine || line.mapping_status === "ignored"
+        ? "ignored"
+        : line.mapping_status === "needs_review"
+          ? "needs_review"
+          : mappedAllocations.length > 1
+            ? "split"
+            : mappedAllocations.length === 1
+              ? "mapped"
+              : "needs_review";
+      if (isProductLine && mappedQuantity > quantity) throw new Error(`Allocated quantity exceeds invoice line quantity for ${line.description}.`);
       return {
         id: purchaseLineId,
         purchase_entry_id: purchaseId,
@@ -2078,7 +2145,11 @@ function useBuildStore() {
       };
     });
 
-    const subtotal = Math.round(purchaseLinesFromInvoice.reduce((sum, line) => sum + line.quantity * line.rate, 0) * 100) / 100;
+    const productLines = purchaseLinesFromInvoice.filter((_, index) => {
+      const source = cleanLines[index];
+      return (source.line_type || "product") === "product" && source.mapping_status !== "ignored";
+    });
+    const subtotal = Math.round(productLines.reduce((sum, line) => sum + line.quantity * line.rate, 0) * 100) / 100;
     const tax_total = Number.isFinite(Number(input.tax_amount || 0)) && Number(input.tax_amount || 0) > 0
       ? Number(input.tax_amount)
       : Math.round(purchaseLinesFromInvoice.reduce((sum, line) => sum + (line.quantity * line.rate * Number(line.gst_rate || 0) / 100), 0) * 100) / 100;
@@ -2101,7 +2172,23 @@ function useBuildStore() {
       total,
       status: hasNeedsReview ? "pending_review" : "confirmed",
       source_media_id: mediaId,
-      raw_ocr_payload: input.ocr_payload || { source: "invoice_mapping", review_required: true },
+      raw_ocr_payload: {
+        ...(input.ocr_payload || { source: "invoice_mapping", review_required: true }),
+        invoice_lines: cleanLines.map((line) => ({
+          line_type: line.line_type || "product",
+          description: line.description,
+          supplier_item_code: line.supplier_item_code || null,
+          charge_type: line.charge_type || null,
+          confidence: line.confidence || null,
+          needs_review: line.needs_review || false,
+          quantity: line.quantity,
+          unit: line.unit,
+          rate: line.rate ?? null,
+          total: line.total ?? null,
+          mapping_status: line.mapping_status || null,
+        })),
+        invoice_summary: input.invoice_summary || null,
+      },
       created_by: activeUser.id,
       created_at,
     };
@@ -2133,6 +2220,79 @@ function useBuildStore() {
     newAllocations.forEach((allocation) => logEvent({ entity_type: "product_version", entity_id: allocation.product_version_id, event_type: "purchase_invoice_linked_to_product_version", actor_user_id: activeUser.id, source: "invoice_reader_mapping", raw_payload: allocation as unknown as Record<string, unknown>, normalized_payload: { purchase_id: purchase.id, purchase_line_item_id: allocation.purchase_line_item_id, product_id: allocation.product_passport_id, product_version_id: allocation.product_version_id, quantity: allocation.allocated_quantity }, notes: "Invoice line allocation linked to Product Passport version" }));
     newMovements.forEach((movement) => logEvent({ entity_type: "inventory_movement", entity_id: movement.id, event_type: "stock_inward_created", actor_user_id: activeUser.id, source: "invoice_reader_mapping", raw_payload: movement as unknown as Record<string, unknown>, normalized_payload: { product_id: movement.product_id, quantity: movement.quantity }, notes: "Stock inward created from mapped invoice line" }));
     if (mediaId) logEvent({ entity_type: "media", entity_id: mediaId, event_type: "supplier_document_uploaded", actor_user_id: activeUser.id, source: "invoice_reader_mapping", raw_payload: { media_id: mediaId, purchase_id: purchase.id }, normalized_payload: { document_type: "purchase_invoice", purchase_id: purchase.id }, notes: "Supplier invoice document uploaded" });
+    emitOperationalEvent({
+      eventType: mediaId ? "invoice_uploaded" : "invoice_confirmed",
+      title: `Supplier invoice ${purchase.invoice_number || purchase.id} saved`,
+      linkedRecords: { linked_invoice_id: purchase.id, linked_supplier_id: supplierId },
+      source: "invoice_reader_mapping",
+      afterState: { status: purchase.status, line_count: purchaseLinesFromInvoice.length },
+    });
+    newProducts.forEach((product) => {
+      emitOperationalEvent({
+        eventType: "product_created_from_invoice",
+        title: `Product Passport ${product.title} created from invoice`,
+        linkedRecords: { linked_product_passport_id: product.id, linked_invoice_id: purchase.id, linked_supplier_id: supplierId },
+        source: "invoice_reader_mapping",
+      });
+      emitOperationalEvent({
+        eventType: "product_created",
+        title: `Product Passport ${product.title} created from invoice`,
+        linkedRecords: { linked_product_passport_id: product.id, linked_invoice_id: purchase.id, linked_supplier_id: supplierId },
+        source: "invoice_reader_mapping",
+      });
+      if (product.supplier_item_code) {
+        trackFieldProvenance({
+          entityType: "product",
+          entityId: product.id,
+          fieldName: "supplier_item_code",
+          valueSnapshot: product.supplier_item_code,
+          sourceType: "supplier_invoice",
+          sourceRecordId: purchase.id,
+          createdByUserId: activeUser.id,
+        });
+        emitOperationalEvent({
+          eventType: "supplier_item_code_mapped",
+          title: `Supplier item code mapped for ${product.title}`,
+          linkedRecords: { linked_product_passport_id: product.id, linked_invoice_id: purchase.id },
+          source: "invoice_reader_mapping",
+        });
+      }
+      if (product.business_product_code) {
+        trackFieldProvenance({
+          entityType: "product",
+          entityId: product.id,
+          fieldName: "business_product_code",
+          valueSnapshot: product.business_product_code,
+          sourceType: "supplier_invoice",
+          sourceRecordId: purchase.id,
+          createdByUserId: activeUser.id,
+        });
+      }
+    });
+    newAllocations.forEach((allocation) => {
+      emitOperationalEvent({
+        eventType: "invoice_line_linked",
+        title: "Invoice line linked to Product Passport",
+        linkedRecords: {
+          linked_product_passport_id: allocation.product_passport_id,
+          linked_product_version_id: allocation.product_version_id,
+          linked_invoice_id: purchase.id,
+          linked_invoice_line_id: allocation.purchase_line_item_id,
+        },
+        source: "invoice_reader_mapping",
+      });
+    });
+    cleanLines
+      .filter((line) => line.line_type && ["charge", "tax", "discount", "roundoff", "total"].includes(line.line_type))
+      .forEach((line) => {
+        emitOperationalEvent({
+          eventType: "invoice_charge_recorded",
+          title: `${line.line_type} recorded: ${line.description}`,
+          linkedRecords: { linked_invoice_id: purchase.id, linked_supplier_id: supplierId },
+          source: "invoice_reader_mapping",
+          afterState: { line_type: line.line_type, amount: line.total ?? line.rate ?? null, charge_type: line.charge_type ?? null },
+        });
+      });
     return { purchaseId: purchase.id, lineCount: purchaseLinesFromInvoice.length, allocationCount: newAllocations.length, createdProductIds: newProducts.map((product) => product.id), mediaId };
   };
 
@@ -2542,6 +2702,24 @@ function useBuildStore() {
     lineItems.forEach((lineItem) => logEvent({ entity_type: "job_issue_line_item", entity_id: lineItem.id, event_type: "job_issue_line_created", actor_user_id: activeUser.id, source: "production_job_issue", raw_payload: lineItem as unknown as Record<string, unknown>, normalized_payload: { job_issue_id: job.id, product_id: lineItem.product_passport_id, source_product_version_id: lineItem.source_product_version_id, quantity: lineItem.quantity_issued, unit: lineItem.unit }, notes: "Job issue line created for exact product version" }));
     movementsForLines.forEach((movement) => logEvent({ entity_type: "inventory_movement", entity_id: movement.id, event_type: "stock_issued_to_work", actor_user_id: activeUser.id, source: "production_job_issue", raw_payload: movement as unknown as Record<string, unknown>, normalized_payload: { product_id: movement.product_id, quantity: movement.quantity, movement_type: movement.movement_type }, notes: "Stock issued to work from multi-line slip" }));
     if (sourceVersion) logEvent({ entity_type: "product_version", entity_id: sourceVersion.id, event_type: "fabric_quantity_issued", actor_user_id: activeUser.id, source: "production_job_issue", raw_payload: { source_version: sourceVersion, slip }, normalized_payload: { product_id: firstProduct.id, quantity: slip.quantity, available_quantity: Math.max(0, (sourceVersion.available_quantity ?? sourceVersion.quantity) - slip.quantity) }, notes: "Stored item quantity issued to work" });
+    emitOperationalEvent({
+      eventType: "job_issue_created",
+      title: `Job issue ${slip.slip_number} created`,
+      linkedRecords: {
+        linked_product_passport_id: firstProduct.id,
+        linked_product_version_id: sourceVersion?.id || null,
+        linked_job_issue_id: slip.id,
+        linked_person_profile_id: personIdForActor(activeUser.id),
+      },
+      assignedRole: "production",
+      source: "production_job_issue",
+    });
+    emitOperationalEvent({
+      eventType: "sent_to_production",
+      title: `${firstProduct.title} sent to production`,
+      linkedRecords: { linked_product_passport_id: firstProduct.id, linked_job_issue_id: slip.id },
+      source: "production_job_issue",
+    });
     return { slipId: slip.id, jobId: job.id, slipNumber: slip.slip_number, printQueueId: printItem.id, notificationBoardId: board?.id || null };
   };
 
@@ -2574,6 +2752,32 @@ function useBuildStore() {
     setJobs((x) => x.map((j) => j.id === job.id ? { ...j, status: "returned", receive_media_id: returnedPhotoId, quoted_rate: quoted, agreed_rate: agreed, quality_status: record.quality_status } : j));
     setAccounting((x) => [{ id: id("acct"), company_entity_id: defaultEntity.id, transaction_type: "cost_entry", related_entity_type: "production_job", related_entity_id: job.id, transaction_date: record.received_date, debit_account: "Jobwork Cost", credit_account: "Karigar", amount: agreed, gst_fields: { quoted_rate: quoted, agreed_rate: agreed, rate_difference: record.rate_difference }, export_status: "not_exported", created_at }, ...x]);
     logEvent({ entity_type: "job_receive_record", entity_id: record.id, event_type: "job_receive_created", actor_user_id: activeUser.id, source: "production", raw_payload: record as unknown as Record<string, unknown>, normalized_payload: { job_id: job.id, quoted_rate: quoted, agreed_rate: agreed, rate_difference: record.rate_difference }, notes: "Job receive captured with quoted and agreed rates" });
+    emitOperationalEvent({
+      eventType: "job_received",
+      title: `Work received for ${job.product_id}`,
+      linkedRecords: { linked_product_passport_id: job.product_id, linked_job_issue_id: record.issue_slip_id || null },
+      source: "production",
+      afterState: { quality_status: record.quality_status, agreed_rate: agreed },
+    });
+    if (agreed > 0) {
+      emitOperationalEvent({
+        eventType: "rate_approved",
+        title: "Worker rate approved on receive",
+        linkedRecords: { linked_product_passport_id: job.product_id },
+        source: "production",
+        afterState: { quoted_rate: quoted, agreed_rate: agreed },
+      });
+      trackFieldProvenance({
+        entityType: "production_job",
+        entityId: job.id,
+        fieldName: "agreed_rate",
+        valueSnapshot: String(agreed),
+        sourceType: "job_receive",
+        sourceRecordId: record.id,
+        createdByUserId: activeUser.id,
+        approvedByUserId: record.approved_by || activeUser.id,
+      });
+    }
     return record;
   };
 
@@ -3532,12 +3736,27 @@ function useBuildStore() {
       reason: input.reason || null,
       occasion: input.occasion || null,
       notes: input.notes || null,
+      linked_cart_id: input.linked_cart_id || null,
+      linked_sale_id: input.linked_sale_id || null,
       created_at,
     };
     setInteractions((current) => [interaction, ...current]);
     inferPreferenceFromInteraction(passport?.id, product.id, input.interaction_type);
     const eventType = input.interaction_type === "shown" ? "product_shown" : input.interaction_type === "liked" ? "product_liked" : input.interaction_type === "rejected" ? "product_rejected" : input.interaction_type === "asked_similar" ? "asked_similar_recorded" : "customer_interaction_recorded";
     logEvent({ entity_type: "customer_interaction", entity_id: interaction.id, event_type: eventType, actor_user_id: activeUser.id, source: "sales_workspace", raw_payload: interaction as unknown as Record<string, unknown>, normalized_payload: { customer_passport_id: interaction.customer_passport_id || null, product_id: product.id, interaction_type: input.interaction_type }, notes: `Customer ${input.interaction_type}` });
+    emitOperationalEvent({
+      eventType: interactionEventType(input.interaction_type),
+      title: `Customer ${input.interaction_type} recorded`,
+      linkedRecords: {
+        linked_product_passport_id: product.id,
+        linked_product_version_id: version?.id || null,
+        linked_customer_passport_id: passport?.id || null,
+        linked_cart_id: input.linked_cart_id || null,
+        linked_sale_id: input.linked_sale_id || null,
+      },
+      source: "sales_workspace",
+      afterState: { interaction_type: input.interaction_type, reason: input.reason || null },
+    });
     return interaction;
   };
 
@@ -3940,7 +4159,7 @@ function useBuildStore() {
     logEvent({ entity_type: "legacy_erp_record", entity_id: legacyId, event_type: "legacy_linked", actor_user_id: "u-owner", source: "legacy_archive", raw_payload: { legacyId, productId }, normalized_payload: { enrichment_status: "partially_enriched" }, notes: "Legacy row linked but not treated as source of truth" });
   };
 
-  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }

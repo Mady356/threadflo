@@ -3,7 +3,7 @@
 import { ChangeEvent, use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Camera, FileText, Link2, RotateCcw, Save } from "lucide-react";
+import { AlertTriangle, Camera, Check, Circle, FileText, Link2, LockKeyhole, RotateCcw, Save } from "lucide-react";
 import { StatusBadge } from "@/components/os/StatusBadge";
 import { VisualFingerprintTab } from "@/components/product-passport/VisualFingerprintTab";
 import { getProductBarcodeValue, getProductDisplayCode } from "@/lib/business-product-codes";
@@ -11,6 +11,15 @@ import { getCustomerFacingProductImage } from "@/lib/customerFacingImages";
 import { formatHumanLabel, formatStatusLabel } from "@/lib/os-format";
 import { canPerformAction, canViewField, getDefaultRouteForRole, isMakerRole } from "@/lib/persona";
 import { getPassportTabContext } from "@/lib/passport-tab";
+import {
+  getMajorLifecycleTabs,
+  getMilestoneContent,
+  getMilestonesForTab,
+  getProductPassportLifecycleState,
+  type ProductPassportMajorTab,
+} from "@/lib/product-passport-lifecycle";
+import { buildProductTrackingRelatedRecords, getProductTrackingState } from "@/lib/product-tracking";
+import { mapPersonaRoleToAppRole } from "@/lib/work-items";
 import { useOSStore } from "@/lib/os-store";
 import type * as T from "@/lib/os-types";
 
@@ -163,6 +172,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const requestedTab = normalizePassportTab(searchParams.get("tab"));
+  const requestedMilestone = searchParams.get("milestone");
   const purchaseAction = searchParams.get("purchaseAction");
   const selectedCustomer = s.getCustomerPassport(searchParams.get("customer"));
   const p = s.products.find((product) => product.id === id);
@@ -244,7 +254,9 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     if (tab === "Visual Fingerprint" && ["customer", "warehouse"].includes(s.activeUser.role)) return false;
     return true;
   });
-  const activeTab = tab || requestedTab || defaultTab;
+  const permittedRequestedTab = requestedTab && visibleTabs.includes(requestedTab) ? requestedTab : null;
+  const fallbackVisibleTab = visibleTabs.includes(defaultTab) ? defaultTab : visibleTabs[0] || "Inventory";
+  const activeTab = tab && visibleTabs.includes(tab) ? tab : permittedRequestedTab || fallbackVisibleTab;
   const versionQuantity = currentVersion?.available_quantity ?? currentVersion?.quantity ?? 1;
   const versionUnit = currentVersion?.unit || "pcs";
 
@@ -275,9 +287,9 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
   }, [s.purchaseLines, s.purchases, s.parties, supplierSearch]);
 
   useEffect(() => {
-    const nextTab = requestedTab || defaultTab;
+    const nextTab = permittedRequestedTab || fallbackVisibleTab;
     if (!tab || (requestedTab && tab !== requestedTab)) setTab(nextTab);
-  }, [requestedTab, defaultTab, tab]);
+  }, [permittedRequestedTab, fallbackVisibleTab, requestedTab, tab]);
 
   useEffect(() => {
     if (requestedTab !== "Purchase") return;
@@ -319,6 +331,14 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     setTab(nextTab);
     const nextParams = new URLSearchParams(searchParams.toString());
     nextParams.set("tab", tabQueryValues[nextTab]);
+    nextParams.delete("milestone");
+    router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false });
+  };
+
+  const selectMilestone = (nextTab: ProductPassportMajorTab, milestone: string) => {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.set("tab", nextTab);
+    nextParams.set("milestone", milestone);
     router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false });
   };
 
@@ -559,7 +579,6 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
       : productionTabData.primaryActionId === "correction"
         ? `/production/passport/${p.id}?action=correction`
       : `/production/passport/${p.id}?action=issue`;
-
   const runPurchasePrimaryAction = () => {
     selectTab("Purchase");
     if (purchaseTabData.primaryActionId === "add_purchase_invoice") openInvoiceForm();
@@ -574,6 +593,103 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
   );
   const displayCode = getProductDisplayCode(p);
   const barcodeValue = getProductBarcodeValue(p);
+  const activeMajorTab = tabQueryValues[activeTab] as ProductPassportMajorTab;
+  const productPrintJobs = s.printQueue.filter((item) => item.document_type === "barcode_label" && item.document_id === p.id);
+  const productVisualAttributes = s.visualAttributes.filter((item) => item.product_passport_id === p.id);
+  const productVisualComponents = s.visualComponents.filter((item) => item.product_passport_id === p.id);
+  const productCartItems = s.customerCartItems.filter((item) => item.product_passport_id === p.id && item.status === "active");
+  const hasColourPalette = productVisualAttributes.some((item) => item.attribute_group === "colour" && Boolean(item.attribute_value));
+  const visualMedia = media.filter((item) => [
+    "full_unfolded_photo", "full_set_photo", "border_detail", "pallu_detail", "embroidery_detail", "texture_detail", "blouse_detail", "dupatta_detail", "component_crop",
+  ].includes(item.typed_media_type || ""));
+  const lifecycleState = getProductPassportLifecycleState(p, {
+    hasIntake: Boolean(currentVersion || p.created_at),
+    hasInvoice: Boolean(supplierDocs?.invoices.length),
+    hasSupplierItemCode: Boolean(p.supplier_item_code),
+    hasBusinessCode: Boolean(p.business_product_code),
+    hasBarcode: Boolean(barcodeValue),
+    labelPrinted: productPrintJobs.some((item) => item.status === "printed"),
+    hasJobIssue: Boolean(jobs.length || activeIssueSlip),
+    hasActiveJob: Boolean(activeProductionJob),
+    hasJobReceive: Boolean(productJobReceiveRecords.length || productJobReceiveLines.length),
+    hasQc: Boolean(productQcRecords.length),
+    hasOpenQc: openQc,
+    hasRateQuote: jobs.some((job) => Number(job.quoted_rate || 0) > 0),
+    hasRateApproval: jobs.some((job) => Number(job.agreed_rate || 0) > 0),
+    hasCorrection: jobs.some((job) => /correction/i.test(String(job.stage))) || productQcRecords.some((record) => ["sent_back", "resolved"].includes(record.resolution_status)),
+    hasLocation: Boolean(currentVersion?.location || p.current_location_id),
+    hasStockMovement: Boolean(movements.length),
+    hasAvailableStock: inventoryUnitsForProduct.some((unit) => unit.quantity > 0 && unit.status !== "sold"),
+    isReadyForSale: currentVersion?.stage === "ready_for_sale" || ["ready", "ready_for_sale"].includes(p.status),
+    isSold: currentVersion?.stage === "sold" || p.status === "sold",
+    hasSellingPrice: inventoryUnitsForProduct.some((unit) => Number(unit.selling_price || 0) > 0),
+    hasApprovedCataloguePhoto: hasApprovedCataloguePhoto(media),
+    hasCart: Boolean(productCartItems.length),
+    hasCustomerInteraction: Boolean(productInteractions.length),
+    hasSale: Boolean(productSaleRows.length),
+    hasAlterationOrReturn: Boolean(productAlterations.length || productReturns.length),
+    hasVisualPhotos: Boolean(visualMedia.length),
+    hasColourPalette,
+    hasVisualAttributes: Boolean(productVisualAttributes.length),
+    hasVisualComponents: Boolean(productVisualComponents.length),
+    hasApprovedEvidence: visualMedia.some((item) => item.approval_status === "approved"),
+    hasSimilarProducts: s.products.some((item) => item.id !== p.id && (item.category === p.category || item.product_type === p.product_type || item.color_note === p.color_note)),
+    isIssueable: inventoryUnitsForProduct.some((unit) => unit.quantity > 0 && unit.status !== "sold") && !activeProductionJob && p.status !== "sold",
+  });
+  const trackingState = getProductTrackingState({
+    productPassport: p,
+    relatedRecords: buildProductTrackingRelatedRecords({
+      businessGroup: s.businessGroup,
+      productVersions: s.productVersions,
+      purchases: s.purchases,
+      purchaseLines: s.purchaseLines,
+      jobs,
+      jobIssueSlips: s.jobIssueSlips.filter((slip) => slip.product_id === p.id),
+      jobReceiveRecords: productJobReceiveRecords,
+      jobReceiveLines: productJobReceiveLines,
+      qcRecords: productQcRecords,
+      movements,
+      inventoryUnits: inventoryUnitsForProduct,
+      saleEntries: s.saleEntries,
+      saleLines: s.saleLines,
+      customerCarts: s.customerCarts,
+      customerCartItems: s.customerCartItems,
+      customerPassports: s.customerPassports,
+      interactions: productInteractions,
+      media,
+      printQueue: productPrintJobs,
+      visualFingerprints: s.visualFingerprints,
+      discountRequests: s.discountRequests,
+      alterationRequests: productAlterations,
+      salesReturns: productReturns,
+      supplierDocuments: s.supplierDocuments.filter((doc) => doc.product_passport_id === p.id),
+      parties: s.parties,
+      personProfiles: s.personProfiles,
+      locations: s.locations,
+      operationalEvents: s.operationalEvents,
+      rawEvents: s.rawEvents,
+      fieldProvenance: s.fieldProvenance,
+    }),
+    currentUserRole: mapPersonaRoleToAppRole(s.activeUser.role),
+  });
+  const majorLifecycleTabs = getMajorLifecycleTabs(lifecycleState).filter((item) => visibleTabs.some((visibleTab) => tabQueryValues[visibleTab] === item.id));
+  const milestones = getMilestonesForTab(activeMajorTab, lifecycleState);
+  const activeMilestone = requestedMilestone && milestones.some((item) => item.id === requestedMilestone) ? requestedMilestone : null;
+  const selectedMilestoneState = activeMilestone ? milestones.find((item) => item.id === activeMilestone) : null;
+  const selectedMilestoneContent = activeMilestone ? getMilestoneContent(activeMajorTab, activeMilestone) : null;
+  const showMilestone = (...ids: string[]) => !activeMilestone || ids.includes(activeMilestone);
+  const nextAction = trackingState.next_action;
+  const productionMilestoneAction = activeMilestone === "job-issue"
+    ? { href: `/production/passport/${p.id}?action=issue`, label: "Create issue slip" }
+    : activeMilestone === "job-receive" || activeMilestone === "in-work"
+      ? { href: `/production/passport/${p.id}?action=receive`, label: "Receive work" }
+      : activeMilestone === "qc" || activeMilestone === "correction"
+        ? { href: `/production/passport/${p.id}?action=correction`, label: "Open QC / correction" }
+        : { href: productionPrimaryHref, label: productionTabData.primaryAction || "Open Production" };
+  const responsiblePerson = trackingState.current_holder_name
+    || (activeProductionJob
+      ? s.parties.find((party) => party.id === activeProductionJob.assigned_party_id)?.name || "Assigned worker"
+      : entity(p.current_entity_id));
 
   return (
     <div>
@@ -592,31 +708,73 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-lg font-semibold text-ink">{p.title}</h1>
-            <p className="mt-0.5 text-xs font-medium text-ink/45">
-              {displayCode}
-            </p>
+            <p className="mt-0.5 text-xs font-medium text-ink/45">{displayCode} · Barcode {barcodeValue}</p>
             <p className="mt-0.5 text-xs font-medium text-ink/60">
               {formatStatusLabel(currentVersion?.stage || p.status)} · {location(currentVersion?.location || p.current_location_id)} · {versionQuantity} {versionUnit}
             </p>
+          </div>
+          <div className="min-w-[170px] border-l border-border/70 pl-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/35">Current holder</p>
+            <p className="mt-1 text-sm font-medium text-ink">{responsiblePerson}</p>
+          </div>
+          <div className="min-w-[210px] rounded-xl bg-sageSoft px-3 py-2.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sageDark/70">Next action</p>
+            <Link href={nextAction.next_action_href} className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-sageDark">
+              {nextAction.next_action_label}<span aria-hidden="true">→</span>
+            </Link>
+            {trackingState.owner_attention_items[0] && <p className="mt-1 text-xs font-medium text-urgent">{trackingState.owner_attention_items[0].label}</p>}
+            <p className="mt-1 text-xs font-medium text-ink/45">{trackingState.current_responsibility_label}</p>
           </div>
         </div>
       </section>
 
       <div className="mb-3 flex gap-1 overflow-x-auto rounded-xl bg-card p-1 shadow-canopy ring-1 ring-border/70">
-        {visibleTabs.map((item) => (
-          <button key={item} onClick={() => selectTab(item)} className={(activeTab === item ? "bg-sage text-white" : "bg-transparent text-ink/60 hover:bg-sageSoft") + " min-h-9 shrink-0 rounded-lg px-3.5 text-sm font-medium"}>
-            {item}
+        {majorLifecycleTabs.map((item) => (
+          <button key={item.id} onClick={() => selectTab(tabs.find((tabItem) => tabQueryValues[tabItem] === item.id) || "Inventory")} className={(activeMajorTab === item.id ? "bg-sage text-white" : "bg-transparent text-ink/60 hover:bg-sageSoft") + " min-h-9 shrink-0 rounded-lg px-3.5 text-sm font-medium"}>
+            {item.label}
           </button>
         ))}
       </div>
 
+      <nav aria-label={`${activeTab} milestones`} className="mb-3 overflow-x-auto rounded-xl bg-card px-2 py-2 ring-1 ring-border/70">
+        <div className="flex min-w-max items-center gap-1.5">
+          {milestones.map((milestone) => {
+            const selected = activeMilestone === milestone.id;
+            const locked = milestone.state === "blocked" || milestone.state === "future";
+            return (
+              <button
+                key={milestone.id}
+                onClick={() => selectMilestone(activeMajorTab, milestone.id)}
+                aria-current={selected ? "step" : undefined}
+                className={`${selected ? "bg-sage text-white" : milestone.state === "completed" ? "bg-sageSoft text-sageDark" : milestone.state === "blocked" ? "bg-brassSoft text-brass" : "bg-transparent text-ink/45"} inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors`}
+                title={locked ? milestone.explanation : milestone.label}
+              >
+                {milestone.state === "completed" ? <Check size={14} /> : milestone.state === "blocked" ? <AlertTriangle size={14} /> : milestone.state === "future" ? <LockKeyhole size={13} /> : <Circle size={12} fill={milestone.state === "current" ? "currentColor" : "none"} />}
+                {milestone.label}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
       <section className="rounded-2xl bg-card p-3 shadow-canopy ring-1 ring-border/70">
+        {activeMilestone && selectedMilestoneState && (
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-border/70 pb-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/35">{activeTab} milestone</p>
+              <h2 className="mt-1 text-xl font-semibold text-ink">{selectedMilestoneContent?.title}</h2>
+              {selectedMilestoneState.state === "blocked" && <p className="mt-1 text-sm font-medium text-brass">{selectedMilestoneState.explanation}</p>}
+              {selectedMilestoneState.state === "future" && <p className="mt-1 text-sm font-medium text-ink/45">This milestone becomes available later in the product lifecycle.</p>}
+            </div>
+            <button onClick={() => selectTab(activeTab)} className="min-h-9 rounded-lg bg-white px-3 text-xs font-medium text-ink ring-1 ring-border/70">View full stage</button>
+          </div>
+        )}
         {activeTab === "Purchase" && (
           <div className="space-y-4">
             <input ref={invoiceInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(event) => handleDocumentFile(event, "invoice")} />
             <input ref={returnInputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(event) => handleDocumentFile(event, "return")} />
 
-            <div className="rounded-2xl bg-sageSoft p-3">
+            {showMilestone("intake", "supplier-code") && <div className="rounded-2xl bg-sageSoft p-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-lg font-semibold">Supplier / Source</p>
@@ -631,7 +789,32 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                   <button onClick={openReturnForm} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-white px-3.5 text-sm font-medium text-ink ring-1 ring-border/70"><RotateCcw size={16} />Add Purchase Return</button>
                 </div>
               </div>
-            </div>
+            </div>}
+
+            {(showMilestone("business-code") || showMilestone("barcode-label") || showMilestone("send-production")) && (
+              <div className="grid gap-3 lg:grid-cols-3">
+                {showMilestone("business-code") && <section className="rounded-2xl bg-white p-4 ring-1 ring-border/70">
+                  <h3 className="text-base font-semibold text-ink">Business Product Code</h3>
+                  <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                    {[["Supplier", p.supplier_code], ["Designer", p.designer_code], ["Category", p.category_code], ["Design no.", p.design_number], ["Piece", p.piece_serial], ["Status", p.code_generation_status]].map(([label, value]) => (
+                      <div key={label} className="rounded-xl bg-sageSoft p-2.5"><dt className="text-xs font-medium text-ink/40">{label}</dt><dd className="mt-0.5 font-medium text-ink">{value || "Missing"}</dd></div>
+                    ))}
+                  </dl>
+                  <p className="mt-3 break-all text-sm font-semibold text-sageDark">{p.business_product_code || "Code incomplete"}</p>
+                </section>}
+                {showMilestone("barcode-label") && <section className="rounded-2xl bg-white p-4 ring-1 ring-border/70">
+                  <h3 className="text-base font-semibold text-ink">Barcode / Label</h3>
+                  <p className="mt-2 break-all text-sm font-medium text-ink/60">{barcodeValue || "Barcode pending"}</p>
+                  <p className="mt-1 text-xs font-medium text-ink/45">{productPrintJobs.some((item) => item.status === "printed") ? "Label printed" : productPrintJobs.length ? "Label queued" : "Label not printed"}</p>
+                  {barcodeValue ? <Link href={`/print/barcode/${p.id}`} className="mt-3 inline-flex min-h-9 items-center rounded-lg bg-sage px-3 text-sm font-medium text-white">Print label</Link> : <p className="mt-3 text-sm font-medium text-brass">Complete the business product code first.</p>}
+                </section>}
+                {showMilestone("send-production") && <section className="rounded-2xl bg-white p-4 ring-1 ring-border/70">
+                  <h3 className="text-base font-semibold text-ink">Send to Production</h3>
+                  <p className="mt-2 text-sm font-medium text-ink/55">{lifecycleState.facts.isIssueable ? "Available stock can be added to a production issue slip." : "This product is sold, unavailable, or already active in production."}</p>
+                  {lifecycleState.facts.isIssueable ? <Link href={`/production/passport/${p.id}?action=issue`} className="mt-3 inline-flex min-h-9 items-center rounded-lg bg-sage px-3 text-sm font-medium text-white">Create job issue</Link> : null}
+                </section>}
+              </div>
+            )}
 
             {supplierStatus && <p className="rounded-2xl bg-sageSoft px-3 py-2 text-sm font-medium text-ink/65">{supplierStatus}</p>}
 
@@ -691,7 +874,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
               </div>
             )}
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            {showMilestone("invoice") && <div className="grid gap-4 lg:grid-cols-2">
               <div className="rounded-2xl bg-white p-4 ring-1 ring-border">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-lg font-semibold">Purchase Invoice</h3>
@@ -759,10 +942,10 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                   </div>
                 )}
               </div>
-            </div>
+            </div>}
 
             <div className="grid gap-4 lg:grid-cols-3">
-              <section className="rounded-2xl bg-sageSoft p-4">
+              {showMilestone("invoice") && <section className="rounded-2xl bg-sageSoft p-4">
                 <h3 className="text-lg font-semibold text-ink">Invoice Line Mapping</h3>
                 <div className="mt-3 space-y-2">
                   {supplierDocs?.invoices.flatMap(({ lines }) => lines).length ? supplierDocs.invoices.flatMap(({ purchase, lines }) => lines.map((line) => (
@@ -772,8 +955,8 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                     </article>
                   ))) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No mapped invoice lines yet.</p>}
                 </div>
-              </section>
-              <section className="rounded-2xl bg-sageSoft p-4">
+              </section>}
+              {showMilestone("intake") && <section className="rounded-2xl bg-sageSoft p-4">
                 <h3 className="text-lg font-semibold text-ink">Intake Evidence</h3>
                 <div className="mt-3 space-y-2">
                   {media.filter((item) => item.purpose === "inward_photo" || item.purpose === "invoice").slice(0, 4).map((item) => (
@@ -784,28 +967,28 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                   ))}
                   {!media.some((item) => item.purpose === "inward_photo" || item.purpose === "invoice") && <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No intake evidence attached.</p>}
                 </div>
-              </section>
-              <section className="rounded-2xl bg-sageSoft p-4">
+              </section>}
+              {!activeMilestone && <section className="rounded-2xl bg-sageSoft p-4">
                 <h3 className="text-lg font-semibold text-ink">Purchase Notes</h3>
                 <p className="mt-3 rounded-2xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-border">
                   {supplierDocs?.documents[0]?.status ? `Document status: ${formatStatusLabel(supplierDocs.documents[0].status)}` : "No purchase notes recorded."}
                 </p>
-              </section>
+              </section>}
             </div>
           </div>
         )}
 
-        {activeTab === "Visual Fingerprint" && <VisualFingerprintTab product={p} currentVersion={currentVersion} />}
+        {activeTab === "Visual Fingerprint" && <VisualFingerprintTab product={p} currentVersion={currentVersion} milestone={activeMilestone} />}
         {activeTab === "Production" && (
           <div className="space-y-5">
-            <section className="rounded-2xl bg-sageSoft p-4">
+            {showMilestone("in-work") && <section className="rounded-2xl bg-sageSoft p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/35">Current Checkpoint</p>
                   <h3 className="mt-2 text-2xl font-semibold text-ink">{productionTabData.status}</h3>
                   <p className="mt-1 text-sm font-bold text-ink/55">{productionTabData.question}</p>
                 </div>
-                <Link href={productionPrimaryHref} className="inline-flex min-h-11 items-center rounded-full bg-sage px-4 text-sm font-semibold text-white">{productionTabData.primaryAction || "Open Production"}</Link>
+                <Link href={productionMilestoneAction.href} className="inline-flex min-h-10 items-center rounded-lg bg-sage px-4 text-sm font-semibold text-white">{productionMilestoneAction.label}</Link>
               </div>
               <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 {[
@@ -820,11 +1003,18 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                   </div>
                 ))}
               </div>
-            </section>
+            </section>}
+
+            {activeMilestone && ["job-issue", "job-receive", "qc", "correction"].includes(activeMilestone) && (
+              <div className="flex justify-end">
+                <Link href={productionMilestoneAction.href} className="inline-flex min-h-10 items-center rounded-lg bg-sage px-4 text-sm font-semibold text-white">{productionMilestoneAction.label}</Link>
+              </div>
+            )}
 
             <div className="grid gap-4 xl:grid-cols-3">
-              <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
-                <h3 className="text-lg font-semibold text-ink">Work History</h3>
+              {showMilestone("job-issue", "in-work", "rate-approval") && <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+                <h3 className="text-lg font-semibold text-ink">{activeMilestone === "rate-approval" ? "Rate Approval" : activeMilestone === "job-issue" ? "Job Issue" : "Work History"}</h3>
+                {activeMilestone === "rate-approval" && !showCosts && <p className="mt-2 rounded-xl bg-surface p-3 text-sm font-medium text-ink/55">Rate information is restricted for your role.</p>}
                 <div className="mt-3 space-y-3">
                   {jobs.length ? jobs.map((job) => {
                     const slip = s.jobIssueSlips.find((item) => item.job_id === job.id);
@@ -843,9 +1033,9 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                     );
                   }) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No production work recorded.</p>}
                 </div>
-              </section>
+              </section>}
 
-              <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+              {showMilestone("job-receive") && <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
                 <h3 className="text-lg font-semibold text-ink">Receive Records</h3>
                 <div className="mt-3 space-y-3">
                   {productJobReceiveRecords.length ? productJobReceiveRecords.map((record) => (
@@ -868,9 +1058,9 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                     </article>
                   )) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No receive records yet.</p>}
                 </div>
-              </section>
+              </section>}
 
-              <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+              {showMilestone("qc", "correction") && <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
                 <h3 className="text-lg font-semibold text-ink">QC / Correction</h3>
                 <div className="mt-3 space-y-3">
                   {productQcRecords.length ? productQcRecords.map((record) => (
@@ -885,10 +1075,10 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                     </article>
                   )) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No correction issues.</p>}
                 </div>
-              </section>
+              </section>}
             </div>
 
-            <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+            {showMilestone("in-work") && <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
               <h3 className="text-lg font-semibold text-ink">Production Evidence</h3>
               <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 {productionEvidence.slice(0, 8).map((item) => (
@@ -899,21 +1089,21 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                 ))}
                 {!productionEvidence.length && <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No production evidence attached.</p>}
               </div>
-            </section>
+            </section>}
           </div>
         )}
         {activeTab === "Inventory" && (
           <div className="space-y-5">
-            <section className="rounded-2xl bg-sageSoft p-4">
+            {showMilestone("location", "barcode-label", "ready-stock", "ready-sale") && <section className="rounded-2xl bg-sageSoft p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/35">Stock / Location</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/35">{selectedMilestoneContent?.title || "Stock / Location"}</p>
                   <h3 className="mt-2 text-2xl font-semibold text-ink">{inventoryTabData.status}</h3>
                   <p className="mt-1 text-sm font-bold text-ink/55">{location(currentVersion?.location || p.current_location_id)} · {versionQuantity} {versionUnit}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Link href={`/production/passport/${p.id}?action=transfer`} className="inline-flex min-h-11 items-center rounded-full bg-sage px-4 text-sm font-semibold text-white">Transfer</Link>
-                  <Link href={`/print/barcode/${p.id}`} className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold text-ink ring-1 ring-border">Print Barcode</Link>
+                  {showMilestone("location", "ready-stock") && <Link href={`/production/passport/${p.id}?action=transfer`} className="inline-flex min-h-10 items-center rounded-lg bg-sage px-4 text-sm font-semibold text-white">Transfer</Link>}
+                  {showMilestone("barcode-label") && <Link href={`/print/barcode/${p.id}`} className="inline-flex min-h-10 items-center rounded-lg bg-white px-4 text-sm font-semibold text-ink ring-1 ring-border">Print Barcode</Link>}
                 </div>
               </div>
               <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -922,17 +1112,23 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                   ["Item code", displayCode],
                   ["Stock status", formatStatusLabel(inventoryUnitsForProduct[0]?.status || p.status)],
                   ["Movements", String(movements.length)],
-                ].map(([label, value]) => (
+                  ["Selling price", inventoryUnitsForProduct.find((unit) => unit.selling_price)?.selling_price ? `Rs ${Number(inventoryUnitsForProduct.find((unit) => unit.selling_price)?.selling_price).toLocaleString("en-IN")}` : "Price pending"],
+                ].filter(([label]) => !activeMilestone || (
+                  activeMilestone === "location" ? label === "Stock status" :
+                  activeMilestone === "barcode-label" ? ["Barcode", "Item code"].includes(label) :
+                  activeMilestone === "ready-stock" ? label === "Stock status" :
+                  activeMilestone === "ready-sale" ? ["Stock status", "Selling price"].includes(label) : true
+                )).map(([label, value]) => (
                   <div key={label} className="rounded-2xl bg-white p-3 ring-1 ring-border">
                     <p className="text-xs font-semibold uppercase text-ink/35">{label}</p>
                     <p className="mt-1 text-sm font-semibold text-ink">{value}</p>
                   </div>
                 ))}
               </div>
-            </section>
+            </section>}
 
             <div className="grid gap-4 xl:grid-cols-2">
-              <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+              {showMilestone("ready-stock", "ready-sale") && <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
                 <h3 className="text-lg font-semibold text-ink">Stock Records</h3>
                 <div className="mt-3 space-y-3">
                   {inventoryUnitsForProduct.length ? inventoryUnitsForProduct.map((unit) => (
@@ -947,9 +1143,9 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                     </article>
                   )) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No stock records yet.</p>}
                 </div>
-              </section>
+              </section>}
 
-              <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
+              {showMilestone("movements") && <section className="rounded-2xl bg-white p-4 ring-1 ring-border">
                 <h3 className="text-lg font-semibold text-ink">Movements</h3>
                 <div className="mt-3 space-y-3">
                   {movements.length ? movements.map((movement) => (
@@ -965,13 +1161,13 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                     </article>
                   )) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No inventory movements yet.</p>}
                 </div>
-              </section>
+              </section>}
             </div>
           </div>
         )}
         {activeTab === "Sales" && (
           <div className="space-y-5">
-            <section className="rounded-2xl bg-sageSoft p-4">
+            {showMilestone("catalogue") && <section className="rounded-2xl bg-sageSoft p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/35">Sales Readiness</p>
@@ -1028,9 +1224,26 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
               ) : (
                 <p className="mt-4 rounded-2xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-border">Needs: Customer context for liked, rejected, shortlist, and customer-specific actions.</p>
               )}
-            </section>
+            </section>}
 
-            <div className="grid gap-4 xl:grid-cols-2">
+            {showMilestone("cart", "checkout") && <section className="rounded-2xl bg-white p-4 ring-1 ring-border/70">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-lg font-semibold text-ink">{activeMilestone === "checkout" ? "Checkout" : "Active Cart"}</h3>
+                  <p className="mt-1 text-sm font-medium text-ink/50">{productCartItems.length ? `${productCartItems.length} active cart link${productCartItems.length === 1 ? "" : "s"} contain this product.` : "This product is not in an active cart."}</p>
+                </div>
+                <Link href="/sales?view=cart" className="inline-flex min-h-10 items-center rounded-lg bg-sage px-4 text-sm font-semibold text-white">Open Sales Cart</Link>
+              </div>
+              <div className="mt-3 grid gap-2 md:grid-cols-2">
+                {productCartItems.map((item) => {
+                  const cart = s.customerCarts.find((candidate) => candidate.id === item.customer_cart_id);
+                  const customer = cart ? s.getCustomerPassport(cart.customer_passport_id) : null;
+                  return <article key={item.id} className="rounded-xl bg-sageSoft p-3"><p className="font-medium text-ink">{customer?.display_name || "Walk-in cart"}</p><p className="mt-1 text-xs font-medium text-ink/45">Added {item.created_at.slice(0, 10)} · {formatStatusLabel(item.status)}</p></article>;
+                })}
+              </div>
+            </section>}
+
+            {showMilestone("interaction") && <div className="grid gap-4 xl:grid-cols-2">
               <div className="rounded-2xl bg-sageSoft p-4">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-lg font-semibold text-ink">Linked Customers</h3>
@@ -1067,10 +1280,10 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                   }) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No sales interactions yet.</p>}
                 </div>
               </div>
-            </div>
+            </div>}
 
-            <div className="grid gap-4 xl:grid-cols-3">
-              <div className="rounded-2xl bg-sageSoft p-4">
+            {(showMilestone("sold", "checkout") || showMilestone("alteration-return")) && <div className="grid gap-4 xl:grid-cols-3">
+              {showMilestone("sold", "checkout") && <div className="rounded-2xl bg-sageSoft p-4">
                 <h3 className="text-lg font-semibold text-ink">Sale History</h3>
                 <div className="mt-3 space-y-2">
                   {productSaleRows.length ? productSaleRows.map(({ line, sale }) => (
@@ -1080,23 +1293,23 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                     </Link>
                   )) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No sales yet.</p>}
                 </div>
-              </div>
-              <div className="rounded-2xl bg-sageSoft p-4">
+              </div>}
+              {showMilestone("alteration-return") && <div className="rounded-2xl bg-sageSoft p-4">
                 <h3 className="text-lg font-semibold text-ink">Alterations</h3>
                 <div className="mt-3 space-y-2">
                   {productAlterations.length ? productAlterations.map((item) => <article key={item.id} className="rounded-2xl bg-white p-3 ring-1 ring-border"><p className="font-semibold text-ink">{formatStatusLabel(item.status)}</p><p className="text-xs font-bold text-ink/45">{item.instructions}</p></article>) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No alterations yet.</p>}
                 </div>
-              </div>
-              <div className="rounded-2xl bg-sageSoft p-4">
+              </div>}
+              {showMilestone("alteration-return") && <div className="rounded-2xl bg-sageSoft p-4">
                 <h3 className="text-lg font-semibold text-ink">Returns</h3>
                 <div className="mt-3 space-y-2">
                   {productReturns.length ? productReturns.map((item) => <Link key={item.id} href={`/print/sales-return/${item.id}`} className="block rounded-2xl bg-white p-3 ring-1 ring-border"><p className="font-semibold text-ink">{item.reason}</p><p className="text-xs font-bold text-ink/45">{item.condition} · Rs {item.refund_amount.toLocaleString("en-IN")}</p></Link>) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No returns yet.</p>}
                 </div>
-              </div>
-            </div>
+              </div>}
+            </div>}
           </div>
         )}
-        <details className="mt-5 rounded-2xl bg-sageSoft p-4">
+        {!activeMilestone && <details className="mt-5 rounded-2xl bg-sageSoft p-4">
           <summary className="cursor-pointer text-sm font-semibold text-ink">History</summary>
           <div className="mt-3 grid gap-2 md:grid-cols-2">
             {historyItems.length ? historyItems.map((item) => (
@@ -1106,7 +1319,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
               </article>
             )) : <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No history recorded yet.</p>}
           </div>
-        </details>
+        </details>}
       </section>
     </div>
   );

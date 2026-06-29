@@ -1,4 +1,5 @@
-import { normalizeIndianInvoicePayload, normalizeInvoiceDate, extractEntryYearFromInvoiceNumber } from "../lib/invoice-ocr";
+import { classifyInvoiceLine, parseStructuredInvoice, reconcileInvoiceTotals } from "../lib/invoice-classification";
+import { normalizeIndianInvoicePayload } from "../lib/invoice-ocr";
 
 const samplePayload = {
   document_type: "packing_slip",
@@ -34,11 +35,33 @@ const samplePayload = {
 };
 
 const normalized = normalizeIndianInvoicePayload(samplePayload);
+const structured = parseStructuredInvoice(samplePayload);
+
+const cases = [
+  { description: "FREIGHT ON SALE", expect: "charge" },
+  { description: "OUTPUT IGST", expect: "tax" },
+  { description: "Round Off", expect: "roundoff" },
+  { description: "Grand Total", expect: "total" },
+  { description: "S S125/97", row: { description: "S S125/97", quantity: 1, unit: "pcs", rate: 1795, hsn_code: "540752" }, expect: "product" },
+];
+
+const classifierResults = cases.map((item) => {
+  const row = item.row || { description: item.description, line_total: 100 };
+  const result = classifyInvoiceLine(row, { rowIndex: 0, totalRows: 5 });
+  return { description: item.description, expected: item.expect, got: result.line_type, ok: result.line_type === item.expect };
+});
+
 console.log(JSON.stringify({
-  date: normalizeInvoiceDate("03/06/2026"),
-  entryYear: extractEntryYearFromInvoiceNumber("MB/26-27/000711"),
-  lineCount: normalized.line_items.length,
-  freightLine: normalized.line_items.find((line) => line.is_freight),
-  productLine: normalized.line_items.find((line) => !line.is_freight),
-  total: normalized.total,
+  productLineCount: normalized.line_items.length,
+  allLineTypes: normalized.all_lines?.map((line) => ({ type: line.line_type, description: line.description })),
+  freightIsCharge: normalized.all_lines?.some((line) => line.line_type === "charge" && /freight/i.test(line.description || "")),
+  freightNotProduct: !normalized.line_items.some((line) => /freight/i.test(line.raw_description || "")),
+  reconciliation: reconcileInvoiceTotals(structured),
+  classifierResults,
 }, null, 2));
+
+const failed = classifierResults.filter((row) => !row.ok);
+if (failed.length) {
+  console.error("Classifier smoke failed:", failed);
+  process.exit(1);
+}

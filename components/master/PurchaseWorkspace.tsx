@@ -11,7 +11,8 @@ import { StatusBadge } from "@/components/os/StatusBadge";
 import { getProductDisplayCode } from "@/lib/business-product-codes";
 import { formatHumanLabel } from "@/lib/os-format";
 import { extractInvoiceFields, getOCRStatus, type InvoiceOCRResult, type OCRStatusResult } from "@/lib/os-ai";
-import { buildInvoiceOcrNotes, extractEntryYearFromInvoiceNumber, matchSupplierId } from "@/lib/invoice-ocr";
+import { buildInvoiceOcrNotes, extractEntryYearFromInvoiceNumber } from "@/lib/invoice-ocr";
+import { matchSupplierFromInvoice } from "@/lib/invoice-classification";
 import { useOSStore } from "@/lib/os-store";
 import { createProductId, productCodesFromId } from "@/lib/product-ids";
 import { filterTabs } from "@/lib/role-access";
@@ -178,13 +179,16 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
   const latestInvoiceAttachment = purchaseAttachments.filter((attachment) => attachment.purpose === "invoice").at(-1) || null;
 
   const applyInvoiceOCRSuggestions = (result: InvoiceOCRResult) => {
-    const matchedSupplierId = matchSupplierId(purchaseParties, result);
+    const matched = matchSupplierFromInvoice(
+      { name: result.supplier_name, gstin: result.gstin_supplier, phone: result.supplier_phone, email: result.supplier_email },
+      purchaseParties,
+    );
     const entryYear = extractEntryYearFromInvoiceNumber(result.invoice_number) || undefined;
     const ocrNotes = buildInvoiceOcrNotes(result);
 
     setPurchaseForm((current) => ({
       ...current,
-      supplierId: matchedSupplierId || current.supplierId,
+      supplierId: matched.supplier_id || (matched.is_unmatched ? "" : current.supplierId),
       entryYear: entryYear || current.entryYear,
       partyBillNo: result.invoice_number || current.partyBillNo,
       invoiceNumber: result.invoice_number || current.invoiceNumber,
@@ -196,23 +200,25 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
       notes: ocrNotes || result.notes || current.notes,
     }));
 
-    if (result.line_items?.length) {
-      setEntryLines(result.line_items.map((item, index) => {
+    const productRows = (result.all_lines as Array<Record<string, unknown>> | undefined)?.filter((row) => String(row.line_type || "product") === "product")
+      || result.line_items;
+
+    if (productRows?.length) {
+      setEntryLines(productRows.map((item, index) => {
         const row = item as Record<string, unknown>;
-        const gstRate = row.gst_rate ?? row.gst_percent;
+        const gstRate = row.gst_rate ?? row.gst_percent ?? row.tax_rate;
         const discount = row.discount_percent ?? row.discount ?? row.disc_percent;
-        const isFreight = Boolean(row.is_freight) || /freight/i.test(String(row.raw_description || row.description || ""));
         return {
           ...draftLine(s.locations[0]?.id || "", index + 1),
-          supplierCode: String(row.supplier_code || row.item_code || ""),
+          supplierCode: String(row.supplier_code || row.supplier_item_code || row.item_code || ""),
           description: String(row.raw_description || row.description || ""),
           note: String(row.note || ""),
-          category: isFreight ? "other" : "saree",
+          category: "saree",
           quantity: String(row.quantity ?? "1"),
           unit: String(row.unit || "pcs").toLowerCase(),
           rate: String(row.rate ?? row.taxable_amount ?? "0"),
           discount: String(discount ?? "0"),
-          hsnCode: String(row.hsn_code || ""),
+          hsnCode: String(row.hsn_code || row.hsn_sac || ""),
           gstRate: String(gstRate ?? "5"),
         };
       }));

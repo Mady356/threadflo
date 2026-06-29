@@ -1,4 +1,6 @@
 import type * as T from "@/lib/os-types";
+import type { FieldProvenance } from "@/lib/os-foundation-types";
+import type { OperationalEvent } from "@/lib/operational-events-types";
 
 const STORE_KEY = "satvaseekr_os_local_data_v1";
 
@@ -40,6 +42,8 @@ export type TemporaryLocalData = {
   legacy?: T.LegacyERPRecord[];
   rawEvents?: T.RawDataEvent[];
   activity?: T.ActivityLog[];
+  operationalEvents?: OperationalEvent[];
+  fieldProvenance?: FieldProvenance[];
   jobIssueSlips?: T.JobIssueSlip[];
   jobIssueLineItems?: T.JobIssueLineItem[];
   jobReceives?: T.JobReceive[];

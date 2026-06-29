@@ -64,6 +64,9 @@ export type UniversalOCRResult = {
   bank_details?: NormalizedInvoiceOCR["bank_details"];
   terms?: string | null;
   line_items?: Array<Record<string, unknown>>;
+  all_lines?: Array<Record<string, unknown>>;
+  structured_invoice?: Record<string, unknown>;
+  summary?: Record<string, unknown>;
   product_attributes?: Record<string, unknown>;
   extracted_text?: string | null;
   fields?: Record<string, unknown>;
@@ -141,28 +144,33 @@ function normalizeInvoicePayload(payload: Record<string, unknown>) {
   return {
     ...normalized,
     line_items: normalized.line_items.map((line) => ({ ...line })),
+    all_lines: normalized.all_lines?.map((line) => ({ ...line })),
+    structured_invoice: normalized.structured_invoice,
+    summary: normalized.summary,
   };
 }
 
 function promptFor(kind: OCRKind) {
   if (kind === "invoice") {
     return [
-      "You are Satvaseekr's invoice OCR for Indian GST tax invoices and packing slips (saree/lehenga/kurta suppliers).",
-      "Read the full document carefully: seller header, buyer/consignee, transport, item table, freight, tax summary, HSN table, bank details, amount in words.",
-      "Extract only visible values. Never invent missing fields. Use null when uncertain.",
-      "Dates: return invoice_date as ISO YYYY-MM-DD (Indian DD/MM/YYYY invoices use day-first).",
-      "GSTIN must be 15 characters uppercase. PAN is 10 characters.",
-      "For interstate invoices use igst_rate/igst_total; for intrastate use cgst_rate/sgst_rate.",
-      "line_items: every product row with item_code, raw_description, note, hsn_code, quantity, unit, rate, discount_percent, taxable_amount, gst_rate, tax, line_total.",
-      "If freight appears separately (e.g. FREIGHT ON SALE), set freight_amount and freight_label; do not double-count freight in line_items unless it is a table row.",
-      "hsn_summary: object keyed by HSN with taxable_value, igst_rate, igst_amount (and cgst/sgst if present).",
-      "Return JSON only with keys:",
-      "document_type, supplier_name, supplier_address, supplier_phone, supplier_email, supplier_pan, gstin_supplier, msme_number,",
-      "buyer_name, buyer_address, buyer_state_code, buyer_phone, buyer_pan, gstin_buyer,",
-      "invoice_number, invoice_date, transport, agent, reverse_charge,",
-      "line_items, freight_amount, freight_label, subtotal, taxable_total, tax_total, igst_total, cgst_total, sgst_total, round_off, total, amount_in_words,",
-      "hsn_summary, bank_details {account_name,bank_name,branch,account_number,ifsc}, terms, notes, confidence.",
-      "confidence is 0 to 1. Human review is always required.",
+      "You are extracting a supplier invoice for a textile business (Indian GST tax invoices, packing slips, bills, delivery challans).",
+      "Separate actual goods/items from charges, taxes, discounts, round-off, totals, notes, bank details, and terms.",
+      "Only goods/items belong in product lines. Do not put freight, tax, round-off, subtotal, net amount, bank details, or terms into product lines.",
+      "Return structured JSON with line_type for every row in the lines array.",
+      "line_type must be one of: product, charge, tax, discount, roundoff, total, note, ignored.",
+      "Preserve original text in description fields. Mark uncertainty with confidence (high|medium|low). Do not guess missing values. Do not invent product lines.",
+      "If unsure about a row, set needs_review=true.",
+      "Read the full document: supplier header, buyer/consignee, ship_to if different, transport, item table, freight/charges, tax summary, HSN table, bank details, amount in words.",
+      "Dates: return invoice_date as ISO YYYY-MM-DD (Indian DD/MM/YYYY invoices use day-first). GSTIN must be 15 characters uppercase.",
+      "For interstate invoices use igst; for intrastate use cgst/sgst.",
+      "If freight appears separately (e.g. FREIGHT ON SALE), include it as a lines row with line_type=charge and charge_type=freight; also set freight_amount.",
+      "Return JSON with nested objects:",
+      "supplier {name,gstin,pan,address,phone,email}, buyer {name,gstin,address}, ship_to {name,gstin,address},",
+      "invoice {document_type, invoice_number, invoice_date, transport, agent, notes},",
+      "lines [{line_type, description, supplier_item_code, hsn_sac, quantity, unit, rate, discount_percent, discount_amount, tax_rate, tax_amount, taxable_amount, line_total, charge_type, confidence, needs_review}],",
+      "summary {subtotal, taxable_total, charges_total, discount_total, tax_total, cgst_total, sgst_total, igst_total, round_off, net_amount},",
+      "hsn_summary keyed by HSN, bank_details {account_name,bank_name,branch,account_number,ifsc}, terms, confidence (0-1).",
+      "Human review is always required.",
     ].join(" ");
   }
   if (kind === "product_photo") {
@@ -198,7 +206,7 @@ export function getOCRProviderStatus() {
     },
     message: openai
       ? "OCR is configured server-side."
-      : "OCR is not configured. Add OPENAI_API_KEY on the server to enable OCR.",
+      : "Invoice AI reader is not configured. You can still enter invoice manually.",
   };
 }
 
@@ -257,30 +265,57 @@ export async function resolveMediaSource(source: OCRSource): Promise<OCRSource> 
   return source;
 }
 
-export async function sourceFromRequest(request: Request, kind: OCRKind): Promise<OCRSource> {
-  const contentType = request.headers.get("content-type") || "";
-  if (contentType.includes("multipart/form-data")) {
-    const form = await request.formData();
-    const file = form.get("file");
-    if (!(file instanceof File)) throw new Error("No file uploaded for OCR.");
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const mimeType = file.type || guessMimeFromName(file.name);
-    return validateSource({
-      mediaId: String(form.get("mediaId") || randomUUID()),
-      mediaUrl: bufferToDataUrl(buffer, mimeType),
-      mimeType,
-      fileName: file.name,
-      fileSize: file.size,
-      notes: String(form.get("notes") || ""),
-      businessGroupId: String(form.get("businessGroupId") || ""),
-      actorUserId: String(form.get("actorUserId") || ""),
-    }, kind);
+export async function sourceFromFormData(form: FormData, kind: OCRKind): Promise<OCRSource> {
+  const file = form.get("file");
+  if (!(file instanceof File)) {
+    throw new Error("Please upload an invoice file first.");
+  }
+  if (!file.size) {
+    throw new Error("The uploaded invoice file is empty.");
   }
 
-  const body = await request.json() as Partial<OCRSource>;
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const mimeType = file.type || guessMimeFromName(file.name);
+
+  if (process.env.NODE_ENV === "development") {
+    console.info("[ocr] multipart upload", {
+      kind,
+      fileName: file.name,
+      mimeType,
+      fileSize: file.size,
+    });
+  }
+
+  return validateSource({
+    mediaId: String(form.get("mediaId") || randomUUID()),
+    mediaUrl: bufferToDataUrl(buffer, mimeType),
+    mimeType,
+    fileName: file.name,
+    fileSize: file.size,
+    notes: String(form.get("notes") || ""),
+    businessGroupId: String(form.get("businessGroupId") || ""),
+    actorUserId: String(form.get("actorUserId") || ""),
+  }, kind);
+}
+
+export async function sourceFromJsonBody(body: Partial<OCRSource>, kind: OCRKind): Promise<OCRSource> {
   let mediaUrl = body.mediaUrl || "";
   let mimeType = body.mimeType || (mediaUrl.startsWith("data:") ? dataUrlMime(mediaUrl) : guessMimeFromName(body.fileName));
   let fileSize = Number(body.fileSize || 0);
+
+  if (process.env.NODE_ENV === "development") {
+    console.info("[ocr] json upload", {
+      kind,
+      hasMediaUrl: Boolean(mediaUrl),
+      mimeType: mimeType || null,
+      fileSize: fileSize || null,
+      fileName: body.fileName || null,
+    });
+  }
+
+  if (!mediaUrl) {
+    throw new Error("Please upload an invoice file first.");
+  }
 
   if (mediaUrl.startsWith("/uploads/")) {
     const resolved = await resolveRelativeUpload(mediaUrl);
@@ -304,6 +339,33 @@ export async function sourceFromRequest(request: Request, kind: OCRKind): Promis
     businessGroupId: body.businessGroupId || null,
     actorUserId: body.actorUserId || null,
   }, kind);
+}
+
+export async function sourceFromRequest(request: Request, kind: OCRKind): Promise<OCRSource> {
+  const contentType = request.headers.get("content-type") || "";
+
+  if (contentType.includes("multipart/form-data")) {
+    try {
+      const form = await request.formData();
+      return sourceFromFormData(form, kind);
+    } catch (error) {
+      if (process.env.NODE_ENV === "development") {
+        console.error("[ocr] failed to parse multipart body", { kind, contentType, error });
+      }
+      throw new Error(
+        error instanceof Error && error.message !== "Failed to parse body as FormData."
+          ? error.message
+          : "Invoice reader expected a file upload but received a different request.",
+      );
+    }
+  }
+
+  if (!contentType.includes("application/json")) {
+    throw new Error("Invoice reader expected a file upload but received a different request.");
+  }
+
+  const body = await request.json() as Partial<OCRSource>;
+  return sourceFromJsonBody(body, kind);
 }
 
 function validateSource(source: OCRSource, kind: OCRKind) {

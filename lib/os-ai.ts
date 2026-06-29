@@ -48,6 +48,9 @@ export type InvoiceOCRResult = {
   } | null;
   terms?: string | null;
   line_items?: Array<Record<string, unknown>>;
+  all_lines?: Array<Record<string, unknown>>;
+  structured_invoice?: Record<string, unknown>;
+  summary?: Record<string, unknown>;
   product_attributes?: Record<string, unknown>;
   extracted_text?: string | null;
   fields?: Record<string, unknown>;
@@ -99,28 +102,39 @@ export async function runOCRAssist(
     error,
   });
 
+  const readEndpoint = kind === "invoice" ? "/api/invoices/read" : "/api/ocr";
+
   try {
     if (options.file) {
       const form = new FormData();
-      form.append("kind", kind);
+      if (kind !== "invoice") form.append("kind", kind);
       form.append("file", options.file);
       form.append("mediaId", mediaId);
       if (notes) form.append("notes", notes);
       if (options.businessGroupId) form.append("businessGroupId", options.businessGroupId);
       if (options.actorUserId) form.append("actorUserId", options.actorUserId);
-      const response = await fetch("/api/ocr", { method: "POST", body: form });
+      const response = await fetch(readEndpoint, { method: "POST", body: form });
       if (!response.ok) {
         try {
           const body = await response.json();
-          return { ...body, media_id: mediaId, kind, review_required: true };
+          const error = body.error
+            || (response.status === 503
+              ? "Invoice AI reader is not configured. You can still enter invoice manually."
+              : "Could not read invoice. You can still enter the invoice manually.");
+          return { ...body, media_id: mediaId, kind, review_required: true, error };
         } catch {
-          return fallback(response.status === 503 ? "not_configured" : "failed", "OCR assist failed. Manual review mode is still available.");
+          return fallback(
+            response.status === 503 ? "not_configured" : "failed",
+            response.status === 503
+              ? "Invoice AI reader is not configured. You can still enter invoice manually."
+              : "Could not read invoice. You can still enter the invoice manually.",
+          );
         }
       }
       return response.json();
     }
 
-    const response = await fetch("/api/ocr", {
+    const response = await fetch(readEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -139,15 +153,24 @@ export async function runOCRAssist(
     if (!response.ok) {
       try {
         const body = await response.json();
-        return { ...body, media_id: mediaId, kind, review_required: body.review_required ?? true };
+        const error = body.error
+          || (response.status === 503
+            ? "Invoice AI reader is not configured. You can still enter invoice manually."
+            : "Could not read invoice. You can still enter the invoice manually.");
+        return { ...body, media_id: mediaId, kind, review_required: body.review_required ?? true, error };
       } catch {
-        return fallback(response.status === 503 ? "not_configured" : "failed", "OCR assist failed. Manual review mode is still available.");
+        return fallback(
+          response.status === 503 ? "not_configured" : "failed",
+          response.status === 503
+            ? "Invoice AI reader is not configured. You can still enter invoice manually."
+            : "Could not read invoice. You can still enter the invoice manually.",
+        );
       }
     }
 
     return response.json();
   } catch (error) {
-    return fallback("failed", error instanceof Error ? error.message : "OCR assist failed.");
+    return fallback("failed", error instanceof Error ? error.message : "Could not read invoice. You can still enter the invoice manually.");
   }
 }
 

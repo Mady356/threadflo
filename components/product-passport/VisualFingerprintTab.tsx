@@ -15,6 +15,7 @@ import { evidenceStatusFor, getRequiredVisualEvidence, type VisualEvidenceRequir
 type Props = {
   product: T.Product;
   currentVersion: T.ProductVersion | null;
+  milestone?: string | null;
 };
 
 type PendingUpload =
@@ -91,7 +92,7 @@ const colourHexDefaults: Record<string, string> = {
   Other: "#9A7A43",
 };
 
-export function VisualFingerprintTab({ product, currentVersion }: Props) {
+export function VisualFingerprintTab({ product, currentVersion, milestone }: Props) {
   const s = useOSStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeGroup, setActiveGroup] = useState(visualFingerprintFieldGroups[0].id);
@@ -146,6 +147,7 @@ export function VisualFingerprintTab({ product, currentVersion }: Props) {
     { label: "Secondary", colourKey: "secondary_colour", hexKey: "secondary_colour_hex" },
     { label: "Accent", colourKey: "accent_colour", hexKey: "accent_colour_hex" },
   ];
+  const showMilestone = (...ids: string[]) => !milestone || ids.includes(milestone);
 
   const similarProducts = useMemo(() => {
     const importantKeys = ["product_type", "colour_family", "fabric_type", "work_type", "occasion", "motif_type"];
@@ -319,7 +321,7 @@ export function VisualFingerprintTab({ product, currentVersion }: Props) {
     <div className="space-y-4">
       <input ref={fileInputRef} type="file" accept="image/*,video/*,application/pdf" className="hidden" onChange={handleFileChange} />
 
-      <section className="rounded-2xl bg-sageSoft p-3">
+      {showMilestone("photos") && <section className="rounded-2xl bg-sageSoft p-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="text-xl font-semibold text-ink">Visual Readiness: {readiness.designCompletionPercent}%</h3>
@@ -348,9 +350,9 @@ export function VisualFingerprintTab({ product, currentVersion }: Props) {
         </div>
         {readiness.warnings.length > 0 && <p className="mt-4 rounded-2xl bg-surface p-3 text-sm font-medium text-ink/65">{readiness.warnings[0]}</p>}
         {message && <p className="mt-4 rounded-2xl bg-white p-3 text-sm font-medium text-ink/60 ring-1 ring-border/70">{message}</p>}
-      </section>
+      </section>}
 
-      <section className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
+      {showMilestone("colour-palette") && <section className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-medium text-ink">Colour Palette</h3>
           <button onClick={saveColourPalette} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-sage px-3.5 text-sm font-medium text-white"><Save size={16} />Save Palette</button>
@@ -382,9 +384,9 @@ export function VisualFingerprintTab({ product, currentVersion }: Props) {
           <label className="text-sm font-medium text-ink/60">Contrast Level<select value={fieldValue("colour", "contrast_level")} onChange={(event) => setDraft((current) => ({ ...current, "colour.contrast_level": event.target.value }))} className="mt-1 min-h-9 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none"><option value="">Select</option>{visualFingerprintOptions.contrast_level.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>
           <label className="text-sm font-medium text-ink/60">Exact Colour Note<input value={fieldValue("colour", "exact_colour_note")} onChange={(event) => setDraft((current) => ({ ...current, "colour.exact_colour_note": event.target.value }))} className="mt-1 min-h-9 w-full rounded-xl bg-sageSoft px-3 text-ink outline-none" /></label>
         </div>
-      </section>
+      </section>}
 
-      <section className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
+      {showMilestone("attributes") && <section className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-medium text-ink">Manual Attribute Builder</h3>
           <button onClick={saveActiveGroup} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-sage px-3.5 text-sm font-medium text-white"><Save size={16} />Save {activeGroupConfig.title}</button>
@@ -416,9 +418,9 @@ export function VisualFingerprintTab({ product, currentVersion }: Props) {
             );
           })}
         </div>
-      </section>
+      </section>}
 
-      <section className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
+      {showMilestone("attributes") && <section className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-medium text-ink">Design Features</h3>
           <button onClick={() => saveFields(designFeatureFields, "Design Features")} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-sage px-3.5 text-sm font-medium text-white"><Save size={16} />Save Features</button>
@@ -444,9 +446,9 @@ export function VisualFingerprintTab({ product, currentVersion }: Props) {
             );
           })}
         </div>
-      </section>
+      </section>}
 
-      <section className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
+      {showMilestone("components") && <section className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-medium text-ink">Component Breakdown</h3>
           <StatusBadge value={`${components.length} components`} />
@@ -496,9 +498,9 @@ export function VisualFingerprintTab({ product, currentVersion }: Props) {
             )) : componentTypesFor(productType).slice(0, 4).map((type) => <p key={type} className="rounded-2xl bg-sageSoft p-3 text-sm font-medium text-ink/50">{formatStatusLabel(type)} component not recorded.</p>)}
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
+      {showMilestone("evidence") && <section className="rounded-2xl bg-white p-3 ring-1 ring-border/70">
         <h3 className="text-lg font-medium text-ink">Visual Evidence Checklist</h3>
         <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {requirements.map((requirement) => {
@@ -522,10 +524,10 @@ export function VisualFingerprintTab({ product, currentVersion }: Props) {
             );
           })}
         </div>
-      </section>
+      </section>}
 
-      <section className="grid gap-3 xl:grid-cols-2">
-        <div className="rounded-2xl bg-white p-3 ring-1 ring-border">
+      {(showMilestone("catalogue-approval") || showMilestone("similar-products")) && <section className="grid gap-3 xl:grid-cols-2">
+        {showMilestone("catalogue-approval") && <div className="rounded-2xl bg-white p-3 ring-1 ring-border">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-lg font-medium text-ink">Catalogue Photo Approval</h3>
             <button onClick={() => chooseUpload({ mode: "catalogue" })} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-sage px-3.5 text-sm font-medium text-white"><Camera size={16} />Upload Catalogue Photo</button>
@@ -553,9 +555,9 @@ export function VisualFingerprintTab({ product, currentVersion }: Props) {
               </div>
             ))}
           </div>
-        </div>
+        </div>}
 
-        <div className="rounded-2xl bg-white p-3 ring-1 ring-border">
+        {showMilestone("similar-products") && <div className="rounded-2xl bg-white p-3 ring-1 ring-border">
           <h3 className="text-lg font-medium text-ink">Similar Products</h3>
           <p className="mt-1 text-sm font-medium text-ink/45">Similar products based on shared attributes.</p>
           <div className="mt-3 space-y-2">
@@ -566,10 +568,10 @@ export function VisualFingerprintTab({ product, currentVersion }: Props) {
               </Link>
             )) : <p className="rounded-2xl bg-sageSoft p-3 text-sm font-medium text-ink/50">No similar products found yet.</p>}
           </div>
-        </div>
-      </section>
+        </div>}
+      </section>}
 
-      {canApprove && (
+      {canApprove && !milestone && (
         <details className="rounded-2xl bg-sageSoft p-3">
           <summary className="cursor-pointer text-sm font-medium text-ink">Internal Learning Status</summary>
           <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
