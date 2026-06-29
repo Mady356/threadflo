@@ -1,6 +1,7 @@
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { normalizeIndianInvoicePayload, type NormalizedInvoiceOCR } from "@/lib/invoice-ocr";
 
 export type OCRKind = "invoice" | "product_photo" | "document";
 export type OCRStatus = "extracted" | "failed" | "not_configured" | "invalid_file";
@@ -30,17 +31,40 @@ export type UniversalOCRResult = {
   notes?: string;
   invoice_number?: string | null;
   invoice_date?: string | null;
+  document_type?: string | null;
   supplier_name?: string | null;
   supplier_guess?: string | null;
+  supplier_address?: string | null;
+  supplier_phone?: string | null;
+  supplier_email?: string | null;
+  supplier_pan?: string | null;
   gstin_supplier?: string | null;
+  msme_number?: string | null;
+  buyer_name?: string | null;
+  buyer_address?: string | null;
+  buyer_state_code?: string | null;
+  buyer_phone?: string | null;
+  buyer_pan?: string | null;
   gstin_buyer?: string | null;
+  transport?: string | null;
+  agent?: string | null;
+  reverse_charge?: boolean | null;
   hsn_summary?: Record<string, unknown>;
   subtotal?: number | null;
+  taxable_total?: number | null;
   tax_total?: number | null;
+  igst_total?: number | null;
+  cgst_total?: number | null;
+  sgst_total?: number | null;
+  round_off?: number | null;
   total?: number | null;
+  amount_in_words?: string | null;
+  freight_amount?: number | null;
+  freight_label?: string | null;
+  bank_details?: NormalizedInvoiceOCR["bank_details"];
+  terms?: string | null;
   line_items?: Array<Record<string, unknown>>;
   product_attributes?: Record<string, unknown>;
-  document_type?: string | null;
   extracted_text?: string | null;
   fields?: Record<string, unknown>;
 };
@@ -113,44 +137,32 @@ function toNumber(value: unknown) {
 }
 
 function normalizeInvoicePayload(payload: Record<string, unknown>) {
-  const rows = Array.isArray(payload.line_items) ? payload.line_items : [];
+  const normalized = normalizeIndianInvoicePayload(payload);
   return {
-    invoice_number: String(payload.invoice_number || "") || null,
-    invoice_date: String(payload.invoice_date || "") || null,
-    supplier_name: String(payload.supplier_name || payload.supplier_guess || "") || null,
-    supplier_guess: String(payload.supplier_guess || payload.supplier_name || "") || null,
-    gstin_supplier: String(payload.gstin_supplier || "") || null,
-    gstin_buyer: String(payload.gstin_buyer || "") || null,
-    hsn_summary: typeof payload.hsn_summary === "object" && payload.hsn_summary ? payload.hsn_summary as Record<string, unknown> : {},
-    subtotal: toNumber(payload.subtotal),
-    tax_total: toNumber(payload.tax_total),
-    total: toNumber(payload.total),
-    line_items: rows.map((item) => {
-      const row = item as Record<string, unknown>;
-      return {
-        raw_description: String(row.raw_description || row.description || row.item || "") || null,
-        supplier_code: String(row.supplier_code || row.item_code || row.code || "") || null,
-        quantity: toNumber(row.quantity),
-        unit: String(row.unit || "") || null,
-        rate: toNumber(row.rate),
-        hsn_code: String(row.hsn_code || row.hsn || "") || null,
-        gst_rate: toNumber(row.gst_rate),
-        tax: toNumber(row.tax),
-        line_total: toNumber(row.line_total || row.total),
-      };
-    }),
+    ...normalized,
+    line_items: normalized.line_items.map((line) => ({ ...line })),
   };
 }
 
 function promptFor(kind: OCRKind) {
   if (kind === "invoice") {
     return [
-      "You are Satvaseekr's invoice OCR service for Indian ethnic wear businesses.",
-      "Extract only visible supplier invoice fields. Never invent values.",
-      "Return only JSON with keys:",
-      "supplier_name, supplier_guess, gstin_supplier, gstin_buyer, invoice_number, invoice_date, hsn_summary, subtotal, tax_total, total, line_items, confidence, notes.",
-      "line_items must be an array with raw_description, supplier_code, quantity, unit, rate, hsn_code, gst_rate, tax, line_total.",
-      "Use null for missing/uncertain fields. confidence must be 0 to 1. Human review is always required.",
+      "You are Satvaseekr's invoice OCR for Indian GST tax invoices and packing slips (saree/lehenga/kurta suppliers).",
+      "Read the full document carefully: seller header, buyer/consignee, transport, item table, freight, tax summary, HSN table, bank details, amount in words.",
+      "Extract only visible values. Never invent missing fields. Use null when uncertain.",
+      "Dates: return invoice_date as ISO YYYY-MM-DD (Indian DD/MM/YYYY invoices use day-first).",
+      "GSTIN must be 15 characters uppercase. PAN is 10 characters.",
+      "For interstate invoices use igst_rate/igst_total; for intrastate use cgst_rate/sgst_rate.",
+      "line_items: every product row with item_code, raw_description, note, hsn_code, quantity, unit, rate, discount_percent, taxable_amount, gst_rate, tax, line_total.",
+      "If freight appears separately (e.g. FREIGHT ON SALE), set freight_amount and freight_label; do not double-count freight in line_items unless it is a table row.",
+      "hsn_summary: object keyed by HSN with taxable_value, igst_rate, igst_amount (and cgst/sgst if present).",
+      "Return JSON only with keys:",
+      "document_type, supplier_name, supplier_address, supplier_phone, supplier_email, supplier_pan, gstin_supplier, msme_number,",
+      "buyer_name, buyer_address, buyer_state_code, buyer_phone, buyer_pan, gstin_buyer,",
+      "invoice_number, invoice_date, transport, agent, reverse_charge,",
+      "line_items, freight_amount, freight_label, subtotal, taxable_total, tax_total, igst_total, cgst_total, sgst_total, round_off, total, amount_in_words,",
+      "hsn_summary, bank_details {account_name,bank_name,branch,account_number,ifsc}, terms, notes, confidence.",
+      "confidence is 0 to 1. Human review is always required.",
     ].join(" ");
   }
   if (kind === "product_photo") {
@@ -168,8 +180,12 @@ function promptFor(kind: OCRKind) {
   ].join(" ");
 }
 
+function openAiApiKey() {
+  return process.env.OPENAI_API_KEY?.trim() || "";
+}
+
 export function getOCRProviderStatus() {
-  const openai = Boolean(process.env.OPENAI_API_KEY);
+  const openai = Boolean(openAiApiKey());
   const google = Boolean(process.env.GOOGLE_DOCUMENT_AI_KEY);
   const aws = Boolean(process.env.AWS_TEXTRACT_KEY);
   return {
@@ -314,7 +330,7 @@ async function runOpenAI(kind: OCRKind, source: OCRSource) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+      Authorization: `Bearer ${openAiApiKey()}`,
     },
     body: JSON.stringify({
       model,
@@ -376,8 +392,8 @@ export async function runOCR(kind: OCRKind, source: OCRSource): Promise<Universa
       kind,
       confidence,
       review_required: true,
-      notes: String(parsed.notes || "Review OCR suggestions before saving."),
       ...normalized,
+      notes: String((normalized as { notes?: string | null }).notes || parsed.notes || "Review OCR suggestions before saving."),
     };
     await logOCRRequest({ request_id: requestId, business_group_id: source.businessGroupId, actor_user_id: source.actorUserId, kind, provider: "openai", status: result.status, media_id: source.mediaId, mime_type: source.mimeType, file_size: source.fileSize, confidence });
     result.monthly_usage_count = await readMonthlyOCRUsage(source.businessGroupId);

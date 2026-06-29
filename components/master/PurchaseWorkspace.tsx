@@ -11,6 +11,7 @@ import { StatusBadge } from "@/components/os/StatusBadge";
 import { getProductDisplayCode } from "@/lib/business-product-codes";
 import { formatHumanLabel } from "@/lib/os-format";
 import { extractInvoiceFields, getOCRStatus, type InvoiceOCRResult, type OCRStatusResult } from "@/lib/os-ai";
+import { buildInvoiceOcrNotes, extractEntryYearFromInvoiceNumber, matchSupplierId } from "@/lib/invoice-ocr";
 import { useOSStore } from "@/lib/os-store";
 import { createProductId, productCodesFromId } from "@/lib/product-ids";
 import { filterTabs } from "@/lib/role-access";
@@ -177,26 +178,42 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
   const latestInvoiceAttachment = purchaseAttachments.filter((attachment) => attachment.purpose === "invoice").at(-1) || null;
 
   const applyInvoiceOCRSuggestions = (result: InvoiceOCRResult) => {
+    const matchedSupplierId = matchSupplierId(purchaseParties, result);
+    const entryYear = extractEntryYearFromInvoiceNumber(result.invoice_number) || undefined;
+    const ocrNotes = buildInvoiceOcrNotes(result);
+
     setPurchaseForm((current) => ({
       ...current,
+      supplierId: matchedSupplierId || current.supplierId,
+      entryYear: entryYear || current.entryYear,
+      partyBillNo: result.invoice_number || current.partyBillNo,
       invoiceNumber: result.invoice_number || current.invoiceNumber,
       invoiceDate: result.invoice_date || current.invoiceDate,
+      accountingDate: result.invoice_date || current.accountingDate,
       supplierGstin: result.gstin_supplier || current.supplierGstin,
       buyerGstin: result.gstin_buyer || current.buyerGstin,
-      notes: result.notes || current.notes,
+      agent: result.agent || result.transport || current.agent,
+      notes: ocrNotes || result.notes || current.notes,
     }));
+
     if (result.line_items?.length) {
       setEntryLines(result.line_items.map((item, index) => {
         const row = item as Record<string, unknown>;
+        const gstRate = row.gst_rate ?? row.gst_percent;
+        const discount = row.discount_percent ?? row.discount ?? row.disc_percent;
+        const isFreight = Boolean(row.is_freight) || /freight/i.test(String(row.raw_description || row.description || ""));
         return {
           ...draftLine(s.locations[0]?.id || "", index + 1),
           supplierCode: String(row.supplier_code || row.item_code || ""),
           description: String(row.raw_description || row.description || ""),
-          quantity: String(row.quantity || "1"),
-          unit: String(row.unit || "pcs"),
-          rate: String(row.rate || "0"),
+          note: String(row.note || ""),
+          category: isFreight ? "other" : "saree",
+          quantity: String(row.quantity ?? "1"),
+          unit: String(row.unit || "pcs").toLowerCase(),
+          rate: String(row.rate ?? row.taxable_amount ?? "0"),
+          discount: String(discount ?? "0"),
           hsnCode: String(row.hsn_code || ""),
-          gstRate: String(row.gst_rate || "12"),
+          gstRate: String(gstRate ?? "5"),
         };
       }));
     }
@@ -482,19 +499,30 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
                   <p>Supplier: <span className="text-ink">{invoiceOcrResult.supplier_name || invoiceOcrResult.supplier_guess || "Needs review"}</span></p>
                   <p>Invoice: <span className="text-ink">{invoiceOcrResult.invoice_number || "Needs review"}</span></p>
                   <p>Date: <span className="text-ink">{invoiceOcrResult.invoice_date || "Needs review"}</span></p>
-                  <p>GSTIN: <span className="text-ink">{invoiceOcrResult.gstin_supplier || "Needs review"}</span></p>
-                  <p>Total: <span className="text-ink">{invoiceOcrResult.total ?? "Needs review"}</span></p>
+                  <p>Supplier GSTIN: <span className="text-ink">{invoiceOcrResult.gstin_supplier || "Needs review"}</span></p>
+                  <p>Buyer: <span className="text-ink">{invoiceOcrResult.buyer_name || "Needs review"}</span></p>
+                  <p>Buyer GSTIN: <span className="text-ink">{invoiceOcrResult.gstin_buyer || "Needs review"}</span></p>
+                  <p>Transport: <span className="text-ink">{invoiceOcrResult.transport || invoiceOcrResult.agent || "—"}</span></p>
+                  <p>Subtotal: <span className="text-ink">{invoiceOcrResult.subtotal ?? "—"}</span> · Tax: <span className="text-ink">{invoiceOcrResult.tax_total ?? invoiceOcrResult.igst_total ?? "—"}</span></p>
+                  {invoiceOcrResult.freight_amount ? <p>Freight: <span className="text-ink">{invoiceOcrResult.freight_amount}</span></p> : null}
+                  <p>Net Total: <span className="text-ink">{invoiceOcrResult.total ?? "Needs review"}</span></p>
                   <p>Confidence: <span className="text-ink">{Math.round((invoiceOcrResult.confidence || 0) * 100)}%</span></p>
                 </div>
                 {invoiceOcrResult.error && <p className="mt-3 rounded-xl bg-urgent/10 px-3 py-2 text-sm font-bold text-urgent">{invoiceOcrResult.error}</p>}
               </div>
               <div className="rounded-2xl bg-sageSoft p-3">
-                <p className="text-sm font-semibold text-ink">Extracted Lines</p>
-                <div className="mt-3 space-y-2">
-                  {(invoiceOcrResult.line_items || []).slice(0, 4).map((line, index) => (
+                <p className="text-sm font-semibold text-ink">Extracted Lines ({invoiceOcrResult.line_items?.length || 0})</p>
+                <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
+                  {(invoiceOcrResult.line_items || []).map((line, index) => (
                     <div key={index} className="rounded-xl bg-white p-3 text-sm font-bold text-ink/65 ring-1 ring-border">
                       <p className="text-ink">{String(line.raw_description || line.description || "Line item needs review")}</p>
-                      <p className="mt-1">Qty {String(line.quantity || "?" )} · Rate {String(line.rate || "?")} · HSN {String(line.hsn_code || "needs review")}</p>
+                      <p className="mt-1">
+                        Qty {String(line.quantity || "?")} {String(line.unit || "")} · Rate {String(line.rate || "?")}
+                        {line.discount_percent ? ` · Disc ${String(line.discount_percent)}%` : ""}
+                        {" · "}HSN {String(line.hsn_code || "needs review")}
+                        {" · "}GST {String(line.gst_rate || "?")}%
+                      </p>
+                      {line.note ? <p className="mt-1 text-xs text-ink/45">Note: {String(line.note)}</p> : null}
                     </div>
                   ))}
                   {!invoiceOcrResult.line_items?.length && <p className="rounded-xl bg-white p-3 text-sm font-bold text-ink/55 ring-1 ring-border">No line items extracted. Enter lines manually.</p>}

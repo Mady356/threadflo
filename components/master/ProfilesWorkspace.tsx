@@ -2,15 +2,12 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, BriefcaseBusiness, Clock3, PackageCheck, Plus, ReceiptText, Save, Search, UsersRound } from "lucide-react";
-import { PerformancePersonCard } from "@/components/profiles/PerformancePersonCard";
-import { ProfileMiniCard } from "@/components/profiles/ProfileIdentityCard";
-import { ProfileShell } from "@/components/profiles/ProfileShell";
+import { AlertCircle, ArrowRight, MapPin, Plus, Save, Search, UserRound } from "lucide-react";
 import { FilterDropdown } from "@/components/os/FilterDropdown";
 import { QuickActionButton } from "@/components/os/QuickActionButton";
 import { SoftCard } from "@/components/os/SoftCard";
-import { StatusBadge } from "@/components/os/StatusBadge";
 import { formatHumanLabel } from "@/lib/os-format";
+import { getProfileOperationalContext } from "@/lib/person-passport";
 import { isMakerRole } from "@/lib/persona";
 import { useOSStore } from "@/lib/os-store";
 import type * as T from "@/lib/os-types";
@@ -26,6 +23,9 @@ type DisplayGroup =
   | "customers";
 
 type ProfilePassportFilter = DisplayGroup | "all";
+type StatusFilter = "all" | T.PersonStatus;
+type OpenWorkFilter = "all" | "open" | "none";
+type AttentionFilter = "all" | "needs_attention" | "clear";
 
 const groupLabels: Record<DisplayGroup, string> = {
   suppliers: "Suppliers",
@@ -38,19 +38,8 @@ const groupLabels: Record<DisplayGroup, string> = {
   customers: "Customers",
 };
 
-const groupOrder: DisplayGroup[] = [
-  "suppliers",
-  "manufacturers",
-  "karigars",
-  "tailors",
-  "dyers",
-  "finishers",
-  "staff",
-  "customers",
-];
-
 const passportFilterLabels: Record<ProfilePassportFilter, string> = {
-  all: "All Profiles",
+  all: "All roles",
   suppliers: "Suppliers",
   manufacturers: "Manufacturers",
   karigars: "Karigars",
@@ -65,6 +54,26 @@ const profileFilterOptions = (Object.keys(passportFilterLabels) as ProfilePasspo
   value,
   label: passportFilterLabels[value],
 }));
+
+const statusFilterOptions: { value: StatusFilter; label: string }[] = [
+  { value: "all", label: "All statuses" },
+  { value: "active", label: "Active" },
+  { value: "invited", label: "Invited" },
+  { value: "inactive", label: "Inactive" },
+  { value: "blocked", label: "Blocked" },
+];
+
+const openWorkOptions: { value: OpenWorkFilter; label: string }[] = [
+  { value: "all", label: "All work" },
+  { value: "open", label: "Has open work" },
+  { value: "none", label: "No open work" },
+];
+
+const attentionOptions: { value: AttentionFilter; label: string }[] = [
+  { value: "all", label: "All attention" },
+  { value: "needs_attention", label: "Needs owner attention" },
+  { value: "clear", label: "No owner attention" },
+];
 
 function personDisplayGroup(person: T.PersonProfile): DisplayGroup {
   const partyType = person.metadata?.party_type || person.metadata?.external_party_type;
@@ -89,133 +98,96 @@ function canSeeProfile(viewerRole: string, activePersonId: string | null, profil
   return profile.role_category === "viewer";
 }
 
-function activeJob(job: T.ProductionJob) {
-  return !["completed", "cancelled"].includes(job.status);
+function statusClass(status: string) {
+  if (status === "active") return "bg-sageSoft text-sageDark";
+  if (status === "blocked") return "bg-urgentSoft text-urgent";
+  if (status === "invited") return "bg-brassSoft text-brass";
+  return "bg-surface text-muted";
 }
 
-function roleTone(roleCategory: T.PersonRoleCategory) {
-  if (roleCategory === "production_partner") return "text-brass";
-  if (roleCategory === "supplier_manufacturer") return "text-muted";
-  if (roleCategory === "salesperson") return "text-sageDark";
-  if (roleCategory === "accounts") return "text-urgent";
-  return "text-ink/45";
+function contextData(s: ReturnType<typeof useOSStore>) {
+  return {
+    businessGroup: s.businessGroup,
+    companyEntities: s.companyEntities,
+    users: s.users,
+    parties: s.parties,
+    products: s.products,
+    productVersions: s.productVersions,
+    purchases: s.purchases,
+    purchaseLines: s.purchaseLines,
+    purchaseReturns: s.purchaseReturns,
+    jobs: s.jobs,
+    jobIssueSlips: s.jobIssueSlips,
+    jobIssueLineItems: s.jobIssueLineItems,
+    jobReceives: s.jobReceives,
+    jobReceiveLines: s.jobReceiveLines,
+    jobReceiveRecords: s.jobReceiveRecords,
+    movements: s.movements,
+    saleEntries: s.saleEntries,
+    saleLines: s.saleLines,
+    salesReturns: s.salesReturns,
+    interactions: s.interactions,
+    customerPassports: s.customerPassports,
+    customerCarts: s.customerCarts,
+    customerCartItems: s.customerCartItems,
+    discountRequests: s.discountRequests,
+    accounting: s.accounting,
+    boards: s.boards,
+    boardMessages: s.boardMessages,
+    qcRecords: s.qcRecords,
+    personProfiles: s.personProfiles,
+    personDocuments: s.personDocuments,
+    personCapabilities: s.personCapabilities,
+    personAssignments: s.personAssignments,
+    personPerformanceSnapshots: s.personPerformanceSnapshots,
+    activity: s.activity,
+  };
 }
 
 export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
   const s = useOSStore();
   const activePersonId = s.personForUser(s.activeUser.id)?.id || null;
-  const activePerson = activePersonId ? s.personProfiles.find((p) => p.id === activePersonId) : null;
   const [query, setQuery] = useState("");
-  const [passportFilter, setPassportFilter] = useState<ProfilePassportFilter>("all");
+  const [roleFilter, setRoleFilter] = useState<ProfilePassportFilter>(group || "all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [locationFilter, setLocationFilter] = useState("all");
+  const [openWorkFilter, setOpenWorkFilter] = useState<OpenWorkFilter>("all");
+  const [attentionFilter, setAttentionFilter] = useState<AttentionFilter>("all");
   const [showForm, setShowForm] = useState(false);
   const [formKind, setFormKind] = useState<"staff" | "contact">("contact");
   const [saveStatus, setSaveStatus] = useState("");
   const [staffForm, setStaffForm] = useState({ name: "", role: "warehouse", phone: "", email: "", entityId: s.activeEntityId });
   const [contactForm, setContactForm] = useState({ name: "", party_type: "karigar" as T.PartyType, phone: "", gstin: "", location: "", supplier_code: "", designer_code: "", default_payment_terms: "", capability: "", notes: "" });
 
-  const visibleProfiles = useMemo(() => {
+  const contexts = useMemo(() => {
+    const data = contextData(s);
+    return s.personProfiles
+      .filter((person) => canSeeProfile(s.activeUser.role, activePersonId, person))
+      .map((person) => getProfileOperationalContext({ data, personProfileId: person.id, viewerRole: s.activeUser.role, viewerPersonId: activePersonId }))
+      .filter((context): context is NonNullable<typeof context> => Boolean(context));
+  }, [s, activePersonId]);
+
+  const locationOptions = useMemo(() => {
+    const values = Array.from(new Set(contexts.map((context) => context.locationLabel).filter(Boolean))).sort();
+    return [{ value: "all", label: "All locations" }, ...values.map((value) => ({ value, label: value }))];
+  }, [contexts]);
+
+  const filteredContexts = useMemo(() => {
     const clean = query.trim().toLowerCase();
-    return s.personProfiles.filter((person) => {
-      if (!canSeeProfile(s.activeUser.role, activePersonId, person)) return false;
-      if (group && personDisplayGroup(person) !== group) return false;
-      if (!clean) return true;
-      const capabilities = s.personCapabilities.filter((cap) => cap.person_profile_id === person.id);
-      return [
-        person.name,
-        person.phone,
-        person.role_label,
-        person.notes,
-        person.access_level,
-        ...capabilities.flatMap((cap) => [cap.capability_type, cap.capability_name, cap.notes]),
-      ]
-        .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(clean));
-    });
-  }, [s.personProfiles, s.personCapabilities, s.activeUser.role, activePersonId, query, group]);
-
-  const profileState = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10);
-    return visibleProfiles.map((person) => {
-      const displayGroup = personDisplayGroup(person);
-      const linkedParty = person.linked_external_party_id
-        ? s.parties.find((party) => party.id === person.linked_external_party_id) || null
-        : null;
-      const linkedUser = person.linked_user_id
-        ? s.users.find((user) => user.id === person.linked_user_id) || null
-        : null;
-      const entity = person.entity_id
-        ? s.companyEntities.find((item) => item.id === person.entity_id) || null
-        : null;
-      const assignedJobs = linkedParty
-        ? s.jobs.filter((job) => job.assigned_party_id === linkedParty.id)
-        : linkedUser
-          ? s.jobs.filter((job) => job.created_by === linkedUser.id)
-          : [];
-      const currentJobs = assignedJobs.filter(activeJob);
-      const overdueJobs = currentJobs.filter((job) => Boolean(job.due_date && job.due_date < today));
-      const completedJobs = assignedJobs.filter((job) => job.status === "completed");
-      const purchaseEntries = linkedParty
-        ? s.purchases.filter((purchase) => purchase.supplier_id === linkedParty.id)
-        : linkedUser
-          ? s.purchases.filter((purchase) => purchase.created_by === linkedUser.id)
-          : [];
-      const purchaseReturns = linkedParty
-        ? s.purchaseReturns.filter((ret) => ret.supplier_id === linkedParty.id)
-        : [];
-      const saleEntries = linkedParty
-        ? s.saleEntries.filter((sale) => sale.customer_id === linkedParty.id)
-        : linkedUser
-          ? s.saleEntries.filter((sale) => sale.salesperson_id === linkedUser.id)
-          : [];
-      const customerInteractions = linkedParty
-        ? s.interactions.filter((interaction) => interaction.customer_id === linkedParty.id)
-        : linkedUser
-          ? s.interactions.filter((interaction) => interaction.salesperson_id === linkedUser.id)
-          : [];
-      const productIdsFromJobs = new Set(assignedJobs.map((job) => job.product_id));
-      const linkedProducts = linkedParty
-        ? s.products.filter((product) => product.supplier_id === linkedParty.id || productIdsFromJobs.has(product.id))
-        : s.products.filter((product) => productIdsFromJobs.has(product.id));
-      const relatedQcIssues = s.qcRecords.filter((qc) => productIdsFromJobs.has(qc.product_id) && qc.resolution_status !== "resolved");
-      const capabilities = s.personCapabilities.filter((cap) => cap.person_profile_id === person.id);
-      const documents = s.personDocuments.filter((doc) => doc.person_profile_id === person.id);
-      const activityCount = s.activity.filter((activity) => activity.actor_user_id === person.linked_user_id || activity.entity_id === person.linked_external_party_id).length;
-      const hasReview = overdueJobs.length > 0 || relatedQcIssues.length > 0 || documents.some((doc) => !doc.verified);
-      return {
-        person,
-        displayGroup,
-        linkedParty,
-        linkedUser,
-        entity,
-        currentJobs,
-        overdueJobs,
-        completedJobs,
-        purchaseEntries,
-        purchaseReturns,
-        saleEntries,
-        customerInteractions,
-        linkedProducts,
-        relatedQcIssues,
-        capabilities,
-        documents,
-        activityCount,
-        hasReview,
-      };
-    });
-  }, [s, visibleProfiles]);
-
-  const passportProfiles = useMemo(() => {
-    return profileState
-      .filter((item) => {
-        if (passportFilter === "all") return true;
-        return item.displayGroup === passportFilter;
-      })
+    return contexts
+      .filter((context) => !group || personDisplayGroup(context.person) === group)
+      .filter((context) => roleFilter === "all" || personDisplayGroup(context.person) === roleFilter)
+      .filter((context) => statusFilter === "all" || context.person.status === statusFilter)
+      .filter((context) => locationFilter === "all" || context.locationLabel === locationFilter)
+      .filter((context) => openWorkFilter === "all" || (openWorkFilter === "open" ? context.currentWork.length > 0 : context.currentWork.length === 0))
+      .filter((context) => attentionFilter === "all" || (attentionFilter === "needs_attention" ? context.ownerAttention.length > 0 : context.ownerAttention.length === 0))
+      .filter((context) => !clean || context.searchText.includes(clean))
       .sort((a, b) => {
-        if (a.hasReview !== b.hasReview) return a.hasReview ? -1 : 1;
-        if (a.currentJobs.length !== b.currentJobs.length) return b.currentJobs.length - a.currentJobs.length;
+        if (a.ownerAttention.length !== b.ownerAttention.length) return b.ownerAttention.length - a.ownerAttention.length;
+        if (a.currentWork.length !== b.currentWork.length) return b.currentWork.length - a.currentWork.length;
         return a.person.name.localeCompare(b.person.name);
       });
-  }, [passportFilter, profileState]);
+  }, [attentionFilter, contexts, group, locationFilter, openWorkFilter, query, roleFilter, statusFilter]);
 
   const saveProfile = () => {
     if (formKind === "staff") {
@@ -236,14 +208,14 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
   };
 
   const addProfileForm = showForm && (
-    <section className="rounded-2xl bg-card p-3 shadow-canopy ring-1 ring-border/70">
+    <section className="rounded-2xl bg-card p-4 shadow-[0_1px_3px_rgba(33,30,25,0.05)] ring-1 ring-border/70">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
           {(["contact", "staff"] as const).map((kind) => (
             <button
               key={kind}
               onClick={() => setFormKind(kind)}
-              className={(formKind === kind ? "bg-sage text-white" : "bg-sageSoft text-ink ring-1 ring-border") + " rounded-full px-4 py-2 text-sm font-semibold"}
+              className={(formKind === kind ? "bg-sage text-white" : "bg-white text-ink ring-1 ring-border") + " rounded-xl px-4 py-2 text-sm font-semibold"}
             >
               {kind === "staff" ? "Staff login" : "External contact"}
             </button>
@@ -289,241 +261,121 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
     </section>
   );
 
-  if (!group) {
-    return (
-      <div className="space-y-5">
-        <SoftCard>
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <label className="flex min-h-11 flex-1 items-center gap-3 rounded-xl bg-sageSoft px-3.5 ring-1 ring-border/70">
-              <Search size={18} className="text-ink/40" />
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search people, roles, phone, capability..."
-                className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-ink/35"
-              />
-            </label>
-            <button
-              onClick={() => setShowForm((v) => !v)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sage px-4 text-sm font-medium text-white"
-            >
-              <Plus size={18} />
-              Add profile
-            </button>
-          </div>
-
-          <div className="mt-4 max-w-sm">
-            <FilterDropdown
-              label="View"
-              value={passportFilter}
-              options={profileFilterOptions}
-              onChange={setPassportFilter}
-            />
-          </div>
-        </SoftCard>
-
-        {addProfileForm}
-
-        {passportProfiles.length === 0 ? (
-          <SoftCard>
-            <div className="flex min-h-40 flex-col items-center justify-center text-center">
-              <UsersRound className="text-ink/25" size={34} />
-              <p className="mt-3 text-lg font-semibold text-ink">No matching profiles</p>
-              <button onClick={() => setShowForm(true)} className="mt-4 inline-flex min-h-10 items-center rounded-full bg-sage px-4 text-sm font-medium text-white">
-                Add first profile
-              </button>
-            </div>
-          </SoftCard>
-        ) : (
-          <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {passportProfiles.map((item) => {
-              const roleLabel = item.displayGroup === "staff" ? formatHumanLabel(item.person.role_label) : groupLabels[item.displayGroup].slice(0, -1);
-              const primaryLocation = item.entity?.name || item.linkedParty?.location || s.businessGroup.name;
-              const contact = item.person.phone || item.linkedParty?.phone || item.linkedUser?.phone || "Phone pending";
-              const capabilityText = item.capabilities.slice(0, 2).map((cap) => cap.capability_name).join(" · ");
-              const metrics =
-                item.displayGroup === "suppliers" || item.displayGroup === "manufacturers"
-                  ? [
-                      ["Purchases", item.purchaseEntries.length],
-                      ["Products", item.linkedProducts.length],
-                      ["Returns", item.purchaseReturns.length],
-                    ]
-                  : ["karigars", "tailors", "dyers", "finishers"].includes(item.displayGroup)
-                    ? [
-                        ["Active", item.currentJobs.length],
-                        ["Overdue", item.overdueJobs.length],
-                        ["Done", item.completedJobs.length],
-                      ]
-                    : item.displayGroup === "customers"
-                      ? [
-                          ["Sales", item.saleEntries.length],
-                          ["Feedback", item.customerInteractions.length],
-                          ["Activity", item.activityCount],
-                        ]
-                      : [
-                          ["Work", item.currentJobs.length],
-                          ["Activity", item.activityCount],
-                          ["Docs", item.documents.length],
-                        ];
-              return (
-                <Link
-                  key={item.person.id}
-                  href={`/profiles/${item.person.id}`}
-                  className="group overflow-hidden rounded-2xl bg-card shadow-canopy ring-1 ring-border/70 transition hover:bg-surface/15"
-                >
-                  <div className="flex items-start gap-3 p-3">
-                    {item.person.photo_url ? (
-                      <img src={item.person.photo_url} alt="" className="h-14 w-14 rounded-2xl object-cover ring-1 ring-border" />
-                    ) : (
-                      <div className="grid h-14 w-14 place-items-center rounded-2xl bg-sageSoft text-xl font-semibold text-sageDark ring-1 ring-border">
-                        {item.person.name.slice(0, 1)}
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h2 className="truncate text-lg font-semibold text-ink">{item.person.name}</h2>
-                          <p className={`mt-1 text-sm font-semibold ${roleTone(item.person.role_category)}`}>{roleLabel}</p>
-                        </div>
-                        <ArrowRight className="mt-1 shrink-0 text-ink/25 transition group-hover:translate-x-1 group-hover:text-ink" size={20} />
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <StatusBadge value={item.hasReview ? "needs_review" : item.person.status} />
-                        {item.currentJobs.length > 0 && <StatusBadge value="in_work" />}
-                      </div>
-                    </div>
-                  </div>
-
-                    <div className="space-y-3 px-3 pb-3">
-                    <div className="grid grid-cols-1 gap-2 text-sm font-medium text-ink/60">
-                      <span className="rounded-xl bg-sageSoft px-3 py-1.5 ring-1 ring-border/70">{contact}</span>
-                      <span className="rounded-xl bg-sageSoft px-3 py-1.5 ring-1 ring-border/70">{primaryLocation}</span>
-                      {capabilityText && <span className="rounded-xl bg-sageSoft px-3 py-1.5 ring-1 ring-border/70">{capabilityText}</span>}
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2">
-                      {metrics.map(([label, value], index) => {
-                        const Icon = index === 0 ? BriefcaseBusiness : index === 1 ? PackageCheck : ReceiptText;
-                        return (
-                          <div key={label} className="rounded-xl bg-surface/55 p-2.5 text-center ring-1 ring-border/70">
-                            <Icon className={index === 0 ? "mx-auto text-muted" : index === 1 ? "mx-auto text-sageDark" : "mx-auto text-brass"} size={18} />
-                            <p className="mt-1 text-base font-semibold text-ink">{value}</p>
-                            <p className="text-[11px] font-medium uppercase text-ink/40">{label}</p>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {(item.overdueJobs.length > 0 || item.relatedQcIssues.length > 0) && (
-                      <div className="flex items-center gap-2 rounded-xl bg-urgent px-3 py-2 text-xs font-semibold text-white">
-                        <Clock3 size={15} />
-                        {item.overdueJobs.length + item.relatedQcIssues.length} needs attention
-                      </div>
-                    )}
-                  </div>
-                </Link>
-              );
-            })}
-          </section>
-        )}
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-end gap-4">
-        <QuickActionButton icon={Plus} onClick={() => setShowForm((v) => !v)}>
-          Add person
-        </QuickActionButton>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-ink">Profiles</h1>
+          <p className="mt-1 text-sm text-muted">People and businesses connected to Satvaseekr</p>
+        </div>
+        <button
+          onClick={() => setShowForm((value) => !value)}
+          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-sage px-4 text-sm font-semibold text-white transition hover:bg-sageDark"
+        >
+          <Plus size={17} /> Add profile
+        </button>
       </div>
 
-      <ProfileShell>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <label className="flex min-h-11 flex-1 max-w-md items-center gap-3 rounded-xl bg-sageSoft px-4 ring-1 ring-border">
-            <Search size={17} className="text-ink/35" />
+      <SoftCard>
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <label className="flex min-h-11 flex-1 items-center gap-3 rounded-xl bg-sageSoft px-3.5 ring-1 ring-border/70">
+            <Search size={18} className="text-muted" />
             <input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search name, role, phone..."
-              className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink/30"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search people, roles, phone, location, capability, product code, job issue, invoice..."
+              className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-muted/65"
             />
           </label>
-          {activePerson && (
-            <p className="text-xs font-medium text-ink/45">
-              {activePerson.name} · {formatHumanLabel(s.activeUser.role)}
-            </p>
-          )}
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5 lg:min-w-[720px]">
+            <FilterDropdown label="Role" value={roleFilter} options={profileFilterOptions} onChange={setRoleFilter} />
+            <FilterDropdown label="Status" value={statusFilter} options={statusFilterOptions} onChange={setStatusFilter} />
+            <FilterDropdown label="Location" value={locationFilter} options={locationOptions} onChange={setLocationFilter} />
+            <FilterDropdown label="Work" value={openWorkFilter} options={openWorkOptions} onChange={setOpenWorkFilter} />
+            <FilterDropdown label="Attention" value={attentionFilter} options={attentionOptions} onChange={setAttentionFilter} />
+          </div>
         </div>
-      </ProfileShell>
+      </SoftCard>
 
       {addProfileForm}
 
-      <div className="space-y-6">
-        {(group ? [group] : groupOrder).map((displayGroup) => {
-          const people = visibleProfiles.filter((profile) => personDisplayGroup(profile) === displayGroup);
-          if (!people.length) return <section key={displayGroup} className="rounded-2xl bg-card p-5 shadow-canopy ring-1 ring-border"><p className="font-semibold text-ink">No {groupLabels[displayGroup].toLowerCase()} yet.</p></section>;
-          const showPerformance = ["owner", "admin"].includes(s.activeUser.role);
-          return (
-            <section key={displayGroup}>
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-ink/40">{groupLabels[displayGroup]}</h2>
-                {showPerformance && (
-                  <button
-                    onClick={() => {
-                      setShowForm(true);
-                      setFormKind(displayGroup === "staff" ? "staff" : "contact");
-                      const partyType =
-                        displayGroup === "suppliers" ? "supplier"
-                        : displayGroup === "manufacturers" ? "manufacturer"
-                        : displayGroup === "karigars" ? "karigar"
-                        : displayGroup === "tailors" ? "tailor"
-                        : displayGroup === "dyers" ? "dyer"
-                        : displayGroup === "finishers" ? "finisher"
-                        : displayGroup === "customers" ? "customer"
-                        : "karigar";
-                      if (displayGroup !== "staff") setContactForm((current) => ({ ...current, party_type: partyType }));
-                    }}
-                    className="text-xs font-semibold text-sageDark hover:underline"
-                  >
-                    Add
-                  </button>
+      {filteredContexts.length === 0 ? (
+        <SoftCard>
+          <div className="flex min-h-40 flex-col items-center justify-center text-center">
+            <UserRound className="text-muted/45" size={34} />
+            <p className="mt-3 text-lg font-semibold text-ink">No matching profiles</p>
+            <p className="mt-1 text-sm text-muted">Try a different search or add the person/business first.</p>
+          </div>
+        </SoftCard>
+      ) : (
+        <section className="grid gap-3 lg:grid-cols-2">
+          {filteredContexts.map((context) => {
+            const displayGroup = personDisplayGroup(context.person);
+            const roleLabel = displayGroup === "staff" ? context.roleLabel : groupLabels[displayGroup].slice(0, -1);
+            const firstProduct = context.assignedProducts[0];
+            const firstWork = context.currentWork[0];
+            return (
+              <article key={context.person.id} className="rounded-2xl bg-card p-4 shadow-[0_1px_3px_rgba(33,30,25,0.05)] ring-1 ring-border/70">
+                <div className="flex gap-3">
+                  {context.person.photo_url ? (
+                    <img src={context.person.photo_url} alt="" className="h-12 w-12 rounded-xl object-cover ring-1 ring-border" />
+                  ) : (
+                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sageSoft text-base font-semibold text-sageDark ring-1 ring-border">
+                      {context.person.name.slice(0, 1)}
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h2 className="truncate text-base font-semibold text-ink">{context.person.name}</h2>
+                        <p className="mt-0.5 text-sm text-muted">{roleLabel} · {context.profileCode}</p>
+                      </div>
+                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(context.person.status)}`}>
+                        {formatHumanLabel(context.person.status)}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                      <span>{context.contactLabel}</span>
+                      <span className="inline-flex items-center gap-1"><MapPin size={13} /> {context.locationLabel}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-xl bg-surface/55 px-3 py-2.5 ring-1 ring-border/60">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">Current responsibility</p>
+                  <p className="mt-1 text-sm font-medium text-ink">{context.primaryResponsibility}</p>
+                  {firstWork?.recordLabel && <p className="mt-1 text-xs text-muted">{firstWork.recordLabel}</p>}
+                </div>
+
+                {context.ownerAttention[0] && (
+                  <div className="mt-3 flex gap-2 rounded-xl bg-brassSoft px-3 py-2 text-sm text-brass ring-1 ring-brass/20">
+                    <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                    <div>
+                      <p className="font-semibold">{context.ownerAttention[0].label}</p>
+                      <p className="text-xs text-brass/80">{context.ownerAttention[0].detail}</p>
+                    </div>
+                  </div>
                 )}
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {people.map((person) => {
-                  const snapshot = s.personPerformanceSnapshots.find((item) => item.person_profile_id === person.id);
-                  if (showPerformance) {
-                    return (
-                      <PerformancePersonCard
-                        key={person.id}
-                        person={person}
-                        snapshot={snapshot}
-                        href={`/profiles/${person.id}`}
-                      />
-                    );
-                  }
-                  const entity = person.entity_id
-                    ? s.companyEntities.find((item) => item.id === person.entity_id)?.name
-                    : person.linked_external_party_id
-                      ? s.parties.find((item) => item.id === person.linked_external_party_id)?.location
-                      : null;
-                  return (
-                    <ProfileMiniCard
-                      key={person.id}
-                      name={person.name}
-                      subtitle={[formatHumanLabel(person.role_label), entity].filter(Boolean).join(" · ")}
-                      photoUrl={person.photo_url}
-                      href={`/profiles/${person.id}`}
-                      metric={formatHumanLabel(person.status)}
-                    />
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
-      </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
+                  <div className="min-w-0 text-xs text-muted">
+                    {firstProduct ? (
+                      <Link href={firstProduct.href} className="hover:text-sageDark hover:underline">
+                        {firstProduct.code} · {firstProduct.name}
+                      </Link>
+                    ) : (
+                      <span>No linked Product Passport yet.</span>
+                    )}
+                  </div>
+                  <Link href={`/profiles/${context.person.id}`} className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-sage px-3 text-sm font-semibold text-white transition hover:bg-sageDark">
+                    Open Person Passport <ArrowRight size={15} />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
     </div>
   );
 }
