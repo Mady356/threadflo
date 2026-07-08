@@ -66,6 +66,30 @@ export type LegacyERPRecord = { id: string; legacy_system_name: string; company_
 export type RawDataEvent = { id: string; entity_type: string; entity_id?: string | null; event_type: string; actor_user_id?: string | null; source: string; raw_payload: Record<string, unknown>; normalized_payload?: Record<string, unknown> | null; notes?: string | null; created_at: string; active_phase?: string | null };
 export type ActivityLog = { id: string; entity_type: string; entity_id?: string | null; action: string; actor_user_id?: string | null; summary: string; created_at: string; active_phase?: string | null };
 export type PrintQueueItem = { id: string; document_type: "sale_invoice" | "sales_return" | "alteration_request" | "job_issue_slip" | "job_receive_record" | "godown_transfer" | "purchase_return" | "debit_note" | "credit_note" | "barcode_label"; document_id: string; printable_url: string; status: "queued" | "printed" | "cancelled"; requested_by: string; requested_at: string; copies: number; notes?: string | null };
+export type GeneratedReport = {
+  id: string;
+  business_id: string;
+  report_type: string;
+  report_label: string;
+  source_form_key: string;
+  source_record_type: string;
+  source_record_id: string;
+  product_passport_id?: string | null;
+  item_master_id?: string | null;
+  supplier_id?: string | null;
+  customer_id?: string | null;
+  module: "purchase" | "production" | "sales";
+  file_path?: string | null;
+  file_format: "pdf" | "xlsx" | "csv" | "metadata";
+  version: number;
+  generation_status: "pending" | "generated" | "failed" | "superseded";
+  generation_error?: string | null;
+  visibility: "internal" | "owner_accounts" | "private";
+  created_by_user_id: string;
+  created_at: string;
+  checksum?: string | null;
+  summary?: Record<string, unknown> | null;
+};
 export type FinishedGoodsTag = { id: string; source_product_id: string; finished_product_id: string; stock_unit_id: string; location_id: string; fabric_cost: number; karigar_cost: number; dyeing_cost: number; finishing_cost: number; overhead_cost: number; total_cost: number; markup_amount: number; final_rate: number; photo_media_id?: string | null; accounting_id?: string | null; print_queue_id?: string | null; approved_by: string; created_at: string; notes?: string | null };
 
 export type JobIssueLine = { id: string; product_id: string; item_code: string; description: string; quantity: number; unit: string; rate: number; from_location_id?: string | null; movement_id?: string | null; source_version_id?: string | null; expected_next_stage?: ProductVersionStage | null };

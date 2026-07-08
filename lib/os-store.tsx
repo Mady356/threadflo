@@ -22,6 +22,8 @@ import { FUNCTION_KEYS, functionGrantsFromPermissions, getFunctionsForUser, type
 import { appRoleForPerson, findEligiblePeopleForWorkItem, getDashboardTypeForPerson, getFunctionAccessForPerson, normalizePersonProfileType } from "@/lib/person-layout";
 import { getOperationalForm, type OperationalFormKey } from "@/lib/operational-form-registry";
 import { mapFormSubmissionToAnalytics, submitOperationalForm as runOperationalFormPipeline } from "@/lib/operational-form-pipeline";
+import { getReportDefinitionsForForm } from "@/lib/report-registry";
+import { isWorkerOperationalFormKey } from "@/lib/operational-workflows";
 import { createOperationalEvent, operationalEventToLogInput } from "@/lib/operational-events";
 import type { OperationalEvent } from "@/lib/operational-events-types";
 import { recordFieldProvenance, type RecordFieldProvenanceInput } from "@/lib/field-provenance";
@@ -273,6 +275,11 @@ type GodownTransferEntryInput = {
   to_location_id: string;
   quantity: number;
   reason: string;
+};
+type TaxReturnPreparationInput = {
+  period_start: string;
+  period_end: string;
+  return_status?: string | null;
 };
 type FinishedGoodsTaggingInput = {
   source_product_id: string;
@@ -580,6 +587,7 @@ function useBuildStore() {
   const [jobReceiveRecords, setJobReceiveRecords] = useState<T.JobReceiveRecord[]>(initialData?.jobReceiveRecords ?? []);
   const [finishedGoodsTags, setFinishedGoodsTags] = useState<T.FinishedGoodsTag[]>(initialData?.finishedGoodsTags ?? []);
   const [printQueue, setPrintQueue] = useState<T.PrintQueueItem[]>(initialData?.printQueue ?? []);
+  const [generatedReports, setGeneratedReports] = useState<T.GeneratedReport[]>(initialData?.generatedReports ?? []);
   const [alterationRequests, setAlterationRequests] = useState<T.AlterationRequest[]>(initialData?.alterationRequests ?? []);
   const [workItems, setWorkItems] = useState<WorkItem[]>(initialData?.workItems ?? []);
   const [operationalEvents, setOperationalEvents] = useState<OperationalEvent[]>(initialData?.operationalEvents ?? []);
@@ -688,6 +696,7 @@ function useBuildStore() {
       jobReceiveRecords,
       finishedGoodsTags,
       printQueue,
+      generatedReports,
       alterationRequests,
       workItems,
       purchaseReturns,
@@ -750,6 +759,7 @@ function useBuildStore() {
     jobReceiveRecords,
     finishedGoodsTags,
     printQueue,
+    generatedReports,
     alterationRequests,
     workItems,
     purchaseReturns,
@@ -2219,6 +2229,56 @@ function useBuildStore() {
     return item;
   };
 
+  const registerGeneratedReports = ({
+    formKey,
+    sourceRecordType,
+    sourceRecordId,
+    linkedIds,
+    summary,
+  }: {
+    formKey: OperationalFormKey;
+    sourceRecordType: string;
+    sourceRecordId: string;
+    linkedIds?: Parameters<typeof emitOperationalEvent>[0]["linkedRecords"];
+    summary?: Record<string, unknown> | null;
+  }) => {
+    if (!isWorkerOperationalFormKey(formKey)) return [] as T.GeneratedReport[];
+    const createdAt = new Date().toISOString();
+    const definitions = getReportDefinitionsForForm(formKey);
+    if (!definitions.length) return [] as T.GeneratedReport[];
+    const existingForSource = generatedReports.filter((report) => report.source_record_id === sourceRecordId && report.source_form_key === formKey);
+    const reports = definitions.map((definition) => {
+      const previousVersions = existingForSource.filter((report) => report.report_type === definition.reportType);
+      const row: T.GeneratedReport = {
+        id: id("rep"),
+        business_id: businessGroup.id,
+        report_type: definition.reportType,
+        report_label: definition.label,
+        source_form_key: formKey,
+        source_record_type: sourceRecordType || definition.sourceRecordType,
+        source_record_id: sourceRecordId,
+        product_passport_id: linkedIds?.linked_product_passport_id || null,
+        item_master_id: linkedIds?.linked_item_master_id || null,
+        supplier_id: linkedIds?.linked_supplier_id || null,
+        customer_id: linkedIds?.linked_customer_passport_id || null,
+        module: definition.module,
+        file_path: null,
+        file_format: "metadata",
+        version: previousVersions.length + 1,
+        generation_status: "generated",
+        generation_error: null,
+        visibility: definition.module === "sales" ? "internal" : "owner_accounts",
+        created_by_user_id: activeUser.id,
+        created_at: createdAt,
+        checksum: null,
+        summary: summary || null,
+      };
+      return row;
+    });
+    setGeneratedReports((current) => [...reports, ...current]);
+    return reports;
+  };
+
   const createMappedPurchaseInvoice = (input: CreateMappedInvoiceInput) => {
     const created_at = new Date().toISOString();
     const cleanLines = input.lines.filter((line) => line.description.trim() || line.allocations?.length);
@@ -3382,6 +3442,55 @@ function useBuildStore() {
     return { movementId: movement.id, productId: product.id, printQueueId: printItem.id, notificationBoardId: board?.id || null };
   };
 
+  const prepareTaxReturn = (input: TaxReturnPreparationInput) => {
+    const periodStart = input.period_start;
+    const periodEnd = input.period_end;
+    if (!periodStart || !periodEnd) throw new Error("Tax Return requires a reporting period.");
+    const created_at = new Date().toISOString();
+    const purchaseRows = purchases.filter((purchase) => {
+      const date = purchase.invoice_date || purchase.created_at.slice(0, 10);
+      return date >= periodStart && date <= periodEnd;
+    });
+    const salesRows = saleEntries.filter((sale) => sale.sale_date >= periodStart && sale.sale_date <= periodEnd);
+    const purchaseReturnRows = purchaseReturns.filter((row) => row.created_at.slice(0, 10) >= periodStart && row.created_at.slice(0, 10) <= periodEnd);
+    const salesReturnRows = salesReturns.filter((row) => row.created_at.slice(0, 10) >= periodStart && row.created_at.slice(0, 10) <= periodEnd);
+    const purchaseTaxable = purchaseRows.reduce((sum, row) => sum + Number(row.subtotal || 0), 0);
+    const purchaseTax = purchaseRows.reduce((sum, row) => sum + Number(row.tax_total || 0), 0);
+    const salesTaxable = salesRows.reduce((sum, row) => sum + Number(row.subtotal || 0), 0);
+    const salesTax = salesRows.reduce((sum, row) => sum + Number(row.tax_total || 0), 0);
+    const returnTaxAdjustment = [...purchaseReturnRows, ...salesReturnRows].reduce((sum, row) => sum + Number("total_amount" in row ? row.total_amount || 0 : row.refund_amount || 0), 0);
+    const reportId = id("taxprep");
+    const summary = {
+      reportId,
+      periodStart,
+      periodEnd,
+      status: input.return_status || "draft",
+      purchaseCount: purchaseRows.length,
+      salesCount: salesRows.length,
+      purchaseReturnCount: purchaseReturnRows.length,
+      salesReturnCount: salesReturnRows.length,
+      purchaseTaxable,
+      purchaseTax,
+      salesTaxable,
+      salesTax,
+      estimatedNetTax: Math.max(0, salesTax - purchaseTax),
+      returnTaxAdjustment,
+      statutoryFilingStatus: "not_filed",
+      created_at,
+    };
+    logEvent({
+      entity_type: "tax_return_preparation",
+      entity_id: reportId,
+      event_type: "tax_return_prepared",
+      actor_user_id: activeUser.id,
+      source: "tax_return",
+      raw_payload: summary,
+      normalized_payload: { period_start: periodStart, period_end: periodEnd, purchase_tax: purchaseTax, sales_tax: salesTax, statutory_filing_status: "not_filed" },
+      notes: "Internal tax-return preparation created from structured purchase and sales records. No statutory filing was performed.",
+    });
+    return summary;
+  };
+
   const createFinishedGoodsTagging = (input: FinishedGoodsTaggingInput) => {
     const created_at = new Date().toISOString();
     const source = products.find((item) => item.id === input.source_product_id) || products[0];
@@ -4492,6 +4601,16 @@ function useBuildStore() {
         if (!created) throw new Error("Job receive could not be created.");
         primaryRecord = created;
         linkedIds = { linked_product_passport_id: created.outputProductId, linked_product_version_id: created.outputVersionId, linked_job_issue_id: String(rawPayload.issue_slip_id || "") };
+      } else if (handler === "createFinishedGoodsTagging") {
+        const created = createFinishedGoodsTagging(rawPayload as unknown as FinishedGoodsTaggingInput);
+        if (!created) throw new Error("Finished good could not be created.");
+        primaryRecord = created;
+        linkedIds = { linked_product_passport_id: created.productId, linked_inventory_movement_id: created.stockUnitId };
+      } else if (handler === "createPurchaseReturnEntry") {
+        const created = createPurchaseReturnEntry(rawPayload as unknown as PurchaseReturnEntryInput);
+        if (!created) throw new Error("Purchase return could not be created.");
+        primaryRecord = created;
+        linkedIds = { linked_invoice_id: String(rawPayload.purchase_entry_id || ""), linked_product_passport_id: created.productId || null };
       } else if (handler === "logQC") {
         const jobId = String(rawPayload.job_id || "");
         const productId = String(rawPayload.product_id || jobs.find((job) => job.id === jobId)?.product_id || "");
@@ -4513,6 +4632,20 @@ function useBuildStore() {
         primaryRecord = created;
         const firstLine = (rawPayload.lines as CreateSaleEntryInput["lines"])[0];
         linkedIds = { linked_product_passport_id: firstLine?.product_id || null, linked_sale_id: created.saleId, linked_customer_passport_id: customerPassports.find((passport) => passport.customer_id === created.customerId)?.id || null };
+      } else if (handler === "createSalesReturnEntry") {
+        const created = createSalesReturnEntry(rawPayload as unknown as SalesReturnEntryInput);
+        if (!created) throw new Error("Sales return could not be created.");
+        primaryRecord = created;
+        linkedIds = { linked_product_passport_id: created.productId, linked_sale_id: String(rawPayload.sale_id || "") };
+      } else if (handler === "prepareTaxReturn") {
+        const created = prepareTaxReturn(rawPayload as unknown as TaxReturnPreparationInput);
+        primaryRecord = created;
+        linkedIds = {};
+      } else if (handler === "createAlterationEntry") {
+        const created = createAlterationEntry(rawPayload as unknown as AlterationEntryInput);
+        if (!created) throw new Error("Alteration could not be created.");
+        primaryRecord = created;
+        linkedIds = { linked_product_passport_id: String(rawPayload.product_id || ""), linked_sale_id: String(rawPayload.sale_id || "") || null };
       } else if (handler === "updateItemMaster") {
         const itemMasterId = String(rawPayload.item_master_id || "");
         const created = updateItemMaster(itemMasterId, rawPayload.patch as Parameters<typeof updateItemMaster>[1]);
@@ -4541,6 +4674,38 @@ function useBuildStore() {
       metadata: analytics.eventMetadata,
       source: "operational_form_pipeline",
     });
+    const primary = result.primaryRecord as Record<string, unknown>;
+    const sourceRecordId = String(
+      primary.id ||
+      primary.purchaseId ||
+      primary.slipId ||
+      primary.receiveId ||
+      primary.movementId ||
+      primary.saleId ||
+      primary.returnId ||
+      primary.reportId ||
+      formEvent.id,
+    );
+    const generatedForSubmission = registerGeneratedReports({
+      formKey,
+      sourceRecordType: definition.primary_record_type,
+      sourceRecordId,
+      linkedIds: analytics.linkedRecords,
+      summary: {
+        operational_event_id: formEvent.id,
+        analytics_targets: analytics.analyticsTargets,
+        source_form_key: formKey,
+      },
+    });
+    if (generatedForSubmission.length) {
+      emitOperationalEvent({
+        eventType: "generated_reports_created",
+        title: `${generatedForSubmission.length} report record${generatedForSubmission.length === 1 ? "" : "s"} registered`,
+        linkedRecords: analytics.linkedRecords,
+        afterState: { report_ids: generatedForSubmission.map((report) => report.id), source_form_key: formKey, source_record_id: sourceRecordId },
+        source: "report_registry",
+      });
+    }
 
     const nextItems: WorkItem[] = [];
     const now = new Date().toISOString();
@@ -4591,7 +4756,7 @@ function useBuildStore() {
     return { ...result, operationalEventId: formEvent.id, nextWorkItemIds: nextItems.map((item) => item.id) };
   };
 
-  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, itemMasters, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, submitOperationalForm, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, updatePersonAccess, createPurchaseDraft, createInwardProduct, updateItemMaster, createItemReorderRequest, createProductPassportFromItem, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, itemMasters, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, generatedReports, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, submitOperationalForm, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, updatePersonAccess, createPurchaseDraft, createInwardProduct, updateItemMaster, createItemReorderRequest, createProductPassportFromItem, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, prepareTaxReturn, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }

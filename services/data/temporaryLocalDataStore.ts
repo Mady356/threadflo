@@ -54,6 +54,7 @@ export type TemporaryLocalData = {
   jobReceiveRecords?: T.JobReceiveRecord[];
   finishedGoodsTags?: T.FinishedGoodsTag[];
   printQueue?: T.PrintQueueItem[];
+  generatedReports?: T.GeneratedReport[];
   alterationRequests?: T.AlterationRequest[];
   workItems?: import("@/lib/work-items").WorkItem[];
   purchaseReturns?: T.PurchaseReturn[];

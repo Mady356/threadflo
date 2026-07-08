@@ -3,6 +3,7 @@ import type { FunctionKey } from "@/lib/function-access";
 import type { WorkModule } from "@/lib/work-items";
 
 export type OperationalFormKey =
+  | "invoice_upload"
   | "purchase_entry"
   | "supplier_invoice_upload"
   | "invoice_review"
@@ -28,6 +29,10 @@ export type OperationalFormKey =
   | "finished_good_creation"
   | "add_to_cart"
   | "checkout"
+  | "sales_invoice"
+  | "sales_return"
+  | "tax_return"
+  | "alteration_entry"
   | "item_master_edit"
   | "item_reorder";
 
@@ -49,6 +54,12 @@ export type OperationalFormDefinition = {
 };
 
 export const OPERATIONAL_FORM_REGISTRY: Record<OperationalFormKey, OperationalFormDefinition> = {
+  invoice_upload: {
+    form_key: "invoice_upload", label: "Invoice Upload", description: "Upload a supplier invoice, extract lines, and prepare purchase review.", module: "purchase", href: "/my-work?form=invoice_upload",
+    allowed_functions: ["purchase_entry"], allowed_roles: ["owner", "admin", "manager", "purchase"], primary_record_type: "purchase_entry",
+    linked_record_types: ["purchase_line_item", "supplier_document", "item_master", "product_passport", "generated_report"], submit_handler: "createPurchaseEntryFromInvoice",
+    creates_operational_event_type: "supplier_invoice_uploaded", analytics_mapping: ["purchase_ledger", "item_master", "product_ledger"], next_workflow_rule: "review_invoice_mapping", required_payload_fields: ["supplier_id"],
+  },
   purchase_entry: {
     form_key: "purchase_entry", label: "Purchase Entry", description: "Enter a supplier invoice and inward its product lines.", module: "purchase", href: "/purchase?tab=purchases",
     allowed_functions: ["purchase_entry"], allowed_roles: ["owner", "admin", "manager", "purchase"], primary_record_type: "purchase_entry",
@@ -64,7 +75,7 @@ export const OPERATIONAL_FORM_REGISTRY: Record<OperationalFormKey, OperationalFo
   supplier_invoice_upload: {
     form_key: "supplier_invoice_upload", label: "Supplier Invoice Upload", description: "Upload an invoice and begin review/mapping.", module: "purchase", href: "/purchase?invoice=upload",
     allowed_functions: ["purchase_entry"], allowed_roles: ["owner", "admin", "manager", "purchase"], primary_record_type: "purchase_entry",
-    linked_record_types: ["purchase_line_item", "supplier_document", "product_passport"], submit_handler: "createMappedPurchaseInvoice",
+    linked_record_types: ["purchase_line_item", "supplier_document", "product_passport"], submit_handler: "createPurchaseEntryFromInvoice",
     creates_operational_event_type: "supplier_invoice_uploaded", analytics_mapping: ["purchase_ledger", "item_master", "product_ledger"], next_workflow_rule: "review_invoice_mapping", required_payload_fields: ["supplier_id"],
   },
   supplier_item_mapping: {
@@ -194,10 +205,34 @@ export const OPERATIONAL_FORM_REGISTRY: Record<OperationalFormKey, OperationalFo
     creates_operational_event_type: "added_to_cart", analytics_mapping: ["sales_ledger", "product_ledger", "customer_passport"], next_workflow_rule: null, required_payload_fields: ["customer_passport_id", "product_id"],
   },
   checkout: {
-    form_key: "checkout", label: "Checkout", description: "Complete a sale from the active cart.", module: "sales", href: "/sales?view=cart",
+    form_key: "checkout", label: "Sales Invoice / Checkout", description: "Complete a sale from the active cart.", module: "sales", href: "/sales?view=cart",
     allowed_functions: ["checkout"], allowed_roles: ["owner", "admin", "manager", "sales"], primary_record_type: "sale_entry",
     linked_record_types: ["sale_line", "product_passport", "customer_passport", "inventory_movement"], submit_handler: "createSaleEntry",
     creates_operational_event_type: "checkout_completed", analytics_mapping: ["sales_ledger", "product_ledger", "customer_passport"], next_workflow_rule: "assign_after_sales", required_payload_fields: ["lines"],
+  },
+  sales_invoice: {
+    form_key: "sales_invoice", label: "Sales Invoice", description: "Create a real sales invoice and stock-out transaction.", module: "sales", href: "/my-work?form=sales_invoice",
+    allowed_functions: ["checkout"], allowed_roles: ["owner", "admin", "manager", "sales"], primary_record_type: "sale_entry",
+    linked_record_types: ["sale_line", "product_passport", "customer_passport", "inventory_movement", "generated_report"], submit_handler: "createSaleEntry",
+    creates_operational_event_type: "checkout_completed", analytics_mapping: ["sales_ledger", "product_ledger", "customer_passport"], next_workflow_rule: "sales_return_if_returned", required_payload_fields: ["lines"],
+  },
+  sales_return: {
+    form_key: "sales_return", label: "Sales Return", description: "Record a returned sold product and restore inventory status.", module: "sales", href: "/sales/sales-returns",
+    allowed_functions: ["return_request"], allowed_roles: ["owner", "admin", "manager", "sales"], primary_record_type: "sales_return",
+    linked_record_types: ["sale_entry", "product_passport", "inventory_movement"], submit_handler: "createSalesReturnEntry",
+    creates_operational_event_type: "sales_return_posted", analytics_mapping: ["sales_ledger", "inventory_ledger", "product_ledger"], next_workflow_rule: null, required_payload_fields: ["sale_id", "product_id", "reason"],
+  },
+  tax_return: {
+    form_key: "tax_return", label: "Tax Return", description: "Prepare an internal tax-return summary from structured purchase and sales transactions.", module: "sales", href: "/my-work?form=tax_return",
+    allowed_functions: ["view_analytics"], allowed_roles: ["owner", "admin", "manager"], primary_record_type: "tax_return_preparation",
+    linked_record_types: ["purchase_entry", "purchase_return", "sale_entry", "sales_return", "generated_report"], submit_handler: "prepareTaxReturn",
+    creates_operational_event_type: "tax_return_prepared", analytics_mapping: ["tax_summary", "purchase_ledger", "sales_ledger"], next_workflow_rule: null, required_payload_fields: ["period_start", "period_end"],
+  },
+  alteration_entry: {
+    form_key: "alteration_entry", label: "Alteration Entry", description: "Create an alteration request linked to a sale or product.", module: "sales", href: "/sales/alterations",
+    allowed_functions: ["alteration_request"], allowed_roles: ["owner", "admin", "manager", "sales"], primary_record_type: "alteration_request",
+    linked_record_types: ["sale_entry", "product_passport", "customer_passport"], submit_handler: "createAlterationEntry",
+    creates_operational_event_type: "alteration_created", analytics_mapping: ["sales_ledger", "product_ledger", "customer_passport"], next_workflow_rule: "assign_after_sales", required_payload_fields: ["product_id", "instructions"],
   },
   item_master_edit: {
     form_key: "item_master_edit", label: "Item Master", description: "Maintain a repeatable supplier or business item.", module: "inventory", href: "/inventory",

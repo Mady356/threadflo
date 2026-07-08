@@ -6,6 +6,7 @@
  */
 
 import type { FunctionKey } from "@/lib/function-access";
+import { getWorkflowDefinition } from "@/lib/operational-workflows";
 import type * as T from "@/lib/os-types";
 
 export type ProductOSContext = "warehouse" | "production" | "purchase" | "sales" | "general";
@@ -147,6 +148,8 @@ export function contextForRole(role: string): ProductOSContext {
 
 type Candidate = ProductOSAction & { valid: boolean; invalidReason: string; suggestReason: string; priority: number };
 
+const workflowLabel = (formKey: string, fallback: string) => getWorkflowDefinition(formKey)?.label || fallback;
+
 export function computeSuggestedProductAction({
   productPassport,
   itemMaster,
@@ -170,7 +173,7 @@ export function computeSuggestedProductAction({
 
   const candidates: Candidate[] = [
     {
-      key: "receive_work", label: "Receive Work", functionKey: "receive_work", targetForm: "job_receive",
+      key: "receive_work", label: workflowLabel("job_receive", "Job Receive"), functionKey: "receive_work", targetForm: "job_receive",
       href: `/production/job-receive${state.activeIssueSlip ? `?issue=${state.activeIssueSlip.id}` : `?product=${productId}`}`,
       valid: Boolean(state.activeJob || state.activeIssueSlip),
       invalidReason: "No active job issue exists for this product.",
@@ -180,7 +183,7 @@ export function computeSuggestedProductAction({
       priority: boost("production", 10),
     },
     {
-      key: "qc_check", label: "QC Check", functionKey: "qc_check", targetForm: "qc_check",
+      key: "qc_check", label: workflowLabel("correction_rework", "Correction / Rework"), functionKey: "qc_check", targetForm: "correction_rework",
       href: `/production/qc-correction?product=${productId}`,
       valid: state.jobAwaitingQc || state.openQc,
       invalidReason: "QC applies only after work has been received or when a QC issue is open.",
@@ -188,7 +191,7 @@ export function computeSuggestedProductAction({
       priority: boost("production", 20),
     },
     {
-      key: "create_correction", label: "Create Correction", functionKey: "create_correction", targetForm: "qc_check",
+      key: "create_correction", label: workflowLabel("correction_rework", "Correction / Rework"), functionKey: "create_correction", targetForm: "correction_rework",
       href: `/production/qc-correction?product=${productId}`,
       valid: state.openQc,
       invalidReason: "Corrections need an open QC issue.",
@@ -212,108 +215,36 @@ export function computeSuggestedProductAction({
       priority: boost("purchase", 35),
     },
     {
-      key: "link_invoice", label: "Link Invoice", functionKey: "review_invoice", targetForm: "invoice_review",
-      href: `/products/${productId}?tab=purchase&purchaseAction=link`,
+      key: "link_invoice", label: workflowLabel("invoice_upload", "Invoice Upload"), functionKey: "review_invoice", targetForm: "invoice_upload",
+      href: `/my-work?form=invoice_upload&product=${productId}`,
       valid: !state.hasInvoiceLink,
       invalidReason: "This product is already linked to a purchase invoice.",
       suggestReason: "No supplier invoice is linked to this product yet.",
       priority: boost("purchase", 40),
     },
     {
-      key: "print_barcode", label: "Print Barcode", functionKey: "print_barcode", targetForm: "barcode_printing",
-      href: `/print/barcode/${productId}`,
-      valid: !state.labelPrinted,
-      invalidReason: "A barcode label has already been printed for this product.",
-      suggestReason: state.hasBarcode ? "Product has no printed barcode label yet." : "Product needs a barcode and label.",
-      priority: boost("warehouse", state.hasBarcode ? 45 : 32),
-    },
-    {
-      key: "inward_stock", label: "Inward Stock", functionKey: "inward_stock", targetForm: "inward_stock",
-      href: `/inventory?product=${productId}`,
-      valid: !state.hasAnyUnit,
-      invalidReason: "Stock has already been inwarded for this product.",
-      suggestReason: "No stock has been recorded for this product yet.",
-      priority: boost("warehouse", 38),
-    },
-    {
-      key: "godown_transfer", label: "Godown Transfer", functionKey: "godown_transfer", targetForm: "godown_transfer",
-      href: `/production/godown-transfer?product=${productId}`,
-      valid: state.hasStock,
-      invalidReason: "No available stock to transfer.",
-      suggestReason: state.hasLocation ? `Stock is at ${state.locationName}.` : "Assign a godown/location for this stock.",
-      priority: boost("warehouse", state.hasLocation ? 60 : 42),
-    },
-    {
-      key: "stock_verification", label: "Stock Verification", functionKey: "stock_verification", targetForm: "stock_verification",
-      href: `/inventory?product=${productId}`,
-      valid: state.hasStock,
-      invalidReason: "No stock is recorded, so there is nothing to verify.",
-      suggestReason: "Physical stock can be verified against records.",
-      priority: boost("warehouse", 65),
-    },
-    {
-      key: "mark_location_missing", label: "Mark Location Missing", functionKey: "mark_location_missing", targetForm: null,
-      href: `/inventory?product=${productId}`,
-      valid: state.hasStock && !state.hasLocation,
-      invalidReason: "Location is known for this product.",
-      suggestReason: "Stock exists but has no recorded location.",
-      priority: boost("warehouse", 44),
-    },
-    {
-      key: "create_job_issue", label: "Create Job Issue", functionKey: "create_job_issue", targetForm: "job_issue",
-      href: `/production/job-issue?product=${productId}`,
+      key: "create_job_issue", label: workflowLabel("job_issue", "Job Issue"), functionKey: "create_job_issue", targetForm: "job_issue",
+      href: `/my-work?form=job_issue&product=${productId}`,
       valid: state.issueable,
       invalidReason: state.activeJob ? "Product is already issued to a worker." : "Product state does not allow issuing to production.",
       suggestReason: "Product is ready to be issued for production work.",
       priority: boost("production", 46),
     },
     {
-      key: "assign_external_worker", label: "Assign External Worker", functionKey: "assign_external_worker", targetForm: "job_issue",
-      href: `/production/job-issue?product=${productId}`,
-      valid: state.issueable,
-      invalidReason: "Product cannot be issued to production in its current state.",
-      suggestReason: "Assign this product to a karigar, dyer, or other external worker.",
-      priority: boost("production", 48),
-    },
-    {
-      key: "view_issue_slip", label: "View Issue Slip", functionKey: "print_issue_slip", targetForm: null,
-      href: state.activeIssueSlip ? `/print/job-issue/${state.activeIssueSlip.id}` : `/production`,
-      valid: Boolean(state.activeIssueSlip),
-      invalidReason: "No active issue slip for this product.",
-      suggestReason: "Open the issue slip for the active job.",
-      priority: boost("production", 55),
-    },
-    {
-      key: "upload_job_photo", label: "Upload Job Photo", functionKey: "upload_job_photo", targetForm: null,
-      href: `/products/${productId}?tab=production`,
-      valid: Boolean(state.activeJob || state.jobAwaitingQc),
-      invalidReason: "No active production work to attach a photo to.",
-      suggestReason: "Attach a work-in-progress photo to the active job.",
-      priority: boost("production", 70),
-    },
-    {
-      key: "add_to_cart", label: "Add to Cart", functionKey: "add_to_cart", targetForm: "add_to_cart",
-      href: `/sales?view=browse&product=${productId}`,
+      key: "add_to_cart", label: workflowLabel("sales_invoice", "Sales Invoice"), functionKey: "add_to_cart", targetForm: "sales_invoice",
+      href: `/my-work?form=sales_invoice&product=${productId}`,
       valid: state.saleReady && !state.inActiveCart,
       invalidReason: state.isSold ? "Product is already sold." : state.inActiveCart ? "Product is already in an active cart." : "Product is not ready for sale yet.",
-      suggestReason: "Product is ready for sale.",
+      suggestReason: "Product is ready for sale and can be added to checkout.",
       priority: boost("sales", 36),
     },
     {
-      key: "checkout", label: "Checkout", functionKey: "checkout", targetForm: "checkout",
-      href: `/sales?view=cart`,
+      key: "checkout", label: workflowLabel("sales_invoice", "Sales Invoice"), functionKey: "checkout", targetForm: "sales_invoice",
+      href: `/my-work?form=sales_invoice&product=${productId}`,
       valid: state.inActiveCart,
       invalidReason: "Product is not in an active cart.",
       suggestReason: "Product is in an active cart and can be checked out.",
       priority: boost("sales", 34),
-    },
-    {
-      key: "open_cart", label: "Open Cart", functionKey: "add_to_cart", targetForm: null,
-      href: `/sales?view=cart`,
-      valid: state.inActiveCart,
-      invalidReason: "Product is not in an active cart.",
-      suggestReason: "Open the active cart containing this product.",
-      priority: boost("sales", 58),
     },
     {
       key: "show_similar", label: "Show Similar Products", functionKey: "show_similar_products", targetForm: null,
@@ -347,10 +278,10 @@ export function computeSuggestedProductAction({
 
   // Disabled actions: relevant to the worker's own context, permitted, but state-invalid.
   const contextKeys: Record<ProductOSContext, string[]> = {
-    warehouse: ["print_barcode", "inward_stock", "godown_transfer", "stock_verification"],
+    warehouse: ["complete_item_master", "link_invoice", "create_job_issue"],
     production: ["receive_work", "qc_check", "create_job_issue"],
     purchase: ["complete_item_master", "map_supplier_item", "link_invoice"],
-    sales: ["add_to_cart", "checkout", "request_discount"],
+    sales: ["add_to_cart", "checkout"],
     general: [],
   };
   const disabledActionsWithReasons: DisabledProductOSAction[] = visible
