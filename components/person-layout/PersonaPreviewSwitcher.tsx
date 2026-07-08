@@ -9,21 +9,18 @@ const previewOptions = [
   { key: "owner", label: "Owner", userId: "u-owner", route: "/purchase" },
   { key: "salesperson", label: "Salesperson", userId: "u-sales", route: "/sales" },
   { key: "worker", label: "Worker", userId: "u-warehouse", route: "/my-work" },
-];
+] as const;
 
 export function PersonaPreviewSwitcher() {
   const router = useRouter();
   const store = useOSStore();
   const [open, setOpen] = useState(false);
-  const enabled = process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_ENABLE_PERSONA_PREVIEW === "true";
 
   const activeOption = useMemo(() => {
     return previewOptions.find((option) => option.userId === store.activeUserId)
       || previewOptions.find((option) => option.key === store.activeUser.role)
-      || previewOptions[0];
+    || previewOptions[0];
   }, [store.activeUser.role, store.activeUserId]);
-
-  if (!enabled) return null;
 
   const selectOption = (option: (typeof previewOptions)[number]) => {
     store.switchActiveUser(option.userId);
