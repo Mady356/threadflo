@@ -116,7 +116,7 @@ export function CreateIssueSlipDrawer({
     if (!file) return;
     setMedia({ media_url: await fileToDataUrl(file), media_type: mediaTypeFor(file), file_name: file.name, notes: "Issue slip reference" });
   };
-  const submit = () => {
+  const submit = async () => {
     if (!lineForms.length || !form.partyId || !form.stage || !form.expectedReturn) {
       setStatus("At least one item, assigned person, work type, and expected return are required.");
       return;
@@ -126,7 +126,8 @@ export function CreateIssueSlipDrawer({
       setStatus(`Check quantity and next stage for ${invalidLine.itemName}.`);
       return;
     }
-    const created = s.createJobIssueEntry({
+    try {
+      const submission = await s.submitOperationalForm<ReturnType<typeof s.createJobIssueEntry>>("job_issue", {
       party_id: form.partyId,
       stage: form.stage,
       source_version_id: lineForms[0]?.sourceVersionId || null,
@@ -144,10 +145,14 @@ export function CreateIssueSlipDrawer({
         rate: s.inventoryUnits.find((unit) => unit.product_id === line.productId)?.cost_price || 0,
       })),
       media: media ? [media] : [],
-    });
-    setResult(created);
-    setStatus(created ? `Issue slip created: ${created.slipNumber}.` : "Could not create issue slip.");
-    if (created) onSuccess?.(created);
+      } as unknown as Record<string, unknown>);
+      const created = submission.primaryRecord;
+      setResult(created);
+      setStatus(created ? `Issue slip created: ${created.slipNumber}.` : "Could not create issue slip.");
+      if (created) onSuccess?.(created);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not create issue slip.");
+    }
   };
 
   if (!initialRows.length) return null;

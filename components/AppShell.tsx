@@ -2,12 +2,14 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Loader2, ScanLine, Search, X } from "lucide-react";
+import { MasterSearch } from "@/components/os/MasterSearch";
 import { PhaseRouteGuard } from "@/components/PhaseRouteGuard";
 import { RoleRouteGuard } from "@/components/RoleRouteGuard";
 import { AppSidebar } from "@/components/AppSidebar";
 import { BottomNav } from "@/components/os/BottomNav";
 import { PWAClient } from "@/components/pwa/PWAClient";
+import { PersonaPreviewSwitcher } from "@/components/person-layout/PersonaPreviewSwitcher";
 import { useAuth } from "@/lib/auth";
 import { formatHumanLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
@@ -24,6 +26,7 @@ const workspaceName = (pathname: string, role: string) => {
   const first = pathname.split("/").filter(Boolean)[0] || "home";
   if (first === "flow") return "Operations Flow";
   if (first === "add") return "Purchase Entry";
+  if (first === "master") return "Master";
   if (first === "products") return pathname.split("/").length > 2 ? "Product Passport" : "Products";
   if (first === "profiles") return "People";
   if (first === "sell" || first === "retail") return "Sales";
@@ -41,6 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
   const { activeUser } = useOSStore();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [masterSearchOpen, setMasterSearchOpen] = useState(false);
   const isPublicShell = PUBLIC_SHELL_PATHS.has(pathname);
   const authReady = auth.status === "authenticated";
   const authBlocking = !isPublicShell && (
@@ -104,6 +108,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <h1 className="font-display text-2xl text-ink md:text-3xl">{workspaceName(pathname, activeUser.role)}</h1>
               </div>
               <div className="flex items-center gap-2">
+                <PersonaPreviewSwitcher />
+                <button type="button" onClick={() => setMasterSearchOpen((open) => !open)} aria-label="Master search" className="grid h-9 w-9 place-items-center rounded-xl bg-card text-ink ring-1 ring-border/70 hover:bg-surface">{masterSearchOpen ? <X size={16} /> : <Search size={16} />}</button>
+                <Link href="/scan" aria-label="Scan barcode" className="grid h-9 w-9 place-items-center rounded-xl bg-card text-ink ring-1 ring-border/70 hover:bg-surface"><ScanLine size={16} /></Link>
                 <div className="hidden rounded-xl bg-card px-3 py-2 text-right ring-1 ring-border/70 sm:block">
                   <p className="max-w-[180px] truncate text-xs font-semibold text-ink">{auth.user?.name || auth.user?.email}</p>
                   <p className="max-w-[180px] truncate text-[11px] font-medium text-muted">
@@ -113,6 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link href="/logout" className="inline-flex min-h-9 items-center rounded-xl bg-card px-3 text-xs font-semibold text-ink ring-1 ring-border/70 hover:bg-surface">Logout</Link>
               </div>
             </div>
+            {masterSearchOpen && <div className="absolute left-4 right-4 top-full mt-2 max-h-[70vh] overflow-y-auto rounded-xl bg-paper p-1 shadow-soft ring-1 ring-border md:left-auto md:right-8 md:w-[620px]"><MasterSearch compact /></div>}
           </header>
           <div className="mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-6">
             <RoleRouteGuard pathname={pathname}>

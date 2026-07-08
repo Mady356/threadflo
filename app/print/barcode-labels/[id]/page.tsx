@@ -17,6 +17,15 @@ export default function PrintBarcodeLabelsPage() {
   const interactions = useMemo(() => s.interactions.filter((item) => item.product_id === product?.id), [s.interactions, product?.id]);
   const saleLines = useMemo(() => s.saleLines.filter((line) => line.product_id === product?.id), [s.saleLines, product?.id]);
   const purchaseLines = useMemo(() => s.purchaseLines.filter((line) => line.product_id === product?.id || line.internal_code === product?.id || line.internal_code === product?.barcode), [s.purchaseLines, product?.barcode, product?.id]);
+  const printLabels = async () => {
+    if (!product) return;
+    try {
+      await s.submitOperationalForm("barcode_printing", { product_id: product.id, copies: count });
+      window.print();
+    } catch {
+      // The label remains visible, but no print is claimed when audit recording fails.
+    }
+  };
 
   return (
     <section className="mx-auto max-w-5xl bg-white p-8 text-black print:p-0">
@@ -27,7 +36,7 @@ export default function PrintBarcodeLabelsPage() {
         </div>
         <div className="flex items-center gap-2">
           <label className="text-sm font-black">Labels<input type="number" min={1} max={60} value={count} onChange={(event) => setCount(Math.max(1, Math.min(60, Number(event.target.value) || 1)))} className="ml-2 w-20 rounded-md border border-black px-2 py-1 text-right" /></label>
-          <button onClick={() => window.print()} className="rounded-md bg-black px-4 py-2 text-sm font-black text-white">Print</button>
+          <button onClick={printLabels} className="rounded-md bg-black px-4 py-2 text-sm font-black text-white">Print</button>
         </div>
       </div>
       {product ? (

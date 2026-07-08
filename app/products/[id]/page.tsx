@@ -593,6 +593,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
   );
   const displayCode = getProductDisplayCode(p);
   const barcodeValue = getProductBarcodeValue(p);
+  const linkedItemMaster = p.item_master_id ? s.itemMasters.find((item) => item.id === p.item_master_id) || null : null;
   const activeMajorTab = tabQueryValues[activeTab] as ProductPassportMajorTab;
   const productPrintJobs = s.printQueue.filter((item) => item.document_type === "barcode_label" && item.document_id === p.id);
   const productVisualAttributes = s.visualAttributes.filter((item) => item.product_passport_id === p.id);
@@ -690,9 +691,19 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     || (activeProductionJob
       ? s.parties.find((party) => party.id === activeProductionJob.assigned_party_id)?.name || "Assigned worker"
       : entity(p.current_entity_id));
+  const showWorkerSuggestedAction = !["owner", "admin", "salesperson", "sales"].includes(s.activeUser.role);
+  const suggestedReason = trackingState.owner_attention_items[0]?.label
+    || nextAction.disabled_reason
+    || trackingState.current_responsibility_label
+    || "This is the next operational step for the current product state.";
+  const otherSuggestedActions = [
+    { label: "Open inventory", href: `/products/${p.id}?tab=inventory` },
+    { label: "Open production", href: `/products/${p.id}?tab=production` },
+    { label: "Print label", href: `/print/barcode/${p.id}` },
+  ].filter((action) => action.href !== nextAction.next_action_href).slice(0, 2);
 
   return (
-    <div>
+    <div className={showWorkerSuggestedAction ? "pb-24" : undefined}>
       <Link href={backHref} className="mb-4 inline-block text-sm font-semibold text-ink/55">
         Back
       </Link>
@@ -782,6 +793,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                     {s.parties.find((party) => party.id === p.supplier_id)?.name || "Supplier pending"} · {currentVersion ? `Version ${currentVersion.version_number} · ${formatStatusLabel(currentVersion.stage)} · ${versionQuantity} ${versionUnit}` : "No version yet"}
                   </p>
                   {p.supplier_item_code && <p className="mt-1 text-xs font-medium text-ink/45">Supplier item code {p.supplier_item_code}</p>}
+                  {linkedItemMaster && <p className="mt-1 text-xs font-medium text-ink/45">Item Master <Link href={`/inventory/items/${linkedItemMaster.id}`} className="font-semibold text-sageDark">{linkedItemMaster.item_name}</Link></p>}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button onClick={openInvoiceForm} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-sage px-3.5 text-sm font-medium text-white"><FileText size={16} />Add Purchase Invoice</button>
@@ -1110,11 +1122,12 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                 {[
                   ["Barcode", barcodeValue || inventoryUnitsForProduct[0]?.barcode || "Barcode pending"],
                   ["Item code", displayCode],
+                  ["Item Master", linkedItemMaster?.supplier_item_code || linkedItemMaster?.item_name || "Not linked"],
                   ["Stock status", formatStatusLabel(inventoryUnitsForProduct[0]?.status || p.status)],
                   ["Movements", String(movements.length)],
                   ["Selling price", inventoryUnitsForProduct.find((unit) => unit.selling_price)?.selling_price ? `Rs ${Number(inventoryUnitsForProduct.find((unit) => unit.selling_price)?.selling_price).toLocaleString("en-IN")}` : "Price pending"],
                 ].filter(([label]) => !activeMilestone || (
-                  activeMilestone === "location" ? label === "Stock status" :
+                  activeMilestone === "location" ? ["Stock status", "Item Master"].includes(label) :
                   activeMilestone === "barcode-label" ? ["Barcode", "Item code"].includes(label) :
                   activeMilestone === "ready-stock" ? label === "Stock status" :
                   activeMilestone === "ready-sale" ? ["Stock status", "Selling price"].includes(label) : true
@@ -1321,6 +1334,27 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
           </div>
         </details>}
       </section>
+      {showWorkerSuggestedAction && (
+        <div className="fixed bottom-3 left-3 right-3 z-40 rounded-2xl bg-card p-3 shadow-soft ring-1 ring-border/80 md:left-[calc(var(--satvaseekr-sidebar-width)+1rem)] md:right-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Suggested next action</p>
+              <p className="mt-0.5 text-sm font-semibold text-ink">{nextAction.next_action_label}</p>
+              <p className="mt-0.5 max-w-2xl truncate text-xs font-medium text-muted">{suggestedReason}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href={nextAction.next_action_href} className="inline-flex min-h-10 items-center rounded-xl bg-sage px-4 text-sm font-semibold text-white hover:bg-sageDark">
+                {nextAction.next_action_label}
+              </Link>
+              {otherSuggestedActions.map((action) => (
+                <Link key={action.href} href={action.href} className="inline-flex min-h-10 items-center rounded-xl bg-card px-3 text-sm font-semibold text-ink ring-1 ring-border/80 hover:bg-surface">
+                  {action.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

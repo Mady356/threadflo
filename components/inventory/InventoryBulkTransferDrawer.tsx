@@ -24,25 +24,23 @@ export function InventoryBulkTransferDrawer({
     return [product!.id, String(version?.available_quantity ?? version?.quantity ?? unit?.quantity ?? 1)];
   })));
   const [status, setStatus] = useState("");
-  const save = () => {
+  const save = async () => {
     if (!toLocationId || !reason.trim()) {
       setStatus("Destination and reason are required.");
       return;
     }
     let saved = 0;
-    selectedProducts.forEach((product) => {
+    for (const product of selectedProducts) {
       const version = s.getCurrentProductVersion(product!.id);
       const quantity = Number(quantities[product!.id] || 0);
       if (quantity <= 0) return;
-      const result = s.createGodownTransferEntry({
-        item_code: product!.id,
-        from_location_id: version?.location || product!.current_location_id || null,
-        to_location_id: toLocationId,
-        quantity,
-        reason,
-      });
-      if (result) saved += 1;
-    });
+      try {
+        const submission = await s.submitOperationalForm<ReturnType<typeof s.createGodownTransferEntry>>("godown_transfer", { item_code: product!.id, from_location_id: version?.location || product!.current_location_id || null, to_location_id: toLocationId, quantity, reason });
+        if (submission.primaryRecord) saved += 1;
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : "A selected transfer could not be saved.");
+      }
+    }
     if (!saved) {
       setStatus("Add a quantity for at least one selected item.");
       return;

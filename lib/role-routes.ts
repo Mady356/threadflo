@@ -1,12 +1,9 @@
 import { getRoleNavigation } from "@/lib/roleNavigation";
 import type { PersonaRole } from "@/lib/persona-types";
 
-/** Legacy ERP modules — internal/admin only */
+/** Legacy ERP modules not shown in the simplified three-experience navigation. */
 export const INTERNAL_ONLY_ROUTE_PREFIXES = [
-  "/purchase",
-  "/production",
   "/accounting",
-  "/inventory",
   "/inward",
   "/orders",
   "/messages",
@@ -25,14 +22,38 @@ export const INTERNAL_ONLY_ROUTE_PREFIXES = [
 ];
 
 /** Routes always allowed (passports, print) */
-const SHARED_ROUTE_PREFIXES = ["/products", "/profiles", "/print"];
+const SHARED_ROUTE_PREFIXES = ["/products", "/profiles", "/print", "/scan"];
+
+const WORKER_OPERATIONAL_ROUTE_PREFIXES = [
+  "/my-work",
+  "/master",
+  "/purchase",
+  "/production",
+  "/inventory",
+  "/profiles",
+  "/products",
+  "/scan",
+  "/settings",
+];
+
+const SALESPERSON_ROUTE_PREFIXES = [
+  "/sales",
+  "/products",
+  "/customers",
+  "/scan",
+  "/print",
+];
 
 export function getAllowedRoutePrefixes(role: PersonaRole): string[] {
   const nav = getRoleNavigation(role).map((item) => item.href);
-  const extras: string[] = ["/", "/my-work", "/materials", "/rates"];
+  const extras: string[] = ["/"];
 
   if (["owner", "admin"].includes(role)) {
-    extras.push("/settings", "/settings/phase-readiness", "/add");
+    extras.push("/purchase", "/production", "/sales", "/master", "/inventory", "/profiles", "/products", "/settings", "/settings/phase-readiness", "/scan", "/print");
+  } else if (["salesperson", "sales"].includes(role)) {
+    extras.push(...SALESPERSON_ROUTE_PREFIXES);
+  } else {
+    extras.push(...WORKER_OPERATIONAL_ROUTE_PREFIXES);
   }
 
   return Array.from(new Set([...nav, ...SHARED_ROUTE_PREFIXES, ...extras]));
@@ -45,6 +66,10 @@ export function canAccessRoute(role: PersonaRole, pathname: string, isInternalMo
   if (["owner", "admin"].includes(role)) return true;
 
   const first = `/${pathname.split("/").filter(Boolean)[0] || ""}`;
+
+  if (["salesperson", "sales"].includes(role)) {
+    return SALESPERSON_ROUTE_PREFIXES.some((prefix) => first === prefix || pathname.startsWith(`${prefix}/`));
+  }
 
   if (INTERNAL_ONLY_ROUTE_PREFIXES.some((prefix) => first === prefix || pathname.startsWith(`${prefix}/`))) {
     return false;

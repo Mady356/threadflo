@@ -1,5 +1,7 @@
 import type { PersonaRole } from "@/lib/persona-types";
 import { isMakerRole } from "@/lib/rolePermissions";
+import type { PersonProfile } from "@/lib/os-types";
+import { canPersonViewField } from "@/lib/person-layout";
 
 const financeFields = new Set([
   "cost_price",
@@ -12,7 +14,8 @@ const financeFields = new Set([
   "customer_sales",
 ]);
 
-export function canViewField(role: PersonaRole, fieldName: string): boolean {
+export function canViewField(role: PersonaRole | PersonProfile, fieldName: string): boolean {
+  if (typeof role === "object") return canPersonViewField(role, fieldName);
   if (["owner", "admin"].includes(role)) return true;
   if (role === "accounts") {
     return ["purchase", "sale", "payment", "gst", "accounting", "outstanding", "jobwork_cost", "karigar_rate"].some(

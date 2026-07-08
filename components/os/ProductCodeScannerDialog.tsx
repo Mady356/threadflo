@@ -6,6 +6,9 @@ import { Barcode, Camera, CameraOff, Loader2, X } from "lucide-react";
 import { buildProductScanPath, getProductScanTab } from "@/lib/product-labels";
 import { useOSStore } from "@/lib/os-store";
 import { resolveProductByCode } from "@/lib/product-search";
+import { buildMasterSearchIndex, resolveMasterRecordByCode, type MasterSearchData, type MasterSearchResult } from "@/lib/master-search";
+import { FUNCTION_KEYS } from "@/lib/function-access";
+import { appRoleForPerson, getFunctionAccessForPerson } from "@/lib/person-layout";
 
 type DetectedBarcode = { rawValue: string };
 type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => {
@@ -23,10 +26,12 @@ const requestedFormats = ["qr_code", "code_128", "code_39", "code_93", "ean_13",
 export function ProductCodeScannerDialog({
   open,
   onClose,
+  onResolved,
   title = "Scan product label",
 }: {
   open: boolean;
   onClose: () => void;
+  onResolved?: (result: MasterSearchResult) => void;
   title?: string;
 }) {
   const router = useRouter();
@@ -49,6 +54,12 @@ export function ProductCodeScannerDialog({
     purchases: store.purchases,
     purchaseLines: store.purchaseLines,
   }), [store]);
+  const masterData: MasterSearchData = useMemo(() => ({ products: store.products, itemMasters: store.itemMasters, productVersions: store.productVersions, inventoryUnits: store.inventoryUnits, parties: store.parties, customerPassports: store.customerPassports, purchases: store.purchases, purchaseLines: store.purchaseLines, jobs: store.jobs, jobIssueSlips: store.jobIssueSlips, locations: store.locations, personProfiles: store.personProfiles }), [store.products, store.itemMasters, store.productVersions, store.inventoryUnits, store.parties, store.customerPassports, store.purchases, store.purchaseLines, store.jobs, store.jobIssueSlips, store.locations, store.personProfiles]);
+  const person = store.personForUser(store.activeUser.id);
+  const permissionRecord = store.entityAccess.find((entry) => entry.user_id === store.activeUser.id && entry.company_entity_id === store.activeEntityId);
+  const functionAccess = useMemo(() => person ? getFunctionAccessForPerson(person, permissionRecord) : [], [permissionRecord, person]);
+  const grants = useMemo(() => FUNCTION_KEYS.map((function_key) => ({ function_key, allowed: functionAccess.includes(function_key) })), [functionAccess]);
+  const role = person ? appRoleForPerson(person) : "viewer";
 
   const stopCamera = useCallback(() => {
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
@@ -84,17 +95,26 @@ export function ProductCodeScannerDialog({
       // Not a URL; treat the scan as a product code.
     }
     const product = resolveProductByCode(store.products, value);
-    return product ? buildProductScanPath(product, scanDataForProduct(product.id)) : null;
+    if (product) return buildProductScanPath(product, scanDataForProduct(product.id));
+    return resolveMasterRecordByCode(masterData, value, role, grants)?.href || null;
   };
 
   const openScannedValue = (rawValue: string) => {
     const path = pathForScanValue(rawValue);
     if (!path) {
-      setStatus(`No Product Passport found for "${rawValue}".`);
+      setStatus(`No Product Passport or Item Master found for "${rawValue}".`);
       return false;
     }
     stopCamera();
     onClose();
+    if (onResolved) {
+      const idMatch = path.match(/^\/(?:products|inventory\/items)\/([^/?#]+)/);
+      const record = resolveMasterRecordByCode(masterData, rawValue, role, grants) || (idMatch ? buildMasterSearchIndex(masterData, role, grants).find((entry) => entry.id === decodeURIComponent(idMatch[1])) : null);
+      if (record) {
+        onResolved(record);
+        return true;
+      }
+    }
     router.push(path);
     return true;
   };
@@ -246,7 +266,7 @@ export function ProductCodeScannerDialog({
               onKeyDown={(event) => {
                 if (event.key === "Enter") openScannedValue(manualCode);
               }}
-              placeholder="Type product code or short code"
+              placeholder="Type product, barcode, or supplier item code"
               className="w-full bg-transparent text-sm font-medium text-ink outline-none placeholder:text-muted/70"
             />
           </label>

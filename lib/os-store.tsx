@@ -1,5 +1,5 @@
 "use client";
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as seed from "@/lib/os-data";
 import type * as T from "@/lib/os-types";
 import { extractInvoiceFields, extractProductPhotoFields } from "@/lib/os-ai";
@@ -15,13 +15,28 @@ import {
 import { getClientActivePhase } from "@/lib/phase-utils";
 import { createProductId, productCodesFromId } from "@/lib/product-ids";
 import { loadTemporaryLocalData, saveTemporaryLocalData } from "@/services/data/temporaryLocalDataStore";
-import type { WorkItem } from "@/lib/work-items";
+import { mapPersonaRoleToAppRole, type WorkItem } from "@/lib/work-items";
+import { isAppRole } from "@/lib/auth-access";
+import type { AppRole } from "@/lib/auth-types";
+import { FUNCTION_KEYS, functionGrantsFromPermissions, getFunctionsForUser, type FunctionKey } from "@/lib/function-access";
+import { appRoleForPerson, findEligiblePeopleForWorkItem, getDashboardTypeForPerson, getFunctionAccessForPerson, normalizePersonProfileType } from "@/lib/person-layout";
+import { getOperationalForm, type OperationalFormKey } from "@/lib/operational-form-registry";
+import { mapFormSubmissionToAnalytics, submitOperationalForm as runOperationalFormPipeline } from "@/lib/operational-form-pipeline";
 import { createOperationalEvent, operationalEventToLogInput } from "@/lib/operational-events";
 import type { OperationalEvent } from "@/lib/operational-events-types";
 import { recordFieldProvenance, type RecordFieldProvenanceInput } from "@/lib/field-provenance";
 import type { FieldProvenance } from "@/lib/os-foundation-types";
 import { interactionEventType } from "@/lib/customer-interaction-foundation";
 import type { InvoiceLineType, StructuredInvoiceSummary } from "@/lib/invoice-classification";
+import {
+  buildItemMastersFromRecords,
+  findItemMasterForReference,
+  getItemMasterId,
+  isItemMasterProductLine,
+  linkMovementsToItemMasters,
+  linkProductsToItemMasters,
+  linkPurchaseLinesToItemMasters,
+} from "@/lib/item-master";
 
 type LogInput = { entity_type: string; entity_id?: string | null; event_type: string; actor_user_id?: string | null; source: string; raw_payload: Record<string, unknown>; normalized_payload?: Record<string, unknown> | null; notes?: string | null };
 type CreateInwardProductInput = {
@@ -35,6 +50,7 @@ type CreateInwardProductInput = {
   supplier_id?: string;
   supplier_item_code?: string | null;
   supplier_item_description?: string | null;
+  item_master_id?: string | null;
   designer_id?: string | null;
   designer_code?: string | null;
   design_number?: string | null;
@@ -70,6 +86,16 @@ type CreateUserProfileInput = {
   phone?: string | null;
   email?: string | null;
   default_company_entity_id?: string | null;
+};
+type UpdatePersonAccessInput = {
+  role_preset?: string;
+  department?: string | null;
+  assigned_location_id?: string | null;
+  function_access?: FunctionKey[];
+  allowed_modules?: string[];
+  field_visibility?: Record<string, boolean>;
+  search_enabled?: boolean;
+  scan_enabled?: boolean;
 };
 type PurchaseEntryLineInput = {
   supplier_code?: string;
@@ -421,7 +447,7 @@ const generatedEvidenceImage = (purpose: string) => `data:image/svg+xml;utf8,${e
 </svg>`)}`
 
 const roleCategoryForRole = (role: string): T.PersonRoleCategory => {
-  if (["owner", "admin", "designer", "production_manager"].includes(role)) return "owner";
+  if (["owner", "admin", "manager", "designer", "production_manager"].includes(role)) return "owner";
   if (role === "warehouse") return "warehouse";
   if (["karigar", "tailor", "dyer", "finisher"].includes(role)) return "production_partner";
   if (role === "salesperson") return "salesperson";
@@ -431,7 +457,7 @@ const roleCategoryForRole = (role: string): T.PersonRoleCategory => {
 };
 
 const roleCategoryForParty = (partyType: T.PartyType): T.PersonRoleCategory => {
-  if (["karigar", "tailor", "dyer", "finisher"].includes(partyType)) return "production_partner";
+  if (["karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop"].includes(partyType)) return "production_partner";
   if (["supplier", "manufacturer"].includes(partyType)) return "supplier_manufacturer";
   if (partyType === "customer") return "salesperson";
   return "viewer";
@@ -439,6 +465,7 @@ const roleCategoryForParty = (partyType: T.PartyType): T.PersonRoleCategory => {
 
 const accessLevelForRole = (role: string) => {
   if (["owner", "admin"].includes(role)) return "full";
+  if (["manager", "purchase", "production_manager", "designer"].includes(role)) return "operations";
   if (role === "accounts") return "accounts";
   if (role === "warehouse") return "operations";
   if (["karigar", "tailor", "dyer", "finisher"].includes(role)) return "assigned_work_only";
@@ -490,7 +517,24 @@ function useBuildStore() {
   const [entityAccess, setEntityAccess] = useState<T.EntityAccess[]>(initialData?.entityAccess ?? seed.entityAccess);
   const [parties, setParties] = useState<T.ExternalParty[]>(initialData?.parties ?? seed.parties);
   const [locations] = useState(seed.locations);
-  const [products, setProducts] = useState<T.Product[]>(initialData?.products ? migrateProductsForBusinessCodes(initialData.products) : seed.products);
+  const initialProductsBase = initialData?.products ? migrateProductsForBusinessCodes(initialData.products) : seed.products;
+  const initialPurchases = initialData?.purchases ?? seed.purchases;
+  const initialPurchaseLines = initialData?.purchaseLines ?? seed.purchaseLines;
+  const initialInventoryUnits = initialData?.inventoryUnits ?? seed.inventoryUnits;
+  const initialItemMasters = buildItemMastersFromRecords({
+    businessId: seed.businessGroup.id,
+    existing: initialData?.itemMasters ?? [],
+    products: initialProductsBase,
+    purchases: initialPurchases,
+    purchaseLines: initialPurchaseLines,
+    inventoryUnits: initialInventoryUnits,
+    parties: initialData?.parties ?? seed.parties,
+  });
+  const initialProducts = linkProductsToItemMasters(initialProductsBase, initialItemMasters);
+  const linkedInitialPurchaseLines = linkPurchaseLinesToItemMasters(initialPurchaseLines, initialPurchases, initialProducts, initialItemMasters);
+  const [products, setProducts] = useState<T.Product[]>(initialProducts);
+  const [itemMasters, setItemMasters] = useState<T.ItemMaster[]>(initialItemMasters);
+  const knownItemMasterIds = useRef(new Set(initialItemMasters.map((item) => item.id)));
   const [productVersions, setProductVersions] = useState<T.ProductVersion[]>(initialData?.productVersions ?? seed.productVersions);
   const [components, setComponents] = useState<T.ProductComponent[]>(initialData?.components ?? seed.components);
   const [visualFingerprints, setVisualFingerprints] = useState<T.ProductVisualFingerprint[]>(initialData?.visualFingerprints ?? []);
@@ -499,12 +543,12 @@ function useBuildStore() {
   const [visualEmbeddings, setVisualEmbeddings] = useState<T.ProductVisualEmbedding[]>(initialData?.visualEmbeddings ?? []);
   const [visualSuggestions, setVisualSuggestions] = useState<T.ProductVisualSuggestion[]>(initialData?.visualSuggestions ?? []);
   const [media, setMedia] = useState<T.ProductMedia[]>(initialData?.media ?? seed.media);
-  const [purchases, setPurchases] = useState<T.PurchaseEntry[]>(initialData?.purchases ?? seed.purchases);
-  const [purchaseLines, setPurchaseLines] = useState<T.PurchaseLineItem[]>(initialData?.purchaseLines ?? seed.purchaseLines);
+  const [purchases, setPurchases] = useState<T.PurchaseEntry[]>(initialPurchases);
+  const [purchaseLines, setPurchaseLines] = useState<T.PurchaseLineItem[]>(linkedInitialPurchaseLines);
   const [purchaseLineAllocations, setPurchaseLineAllocations] = useState<T.PurchaseLineItemAllocation[]>(initialData?.purchaseLineAllocations ?? []);
   const [supplierDocuments, setSupplierDocuments] = useState<T.SupplierDocument[]>(initialData?.supplierDocuments ?? []);
-  const [inventoryUnits, setInventoryUnits] = useState<T.InventoryUnit[]>(initialData?.inventoryUnits ?? seed.inventoryUnits);
-  const [movements, setMovements] = useState<T.InventoryMovement[]>(initialData?.movements ?? seed.movements);
+  const [inventoryUnits, setInventoryUnits] = useState<T.InventoryUnit[]>(initialInventoryUnits);
+  const [movements, setMovements] = useState<T.InventoryMovement[]>(linkMovementsToItemMasters(initialData?.movements ?? seed.movements, initialProducts));
   const [designs] = useState(seed.designs);
   const [khakas] = useState(seed.khakas);
   const [jobs, setJobs] = useState<T.ProductionJob[]>(initialData?.jobs ?? seed.jobs);
@@ -542,7 +586,34 @@ function useBuildStore() {
   const [fieldProvenance, setFieldProvenance] = useState<FieldProvenance[]>(initialData?.fieldProvenance ?? []);
   const [purchaseReturns, setPurchaseReturns] = useState<T.PurchaseReturn[]>(initialData?.purchaseReturns ?? []);
   const [debitCreditNotes, setDebitCreditNotes] = useState<T.DebitCreditNote[]>(initialData?.debitCreditNotes ?? []);
-  const [personProfiles, setPersonProfiles] = useState<T.PersonProfile[]>(initialData?.personProfiles ?? seed.personProfiles);
+  const initialPeople = (initialData?.personProfiles ?? seed.personProfiles).map((profile) => {
+    const linkedUser = (initialData?.users ?? seed.users).find((user) => user.id === profile.linked_user_id);
+    const profileType = normalizePersonProfileType(profile);
+    const rolePreset = profile.role_preset || (profileType === "external_worker" ? "external_worker" : linkedUser?.role || profile.role_label);
+    const base: T.PersonProfile = {
+      ...profile,
+      email: profile.email || linkedUser?.email || null,
+      profile_type: profileType,
+      role_preset: rolePreset,
+      department: profile.department || (rolePreset === "warehouse" ? "inventory" : rolePreset === "salesperson" ? "sales" : rolePreset === "production_manager" ? "production" : rolePreset === "designer" ? "catalogue" : rolePreset),
+      assigned_location_id: profile.assigned_location_id || null,
+      function_access: profile.function_access || [],
+      allowed_forms: profile.allowed_forms || [],
+      allowed_actions: profile.allowed_actions || [],
+      allowed_modules: profile.allowed_modules || [],
+      field_visibility: profile.field_visibility || {},
+      record_scope: profile.record_scope || {},
+      default_landing_page: profile.default_landing_page ?? (profileType === "internal_user" ? "/my-work" : null),
+      visible_sections: profile.visible_sections || [],
+      quick_actions: profile.quick_actions || [],
+      search_enabled: profile.search_enabled ?? profileType === "internal_user",
+      scan_enabled: profile.scan_enabled ?? (profileType === "internal_user" && ["owner", "admin", "warehouse", "production_manager", "salesperson", "designer"].includes(rolePreset)),
+      work_types: profile.work_types || [],
+      rate_history: profile.rate_history || [],
+    };
+    return { ...base, dashboard_type: getDashboardTypeForPerson(base) };
+  });
+  const [personProfiles, setPersonProfiles] = useState<T.PersonProfile[]>(initialPeople);
   const [personDocuments, setPersonDocuments] = useState<T.PersonDocument[]>(initialData?.personDocuments ?? seed.personDocuments);
   const [personCapabilities, setPersonCapabilities] = useState<T.PersonCapability[]>(initialData?.personCapabilities ?? seed.personCapabilities);
   const [personAssignments, setPersonAssignments] = useState<T.PersonAssignment[]>(initialData?.personAssignments ?? seed.personAssignments);
@@ -572,6 +643,7 @@ function useBuildStore() {
       entityAccess,
       parties,
       products,
+      itemMasters,
       productVersions,
       components,
       visualFingerprints,
@@ -633,6 +705,7 @@ function useBuildStore() {
     entityAccess,
     parties,
     products,
+    itemMasters,
     productVersions,
     components,
     visualFingerprints,
@@ -756,6 +829,58 @@ function useBuildStore() {
     logEvent(operationalEventToLogInput(event));
     return event;
   };
+
+  useEffect(() => {
+    const rebuilt = buildItemMastersFromRecords({
+      businessId: businessGroup.id,
+      existing: itemMasters,
+      products,
+      purchases,
+      purchaseLines,
+      inventoryUnits,
+      parties,
+    });
+    const linkedProducts = linkProductsToItemMasters(products, rebuilt);
+    const linkedLines = linkPurchaseLinesToItemMasters(purchaseLines, purchases, linkedProducts, rebuilt);
+    const linkedMovements = linkMovementsToItemMasters(movements, linkedProducts);
+
+    if (JSON.stringify(rebuilt) !== JSON.stringify(itemMasters)) setItemMasters(rebuilt);
+    if (JSON.stringify(linkedProducts) !== JSON.stringify(products)) setProducts(linkedProducts);
+    if (JSON.stringify(linkedLines) !== JSON.stringify(purchaseLines)) setPurchaseLines(linkedLines);
+    if (JSON.stringify(linkedMovements) !== JSON.stringify(movements)) setMovements(linkedMovements);
+
+    rebuilt.forEach((item) => {
+      if (knownItemMasterIds.current.has(item.id)) return;
+      knownItemMasterIds.current.add(item.id);
+      logEvent({
+        entity_type: "item_master",
+        entity_id: item.id,
+        event_type: "item_master_created",
+        actor_user_id: activeUser.id,
+        source: "inventory_item_master_sync",
+        raw_payload: item as unknown as Record<string, unknown>,
+        normalized_payload: { supplier_id: item.supplier_id, supplier_item_code: item.supplier_item_code, category: item.category },
+        notes: `Item Master created for ${item.item_name}`,
+      });
+    });
+    linkedLines.forEach((line) => {
+      const previous = purchaseLines.find((entry) => entry.id === line.id);
+      if (!line.item_master_id || previous?.item_master_id) return;
+      logEvent({ entity_type: "purchase_line_item", entity_id: line.id, event_type: "item_linked_to_invoice_line", actor_user_id: activeUser.id, source: "inventory_item_master_sync", raw_payload: { purchase_line_id: line.id, item_master_id: line.item_master_id }, normalized_payload: { item_master_id: line.item_master_id, purchase_entry_id: line.purchase_entry_id }, notes: "Invoice line linked to Item Master" });
+    });
+    linkedProducts.forEach((product) => {
+      const previous = products.find((entry) => entry.id === product.id);
+      if (!product.item_master_id || previous?.item_master_id) return;
+      logEvent({ entity_type: "product", entity_id: product.id, event_type: "product_passport_created_from_item", actor_user_id: activeUser.id, source: "inventory_item_master_sync", raw_payload: { product_id: product.id, item_master_id: product.item_master_id }, normalized_payload: { item_master_id: product.item_master_id }, notes: "Product Passport linked to Item Master" });
+    });
+    linkedMovements.forEach((movement) => {
+      const previous = movements.find((entry) => entry.id === movement.id);
+      if (!movement.item_master_id || previous?.item_master_id || movement.movement_type !== "inward") return;
+      logEvent({ entity_type: "inventory_movement", entity_id: movement.id, event_type: "inventory_inward_created", actor_user_id: activeUser.id, source: "inventory_item_master_sync", raw_payload: movement as unknown as Record<string, unknown>, normalized_payload: { product_id: movement.product_id, item_master_id: movement.item_master_id, quantity: movement.quantity }, notes: "Inventory inward linked to Item Master" });
+    });
+    // State reconciliation deliberately depends on operational record collections.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [businessGroup.id, parties, products, purchases, purchaseLines, inventoryUnits, movements, itemMasters]);
 
   const trackFieldProvenance = (input: Omit<RecordFieldProvenanceInput, "businessId">) => {
     const row = recordFieldProvenance({ ...input, businessId: businessGroup.id });
@@ -1072,7 +1197,9 @@ function useBuildStore() {
       text: `${profile.name} profile created`,
       created_at,
     };
-    const personProfile: T.PersonProfile = {
+    const externalWorker = ["karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop"].includes(profile.party_type);
+    const profileType: T.PersonProfileType = externalWorker ? "external_worker" : profile.party_type === "supplier" || profile.party_type === "manufacturer" ? "supplier" : profile.party_type === "customer" ? "customer" : "other";
+    const personProfileBase: T.PersonProfile = {
       id: id("person"),
       linked_user_id: null,
       linked_external_party_id: profile.id,
@@ -1080,20 +1207,41 @@ function useBuildStore() {
       name: profile.name,
       photo_url: personAvatar(profile.name),
       phone: profile.phone || null,
+      email: null,
+      profile_type: profileType,
       role_label: profile.party_type === "customer" ? "customer" : `${profile.party_type} contact`,
+      role_preset: externalWorker ? "external_worker" : profile.party_type,
       role_category: roleCategoryForParty(profile.party_type),
+      department: externalWorker ? "production" : profile.party_type === "supplier" || profile.party_type === "manufacturer" ? "purchase" : null,
       entity_id: null,
+      assigned_location_id: null,
       access_level: profile.party_type === "customer" ? "relationship_record" : "external_profile",
+      function_access: [],
+      allowed_forms: [],
+      allowed_actions: [],
+      allowed_modules: [],
+      field_visibility: {},
+      record_scope: { linked_external_party_id: profile.id },
+      default_landing_page: null,
+      visible_sections: [],
+      quick_actions: [],
+      search_enabled: false,
+      scan_enabled: false,
       status: "active",
       joined_or_added_date: created_at.slice(0, 10),
       notes: profile.notes,
-      payment_terms: ["karigar", "tailor", "dyer", "finisher"].includes(profile.party_type) ? "Settlement after receive and owner approval." : profile.party_type === "supplier" ? "As per purchase invoice and agreed credit days." : null,
+      payment_terms: ["karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop"].includes(profile.party_type) ? "Settlement after receive and owner approval." : profile.party_type === "supplier" ? "As per purchase invoice and agreed credit days." : null,
       supplier_code: supplierCode || null,
       designer_code: designerCode || null,
+      work_types: input.capability?.trim() ? [input.capability.trim()] : [],
+      default_rate: null,
+      rate_history: [],
+      payment_pending: null,
       metadata: { source: "profiles_form", party_type: profile.party_type, supplier_code: supplierCode || null, designer_code: designerCode || null },
       created_at,
       updated_at: created_at,
     };
+    const personProfile: T.PersonProfile = { ...personProfileBase, dashboard_type: getDashboardTypeForPerson(personProfileBase) };
     const capability: T.PersonCapability | null = input.capability?.trim() ? {
       id: id("pcap"),
       person_profile_id: personProfile.id,
@@ -1144,13 +1292,7 @@ function useBuildStore() {
       default_company_entity_id: entityId,
       created_at,
     };
-    const access: T.EntityAccess = {
-      id: `access-${entityId}-${user.id}`,
-      user_id: user.id,
-      company_entity_id: entityId,
-      permissions: { view: true, edit: user.role !== "viewer", approve: ["owner", "admin"].includes(user.role) },
-    };
-    const personProfile: T.PersonProfile = {
+    const personProfileBase: T.PersonProfile = {
       id: id("person"),
       linked_user_id: user.id,
       linked_external_party_id: null,
@@ -1158,17 +1300,41 @@ function useBuildStore() {
       name: user.name,
       photo_url: personAvatar(user.name),
       phone: user.phone || null,
+      email: user.email || null,
+      profile_type: "internal_user",
       role_label: user.role,
+      role_preset: user.role,
       role_category: roleCategoryForRole(user.role),
+      department: user.role === "warehouse" ? "inventory" : user.role === "salesperson" ? "sales" : user.role === "production_manager" ? "production" : user.role === "designer" ? "catalogue" : user.role,
       entity_id: entityId,
+      assigned_location_id: null,
       access_level: accessLevelForRole(user.role),
+      function_access: [],
+      allowed_forms: [],
+      allowed_actions: [],
+      allowed_modules: [],
+      field_visibility: {},
+      record_scope: { company_entity_id: entityId },
+      default_landing_page: "/my-work",
+      visible_sections: [],
+      quick_actions: [],
+      search_enabled: true,
+      scan_enabled: ["owner", "admin", "warehouse", "production_manager", "salesperson", "designer"].includes(user.role),
       status: "active",
       joined_or_added_date: created_at.slice(0, 10),
       notes: `${user.name} uses the ${user.role.replaceAll("_", " ")} workspace.`,
-      payment_terms: ["karigar", "tailor", "dyer", "finisher"].includes(user.role) ? "Settlement after receive and owner approval." : null,
+      payment_terms: null,
       metadata: { source: "staff_form" },
       created_at,
       updated_at: created_at,
+    };
+    const personProfile: T.PersonProfile = { ...personProfileBase, dashboard_type: getDashboardTypeForPerson(personProfileBase) };
+    const roleFunctions = getFunctionAccessForPerson(personProfile, null);
+    const access: T.EntityAccess = {
+      id: `access-${entityId}-${user.id}`,
+      user_id: user.id,
+      company_entity_id: entityId,
+      permissions: { view: true, edit: user.role !== "viewer", approve: ["owner", "admin"].includes(user.role), ...Object.fromEntries(roleFunctions.map((key) => [key, true])) },
     };
     const idDocument: T.PersonDocument = {
       id: id("pdoc"),
@@ -1194,6 +1360,58 @@ function useBuildStore() {
       notes: `${user.name} login profile added`,
     });
     return user;
+  };
+
+  const updatePersonAccess = (personProfileId: string, input: UpdatePersonAccessInput) => {
+    const existing = personProfiles.find((person) => person.id === personProfileId);
+    if (!existing || normalizePersonProfileType(existing) !== "internal_user" || !existing.linked_user_id) return null;
+    const actorPerson = personForUser(activeUser.id);
+    const actorPermission = entityAccess.find((entry) => entry.user_id === activeUser.id && entry.company_entity_id === activeEntityId);
+    const actorFunctions = actorPerson ? getFunctionsForUser(appRoleForPerson(actorPerson), functionGrantsFromPermissions(actorPermission?.permissions)) : [];
+    if (!["owner", "admin"].includes(activeUser.role) && !actorFunctions.includes("manage_permissions")) return null;
+
+    const updatedAt = new Date().toISOString();
+    const rolePreset = input.role_preset || existing.role_preset || existing.role_label;
+    const nextBase: T.PersonProfile = {
+      ...existing,
+      role_label: rolePreset,
+      role_preset: rolePreset,
+      role_category: roleCategoryForRole(rolePreset),
+      department: input.department === undefined ? existing.department : input.department,
+      assigned_location_id: input.assigned_location_id === undefined ? existing.assigned_location_id : input.assigned_location_id,
+      function_access: input.function_access || existing.function_access || [],
+      allowed_modules: input.allowed_modules || existing.allowed_modules || [],
+      field_visibility: input.field_visibility || existing.field_visibility || {},
+      search_enabled: input.search_enabled ?? existing.search_enabled ?? true,
+      scan_enabled: input.scan_enabled ?? existing.scan_enabled ?? false,
+      updated_at: updatedAt,
+    };
+    const updated: T.PersonProfile = { ...nextBase, dashboard_type: getDashboardTypeForPerson({ ...nextBase, dashboard_type: undefined }) };
+    const allowedFunctions = new Set(updated.function_access || []);
+    setPersonProfiles((current) => current.map((person) => person.id === personProfileId ? updated : person));
+    setUsers((current) => current.map((user) => user.id === existing.linked_user_id ? { ...user, role: rolePreset } : user));
+    setEntityAccess((current) => {
+      const entityId = updated.entity_id || activeEntityId;
+      const index = current.findIndex((entry) => entry.user_id === existing.linked_user_id && entry.company_entity_id === entityId);
+      const currentPermissions = index >= 0 ? current[index].permissions : { view: true };
+      const permissions: Record<string, boolean> = { ...currentPermissions };
+      FUNCTION_KEYS.forEach((key) => { permissions[key] = allowedFunctions.has(key); });
+      const row: T.EntityAccess = index >= 0
+        ? { ...current[index], permissions }
+        : { id: `access-${entityId}-${existing.linked_user_id}`, user_id: existing.linked_user_id!, company_entity_id: entityId, permissions };
+      return index >= 0 ? current.map((entry, entryIndex) => entryIndex === index ? row : entry) : [row, ...current];
+    });
+    logEvent({
+      entity_type: "person_profile",
+      entity_id: personProfileId,
+      event_type: "person_access_updated",
+      actor_user_id: activeUser.id,
+      source: "people_access_panel",
+      raw_payload: { before: existing, after: updated },
+      normalized_payload: { role_preset: rolePreset, function_access: updated.function_access, dashboard_type: updated.dashboard_type },
+      notes: `Access updated for ${updated.name}`,
+    });
+    return updated;
   };
 
   const createPurchaseDraft = () => {
@@ -1620,6 +1838,7 @@ function useBuildStore() {
       origin_entity_id: defaultEntity.id,
       current_entity_id: defaultEntity.id,
       current_location_id: locationId,
+      item_master_id: input.item_master_id || null,
       parent_product_id: null,
       advayam_design_id: null,
       palki_sku: codes.palkiSku,
@@ -1665,6 +1884,7 @@ function useBuildStore() {
       purchase_entry_id: purchaseId,
       product_id: productId,
       product_version_id: productVersionId,
+      item_master_id: input.item_master_id || null,
       raw_description: resolvedTitle,
       normalized_description: resolvedTitle,
       supplier_code: supplierCode || input.file_name || "MANUAL",
@@ -1719,6 +1939,7 @@ function useBuildStore() {
     const movement: T.InventoryMovement = {
       id: id("mov"),
       product_id: productId,
+      item_master_id: input.item_master_id || null,
       from_entity_id: null,
       to_entity_id: defaultEntity.id,
       from_location_id: null,
@@ -1844,6 +2065,75 @@ function useBuildStore() {
       accountingId: accountingRow.id,
       notificationBoardId: notificationBoard?.id || null,
     };
+  };
+
+  const updateItemMaster = (itemMasterId: string, patch: Partial<Pick<T.ItemMaster, "item_name" | "business_item_code" | "barcode" | "item_type" | "inventory_class" | "item_group" | "category" | "category_code" | "hsn_sac" | "default_unit" | "default_rate" | "reorderable" | "reorder_level" | "preferred_location_id" | "lot_item" | "batch_barcode" | "service_item" | "fabric" | "colour" | "size" | "style" | "work_style" | "party_item_name" | "catalogue" | "neck" | "sleeve" | "brand" | "performance" | "embroidery" | "occasion" | "print_design_type" | "cost_rate" | "sale_rate" | "retail_rate" | "gst_inclusive_retail_rate" | "notes" | "status">>) => {
+    const existing = itemMasters.find((item) => item.id === itemMasterId);
+    if (!existing) return null;
+    const updated = { ...existing, ...patch, updated_at: new Date().toISOString() };
+    setItemMasters((current) => current.map((item) => item.id === itemMasterId ? updated : item));
+    logEvent({ entity_type: "item_master", entity_id: itemMasterId, event_type: "item_master_updated", actor_user_id: activeUser.id, source: "inventory_item_master", raw_payload: patch as Record<string, unknown>, normalized_payload: { status: updated.status, reorderable: updated.reorderable, reorder_level: updated.reorder_level }, notes: `Item Master updated: ${updated.item_name}` });
+    if (patch.reorder_level !== undefined || patch.reorderable !== undefined) {
+      logEvent({ entity_type: "item_master", entity_id: itemMasterId, event_type: "reorder_level_updated", actor_user_id: activeUser.id, source: "inventory_item_master", raw_payload: { reorderable: updated.reorderable, reorder_level: updated.reorder_level }, normalized_payload: { reorderable: updated.reorderable, reorder_level: updated.reorder_level }, notes: `Reorder settings updated for ${updated.item_name}` });
+    }
+    return updated;
+  };
+
+  const createItemReorderRequest = (itemMasterId: string, requestedQuantity?: number | null) => {
+    const item = itemMasters.find((entry) => entry.id === itemMasterId);
+    if (!item || !["owner", "admin", "accounts"].includes(activeUser.role)) return null;
+    const existing = workItems.find((work) => work.linked_item_master_id === itemMasterId && work.type === "reorder_item" && !["done", "cancelled"].includes(work.status));
+    if (existing) return existing;
+    const supplier = parties.find((party) => party.id === item.supplier_id);
+    const created_at = new Date().toISOString();
+    const quantity = requestedQuantity && requestedQuantity > 0
+      ? requestedQuantity
+      : item.reorder_level && item.reorder_level > Number(item.current_stock_quantity || 0)
+        ? item.reorder_level - Number(item.current_stock_quantity || 0)
+        : null;
+    const work: WorkItem = {
+      id: id("work"),
+      business_id: businessGroup.id,
+      assigned_role: "purchase",
+      module: "purchase",
+      type: "reorder_item",
+      title: `Reorder ${item.item_name}${supplier ? ` from ${supplier.name}` : ""}`,
+      description: quantity ? `Prepare a reorder for ${quantity} ${item.default_unit || "units"}.` : "Review quantity and prepare a supplier reorder.",
+      linked_item_master_id: item.id,
+      linked_supplier_id: item.supplier_id || null,
+      status: "open",
+      priority: Number(item.current_stock_quantity || 0) <= 0 ? "high" : "normal",
+      created_at,
+      updated_at: created_at,
+      source: "persisted",
+    };
+    setWorkItems((current) => [work, ...current]);
+    logEvent({ entity_type: "item_master", entity_id: item.id, event_type: "item_reorder_requested", actor_user_id: activeUser.id, source: "inventory_reorder", raw_payload: work as unknown as Record<string, unknown>, normalized_payload: { work_item_id: work.id, supplier_id: item.supplier_id, requested_quantity: quantity }, notes: work.title });
+    return work;
+  };
+
+  const createProductPassportFromItem = async (itemMasterId: string, input?: { quantity?: number; location_id?: string | null }) => {
+    const item = itemMasters.find((entry) => entry.id === itemMasterId);
+    if (!item) return null;
+    const result = await createInwardProduct({
+      title: item.item_name,
+      category: item.category,
+      product_type: item.item_type,
+      item_type: item.item_type.toLowerCase().includes("fabric") ? "fabric_raw_material" : "finished_good",
+      price: Number(item.last_purchase_rate || item.default_rate || 0),
+      quantity: input?.quantity && input.quantity > 0 ? input.quantity : 1,
+      unit: item.default_unit || "pcs",
+      supplier_id: item.supplier_id || undefined,
+      supplier_item_code: item.supplier_item_code,
+      supplier_item_description: item.supplier_item_description || item.item_name,
+      item_master_id: item.id,
+      location_id: input?.location_id || item.preferred_location_id || undefined,
+      notes: `Product Passport created from Item Master ${item.id}.`,
+    });
+    if (!result) return null;
+    setProducts((current) => current.map((product) => product.id === result.productId ? { ...product, item_master_id: item.id } : product));
+    logEvent({ entity_type: "product", entity_id: result.productId, event_type: "product_passport_created_from_item", actor_user_id: activeUser.id, source: "inventory_item_master", raw_payload: { product_id: result.productId, item_master_id: item.id }, normalized_payload: { item_master_id: item.id, quantity: input?.quantity || 1 }, notes: `Product Passport created from ${item.item_name}` });
+    return result;
   };
 
   const moveInventory = (productId: string, movement_type: T.MovementType, toEntity = retailEntity?.id, toLocation = retailLocation?.id) => {
@@ -4159,7 +4449,149 @@ function useBuildStore() {
     logEvent({ entity_type: "legacy_erp_record", entity_id: legacyId, event_type: "legacy_linked", actor_user_id: "u-owner", source: "legacy_archive", raw_payload: { legacyId, productId }, normalized_payload: { enrichment_status: "partially_enriched" }, notes: "Legacy row linked but not treated as source of truth" });
   };
 
-  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, createPurchaseDraft, createInwardProduct, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  const submitOperationalForm = async <T = unknown>(formKey: OperationalFormKey, payload: Record<string, unknown>) => {
+    const mappedRole = mapPersonaRoleToAppRole(activeUser.role);
+    const role: AppRole = isAppRole(String(mappedRole)) ? String(mappedRole) as AppRole : "viewer";
+    const permissionRecord = entityAccess.find((entry) => entry.user_id === activeUser.id && entry.company_entity_id === activeEntityId);
+    const actor = { id: activeUser.id, role, businessId: businessGroup.id, grants: functionGrantsFromPermissions(permissionRecord?.permissions) };
+    const result = await runOperationalFormPipeline<T>({ formKey, payload, actor }, async (handler, rawPayload) => {
+      let primaryRecord: unknown = null;
+      let linkedIds: Parameters<typeof emitOperationalEvent>[0]["linkedRecords"] = {};
+      let linkedRecords: Record<string, unknown> = {};
+
+      if (handler === "createPurchaseEntryFromInvoice") {
+        const created = await createPurchaseEntryFromInvoice(rawPayload as unknown as CreatePurchaseEntryInput);
+        primaryRecord = created;
+        linkedIds = { linked_invoice_id: created.purchaseId, linked_product_passport_id: created.barcodeProductIds[0] || null };
+        linkedRecords = { product_ids: created.barcodeProductIds };
+      } else if (handler === "confirmPurchase") {
+        const purchaseId = String(rawPayload.purchase_id || "");
+        confirmPurchase(purchaseId);
+        primaryRecord = purchases.find((purchase) => purchase.id === purchaseId) || { id: purchaseId };
+        linkedIds = { linked_invoice_id: purchaseId };
+      } else if (handler === "recordBarcodePrinted") {
+        const productId = String(rawPayload.product_id || "");
+        const product = products.find((entry) => entry.id === productId);
+        if (!product) throw new Error("Product not found for barcode printing.");
+        primaryRecord = { product_id: product.id, barcode: getProductBarcodeValue(product) };
+        linkedIds = { linked_product_passport_id: product.id, linked_item_master_id: product.item_master_id || null };
+      } else if (handler === "createGodownTransferEntry") {
+        const created = createGodownTransferEntry(rawPayload as unknown as GodownTransferEntryInput);
+        if (!created) throw new Error("Stock transfer could not be created.");
+        primaryRecord = created;
+        linkedIds = { linked_product_passport_id: created.productId, linked_inventory_movement_id: created.movementId };
+      } else if (handler === "createJobIssueEntry") {
+        const created = createJobIssueEntry(rawPayload as unknown as JobIssueEntryInput);
+        if (!created) throw new Error("Job issue could not be created.");
+        const firstLine = (rawPayload.lines as JobIssueLineInput[])[0];
+        const product = firstLine ? findProductForCode(firstLine.item_code) : null;
+        primaryRecord = created;
+        linkedIds = { linked_product_passport_id: product?.id || null, linked_job_issue_id: created.slipId };
+      } else if (handler === "createJobReceiveEntry") {
+        const created = createJobReceiveEntry(rawPayload as unknown as JobReceiveEntryInput);
+        if (!created) throw new Error("Job receive could not be created.");
+        primaryRecord = created;
+        linkedIds = { linked_product_passport_id: created.outputProductId, linked_product_version_id: created.outputVersionId, linked_job_issue_id: String(rawPayload.issue_slip_id || "") };
+      } else if (handler === "logQC") {
+        const jobId = String(rawPayload.job_id || "");
+        const productId = String(rawPayload.product_id || jobs.find((job) => job.id === jobId)?.product_id || "");
+        const created = logQC(productId, jobId, rawPayload as { issue_type?: string; severity?: T.QCRecord["severity"]; description?: string; responsible_person_id?: string | null });
+        if (!created) throw new Error("QC record could not be created.");
+        primaryRecord = created;
+        linkedIds = { linked_product_passport_id: productId, linked_job_issue_id: jobIssueSlips.find((slip) => slip.job_id === jobId)?.id || null };
+      } else if (handler === "addProductToCustomerCart") {
+        const customerPassportId = String(rawPayload.customer_passport_id || "");
+        const productId = String(rawPayload.product_id || "");
+        const suppliedPassport = rawPayload.customer_passport as T.CustomerPassport | undefined;
+        const created = suppliedPassport ? addProductToCustomerCartForPassport(suppliedPassport, productId) : addProductToCustomerCart(customerPassportId, productId);
+        if (!created) throw new Error("Cart item could not be created.");
+        primaryRecord = created;
+        linkedIds = { linked_product_passport_id: productId, linked_customer_passport_id: customerPassportId, linked_cart_id: created.cart.id };
+      } else if (handler === "createSaleEntry") {
+        const created = createSaleEntry(rawPayload as unknown as CreateSaleEntryInput);
+        if (!created) throw new Error("Sale could not be created.");
+        primaryRecord = created;
+        const firstLine = (rawPayload.lines as CreateSaleEntryInput["lines"])[0];
+        linkedIds = { linked_product_passport_id: firstLine?.product_id || null, linked_sale_id: created.saleId, linked_customer_passport_id: customerPassports.find((passport) => passport.customer_id === created.customerId)?.id || null };
+      } else if (handler === "updateItemMaster") {
+        const itemMasterId = String(rawPayload.item_master_id || "");
+        const created = updateItemMaster(itemMasterId, rawPayload.patch as Parameters<typeof updateItemMaster>[1]);
+        if (!created) throw new Error("Item Master could not be updated.");
+        primaryRecord = created;
+        linkedIds = { linked_item_master_id: itemMasterId };
+      } else if (handler === "createItemReorderRequest") {
+        const itemMasterId = String(rawPayload.item_master_id || "");
+        const created = createItemReorderRequest(itemMasterId, rawPayload.requested_quantity == null ? null : Number(rawPayload.requested_quantity));
+        if (!created) throw new Error("Reorder task could not be created.");
+        primaryRecord = created;
+        linkedIds = { linked_item_master_id: itemMasterId, linked_task_id: created.id, linked_supplier_id: created.linked_supplier_id || null };
+      } else {
+        throw new Error(`No operational handler is registered for ${handler}.`);
+      }
+      return { primaryRecord: primaryRecord as T, linkedRecords, linkedIds };
+    });
+
+    const analytics = mapFormSubmissionToAnalytics({ formKey, primaryRecord: result.primaryRecord, linkedRecords: result.linkedRecords, linkedIds: result.linkedIds, currentUserId: activeUser.id });
+    const definition = getOperationalForm(formKey);
+    const formEvent = emitOperationalEvent({
+      eventType: result.eventType,
+      title: `${definition.label} submitted`,
+      linkedRecords: { ...analytics.linkedRecords, linked_person_profile_id: analytics.linkedRecords.linked_person_profile_id || personIdForActor(activeUser.id) },
+      afterState: { form_key: formKey, primary_record: result.primaryRecord as unknown, analytics_targets: analytics.analyticsTargets },
+      metadata: analytics.eventMetadata,
+      source: "operational_form_pipeline",
+    });
+
+    const nextItems: WorkItem[] = [];
+    const now = new Date().toISOString();
+    const addNextItem = (item: Omit<WorkItem, "business_id" | "created_at" | "updated_at" | "status" | "source">) => {
+      const product = item.linked_product_passport_id ? products.find((entry) => entry.id === item.linked_product_passport_id) : null;
+      const eligiblePeople = findEligiblePeopleForWorkItem({
+        workItemType: item.type,
+        businessId: businessGroup.id,
+        location: product?.current_location_id || null,
+        department: item.assigned_role || item.module,
+        explicitPersonId: null,
+        people: personProfiles,
+        users,
+        entityAccess,
+      });
+      const row: WorkItem = {
+        ...item,
+        assigned_user_id: item.assigned_user_id || eligiblePeople[0]?.linked_user_id || null,
+        business_id: businessGroup.id,
+        status: "open",
+        created_at: now,
+        updated_at: now,
+        source: "persisted",
+      };
+      nextItems.push(row);
+    };
+    if (analytics.nextWorkflowRule === "assign_barcode_inward") {
+      const created = result.primaryRecord as unknown as { purchaseId?: string; barcodeProductIds?: string[] };
+      (created.barcodeProductIds || []).forEach((productId) => addNextItem({ id: `work-barcode-${created.purchaseId}-${productId}`, assigned_role: "inventory", module: "inventory", type: "barcode_inward", title: "Print barcode and verify inward stock", description: "Purchase was posted. Print the label and verify the receiving location.", linked_product_passport_id: productId, linked_invoice_id: created.purchaseId || null, priority: "normal" }));
+    }
+    if (analytics.nextWorkflowRule === "assign_receive_work") {
+      const created = result.primaryRecord as unknown as { slipId?: string };
+      addNextItem({ id: `work-receive-${created.slipId}`, assigned_role: "production", module: "production", type: "receive_work", title: "Receive issued production work", description: "Work has been issued and must be received against the same slip.", linked_product_passport_id: result.linkedIds?.linked_product_passport_id || null, linked_job_issue_id: created.slipId || null, priority: "normal", due_date: String(payload.expected_return_date || "") || null });
+    }
+    if (analytics.nextWorkflowRule === "assign_qc") {
+      const created = result.primaryRecord as unknown as { receiveId?: string; outputProductId?: string };
+      addNextItem({ id: `work-qc-${created.receiveId}`, assigned_role: "production", module: "production", type: "qc_check", title: "Complete QC check", description: "Received work is waiting for a quality decision.", linked_product_passport_id: created.outputProductId || result.linkedIds?.linked_product_passport_id || null, priority: "high" });
+    }
+    if (analytics.nextWorkflowRule === "compute_after_label") {
+      const productId = String(payload.product_id || "");
+      const version = getCurrentProductVersion(productId);
+      if (version && ["raw_fabric", "dyed_fabric", "embroidered_fabric"].includes(version.stage)) addNextItem({ id: `work-production-${productId}`, assigned_role: "production", module: "production", type: "send_to_production", title: "Review item for production", description: "The product label is ready. Review the next production checkpoint.", linked_product_passport_id: productId, priority: "normal" });
+    }
+    if (nextItems.length) {
+      setWorkItems((current) => [...nextItems.filter((item) => !current.some((existing) => existing.id === item.id && !["done", "cancelled"].includes(existing.status))), ...current]);
+      nextItems.forEach((item) => emitOperationalEvent({ eventType: "task_assigned", title: item.title, linkedRecords: { linked_product_passport_id: item.linked_product_passport_id || null, linked_item_master_id: item.linked_item_master_id || null, linked_job_issue_id: item.linked_job_issue_id || null, linked_invoice_id: item.linked_invoice_id || null, linked_task_id: item.id }, assignedRole: item.assigned_role, assignedUserId: item.assigned_user_id || null, source: "operational_form_pipeline" }));
+    }
+    return { ...result, operationalEventId: formEvent.id, nextWorkItemIds: nextItems.map((item) => item.id) };
+  };
+
+  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, itemMasters, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, submitOperationalForm, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, updatePersonAccess, createPurchaseDraft, createInwardProduct, updateItemMaster, createItemReorderRequest, createProductPassportFromItem, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }

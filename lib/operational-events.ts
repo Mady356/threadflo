@@ -10,6 +10,7 @@ export function createOperationalEvent(input: CreateOperationalEventInput): Oper
     id: input.id || `oe-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     business_id: input.businessId,
     event_type: input.eventType,
+    linked_item_master_id: linked.linked_item_master_id || null,
     title: input.title,
     description: input.description || null,
     linked_product_passport_id: linked.linked_product_passport_id || null,
@@ -108,6 +109,7 @@ export function operationalEventToLogInput(event: OperationalEvent) {
       operational_event_id: event.id,
       ...event.metadata,
       linked_records: {
+        item_master_id: event.linked_item_master_id,
         product_passport_id: event.linked_product_passport_id,
         product_version_id: event.linked_product_version_id,
         invoice_id: event.linked_invoice_id,

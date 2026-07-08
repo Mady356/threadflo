@@ -212,7 +212,7 @@ const personAvatar = (name: string, fill: string) => `data:image/svg+xml;utf8,${
 </svg>`)}`
 
 const roleCategoryForRole = (role: string): T.PersonRoleCategory => {
-  if (["owner", "admin", "designer", "production_manager"].includes(role)) return "owner";
+  if (["owner", "admin", "manager", "designer", "production_manager"].includes(role)) return "owner";
   if (role === "warehouse") return "warehouse";
   if (["karigar", "tailor", "dyer", "finisher"].includes(role)) return "production_partner";
   if (role === "salesperson") return "salesperson";
@@ -222,7 +222,7 @@ const roleCategoryForRole = (role: string): T.PersonRoleCategory => {
 };
 
 const roleCategoryForParty = (partyType: T.PartyType): T.PersonRoleCategory => {
-  if (["karigar", "tailor", "dyer", "finisher"].includes(partyType)) return "production_partner";
+  if (["karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop"].includes(partyType)) return "production_partner";
   if (["supplier", "manufacturer"].includes(partyType)) return "supplier_manufacturer";
   if (partyType === "customer") return "salesperson";
   return "viewer";
@@ -230,6 +230,7 @@ const roleCategoryForParty = (partyType: T.PartyType): T.PersonRoleCategory => {
 
 const accessLevelForRole = (role: string) => {
   if (["owner", "admin"].includes(role)) return "full";
+  if (["manager", "purchase", "production_manager", "designer"].includes(role)) return "operations";
   if (role === "accounts") return "accounts";
   if (role === "warehouse") return "operations";
   if (["karigar", "tailor", "dyer", "finisher"].includes(role)) return "assigned_work_only";
@@ -280,7 +281,7 @@ export const personProfiles: T.PersonProfile[] = [
     status: "active" as const,
     joined_or_added_date: party.created_at.slice(0, 10),
     notes: party.notes,
-    payment_terms: ["karigar", "tailor", "dyer", "finisher"].includes(party.party_type) ? "Settlement after receive and owner approval." : null,
+    payment_terms: ["karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop"].includes(party.party_type) ? "Settlement after receive and owner approval." : null,
     metadata: { source: "seed_external_party", party_type: party.party_type },
     created_at: now,
     updated_at: now,

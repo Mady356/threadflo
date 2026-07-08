@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { Banknote, Barcode, ClipboardList, Factory, FileCheck2, HandCoins, Home, MessageSquareText, PackageCheck, PackageSearch, PanelLeftClose, PanelLeftOpen, ReceiptText, Route, Settings, ShoppingBag, Truck, UserRoundSearch, UsersRound, WalletCards, Warehouse } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
-import { getRoleNavigation, normalizePersonaHref } from "@/lib/persona";
+import { normalizePersonaHref } from "@/lib/persona";
+import { getFunctionAccessForPerson, getNavigationForPerson } from "@/lib/person-layout";
 
 const ICONS: Record<string, LucideIcon> = {
   home: Home,
@@ -47,9 +48,12 @@ export function AppSidebar({
   businessLabel?: string | null;
 }) {
   const pathname = usePathname();
-  const { businessGroup, activeUser } = useOSStore();
+  const { businessGroup, activeUser, activeEntityId, entityAccess, personForUser } = useOSStore();
   const activeHref = normalizePersonaHref(pathname);
-  const nav = getRoleNavigation(activeUser.role);
+  const activePerson = personForUser(activeUser.id);
+  const permissionRecord = entityAccess.find((entry) => entry.user_id === activeUser.id && entry.company_entity_id === activeEntityId);
+  const functions = activePerson ? getFunctionAccessForPerson(activePerson, permissionRecord) : [];
+  const nav = activePerson ? getNavigationForPerson(activePerson, functions) : [];
   const label = businessLabel || businessGroup.name;
 
   return (
@@ -78,7 +82,8 @@ export function AppSidebar({
       <nav className="mt-3 grid gap-1.5">
         {nav.map(({ href, label: itemLabel, icon }) => {
           const Icon = ICONS[icon] || Route;
-          const active = href === "/" ? pathname === "/" : activeHref === href;
+          const itemHref = href.split("?")[0];
+          const active = itemHref === "/" ? pathname === "/" : activeHref === itemHref;
           return (
             <Link
               key={href}

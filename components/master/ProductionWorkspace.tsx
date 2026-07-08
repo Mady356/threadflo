@@ -279,7 +279,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
     event.target.value = "";
   };
 
-  const postIssue = () => {
+  const postIssue = async () => {
     const firstProduct = productForCode(issueLines[0]?.itemCode || "");
     if (!firstProduct) {
       setIssueStatus("Select an existing stored item/version before creating an issue slip.");
@@ -294,7 +294,8 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
       return;
     }
     const sourceVersion = firstProduct ? s.getCurrentProductVersion(firstProduct.id) : null;
-    const result = s.createJobIssueEntry({ party_id: issueForm.partyId, stage: issueForm.stage, source_version_id: sourceVersion?.id || null, expected_next_stage: issueForm.expectedNextStage, work_type: issueForm.stage, expected_return_date: issueForm.expectedReturnDate || null, instructions: issueForm.instructions, design_intent: issueForm.designIntent, lines: issueLines.map((line) => ({ item_code: line.itemCode, quantity: line.quantity, unit: line.unit, rate: line.rate })), media: issueMedia });
+    const submission = await s.submitOperationalForm<ReturnType<typeof s.createJobIssueEntry>>("job_issue", { party_id: issueForm.partyId, stage: issueForm.stage, source_version_id: sourceVersion?.id || null, expected_next_stage: issueForm.expectedNextStage, work_type: issueForm.stage, expected_return_date: issueForm.expectedReturnDate || null, instructions: issueForm.instructions, design_intent: issueForm.designIntent, lines: issueLines.map((line) => ({ item_code: line.itemCode, quantity: line.quantity, unit: line.unit, rate: line.rate })), media: issueMedia });
+    const result = submission.primaryRecord;
     setSavedIssue(result);
     if (result) {
       setIssueStatus(`Issue slip created: ${result.slipNumber}.`);
@@ -303,7 +304,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
       setIssueStatus("Could not create issue slip. Check item codes and try again.");
     }
   };
-  const postReceive = () => {
+  const postReceive = async () => {
     if (!receiveForm.issueSlipId || !selectedIssueSlip) {
       setReceiveStatus("Select an existing issue slip before receiving.");
       return;
@@ -312,16 +313,18 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
       setReceiveStatus("Quantity received, QC status, and quoted rate are required.");
       return;
     }
-    const result = s.createJobReceiveEntry({ issue_slip_id: receiveForm.issueSlipId, output_title: receiveForm.outputTitle, output_category: receiveForm.outputCategory, received_location_id: receiveForm.receivedLocationId, quantity_received: receiveForm.quantityReceived, quantity_rejected: receiveForm.quantityRejected, karigar_quoted_rate: receiveForm.quotedRate, owner_agreed_rate: receiveForm.agreedRate, rate_cut_reason: receiveForm.rateCutReason, quality_status: receiveForm.qualityStatus, notes: receiveForm.notes, returned_slip_media: receiveSlipMedia, returned_product_media: receiveProductMedia });
+    const submission = await s.submitOperationalForm<ReturnType<typeof s.createJobReceiveEntry>>("job_receive", { issue_slip_id: receiveForm.issueSlipId, output_title: receiveForm.outputTitle, output_category: receiveForm.outputCategory, received_location_id: receiveForm.receivedLocationId, quantity_received: receiveForm.quantityReceived, quantity_rejected: receiveForm.quantityRejected, karigar_quoted_rate: receiveForm.quotedRate, owner_agreed_rate: receiveForm.agreedRate, rate_cut_reason: receiveForm.rateCutReason, quality_status: receiveForm.qualityStatus, notes: receiveForm.notes, returned_slip_media: receiveSlipMedia, returned_product_media: receiveProductMedia });
+    const result = submission.primaryRecord;
     setSavedReceive(result);
     setReceiveStatus(result ? `Receive posted: ${result.receiveId}.` : "Could not post receive. Check issue slip and returned quantity.");
   };
-  const postTransfer = () => {
+  const postTransfer = async () => {
     if (!productForCode(transferForm.itemCode) || !transferForm.toLocationId || !Number.isFinite(transferForm.quantity) || transferForm.quantity <= 0 || !transferForm.reason.trim()) {
       setTransferStatus("Product, destination, quantity, and reason are required.");
       return;
     }
-    const result = s.createGodownTransferEntry({ item_code: transferForm.itemCode, from_location_id: transferForm.fromLocationId || null, to_location_id: transferForm.toLocationId, quantity: transferForm.quantity, reason: transferForm.reason });
+    const submission = await s.submitOperationalForm<ReturnType<typeof s.createGodownTransferEntry>>("godown_transfer", { item_code: transferForm.itemCode, from_location_id: transferForm.fromLocationId || null, to_location_id: transferForm.toLocationId, quantity: transferForm.quantity, reason: transferForm.reason });
+    const result = submission.primaryRecord;
     setSavedTransfer(result);
     setTransferStatus(result ? `Transfer saved: ${result.movementId}.` : "Could not save transfer.");
   };
@@ -355,14 +358,15 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
     setSavedFinished(result);
     setFinishedStatus(result ? `Finished good tagged: ${result.businessProductCode}.` : "Could not tag finished good.");
   };
-  const postCorrection = () => {
+  const postCorrection = async () => {
     const job = s.jobs.find((item) => item.id === qcJobId) || openJobs[0];
     const product = job ? s.products.find((item) => item.id === job.product_id) : s.products[0];
     if (!product) {
       setQcStatus("Select a product/job before creating correction.");
       return;
     }
-    const record = s.logQC(product.id, job?.id);
+    const submission = await s.submitOperationalForm<ReturnType<typeof s.logQC>>("qc_check", { product_id: product.id, job_id: job?.id || "unassigned", issue_type: "correction", description: "Correction created from QC form." });
+    const record = submission.primaryRecord;
     if (record) {
       setSavedQcId(record.id);
       setQcStatus(`Correction saved: ${record.id}.`);

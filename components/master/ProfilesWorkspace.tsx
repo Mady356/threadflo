@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ArrowRight, MapPin, Plus, Save, Search, UserRound } from "lucide-react";
 import { FilterDropdown } from "@/components/os/FilterDropdown";
 import { QuickActionButton } from "@/components/os/QuickActionButton";
@@ -11,6 +11,7 @@ import { getProfileOperationalContext } from "@/lib/person-passport";
 import { isMakerRole } from "@/lib/persona";
 import { useOSStore } from "@/lib/os-store";
 import type * as T from "@/lib/os-types";
+import { normalizePersonProfileType } from "@/lib/person-layout";
 
 type DisplayGroup =
   | "suppliers"
@@ -26,6 +27,7 @@ type ProfilePassportFilter = DisplayGroup | "all";
 type StatusFilter = "all" | T.PersonStatus;
 type OpenWorkFilter = "all" | "open" | "none";
 type AttentionFilter = "all" | "needs_attention" | "clear";
+type PersonTypeFilter = "all" | "internal_user" | "external_worker" | "relationships";
 
 const groupLabels: Record<DisplayGroup, string> = {
   suppliers: "Suppliers",
@@ -83,16 +85,18 @@ function personDisplayGroup(person: T.PersonProfile): DisplayGroup {
   if (partyType === "tailor" || person.role_label === "tailor") return "tailors";
   if (partyType === "dyer" || person.role_label === "dyer") return "dyers";
   if (partyType === "finisher" || person.role_label === "finisher") return "finishers";
+  if (["embroiderer", "jobber", "external_workshop"].includes(String(partyType))) return "karigars";
   if (partyType === "customer" || person.role_label === "customer") return "customers";
   if (person.linked_user_id) return "staff";
   return "customers";
 }
 
 function canSeeProfile(viewerRole: string, activePersonId: string | null, profile: T.PersonProfile) {
-  if (["owner", "admin", "accounts"].includes(viewerRole)) return true;
+  if (["owner", "admin", "accounts", "manager"].includes(viewerRole)) return true;
   if (activePersonId && profile.id === activePersonId) return true;
   if (viewerRole === "warehouse") return ["warehouse", "production_partner", "supplier_manufacturer"].includes(profile.role_category);
   if (["designer", "production_manager"].includes(viewerRole)) return ["production_partner", "warehouse", "supplier_manufacturer", "owner"].includes(profile.role_category);
+  if (viewerRole === "purchase") return ["supplier_manufacturer", "warehouse", "owner"].includes(profile.role_category);
   if (viewerRole === "salesperson") return profile.role_category === "salesperson";
   if (isMakerRole(viewerRole)) return profile.id === activePersonId;
   return profile.role_category === "viewer";
@@ -153,11 +157,17 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
   const [locationFilter, setLocationFilter] = useState("all");
   const [openWorkFilter, setOpenWorkFilter] = useState<OpenWorkFilter>("all");
   const [attentionFilter, setAttentionFilter] = useState<AttentionFilter>("all");
+  const [personTypeFilter, setPersonTypeFilter] = useState<PersonTypeFilter>("all");
   const [showForm, setShowForm] = useState(false);
   const [formKind, setFormKind] = useState<"staff" | "contact">("contact");
   const [saveStatus, setSaveStatus] = useState("");
   const [staffForm, setStaffForm] = useState({ name: "", role: "warehouse", phone: "", email: "", entityId: s.activeEntityId });
   const [contactForm, setContactForm] = useState({ name: "", party_type: "karigar" as T.PartyType, phone: "", gstin: "", location: "", supplier_code: "", designer_code: "", default_payment_terms: "", capability: "", notes: "" });
+
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get("type");
+    if (value === "internal_user" || value === "external_worker" || value === "relationships") setPersonTypeFilter(value);
+  }, []);
 
   const contexts = useMemo(() => {
     const data = contextData(s);
@@ -176,6 +186,12 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
     const clean = query.trim().toLowerCase();
     return contexts
       .filter((context) => !group || personDisplayGroup(context.person) === group)
+      .filter((context) => {
+        if (personTypeFilter === "all") return true;
+        const type = normalizePersonProfileType(context.person);
+        if (personTypeFilter === "relationships") return ["supplier", "customer", "other"].includes(type);
+        return type === personTypeFilter;
+      })
       .filter((context) => roleFilter === "all" || personDisplayGroup(context.person) === roleFilter)
       .filter((context) => statusFilter === "all" || context.person.status === statusFilter)
       .filter((context) => locationFilter === "all" || context.locationLabel === locationFilter)
@@ -187,7 +203,7 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
         if (a.currentWork.length !== b.currentWork.length) return b.currentWork.length - a.currentWork.length;
         return a.person.name.localeCompare(b.person.name);
       });
-  }, [attentionFilter, contexts, group, locationFilter, openWorkFilter, query, roleFilter, statusFilter]);
+  }, [attentionFilter, contexts, group, locationFilter, openWorkFilter, personTypeFilter, query, roleFilter, statusFilter]);
 
   const saveProfile = () => {
     if (formKind === "staff") {
@@ -229,7 +245,7 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
         <div className="mt-4 grid gap-3 md:grid-cols-5">
           <input value={staffForm.name} onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })} placeholder="Name" className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border" />
           <select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })} className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border">
-            {["owner", "admin", "warehouse", "designer", "salesperson", "accounts", "production_manager", "viewer"].map((role) => (
+            {["owner", "admin", "manager", "purchase", "warehouse", "production_manager", "salesperson", "designer", "accounts", "viewer"].map((role) => (
               <option key={role} value={role}>{formatHumanLabel(role)}</option>
             ))}
           </select>
@@ -243,7 +259,7 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           <input value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Name" className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border" />
           <select value={contactForm.party_type} onChange={(e) => setContactForm({ ...contactForm, party_type: e.target.value as T.PartyType })} className="rounded-xl bg-sageSoft px-3 py-3 text-sm font-medium outline-none ring-1 ring-border">
-            {["supplier", "manufacturer", "karigar", "tailor", "dyer", "finisher", "customer", "other"].map((type) => (
+            {["supplier", "manufacturer", "karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop", "customer", "other"].map((type) => (
               <option key={type} value={type}>{formatHumanLabel(type)}</option>
             ))}
           </select>
@@ -277,6 +293,18 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
       </div>
 
       <SoftCard>
+        <div className="mb-3 flex flex-wrap gap-2" aria-label="Person type">
+          {([
+            ["all", "All people"],
+            ["internal_user", "Internal users"],
+            ["external_worker", "External workers"],
+            ["relationships", "Suppliers & customers"],
+          ] as Array<[PersonTypeFilter, string]>).map(([value, label]) => (
+            <button key={value} type="button" onClick={() => setPersonTypeFilter(value)} className={`${personTypeFilter === value ? "bg-sage text-white" : "bg-card text-ink ring-1 ring-border/70"} min-h-9 rounded-xl px-3 text-sm font-semibold`}>
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <label className="flex min-h-11 flex-1 items-center gap-3 rounded-xl bg-sageSoft px-3.5 ring-1 ring-border/70">
             <Search size={18} className="text-muted" />
@@ -329,6 +357,7 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
                       <div className="min-w-0">
                         <h2 className="truncate text-base font-semibold text-ink">{context.person.name}</h2>
                         <p className="mt-0.5 text-sm text-muted">{roleLabel} · {context.profileCode}</p>
+                        <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-sageDark">{formatHumanLabel(normalizePersonProfileType(context.person))}</p>
                       </div>
                       <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass(context.person.status)}`}>
                         {formatHumanLabel(context.person.status)}

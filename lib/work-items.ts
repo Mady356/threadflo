@@ -16,6 +16,7 @@ export type WorkItem = {
   title: string;
   description: string;
   linked_product_passport_id?: string | null;
+  linked_item_master_id?: string | null;
   linked_customer_passport_id?: string | null;
   linked_supplier_id?: string | null;
   linked_job_issue_id?: string | null;
@@ -101,6 +102,13 @@ export function mapPersonaRoleToAppRole(role: string): AppRole | string {
   const map: Record<string, AppRole> = {
     owner: "owner",
     admin: "admin",
+    manager: "manager",
+    operations_manager: "manager",
+    purchase: "purchase",
+    inventory: "inventory",
+    production: "production",
+    sales: "sales",
+    catalogue: "production",
     warehouse: "inventory",
     designer: "production",
     production_manager: "production",

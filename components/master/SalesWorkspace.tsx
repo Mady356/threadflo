@@ -674,31 +674,29 @@ export function SalesWorkspace() {
     return result.passport;
   };
 
-  const toggleCustomerCart = (productId: string, addToCart: boolean) => {
-    const alreadyHadPassport = Boolean(selectedPassport);
+  const toggleCustomerCart = async (productId: string, addToCart: boolean) => {
     const passport = addToCart ? ensureCartPassport() : selectedPassport;
     if (!passport) {
       setStatus("Select or create a customer first.");
       return;
     }
     const result = addToCart
-      ? alreadyHadPassport ? s.addProductToCustomerCart(passport.id, productId) : s.addProductToCustomerCartForPassport(passport, productId)
+      ? (await s.submitOperationalForm<ReturnType<typeof s.addProductToCustomerCart>>("add_to_cart", { customer_passport_id: passport.id, customer_passport: passport, product_id: productId })).primaryRecord
       : s.removeProductFromCustomerCart(passport.id, productId);
     setStatus(result ? (addToCart ? "Added to cart." : "Removed from cart.") : "Could not update cart.");
   };
 
-  const addSelectedToCart = () => {
-    const alreadyHadPassport = Boolean(selectedPassport);
+  const addSelectedToCart = async () => {
     const passport = ensureCartPassport();
     if (!passport) {
       setStatus("Could not start cart.");
       return;
     }
     let saved = 0;
-    selectedProductIds.forEach((productId) => {
-      const result = alreadyHadPassport ? s.addProductToCustomerCart(passport.id, productId) : s.addProductToCustomerCartForPassport(passport, productId);
+    for (const productId of selectedProductIds) {
+      const result = (await s.submitOperationalForm<ReturnType<typeof s.addProductToCustomerCart>>("add_to_cart", { customer_passport_id: passport.id, customer_passport: passport, product_id: productId })).primaryRecord;
       if (result) saved += 1;
-    });
+    }
     setStatus(saved ? `${saved} product${saved === 1 ? "" : "s"} added to cart.` : "Could not update cart.");
     if (saved) {
       setSelectedProductIds([]);
@@ -765,7 +763,7 @@ export function SalesWorkspace() {
     }
   };
 
-  const checkoutCart = () => {
+  const checkoutCart = async () => {
     const passport = selectedPassport || ensureCartPassport();
     if (!passport || cartProducts.length === 0) {
       setStatus("Add products to cart before checkout.");
@@ -776,7 +774,7 @@ export function SalesWorkspace() {
       const price = productPrice(s, product);
       return { product_id: product.id, quantity: 1, rate: price, discount: discountFor(price), hsn_code: "6214", gst_rate: 5 };
     });
-    const result = s.createSaleEntry({
+    const submission = await s.submitOperationalForm<ReturnType<typeof s.createSaleEntry>>("checkout", {
       customer_name: passport.display_name || "Walk-in customer",
       customer_phone: passport.primary_phone || "",
       occasion: passport.preferred_occasions[0] || null,
@@ -787,6 +785,7 @@ export function SalesWorkspace() {
       payment_amount: paymentStatus === "paid" ? total : 0,
       payment_mode: paymentStatus === "paid" ? paymentMode : "pending",
     });
+    const result = submission.primaryRecord;
     if (!result) {
       setStatus("Could not complete checkout.");
       return;

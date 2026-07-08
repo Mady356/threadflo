@@ -1,5 +1,5 @@
 export type EntityType = "production" | "retail" | "supplier" | "customer" | "other";
-export type PartyType = "supplier" | "manufacturer" | "karigar" | "tailor" | "dyer" | "finisher" | "customer" | "other";
+export type PartyType = "supplier" | "manufacturer" | "karigar" | "tailor" | "dyer" | "finisher" | "embroiderer" | "jobber" | "external_workshop" | "customer" | "other";
 export type MediaPurpose = "invoice" | "inward_photo" | "product_photo" | "khaka" | "job_issue" | "job_receive" | "alteration" | "customer_fitting" | "catalog" | "reference" | "other";
 export type MovementType = "inward" | "transfer" | "inter_entity_sale" | "job_issue" | "job_receive" | "sale" | "return" | "alteration_send" | "alteration_receive" | "adjustment" | "write_off";
 export type JobStage = "design" | "dyer" | "karigar" | "tailor" | "finishing" | "qc";
@@ -16,7 +16,9 @@ export type User = { id: string; name: string; phone: string; email: string; rol
 export type EntityAccess = { id: string; user_id: string; company_entity_id: string; permissions: Record<string, boolean> };
 export type ExternalParty = { id: string; name: string; party_type: PartyType; phone?: string | null; gstin?: string | null; location?: string | null; notes: string; created_at: string; supplier_code?: string | null; designer_code?: string | null; known_supplier_prefixes?: string[] | null; default_payment_terms?: string | null; metadata?: Record<string, unknown> };
 export type InventoryLocation = { id: string; company_entity_id: string; name: string; location_type: "godown" | "shop_floor" | "display" | "external_party" | "transit" | "other" };
-export type Product = { id: string; title: string; product_type: string; category: string; status: string; origin_entity_id: string; current_entity_id: string; current_location_id?: string | null; parent_product_id?: string | null; advayam_design_id?: string | null; palki_sku?: string | null; barcode?: string | null; business_product_code?: string | null; supplier_item_code?: string | null; supplier_item_description?: string | null; supplier_id?: string | null; supplier_code?: string | null; designer_id?: string | null; designer_code?: string | null; category_code?: string | null; design_number?: string | null; piece_serial?: string | null; barcode_value?: string | null; qr_payload?: string | null; code_generation_status?: "incomplete" | "draft" | "generated" | "manually_overridden"; created_at: string; updated_at: string; color_note: string; price_band: string };
+export type ItemMasterStatus = "active" | "inactive" | "discontinued";
+export type ItemMaster = { id: string; business_id: string; item_name: string; business_item_code?: string | null; barcode?: string | null; item_type: string; inventory_class?: "raw" | "semi_finished" | "finished" | "service" | null; item_group?: string | null; category: string; category_code?: string | null; supplier_id?: string | null; supplier_name?: string | null; supplier_item_code?: string | null; supplier_item_description?: string | null; hsn_sac?: string | null; default_unit?: string | null; default_rate?: number | null; last_purchase_rate?: number | null; last_purchase_date?: string | null; average_purchase_rate?: number | null; total_purchased_quantity?: number | null; current_stock_quantity?: number | null; reorderable: boolean; reorder_level?: number | null; preferred_location_id?: string | null; lot_item?: boolean; batch_barcode?: boolean; service_item?: boolean; fabric?: string | null; colour?: string | null; size?: string | null; style?: string | null; work_style?: string | null; party_item_name?: string | null; catalogue?: string | null; neck?: string | null; sleeve?: string | null; brand?: string | null; performance?: string | null; embroidery?: string | null; occasion?: string | null; print_design_type?: string | null; cost_rate?: number | null; sale_rate?: number | null; retail_rate?: number | null; gst_inclusive_retail_rate?: number | null; notes?: string | null; status: ItemMasterStatus; created_at: string; updated_at: string };
+export type Product = { id: string; title: string; product_type: string; category: string; status: string; origin_entity_id: string; current_entity_id: string; current_location_id?: string | null; item_master_id?: string | null; parent_product_id?: string | null; advayam_design_id?: string | null; palki_sku?: string | null; barcode?: string | null; business_product_code?: string | null; supplier_item_code?: string | null; supplier_item_description?: string | null; supplier_id?: string | null; supplier_code?: string | null; designer_id?: string | null; designer_code?: string | null; category_code?: string | null; design_number?: string | null; piece_serial?: string | null; barcode_value?: string | null; qr_payload?: string | null; code_generation_status?: "incomplete" | "draft" | "generated" | "manually_overridden"; created_at: string; updated_at: string; color_note: string; price_band: string };
 export type ProductVersion = { id: string; product_passport_id: string; version_number: number; version_label?: string | null; stage: ProductVersionStage; name: string; photo_url?: string | null; location?: string | null; quantity: number; unit: string; original_quantity?: number | null; available_quantity?: number | null; reserved_quantity?: number | null; issued_quantity?: number | null; consumed_quantity?: number | null; received_quantity?: number | null; rejected_quantity?: number | null; sold_quantity?: number | null; created_at: string; created_by: string; source_version_id?: string | null; linked_job_issue_id?: string | null; linked_job_receive_id?: string | null; created_from_event_id?: string | null; notes?: string | null };
 export type ProductComponent = { id: string; product_id: string; component_type: "body" | "border" | "pallu" | "blouse" | "dupatta" | "lehenga" | "chunni" | "patta" | "fall" | "sleeve" | "other"; status: string; notes: string; created_at: string };
 export type ProductMediaType = "operational_photo" | "intake_photo" | "invoice_photo" | "purchase_return_document" | "khaka_photo" | "job_issue_reference" | "job_receive_photo" | "qc_photo" | "alteration_photo" | "final_catalogue_photo" | "catalogue_candidate" | "ai_preview" | "border_detail" | "pallu_detail" | "embroidery_detail" | "texture_detail" | "blouse_detail" | "dupatta_detail" | "component_crop" | "full_unfolded_photo" | "full_set_photo" | "skirt_front" | "blouse_front" | "blouse_back" | "repeat_pattern" | "colour_reference";
@@ -36,11 +38,11 @@ export type ProductVisualEmbedding = { id: string; product_passport_id: string; 
 export type ProductVisualSuggestion = { id: string; product_passport_id: string; product_version_id?: string | null; suggestion_type: "attribute" | "component" | "missing_evidence" | "quality_warning"; attribute_group?: string | null; attribute_key?: string | null; attribute_value?: string | null; component_type?: string | null; component_name?: string | null; description?: string | null; evidence_media_ids?: string[] | null; confidence?: number | null; notes?: string | null; status: "pending" | "accepted" | "rejected"; created_at: string; updated_at: string };
 export type PurchaseEntry = { id: string; company_entity_id: string; supplier_id: string; invoice_number?: string | null; invoice_date?: string | null; gstin_supplier?: string | null; gstin_buyer?: string | null; hsn_summary: Record<string, unknown>; subtotal: number; tax_total: number; total: number; status: "draft" | "pending_review" | "confirmed" | "cancelled"; source_media_id?: string | null; raw_ocr_payload?: Record<string, unknown> | null; created_by: string; created_at: string };
 export type PurchaseLineMappingStatus = "unmapped" | "mapped" | "split" | "needs_review" | "ignored";
-export type PurchaseLineItem = { id: string; purchase_entry_id: string; product_id?: string | null; product_version_id?: string | null; raw_description: string; normalized_description?: string | null; supplier_code?: string | null; supplier_item_code?: string | null; supplier_item_description?: string | null; internal_code?: string | null; mapped_product_passport_id?: string | null; mapped_business_product_code?: string | null; quantity: number; unit: string; rate: number; hsn_code?: string | null; gst_rate?: number | null; line_total: number; is_new_product: boolean; linked_previous_product_id?: string | null; location_id?: string | null; mapping_status?: PurchaseLineMappingStatus };
+export type PurchaseLineItem = { id: string; purchase_entry_id: string; product_id?: string | null; product_version_id?: string | null; item_master_id?: string | null; raw_description: string; normalized_description?: string | null; supplier_code?: string | null; supplier_item_code?: string | null; supplier_item_description?: string | null; internal_code?: string | null; mapped_product_passport_id?: string | null; mapped_business_product_code?: string | null; quantity: number; unit: string; rate: number; hsn_code?: string | null; gst_rate?: number | null; line_total: number; is_new_product: boolean; linked_previous_product_id?: string | null; location_id?: string | null; mapping_status?: PurchaseLineMappingStatus };
 export type PurchaseLineItemAllocation = { id: string; purchase_line_item_id: string; product_passport_id: string; product_version_id: string; allocated_quantity: number; allocated_unit: string; allocated_amount?: number | null; allocation_type: "created_new" | "linked_existing" | "split"; created_at: string };
 export type SupplierDocument = { id: string; document_type: "purchase_invoice" | "purchase_return" | "debit_note" | "credit_note" | "supplier_credit" | "other"; purchase_entry_id?: string | null; purchase_line_item_id?: string | null; product_passport_id?: string | null; product_version_id?: string | null; media_id?: string | null; status: string; created_at: string };
 export type InventoryUnit = { id: string; product_id: string; component_id?: string | null; company_entity_id: string; location_id: string; sku: string; barcode?: string | null; quantity: number; status: "in_stock" | "reserved" | "in_production" | "transferred" | "sold" | "returned" | "damaged" | "written_off"; cost_price?: number | null; selling_price?: number | null; received_date?: string | null; created_at: string };
-export type InventoryMovement = { id: string; product_id: string; component_id?: string | null; from_entity_id?: string | null; to_entity_id?: string | null; from_location_id?: string | null; to_location_id?: string | null; movement_type: MovementType; quantity: number; reason?: string | null; authorized_by?: string | null; related_document_id?: string | null; created_at: string };
+export type InventoryMovement = { id: string; product_id: string; item_master_id?: string | null; component_id?: string | null; from_entity_id?: string | null; to_entity_id?: string | null; from_location_id?: string | null; to_location_id?: string | null; movement_type: MovementType; quantity: number; unit?: string | null; reason?: string | null; authorized_by?: string | null; related_document_id?: string | null; created_at: string };
 export type DesignRecord = { id: string; product_id?: string | null; title: string; design_status: "draft" | "khaka" | "sampling" | "approved" | "rejected" | "archived"; notes: string; created_by: string; created_at: string };
 export type KhakaRecord = { id: string; design_id: string; product_id?: string | null; media_id: string; description: string; created_by: string; created_at: string };
 export type ProductionJob = { id: string; product_id: string; component_id?: string | null; stage: JobStage; assigned_party_id: string; instructions_text?: string | null; voice_note_media_id?: string | null; reference_media_id?: string | null; due_date?: string | null; status: JobStatus; quoted_rate?: number | null; agreed_rate?: number | null; quality_status?: string | null; created_by: string; created_at: string; completed_at?: string | null; payment_ready?: boolean };
@@ -83,6 +85,18 @@ export type DebitCreditNote = { id: string; note_type: "debit" | "credit"; relat
 export type PersonRoleCategory = "owner" | "warehouse" | "production_partner" | "salesperson" | "accounts" | "supplier_manufacturer" | "viewer";
 export type PersonStatus = "active" | "invited" | "inactive" | "blocked";
 export type PersonDocumentType = "pan" | "aadhaar" | "gstin" | "contract" | "id_card" | "other";
+export type PersonProfileType = "internal_user" | "external_worker" | "supplier" | "customer" | "other";
+export type PersonDashboardType =
+  | "owner_admin_dashboard"
+  | "operations_manager_dashboard"
+  | "purchase_dashboard"
+  | "warehouse_dashboard"
+  | "production_manager_dashboard"
+  | "sales_dashboard"
+  | "catalogue_designer_dashboard"
+  | "accounts_dashboard_later"
+  | "external_worker_profile_layout";
+export type PersonRateHistory = { work_type?: string | null; rate: number; effective_date: string; notes?: string | null };
 
 export type PersonProfile = {
   id: string;
@@ -92,16 +106,37 @@ export type PersonProfile = {
   name: string;
   photo_url?: string | null;
   phone?: string | null;
+  email?: string | null;
+  profile_type?: PersonProfileType;
   role_label: string;
+  role_preset?: string | null;
   role_category: PersonRoleCategory;
+  department?: string | null;
   entity_id?: string | null;
+  assigned_location_id?: string | null;
   access_level: string;
+  function_access?: string[];
+  allowed_forms?: string[];
+  allowed_actions?: string[];
+  allowed_modules?: string[];
+  field_visibility?: Record<string, boolean>;
+  record_scope?: Record<string, unknown>;
+  dashboard_type?: PersonDashboardType;
+  default_landing_page?: string | null;
+  visible_sections?: string[];
+  quick_actions?: string[];
+  search_enabled?: boolean;
+  scan_enabled?: boolean;
   status: PersonStatus;
   joined_or_added_date: string;
   notes?: string | null;
   payment_terms?: string | null;
   supplier_code?: string | null;
   designer_code?: string | null;
+  work_types?: string[];
+  default_rate?: number | null;
+  rate_history?: PersonRateHistory[];
+  payment_pending?: number | null;
   metadata: Record<string, unknown>;
   created_at: string;
   updated_at: string;

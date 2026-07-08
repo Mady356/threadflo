@@ -152,7 +152,7 @@ function getKind(person: T.PersonProfile, party: T.ExternalParty | null): Profil
   const partyType = String(person.metadata?.party_type || person.metadata?.external_party_type || party?.party_type || "");
   const role = person.role_label.toLowerCase();
   if (partyType === "supplier" || partyType === "manufacturer" || person.role_category === "supplier_manufacturer") return "supplier";
-  if (["karigar", "tailor", "dyer", "finisher", "manufacturer"].includes(partyType) || person.role_category === "production_partner") return "production";
+  if (["karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop", "manufacturer"].includes(partyType) || person.role_category === "production_partner") return "production";
   if (partyType === "customer" || role === "customer") return "customer";
   if (person.role_category === "salesperson" || role.includes("sales")) return "sales";
   if (person.role_category === "warehouse" || role.includes("warehouse")) return "warehouse";

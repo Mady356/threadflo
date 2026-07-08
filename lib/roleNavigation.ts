@@ -3,88 +3,52 @@ import type { PassportTab } from "@/lib/passport-tab";
 
 const MY_WORK_NAV: PersonaNavItem = { href: "/my-work", label: "My Work", icon: "work" };
 
-const ownerAdminNav: PersonaNavItem[] = [
-  MY_WORK_NAV,
+const OWNER_NAV: PersonaNavItem[] = [
   { href: "/purchase", label: "Purchase", icon: "purchase" },
   { href: "/production", label: "Production", icon: "production" },
-  { href: "/inventory", label: "Inventory", icon: "inventory" },
   { href: "/sales", label: "Sales", icon: "sales" },
-  { href: "/profiles", label: "Profiles", icon: "people" },
-  { href: "/settings", label: "Settings", icon: "settings" },
+  { href: "/master", label: "Master", icon: "products" },
+];
+
+const SALESPERSON_NAV: PersonaNavItem[] = [
+  { href: "/sales", label: "Sales", icon: "sales" },
+];
+
+const WORKER_NAV: PersonaNavItem[] = [
+  MY_WORK_NAV,
+  { href: "/master", label: "Master", icon: "products" },
 ];
 
 const navigationByRole: Record<string, PersonaNavItem[]> = {
-  owner: ownerAdminNav,
-  admin: ownerAdminNav,
-  warehouse: [
-    MY_WORK_NAV,
-    { href: "/production", label: "Production", icon: "production" },
-    { href: "/inventory", label: "Inventory", icon: "inventory" },
-  ],
-  designer: [
-    MY_WORK_NAV,
-    { href: "/inventory", label: "Inventory", icon: "inventory" },
-    { href: "/production", label: "Production", icon: "production" },
-    { href: "/profiles", label: "People", icon: "people" },
-  ],
-  production_manager: [
-    MY_WORK_NAV,
-    { href: "/production", label: "Production", icon: "production" },
-    { href: "/inventory", label: "Inventory", icon: "inventory" },
-    { href: "/profiles", label: "Profiles", icon: "people" },
-  ],
-  karigar: [
-    MY_WORK_NAV,
-    { href: "/materials", label: "Materials", icon: "materials" },
-    { href: "/rates", label: "Rates", icon: "rates" },
-  ],
-  tailor: [
-    MY_WORK_NAV,
-    { href: "/materials", label: "Materials", icon: "materials" },
-    { href: "/rates", label: "Rates", icon: "rates" },
-  ],
-  dyer: [
-    MY_WORK_NAV,
-    { href: "/materials", label: "Materials", icon: "materials" },
-    { href: "/rates", label: "Rates", icon: "rates" },
-  ],
-  finisher: [
-    MY_WORK_NAV,
-    { href: "/materials", label: "Materials", icon: "materials" },
-    { href: "/rates", label: "Rates", icon: "rates" },
-  ],
-  salesperson: [
-    MY_WORK_NAV,
-    { href: "/sales", label: "Sales", icon: "sales" },
-    { href: "/profiles", label: "Customers", icon: "customers" },
-  ],
-  accounts: [
-    MY_WORK_NAV,
-    { href: "/purchase", label: "Purchase", icon: "purchase" },
-    { href: "/settings", label: "Settings", icon: "settings" },
-  ],
-  supplier: [
-    MY_WORK_NAV,
-    { href: "/purchase", label: "Purchase", icon: "purchase" },
-    { href: "/inventory", label: "Products", icon: "products" },
-  ],
-  manufacturer: [
-    MY_WORK_NAV,
-    { href: "/purchase", label: "Purchase", icon: "purchase" },
-    { href: "/inventory", label: "Products", icon: "products" },
-  ],
-  viewer: [
-    MY_WORK_NAV,
-    { href: "/inventory", label: "Products", icon: "products" },
-    { href: "/profiles", label: "People", icon: "people" },
-  ],
+  owner: OWNER_NAV,
+  admin: OWNER_NAV,
+  salesperson: SALESPERSON_NAV,
+  sales: SALESPERSON_NAV,
+  worker: WORKER_NAV,
+  manager: WORKER_NAV,
+  purchase: WORKER_NAV,
+  production: WORKER_NAV,
+  inventory: WORKER_NAV,
+  warehouse: WORKER_NAV,
+  designer: WORKER_NAV,
+  production_manager: WORKER_NAV,
+  karigar: WORKER_NAV,
+  tailor: WORKER_NAV,
+  dyer: WORKER_NAV,
+  finisher: WORKER_NAV,
+  accounts: WORKER_NAV,
+  supplier: WORKER_NAV,
+  manufacturer: WORKER_NAV,
+  viewer: WORKER_NAV,
 };
 
 export function getRoleNavigation(role: PersonaRole): PersonaNavItem[] {
-  return navigationByRole[role] || navigationByRole.viewer;
+  return navigationByRole[role] || WORKER_NAV;
 }
 
-export function getDefaultRouteForRole(_role: PersonaRole): string {
+export function getDefaultRouteForRole(role: PersonaRole): string {
+  if (["owner", "admin"].includes(role)) return "/purchase";
+  if (["salesperson", "sales"].includes(role)) return "/sales";
   return "/my-work";
 }
 
@@ -108,6 +72,10 @@ export function normalizePersonaHref(pathname: string): string {
     "/gst": "/accounting",
     "/retail": "/catalogue",
     "/sell": "/sales",
+    "/profiles": "/master",
+    "/products": "/master",
+    "/inventory": "/master",
+    "/settings": "/master",
   };
   return aliases[first] || first;
 }

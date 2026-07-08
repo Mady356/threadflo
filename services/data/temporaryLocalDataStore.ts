@@ -9,6 +9,7 @@ export type TemporaryLocalData = {
   entityAccess?: T.EntityAccess[];
   parties?: T.ExternalParty[];
   products?: T.Product[];
+  itemMasters?: T.ItemMaster[];
   productVersions?: T.ProductVersion[];
   components?: T.ProductComponent[];
   visualFingerprints?: T.ProductVisualFingerprint[];

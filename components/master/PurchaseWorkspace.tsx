@@ -318,7 +318,7 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
         const saved = await response.json() as { url?: string };
         return { media_url: saved.url || attachment.dataUrl, media_type: attachment.mediaType, purpose: attachment.purpose, file_name: attachment.name };
       }));
-      const result = await s.createPurchaseEntryFromInvoice({
+      const submission = await s.submitOperationalForm<Awaited<ReturnType<typeof s.createPurchaseEntryFromInvoice>>>("purchase_entry", {
         supplier_id: purchaseForm.supplierId,
         company_entity_id: purchaseForm.companyEntityId,
         invoice_number: purchaseForm.invoiceNumber,
@@ -341,7 +341,8 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
           gst_rate: Number(line.gstRate),
           location_id: line.locationId,
         })),
-      });
+      } as unknown as Record<string, unknown>);
+      const result = submission.primaryRecord;
       setSavedPurchase(result);
       setPurchaseStatus(`Posted purchase entry ${result.purchaseId}. ${result.lineCount} items, ${result.newProductCount} new item-master records.`);
     } catch (error) {

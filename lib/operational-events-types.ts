@@ -1,6 +1,7 @@
 import type { OperationalEventType } from "@/lib/os-foundation-types";
 
 export type OperationalLinkedRecords = {
+  linked_item_master_id?: string | null;
   linked_product_passport_id?: string | null;
   linked_product_version_id?: string | null;
   linked_person_profile_id?: string | null;
@@ -20,6 +21,7 @@ export type OperationalEvent = {
   id: string;
   business_id: string;
   event_type: OperationalEventType;
+  linked_item_master_id?: string | null;
   title: string;
   description?: string | null;
   linked_product_passport_id?: string | null;

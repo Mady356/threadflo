@@ -1,295 +1,361 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { ArrowRight, CalendarClock, ClipboardList, Search } from "lucide-react";
-import { canAccessModule, isAppRole } from "@/lib/auth-access";
-import type { AppModule, AppRole } from "@/lib/auth-types";
-import { useAuth } from "@/lib/auth";
-import { formatHumanLabel } from "@/lib/os-format";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Camera, Check, ChevronDown, ClipboardList, Plus, Search, X } from "lucide-react";
+import { ProductCodeScannerDialog } from "@/components/os/ProductCodeScannerDialog";
 import { useOSStore } from "@/lib/os-store";
-import { usePhase } from "@/lib/phase-context";
-import {
-  filterWorkItemsByView,
-  getMyWorkItems,
-  getWorkItemPrimaryAction,
-  mapPersonaRoleToAppRole,
-  type WorkItem,
-  type WorkItemFilters,
-  type WorkItemView,
-  type WorkModule,
-} from "@/lib/work-items";
+import { operationalForms, type OperationalFormDefinition, type OperationalFormKey } from "@/lib/operational-form-registry";
+import type { WorkModule } from "@/lib/work-items";
 
-const VIEW_TABS: Array<{ value: WorkItemView; label: string }> = [
-  { value: "open", label: "Open" },
-  { value: "today", label: "Today" },
-  { value: "overdue", label: "Overdue" },
-  { value: "done", label: "Done" },
+const SHORTCUT_STORAGE_PREFIX = "satvaseekr-worker-form-shortcuts";
+const RECENT_STORAGE_PREFIX = "satvaseekr-worker-recent-forms";
+
+const REAL_FORM_KEYS: OperationalFormKey[] = [
+  "purchase_entry",
+  "supplier_invoice_upload",
+  "invoice_review",
+  "supplier_item_mapping",
+  "product_intake",
+  "purchase_return",
+  "inward_stock",
+  "godown_transfer",
+  "physical_stock_verification",
+  "stock_adjustment",
+  "job_issue",
+  "job_receive",
+  "qc_check",
+  "correction_rework",
+  "finished_good_creation",
 ];
 
-const MODULE_OPTIONS: Array<{ value: WorkModule | "all"; label: string }> = [
-  { value: "all", label: "All modules" },
-  { value: "purchase", label: "Purchase" },
-  { value: "production", label: "Production" },
-  { value: "inventory", label: "Inventory" },
-  { value: "sales", label: "Sales" },
-  { value: "visual_fingerprint", label: "Visual Fingerprint" },
+const DEFAULT_SHORTCUTS: OperationalFormKey[] = ["purchase_entry", "product_intake", "job_issue", "job_receive", "godown_transfer"];
+
+const MENU_MODULES: Array<{ module: WorkModule; label: string }> = [
+  { module: "purchase", label: "Purchase" },
+  { module: "inventory", label: "Inventory" },
+  { module: "production", label: "Production" },
 ];
 
-const QUICK_ACTIONS: Array<{ module: AppModule; label: string; href: string }> = [
-  { module: "purchase", label: "Go to Purchase", href: "/purchase" },
-  { module: "production", label: "Go to Production", href: "/production" },
-  { module: "inventory", label: "Go to Inventory", href: "/inventory" },
-  { module: "sales", label: "Go to Sales", href: "/sales" },
-];
+const FORM_LIBRARY = REAL_FORM_KEYS
+  .map((key) => operationalForms.find((form) => form.form_key === key))
+  .filter(Boolean) as OperationalFormDefinition[];
 
-function moduleBadgeClass(module: WorkModule) {
-  if (module === "purchase") return "bg-brassSoft text-brass";
-  if (module === "production") return "bg-sageSoft text-sageDark";
-  if (module === "inventory") return "bg-paper text-ink/70 ring-1 ring-border/70";
-  if (module === "visual_fingerprint") return "bg-surface text-ink/70 ring-1 ring-border/70";
-  return "bg-sageSoft/70 text-sageDark";
+function storageKey(prefix: string, userId: string) {
+  return `${prefix}:${userId}`;
 }
 
-function priorityBadgeClass(priority: WorkItem["priority"]) {
-  if (priority === "urgent") return "bg-urgentSoft text-urgent";
-  if (priority === "high") return "bg-brassSoft text-brass";
-  return "bg-surface text-muted ring-1 ring-border/70";
+function readStoredKeys(prefix: string, userId: string, fallback: OperationalFormKey[]) {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(storageKey(prefix, userId));
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as OperationalFormKey[];
+    const validKeys = new Set(FORM_LIBRARY.map((form) => form.form_key));
+    return parsed.filter((key) => validKeys.has(key));
+  } catch {
+    return fallback;
+  }
 }
 
-function formatDueDate(value?: string | null) {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+function writeStoredKeys(prefix: string, userId: string, keys: OperationalFormKey[]) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(storageKey(prefix, userId), JSON.stringify(keys));
 }
 
-function WorkTaskCard({
-  item,
-  productLabel,
-  customerLabel,
+function FormMenuButton({
+  module,
+  label,
+  forms,
+  activeMenu,
+  setActiveMenu,
+  onOpenForm,
 }: {
-  item: WorkItem;
-  productLabel?: string | null;
-  customerLabel?: string | null;
+  module: WorkModule;
+  label: string;
+  forms: OperationalFormDefinition[];
+  activeMenu: WorkModule | null;
+  setActiveMenu: (module: WorkModule | null) => void;
+  onOpenForm: (form: OperationalFormDefinition) => void;
 }) {
-  const action = getWorkItemPrimaryAction(item, { productTitle: productLabel, customerName: customerLabel });
-  const due = formatDueDate(item.due_date);
+  const open = activeMenu === module;
 
   return (
-    <article className="rounded-2xl bg-card p-4 ring-1 ring-border/80">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${moduleBadgeClass(item.module)}`}>
-              {item.module === "visual_fingerprint" ? "Visual Fingerprint" : formatHumanLabel(item.module)}
-            </span>
-            <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${priorityBadgeClass(item.priority)}`}>
-              {formatHumanLabel(item.priority)}
-            </span>
-            <span className="rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold text-muted ring-1 ring-border/70">
-              {formatHumanLabel(item.status)}
-            </span>
-          </div>
-          <h2 className="mt-3 text-base font-semibold text-ink">{item.title}</h2>
-          <p className="mt-1 text-sm font-medium text-muted">{item.description}</p>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-ink/60">
-            {productLabel && <span>Product: {productLabel}</span>}
-            {customerLabel && <span>Customer: {customerLabel}</span>}
-            {due && (
-              <span className="inline-flex items-center gap-1">
-                <CalendarClock size={13} />
-                Due {due}
-              </span>
-            )}
-          </div>
+    <div className="relative" onMouseEnter={() => setActiveMenu(module)} onMouseLeave={() => setActiveMenu(null)}>
+      <button
+        type="button"
+        onClick={() => setActiveMenu(open ? null : module)}
+        className="inline-flex h-10 items-center gap-2 rounded-xl bg-card px-3 text-sm font-semibold text-ink ring-1 ring-border/80 hover:bg-surface"
+        aria-expanded={open}
+      >
+        {label}
+        <ChevronDown size={15} />
+      </button>
+      {open && (
+        <div className="absolute left-0 top-full z-20 mt-2 w-64 rounded-xl bg-card p-1 shadow-[0_6px_18px_rgba(33,30,25,0.08)] ring-1 ring-border/80">
+          {forms.map((form) => (
+            <button
+              key={form.form_key}
+              type="button"
+              onClick={() => onOpenForm(form)}
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-ink hover:bg-sageSoft"
+            >
+              <ClipboardList size={14} className="text-sageDark" />
+              {form.label}
+            </button>
+          ))}
         </div>
-        <Link
-          href={action.href}
-          className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl bg-sage px-4 text-sm font-semibold text-white transition hover:bg-sageDark"
-        >
-          {action.label}
-          <ArrowRight size={15} />
-        </Link>
-      </div>
-    </article>
+      )}
+    </div>
+  );
+}
+
+function AddFormsPanel({
+  open,
+  forms,
+  shortcutKeys,
+  onClose,
+  onChange,
+}: {
+  open: boolean;
+  forms: OperationalFormDefinition[];
+  shortcutKeys: OperationalFormKey[];
+  onClose: () => void;
+  onChange: (keys: OperationalFormKey[]) => void;
+}) {
+  if (!open) return null;
+
+  const shortcutSet = new Set(shortcutKeys);
+
+  const toggleShortcut = (key: OperationalFormKey) => {
+    onChange(shortcutSet.has(key) ? shortcutKeys.filter((item) => item !== key) : [...shortcutKeys, key]);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-ink/15">
+      <aside className="ml-auto flex h-full w-full max-w-sm flex-col bg-paper ring-1 ring-border">
+        <header className="flex items-center justify-between border-b border-border/70 px-4 py-3">
+          <div>
+            <h2 className="text-base font-semibold text-ink">Add forms</h2>
+            <p className="text-xs font-medium text-muted">Choose compact shortcuts for this workspace.</p>
+          </div>
+          <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-xl bg-card text-ink ring-1 ring-border/70">
+            <X size={16} />
+          </button>
+        </header>
+
+        <div className="flex-1 overflow-y-auto p-4">
+          {MENU_MODULES.map(({ module, label }) => {
+            const moduleForms = forms.filter((form) => form.module === module);
+            if (!moduleForms.length) return null;
+            return (
+              <section key={module} className="mb-5">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">{label}</h3>
+                <div className="grid gap-2">
+                  {moduleForms.map((form) => {
+                    const added = shortcutSet.has(form.form_key);
+                    return (
+                      <button
+                        key={form.form_key}
+                        type="button"
+                        onClick={() => toggleShortcut(form.form_key)}
+                        className="flex min-h-10 items-center justify-between gap-3 rounded-xl bg-card px-3 text-left text-sm font-semibold text-ink ring-1 ring-border/80 hover:bg-sageSoft"
+                      >
+                        {form.label}
+                        <span className={`inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs ${added ? "bg-sage text-white" : "bg-surface text-muted"}`}>
+                          {added && <Check size={13} />}
+                          {added ? "Added" : "Add"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </aside>
+    </div>
   );
 }
 
 export function MyWorkWorkspace() {
-  const auth = useAuth();
+  const router = useRouter();
   const store = useOSStore();
-  const { isInternalMode } = usePhase();
-  const [filters, setFilters] = useState<WorkItemFilters>({ view: "open", module: "all", priority: "all", query: "" });
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [addFormsOpen, setAddFormsOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState<WorkModule | null>(null);
+  const [shortcutKeys, setShortcutKeys] = useState<OperationalFormKey[]>(DEFAULT_SHORTCUTS);
+  const [recentKeys, setRecentKeys] = useState<OperationalFormKey[]>([]);
+  const [productQuery, setProductQuery] = useState("");
 
-  const currentUser = useMemo(() => {
-    const personaRole = mapPersonaRoleToAppRole(store.activeUser.role);
-    if (auth.user && auth.status === "authenticated") {
-      return {
-        id: auth.user.id,
-        role: auth.user.role || personaRole,
-        businessId: auth.user.businessId || store.businessGroup.id,
-        externalPartyId: store.activeUser.external_party_id || null,
-      };
-    }
-    return {
-      id: store.activeUser.id,
-      role: personaRole,
-      businessId: store.businessGroup.id,
-      externalPartyId: store.activeUser.external_party_id || null,
-    };
-  }, [auth.status, auth.user, store.activeUser.external_party_id, store.activeUser.id, store.activeUser.role, store.businessGroup.id]);
+  const userId = store.activeUser.id;
 
-  const appRole: AppRole | null = isAppRole(String(currentUser.role))
-    ? currentUser.role as AppRole
-    : isAppRole(String(mapPersonaRoleToAppRole(store.activeUser.role)))
-      ? mapPersonaRoleToAppRole(store.activeUser.role) as AppRole
-      : null;
+  useEffect(() => {
+    setShortcutKeys(readStoredKeys(SHORTCUT_STORAGE_PREFIX, userId, DEFAULT_SHORTCUTS));
+    setRecentKeys(readStoredKeys(RECENT_STORAGE_PREFIX, userId, []));
+  }, [userId]);
 
-  const items = useMemo(() => getMyWorkItems({
-    currentUser,
-    workItems: store.workItems,
-    includeSeedData: isInternalMode,
-    products: store.products,
-    purchases: store.purchases,
-    jobs: store.jobs,
-    jobIssueSlips: store.jobIssueSlips,
-    customerCarts: store.customerCarts,
-    customerCartItems: store.customerCartItems,
-    customerPassports: store.customerPassports,
-    parties: store.parties,
-    media: store.media,
-    productVersions: store.productVersions,
-    discountRequests: store.discountRequests,
-    alterationRequests: store.alterationRequests,
-  }), [
-    currentUser,
-    isInternalMode,
-    store.alterationRequests,
-    store.customerCartItems,
-    store.customerCarts,
-    store.customerPassports,
-    store.discountRequests,
-    store.jobIssueSlips,
-    store.jobs,
-    store.media,
-    store.parties,
-    store.productVersions,
-    store.products,
-    store.purchases,
-    store.workItems,
-  ]);
+  const formsByKey = useMemo(() => new Map(FORM_LIBRARY.map((form) => [form.form_key, form])), []);
+  const shortcutForms = shortcutKeys.map((key) => formsByKey.get(key)).filter(Boolean) as OperationalFormDefinition[];
+  const recentForms = recentKeys.map((key) => formsByKey.get(key)).filter(Boolean) as OperationalFormDefinition[];
 
-  const visibleItems = useMemo(() => filterWorkItemsByView(items, filters), [filters, items]);
+  const groupedForms = MENU_MODULES.map(({ module, label }) => ({
+    module,
+    label,
+    forms: FORM_LIBRARY.filter((form) => form.module === module),
+  }));
 
-  const quickActions = QUICK_ACTIONS.filter((action) => !appRole || canAccessModule(appRole, action.module));
+  const updateShortcutKeys = (keys: OperationalFormKey[]) => {
+    setShortcutKeys(keys);
+    writeStoredKeys(SHORTCUT_STORAGE_PREFIX, userId, keys);
+  };
+
+  const recordRecentForm = (form: OperationalFormDefinition) => {
+    const next = [form.form_key, ...recentKeys.filter((key) => key !== form.form_key)].slice(0, 6);
+    setRecentKeys(next);
+    writeStoredKeys(RECENT_STORAGE_PREFIX, userId, next);
+  };
+
+  const openForm = (form: OperationalFormDefinition) => {
+    recordRecentForm(form);
+    setActiveMenu(null);
+    setAddFormsOpen(false);
+    router.push(form.href);
+  };
+
+  const productResults = useMemo(() => {
+    const q = productQuery.trim().toLowerCase();
+    if (!q) return [];
+    return store.products
+      .filter((product) => {
+        const item = product.item_master_id ? store.itemMasters.find((candidate) => candidate.id === product.item_master_id) : null;
+        const fields = [
+          product.title,
+          product.id,
+          product.business_product_code,
+          product.barcode_value,
+          product.barcode,
+          product.supplier_item_code,
+          product.design_number,
+          item?.business_item_code,
+          item?.barcode,
+          item?.supplier_item_code,
+        ];
+        return fields.some((value) => String(value || "").toLowerCase().includes(q));
+      })
+      .slice(0, 8);
+  }, [productQuery, store.itemMasters, store.products]);
+
+  const openProduct = (productId: string) => {
+    router.push(`/products/${productId}?mode=os&context=inventory&source=search`);
+  };
 
   return (
-    <div className="grid gap-5">
-      <header className="grid gap-1">
-        <div className="flex items-center gap-2 text-sageDark">
-          <ClipboardList size={18} />
-          <p className="text-xs font-semibold uppercase tracking-[0.14em]">Personal queue</p>
-        </div>
-        <h1 className="font-display text-3xl text-ink">My Work</h1>
-        <p className="text-sm font-medium text-muted">Work assigned to you across Satvaseekr</p>
-      </header>
+    <div className="grid gap-4">
+      <section className="flex flex-wrap items-center gap-2">
+        {groupedForms.map((group) => (
+          <FormMenuButton key={group.module} {...group} activeMenu={activeMenu} setActiveMenu={setActiveMenu} onOpenForm={openForm} />
+        ))}
+        <button
+          type="button"
+          onClick={() => setAddFormsOpen(true)}
+          className="inline-flex h-10 items-center gap-2 rounded-xl bg-sage px-3 text-sm font-semibold text-white hover:bg-sageDark"
+        >
+          <Plus size={15} />
+          Add forms
+        </button>
+      </section>
 
-      <div className="grid gap-3 rounded-2xl bg-card p-4 ring-1 ring-border/80">
-        <label className="grid gap-1">
-          <span className="sr-only">Search work</span>
-          <span className="relative block">
-            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              value={filters.query || ""}
-              onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))}
-              placeholder="Search tasks"
-              className="min-h-11 w-full rounded-xl bg-surface pl-10 pr-3 text-sm outline-none ring-1 ring-border/70 focus:ring-sage/50"
-            />
-          </span>
-        </label>
-
-        <div className="flex flex-wrap gap-2">
-          {VIEW_TABS.map((tab) => (
+      {shortcutForms.length > 0 && (
+        <section className="flex flex-wrap gap-2">
+          {shortcutForms.map((form) => (
             <button
-              key={tab.value}
+              key={form.form_key}
               type="button"
-              onClick={() => setFilters((current) => ({ ...current, view: tab.value }))}
-              className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${filters.view === tab.value ? "bg-sage text-white" : "bg-surface text-ink/70 ring-1 ring-border/70"}`}
+              onClick={() => openForm(form)}
+              className="inline-flex h-9 items-center rounded-xl bg-card px-3 text-sm font-semibold text-ink ring-1 ring-border/80 hover:bg-sageSoft"
             >
-              {tab.label}
+              {form.label}
             </button>
           ))}
-        </div>
-
-        <div className="grid gap-2 sm:grid-cols-2">
-          <label className="grid gap-1 text-xs font-semibold text-muted">
-            Module
-            <select
-              value={filters.module || "all"}
-              onChange={(event) => setFilters((current) => ({ ...current, module: event.target.value as WorkModule | "all" }))}
-              className="min-h-10 rounded-xl bg-surface px-3 text-sm font-medium text-ink outline-none ring-1 ring-border/70"
-            >
-              {MODULE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </select>
-          </label>
-          <label className="grid gap-1 text-xs font-semibold text-muted">
-            Priority
-            <select
-              value={filters.priority || "all"}
-              onChange={(event) => setFilters((current) => ({ ...current, priority: event.target.value as WorkItem["priority"] | "all" }))}
-              className="min-h-10 rounded-xl bg-surface px-3 text-sm font-medium text-ink outline-none ring-1 ring-border/70"
-            >
-              <option value="all">All priorities</option>
-              <option value="urgent">Urgent</option>
-              <option value="high">High</option>
-              <option value="normal">Normal</option>
-              <option value="low">Low</option>
-            </select>
-          </label>
-        </div>
-      </div>
-
-      {visibleItems.length > 0 ? (
-        <section className="grid gap-3">
-          {visibleItems.map((item) => {
-            const product = item.linked_product_passport_id
-              ? store.products.find((entry) => entry.id === item.linked_product_passport_id)
-              : null;
-            const customer = item.linked_customer_passport_id
-              ? store.customerPassports.find((entry) => entry.id === item.linked_customer_passport_id)
-              : null;
-            return (
-              <WorkTaskCard
-                key={item.id}
-                item={item}
-                productLabel={product?.business_product_code || product?.title || null}
-                customerLabel={customer?.display_name || null}
-              />
-            );
-          })}
-        </section>
-      ) : (
-        <section className="rounded-2xl bg-card px-6 py-10 text-center ring-1 ring-border/80">
-          <h2 className="text-xl font-semibold text-ink">No work assigned yet</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm font-medium text-muted">
-            Your purchase, production, inventory, sales, and catalogue tasks will appear here when they are assigned to you.
-          </p>
-          {quickActions.length > 0 && (
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              {quickActions.map((action) => (
-                <Link
-                  key={action.href}
-                  href={action.href}
-                  className="inline-flex min-h-10 items-center rounded-xl bg-sageSoft px-4 text-sm font-semibold text-sageDark ring-1 ring-border/70 transition hover:bg-sage hover:text-white"
-                >
-                  {action.label}
-                </Link>
-              ))}
-            </div>
-          )}
         </section>
       )}
+
+      <section className="rounded-2xl bg-card p-4 ring-1 ring-border/80">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <label className="relative flex-1">
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <input
+              value={productQuery}
+              onChange={(event) => setProductQuery(event.target.value)}
+              placeholder="Search product name, product code, supplier item code or barcode..."
+              className="min-h-11 w-full rounded-xl bg-sageSoft/60 pl-10 pr-3 text-sm font-medium text-ink outline-none ring-1 ring-transparent placeholder:text-muted focus:bg-card focus:ring-sage/40"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => setScannerOpen(true)}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-card px-4 text-sm font-semibold text-ink ring-1 ring-border/80 hover:bg-surface"
+          >
+            <Camera size={16} />
+            Scan
+          </button>
+        </div>
+
+        {productQuery.trim() && (
+          <div className="mt-3 overflow-hidden rounded-xl border border-border/70 bg-paper">
+            {productResults.length ? (
+              productResults.map((product) => {
+                const version = store.getCurrentProductVersion(product.id);
+                const item = product.item_master_id ? store.itemMasters.find((candidate) => candidate.id === product.item_master_id) : null;
+                const code = product.business_product_code || product.barcode_value || product.barcode || item?.business_item_code || product.id;
+                return (
+                  <button
+                    key={product.id}
+                    type="button"
+                    onClick={() => openProduct(product.id)}
+                    className="flex w-full items-center justify-between gap-3 border-b border-border/60 px-3 py-3 text-left last:border-b-0 hover:bg-sageSoft/70"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-ink">{product.title}</span>
+                      <span className="block truncate text-xs font-medium text-muted">
+                        {code} · {version?.stage || product.status}
+                      </span>
+                    </span>
+                    <span className="text-xs font-semibold text-sageDark">Open</span>
+                  </button>
+                );
+              })
+            ) : (
+              <p className="px-3 py-3 text-sm font-medium text-muted">No Product Passport found.</p>
+            )}
+          </div>
+        )}
+      </section>
+
+      {!productQuery.trim() && recentForms.length > 0 && (
+        <section className="flex flex-wrap gap-2">
+          {recentForms.map((form) => (
+            <button
+              key={form.form_key}
+              type="button"
+              onClick={() => openForm(form)}
+              className="inline-flex h-9 items-center rounded-xl bg-surface px-3 text-sm font-medium text-muted ring-1 ring-border/70 hover:text-ink"
+            >
+              {form.label}
+            </button>
+          ))}
+        </section>
+      )}
+
+      {!productQuery.trim() && recentForms.length === 0 && (
+        <p className="px-1 text-sm font-medium text-muted">Search or scan a product, or choose a form above.</p>
+      )}
+
+      <AddFormsPanel open={addFormsOpen} forms={FORM_LIBRARY} shortcutKeys={shortcutKeys} onClose={() => setAddFormsOpen(false)} onChange={updateShortcutKeys} />
+      <ProductCodeScannerDialog open={scannerOpen} onClose={() => setScannerOpen(false)} />
     </div>
   );
 }
