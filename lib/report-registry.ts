@@ -14,18 +14,16 @@ export type ReportDefinition = {
 };
 
 export const REPORT_REGISTRY: Record<WorkerOperationalFormKey, ReportDefinition[]> = {
-  invoice_upload: [
-    { reportType: "original_invoice_file", label: "Original invoice file", sourceFormKey: "invoice_upload", sourceRecordType: "purchase_entry", outputFormats: ["metadata"], linkTargets: ["purchase", "supplier", "product_passport", "item_master"], module: "purchase" },
-    { reportType: "invoice_review_summary", label: "Invoice review summary", sourceFormKey: "invoice_upload", sourceRecordType: "purchase_entry", outputFormats: ["pdf", "metadata"], linkTargets: ["purchase", "supplier"], module: "purchase" },
-    { reportType: "line_classification_report", label: "Line classification report", sourceFormKey: "invoice_upload", sourceRecordType: "purchase_entry", outputFormats: ["csv", "metadata"], linkTargets: ["purchase", "item_master", "product_passport"], module: "purchase" },
-    { reportType: "tax_and_charge_summary", label: "Tax and charge summary", sourceFormKey: "invoice_upload", sourceRecordType: "purchase_entry", outputFormats: ["pdf", "csv", "metadata"], linkTargets: ["purchase", "supplier"], module: "purchase" },
-    { reportType: "unresolved_line_report", label: "Unresolved line report", sourceFormKey: "invoice_upload", sourceRecordType: "purchase_entry", outputFormats: ["csv", "metadata"], linkTargets: ["purchase", "item_master"], module: "purchase" },
-  ],
   purchase_entry: [
     { reportType: "purchase_entry_report", label: "Purchase entry report", sourceFormKey: "purchase_entry", sourceRecordType: "purchase_entry", outputFormats: ["pdf", "metadata"], linkTargets: ["purchase", "supplier"], module: "purchase" },
     { reportType: "purchase_register_entry", label: "Purchase register entry", sourceFormKey: "purchase_entry", sourceRecordType: "purchase_entry", outputFormats: ["csv", "xlsx", "metadata"], linkTargets: ["purchase"], module: "purchase" },
     { reportType: "purchase_tax_summary", label: "Tax summary", sourceFormKey: "purchase_entry", sourceRecordType: "purchase_entry", outputFormats: ["pdf", "csv", "metadata"], linkTargets: ["purchase", "supplier"], module: "purchase" },
     { reportType: "stock_inward_summary", label: "Stock inward summary", sourceFormKey: "purchase_entry", sourceRecordType: "purchase_entry", outputFormats: ["pdf", "metadata"], linkTargets: ["purchase", "item_master", "product_passport"], module: "purchase" },
+    { reportType: "original_invoice_file", label: "Original invoice file", sourceFormKey: "purchase_entry", sourceRecordType: "purchase_entry", outputFormats: ["metadata"], linkTargets: ["purchase", "supplier", "product_passport", "item_master"], module: "purchase" },
+    { reportType: "invoice_review_summary", label: "Invoice review summary", sourceFormKey: "purchase_entry", sourceRecordType: "purchase_entry", outputFormats: ["pdf", "metadata"], linkTargets: ["purchase", "supplier"], module: "purchase" },
+    { reportType: "line_classification_report", label: "Line classification report", sourceFormKey: "purchase_entry", sourceRecordType: "purchase_entry", outputFormats: ["csv", "metadata"], linkTargets: ["purchase", "item_master", "product_passport"], module: "purchase" },
+    { reportType: "tax_and_charge_summary", label: "Tax and charge summary", sourceFormKey: "purchase_entry", sourceRecordType: "purchase_entry", outputFormats: ["pdf", "csv", "metadata"], linkTargets: ["purchase", "supplier"], module: "purchase" },
+    { reportType: "unresolved_line_report", label: "Unresolved line report", sourceFormKey: "purchase_entry", sourceRecordType: "purchase_entry", outputFormats: ["csv", "metadata"], linkTargets: ["purchase", "item_master"], module: "purchase" },
   ],
   purchase_return: [
     { reportType: "purchase_return_note", label: "Purchase return note", sourceFormKey: "purchase_return", sourceRecordType: "purchase_return", outputFormats: ["pdf", "metadata"], linkTargets: ["purchase", "supplier", "product_passport"], module: "purchase" },
@@ -56,13 +54,6 @@ export const REPORT_REGISTRY: Record<WorkerOperationalFormKey, ReportDefinition[
     { reportType: "sales_return_note", label: "Sales-return note", sourceFormKey: "sales_return", sourceRecordType: "sales_return", outputFormats: ["pdf", "metadata"], linkTargets: ["sales", "customer", "product_passport"], module: "sales" },
     { reportType: "sales_return_stock_summary", label: "Stock-return summary", sourceFormKey: "sales_return", sourceRecordType: "sales_return", outputFormats: ["csv", "metadata"], linkTargets: ["sales", "product_passport"], module: "sales" },
     { reportType: "sales_return_tax_adjustment", label: "Tax adjustment summary", sourceFormKey: "sales_return", sourceRecordType: "sales_return", outputFormats: ["pdf", "csv", "metadata"], linkTargets: ["sales", "customer"], module: "sales" },
-  ],
-  tax_return: [
-    { reportType: "tax_return_summary", label: "Tax-return summary", sourceFormKey: "tax_return", sourceRecordType: "tax_return_preparation", outputFormats: ["pdf", "metadata"], linkTargets: ["sales", "purchase"], module: "sales" },
-    { reportType: "reporting_period_transaction_summary", label: "Reporting-period transaction summary", sourceFormKey: "tax_return", sourceRecordType: "tax_return_preparation", outputFormats: ["csv", "xlsx", "metadata"], linkTargets: ["sales", "purchase"], module: "sales" },
-    { reportType: "purchase_tax_report", label: "Purchase-tax report", sourceFormKey: "tax_return", sourceRecordType: "tax_return_preparation", outputFormats: ["csv", "metadata"], linkTargets: ["purchase"], module: "sales" },
-    { reportType: "sales_tax_report", label: "Sales-tax report", sourceFormKey: "tax_return", sourceRecordType: "tax_return_preparation", outputFormats: ["csv", "metadata"], linkTargets: ["sales"], module: "sales" },
-    { reportType: "input_output_tax_reconciliation", label: "Input/output tax reconciliation foundation", sourceFormKey: "tax_return", sourceRecordType: "tax_return_preparation", outputFormats: ["xlsx", "metadata"], linkTargets: ["sales", "purchase"], module: "sales" },
   ],
 };
 

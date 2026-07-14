@@ -36,7 +36,6 @@ export const OS_MODULES: Array<{ key: OSModuleKey; label: string }> = [
 export const OS_FORM_CATALOG: OSFormDefinition[] = [
   // Purchase
   { key: "purchase_entry", label: "Purchase Entry", description: "Enter a supplier invoice and inward its product lines.", module: "purchase", href: "/purchase?tab=purchases", requiredFunctions: ["purchase_entry"], status: "available", operationalFormKey: "purchase_entry" },
-  { key: "invoice_upload", label: "Invoice Upload", description: "Upload a supplier invoice photo/PDF for AI reading.", module: "purchase", href: "/purchase/inventory-master", requiredFunctions: ["upload_invoice"], status: "available" },
   { key: "invoice_review", label: "Invoice Review", description: "Review extracted invoice lines and map product passports.", module: "purchase", href: "/purchase?tab=purchases", requiredFunctions: ["invoice_review", "review_invoice"], status: "available", operationalFormKey: "invoice_review" },
   { key: "supplier_item_mapping", label: "Supplier Item Mapping", description: "Map supplier item codes to Item Masters and passports.", module: "purchase", href: "/inventory?tab=item-master", requiredFunctions: ["supplier_item_mapping"], status: "available" },
   { key: "product_intake", label: "Product Intake", description: "Photograph and intake new physical products.", module: "purchase", href: "/purchase?open=product", requiredFunctions: ["product_intake"], status: "available" },
@@ -153,7 +152,7 @@ export const RECOMMENDED_PINNED_FORMS = 8;
 /** Role-appropriate default pins so each worker's first OS view already fits their job. */
 const DEFAULT_PINS_BY_DASHBOARD: Record<string, string[]> = {
   sales_dashboard: ["product_search", "customer_search", "add_to_cart", "open_cart", "checkout", "customer_followup", "request_discount", "alteration_request", "sales_return"],
-  purchase_dashboard: ["purchase_entry", "invoice_upload", "invoice_review", "supplier_item_mapping", "product_intake", "purchase_return"],
+  purchase_dashboard: ["purchase_entry", "invoice_review", "supplier_item_mapping", "product_intake", "purchase_return"],
   warehouse_dashboard: ["barcode_printing", "inward_stock", "godown_transfer", "stock_verification", "branch_transfer"],
   production_manager_dashboard: ["job_issue", "assign_external_worker", "job_receive", "qc_check", "correction_rework", "print_issue_slip"],
 };

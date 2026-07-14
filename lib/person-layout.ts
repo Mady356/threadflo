@@ -49,7 +49,6 @@ export type PersonMyWorkLayout = {
 const EXTERNAL_WORKER_TYPES = new Set(["karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop"]);
 const WORKER_FORM_KEYS = new Set([
   "purchase_entry",
-  "supplier_invoice_upload",
   "invoice_review",
   "supplier_item_mapping",
   "product_intake",

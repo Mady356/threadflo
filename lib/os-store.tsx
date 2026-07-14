@@ -106,6 +106,7 @@ type PurchaseEntryLineInput = {
   raw_description: string;
   category: string;
   product_id?: string | null;
+  item_master_id?: string | null;
   internal_code?: string | null;
   quantity: number;
   unit: string;
@@ -1494,10 +1495,17 @@ function useBuildStore() {
     const newUnits: T.InventoryUnit[] = [];
     const newMovements: T.InventoryMovement[] = [];
     const lines: T.PurchaseLineItem[] = cleanLines.map((entryLine) => {
-      const category = entryLine.category.trim() || "saree";
+      const itemMaster = itemMasters.find((item) => (
+        item.id === entryLine.item_master_id ||
+        item.id === entryLine.internal_code ||
+        item.business_item_code === entryLine.internal_code ||
+        item.barcode === entryLine.internal_code ||
+        item.supplier_item_code === entryLine.supplier_item_code
+      )) || null;
       const locationId = entryLine.location_id || defaultStockLocation.id;
       const existingProduct = products.find((product) => (
         product.id === entryLine.product_id ||
+        product.item_master_id === itemMaster?.id ||
         product.id === entryLine.internal_code ||
         product.barcode === entryLine.internal_code ||
         product.palki_sku === entryLine.internal_code ||
@@ -1505,162 +1513,74 @@ function useBuildStore() {
         product.barcode_value === entryLine.internal_code ||
         product.supplier_item_code === entryLine.supplier_item_code
       ));
-      const productId = existingProduct?.id || createProductId([...products, ...newProducts], companyEntityId, category, category);
+      if (!existingProduct) {
+        throw new Error("Purchase Entry cannot create products. Create or link the product in Master first, then post the purchase line.");
+      }
+      if (!existingProduct.item_master_id && !itemMaster) {
+        throw new Error("Selected product is not linked to Item Master. Link it in Master before posting Purchase Entry.");
+      }
+      const productId = existingProduct.id;
       const codes = productCodesFromId(productId);
-      const categoryCodeValue = getCategoryMasterCode(category, category);
-      const generatedBusinessCode = generateBusinessProductCode({
-        supplierCode,
-        categoryCode: categoryCodeValue,
-        existingProductCodes: [...products, ...newProducts].map((product) => product.business_product_code || product.barcode_value || product.barcode),
-      });
-      const businessProductCode = existingProduct?.business_product_code || generatedBusinessCode.code;
       const quantity = Number.isFinite(entryLine.quantity) && entryLine.quantity > 0 ? entryLine.quantity : 1;
       const rate = Number.isFinite(entryLine.rate) && entryLine.rate >= 0 ? entryLine.rate : 0;
       const gstRate = Number.isFinite(entryLine.gst_rate || 0) ? Number(entryLine.gst_rate || 0) : 0;
       const taxable = Math.round(quantity * rate * 100) / 100;
       const lineTotal = Math.round((taxable + (taxable * gstRate / 100)) * 100) / 100;
-      let productVersionId: string | null = null;
+      const productVersionId = getCurrentProductVersion(productId)?.id || null;
+      const linkedItemMasterId = existingProduct.item_master_id || itemMaster?.id || null;
 
-      if (!existingProduct) {
-        const product: T.Product = {
-          id: productId,
-          title: entryLine.raw_description.trim() || `New ${category}`,
-          product_type: category,
-          category,
-          status: "in_stock",
-          origin_entity_id: companyEntityId,
-          current_entity_id: companyEntityId,
-          current_location_id: locationId,
-          parent_product_id: null,
-          advayam_design_id: null,
-          palki_sku: codes.palkiSku,
-          barcode: codes.barcode,
-          business_product_code: businessProductCode,
-          supplier_item_code: entryLine.supplier_item_code || entryLine.supplier_code || null,
-          supplier_item_description: entryLine.supplier_item_description || entryLine.raw_description || null,
-          supplier_id: input.supplier_id,
-          supplier_code: supplierCode || entryLine.supplier_code || null,
-          designer_id: null,
-          designer_code: null,
-          category_code: categoryCodeValue,
-          design_number: null,
-          piece_serial: null,
-          barcode_value: businessProductCode || codes.internalCode,
-          qr_payload: `/products/${encodeURIComponent(productId)}?source=scan`,
-          code_generation_status: generatedBusinessCode.status,
-          created_at,
-          updated_at: created_at,
-          color_note: input.notes || "purchase entry",
-          price_band: rate ? `₹${Math.round(rate).toLocaleString("en-IN")}` : "Price pending",
-        };
-        const unit: T.InventoryUnit = {
-          id: id("unit"),
-          product_id: productId,
-          company_entity_id: companyEntityId,
-          location_id: locationId,
-          sku: businessProductCode || codes.palkiSku || codes.internalCode,
-          barcode: businessProductCode || codes.barcode,
-          quantity,
-          status: "in_stock",
-          cost_price: rate,
-          selling_price: rate ? Math.round(rate * 1.6) : null,
-          received_date: input.invoice_date || created_at.slice(0, 10),
-          created_at,
-        };
-        const movement: T.InventoryMovement = {
-          id: id("mov"),
-          product_id: productId,
-          from_entity_id: null,
-          to_entity_id: companyEntityId,
-          from_location_id: null,
-          to_location_id: locationId,
-          movement_type: "inward",
-          quantity,
-          reason: `Purchase entry ${input.invoice_number || purchaseId}`,
-          authorized_by: activeUser.id,
-          related_document_id: purchaseId,
-          created_at,
-        };
-        const stage = stageForInwardItem(category.toLowerCase().includes("fabric") ? "fabric_raw_material" : "finished_good", category);
-        productVersionId = id("ver");
-        const version: T.ProductVersion = {
-          id: productVersionId,
-          product_passport_id: productId,
-          version_number: 1,
-          stage,
-          name: product.title,
-          photo_url: null,
-          location: locationId,
-          quantity,
-          unit: entryLine.unit || "pcs",
-          original_quantity: quantity,
-          available_quantity: quantity,
-          issued_quantity: 0,
-          consumed_quantity: 0,
-          created_at,
-          created_by: activeUser.id,
-          source_version_id: null,
-          linked_job_issue_id: null,
-          linked_job_receive_id: null,
-          notes: "Created from purchase entry line.",
-        };
-        newProducts.push(product);
-        newProductVersions.push(version);
-        newUnits.push(unit);
-        newMovements.push(movement);
-      } else {
-        productVersionId = getCurrentProductVersion(productId)?.id || null;
-        newUnits.push({
-          id: id("unit"),
-          product_id: productId,
-          company_entity_id: companyEntityId,
-          location_id: locationId,
-          sku: getProductDisplayCode(existingProduct) || codes.palkiSku || codes.internalCode,
-          barcode: getProductBarcodeValue(existingProduct) || codes.barcode,
-          quantity,
-          status: "in_stock",
-          cost_price: rate,
-          selling_price: rate ? Math.round(rate * 1.6) : null,
-          received_date: input.invoice_date || created_at.slice(0, 10),
-          created_at,
-        });
-        newMovements.push({
-          id: id("mov"),
-          product_id: productId,
-          from_entity_id: null,
-          to_entity_id: companyEntityId,
-          from_location_id: null,
-          to_location_id: locationId,
-          movement_type: "inward",
-          quantity,
-          reason: `Purchase entry ${input.invoice_number || purchaseId}`,
-          authorized_by: activeUser.id,
-          related_document_id: purchaseId,
-          created_at,
-        });
-      }
+      newUnits.push({
+        id: id("unit"),
+        product_id: productId,
+        company_entity_id: companyEntityId,
+        location_id: locationId,
+        sku: getProductDisplayCode(existingProduct) || codes.palkiSku || codes.internalCode,
+        barcode: getProductBarcodeValue(existingProduct) || codes.barcode,
+        quantity,
+        status: "in_stock",
+        cost_price: rate,
+        selling_price: rate ? Math.round(rate * 1.6) : null,
+        received_date: input.invoice_date || created_at.slice(0, 10),
+        created_at,
+      });
+      newMovements.push({
+        id: id("mov"),
+        product_id: productId,
+        item_master_id: linkedItemMasterId,
+        from_entity_id: null,
+        to_entity_id: companyEntityId,
+        from_location_id: null,
+        to_location_id: locationId,
+        movement_type: "inward",
+        quantity,
+        reason: `Purchase entry ${input.invoice_number || purchaseId}`,
+        authorized_by: activeUser.id,
+        related_document_id: purchaseId,
+        created_at,
+      });
 
       return {
         id: id("pl"),
         purchase_entry_id: purchaseId,
         product_id: productId,
         product_version_id: productVersionId,
+        item_master_id: linkedItemMasterId,
         raw_description: entryLine.raw_description,
         normalized_description: existingProduct?.title || entryLine.raw_description,
         supplier_code: supplierCode || entryLine.supplier_code || null,
         supplier_item_code: entryLine.supplier_item_code || entryLine.supplier_code || null,
         supplier_item_description: entryLine.supplier_item_description || entryLine.raw_description || null,
-        internal_code: existingProduct ? getProductDisplayCode(existingProduct) : businessProductCode || codes.internalCode,
+        internal_code: getProductDisplayCode(existingProduct) || codes.internalCode,
         mapped_product_passport_id: productId,
-        mapped_business_product_code: existingProduct?.business_product_code || businessProductCode || null,
+        mapped_business_product_code: existingProduct.business_product_code || existingProduct.barcode_value || existingProduct.barcode || null,
         quantity,
         unit: entryLine.unit || "pcs",
         rate,
         hsn_code: entryLine.hsn_code || null,
         gst_rate: gstRate,
         line_total: lineTotal,
-        is_new_product: !existingProduct,
-        linked_previous_product_id: existingProduct?.id || null,
+        is_new_product: false,
+        linked_previous_product_id: existingProduct.id,
         location_id: locationId,
       };
     });
@@ -2075,6 +1995,67 @@ function useBuildStore() {
       accountingId: accountingRow.id,
       notificationBoardId: notificationBoard?.id || null,
     };
+  };
+
+  const createItemMaster = (input: Partial<T.ItemMaster> & { item_name: string }) => {
+    const created_at = new Date().toISOString();
+    const supplier = input.supplier_id ? parties.find((party) => party.id === input.supplier_id) : null;
+    const item: T.ItemMaster = {
+      id: id("im"),
+      business_id: businessGroup.id,
+      item_name: input.item_name.trim(),
+      business_item_code: input.business_item_code || null,
+      barcode: input.barcode || null,
+      item_type: input.item_type || "item",
+      inventory_class: input.inventory_class || null,
+      item_group: input.item_group || null,
+      category: input.category || "Uncategorised",
+      category_code: input.category_code || null,
+      supplier_id: input.supplier_id || null,
+      supplier_name: input.supplier_name || supplier?.name || null,
+      supplier_item_code: input.supplier_item_code || null,
+      supplier_item_description: input.supplier_item_description || null,
+      hsn_sac: input.hsn_sac || null,
+      default_unit: input.default_unit || "pcs",
+      default_rate: input.default_rate ?? null,
+      last_purchase_rate: input.last_purchase_rate ?? input.default_rate ?? null,
+      last_purchase_date: input.last_purchase_date || null,
+      average_purchase_rate: input.average_purchase_rate ?? null,
+      total_purchased_quantity: input.total_purchased_quantity ?? 0,
+      current_stock_quantity: input.current_stock_quantity ?? 0,
+      reorderable: input.reorderable ?? false,
+      reorder_level: input.reorder_level ?? null,
+      preferred_location_id: input.preferred_location_id || null,
+      lot_item: input.lot_item ?? false,
+      batch_barcode: input.batch_barcode ?? false,
+      service_item: input.service_item ?? false,
+      fabric: input.fabric || null,
+      colour: input.colour || null,
+      size: input.size || null,
+      style: input.style || null,
+      work_style: input.work_style || null,
+      party_item_name: input.party_item_name || null,
+      catalogue: input.catalogue || null,
+      neck: input.neck || null,
+      sleeve: input.sleeve || null,
+      brand: input.brand || null,
+      performance: input.performance || null,
+      embroidery: input.embroidery || null,
+      occasion: input.occasion || null,
+      print_design_type: input.print_design_type || null,
+      cost_rate: input.cost_rate ?? null,
+      sale_rate: input.sale_rate ?? null,
+      retail_rate: input.retail_rate ?? null,
+      gst_inclusive_retail_rate: input.gst_inclusive_retail_rate ?? null,
+      notes: input.notes || null,
+      status: input.status || "active",
+      created_at,
+      updated_at: created_at,
+    };
+    setItemMasters((current) => [item, ...current]);
+    knownItemMasterIds.current.add(item.id);
+    logEvent({ entity_type: "item_master", entity_id: item.id, event_type: "item_master_created", actor_user_id: activeUser.id, source: "master_item_form", raw_payload: item as unknown as Record<string, unknown>, normalized_payload: { supplier_id: item.supplier_id, supplier_item_code: item.supplier_item_code, category: item.category }, notes: `Item Master created: ${item.item_name}` });
+    return item;
   };
 
   const updateItemMaster = (itemMasterId: string, patch: Partial<Pick<T.ItemMaster, "item_name" | "business_item_code" | "barcode" | "item_type" | "inventory_class" | "item_group" | "category" | "category_code" | "hsn_sac" | "default_unit" | "default_rate" | "reorderable" | "reorder_level" | "preferred_location_id" | "lot_item" | "batch_barcode" | "service_item" | "fabric" | "colour" | "size" | "style" | "work_style" | "party_item_name" | "catalogue" | "neck" | "sleeve" | "brand" | "performance" | "embroidery" | "occasion" | "print_design_type" | "cost_rate" | "sale_rate" | "retail_rate" | "gst_inclusive_retail_rate" | "notes" | "status">>) => {
@@ -4756,7 +4737,7 @@ function useBuildStore() {
     return { ...result, operationalEventId: formEvent.id, nextWorkItemIds: nextItems.map((item) => item.id) };
   };
 
-  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, itemMasters, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, generatedReports, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, submitOperationalForm, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, updatePersonAccess, createPurchaseDraft, createInwardProduct, updateItemMaster, createItemReorderRequest, createProductPassportFromItem, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, prepareTaxReturn, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, itemMasters, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, generatedReports, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, submitOperationalForm, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, updatePersonAccess, createPurchaseDraft, createInwardProduct, createItemMaster, updateItemMaster, createItemReorderRequest, createProductPassportFromItem, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, prepareTaxReturn, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }

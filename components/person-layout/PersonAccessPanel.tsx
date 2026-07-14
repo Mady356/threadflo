@@ -47,7 +47,7 @@ export function PersonAccessPanel({
   }, [access, person]);
 
   const rolePreview = useMemo(() => ({ ...person, role_preset: rolePreset, role_label: rolePreset, department }), [department, person, rolePreset]);
-  const allowedForms = operationalForms.filter((form) => form.allowed_functions.some((key) => functions.includes(key)));
+  const allowedForms = operationalForms.filter((form) => !["invoice_upload", "supplier_invoice_upload"].includes(form.form_key) && form.allowed_functions.some((key) => functions.includes(key)));
   const allowedModules = Array.from(new Set(getNavigationForPerson(rolePreview, functions).map((item) => item.href.split("?")[0].split("/").filter(Boolean)[0]).filter(Boolean)));
 
   const chooseRolePreset = (value: string) => {

@@ -215,11 +215,11 @@ export function computeSuggestedProductAction({
       priority: boost("purchase", 35),
     },
     {
-      key: "link_invoice", label: workflowLabel("invoice_upload", "Invoice Upload"), functionKey: "review_invoice", targetForm: "invoice_upload",
-      href: `/my-work?form=invoice_upload&product=${productId}`,
+      key: "link_invoice", label: workflowLabel("purchase_entry", "Purchase Entry"), functionKey: "review_invoice", targetForm: "purchase_entry",
+      href: `/my-work?form=purchase_entry&product=${productId}`,
       valid: !state.hasInvoiceLink,
       invalidReason: "This product is already linked to a purchase invoice.",
-      suggestReason: "No supplier invoice is linked to this product yet.",
+      suggestReason: "No supplier invoice is linked yet. Attach it inside Purchase Entry.",
       priority: boost("purchase", 40),
     },
     {

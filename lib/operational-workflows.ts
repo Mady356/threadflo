@@ -22,7 +22,6 @@ export type OperationalWorkflowDefinition = {
 };
 
 export const WORKER_OPERATIONAL_FORM_KEYS = [
-  "invoice_upload",
   "purchase_entry",
   "purchase_return",
   "job_issue",
@@ -30,32 +29,14 @@ export const WORKER_OPERATIONAL_FORM_KEYS = [
   "godown_transfer",
   "sales_invoice",
   "sales_return",
-  "tax_return",
 ] as const satisfies readonly OperationalFormKey[];
 
 export type WorkerOperationalFormKey = (typeof WORKER_OPERATIONAL_FORM_KEYS)[number];
 
 export const OPERATIONAL_WORKFLOW_REGISTRY: Record<WorkerOperationalFormKey, OperationalWorkflowDefinition> = {
-  invoice_upload: {
-    formKey: "invoice_upload", label: "Invoice Upload", category: "purchase",
-    prerequisites: [{ key: "supplier", label: "Supplier selected or matched", required: true }, { key: "invoice_document", label: "Supplier invoice document", required: true }],
-    primaryRecordType: "purchase_entry", linkedRecordTypes: ["purchase_line_item", "supplier_document", "item_master", "product_passport", "inventory_movement", "generated_report"],
-    eventTypes: ["supplier_invoice_uploaded", "purchase_entry_submitted", "generated_reports_created"],
-    resultingStateChanges: [
-      { target: "supplier", description: "Supplier identity and invoice source are linked." },
-      { target: "item_master", description: "Supplier item codes are matched or prepared for review." },
-      { target: "inventory", description: "Confirmed invoice lines can inward stock to a location." },
-      { target: "product_passport", description: "Traceable pieces or batches are created/linked where required." },
-      { target: "reports", description: "Invoice review, line classification, tax and unresolved-line reports are registered." },
-      { target: "analytics", description: "Owner purchase analytics reads the same purchase and line records." },
-    ],
-    nextActionRules: [{ when: "invoice has confirmed stock", targetFormKey: "job_issue", label: "Job Issue", reason: "Purchased product can be sent to production." }],
-    reportTypes: ["original_invoice_file", "invoice_review_summary", "line_classification_report", "tax_and_charge_summary", "unresolved_line_report"],
-    reversible: true, correctionFormKey: "purchase_return", analyticsTargets: ["purchase_ledger", "item_master", "product_ledger"],
-  },
   purchase_entry: {
     formKey: "purchase_entry", label: "Purchase Entry", category: "purchase",
-    prerequisites: [{ key: "supplier", label: "Supplier selected", required: true }, { key: "invoice_lines", label: "At least one item line", required: true }],
+    prerequisites: [{ key: "supplier", label: "Supplier selected", required: true }, { key: "invoice_lines", label: "At least one existing Master/Product line", required: true }],
     primaryRecordType: "purchase_entry", linkedRecordTypes: ["purchase_line_item", "item_master", "product_passport", "inventory_movement", "generated_report"],
     eventTypes: ["purchase_entry_submitted", "stock_inward_created", "generated_reports_created"],
     resultingStateChanges: [
@@ -79,7 +60,7 @@ export const OPERATIONAL_WORKFLOW_REGISTRY: Record<WorkerOperationalFormKey, Ope
       { target: "product_passport", description: "Supplier return is recorded without altering the original purchase." },
       { target: "reports", description: "Purchase return note, stock adjustment and tax adjustment reports are registered." },
     ],
-    nextActionRules: [{ when: "replacement stock is needed", targetFormKey: "invoice_upload", label: "Invoice Upload", reason: "Replacement stock can be inwarded from a new supplier document." }],
+    nextActionRules: [{ when: "replacement stock is needed", targetFormKey: "purchase_entry", label: "Purchase Entry", reason: "Replacement stock can be inwarded from a supplier invoice or manual purchase entry." }],
     reportTypes: ["purchase_return_note", "purchase_return_stock_adjustment", "purchase_return_tax_adjustment"],
     reversible: true, analyticsTargets: ["purchase_ledger", "inventory_ledger", "product_ledger"],
   },
@@ -161,20 +142,6 @@ export const OPERATIONAL_WORKFLOW_REGISTRY: Record<WorkerOperationalFormKey, Ope
     reportTypes: ["sales_return_note", "sales_return_stock_summary", "sales_return_tax_adjustment"],
     reversible: true, analyticsTargets: ["sales_ledger", "inventory_ledger", "product_ledger", "customer_passport"],
   },
-  tax_return: {
-    formKey: "tax_return", label: "Tax Return", category: "sales",
-    prerequisites: [{ key: "period", label: "Reporting period", required: true }, { key: "transactions", label: "Structured purchase/sales transactions", required: true }],
-    primaryRecordType: "tax_return_preparation", linkedRecordTypes: ["purchase_entry", "purchase_return", "sale_entry", "sales_return", "generated_report"],
-    eventTypes: ["tax_return_prepared", "generated_reports_created"],
-    resultingStateChanges: [
-      { target: "sales", description: "Sales and return tax values are aggregated from saved records." },
-      { target: "analytics", description: "Owner tax analytics reads the same purchase/sales accounting records." },
-      { target: "reports", description: "Draft/prepared tax summary and transaction reports are registered." },
-    ],
-    nextActionRules: [],
-    reportTypes: ["tax_return_summary", "reporting_period_transaction_summary", "purchase_tax_report", "sales_tax_report", "input_output_tax_reconciliation"],
-    reversible: false, analyticsTargets: ["tax_summary", "purchase_ledger", "sales_ledger"],
-  },
 };
 
 export function isWorkerOperationalFormKey(value: unknown): value is WorkerOperationalFormKey {
@@ -182,7 +149,7 @@ export function isWorkerOperationalFormKey(value: unknown): value is WorkerOpera
 }
 
 export function getWorkflowDefinition(formKey: OperationalFormKey | string | null | undefined) {
-  const normalized = formKey === "supplier_invoice_upload" ? "invoice_upload" : formKey === "checkout" ? "sales_invoice" : formKey;
+  const normalized = formKey === "supplier_invoice_upload" || formKey === "invoice_upload" ? "purchase_entry" : formKey === "checkout" ? "sales_invoice" : formKey;
   if (!isWorkerOperationalFormKey(normalized)) return null;
   return OPERATIONAL_WORKFLOW_REGISTRY[normalized];
 }

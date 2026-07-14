@@ -51,7 +51,10 @@ function EmptyState({ children }: { children: React.ReactNode }) {
 function ItemMasterTab() {
   const store = useOSStore();
   const [query, setQuery] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState({ item_name: "", business_item_code: "", item_type: "Fabric", category: "Fabric", default_unit: "pcs", supplier_id: "", supplier_item_code: "", hsn_sac: "", default_rate: "" });
   const canSeeRates = ["owner", "admin", "manager", "purchase"].includes(store.activeUser.role);
+  const suppliers = store.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type));
 
   const rows = useMemo(() => {
     return store.itemMasters
@@ -74,6 +77,24 @@ function ItemMasterTab() {
       .slice(0, 80);
   }, [query, store.itemMasters]);
 
+  const saveItem = () => {
+    if (!form.item_name.trim()) return;
+    store.createItemMaster({
+      item_name: form.item_name,
+      business_item_code: form.business_item_code || null,
+      item_type: form.item_type,
+      category: form.category,
+      default_unit: form.default_unit || "pcs",
+      supplier_id: form.supplier_id || null,
+      supplier_item_code: form.supplier_item_code || null,
+      hsn_sac: form.hsn_sac || null,
+      default_rate: form.default_rate ? Number(form.default_rate) : null,
+      last_purchase_rate: form.default_rate ? Number(form.default_rate) : null,
+    });
+    setForm({ item_name: "", business_item_code: "", item_type: "Fabric", category: "Fabric", default_unit: "pcs", supplier_id: "", supplier_item_code: "", hsn_sac: "", default_rate: "" });
+    setAdding(false);
+  };
+
   return (
     <section className="grid gap-3">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -86,11 +107,29 @@ function ItemMasterTab() {
             className="min-h-10 w-full rounded-xl bg-sageSoft/60 pl-9 pr-3 text-sm font-medium text-ink outline-none ring-1 ring-transparent placeholder:text-muted focus:bg-card focus:ring-sage/40"
           />
         </label>
-        <Link href="/purchase?add=product" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-sage px-4 text-sm font-semibold text-white hover:bg-sageDark">
+        <button type="button" onClick={() => setAdding((open) => !open)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-sage px-4 text-sm font-semibold text-white hover:bg-sageDark">
           <Plus size={15} />
           Add item
-        </Link>
+        </button>
       </div>
+
+      {adding && (
+        <div className="grid gap-2 rounded-2xl bg-card p-4 ring-1 ring-border/80 md:grid-cols-4">
+          <input value={form.item_name} onChange={(event) => setForm((current) => ({ ...current, item_name: event.target.value }))} placeholder="Item name" className="min-h-10 rounded-xl bg-surface px-3 text-sm outline-none ring-1 ring-border/70 focus:bg-card focus:ring-sage/40 md:col-span-2" />
+          <input value={form.business_item_code} onChange={(event) => setForm((current) => ({ ...current, business_item_code: event.target.value }))} placeholder="Business item code" className="min-h-10 rounded-xl bg-surface px-3 text-sm outline-none ring-1 ring-border/70 focus:bg-card focus:ring-sage/40" />
+          <select value={form.supplier_id} onChange={(event) => setForm((current) => ({ ...current, supplier_id: event.target.value }))} className="min-h-10 rounded-xl bg-surface px-3 text-sm outline-none ring-1 ring-border/70 focus:bg-card focus:ring-sage/40">
+            <option value="">Supplier</option>
+            {suppliers.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}
+          </select>
+          <input value={form.item_type} onChange={(event) => setForm((current) => ({ ...current, item_type: event.target.value }))} placeholder="Item type" className="min-h-10 rounded-xl bg-surface px-3 text-sm outline-none ring-1 ring-border/70 focus:bg-card focus:ring-sage/40" />
+          <input value={form.category} onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="Category" className="min-h-10 rounded-xl bg-surface px-3 text-sm outline-none ring-1 ring-border/70 focus:bg-card focus:ring-sage/40" />
+          <input value={form.default_unit} onChange={(event) => setForm((current) => ({ ...current, default_unit: event.target.value }))} placeholder="Unit" className="min-h-10 rounded-xl bg-surface px-3 text-sm outline-none ring-1 ring-border/70 focus:bg-card focus:ring-sage/40" />
+          <input value={form.default_rate} onChange={(event) => setForm((current) => ({ ...current, default_rate: event.target.value }))} placeholder="Rate" type="number" className="min-h-10 rounded-xl bg-surface px-3 text-sm outline-none ring-1 ring-border/70 focus:bg-card focus:ring-sage/40" />
+          <input value={form.supplier_item_code} onChange={(event) => setForm((current) => ({ ...current, supplier_item_code: event.target.value }))} placeholder="Supplier item code" className="min-h-10 rounded-xl bg-surface px-3 text-sm outline-none ring-1 ring-border/70 focus:bg-card focus:ring-sage/40" />
+          <input value={form.hsn_sac} onChange={(event) => setForm((current) => ({ ...current, hsn_sac: event.target.value }))} placeholder="HSN/SAC" className="min-h-10 rounded-xl bg-surface px-3 text-sm outline-none ring-1 ring-border/70 focus:bg-card focus:ring-sage/40" />
+          <button type="button" onClick={saveItem} disabled={!form.item_name.trim()} className="min-h-10 rounded-xl bg-sage px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-muted">Save item</button>
+        </div>
+      )}
 
       {rows.length ? (
         <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-border/80">
