@@ -61,7 +61,7 @@ export const OPERATIONAL_FORM_REGISTRY: Record<OperationalFormKey, OperationalFo
     creates_operational_event_type: "supplier_invoice_uploaded", analytics_mapping: ["purchase_ledger", "item_master", "product_ledger"], next_workflow_rule: "review_invoice_mapping", required_payload_fields: ["supplier_id"],
   },
   purchase_entry: {
-    form_key: "purchase_entry", label: "Purchase Entry", description: "Attach a supplier invoice or fill purchase lines manually against existing Master products.", module: "purchase", href: "/purchase?tab=purchases",
+    form_key: "purchase_entry", label: "Purchase Entry", description: "Attach a supplier invoice or fill purchase lines manually against existing Master products.", module: "purchase", href: "/purchase/purchase-entry",
     allowed_functions: ["purchase_entry"], allowed_roles: ["owner", "admin", "manager", "purchase"], primary_record_type: "purchase_entry",
     linked_record_types: ["purchase_line_item", "item_master", "product_passport", "inventory_movement"], submit_handler: "createPurchaseEntryFromInvoice",
     creates_operational_event_type: "purchase_entry_submitted", analytics_mapping: ["purchase_ledger", "item_master", "product_ledger"], next_workflow_rule: "assign_barcode_inward", required_payload_fields: ["supplier_id", "lines"],

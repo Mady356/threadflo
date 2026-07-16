@@ -35,7 +35,7 @@ export const OS_MODULES: Array<{ key: OSModuleKey; label: string }> = [
 
 export const OS_FORM_CATALOG: OSFormDefinition[] = [
   // Purchase
-  { key: "purchase_entry", label: "Purchase Entry", description: "Enter a supplier invoice and inward its product lines.", module: "purchase", href: "/purchase?tab=purchases", requiredFunctions: ["purchase_entry"], status: "available", operationalFormKey: "purchase_entry" },
+  { key: "purchase_entry", label: "Purchase Entry", description: "Enter a supplier invoice and inward its product lines.", module: "purchase", href: "/purchase/purchase-entry", requiredFunctions: ["purchase_entry"], status: "available", operationalFormKey: "purchase_entry" },
   { key: "invoice_review", label: "Invoice Review", description: "Review extracted invoice lines and map product passports.", module: "purchase", href: "/purchase?tab=purchases", requiredFunctions: ["invoice_review", "review_invoice"], status: "available", operationalFormKey: "invoice_review" },
   { key: "supplier_item_mapping", label: "Supplier Item Mapping", description: "Map supplier item codes to Item Masters and passports.", module: "purchase", href: "/inventory?tab=item-master", requiredFunctions: ["supplier_item_mapping"], status: "available" },
   { key: "product_intake", label: "Product Intake", description: "Photograph and intake new physical products.", module: "purchase", href: "/purchase?open=product", requiredFunctions: ["product_intake"], status: "available" },
