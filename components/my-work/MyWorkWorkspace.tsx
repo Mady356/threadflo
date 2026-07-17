@@ -6,6 +6,7 @@ import { useOSStore } from "@/lib/os-store";
 import { operationalForms, type OperationalFormDefinition, type OperationalFormKey } from "@/lib/operational-form-registry";
 import { getWorkerWorkflowDefinitions, isWorkerOperationalFormKey, type WorkerOperationalFormKey } from "@/lib/operational-workflows";
 import { getProductDisplayCode } from "@/lib/business-product-codes";
+import { satva } from "@/lib/satva-ui";
 import type { ProductMedia } from "@/lib/os-types";
 
 type WorkerFormKey = WorkerOperationalFormKey;
@@ -138,12 +139,12 @@ function lineNet(row: PurchaseEntryRow) {
   return lineTaxable(row) + lineTax(row);
 }
 
-// ---- Shared Satvaseekr Worker OS ERP form grammar ----
-const ERP_LABEL = "grid min-w-0 gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#776f63]";
-const ERP_INPUT = "h-9 w-full min-w-0 border border-[#d8cdbc] bg-[#fbf8f1] px-2.5 text-sm font-medium text-[#213629] outline-none focus:border-[#315746]";
-const ERP_INPUT_RO = "h-9 w-full min-w-0 border border-[#d8cdbc] bg-[#f2ece0] px-2.5 text-sm font-medium text-[#776f63] outline-none";
-const ERP_CELL = "w-full min-w-0 bg-transparent text-[13px] font-semibold text-[#213629] outline-none";
-const ERP_CELL_NUM = "w-full min-w-0 bg-transparent text-right font-mono text-[13px] font-semibold text-[#213629] outline-none";
+// ---- Shared Satvaseekr Worker OS ERP form grammar (Figma Master visual standard) ----
+const ERP_LABEL = satva.fieldLabel;
+const ERP_INPUT = satva.input;
+const ERP_INPUT_RO = satva.inputReadonly;
+const ERP_CELL = satva.cellStrong;
+const ERP_CELL_NUM = satva.cellNum;
 
 function productMarker(title: string, index: number) {
   const parts = (title || "").split(/\s+/).filter(Boolean);
@@ -151,7 +152,7 @@ function productMarker(title: string, index: number) {
 }
 
 function ErpShell({ children }: { children: React.ReactNode }) {
-  return <section className="relative flex min-h-[600px] flex-col overflow-hidden rounded-lg bg-[#f4eee2] text-[#213629] ring-1 ring-[#d8cdbc]">{children}</section>;
+  return <section className={satva.shell}>{children}</section>;
 }
 
 function RecordToolbar({ voucher, saved, onEdit, onCopy, onDelete, onPrint, printDisabled, gst, onGstChange }: {
@@ -160,16 +161,16 @@ function RecordToolbar({ voucher, saved, onEdit, onCopy, onDelete, onPrint, prin
   gst?: string; onGstChange?: (value: string) => void;
 }) {
   return (
-    <header className="flex min-h-10 flex-wrap items-center gap-2 border-b border-[#d8cdbc] bg-[#fbf8f1] px-3 py-1">
-      <span className="font-mono text-sm font-semibold text-[#3d372f]">{voucher}</span>
-      <span className="inline-flex h-6 items-center border border-[#e4bc55] bg-[#fff8df] px-2 text-[11px] font-semibold text-[#bd7600]">● Draft</span>
-      <span className="text-xs font-medium text-[#aca397]">{saved}</span>
-      <div className="ml-auto flex flex-wrap items-center gap-0.5 text-[11px] font-semibold text-[#776f63]">
-        {onEdit && <button type="button" onClick={onEdit} className="inline-flex h-7 items-center gap-1 px-1.5 hover:text-[#315746]"><Pencil size={13} />Edit</button>}
-        {onCopy && <button type="button" onClick={onCopy} className="inline-flex h-7 items-center gap-1 px-1.5 hover:text-[#315746]"><Copy size={13} />Copy</button>}
-        {onDelete && <button type="button" onClick={onDelete} className="inline-flex h-7 items-center gap-1 px-1.5 hover:text-[#963A2F]"><Trash2 size={13} />Delete</button>}
-        {onPrint && <button type="button" disabled={printDisabled} onClick={onPrint} className="inline-flex h-7 items-center gap-1 px-1.5 hover:text-[#315746] disabled:opacity-45"><Printer size={13} />Print</button>}
-        {onGstChange && <select value={gst} onChange={(e) => onGstChange(e.target.value)} className="ml-1 h-7 border border-[#bfd0c4] bg-[#edf4ee] px-2 text-[11px] font-semibold text-[#315746] outline-none"><option>GST</option><option>No GST</option></select>}
+    <header className="flex min-h-9 flex-wrap items-center gap-2 border-b border-[#e4d9c8] bg-[#fbf8f1] px-3 py-1">
+      <span className="font-mono text-[13px] font-semibold text-ink">{voucher}</span>
+      <span className={satva.badgeDraft}>● Draft</span>
+      <span className="text-[11px] font-medium text-[#aca397]">{saved}</span>
+      <div className="ml-auto flex flex-wrap items-center gap-0.5 text-[11px] font-semibold text-muted">
+        {onEdit && <button type="button" onClick={onEdit} className={satva.btnGhost}><Pencil size={12} />Edit</button>}
+        {onCopy && <button type="button" onClick={onCopy} className={satva.btnGhost}><Copy size={12} />Copy</button>}
+        {onDelete && <button type="button" onClick={onDelete} className={`${satva.btnGhost} hover:text-urgent`}><Trash2 size={12} />Delete</button>}
+        {onPrint && <button type="button" disabled={printDisabled} onClick={onPrint} className={`${satva.btnGhost} disabled:opacity-45`}><Printer size={12} />Print</button>}
+        {onGstChange && <select value={gst} onChange={(e) => onGstChange(e.target.value)} className="ml-1 h-7 border border-[#d5e0d6] bg-sageSoft px-2 text-[11px] font-semibold text-sageDark outline-none"><option>GST</option><option>No GST</option></select>}
       </div>
     </header>
   );
@@ -186,10 +187,10 @@ function ErpLayout({ contextOpen, context, children }: { contextOpen: boolean; c
 
 function ContextPanel({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <aside className="absolute bottom-0 right-0 top-0 z-20 w-[min(340px,calc(100%-16px))] min-w-0 overflow-y-auto border-l border-[#d8cdbc] bg-[#fbf8f1] shadow-[0_12px_40px_rgba(33,30,25,0.14)] lg:static lg:w-auto lg:shadow-none">
-      <div className="flex h-9 items-center justify-between border-b border-[#d8cdbc] px-3">
-        <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#776f63]">{title}</h3>
-        <button type="button" onClick={onClose} className="text-[#776f63] hover:text-[#963A2F]"><X size={15} /></button>
+    <aside className={`absolute bottom-0 right-0 top-0 z-20 w-[min(340px,calc(100%-16px))] min-w-0 overflow-y-auto ${satva.panel} shadow-[0_8px_24px_rgba(33,54,41,0.08)] lg:static lg:w-auto lg:shadow-none`}>
+      <div className={satva.panelHeader}>
+        <h3 className={satva.sectionTitle}>{title}</h3>
+        <button type="button" onClick={onClose} className="text-muted hover:text-ink"><X size={14} /></button>
       </div>
       <div className="grid gap-3 p-3">{children}</div>
     </aside>
@@ -198,14 +199,14 @@ function ContextPanel({ title, onClose, children }: { title: string; onClose: ()
 
 function ContextHead({ marker, photo, title, code, sub }: { marker: string; photo?: string | null; title: string; code?: string | null; sub?: string | null }) {
   return (
-    <div className="flex items-center gap-3 border-b border-[#d8cdbc] pb-3">
+    <div className="flex items-center gap-2.5 border-b border-[#e4d9c8] pb-2.5">
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo} alt={title} className="h-14 w-14 shrink-0 rounded object-cover" />
-      ) : <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded bg-[#dbe6dd] font-mono text-lg font-bold text-[#315746]">{marker}</div>}
+        <img src={photo} alt={title} className="h-11 w-11 shrink-0 object-cover" />
+      ) : <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-sageSoft font-mono text-sm font-semibold text-sageDark">{marker}</div>}
       <div className="min-w-0">
-        <h4 className="truncate text-sm font-bold text-[#213629]">{title}</h4>
-        {code && <p className="truncate font-mono text-xs font-semibold text-[#776f63]">{code}</p>}
+        <h4 className="truncate text-[13px] font-semibold text-ink">{title}</h4>
+        {code && <p className="truncate font-mono text-[11px] font-medium text-muted">{code}</p>}
         {sub && <p className="truncate font-mono text-[11px] text-[#aca397]">{sub}</p>}
       </div>
     </div>
@@ -214,20 +215,20 @@ function ContextHead({ marker, photo, title, code, sub }: { marker: string; phot
 
 function InfoGrid({ items }: { items: Array<[string, React.ReactNode]> }) {
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-2">
       {items.map(([label, value]) => (
-        <div key={label}><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#aca397]">{label}</p><p className="text-xs font-bold text-[#213629]">{value || "—"}</p></div>
+        <div key={label}><p className={satva.label}>{label}</p><p className="text-[12px] font-medium text-ink">{value || "—"}</p></div>
       ))}
     </div>
   );
 }
 
 function ContextWarn({ children }: { children: React.ReactNode }) {
-  return <p className="border border-[#f0c45d] bg-[#fff8df] px-2.5 py-1.5 text-xs font-semibold text-[#bd7600]">{children}</p>;
+  return <p className="border border-[#e8d5a0] bg-[#fbf6e8] px-2.5 py-1.5 text-[12px] font-medium text-[#8a6a28]">{children}</p>;
 }
 
 function ContextLinks({ children }: { children: React.ReactNode }) {
-  return <div className="grid gap-2 border-t border-[#d8cdbc] pt-3 text-xs font-bold text-[#315746]">{children}</div>;
+  return <div className="grid gap-1.5 border-t border-[#e4d9c8] pt-2.5 text-[12px] font-semibold text-sageDark">{children}</div>;
 }
 
 function ContextLink({ icon, label, disabled, onClick }: { icon: React.ReactNode; label: string; disabled?: boolean; onClick: () => void }) {
@@ -235,15 +236,15 @@ function ContextLink({ icon, label, disabled, onClick }: { icon: React.ReactNode
 }
 
 function HeaderGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-1 gap-x-4 gap-y-3 border-b border-[#d8cdbc] pb-3 md:grid-cols-12">{children}</div>;
+  return <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 border-b border-[#e4d9c8] pb-3 md:grid-cols-12">{children}</div>;
 }
 
 function DetailTabs({ tabs, active, onChange }: { tabs: Array<[string, string]>; active: string; onChange: (key: string) => void }) {
   return (
-    <div className="mt-3 border-b border-[#d8cdbc]">
-      <div className="flex flex-wrap gap-4 text-[13px] font-semibold text-[#776f63]">
+    <div className="mt-3 border-b border-[#e4d9c8]">
+      <div className="flex flex-wrap gap-3 text-[12px] font-medium text-muted">
         {tabs.map(([key, label]) => (
-          <button key={key} type="button" onClick={() => onChange(key)} className={`-mb-px border-b-2 pb-2 transition ${active === key ? "border-[#17452f] text-[#17452f]" : "border-transparent hover:text-[#315746]"}`}>{label}</button>
+          <button key={key} type="button" onClick={() => onChange(key)} className={`-mb-px border-b-2 pb-1.5 transition ${active === key ? "border-[#17452f] font-semibold text-[#17452f]" : "border-transparent hover:text-sageDark"}`}>{label}</button>
         ))}
       </div>
     </div>
@@ -252,9 +253,9 @@ function DetailTabs({ tabs, active, onChange }: { tabs: Array<[string, string]>;
 
 function LineTable({ head, minWidth = 720, children }: { head: React.ReactNode; minWidth?: number; children: React.ReactNode }) {
   return (
-    <div className="mt-3 overflow-x-auto border border-[#d8cdbc] bg-[#fbf8f1]">
-      <table className="w-full border-collapse text-left text-[13px]" style={{ minWidth }}>
-        <thead className="bg-[#17452f] text-white"><tr>{head}</tr></thead>
+    <div className={`mt-3 ${satva.tableWrap}`}>
+      <table className={satva.table} style={{ minWidth }}>
+        <thead className={satva.tableHead}><tr>{head}</tr></thead>
         <tbody>{children}</tbody>
       </table>
     </div>
@@ -263,27 +264,25 @@ function LineTable({ head, minWidth = 720, children }: { head: React.ReactNode; 
 
 function TableActions({ onAdd, onCopy }: { onAdd: () => void; onCopy?: () => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-4 border border-t-0 border-[#d8cdbc] bg-[#fbf8f1] px-3 py-1.5 text-sm font-semibold text-[#776f63]">
-      <button type="button" onClick={onAdd} className="inline-flex items-center gap-2 text-[#17452f]">+ Add Row</button>
-      {onCopy && <button type="button" onClick={onCopy} className="inline-flex items-center gap-2"><Copy size={14} />Copy Row</button>}
+    <div className="flex flex-wrap items-center gap-4 border border-t-0 border-[#e4d9c8] bg-[#fbf8f1] px-3 py-1.5 text-[12px] font-semibold text-muted">
+      <button type="button" onClick={onAdd} className="inline-flex items-center gap-1.5 text-[#17452f]">+ Add Row</button>
+      {onCopy && <button type="button" onClick={onCopy} className="inline-flex items-center gap-1.5"><Copy size={13} />Copy Row</button>}
     </div>
   );
 }
 
 function StickyFooter({ children }: { children: React.ReactNode }) {
-  return <footer className="sticky bottom-0 z-10 mt-auto flex min-h-14 flex-wrap items-center gap-2 border-t border-[#d8cdbc] bg-[#fbf8f1]/95 px-3 py-2 backdrop-blur">{children}</footer>;
+  return <footer className={satva.footer}>{children}</footer>;
 }
 
 function FooterButton({ children, onClick, tone, disabled }: { children: React.ReactNode; onClick: () => void; tone?: "primary"; disabled?: boolean }) {
-  const cls = tone === "primary"
-    ? "h-10 bg-[#17452f] px-8 text-sm font-bold text-white disabled:bg-[#776f63]"
-    : "h-10 border border-[#d8cdbc] bg-[#fbf8f1] px-5 text-sm font-bold text-[#213629] disabled:opacity-50";
+  const cls = tone === "primary" ? satva.btnFooterPrimary : satva.btnFooterSecondary;
   return <button type="button" onClick={onClick} disabled={disabled} className={cls}>{children}</button>;
 }
 
 function StatusLine({ status }: { status: string }) {
   if (!status) return null;
-  return <p className="mb-2 border border-[#c9d9cc] bg-[#edf4ee] px-2.5 py-1.5 text-xs font-semibold text-[#315746]">{status}</p>;
+  return <p className="mb-2 border border-[#d5e0d6] bg-sageSoft px-2.5 py-1.5 text-[12px] font-medium text-sageDark">{status}</p>;
 }
 
 function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) {
@@ -579,26 +578,26 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
     setStatus("Billing terms filled.");
   };
 
-  const hdrLabel = "grid min-w-0 gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#776f63]";
-  const hdrInput = "h-9 w-full min-w-0 border border-[#d8cdbc] bg-[#fbf8f1] px-2.5 text-sm font-medium text-[#213629] outline-none focus:border-[#315746]";
+  const hdrLabel = satva.fieldLabel;
+  const hdrInput = satva.input;
 
   if (!entryMode) {
     return (
-      <section className="grid min-h-[680px] place-items-center rounded-lg bg-[#f4eee2] px-4 text-[#213629] ring-1 ring-[#d8cdbc]">
+      <section className="grid min-h-[680px] place-items-center border border-[#e4d9c8] bg-[#f4eee2] px-4 text-ink">
         <input ref={fileRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={handleFile} />
         <div className="w-full max-w-xl">
-          <h2 className="text-lg font-bold text-[#17452f]">Start a Purchase Entry</h2>
-          <p className="mt-1 text-sm text-[#776f63]">Attach a supplier invoice to prefill lines, or fill the entry manually. Every line must map to an existing Item Master product before it can be posted.</p>
+          <h2 className="text-base font-semibold text-[#17452f]">Start a Purchase Entry</h2>
+          <p className="mt-1 text-[13px] text-muted">Attach a supplier invoice to prefill lines, or fill the entry manually. Every line must map to an existing Item Master product before it can be posted.</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <button type="button" onClick={() => fileRef.current?.click()} className="group flex flex-col items-start gap-2 border border-[#d8cdbc] bg-[#fbf8f1] p-4 text-left transition hover:border-[#315746] hover:bg-[#f4ecdd]">
-              <span className="inline-flex h-9 w-9 items-center justify-center bg-[#dbe6dd] text-[#17452f]"><Paperclip size={18} /></span>
-              <span className="text-sm font-bold text-[#213629]">Attach an invoice</span>
-              <span className="text-xs text-[#776f63]">Upload a supplier bill (image or PDF), then review and map the lines.</span>
+            <button type="button" onClick={() => fileRef.current?.click()} className="group flex flex-col items-start gap-2 border border-[#e4d9c8] bg-[#fbf8f1] p-4 text-left transition hover:border-sage hover:bg-[#f4ecdd]">
+              <span className="inline-flex h-8 w-8 items-center justify-center bg-sageSoft text-[#17452f]"><Paperclip size={16} /></span>
+              <span className="text-[13px] font-semibold text-ink">Attach an invoice</span>
+              <span className="text-[12px] text-muted">Upload a supplier bill (image or PDF), then review and map the lines.</span>
             </button>
-            <button type="button" onClick={() => setEntryMode("manual")} className="group flex flex-col items-start gap-2 border border-[#d8cdbc] bg-[#fbf8f1] p-4 text-left transition hover:border-[#315746] hover:bg-[#f4ecdd]">
-              <span className="inline-flex h-9 w-9 items-center justify-center bg-[#dbe6dd] text-[#17452f]"><Pencil size={18} /></span>
-              <span className="text-sm font-bold text-[#213629]">Fill manually</span>
-              <span className="text-xs text-[#776f63]">Enter or scan Item Master products directly into the purchase lines.</span>
+            <button type="button" onClick={() => setEntryMode("manual")} className="group flex flex-col items-start gap-2 border border-[#e4d9c8] bg-[#fbf8f1] p-4 text-left transition hover:border-sage hover:bg-[#f4ecdd]">
+              <span className="inline-flex h-8 w-8 items-center justify-center bg-sageSoft text-[#17452f]"><Pencil size={16} /></span>
+              <span className="text-[13px] font-semibold text-ink">Fill manually</span>
+              <span className="text-[12px] text-muted">Enter or scan Item Master products directly into the purchase lines.</span>
             </button>
           </div>
         </div>
@@ -607,19 +606,19 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
   }
 
   return (
-    <section className="relative min-h-[680px] overflow-hidden rounded-lg bg-[#f4eee2] text-[#213629] ring-1 ring-[#d8cdbc]">
+    <section className={satva.shell}>
       <input ref={fileRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={handleFile} />
 
-      <header className="flex min-h-10 flex-wrap items-center gap-2 border-b border-[#d8cdbc] bg-[#fbf8f1] px-3 py-1">
-        <span className="font-mono text-sm font-semibold text-[#3d372f]">{state.invoiceNumber || defaultVoucherNo}</span>
-        <span className="inline-flex h-6 items-center border border-[#e4bc55] bg-[#fff8df] px-2 text-[11px] font-semibold text-[#bd7600]">● Draft</span>
-        <span className="text-xs font-medium text-[#aca397]">{status || "Saved 2 min ago"}</span>
-        <div className="ml-auto flex flex-wrap items-center gap-0.5 text-[11px] font-semibold text-[#776f63]">
-          <button type="button" onClick={() => setStatus("Editing current draft.")} className="inline-flex h-7 items-center gap-1 px-1.5 hover:text-[#315746]"><Pencil size={13} />Edit</button>
-          <button type="button" onClick={() => { void navigator.clipboard?.writeText(state.invoiceNumber || defaultVoucherNo); setStatus("Voucher number copied."); }} className="inline-flex h-7 items-center gap-1 px-1.5 hover:text-[#315746]"><Copy size={13} />Copy</button>
-          <button type="button" onClick={clearDraft} className="inline-flex h-7 items-center gap-1 px-1.5 hover:text-[#963A2F]"><Trash2 size={13} />Delete</button>
-          <button type="button" disabled={!lastPurchaseId} onClick={printRecord} className="inline-flex h-7 items-center gap-1 px-1.5 hover:text-[#315746] disabled:opacity-45"><Printer size={13} />Print</button>
-          <select value={state.gstTreatment} onChange={(e) => setState({ ...state, gstTreatment: e.target.value })} className="ml-1 h-7 border border-[#bfd0c4] bg-[#edf4ee] px-2 text-[11px] font-semibold text-[#315746] outline-none">
+      <header className="flex min-h-9 flex-wrap items-center gap-2 border-b border-[#e4d9c8] bg-[#fbf8f1] px-3 py-1">
+        <span className="font-mono text-[13px] font-semibold text-ink">{state.invoiceNumber || defaultVoucherNo}</span>
+        <span className={satva.badgeDraft}>● Draft</span>
+        <span className="text-[11px] font-medium text-[#aca397]">{status || "Saved 2 min ago"}</span>
+        <div className="ml-auto flex flex-wrap items-center gap-0.5 text-[11px] font-semibold text-muted">
+          <button type="button" onClick={() => setStatus("Editing current draft.")} className={satva.btnGhost}><Pencil size={12} />Edit</button>
+          <button type="button" onClick={() => { void navigator.clipboard?.writeText(state.invoiceNumber || defaultVoucherNo); setStatus("Voucher number copied."); }} className={satva.btnGhost}><Copy size={12} />Copy</button>
+          <button type="button" onClick={clearDraft} className={`${satva.btnGhost} hover:text-urgent`}><Trash2 size={12} />Delete</button>
+          <button type="button" disabled={!lastPurchaseId} onClick={printRecord} className={`${satva.btnGhost} disabled:opacity-45`}><Printer size={12} />Print</button>
+          <select value={state.gstTreatment} onChange={(e) => setState({ ...state, gstTreatment: e.target.value })} className="ml-1 h-7 border border-[#d5e0d6] bg-sageSoft px-2 text-[11px] font-semibold text-sageDark outline-none">
             <option>GST</option>
             <option>No GST</option>
           </select>
@@ -628,29 +627,29 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
 
       <div className={contextOpen ? "relative grid min-h-[560px] lg:grid-cols-[minmax(0,1fr)_340px]" : "relative grid min-h-[560px]"}>
         <main className="min-w-0 px-3 pb-16 pt-3">
-          <div className="grid grid-cols-1 gap-x-4 gap-y-3 border-b border-[#d8cdbc] pb-3 md:grid-cols-12">
-            <label className={`${hdrLabel} md:col-span-2`}>Series<input readOnly value="ELGIN" className={`${hdrInput} bg-[#f2ece0] font-mono text-[#776f63]`} /></label>
+          <div className="grid grid-cols-1 gap-x-4 gap-y-3 border-b border-[#e4d9c8] pb-3 md:grid-cols-12">
+            <label className={`${hdrLabel} md:col-span-2`}>Series<input readOnly value="ELGIN" className={`${hdrInput} bg-[#f2ece0] font-mono text-muted`} /></label>
             <label className={`${hdrLabel} md:col-span-3`}>Voucher No<input value={state.invoiceNumber} onChange={(e) => setState({ ...state, invoiceNumber: e.target.value })} className={`${hdrInput} font-mono`} /></label>
             <label className={`${hdrLabel} md:col-span-3`}>Accounting Date<input type="date" value={state.accountingDate} onChange={(e) => setState({ ...state, accountingDate: e.target.value, invoiceDate: e.target.value })} className={hdrInput} /></label>
             <label className={`${hdrLabel} md:col-span-4`}>Godown<select value={state.locationId} onChange={(e) => setState({ ...state, locationId: e.target.value })} className={hdrInput}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</select></label>
 
             <label className={`${hdrLabel} md:col-span-4`}>Party Bill No<input value={state.partyBillNo} onChange={(e) => setState({ ...state, partyBillNo: e.target.value })} placeholder="Enter supplier bill no." className={`${hdrInput} placeholder:text-[#c5beb3]`} /></label>
             <label className={`${hdrLabel} md:col-span-3`}>Alternative Date<input type="date" value={state.alternativeDate} onChange={(e) => setState({ ...state, alternativeDate: e.target.value })} className={hdrInput} /></label>
-            <label className={`${hdrLabel} md:col-span-5`}>Inventory A/C<input value={state.inventoryAccount} onChange={(e) => setState({ ...state, inventoryAccount: e.target.value })} className={`${hdrInput} bg-[#f2ece0] text-[#776f63]`} /></label>
+            <label className={`${hdrLabel} md:col-span-5`}>Inventory A/C<input value={state.inventoryAccount} onChange={(e) => setState({ ...state, inventoryAccount: e.target.value })} className={`${hdrInput} bg-[#f2ece0] text-muted`} /></label>
 
             <label className={`${hdrLabel} md:col-span-5`}>Party / Supplier<select value={state.supplierId} onChange={(e) => setState({ ...state, supplierId: e.target.value })} className={hdrInput}>{suppliers.map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}</select></label>
           </div>
 
-          <div className="grid gap-2 border-b border-[#d8cdbc] py-3 md:grid-cols-[92px_minmax(0,1fr)_auto_auto] md:items-center">
-            <div className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#776f63]">Barcode [F4]</div>
-            <input value={barcodeInput} onChange={(e) => setBarcodeInput(e.target.value)} onKeyDown={(event) => { if (event.key === "Enter") applyBarcode(); }} placeholder="Scan or enter product code / supplier item code / barcode…" className="h-9 min-w-0 border border-[#d8cdbc] bg-[#fbf8f1] px-3 font-mono text-sm text-[#213629] outline-none placeholder:text-[#c5beb3] focus:border-[#315746]" />
-            <button type="button" onClick={applyBarcode} className="inline-flex h-9 items-center justify-center gap-2 bg-[#17452f] px-3 text-sm font-semibold text-white"><ScanLine size={15} />Scan</button>
-            <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex h-9 items-center justify-center gap-2 border border-[#d8cdbc] bg-[#fbf8f1] px-3 text-sm font-semibold text-[#776f63]"><Paperclip size={15} />Attach Invoice</button>
+          <div className="grid gap-2 border-b border-[#e4d9c8] py-3 md:grid-cols-[92px_minmax(0,1fr)_auto_auto] md:items-center">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Barcode [F4]</div>
+            <input value={barcodeInput} onChange={(e) => setBarcodeInput(e.target.value)} onKeyDown={(event) => { if (event.key === "Enter") applyBarcode(); }} placeholder="Scan or enter product code / supplier item code / barcode…" className="h-[34px] min-w-0 border border-[#e4d9c8] bg-[#fbf8f1] px-3 font-mono text-[13px] text-ink outline-none placeholder:text-[#c5beb3] focus:border-sage focus:ring-1 focus:ring-sage/20" />
+            <button type="button" onClick={applyBarcode} className="inline-flex h-[34px] items-center justify-center gap-2 bg-[#17452f] px-3 text-[13px] font-semibold text-white hover:bg-sageDark"><ScanLine size={15} />Scan</button>
+            <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex h-[34px] items-center justify-center gap-2 border border-[#e4d9c8] bg-[#fbf8f1] px-3 text-[13px] font-semibold text-muted"><Paperclip size={15} />Attach Invoice</button>
           </div>
 
-          <div className="mt-3 overflow-x-auto border border-[#d8cdbc] bg-[#fbf8f1]">
+          <div className="mt-3 overflow-x-auto border border-[#e4d9c8] bg-[#fbf8f1]">
             <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
-              <thead className="bg-[#17452f] text-white">
+              <thead className="bg-[#f2ece4] text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                 <tr>
                   <th className="w-10 px-2.5 py-2 font-semibold">Visual</th>
                   <th className="px-2.5 py-2 font-semibold">Product Code</th>
@@ -666,34 +665,34 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
               </thead>
               <tbody>
                 {rows.length ? rows.map((row) => (
-                  <tr key={row.id} onClick={() => selectRow(row.id)} className={`border-b border-[#d8cdbc] text-[#213629] ${row.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
+                  <tr key={row.id} onClick={() => selectRow(row.id)} className={`border-b border-[#e4d9c8] text-ink ${row.id === selectedRowId ? "bg-[#eaf1ea]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
                     <td className="px-2.5 py-2">
-                      <span className="inline-flex h-6 w-6 items-center justify-center bg-[#dbe6dd] font-mono text-[11px] font-bold text-[#315746]">{row.marker}</span>
+                      <span className="inline-flex h-6 w-6 items-center justify-center bg-sageSoft font-mono text-[11px] font-semibold text-sageDark">{row.marker}</span>
                     </td>
                     <td className="px-2.5 py-2"><input value={row.appCode} onChange={(e) => updateRow(row.id, { appCode: e.target.value })} className="w-full min-w-0 bg-transparent font-mono text-[13px] font-semibold outline-none" /></td>
-                    <td className="px-2.5 py-2"><input value={row.supplierItemCode || ""} onChange={(e) => updateRow(row.id, { supplierItemCode: e.target.value })} placeholder="—" className="w-full min-w-0 bg-transparent font-mono text-[13px] text-[#776f63] outline-none placeholder:text-[#c5beb3]" /></td>
+                    <td className="px-2.5 py-2"><input value={row.supplierItemCode || ""} onChange={(e) => updateRow(row.id, { supplierItemCode: e.target.value })} placeholder="—" className="w-full min-w-0 bg-transparent font-mono text-[13px] text-muted outline-none placeholder:text-[#c5beb3]" /></td>
                     <td className="px-2.5 py-2"><input type="number" value={row.quantity} onChange={(e) => updateRow(row.id, { quantity: e.target.value })} className="w-full bg-transparent text-right font-mono text-[13px] font-semibold outline-none" /></td>
                     <td className="px-2.5 py-2"><input value={row.unit} onChange={(e) => updateRow(row.id, { unit: e.target.value })} className="w-full bg-transparent font-mono text-[13px] font-semibold outline-none" /></td>
                     <td className="px-2.5 py-2"><input type="number" value={row.rate} onChange={(e) => updateRow(row.id, { rate: e.target.value })} className="w-full bg-transparent text-right font-mono text-[13px] font-semibold outline-none" /></td>
                     <td className="px-2.5 py-2"><input type="number" value={row.discount} onChange={(e) => updateRow(row.id, { discount: e.target.value })} className="w-full bg-transparent text-right font-mono text-[13px] font-semibold outline-none" /></td>
                     <td className="px-2.5 py-2"><input type="number" value={row.gstRate} onChange={(e) => updateRow(row.id, { gstRate: e.target.value })} className="w-full bg-transparent text-right font-mono text-[13px] font-semibold outline-none" /></td>
                     <td className="px-2.5 py-2 text-right font-mono font-bold">{formatInr(lineNet(row))}</td>
-                    <td className="px-2 py-2 text-right"><button type="button" onClick={(event) => { event.stopPropagation(); removeRow(row.id); }} className="text-[#c5beb3] hover:text-[#963A2F]"><X size={14} /></button></td>
+                    <td className="px-2 py-2 text-right"><button type="button" onClick={(event) => { event.stopPropagation(); removeRow(row.id); }} className="text-[#c5beb3] hover:text-urgent"><X size={14} /></button></td>
                   </tr>
                 )) : (
-                  <tr><td colSpan={10} className="px-3 py-8 text-center text-sm font-semibold text-[#776f63]">Add a row to begin purchase entry.</td></tr>
+                  <tr><td colSpan={10} className="px-3 py-8 text-center text-sm font-semibold text-muted">Add a row to begin purchase entry.</td></tr>
                 )}
               </tbody>
             </table>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 border border-t-0 border-[#d8cdbc] bg-[#fbf8f1] px-3 py-1.5 text-sm font-semibold text-[#776f63]">
+          <div className="flex flex-wrap items-center gap-4 border border-t-0 border-[#e4d9c8] bg-[#fbf8f1] px-3 py-1.5 text-sm font-semibold text-muted">
             <button type="button" onClick={addRow} className="inline-flex items-center gap-2 text-[#17452f]">+ Add Row</button>
             <button type="button" onClick={copyRow} className="inline-flex items-center gap-2"><Copy size={14} />Copy Row</button>
           </div>
 
-          <div className="mt-3 border-b border-[#d8cdbc]">
-            <div className="flex flex-wrap gap-4 text-[13px] font-semibold text-[#776f63]">
+          <div className="mt-3 border-b border-[#e4d9c8]">
+            <div className="flex flex-wrap gap-4 text-[13px] font-semibold text-muted">
               {[
                 ["billing", "Billing Terms"],
                 ["adjustment", "Adj Details"],
@@ -701,20 +700,20 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
                 ["other", "Other Details"],
                 ["attachment", "Attachment"],
               ].map(([key, label]) => (
-                <button key={key} type="button" onClick={() => setActiveDetailTab(key as typeof activeDetailTab)} className={`-mb-px border-b-2 pb-2 transition ${activeDetailTab === key ? "border-[#17452f] text-[#17452f]" : "border-transparent hover:text-[#315746]"}`}>{label}</button>
+                <button key={key} type="button" onClick={() => setActiveDetailTab(key as typeof activeDetailTab)} className={`-mb-px border-b-2 pb-2 transition ${activeDetailTab === key ? "border-[#17452f] text-[#17452f]" : "border-transparent hover:text-sageDark"}`}>{label}</button>
               ))}
             </div>
           </div>
 
           <div className="grid gap-4 py-3 xl:grid-cols-[minmax(0,1fr)_minmax(380px,0.9fr)]">
             <div className={activeDetailTab === "billing" ? "grid gap-3" : "hidden"}>
-              <label className="flex items-center gap-3 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.reverseChargeApplicable} onChange={(e) => setState({ ...state, reverseChargeApplicable: e.target.checked })} className="h-4 w-4 border-[#d8cdbc]" />Reverse Charge Applicable</label>
-              <label className="flex items-center gap-3 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.ignoreGst} onChange={(e) => setState({ ...state, ignoreGst: e.target.checked })} className="h-4 w-4 border-[#d8cdbc]" />Ignore GST Calculation</label>
-              <label className="flex items-center gap-3 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.manualGst} onChange={(e) => setState({ ...state, manualGst: e.target.checked })} className="h-4 w-4 border-[#d8cdbc]" />Manual GST In Billing Terms</label>
-              <button type="button" onClick={autoFillBilling} className="h-10 w-fit border border-[#d8cdbc] bg-[#fbf8f1] px-4 text-sm font-bold text-[#776f63]">Auto Fill</button>
+              <label className="flex items-center gap-3 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.reverseChargeApplicable} onChange={(e) => setState({ ...state, reverseChargeApplicable: e.target.checked })} className="h-4 w-4 border-[#e4d9c8]" />Reverse Charge Applicable</label>
+              <label className="flex items-center gap-3 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.ignoreGst} onChange={(e) => setState({ ...state, ignoreGst: e.target.checked })} className="h-4 w-4 border-[#e4d9c8]" />Ignore GST Calculation</label>
+              <label className="flex items-center gap-3 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.manualGst} onChange={(e) => setState({ ...state, manualGst: e.target.checked })} className="h-4 w-4 border-[#e4d9c8]" />Manual GST In Billing Terms</label>
+              <button type="button" onClick={autoFillBilling} className="h-[34px] w-fit border border-[#e4d9c8] bg-[#fbf8f1] px-3 text-[13px] font-semibold text-muted">Auto Fill</button>
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="grid gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-[#776f63]">Shipping State<select value={state.shippingState} onChange={(e) => setState({ ...state, shippingState: e.target.value })} className="h-9 border border-[#d8cdbc] bg-[#fbf8f1] px-2.5 text-sm font-semibold text-[#213629] outline-none"><option>Rajasthan</option><option>Delhi</option><option>Maharashtra</option><option>Gujarat</option></select></label>
-                <label className="grid gap-1 text-[11px] font-bold uppercase tracking-[0.1em] text-[#776f63]">Reverse Charge<select value={state.reverseCharge} onChange={(e) => setState({ ...state, reverseCharge: e.target.value })} className="h-9 border border-[#d8cdbc] bg-[#fbf8f1] px-2.5 text-sm font-semibold text-[#213629] outline-none"><option>No</option><option>Yes</option></select></label>
+                <label className="grid gap-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Shipping State<select value={state.shippingState} onChange={(e) => setState({ ...state, shippingState: e.target.value })} className="h-[34px] border border-[#e4d9c8] bg-[#fbf8f1] px-2.5 text-[13px] font-medium text-ink outline-none focus:border-sage"><option>Rajasthan</option><option>Delhi</option><option>Maharashtra</option><option>Gujarat</option></select></label>
+                <label className="grid gap-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Reverse Charge<select value={state.reverseCharge} onChange={(e) => setState({ ...state, reverseCharge: e.target.value })} className="h-[34px] border border-[#e4d9c8] bg-[#fbf8f1] px-2.5 text-[13px] font-medium text-ink outline-none focus:border-sage"><option>No</option><option>Yes</option></select></label>
               </div>
             </div>
 
@@ -726,10 +725,10 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
             )}
 
             {(activeDetailTab === "adjustment" || activeDetailTab === "lr" || activeDetailTab === "attachment") && (
-              <div className="min-h-[120px] rounded-md border border-[#d8cdbc] bg-[#fbf8f1] p-3 text-sm font-medium text-[#776f63]">
+              <div className="min-h-[120px] rounded-md border border-[#e4d9c8] bg-[#fbf8f1] p-3 text-sm font-medium text-muted">
                 {activeDetailTab === "attachment" && attachment ? (
                   <div className="grid gap-1.5">
-                    <p className="font-semibold text-[#213629]">Attached supplier invoice</p>
+                    <p className="font-semibold text-ink">Attached supplier invoice</p>
                     <p>{attachment.file_name || "Supplier invoice"}</p>
                     <p className="text-xs uppercase tracking-[0.12em]">Type: {attachment.media_type}</p>
                   </div>
@@ -738,61 +737,61 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
             )}
 
             <div className="grid gap-4">
-              <div className="border border-[#d8cdbc] bg-[#f7f3ea]">
-                <div className="grid grid-cols-[minmax(0,1fr)_120px_80px_120px] border-b border-[#d8cdbc] bg-[#e6dfd2] px-3 py-2 text-xs font-bold uppercase tracking-[0.08em] text-[#776f63]">
+              <div className="border border-[#e4d9c8] bg-[#f7f3ea]">
+                <div className="grid grid-cols-[minmax(0,1fr)_120px_80px_120px] border-b border-[#e4d9c8] bg-[#e6dfd2] px-3 py-2 text-xs font-bold uppercase tracking-[0.08em] text-muted">
                   <span>Particulars</span><span>Note</span><span>%</span><span className="text-right">Amt</span>
                 </div>
-                <div className="grid grid-cols-[minmax(0,1fr)_120px_80px_120px] border-b border-[#d8cdbc] px-3 py-2 text-sm font-semibold text-[#213629]">
+                <div className="grid grid-cols-[minmax(0,1fr)_120px_80px_120px] border-b border-[#e4d9c8] px-3 py-2 text-sm font-semibold text-ink">
                   <span>Freight Charges</span><span className="text-[#aca397]">—</span><span className="text-[#aca397]">—</span><input value={state.freight} onChange={(e) => setState({ ...state, freight: e.target.value })} className="bg-transparent text-right font-mono font-bold outline-none" />
                 </div>
                 <div className="grid grid-cols-[minmax(0,1fr)_120px_80px_120px] px-3 py-2 text-sm font-semibold text-[#aca397]">
                   <span>Add charge...</span><span>—</span><span>—</span><span className="text-right">—</span>
                 </div>
               </div>
-              <div className="grid gap-2 text-sm font-semibold text-[#776f63]">
-                <div className="flex justify-between gap-3"><span>Total Qty</span><span className="font-mono text-[#213629]">{totalQty} · PCS {pcsQty} · MTR {mtrQty}</span></div>
-                <div className="flex justify-between gap-3"><span>Gross Total</span><span className="font-mono text-[#213629]">{formatInr(grossTotal)}</span></div>
-                <div className="flex justify-between gap-3"><span>Tax</span><span className="font-mono text-[#213629]">{formatInr(taxTotal)}</span></div>
-                <div className="flex justify-between gap-3"><span>Charges</span><span className="font-mono text-[#213629]">{formatInr(chargesTotal)}</span></div>
-                <div className="flex justify-between gap-3"><span>Round-off</span><input value={state.roundOff} onChange={(e) => setState({ ...state, roundOff: e.target.value })} className="w-24 bg-transparent text-right font-mono text-[#213629] outline-none" /></div>
-                <div className="mt-1 flex justify-between gap-3 border-t border-[#d8cdbc] pt-2.5 text-base font-bold text-[#17452f]"><span>Net Amount</span><span className="font-mono">{formatInr(netTotal)}</span></div>
+              <div className="grid gap-2 text-sm font-semibold text-muted">
+                <div className="flex justify-between gap-3"><span>Total Qty</span><span className="font-mono text-ink">{totalQty} · PCS {pcsQty} · MTR {mtrQty}</span></div>
+                <div className="flex justify-between gap-3"><span>Gross Total</span><span className="font-mono text-ink">{formatInr(grossTotal)}</span></div>
+                <div className="flex justify-between gap-3"><span>Tax</span><span className="font-mono text-ink">{formatInr(taxTotal)}</span></div>
+                <div className="flex justify-between gap-3"><span>Charges</span><span className="font-mono text-ink">{formatInr(chargesTotal)}</span></div>
+                <div className="flex justify-between gap-3"><span>Round-off</span><input value={state.roundOff} onChange={(e) => setState({ ...state, roundOff: e.target.value })} className="w-24 bg-transparent text-right font-mono text-ink outline-none" /></div>
+                <div className="mt-1 flex justify-between gap-3 border-t border-[#e4d9c8] pt-2.5 text-[13px] font-semibold text-[#17452f]"><span>Net Amount</span><span className="font-mono">{formatInr(netTotal)}</span></div>
               </div>
             </div>
           </div>
         </main>
 
         {contextOpen && (
-          <aside className="absolute bottom-0 right-0 top-0 z-20 w-[min(340px,calc(100%-16px))] min-w-0 overflow-y-auto border-l border-[#d8cdbc] bg-[#fbf8f1] shadow-[0_12px_40px_rgba(33,30,25,0.14)] lg:static lg:w-auto lg:shadow-none">
-            <div className="flex h-9 items-center justify-between border-b border-[#d8cdbc] px-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#776f63]">Item Context</h3>
-              <button type="button" onClick={() => setContextOpen(false)} className="text-[#776f63] hover:text-[#963A2F]"><X size={15} /></button>
+          <aside className="absolute bottom-0 right-0 top-0 z-20 w-[min(340px,calc(100%-16px))] min-w-0 overflow-y-auto border-l border-[#e4d9c8] bg-[#fbf8f1] shadow-[0_12px_40px_rgba(33,30,25,0.14)] lg:static lg:w-auto lg:shadow-none">
+            <div className="flex h-9 items-center justify-between border-b border-[#e4d9c8] px-3">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Item Context</h3>
+              <button type="button" onClick={() => setContextOpen(false)} className="text-muted hover:text-urgent"><X size={15} /></button>
             </div>
-            <div className="flex items-center gap-3 border-b border-[#d8cdbc] p-3">
+            <div className="flex items-center gap-3 border-b border-[#e4d9c8] p-3">
               {selectedPhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={selectedPhoto} alt={selectedProduct?.title || "Product"} className="h-14 w-14 shrink-0 rounded object-cover" />
-              ) : <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded bg-[#dbe6dd] font-mono text-lg font-bold text-[#315746]">{selectedRow?.marker || "IT"}</div>}
+              ) : <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-sageSoft font-mono text-sm font-semibold text-sageDark">{selectedRow?.marker || "IT"}</div>}
               <div className="min-w-0">
-                <h4 className="truncate text-sm font-bold text-[#213629]">{selectedProduct?.title || selectedItem?.item_name || "Select an item"}</h4>
-                <p className="truncate font-mono text-xs font-semibold text-[#776f63]">{selectedRow?.appCode || "—"}</p>
+                <h4 className="truncate text-[13px] font-medium text-ink">{selectedProduct?.title || selectedItem?.item_name || "Select an item"}</h4>
+                <p className="truncate font-mono text-xs font-semibold text-muted">{selectedRow?.appCode || "—"}</p>
                 <p className="truncate font-mono text-[11px] text-[#aca397]">{selectedRow?.supplierItemCode || selectedRow?.barcode || "—"}</p>
               </div>
             </div>
             <div className="grid gap-3 p-3">
-              {Math.abs(rateVariance) > 10 && <p className="border border-[#f0c45d] bg-[#fff8df] px-2.5 py-2 text-xs font-bold text-[#bd7600]">ⓘ Rate {rateVariance > 0 ? "+" : ""}{rateVariance.toFixed(1)}% vs last purchase</p>}
+              {Math.abs(rateVariance) > 10 && <p className="border border-[#e8d5a0] bg-[#fbf6e8] px-2.5 py-1.5 text-[12px] font-medium text-[#8a6a28]">ⓘ Rate {rateVariance > 0 ? "+" : ""}{rateVariance.toFixed(1)}% vs last purchase</p>}
               <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Category</p><p className="font-bold text-[#213629]">{selectedItem?.category || selectedProduct?.category || "—"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Material</p><p className="font-bold text-[#213629]">{selectedItem?.fabric || selectedProduct?.product_type || "—"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Colour</p><p className="font-bold text-[#213629]">{selectedItem?.colour || selectedProduct?.color_note || "—"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">HSN</p><p className="font-bold text-[#213629]">{selectedRow?.hsn || selectedItem?.hsn_sac || "Missing"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Unit</p><p className="font-bold text-[#213629]">{selectedRow?.unit || selectedItem?.default_unit || "—"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">GST</p><p className="font-bold text-[#213629]">{selectedRow?.gstRate || "0"}%</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Stock</p><p className="font-bold text-[#213629]">{selectedItem?.current_stock_quantity || selectedUnit?.quantity || 0} {selectedRow?.unit || "pcs"} — {selectedLocation?.name || "Current"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Last Rate</p><p className="font-bold text-[#213629]">{formatInr(selectedItem?.last_purchase_rate || selectedItem?.default_rate || 0)}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Status</p><p className="font-bold text-[#213629]">{selectedItem?.status || selectedProduct?.status || "—"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Supplier</p><p className="font-bold text-[#213629]">{selectedSupplier?.name || selectedItem?.supplier_name || "—"}</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Category</p><p className="font-bold text-ink">{selectedItem?.category || selectedProduct?.category || "—"}</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Material</p><p className="font-bold text-ink">{selectedItem?.fabric || selectedProduct?.product_type || "—"}</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Colour</p><p className="font-bold text-ink">{selectedItem?.colour || selectedProduct?.color_note || "—"}</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">HSN</p><p className="font-bold text-ink">{selectedRow?.hsn || selectedItem?.hsn_sac || "Missing"}</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Unit</p><p className="font-bold text-ink">{selectedRow?.unit || selectedItem?.default_unit || "—"}</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">GST</p><p className="font-bold text-ink">{selectedRow?.gstRate || "0"}%</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Stock</p><p className="font-bold text-ink">{selectedItem?.current_stock_quantity || selectedUnit?.quantity || 0} {selectedRow?.unit || "pcs"} — {selectedLocation?.name || "Current"}</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Last Rate</p><p className="font-bold text-ink">{formatInr(selectedItem?.last_purchase_rate || selectedItem?.default_rate || 0)}</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Status</p><p className="font-bold text-ink">{selectedItem?.status || selectedProduct?.status || "—"}</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Supplier</p><p className="font-bold text-ink">{selectedSupplier?.name || selectedItem?.supplier_name || "—"}</p></div>
               </div>
-              <div className="grid gap-2 border-t border-[#d8cdbc] pt-3 text-xs font-bold text-[#315746]">
+              <div className="grid gap-2 border-t border-[#e4d9c8] pt-3 text-[12px] font-semibold text-sageDark">
                 <button type="button" disabled={!selectedProduct} onClick={() => selectedProduct && window.open(`/products/${selectedProduct.id}?tab=purchase`, "_blank", "noopener,noreferrer")} className="inline-flex items-center gap-2 text-left disabled:opacity-40"><PackageOpen size={15} />Open Product Passport</button>
                 <button type="button" disabled={!selectedItem} onClick={() => selectedItem && window.open(`/master?tab=item-master&item=${selectedItem.id}`, "_blank", "noopener,noreferrer")} className="inline-flex items-center gap-2 text-left disabled:opacity-40"><FileText size={15} />Open Item Master</button>
                 <button type="button" disabled={!selectedSupplier} onClick={() => selectedSupplier && window.open(`/profiles/${selectedSupplier.id}`, "_blank", "noopener,noreferrer")} className="inline-flex items-center gap-2 text-left disabled:opacity-40"><ExternalLink size={15} />Open Supplier Passport</button>
@@ -802,13 +801,13 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
         )}
       </div>
 
-      <footer className="sticky bottom-0 z-10 flex min-h-14 flex-wrap items-center gap-2 border-t border-[#d8cdbc] bg-[#fbf8f1]/95 px-3 py-2 backdrop-blur">
-        <button type="button" onClick={clearDraft} className="h-10 border border-[#d8cdbc] bg-[#fbf8f1] px-5 text-sm font-bold text-[#776f63]">Cancel</button>
-        <button type="button" onClick={saveDraft} className="h-10 border border-[#d8cdbc] bg-[#fbf8f1] px-5 text-sm font-bold text-[#213629]">Save Draft</button>
-        <button type="button" onClick={() => { void saveAndNew(); }} className="h-10 border border-[#d8cdbc] bg-[#fbf8f1] px-5 text-sm font-bold text-[#213629]">Save & New</button>
+      <footer className="sticky bottom-0 z-10 flex min-h-14 flex-wrap items-center gap-2 border-t border-[#e4d9c8] bg-[#fbf8f1]/95 px-3 py-2 backdrop-blur">
+        <button type="button" onClick={clearDraft} className="h-10 border border-[#e4d9c8] bg-[#fbf8f1] px-5 text-sm font-bold text-muted">Cancel</button>
+        <button type="button" onClick={saveDraft} className="h-10 border border-[#e4d9c8] bg-[#fbf8f1] px-5 text-[13px] font-medium text-ink">Save Draft</button>
+        <button type="button" onClick={() => { void saveAndNew(); }} className="h-10 border border-[#e4d9c8] bg-[#fbf8f1] px-5 text-[13px] font-medium text-ink">Save & New</button>
         <p className="mx-auto hidden font-mono text-xs font-semibold text-[#c5beb3] md:block">DB No: 0 · User: {s.activeUser.name.toUpperCase()} · AWS On [F10]</p>
-        <button type="button" disabled={saving} onClick={() => { void submit(); }} className="ml-auto h-10 bg-[#17452f] px-8 text-sm font-bold text-white disabled:bg-[#776f63]">{saving ? "Submitting..." : "Submit"}</button>
-        {lastPurchaseId && <button type="button" onClick={printRecord} className="h-10 border border-[#d8cdbc] bg-[#fbf8f1] px-4 text-sm font-bold text-[#776f63]"><Printer className="mr-2 inline" size={15} />Print</button>}
+        <button type="button" disabled={saving} onClick={() => { void submit(); }} className="ml-auto h-9 bg-[#17452f] px-6 text-[13px] font-semibold text-white hover:bg-sageDark disabled:bg-muted">{saving ? "Submitting..." : "Submit"}</button>
+        {lastPurchaseId && <button type="button" onClick={printRecord} className="h-10 border border-[#e4d9c8] bg-[#fbf8f1] px-4 text-sm font-bold text-muted"><Printer className="mr-2 inline" size={15} />Print</button>}
       </footer>
     </section>
   );
@@ -953,8 +952,8 @@ function PurchaseReturnForm({ form: _form }: { form: OperationalFormDefinition }
           {rows.length ? rows.map((r, i) => {
             const product = s.products.find((p) => p.id === r.productId);
             return (
-              <tr key={r.id} onClick={() => { setSelectedRowId(r.id); setContextOpen(true); }} className={`border-b border-[#d8cdbc] text-[#213629] ${r.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
-                <td className="px-2.5 py-2"><span className="inline-flex h-6 w-6 items-center justify-center bg-[#dbe6dd] font-mono text-[11px] font-bold text-[#315746]">{productMarker(product?.title || "", i)}</span></td>
+              <tr key={r.id} onClick={() => { setSelectedRowId(r.id); setContextOpen(true); }} className={`border-b border-[#e4d9c8] text-ink ${r.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
+                <td className="px-2.5 py-2"><span className="inline-flex h-6 w-6 items-center justify-center bg-sageSoft font-mono text-[11px] font-semibold text-sageDark">{productMarker(product?.title || "", i)}</span></td>
                 <td className="px-2.5 py-2 font-mono text-[13px] font-semibold">{r.itemCode || product?.title || "—"}</td>
                 <td className="px-2.5 py-2"><input type="number" value={r.returnQty} onChange={(e) => updateRow(r.id, { returnQty: e.target.value })} className={ERP_CELL_NUM} /></td>
                 <td className="px-2.5 py-2"><input value={r.unit} onChange={(e) => updateRow(r.id, { unit: e.target.value })} className={ERP_CELL} /></td>
@@ -964,7 +963,7 @@ function PurchaseReturnForm({ form: _form }: { form: OperationalFormDefinition }
                 <td className="px-2.5 py-2 text-right font-mono font-bold">{formatInr(rowNet(r.returnQty, r.rate, r.discount, state.ignoreGst ? 0 : r.gstRate))}</td>
               </tr>
             );
-          }) : <tr><td colSpan={8} className="px-3 py-8 text-center text-sm font-semibold text-[#776f63]">Select an original purchase invoice to load returnable items.</td></tr>}
+          }) : <tr><td colSpan={8} className="px-3 py-8 text-center text-sm font-semibold text-muted">Select an original purchase invoice to load returnable items.</td></tr>}
         </LineTable>
 
         <DetailTabs tabs={[["billing", "Billing Terms"], ["other", "Other Details"], ["attachment", "Attachment"]]} active={detailTab} onChange={setDetailTab} />
@@ -972,8 +971,8 @@ function PurchaseReturnForm({ form: _form }: { form: OperationalFormDefinition }
           <div>
             {detailTab === "billing" && (
               <div className="grid gap-3">
-                <label className="flex items-center gap-3 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.ignoreGst} onChange={(e) => setState({ ...state, ignoreGst: e.target.checked })} className="h-4 w-4" />Ignore GST Calculation</label>
-                <label className="flex items-center gap-3 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.manualGst} onChange={(e) => setState({ ...state, manualGst: e.target.checked })} className="h-4 w-4" />Manual GST in Billing Terms</label>
+                <label className="flex items-center gap-3 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.ignoreGst} onChange={(e) => setState({ ...state, ignoreGst: e.target.checked })} className="h-4 w-4" />Ignore GST Calculation</label>
+                <label className="flex items-center gap-3 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.manualGst} onChange={(e) => setState({ ...state, manualGst: e.target.checked })} className="h-4 w-4" />Manual GST in Billing Terms</label>
                 <label className={`${ERP_LABEL} max-w-xs`}>Shipping State<input value={state.shippingState} onChange={(e) => setState({ ...state, shippingState: e.target.value })} className={ERP_INPUT} /></label>
               </div>
             )}
@@ -985,13 +984,13 @@ function PurchaseReturnForm({ form: _form }: { form: OperationalFormDefinition }
                 <label className={ERP_LABEL}>Return Reason<input value={state.reason} onChange={(e) => setState({ ...state, reason: e.target.value })} className={ERP_INPUT} /></label>
               </div>
             )}
-            {detailTab === "attachment" && <p className="text-sm font-medium text-[#776f63]">Attach supporting documents from Product Passport if a debit note reference is required.</p>}
+            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Attach supporting documents from Product Passport if a debit note reference is required.</p>}
           </div>
-          <div className="grid gap-2 text-sm font-semibold text-[#776f63]">
-            <div className="flex justify-between gap-3"><span>Total Return Qty</span><span className="font-mono text-[#213629]">{totalReturnQty}</span></div>
-            <div className="flex justify-between gap-3"><span>Gross Total</span><span className="font-mono text-[#213629]">{formatInr(grossTotal)}</span></div>
-            <div className="flex justify-between gap-3"><span>Tax</span><span className="font-mono text-[#213629]">{formatInr(taxTotal)}</span></div>
-            <div className="mt-1 flex justify-between gap-3 border-t border-[#d8cdbc] pt-2.5 text-base font-bold text-[#17452f]"><span>Net Amount</span><span className="font-mono">{formatInr(netTotal)}</span></div>
+          <div className="grid gap-2 text-sm font-semibold text-muted">
+            <div className="flex justify-between gap-3"><span>Total Return Qty</span><span className="font-mono text-ink">{totalReturnQty}</span></div>
+            <div className="flex justify-between gap-3"><span>Gross Total</span><span className="font-mono text-ink">{formatInr(grossTotal)}</span></div>
+            <div className="flex justify-between gap-3"><span>Tax</span><span className="font-mono text-ink">{formatInr(taxTotal)}</span></div>
+            <div className="mt-1 flex justify-between gap-3 border-t border-[#e4d9c8] pt-2.5 text-[13px] font-semibold text-[#17452f]"><span>Net Amount</span><span className="font-mono">{formatInr(netTotal)}</span></div>
           </div>
         </div>
       </ErpLayout>
@@ -1137,10 +1136,10 @@ function JobIssueForm({ form: _form }: { form: OperationalFormDefinition }) {
           <label className={`${ERP_LABEL} md:col-span-4`}>Expected Return<input type="date" value={state.dueDate} onChange={(e) => setState({ ...state, dueDate: e.target.value })} className={ERP_INPUT} /></label>
         </HeaderGrid>
 
-        <div className="grid gap-2 border-b border-[#d8cdbc] py-3 md:grid-cols-[92px_minmax(0,1fr)_auto] md:items-center">
-          <div className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#776f63]">Barcode [F4]</div>
-          <input value={barcode} onChange={(e) => setBarcode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") applyBarcode(); }} placeholder="Scan / enter product code to add a line…" className="h-9 min-w-0 border border-[#d8cdbc] bg-[#fbf8f1] px-3 font-mono text-sm text-[#213629] outline-none placeholder:text-[#c5beb3] focus:border-[#315746]" />
-          <button type="button" onClick={applyBarcode} className="inline-flex h-9 items-center justify-center gap-2 bg-[#17452f] px-3 text-sm font-semibold text-white"><ScanLine size={15} />Scan</button>
+        <div className="grid gap-2 border-b border-[#e4d9c8] py-3 md:grid-cols-[92px_minmax(0,1fr)_auto] md:items-center">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Barcode [F4]</div>
+          <input value={barcode} onChange={(e) => setBarcode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") applyBarcode(); }} placeholder="Scan / enter product code to add a line…" className="h-[34px] min-w-0 border border-[#e4d9c8] bg-[#fbf8f1] px-3 font-mono text-[13px] text-ink outline-none placeholder:text-[#c5beb3] focus:border-sage focus:ring-1 focus:ring-sage/20" />
+          <button type="button" onClick={applyBarcode} className="inline-flex h-[34px] items-center justify-center gap-2 bg-[#17452f] px-3 text-[13px] font-semibold text-white hover:bg-sageDark"><ScanLine size={15} />Scan</button>
         </div>
 
         <LineTable minWidth={860} head={<>
@@ -1158,8 +1157,8 @@ function JobIssueForm({ form: _form }: { form: OperationalFormDefinition }) {
           {rows.map((r, i) => {
             const product = s.products.find((p) => p.id === r.productId);
             return (
-              <tr key={r.id} onClick={() => { setSelectedRowId(r.id); setContextOpen(true); }} className={`border-b border-[#d8cdbc] text-[#213629] ${r.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
-                <td className="px-2.5 py-2"><span className="inline-flex h-6 w-6 items-center justify-center bg-[#dbe6dd] font-mono text-[11px] font-bold text-[#315746]">{productMarker(product?.title || "", i)}</span></td>
+              <tr key={r.id} onClick={() => { setSelectedRowId(r.id); setContextOpen(true); }} className={`border-b border-[#e4d9c8] text-ink ${r.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
+                <td className="px-2.5 py-2"><span className="inline-flex h-6 w-6 items-center justify-center bg-sageSoft font-mono text-[11px] font-semibold text-sageDark">{productMarker(product?.title || "", i)}</span></td>
                 <td className="px-2.5 py-2"><select value={r.productId} onChange={(e) => { const p = s.products.find((x) => x.id === e.target.value); updateRow(r.id, { productId: e.target.value, itemCode: p ? getProductDisplayCode(p) || p.id : "", category: p?.category || r.category }); }} className={ERP_CELL}><option value="">Select…</option>{s.products.map((p) => <option key={p.id} value={p.id}>{getProductDisplayCode(p) || p.id} · {p.title}</option>)}</select></td>
                 <td className="px-2.5 py-2"><select value={r.type} onChange={(e) => updateRow(r.id, { type: e.target.value })} className={ERP_CELL}>{JOB_STAGES.map((v) => <option key={v} value={v}>{v}</option>)}</select></td>
                 <td className="px-2.5 py-2"><input value={r.category} onChange={(e) => updateRow(r.id, { category: e.target.value })} className={ERP_CELL} /></td>
@@ -1168,7 +1167,7 @@ function JobIssueForm({ form: _form }: { form: OperationalFormDefinition }) {
                 <td className="px-2.5 py-2"><input value={r.unit} onChange={(e) => updateRow(r.id, { unit: e.target.value })} className={ERP_CELL} /></td>
                 <td className="px-2.5 py-2"><input type="number" value={r.jobRate} onChange={(e) => updateRow(r.id, { jobRate: e.target.value })} className={ERP_CELL_NUM} /></td>
                 <td className="px-2.5 py-2"><input value={r.deliveryDays} onChange={(e) => updateRow(r.id, { deliveryDays: e.target.value })} placeholder="—" className={ERP_CELL_NUM} /></td>
-                <td className="px-2 py-2 text-right"><button type="button" onClick={(e) => { e.stopPropagation(); removeRow(r.id); }} className="text-[#c5beb3] hover:text-[#963A2F]"><X size={14} /></button></td>
+                <td className="px-2 py-2 text-right"><button type="button" onClick={(e) => { e.stopPropagation(); removeRow(r.id); }} className="text-[#c5beb3] hover:text-urgent"><X size={14} /></button></td>
               </tr>
             );
           })}
@@ -1180,8 +1179,8 @@ function JobIssueForm({ form: _form }: { form: OperationalFormDefinition }) {
           <div>
             {detailTab === "other" && (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <label className="flex items-center gap-2 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.openingEntry} onChange={(e) => setState({ ...state, openingEntry: e.target.checked })} className="h-4 w-4" />Opening Entry (no stock effect)</label>
-                <label className="flex items-center gap-2 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.noIe} onChange={(e) => setState({ ...state, noIe: e.target.checked })} className="h-4 w-4" />No IE</label>
+                <label className="flex items-center gap-2 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.openingEntry} onChange={(e) => setState({ ...state, openingEntry: e.target.checked })} className="h-4 w-4" />Opening Entry (no stock effect)</label>
+                <label className="flex items-center gap-2 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.noIe} onChange={(e) => setState({ ...state, noIe: e.target.checked })} className="h-4 w-4" />No IE</label>
                 <label className={ERP_LABEL}>Cost Rate<input type="number" value={state.costRate} onChange={(e) => setState({ ...state, costRate: e.target.value })} className={ERP_INPUT} /></label>
                 <label className={ERP_LABEL}>Sale Order<input value={state.saleOrder} onChange={(e) => setState({ ...state, saleOrder: e.target.value })} className={ERP_INPUT} /></label>
                 <label className={ERP_LABEL}>Given By / Sales Person<input value={state.givenBy} onChange={(e) => setState({ ...state, givenBy: e.target.value })} className={ERP_INPUT} /></label>
@@ -1190,11 +1189,11 @@ function JobIssueForm({ form: _form }: { form: OperationalFormDefinition }) {
                 <label className={`${ERP_LABEL} sm:col-span-2`}>Remarks / Instructions<input value={state.instructions} onChange={(e) => setState({ ...state, instructions: e.target.value })} className={ERP_INPUT} /></label>
               </div>
             )}
-            {detailTab === "attachment" && <p className="text-sm font-medium text-[#776f63]">Reference photos attach from the Product Passport for this job.</p>}
+            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Reference photos attach from the Product Passport for this job.</p>}
           </div>
-          <div className="grid gap-2 text-sm font-semibold text-[#776f63]">
-            <div className="flex justify-between gap-3"><span>Total Issue Qty</span><span className="font-mono text-[#213629]">{totalQty}</span></div>
-            <div className="flex justify-between gap-3"><span>Lines</span><span className="font-mono text-[#213629]">{rows.length}</span></div>
+          <div className="grid gap-2 text-sm font-semibold text-muted">
+            <div className="flex justify-between gap-3"><span>Total Issue Qty</span><span className="font-mono text-ink">{totalQty}</span></div>
+            <div className="flex justify-between gap-3"><span>Lines</span><span className="font-mono text-ink">{rows.length}</span></div>
           </div>
         </div>
       </ErpLayout>
@@ -1326,7 +1325,7 @@ function JobReceiveForm({ form: _form }: { form: OperationalFormDefinition }) {
           {rows.length ? rows.map((r) => {
             const bal = r.issuedQty - Number(r.receivedQty || 0) - Number(r.cut || 0);
             return (
-              <tr key={r.id} className="border-b border-[#d8cdbc] bg-[#fbf8f1] text-[#213629]">
+              <tr key={r.id} className="border-b border-[#e4d9c8] bg-[#fbf8f1] text-ink">
                 <td className="px-2.5 py-2 text-[13px] font-semibold">{r.itemName}</td>
                 <td className="px-2.5 py-2 text-right font-mono">{r.issuedQty}</td>
                 <td className="px-2.5 py-2"><input value={r.unit} onChange={(e) => updateRow(r.id, { unit: e.target.value })} className={ERP_CELL} /></td>
@@ -1334,10 +1333,10 @@ function JobReceiveForm({ form: _form }: { form: OperationalFormDefinition }) {
                 <td className="px-2.5 py-2"><input type="number" value={r.cut} onChange={(e) => updateRow(r.id, { cut: e.target.value })} className={ERP_CELL_NUM} /></td>
                 <td className="px-2.5 py-2"><input type="number" value={r.rate} onChange={(e) => updateRow(r.id, { rate: e.target.value })} className={ERP_CELL_NUM} /></td>
                 <td className="px-2.5 py-2 text-right font-mono font-bold">{formatInr(Number(r.receivedQty || 0) * Number(r.rate || 0))}</td>
-                <td className={`px-2.5 py-2 text-right font-mono ${bal < 0 ? "text-[#963A2F]" : ""}`}>{bal}</td>
+                <td className={`px-2.5 py-2 text-right font-mono ${bal < 0 ? "text-urgent" : ""}`}>{bal}</td>
               </tr>
             );
-          }) : <tr><td colSpan={8} className="px-3 py-8 text-center text-sm font-semibold text-[#776f63]">Select a linked Job Issue to load issued items.</td></tr>}
+          }) : <tr><td colSpan={8} className="px-3 py-8 text-center text-sm font-semibold text-muted">Select a linked Job Issue to load issued items.</td></tr>}
         </LineTable>
 
         <DetailTabs tabs={[["advanced", "Receive Details"], ["billing", "Charges / TDS"], ["attachment", "Attachment"]]} active={detailTab} onChange={setDetailTab} />
@@ -1347,9 +1346,9 @@ function JobReceiveForm({ form: _form }: { form: OperationalFormDefinition }) {
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <label className={ERP_LABEL}>QC Result<select value={state.qc} onChange={(e) => setState({ ...state, qc: e.target.value })} className={ERP_INPUT}><option value="accepted">Accepted</option><option value="needs_correction">Needs correction</option><option value="partial">Partial receive</option><option value="rework">Rework required</option></select></label>
                 <label className={ERP_LABEL}>Party Chl No<input value={state.partyChallanNo} onChange={(e) => setState({ ...state, partyChallanNo: e.target.value })} className={ERP_INPUT} /></label>
-                <label className="flex items-center gap-2 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.allowOnAccount} onChange={(e) => setState({ ...state, allowOnAccount: e.target.checked })} className="h-4 w-4" />Allow On A/C Entry</label>
-                <label className="flex items-center gap-2 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.plainMaterial} onChange={(e) => setState({ ...state, plainMaterial: e.target.checked })} className="h-4 w-4" />Plain Material Rcv</label>
-                <label className="flex items-center gap-2 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.updateRates} onChange={(e) => setState({ ...state, updateRates: e.target.checked })} className="h-4 w-4" />Update Rates + Item Master</label>
+                <label className="flex items-center gap-2 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.allowOnAccount} onChange={(e) => setState({ ...state, allowOnAccount: e.target.checked })} className="h-4 w-4" />Allow On A/C Entry</label>
+                <label className="flex items-center gap-2 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.plainMaterial} onChange={(e) => setState({ ...state, plainMaterial: e.target.checked })} className="h-4 w-4" />Plain Material Rcv</label>
+                <label className="flex items-center gap-2 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.updateRates} onChange={(e) => setState({ ...state, updateRates: e.target.checked })} className="h-4 w-4" />Update Rates + Item Master</label>
                 <label className={`${ERP_LABEL} sm:col-span-2 lg:col-span-3`}>Notes<input value={state.notes} onChange={(e) => setState({ ...state, notes: e.target.value })} className={ERP_INPUT} /></label>
               </div>
             )}
@@ -1359,13 +1358,13 @@ function JobReceiveForm({ form: _form }: { form: OperationalFormDefinition }) {
                 <label className={ERP_LABEL}>Owner Agreed Rate<input type="number" value={state.agreedRate} onChange={(e) => setState({ ...state, agreedRate: e.target.value })} className={ERP_INPUT} /></label>
               </div>
             )}
-            {detailTab === "attachment" && <p className="text-sm font-medium text-[#776f63]">Returned slip / product photos attach against the Product Passport version.</p>}
+            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Returned slip / product photos attach against the Product Passport version.</p>}
           </div>
-          <div className="grid gap-2 text-sm font-semibold text-[#776f63]">
-            <div className="flex justify-between gap-3"><span>Total Received</span><span className="font-mono text-[#213629]">{totalReceived}</span></div>
-            <div className="flex justify-between gap-3"><span>Wastage / Cut</span><span className="font-mono text-[#213629]">{totalCut}</span></div>
-            <div className="flex justify-between gap-3"><span>Balance</span><span className={`font-mono ${balance < 0 ? "text-[#963A2F]" : "text-[#213629]"}`}>{balance}</span></div>
-            <div className="mt-1 flex justify-between gap-3 border-t border-[#d8cdbc] pt-2.5 text-base font-bold text-[#17452f]"><span>Job Charges</span><span className="font-mono">{formatInr(netAmount)}</span></div>
+          <div className="grid gap-2 text-sm font-semibold text-muted">
+            <div className="flex justify-between gap-3"><span>Total Received</span><span className="font-mono text-ink">{totalReceived}</span></div>
+            <div className="flex justify-between gap-3"><span>Wastage / Cut</span><span className="font-mono text-ink">{totalCut}</span></div>
+            <div className="flex justify-between gap-3"><span>Balance</span><span className={`font-mono ${balance < 0 ? "text-urgent" : "text-ink"}`}>{balance}</span></div>
+            <div className="mt-1 flex justify-between gap-3 border-t border-[#e4d9c8] pt-2.5 text-[13px] font-semibold text-[#17452f]"><span>Job Charges</span><span className="font-mono">{formatInr(netAmount)}</span></div>
           </div>
         </div>
       </ErpLayout>
@@ -1478,10 +1477,10 @@ function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }
           <label className={`${ERP_LABEL} md:col-span-6`}>Destination Godown<select value={state.toLocationId} onChange={(e) => setState({ ...state, toLocationId: e.target.value })} className={ERP_INPUT}><option value="">Select…</option>{s.locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         </HeaderGrid>
 
-        <div className="grid gap-2 border-b border-[#d8cdbc] py-3 md:grid-cols-[92px_minmax(0,1fr)_auto] md:items-center">
-          <div className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#776f63]">Barcode [F4]</div>
-          <input value={barcode} onChange={(e) => setBarcode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") applyBarcode(); }} placeholder="Scan / enter product code to add a line…" className="h-9 min-w-0 border border-[#d8cdbc] bg-[#fbf8f1] px-3 font-mono text-sm text-[#213629] outline-none placeholder:text-[#c5beb3] focus:border-[#315746]" />
-          <button type="button" onClick={applyBarcode} className="inline-flex h-9 items-center justify-center gap-2 bg-[#17452f] px-3 text-sm font-semibold text-white"><ScanLine size={15} />Scan</button>
+        <div className="grid gap-2 border-b border-[#e4d9c8] py-3 md:grid-cols-[92px_minmax(0,1fr)_auto] md:items-center">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Barcode [F4]</div>
+          <input value={barcode} onChange={(e) => setBarcode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") applyBarcode(); }} placeholder="Scan / enter product code to add a line…" className="h-[34px] min-w-0 border border-[#e4d9c8] bg-[#fbf8f1] px-3 font-mono text-[13px] text-ink outline-none placeholder:text-[#c5beb3] focus:border-sage focus:ring-1 focus:ring-sage/20" />
+          <button type="button" onClick={applyBarcode} className="inline-flex h-[34px] items-center justify-center gap-2 bg-[#17452f] px-3 text-[13px] font-semibold text-white hover:bg-sageDark"><ScanLine size={15} />Scan</button>
         </div>
 
         <LineTable minWidth={640} head={<>
@@ -1496,14 +1495,14 @@ function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }
           {rows.map((r, i) => {
             const product = s.products.find((p) => p.id === r.productId);
             return (
-              <tr key={r.id} onClick={() => { setSelectedRowId(r.id); setContextOpen(true); }} className={`border-b border-[#d8cdbc] text-[#213629] ${r.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
-                <td className="px-2.5 py-2"><span className="inline-flex h-6 w-6 items-center justify-center bg-[#dbe6dd] font-mono text-[11px] font-bold text-[#315746]">{productMarker(product?.title || "", i)}</span></td>
+              <tr key={r.id} onClick={() => { setSelectedRowId(r.id); setContextOpen(true); }} className={`border-b border-[#e4d9c8] text-ink ${r.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
+                <td className="px-2.5 py-2"><span className="inline-flex h-6 w-6 items-center justify-center bg-sageSoft font-mono text-[11px] font-semibold text-sageDark">{productMarker(product?.title || "", i)}</span></td>
                 <td className="px-2.5 py-2"><select value={r.productId} onChange={(e) => { const p = s.products.find((x) => x.id === e.target.value); updateRow(r.id, { productId: e.target.value, itemCode: p ? getProductDisplayCode(p) || p.id : "" }); }} className={ERP_CELL}><option value="">Select…</option>{s.products.map((p) => <option key={p.id} value={p.id}>{getProductDisplayCode(p) || p.id} · {p.title}</option>)}</select></td>
                 <td className="px-2.5 py-2"><input type="number" value={r.quantity} onChange={(e) => updateRow(r.id, { quantity: e.target.value })} className={ERP_CELL_NUM} /></td>
                 <td className="px-2.5 py-2"><input value={r.unit} onChange={(e) => updateRow(r.id, { unit: e.target.value })} className={ERP_CELL} /></td>
                 <td className="px-2.5 py-2"><input type="number" value={r.rate} onChange={(e) => updateRow(r.id, { rate: e.target.value })} className={ERP_CELL_NUM} /></td>
                 <td className="px-2.5 py-2 text-right font-mono font-bold">{formatInr(Number(r.quantity || 0) * Number(r.rate || 0))}</td>
-                <td className="px-2 py-2 text-right"><button type="button" onClick={(e) => { e.stopPropagation(); removeRow(r.id); }} className="text-[#c5beb3] hover:text-[#963A2F]"><X size={14} /></button></td>
+                <td className="px-2 py-2 text-right"><button type="button" onClick={(e) => { e.stopPropagation(); removeRow(r.id); }} className="text-[#c5beb3] hover:text-urgent"><X size={14} /></button></td>
               </tr>
             );
           })}
@@ -1518,9 +1517,9 @@ function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }
             <label className={ERP_LABEL}>Sender<input value={state.sender} onChange={(e) => setState({ ...state, sender: e.target.value })} className={ERP_INPUT} /></label>
             <label className={ERP_LABEL}>Receiver<input value={state.receiver} onChange={(e) => setState({ ...state, receiver: e.target.value })} className={ERP_INPUT} /></label>
           </div>
-          <div className="grid gap-2 text-sm font-semibold text-[#776f63]">
-            <div className="flex justify-between gap-3"><span>Total Qty</span><span className="font-mono text-[#213629]">{totalQty}</span></div>
-            <div className="flex justify-between gap-3 border-t border-[#d8cdbc] pt-2.5"><span>Total Value</span><span className="font-mono text-[#213629]">{formatInr(totalAmount)}</span></div>
+          <div className="grid gap-2 text-sm font-semibold text-muted">
+            <div className="flex justify-between gap-3"><span>Total Qty</span><span className="font-mono text-ink">{totalQty}</span></div>
+            <div className="flex justify-between gap-3 border-t border-[#e4d9c8] pt-2.5"><span>Total Value</span><span className="font-mono text-ink">{formatInr(totalAmount)}</span></div>
           </div>
         </div>
       </ErpLayout>
@@ -1667,10 +1666,10 @@ function SalesInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) 
           <label className={`${ERP_LABEL} md:col-span-4`}>Sales A/C<input value={state.salesAccount} onChange={(e) => setState({ ...state, salesAccount: e.target.value })} className={ERP_INPUT_RO} /></label>
         </HeaderGrid>
 
-        <div className="grid gap-2 border-b border-[#d8cdbc] py-3 md:grid-cols-[92px_minmax(0,1fr)_auto] md:items-center">
-          <div className="font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#776f63]">Barcode [F4]</div>
-          <input value={barcode} onChange={(e) => setBarcode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") applyBarcode(); }} placeholder="Scan / enter product code to add a line…" className="h-9 min-w-0 border border-[#d8cdbc] bg-[#fbf8f1] px-3 font-mono text-sm text-[#213629] outline-none placeholder:text-[#c5beb3] focus:border-[#315746]" />
-          <button type="button" onClick={applyBarcode} className="inline-flex h-9 items-center justify-center gap-2 bg-[#17452f] px-3 text-sm font-semibold text-white"><ScanLine size={15} />Scan</button>
+        <div className="grid gap-2 border-b border-[#e4d9c8] py-3 md:grid-cols-[92px_minmax(0,1fr)_auto] md:items-center">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">Barcode [F4]</div>
+          <input value={barcode} onChange={(e) => setBarcode(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") applyBarcode(); }} placeholder="Scan / enter product code to add a line…" className="h-[34px] min-w-0 border border-[#e4d9c8] bg-[#fbf8f1] px-3 font-mono text-[13px] text-ink outline-none placeholder:text-[#c5beb3] focus:border-sage focus:ring-1 focus:ring-sage/20" />
+          <button type="button" onClick={applyBarcode} className="inline-flex h-[34px] items-center justify-center gap-2 bg-[#17452f] px-3 text-[13px] font-semibold text-white hover:bg-sageDark"><ScanLine size={15} />Scan</button>
         </div>
 
         <LineTable minWidth={760} head={<>
@@ -1687,8 +1686,8 @@ function SalesInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) 
           {rows.map((r, i) => {
             const product = s.products.find((p) => p.id === r.productId);
             return (
-              <tr key={r.id} onClick={() => { setSelectedRowId(r.id); setContextOpen(true); }} className={`border-b border-[#d8cdbc] text-[#213629] ${r.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
-                <td className="px-2.5 py-2"><span className="inline-flex h-6 w-6 items-center justify-center bg-[#dbe6dd] font-mono text-[11px] font-bold text-[#315746]">{productMarker(product?.title || "", i)}</span></td>
+              <tr key={r.id} onClick={() => { setSelectedRowId(r.id); setContextOpen(true); }} className={`border-b border-[#e4d9c8] text-ink ${r.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
+                <td className="px-2.5 py-2"><span className="inline-flex h-6 w-6 items-center justify-center bg-sageSoft font-mono text-[11px] font-semibold text-sageDark">{productMarker(product?.title || "", i)}</span></td>
                 <td className="px-2.5 py-2"><select value={r.productId} onChange={(e) => { const p = s.products.find((x) => x.id === e.target.value); const nr = makeRow(e.target.value); updateRow(r.id, { productId: e.target.value, itemCode: p ? getProductDisplayCode(p) || p.id : "", rate: nr.rate, hsn: nr.hsn, gstRate: nr.gstRate }); }} className={ERP_CELL}><option value="">Select…</option>{s.products.map((p) => <option key={p.id} value={p.id}>{getProductDisplayCode(p) || p.id} · {p.title}</option>)}</select></td>
                 <td className="px-2.5 py-2"><input type="number" value={r.quantity} onChange={(e) => updateRow(r.id, { quantity: e.target.value })} className={ERP_CELL_NUM} /></td>
                 <td className="px-2.5 py-2"><input value={r.unit} onChange={(e) => updateRow(r.id, { unit: e.target.value })} className={ERP_CELL} /></td>
@@ -1696,7 +1695,7 @@ function SalesInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) 
                 <td className="px-2.5 py-2"><input type="number" value={r.discount} onChange={(e) => updateRow(r.id, { discount: e.target.value })} className={ERP_CELL_NUM} /></td>
                 <td className="px-2.5 py-2"><input type="number" value={r.gstRate} onChange={(e) => updateRow(r.id, { gstRate: e.target.value })} className={ERP_CELL_NUM} /></td>
                 <td className="px-2.5 py-2 text-right font-mono font-bold">{formatInr(rowNet(r.quantity, r.rate, r.discount, r.gstRate))}</td>
-                <td className="px-2 py-2 text-right"><button type="button" onClick={(e) => { e.stopPropagation(); removeRow(r.id); }} className="text-[#c5beb3] hover:text-[#963A2F]"><X size={14} /></button></td>
+                <td className="px-2 py-2 text-right"><button type="button" onClick={(e) => { e.stopPropagation(); removeRow(r.id); }} className="text-[#c5beb3] hover:text-urgent"><X size={14} /></button></td>
               </tr>
             );
           })}
@@ -1711,8 +1710,8 @@ function SalesInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) 
                 <label className={ERP_LABEL}>Payment Mode<input value={state.paymentMode} onChange={(e) => setState({ ...state, paymentMode: e.target.value })} className={ERP_INPUT} /></label>
                 <label className={ERP_LABEL}>Payment Amount<input type="number" value={state.payment} onChange={(e) => setState({ ...state, payment: e.target.value })} placeholder={String(Math.round(payable))} className={ERP_INPUT} /></label>
                 <label className={ERP_LABEL}>Shipping State<input value={state.shippingState} onChange={(e) => setState({ ...state, shippingState: e.target.value })} className={ERP_INPUT} /></label>
-                <label className="flex items-center gap-2 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.autoReceipt} onChange={(e) => setState({ ...state, autoReceipt: e.target.checked })} className="h-4 w-4" />Auto Receipt</label>
-                <label className="flex items-center gap-2 text-sm font-bold text-[#213629]"><input type="checkbox" checked={state.eWayBill} onChange={(e) => setState({ ...state, eWayBill: e.target.checked })} className="h-4 w-4" />E-Way Bill</label>
+                <label className="flex items-center gap-2 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.autoReceipt} onChange={(e) => setState({ ...state, autoReceipt: e.target.checked })} className="h-4 w-4" />Auto Receipt</label>
+                <label className="flex items-center gap-2 text-[13px] font-medium text-ink"><input type="checkbox" checked={state.eWayBill} onChange={(e) => setState({ ...state, eWayBill: e.target.checked })} className="h-4 w-4" />E-Way Bill</label>
               </div>
             )}
             {detailTab === "other" && (
@@ -1720,14 +1719,14 @@ function SalesInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) 
                 <label className={ERP_LABEL}>Agent<input value={state.agent} onChange={(e) => setState({ ...state, agent: e.target.value })} className={ERP_INPUT} /></label>
               </div>
             )}
-            {detailTab === "attachment" && <p className="text-sm font-medium text-[#776f63]">Attach delivery or e-invoice documents after posting.</p>}
+            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Attach delivery or e-invoice documents after posting.</p>}
           </div>
-          <div className="grid gap-2 text-sm font-semibold text-[#776f63]">
-            <div className="flex justify-between gap-3"><span>Total Qty</span><span className="font-mono text-[#213629]">{totalQty}</span></div>
-            <div className="flex justify-between gap-3"><span>Gross</span><span className="font-mono text-[#213629]">{formatInr(grossTotal)}</span></div>
-            <div className="flex justify-between gap-3"><span>Discount</span><span className="font-mono text-[#213629]">{formatInr(discountTotal)}</span></div>
-            <div className="flex justify-between gap-3"><span>Tax</span><span className="font-mono text-[#213629]">{formatInr(taxTotal)}</span></div>
-            <div className="mt-1 flex justify-between gap-3 border-t border-[#d8cdbc] pt-2.5 text-base font-bold text-[#17452f]"><span>Payable</span><span className="font-mono">{formatInr(payable)}</span></div>
+          <div className="grid gap-2 text-sm font-semibold text-muted">
+            <div className="flex justify-between gap-3"><span>Total Qty</span><span className="font-mono text-ink">{totalQty}</span></div>
+            <div className="flex justify-between gap-3"><span>Gross</span><span className="font-mono text-ink">{formatInr(grossTotal)}</span></div>
+            <div className="flex justify-between gap-3"><span>Discount</span><span className="font-mono text-ink">{formatInr(discountTotal)}</span></div>
+            <div className="flex justify-between gap-3"><span>Tax</span><span className="font-mono text-ink">{formatInr(taxTotal)}</span></div>
+            <div className="mt-1 flex justify-between gap-3 border-t border-[#e4d9c8] pt-2.5 text-[13px] font-semibold text-[#17452f]"><span>Payable</span><span className="font-mono">{formatInr(payable)}</span></div>
           </div>
         </div>
       </ErpLayout>
@@ -1854,8 +1853,8 @@ function SalesReturnForm({ form: _form }: { form: OperationalFormDefinition }) {
           {rows.length ? rows.map((r, i) => {
             const product = s.products.find((p) => p.id === r.productId);
             return (
-              <tr key={r.id} onClick={() => { setSelectedRowId(r.id); setContextOpen(true); }} className={`border-b border-[#d8cdbc] text-[#213629] ${r.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
-                <td className="px-2.5 py-2"><span className="inline-flex h-6 w-6 items-center justify-center bg-[#dbe6dd] font-mono text-[11px] font-bold text-[#315746]">{productMarker(product?.title || "", i)}</span></td>
+              <tr key={r.id} onClick={() => { setSelectedRowId(r.id); setContextOpen(true); }} className={`border-b border-[#e4d9c8] text-ink ${r.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
+                <td className="px-2.5 py-2"><span className="inline-flex h-6 w-6 items-center justify-center bg-sageSoft font-mono text-[11px] font-semibold text-sageDark">{productMarker(product?.title || "", i)}</span></td>
                 <td className="px-2.5 py-2 font-mono text-[13px] font-semibold">{r.itemCode || product?.title || "—"}</td>
                 <td className="px-2.5 py-2 text-right font-mono">{r.soldQty}</td>
                 <td className="px-2.5 py-2"><input type="number" value={r.returnQty} onChange={(e) => updateRow(r.id, { returnQty: e.target.value })} className={ERP_CELL_NUM} /></td>
@@ -1865,7 +1864,7 @@ function SalesReturnForm({ form: _form }: { form: OperationalFormDefinition }) {
                 <td className="px-2.5 py-2 text-right font-mono font-bold">{formatInr(rowNet(r.returnQty, r.rate, 0, r.gstRate))}</td>
               </tr>
             );
-          }) : <tr><td colSpan={8} className="px-3 py-8 text-center text-sm font-semibold text-[#776f63]">Select an original sales invoice to load returnable lines.</td></tr>}
+          }) : <tr><td colSpan={8} className="px-3 py-8 text-center text-sm font-semibold text-muted">Select an original sales invoice to load returnable lines.</td></tr>}
         </LineTable>
 
         <DetailTabs tabs={[["return", "Return Details"], ["attachment", "Attachment"]]} active={detailTab} onChange={setDetailTab} />
@@ -1878,13 +1877,13 @@ function SalesReturnForm({ form: _form }: { form: OperationalFormDefinition }) {
                 <label className={ERP_LABEL}>Refund / Credit Amount<input type="number" value={state.refund} onChange={(e) => setState({ ...state, refund: e.target.value })} placeholder={String(Math.round(netTotal))} className={ERP_INPUT} /></label>
               </div>
             )}
-            {detailTab === "attachment" && <p className="text-sm font-medium text-[#776f63]">Attach product condition photos to the Product Passport after posting.</p>}
+            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Attach product condition photos to the Product Passport after posting.</p>}
           </div>
-          <div className="grid gap-2 text-sm font-semibold text-[#776f63]">
-            <div className="flex justify-between gap-3"><span>Total Return Qty</span><span className="font-mono text-[#213629]">{totalReturnQty}</span></div>
-            <div className="flex justify-between gap-3"><span>Gross Total</span><span className="font-mono text-[#213629]">{formatInr(grossTotal)}</span></div>
-            <div className="flex justify-between gap-3"><span>Tax</span><span className="font-mono text-[#213629]">{formatInr(taxTotal)}</span></div>
-            <div className="mt-1 flex justify-between gap-3 border-t border-[#d8cdbc] pt-2.5 text-base font-bold text-[#17452f]"><span>Net Credit</span><span className="font-mono">{formatInr(netTotal)}</span></div>
+          <div className="grid gap-2 text-sm font-semibold text-muted">
+            <div className="flex justify-between gap-3"><span>Total Return Qty</span><span className="font-mono text-ink">{totalReturnQty}</span></div>
+            <div className="flex justify-between gap-3"><span>Gross Total</span><span className="font-mono text-ink">{formatInr(grossTotal)}</span></div>
+            <div className="flex justify-between gap-3"><span>Tax</span><span className="font-mono text-ink">{formatInr(taxTotal)}</span></div>
+            <div className="mt-1 flex justify-between gap-3 border-t border-[#e4d9c8] pt-2.5 text-[13px] font-semibold text-[#17452f]"><span>Net Credit</span><span className="font-mono">{formatInr(netTotal)}</span></div>
           </div>
         </div>
       </ErpLayout>
@@ -1990,9 +1989,9 @@ export function MyWorkWorkspace() {
   };
 
   return (
-    <div className="grid gap-3 [&_input]:min-h-8 [&_section]:p-3 [&_select]:min-h-8">
-      <div className="relative border-b border-[#d8cdbc]" onMouseLeave={() => setHoverMenu(null)}>
-        <nav className="flex w-full items-stretch gap-1" aria-label="Worker modules">
+    <div className="grid gap-2">
+      <div className="relative border-b border-[#e4d9c8]" onMouseLeave={() => setHoverMenu(null)}>
+        <nav className="flex w-full items-stretch" aria-label="Worker modules">
           {groupedForms.map((group) => {
             const isActive = activeMenu === group.category;
             const isOpen = hoverMenu === group.category;
@@ -2003,12 +2002,13 @@ export function MyWorkWorkspace() {
                   aria-haspopup="true"
                   aria-expanded={isOpen}
                   onClick={() => { setActiveMenu(group.category); setHoverMenu((current) => (current === group.category ? null : group.category)); }}
-                  className={`inline-flex h-9 items-center border-b-2 px-4 text-sm font-semibold transition ${isActive ? "border-[#315746] bg-[#eef3ed]/70 text-[#315746]" : "border-transparent text-[#776f63] hover:text-[#315746]"}`}
+                  className={`relative inline-flex h-9 items-center px-3.5 text-[13px] transition ${isActive ? "bg-[#fbf8f1] font-semibold text-ink" : "font-medium text-muted hover:text-ink"}`}
                 >
                   {group.label}
+                  {isActive && <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#17452f]" />}
                 </button>
                 {isOpen && (
-                  <div className="absolute left-0 top-full z-30 mt-px min-w-[210px] rounded-md border border-[#d8cdbc] bg-white p-1 shadow-[0_10px_30px_rgba(33,30,25,0.14)]">
+                  <div className={satva.menu}>
                     {group.forms.map((form) => {
                       const selected = activeTabId === `form:${form.form_key}`;
                       return (
@@ -2016,7 +2016,7 @@ export function MyWorkWorkspace() {
                           key={form.form_key}
                           type="button"
                           onClick={() => { openForm(form.form_key as WorkerFormKey); setHoverMenu(null); }}
-                          className={`block w-full rounded px-2.5 py-1.5 text-left text-[13px] font-medium transition ${selected ? "bg-[#e7f0ea] text-[#315746]" : "text-[#211e19] hover:bg-[#f0eadd]"}`}
+                          className={selected ? satva.menuItemActive : satva.menuItem}
                         >
                           {form.label}
                         </button>
@@ -2030,31 +2030,31 @@ export function MyWorkWorkspace() {
         </nav>
       </div>
 
-      <section className="overflow-hidden rounded-lg bg-card ring-1 ring-border/80">
+      <section className="overflow-hidden border border-[#e4d9c8] bg-[#f4eee2]">
         {openTabs.length > 0 ? (
-          <div className="flex items-center gap-0.5 overflow-x-auto border-b border-border/70 bg-[#f4eee2] px-1.5 pt-1">
+          <div className={satva.docTabBar}>
             {openTabs.map((tab) => (
-              <div key={tab.id} className={`flex h-7 items-center gap-0.5 rounded-t border border-b-0 px-1.5 text-[11px] font-semibold ${activeTabId === tab.id ? "border-border bg-card text-ink" : "border-transparent text-muted hover:bg-card/70 hover:text-ink"}`}>
+              <div key={tab.id} className={activeTabId === tab.id ? satva.docTabActive : satva.docTabInactive}>
                 <button type="button" onClick={() => activateTab(tab)} className="max-w-[150px] truncate px-1">
                   {tabLabel(tab)}
                 </button>
-                <button type="button" onClick={() => closeTab(tab.id)} className="rounded-lg p-1 text-muted hover:bg-urgentSoft hover:text-urgent" aria-label={`Close ${tabLabel(tab)}`}>
-                  <X size={13} />
+                <button type="button" onClick={() => closeTab(tab.id)} className="p-0.5 text-[#aca397] hover:text-ink" aria-label={`Close ${tabLabel(tab)}`}>
+                  <X size={12} />
                 </button>
               </div>
             ))}
           </div>
         ) : null}
 
-        <div className="p-2.5">
+        <div className="p-2">
           {openTabs.length ? openTabs.map((tab) => (
             <div key={tab.id} className={tab.id === activeTabId ? "block" : "hidden"}>
               <WorkspaceTabContent tab={tab} />
             </div>
           )) : (
-            <div className="rounded-2xl border border-dashed border-border bg-paper p-6 text-center">
-              <p className="text-sm font-semibold text-ink">Open a form to begin</p>
-              <p className="mt-1 text-sm font-medium text-muted">Purchase, Production, and Sales forms are available above.</p>
+            <div className="border border-dashed border-[#e4d9c8] bg-[#fbf8f1] p-6 text-center">
+              <p className="text-[13px] font-semibold text-ink">Open a form to begin</p>
+              <p className="mt-1 text-[12px] font-medium text-muted">Purchase, Production, and Sales forms are available above.</p>
             </div>
           )}
         </div>

@@ -5,41 +5,41 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Warm premium textile ledger palette
+        // Figma Master-inspired global Satvaseekr UI standard
         paper: "#F7F3EA",
-        card: "#FFFFFF",
-        surface: "#F0EADD",
-        border: "#D8CDBC",
+        card: "#FBF8F1",
+        surface: "#F2ECE4",
+        border: "#E4D9C8",
 
-        ink: "#211E19",
+        ink: "#3D372F",
         muted: "#776F63",
 
-        sage: "#3F6F5A",
-        sageDark: "#315746",
-        sageSoft: "#E7F0EA",
+        sage: "#315746",
+        sageDark: "#17452F",
+        sageSoft: "#EAF1EA",
 
-        brass: "#9A7A43",
-        brassSoft: "#F3E8D0",
+        brass: "#8A6A28",
+        brassSoft: "#F6EFDF",
 
         clay: "#B46A4A",
-        urgent: "#963A2F",
-        urgentSoft: "#F6E7E3",
+        urgent: "#8A4A42",
+        urgentSoft: "#F3E8E5",
 
         // Backwards-compatible aliases mapped into the new canonical palette.
-        banyan: "#3F6F5A",
-        bark: "#211E19",
+        banyan: "#17452F",
+        bark: "#3D372F",
         moss: "#776F63",
-        sand: "#F0EADD",
-        mist: "#E7F0EA",
-        gold: "#9A7A43",
-        satva: "#211E19",
-        seekr: "#3F6F5A",
-        healthy: "#3F6F5A",
-        watch: "#9A7A43",
-        marigold: "#9A7A43",
-        peacock: "#3F6F5A",
-        lotus: "#963A2F",
-        leaf: "#3F6F5A",
+        sand: "#F2ECE4",
+        mist: "#EAF1EA",
+        gold: "#8A6A28",
+        satva: "#3D372F",
+        seekr: "#17452F",
+        healthy: "#2F6B45",
+        watch: "#8A6A28",
+        marigold: "#8A6A28",
+        peacock: "#315746",
+        lotus: "#8A4A42",
+        leaf: "#2F6B45",
       },
       fontFamily: {
         display: ['"Tiro Devanagari Hindi"', "serif"],

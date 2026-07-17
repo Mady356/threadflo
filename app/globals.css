@@ -6,31 +6,32 @@
 
 :root {
   color-scheme: light;
+  /* Figma Master-inspired global Satvaseekr UI standard */
   --background: #F7F3EA;
-  --foreground: #211E19;
+  --foreground: #3D372F;
   --paper: #F7F3EA;
-  --card: #FFFFFF;
-  --surface: #F0EADD;
-  --border: #D8CDBC;
-  --ink: #211E19;
+  --card: #FBF8F1;
+  --surface: #F2ECE4;
+  --border: #E4D9C8;
+  --ink: #3D372F;
   --muted: #776F63;
-  --sage: #3F6F5A;
-  --sage-dark: #315746;
-  --sage-soft: #E7F0EA;
-  --brass: #9A7A43;
-  --brass-soft: #F3E8D0;
+  --sage: #315746;
+  --sage-dark: #17452F;
+  --sage-soft: #EAF1EA;
+  --brass: #8A6A28;
+  --brass-soft: #F6EFDF;
   --clay: #B46A4A;
-  --urgent: #963A2F;
-  --urgent-soft: #F6E7E3;
-  --satva: #211E19;
-  --seekr: #3F6F5A;
-  --healthy: #3F6F5A;
-  --watch: #9A7A43;
-  --banyan: #3F6F5A;
-  --bark: #211E19;
+  --urgent: #8A4A42;
+  --urgent-soft: #F3E8E5;
+  --satva: #3D372F;
+  --seekr: #17452F;
+  --healthy: #2F6B45;
+  --watch: #8A6A28;
+  --banyan: #17452F;
+  --bark: #3D372F;
   --moss: #776F63;
-  --sand: #F0EADD;
-  --mist: #E7F0EA;
+  --sand: #F2ECE4;
+  --mist: #EAF1EA;
 }
 
 * {

@@ -21,16 +21,16 @@ import { ReactNode, useEffect } from "react";
 import { Barcode, Search } from "lucide-react";
 
 export const erpInputClass =
-  "h-8 w-full rounded-md border border-border/70 bg-card px-2 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-sage focus:ring-1 focus:ring-sage/25";
+  "h-[34px] w-full border border-border bg-card px-2.5 text-[13px] font-medium text-ink outline-none transition placeholder:text-muted/50 focus:border-sage focus:ring-1 focus:ring-sage/20";
 export const erpSelectClass = `${erpInputClass} appearance-none bg-[length:14px] bg-[right_0.4rem_center] bg-no-repeat pr-6`;
 export const erpCellClass =
-  "h-8 w-full rounded-[4px] border border-transparent bg-transparent px-1.5 text-sm text-ink outline-none transition hover:border-border/60 focus:border-sage focus:bg-card focus:ring-1 focus:ring-sage/25";
+  "h-8 w-full border border-transparent bg-transparent px-1.5 text-[13px] font-medium text-ink outline-none transition hover:border-border/60 focus:border-sage focus:bg-card focus:ring-1 focus:ring-sage/20";
 
 /* ---------------------------------------------------------------- shell */
 
 export function ErpFormShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-[calc(100vh-9rem)] flex-col overflow-hidden rounded-xl border border-border/70 bg-paper">
+    <div className="flex min-h-[calc(100vh-9rem)] flex-col overflow-hidden border border-border bg-paper">
       {children}
     </div>
   );
@@ -352,7 +352,7 @@ export function ChargesAdjustmentGrid({
 
 export function StickyTransactionFooter({ children }: { children: ReactNode }) {
   return (
-    <footer className="sticky bottom-0 z-20 flex flex-wrap items-center gap-2 border-t border-border/70 bg-card/95 px-3.5 py-2 backdrop-blur">
+    <footer className="sticky bottom-0 z-20 flex min-h-12 flex-wrap items-center gap-2 border-t border-border bg-card/95 px-3 py-2 backdrop-blur">
       {children}
     </footer>
   );
@@ -373,12 +373,12 @@ export function ErpFooterButton({
 }) {
   const styles =
     tone === "primary"
-      ? "bg-sage text-white hover:bg-sageDark"
+      ? "bg-[#17452f] text-white hover:bg-sageDark"
       : tone === "ghost"
         ? "bg-transparent text-muted hover:text-ink"
-        : "border border-border/70 bg-card text-ink hover:bg-surface";
+        : "border border-border bg-card text-ink hover:bg-surface";
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition disabled:opacity-50 ${styles}`}>
+    <button type={type} onClick={onClick} disabled={disabled} className={`inline-flex h-[34px] items-center gap-1.5 px-3 text-[13px] font-semibold transition disabled:opacity-50 ${styles}`}>
       {children}
     </button>
   );
