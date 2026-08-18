@@ -393,7 +393,7 @@ export function ProfilesWorkspace({ group }: { group?: DisplayGroup }) {
                         {firstProduct.code} · {firstProduct.name}
                       </Link>
                     ) : (
-                      <span>No linked Product Passport yet.</span>
+                      <span>No linked item yet.</span>
                     )}
                   </div>
                   <Link href={`/profiles/${context.person.id}`} className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-sage px-3 text-sm font-semibold text-white transition hover:bg-sageDark">

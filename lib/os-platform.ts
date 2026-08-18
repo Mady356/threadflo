@@ -37,7 +37,7 @@ export const OS_FORM_CATALOG: OSFormDefinition[] = [
   // Purchase
   { key: "purchase_entry", label: "Purchase Entry", description: "Enter a supplier invoice and inward its product lines.", module: "purchase", href: "/purchase/purchase-entry", requiredFunctions: ["purchase_entry"], status: "available", operationalFormKey: "purchase_entry" },
   { key: "invoice_review", label: "Invoice Review", description: "Review extracted invoice lines and map product passports.", module: "purchase", href: "/purchase?tab=purchases", requiredFunctions: ["invoice_review", "review_invoice"], status: "available", operationalFormKey: "invoice_review" },
-  { key: "supplier_item_mapping", label: "Supplier Item Mapping", description: "Map supplier item codes to Item Masters and passports.", module: "purchase", href: "/inventory?tab=item-master", requiredFunctions: ["supplier_item_mapping"], status: "available" },
+  { key: "supplier_item_mapping", label: "Supplier Item Mapping", description: "Map supplier item codes to Item Master records and traceable item details.", module: "purchase", href: "/master?tab=items", requiredFunctions: ["supplier_item_mapping"], status: "available" },
   { key: "product_intake", label: "Product Intake", description: "Photograph and intake new physical products.", module: "purchase", href: "/purchase?open=product", requiredFunctions: ["product_intake"], status: "available" },
   { key: "purchase_return", label: "Purchase Return", description: "Return goods to a supplier with a debit reference.", module: "purchase", href: "/purchase/purchase-returns", requiredFunctions: ["purchase_entry"], status: "available" },
   // Inventory
@@ -59,8 +59,8 @@ export const OS_FORM_CATALOG: OSFormDefinition[] = [
   { key: "consume_material", label: "Consume Material", description: "Record material consumed during production.", module: "production", href: "/production", requiredFunctions: ["job_issue"], status: "later" },
   { key: "upload_job_photo", label: "Upload Job Photo", description: "Attach a work-in-progress photo to a job.", module: "production", href: "/production", requiredFunctions: ["upload_job_photo"], status: "available" },
   // Sales
-  { key: "product_search", label: "Product Search", description: "Find or scan a product to open its Passport.", module: "sales", href: "/scan", requiredFunctions: ["scan_product", "browse_sale_products", "view_product_passport"], status: "available" },
-  { key: "customer_search", label: "Customer Search", description: "Look up a customer passport and history.", module: "sales", href: "/customers", requiredFunctions: ["customer_followup", "add_to_cart"], status: "available" },
+  { key: "product_search", label: "Item Search", description: "Find or scan an item to open Item Details.", module: "sales", href: "/scan", requiredFunctions: ["scan_product", "browse_sale_products", "view_product_passport"], status: "available" },
+  { key: "customer_search", label: "Customer Search", description: "Look up customer details and history.", module: "sales", href: "/customers", requiredFunctions: ["customer_followup", "add_to_cart"], status: "available" },
   { key: "open_cart", label: "Open Cart", description: "Open the active customer cart.", module: "sales", href: "/sales?view=cart", requiredFunctions: ["add_to_cart", "checkout"], status: "available" },
   { key: "sales_entry", label: "Sales Entry", description: "Record a sale directly.", module: "sales", href: "/sales/record-sale", requiredFunctions: ["sales_entry"], status: "available" },
   { key: "add_to_cart", label: "Add to Cart", description: "Add a sale-ready product to a customer cart.", module: "sales", href: "/sales?view=browse", requiredFunctions: ["add_to_cart"], status: "available", operationalFormKey: "add_to_cart" },
@@ -89,9 +89,9 @@ export type OSMasterSection = {
 };
 
 export const OS_MASTER_SECTIONS: OSMasterSection[] = [
-  { key: "item_master", label: "Item Master", description: "Items, supplier codes, HSN, units, rates, taxonomy, and stock settings. Central to product entry.", href: "/inventory?tab=item-master", requiredFunctions: ["item_master_edit", "item_master_create"], status: "available" },
-  { key: "supplier_master", label: "Supplier / Party Master", description: "Suppliers, manufacturers, GSTIN, and known code prefixes.", href: "/profiles/suppliers", requiredFunctions: ["view_person_passport", "purchase_entry"], status: "available" },
-  { key: "customer_master", label: "Customer Master", description: "Customer passports, preferences, and contact details.", href: "/profiles/customers", requiredFunctions: ["view_person_passport", "customer_followup"], status: "available" },
+  { key: "item_master", label: "Item Master", description: "Items, supplier codes, HSN, units, rates, taxonomy, and stock settings. Central to product entry.", href: "/master?tab=items", requiredFunctions: ["item_master_edit", "item_master_create"], status: "available" },
+  { key: "supplier_master", label: "Supplier / Party Master", description: "Suppliers, manufacturers, GSTIN, and known code prefixes.", href: "/master?tab=suppliers", requiredFunctions: ["view_person_passport", "purchase_entry"], status: "available" },
+  { key: "customer_master", label: "Customer Master", description: "Customer details, preferences, and contact details.", href: "/master?tab=customers", requiredFunctions: ["view_person_passport", "customer_followup"], status: "available" },
   { key: "designer_master", label: "Designer Master", description: "Designers and their design codes.", href: "/profiles", requiredFunctions: ["view_person_passport"], status: "available" },
   { key: "external_worker_master", label: "External Worker Master", description: "Karigars, dyers, tailors, finishers, jobbers — assignable work profiles.", href: "/profiles/karigars", requiredFunctions: ["view_external_worker_ledger", "assign_external_worker"], status: "available" },
   { key: "job_category_master", label: "Job Category Master", description: "Work types and job categories for production.", href: "/vocabulary", requiredFunctions: ["manage_people"], status: "later" },

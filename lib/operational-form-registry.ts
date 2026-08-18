@@ -61,7 +61,7 @@ export const OPERATIONAL_FORM_REGISTRY: Record<OperationalFormKey, OperationalFo
     creates_operational_event_type: "supplier_invoice_uploaded", analytics_mapping: ["purchase_ledger", "item_master", "product_ledger"], next_workflow_rule: "review_invoice_mapping", required_payload_fields: ["supplier_id"],
   },
   purchase_entry: {
-    form_key: "purchase_entry", label: "Purchase Entry", description: "Attach a supplier invoice or fill purchase lines manually against existing Master products.", module: "purchase", href: "/purchase/purchase-entry",
+    form_key: "purchase_entry", label: "Purchase Entry", description: "Attach a supplier invoice or fill purchase lines manually against existing Master products.", module: "purchase", href: "/purchase?tab=purchases",
     allowed_functions: ["purchase_entry"], allowed_roles: ["owner", "admin", "manager", "purchase"], primary_record_type: "purchase_entry",
     linked_record_types: ["purchase_line_item", "item_master", "product_passport", "inventory_movement"], submit_handler: "createPurchaseEntryFromInvoice",
     creates_operational_event_type: "purchase_entry_submitted", analytics_mapping: ["purchase_ledger", "item_master", "product_ledger"], next_workflow_rule: "assign_barcode_inward", required_payload_fields: ["supplier_id", "lines"],
@@ -79,13 +79,13 @@ export const OPERATIONAL_FORM_REGISTRY: Record<OperationalFormKey, OperationalFo
     creates_operational_event_type: "supplier_invoice_uploaded", analytics_mapping: ["purchase_ledger", "item_master", "product_ledger"], next_workflow_rule: "review_invoice_mapping", required_payload_fields: ["supplier_id"],
   },
   supplier_item_mapping: {
-    form_key: "supplier_item_mapping", label: "Supplier Item Mapping", description: "Map supplier item codes to Product Passports and Item Master.", module: "purchase", href: "/purchase?tab=inventory-master",
+    form_key: "supplier_item_mapping", label: "Supplier Item Mapping", description: "Map supplier item codes to Item Master records and traceable item details.", module: "purchase", href: "/master?tab=items",
     allowed_functions: ["invoice_review"], allowed_roles: ["owner", "admin", "manager", "purchase"], primary_record_type: "purchase_line_item",
     linked_record_types: ["item_master", "product_passport", "supplier_document"], submit_handler: "confirmPurchase",
     creates_operational_event_type: "supplier_item_mapped", analytics_mapping: ["purchase_ledger", "item_master", "product_ledger"], next_workflow_rule: "print_label_after_mapping", required_payload_fields: ["purchase_line_item_id"],
   },
   product_intake: {
-    form_key: "product_intake", label: "Product Intake", description: "Create an inward Product Passport from an item or intake photo.", module: "purchase", href: "/purchase?add=product",
+    form_key: "product_intake", label: "Product Intake", description: "Create an inward traceable item from an Item Master record or intake photo.", module: "purchase", href: "/master?tab=items",
     allowed_functions: ["item_master_create"], allowed_roles: ["owner", "admin", "manager", "purchase", "inventory"], primary_record_type: "product_passport",
     linked_record_types: ["item_master", "product_version", "inventory_movement"], submit_handler: "createInwardProduct",
     creates_operational_event_type: "product_intake_created", analytics_mapping: ["item_master", "inventory_ledger", "product_ledger"], next_workflow_rule: "print_label_after_intake", required_payload_fields: ["title", "quantity", "location_id"],

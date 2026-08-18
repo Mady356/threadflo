@@ -11,6 +11,7 @@ import {
   getProductBarcodeValue,
   getProductDisplayCode,
   getSupplierMasterCode,
+  normalizeBusinessCodePart,
 } from "@/lib/business-product-codes";
 import { getClientActivePhase } from "@/lib/phase-utils";
 import { createProductId, productCodesFromId } from "@/lib/product-ids";
@@ -39,6 +40,7 @@ import {
   linkProductsToItemMasters,
   linkPurchaseLinesToItemMasters,
 } from "@/lib/item-master";
+import { buildInternalItemCodePlan } from "@/lib/worker-item-details";
 
 type LogInput = { entity_type: string; entity_id?: string | null; event_type: string; actor_user_id?: string | null; source: string; raw_payload: Record<string, unknown>; normalized_payload?: Record<string, unknown> | null; notes?: string | null };
 type CreateInwardProductInput = {
@@ -1289,6 +1291,53 @@ function useBuildStore() {
     return profile;
   };
 
+  const updateExternalParty = (partyId: string, patch: Partial<Pick<T.ExternalParty, "name" | "phone" | "gstin" | "location" | "notes" | "supplier_code" | "designer_code" | "default_payment_terms" | "known_supplier_prefixes" | "metadata">>) => {
+    const updatedAt = new Date().toISOString();
+    let updated: T.ExternalParty | null = null;
+    setParties((current) => current.map((party) => {
+      if (party.id !== partyId) return party;
+      updated = {
+        ...party,
+        ...patch,
+        name: patch.name?.trim() || party.name,
+        phone: patch.phone !== undefined ? patch.phone?.trim() || null : party.phone,
+        gstin: patch.gstin !== undefined ? patch.gstin?.trim() || null : party.gstin,
+        location: patch.location !== undefined ? patch.location?.trim() || null : party.location,
+        supplier_code: patch.supplier_code !== undefined ? patch.supplier_code?.trim() || null : party.supplier_code,
+        designer_code: patch.designer_code !== undefined ? patch.designer_code?.trim() || null : party.designer_code,
+        default_payment_terms: patch.default_payment_terms !== undefined ? patch.default_payment_terms?.trim() || null : party.default_payment_terms,
+        notes: patch.notes !== undefined ? patch.notes?.trim() || "" : party.notes,
+        metadata: { ...(party.metadata || {}), ...(patch.metadata || {}), updated_at: updatedAt },
+      };
+      return updated;
+    }));
+    setPersonProfiles((current) => current.map((person) => {
+      if (person.linked_external_party_id !== partyId) return person;
+      return {
+        ...person,
+        name: patch.name?.trim() || person.name,
+        phone: patch.phone !== undefined ? patch.phone?.trim() || null : person.phone,
+        supplier_code: patch.supplier_code !== undefined ? patch.supplier_code?.trim() || null : person.supplier_code,
+        designer_code: patch.designer_code !== undefined ? patch.designer_code?.trim() || null : person.designer_code,
+        notes: patch.notes !== undefined ? patch.notes?.trim() || "" : person.notes,
+        updated_at: updatedAt,
+      };
+    }));
+    if (updated) {
+      logEvent({
+        entity_type: "external_party",
+        entity_id: partyId,
+        event_type: "profile_updated",
+        actor_user_id: activeUser.id,
+        source: "master_details",
+        raw_payload: patch as Record<string, unknown>,
+        normalized_payload: { party_id: partyId },
+        notes: "Supplier/customer details updated from Master",
+      });
+    }
+    return updated;
+  };
+
   const createUserProfile = (input: CreateUserProfileInput) => {
     const created_at = new Date().toISOString();
     const name = input.name.trim();
@@ -2058,7 +2107,7 @@ function useBuildStore() {
     return item;
   };
 
-  const updateItemMaster = (itemMasterId: string, patch: Partial<Pick<T.ItemMaster, "item_name" | "business_item_code" | "barcode" | "item_type" | "inventory_class" | "item_group" | "category" | "category_code" | "hsn_sac" | "default_unit" | "default_rate" | "reorderable" | "reorder_level" | "preferred_location_id" | "lot_item" | "batch_barcode" | "service_item" | "fabric" | "colour" | "size" | "style" | "work_style" | "party_item_name" | "catalogue" | "neck" | "sleeve" | "brand" | "performance" | "embroidery" | "occasion" | "print_design_type" | "cost_rate" | "sale_rate" | "retail_rate" | "gst_inclusive_retail_rate" | "notes" | "status">>) => {
+  const updateItemMaster = (itemMasterId: string, patch: Partial<Pick<T.ItemMaster, "item_name" | "business_item_code" | "barcode" | "barcode_generated" | "label_printed" | "supplier_item_code" | "item_type" | "inventory_class" | "item_group" | "category" | "category_code" | "hsn_sac" | "default_unit" | "default_rate" | "reorderable" | "reorder_level" | "preferred_location_id" | "lot_item" | "batch_barcode" | "service_item" | "fabric" | "colour" | "size" | "style" | "work_style" | "party_item_name" | "catalogue" | "neck" | "sleeve" | "brand" | "performance" | "embroidery" | "occasion" | "print_design_type" | "cost_rate" | "sale_rate" | "retail_rate" | "gst_inclusive_retail_rate" | "notes" | "status">>) => {
     const existing = itemMasters.find((item) => item.id === itemMasterId);
     if (!existing) return null;
     const updated = { ...existing, ...patch, updated_at: new Date().toISOString() };
@@ -2125,6 +2174,137 @@ function useBuildStore() {
     setProducts((current) => current.map((product) => product.id === result.productId ? { ...product, item_master_id: item.id } : product));
     logEvent({ entity_type: "product", entity_id: result.productId, event_type: "product_passport_created_from_item", actor_user_id: activeUser.id, source: "inventory_item_master", raw_payload: { product_id: result.productId, item_master_id: item.id }, normalized_payload: { item_master_id: item.id, quantity: input?.quantity || 1 }, notes: `Product Passport created from ${item.item_name}` });
     return result;
+  };
+
+  const generateItemInternalCode = async (itemMasterId: string): Promise<{ ok: boolean; code?: string; errors?: string[] }> => {
+    const item = itemMasters.find((entry) => entry.id === itemMasterId);
+    if (!item) return { ok: false, errors: ["Item Master not found."] };
+    const existingLinkedProducts = products.filter((product) => product.item_master_id === item.id);
+    let repairedProductId: string | null = null;
+    if (Number(item.current_stock_quantity || 0) > 0 && existingLinkedProducts.length === 0) {
+      const repaired = await createProductPassportFromItem(item.id, {
+        quantity: item.current_stock_quantity || 1,
+        location_id: item.preferred_location_id || null,
+      });
+      if (!repaired) return { ok: false, errors: ["Could not create the linked backend item record required for stock tracking."] };
+      repairedProductId = repaired.productId;
+    }
+    const supplier = item.supplier_id
+      ? parties.find((party) => party.id === item.supplier_id) || null
+      : parties.find((party) => party.name === item.supplier_name) || null;
+    const existingCodes = [
+      ...itemMasters.filter((entry) => entry.id !== item.id).flatMap((entry) => [entry.business_item_code, entry.barcode]),
+      ...products.filter((product) => product.item_master_id !== item.id).flatMap((product) => [product.business_product_code, product.barcode_value, product.barcode]),
+    ];
+    const plan = buildInternalItemCodePlan({ item, supplier, existingCodes });
+    if (!plan.code || plan.errors.length) return { ok: false, errors: plan.errors.length ? plan.errors : ["Could not generate a complete internal code."] };
+    const updatedAt = new Date().toISOString();
+    setItemMasters((current) => current.map((entry) => entry.id === item.id ? {
+      ...entry,
+      business_item_code: plan.code,
+      category_code: entry.category_code || plan.parts.categoryCode,
+      updated_at: updatedAt,
+    } : entry));
+    setProducts((current) => current.map((product) => (
+      product.item_master_id === item.id || product.id === repairedProductId
+        ? {
+          ...product,
+          business_product_code: plan.code,
+          supplier_id: product.supplier_id || item.supplier_id || undefined,
+          supplier_item_code: product.supplier_item_code || item.supplier_item_code || null,
+          supplier_code: product.supplier_code || plan.parts.supplierCode,
+          designer_code: product.designer_code || plan.parts.brandCode,
+          category_code: product.category_code || plan.parts.categoryCode,
+          design_number: product.design_number || plan.parts.designNumber,
+          piece_serial: product.piece_serial || plan.parts.pieceSerial,
+          qr_payload: product.qr_payload || `/products/${encodeURIComponent(product.id)}?source=scan`,
+          code_generation_status: "generated",
+          updated_at: updatedAt,
+        }
+        : product
+    )));
+    logEvent({
+      entity_type: "item_master",
+      entity_id: item.id,
+      event_type: "internal_code_generated",
+      actor_user_id: activeUser.id,
+      source: "worker_item_details",
+      raw_payload: { item_master_id: item.id, code: plan.code, parts: plan.parts },
+      normalized_payload: { item_master_id: item.id, internal_code: plan.code, backend_product_repaired: Boolean(repairedProductId) },
+      notes: `Internal code generated for ${item.item_name}`,
+    });
+    return { ok: true, code: plan.code };
+  };
+
+  const generateItemBarcode = async (itemMasterId: string): Promise<{ ok: boolean; barcode?: string; errors?: string[] }> => {
+    const item = itemMasters.find((entry) => entry.id === itemMasterId);
+    if (!item) return { ok: false, errors: ["Item Master not found."] };
+    let internalCode = item.business_item_code || null;
+    if (!internalCode) {
+      const generated = await generateItemInternalCode(item.id);
+      if (!generated.ok || !generated.code) return { ok: false, errors: generated.errors || ["Internal code is required before barcode generation."] };
+      internalCode = generated.code;
+    }
+    const barcode = normalizeBusinessCodePart(internalCode);
+    if (!barcode) return { ok: false, errors: ["Internal code is incomplete. Barcode was not generated."] };
+    const duplicateItem = itemMasters.find((entry) => entry.id !== item.id && normalizeBusinessCodePart(entry.barcode) === barcode);
+    const duplicateProduct = products.find((product) => product.item_master_id !== item.id && [product.barcode, product.barcode_value].some((value) => normalizeBusinessCodePart(value) === barcode));
+    if (duplicateItem || duplicateProduct) return { ok: false, errors: ["This barcode value is already used by another item."] };
+    const updatedAt = new Date().toISOString();
+    setItemMasters((current) => current.map((entry) => entry.id === item.id ? {
+      ...entry,
+      business_item_code: internalCode,
+      barcode,
+      barcode_generated: true,
+      label_printed: false,
+      updated_at: updatedAt,
+    } : entry));
+    setProducts((current) => current.map((product) => product.item_master_id === item.id ? {
+      ...product,
+      business_product_code: product.business_product_code || internalCode,
+      barcode,
+      barcode_value: barcode,
+      barcode_generated: true,
+      label_printed: false,
+      code_generation_status: product.code_generation_status || "generated",
+      updated_at: updatedAt,
+    } : product));
+    logEvent({
+      entity_type: "item_master",
+      entity_id: item.id,
+      event_type: "barcode_generated",
+      actor_user_id: activeUser.id,
+      source: "worker_item_details",
+      raw_payload: { item_master_id: item.id, barcode, internal_code: internalCode },
+      normalized_payload: { item_master_id: item.id, barcode, label_printed: false },
+      notes: `Barcode generated for ${item.item_name}`,
+    });
+    return { ok: true, barcode };
+  };
+
+  const markItemLabelPrinted = (input: { itemMasterId?: string | null; productId?: string | null }): { ok: boolean } => {
+    const product = input.productId ? products.find((entry) => entry.id === input.productId) || null : null;
+    const itemMasterId = input.itemMasterId || product?.item_master_id || null;
+    const updatedAt = new Date().toISOString();
+    if (itemMasterId) {
+      setItemMasters((current) => current.map((entry) => entry.id === itemMasterId ? { ...entry, label_printed: true, updated_at: updatedAt } : entry));
+    }
+    setProducts((current) => current.map((entry) => (
+      (input.productId && entry.id === input.productId) || (itemMasterId && entry.item_master_id === itemMasterId)
+        ? { ...entry, label_printed: true, updated_at: updatedAt }
+        : entry
+    )));
+    logEvent({
+      entity_type: itemMasterId ? "item_master" : "product",
+      entity_id: itemMasterId || input.productId || null,
+      event_type: "barcode_label_printed",
+      actor_user_id: activeUser.id,
+      source: "barcode_label_print",
+      raw_payload: input,
+      normalized_payload: { item_master_id: itemMasterId, product_id: input.productId || null },
+      notes: "Barcode label marked printed",
+    });
+    return { ok: true };
   };
 
   const moveInventory = (productId: string, movement_type: T.MovementType, toEntity = retailEntity?.id, toLocation = retailLocation?.id) => {
@@ -4737,7 +4917,7 @@ function useBuildStore() {
     return { ...result, operationalEventId: formEvent.id, nextWorkItemIds: nextItems.map((item) => item.id) };
   };
 
-  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, itemMasters, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, generatedReports, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, submitOperationalForm, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, createUserProfile, updatePersonAccess, createPurchaseDraft, createInwardProduct, createItemMaster, updateItemMaster, createItemReorderRequest, createProductPassportFromItem, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, prepareTaxReturn, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, itemMasters, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, generatedReports, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, submitOperationalForm, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, updateExternalParty, createUserProfile, updatePersonAccess, createPurchaseDraft, createInwardProduct, createItemMaster, updateItemMaster, generateItemInternalCode, generateItemBarcode, markItemLabelPrinted, createItemReorderRequest, createProductPassportFromItem, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, prepareTaxReturn, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }

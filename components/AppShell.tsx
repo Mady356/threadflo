@@ -2,7 +2,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Loader2, ScanLine, Search, X } from "lucide-react";
+import { Laptop, Loader2, ScanLine, Search, Smartphone, X } from "lucide-react";
 import { MasterSearch } from "@/components/os/MasterSearch";
 import { PhaseRouteGuard } from "@/components/PhaseRouteGuard";
 import { RoleRouteGuard } from "@/components/RoleRouteGuard";
@@ -14,6 +14,7 @@ import { useAuth } from "@/lib/auth";
 import { formatHumanLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 import { getRoleNavigation, normalizePersonaHref } from "@/lib/persona";
+import { useWorkerFormMode, type WorkerFormMode } from "@/lib/worker-form-mode";
 
 const SIDEBAR_COLLAPSED_KEY = "satvaseekr-sidebar-collapsed";
 const PUBLIC_SHELL_PATHS = new Set(["/login", "/signup", "/logout"]);
@@ -27,16 +28,46 @@ const workspaceName = (pathname: string, role: string) => {
   if (first === "flow") return "Operations Flow";
   if (first === "add") return "Purchase Entry";
   if (first === "master") return "Master";
-  if (first === "products") return pathname.split("/").length > 2 ? "Product Passport" : "Products";
+  if (first === "products") return pathname.split("/").length > 2 ? (["owner", "admin", "manager"].includes(role) ? "Product Passport" : "Item Details") : "Products";
   if (first === "profiles") return "People";
   if (first === "sell" || first === "retail") return "Sales";
   if (first === "gst" || first === "finance" || first === "exports") return "Accounting";
   if (first === "inward" || first === "orders") return "Purchase";
   if (first === "jobwork" || first === "work") return "Production";
   if (first === "legacy" || first === "vocabulary") return "Settings";
-  if (first === "scan") return "Product Scan";
+  if (first === "scan") return "Item Scan";
   return formatHumanLabel(first);
 };
+
+function WorkerFormModeSwitch() {
+  const { mode, setMode } = useWorkerFormMode();
+  const modes: Array<{ value: WorkerFormMode; label: string; icon: React.ReactNode }> = [
+    { value: "laptop", label: "Laptop", icon: <Laptop size={14} /> },
+    { value: "phone", label: "Phone", icon: <Smartphone size={14} /> },
+  ];
+
+  return (
+    <div className="hidden items-center rounded-xl border border-border/70 bg-card p-0.5 sm:inline-flex" aria-label="Worker form mode">
+      {modes.map((entry) => {
+        const active = mode === entry.value;
+        return (
+          <button
+            key={entry.value}
+            type="button"
+            aria-pressed={active}
+            onClick={() => setMode(entry.value)}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition ${
+              active ? "bg-sageSoft text-sageDark" : "text-muted hover:bg-surface hover:text-ink"
+            }`}
+          >
+            {entry.icon}
+            <span>{entry.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -47,6 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [masterSearchOpen, setMasterSearchOpen] = useState(false);
   const isPublicShell = PUBLIC_SHELL_PATHS.has(pathname);
   const authReady = auth.status === "authenticated";
+  const showWorkerFormMode = pathname === "/" || pathname.startsWith("/my-work");
   const authBlocking = !isPublicShell && (
     auth.status === "loading"
     || auth.status === "unauthenticated"
@@ -109,6 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
               <div className="flex items-center gap-2">
                 <PersonaPreviewSwitcher />
+                {showWorkerFormMode && <WorkerFormModeSwitch />}
                 <button type="button" onClick={() => setMasterSearchOpen((open) => !open)} aria-label="Master search" className="grid h-9 w-9 place-items-center rounded-xl bg-card text-ink ring-1 ring-border/70 hover:bg-surface">{masterSearchOpen ? <X size={16} /> : <Search size={16} />}</button>
                 <Link href="/scan" aria-label="Scan barcode" className="grid h-9 w-9 place-items-center rounded-xl bg-card text-ink ring-1 ring-border/70 hover:bg-surface"><ScanLine size={16} /></Link>
                 <div className="hidden rounded-xl bg-card px-3 py-2 text-right ring-1 ring-border/70 sm:block">

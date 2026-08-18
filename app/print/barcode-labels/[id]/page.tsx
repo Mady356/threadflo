@@ -22,6 +22,7 @@ export default function PrintBarcodeLabelsPage() {
     try {
       await s.submitOperationalForm("barcode_printing", { product_id: product.id, copies: count });
       window.print();
+      s.markItemLabelPrinted({ productId: product.id });
     } catch {
       // The label remains visible, but no print is claimed when audit recording fails.
     }

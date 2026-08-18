@@ -1,23 +1,27 @@
 "use client";
 
-import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
-import { Copy, ExternalLink, FileText, PackageOpen, Paperclip, Pencil, Printer, ScanLine, Trash2, X } from "lucide-react";
+import { ChangeEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeftRight, ClipboardCheck, ClipboardList, Copy, ExternalLink, FileText, PackageCheck, Paperclip, Pencil, Printer, ReceiptText, RotateCcw, ScanLine, ShoppingBag, Trash2, X } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
 import { operationalForms, type OperationalFormDefinition, type OperationalFormKey } from "@/lib/operational-form-registry";
 import { getWorkerWorkflowDefinitions, isWorkerOperationalFormKey, type WorkerOperationalFormKey } from "@/lib/operational-workflows";
 import { getProductDisplayCode } from "@/lib/business-product-codes";
 import { satva } from "@/lib/satva-ui";
-import type { ProductMedia } from "@/lib/os-types";
+import { useWorkerFormMode } from "@/lib/worker-form-mode";
+import { getAttentionActionLabel, getItemGstRate, getItemNeedsAttention, getNextRecommendedAction, withItemGstRate } from "@/lib/worker-item-details";
+import type { ExternalParty, InventoryLocation, InventoryUnit, ItemMaster, Product, ProductMedia, ProductVersion } from "@/lib/os-types";
 
 type WorkerFormKey = WorkerOperationalFormKey;
 
 type WorkerFormCategory = "purchase" | "production" | "sales";
 type WorkspaceTab = { id: string; type: "form"; formKey: WorkerFormKey };
 type WorkerAttachment = { media_url: string; media_type: ProductMedia["media_type"]; file_name?: string | null };
+type OpenWorkerForm = (key: WorkerFormKey) => void;
 type PurchaseEntryRow = {
   id: string;
   productId: string;
   itemMasterId?: string | null;
+  itemName?: string | null;
   appCode: string;
   barcode: string;
   supplierItemCode?: string | null;
@@ -28,6 +32,7 @@ type PurchaseEntryRow = {
   discount: string;
   gstRate: string;
   hsn?: string | null;
+  masterStatus?: "linked" | "unmatched" | "pending";
 };
 
 const DEFAULT_FORM_KEY: WorkerFormKey = "purchase_entry";
@@ -235,6 +240,380 @@ function ContextLink({ icon, label, disabled, onClick }: { icon: React.ReactNode
   return <button type="button" disabled={disabled} onClick={onClick} className="inline-flex items-center gap-2 text-left disabled:opacity-40">{icon}{label}</button>;
 }
 
+function ItemDetailsContent({
+  product,
+  item,
+  version,
+  unit,
+  location,
+  supplier,
+  photo,
+  marker,
+  code,
+  onOpenForm,
+  onStatus,
+}: {
+  product?: Product | null;
+  item?: ItemMaster | null;
+  version?: ProductVersion | null;
+  unit?: InventoryUnit | null;
+  location?: InventoryLocation | null;
+  supplier?: ExternalParty | null;
+  photo?: string | null;
+  marker: string;
+  code?: string | null;
+  onOpenForm: OpenWorkerForm;
+  onStatus?: (message: string) => void;
+}) {
+  const s = useOSStore();
+  const [editing, setEditing] = useState(false);
+  const [editingField, setEditingField] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [supplierOpen, setSupplierOpen] = useState(false);
+  const [draft, setDraft] = useState({
+    item_name: item?.item_name || product?.title || "",
+    supplier_item_code: item?.supplier_item_code || product?.supplier_item_code || "",
+    category: item?.category || product?.category || "",
+    item_type: item?.item_type || product?.product_type || "",
+    fabric: item?.fabric || "",
+    colour: item?.colour || product?.color_note || "",
+    hsn_sac: item?.hsn_sac || "",
+    gst_rate: getItemGstRate(item),
+    default_unit: item?.default_unit || version?.unit || unit?.sku || "pcs",
+    notes: item?.notes || "",
+  });
+
+  useEffect(() => {
+    setDraft({
+      item_name: item?.item_name || product?.title || "",
+      supplier_item_code: item?.supplier_item_code || product?.supplier_item_code || "",
+      category: item?.category || product?.category || "",
+      item_type: item?.item_type || product?.product_type || "",
+      fabric: item?.fabric || "",
+      colour: item?.colour || product?.color_note || "",
+      hsn_sac: item?.hsn_sac || "",
+      gst_rate: getItemGstRate(item),
+      default_unit: item?.default_unit || version?.unit || unit?.sku || "pcs",
+      notes: item?.notes || "",
+    });
+  }, [item, product, unit?.sku, version?.unit]);
+
+  const invoiceLinked = product ? s.purchaseLines.some((line) => line.product_id === product.id || line.mapped_product_passport_id === product.id) : false;
+  const hasOpenQcIssue = product ? s.qcRecords.some((record) => record.product_id === product.id && !["resolved", "accepted_with_discount"].includes(record.resolution_status)) : false;
+  const activeJob = product ? s.jobs.find((job) => job.product_id === product.id && !["completed", "cancelled"].includes(job.status)) : null;
+  const barcodeLabelPrinted = Boolean(product?.label_printed || item?.label_printed);
+  const recommended = getNextRecommendedAction({ product, item, version, inventoryUnit: unit, location, supplier, invoiceLinked, barcodeLabelPrinted, hasOpenQcIssue, activeJobDueDate: activeJob?.due_date || null });
+  const needs = getItemNeedsAttention({ product, item, version, inventoryUnit: unit, location, supplier, invoiceLinked, barcodeLabelPrinted, hasOpenQcIssue, activeJobDueDate: activeJob?.due_date || null }).slice(0, 4);
+  const movements = product ? s.movements.filter((movement) => movement.product_id === product.id).slice(0, 5) : [];
+  const stockQty = item?.current_stock_quantity ?? unit?.quantity ?? version?.quantity ?? 0;
+  const stockUnit = item?.default_unit || version?.unit || unit?.sku || "pcs";
+  const displayCode = code || (product ? getProductDisplayCode(product) : item?.business_item_code || item?.id);
+
+  const patchItem = (patch: Parameters<typeof s.updateItemMaster>[1], message: string) => {
+    if (!item) return;
+    const updated = s.updateItemMaster(item.id, patch);
+    if (updated) {
+      setEditing(false);
+      setEditingField(null);
+      onStatus?.(message);
+    }
+  };
+
+  const runRecommended = async () => {
+    if (recommended.actionType === "open_form" && recommended.formKey && isWorkerFormKey(recommended.formKey)) {
+      onOpenForm(recommended.formKey);
+      return;
+    }
+    if (recommended.key === "print_label" && product && typeof window !== "undefined") {
+      window.open(`/print/barcode/${product.id}`, "_blank", "noopener,noreferrer");
+      onStatus?.("Barcode label opened for printing.");
+      return;
+    }
+    if (recommended.key === "code") {
+      await generateCode();
+      return;
+    }
+    if (recommended.key === "barcode") {
+      await generateBarcode();
+      return;
+    }
+    if (recommended.key === "repair_history" && item) {
+      const created = await s.createProductPassportFromItem(item.id, { quantity: item.current_stock_quantity || 1, location_id: item.preferred_location_id || location?.id || null });
+      onStatus?.(created ? "Item history repaired and linked to current stock." : "Item history repair could not be completed.");
+      return;
+    }
+    if (recommended.key === "update_hsn") {
+      setEditingField("hsn_sac");
+      return;
+    }
+    if (recommended.key === "update_gst") {
+      setEditingField("gst_rate");
+      return;
+    }
+    if (recommended.key === "view_history") {
+      setHistoryOpen(true);
+    }
+  };
+
+  const saveItem = () => {
+    if (!item) return;
+    patchItem({
+      item_name: draft.item_name,
+      supplier_item_code: draft.supplier_item_code || null,
+      category: draft.category,
+      item_type: draft.item_type,
+      fabric: draft.fabric || null,
+      colour: draft.colour || null,
+      hsn_sac: draft.hsn_sac || null,
+      default_unit: draft.default_unit || null,
+      notes: withItemGstRate({ notes: draft.notes }, draft.gst_rate) || null,
+    }, "Item details saved.");
+  };
+
+  const saveField = (field: keyof typeof draft) => {
+    if (!item) return;
+    const patch: Parameters<typeof s.updateItemMaster>[1] = {};
+    if (field === "item_name") patch.item_name = draft.item_name;
+    if (field === "supplier_item_code") patch.supplier_item_code = draft.supplier_item_code || null;
+    if (field === "category") patch.category = draft.category || "Uncategorised";
+    if (field === "item_type") patch.item_type = draft.item_type || "Material";
+    if (field === "fabric") patch.fabric = draft.fabric || null;
+    if (field === "colour") patch.colour = draft.colour || null;
+    if (field === "hsn_sac") patch.hsn_sac = draft.hsn_sac || null;
+    if (field === "default_unit") patch.default_unit = draft.default_unit || null;
+    if (field === "gst_rate") patch.notes = withItemGstRate(item, draft.gst_rate) || null;
+    patchItem(patch, "Item detail updated.");
+  };
+
+  const generateCode = async () => {
+    if (!item) return;
+    const result = await s.generateItemInternalCode(item.id);
+    onStatus?.(result.ok && result.code ? `Internal item code generated: ${result.code}.` : (result.errors || ["Internal item code could not be generated."]).join(" "));
+  };
+
+  const generateBarcode = async () => {
+    if (!item) return;
+    const result = await s.generateItemBarcode(item.id);
+    onStatus?.(result.ok && result.barcode ? `Barcode generated: ${result.barcode}.` : (result.errors || ["Barcode could not be generated."]).join(" "));
+  };
+
+  const openActionForNeed = async (key: string) => {
+    if (key === "repair_history" && item) {
+      const created = await s.createProductPassportFromItem(item.id, { quantity: item.current_stock_quantity || 1, location_id: item.preferred_location_id || location?.id || null });
+      onStatus?.(created ? "Item history repaired and linked to current stock." : "Item history repair could not be completed.");
+      return;
+    }
+    if (key === "barcode") {
+      await generateBarcode();
+      return;
+    }
+    if (key === "code") {
+      await generateCode();
+      return;
+    }
+    if (key === "label") {
+      if (product && typeof window !== "undefined") {
+        window.open(`/print/barcode/${product.id}`, "_blank", "noopener,noreferrer");
+        onStatus?.("Barcode label opened for printing.");
+      } else {
+        onStatus?.("Generate barcode and linked stock record before printing a label.");
+      }
+      return;
+    }
+    if (key === "invoice") {
+      onOpenForm("purchase_entry");
+      return;
+    }
+    if (key === "hsn") {
+      setEditingField("hsn_sac");
+      return;
+    }
+    if (key === "gst") {
+      setEditingField("gst_rate");
+      return;
+    }
+    if (key === "supplier_code") {
+      setEditingField("supplier_item_code");
+      return;
+    }
+    if (key === "location" || key === "stock") {
+      setHistoryOpen(true);
+      return;
+    }
+    if (key === "production" || key === "overdue") {
+      onOpenForm("job_receive");
+      return;
+    }
+    if (key === "qc") {
+      onOpenForm("job_issue");
+      return;
+    }
+    if (key === "image") {
+      onStatus?.("Image updates are handled from Item Master media controls.");
+    }
+  };
+
+  const editableField = (
+    label: string,
+    field: keyof typeof draft,
+    value: string | null | undefined,
+    options?: string[],
+    missingLabel?: string,
+  ) => {
+    const active = editing || editingField === field;
+    if (active) {
+      const commonProps = {
+        value: draft[field],
+        onChange: (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setDraft((current) => ({ ...current, [field]: event.target.value })),
+        onBlur: () => saveField(field),
+        className: "h-8 w-full border border-[#d8cdbc] bg-white px-2 text-right text-[12px] font-semibold text-ink outline-none focus:border-sage",
+      };
+      return (
+        <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-2 text-[12px]" key={label}>
+          <span className="font-medium text-muted">{label}</span>
+          {options ? (
+            <select {...commonProps}>
+              {options.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
+          ) : <input {...commonProps} autoFocus={editingField === field} />}
+        </div>
+      );
+    }
+    return (
+      <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-2 text-[12px]" key={label}>
+        <span className="font-medium text-muted">{label}</span>
+        <button type="button" onClick={() => setEditingField(field)} className={`min-w-0 justify-self-end text-right font-semibold decoration-dotted underline-offset-4 hover:text-sageDark ${value ? "text-ink underline" : "italic text-[#b55218]"}`}>
+          {value || missingLabel || `Add ${label}`}
+        </button>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      {supplierOpen ? (
+        <div className="grid gap-3">
+          <button type="button" onClick={() => setSupplierOpen(false)} className="w-fit text-[11px] font-semibold text-sageDark">Back to Item</button>
+          <ContextHead marker={supplier?.supplier_code || "SP"} title={supplier?.name || item?.supplier_name || "Supplier Details"} code={supplier?.supplier_code || null} sub={supplier?.gstin || "GSTIN not added"} />
+          <InfoGrid items={[
+            ["Phone", supplier?.phone || "—"],
+            ["Location", supplier?.location || "—"],
+            ["Payment terms", String(supplier?.metadata?.payment_terms || supplier?.metadata?.default_payment_terms || "—")],
+            ["Linked item", item?.item_name || "—"],
+          ]} />
+          <ContextLinks>
+            <ContextLink icon={<ExternalLink size={15} />} label="Open Supplier Details" onClick={() => {
+              if (typeof window !== "undefined") window.open(`/master?tab=suppliers`, "_blank", "noopener,noreferrer");
+            }} />
+          </ContextLinks>
+        </div>
+      ) : null}
+      {!supplierOpen && (
+        <>
+      <div className="flex items-start gap-3">
+        <button type="button" onClick={() => onStatus?.("Image changes are handled from Item Master media controls.")} className="shrink-0" aria-label="Upload or change item image">
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt={item?.item_name || product?.title || "Item"} className="h-12 w-12 object-cover" />
+          ) : <span className="flex h-12 w-12 items-center justify-center bg-sageSoft font-mono text-sm font-semibold text-sageDark">{marker}</span>}
+        </button>
+        <div className="min-w-0 flex-1">
+          {editableField("", "item_name", item?.item_name || product?.title, undefined, "Add name")}
+          {(supplier?.name || item?.supplier_name) && (
+            <button type="button" onClick={() => setSupplierOpen(true)} className="mt-1 truncate text-[12px] font-semibold text-sageDark underline decoration-dotted underline-offset-4">
+              {supplier?.name || item?.supplier_name}
+            </button>
+          )}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <button type="button" onClick={() => setEditingField("category")} className="border border-[#d8cdbc] bg-[#f7f3ea] px-2 py-0.5 text-[11px] font-semibold text-muted">{item?.category || product?.category || "Add category"}</button>
+            <button type="button" onClick={() => setEditingField("item_type")} className="border border-[#d8cdbc] bg-[#f7f3ea] px-2 py-0.5 text-[11px] font-semibold text-muted">{item?.item_type || product?.product_type || "Add type"}</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" onClick={() => setHistoryOpen(true)} className="flex items-center justify-between border border-[#e4d9c8] bg-[#f7f3ea] px-2.5 py-2 text-left text-[12px]">
+        <span><strong className="text-base text-sageDark">{stockQty} {stockUnit}</strong> <span className="ml-2 text-muted">{location?.name || "Location missing"}</span></span>
+        <span className="font-semibold text-muted">View movements ↗</span>
+      </button>
+      <div className="flex items-center justify-between gap-2">
+        <p className={satva.sectionTitle}>Next Action</p>
+        {item && <button type="button" onClick={() => setEditing((value) => !value)} className="text-[11px] font-semibold text-sageDark">{editing ? "Cancel" : "Edit"}</button>}
+      </div>
+      {editing ? (
+        <div className="grid gap-2">
+          <input value={draft.item_name} onChange={(event) => setDraft((current) => ({ ...current, item_name: event.target.value }))} className={ERP_INPUT} placeholder="Item name" />
+          <div className="grid grid-cols-2 gap-2">
+            <input value={draft.supplier_item_code} onChange={(event) => setDraft((current) => ({ ...current, supplier_item_code: event.target.value }))} className={ERP_INPUT} placeholder="Supplier item code" />
+            <input value={draft.hsn_sac} onChange={(event) => setDraft((current) => ({ ...current, hsn_sac: event.target.value }))} className={ERP_INPUT} placeholder="HSN/SAC" />
+            <input value={draft.category} onChange={(event) => setDraft((current) => ({ ...current, category: event.target.value }))} className={ERP_INPUT} placeholder="Category" />
+            <input value={draft.item_type} onChange={(event) => setDraft((current) => ({ ...current, item_type: event.target.value }))} className={ERP_INPUT} placeholder="Item type" />
+            <input value={draft.fabric} onChange={(event) => setDraft((current) => ({ ...current, fabric: event.target.value }))} className={ERP_INPUT} placeholder="Material/fabric" />
+            <input value={draft.colour} onChange={(event) => setDraft((current) => ({ ...current, colour: event.target.value }))} className={ERP_INPUT} placeholder="Colour" />
+            <input value={draft.default_unit} onChange={(event) => setDraft((current) => ({ ...current, default_unit: event.target.value }))} className={ERP_INPUT} placeholder="Unit" />
+            <input value={draft.gst_rate} onChange={(event) => setDraft((current) => ({ ...current, gst_rate: event.target.value }))} className={ERP_INPUT} placeholder="GST %" />
+          </div>
+          <input value={draft.notes} onChange={(event) => setDraft((current) => ({ ...current, notes: event.target.value }))} className={ERP_INPUT} placeholder="Notes" />
+          <button type="button" onClick={saveItem} className="h-8 bg-sage px-3 text-[12px] font-semibold text-white hover:bg-sageDark">Save Changes</button>
+        </div>
+      ) : (
+        <div className="rounded-md border border-[#d5e0d6] bg-sageSoft/70 p-2">
+          <button type="button" onClick={() => { void runRecommended(); }} className="w-full text-left text-[13px] font-semibold text-ink hover:text-sageDark">{recommended.label}</button>
+          <p className="mt-1 text-[11px] font-medium text-muted">{recommended.reason}</p>
+        </div>
+      )}
+      {needs.length > 0 && (
+        <div className="grid gap-1.5">
+          <p className={satva.sectionTitle}>Needs Attention</p>
+          {needs.map((need) => (
+            <div key={need.key} className={`flex items-center justify-between gap-2 border px-2 py-1 text-[11px] font-medium ${need.severity === "urgent" ? "border-urgent/20 bg-urgentSoft text-urgent" : need.severity === "warning" ? "border-[#e8d5a0] bg-[#fbf6e8] text-[#8a6a28]" : "border-border bg-surface text-muted"}`}>
+              <span>{need.label}</span>
+              <button type="button" onClick={() => { void openActionForNeed(need.key); }} className="font-semibold text-sageDark">{getAttentionActionLabel(need.key)}</button>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="grid gap-1.5 border-t border-[#e4d9c8] pt-2.5">
+        <p className={satva.sectionTitle}>Codes</p>
+        <div className="grid gap-1.5 text-[12px]">
+          <div className="flex items-center justify-between gap-2"><span className="text-muted">Internal code</span>{item?.business_item_code || product?.business_product_code ? <button type="button" onClick={() => navigator.clipboard?.writeText(item?.business_item_code || product?.business_product_code || "")} className="font-mono font-semibold underline decoration-dotted underline-offset-4">{item?.business_item_code || product?.business_product_code}</button> : <button type="button" onClick={() => { void generateCode(); }} className="font-semibold text-sageDark">Generate code</button>}</div>
+          <div className="flex items-center justify-between gap-2"><span className="text-muted">Supplier item code</span>{editableField("", "supplier_item_code", item?.supplier_item_code || product?.supplier_item_code, undefined, "Add supplier code")}</div>
+          <div className="flex items-center justify-between gap-2"><span className="text-muted">Barcode</span>{item?.barcode || product?.barcode_value || product?.barcode ? <button type="button" onClick={() => navigator.clipboard?.writeText(item?.barcode || product?.barcode_value || product?.barcode || "")} className="font-mono font-semibold underline decoration-dotted underline-offset-4">{item?.barcode || product?.barcode_value || product?.barcode}</button> : <button type="button" onClick={() => { void generateBarcode(); }} className="font-semibold text-sageDark">Generate barcode</button>}</div>
+        </div>
+      </div>
+      {(editingField && !editing) ? (
+        <div className="grid gap-1.5 border-t border-[#e4d9c8] pt-2.5">
+          <p className={satva.sectionTitle}>Quick Edit</p>
+          {editingField === "category" && editableField("Category", "category", item?.category || product?.category, ["Saree", "Fabric", "Lehenga", "Ghagra Set", "Suit", "Dupatta", "Blouse", "Component", "Other"], "Add category")}
+          {editingField === "item_type" && editableField("Item Type", "item_type", item?.item_type || product?.product_type, ["Raw", "Semi-finished", "Finished", "Service", "Material"], "Add type")}
+          {editingField === "default_unit" && editableField("Unit", "default_unit", item?.default_unit || version?.unit || unit?.sku, ["pcs", "mtr", "kg", "set"], "Add unit")}
+          {editingField === "fabric" && editableField("Material", "fabric", item?.fabric, undefined, "Add material")}
+          {editingField === "colour" && editableField("Colour", "colour", item?.colour || product?.color_note, undefined, "Add colour")}
+          {editingField === "hsn_sac" && editableField("HSN / SAC", "hsn_sac", item?.hsn_sac, undefined, "Add HSN")}
+          {editingField === "gst_rate" && editableField("GST %", "gst_rate", getItemGstRate(item), ["", "0", "3", "5", "12", "18"], "Add")}
+        </div>
+      ) : null}
+      <ContextLinks>
+        <ContextLink icon={<PackageCheck size={15} />} label="Full View" disabled={!item && !product} onClick={() => { if (typeof window !== "undefined") window.open(item ? `/master?tab=items&item=${item.id}` : `/inventory/items/${product?.item_master_id || product?.id}`, "_blank", "noopener,noreferrer"); }} />
+        {(item?.barcode || product?.barcode_value || product?.barcode) && <ContextLink icon={<Printer size={15} />} label="Print Label" disabled={!product} onClick={() => { if (product && typeof window !== "undefined") window.open(`/print/barcode/${product.id}`, "_blank", "noopener,noreferrer"); }} />}
+        {stockQty > 0 && !String(product?.status || item?.status || "").toLowerCase().includes("production") && <ContextLink icon={<FileText size={15} />} label="Create Job Issue" disabled={!product} onClick={() => onOpenForm("job_issue")} />}
+        {String(product?.status || item?.status || "").toLowerCase().includes("production") && <ContextLink icon={<FileText size={15} />} label="Job Receive" disabled={!product} onClick={() => onOpenForm("job_receive")} />}
+        {stockQty > 0 && <ContextLink icon={<ExternalLink size={15} />} label="Transfer Godown" disabled={!product} onClick={() => onOpenForm("godown_transfer")} />}
+        {stockQty > 0 && String(product?.status || "").toLowerCase().includes("ready") && <ContextLink icon={<ExternalLink size={15} />} label="Start Sales Invoice" disabled={!product} onClick={() => onOpenForm("sales_invoice")} />}
+        {!invoiceLinked && <ContextLink icon={<Paperclip size={15} />} label="Link Invoice" onClick={() => onOpenForm("purchase_entry")} />}
+      </ContextLinks>
+      {historyOpen && (
+        <div className="grid gap-1.5 border-t border-[#e4d9c8] pt-2.5">
+          <p className={satva.sectionTitle}>Movement History</p>
+          {movements.length ? movements.map((movement) => (
+            <p key={movement.id} className="text-[11px] font-medium text-muted">{movement.movement_type} · {movement.quantity} {movement.unit || item?.default_unit || "unit"} · {new Date(movement.created_at).toLocaleDateString("en-IN")}</p>
+          )) : <p className="text-[11px] font-medium text-muted">No movement history found yet.</p>}
+        </div>
+      )}
+        </>
+      )}
+    </>
+  );
+}
+
 function HeaderGrid({ children }: { children: React.ReactNode }) {
   return <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 border-b border-[#e4d9c8] pb-3 md:grid-cols-12">{children}</div>;
 }
@@ -285,7 +664,7 @@ function StatusLine({ status }: { status: string }) {
   return <p className="mb-2 border border-[#d5e0d6] bg-sageSoft px-2.5 py-1.5 text-[12px] font-medium text-sageDark">{status}</p>;
 }
 
-function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) {
+function PurchaseInvoiceForm({ form: _form, onOpenForm }: { form: OperationalFormDefinition; onOpenForm: OpenWorkerForm }) {
   const s = useOSStore();
   const fileRef = useRef<HTMLInputElement>(null);
   const suppliers = s.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type));
@@ -303,6 +682,7 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
       id: `row-${product.id}-${index}`,
       productId: product.id,
       itemMasterId: product.item_master_id || item?.id || null,
+      itemName: item?.item_name || product.title,
       appCode: item?.business_item_code || product.business_product_code || code,
       barcode: product.barcode_value || product.barcode || item?.barcode || code,
       supplierItemCode: product.supplier_item_code || item?.supplier_item_code || null,
@@ -313,6 +693,7 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
       discount: "0",
       gstRate: String(item?.hsn_sac ? 5 : 5),
       hsn: item?.hsn_sac || null,
+      masterStatus: product.item_master_id || item?.id ? "linked" : "unmatched",
     };
   };
 
@@ -331,6 +712,9 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
   const [contextOpen, setContextOpen] = useState(false);
   const [selectedRowId, setSelectedRowId] = useState("");
   const [barcodeInput, setBarcodeInput] = useState("");
+  const [itemNudgeRowId, setItemNudgeRowId] = useState("");
+  const [itemNudgeDraft, setItemNudgeDraft] = useState({ item_name: "", category: "Saree", item_type: "Raw", fabric: "", colour: "", unit: "pcs", hsn_sac: "", gst_rate: "5" });
+  const [linkExistingItemId, setLinkExistingItemId] = useState("");
   const [activeDetailTab, setActiveDetailTab] = useState<"billing" | "adjustment" | "lr" | "other" | "attachment">("billing");
   const [state, setState] = useState({
     supplierId: firstSupplier?.id || "",
@@ -366,7 +750,11 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
   const selectedSupplier = s.parties.find((party) => party.id === state.supplierId) || firstSupplier || null;
   const selectedRow = rows.find((row) => row.id === selectedRowId) || rows[0] || null;
   const selectedProduct = selectedRow ? s.products.find((product) => product.id === selectedRow.productId) || null : null;
-  const selectedItem = selectedProduct?.item_master_id ? s.itemMasters.find((item) => item.id === selectedProduct.item_master_id) || null : null;
+  const selectedItem = selectedProduct?.item_master_id
+    ? s.itemMasters.find((item) => item.id === selectedProduct.item_master_id) || null
+    : selectedRow?.itemMasterId
+      ? s.itemMasters.find((item) => item.id === selectedRow.itemMasterId) || null
+      : null;
   const selectedVersion = selectedProduct ? s.getCurrentProductVersion(selectedProduct.id) : null;
   const selectedUnit = selectedProduct ? s.inventoryUnits.find((unit) => unit.product_id === selectedProduct.id) || null : null;
   const selectedLocation = s.locations.find((location) => location.id === (selectedProduct?.current_location_id || selectedUnit?.location_id || state.locationId));
@@ -385,6 +773,103 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
 
   const updateRow = (rowId: string, patch: Partial<PurchaseEntryRow>) => {
     setRows((current) => current.map((row) => row.id === rowId ? { ...row, ...patch } : row));
+  };
+
+  const findProductForReference = (reference: string) => resolveProductByCode(reference);
+
+  const findItemMasterForRow = (row: PurchaseEntryRow) => {
+    const supplierId = state.supplierId || selectedSupplier?.id || "";
+    const refs = [row.supplierItemCode, row.appCode, row.barcode, row.itemName].map((value) => String(value || "").trim().toLowerCase()).filter(Boolean);
+    if (!refs.length) return null;
+    return s.itemMasters.find((item) => {
+      const itemRefs = [
+        item.id,
+        item.business_item_code,
+        item.barcode,
+        item.supplier_item_code,
+        item.item_name,
+      ].map((value) => String(value || "").trim().toLowerCase());
+      const supplierMatch = !supplierId || !item.supplier_id || item.supplier_id === supplierId;
+      return supplierMatch && refs.some((ref) => itemRefs.includes(ref));
+    }) || null;
+  };
+
+  const findLinkedProductForItem = (itemMasterId?: string | null) => {
+    if (!itemMasterId) return null;
+    return s.products.find((product) => product.item_master_id === itemMasterId) || null;
+  };
+
+  const openItemNudge = (row: PurchaseEntryRow) => {
+    setSelectedRowId(row.id);
+    setItemNudgeRowId(row.id);
+    setLinkExistingItemId("");
+    setItemNudgeDraft({
+      item_name: row.itemName || row.appCode || row.supplierItemCode || "New item",
+      category: "Saree",
+      item_type: "Raw",
+      fabric: "",
+      colour: "",
+      unit: row.unit || "pcs",
+      hsn_sac: row.hsn || state.hsn || "",
+      gst_rate: row.gstRate || "5",
+    });
+    setContextOpen(true);
+  };
+
+  const createUnmatchedRow = (reference: string) => {
+    const trimmed = reference.trim();
+    const marker = trimmed.slice(0, 2).replace(/[^a-z0-9]/gi, "").toUpperCase() || "IM";
+    const row: PurchaseEntryRow = {
+      id: `row-unmatched-${Date.now()}`,
+      productId: "",
+      itemMasterId: null,
+      itemName: trimmed,
+      appCode: trimmed,
+      barcode: trimmed,
+      supplierItemCode: trimmed,
+      marker,
+      quantity: "1",
+      unit: "pcs",
+      rate: "0",
+      discount: "0",
+      gstRate: "5",
+      hsn: state.hsn || null,
+      masterStatus: "unmatched",
+    };
+    setRows((current) => [...current, row]);
+    openItemNudge(row);
+    setStatus("This item is not in Item Master. Create or link it before final submit.");
+  };
+
+  const tryMatchRow = (rowId: string) => {
+    const row = rows.find((entry) => entry.id === rowId);
+    if (!row) return;
+    const product = [row.barcode, row.appCode, row.supplierItemCode].map((value) => findProductForReference(String(value || ""))).find(Boolean) || null;
+    if (product) {
+      const nextRow = makeRow(product, rows.findIndex((entry) => entry.id === rowId));
+      updateRow(rowId, { ...nextRow, id: rowId });
+      setItemNudgeRowId("");
+      setStatus("Line linked to existing Item Master.");
+      return;
+    }
+    const item = findItemMasterForRow(row);
+    if (item) {
+      const linkedProduct = findLinkedProductForItem(item.id);
+      updateRow(rowId, {
+        productId: linkedProduct?.id || "",
+        itemMasterId: item.id,
+        itemName: item.item_name,
+        appCode: item.business_item_code || row.appCode,
+        barcode: item.barcode || linkedProduct?.barcode_value || row.barcode,
+        supplierItemCode: item.supplier_item_code || row.supplierItemCode,
+        unit: item.default_unit || row.unit,
+        rate: String(item.last_purchase_rate || item.default_rate || row.rate || 0),
+        hsn: item.hsn_sac || row.hsn || null,
+        masterStatus: linkedProduct ? "linked" : "pending",
+      });
+      if (!linkedProduct) openItemNudge({ ...row, itemMasterId: item.id, itemName: item.item_name, masterStatus: "pending" });
+      setStatus(linkedProduct ? "Line linked to existing Item Master." : "Item Master found. Complete its backend stock record in Master before final submit.");
+    }
   };
 
   const selectRow = (rowId: string) => {
@@ -415,9 +900,14 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
   };
 
   const applyBarcode = () => {
+    if (!barcodeInput.trim()) {
+      setStatus("Scan or enter a product code, barcode, or supplier item code.");
+      return;
+    }
     const product = resolveProductByCode(barcodeInput);
     if (!product) {
-      setStatus("No Product Passport or Item Master match found for that code.");
+      createUnmatchedRow(barcodeInput);
+      setBarcodeInput("");
       return;
     }
     const nextRow = makeRow(product, rows.length);
@@ -429,6 +919,7 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
     }
     setContextOpen(true);
     setStatus("Item auto-filled from Item Master.");
+    setItemNudgeRowId("");
   };
 
   const addRow = () => {
@@ -456,6 +947,73 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
     });
   };
 
+  const createItemForRow = async (rowId: string) => {
+    const row = rows.find((entry) => entry.id === rowId);
+    if (!row) return;
+    const item = s.createItemMaster({
+      item_name: itemNudgeDraft.item_name.trim() || row.itemName || row.appCode || "New item",
+      supplier_id: state.supplierId || null,
+      supplier_item_code: row.supplierItemCode || row.appCode || null,
+      supplier_item_description: row.itemName || row.appCode || null,
+      category: itemNudgeDraft.category || "Uncategorised",
+      item_type: itemNudgeDraft.item_type || "Raw",
+      inventory_class: itemNudgeDraft.item_type.toLowerCase().includes("finished") ? "finished" : "raw",
+      default_unit: itemNudgeDraft.unit || row.unit || "pcs",
+      hsn_sac: itemNudgeDraft.hsn_sac || row.hsn || null,
+      default_rate: Number(row.rate || 0),
+      last_purchase_rate: Number(row.rate || 0),
+      total_purchased_quantity: Number(row.quantity || 0),
+      current_stock_quantity: Number(row.quantity || 0),
+      preferred_location_id: state.locationId || null,
+      fabric: itemNudgeDraft.fabric || null,
+      colour: itemNudgeDraft.colour || null,
+      notes: withItemGstRate({ notes: `Created inline from Purchase Entry ${state.invoiceNumber}.` }, itemNudgeDraft.gst_rate),
+    });
+    if (!item) {
+      setStatus("Could not create Item Master for this line.");
+      return;
+    }
+    updateRow(rowId, {
+      itemMasterId: item.id,
+      itemName: item.item_name,
+      appCode: item.business_item_code || row.appCode,
+      barcode: item.barcode || row.barcode,
+      unit: item.default_unit || row.unit,
+      hsn: item.hsn_sac || row.hsn || null,
+      masterStatus: "pending",
+    });
+    setItemNudgeRowId("");
+    setStatus("Item Master created and linked. Complete its stock record in Master before final submit.");
+  };
+
+  const linkExistingItemToRow = (rowId: string, itemMasterId: string) => {
+    const row = rows.find((entry) => entry.id === rowId);
+    const item = s.itemMasters.find((entry) => entry.id === itemMasterId);
+    if (!row || !item) return;
+    const linkedProduct = findLinkedProductForItem(item.id);
+    updateRow(rowId, {
+      productId: linkedProduct?.id || "",
+      itemMasterId: item.id,
+      itemName: item.item_name,
+      appCode: item.business_item_code || linkedProduct?.business_product_code || row.appCode,
+      barcode: item.barcode || linkedProduct?.barcode_value || linkedProduct?.barcode || row.barcode,
+      supplierItemCode: item.supplier_item_code || row.supplierItemCode,
+      unit: item.default_unit || row.unit,
+      rate: String(item.last_purchase_rate || item.default_rate || row.rate || 0),
+      hsn: item.hsn_sac || row.hsn || null,
+      masterStatus: linkedProduct ? "linked" : "pending",
+    });
+    setItemNudgeRowId("");
+    setLinkExistingItemId("");
+    setStatus(linkedProduct ? "Existing Item Master linked to purchase line." : "Existing Item Master linked. Complete its backend stock record in Master before final submit.");
+  };
+
+  const skipItemForNow = (rowId: string) => {
+    updateRow(rowId, { masterStatus: "pending" });
+    setItemNudgeRowId("");
+    setStatus("Line marked Item Master pending. Draft can be saved, but final submit requires resolution.");
+  };
+
   const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -481,6 +1039,13 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
   };
 
   const submit = async () => {
+    const unresolvedRows = rows.filter((row) => (row.appCode || row.barcode || row.supplierItemCode || row.itemName) && (!row.productId || row.masterStatus === "unmatched" || row.masterStatus === "pending"));
+    if (unresolvedRows.length) {
+      setStatus(`${unresolvedRows.length} purchase line(s) still need Item Master/backend stock linking before final submit.`);
+      setSelectedRowId(unresolvedRows[0].id);
+      openItemNudge(unresolvedRows[0]);
+      return false;
+    }
     const validRows = rows.filter((row) => row.productId && Number(row.quantity) > 0);
     if (!state.supplierId || !state.accountingDate || !validRows.length) {
       setStatus("Supplier, accounting date, and at least one purchase line are required.");
@@ -665,12 +1230,16 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
               </thead>
               <tbody>
                 {rows.length ? rows.map((row) => (
-                  <tr key={row.id} onClick={() => selectRow(row.id)} className={`border-b border-[#e4d9c8] text-ink ${row.id === selectedRowId ? "bg-[#eaf1ea]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
+                  <Fragment key={row.id}>
+                  <tr onClick={() => selectRow(row.id)} className={`border-b border-[#e4d9c8] text-ink ${row.id === selectedRowId ? "bg-[#eaf1ea]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
                     <td className="px-2.5 py-2">
                       <span className="inline-flex h-6 w-6 items-center justify-center bg-sageSoft font-mono text-[11px] font-semibold text-sageDark">{row.marker}</span>
                     </td>
-                    <td className="px-2.5 py-2"><input value={row.appCode} onChange={(e) => updateRow(row.id, { appCode: e.target.value })} className="w-full min-w-0 bg-transparent font-mono text-[13px] font-semibold outline-none" /></td>
-                    <td className="px-2.5 py-2"><input value={row.supplierItemCode || ""} onChange={(e) => updateRow(row.id, { supplierItemCode: e.target.value })} placeholder="—" className="w-full min-w-0 bg-transparent font-mono text-[13px] text-muted outline-none placeholder:text-[#c5beb3]" /></td>
+                    <td className="px-2.5 py-2">
+                      <input value={row.appCode} onChange={(e) => updateRow(row.id, { appCode: e.target.value, masterStatus: row.productId ? row.masterStatus : "unmatched" })} onBlur={() => tryMatchRow(row.id)} className="w-full min-w-0 bg-transparent font-mono text-[13px] font-semibold outline-none" />
+                      {row.masterStatus && row.masterStatus !== "linked" ? <button type="button" onClick={(event) => { event.stopPropagation(); openItemNudge(row); }} className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#b55218]">{row.masterStatus === "unmatched" ? "Item Master needed" : "Link pending"}</button> : null}
+                    </td>
+                    <td className="px-2.5 py-2"><input value={row.supplierItemCode || ""} onChange={(e) => updateRow(row.id, { supplierItemCode: e.target.value, masterStatus: row.productId ? row.masterStatus : "unmatched" })} onBlur={() => tryMatchRow(row.id)} placeholder="—" className="w-full min-w-0 bg-transparent font-mono text-[13px] text-muted outline-none placeholder:text-[#c5beb3]" /></td>
                     <td className="px-2.5 py-2"><input type="number" value={row.quantity} onChange={(e) => updateRow(row.id, { quantity: e.target.value })} className="w-full bg-transparent text-right font-mono text-[13px] font-semibold outline-none" /></td>
                     <td className="px-2.5 py-2"><input value={row.unit} onChange={(e) => updateRow(row.id, { unit: e.target.value })} className="w-full bg-transparent font-mono text-[13px] font-semibold outline-none" /></td>
                     <td className="px-2.5 py-2"><input type="number" value={row.rate} onChange={(e) => updateRow(row.id, { rate: e.target.value })} className="w-full bg-transparent text-right font-mono text-[13px] font-semibold outline-none" /></td>
@@ -679,6 +1248,42 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
                     <td className="px-2.5 py-2 text-right font-mono font-bold">{formatInr(lineNet(row))}</td>
                     <td className="px-2 py-2 text-right"><button type="button" onClick={(event) => { event.stopPropagation(); removeRow(row.id); }} className="text-[#c5beb3] hover:text-urgent"><X size={14} /></button></td>
                   </tr>
+                  {itemNudgeRowId === row.id ? (
+                    <tr className="border-b border-[#e4d9c8] bg-[#fffaf0]">
+                      <td colSpan={10} className="px-3 py-2">
+                        <div className="grid gap-2 text-[12px] text-muted">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p><span className="font-semibold text-ink">This item is not in Item Master.</span> Create it here, link an existing item, or keep it pending in draft.</p>
+                            <button type="button" onClick={() => setItemNudgeRowId("")} className="font-semibold text-muted hover:text-urgent">Close</button>
+                          </div>
+                          <div className="grid gap-2 md:grid-cols-6">
+                            <input value={itemNudgeDraft.item_name} onChange={(event) => setItemNudgeDraft((current) => ({ ...current, item_name: event.target.value }))} className={`${ERP_INPUT} md:col-span-2`} placeholder="Item name / description" />
+                            <select value={itemNudgeDraft.category} onChange={(event) => setItemNudgeDraft((current) => ({ ...current, category: event.target.value }))} className={ERP_INPUT}>
+                              {["Saree", "Fabric", "Lehenga", "Ghagra Set", "Suit", "Dupatta", "Blouse", "Component", "Other"].map((option) => <option key={option}>{option}</option>)}
+                            </select>
+                            <select value={itemNudgeDraft.item_type} onChange={(event) => setItemNudgeDraft((current) => ({ ...current, item_type: event.target.value }))} className={ERP_INPUT}>
+                              {["Raw", "Semi-finished", "Finished", "Service", "Material"].map((option) => <option key={option}>{option}</option>)}
+                            </select>
+                            <input value={itemNudgeDraft.fabric} onChange={(event) => setItemNudgeDraft((current) => ({ ...current, fabric: event.target.value }))} className={ERP_INPUT} placeholder="Material" />
+                            <input value={itemNudgeDraft.colour} onChange={(event) => setItemNudgeDraft((current) => ({ ...current, colour: event.target.value }))} className={ERP_INPUT} placeholder="Colour" />
+                            <input value={itemNudgeDraft.unit} onChange={(event) => setItemNudgeDraft((current) => ({ ...current, unit: event.target.value }))} className={ERP_INPUT} placeholder="Unit" />
+                            <input value={itemNudgeDraft.hsn_sac} onChange={(event) => setItemNudgeDraft((current) => ({ ...current, hsn_sac: event.target.value }))} className={ERP_INPUT} placeholder="HSN/SAC" />
+                            <input value={itemNudgeDraft.gst_rate} onChange={(event) => setItemNudgeDraft((current) => ({ ...current, gst_rate: event.target.value }))} className={ERP_INPUT} placeholder="GST %" />
+                            <select value={linkExistingItemId} onChange={(event) => setLinkExistingItemId(event.target.value)} className={`${ERP_INPUT} md:col-span-2`}>
+                              <option value="">Link existing Item Master…</option>
+                              {s.itemMasters.map((item) => <option key={item.id} value={item.id}>{item.business_item_code || item.supplier_item_code || item.id} · {item.item_name}</option>)}
+                            </select>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <button type="button" onClick={() => { void createItemForRow(row.id); }} className="h-8 bg-sage px-3 text-[12px] font-semibold text-white hover:bg-sageDark">Create Item</button>
+                            <button type="button" disabled={!linkExistingItemId} onClick={() => linkExistingItemToRow(row.id, linkExistingItemId)} className="h-8 border border-[#d8cdbc] bg-white px-3 text-[12px] font-semibold text-ink disabled:opacity-45">Link Existing</button>
+                            <button type="button" onClick={() => skipItemForNow(row.id)} className="h-8 border border-[#d8cdbc] bg-[#fbf8f1] px-3 text-[12px] font-semibold text-muted">Skip for Now</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : null}
+                  </Fragment>
                 )) : (
                   <tr><td colSpan={10} className="px-3 py-8 text-center text-sm font-semibold text-muted">Add a row to begin purchase entry.</td></tr>
                 )}
@@ -763,39 +1368,12 @@ function PurchaseInvoiceForm({ form: _form }: { form: OperationalFormDefinition 
         {contextOpen && (
           <aside className="absolute bottom-0 right-0 top-0 z-20 w-[min(340px,calc(100%-16px))] min-w-0 overflow-y-auto border-l border-[#e4d9c8] bg-[#fbf8f1] shadow-[0_12px_40px_rgba(33,30,25,0.14)] lg:static lg:w-auto lg:shadow-none">
             <div className="flex h-9 items-center justify-between border-b border-[#e4d9c8] px-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Item Context</h3>
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Item Details</h3>
               <button type="button" onClick={() => setContextOpen(false)} className="text-muted hover:text-urgent"><X size={15} /></button>
-            </div>
-            <div className="flex items-center gap-3 border-b border-[#e4d9c8] p-3">
-              {selectedPhoto ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={selectedPhoto} alt={selectedProduct?.title || "Product"} className="h-14 w-14 shrink-0 rounded object-cover" />
-              ) : <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-sageSoft font-mono text-sm font-semibold text-sageDark">{selectedRow?.marker || "IT"}</div>}
-              <div className="min-w-0">
-                <h4 className="truncate text-[13px] font-medium text-ink">{selectedProduct?.title || selectedItem?.item_name || "Select an item"}</h4>
-                <p className="truncate font-mono text-xs font-semibold text-muted">{selectedRow?.appCode || "—"}</p>
-                <p className="truncate font-mono text-[11px] text-[#aca397]">{selectedRow?.supplierItemCode || selectedRow?.barcode || "—"}</p>
-              </div>
             </div>
             <div className="grid gap-3 p-3">
               {Math.abs(rateVariance) > 10 && <p className="border border-[#e8d5a0] bg-[#fbf6e8] px-2.5 py-1.5 text-[12px] font-medium text-[#8a6a28]">ⓘ Rate {rateVariance > 0 ? "+" : ""}{rateVariance.toFixed(1)}% vs last purchase</p>}
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Category</p><p className="font-bold text-ink">{selectedItem?.category || selectedProduct?.category || "—"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Material</p><p className="font-bold text-ink">{selectedItem?.fabric || selectedProduct?.product_type || "—"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Colour</p><p className="font-bold text-ink">{selectedItem?.colour || selectedProduct?.color_note || "—"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">HSN</p><p className="font-bold text-ink">{selectedRow?.hsn || selectedItem?.hsn_sac || "Missing"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Unit</p><p className="font-bold text-ink">{selectedRow?.unit || selectedItem?.default_unit || "—"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">GST</p><p className="font-bold text-ink">{selectedRow?.gstRate || "0"}%</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Stock</p><p className="font-bold text-ink">{selectedItem?.current_stock_quantity || selectedUnit?.quantity || 0} {selectedRow?.unit || "pcs"} — {selectedLocation?.name || "Current"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Last Rate</p><p className="font-bold text-ink">{formatInr(selectedItem?.last_purchase_rate || selectedItem?.default_rate || 0)}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Status</p><p className="font-bold text-ink">{selectedItem?.status || selectedProduct?.status || "—"}</p></div>
-                <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-[#aca397]">Supplier</p><p className="font-bold text-ink">{selectedSupplier?.name || selectedItem?.supplier_name || "—"}</p></div>
-              </div>
-              <div className="grid gap-2 border-t border-[#e4d9c8] pt-3 text-[12px] font-semibold text-sageDark">
-                <button type="button" disabled={!selectedProduct} onClick={() => selectedProduct && window.open(`/products/${selectedProduct.id}?tab=purchase`, "_blank", "noopener,noreferrer")} className="inline-flex items-center gap-2 text-left disabled:opacity-40"><PackageOpen size={15} />Open Product Passport</button>
-                <button type="button" disabled={!selectedItem} onClick={() => selectedItem && window.open(`/master?tab=item-master&item=${selectedItem.id}`, "_blank", "noopener,noreferrer")} className="inline-flex items-center gap-2 text-left disabled:opacity-40"><FileText size={15} />Open Item Master</button>
-                <button type="button" disabled={!selectedSupplier} onClick={() => selectedSupplier && window.open(`/profiles/${selectedSupplier.id}`, "_blank", "noopener,noreferrer")} className="inline-flex items-center gap-2 text-left disabled:opacity-40"><ExternalLink size={15} />Open Supplier Passport</button>
-              </div>
+              <ItemDetailsContent product={selectedProduct} item={selectedItem} version={selectedVersion} unit={selectedUnit} location={selectedLocation} supplier={selectedSupplier} photo={selectedPhoto} marker={selectedRow?.marker || "IT"} code={selectedRow?.appCode || selectedRow?.barcode} onOpenForm={onOpenForm} onStatus={setStatus} />
             </div>
           </aside>
         )}
@@ -924,8 +1502,8 @@ function PurchaseReturnForm({ form: _form }: { form: OperationalFormDefinition }
           ]} />
           {selectedRow && Number(selectedRow.returnQty) > selectedRow.purchasedQty && <ContextWarn>Return exceeds purchased quantity.</ContextWarn>}
           <ContextLinks>
-            <ContextLink icon={<PackageOpen size={15} />} label="Open Product Passport" disabled={!selectedProduct} onClick={() => selectedProduct && window.open(`/products/${selectedProduct.id}?tab=purchase`, "_blank", "noopener,noreferrer")} />
-            <ContextLink icon={<ExternalLink size={15} />} label="Open Supplier Passport" disabled={!supplier} onClick={() => supplier && window.open(`/profiles/${supplier.id}`, "_blank", "noopener,noreferrer")} />
+            <ContextLink icon={<PackageCheck size={15} />} label="Open Item Details" disabled={!selectedItem} onClick={() => selectedItem && window.open(`/master?tab=items&item=${selectedItem.id}`, "_blank", "noopener,noreferrer")} />
+            <ContextLink icon={<ExternalLink size={15} />} label="Open Supplier Details" disabled={!supplier} onClick={() => supplier && window.open(`/profiles/${supplier.id}`, "_blank", "noopener,noreferrer")} />
           </ContextLinks>
         </ContextPanel>}
       >
@@ -984,7 +1562,7 @@ function PurchaseReturnForm({ form: _form }: { form: OperationalFormDefinition }
                 <label className={ERP_LABEL}>Return Reason<input value={state.reason} onChange={(e) => setState({ ...state, reason: e.target.value })} className={ERP_INPUT} /></label>
               </div>
             )}
-            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Attach supporting documents from Product Passport if a debit note reference is required.</p>}
+            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Attach supporting documents from Item Details if a debit note reference is required.</p>}
           </div>
           <div className="grid gap-2 text-sm font-semibold text-muted">
             <div className="flex justify-between gap-3"><span>Total Return Qty</span><span className="font-mono text-ink">{totalReturnQty}</span></div>
@@ -1097,7 +1675,7 @@ function JobIssueForm({ form: _form }: { form: OperationalFormDefinition }) {
       <RecordToolbar voucher="Job Issue · New" saved={jobber?.name || "Select jobber"} onEdit={() => {}} onCopy={() => {}} onPrint={() => {}} printDisabled />
       <ErpLayout
         contextOpen={contextOpen}
-        context={<ContextPanel title={selectedProduct ? "Product Context" : "Jobber Context"} onClose={() => setContextOpen(false)}>
+        context={<ContextPanel title={selectedProduct ? "Item Details" : "Jobber Context"} onClose={() => setContextOpen(false)}>
           {selectedProduct ? (
             <>
               <ContextHead marker={productMarker(selectedProduct.title, 0)} photo={selectedPhoto} title={selectedProduct.title} code={selectedRow?.itemCode} sub={selectedItem?.category} />
@@ -1109,7 +1687,7 @@ function JobIssueForm({ form: _form }: { form: OperationalFormDefinition }) {
                 ["Location", s.locations.find((l) => l.id === selectedProduct.current_location_id)?.name || "—"],
                 ["Stage", selectedProduct.status || "—"],
               ]} />
-              <ContextLinks><ContextLink icon={<PackageOpen size={15} />} label="Open Product Passport" onClick={() => window.open(`/products/${selectedProduct.id}`, "_blank", "noopener,noreferrer")} /></ContextLinks>
+              <ContextLinks><ContextLink icon={<PackageCheck size={15} />} label="Open Item Details" disabled={!selectedItem} onClick={() => selectedItem && window.open(`/master?tab=items&item=${selectedItem.id}`, "_blank", "noopener,noreferrer")} /></ContextLinks>
             </>
           ) : (
             <>
@@ -1120,7 +1698,7 @@ function JobIssueForm({ form: _form }: { form: OperationalFormDefinition }) {
                 ["Contact", jobber?.phone || "—"],
                 ["Location", jobber?.location || "—"],
               ]} />
-              {jobber && <ContextLinks><ContextLink icon={<ExternalLink size={15} />} label="Open Worker Passport" onClick={() => window.open(`/profiles/${jobber.id}`, "_blank", "noopener,noreferrer")} /></ContextLinks>}
+              {jobber && <ContextLinks><ContextLink icon={<ExternalLink size={15} />} label="Open Worker Details" onClick={() => window.open(`/profiles/${jobber.id}`, "_blank", "noopener,noreferrer")} /></ContextLinks>}
             </>
           )}
         </ContextPanel>}
@@ -1189,7 +1767,7 @@ function JobIssueForm({ form: _form }: { form: OperationalFormDefinition }) {
                 <label className={`${ERP_LABEL} sm:col-span-2`}>Remarks / Instructions<input value={state.instructions} onChange={(e) => setState({ ...state, instructions: e.target.value })} className={ERP_INPUT} /></label>
               </div>
             )}
-            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Reference photos attach from the Product Passport for this job.</p>}
+            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Reference photos attach from the Item Details for this job.</p>}
           </div>
           <div className="grid gap-2 text-sm font-semibold text-muted">
             <div className="flex justify-between gap-3"><span>Total Issue Qty</span><span className="font-mono text-ink">{totalQty}</span></div>
@@ -1297,7 +1875,7 @@ function JobReceiveForm({ form: _form }: { form: OperationalFormDefinition }) {
           {balance > 0 && totalReceived > 0 && <ContextWarn>Partial receive: {balance} still with the jobber.</ContextWarn>}
           <ContextLinks>
             <ContextLink icon={<FileText size={15} />} label="Open Job Issue slip" disabled={!selectedSlip} onClick={() => selectedSlip && window.open(`/production/job-issue?slip=${selectedSlip.id}`, "_blank", "noopener,noreferrer")} />
-            <ContextLink icon={<ExternalLink size={15} />} label="Open Worker Passport" disabled={!jobber} onClick={() => jobber && window.open(`/profiles/${jobber.id}`, "_blank", "noopener,noreferrer")} />
+            <ContextLink icon={<ExternalLink size={15} />} label="Open Worker Details" disabled={!jobber} onClick={() => jobber && window.open(`/profiles/${jobber.id}`, "_blank", "noopener,noreferrer")} />
           </ContextLinks>
         </ContextPanel>}
       >
@@ -1358,7 +1936,7 @@ function JobReceiveForm({ form: _form }: { form: OperationalFormDefinition }) {
                 <label className={ERP_LABEL}>Owner Agreed Rate<input type="number" value={state.agreedRate} onChange={(e) => setState({ ...state, agreedRate: e.target.value })} className={ERP_INPUT} /></label>
               </div>
             )}
-            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Returned slip / product photos attach against the Product Passport version.</p>}
+            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Returned slip / product photos attach against the item version.</p>}
           </div>
           <div className="grid gap-2 text-sm font-semibold text-muted">
             <div className="flex justify-between gap-3"><span>Total Received</span><span className="font-mono text-ink">{totalReceived}</span></div>
@@ -1376,7 +1954,7 @@ function JobReceiveForm({ form: _form }: { form: OperationalFormDefinition }) {
   );
 }
 
-type TransferRow = { id: string; productId: string; itemCode: string; quantity: string; unit: string; rate: string };
+type TransferRow = { id: string; productId: string; itemCode: string; quantity: string; unit: string; rate: string; fromLocationId?: string | null };
 
 function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }) {
   const s = useOSStore();
@@ -1393,7 +1971,17 @@ function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }
   const [state, setState] = useState({ transferDate: today, fromLocationId: defaultFrom, toLocationId: defaultTo, reason: "Operational godown transfer", orderNo: "", sender: "", receiver: "" });
   const makeRow = (productId = ""): TransferRow => {
     const product = productId ? s.products.find((p) => p.id === productId) : null;
-    return { id: `gt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, productId, itemCode: product ? getProductDisplayCode(product) || product.id : "", quantity: "1", unit: "pcs", rate: "0" };
+    const item = product?.item_master_id ? s.itemMasters.find((entry) => entry.id === product.item_master_id) : null;
+    const version = product ? s.getCurrentProductVersion(product.id) : null;
+    return {
+      id: `gt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      productId,
+      itemCode: product ? getProductDisplayCode(product) || product.id : "",
+      quantity: "1",
+      unit: item?.default_unit || version?.unit || "pcs",
+      rate: String(item?.last_purchase_rate || item?.default_rate || 0),
+      fromLocationId: product?.current_location_id || null,
+    };
   };
   const [rows, setRows] = useState<TransferRow[]>([makeRow()]);
 
@@ -1413,12 +2001,23 @@ function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }
   const resolveByCode = (code: string) => {
     const v = code.trim().toLowerCase();
     if (!v) return null;
-    return s.products.find((p) => [p.id, p.business_product_code, p.barcode_value, p.barcode, p.palki_sku, getProductDisplayCode(p)].some((x) => String(x || "").toLowerCase() === v)) || null;
+    return s.products.find((p) => {
+      const item = p.item_master_id ? s.itemMasters.find((entry) => entry.id === p.item_master_id) : null;
+      return [p.id, p.business_product_code, p.barcode_value, p.barcode, p.palki_sku, p.supplier_item_code, getProductDisplayCode(p), item?.id, item?.business_item_code, item?.barcode, item?.supplier_item_code]
+        .some((x) => String(x || "").toLowerCase() === v);
+    }) || null;
   };
   const applyBarcode = () => {
+    if (!barcode.trim()) { setStatus("Scan or enter a product code, barcode, or supplier item code."); return; }
     const product = resolveByCode(barcode);
     if (!product) { setStatus("No product match for that code."); return; }
-    if (product.current_location_id) setState((cur) => ({ ...cur, fromLocationId: product.current_location_id || cur.fromLocationId }));
+    const productSource = product.current_location_id || "";
+    const existingSource = rows.find((r) => r.productId)?.fromLocationId || "";
+    if (existingSource && productSource && existingSource !== productSource) {
+      setStatus("Scanned items have different source godowns. Finish the current transfer or start a separate transfer for this item.");
+      return;
+    }
+    if (productSource) setState((cur) => ({ ...cur, fromLocationId: productSource || cur.fromLocationId }));
     setRows((cur) => {
       const blank = cur.findIndex((r) => !r.productId);
       const row = makeRow(product.id);
@@ -1428,6 +2027,7 @@ function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }
     });
     setBarcode("");
     setContextOpen(true);
+    setStatus(`Added ${product.title}. ${productSource ? "Source godown auto-filled." : "Source godown is unknown."}`);
   };
 
   const submit = async () => {
@@ -1440,7 +2040,7 @@ function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }
     try {
       let count = 0;
       for (const r of valid) {
-        await s.submitOperationalForm("godown_transfer", { item_code: r.itemCode || r.productId, from_location_id: state.fromLocationId || null, to_location_id: state.toLocationId, quantity: Number(r.quantity), reason: state.reason });
+        await s.submitOperationalForm("godown_transfer", { item_code: r.itemCode || r.productId, from_location_id: r.fromLocationId || state.fromLocationId || null, to_location_id: state.toLocationId, quantity: Number(r.quantity), reason: state.reason });
         count += 1;
       }
       setStatus(`Godown transfer recorded: ${count} movement(s) from ${fromName} to ${toName}.`);
@@ -1465,7 +2065,7 @@ function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }
             ["Transfer Qty", selectedRow ? `${selectedRow.quantity} ${selectedRow.unit}` : "—"],
           ]} />
           {selectedRow && selectedItem?.current_stock_quantity != null && Number(selectedRow.quantity) > selectedItem.current_stock_quantity && <ContextWarn>Transfer quantity exceeds available stock.</ContextWarn>}
-          <ContextLinks><ContextLink icon={<PackageOpen size={15} />} label="Open Product Passport" disabled={!selectedProduct} onClick={() => selectedProduct && window.open(`/products/${selectedProduct.id}`, "_blank", "noopener,noreferrer")} /></ContextLinks>
+          <ContextLinks><ContextLink icon={<PackageCheck size={15} />} label="Open Item Details" disabled={!selectedItem} onClick={() => selectedItem && window.open(`/master?tab=items&item=${selectedItem.id}`, "_blank", "noopener,noreferrer")} /></ContextLinks>
         </ContextPanel>}
       >
         <StatusLine status={status} />
@@ -1483,9 +2083,10 @@ function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }
           <button type="button" onClick={applyBarcode} className="inline-flex h-[34px] items-center justify-center gap-2 bg-[#17452f] px-3 text-[13px] font-semibold text-white hover:bg-sageDark"><ScanLine size={15} />Scan</button>
         </div>
 
-        <LineTable minWidth={640} head={<>
+        <LineTable minWidth={760} head={<>
           <th className="w-10 px-2.5 py-2 font-semibold">Visual</th>
           <th className="px-2.5 py-2 font-semibold">Product Code</th>
+          <th className="px-2.5 py-2 font-semibold">Item</th>
           <th className="w-24 px-2.5 py-2 text-right font-semibold">Qty</th>
           <th className="w-16 px-2.5 py-2 font-semibold">Unit</th>
           <th className="w-24 px-2.5 py-2 text-right font-semibold">Rate</th>
@@ -1497,7 +2098,8 @@ function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }
             return (
               <tr key={r.id} onClick={() => { setSelectedRowId(r.id); setContextOpen(true); }} className={`border-b border-[#e4d9c8] text-ink ${r.id === selectedRowId ? "bg-[#ece4d6]" : "bg-[#fbf8f1] hover:bg-[#f4ecdd]"}`}>
                 <td className="px-2.5 py-2"><span className="inline-flex h-6 w-6 items-center justify-center bg-sageSoft font-mono text-[11px] font-semibold text-sageDark">{productMarker(product?.title || "", i)}</span></td>
-                <td className="px-2.5 py-2"><select value={r.productId} onChange={(e) => { const p = s.products.find((x) => x.id === e.target.value); updateRow(r.id, { productId: e.target.value, itemCode: p ? getProductDisplayCode(p) || p.id : "" }); }} className={ERP_CELL}><option value="">Select…</option>{s.products.map((p) => <option key={p.id} value={p.id}>{getProductDisplayCode(p) || p.id} · {p.title}</option>)}</select></td>
+                <td className="px-2.5 py-2"><select value={r.productId} onChange={(e) => { const p = s.products.find((x) => x.id === e.target.value); updateRow(r.id, { productId: e.target.value, itemCode: p ? getProductDisplayCode(p) || p.id : "", fromLocationId: p?.current_location_id || null }); }} className={ERP_CELL}><option value="">Select…</option>{s.products.map((p) => <option key={p.id} value={p.id}>{getProductDisplayCode(p) || p.id} · {p.title}</option>)}</select></td>
+                <td className="px-2.5 py-2"><span className="block truncate text-[13px] font-semibold">{product?.title || "—"}</span></td>
                 <td className="px-2.5 py-2"><input type="number" value={r.quantity} onChange={(e) => updateRow(r.id, { quantity: e.target.value })} className={ERP_CELL_NUM} /></td>
                 <td className="px-2.5 py-2"><input value={r.unit} onChange={(e) => updateRow(r.id, { unit: e.target.value })} className={ERP_CELL} /></td>
                 <td className="px-2.5 py-2"><input type="number" value={r.rate} onChange={(e) => updateRow(r.id, { rate: e.target.value })} className={ERP_CELL_NUM} /></td>
@@ -1626,7 +2228,7 @@ function SalesInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) 
       <RecordToolbar voucher="Sales Invoice · New" saved={state.customerName || "Walk-in Customer"} gst="GST" onGstChange={() => {}} onEdit={() => {}} onPrint={() => {}} printDisabled />
       <ErpLayout
         contextOpen={contextOpen}
-        context={<ContextPanel title={selectedProduct ? "Product Context" : "Customer Context"} onClose={() => setContextOpen(false)}>
+        context={<ContextPanel title={selectedProduct ? "Item Details" : "Customer Details"} onClose={() => setContextOpen(false)}>
           {selectedProduct ? (
             <>
               <ContextHead marker={productMarker(selectedProduct.title, 0)} photo={selectedPhoto} title={selectedProduct.title} code={selectedRow?.itemCode} sub={selectedItem?.category} />
@@ -1639,7 +2241,7 @@ function SalesInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) 
                 ["Location", s.locations.find((l) => l.id === selectedProduct.current_location_id)?.name || "—"],
               ]} />
               {selectedProduct.status === "sold" && <ContextWarn>This product is already marked sold.</ContextWarn>}
-              <ContextLinks><ContextLink icon={<PackageOpen size={15} />} label="Open Product Passport" onClick={() => window.open(`/products/${selectedProduct.id}?context=sales`, "_blank", "noopener,noreferrer")} /></ContextLinks>
+              <ContextLinks><ContextLink icon={<PackageCheck size={15} />} label="Open Item Details" disabled={!selectedItem} onClick={() => selectedItem && window.open(`/master?tab=items&item=${selectedItem.id}`, "_blank", "noopener,noreferrer")} /></ContextLinks>
             </>
           ) : (
             <>
@@ -1650,7 +2252,7 @@ function SalesInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) 
                 ["Preferred", (customerPassport?.preferred_categories || []).join(", ") || "—"],
                 ["Budget", customerPassport?.preferred_budget_max ? formatInr(customerPassport.preferred_budget_max) : "—"],
               ]} />
-              {customerPassport && <ContextLinks><ContextLink icon={<ExternalLink size={15} />} label="Open Customer Passport" onClick={() => window.open(`/customers/${customerPassport.id}`, "_blank", "noopener,noreferrer")} /></ContextLinks>}
+              {customerPassport && <ContextLinks><ContextLink icon={<ExternalLink size={15} />} label="Open Customer Details" onClick={() => window.open(`/customers/${customerPassport.id}`, "_blank", "noopener,noreferrer")} /></ContextLinks>}
             </>
           )}
         </ContextPanel>}
@@ -1773,6 +2375,7 @@ function SalesReturnForm({ form: _form }: { form: OperationalFormDefinition }) {
   const customer = selectedSale?.customer_name || "Walk-in Customer";
   const selectedRow = rows.find((r) => r.id === selectedRowId) || null;
   const selectedProduct = selectedRow ? s.products.find((p) => p.id === selectedRow.productId) || null : null;
+  const selectedItem = selectedProduct?.item_master_id ? s.itemMasters.find((i) => i.id === selectedProduct.item_master_id) || null : null;
   const selectedPhoto = selectedProduct ? s.media.find((m) => m.product_id === selectedProduct.id && m.media_type === "image")?.media_url || null : null;
 
   const totalReturnQty = rows.reduce((sum, r) => sum + Number(r.returnQty || 0), 0);
@@ -1824,7 +2427,7 @@ function SalesReturnForm({ form: _form }: { form: OperationalFormDefinition }) {
           ]} />
           {selectedRow && Number(selectedRow.returnQty) > selectedRow.soldQty && <ContextWarn>Return exceeds sold quantity.</ContextWarn>}
           <ContextLinks>
-            <ContextLink icon={<PackageOpen size={15} />} label="Open Product Passport" disabled={!selectedProduct} onClick={() => selectedProduct && window.open(`/products/${selectedProduct.id}?tab=sales`, "_blank", "noopener,noreferrer")} />
+            <ContextLink icon={<PackageCheck size={15} />} label="Open Item Details" disabled={!selectedItem} onClick={() => selectedItem && window.open(`/master?tab=items&item=${selectedItem.id}`, "_blank", "noopener,noreferrer")} />
             <ContextLink icon={<FileText size={15} />} label="Open original invoice" disabled={!selectedSale} onClick={() => selectedSale && window.open(`/print/sale-invoice/${selectedSale.id}`, "_blank", "noopener,noreferrer")} />
           </ContextLinks>
         </ContextPanel>}
@@ -1877,7 +2480,7 @@ function SalesReturnForm({ form: _form }: { form: OperationalFormDefinition }) {
                 <label className={ERP_LABEL}>Refund / Credit Amount<input type="number" value={state.refund} onChange={(e) => setState({ ...state, refund: e.target.value })} placeholder={String(Math.round(netTotal))} className={ERP_INPUT} /></label>
               </div>
             )}
-            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Attach product condition photos to the Product Passport after posting.</p>}
+            {detailTab === "attachment" && <p className="text-sm font-medium text-muted">Attach product condition photos to the Item Details after posting.</p>}
           </div>
           <div className="grid gap-2 text-sm font-semibold text-muted">
             <div className="flex justify-between gap-3"><span>Total Return Qty</span><span className="font-mono text-ink">{totalReturnQty}</span></div>
@@ -1895,10 +2498,10 @@ function SalesReturnForm({ form: _form }: { form: OperationalFormDefinition }) {
   );
 }
 
-function WorkspaceTabContent({ tab }: { tab: WorkspaceTab }) {
+function WorkspaceTabContent({ tab, onOpenForm }: { tab: WorkspaceTab; onOpenForm: OpenWorkerForm }) {
   const form = getWorkerForm(tab.formKey);
   if (!form) return null;
-  if (tab.formKey === "purchase_entry") return <PurchaseInvoiceForm form={form} />;
+  if (tab.formKey === "purchase_entry") return <PurchaseInvoiceForm form={form} onOpenForm={onOpenForm} />;
   if (tab.formKey === "purchase_return") return <PurchaseReturnForm form={form} />;
   if (tab.formKey === "job_issue") return <JobIssueForm form={form} />;
   if (tab.formKey === "job_receive") return <JobReceiveForm form={form} />;
@@ -1916,8 +2519,799 @@ function categoryForFormKey(key: WorkerFormKey): WorkerFormCategory {
   return WORKER_MENUS.find((menu) => menu.keys.includes(key))?.category || "purchase";
 }
 
+type MobileWorkerFlow = "home" | "item_search" | "item_details" | "godown_transfer" | "purchase_entry" | "purchase_return" | "job_issue" | "job_receive" | "sales_invoice" | "sales_return";
+type MobileDockFlow = Exclude<MobileWorkerFlow, "home" | "item_search" | "item_details">;
+type MobileTransferStep = "destination" | "items" | "review" | "done";
+type MobileTransferLine = {
+  id: string;
+  itemId: string;
+  productId: string;
+  title: string;
+  itemCode: string;
+  fromLocationId: string | null;
+  quantity: string;
+  unit: string;
+  rate: string;
+};
+
+function productForItem(store: ReturnType<typeof useOSStore>, item?: ItemMaster | null) {
+  if (!item) return null;
+  return store.products.find((product) => product.item_master_id === item.id) || null;
+}
+
+function itemSearchText(item: ItemMaster, product?: Product | null) {
+  return [
+    item.item_name,
+    item.business_item_code,
+    item.barcode,
+    item.supplier_item_code,
+    item.category,
+    item.item_type,
+    item.fabric,
+    item.colour,
+    item.occasion,
+    product?.id,
+    product?.business_product_code,
+    product?.barcode_value,
+    product?.barcode,
+  ].filter(Boolean).join(" ").toLowerCase();
+}
+
+function itemOperationalCode(item: ItemMaster, product?: Product | null) {
+  return product ? getProductDisplayCode(product) || product.barcode_value || product.barcode || product.id : item.barcode || item.business_item_code || item.supplier_item_code || item.id;
+}
+
+function MobileShell({ title, children, back }: { title: string; children: React.ReactNode; back?: () => void }) {
+  return (
+    <div className="grid gap-3">
+      <header className="mb-3 flex items-center gap-2 border-b border-[#e4d9c8] pb-2">
+        {back && <button type="button" onClick={back} className="h-9 border border-[#d8cdbc] bg-white px-3 text-sm font-semibold text-ink">Back</button>}
+        <h1 className="text-base font-semibold text-ink">{title}</h1>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+const MOBILE_DOCK_ITEMS: Array<{ flow: MobileDockFlow; label: string; Icon: typeof FileText }> = [
+  { flow: "purchase_entry", label: "Purchase", Icon: ReceiptText },
+  { flow: "purchase_return", label: "Return", Icon: RotateCcw },
+  { flow: "job_issue", label: "Issue", Icon: ClipboardList },
+  { flow: "job_receive", label: "Receive", Icon: ClipboardCheck },
+  { flow: "godown_transfer", label: "Transfer", Icon: ArrowLeftRight },
+  { flow: "sales_invoice", label: "Sale", Icon: ShoppingBag },
+  { flow: "sales_return", label: "Sale Return", Icon: RotateCcw },
+];
+
+function isMobileDockFlow(flow: MobileWorkerFlow): flow is MobileDockFlow {
+  return !["home", "item_search", "item_details"].includes(flow);
+}
+
+function MobileField({ label, children }: { label: string; children: React.ReactNode }) {
+  return <label className="grid gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">{label}{children}</label>;
+}
+
+function MobileInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={`h-11 border border-[#d8cdbc] bg-white px-3 text-[15px] font-medium text-ink outline-none focus:border-sage ${props.className || ""}`} />;
+}
+
+function MobileSelect(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return <select {...props} className={`h-11 border border-[#d8cdbc] bg-white px-3 text-[15px] font-medium text-ink outline-none focus:border-sage ${props.className || ""}`} />;
+}
+
+function MobilePrimaryButton(props: React.ButtonHTMLAttributes<HTMLButtonElement> & { children: React.ReactNode }) {
+  return <button {...props} className={`h-11 bg-sage px-4 text-sm font-semibold text-white disabled:opacity-45 ${props.className || ""}`}>{props.children}</button>;
+}
+
+function MobileSecondaryButton(props: React.ButtonHTMLAttributes<HTMLButtonElement> & { children: React.ReactNode }) {
+  return <button {...props} className={`h-11 border border-[#d8cdbc] bg-white px-4 text-sm font-semibold text-ink disabled:opacity-45 ${props.className || ""}`}>{props.children}</button>;
+}
+
+function MobileStepHeader({ steps, active }: { steps: string[]; active: number }) {
+  return (
+    <div className="grid gap-2">
+      <div className="flex items-center gap-1">
+        {steps.map((step, index) => (
+          <Fragment key={step}>
+            <span className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-semibold ${index <= active ? "border-sage bg-sage text-white" : "border-[#d8cdbc] bg-white text-muted"}`}>{index + 1}</span>
+            {index < steps.length - 1 && <span className={`h-px flex-1 ${index < active ? "bg-sage" : "bg-[#d8cdbc]"}`} />}
+          </Fragment>
+        ))}
+      </div>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">{steps[active]}</p>
+    </div>
+  );
+}
+
+function MobileScanInput({
+  code,
+  onCodeChange,
+  onSubmit,
+  placeholder = "Barcode, internal code, supplier code...",
+  buttonLabel = "Find",
+}: {
+  code: string;
+  onCodeChange: (value: string) => void;
+  onSubmit: () => void;
+  placeholder?: string;
+  buttonLabel?: string;
+}) {
+  return (
+    <MobileField label="Scan / enter item code">
+      <div className="flex gap-2">
+        <MobileInput
+          value={code}
+          onChange={(event) => onCodeChange(event.target.value)}
+          onKeyDown={(event) => { if (event.key === "Enter") onSubmit(); }}
+          placeholder={placeholder}
+          className="min-w-0 flex-1"
+        />
+        <MobileSecondaryButton type="button" onClick={onSubmit}><ScanLine size={16} />{buttonLabel}</MobileSecondaryButton>
+      </div>
+    </MobileField>
+  );
+}
+
+function PhoneWorkerChrome({
+  activeFlow,
+  code,
+  onCodeChange,
+  onScan,
+  onOpenFlow,
+  draftFlows,
+  children,
+}: {
+  activeFlow: MobileWorkerFlow;
+  code: string;
+  onCodeChange: (value: string) => void;
+  onScan: () => void;
+  onOpenFlow: (flow: MobileDockFlow) => void;
+  draftFlows: Set<MobileDockFlow>;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-h-[calc(100vh-220px)] flex-col bg-paper">
+      <header className="border-b border-[#e4d9c8] bg-card px-3 py-2">
+        <p className="text-[15px] font-semibold text-ink">Satvaseekr</p>
+        <p className="text-[11px] font-medium text-muted">Worker OS</p>
+      </header>
+      <section className="border-b border-[#e4d9c8] bg-paper px-3 py-3">
+        <MobileScanInput code={code} onCodeChange={onCodeChange} onSubmit={onScan} placeholder="Scan barcode or enter item code..." buttonLabel="Scan" />
+      </section>
+      <main className="min-h-0 flex-1 overflow-y-auto px-3 py-3 pb-24">{children}</main>
+      <nav className="sticky bottom-0 z-20 border-t border-[#e4d9c8] bg-card px-2 py-2">
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {MOBILE_DOCK_ITEMS.map(({ flow, label, Icon }) => {
+            const active = activeFlow === flow;
+            return (
+              <button
+                key={flow}
+                type="button"
+                onClick={() => onOpenFlow(flow)}
+                className={`relative grid min-w-[68px] justify-items-center gap-1 border px-2 py-1.5 text-[10px] font-semibold ${active ? "border-sage bg-sageSoft text-sageDark" : "border-[#d8cdbc] bg-white text-muted"}`}
+              >
+                {draftFlows.has(flow) && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-brass" />}
+                <Icon size={16} />
+                <span className="whitespace-nowrap">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+function MobileItemCard({ item, product, selected, onClick }: { item: ItemMaster; product?: Product | null; selected?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className={`grid w-full grid-cols-[44px_minmax(0,1fr)] gap-3 border p-2.5 text-left ${selected ? "border-sage bg-sageSoft" : "border-[#e4d9c8] bg-white"}`}>
+      <span className="flex h-11 w-11 items-center justify-center bg-[#f0eadd] font-mono text-sm font-semibold text-sageDark">{productMarker(item.item_name, 0)}</span>
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-semibold text-ink">{item.item_name}</span>
+        <span className="block truncate font-mono text-[12px] text-muted">{itemOperationalCode(item, product)}</span>
+        <span className="mt-1 block truncate text-[12px] text-muted">{item.category} · {item.current_stock_quantity ?? 0} {item.default_unit || "pcs"}</span>
+      </span>
+    </button>
+  );
+}
+
+function PhonePreviewFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-[calc(100vh-180px)] bg-[#f0eadd]/50 px-2 py-4">
+      <div className="mx-auto min-h-[calc(100vh-220px)] w-full max-w-[390px] overflow-hidden border border-[#d8cdbc] bg-paper shadow-[0_10px_24px_rgba(33,30,25,0.08)]">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function MobileWorkerWorkspace() {
+  const s = useOSStore();
+  const [flow, setFlow] = useState<MobileWorkerFlow>("home");
+  const [code, setCode] = useState("");
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [status, setStatus] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [qty, setQty] = useState("1");
+  const [rate, setRate] = useState("0");
+  const [supplierId, setSupplierId] = useState(s.parties.find((party) => party.party_type === "supplier")?.id || "");
+  const [customerName, setCustomerName] = useState("Walk-in customer");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [toLocationId, setToLocationId] = useState(s.locations[1]?.id || s.locations[0]?.id || "");
+  const [workerId, setWorkerId] = useState(s.parties.find((party) => ["karigar", "tailor", "dyer", "finisher"].includes(String(party.party_type)))?.id || s.parties[0]?.id || "");
+  const [workType, setWorkType] = useState("karigar_work");
+  const [dueDate, setDueDate] = useState(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+  const [issueSlipId, setIssueSlipId] = useState(s.jobIssueSlips[0]?.id || "");
+  const [newItemName, setNewItemName] = useState("");
+  const [transferStep, setTransferStep] = useState<MobileTransferStep>("destination");
+  const [transferLines, setTransferLines] = useState<MobileTransferLine[]>([]);
+
+  const selectedItem = selectedItemId ? s.itemMasters.find((item) => item.id === selectedItemId) || null : null;
+  const selectedProduct = productForItem(s, selectedItem);
+  const query = code.trim().toLowerCase();
+  const matches = useMemo(() => {
+    if (!query) return [];
+    return s.itemMasters.filter((item) => itemSearchText(item, productForItem(s, item)).includes(query)).slice(0, 12);
+  }, [query, s]);
+
+  const selectItem = (item: ItemMaster) => {
+    setSelectedItemId(item.id);
+    setCode(itemOperationalCode(item, productForItem(s, item)) || item.item_name);
+    setStatus("");
+  };
+
+  const exactItemMatch = (value: string) => {
+    const normalized = value.trim().toLowerCase();
+    if (!normalized) return null;
+    return s.itemMasters.find((item) => {
+      const product = productForItem(s, item);
+      return [
+        item.id,
+        item.item_name,
+        item.business_item_code,
+        item.barcode,
+        item.supplier_item_code,
+        product?.id,
+        product?.business_product_code,
+        product?.barcode_value,
+        product?.barcode,
+        product ? getProductDisplayCode(product) : null,
+      ].some((entry) => String(entry || "").toLowerCase() === normalized);
+    }) || null;
+  };
+
+  const addTransferItem = (item: ItemMaster) => {
+    const product = productForItem(s, item);
+    if (!product) {
+      setStatus("This item has no linked stock record yet. Complete stock setup from Laptop mode before transfer.");
+      return;
+    }
+    const existing = transferLines.find((line) => line.productId === product.id);
+    if (existing) {
+      setTransferLines((current) => current.map((line) => line.id === existing.id ? { ...line, quantity: String(Number(line.quantity || 0) + 1) } : line));
+      setStatus(`Updated quantity for ${item.item_name}.`);
+      return;
+    }
+    setTransferLines((current) => [...current, {
+      id: `mobile-transfer-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      itemId: item.id,
+      productId: product.id,
+      title: item.item_name || product.title,
+      itemCode: itemOperationalCode(item, product),
+      fromLocationId: product.current_location_id || null,
+      quantity: "1",
+      unit: item.default_unit || "pcs",
+      rate: String(item.last_purchase_rate || item.default_rate || 0),
+    }]);
+    setSelectedItemId(item.id);
+    setCode("");
+    setStatus(`Added ${item.item_name}. Source godown was detected from current stock.`);
+  };
+
+  const updateTransferLine = (id: string, patch: Partial<MobileTransferLine>) => {
+    setTransferLines((current) => current.map((line) => line.id === id ? { ...line, ...patch } : line));
+  };
+
+  const removeTransferLine = (id: string) => {
+    setTransferLines((current) => current.filter((line) => line.id !== id));
+  };
+
+  const createItemFromSearch = () => {
+    const name = newItemName.trim() || code.trim();
+    if (!name) {
+      setStatus("Enter an item name or code first.");
+      return;
+    }
+    const created = s.createItemMaster({
+      item_name: name,
+      supplier_id: supplierId || null,
+      supplier_item_code: code.trim() || null,
+      category: "Uncategorised",
+      item_type: "Raw",
+      inventory_class: "raw",
+      default_unit: "pcs",
+      current_stock_quantity: 0,
+    });
+    if (created) {
+      setSelectedItemId(created.id);
+      setStatus("Item record created. Complete stock setup from Laptop mode before posting operational entries.");
+    }
+  };
+
+  const ensureProduct = () => {
+    if (!selectedItem) {
+      setStatus("Scan or select an item first.");
+      return null;
+    }
+    if (!selectedProduct) {
+      setStatus("This item has no linked stock record yet. Complete stock setup from Laptop mode before posting this entry.");
+      return null;
+    }
+    return selectedProduct;
+  };
+
+  const submitTransfer = async () => {
+    if (!toLocationId) {
+      setStatus("Choose a destination godown first.");
+      setTransferStep("destination");
+      return;
+    }
+    const lines = transferLines.length ? transferLines : selectedItem && selectedProduct ? [{
+      id: `mobile-transfer-${selectedItem.id}`,
+      itemId: selectedItem.id,
+      productId: selectedProduct.id,
+      title: selectedItem.item_name,
+      itemCode: itemOperationalCode(selectedItem, selectedProduct),
+      fromLocationId: selectedProduct.current_location_id || null,
+      quantity: qty,
+      unit: selectedItem.default_unit || "pcs",
+      rate: String(selectedItem.last_purchase_rate || selectedItem.default_rate || 0),
+    }] : [];
+    const validLines = lines.filter((line) => line.productId && Number(line.quantity) > 0);
+    if (!validLines.length) {
+      setStatus("Add at least one item before posting the transfer.");
+      setTransferStep("items");
+      return;
+    }
+    setSaving(true);
+    try {
+      for (const line of validLines) {
+        await s.submitOperationalForm("godown_transfer" as OperationalFormKey, {
+          item_code: line.itemCode || line.productId,
+          from_location_id: line.fromLocationId || null,
+          to_location_id: toLocationId,
+          quantity: Number(line.quantity || 1),
+          reason: "Mobile godown transfer",
+        });
+      }
+      setStatus(`Godown transfer posted for ${validLines.length} item${validLines.length === 1 ? "" : "s"}.`);
+      setTransferLines([]);
+      setSelectedItemId(null);
+      setCode("");
+      setTransferStep("done");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not post transfer.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitPurchase = async () => {
+    const product = ensureProduct();
+    if (!product || !supplierId) return;
+    setSaving(true);
+    try {
+      await s.submitOperationalForm("purchase_entry" as OperationalFormKey, {
+        supplier_id: supplierId,
+        invoice_number: `MOB-${Date.now()}`,
+        invoice_date: new Date().toISOString().slice(0, 10),
+        lines: [{
+          raw_description: selectedItem?.item_name || product.title,
+          category: selectedItem?.category || product.category || "Item",
+          product_id: product.id,
+          item_master_id: selectedItem?.id || null,
+          internal_code: itemOperationalCode(selectedItem!, product),
+          supplier_item_code: selectedItem?.supplier_item_code || null,
+          supplier_item_description: selectedItem?.supplier_item_description || selectedItem?.item_name || null,
+          quantity: Number(qty || 1),
+          unit: selectedItem?.default_unit || "pcs",
+          rate: Number(rate || selectedItem?.last_purchase_rate || 0),
+          gst_rate: Number(getItemGstRate(selectedItem) || 0),
+          location_id: product.current_location_id || s.locations[0]?.id || null,
+        }],
+        notes: "Posted from mobile Purchase Entry.",
+      });
+      setStatus("Purchase entry posted.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not post purchase entry.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitJobIssue = async () => {
+    const product = ensureProduct();
+    if (!product || !workerId || !dueDate) return;
+    setSaving(true);
+    try {
+      await s.submitOperationalForm("job_issue" as OperationalFormKey, {
+        party_id: workerId,
+        stage: "karigar_work",
+        work_type: workType,
+        expected_return_date: dueDate,
+        instructions: "Mobile job issue.",
+        lines: [{ item_code: itemOperationalCode(selectedItem!, product), quantity: Number(qty || 1), unit: selectedItem?.default_unit || "pcs", rate: Number(rate || 0) }],
+      });
+      setStatus("Job issue posted.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not post job issue.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitJobReceive = async () => {
+    if (!issueSlipId) {
+      setStatus("Select an issue slip first.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await s.submitOperationalForm("job_receive" as OperationalFormKey, {
+        issue_slip_id: issueSlipId,
+        output_title: selectedItem?.item_name || "Received item",
+        output_category: selectedItem?.category || "Production",
+        received_location_id: s.locations[0]?.id || "",
+        quantity_received: Number(qty || 1),
+        quantity_rejected: 0,
+        karigar_quoted_rate: Number(rate || 0),
+        owner_agreed_rate: Number(rate || 0),
+        quality_status: "received",
+        notes: "Received from mobile Worker OS.",
+      });
+      setStatus("Job receive posted.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not post job receive.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitSale = async () => {
+    const product = ensureProduct();
+    if (!product) return;
+    setSaving(true);
+    try {
+      await s.submitOperationalForm("sales_invoice" as OperationalFormKey, {
+        customer_name: customerName || "Walk-in customer",
+        customer_phone: customerPhone,
+        sale_channel: "retail",
+        lines: [{ product_id: product.id, quantity: Number(qty || 1), rate: Number(rate || selectedItem?.sale_rate || selectedItem?.retail_rate || 0), discount: 0, gst_rate: Number(getItemGstRate(selectedItem) || 0) }],
+        payment_amount: Number(qty || 1) * Number(rate || selectedItem?.sale_rate || selectedItem?.retail_rate || 0),
+        payment_mode: "cash",
+        notes: "Posted from mobile Sales Invoice.",
+      });
+      setStatus("Sales invoice posted.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not post sales invoice.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitPurchaseReturn = async () => {
+    const product = ensureProduct();
+    if (!product) return;
+    const purchaseLine = s.purchaseLines.find((line) => line.product_id === product.id || line.mapped_product_passport_id === product.id);
+    if (!purchaseLine) {
+      setStatus("This item has no linked purchase entry yet. Open Purchase Entry from Laptop mode before posting a purchase return.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await s.submitOperationalForm("purchase_return" as OperationalFormKey, {
+        purchase_id: purchaseLine.purchase_entry_id,
+        purchase_entry_id: purchaseLine.purchase_entry_id,
+        item_code: itemOperationalCode(selectedItem!, product),
+        quantity: Number(qty || 1),
+        reason: "Mobile purchase return",
+      });
+      setStatus("Purchase return posted.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not post purchase return.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitSalesReturn = async () => {
+    const product = ensureProduct();
+    if (!product) return;
+    const saleLine = s.saleLines.find((line) => line.product_id === product.id);
+    if (!saleLine) {
+      setStatus("This item has no linked sale yet. Open Sales Invoice before posting a sales return.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await s.submitOperationalForm("sales_return" as OperationalFormKey, {
+        sale_id: saleLine.sale_entry_id,
+        product_id: product.id,
+        reason: "Mobile sales return",
+        condition: "returned",
+        refund_amount: Number(rate || saleLine.selling_price || 0) * Number(qty || 1),
+      });
+      setStatus("Sales return posted.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not post sales return.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const runPhoneScan = () => {
+    const exact = exactItemMatch(code);
+    if (flow === "godown_transfer" && exact) {
+      addTransferItem(exact);
+      return;
+    }
+    if (exact) {
+      selectItem(exact);
+      setFlow("item_details");
+      return;
+    }
+    setFlow("item_search");
+    setStatus(code.trim() ? "Select a matching item below." : "Scan a barcode or enter an item code.");
+  };
+
+  const openPhoneFlow = (target: MobileDockFlow) => {
+    setFlow(target);
+    setStatus("");
+    if (target === "godown_transfer" && transferStep === "done") setTransferStep("destination");
+  };
+
+  const draftFlows = new Set<MobileDockFlow>();
+  if (transferLines.length) draftFlows.add("godown_transfer");
+  if (selectedItemId && isMobileDockFlow(flow) && flow !== "godown_transfer") draftFlows.add(flow);
+
+  const phoneChrome = (children: React.ReactNode) => (
+    <PhoneWorkerChrome
+      activeFlow={flow}
+      code={code}
+      onCodeChange={setCode}
+      onScan={runPhoneScan}
+      onOpenFlow={openPhoneFlow}
+      draftFlows={draftFlows}
+    >
+      {children}
+    </PhoneWorkerChrome>
+  );
+
+  if (flow === "home") {
+    return phoneChrome(
+      <div className="grid gap-3">
+        {status && <p className="border border-[#e4d9c8] bg-white px-3 py-2 text-sm font-semibold text-sageDark">{status}</p>}
+        <div className="border border-dashed border-[#d8cdbc] bg-card p-4 text-center">
+          <p className="text-sm font-semibold text-ink">Scan an item or open a form.</p>
+          <p className="mt-1 text-xs font-medium text-muted">Use the bottom form dock for Purchase, Production, Transfer, and Sales work.</p>
+        </div>
+        {selectedItem && (
+          <MobileItemCard item={selectedItem} product={selectedProduct} selected onClick={() => setFlow("item_details")} />
+        )}
+      </div>,
+    );
+  }
+
+  if (flow === "item_search" || flow === "item_details") {
+    return phoneChrome(
+      <MobileShell title={flow === "item_details" ? "Scan Result" : "Scan Matches"}>
+        {status && <p className="border border-[#e4d9c8] bg-white px-3 py-2 text-sm font-semibold text-sageDark">{status}</p>}
+        {query && matches.length > 0 && (
+          <div className="grid gap-1.5">
+            {matches.map((item) => <MobileItemCard key={item.id} item={item} product={productForItem(s, item)} selected={selectedItemId === item.id} onClick={() => { selectItem(item); setFlow("item_details"); }} />)}
+          </div>
+        )}
+        {query && !matches.length && (
+          <div className="grid gap-2 border border-[#e4d9c8] bg-white p-3">
+            <p className="text-sm font-semibold text-ink">No matching item found.</p>
+            <MobileInput value={newItemName} onChange={(event) => setNewItemName(event.target.value)} placeholder="Create item name..." />
+            <div className="grid grid-cols-2 gap-2">
+              <MobileSecondaryButton type="button" onClick={createItemFromSearch}>Create Item</MobileSecondaryButton>
+              <MobileSecondaryButton type="button" onClick={() => setStatus("Skipped for draft. Link or create an item before posting.")}>Skip for Draft</MobileSecondaryButton>
+            </div>
+          </div>
+        )}
+        {selectedItem && (
+          <div className="mt-3 grid gap-2 border border-[#e4d9c8] bg-white p-3">
+            <p className="text-base font-semibold text-ink">{selectedItem.item_name}</p>
+            <p className="font-mono text-xs text-muted">{itemOperationalCode(selectedItem, selectedProduct)}</p>
+            <div className="grid grid-cols-2 gap-2 text-sm text-muted">
+              <span>{selectedItem.category}</span>
+              <span>{selectedItem.current_stock_quantity ?? 0} {selectedItem.default_unit || "pcs"}</span>
+              <span>{selectedItem.colour || "Colour not set"}</span>
+              <span>{selectedItem.fabric || "Material not set"}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <MobileSecondaryButton type="button" onClick={() => window.open(`/print/barcode/${selectedProduct?.id || selectedItem.id}`, "_blank", "noopener,noreferrer")}>Print label</MobileSecondaryButton>
+              <MobileSecondaryButton type="button" onClick={() => setFlow("godown_transfer")}>Transfer</MobileSecondaryButton>
+              <MobileSecondaryButton type="button" onClick={() => setFlow("job_issue")}>Job issue</MobileSecondaryButton>
+              <MobileSecondaryButton type="button" onClick={() => setFlow("job_receive")}>Receive</MobileSecondaryButton>
+              <MobileSecondaryButton type="button" onClick={() => setFlow("sales_invoice")}>Sale</MobileSecondaryButton>
+            </div>
+          </div>
+        )}
+      </MobileShell>
+    );
+  }
+
+  const commonForm = (
+    <>
+      {selectedItem ? (
+        <MobileItemCard item={selectedItem} product={selectedProduct} selected onClick={() => setFlow("item_details")} />
+      ) : (
+        <p className="border border-dashed border-[#d8cdbc] bg-white p-3 text-sm font-medium text-muted">Scan an item above to prefill this form.</p>
+      )}
+      {status && <p className="border border-[#e4d9c8] bg-white px-3 py-2 text-sm font-semibold text-sageDark">{status}</p>}
+      <MobileField label="Quantity"><MobileInput type="number" value={qty} onChange={(event) => setQty(event.target.value)} /></MobileField>
+    </>
+  );
+
+  if (flow === "godown_transfer") {
+    const destination = s.locations.find((location) => location.id === toLocationId)?.name || "Destination";
+    return phoneChrome(
+      <MobileShell title="Godown Transfer">
+        <div className="grid gap-3 pb-16">
+          <MobileStepHeader steps={["Destination", "Scan items", "Review"]} active={transferStep === "destination" ? 0 : transferStep === "items" ? 1 : 2} />
+          {status && <p className="border border-[#e4d9c8] bg-white px-3 py-2 text-sm font-semibold text-sageDark">{status}</p>}
+
+          {transferStep === "destination" && (
+            <div className="grid gap-3">
+              <MobileField label="Destination godown"><MobileSelect value={toLocationId} onChange={(event) => setToLocationId(event.target.value)}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</MobileSelect></MobileField>
+              <p className="text-sm font-medium text-muted">Source godown is detected per scanned item from current stock.</p>
+            </div>
+          )}
+
+          {transferStep === "items" && (
+            <div className="grid gap-3">
+              <p className="border border-dashed border-[#d8cdbc] bg-white p-3 text-sm font-medium text-muted">Scan items from the top scanner to append them to this transfer.</p>
+              <div className="grid gap-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Transfer list</p>
+                {transferLines.length ? transferLines.map((line) => {
+                  const sourceName = s.locations.find((location) => location.id === line.fromLocationId)?.name || "Source unknown";
+                  return (
+                    <div key={line.id} className="grid gap-2 border border-[#e4d9c8] bg-white p-3">
+                      <div>
+                        <p className="text-sm font-semibold text-ink">{line.title}</p>
+                        <p className="font-mono text-xs text-muted">{line.itemCode}</p>
+                        <p className="mt-1 text-xs font-medium text-muted">{sourceName} → {destination}</p>
+                      </div>
+                      <div className="grid grid-cols-[minmax(0,1fr)_72px_auto] items-end gap-2">
+                        <MobileField label="Qty"><MobileInput type="number" value={line.quantity} onChange={(event) => updateTransferLine(line.id, { quantity: event.target.value })} /></MobileField>
+                        <p className="pb-3 text-sm font-semibold text-muted">{line.unit}</p>
+                        <MobileSecondaryButton type="button" onClick={() => removeTransferLine(line.id)}>Remove</MobileSecondaryButton>
+                      </div>
+                    </div>
+                  );
+                }) : <p className="border border-dashed border-[#d8cdbc] bg-white p-3 text-sm font-medium text-muted">Scan or select items to build the transfer.</p>}
+              </div>
+            </div>
+          )}
+
+          {(transferStep === "review" || transferStep === "done") && (
+            <div className="grid gap-2">
+              {transferLines.length ? transferLines.map((line) => {
+                const sourceName = s.locations.find((location) => location.id === line.fromLocationId)?.name || "Source unknown";
+                return (
+                  <div key={line.id} className="border border-[#e4d9c8] bg-white p-3">
+                    <p className="text-sm font-semibold text-ink">{line.title}</p>
+                    <p className="font-mono text-xs text-muted">{line.itemCode}</p>
+                    <p className="mt-1 text-sm font-medium text-muted">{sourceName} → {destination}</p>
+                    <p className="mt-1 text-sm font-semibold text-sageDark">{line.quantity} {line.unit}</p>
+                  </div>
+                );
+              }) : <p className="border border-[#e4d9c8] bg-white p-3 text-sm font-semibold text-sageDark">Transfer posted. Scan another item when ready.</p>}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-2 border-t border-[#e4d9c8] bg-paper pt-3">
+            {transferStep === "destination" ? (
+              <MobileSecondaryButton type="button" onClick={() => setFlow("item_search")}>Scan Item</MobileSecondaryButton>
+            ) : (
+              <MobileSecondaryButton type="button" onClick={() => setTransferStep(transferStep === "items" ? "destination" : "items")}>{transferStep === "done" ? "Scan Another" : "Back"}</MobileSecondaryButton>
+            )}
+            {transferStep === "destination" && <MobilePrimaryButton type="button" onClick={() => setTransferStep("items")} disabled={!toLocationId}>Next</MobilePrimaryButton>}
+            {transferStep === "items" && <MobilePrimaryButton type="button" onClick={() => transferLines.length ? setTransferStep("review") : setStatus("Add at least one item before review.")}>Review</MobilePrimaryButton>}
+            {transferStep === "review" && <MobilePrimaryButton type="button" disabled={saving} onClick={submitTransfer}>{saving ? "Posting..." : "Submit"}</MobilePrimaryButton>}
+            {transferStep === "done" && <MobilePrimaryButton type="button" onClick={() => { setStatus(""); setTransferStep("items"); }}>New Transfer</MobilePrimaryButton>}
+          </div>
+        </div>
+      </MobileShell>
+    );
+  }
+
+  if (flow === "purchase_entry") {
+    return phoneChrome(
+      <MobileShell title="Purchase Entry">
+        <div className="grid gap-3">
+          <MobileField label="Supplier"><MobileSelect value={supplierId} onChange={(event) => setSupplierId(event.target.value)}>{s.parties.filter((party) => party.party_type === "supplier").map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}</MobileSelect></MobileField>
+          {commonForm}
+          <MobileField label="Rate"><MobileInput type="number" value={rate} onChange={(event) => setRate(event.target.value)} /></MobileField>
+          <p className="text-xs font-medium text-muted">Attach invoice remains inside the desktop Purchase Entry form. Mobile posts only linked item lines.</p>
+          <MobilePrimaryButton type="button" disabled={saving} onClick={submitPurchase}>{saving ? "Posting..." : "Post Purchase Entry"}</MobilePrimaryButton>
+        </div>
+      </MobileShell>
+    );
+  }
+
+  if (flow === "purchase_return") {
+    const purchaseLine = selectedProduct ? s.purchaseLines.find((line) => line.product_id === selectedProduct.id || line.mapped_product_passport_id === selectedProduct.id) : null;
+    return phoneChrome(
+      <MobileShell title="Purchase Return">
+        <div className="grid gap-3">
+          {commonForm}
+          <p className="text-xs font-medium text-muted">{purchaseLine ? `Linked purchase: ${purchaseLine.purchase_entry_id}` : "Scan an item with purchase history to post a return."}</p>
+          <MobilePrimaryButton type="button" disabled={saving || !purchaseLine} onClick={submitPurchaseReturn}>{saving ? "Posting..." : "Post Purchase Return"}</MobilePrimaryButton>
+        </div>
+      </MobileShell>
+    );
+  }
+
+  if (flow === "job_issue") {
+    return phoneChrome(
+      <MobileShell title="Job Issue">
+        <div className="grid gap-3">
+          {commonForm}
+          <MobileField label="Worker"><MobileSelect value={workerId} onChange={(event) => setWorkerId(event.target.value)}>{s.parties.map((party) => <option key={party.id} value={party.id}>{party.name}</option>)}</MobileSelect></MobileField>
+          <MobileField label="Work type"><MobileSelect value={workType} onChange={(event) => setWorkType(event.target.value)}><option value="karigar_work">Karigar Work</option><option value="stitching">Stitching</option><option value="dyeing">Dyeing</option><option value="finishing">Finishing</option><option value="correction">Correction</option></MobileSelect></MobileField>
+          <MobileField label="Expected return"><MobileInput type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} /></MobileField>
+          <MobilePrimaryButton type="button" disabled={saving} onClick={submitJobIssue}>{saving ? "Posting..." : "Create Job Issue"}</MobilePrimaryButton>
+        </div>
+      </MobileShell>
+    );
+  }
+
+  if (flow === "job_receive") {
+    return phoneChrome(
+      <MobileShell title="Job Receive">
+        <div className="grid gap-3">
+          <MobileField label="Issue slip"><MobileSelect value={issueSlipId} onChange={(event) => setIssueSlipId(event.target.value)}>{s.jobIssueSlips.map((slip) => <option key={slip.id} value={slip.id}>{slip.slip_number}</option>)}</MobileSelect></MobileField>
+          {commonForm}
+          <MobileField label="Quoted / agreed rate"><MobileInput type="number" value={rate} onChange={(event) => setRate(event.target.value)} /></MobileField>
+          <MobilePrimaryButton type="button" disabled={saving} onClick={submitJobReceive}>{saving ? "Posting..." : "Confirm Receipt"}</MobilePrimaryButton>
+        </div>
+      </MobileShell>
+    );
+  }
+
+  if (flow === "sales_return") {
+    const saleLine = selectedProduct ? s.saleLines.find((line) => line.product_id === selectedProduct.id) : null;
+    return phoneChrome(
+      <MobileShell title="Sales Return">
+        <div className="grid gap-3">
+          {commonForm}
+          <p className="text-xs font-medium text-muted">{saleLine ? `Linked sale: ${saleLine.sale_entry_id}` : "Scan a sold item to post a sales return."}</p>
+          <MobilePrimaryButton type="button" disabled={saving || !saleLine} onClick={submitSalesReturn}>{saving ? "Posting..." : "Post Sales Return"}</MobilePrimaryButton>
+        </div>
+      </MobileShell>
+    );
+  }
+
+  return phoneChrome(
+    <MobileShell title="Sales Invoice">
+      <div className="grid gap-3">
+        <MobileField label="Customer name"><MobileInput value={customerName} onChange={(event) => setCustomerName(event.target.value)} /></MobileField>
+        <MobileField label="Customer phone"><MobileInput value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} /></MobileField>
+        {commonForm}
+        <MobileField label="Sale rate"><MobileInput type="number" value={rate} onChange={(event) => setRate(event.target.value)} /></MobileField>
+        <MobilePrimaryButton type="button" disabled={saving} onClick={submitSale}>{saving ? "Posting..." : "Post Sales Invoice"}</MobilePrimaryButton>
+      </div>
+    </MobileShell>
+  );
+}
+
 export function MyWorkWorkspace() {
   const store = useOSStore();
+  const { mode } = useWorkerFormMode();
   const [activeMenu, setActiveMenu] = useState<WorkerFormCategory>("purchase");
   const [hoverMenu, setHoverMenu] = useState<WorkerFormCategory | null>(null);
   const [openTabs, setOpenTabs] = useState<WorkspaceTab[]>(defaultWorkspaceTabs());
@@ -1988,6 +3382,8 @@ export function MyWorkWorkspace() {
     });
   };
 
+  if (mode === "phone") return <PhonePreviewFrame><MobileWorkerWorkspace /></PhonePreviewFrame>;
+
   return (
     <div className="grid gap-2">
       <div className="relative border-b border-[#e4d9c8]" onMouseLeave={() => setHoverMenu(null)}>
@@ -2049,7 +3445,7 @@ export function MyWorkWorkspace() {
         <div className="p-2">
           {openTabs.length ? openTabs.map((tab) => (
             <div key={tab.id} className={tab.id === activeTabId ? "block" : "hidden"}>
-              <WorkspaceTabContent tab={tab} />
+              <WorkspaceTabContent tab={tab} onOpenForm={openForm} />
             </div>
           )) : (
             <div className="border border-dashed border-[#e4d9c8] bg-[#fbf8f1] p-6 text-center">

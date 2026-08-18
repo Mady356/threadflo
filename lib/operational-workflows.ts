@@ -42,7 +42,7 @@ export const OPERATIONAL_WORKFLOW_REGISTRY: Record<WorkerOperationalFormKey, Ope
     resultingStateChanges: [
       { target: "item_master", description: "Reusable item identity is created or linked without creating one master per piece." },
       { target: "inventory", description: "Purchased quantities are inwarded by item/product/location." },
-      { target: "product_passport", description: "Product Passports are created only at the traceable piece/batch/finished level." },
+      { target: "product_passport", description: "Traceable item history is created only at the piece, batch, or finished-product level." },
       { target: "reports", description: "Purchase entry, register, tax and stock inward reports are registered." },
       { target: "analytics", description: "Owner purchase, inventory and product analytics use the saved canonical records." },
     ],
@@ -104,7 +104,7 @@ export const OPERATIONAL_WORKFLOW_REGISTRY: Record<WorkerOperationalFormKey, Ope
     eventTypes: ["godown_transfer_created", "generated_reports_created"],
     resultingStateChanges: [
       { target: "inventory", description: "Source and destination movement is recorded without silently overwriting location." },
-      { target: "product_passport", description: "Current Product Passport location updates from the movement." },
+      { target: "product_passport", description: "Current item location updates from the movement." },
       { target: "reports", description: "Transfer note and quantity transfer report are registered." },
     ],
     nextActionRules: [{ when: "product is ready for sale", targetFormKey: "sales_invoice", label: "Sales Invoice", reason: "Product can be sold after location is correct." }],
@@ -120,7 +120,7 @@ export const OPERATIONAL_WORKFLOW_REGISTRY: Record<WorkerOperationalFormKey, Ope
       { target: "sales", description: "Sales invoice and line items are saved." },
       { target: "inventory", description: "Sold quantities are removed from available stock." },
       { target: "product_passport", description: "Sale is recorded in the product lifecycle." },
-      { target: "customer", description: "Customer Passport purchase history is updated when customer exists." },
+      { target: "customer", description: "Customer purchase history is updated when customer exists." },
       { target: "reports", description: "Sales invoice, register and stock-out reports are registered." },
     ],
     nextActionRules: [{ when: "customer returns product", targetFormKey: "sales_return", label: "Sales Return", reason: "Original sale can be reversed through a sales return." }],

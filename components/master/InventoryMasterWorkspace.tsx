@@ -1162,9 +1162,9 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
                   <SheetField label="Total"><input type="number" value={line.total} onChange={(event) => setLine(line.id, { total: event.target.value })} className={sheetInputClass} /></SheetField>
                   <SheetField label="Map line" className="md:col-span-2">
                     <select value={line.mode} onChange={(event) => setLine(line.id, { mode: event.target.value as InvoiceLineMode })} className={sheetSelectClass}>
-                      {selectedProductIds.length > 0 && <option value="link_selected">Link selected passports</option>}
-                      <option value="link_existing">Link existing passport</option>
-                      <option value="create_new">Create new Product Passport</option>
+                      {selectedProductIds.length > 0 && <option value="link_selected">Link selected items</option>}
+                      <option value="link_existing">Link existing item</option>
+                      <option value="create_new">Create new item record</option>
                       <option value="needs_review">Needs review</option>
                       <option value="ignored">Ignore</option>
                     </select>
@@ -1184,14 +1184,14 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
                 {line.mode === "link_existing" && (
                   <div className="mt-3">
                     <select value={line.existingProductId} onChange={(event) => setLine(line.id, { existingProductId: event.target.value })} className={sheetSelectClass}>
-                      <option value="">Choose Product Passport</option>
+                      <option value="">Choose item</option>
                       {s.products.map((product) => <option key={product.id} value={product.id}>{product.title} · {getProductLabelCodes(product).productCode}</option>)}
                     </select>
                   </div>
                 )}
                 {line.mode === "create_new" && (
                   <div className="mt-3 grid gap-3 md:grid-cols-4">
-                    <SheetField label="Passport name"><input value={line.newName} onChange={(event) => setLine(line.id, { newName: event.target.value })} className={sheetInputClass} /></SheetField>
+                    <SheetField label="Item name"><input value={line.newName} onChange={(event) => setLine(line.id, { newName: event.target.value })} className={sheetInputClass} /></SheetField>
                     <SheetField label="Type"><select value={line.itemType} onChange={(event) => setLine(line.id, { itemType: event.target.value as ItemTypeValue })} className={sheetSelectClass}>{itemTypeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></SheetField>
                     <SheetField label="Category"><input value={line.category} onChange={(event) => setLine(line.id, { category: event.target.value })} className={sheetInputClass} /></SheetField>
                     <SheetField label="Location"><select value={line.locationId} onChange={(event) => setLine(line.id, { locationId: event.target.value })} className={sheetSelectClass}>{s.locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</select></SheetField>
