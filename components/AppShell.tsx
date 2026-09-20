@@ -132,7 +132,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <RoleRouteGuard pathname={pathname}>
             <PhaseRouteGuard pathname={pathname}>{children}</PhaseRouteGuard>
           </RoleRouteGuard>
-          <div className="fixed bottom-20 left-3 z-[60] md:bottom-4">
+          <div className="fixed bottom-24 left-3 z-[60] md:bottom-6">
             <WorkerFormModeSwitch />
           </div>
           <PWAClient />
