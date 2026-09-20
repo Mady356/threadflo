@@ -1,0 +1,1600 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowLeftRight,
+  ClipboardCheck,
+  ClipboardList,
+  Clock3,
+  ReceiptText,
+  RotateCcw,
+  ScanLine,
+  ShoppingBag,
+  UserRound,
+} from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { findItemByCode, resolveItem, searchItems, type MobileResolvedItem } from "@/lib/mobile/resolve-item";
+import { createMobileScanner } from "@/lib/mobile/scanner";
+import { useOSStore } from "@/lib/os-store";
+import { getItemGstRate } from "@/lib/worker-item-details";
+import {
+  MobileAmountSummary,
+  MobileBottomSheet,
+  MobileEntityPicker,
+  MobileField,
+  MobileFormHeader,
+  MobileFormSection,
+  MobileFormShell,
+  MobileInput,
+  MobileItemCard,
+  MobileLineItemCard,
+  MobilePrimaryButton,
+  MobileQtyStepper,
+  MobileReviewScreen,
+  MobileScanInput,
+  MobileSecondaryButton,
+  MobileStatusBanner,
+  MobileStatusSelector,
+  MobileStickyFooter,
+  MobileSuccessScreen,
+} from "@/components/mobile/mobile-ui";
+
+export type MobileDockForm =
+  | "purchase_entry"
+  | "purchase_return"
+  | "job_issue"
+  | "job_receive"
+  | "godown_transfer"
+  | "sales_invoice"
+  | "sales_return";
+
+type MobileScreen = "home" | "scan" | "recent" | MobileDockForm;
+
+type TransferLine = {
+  id: string;
+  resolved: MobileResolvedItem;
+  quantity: number;
+};
+
+type SaleLine = {
+  id: string;
+  resolved: MobileResolvedItem;
+  quantity: number;
+  rate: number;
+};
+
+type PurchaseLine = {
+  id: string;
+  resolved: MobileResolvedItem | null;
+  rawName: string;
+  supplierCode: string;
+  quantity: number;
+  rate: number;
+  unit: string;
+  linked: boolean;
+};
+
+type RecentEntry = {
+  id: string;
+  kind: MobileDockForm | "scan";
+  title: string;
+  subtitle: string;
+  status: "draft" | "submitted" | "failed";
+  at: number;
+};
+
+const DOCK: Array<{ form: MobileDockForm; label: string; Icon: typeof ScanLine }> = [
+  { form: "purchase_entry", label: "Purchase", Icon: ReceiptText },
+  { form: "purchase_return", label: "P.Return", Icon: RotateCcw },
+  { form: "job_issue", label: "Issue", Icon: ClipboardList },
+  { form: "job_receive", label: "Receive", Icon: ClipboardCheck },
+  { form: "godown_transfer", label: "Transfer", Icon: ArrowLeftRight },
+  { form: "sales_invoice", label: "Sale", Icon: ShoppingBag },
+  { form: "sales_return", label: "S.Return", Icon: RotateCcw },
+];
+
+const RECENT_KEY = "satvaseekr-mobile-recent";
+const WORKER_TYPES = new Set(["karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop"]);
+
+function formatMoney(n: number) {
+  return `₹${Math.round(n).toLocaleString("en-IN")}`;
+}
+
+function locationName(locations: Array<{ id: string; name: string }>, id: string | null | undefined) {
+  if (!id) return "Unknown location";
+  return locations.find((l) => l.id === id)?.name || "Unknown location";
+}
+
+function readRecent(): RecentEntry[] {
+  try {
+    const raw = window.localStorage.getItem(RECENT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as RecentEntry[];
+    return Array.isArray(parsed) ? parsed.slice(0, 40) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeRecent(entries: RecentEntry[]) {
+  try {
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(entries.slice(0, 40)));
+  } catch {
+    // ignore
+  }
+}
+
+function relativeTime(at: number) {
+  const mins = Math.max(0, Math.round((Date.now() - at) / 60000));
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.round(hours / 24)}d ago`;
+}
+
+export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
+  const store = useOSStore();
+  const auth = useAuth();
+  const scanner = useMemo(() => createMobileScanner(), []);
+
+  const [screen, setScreen] = useState<MobileScreen>("home");
+  const [scanCode, setScanCode] = useState("");
+  const [scanResult, setScanResult] = useState<MobileResolvedItem | null>(null);
+  const [scanMatches, setScanMatches] = useState<MobileResolvedItem[]>([]);
+  const [status, setStatus] = useState<{ tone: "info" | "error" | "success"; text: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [recent, setRecent] = useState<RecentEntry[]>([]);
+  const [showMoreDock, setShowMoreDock] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  // Transfer state (batch context retained)
+  const [transferDestId, setTransferDestId] = useState(store.locations[1]?.id || store.locations[0]?.id || "");
+  const [transferLines, setTransferLines] = useState<TransferLine[]>([]);
+  const [transferStep, setTransferStep] = useState<"setup" | "scan" | "review" | "done">("setup");
+  const [transferScan, setTransferScan] = useState("");
+  const [pendingTransferQty, setPendingTransferQty] = useState(1);
+  const [pendingTransferItem, setPendingTransferItem] = useState<MobileResolvedItem | null>(null);
+
+  // Job issue (retain worker)
+  const [issueWorkerId, setIssueWorkerId] = useState(
+    store.parties.find((p) => WORKER_TYPES.has(String(p.party_type)))?.id || "",
+  );
+  const [issueWorkType, setIssueWorkType] = useState("embroidery");
+  const [issueDue, setIssueDue] = useState(new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10));
+  const [issueItem, setIssueItem] = useState<MobileResolvedItem | null>(null);
+  const [issueQty, setIssueQty] = useState(1);
+  const [issueRate, setIssueRate] = useState(0);
+  const [issueScan, setIssueScan] = useState("");
+  const [issueDone, setIssueDone] = useState<{ title: string; detail: string } | null>(null);
+
+  // Job receive
+  const [receiveScan, setReceiveScan] = useState("");
+  const [receiveSlipId, setReceiveSlipId] = useState("");
+  const [receiveQty, setReceiveQty] = useState(1);
+  const [receiveResult, setReceiveResult] = useState("accepted");
+  const [receiveDone, setReceiveDone] = useState<{ title: string; detail: string; rework?: boolean } | null>(null);
+
+  // Sale POS
+  const [saleCustomerName, setSaleCustomerName] = useState("Walk-in");
+  const [saleCustomerPhone, setSaleCustomerPhone] = useState("");
+  const [saleLines, setSaleLines] = useState<SaleLine[]>([]);
+  const [saleScan, setSaleScan] = useState("");
+  const [salePayment, setSalePayment] = useState("cash");
+  const [saleStep, setSaleStep] = useState<"cart" | "review" | "done">("cart");
+  const [saleDiscount, setSaleDiscount] = useState(0);
+  const [quickCustomerOpen, setQuickCustomerOpen] = useState(false);
+
+  // Purchase
+  const [purchaseSupplierId, setPurchaseSupplierId] = useState(
+    store.parties.find((p) => p.party_type === "supplier")?.id || "",
+  );
+  const [purchaseInvoiceNo, setPurchaseInvoiceNo] = useState("");
+  const [purchaseLines, setPurchaseLines] = useState<PurchaseLine[]>([]);
+  const [purchaseScan, setPurchaseScan] = useState("");
+  const [purchaseStep, setPurchaseStep] = useState<"supplier" | "items" | "review" | "done">("supplier");
+  const [createItemOpen, setCreateItemOpen] = useState(false);
+  const [newItemName, setNewItemName] = useState("");
+  const [quickSupplierOpen, setQuickSupplierOpen] = useState(false);
+  const [newSupplierName, setNewSupplierName] = useState("");
+
+  // Returns
+  const [returnScan, setReturnScan] = useState("");
+  const [returnItem, setReturnItem] = useState<MobileResolvedItem | null>(null);
+  const [returnQty, setReturnQty] = useState(1);
+  const [returnReason, setReturnReason] = useState("Defective");
+  const [returnCondition, setReturnCondition] = useState("saleable");
+  const [returnDone, setReturnDone] = useState<string | null>(null);
+
+  const submitLock = useRef(false);
+
+  useEffect(() => {
+    setRecent(readRecent());
+  }, []);
+
+  const pushRecent = useCallback((entry: Omit<RecentEntry, "id" | "at">) => {
+    const next: RecentEntry = { ...entry, id: `r-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, at: Date.now() };
+    setRecent((current) => {
+      const merged = [next, ...current].slice(0, 40);
+      writeRecent(merged);
+      return merged;
+    });
+  }, []);
+
+  const draftForms = useMemo(() => {
+    const drafts = new Set<MobileDockForm>();
+    if (transferLines.length || transferStep === "scan" || transferStep === "review") drafts.add("godown_transfer");
+    if (issueItem) drafts.add("job_issue");
+    if (saleLines.length) drafts.add("sales_invoice");
+    if (purchaseLines.length) drafts.add("purchase_entry");
+    if (returnItem && screen === "purchase_return") drafts.add("purchase_return");
+    if (returnItem && screen === "sales_return") drafts.add("sales_return");
+    return drafts;
+  }, [transferLines.length, transferStep, issueItem, saleLines.length, purchaseLines.length, returnItem, screen]);
+
+  const openForm = (form: MobileDockForm) => {
+    if (draftForms.has(screen as MobileDockForm) && screen !== form && screen !== "home" && screen !== "scan" && screen !== "recent") {
+      // Preserve drafts silently — switching keeps in-memory state.
+    }
+    setStatus(null);
+    setScreen(form);
+    if (form === "godown_transfer" && transferStep === "done") setTransferStep("setup");
+    if (form === "sales_invoice" && saleStep === "done") setSaleStep("cart");
+    if (form === "purchase_entry" && purchaseStep === "done") setPurchaseStep("supplier");
+    if (form === "job_issue") setIssueDone(null);
+    if (form === "job_receive") setReceiveDone(null);
+    if (form === "purchase_return" || form === "sales_return") setReturnDone(null);
+  };
+
+  const resolveFromCode = (code: string) => {
+    const scan = scanner.handleScannedCode(code);
+    if (!scan) return null;
+    return findItemByCode(store.itemMasters, store.products, scan.code);
+  };
+
+  const runTopScan = () => {
+    const exact = resolveFromCode(scanCode);
+    if (exact) {
+      setScanResult(exact);
+      setScanMatches([]);
+      setScreen("scan");
+      pushRecent({
+        kind: "scan",
+        title: exact.item.item_name,
+        subtitle: exact.code,
+        status: "submitted",
+      });
+      setStatus(null);
+      return;
+    }
+    const matches = searchItems(store.itemMasters, store.products, scanCode);
+    setScanMatches(matches);
+    setScanResult(null);
+    setScreen("scan");
+    setStatus(matches.length ? { tone: "info", text: "Select a matching item." } : { tone: "error", text: "No item found. Try another code." });
+  };
+
+  // —— Transfer ——
+  const addTransferPending = () => {
+    if (!pendingTransferItem) return;
+    if (!pendingTransferItem.product) {
+      setStatus({ tone: "error", text: "This item has no stock record yet." });
+      return;
+    }
+    const existing = transferLines.find((l) => l.resolved.product?.id === pendingTransferItem.product?.id);
+    if (existing) {
+      setTransferLines((lines) =>
+        lines.map((l) => (l.id === existing.id ? { ...l, quantity: l.quantity + pendingTransferQty } : l)),
+      );
+    } else {
+      setTransferLines((lines) => [
+        ...lines,
+        { id: `tl-${Date.now()}`, resolved: pendingTransferItem, quantity: pendingTransferQty },
+      ]);
+    }
+    setPendingTransferItem(null);
+    setPendingTransferQty(1);
+    setTransferScan("");
+    setStatus({ tone: "success", text: "Added. Scanner ready for next item." });
+  };
+
+  const onTransferScan = () => {
+    const exact = resolveFromCode(transferScan);
+    if (!exact) {
+      setStatus({ tone: "error", text: "Item not found." });
+      return;
+    }
+    setPendingTransferItem(exact);
+    setPendingTransferQty(1);
+    setStatus(null);
+  };
+
+  const submitTransfer = async () => {
+    if (submitLock.current || saving) return;
+    if (!transferDestId) {
+      setStatus({ tone: "error", text: "Choose a destination." });
+      return;
+    }
+    if (!transferLines.length) {
+      setStatus({ tone: "error", text: "Add at least one item." });
+      return;
+    }
+    submitLock.current = true;
+    setSaving(true);
+    try {
+      for (const line of transferLines) {
+        await store.submitOperationalForm("godown_transfer", {
+          item_code: line.resolved.code || line.resolved.product!.id,
+          from_location_id: line.resolved.locationId || null,
+          to_location_id: transferDestId,
+          quantity: line.quantity,
+          reason: "Mobile godown transfer",
+        });
+      }
+      const dest = locationName(store.locations, transferDestId);
+      pushRecent({
+        kind: "godown_transfer",
+        title: "Godown Transfer",
+        subtitle: `${transferLines.length} items → ${dest}`,
+        status: "submitted",
+      });
+      setTransferStep("done");
+      setStatus(null);
+    } catch (error) {
+      setStatus({ tone: "error", text: error instanceof Error ? error.message : "Transfer failed. Your list is kept." });
+      pushRecent({
+        kind: "godown_transfer",
+        title: "Godown Transfer",
+        subtitle: "Failed — retry from Transfer",
+        status: "failed",
+      });
+    } finally {
+      setSaving(false);
+      submitLock.current = false;
+    }
+  };
+
+  // —— Job Issue ——
+  const onIssueScan = () => {
+    const exact = resolveFromCode(issueScan);
+    if (!exact) {
+      setStatus({ tone: "error", text: "Item not found." });
+      return;
+    }
+    setIssueItem(exact);
+    setIssueQty(1);
+    setIssueRate(Number(exact.item.default_rate || exact.item.last_purchase_rate || 0));
+    setIssueScan("");
+    setStatus(null);
+  };
+
+  const submitJobIssue = async () => {
+    if (submitLock.current || saving) return;
+    if (!issueWorkerId) {
+      setStatus({ tone: "error", text: "Select a worker." });
+      return;
+    }
+    if (!issueItem?.product) {
+      setStatus({ tone: "error", text: "Scan an item with stock first." });
+      return;
+    }
+    submitLock.current = true;
+    setSaving(true);
+    try {
+      await store.submitOperationalForm("job_issue", {
+        party_id: issueWorkerId,
+        stage: "karigar_work",
+        work_type: issueWorkType,
+        expected_return_date: issueDue,
+        instructions: "Mobile job issue",
+        lines: [{ item_code: issueItem.code, quantity: issueQty, unit: issueItem.unit, rate: issueRate }],
+      });
+      const worker = store.parties.find((p) => p.id === issueWorkerId)?.name || "Worker";
+      const detail = `${issueItem.item.item_name} · ${worker} · Due ${issueDue}`;
+      setIssueDone({ title: "Item issued", detail });
+      pushRecent({ kind: "job_issue", title: "Job Issue", subtitle: detail, status: "submitted" });
+      setIssueItem(null);
+      setStatus(null);
+    } catch (error) {
+      setStatus({ tone: "error", text: error instanceof Error ? error.message : "Issue failed. Data kept." });
+    } finally {
+      setSaving(false);
+      submitLock.current = false;
+    }
+  };
+
+  // —— Job Receive ——
+  const openSlips = useMemo(() => store.jobIssueSlips.slice(0, 40), [store.jobIssueSlips]);
+
+  const onReceiveScan = () => {
+    const exact = resolveFromCode(receiveScan);
+    if (!exact) {
+      setStatus({ tone: "error", text: "Item not found." });
+      return;
+    }
+    const productId = exact.product?.id;
+    const line = productId
+      ? store.jobIssueLineItems.find((entry) => entry.product_passport_id === productId)
+      : null;
+    const slipFromLine = line
+      ? store.jobIssueSlips.find((s) => s.job_id === line.job_issue_id || s.id === line.job_issue_id)
+      : null;
+    const slipFromProduct = productId
+      ? store.jobIssueSlips.find((s) => s.product_id === productId)
+      : null;
+    const slip = slipFromLine || slipFromProduct || openSlips[0];
+    if (slip) setReceiveSlipId(slip.id);
+    setReceiveQty(1);
+    setStatus({ tone: "info", text: `Found ${exact.item.item_name}` });
+  };
+
+  const submitJobReceive = async () => {
+    if (submitLock.current || saving) return;
+    if (!receiveSlipId) {
+      setStatus({ tone: "error", text: "Select or scan an issued item." });
+      return;
+    }
+    const slip = store.jobIssueSlips.find((s) => s.id === receiveSlipId);
+    submitLock.current = true;
+    setSaving(true);
+    try {
+      const rejected = receiveResult === "rework" ? receiveQty : 0;
+      const accepted = receiveResult === "rework" ? 0 : receiveQty;
+      await store.submitOperationalForm("job_receive", {
+        issue_slip_id: receiveSlipId,
+        output_title: slip?.slip_number || "Received item",
+        output_category: "Production",
+        received_location_id: store.locations[0]?.id || "",
+        quantity_received: accepted || receiveQty,
+        quantity_rejected: rejected,
+        karigar_quoted_rate: 0,
+        owner_agreed_rate: 0,
+        quality_status: receiveResult === "accepted" ? "received" : receiveResult === "rework" ? "rework" : "partial",
+        notes: "Received from mobile Worker OS",
+      });
+      const rework = receiveResult === "rework";
+      setReceiveDone({
+        title: rework ? "Needs rework" : "Item received",
+        detail: slip ? `Slip ${slip.slip_number}` : "Receive posted",
+        rework,
+      });
+      pushRecent({ kind: "job_receive", title: "Job Receive", subtitle: slip?.slip_number || "Received", status: "submitted" });
+      setStatus(null);
+    } catch (error) {
+      setStatus({ tone: "error", text: error instanceof Error ? error.message : "Receive failed. Data kept." });
+    } finally {
+      setSaving(false);
+      submitLock.current = false;
+    }
+  };
+
+  // —— Sale ——
+  const onSaleScan = () => {
+    const exact = resolveFromCode(saleScan);
+    if (!exact?.product) {
+      setStatus({ tone: "error", text: exact ? "No stock record for this item." : "Item not found." });
+      return;
+    }
+    const rate = Number(exact.item.sale_rate || exact.item.retail_rate || exact.item.default_rate || 0);
+    const existing = saleLines.find((l) => l.resolved.product?.id === exact.product?.id);
+    if (existing) {
+      setSaleLines((lines) => lines.map((l) => (l.id === existing.id ? { ...l, quantity: l.quantity + 1 } : l)));
+    } else {
+      setSaleLines((lines) => [...lines, { id: `sl-${Date.now()}`, resolved: exact, quantity: 1, rate }]);
+    }
+    setSaleScan("");
+    setStatus({ tone: "success", text: "Added to cart." });
+  };
+
+  const saleSubtotal = saleLines.reduce((sum, line) => sum + line.quantity * line.rate, 0);
+  const saleGst = saleLines.reduce((sum, line) => {
+    const gst = Number(getItemGstRate(line.resolved.item) || 0);
+    return sum + (line.quantity * line.rate * gst) / 100;
+  }, 0);
+  const saleTotal = Math.max(0, saleSubtotal - saleDiscount + saleGst);
+
+  const submitSale = async () => {
+    if (submitLock.current || saving) return;
+    if (!saleLines.length) {
+      setStatus({ tone: "error", text: "Scan at least one product." });
+      return;
+    }
+    submitLock.current = true;
+    setSaving(true);
+    try {
+      if (saleCustomerPhone.trim() || (saleCustomerName && saleCustomerName !== "Walk-in")) {
+        store.createCustomer({ name: saleCustomerName || "Walk-in", phone: saleCustomerPhone || undefined, status: saleCustomerPhone ? "active" : "walk_in" });
+      }
+      await store.submitOperationalForm("sales_invoice", {
+        customer_name: saleCustomerName || "Walk-in customer",
+        customer_phone: saleCustomerPhone,
+        sale_channel: "retail",
+        lines: saleLines.map((line) => ({
+          product_id: line.resolved.product!.id,
+          quantity: line.quantity,
+          rate: line.rate,
+          discount: 0,
+          gst_rate: Number(getItemGstRate(line.resolved.item) || 0),
+        })),
+        payment_amount: saleTotal,
+        payment_mode: salePayment,
+        notes: "Posted from mobile Sales",
+      });
+      pushRecent({
+        kind: "sales_invoice",
+        title: "Sale",
+        subtitle: `${saleLines.length} items · ${formatMoney(saleTotal)}`,
+        status: "submitted",
+      });
+      setSaleStep("done");
+      setStatus(null);
+    } catch (error) {
+      setStatus({ tone: "error", text: error instanceof Error ? error.message : "Sale failed. Cart kept." });
+    } finally {
+      setSaving(false);
+      submitLock.current = false;
+    }
+  };
+
+  // —— Purchase ——
+  const onPurchaseScan = () => {
+    const exact = resolveFromCode(purchaseScan);
+    if (exact) {
+      setPurchaseLines((lines) => [
+        ...lines,
+        {
+          id: `pl-${Date.now()}`,
+          resolved: exact,
+          rawName: exact.item.item_name,
+          supplierCode: exact.item.supplier_item_code || "",
+          quantity: 1,
+          rate: Number(exact.item.last_purchase_rate || exact.item.default_rate || 0),
+          unit: exact.unit,
+          linked: true,
+        },
+      ]);
+      setPurchaseScan("");
+      setStatus({ tone: "success", text: "Item linked." });
+      return;
+    }
+    setNewItemName(purchaseScan.trim());
+    setCreateItemOpen(true);
+  };
+
+  const createInlineItem = () => {
+    const name = newItemName.trim() || purchaseScan.trim();
+    if (!name) return;
+    const created = store.createItemMaster({
+      item_name: name,
+      supplier_id: purchaseSupplierId || null,
+      supplier_item_code: purchaseScan.trim() || null,
+      category: "Uncategorised",
+      item_type: "Raw",
+      inventory_class: "raw",
+      default_unit: "pcs",
+      current_stock_quantity: 0,
+    });
+    if (created) {
+      const resolved = resolveItem(created, store.products);
+      setPurchaseLines((lines) => [
+        ...lines,
+        {
+          id: `pl-${Date.now()}`,
+          resolved,
+          rawName: created.item_name,
+          supplierCode: created.supplier_item_code || purchaseScan.trim(),
+          quantity: 1,
+          rate: 0,
+          unit: "pcs",
+          linked: Boolean(resolved.product),
+        },
+      ]);
+    }
+    setCreateItemOpen(false);
+    setPurchaseScan("");
+    setNewItemName("");
+  };
+
+  const createInlineSupplier = () => {
+    const name = newSupplierName.trim();
+    if (!name) return;
+    const party = store.createExternalParty({ name, party_type: "supplier", phone: null, notes: "" });
+    if (party) {
+      setPurchaseSupplierId(party.id);
+      setQuickSupplierOpen(false);
+      setNewSupplierName("");
+    }
+  };
+
+  const submitPurchase = async () => {
+    if (submitLock.current || saving) return;
+    if (!purchaseSupplierId) {
+      setStatus({ tone: "error", text: "Select a supplier." });
+      return;
+    }
+    const lines = purchaseLines.filter((l) => l.resolved?.product);
+    if (!lines.length) {
+      setStatus({ tone: "error", text: "Add at least one linked item." });
+      return;
+    }
+    submitLock.current = true;
+    setSaving(true);
+    try {
+      await store.submitOperationalForm("purchase_entry", {
+        supplier_id: purchaseSupplierId,
+        invoice_number: purchaseInvoiceNo || `MOB-${Date.now()}`,
+        invoice_date: new Date().toISOString().slice(0, 10),
+        lines: lines.map((line) => ({
+          raw_description: line.rawName,
+          category: line.resolved!.item.category || "Item",
+          product_id: line.resolved!.product!.id,
+          item_master_id: line.resolved!.item.id,
+          internal_code: line.resolved!.code,
+          supplier_item_code: line.supplierCode || null,
+          supplier_item_description: line.rawName,
+          quantity: line.quantity,
+          unit: line.unit,
+          rate: line.rate,
+          gst_rate: Number(getItemGstRate(line.resolved!.item) || 0),
+          location_id: line.resolved!.locationId || store.locations[0]?.id || null,
+        })),
+        notes: "Posted from mobile Purchase",
+      });
+      pushRecent({
+        kind: "purchase_entry",
+        title: "Purchase",
+        subtitle: store.parties.find((p) => p.id === purchaseSupplierId)?.name || "Supplier",
+        status: "submitted",
+      });
+      setPurchaseStep("done");
+      setStatus(null);
+    } catch (error) {
+      setStatus({ tone: "error", text: error instanceof Error ? error.message : "Purchase failed. Lines kept." });
+    } finally {
+      setSaving(false);
+      submitLock.current = false;
+    }
+  };
+
+  // —— Returns ——
+  const onReturnScan = (kind: "purchase_return" | "sales_return") => {
+    const exact = resolveFromCode(returnScan);
+    if (!exact) {
+      setStatus({ tone: "error", text: "Item not found." });
+      return;
+    }
+    setReturnItem(exact);
+    setReturnQty(1);
+    if (kind === "purchase_return") {
+      const hasPurchase = store.purchaseLines.some(
+        (line) => line.product_id === exact.product?.id || line.mapped_product_passport_id === exact.product?.id,
+      );
+      setStatus(hasPurchase ? null : { tone: "error", text: "No linked purchase found for this item." });
+    } else {
+      const hasSale = store.saleLines.some((line) => line.product_id === exact.product?.id);
+      setStatus(hasSale ? null : { tone: "error", text: "No linked sale found for this item." });
+    }
+  };
+
+  const submitPurchaseReturn = async () => {
+    if (submitLock.current || saving || !returnItem?.product) return;
+    const purchaseLine = store.purchaseLines.find(
+      (line) => line.product_id === returnItem.product!.id || line.mapped_product_passport_id === returnItem.product!.id,
+    );
+    if (!purchaseLine) {
+      setStatus({ tone: "error", text: "No original purchase to return against." });
+      return;
+    }
+    submitLock.current = true;
+    setSaving(true);
+    try {
+      await store.submitOperationalForm("purchase_return", {
+        purchase_id: purchaseLine.purchase_entry_id,
+        purchase_entry_id: purchaseLine.purchase_entry_id,
+        item_code: returnItem.code,
+        quantity: returnQty,
+        reason: returnReason,
+      });
+      setReturnDone("Purchase return submitted");
+      pushRecent({ kind: "purchase_return", title: "Purchase Return", subtitle: returnItem.item.item_name, status: "submitted" });
+      setStatus(null);
+    } catch (error) {
+      setStatus({ tone: "error", text: error instanceof Error ? error.message : "Return failed. Data kept." });
+    } finally {
+      setSaving(false);
+      submitLock.current = false;
+    }
+  };
+
+  const submitSalesReturn = async () => {
+    if (submitLock.current || saving || !returnItem?.product) return;
+    const saleLine = store.saleLines.find((line) => line.product_id === returnItem.product!.id);
+    if (!saleLine) {
+      setStatus({ tone: "error", text: "No original sale to return against." });
+      return;
+    }
+    submitLock.current = true;
+    setSaving(true);
+    try {
+      await store.submitOperationalForm("sales_return", {
+        sale_id: saleLine.sale_entry_id,
+        product_id: returnItem.product.id,
+        reason: returnReason,
+        condition: returnCondition,
+        refund_amount: Number(saleLine.selling_price || 0) * returnQty,
+      });
+      setReturnDone("Sales return submitted");
+      pushRecent({ kind: "sales_return", title: "Sales Return", subtitle: returnItem.item.item_name, status: "submitted" });
+      setStatus(null);
+    } catch (error) {
+      setStatus({ tone: "error", text: error instanceof Error ? error.message : "Return failed. Data kept." });
+    } finally {
+      setSaving(false);
+      submitLock.current = false;
+    }
+  };
+
+  const primaryDock = DOCK.slice(0, 5);
+  const moreDock = DOCK.slice(5);
+
+  const shell = (
+    <div className="flex min-h-[100dvh] flex-col bg-paper">
+      <header className="sticky top-0 z-30 border-b border-[#e4d9c8] bg-card/95 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[15px] font-semibold text-ink">Satvaseekr</p>
+            <p className="truncate text-[11px] font-medium text-muted">
+              {auth.user?.businessName || store.businessGroup?.name || "Worker OS"}
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setScreen("scan");
+                setStatus(null);
+              }}
+              className={`inline-flex h-11 items-center gap-1.5 border px-3 text-sm font-semibold ${screen === "scan" ? "border-sage bg-sageSoft text-sageDark" : "border-[#d8cdbc] bg-white text-ink"}`}
+            >
+              <ScanLine size={16} />
+              Scan
+            </button>
+            <button
+              type="button"
+              onClick={() => setScreen("recent")}
+              className={`grid h-11 w-11 place-items-center border ${screen === "recent" ? "border-sage bg-sageSoft text-sageDark" : "border-[#d8cdbc] bg-white text-ink"}`}
+              aria-label="Recent and drafts"
+            >
+              <Clock3 size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              className="grid h-11 w-11 place-items-center border border-[#d8cdbc] bg-white text-ink"
+              aria-label="Profile"
+            >
+              <UserRound size={16} />
+            </button>
+          </div>
+        </div>
+        {screen === "home" || screen === "scan" ? (
+          <div className="mt-2">
+            <MobileScanInput code={scanCode} onCodeChange={setScanCode} onSubmit={runTopScan} buttonLabel="Go" />
+            {!scanner.cameraSupported ? (
+              <p className="mt-1 text-[11px] font-medium text-muted">Camera scan not available here — enter code or search.</p>
+            ) : null}
+          </div>
+        ) : null}
+      </header>
+
+      <main className="min-h-0 flex-1 overflow-y-auto px-3 py-3 pb-28">
+        {status ? <div className="mb-3"><MobileStatusBanner tone={status.tone}>{status.text}</MobileStatusBanner></div> : null}
+        {renderScreen()}
+      </main>
+
+      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#e4d9c8] bg-card/95 px-2 pt-2 backdrop-blur supports-[padding:max(0px)]:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex max-w-lg gap-1.5 overflow-x-auto pb-1">
+          {primaryDock.map(({ form, label, Icon }) => {
+            const active = screen === form;
+            return (
+              <button
+                key={form}
+                type="button"
+                onClick={() => openForm(form)}
+                className={`relative grid min-w-[64px] flex-1 justify-items-center gap-0.5 border px-1.5 py-2 text-[10px] font-semibold ${active ? "border-sage bg-sageSoft text-sageDark" : "border-[#d8cdbc] bg-white text-muted"}`}
+              >
+                {draftForms.has(form) ? <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-brass" /> : null}
+                <Icon size={16} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setShowMoreDock(true)}
+            className="grid min-w-[56px] justify-items-center gap-0.5 border border-[#d8cdbc] bg-white px-1.5 py-2 text-[10px] font-semibold text-muted"
+          >
+            <span className="text-base leading-none">···</span>
+            More
+          </button>
+        </div>
+      </nav>
+
+      <MobileBottomSheet open={showMoreDock} title="More forms" onClose={() => setShowMoreDock(false)}>
+        <div className="grid gap-2">
+          {moreDock.map(({ form, label, Icon }) => (
+            <button
+              key={form}
+              type="button"
+              onClick={() => {
+                setShowMoreDock(false);
+                openForm(form);
+              }}
+              className="flex h-12 items-center gap-3 border border-[#e4d9c8] bg-white px-3 text-sm font-semibold text-ink"
+            >
+              <Icon size={18} />
+              {label}
+              {draftForms.has(form) ? <span className="ml-auto text-xs text-brass">Draft</span> : null}
+            </button>
+          ))}
+        </div>
+      </MobileBottomSheet>
+
+      <MobileBottomSheet open={profileOpen} title="Account" onClose={() => setProfileOpen(false)}>
+        <div className="grid gap-2 text-sm">
+          <p className="font-semibold text-ink">{auth.user?.name || store.activeUser.name}</p>
+          <p className="text-muted">{auth.user?.email || store.activeUser.email}</p>
+          <p className="text-muted">{auth.user?.businessName || store.businessGroup?.name}</p>
+        </div>
+      </MobileBottomSheet>
+
+      <MobileBottomSheet open={quickCustomerOpen} title="Add Customer" onClose={() => setQuickCustomerOpen(false)}>
+        <div className="grid gap-3">
+          <MobileField label="Name">
+            <MobileInput value={saleCustomerName} onChange={(e) => setSaleCustomerName(e.target.value)} />
+          </MobileField>
+          <MobileField label="Phone">
+            <MobileInput value={saleCustomerPhone} onChange={(e) => setSaleCustomerPhone(e.target.value)} inputMode="tel" />
+          </MobileField>
+          <MobilePrimaryButton type="button" onClick={() => setQuickCustomerOpen(false)}>
+            Save
+          </MobilePrimaryButton>
+        </div>
+      </MobileBottomSheet>
+
+      <MobileBottomSheet open={quickSupplierOpen} title="Add Supplier" onClose={() => setQuickSupplierOpen(false)}>
+        <div className="grid gap-3">
+          <MobileField label="Name">
+            <MobileInput value={newSupplierName} onChange={(e) => setNewSupplierName(e.target.value)} />
+          </MobileField>
+          <MobilePrimaryButton type="button" onClick={createInlineSupplier}>
+            Save
+          </MobilePrimaryButton>
+        </div>
+      </MobileBottomSheet>
+
+      <MobileBottomSheet open={createItemOpen} title="Create Item" onClose={() => setCreateItemOpen(false)}>
+        <div className="grid gap-3">
+          <MobileField label="Item name">
+            <MobileInput value={newItemName} onChange={(e) => setNewItemName(e.target.value)} />
+          </MobileField>
+          <MobilePrimaryButton type="button" onClick={createInlineItem}>
+            Create & add
+          </MobilePrimaryButton>
+        </div>
+      </MobileBottomSheet>
+    </div>
+  );
+
+  function renderScreen() {
+    if (screen === "home") {
+      return (
+        <div className="grid gap-4">
+          <div className="border border-dashed border-[#d8cdbc] bg-card p-5 text-center">
+            <p className="text-base font-semibold text-ink">Scan an item or tap a form</p>
+            <p className="mt-1 text-sm font-medium text-muted">Bottom dock opens Purchase, Issue, Transfer, Sale…</p>
+          </div>
+          <MobileSecondaryButton type="button" onClick={() => setScreen("scan")} className="w-full">
+            <ScanLine size={16} /> Open Scan
+          </MobileSecondaryButton>
+        </div>
+      );
+    }
+
+    if (screen === "scan") {
+      return (
+        <MobileFormShell>
+          <MobileFormHeader title="Scan" subtitle="Find an item, then choose an action" />
+          {scanResult ? (
+            <div className="grid gap-3 border border-[#e4d9c8] bg-white p-4">
+              <MobileItemCard
+                resolved={scanResult}
+                meta={`${scanResult.qtyOnHand} ${scanResult.unit} · ${locationName(store.locations, scanResult.locationId)} · ${scanResult.statusLabel}`}
+              />
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Next</p>
+              <div className="grid grid-cols-2 gap-2">
+                <MobileSecondaryButton
+                  type="button"
+                  onClick={() => window.open(`/print/barcode/${scanResult.product?.id || scanResult.item.id}`, "_blank", "noopener,noreferrer")}
+                >
+                  Print Label
+                </MobileSecondaryButton>
+                <MobileSecondaryButton
+                  type="button"
+                  onClick={() => {
+                    setPendingTransferItem(scanResult);
+                    setTransferStep("scan");
+                    openForm("godown_transfer");
+                  }}
+                >
+                  Transfer
+                </MobileSecondaryButton>
+                <MobileSecondaryButton
+                  type="button"
+                  onClick={() => {
+                    setIssueItem(scanResult);
+                    setIssueQty(1);
+                    openForm("job_issue");
+                  }}
+                >
+                  Issue
+                </MobileSecondaryButton>
+                <MobileSecondaryButton
+                  type="button"
+                  onClick={() => {
+                    const rate = Number(scanResult.item.sale_rate || scanResult.item.retail_rate || 0);
+                    if (scanResult.product) {
+                      setSaleLines([{ id: `sl-${Date.now()}`, resolved: scanResult, quantity: 1, rate }]);
+                      setSaleStep("cart");
+                    }
+                    openForm("sales_invoice");
+                  }}
+                >
+                  Sell
+                </MobileSecondaryButton>
+              </div>
+            </div>
+          ) : null}
+          {scanMatches.length ? (
+            <MobileFormSection title="Matches">
+              {scanMatches.map((match) => (
+                <MobileItemCard
+                  key={match.item.id}
+                  resolved={match}
+                  meta={`${match.qtyOnHand} ${match.unit} · ${locationName(store.locations, match.locationId)}`}
+                  onClick={() => {
+                    setScanResult(match);
+                    setScanMatches([]);
+                  }}
+                />
+              ))}
+            </MobileFormSection>
+          ) : null}
+          {!scanResult && !scanMatches.length ? (
+            <p className="border border-dashed border-[#d8cdbc] bg-white p-4 text-center text-sm font-medium text-muted">
+              Enter a barcode or item code above.
+            </p>
+          ) : null}
+        </MobileFormShell>
+      );
+    }
+
+    if (screen === "recent") {
+      const drafts = recent.filter((r) => r.status === "draft" || draftForms.has(r.kind as MobileDockForm));
+      const submitted = recent.filter((r) => r.status === "submitted");
+      const failed = recent.filter((r) => r.status === "failed");
+      const scanned = recent.filter((r) => r.kind === "scan");
+      const section = (title: string, entries: RecentEntry[]) =>
+        entries.length ? (
+          <MobileFormSection key={title} title={title}>
+            {entries.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                onClick={() => {
+                  if (entry.kind !== "scan") openForm(entry.kind);
+                  else setScreen("scan");
+                }}
+                className="grid w-full gap-0.5 border border-[#e4d9c8] bg-white p-3 text-left"
+              >
+                <span className="text-sm font-semibold text-ink">{entry.title}</span>
+                <span className="text-xs font-medium text-muted">{entry.subtitle}</span>
+                <span className="text-[11px] font-medium text-muted">
+                  {relativeTime(entry.at)} · {entry.status}
+                </span>
+              </button>
+            ))}
+          </MobileFormSection>
+        ) : null;
+      return (
+        <MobileFormShell>
+          <MobileFormHeader title="Recent" subtitle="Drafts and recent work" />
+          {!recent.length && !draftForms.size ? (
+            <p className="border border-dashed border-[#d8cdbc] bg-white p-4 text-center text-sm text-muted">No recent activity yet.</p>
+          ) : null}
+          {draftForms.size ? (
+            <MobileFormSection title="Active drafts">
+              {[...Array.from(draftForms)].map((form) => (
+                <button
+                  key={form}
+                  type="button"
+                  onClick={() => openForm(form)}
+                  className="flex h-12 w-full items-center justify-between border border-[#e4d9c8] bg-white px-3 text-sm font-semibold text-ink"
+                >
+                  {DOCK.find((d) => d.form === form)?.label || form}
+                  <span className="text-xs text-brass">Open</span>
+                </button>
+              ))}
+            </MobileFormSection>
+          ) : null}
+          {section("Failed / incomplete", failed)}
+          {section("Recently submitted", submitted)}
+          {section("Recently scanned", scanned)}
+          {section("Other", drafts.filter((d) => d.status === "draft"))}
+        </MobileFormShell>
+      );
+    }
+
+    if (screen === "godown_transfer") {
+      const destName = locationName(store.locations, transferDestId);
+      if (transferStep === "done") {
+        return (
+          <MobileSuccessScreen
+            title="Transfer complete"
+            detail={`${transferLines.length || "Items"} moved to ${destName}`}
+            primaryLabel="Scan More"
+            onPrimary={() => {
+              setTransferLines([]);
+              setTransferStep("scan");
+            }}
+            secondaryLabel="Done"
+            onSecondary={() => {
+              setTransferLines([]);
+              setTransferStep("setup");
+              setScreen("home");
+            }}
+          />
+        );
+      }
+      if (transferStep === "review") {
+        return (
+          <MobileFormShell>
+            <MobileFormHeader title="Review Transfer" onBack={() => setTransferStep("scan")} />
+            <MobileReviewScreen title={`${locationName(store.locations, transferLines[0]?.resolved.locationId)} → ${destName}`}>
+              {transferLines.map((line) => (
+                <MobileLineItemCard
+                  key={line.id}
+                  title={line.resolved.item.item_name}
+                  code={line.resolved.code}
+                  qtyLabel={`${line.quantity} ${line.resolved.unit}`}
+                />
+              ))}
+            </MobileReviewScreen>
+            <MobileStickyFooter>
+              <MobilePrimaryButton type="button" className="w-full" loading={saving} onClick={submitTransfer}>
+                Submit Transfer
+              </MobilePrimaryButton>
+            </MobileStickyFooter>
+          </MobileFormShell>
+        );
+      }
+      if (transferStep === "setup") {
+        return (
+          <MobileFormShell>
+            <MobileFormHeader title="Transfer" subtitle="Choose destination once, then scan items" />
+            <MobileEntityPicker
+              label="Destination"
+              value={transferDestId}
+              onChange={setTransferDestId}
+              options={store.locations.map((l) => ({ id: l.id, label: l.name }))}
+              placeholder="Select godown"
+            />
+            <MobilePrimaryButton type="button" disabled={!transferDestId} onClick={() => setTransferStep("scan")}>
+              Continue
+            </MobilePrimaryButton>
+          </MobileFormShell>
+        );
+      }
+      // scan step
+      return (
+        <MobileFormShell>
+          <MobileFormHeader
+            title="Transfer"
+            subtitle={`Moving to ${destName}`}
+            onBack={() => setTransferStep("setup")}
+          />
+          <MobileScanInput large code={transferScan} onCodeChange={setTransferScan} onSubmit={onTransferScan} buttonLabel="Scan" />
+          {pendingTransferItem ? (
+            <div className="grid gap-3 border border-[#e4d9c8] bg-white p-3">
+              <MobileItemCard
+                resolved={pendingTransferItem}
+                meta={`${locationName(store.locations, pendingTransferItem.locationId)} → ${destName}`}
+              />
+              <MobileQtyStepper value={pendingTransferQty} onChange={setPendingTransferQty} unit={pendingTransferItem.unit} />
+              <MobilePrimaryButton type="button" onClick={addTransferPending}>
+                Add
+              </MobilePrimaryButton>
+            </div>
+          ) : null}
+          <MobileFormSection title={`Added (${transferLines.length})`}>
+            {transferLines.map((line) => (
+              <MobileLineItemCard
+                key={line.id}
+                title={line.resolved.item.item_name}
+                code={line.resolved.code}
+                subtitle={`${locationName(store.locations, line.resolved.locationId)} → ${destName}`}
+                qtyLabel={`${line.quantity} ${line.resolved.unit}`}
+                onRemove={() => setTransferLines((rows) => rows.filter((r) => r.id !== line.id))}
+              >
+                <MobileQtyStepper
+                  value={line.quantity}
+                  onChange={(qty) => setTransferLines((rows) => rows.map((r) => (r.id === line.id ? { ...r, quantity: qty } : r)))}
+                  unit={line.resolved.unit}
+                />
+              </MobileLineItemCard>
+            ))}
+          </MobileFormSection>
+          <MobileStickyFooter>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-ink">{transferLines.length} items</p>
+              <MobilePrimaryButton type="button" disabled={!transferLines.length} onClick={() => setTransferStep("review")}>
+                Review Transfer
+              </MobilePrimaryButton>
+            </div>
+          </MobileStickyFooter>
+        </MobileFormShell>
+      );
+    }
+
+    if (screen === "job_issue") {
+      if (issueDone) {
+        return (
+          <MobileSuccessScreen
+            title={issueDone.title}
+            detail={issueDone.detail}
+            primaryLabel="Issue Another"
+            onPrimary={() => setIssueDone(null)}
+            secondaryLabel="Done"
+            onSecondary={() => {
+              setIssueDone(null);
+              setScreen("home");
+            }}
+          />
+        );
+      }
+      const workers = store.parties.filter((p) => WORKER_TYPES.has(String(p.party_type)));
+      return (
+        <MobileFormShell>
+          <MobileFormHeader title="Issue Work" subtitle="Worker stays selected for batch issuing" />
+          <MobileEntityPicker
+            label="Worker / Jobber"
+            value={issueWorkerId}
+            onChange={setIssueWorkerId}
+            options={(workers.length ? workers : store.parties).map((p) => ({ id: p.id, label: p.name }))}
+            placeholder="Select worker"
+          />
+          <MobileScanInput large code={issueScan} onCodeChange={setIssueScan} onSubmit={onIssueScan} buttonLabel="Scan" />
+          {issueItem ? (
+            <div className="grid gap-3 border border-[#e4d9c8] bg-white p-3">
+              <MobileItemCard
+                resolved={issueItem}
+                meta={`${locationName(store.locations, issueItem.locationId)} · ${issueItem.statusLabel}`}
+              />
+              <MobileField label="Work type">
+                <MobileInput value={issueWorkType} onChange={(e) => setIssueWorkType(e.target.value)} placeholder="Embroidery" />
+              </MobileField>
+              <div>
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Qty</p>
+                <MobileQtyStepper value={issueQty} onChange={setIssueQty} unit={issueItem.unit} />
+              </div>
+              <MobileField label="Due">
+                <MobileInput type="date" value={issueDue} onChange={(e) => setIssueDue(e.target.value)} />
+              </MobileField>
+              {issueRate > 0 ? (
+                <MobileField label="Rate">
+                  <MobileInput type="number" value={String(issueRate)} onChange={(e) => setIssueRate(Number(e.target.value) || 0)} />
+                </MobileField>
+              ) : null}
+            </div>
+          ) : null}
+          <MobileStickyFooter>
+            <MobilePrimaryButton type="button" className="w-full" loading={saving} disabled={!issueItem || !issueWorkerId} onClick={submitJobIssue}>
+              Issue Item
+            </MobilePrimaryButton>
+          </MobileStickyFooter>
+        </MobileFormShell>
+      );
+    }
+
+    if (screen === "job_receive") {
+      if (receiveDone) {
+        return (
+          <MobileSuccessScreen
+            title={receiveDone.title}
+            detail={receiveDone.detail}
+            primaryLabel={receiveDone.rework ? "Issue Again" : "Receive Another"}
+            onPrimary={() => {
+              if (receiveDone.rework) openForm("job_issue");
+              setReceiveDone(null);
+            }}
+            secondaryLabel="Done"
+            onSecondary={() => {
+              setReceiveDone(null);
+              setScreen("home");
+            }}
+          />
+        );
+      }
+      const slip = store.jobIssueSlips.find((s) => s.id === receiveSlipId);
+      const party = slip ? store.parties.find((p) => p.id === slip.issued_to_party_id) : null;
+      return (
+        <MobileFormShell>
+          <MobileFormHeader title="Receive Work" />
+          <MobileScanInput large code={receiveScan} onCodeChange={setReceiveScan} onSubmit={onReceiveScan} buttonLabel="Scan" placeholder="Scan issued item" />
+          <MobileEntityPicker
+            label="Or find job issue"
+            value={receiveSlipId}
+            onChange={setReceiveSlipId}
+            options={openSlips.map((s) => ({ id: s.id, label: s.slip_number }))}
+            placeholder="Select issue slip"
+          />
+          {slip ? (
+            <div className="grid gap-3 border border-[#e4d9c8] bg-white p-3">
+              <p className="text-sm font-semibold text-ink">{slip.slip_number}</p>
+              <p className="text-xs font-medium text-muted">{party?.name || "Worker"}</p>
+              <div>
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Received</p>
+                <MobileQtyStepper value={receiveQty} onChange={setReceiveQty} />
+              </div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Result</p>
+              <MobileStatusSelector
+                value={receiveResult}
+                onChange={setReceiveResult}
+                options={[
+                  { id: "accepted", label: "Accepted" },
+                  { id: "rework", label: "Rework" },
+                  { id: "partial", label: "Partial" },
+                ]}
+              />
+            </div>
+          ) : null}
+          <MobileStickyFooter>
+            <MobilePrimaryButton type="button" className="w-full" loading={saving} disabled={!receiveSlipId} onClick={submitJobReceive}>
+              Receive Item
+            </MobilePrimaryButton>
+          </MobileStickyFooter>
+        </MobileFormShell>
+      );
+    }
+
+    if (screen === "sales_invoice") {
+      if (saleStep === "done") {
+        return (
+          <MobileSuccessScreen
+            title="Sale complete"
+            detail={`${saleLines.length} items · ${formatMoney(saleTotal)}`}
+            primaryLabel="New Sale"
+            onPrimary={() => {
+              setSaleLines([]);
+              setSaleStep("cart");
+            }}
+            secondaryLabel="Done"
+            onSecondary={() => {
+              setSaleLines([]);
+              setSaleStep("cart");
+              setScreen("home");
+            }}
+          />
+        );
+      }
+      if (saleStep === "review") {
+        return (
+          <MobileFormShell>
+            <MobileFormHeader title="Complete Sale" onBack={() => setSaleStep("cart")} />
+            <p className="text-sm font-medium text-muted">
+              {saleCustomerName}
+              {saleCustomerPhone ? ` · ${saleCustomerPhone}` : ""}
+            </p>
+            <MobileAmountSummary
+              rows={[
+                { label: "Subtotal", value: formatMoney(saleSubtotal) },
+                { label: "Discount", value: formatMoney(saleDiscount) },
+                { label: "GST", value: formatMoney(saleGst) },
+              ]}
+              totalLabel="Total"
+              totalValue={formatMoney(saleTotal)}
+            />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Payment</p>
+            <MobileStatusSelector
+              value={salePayment}
+              onChange={setSalePayment}
+              options={[
+                { id: "cash", label: "Cash" },
+                { id: "card", label: "Card" },
+                { id: "upi", label: "UPI" },
+              ]}
+            />
+            <MobileStickyFooter>
+              <MobilePrimaryButton type="button" className="w-full" loading={saving} onClick={submitSale}>
+                Complete Sale
+              </MobilePrimaryButton>
+            </MobileStickyFooter>
+          </MobileFormShell>
+        );
+      }
+      return (
+        <MobileFormShell>
+          <MobileFormHeader title="Sale" subtitle="Scan products into the cart" />
+          <div className="flex gap-2">
+            <div className="min-w-0 flex-1">
+              <MobileField label="Customer">
+                <MobileInput value={saleCustomerName} onChange={(e) => setSaleCustomerName(e.target.value)} />
+              </MobileField>
+            </div>
+            <MobileSecondaryButton type="button" className="mt-6 shrink-0 px-3" onClick={() => setQuickCustomerOpen(true)}>
+              Add
+            </MobileSecondaryButton>
+          </div>
+          <MobileScanInput large code={saleScan} onCodeChange={setSaleScan} onSubmit={onSaleScan} buttonLabel="Scan" />
+          <MobileFormSection title="Cart">
+            {saleLines.map((line) => (
+              <MobileLineItemCard
+                key={line.id}
+                title={line.resolved.item.item_name}
+                code={line.resolved.code}
+                subtitle={`${formatMoney(line.rate)} · ${locationName(store.locations, line.resolved.locationId)}`}
+                qtyLabel={`${line.quantity} × ${formatMoney(line.rate)}`}
+                onRemove={() => setSaleLines((rows) => rows.filter((r) => r.id !== line.id))}
+              >
+                <MobileQtyStepper
+                  value={line.quantity}
+                  onChange={(qty) => setSaleLines((rows) => rows.map((r) => (r.id === line.id ? { ...r, quantity: qty } : r)))}
+                />
+              </MobileLineItemCard>
+            ))}
+            {!saleLines.length ? <p className="text-sm font-medium text-muted">Cart is empty.</p> : null}
+          </MobileFormSection>
+          {saleLines.length ? (
+            <p className="text-right text-base font-semibold text-sageDark">{formatMoney(saleSubtotal)}</p>
+          ) : null}
+          <MobileStickyFooter>
+            <MobilePrimaryButton type="button" className="w-full" disabled={!saleLines.length} onClick={() => setSaleStep("review")}>
+              Review Sale
+            </MobilePrimaryButton>
+          </MobileStickyFooter>
+        </MobileFormShell>
+      );
+    }
+
+    if (screen === "purchase_entry") {
+      if (purchaseStep === "done") {
+        return (
+          <MobileSuccessScreen
+            title="Purchase saved"
+            detail={store.parties.find((p) => p.id === purchaseSupplierId)?.name || ""}
+            primaryLabel="New Purchase"
+            onPrimary={() => {
+              setPurchaseLines([]);
+              setPurchaseStep("supplier");
+            }}
+            secondaryLabel="Done"
+            onSecondary={() => {
+              setPurchaseLines([]);
+              setPurchaseStep("supplier");
+              setScreen("home");
+            }}
+          />
+        );
+      }
+      if (purchaseStep === "review") {
+        const total = purchaseLines.reduce((s, l) => s + l.quantity * l.rate, 0);
+        return (
+          <MobileFormShell>
+            <MobileFormHeader title="Review Purchase" onBack={() => setPurchaseStep("items")} />
+            <p className="text-sm font-medium text-muted">
+              {store.parties.find((p) => p.id === purchaseSupplierId)?.name} · {purchaseInvoiceNo || "No invoice #"}
+            </p>
+            {purchaseLines.map((line) => (
+              <MobileLineItemCard
+                key={line.id}
+                title={line.rawName}
+                code={line.supplierCode || line.resolved?.code}
+                qtyLabel={`${line.quantity} ${line.unit} · ${formatMoney(line.rate)}`}
+              />
+            ))}
+            <MobileAmountSummary rows={[{ label: "Items", value: String(purchaseLines.length) }]} totalLabel="Total" totalValue={formatMoney(total)} />
+            <MobileStickyFooter>
+              <MobilePrimaryButton type="button" className="w-full" loading={saving} onClick={submitPurchase}>
+                Save Purchase
+              </MobilePrimaryButton>
+            </MobileStickyFooter>
+          </MobileFormShell>
+        );
+      }
+      if (purchaseStep === "supplier") {
+        return (
+          <MobileFormShell>
+            <MobileFormHeader title="Add Purchase" />
+            <MobileEntityPicker
+              label="Supplier"
+              value={purchaseSupplierId}
+              onChange={setPurchaseSupplierId}
+              options={store.parties.filter((p) => p.party_type === "supplier").map((p) => ({ id: p.id, label: p.name }))}
+              placeholder="Select supplier"
+            />
+            <MobileSecondaryButton type="button" onClick={() => setQuickSupplierOpen(true)}>
+              Add supplier
+            </MobileSecondaryButton>
+            <MobileField label="Invoice number">
+              <MobileInput value={purchaseInvoiceNo} onChange={(e) => setPurchaseInvoiceNo(e.target.value)} placeholder="Optional" />
+            </MobileField>
+            <div className="grid gap-2">
+              <MobileSecondaryButton type="button" disabled className="w-full opacity-60">
+                Take Invoice Photo
+              </MobileSecondaryButton>
+              <MobileSecondaryButton type="button" disabled className="w-full opacity-60">
+                Upload Invoice
+              </MobileSecondaryButton>
+              <p className="text-center text-[11px] font-medium text-muted">Invoice capture wires to OCR when available. Add items manually for now.</p>
+              <MobilePrimaryButton type="button" disabled={!purchaseSupplierId} onClick={() => setPurchaseStep("items")}>
+                Add Manually
+              </MobilePrimaryButton>
+            </div>
+          </MobileFormShell>
+        );
+      }
+      return (
+        <MobileFormShell>
+          <MobileFormHeader title="Purchase items" onBack={() => setPurchaseStep("supplier")} subtitle={store.parties.find((p) => p.id === purchaseSupplierId)?.name} />
+          <MobileScanInput large code={purchaseScan} onCodeChange={setPurchaseScan} onSubmit={onPurchaseScan} buttonLabel="Find" />
+          <MobileFormSection title="Lines">
+            {purchaseLines.map((line) => (
+              <MobileLineItemCard
+                key={line.id}
+                title={line.rawName}
+                code={line.supplierCode || line.resolved?.code}
+                subtitle={line.linked ? "Linked ✓" : "Needs stock link"}
+                onRemove={() => setPurchaseLines((rows) => rows.filter((r) => r.id !== line.id))}
+              >
+                <div className="grid grid-cols-2 gap-2">
+                  <MobileField label="Qty">
+                    <MobileInput
+                      type="number"
+                      value={String(line.quantity)}
+                      onChange={(e) =>
+                        setPurchaseLines((rows) =>
+                          rows.map((r) => (r.id === line.id ? { ...r, quantity: Number(e.target.value) || 1 } : r)),
+                        )
+                      }
+                    />
+                  </MobileField>
+                  <MobileField label="Rate">
+                    <MobileInput
+                      type="number"
+                      value={String(line.rate)}
+                      onChange={(e) =>
+                        setPurchaseLines((rows) =>
+                          rows.map((r) => (r.id === line.id ? { ...r, rate: Number(e.target.value) || 0 } : r)),
+                        )
+                      }
+                    />
+                  </MobileField>
+                </div>
+              </MobileLineItemCard>
+            ))}
+          </MobileFormSection>
+          <MobileStickyFooter>
+            <MobilePrimaryButton type="button" className="w-full" disabled={!purchaseLines.length} onClick={() => setPurchaseStep("review")}>
+              Review Purchase
+            </MobilePrimaryButton>
+          </MobileStickyFooter>
+        </MobileFormShell>
+      );
+    }
+
+    if (screen === "purchase_return" || screen === "sales_return") {
+      if (returnDone) {
+        return (
+          <MobileSuccessScreen
+            title={returnDone}
+            primaryLabel="Another Return"
+            onPrimary={() => {
+              setReturnDone(null);
+              setReturnItem(null);
+              setReturnScan("");
+            }}
+            secondaryLabel="Done"
+            onSecondary={() => {
+              setReturnDone(null);
+              setScreen("home");
+            }}
+          />
+        );
+      }
+      const isPurchase = screen === "purchase_return";
+      const purchaseLine = returnItem?.product
+        ? store.purchaseLines.find(
+            (line) => line.product_id === returnItem.product!.id || line.mapped_product_passport_id === returnItem.product!.id,
+          )
+        : null;
+      const saleLine = returnItem?.product ? store.saleLines.find((line) => line.product_id === returnItem.product!.id) : null;
+      const purchase = purchaseLine ? store.purchases.find((p) => p.id === purchaseLine.purchase_entry_id) : null;
+      const sale = saleLine ? store.saleEntries.find((s) => s.id === saleLine.sale_entry_id) : null;
+
+      return (
+        <MobileFormShell>
+          <MobileFormHeader title={isPurchase ? "Purchase Return" : "Sales Return"} />
+          <MobileScanInput
+            large
+            code={returnScan}
+            onCodeChange={setReturnScan}
+            onSubmit={() => onReturnScan(screen)}
+            buttonLabel="Find"
+            placeholder={isPurchase ? "Scan item or find purchase" : "Scan item or find sale"}
+          />
+          {returnItem ? (
+            <div className="grid gap-3 border border-[#e4d9c8] bg-white p-3">
+              <MobileItemCard resolved={returnItem} />
+              {isPurchase && purchaseLine ? (
+                <p className="text-xs font-medium text-muted">
+                  Original: {store.parties.find((p) => p.id === purchase?.supplier_id)?.name || "Supplier"} · Invoice {purchase?.invoice_number || purchaseLine.purchase_entry_id}
+                </p>
+              ) : null}
+              {!isPurchase && saleLine ? (
+                <p className="text-xs font-medium text-muted">
+                  Original sale · {formatMoney(Number(saleLine.selling_price || 0))} · {sale?.customer_name || "Customer"}
+                </p>
+              ) : null}
+              <div>
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Return qty</p>
+                <MobileQtyStepper value={returnQty} onChange={setReturnQty} unit={returnItem.unit} />
+              </div>
+              <MobileField label="Reason">
+                <MobileInput value={returnReason} onChange={(e) => setReturnReason(e.target.value)} />
+              </MobileField>
+              {!isPurchase ? (
+                <>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Condition</p>
+                  <MobileStatusSelector
+                    value={returnCondition}
+                    onChange={setReturnCondition}
+                    options={[
+                      { id: "saleable", label: "Saleable" },
+                      { id: "damaged", label: "Damaged" },
+                      { id: "rework", label: "Rework" },
+                    ]}
+                  />
+                </>
+              ) : null}
+            </div>
+          ) : null}
+          <MobileStickyFooter>
+            <MobilePrimaryButton
+              type="button"
+              className="w-full"
+              loading={saving}
+              disabled={!returnItem || (isPurchase ? !purchaseLine : !saleLine)}
+              onClick={isPurchase ? submitPurchaseReturn : submitSalesReturn}
+            >
+              Submit Return
+            </MobilePrimaryButton>
+          </MobileStickyFooter>
+        </MobileFormShell>
+      );
+    }
+
+    return null;
+  }
+
+  if (framed) {
+    return (
+      <div className="min-h-[calc(100vh-180px)] bg-[#f0eadd]/50 px-2 py-4">
+        <div className="mx-auto min-h-[calc(100vh-220px)] w-full max-w-[390px] overflow-hidden border border-[#d8cdbc] bg-paper shadow-[0_10px_24px_rgba(33,30,25,0.08)]">
+          {shell}
+        </div>
+      </div>
+    );
+  }
+
+  return shell;
+}

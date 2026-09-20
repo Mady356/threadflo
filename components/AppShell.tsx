@@ -47,7 +47,7 @@ function WorkerFormModeSwitch() {
   ];
 
   return (
-    <div className="hidden items-center rounded-xl border border-border/70 bg-card p-0.5 sm:inline-flex" aria-label="Worker form mode">
+    <div className="inline-flex items-center rounded-xl border border-border/70 bg-card p-0.5" aria-label="Worker form mode">
       {modes.map((entry) => {
         const active = mode === entry.value;
         return (
@@ -61,7 +61,7 @@ function WorkerFormModeSwitch() {
             }`}
           >
             {entry.icon}
-            <span>{entry.label}</span>
+            <span className="hidden sm:inline">{entry.label}</span>
           </button>
         );
       })}
@@ -74,11 +74,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const auth = useAuth();
   const { activeUser } = useOSStore();
+  const { isPhoneMode, hydrated: modeHydrated } = useWorkerFormMode();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [masterSearchOpen, setMasterSearchOpen] = useState(false);
   const isPublicShell = PUBLIC_SHELL_PATHS.has(pathname);
   const authReady = auth.status === "authenticated";
   const showWorkerFormMode = pathname === "/" || pathname.startsWith("/my-work");
+  const mobileWorkerShell = modeHydrated && isPhoneMode && showWorkerFormMode;
   const authBlocking = !isPublicShell && (
     auth.status === "loading"
     || auth.status === "unauthenticated"
@@ -114,6 +116,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const shellStyle = {
     "--satvaseekr-sidebar-width": sidebarCollapsed ? "5rem" : "16rem",
   } as CSSProperties;
+
+  if (mobileWorkerShell) {
+    return (
+      <div className="min-h-screen bg-paper" style={shellStyle}>
+        {authBlocking && (
+          <div className="fixed inset-0 z-50 grid place-items-center bg-paper px-4">
+            <div className="flex items-center gap-3 rounded-2xl bg-card p-5 text-sm font-medium text-ink shadow-soft ring-1 ring-border">
+              <Loader2 className="animate-spin text-sage" size={18} />
+              Opening Satvaseekr...
+            </div>
+          </div>
+        )}
+        <div className={authReady ? "min-h-screen" : "hidden"} aria-hidden={!authReady}>
+          <RoleRouteGuard pathname={pathname}>
+            <PhaseRouteGuard pathname={pathname}>{children}</PhaseRouteGuard>
+          </RoleRouteGuard>
+          <div className="fixed bottom-20 left-3 z-[60] md:bottom-4">
+            <WorkerFormModeSwitch />
+          </div>
+          <PWAClient />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-paper" style={shellStyle}>

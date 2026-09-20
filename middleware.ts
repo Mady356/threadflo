@@ -41,8 +41,13 @@ export async function middleware(request: NextRequest) {
   }
 
   if (isSupabaseConfigured()) {
-    const { response, user } = await updateSupabaseSession(request);
+    const { response, user, unreachable } = await updateSupabaseSession(request);
     if (user) return response;
+
+    // Unreachable Supabase in local/dev: fall back to demo cookie auth.
+    if (unreachable && process.env.NODE_ENV !== "production" && request.cookies.get(DEV_AUTH_COOKIE)?.value === "1") {
+      return NextResponse.next();
+    }
 
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
