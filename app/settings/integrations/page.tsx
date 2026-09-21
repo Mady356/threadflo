@@ -161,7 +161,7 @@ export default function IntegrationsSettingsPage() {
           </p>
           <h1 className="mt-1 font-display text-3xl text-ink">Accounting</h1>
           <p className="mt-2 text-sm text-muted">
-            Satvaseekr remains the operational system of record. Zoho Books receives accounting consequences.
+            Satvaseekr remains the operational system of record. Zoho Books receives accounting consequences after sales and purchases are finalized.
           </p>
         </div>
       </div>
