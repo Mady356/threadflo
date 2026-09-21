@@ -54,6 +54,13 @@ export default function SettingsPage() {
     {(tab === "supplier_rules" || tab === "price_rules" || tab === "barcode_rules" || tab === "gst") && <SoftCard><h3 className="text-xl font-black">{tabLabels[tab]}</h3><p className="mt-2 text-sm text-ink/55">Configure supplier codes, price codes, barcode conventions, HSN and GST lookup rules.</p></SoftCard>}
     {tab === "legacy" && <SoftCard><h3 className="text-xl font-black">Legacy Import</h3><p className="mt-2 text-sm text-ink/55">Old ERP data is read-only reference. New work should be captured in Satvaseekr records. Import stays here, not as a daily workspace.</p></SoftCard>}
     {tab === "phase" && <SoftCard><h3 className="text-xl font-black">Phase / Demo Mode</h3><p className="mt-2 text-sm text-ink/55">Pilot rollout and route gating are preserved.</p><Link href="/settings/phase-readiness" className="mt-4 inline-flex rounded-full bg-sage px-4 py-2 text-sm font-black text-white">Open phase readiness</Link></SoftCard>}
+    {tab === "business" && (
+      <SoftCard className="mt-5">
+        <h3 className="text-xl font-black text-ink">Accounting integrations</h3>
+        <p className="mt-2 text-sm text-ink/55">Connect Zoho Books so finalized sales and purchases post accounting consequences. Workers never manage this from the floor.</p>
+        <Link href="/settings/integrations" className="mt-4 inline-flex rounded-full bg-sage px-4 py-2 text-sm font-black text-white">Open integrations</Link>
+      </SoftCard>
+    )}
     {tab === "internal" && isInternalMode && <section className="grid gap-4 xl:grid-cols-[1fr_360px]"><ContextThread title="Internal notes" /><div className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border"><h3 className="font-black">Internal tools</h3><p className="mt-2 text-sm text-ink/55">Developer/debug surfaces remain hidden from daily users.</p><div className="mt-4 space-y-2">{["Activity events", "Raw events", "Maturity checks", "Seed data", "Feature flags"].map((x) => <div key={x} className="rounded-lg bg-sageSoft p-3 text-sm font-black text-ink/65">{x}</div>)}</div></div></section>}
 
     {tab === "business" && <SoftCard className="mt-5"><h3 className="text-xl font-black text-ink">Ecosystem preview</h3><div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">{s.parties.slice(0, 4).map((party)=><EcosystemCard key={party.id} party={party}/>)}</div></SoftCard>}

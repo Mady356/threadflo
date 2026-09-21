@@ -1,0 +1,499 @@
+import { randomUUID } from "crypto";
+import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
+import type {
+  AccountingConnection,
+  AccountingConnectionStatus,
+  AccountingEntityLink,
+  AccountingEventType,
+  AccountingFieldMapping,
+  AccountingLocalEntityType,
+  AccountingMappingKind,
+  AccountingProvider,
+  AccountingRemoteEntityType,
+  AccountingSyncEvent,
+  AccountingSyncStatus,
+} from "./types";
+
+/** In-memory fallback when Supabase admin is unavailable (tests / local without DB). */
+type MemoryDb = {
+  connections: AccountingConnection[];
+  links: AccountingEntityLink[];
+  events: AccountingSyncEvent[];
+  mappings: AccountingFieldMapping[];
+  webhooks: Array<Record<string, unknown>>;
+};
+
+const memory: MemoryDb = {
+  connections: [],
+  links: [],
+  events: [],
+  mappings: [],
+  webhooks: [],
+};
+
+function nowIso() {
+  return new Date().toISOString();
+}
+
+export function resetAccountingMemoryForTests() {
+  memory.connections = [];
+  memory.links = [];
+  memory.events = [];
+  memory.mappings = [];
+  memory.webhooks = [];
+}
+
+function isMemoryBackend() {
+  return !hasSupabaseAdminClient();
+}
+
+export async function getAccountingConnection(
+  businessId: string,
+  provider: AccountingProvider = "zoho_books",
+): Promise<AccountingConnection | null> {
+  if (isMemoryBackend()) {
+    return memory.connections.find((c) => c.business_id === businessId && c.provider === provider) || null;
+  }
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("accounting_connections")
+    .select("*")
+    .eq("business_id", businessId)
+    .eq("provider", provider)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as AccountingConnection | null) || null;
+}
+
+export async function upsertAccountingConnection(
+  input: Partial<AccountingConnection> & { business_id: string; provider: AccountingProvider },
+): Promise<AccountingConnection> {
+  if (isMemoryBackend()) {
+    const existing = memory.connections.find((c) => c.business_id === input.business_id && c.provider === input.provider);
+    if (existing) {
+      Object.assign(existing, input, { updated_at: nowIso() });
+      return existing;
+    }
+    const row: AccountingConnection = {
+      id: randomUUID(),
+      business_id: input.business_id,
+      provider: input.provider,
+      status: input.status || "disconnected",
+      provider_account_id: input.provider_account_id ?? null,
+      provider_organization_id: input.provider_organization_id ?? null,
+      provider_organization_name: input.provider_organization_name ?? null,
+      api_domain: input.api_domain ?? null,
+      accounts_server: input.accounts_server ?? null,
+      data_center: input.data_center ?? null,
+      encrypted_refresh_token: input.encrypted_refresh_token ?? null,
+      access_token_ciphertext: input.access_token_ciphertext ?? null,
+      access_token_expires_at: input.access_token_expires_at ?? null,
+      granted_scopes: input.granted_scopes ?? null,
+      connected_by: input.connected_by ?? null,
+      connected_at: input.connected_at ?? null,
+      last_successful_sync_at: input.last_successful_sync_at ?? null,
+      last_error_at: input.last_error_at ?? null,
+      last_error_message: input.last_error_message ?? null,
+      created_at: nowIso(),
+      updated_at: nowIso(),
+    };
+    memory.connections.push(row);
+    return row;
+  }
+
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("accounting_connections")
+    .upsert(
+      {
+        ...input,
+        updated_at: nowIso(),
+      },
+      { onConflict: "business_id,provider" },
+    )
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data as AccountingConnection;
+}
+
+export async function updateAccountingConnection(
+  connectionId: string,
+  patch: Partial<AccountingConnection>,
+): Promise<AccountingConnection | null> {
+  if (isMemoryBackend()) {
+    const row = memory.connections.find((c) => c.id === connectionId);
+    if (!row) return null;
+    Object.assign(row, patch, { updated_at: nowIso() });
+    return row;
+  }
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("accounting_connections")
+    .update({ ...patch, updated_at: nowIso() })
+    .eq("id", connectionId)
+    .select("*")
+    .maybeSingle();
+  if (error) throw error;
+  return (data as AccountingConnection | null) || null;
+}
+
+export async function getEntityLink(
+  connectionId: string,
+  localType: AccountingLocalEntityType,
+  localId: string,
+): Promise<AccountingEntityLink | null> {
+  if (isMemoryBackend()) {
+    return memory.links.find(
+      (l) => l.connection_id === connectionId && l.local_entity_type === localType && l.local_entity_id === localId,
+    ) || null;
+  }
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("accounting_entity_links")
+    .select("*")
+    .eq("connection_id", connectionId)
+    .eq("local_entity_type", localType)
+    .eq("local_entity_id", localId)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as AccountingEntityLink | null) || null;
+}
+
+export async function upsertEntityLink(input: {
+  business_id: string;
+  connection_id: string;
+  local_entity_type: AccountingLocalEntityType;
+  local_entity_id: string;
+  remote_entity_type: AccountingRemoteEntityType;
+  remote_entity_id: string;
+  remote_reference?: string | null;
+  sync_status?: AccountingSyncStatus;
+}): Promise<AccountingEntityLink> {
+  if (isMemoryBackend()) {
+    const existing = memory.links.find(
+      (l) =>
+        l.connection_id === input.connection_id
+        && l.local_entity_type === input.local_entity_type
+        && l.local_entity_id === input.local_entity_id,
+    );
+    if (existing) {
+      Object.assign(existing, input, {
+        last_synced_at: nowIso(),
+        sync_status: input.sync_status || "synced",
+        updated_at: nowIso(),
+      });
+      return existing;
+    }
+    const row: AccountingEntityLink = {
+      id: randomUUID(),
+      business_id: input.business_id,
+      connection_id: input.connection_id,
+      local_entity_type: input.local_entity_type,
+      local_entity_id: input.local_entity_id,
+      remote_entity_type: input.remote_entity_type,
+      remote_entity_id: input.remote_entity_id,
+      remote_reference: input.remote_reference ?? null,
+      last_synced_at: nowIso(),
+      last_local_version: null,
+      last_remote_version: null,
+      sync_status: input.sync_status || "synced",
+      created_at: nowIso(),
+      updated_at: nowIso(),
+    };
+    memory.links.push(row);
+    return row;
+  }
+
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("accounting_entity_links")
+    .upsert(
+      {
+        ...input,
+        last_synced_at: nowIso(),
+        sync_status: input.sync_status || "synced",
+        updated_at: nowIso(),
+      },
+      { onConflict: "connection_id,local_entity_type,local_entity_id" },
+    )
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data as AccountingEntityLink;
+}
+
+export async function enqueueSyncEvent(input: {
+  business_id: string;
+  connection_id: string | null;
+  event_type: AccountingEventType;
+  entity_type: AccountingLocalEntityType;
+  entity_id: string;
+  payload_snapshot?: Record<string, unknown> | null;
+  metadata?: Record<string, unknown> | null;
+}): Promise<AccountingSyncEvent> {
+  if (isMemoryBackend()) {
+    const row: AccountingSyncEvent = {
+      id: randomUUID(),
+      business_id: input.business_id,
+      connection_id: input.connection_id,
+      event_type: input.event_type,
+      entity_type: input.entity_type,
+      entity_id: input.entity_id,
+      status: "pending",
+      attempt_count: 0,
+      next_attempt_at: nowIso(),
+      payload_snapshot: input.payload_snapshot ?? null,
+      metadata: input.metadata ?? null,
+      last_error: null,
+      remote_entity_id: null,
+      created_at: nowIso(),
+      started_at: null,
+      completed_at: null,
+    };
+    memory.events.push(row);
+    return row;
+  }
+
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("accounting_sync_events")
+    .insert({
+      business_id: input.business_id,
+      connection_id: input.connection_id,
+      event_type: input.event_type,
+      entity_type: input.entity_type,
+      entity_id: input.entity_id,
+      status: "pending",
+      payload_snapshot: input.payload_snapshot ?? null,
+      metadata: input.metadata ?? null,
+    })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data as AccountingSyncEvent;
+}
+
+export async function claimPendingSyncEvents(limit = 10): Promise<AccountingSyncEvent[]> {
+  if (isMemoryBackend()) {
+    const now = Date.now();
+    const claimed = memory.events
+      .filter((e) => (e.status === "pending" || e.status === "failed") && Date.parse(e.next_attempt_at) <= now)
+      .slice(0, limit);
+    for (const event of claimed) {
+      event.status = "processing";
+      event.started_at = nowIso();
+      event.attempt_count += 1;
+    }
+    return claimed;
+  }
+
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("accounting_sync_events")
+    .select("*")
+    .in("status", ["pending", "failed"])
+    .lte("next_attempt_at", nowIso())
+    .order("created_at", { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  const rows = (data || []) as AccountingSyncEvent[];
+  const claimed: AccountingSyncEvent[] = [];
+  for (const row of rows) {
+    const { data: updated } = await admin
+      .from("accounting_sync_events")
+      .update({
+        status: "processing",
+        started_at: nowIso(),
+        attempt_count: row.attempt_count + 1,
+      })
+      .eq("id", row.id)
+      .in("status", ["pending", "failed"])
+      .select("*")
+      .maybeSingle();
+    if (updated) claimed.push(updated as AccountingSyncEvent);
+  }
+  return claimed;
+}
+
+export async function completeSyncEvent(
+  eventId: string,
+  result: {
+    status: AccountingSyncStatus;
+    remote_entity_id?: string | null;
+    last_error?: string | null;
+    next_attempt_at?: string | null;
+  },
+) {
+  if (isMemoryBackend()) {
+    const row = memory.events.find((e) => e.id === eventId);
+    if (!row) return;
+    row.status = result.status;
+    row.remote_entity_id = result.remote_entity_id ?? row.remote_entity_id;
+    row.last_error = result.last_error ?? null;
+    row.completed_at = result.status === "synced" || result.status === "requires_review" ? nowIso() : row.completed_at;
+    if (result.next_attempt_at) row.next_attempt_at = result.next_attempt_at;
+    return;
+  }
+  const admin = createSupabaseAdminClient();
+  await admin
+    .from("accounting_sync_events")
+    .update({
+      status: result.status,
+      remote_entity_id: result.remote_entity_id ?? null,
+      last_error: result.last_error ?? null,
+      next_attempt_at: result.next_attempt_at ?? nowIso(),
+      completed_at: result.status === "synced" || result.status === "requires_review" ? nowIso() : null,
+    })
+    .eq("id", eventId);
+}
+
+export async function getFieldMapping(
+  connectionId: string,
+  kind: AccountingMappingKind,
+  localKey: string,
+): Promise<AccountingFieldMapping | null> {
+  if (isMemoryBackend()) {
+    return memory.mappings.find(
+      (m) => m.connection_id === connectionId && m.mapping_kind === kind && m.local_key === localKey,
+    ) || null;
+  }
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("accounting_field_mappings")
+    .select("*")
+    .eq("connection_id", connectionId)
+    .eq("mapping_kind", kind)
+    .eq("local_key", localKey)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as AccountingFieldMapping | null) || null;
+}
+
+export async function upsertFieldMapping(input: {
+  business_id: string;
+  connection_id: string;
+  mapping_kind: AccountingMappingKind;
+  local_key: string;
+  remote_id: string;
+  remote_label?: string | null;
+}): Promise<AccountingFieldMapping> {
+  if (isMemoryBackend()) {
+    const existing = memory.mappings.find(
+      (m) =>
+        m.connection_id === input.connection_id
+        && m.mapping_kind === input.mapping_kind
+        && m.local_key === input.local_key,
+    );
+    if (existing) {
+      existing.remote_id = input.remote_id;
+      existing.remote_label = input.remote_label ?? null;
+      return existing;
+    }
+    const row: AccountingFieldMapping = {
+      id: randomUUID(),
+      business_id: input.business_id,
+      connection_id: input.connection_id,
+      mapping_kind: input.mapping_kind,
+      local_key: input.local_key,
+      remote_id: input.remote_id,
+      remote_label: input.remote_label ?? null,
+    };
+    memory.mappings.push(row);
+    return row;
+  }
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("accounting_field_mappings")
+    .upsert(
+      {
+        ...input,
+        remote_label: input.remote_label ?? null,
+        updated_at: nowIso(),
+      },
+      { onConflict: "connection_id,mapping_kind,local_key" },
+    )
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data as AccountingFieldMapping;
+}
+
+export async function countSyncEventsByStatus(businessId: string, connectionId: string) {
+  if (isMemoryBackend()) {
+    const rows = memory.events.filter((e) => e.business_id === businessId && e.connection_id === connectionId);
+    return {
+      pending: rows.filter((e) => e.status === "pending" || e.status === "processing").length,
+      failed: rows.filter((e) => e.status === "failed").length,
+      requires_review: rows.filter((e) => e.status === "requires_review").length,
+      synced: rows.filter((e) => e.status === "synced").length,
+    };
+  }
+  const admin = createSupabaseAdminClient();
+  const statuses = ["pending", "processing", "failed", "requires_review", "synced"] as const;
+  const counts: Record<string, number> = {};
+  for (const status of statuses) {
+    const { count } = await admin
+      .from("accounting_sync_events")
+      .select("*", { count: "exact", head: true })
+      .eq("business_id", businessId)
+      .eq("connection_id", connectionId)
+      .eq("status", status);
+    counts[status] = count || 0;
+  }
+  return {
+    pending: (counts.pending || 0) + (counts.processing || 0),
+    failed: counts.failed || 0,
+    requires_review: counts.requires_review || 0,
+    synced: counts.synced || 0,
+  };
+}
+
+export async function insertWebhookEvent(input: {
+  provider: string;
+  business_id?: string | null;
+  connection_id?: string | null;
+  event_id?: string | null;
+  entity_type?: string | null;
+  event_type?: string | null;
+  payload: Record<string, unknown>;
+  status: string;
+  error?: string | null;
+}) {
+  if (isMemoryBackend()) {
+    memory.webhooks.push({ id: randomUUID(), ...input, received_at: nowIso() });
+    return;
+  }
+  const admin = createSupabaseAdminClient();
+  await admin.from("accounting_webhook_events").insert({
+    provider: input.provider,
+    business_id: input.business_id ?? null,
+    connection_id: input.connection_id ?? null,
+    event_id: input.event_id ?? null,
+    entity_type: input.entity_type ?? null,
+    event_type: input.event_type ?? null,
+    payload: input.payload,
+    status: input.status,
+    error: input.error ?? null,
+  });
+}
+
+export async function listRecentSyncEvents(businessId: string, limit = 20) {
+  if (isMemoryBackend()) {
+    return memory.events
+      .filter((e) => e.business_id === businessId)
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+      .slice(0, limit);
+  }
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("accounting_sync_events")
+    .select("*")
+    .eq("business_id", businessId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data || []) as AccountingSyncEvent[];
+}
+
+export type { AccountingConnectionStatus };

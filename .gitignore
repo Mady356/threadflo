@@ -7,3 +7,4 @@ npm-debug.log*
 satvaseekr-*.png
 .satvaseekr-dev.log
 .satvaseekr/
+*.accounting-test.bundle.cjs

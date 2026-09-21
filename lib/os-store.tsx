@@ -28,6 +28,7 @@ import { isWorkerOperationalFormKey } from "@/lib/operational-workflows";
 import { createOperationalEvent, operationalEventToLogInput } from "@/lib/operational-events";
 import type { OperationalEvent } from "@/lib/operational-events-types";
 import { recordFieldProvenance, type RecordFieldProvenanceInput } from "@/lib/field-provenance";
+import { enqueueAccountingSync } from "@/lib/integrations/accounting/client-enqueue";
 import type { FieldProvenance } from "@/lib/os-foundation-types";
 import { interactionEventType } from "@/lib/customer-interaction-foundation";
 import type { InvoiceLineType, StructuredInvoiceSummary } from "@/lib/invoice-classification";
@@ -4914,6 +4915,42 @@ function useBuildStore() {
       setWorkItems((current) => [...nextItems.filter((item) => !current.some((existing) => existing.id === item.id && !["done", "cancelled"].includes(existing.status))), ...current]);
       nextItems.forEach((item) => emitOperationalEvent({ eventType: "task_assigned", title: item.title, linkedRecords: { linked_product_passport_id: item.linked_product_passport_id || null, linked_item_master_id: item.linked_item_master_id || null, linked_job_issue_id: item.linked_job_issue_id || null, linked_invoice_id: item.linked_invoice_id || null, linked_task_id: item.id }, assignedRole: item.assigned_role, assignedUserId: item.assigned_user_id || null, source: "operational_form_pipeline" }));
     }
+
+    // Accounting outbox — never blocks or rolls back the operational result.
+    try {
+      const primary = result.primaryRecord as { id?: string; purchaseId?: string; saleId?: string } | null;
+      if (formKey === "sales_invoice" && (primary?.id || primary?.saleId)) {
+        enqueueAccountingSync({
+          entityType: "sales_invoice",
+          entityId: String(primary.id || primary.saleId),
+          payloadSnapshot: { id: primary.id || primary.saleId, ...payload },
+        });
+      }
+      if ((formKey === "purchase_entry") && (primary?.id || primary?.purchaseId)) {
+        enqueueAccountingSync({
+          entityType: "purchase_entry",
+          entityId: String(primary.purchaseId || primary.id),
+          payloadSnapshot: { id: primary.purchaseId || primary.id, ...payload },
+        });
+      }
+      if (formKey === "sales_return" && primary?.id) {
+        enqueueAccountingSync({
+          entityType: "sales_return",
+          entityId: String(primary.id),
+          payloadSnapshot: { id: primary.id, ...payload },
+        });
+      }
+      if (formKey === "purchase_return" && primary?.id) {
+        enqueueAccountingSync({
+          entityType: "purchase_return",
+          entityId: String(primary.id),
+          payloadSnapshot: { id: primary.id, ...payload },
+        });
+      }
+    } catch {
+      // ignore — accounting must not affect operational success
+    }
+
     return { ...result, operationalEventId: formEvent.id, nextWorkItemIds: nextItems.map((item) => item.id) };
   };
 
