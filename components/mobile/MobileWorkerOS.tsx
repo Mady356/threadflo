@@ -3,6 +3,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
+  ArrowLeft,
+  Bell,
+  Box,
+  ChartNoAxesCombined,
+  ChevronRight,
+  Home,
+  ScanLine,
+  Users,
+  ExternalLink,
   ClipboardCheck,
   ClipboardList,
   Clock3,
@@ -13,6 +22,8 @@ import {
   UserRound,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { allowedOSForms, OS_MASTER_SECTIONS } from "@/lib/os-platform";
+import { getFunctionAccessForPerson } from "@/lib/person-layout";
 import { findItemByCode, resolveItem, searchItems, type MobileResolvedItem } from "@/lib/mobile/resolve-item";
 import { createMobileScanner } from "@/lib/mobile/scanner";
 import { useOSStore } from "@/lib/os-store";
@@ -49,7 +60,22 @@ export type MobileDockForm =
   | "sales_invoice"
   | "sales_return";
 
-type MobileScreen = "home" | "scan" | "recent" | MobileDockForm;
+type MobileSection = "purchase" | "production" | "sales" | "inventory" | "customers" | "suppliers" | "reports";
+type MobileScreen = "home" | "scan" | "recent" | "notifications" | "more" | MobileSection | MobileDockForm;
+
+const SECTIONS: Array<{ id: MobileSection; label: string; Icon: typeof Home }> = [
+  { id: "purchase", label: "Purchase", Icon: ReceiptText },
+  { id: "production", label: "Production", Icon: ClipboardList },
+  { id: "sales", label: "Sales", Icon: ShoppingBag },
+  { id: "inventory", label: "Inventory", Icon: Box },
+  { id: "customers", label: "Customers", Icon: UserRound },
+  { id: "suppliers", label: "Suppliers", Icon: Users },
+  { id: "reports", label: "Reports", Icon: ChartNoAxesCombined },
+];
+const FORM_SECTION: Record<MobileDockForm, MobileSection> = {
+  purchase_entry: "purchase", purchase_return: "purchase", job_issue: "production",
+  job_receive: "production", godown_transfer: "inventory", sales_invoice: "sales", sales_return: "sales",
+};
 
 type TransferLine = {
   id: string;
@@ -85,11 +111,11 @@ type RecentEntry = {
 };
 
 const PRIMARY_DOCK: Array<{ form: MobileDockForm; label: string; Icon: typeof ReceiptText }> = [
-  { form: "purchase_entry", label: "Buy", Icon: ReceiptText },
-  { form: "job_issue", label: "Issue", Icon: ClipboardList },
-  { form: "job_receive", label: "Receive", Icon: ClipboardCheck },
-  { form: "godown_transfer", label: "Move", Icon: ArrowLeftRight },
-  { form: "sales_invoice", label: "Sale", Icon: ShoppingBag },
+  { form: "purchase_entry", label: "Purchase Entry", Icon: ReceiptText },
+  { form: "job_issue", label: "Job Issue", Icon: ClipboardList },
+  { form: "job_receive", label: "Job Receive", Icon: ClipboardCheck },
+  { form: "godown_transfer", label: "Godown Transfer", Icon: ArrowLeftRight },
+  { form: "sales_invoice", label: "Sales Invoice (POS)", Icon: ShoppingBag },
 ];
 
 const MORE_DOCK: Array<{ form: MobileDockForm; label: string; Icon: typeof ReceiptText }> = [
@@ -142,6 +168,13 @@ function relativeTime(at: number) {
 export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
   const store = useOSStore();
   const auth = useAuth();
+  const person = store.personForUser(store.activeUser.id);
+  const permissionRecord = store.entityAccess.find((entry) => entry.user_id === store.activeUser.id && entry.company_entity_id === store.activeEntityId);
+  const functions = person ? getFunctionAccessForPerson(person, permissionRecord) : [];
+  const availablePaths = new Set(["/my-work", "/master", "/settings"]);
+  allowedOSForms(functions).filter((form) => form.status === "available").forEach((form) => availablePaths.add(`/${form.href.split("?")[0].split("/").filter(Boolean)[0]}`));
+  OS_MASTER_SECTIONS.filter((section) => section.status === "available" && section.requiredFunctions.some((key) => functions.includes(key))).forEach((section) => availablePaths.add(`/${section.href.split("?")[0].split("/").filter(Boolean)[0]}`));
+  if (functions.includes("view_person_passport") || functions.includes("view_external_worker_ledger")) availablePaths.add("/profiles");
   const scanner = useMemo(() => createMobileScanner(), []);
 
   const [screen, setScreen] = useState<MobileScreen>("home");
@@ -151,7 +184,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
   const [status, setStatus] = useState<{ tone: "info" | "error" | "success"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [recent, setRecent] = useState<RecentEntry[]>([]);
-  const [showMoreDock, setShowMoreDock] = useState(false);
+
   const [profileOpen, setProfileOpen] = useState(false);
 
   // Transfer state (batch context retained)
@@ -213,6 +246,11 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
   const [returnDone, setReturnDone] = useState<string | null>(null);
 
   const submitLock = useRef(false);
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [screen]);
 
   useEffect(() => {
     setRecent(readRecent());
@@ -759,7 +797,13 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
     }
   };
 
-  const moreActive = screen === "purchase_return" || screen === "sales_return";
+  const navigate = (next: MobileScreen) => { setStatus(null); setScreen(next); };
+  const parentSection = FORM_SECTION[screen as MobileDockForm];
+  const homeActive = screen === "home" || !!parentSection || SECTIONS.some((section) => section.id === screen);
+  const pendingWork = store.workItems.filter((work) =>
+    !["done", "cancelled"].includes(work.status) &&
+    (work.assigned_user_id === (auth.user?.id || store.activeUser.id))
+  );
   const showUniversalScan = screen === "home" || screen === "scan";
   const formHasSticky = [
     "godown_transfer",
@@ -775,16 +819,19 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
     <div className={`relative flex flex-col bg-paper ${framed ? "h-[min(780px,86vh)] min-h-[640px]" : "min-h-[100dvh]"}`}>
       <header className="sticky top-0 z-30 bg-paper/95 px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur">
         <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-2">
+            {screen !== "home" && <button type="button" onClick={() => navigate(parentSection || "home")} aria-label={parentSection ? `Back to ${parentSection}` : "Back to home"} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-sageDark active:bg-white"><ArrowLeft size={20} /></button>}
+            <div className="min-w-0">
             <p className="text-[15px] font-semibold leading-tight text-ink">Satvaseekr</p>
             <p className="truncate text-[12px] font-medium leading-tight text-muted">
               {auth.user?.businessName || store.businessGroup?.name || "Worker OS"}
             </p>
           </div>
+            </div>
           <div className="flex items-center gap-0.5">
             <button
               type="button"
-              onClick={() => setScreen("recent")}
+              onClick={() => navigate("recent")}
               className={`grid h-10 w-10 place-items-center rounded-full transition ${screen === "recent" ? "bg-sageSoft text-sageDark" : "text-muted active:bg-white"}`}
               aria-label="Recent"
             >
@@ -812,7 +859,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
         ) : null}
       </header>
 
-      <main className={`min-h-0 flex-1 overflow-y-auto px-4 py-4 ${formHasSticky ? "pb-40" : "pb-28"}`}>
+      <main ref={mainRef} className={`min-h-0 flex-1 overflow-y-auto px-4 py-4 ${formHasSticky ? "pb-40" : "pb-28"}`}>
         {status ? (
           <div className="mb-3">
             <MobileStatusBanner tone={status.tone}>{status.text}</MobileStatusBanner>
@@ -821,67 +868,22 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
         {renderScreen()}
       </main>
 
-      <nav
-        className="fixed inset-x-0 bottom-0 z-30 px-3"
-        style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
-      >
-        <div className="mx-auto flex max-w-lg items-stretch justify-between rounded-[22px] bg-[#fbf8f1]/95 px-1.5 py-1.5 shadow-[0_8px_28px_rgba(33,30,25,0.12)] ring-1 ring-[#e8dfd0]/80 backdrop-blur">
-          {PRIMARY_DOCK.map(({ form, label, Icon }) => {
-            const active = screen === form;
-            return (
-              <button
-                key={form}
-                type="button"
-                onClick={() => openForm(form)}
-                className={`relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 transition active:scale-[0.96] ${
-                  active ? "bg-sageSoft text-sageDark" : "text-muted"
-                }`}
-              >
-                {draftForms.has(form) ? (
-                  <span className="absolute right-[18%] top-1.5 h-1.5 w-1.5 rounded-full bg-brass" />
-                ) : null}
-                <Icon size={20} strokeWidth={active ? 2.25 : 1.75} />
-                <span className={`text-[10px] leading-none ${active ? "font-semibold" : "font-medium"}`}>{label}</span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => setShowMoreDock(true)}
-            className={`relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 transition active:scale-[0.96] ${
-              moreActive ? "bg-sageSoft text-sageDark" : "text-muted"
-            }`}
-          >
-            {(draftForms.has("purchase_return") || draftForms.has("sales_return")) ? (
-              <span className="absolute right-[18%] top-1.5 h-1.5 w-1.5 rounded-full bg-brass" />
-            ) : null}
-            <Ellipsis size={20} strokeWidth={moreActive ? 2.25 : 1.75} />
-            <span className={`text-[10px] leading-none ${moreActive ? "font-semibold" : "font-medium"}`}>More</span>
-          </button>
-        </div>
-      </nav>
-
-      <MobileBottomSheet open={showMoreDock} title="More" onClose={() => setShowMoreDock(false)}>
-        <div className="grid gap-1">
-          {MORE_DOCK.map(({ form, label, Icon }) => (
-            <button
-              key={form}
-              type="button"
-              onClick={() => {
-                setShowMoreDock(false);
-                openForm(form);
-              }}
-              className="flex h-14 items-center gap-3 rounded-2xl px-3 text-left text-[15px] font-medium text-ink active:bg-white"
-            >
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-sageDark">
-                <Icon size={18} />
-              </span>
-              {label}
-              {draftForms.has(form) ? <span className="ml-auto text-[12px] text-brass">Draft</span> : null}
+      <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e8dfd0] bg-[#fbf8f1]/95 px-3 backdrop-blur" style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
+        <div className="mx-auto flex max-w-lg items-stretch py-1.5">
+          {([
+            { id: "home", label: "Home", Icon: Home, active: homeActive },
+            { id: "scan", label: "Scan", Icon: ScanLine, active: screen === "scan" },
+            { id: "notifications", label: "Notifications", Icon: Bell, active: screen === "notifications" },
+            { id: "more", label: "More", Icon: Ellipsis, active: screen === "more" || screen === "recent" },
+          ] as const).map(({ id, label, Icon, active }) => (
+            <button key={id} type="button" onClick={() => navigate(id)} aria-current={active ? "page" : undefined} className={`relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl ${active ? "bg-sageSoft text-sageDark" : "text-muted"}`}>
+              <Icon size={20} strokeWidth={active ? 2.25 : 1.75} />
+              <span className="text-[10px] font-medium">{label}</span>
+              {id === "notifications" && pendingWork.length > 0 && <span className="absolute right-[22%] top-1 h-2 w-2 rounded-full bg-brass" />}
             </button>
           ))}
         </div>
-      </MobileBottomSheet>
+      </nav>
 
       <MobileBottomSheet open={profileOpen} title="Account" onClose={() => setProfileOpen(false)}>
         <div className="grid gap-1 text-[14px]">
@@ -930,45 +932,86 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
   );
 
   function renderScreen() {
-    if (screen === "home") {
-      const recentPreview = recent.filter((r) => r.status === "submitted" || r.status === "draft").slice(0, 3);
-      return (
-        <div className="grid gap-8 pt-6">
-          <div className="text-center">
-            <p className="text-[20px] font-semibold text-ink">Ready to work</p>
-            <p className="mt-2 text-[14px] font-medium leading-relaxed text-muted">
-              Scan an item above
-              <br />
-              or choose a task below.
-            </p>
-          </div>
-          {recentPreview.length ? (
-            <div className="grid gap-1">
-              <p className="mb-1 px-1 text-[13px] font-medium text-muted">Recent</p>
-              {recentPreview.map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  onClick={() => {
-                    if (entry.kind !== "scan") openForm(entry.kind);
-                    else setScreen("scan");
-                  }}
-                  className="flex items-center gap-3 rounded-2xl px-2 py-3 text-left active:bg-white"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-medium text-ink">{entry.title}</p>
-                    <p className="truncate text-[12px] text-muted">
-                      {entry.subtitle} · {relativeTime(entry.at)}
-                    </p>
-                  </div>
-                  <span className="text-muted">→</span>
-                </button>
-              ))}
-            </div>
-          ) : null}
+    const row = (label: string, description: string, Icon: typeof Home, onClick: () => void, draft = false) => (
+      <button key={label} type="button" onClick={onClick} className="flex min-h-[64px] w-full items-center gap-3 rounded-xl border border-[#e8dfd0] bg-white px-3.5 py-3 text-left transition active:bg-sageSoft">
+        <Icon size={21} className="shrink-0 text-sageDark" strokeWidth={1.75} />
+        <span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold text-ink">{label}</span>{description && <span className="mt-0.5 block text-[12px] text-muted">{description}</span>}</span>
+        {draft && <span className="text-[11px] font-medium text-brass">Draft</span>}<ChevronRight size={16} className="shrink-0 text-muted" />
+      </button>
+    );
+    const formRow = (form: MobileDockForm, label: string, description: string, Icon: typeof Home) => row(label, description, Icon, () => openForm(form), draftForms.has(form));
+    const linkRow = (label: string, description: string, href: string) => !availablePaths.has(`/${href.split("/").filter(Boolean)[0]}`) ? (
+      <div key={label} className="rounded-xl border border-[#e8dfd0] bg-white/60 px-3.5 py-3"><p className="text-[14px] font-semibold text-muted">{label}</p><p className="mt-0.5 text-[12px] text-muted">Not available for your role</p></div>
+    ) : (
+      <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="flex min-h-[64px] items-center gap-3 rounded-xl border border-[#e8dfd0] bg-white px-3.5 py-3 text-ink">
+        <ExternalLink size={19} className="shrink-0 text-sageDark" /><span className="flex-1"><span className="block text-[14px] font-semibold">{label}</span><span className="block text-[12px] text-muted">{description} · Opens in new tab</span></span><ChevronRight size={16} />
+      </a>
+    );
+    if (screen === "home") return (
+      <MobileFormShell>
+        <MobileFormHeader title="What would you like to do?" subtitle="Choose a section to get started" />
+        <div className="grid gap-2">{SECTIONS.map(({ id, label, Icon }) => row(label, "", Icon, () => navigate(id), Array.from(draftForms).some((form) => FORM_SECTION[form] === id)))}</div>
+        {draftForms.size > 0 && row("Continue your work", `${draftForms.size} unfinished tasks`, Clock3, () => navigate("recent"))}
+      </MobileFormShell>
+    );
+    if (SECTIONS.some((section) => section.id === screen)) return (
+      <MobileFormShell>
+        <MobileFormHeader title={SECTIONS.find((section) => section.id === screen)!.label} />
+        <div className="grid gap-2.5">
+          {screen === "purchase" && <>
+            {formRow("purchase_entry", "Purchase Entry", "New purchase from supplier", ReceiptText)}
+            {formRow("purchase_return", "Purchase Return", "Return items to supplier", RotateCcw)}
+            {linkRow("Supplier Payments", "View and record payments", "/payments")}
+            {row("Suppliers", "View or add suppliers", Users, () => navigate("suppliers"))}
+          </>}
+          {screen === "production" && <>
+            {formRow("job_issue", "Job Issue", "Send items to karigar", ClipboardList)}
+            {formRow("job_receive", "Job Receive", "Receive completed work", ClipboardCheck)}
+            {linkRow("Finished Goods Tagging", "Record finished production", "/production/finished-goods-tagging")}
+            {linkRow("QC / Correction", "Review work and corrections", "/production/qc-correction")}
+            {linkRow("Karigar / Jobbers", "Manage workers", "/profiles/karigars")}
+          </>}
+          {screen === "sales" && <>
+            {formRow("sales_invoice", "Sales Invoice (POS)", "Create a new sale", ShoppingBag)}
+            {formRow("sales_return", "Sales Return", "Handle customer returns", RotateCcw)}
+            {row("Customers", "View or add customers", Users, () => navigate("customers"))}
+          </>}
+          {screen === "inventory" && <>
+            {formRow("godown_transfer", "Godown Transfer", "Move stock between locations", ArrowLeftRight)}
+            {linkRow("Stock", "View stock and movements", "/stock")}
+            {linkRow("Items", "View or add items", "/purchase/inventory-master")}
+          </>}
+          {screen === "customers" && <>{linkRow("Customer List", "View customers or create a customer", "/customers")}</>}
+          {screen === "suppliers" && <>
+            {linkRow("Supplier List", "View all suppliers", "/profiles/suppliers")}
+            {row("Add Supplier", "Create a new supplier", Users, () => setQuickSupplierOpen(true))}
+          </>}
+          {screen === "reports" && <>
+            {linkRow("Sales Reports", "Sales and performance", "/sales/analysis")}
+            {linkRow("Purchase Reports", "Purchases and supplier analysis", "/purchase/analysis")}
+            {linkRow("Production Reports", "Job work and production", "/production/analysis")}
+            {linkRow("All Reports", "Business reports", "/reports")}
+          </>}
         </div>
-      );
-    }
+      </MobileFormShell>
+    );
+    if (screen === "notifications") return (
+      <MobileFormShell>
+        <MobileFormHeader title="Notifications" subtitle="Your pending work" />
+        {pendingWork.length ? pendingWork.map((work) => row(work.title, work.description, Bell, () => navigate(work.module === "visual_fingerprint" ? "inventory" : work.module))) : <MobileStatusBanner>No pending work assigned to you.</MobileStatusBanner>}
+        {row("Recent activity", "Review submissions and continue drafts", Clock3, () => navigate("recent"))}
+      </MobileFormShell>
+    );
+    if (screen === "more") return (
+      <MobileFormShell>
+        <MobileFormHeader title="More" />
+        <div className="grid gap-2.5">
+          {row("Account", "View your profile", UserRound, () => setProfileOpen(true))}
+          {row("Recent activity", "Submissions and unfinished tasks", Clock3, () => navigate("recent"))}
+          {linkRow("Settings", "Manage your preferences", "/settings")}
+        </div>
+      </MobileFormShell>
+    );
 
     if (screen === "scan") {
       return (
@@ -1408,7 +1451,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
       }
       return (
         <MobileFormShell>
-          <MobileFormHeader title="Sale" />
+          <MobileFormHeader title="New Sale" />
           <div className="flex gap-2">
             <div className="min-w-0 flex-1">
               <MobileField label="Customer">
@@ -1502,7 +1545,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
       if (purchaseStep === "supplier") {
         return (
           <MobileFormShell>
-            <MobileFormHeader title="Buy" />
+            <MobileFormHeader title="New Purchase" />
             <MobileEntityPicker
               label="Supplier"
               value={purchaseSupplierId}
@@ -1677,7 +1720,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
   if (framed) {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] items-start justify-center bg-[#efe6d6]/60 px-4 py-6">
-        <div className="relative w-full max-w-[420px] overflow-hidden rounded-[28px] bg-paper shadow-[0_16px_48px_rgba(33,30,25,0.14)] ring-1 ring-[#e4d9c8]">
+        <div className="relative w-full max-w-[420px] [transform:translateZ(0)] overflow-hidden rounded-[28px] bg-paper shadow-[0_16px_48px_rgba(33,30,25,0.14)] ring-1 ring-[#e4d9c8]">
           {shell}
         </div>
       </div>
