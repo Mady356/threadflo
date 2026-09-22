@@ -293,9 +293,9 @@ export function getOwnerWorkspaceNavigation(): PersonaNavItem[] {
   ];
 }
 
-export function canAccessOwnerWorkspace(person: PersonProfile | null | undefined): boolean {
-  if (!person) return false;
-  return getProductExperienceForPerson(person) === "owner";
+/** TEMP: open Owner Workspace to all roles; restrict to Owner/Admin later. */
+export function canAccessOwnerWorkspace(_person: PersonProfile | null | undefined): boolean {
+  return true;
 }
 
 /**

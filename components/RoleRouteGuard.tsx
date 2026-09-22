@@ -64,9 +64,7 @@ export function RoleRouteGuard({ pathname, children }: { pathname: string; child
     <div className="mx-auto max-w-md py-16 text-center">
       <p className="font-display text-2xl text-ink">Not in your workspace</p>
       <p className="mt-2 text-sm text-ink/55">
-        {isOwnerPath
-          ? "Owner Workspace is limited to Owner and Admin roles."
-          : "This area is not part of your role view."}
+        This area is not part of your role view.
       </p>
       <Link
         href={home}
