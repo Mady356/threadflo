@@ -14,7 +14,7 @@ import { formatOwnerInr } from "@/lib/owner/format";
 import { getReportByKey } from "@/lib/owner/reports";
 import { useOwnerAnalytics } from "@/lib/owner/use-owner-analytics";
 import { useOwnerPanel } from "@/lib/owner/panel-context";
-import { getOverdueJobs } from "@/lib/owner/analytics";
+import { getOverdueJobs, isPurchaseSupplier } from "@/lib/owner/analytics";
 
 export function OwnerReportPage() {
   const params = useParams<{ key: string }>();
@@ -46,7 +46,7 @@ export function OwnerReportPage() {
 
       {key === "inventory_ageing" || key === "supplier_ageing_stock" ? (
         <OwnerTable headers={["Product", "Category", "Supplier", "Qty", "Value", "Days"]}>
-          {ageing.products.map((row) => (
+          {ageing.products.filter(row => key !== "supplier_ageing_stock" || row.supplierId).map((row) => (
             <tr key={row.productId} className="border-b border-[#e8dfd0]/60">
               <td className="py-3 pr-4"><OwnerEntityButton onClick={() => openProduct(row.productId)}>{row.title}</OwnerEntityButton></td>
               <td className="py-3 pr-4 text-muted">{row.category}</td>
@@ -66,9 +66,10 @@ export function OwnerReportPage() {
         <OwnerShareBars
           rows={key === "supplier_purchase_value" ? suppliers.purchaseValueBySupplier : ageing.bySupplier.filter((r) => {
             const p = input.parties.find((x) => x.id === r.id || x.name === r.name);
-            return !p || p.party_type === "supplier";
+            return Boolean(p && isPurchaseSupplier(p));
           })}
           limit={20}
+          onSelect={openSupplier}
         />
       ) : null}
 
@@ -99,7 +100,7 @@ export function OwnerReportPage() {
         <OwnerTable headers={["Product", "Worker", "Days overdue"]}>
           {getOverdueJobs(input).map((job) => (
             <tr key={job.id} className="border-b border-[#e8dfd0]/60">
-              <td className="py-3 pr-4"><OwnerEntityButton onClick={() => openJob(job.id)}>{job.productTitle}</OwnerEntityButton></td>
+              <td className="py-3 pr-4"><OwnerEntityButton onClick={() => openProduct(job.product_id)}>{job.productTitle}</OwnerEntityButton></td>
               <td className="py-3 pr-4"><OwnerEntityButton onClick={() => openWorker(job.assigned_party_id)}>{job.partyName}</OwnerEntityButton></td>
               <td className="py-3">{job.daysOverdue}</td>
             </tr>
@@ -108,7 +109,7 @@ export function OwnerReportPage() {
       ) : null}
 
       {key === "production_by_worker" ? (
-        <OwnerShareBars rows={production.byParty} limit={20} />
+        <OwnerShareBars rows={production.byParty} limit={20} onSelect={openWorker} />
       ) : null}
 
       {report.exportable ? (

@@ -16,9 +16,10 @@ function normalize(value: unknown): SatvaseekrWorkspace | null {
 
 function defaultWorkspace(pathname?: string): SatvaseekrWorkspace {
   if (typeof window === "undefined") return "worker";
+  if (pathname === "/owner" || pathname?.startsWith("/owner/")) return "owner";
+  if (pathname === "/" || pathname?.startsWith("/my-work")) return "worker";
   const stored = normalize(window.localStorage.getItem(WORKSPACE_STORAGE_KEY));
   if (stored) return stored;
-  if (pathname?.startsWith("/owner")) return "owner";
   return "worker";
 }
 

@@ -15,8 +15,8 @@ export function isOwnerDemoOverlayEnabled() {
   if (typeof process !== "undefined" && process.env.NEXT_PUBLIC_OWNER_ANALYTICS_DEMO === "1") {
     return true;
   }
-  // Default: enable in non-production so the insight demo flow works with thin seed data.
-  return typeof process === "undefined" || process.env.NODE_ENV !== "production";
+  // Demonstration data is opt-in; sparse business records must stay sparse.
+  return false;
 }
 
 type DemoSku = {
@@ -342,6 +342,7 @@ export function mergeOwnerDemoOverlay(base: OwnerAnalyticsInput): OwnerAnalytics
 }
 
 export function isUsingOwnerDemoOverlay() {
+  if (!isOwnerDemoOverlayEnabled()) return false;
   if (typeof window === "undefined") return false;
   try {
     return window.sessionStorage.getItem(DEMO_FLAG) === "1";

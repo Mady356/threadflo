@@ -14,7 +14,6 @@ import { OwnerWorkspaceSwitch } from "@/components/owner/OwnerWorkspaceSwitch";
 import { useAuth } from "@/lib/auth";
 import { formatHumanLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
-import { useSatvaseekrWorkspace } from "@/lib/owner-workspace";
 import { getRoleNavigation, normalizePersonaHref } from "@/lib/persona";
 import { useWorkerFormMode, type WorkerFormMode } from "@/lib/worker-form-mode";
 
@@ -24,7 +23,7 @@ const PUBLIC_SHELL_PATHS = new Set(["/login", "/signup", "/logout"]);
 const workspaceName = (pathname: string, role: string) => {
   if (pathname === "/owner" || pathname.startsWith("/owner/")) {
     // Single chrome label — page titles live in Owner page content.
-    return "Owner Workspace";
+    return "Owner";
   }
   if (pathname === "/" || pathname === "/my-work") return "My Work";
   const active = normalizePersonaHref(pathname);
@@ -81,7 +80,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
   const { activeUser } = useOSStore();
   const { isPhoneMode, hydrated: modeHydrated } = useWorkerFormMode();
-  const { isOwnerWorkspace, hydrated: workspaceHydrated, setWorkspace } = useSatvaseekrWorkspace(pathname);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [masterSearchOpen, setMasterSearchOpen] = useState(false);
   const isPublicShell = PUBLIC_SHELL_PATHS.has(pathname);
@@ -110,11 +108,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const next = `${window.location.pathname}${window.location.search}`;
     router.replace(`/login?next=${encodeURIComponent(next)}`);
   }, [auth.status, isPublicShell, router]);
-
-  useEffect(() => {
-    if (!workspaceHydrated) return;
-    if (isOwnerPath && !isOwnerWorkspace) setWorkspace("owner");
-  }, [isOwnerPath, isOwnerWorkspace, setWorkspace, workspaceHydrated]);
 
   const updateSidebarCollapsed = (next: boolean) => {
     setSidebarCollapsed(next);
@@ -172,18 +165,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           collapsed={sidebarCollapsed}
           onCollapsedChange={updateSidebarCollapsed}
           businessLabel={auth.user?.businessName}
-          ownerMode={isOwnerPath || isOwnerWorkspace}
+          ownerMode={isOwnerPath}
         />
         <main className="pb-24 transition-[margin] duration-200 ease-out md:ml-[var(--satvaseekr-sidebar-width)] md:pb-0">
           <header className="sticky top-0 z-20 border-b border-border/70 bg-paper/90 px-4 py-2.5 backdrop-blur md:px-8">
             <div className="flex items-center justify-between gap-4">
-              <div>
+              {!isOwnerPath ? <div>
                 <p className="text-xs font-medium text-muted">Satvaseekr</p>
                 <h1 className="font-display text-2xl text-ink md:text-3xl">{workspaceName(pathname, activeUser.role)}</h1>
-              </div>
-              <div className="flex items-center gap-2">
+              </div> : <div className="hidden md:block" />}
+              <div className={`flex flex-wrap items-center gap-2 ${isOwnerPath ? "owner-toolbar ml-auto" : ""}`}>
                 <OwnerWorkspaceSwitch />
-                <PersonaPreviewSwitcher />
+                {!isOwnerPath ? <PersonaPreviewSwitcher /> : null}
                 {showWorkerFormMode && <WorkerFormModeSwitch />}
                 <button type="button" onClick={() => setMasterSearchOpen((open) => !open)} aria-label="Master search" className="grid h-9 w-9 place-items-center rounded-xl bg-card text-ink ring-1 ring-border/70 hover:bg-surface">{masterSearchOpen ? <X size={16} /> : <Search size={16} />}</button>
                 {!isOwnerPath ? (

@@ -1,11 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSatvaseekrWorkspace, type SatvaseekrWorkspace } from "@/lib/owner-workspace";
 
 export function OwnerWorkspaceSwitch() {
   const router = useRouter();
-  const { workspace, setWorkspace, hydrated } = useSatvaseekrWorkspace();
+  const pathname = usePathname();
+  const { workspace, setWorkspace, hydrated } = useSatvaseekrWorkspace(pathname);
 
   const select = (next: SatvaseekrWorkspace) => {
     setWorkspace(next);

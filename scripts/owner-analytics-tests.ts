@@ -6,6 +6,13 @@ import assert from "node:assert/strict";
 import {
   getInventoryAgeing,
   getSupplierPurchaseConcentration,
+  getProductionSummary,
+  getOverdueJobs,
+  getSalesSummary,
+  getBusinessToday,
+  getCustomerSummary,
+  getCustomerSales,
+  getProductSupplier,
   type OwnerAnalyticsInput,
 } from "../lib/owner/analytics";
 import { buildOwnerInsights } from "../lib/owner/insights";
@@ -78,6 +85,24 @@ function run() {
 
   const ageing = getInventoryAgeing(demoInput, 90);
   assert.ok(ageing.productCount >= 10);
+
+  const closedOnly = { ...demoInput, jobs: demoInput.jobs.map(j => ({ ...j, status: "returned" as const, completed_at: null })) };
+  assert.equal(getProductionSummary(closedOnly).openJobs, 0, "returned jobs without completed_at stay closed");
+  assert.equal(getProductionSummary(closedOnly).overdueJobs, getOverdueJobs(closedOnly).length);
+  const slipDue = { ...demoInput, jobs: demoInput.jobs.map(j => ({ ...j, due_date: null })), jobIssueSlips: demoInput.jobIssueSlips.map(s => ({ ...s, expected_return_date: "2026-09-01" })) };
+  assert.equal(getProductionSummary(slipDue).overdueJobs, getOverdueJobs(slipDue).length, "metrics and rows use the same slip due date");
+  assert.ok(getOverdueJobs(slipDue).length > 0);
+  const drafts = { ...demoInput, saleEntries: demoInput.saleEntries.map(s => ({ ...s, status: "draft" as const })) };
+  assert.equal(getSalesSummary(drafts).monthTotal, 0, "drafts do not count as confirmed sales");
+  assert.equal(getCustomerSummary(drafts).topByValue.length, 0);
+  assert.equal(getBusinessToday(demoInput).salesTotal, getSalesSummary(demoInput).todayTotal, "Today never displays a monthly total");
+  const customerSales = getCustomerSales(demoInput, demoInput.saleEntries[0].customer_id!);
+  assert.ok(customerSales.every(s => s.status === "confirmed"));
+  assert.equal(getCustomerSales({ ...demoInput, saleEntries: [{ ...demoInput.saleEntries[0], customer_id: null, customer_passport_id: null }] }, "missing").length, 0, "missing IDs cannot match anonymous customers");
+  const mappedProduct = demoInput.products[0];
+  const sourceInput = { ...demoInput, products: [{ ...mappedProduct, supplier_id: "party-karigar" }], purchases: [{ ...demoInput.purchases[0], id: "purchase-source", supplier_id: "party-supplier", status: "confirmed" as const }], purchaseLines: [{ id: "source-line", product_id: mappedProduct.id, purchase_entry_id: "purchase-source" } as OwnerAnalyticsInput["purchaseLines"][number]] };
+  assert.equal(getProductSupplier(sourceInput, sourceInput.products[0])?.id, "party-supplier", "purchase source takes priority over production assignment");
+  assert.equal(getProductSupplier({ ...sourceInput, purchases: [], purchaseLines: [] }, sourceInput.products[0]), null, "karigar cannot become a purchase supplier");
 
   const supplierConc = getSupplierPurchaseConcentration(demoInput);
   assert.ok(supplierConc.every((row) => row.id !== "party-karigar"), "karigar must not appear in supplier purchase concentration");

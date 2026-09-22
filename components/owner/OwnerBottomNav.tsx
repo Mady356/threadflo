@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, MessageSquareText, MoreHorizontal, ShoppingBag, Warehouse } from "lucide-react";
+import { Home, MoreHorizontal, ShoppingBag, Warehouse } from "lucide-react";
 
 const PRIMARY = [
   { href: "/owner", label: "Home", icon: Home, match: (p: string) => p === "/owner" },
@@ -14,7 +14,7 @@ const PRIMARY = [
 export function OwnerBottomNav() {
   const pathname = usePathname();
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-ink/10 bg-[#fbf8f1]/95 px-2 py-2 backdrop-blur md:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-ink/10 bg-[#fbf8f1]/95 px-2 py-2 backdrop-blur">
       <div className="flex gap-1">
         {PRIMARY.map((item) => {
           const active = item.match(pathname);
@@ -33,13 +33,6 @@ export function OwnerBottomNav() {
           );
         })}
       </div>
-      <Link
-        href="/owner/ask"
-        className="mx-auto mt-2 flex max-w-sm items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-muted ring-1 ring-border/60"
-      >
-        <MessageSquareText size={14} className="text-sageDark" />
-        Ask Satvaseekr
-      </Link>
     </nav>
   );
 }

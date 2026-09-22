@@ -30,7 +30,7 @@ export function ContextualAssistant() {
   const search = useSearchParams();
   const input = useOwnerAnalyticsInput();
   const { businessGroup, activeUser } = useOSStore();
-  const { panel, openProduct, openCustomer, openSupplier, openJob } = useOwnerPanel();
+  const { panel, openProduct, openCustomer, openSupplier, openWorker, openJob } = useOwnerPanel();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -42,6 +42,11 @@ export function ContextualAssistant() {
     filters: {
       days: search.get("days"),
       category: search.get("category"),
+      supplier: search.get("supplier"),
+      location: search.get("location"),
+      from: search.get("from"),
+      to: search.get("to"),
+      report: pathname.startsWith("/owner/reports/") ? pathname.split("/").at(-1) : null,
     },
     productId: panel.kind === "product" ? panel.id || undefined : search.get("product") || undefined,
     customerId: panel.kind === "customer" ? panel.id || undefined : undefined,
@@ -52,10 +57,12 @@ export function ContextualAssistant() {
     const parts = [
       pageContext.domain,
       pageContext.filters.days ? `${pageContext.filters.days}+ days` : null,
-      pageContext.productId ? "product selected" : null,
+      panel.kind ? `${panel.kind} selected` : null,
+      pageContext.filters.report?.replaceAll("_", " "),
+      pageContext.filters.from && pageContext.filters.to ? `${pageContext.filters.from} – ${pageContext.filters.to}` : null,
     ].filter(Boolean);
     return parts.join(" · ");
-  }, [pageContext]);
+  }, [pageContext, panel.kind]);
 
   useEffect(() => {
     if (!open || conversationId) return;
@@ -96,7 +103,8 @@ export function ContextualAssistant() {
   const openRef = (type: string, id: string) => {
     if (type === "product") openProduct(id);
     else if (type === "customer") openCustomer(id);
-    else if (type === "supplier" || type === "worker") openSupplier(id);
+    else if (type === "supplier") openSupplier(id);
+    else if (type === "worker") openWorker(id);
     else if (type === "job") openJob(id);
   };
 
@@ -106,17 +114,17 @@ export function ContextualAssistant() {
         type="button"
         aria-label="Ask Satvaseekr"
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-5 z-[65] grid h-12 w-12 place-items-center rounded-full bg-sage text-white shadow-[0_8px_24px_rgba(63,111,90,0.28)] transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 md:bottom-8 md:right-8"
+        className="fixed bottom-24 right-5 z-[75] grid h-12 w-12 place-items-center rounded-full bg-sage text-white shadow-[0_8px_24px_rgba(63,111,90,0.28)] transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 md:bottom-8 md:right-8"
       >
         <MessageSquareText size={20} />
       </button>
 
       {open ? (
-        <div className="fixed bottom-20 right-4 z-[66] flex h-[min(520px,70vh)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[#e8dfd0] bg-[#fbf8f1] shadow-[0_16px_40px_rgba(33,30,25,0.12)] md:bottom-24 md:right-8">
+        <div className="fixed bottom-40 right-4 z-[76] flex h-[min(480px,60vh)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[#e8dfd0] bg-[#fbf8f1] shadow-[0_16px_40px_rgba(33,30,25,0.12)] md:bottom-24 md:right-8">
           <div className="flex items-start justify-between gap-2 border-b border-[#e8dfd0]/80 px-4 py-3">
             <div>
               <p className="font-display text-lg text-ink">Ask Satvaseekr</p>
-              {contextLabel ? <p className="mt-0.5 text-[11px] font-medium text-muted">{contextLabel}</p> : null}
+              {contextLabel ? <p className="mt-0.5 text-[11px] font-medium text-muted">Context: {contextLabel}</p> : null}
             </div>
             <div className="flex items-center gap-1">
               <Link

@@ -1,417 +1,143 @@
 "use client";
-
 import Link from "next/link";
-import {
-  OwnerEmpty,
-  OwnerEntityButton,
-  OwnerFreshness,
-  OwnerInsightRow,
-  OwnerMetricRow,
-  OwnerPage,
-  OwnerReportLink,
-  OwnerSection,
-  OwnerShareBars,
-  OwnerTable,
-} from "@/components/owner/ui";
-import { formatOwnerInr } from "@/lib/owner/format";
+import { OwnerEmpty, OwnerEntityButton, OwnerFreshness, OwnerMetricRow, OwnerPage, OwnerReportLink, OwnerSection, OwnerShareBars, OwnerTable, OwnerRecordList, OwnerRecordRow } from "@/components/owner/ui";
+import { daysBetween, formatOwnerInr } from "@/lib/owner/format";
 import { useOwnerAnalytics } from "@/lib/owner/use-owner-analytics";
 import { useOwnerPanel } from "@/lib/owner/panel-context";
-import { getOverdueJobs } from "@/lib/owner/analytics";
-import { getReportsForDomain } from "@/lib/owner/reports";
+import { getCustomerSales, getInventoryAgeing, getOverdueJobs, isOpenOwnerJob, isPurchaseSupplier, productImage } from "@/lib/owner/analytics";
+import { getReportsForDomain, type OwnerReportDomain } from "@/lib/owner/reports";
+
+function Reports({ domain }: { domain: OwnerReportDomain }) {
+  return <OwnerSection title="Reports"><div className="flex flex-wrap gap-x-6 gap-y-3">{getReportsForDomain(domain).map(report => <OwnerReportLink key={report.key} href={report.href} label={report.title} />)}</div></OwnerSection>;
+}
+const dateLabel = (value?: string) => value ? new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "—";
 
 export function OwnerSalesPage() {
-  const { sales, insights, generatedAt, demoOverlay, input } = useOwnerAnalytics(90);
+  const { sales, generatedAt, demoOverlay, input } = useOwnerAnalytics();
   const { openProduct, openCustomer } = useOwnerPanel();
-  const salesInsights = insights.filter((i) => i.domain === "sales");
-  const reports = getReportsForDomain("sales");
-  const recentOrders = input.saleEntries
-    .filter((s) => s.status !== "cancelled")
-    .slice()
-    .sort((a, b) => b.sale_date.localeCompare(a.sale_date))
-    .slice(0, 8);
-
-  return (
-    <OwnerPage title="Sales" meta="This month">
-      <p className="-mt-6"><OwnerFreshness iso={generatedAt} demo={demoOverlay} /></p>
-
-      <OwnerMetricRow
-        items={[
-          { label: "Sales today", value: sales.todayTotal > 0 ? formatOwnerInr(sales.todayTotal) : "—" },
-          { label: "Sales this month", value: sales.monthTotal > 0 ? formatOwnerInr(sales.monthTotal) : "—" },
-          {
-            label: "Average transaction",
-            value: sales.averageTicket > 0 ? formatOwnerInr(sales.averageTicket, { compact: false }) : "—",
-          },
-          { label: "Items sold", value: sales.itemsSold > 0 ? String(sales.itemsSold) : "—" },
-        ]}
-      />
-
-      {!sales.monthTotal && !sales.todayTotal ? (
-        <OwnerEmpty
-          title="No confirmed sales yet"
-          body="Record a sale to begin seeing product performance, category performance, and customer purchasing."
-          action={
-            <Link href="/sales/record-sale" className="text-sm font-semibold text-sageDark">
-              Open sales invoice →
-            </Link>
-          }
-        />
-      ) : (
-        <>
-          <div className="grid gap-10 lg:grid-cols-2">
-            <OwnerSection
-              title="Top categories"
-              action={<OwnerReportLink href="/owner/reports/sales_by_category" label="View report" />}
-            >
-              <OwnerShareBars rows={sales.byCategory} />
-            </OwnerSection>
-            <OwnerSection
-              title="Fastest-moving products"
-              action={<OwnerReportLink href="/owner/reports/sales_by_product" label="View report" />}
-            >
-              {sales.topProducts.length ? (
-                <OwnerTable headers={["Product", "Qty", "Value"]}>
-                  {sales.topProducts.map((row) => (
-                    <tr key={row.productId} className="border-b border-[#e8dfd0]/60 last:border-0">
-                      <td className="py-3 pr-4">
-                        <OwnerEntityButton onClick={() => openProduct(row.productId)}>{row.title}</OwnerEntityButton>
-                      </td>
-                      <td className="py-3 pr-4">{row.quantity}</td>
-                      <td className="py-3">{formatOwnerInr(row.value)}</td>
-                    </tr>
-                  ))}
-                </OwnerTable>
-              ) : (
-                <p className="text-sm text-muted">No product velocity yet from sale lines.</p>
-              )}
-            </OwnerSection>
-          </div>
-
-          <OwnerSection title="Recent orders">
-            {recentOrders.length ? (
-              <OwnerTable headers={["Order", "Date", "Customer", "Value", "Status"]}>
-                {recentOrders.map((sale) => {
-                  const customerId = sale.customer_passport_id || sale.customer_id;
-                  const customerName =
-                    input.customerPassports.find((c) => c.id === customerId || c.customer_id === customerId)?.display_name
-                    || sale.customer_name
-                    || "—";
-                  return (
-                    <tr key={sale.id} className="border-b border-[#e8dfd0]/60 last:border-0">
-                      <td className="py-3 pr-4 font-medium">{sale.invoice_number || sale.id}</td>
-                      <td className="py-3 pr-4 text-muted">{new Date(sale.sale_date).toLocaleDateString("en-IN")}</td>
-                      <td className="py-3 pr-4">
-                        {customerId ? (
-                          <OwnerEntityButton onClick={() => openCustomer(customerId)}>{customerName}</OwnerEntityButton>
-                        ) : (
-                          customerName
-                        )}
-                      </td>
-                      <td className="py-3 pr-4">{formatOwnerInr(Number(sale.total) || 0)}</td>
-                      <td className="py-3 text-muted">{sale.status}</td>
-                    </tr>
-                  );
-                })}
-              </OwnerTable>
-            ) : (
-              <p className="text-sm text-muted">No recent orders.</p>
-            )}
-          </OwnerSection>
-
-          {salesInsights.length ? (
-            <OwnerSection title="Key insights">
-              {salesInsights.map((insight) => (
-                <OwnerInsightRow key={insight.id} title={insight.title} summary={insight.summary} href={insight.href} />
-              ))}
-            </OwnerSection>
-          ) : null}
-        </>
-      )}
-
-      <OwnerSection title="Reports">
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          {reports.map((report) => (
-            <OwnerReportLink key={report.key} href={report.href} label={report.title} />
-          ))}
-        </div>
-      </OwnerSection>
-    </OwnerPage>
-  );
+  const confirmed = input.saleEntries.filter(s => s.status === "confirmed").sort((a, b) => b.sale_date.localeCompare(a.sale_date));
+  const month = (input.asOf || new Date()).toISOString().slice(0, 7);
+  const monthSales = confirmed.filter(s => s.sale_date.startsWith(month));
+  const daily = new Map<string, number>();
+  const buyers = new Map<string, { name: string; value: number }>();
+  for (const sale of monthSales) {
+    daily.set(sale.sale_date.slice(0, 10), (daily.get(sale.sale_date.slice(0, 10)) || 0) + sale.total);
+    const passport = input.customerPassports.find(c => c.id === sale.customer_passport_id || c.customer_id === sale.customer_id);
+    const id = passport?.id || sale.customer_id;
+    if (id) buyers.set(id, { name: passport?.display_name || input.parties.find(p => p.id === id)?.name || sale.customer_name || "Customer", value: (buyers.get(id)?.value || 0) + sale.total });
+  }
+  const trend = Array.from(daily).sort(([a], [b]) => a.localeCompare(b));
+  const peak = Math.max(1, ...trend.map(([, value]) => value));
+  return <OwnerPage title="Sales" meta={<><span>This month · </span><OwnerFreshness iso={generatedAt} demo={demoOverlay} /></>}>
+    <OwnerMetricRow items={[
+      { label: "Sales today", value: sales.todayTotal ? formatOwnerInr(sales.todayTotal) : "—" },
+      { label: "This month", value: sales.monthTotal ? formatOwnerInr(sales.monthTotal) : "—" },
+      { label: "Average transaction", value: sales.averageTicket ? formatOwnerInr(sales.averageTicket) : "—" },
+      { label: "Items sold", value: sales.itemsSold ? String(sales.itemsSold) : "—" },
+    ]} />
+    {!confirmed.length ? <OwnerEmpty title="No confirmed sales yet" body="Record a sale to begin seeing product performance, category performance and customer purchasing." action={<OwnerReportLink href="/sales/record-sale" label="Open Sales Invoice" />} /> : <>
+      <div className="owner-pair">
+        <OwnerSection title="Sales trend">
+          {trend.length ? <div className="space-y-3">{trend.slice(-7).map(([day, value]) => <div key={day} className="grid grid-cols-[56px_1fr_75px] items-center gap-3 text-xs"><span className="text-muted">{dateLabel(day)}</span><div className="h-1.5 rounded-full bg-surface"><div className="h-full rounded-full bg-sage/65" style={{ width: `${value / peak * 100}%` }} /></div><span className="text-right">{formatOwnerInr(value)}</span></div>)}</div> : <p className="text-sm text-muted">No confirmed sales this month.</p>}
+        </OwnerSection>
+        <OwnerSection title="Top categories"><OwnerShareBars rows={sales.byCategory} /><OwnerReportLink href="/owner/reports/sales_by_category" label="Explore categories" /></OwnerSection>
+      </div>
+      <div className="owner-pair">
+        <OwnerSection title="Top products"><OwnerRecordList>{sales.topProducts.map(p => <OwnerRecordRow key={p.productId} title={p.title} image={productImage(input, p.productId)} meta={`${p.quantity} sold`} detail={formatOwnerInr(p.value)} onClick={() => openProduct(p.productId)} />)}</OwnerRecordList>{!sales.topProducts.length ? <p className="text-sm text-muted">No product sales this month.</p> : null}</OwnerSection>
+        <OwnerSection title="Top customers"><OwnerRecordList>{Array.from(buyers).sort((a, b) => b[1].value - a[1].value).slice(0, 6).map(([id, buyer]) => <OwnerRecordRow key={id} title={buyer.name} detail={formatOwnerInr(buyer.value)} onClick={() => openCustomer(id)} />)}</OwnerRecordList>{!buyers.size ? <p className="text-sm text-muted">No linked customer purchases this month.</p> : null}</OwnerSection>
+      </div>
+      <OwnerSection title="Recent sales"><OwnerTable headers={["Invoice", "Date", "Customer", "Value"]}>{confirmed.slice(0, 8).map(s => {
+        const id = s.customer_passport_id || s.customer_id;
+        const name = input.customerPassports.find(c => c.id === id || c.customer_id === id)?.display_name || input.parties.find(p => p.id === id)?.name || s.customer_name || "Walk-in";
+        return <tr key={s.id} className="border-b border-border/60 last:border-0"><td className="py-3 pr-4">{s.invoice_number || s.id}</td><td className="py-3 pr-4 text-muted">{dateLabel(s.sale_date)}</td><td className="py-3 pr-4">{id ? <OwnerEntityButton onClick={() => openCustomer(id)}>{name}</OwnerEntityButton> : name}</td><td className="py-3">{formatOwnerInr(s.total)}</td></tr>;
+      })}</OwnerTable></OwnerSection>
+    </>}
+    <Reports domain="sales" />
+  </OwnerPage>;
 }
 
 export function OwnerProductionPage() {
-  const { production, insights, generatedAt, demoOverlay, input } = useOwnerAnalytics(90);
-  const { openProduct, openWorker, openJob } = useOwnerPanel();
+  const { production, generatedAt, demoOverlay, input } = useOwnerAnalytics();
+  const { openProduct, openWorker } = useOwnerPanel();
   const overdue = getOverdueJobs(input);
-  const reports = getReportsForDomain("production");
-  const workerParties = input.parties.filter((p) =>
-    ["karigar", "tailor", "dyer", "finisher", "jobber", "external_worker"].includes(p.party_type)
-    || (p.party_type !== "supplier" && p.party_type !== "customer" && production.byParty.some((row) => row.id === p.id)),
-  );
-
-  const byWorker = production.byParty.map((row) => {
-    const party = input.parties.find((p) => p.id === row.id);
-    const open = input.jobs.filter((j) => j.assigned_party_id === row.id && !j.completed_at).length;
-    const overdueCount = overdue.filter((j) => j.assigned_party_id === row.id).length;
-    return { ...row, partyType: party?.party_type, open, overdueCount };
-  });
-
-  return (
-    <OwnerPage
-      title="Production"
-      actions={<Link href="/production" className="text-sm font-semibold text-sageDark">View all jobs →</Link>}
-    >
-      <p className="-mt-6"><OwnerFreshness iso={generatedAt} demo={demoOverlay} /></p>
-
-      <OwnerMetricRow
-        items={[
-          { label: "Open jobs", value: String(production.openJobs) },
-          { label: "Overdue", value: String(production.overdueJobs) },
-          { label: "Items outside store", value: String(production.itemsOutside) },
-          { label: "Due this week", value: String(production.dueThisWeek) },
-        ]}
-      />
-
+  return <OwnerPage title="Production" meta={<OwnerFreshness iso={generatedAt} demo={demoOverlay} />} actions={<OwnerReportLink href="/production" label="View all jobs" />}>
+    <OwnerMetricRow items={[
+      { label: "Open jobs", value: String(production.openJobs) },
+      { label: "Overdue", value: String(overdue.length) },
+      { label: "Outside store", value: String(production.itemsOutside), hint: "Items with external workers" },
+      { label: "Due this week", value: String(production.dueThisWeek) },
+    ]} />
+    <div className="owner-pair">
       <OwnerSection title="Needs attention">
-        {overdue.length ? (
-          <OwnerTable headers={["Product", "Worker", "Due", "Overdue"]}>
-            {overdue.map((job) => (
-              <tr key={job.id} className="border-b border-[#e8dfd0]/60 last:border-0">
-                <td className="py-3 pr-4">
-                  <OwnerEntityButton onClick={() => openJob(job.id)}>{job.productTitle}</OwnerEntityButton>
-                  <button type="button" className="ml-2 text-xs text-muted hover:underline" onClick={() => openProduct(job.product_id)}>
-                    Passport
-                  </button>
-                </td>
-                <td className="py-3 pr-4">
-                  <OwnerEntityButton onClick={() => openWorker(job.assigned_party_id)}>{job.partyName}</OwnerEntityButton>
-                </td>
-                <td className="py-3 pr-4 text-muted">
-                  {job.due_date ? new Date(job.due_date).toLocaleDateString("en-IN") : "—"}
-                </td>
-                <td className="py-3 tabular-nums text-muted">{job.daysOverdue} days</td>
-              </tr>
-            ))}
-          </OwnerTable>
-        ) : (
-          <p className="text-sm text-muted">No overdue jobs from current due dates.</p>
-        )}
+        {overdue.length ? <OwnerRecordList>{overdue.map(job => <div key={job.id} className="border-b border-border/60 last:border-0">
+          <OwnerRecordRow title={job.productTitle} image={productImage(input, job.product_id)} meta={`Due ${dateLabel(job.due_date || undefined)}`} detail={`${job.daysOverdue} days overdue`} urgent onClick={() => openProduct(job.product_id)} />
+          <button type="button" onClick={() => openWorker(job.assigned_party_id)} className="mb-3 ml-[72px] text-xs text-sageDark">{job.partyName} →</button>
+        </div>)}</OwnerRecordList> : <p className="text-sm text-muted">No overdue jobs.</p>}
       </OwnerSection>
-
-      <OwnerSection
-        title="By external worker"
-        action={<OwnerReportLink href="/owner/reports/production_by_worker" label="View report" />}
-      >
-        {byWorker.length ? (
-          <OwnerTable headers={["Name", "Open", "Overdue", ""]}>
-            {byWorker.map((row) => (
-              <tr key={row.id} className="border-b border-[#e8dfd0]/60 last:border-0">
-                <td className="py-3 pr-4">
-                  <OwnerEntityButton onClick={() => openWorker(row.id)}>{row.name}</OwnerEntityButton>
-                  <p className="text-xs capitalize text-muted">{row.partyType?.replaceAll("_", " ") || "worker"}</p>
-                </td>
-                <td className="py-3 pr-4">{row.open}</td>
-                <td className="py-3 pr-4">{row.overdueCount}</td>
-                <td className="py-3 text-right">
-                  <OwnerEntityButton onClick={() => openWorker(row.id)}>View</OwnerEntityButton>
-                </td>
-              </tr>
-            ))}
-          </OwnerTable>
-        ) : workerParties.length === 0 ? (
-          <p className="text-sm text-muted">No open external work.</p>
-        ) : (
-          <p className="text-sm text-muted">No open external work.</p>
-        )}
+      <OwnerSection title="By external worker">
+        {production.byParty.length ? <OwnerRecordList>{production.byParty.map(p => <OwnerRecordRow key={p.id} title={p.name} meta={`${input.jobs.filter(j => j.assigned_party_id === p.id && isOpenOwnerJob(j)).length} open jobs`} detail={`${overdue.filter(j => j.assigned_party_id === p.id).length} overdue`} onClick={() => openWorker(p.id)} />)}</OwnerRecordList> : <p className="text-sm text-muted">No open external work.</p>}
       </OwnerSection>
-
-      {insights.filter((i) => i.domain === "production").map((insight) => (
-        <OwnerInsightRow key={insight.id} title={insight.title} summary={insight.summary} href="/production" cta="View jobs in Worker workspace →" />
-      ))}
-
-      <OwnerSection title="Reports">
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          {reports.map((report) => (
-            <OwnerReportLink key={report.key} href={report.href} label={report.title} />
-          ))}
-        </div>
-      </OwnerSection>
-    </OwnerPage>
-  );
+    </div>
+    <Reports domain="production" />
+  </OwnerPage>;
 }
 
 export function OwnerCustomersPage() {
-  const { customers, generatedAt, demoOverlay, input } = useOwnerAnalytics(90);
+  const { customers, generatedAt, demoOverlay, input } = useOwnerAnalytics();
   const { openCustomer } = useOwnerPanel();
-  const reports = getReportsForDomain("customers");
-
-  const enriched = customers.topByValue.map((row) => {
-    const sales = input.saleEntries.filter(
-      (s) => s.customer_passport_id === row.id || s.customer_id === row.id,
-    );
-    const last = sales.map((s) => s.sale_date).sort().at(-1);
-    return { ...row, orders: sales.length, last };
+  const enriched = customers.topByValue.map(row => {
+    const sales = getCustomerSales(input, row.id);
+    const last = sales.map(s => s.sale_date).sort().at(-1);
+    return { ...row, orders: sales.length, last, days: daysBetween(last, input.asOf || new Date()) };
   });
-
-  const stale = enriched.filter((row) => {
-    if (!row.last) return false;
-    const days = Math.floor((Date.now() - Date.parse(row.last)) / 86_400_000);
-    return days >= 60;
-  });
-
-  return (
-    <OwnerPage title="Customers">
-      <p className="-mt-6"><OwnerFreshness iso={generatedAt} demo={demoOverlay} /></p>
-
-      <OwnerMetricRow
-        items={[
-          { label: "Total customers", value: String(customers.totalCustomers) },
-          { label: "Recent (90 days)", value: String(customers.recentCustomers) },
-          { label: "With purchases", value: String(customers.topByValue.length) },
-        ]}
-      />
-
-      <OwnerSection
-        title="Top customers"
-        action={<OwnerReportLink href="/owner/reports/customer_purchase_value" label="View report" />}
-      >
-        {enriched.length ? (
-          <OwnerTable headers={["Customer", "Orders", "Last purchase", "Value"]}>
-            {enriched.map((row) => (
-              <tr key={row.id} className="border-b border-[#e8dfd0]/60 last:border-0">
-                <td className="py-3 pr-4">
-                  <OwnerEntityButton onClick={() => openCustomer(row.id)}>{row.name}</OwnerEntityButton>
-                </td>
-                <td className="py-3 pr-4">{row.orders}</td>
-                <td className="py-3 pr-4 text-muted">
-                  {row.last ? new Date(row.last).toLocaleDateString("en-IN") : "—"}
-                </td>
-                <td className="py-3">{formatOwnerInr(row.value, { compact: false })}</td>
-              </tr>
-            ))}
-          </OwnerTable>
-        ) : (
-          <OwnerEmpty
-            title="No customer purchase history yet"
-            body="Customer preference and intent insights appear only when Satvaseekr captures that data."
-          />
-        )}
+  const stale = enriched.filter(c => c.days != null && c.days >= 60);
+  return <OwnerPage title="Customers" meta={<OwnerFreshness iso={generatedAt} demo={demoOverlay} />}>
+    <OwnerMetricRow items={[
+      { label: "Total customers", value: String(customers.totalCustomers) },
+      { label: "Recent", value: String(customers.recentCustomers), hint: "Added in the last 90 days" },
+      { label: "With purchases", value: String(enriched.length) },
+    ]} />
+    <div className="owner-pair">
+      <OwnerSection title="Top customers">
+        {enriched.length ? <OwnerRecordList>{enriched.slice(0, 8).map(c => <OwnerRecordRow key={c.id} title={c.name} meta={`${formatOwnerInr(c.value)} · ${c.orders} order${c.orders === 1 ? "" : "s"}`} detail={`Last purchase ${dateLabel(c.last)}`} onClick={() => openCustomer(c.id)} />)}</OwnerRecordList> : <p className="text-sm text-muted">No confirmed customer purchases yet.</p>}
       </OwnerSection>
-
-      {stale.length ? (
-        <OwnerSection title="Follow-up">
-          <OwnerInsightRow
-            title={`${stale.length} customer${stale.length === 1 ? "" : "s"} have not purchased in 60+ days`}
-            summary={stale.map((s) => s.name).join(", ")}
-            href="/owner/customers"
-            cta="View customers →"
-          />
-        </OwnerSection>
-      ) : null}
-
-      <Link href="/customers" className="text-sm font-semibold text-sageDark">Open customer records →</Link>
-
-      <OwnerSection title="Reports">
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          {reports.map((report) => (
-            <OwnerReportLink key={report.key} href={report.href} label={report.title} />
-          ))}
-        </div>
+      <OwnerSection title="Follow-up">
+        {stale.length ? <OwnerRecordList>{stale.slice(0, 8).map(c => <OwnerRecordRow key={c.id} title={c.name} meta={`${c.days} days since purchase`} detail="Follow up" onClick={() => openCustomer(c.id)} />)}</OwnerRecordList> : <p className="text-sm text-muted">No customers due for a purchase follow-up.</p>}
       </OwnerSection>
-    </OwnerPage>
-  );
+    </div>
+    <Reports domain="customers" />
+    <OwnerReportLink href="/customers" label="Open customer records" />
+  </OwnerPage>;
 }
 
 export function OwnerSuppliersPage() {
-  const { suppliers, ageing, generatedAt, demoOverlay, input } = useOwnerAnalytics(90);
-  const { openSupplier, openProduct } = useOwnerPanel();
-  const reports = getReportsForDomain("suppliers");
-  const realSuppliers = input.parties.filter((p) => p.party_type === "supplier");
-  const active = realSuppliers.length;
-
-  const ageingRows = suppliers.ageingBySupplier.map((row) => {
-    const products = ageing.products.filter((p) => p.supplierId === row.id || p.supplierName === row.name);
-    return {
-      ...row,
-      total: products.length,
-      over60: products.filter((p) => p.daysAged >= 60).length,
-      over90: products.filter((p) => p.daysAged >= 90).length,
-    };
-  });
-
-  return (
-    <OwnerPage title="Suppliers">
-      <p className="-mt-6"><OwnerFreshness iso={generatedAt} demo={demoOverlay} /></p>
-
-      <OwnerMetricRow
-        items={[
-          { label: "Total suppliers", value: String(suppliers.totalSuppliers) },
-          { label: "Active suppliers", value: String(active) },
-          {
-            label: "Ageing linked",
-            value: formatOwnerInr(ageingRows.reduce((s, r) => s + r.value, 0)),
-          },
-        ]}
-      />
-
-      <OwnerSection
-        title="Purchase value by supplier"
-        action={<OwnerReportLink href="/owner/reports/supplier_purchase_value" label="View report" />}
-      >
-        {suppliers.purchaseValueBySupplier.length ? (
-          <OwnerShareBars rows={suppliers.purchaseValueBySupplier} />
-        ) : (
-          <OwnerEmpty title="No supplier purchases yet" body="Purchase concentration appears from recorded purchase entries." />
-        )}
+  const { suppliers, generatedAt, demoOverlay, input } = useOwnerAnalytics();
+  const { openSupplier } = useOwnerPanel();
+  const real = input.parties.filter(isPurchaseSupplier);
+  const cutoff = new Date((input.asOf || new Date()).getTime() - 90 * 86400000).toISOString().slice(0, 10);
+  const active = new Set(input.purchases.filter(p => p.status === "confirmed" && (p.invoice_date || p.created_at) >= cutoff && real.some(s => s.id === p.supplier_id)).map(p => p.supplier_id));
+  const aged60 = getInventoryAgeing(input, 60);
+  const ageingValue = suppliers.ageingBySupplier.reduce((sum, s) => sum + s.value, 0);
+  const missingGst = real.filter(s => !s.gstin);
+  return <OwnerPage title="Suppliers" meta={<OwnerFreshness iso={generatedAt} demo={demoOverlay} />}>
+    <OwnerMetricRow items={[
+      { label: "Total suppliers", value: String(real.length) },
+      { label: "Active", value: String(active.size), hint: "Confirmed purchases · last 90 days" },
+      { label: "Ageing-linked value", value: formatOwnerInr(ageingValue), hint: "90+ days" },
+    ]} />
+    <div className="owner-pair">
+      <OwnerSection title="Purchase value by supplier">
+        {suppliers.purchaseValueBySupplier.length ? <OwnerShareBars rows={suppliers.purchaseValueBySupplier} onSelect={openSupplier} amounts /> : <p className="text-sm text-muted">No confirmed supplier purchases yet.</p>}
+        <OwnerReportLink href="/owner/reports/supplier_purchase_value" label="Explore purchases" />
       </OwnerSection>
-
-      <OwnerSection
-        title="Ageing inventory by supplier"
-        action={<OwnerReportLink href="/owner/reports/supplier_ageing_stock" label="View report" />}
-      >
-        {ageingRows.length ? (
-          <OwnerTable headers={["Supplier", "Total items", "> 60 days", "> 90 days"]}>
-            {ageingRows.map((row) => (
-              <tr key={row.id} className="border-b border-[#e8dfd0]/60 last:border-0">
-                <td className="py-3 pr-4">
-                  <OwnerEntityButton onClick={() => openSupplier(row.id)}>{row.name}</OwnerEntityButton>
-                </td>
-                <td className="py-3 pr-4">{row.total}</td>
-                <td className="py-3 pr-4">{row.over60}</td>
-                <td className="py-3">{row.over90}</td>
-              </tr>
-            ))}
-          </OwnerTable>
-        ) : (
-          <p className="text-sm text-muted">No ageing inventory linked to purchase suppliers.</p>
-        )}
+      <OwnerSection title="Ageing inventory by supplier">
+        {aged60.products.some(p => p.supplierId) ? <OwnerTable headers={["Supplier", "60+ days", "90+ days"]}>{real.filter(s => aged60.products.some(p => p.supplierId === s.id)).map(s => <tr key={s.id} className="border-b border-border/60 last:border-0"><td className="py-3 pr-4"><OwnerEntityButton onClick={() => openSupplier(s.id)}>{s.name}</OwnerEntityButton></td><td className="py-3 pr-4">{aged60.products.filter(p => p.supplierId === s.id).length}</td><td className="py-3">{aged60.products.filter(p => p.supplierId === s.id && p.daysAged >= 90).length}</td></tr>)}</OwnerTable> : <p className="text-sm text-muted">No ageing stock linked to purchase suppliers.</p>}
+        <OwnerReportLink href="/owner/reports/supplier_ageing_stock" label="Explore ageing" />
       </OwnerSection>
-
-      {ageing.productCount > 0 ? (
-        <OwnerInsightRow
-          title={`${ageing.productCount} products are over 90 days`}
-          summary="Open ageing inventory to inspect products and suppliers."
-          href="/owner/inventory/items?days=90"
-          cta="View inventory →"
-        />
-      ) : null}
-
-      <div className="flex flex-wrap gap-4">
-        <Link href="/profiles/suppliers" className="text-sm font-semibold text-sageDark">Open supplier records →</Link>
-        {ageing.products[0] ? (
-          <button type="button" className="text-sm font-semibold text-sageDark" onClick={() => openProduct(ageing.products[0].productId)}>
-            Sample product passport →
-          </button>
-        ) : null}
-      </div>
-
-      <OwnerSection title="Reports">
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          {reports.map((report) => (
-            <OwnerReportLink key={report.key} href={report.href} label={report.title} />
-          ))}
-        </div>
-      </OwnerSection>
-    </OwnerPage>
-  );
+    </div>
+    {missingGst.length || ageingValue ? <OwnerSection title="Needs attention"><OwnerRecordList>{real.filter(s => missingGst.includes(s) || suppliers.ageingBySupplier.some(r => r.id === s.id)).map(s => <OwnerRecordRow key={s.id} title={s.name} meta={[!s.gstin ? "GSTIN not recorded" : "", suppliers.ageingBySupplier.find(r => r.id === s.id) ? `${formatOwnerInr(suppliers.ageingBySupplier.find(r => r.id === s.id)!.value)} in ageing stock` : ""].filter(Boolean).join(" · ")} onClick={() => openSupplier(s.id)} />)}</OwnerRecordList></OwnerSection> : null}
+    <OwnerSection title="Supplier list" action={<Link href="/profiles/suppliers" className="text-sm font-semibold text-sageDark">Open records →</Link>}>
+      {real.length ? <OwnerRecordList>{real.map(s => <OwnerRecordRow key={s.id} title={s.name} meta={[s.location, s.phone].filter(Boolean).join(" · ") || "Purchase supplier"} onClick={() => openSupplier(s.id)} />)}</OwnerRecordList> : <p className="text-sm text-muted">No purchase suppliers recorded.</p>}
+    </OwnerSection>
+  </OwnerPage>;
 }

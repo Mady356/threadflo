@@ -65,3 +65,14 @@ textarea {
   scrollbar-width: thin;
   scrollbar-color: rgba(119, 111, 99, 0.36) transparent;
 }
+
+/* Owner composition stays scoped so worker forms retain their spacing. */
+.owner-workspace h2, .owner-workspace h3 { font-family: Inter, ui-sans-serif, sans-serif; }
+.owner-toolbar button, .owner-toolbar a { font-size: 11px; border-radius: 6px; }
+.owner-toolbar > div { border-radius: 6px; }
+.owner-workspace .owner-pair { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 1024px) { .owner-workspace .owner-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  .owner-record-panel { animation: owner-panel-in 180ms ease-out; }
+  @keyframes owner-panel-in { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+}

@@ -1,7 +1,7 @@
 import { buildOwnerAskContext } from "@/lib/owner/explain";
 import { formatOwnerInr, formatOwnerPct } from "@/lib/owner/format";
 import type { OwnerAnalyticsInput } from "@/lib/owner/analytics";
-import { getInventoryAgeing, getOverdueJobs } from "@/lib/owner/analytics";
+import { getCustomerSales, getInventoryAgeing, getOverdueJobs } from "@/lib/owner/analytics";
 import type { AiEntityRef, AiSuggestedAction } from "@/lib/owner/chat-store";
 
 export type OwnerAskMessage = {
@@ -50,7 +50,8 @@ export function answerOwnerQuestion(
 
   if (page?.productId || /this (product|item|stock)|hasn't this moved|has not moved/i.test(q)) {
     const productId = page?.productId || ageing.products[0]?.productId;
-    const row = ageing.products.find((p) => p.productId === productId) || ageing.products[0];
+    const row = ageing.products.find((p) => p.productId === productId);
+    if (!row && page?.productId) return { id: `ask-${Date.now()}`, role: "satvaseekr", text: "This selected product is not in the current 90+ day ageing results. Open its Product Passport to inspect stock and movement history.", references: [{ type: "product", id: page.productId, label: input.products.find(p => p.id === page.productId)?.title || "Selected product" }], createdAt: now };
     if (row) {
       return {
         id: `ask-${Date.now()}`,
@@ -140,12 +141,7 @@ export function answerOwnerQuestion(
     const passport = customerId
       ? input.customerPassports.find((c) => c.id === customerId || c.customer_id === customerId)
       : input.customerPassports[0];
-    const sales = input.saleEntries.filter(
-      (s) =>
-        s.customer_passport_id === passport?.id
-        || s.customer_id === passport?.customer_id
-        || s.customer_id === customerId,
-    );
+    const sales = passport || customerId ? getCustomerSales(input, passport?.id || customerId!) : [];
     const lines = passport
       ? [
           `${passport.display_name}: ${sales.length} recorded sale(s), total ${formatOwnerInr(sales.reduce((sum, s) => sum + (Number(s.total) || 0), 0), { compact: false })}.`,

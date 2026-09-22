@@ -28,7 +28,7 @@ export function OwnerAskPage() {
   const search = useSearchParams();
   const input = useOwnerAnalyticsInput();
   const { businessGroup, activeUser } = useOSStore();
-  const { openProduct, openCustomer, openSupplier, openJob } = useOwnerPanel();
+  const { openProduct, openCustomer, openSupplier, openWorker, openJob } = useOwnerPanel();
   const { isPhoneMode, hydrated } = useWorkerFormMode();
   const phone = hydrated && isPhoneMode;
 
@@ -135,7 +135,8 @@ export function OwnerAskPage() {
   const openRef = (type: string, id: string) => {
     if (type === "product") openProduct(id);
     else if (type === "customer") openCustomer(id);
-    else if (type === "supplier" || type === "worker") openSupplier(id);
+    else if (type === "supplier") openSupplier(id);
+    else if (type === "worker") openWorker(id);
     else if (type === "job") openJob(id);
   };
 
@@ -236,7 +237,7 @@ export function OwnerAskPage() {
                 {sidebarOpen ? "Hide chats" : "Chats"}
               </button>
             ) : (
-              <p className="font-display text-xl text-ink">Ask Satvaseekr</p>
+              <h1 className="font-display text-3xl text-ink">Ask Satvaseekr</h1>
             )}
             <p className="text-xs text-muted">Grounded in your calculated business data</p>
           </div>

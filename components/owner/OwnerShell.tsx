@@ -13,7 +13,7 @@ export function OwnerShell({ children }: { children: ReactNode }) {
 
   return (
     <OwnerPanelProvider>
-      <div className={phone ? "min-h-screen bg-[#f7f3ea] pb-28 pt-14" : "min-h-0"}>
+      <div className={`owner-workspace ${phone ? "min-h-screen bg-[#f7f3ea] pb-28 pt-14" : "min-h-0 pb-16"}`}>
         <div className={phone ? "mx-auto w-full max-w-lg px-4 py-4" : "mx-auto w-full max-w-[1480px]"}>
           {children}
         </div>
