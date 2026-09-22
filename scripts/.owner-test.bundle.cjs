@@ -1,0 +1,1179 @@
+"use strict";
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+
+// scripts/owner-analytics-tests.ts
+var import_strict = __toESM(require("node:assert/strict"));
+
+// lib/owner/format.ts
+function formatOwnerInr(amount, opts) {
+  const n = Math.round(Number(amount) || 0);
+  if (opts?.compact !== false) {
+    if (Math.abs(n) >= 1e7) {
+      const cr = n / 1e7;
+      return `\u20B9${cr % 1 === 0 ? cr.toFixed(0) : cr.toFixed(1)}Cr`;
+    }
+    if (Math.abs(n) >= 1e5) {
+      const lakh = n / 1e5;
+      return `\u20B9${lakh % 1 === 0 ? lakh.toFixed(0) : lakh.toFixed(1)}L`;
+    }
+  }
+  return `\u20B9${n.toLocaleString("en-IN")}`;
+}
+function formatOwnerPct(value, digits = 0) {
+  return `${(Number(value) || 0).toFixed(digits)}%`;
+}
+function daysBetween(fromIso, to = /* @__PURE__ */ new Date()) {
+  if (!fromIso) return null;
+  const from = Date.parse(fromIso);
+  if (!Number.isFinite(from)) return null;
+  return Math.max(0, Math.floor((to.getTime() - from) / 864e5));
+}
+
+// lib/owner/analytics.ts
+var STOCK_STATUSES = /* @__PURE__ */ new Set(["in_stock", "reserved"]);
+function shareRows(rows) {
+  const total = rows.reduce((sum, row) => sum + row.value, 0) || 1;
+  return rows.filter((row) => row.value > 0).sort((a, b) => b.value - a.value).map((row) => ({
+    id: row.id,
+    name: row.name,
+    value: row.value,
+    count: row.count,
+    percentage: Math.round(row.value / total * 1e3) / 10
+  }));
+}
+function unitValue(unit) {
+  const rate = Number(unit.cost_price ?? unit.selling_price ?? 0) || 0;
+  return rate * Math.max(0, Number(unit.quantity) || 0);
+}
+function lastActivityAt(productId, unit, movements, sales, saleEntries) {
+  const movementDates = movements.filter((m) => m.product_id === productId).map((m) => m.created_at);
+  const saleDates = sales.filter((line) => line.product_id === productId).map((line) => saleEntries.find((s) => s.id === line.sale_entry_id)?.sale_date).filter(Boolean);
+  const candidates = [
+    unit?.received_date || null,
+    unit?.created_at || null,
+    ...movementDates,
+    ...saleDates
+  ].filter(Boolean);
+  if (!candidates.length) return null;
+  return candidates.sort().at(-1) || null;
+}
+function colourFamily(raw) {
+  const text = String(raw || "").toLowerCase();
+  if (!text) return "Unspecified";
+  if (/(pastel|ivory|cream|mint|peach|lilac|lavender|blush|powder)/.test(text)) return "Pastel / light";
+  if (/(maroon|brown|black|navy|dark|wine|charcoal|deep)/.test(text)) return "Dark";
+  if (/(blue|green|red|pink|gold|rani|yellow|orange)/.test(text)) return "Mid / bright";
+  return "Other";
+}
+function buildAgeingProductRows(input, days) {
+  const asOf = input.asOf || /* @__PURE__ */ new Date();
+  const byProduct = /* @__PURE__ */ new Map();
+  for (const unit of input.inventoryUnits) {
+    if (!STOCK_STATUSES.has(unit.status)) continue;
+    const list = byProduct.get(unit.product_id) || [];
+    list.push(unit);
+    byProduct.set(unit.product_id, list);
+  }
+  const rows = [];
+  for (const [productId, units] of Array.from(byProduct.entries())) {
+    const product = input.products.find((p) => p.id === productId);
+    if (!product) continue;
+    const quantity = units.reduce((sum, unit) => sum + Math.max(0, Number(unit.quantity) || 0), 0);
+    if (quantity <= 0) continue;
+    const value = units.reduce((sum, unit) => sum + unitValue(unit), 0);
+    const primary = units[0];
+    const lastMovementAt = lastActivityAt(productId, primary, input.movements, input.saleLines, input.saleEntries);
+    const aged = daysBetween(lastMovementAt || primary?.received_date || product.created_at, asOf);
+    if (aged == null || aged < days) continue;
+    const master = product.item_master_id ? input.itemMasters.find((item) => item.id === product.item_master_id) : null;
+    const supplierId = product.supplier_id || master?.supplier_id || null;
+    const supplier = supplierId ? input.parties.find((party) => party.id === supplierId) : null;
+    rows.push({
+      productId,
+      itemMasterId: product.item_master_id || null,
+      title: product.title || master?.item_name || "Untitled product",
+      code: product.business_product_code || product.barcode_value || product.palki_sku || master?.business_item_code || productId,
+      category: product.category || master?.category || product.product_type || "Other",
+      supplierId,
+      supplierName: supplier?.name || master?.supplier_name || "Unknown supplier",
+      quantity,
+      unit: master?.default_unit || "pcs",
+      value,
+      daysAged: aged,
+      locationId: product.current_location_id || primary?.location_id || null,
+      colour: master?.colour || product.color_note || null,
+      fabric: master?.fabric || null,
+      lastMovementAt
+    });
+  }
+  return rows.sort((a, b) => b.value - a.value || b.daysAged - a.daysAged);
+}
+function getInventoryAgeing(input, days = 90) {
+  const products = buildAgeingProductRows(input, days);
+  const byCategoryMap = /* @__PURE__ */ new Map();
+  const bySupplierMap = /* @__PURE__ */ new Map();
+  const byColourMap = /* @__PURE__ */ new Map();
+  for (const row of products) {
+    const cat = byCategoryMap.get(row.category) || { value: 0, count: 0 };
+    cat.value += row.value;
+    cat.count += 1;
+    byCategoryMap.set(row.category, cat);
+    const sid = row.supplierId || row.supplierName;
+    const sup = bySupplierMap.get(sid) || { name: row.supplierName, value: 0, count: 0 };
+    sup.value += row.value;
+    sup.count += 1;
+    bySupplierMap.set(sid, sup);
+    const colour = colourFamily(row.colour);
+    const col = byColourMap.get(colour) || { value: 0, count: 0 };
+    col.value += row.value;
+    col.count += 1;
+    byColourMap.set(colour, col);
+  }
+  return {
+    days,
+    totalValue: products.reduce((sum, row) => sum + row.value, 0),
+    productCount: products.length,
+    pieceCount: products.reduce((sum, row) => sum + row.quantity, 0),
+    byCategory: shareRows(
+      Array.from(byCategoryMap.entries()).map(([name, stats]) => ({
+        id: name,
+        name,
+        value: stats.value,
+        count: stats.count
+      }))
+    ),
+    bySupplier: shareRows(
+      Array.from(bySupplierMap.entries()).map(([id, stats]) => ({
+        id,
+        name: stats.name,
+        value: stats.value,
+        count: stats.count
+      }))
+    ),
+    byColour: shareRows(
+      Array.from(byColourMap.entries()).map(([name, stats]) => ({
+        id: name,
+        name,
+        value: stats.value,
+        count: stats.count
+      }))
+    ),
+    products,
+    generatedAt: (input.asOf || /* @__PURE__ */ new Date()).toISOString()
+  };
+}
+function getInventorySummary(input) {
+  const asOf = input.asOf || /* @__PURE__ */ new Date();
+  const inStock = input.inventoryUnits.filter((unit) => STOCK_STATUSES.has(unit.status));
+  const totalValue = inStock.reduce((sum, unit) => sum + unitValue(unit), 0);
+  const productIds = new Set(inStock.map((unit) => unit.product_id));
+  let fast = 0;
+  let moderate = 0;
+  let slow = 0;
+  const categoryMap = /* @__PURE__ */ new Map();
+  for (const productId of Array.from(productIds)) {
+    const units = inStock.filter((unit) => unit.product_id === productId);
+    const value = units.reduce((sum, unit) => sum + unitValue(unit), 0);
+    const product = input.products.find((p) => p.id === productId);
+    if (!product || value <= 0) continue;
+    const last = lastActivityAt(productId, units[0], input.movements, input.saleLines, input.saleEntries);
+    const aged = daysBetween(last || units[0]?.received_date || product.created_at, asOf) ?? 0;
+    if (aged < 30) fast += value;
+    else if (aged < 90) moderate += value;
+    else slow += value;
+    const category = product.category || product.product_type || "Other";
+    categoryMap.set(category, (categoryMap.get(category) || 0) + value);
+  }
+  const denom = totalValue || 1;
+  return {
+    totalValue,
+    totalUnits: inStock.reduce((sum, unit) => sum + Math.max(0, Number(unit.quantity) || 0), 0),
+    productCount: productIds.size,
+    fastShare: Math.round(fast / denom * 1e3) / 10,
+    moderateShare: Math.round(moderate / denom * 1e3) / 10,
+    slowShare: Math.round(slow / denom * 1e3) / 10,
+    byCategory: shareRows(
+      Array.from(categoryMap.entries()).map(([name, value]) => ({ id: name, name, value }))
+    ),
+    generatedAt: asOf.toISOString()
+  };
+}
+function getSalesSummary(input) {
+  const asOf = input.asOf || /* @__PURE__ */ new Date();
+  const today = asOf.toISOString().slice(0, 10);
+  const monthPrefix = today.slice(0, 7);
+  const confirmed = input.saleEntries.filter((sale) => sale.status !== "cancelled");
+  const todaySales = confirmed.filter((sale) => sale.sale_date.slice(0, 10) === today);
+  const monthSales = confirmed.filter((sale) => sale.sale_date.slice(0, 7) === monthPrefix);
+  const monthTotal = monthSales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
+  const todayTotal = todaySales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
+  const monthLines = input.saleLines.filter((line) => monthSales.some((sale) => sale.id === line.sale_entry_id));
+  const itemsSold = monthLines.reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
+  const averageTicket = monthSales.length ? monthTotal / monthSales.length : 0;
+  const categoryMap = /* @__PURE__ */ new Map();
+  const productMap = /* @__PURE__ */ new Map();
+  for (const line of monthLines) {
+    const product = input.products.find((p) => p.id === line.product_id);
+    const category = product?.category || product?.product_type || "Other";
+    const value = Number(line.line_total) || (Number(line.quantity) || 0) * (Number(line.selling_price) || 0);
+    categoryMap.set(category, (categoryMap.get(category) || 0) + value);
+    const existing = productMap.get(line.product_id) || {
+      title: product?.title || line.product_id,
+      quantity: 0,
+      value: 0
+    };
+    existing.quantity += Number(line.quantity) || 0;
+    existing.value += value;
+    productMap.set(line.product_id, existing);
+  }
+  return {
+    todayTotal,
+    monthTotal,
+    averageTicket,
+    itemsSold,
+    byCategory: shareRows(
+      Array.from(categoryMap.entries()).map(([name, value]) => ({ id: name, name, value }))
+    ),
+    topProducts: Array.from(productMap.entries()).map(([productId, stats]) => ({ productId, ...stats })).sort((a, b) => b.quantity - a.quantity || b.value - a.value).slice(0, 8),
+    generatedAt: asOf.toISOString()
+  };
+}
+function getSalesVelocity(input, days = 30) {
+  const asOf = input.asOf || /* @__PURE__ */ new Date();
+  const cutoff = new Date(asOf.getTime() - days * 864e5).toISOString().slice(0, 10);
+  const recentSales = input.saleEntries.filter(
+    (sale) => sale.status !== "cancelled" && sale.sale_date >= cutoff
+  );
+  const lines = input.saleLines.filter((line) => recentSales.some((sale) => sale.id === line.sale_entry_id));
+  const byProduct = /* @__PURE__ */ new Map();
+  for (const line of lines) {
+    byProduct.set(line.product_id, (byProduct.get(line.product_id) || 0) + (Number(line.quantity) || 0));
+  }
+  return Array.from(byProduct.entries()).map(([productId, quantity]) => ({
+    productId,
+    quantity,
+    title: input.products.find((p) => p.id === productId)?.title || productId
+  })).sort((a, b) => b.quantity - a.quantity);
+}
+function getProductionSummary(input) {
+  const asOf = input.asOf || /* @__PURE__ */ new Date();
+  const openStatuses = /* @__PURE__ */ new Set(["open", "issued", "in_progress", "pending", "active"]);
+  const openJobs = input.jobs.filter((job) => openStatuses.has(String(job.status).toLowerCase()) || !job.completed_at);
+  const active = input.jobs.filter((job) => {
+    const status = String(job.status).toLowerCase();
+    return !["completed", "cancelled", "returned", "closed"].includes(status) && !job.completed_at;
+  });
+  const working = active.length ? active : openJobs.filter((job) => !job.completed_at);
+  const overdueJobs = working.filter((job) => {
+    if (!job.due_date) return false;
+    return job.due_date.slice(0, 10) < asOf.toISOString().slice(0, 10);
+  });
+  const weekEnd = new Date(asOf.getTime() + 7 * 864e5).toISOString().slice(0, 10);
+  const dueThisWeek = working.filter((job) => {
+    if (!job.due_date) return false;
+    const due = job.due_date.slice(0, 10);
+    return due >= asOf.toISOString().slice(0, 10) && due <= weekEnd;
+  });
+  const issuedOutside = input.jobIssueSlips.filter((slip) => {
+    const job = input.jobs.find((j) => j.id === slip.job_id);
+    if (!job) return true;
+    const status = String(job.status).toLowerCase();
+    return !["completed", "cancelled", "returned", "closed"].includes(status);
+  });
+  const partyMap = /* @__PURE__ */ new Map();
+  for (const slip of issuedOutside) {
+    const party = input.parties.find((p) => p.id === slip.issued_to_party_id);
+    const existing = partyMap.get(slip.issued_to_party_id) || {
+      name: party?.name || "External worker",
+      value: Number(slip.quantity) || 0,
+      count: 0
+    };
+    existing.value += Number(slip.quantity) || 0;
+    existing.count += 1;
+    partyMap.set(slip.issued_to_party_id, existing);
+  }
+  return {
+    openJobs: working.length,
+    overdueJobs: overdueJobs.length,
+    itemsOutside: issuedOutside.reduce((sum, slip) => sum + (Number(slip.quantity) || 0), 0),
+    dueThisWeek: dueThisWeek.length,
+    byParty: shareRows(
+      Array.from(partyMap.entries()).map(([id, stats]) => ({
+        id,
+        name: stats.name,
+        value: stats.value,
+        count: stats.count
+      }))
+    ),
+    generatedAt: asOf.toISOString()
+  };
+}
+function getOverdueJobs(input) {
+  const summary = getProductionSummary(input);
+  const asOf = (input.asOf || /* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  return input.jobs.filter((job) => {
+    const status = String(job.status).toLowerCase();
+    if (["completed", "cancelled", "returned", "closed"].includes(status) || job.completed_at) return false;
+    return Boolean(job.due_date && job.due_date.slice(0, 10) < asOf);
+  }).map((job) => ({
+    ...job,
+    daysOverdue: daysBetween(job.due_date, input.asOf || /* @__PURE__ */ new Date()) || 0,
+    partyName: input.parties.find((p) => p.id === job.assigned_party_id)?.name || "External worker",
+    productTitle: input.products.find((p) => p.id === job.product_id)?.title || job.product_id
+  }));
+}
+function getBusinessToday(input) {
+  const sales = getSalesSummary(input);
+  const inventory = getInventorySummary(input);
+  const production = getProductionSummary(input);
+  const ageing = getInventoryAgeing(input, 90);
+  const ageingSharePct = inventory.totalValue ? Math.round(ageing.totalValue / inventory.totalValue * 1e3) / 10 : 0;
+  const asOf = input.asOf || /* @__PURE__ */ new Date();
+  const thisMonth = asOf.toISOString().slice(0, 7);
+  const priorDate = new Date(asOf.getFullYear(), asOf.getMonth() - 1, 15);
+  const priorMonth = priorDate.toISOString().slice(0, 7);
+  const thisTotal = input.saleEntries.filter((s) => s.status !== "cancelled" && s.sale_date.startsWith(thisMonth)).reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const priorTotal = input.saleEntries.filter((s) => s.status !== "cancelled" && s.sale_date.startsWith(priorMonth)).reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const salesDeltaPct = priorTotal > 0 ? Math.round((thisTotal - priorTotal) / priorTotal * 1e3) / 10 : null;
+  return {
+    salesTotal: sales.monthTotal || sales.todayTotal,
+    salesDeltaPct,
+    inventoryValue: inventory.totalValue,
+    ageingSharePct,
+    openJobs: production.openJobs,
+    overdueJobs: production.overdueJobs
+  };
+}
+function formatAgeingHeadline(ageing) {
+  const topCategory = ageing.byCategory[0];
+  const topSupplier = ageing.bySupplier[0];
+  const bits = [
+    topCategory ? `Mostly ${topCategory.name.toLowerCase()} (${formatOwnerPct(topCategory.percentage)})` : null,
+    topSupplier ? `concentrated with ${topSupplier.name} (${formatOwnerPct(topSupplier.percentage)})` : null
+  ].filter(Boolean);
+  return {
+    title: `${formatOwnerInr(ageing.totalValue)} of stock has not moved in ${ageing.days}+ days`,
+    summary: bits.length ? bits.join(" \xB7 ") : `${ageing.productCount} products \xB7 ${ageing.pieceCount} pcs`
+  };
+}
+
+// lib/owner/actions.ts
+function buildAgeingRecommendedActions(ageing) {
+  const productIds = ageing.products.slice(0, 20).map((p) => p.productId);
+  const topSupplier = ageing.bySupplier[0];
+  return [
+    {
+      id: "action-transfer-ageing",
+      type: "transfer_stock",
+      label: "Move ageing products to another location",
+      description: "Opens Worker godown transfer with ageing items available to select.",
+      entityIds: productIds,
+      actionMode: "open_worker_form",
+      supported: true,
+      href: `/transfer?from=owner&insight=inventory_ageing&productIds=${encodeURIComponent(productIds.slice(0, 8).join(","))}`,
+      formKey: "godown_transfer"
+    },
+    {
+      id: "action-view-customers",
+      type: "view_customers",
+      label: "Reach out to previous customers",
+      description: "Review customers who bought similar categories.",
+      actionMode: "open_record",
+      supported: true,
+      href: "/owner/customers"
+    },
+    {
+      id: "action-view-supplier",
+      type: "review_supplier",
+      label: topSupplier ? `Review purchasing from ${topSupplier.name}` : "Review supplier purchasing",
+      description: "Opens supplier concentration for ageing stock.",
+      entityIds: topSupplier ? [topSupplier.id] : void 0,
+      actionMode: "open_record",
+      supported: true,
+      href: topSupplier ? `/profiles/${topSupplier.id}` : "/owner/suppliers"
+    },
+    {
+      id: "action-discount-campaign",
+      type: "create_discount",
+      label: "Run a targeted discount",
+      description: "Campaign builder is not enabled yet.",
+      entityIds: productIds,
+      actionMode: "future_action",
+      supported: false
+    },
+    {
+      id: "action-create-collection",
+      type: "create_collection",
+      label: "Create a curated collection",
+      description: "Collection builder is not enabled yet.",
+      actionMode: "future_action",
+      supported: false
+    }
+  ];
+}
+
+// lib/owner/insights.ts
+function buildOwnerInsights(input) {
+  const generatedAt = (input.asOf || /* @__PURE__ */ new Date()).toISOString();
+  const insights = [];
+  const ageing = getInventoryAgeing(input, 90);
+  const inventory = getInventorySummary(input);
+  const production = getProductionSummary(input);
+  const sales = getSalesSummary(input);
+  const velocity = getSalesVelocity(input, 30);
+  const today = getBusinessToday(input);
+  if (ageing.productCount > 0 && ageing.totalValue > 0) {
+    const headline = formatAgeingHeadline(ageing);
+    insights.push({
+      id: "insight-inventory-ageing-90",
+      businessId: input.businessId,
+      domain: "inventory",
+      type: "inventory_ageing",
+      title: headline.title,
+      summary: headline.summary,
+      severity: ageing.totalValue >= 1e5 ? "important" : "attention",
+      metric: {
+        value: ageing.totalValue,
+        unit: "INR",
+        formatted: formatOwnerInr(ageing.totalValue)
+      },
+      supportingEntityIds: ageing.products.slice(0, 47).map((p) => p.productId),
+      explanationAvailable: true,
+      recommendedActions: buildAgeingRecommendedActions(ageing),
+      generatedAt,
+      href: "/owner/insights/insight-inventory-ageing-90"
+    });
+  }
+  if (production.overdueJobs > 0 || production.itemsOutside > 0) {
+    const overdueDeep = production.overdueJobs;
+    insights.push({
+      id: "insight-production-overdue",
+      businessId: input.businessId,
+      domain: "production",
+      type: "production_overdue",
+      title: production.itemsOutside > 0 ? `${production.itemsOutside} items are outside the store with external workers` : `${production.overdueJobs} production jobs are overdue`,
+      summary: overdueDeep > 0 ? `${overdueDeep} job${overdueDeep === 1 ? "" : "s"} past due date` : `${production.openJobs} open jobs currently tracked`,
+      severity: overdueDeep >= 5 ? "important" : "attention",
+      metric: {
+        value: production.overdueJobs || production.itemsOutside,
+        formatted: String(production.overdueJobs || production.itemsOutside)
+      },
+      explanationAvailable: true,
+      recommendedActions: [
+        {
+          id: "action-review-production",
+          type: "review_production",
+          label: "Review production",
+          description: "Open Worker production workspace",
+          actionMode: "open_worker_form",
+          supported: true,
+          href: "/production"
+        }
+      ],
+      generatedAt,
+      href: "/owner/production"
+    });
+  }
+  const darkAgeing = ageing.byColour.find((row) => /dark/i.test(row.name));
+  const pastelSales = velocity.filter((row) => {
+    const product = input.products.find((p) => p.id === row.productId);
+    const colour = `${product?.color_note || ""} ${input.itemMasters.find((m) => m.id === product?.item_master_id)?.colour || ""}`;
+    return /pastel|ivory|peach|lilac|cream|mint|blush/i.test(colour);
+  });
+  const darkSales = velocity.filter((row) => {
+    const product = input.products.find((p) => p.id === row.productId);
+    const colour = `${product?.color_note || ""} ${input.itemMasters.find((m) => m.id === product?.item_master_id)?.colour || ""}`;
+    return /maroon|brown|black|navy|dark|wine|charcoal/i.test(colour);
+  });
+  const pastelQty = pastelSales.reduce((sum, row) => sum + row.quantity, 0);
+  const darkQty = darkSales.reduce((sum, row) => sum + row.quantity, 0);
+  if (pastelQty > 0 && pastelQty > darkQty) {
+    const lift = darkQty > 0 ? Math.round((pastelQty - darkQty) / darkQty * 100) : null;
+    insights.push({
+      id: "insight-sales-pastel-velocity",
+      businessId: input.businessId,
+      domain: "sales",
+      type: "category_velocity",
+      title: lift != null ? `Pastel / light shades sold ${lift}% more units than darker shades in the last 30 days` : `Pastel / light shades accounted for more recent unit sales than darker shades`,
+      summary: `Pastel/light: ${pastelQty} pcs \xB7 Darker: ${darkQty} pcs (last 30 days)`,
+      severity: "info",
+      comparison: lift != null ? { value: lift, direction: "up", period: "30 days", formatted: `+${lift}%` } : void 0,
+      explanationAvailable: true,
+      recommendedActions: [
+        {
+          id: "action-explore-sales",
+          type: "explore_sales",
+          label: "Explore sales",
+          actionMode: "open_record",
+          supported: true,
+          href: "/owner/sales"
+        }
+      ],
+      generatedAt,
+      href: "/owner/sales"
+    });
+  } else if (darkAgeing && darkAgeing.percentage >= 40) {
+    insights.push({
+      id: "insight-inventory-dark-concentration",
+      businessId: input.businessId,
+      domain: "inventory",
+      type: "colour_concentration",
+      title: `${formatOwnerPct(darkAgeing.percentage)} of ageing stock is in darker shades`,
+      summary: `${formatOwnerInr(darkAgeing.value)} associated with ${darkAgeing.name.toLowerCase()} colours`,
+      severity: "info",
+      explanationAvailable: true,
+      generatedAt,
+      href: "/owner/inventory/ageing?days=90"
+    });
+  }
+  if (!insights.length && inventory.totalValue > 0) {
+    insights.push({
+      id: "insight-inventory-healthy",
+      businessId: input.businessId,
+      domain: "inventory",
+      type: "inventory_summary",
+      title: `Inventory on hand is ${formatOwnerInr(inventory.totalValue)}`,
+      summary: `${inventory.productCount} products \xB7 slow-moving share ${formatOwnerPct(inventory.slowShare)}`,
+      severity: "info",
+      explanationAvailable: false,
+      generatedAt,
+      href: "/owner/inventory"
+    });
+  }
+  if (!insights.length && sales.monthTotal > 0) {
+    insights.push({
+      id: "insight-sales-month",
+      businessId: input.businessId,
+      domain: "sales",
+      type: "sales_summary",
+      title: `Sales this month: ${formatOwnerInr(sales.monthTotal)}`,
+      summary: `${sales.itemsSold} items \xB7 avg ticket ${formatOwnerInr(sales.averageTicket, { compact: false })}`,
+      severity: "info",
+      explanationAvailable: false,
+      generatedAt,
+      href: "/owner/sales"
+    });
+  }
+  if (today.ageingSharePct >= 20) {
+    const ageingInsight = insights.find((i) => i.id === "insight-inventory-ageing-90");
+    if (ageingInsight) ageingInsight.severity = "important";
+  }
+  return insights;
+}
+function getInsightById(input, insightId) {
+  return buildOwnerInsights(input).find((insight) => insight.id === insightId) || null;
+}
+
+// lib/owner/explain.ts
+function buildInsightExplanation(input, insightId) {
+  const insight = getInsightById(input, insightId);
+  if (!insight) return null;
+  if (insight.type === "inventory_ageing" || insightId === "insight-inventory-ageing-90") {
+    const ageing = getInventoryAgeing(input, 90);
+    const topCategory = ageing.byCategory[0];
+    const topSupplier = ageing.bySupplier[0];
+    const topTwoSuppliers = ageing.bySupplier.slice(0, 2);
+    const twoShare = topTwoSuppliers.reduce((sum, row) => sum + row.percentage, 0);
+    const dark = ageing.byColour.find((row) => /dark/i.test(row.name));
+    const keyReasons = [];
+    if (topCategory) {
+      keyReasons.push(`Large concentration in ${topCategory.name} (${formatOwnerPct(topCategory.percentage)} of ageing value)`);
+    }
+    if (dark && dark.percentage >= 30) {
+      keyReasons.push(`Darker colours represent ${formatOwnerPct(dark.percentage)} of ageing value`);
+    }
+    if (topTwoSuppliers.length >= 2) {
+      keyReasons.push(`${formatOwnerPct(twoShare)} of ageing value is linked to ${topTwoSuppliers.map((s) => s.name).join(" and ")}`);
+    } else if (topSupplier) {
+      keyReasons.push(`${topSupplier.name} accounts for ${formatOwnerPct(topSupplier.percentage)} of ageing value`);
+    }
+    keyReasons.push(`${ageing.productCount} products \xB7 ${ageing.pieceCount} pcs have not moved in ${ageing.days}+ days`);
+    const analysisParts = [
+      `Satvaseekr calculated ${formatOwnerInr(ageing.totalValue)} across ${ageing.productCount} products with no recorded movement for ${ageing.days}+ days.`,
+      topCategory ? `The largest share is associated with ${topCategory.name.toLowerCase()} (${formatOwnerPct(topCategory.percentage)}).` : null,
+      topSupplier ? `Supplier concentration is highest with ${topSupplier.name} (${formatOwnerPct(topSupplier.percentage)}).` : null,
+      dark ? `Colour patterns associated with this stock skew toward ${dark.name.toLowerCase()} (${formatOwnerPct(dark.percentage)}).` : null
+    ].filter(Boolean);
+    return {
+      insightId,
+      question: "Why is this stock slow-moving?",
+      analysis: analysisParts.join(" "),
+      keyReasons,
+      caveats: [
+        "These patterns are associated with the ageing stock.",
+        "Satvaseekr does not claim a single external cause (seasonality, fashion demand, or customer intent) unless that data is recorded in the system."
+      ],
+      supporting: {
+        byCategory: ageing.byCategory,
+        bySupplier: ageing.bySupplier,
+        byColour: ageing.byColour
+      }
+    };
+  }
+  if (insight.type === "production_overdue") {
+    const overdue = getOverdueJobs(input);
+    const deep = overdue.filter((job) => job.daysOverdue >= 14);
+    const byParty = /* @__PURE__ */ new Map();
+    for (const job of overdue) {
+      byParty.set(job.partyName, (byParty.get(job.partyName) || 0) + 1);
+    }
+    const topParty = Array.from(byParty.entries()).sort((a, b) => b[1] - a[1])[0];
+    return {
+      insightId,
+      question: "Why are these jobs overdue?",
+      analysis: [
+        `${overdue.length} open jobs are past their due date.`,
+        deep.length ? `${deep.length} have been overdue for more than 14 days.` : null,
+        topParty ? `The largest share is currently with ${topParty[0]} (${topParty[1]} jobs).` : null
+      ].filter(Boolean).join(" "),
+      keyReasons: [
+        `${overdue.length} jobs past due`,
+        deep.length ? `${deep.length} overdue >14 days` : "Due dates are recorded on job issues",
+        topParty ? `${topParty[0]} holds ${topParty[1]} overdue jobs` : "External parties hold open work"
+      ],
+      caveats: [
+        "Overdue status is based on recorded due dates and job status only."
+      ],
+      supporting: {
+        byCategory: [],
+        bySupplier: topParty ? [{ id: topParty[0], name: topParty[0], value: topParty[1], percentage: 100 }] : [],
+        byColour: []
+      }
+    };
+  }
+  if (insight.type === "category_velocity" || insight.type === "colour_concentration") {
+    const velocity = getSalesVelocity(input, 30);
+    return {
+      insightId,
+      question: "What does recent sales movement show?",
+      analysis: insight.summary,
+      keyReasons: velocity.slice(0, 4).map((row) => `${row.title}: ${row.quantity} pcs in 30 days`),
+      caveats: [
+        "This compares recorded unit sales only. It does not predict future demand."
+      ],
+      supporting: {
+        byCategory: [],
+        bySupplier: [],
+        byColour: []
+      }
+    };
+  }
+  return {
+    insightId,
+    question: insight.title,
+    analysis: insight.summary,
+    keyReasons: [],
+    caveats: ["Limited supporting dimensions are available for this insight."],
+    supporting: { byCategory: [], bySupplier: [], byColour: [] }
+  };
+}
+function buildOwnerAskContext(input, insightId) {
+  const ageing = getInventoryAgeing(input, 90);
+  return {
+    inventoryAgeingValue: ageing.totalValue,
+    ageingProducts: ageing.productCount,
+    ageingPieces: ageing.pieceCount,
+    topCategory: ageing.byCategory[0] ? { name: ageing.byCategory[0].name, percentage: ageing.byCategory[0].percentage } : null,
+    topSupplier: ageing.bySupplier[0] ? { name: ageing.bySupplier[0].name, percentage: ageing.bySupplier[0].percentage } : null,
+    colourShares: ageing.byColour.slice(0, 4),
+    insightId: insightId || null,
+    generatedAt: ageing.generatedAt
+  };
+}
+
+// lib/owner/demo-seed.ts
+var DEMO_FLAG = "satvaseekr-owner-demo-overlay";
+function isOwnerDemoOverlayEnabled() {
+  if (typeof process !== "undefined" && process.env.NEXT_PUBLIC_OWNER_ANALYTICS_DEMO === "0") {
+    return false;
+  }
+  if (typeof process !== "undefined" && process.env.NEXT_PUBLIC_OWNER_ANALYTICS_DEMO === "1") {
+    return true;
+  }
+  return typeof process === "undefined" || process.env.NODE_ENV !== "production";
+}
+var DEMO_SKUS = [
+  { id: "demo-own-maroon-chanderi", title: "Maroon Chanderi Saree", category: "saree", colour: "Maroon", fabric: "Chanderi", supplierId: "party-supplier", qty: 12, rate: 4500, daysAgo: 120 },
+  { id: "demo-own-brown-dupatta", title: "Brown Silk Dupatta", category: "dupatta", colour: "Brown", fabric: "Silk", supplierId: "party-supplier", qty: 8, rate: 3e3, daysAgo: 110 },
+  { id: "demo-own-navy-saree", title: "Navy Banarasi Saree", category: "saree", colour: "Navy", fabric: "Banarasi", supplierId: "party-supplier", qty: 10, rate: 6200, daysAgo: 105 },
+  { id: "demo-own-wine-saree", title: "Wine Organza Saree", category: "saree", colour: "Wine", fabric: "Organza", supplierId: "party-supplier", qty: 7, rate: 5100, daysAgo: 98 },
+  { id: "demo-own-black-blouse", title: "Black Embroidered Blouse", category: "blouse", colour: "Black", fabric: "Silk", supplierId: "party-tailor", qty: 15, rate: 1800, daysAgo: 95 },
+  { id: "demo-own-dark-green-saree", title: "Dark Green Soft Silk", category: "saree", colour: "Dark green", fabric: "Soft silk", supplierId: "party-supplier", qty: 9, rate: 4800, daysAgo: 130 },
+  { id: "demo-own-charcoal-dupatta", title: "Charcoal Tissue Dupatta", category: "dupatta", colour: "Charcoal", fabric: "Tissue", supplierId: "party-supplier", qty: 11, rate: 2200, daysAgo: 100 },
+  { id: "demo-own-fabric-maroon", title: "Maroon Raw Silk Fabric", category: "fabric", colour: "Maroon", fabric: "Raw silk", supplierId: "party-supplier", qty: 42, rate: 850, daysAgo: 115 },
+  { id: "demo-own-pastel-blue", title: "Pastel Blue Chanderi", category: "saree", colour: "Pastel blue", fabric: "Chanderi", supplierId: "party-supplier", qty: 4, rate: 4600, daysAgo: 28 },
+  { id: "demo-own-ivory-organza", title: "Ivory Organza Saree", category: "saree", colour: "Ivory", fabric: "Organza", supplierId: "party-karigar", qty: 5, rate: 5400, daysAgo: 22 },
+  { id: "demo-own-peach-dupatta", title: "Peach Georgette Dupatta", category: "dupatta", colour: "Peach", fabric: "Georgette", supplierId: "party-supplier", qty: 14, rate: 1600, daysAgo: 18 },
+  { id: "demo-own-lilac-blouse", title: "Lilac Soft Blouse", category: "blouse", colour: "Lilac", fabric: "Cotton silk", supplierId: "party-tailor", qty: 10, rate: 1400, daysAgo: 15 }
+];
+function daysAgoIso(days, asOf = /* @__PURE__ */ new Date()) {
+  return new Date(asOf.getTime() - days * 864e5).toISOString();
+}
+function seedOwnerAnalyticsDemoData(asOf = /* @__PURE__ */ new Date()) {
+  const products = [];
+  const inventoryUnits = [];
+  const itemMasters = [];
+  const movements = [];
+  const saleEntries = [];
+  const saleLines = [];
+  const media = [];
+  const parties = [
+    {
+      id: "party-meera-fabrics",
+      name: "Meera Fabrics",
+      party_type: "supplier",
+      phone: "9810099001",
+      location: "Surat",
+      supplier_code: "MF",
+      notes: "Owner demo supplier",
+      created_at: daysAgoIso(200, asOf)
+    },
+    {
+      id: "party-shivam-silks",
+      name: "Shivam Silks",
+      party_type: "supplier",
+      phone: "9810099002",
+      location: "Varanasi",
+      supplier_code: "SS",
+      notes: "Owner demo supplier",
+      created_at: daysAgoIso(200, asOf)
+    }
+  ];
+  const extraSkus = [
+    ...DEMO_SKUS,
+    ...Array.from({ length: 28 }).map((_, index) => {
+      const suppliers = ["party-supplier", "party-meera-fabrics", "party-shivam-silks"];
+      const categories = ["saree", "dupatta", "blouse", "fabric"];
+      const colours = ["Maroon", "Brown", "Navy", "Black", "Wine", "Pastel mint", "Cream"];
+      const category = categories[index % categories.length];
+      const colour = colours[index % colours.length];
+      const supplierId = suppliers[index % suppliers.length];
+      const daysAgo = 90 + index % 40;
+      return {
+        id: `demo-own-bulk-${index + 1}`,
+        title: `${colour} ${category === "fabric" ? "Fabric Lot" : category[0].toUpperCase() + category.slice(1)} ${index + 1}`,
+        category,
+        colour,
+        fabric: category === "saree" ? "Silk" : "Mixed",
+        supplierId,
+        qty: 3 + index % 8,
+        rate: category === "fabric" ? 700 + index * 20 : 1800 + index * 120,
+        daysAgo
+      };
+    })
+  ];
+  for (const sku of extraSkus) {
+    const received = daysAgoIso(sku.daysAgo, asOf);
+    const masterId = `im-${sku.id}`;
+    itemMasters.push({
+      id: masterId,
+      business_id: "grp-generic",
+      item_name: sku.title,
+      business_item_code: sku.id.toUpperCase().replace(/DEMO-OWN-/, "CH-"),
+      barcode: null,
+      item_type: sku.category,
+      category: sku.category,
+      supplier_id: sku.supplierId,
+      supplier_name: parties.find((p) => p.id === sku.supplierId)?.name || "Rajesh Textiles",
+      default_unit: sku.category === "fabric" ? "mtr" : "pcs",
+      default_rate: sku.rate,
+      last_purchase_rate: sku.rate,
+      last_purchase_date: received.slice(0, 10),
+      current_stock_quantity: sku.qty,
+      reorderable: true,
+      fabric: sku.fabric,
+      colour: sku.colour,
+      status: "active",
+      created_at: received,
+      updated_at: received
+    });
+    products.push({
+      id: sku.id,
+      title: sku.title,
+      product_type: sku.category,
+      category: sku.category,
+      status: "in_stock",
+      origin_entity_id: "ent-advayam",
+      current_entity_id: "ent-palki",
+      current_location_id: "loc-palki-floor",
+      item_master_id: masterId,
+      supplier_id: sku.supplierId,
+      supplier_code: "RJ",
+      business_product_code: sku.id.toUpperCase().replace(/DEMO-OWN-/, "CH-"),
+      barcode_value: sku.id,
+      code_generation_status: "generated",
+      created_at: received,
+      updated_at: received,
+      color_note: sku.colour,
+      price_band: "demo"
+    });
+    inventoryUnits.push({
+      id: `unit-${sku.id}`,
+      product_id: sku.id,
+      company_entity_id: "ent-palki",
+      location_id: "loc-palki-floor",
+      sku: sku.id,
+      quantity: sku.qty,
+      status: "in_stock",
+      cost_price: sku.rate,
+      selling_price: Math.round(sku.rate * 1.45),
+      received_date: received.slice(0, 10),
+      created_at: received
+    });
+    movements.push({
+      id: `mov-${sku.id}`,
+      product_id: sku.id,
+      from_entity_id: "ent-advayam",
+      to_entity_id: "ent-palki",
+      from_location_id: "loc-adv-godown",
+      to_location_id: "loc-palki-floor",
+      movement_type: "inward",
+      quantity: sku.qty,
+      reason: "Owner demo inward",
+      authorized_by: "u-owner",
+      created_at: received
+    });
+  }
+  const fastPastels = extraSkus.filter((sku) => /pastel|ivory|peach|lilac|cream/i.test(sku.colour)).slice(0, 3);
+  fastPastels.forEach((sku, index) => {
+    const saleId = `demo-sale-pastel-${index}`;
+    const saleDate = daysAgoIso(10 + index, asOf).slice(0, 10);
+    saleEntries.push({
+      id: saleId,
+      company_entity_id: "ent-palki",
+      customer_id: "cust-sharma",
+      customer_passport_id: "cp-cust-sharma",
+      salesperson_id: "u-sales",
+      invoice_number: `PK-D${100 + index}`,
+      sale_date: saleDate,
+      subtotal: sku.rate * 2,
+      discount_total: 0,
+      tax_total: 0,
+      total: sku.rate * 2,
+      status: "confirmed",
+      created_at: `${saleDate}T10:00:00.000Z`
+    });
+    saleLines.push({
+      id: `demo-sl-${index}`,
+      sale_entry_id: saleId,
+      product_id: sku.id,
+      quantity: 2,
+      selling_price: sku.rate,
+      discount: 0,
+      hsn_code: "5407",
+      gst_rate: 5,
+      line_total: sku.rate * 2
+    });
+  });
+  const jobs = Array.from({ length: 8 }).map((_, index) => ({
+    id: `demo-job-overdue-${index + 1}`,
+    product_id: extraSkus[index % extraSkus.length].id,
+    stage: "karigar",
+    assigned_party_id: index % 2 === 0 ? "party-karigar" : "party-tailor",
+    instructions_text: "Owner demo overdue job",
+    due_date: daysAgoIso(16 + index % 10, asOf).slice(0, 10),
+    status: "in_progress",
+    quoted_rate: 2e3,
+    agreed_rate: 2e3,
+    created_by: "u-production",
+    created_at: daysAgoIso(30, asOf)
+  }));
+  const jobIssueSlips = jobs.map((job, index) => ({
+    id: `demo-jis-${index + 1}`,
+    job_id: job.id,
+    slip_number: `JIS-D-${index + 1}`,
+    issued_to_party_id: job.assigned_party_id,
+    product_id: job.product_id,
+    quantity: 2 + index % 3,
+    instructions: "Owner demo issue",
+    expected_return_date: job.due_date,
+    issued_by: "u-warehouse",
+    issue_date: daysAgoIso(25, asOf).slice(0, 10),
+    created_at: daysAgoIso(25, asOf)
+  }));
+  const purchases = [
+    {
+      id: "demo-pur-ageing-1",
+      company_entity_id: "ent-advayam",
+      supplier_id: "party-supplier",
+      invoice_number: "RT-DEMO-90",
+      invoice_date: daysAgoIso(120, asOf).slice(0, 10),
+      gstin_supplier: "07AAACR1111A1Z5",
+      gstin_buyer: "07AADCA1111A1Z1",
+      hsn_summary: {},
+      subtotal: 28e4,
+      tax_total: 33600,
+      total: 313600,
+      status: "confirmed",
+      created_by: "u-warehouse",
+      created_at: daysAgoIso(120, asOf)
+    },
+    {
+      id: "demo-pur-ageing-2",
+      company_entity_id: "ent-advayam",
+      supplier_id: "party-meera-fabrics",
+      invoice_number: "MF-DEMO-44",
+      invoice_date: daysAgoIso(100, asOf).slice(0, 10),
+      gstin_supplier: null,
+      gstin_buyer: "07AADCA1111A1Z1",
+      hsn_summary: {},
+      subtotal: 12e4,
+      tax_total: 14400,
+      total: 134400,
+      status: "confirmed",
+      created_by: "u-warehouse",
+      created_at: daysAgoIso(100, asOf)
+    }
+  ];
+  return {
+    products,
+    inventoryUnits,
+    itemMasters,
+    movements,
+    saleEntries,
+    saleLines,
+    jobs,
+    jobIssueSlips,
+    parties,
+    purchases,
+    purchaseLines: [],
+    customerPassports: [],
+    media
+  };
+}
+function mergeOwnerDemoOverlay(base) {
+  if (!isOwnerDemoOverlayEnabled()) return base;
+  const realAged = base.inventoryUnits.filter((unit) => {
+    if (unit.status !== "in_stock" && unit.status !== "reserved") return false;
+    const received = unit.received_date || unit.created_at;
+    if (!received) return false;
+    const days = Math.floor((Date.now() - Date.parse(received)) / 864e5);
+    return days >= 90;
+  });
+  if (realAged.length >= 12) return base;
+  const demo = seedOwnerAnalyticsDemoData(base.asOf || /* @__PURE__ */ new Date());
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(DEMO_FLAG, "1");
+    } catch {
+    }
+  }
+  return {
+    ...base,
+    products: [...base.products, ...demo.products],
+    inventoryUnits: [...base.inventoryUnits, ...demo.inventoryUnits],
+    itemMasters: [...base.itemMasters, ...demo.itemMasters],
+    movements: [...base.movements, ...demo.movements],
+    saleEntries: [...base.saleEntries, ...demo.saleEntries],
+    saleLines: [...base.saleLines, ...demo.saleLines],
+    jobs: [...base.jobs, ...demo.jobs],
+    jobIssueSlips: [...base.jobIssueSlips, ...demo.jobIssueSlips],
+    parties: [...base.parties, ...demo.parties],
+    purchases: [...base.purchases, ...demo.purchases],
+    purchaseLines: [...base.purchaseLines, ...demo.purchaseLines],
+    customerPassports: [...base.customerPassports, ...demo.customerPassports],
+    media: [...base.media || [], ...demo.media || []]
+  };
+}
+
+// lib/owner/ask.ts
+function answerOwnerQuestion(input, question, opts) {
+  const q = question.trim().toLowerCase();
+  const ctx = buildOwnerAskContext(input, opts?.insightId);
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const pushback = /(wedding|season|lead time|you're ignoring|you are ignoring|disagree|wrong)/i.test(question);
+  if (pushback) {
+    return {
+      id: `ask-${Date.now()}`,
+      role: "satvaseekr",
+      text: [
+        "Understood \u2014 that changes how we should weigh the risk.",
+        "Satvaseekr has not verified wedding-season demand or supplier lead times unless those facts are stored in your records.",
+        "I can keep the calculated stock and sales numbers as-is, and treat your note as owner business context for this decision."
+      ].join(" "),
+      followUps: [
+        "Save this as business context",
+        "Show the calculated ageing facts again",
+        "What actions are still available?"
+      ],
+      createdAt: now
+    };
+  }
+  if (/not moving|ageing|slow|why.*stock|inventory/i.test(q) || opts?.insightId?.includes("ageing")) {
+    const lines = [
+      `Based on current inventory and movement records:`,
+      `\u2022 ${formatOwnerInr(ctx.inventoryAgeingValue)} across ${ctx.ageingProducts} products (${ctx.ageingPieces} pcs) has not moved in 90+ days`,
+      ctx.topCategory ? `\u2022 ${ctx.topCategory.name} account for ${formatOwnerPct(ctx.topCategory.percentage)} of that ageing value` : null,
+      ctx.topSupplier ? `\u2022 ${ctx.topSupplier.name} is linked to ${formatOwnerPct(ctx.topSupplier.percentage)} of ageing value` : null,
+      ctx.colourShares[0] ? `\u2022 Colour share associated with ageing stock: ${ctx.colourShares.map((c) => `${c.name} ${formatOwnerPct(c.percentage)}`).join(", ")}` : null
+    ].filter(Boolean);
+    return {
+      id: `ask-${Date.now()}`,
+      role: "satvaseekr",
+      text: lines.join("\n"),
+      followUps: [
+        "Should I discount these?",
+        "Show similar products selling faster",
+        "Which customers bought similar products?",
+        "How much capital is tied up here?"
+      ],
+      createdAt: now
+    };
+  }
+  if (/discount/i.test(q)) {
+    return {
+      id: `ask-${Date.now()}`,
+      role: "satvaseekr",
+      text: "A targeted discount can free capital, but Satvaseekr does not auto-create campaigns yet. You can transfer stock, review suppliers, or open customer records from Recommended Actions. Discount campaign execution is marked as a future action.",
+      followUps: ["Show recommended actions", "Open transfer for ageing items"],
+      createdAt: now
+    };
+  }
+  if (/reorder|selling fastest|what.*sell/i.test(q)) {
+    return {
+      id: `ask-${Date.now()}`,
+      role: "satvaseekr",
+      text: "Open Sales in Owner Workspace for fastest-moving products derived from recorded sale lines. Satvaseekr will not invent Instagram or fashion-trend forecasts.",
+      followUps: ["Open sales overview", "Why is inventory ageing?"],
+      createdAt: now
+    };
+  }
+  if (/overdue|jobs|production/i.test(q)) {
+    return {
+      id: `ask-${Date.now()}`,
+      role: "satvaseekr",
+      text: "Production insights are based on job due dates and open issue slips. Open Production in Owner Workspace to review overdue jobs, then Act through Worker production forms.",
+      followUps: ["Open production overview", "Review overdue jobs"],
+      createdAt: now
+    };
+  }
+  if (/capital|tied up|value/i.test(q)) {
+    return {
+      id: `ask-${Date.now()}`,
+      role: "satvaseekr",
+      text: ctx.ageingProducts ? `${formatOwnerInr(ctx.inventoryAgeingValue)} of inventory value is currently in 90+ day ageing stock (${ctx.ageingProducts} products).` : "Not enough ageing inventory is calculated yet from movement history.",
+      followUps: ["Why is inventory ageing?", "View ageing items"],
+      createdAt: now
+    };
+  }
+  return {
+    id: `ask-${Date.now()}`,
+    role: "satvaseekr",
+    text: [
+      "I can explain facts Satvaseekr has calculated from your purchases, inventory, sales, and production records.",
+      ctx.ageingProducts ? `Right now, ${formatOwnerInr(ctx.inventoryAgeingValue)} is in 90+ day ageing stock across ${ctx.ageingProducts} products.` : "Inventory ageing will appear once purchases, transfers, and sales build movement history."
+    ].join(" "),
+    followUps: [
+      "Why is inventory ageing?",
+      "What is selling fastest?",
+      "Which jobs are overdue?",
+      "What should I reorder?"
+    ],
+    createdAt: now
+  };
+}
+
+// scripts/owner-analytics-tests.ts
+function baseInput(asOf = /* @__PURE__ */ new Date("2026-09-21T12:00:00.000Z")) {
+  return {
+    businessId: "grp-generic",
+    products: [],
+    inventoryUnits: [],
+    movements: [],
+    itemMasters: [],
+    parties: [],
+    saleEntries: [],
+    saleLines: [],
+    purchases: [],
+    purchaseLines: [],
+    jobs: [],
+    jobIssueSlips: [],
+    customerPassports: [],
+    asOf
+  };
+}
+function run() {
+  import_strict.default.equal(formatOwnerInr(42e4), "\u20B94.2L");
+  import_strict.default.equal(formatOwnerInr(284e4), "\u20B928.4L");
+  const empty = getInventoryAgeing(baseInput(), 90);
+  import_strict.default.equal(empty.productCount, 0);
+  import_strict.default.equal(empty.totalValue, 0);
+  const demo = seedOwnerAnalyticsDemoData(/* @__PURE__ */ new Date("2026-09-21T12:00:00.000Z"));
+  const input = mergeOwnerDemoOverlay({
+    ...baseInput(),
+    ...demo,
+    products: demo.products,
+    inventoryUnits: demo.inventoryUnits
+  });
+  const demoInput = {
+    ...baseInput(),
+    products: demo.products,
+    inventoryUnits: demo.inventoryUnits,
+    movements: demo.movements,
+    itemMasters: demo.itemMasters,
+    parties: [
+      { id: "party-supplier", name: "Rajesh Textiles", party_type: "supplier", phone: "", created_at: "" },
+      ...demo.parties
+    ],
+    saleEntries: demo.saleEntries,
+    saleLines: demo.saleLines,
+    purchases: demo.purchases,
+    jobs: demo.jobs,
+    jobIssueSlips: demo.jobIssueSlips
+  };
+  const ageing = getInventoryAgeing(demoInput, 90);
+  import_strict.default.ok(ageing.productCount >= 10, `expected aged products, got ${ageing.productCount}`);
+  import_strict.default.ok(ageing.totalValue > 1e5, `expected meaningful ageing value, got ${ageing.totalValue}`);
+  import_strict.default.ok(ageing.byCategory.length > 0);
+  import_strict.default.ok(ageing.bySupplier.length > 0);
+  const inventory = getInventorySummary(demoInput);
+  import_strict.default.ok(inventory.totalValue > ageing.totalValue || inventory.slowShare > 0);
+  const insights = buildOwnerInsights(demoInput);
+  const ageingInsight = insights.find((i) => i.id === "insight-inventory-ageing-90");
+  import_strict.default.ok(ageingInsight, "ageing insight should exist");
+  import_strict.default.equal(ageingInsight.explanationAvailable, true);
+  const explanation = buildInsightExplanation(demoInput, "insight-inventory-ageing-90");
+  import_strict.default.ok(explanation);
+  import_strict.default.ok(explanation.analysis.includes("calculated") || explanation.analysis.includes("Satvaseekr"));
+  import_strict.default.ok(explanation.caveats.some((c) => /associated/i.test(c)));
+  import_strict.default.ok(!/caused the inventory problem/i.test(explanation.analysis));
+  const production = getProductionSummary(demoInput);
+  import_strict.default.ok(production.overdueJobs >= 1);
+  const sales = getSalesSummary(demoInput);
+  import_strict.default.ok(sales.monthTotal >= 0);
+  const ask = answerOwnerQuestion(demoInput, "Why is this stock not moving?");
+  import_strict.default.equal(ask.role, "satvaseekr");
+  import_strict.default.ok(ask.text.includes("90"));
+  const pushback = answerOwnerQuestion(demoInput, "You're ignoring wedding season and eight-week lead time.");
+  import_strict.default.ok(/not verified|business context/i.test(pushback.text));
+  console.log(JSON.stringify({
+    ok: true,
+    ageingProducts: ageing.productCount,
+    ageingValue: ageing.totalValue,
+    insights: insights.map((i) => i.id),
+    overdueJobs: production.overdueJobs,
+    inventoryValue: inventory.totalValue
+  }, null, 2));
+}
+run();

@@ -275,9 +275,27 @@ export function getExperienceForPerson(person: PersonProfile, functionAccess: Fu
 
 export function getLandingRouteForPerson(person: PersonProfile, functionAccess: FunctionKey[]): string {
   const experience = getProductExperienceForPerson(person);
-  if (experience === "owner") return "/purchase";
+  if (experience === "owner") return "/owner";
   if (experience === "salesperson") return "/sales";
   return "/my-work";
+}
+
+/** Desktop Owner Workspace intelligence navigation (not Worker operational forms). */
+export function getOwnerWorkspaceNavigation(): PersonaNavItem[] {
+  return [
+    nav("/owner", "Overview", "home"),
+    nav("/owner/inventory", "Inventory", "inventory"),
+    nav("/owner/sales", "Sales", "sales"),
+    nav("/owner/production", "Production", "production"),
+    nav("/owner/customers", "Customers", "customers"),
+    nav("/owner/suppliers", "Suppliers", "purchases"),
+    nav("/owner/ask", "Ask Satvaseekr", "messages"),
+  ];
+}
+
+export function canAccessOwnerWorkspace(person: PersonProfile | null | undefined): boolean {
+  if (!person) return false;
+  return getProductExperienceForPerson(person) === "owner";
 }
 
 /**
@@ -288,12 +306,7 @@ export function getLandingRouteForPerson(person: PersonProfile, functionAccess: 
 export function getNavigationForPerson(person: PersonProfile, functionAccess: FunctionKey[]): PersonaNavItem[] {
   const experience = getProductExperienceForPerson(person);
   if (experience === "owner") {
-    return [
-      nav("/purchase", "Purchase", "purchase"),
-      nav("/production", "Production", "production"),
-      nav("/sales", "Sales", "sales"),
-      nav("/master", "Master", "products"),
-    ];
+    return getOwnerWorkspaceNavigation();
   }
   if (experience === "salesperson") return [nav("/sales", "Sales", "sales")];
   return [

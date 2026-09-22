@@ -140,6 +140,7 @@ export const ROUTE_MODULE_MAP: { prefix: string; module: ModuleId }[] = [
   { prefix: "/accounting", module: "accounting" },
   { prefix: "/legacy", module: "settings" },
   { prefix: "/insights", module: "inventory" },
+  { prefix: "/owner", module: "home" },
   { prefix: "/discover", module: "messages" },
   { prefix: "/vocabulary", module: "settings" },
   { prefix: "/exports", module: "accounting" },

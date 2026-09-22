@@ -10,9 +10,11 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { BottomNav } from "@/components/os/BottomNav";
 import { PWAClient } from "@/components/pwa/PWAClient";
 import { PersonaPreviewSwitcher } from "@/components/person-layout/PersonaPreviewSwitcher";
+import { OwnerWorkspaceSwitch } from "@/components/owner/OwnerWorkspaceSwitch";
 import { useAuth } from "@/lib/auth";
 import { formatHumanLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
+import { useSatvaseekrWorkspace } from "@/lib/owner-workspace";
 import { getRoleNavigation, normalizePersonaHref } from "@/lib/persona";
 import { useWorkerFormMode, type WorkerFormMode } from "@/lib/worker-form-mode";
 
@@ -20,6 +22,18 @@ const SIDEBAR_COLLAPSED_KEY = "satvaseekr-sidebar-collapsed";
 const PUBLIC_SHELL_PATHS = new Set(["/login", "/signup", "/logout"]);
 
 const workspaceName = (pathname: string, role: string) => {
+  if (pathname === "/owner" || pathname.startsWith("/owner/")) {
+    if (pathname.startsWith("/owner/inventory")) return "Inventory";
+    if (pathname.startsWith("/owner/sales")) return "Sales";
+    if (pathname.startsWith("/owner/production")) return "Production";
+    if (pathname.startsWith("/owner/customers")) return "Customers";
+    if (pathname.startsWith("/owner/suppliers")) return "Suppliers";
+    if (pathname.startsWith("/owner/ask")) return "Ask Satvaseekr";
+    if (pathname.startsWith("/owner/decisions")) return "Decisions";
+    if (pathname.startsWith("/owner/insights")) return "Insight";
+    if (pathname.startsWith("/owner/more")) return "More";
+    return "Owner Overview";
+  }
   if (pathname === "/" || pathname === "/my-work") return "My Work";
   const active = normalizePersonaHref(pathname);
   const navItem = getRoleNavigation(role).find((item) => item.href === active);
@@ -47,7 +61,7 @@ function WorkerFormModeSwitch() {
   ];
 
   return (
-    <div className="inline-flex items-center rounded-xl border border-border/70 bg-card p-0.5" aria-label="Worker form mode">
+    <div className="inline-flex items-center rounded-xl border border-border/70 bg-card p-0.5" aria-label="Device preview">
       {modes.map((entry) => {
         const active = mode === entry.value;
         return (
@@ -75,12 +89,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
   const { activeUser } = useOSStore();
   const { isPhoneMode, hydrated: modeHydrated } = useWorkerFormMode();
+  const { isOwnerWorkspace, hydrated: workspaceHydrated, setWorkspace } = useSatvaseekrWorkspace(pathname);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [masterSearchOpen, setMasterSearchOpen] = useState(false);
   const isPublicShell = PUBLIC_SHELL_PATHS.has(pathname);
   const authReady = auth.status === "authenticated";
-  const showWorkerFormMode = pathname === "/" || pathname.startsWith("/my-work");
-  const mobileWorkerShell = modeHydrated && isPhoneMode && showWorkerFormMode;
+  const isOwnerPath = pathname === "/owner" || pathname.startsWith("/owner/");
+  const showWorkerFormMode = pathname === "/" || pathname.startsWith("/my-work") || isOwnerPath;
+  const mobileWorkerShell = modeHydrated && isPhoneMode && (pathname === "/" || pathname.startsWith("/my-work"));
+  const mobileOwnerShell = modeHydrated && isPhoneMode && isOwnerPath;
   const authBlocking = !isPublicShell && (
     auth.status === "loading"
     || auth.status === "unauthenticated"
@@ -102,12 +119,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.replace(`/login?next=${encodeURIComponent(next)}`);
   }, [auth.status, isPublicShell, router]);
 
+  useEffect(() => {
+    if (!workspaceHydrated) return;
+    if (isOwnerPath && !isOwnerWorkspace) setWorkspace("owner");
+  }, [isOwnerPath, isOwnerWorkspace, setWorkspace, workspaceHydrated]);
+
   const updateSidebarCollapsed = (next: boolean) => {
     setSidebarCollapsed(next);
     try {
       window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
     } catch {
-      // Local storage is an enhancement; the button should still work without it.
+      // preference only
     }
   };
 
@@ -117,7 +139,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     "--satvaseekr-sidebar-width": sidebarCollapsed ? "5rem" : "16rem",
   } as CSSProperties;
 
-  if (mobileWorkerShell) {
+  if (mobileWorkerShell || mobileOwnerShell) {
     return (
       <div className="min-h-screen bg-paper" style={shellStyle}>
         {authBlocking && (
@@ -129,12 +151,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
         <div className={authReady ? "min-h-screen" : "hidden"} aria-hidden={!authReady}>
+          <div className="fixed left-3 top-3 z-[60] flex items-center gap-2">
+            <OwnerWorkspaceSwitch />
+            <WorkerFormModeSwitch />
+          </div>
           <RoleRouteGuard pathname={pathname}>
             <PhaseRouteGuard pathname={pathname}>{children}</PhaseRouteGuard>
           </RoleRouteGuard>
-          <div className="fixed bottom-24 left-3 z-[60] md:bottom-6">
-            <WorkerFormModeSwitch />
-          </div>
           <PWAClient />
         </div>
       </div>
@@ -157,6 +180,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           collapsed={sidebarCollapsed}
           onCollapsedChange={updateSidebarCollapsed}
           businessLabel={auth.user?.businessName}
+          ownerMode={isOwnerPath || isOwnerWorkspace}
         />
         <main className="pb-24 transition-[margin] duration-200 ease-out md:ml-[var(--satvaseekr-sidebar-width)] md:pb-0">
           <header className="sticky top-0 z-20 border-b border-border/70 bg-paper/90 px-4 py-2.5 backdrop-blur md:px-8">
@@ -166,10 +190,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <h1 className="font-display text-2xl text-ink md:text-3xl">{workspaceName(pathname, activeUser.role)}</h1>
               </div>
               <div className="flex items-center gap-2">
+                <OwnerWorkspaceSwitch />
                 <PersonaPreviewSwitcher />
                 {showWorkerFormMode && <WorkerFormModeSwitch />}
                 <button type="button" onClick={() => setMasterSearchOpen((open) => !open)} aria-label="Master search" className="grid h-9 w-9 place-items-center rounded-xl bg-card text-ink ring-1 ring-border/70 hover:bg-surface">{masterSearchOpen ? <X size={16} /> : <Search size={16} />}</button>
-                <Link href="/scan" aria-label="Scan barcode" className="grid h-9 w-9 place-items-center rounded-xl bg-card text-ink ring-1 ring-border/70 hover:bg-surface"><ScanLine size={16} /></Link>
+                {!isOwnerPath ? (
+                  <Link href="/scan" aria-label="Scan barcode" className="grid h-9 w-9 place-items-center rounded-xl bg-card text-ink ring-1 ring-border/70 hover:bg-surface"><ScanLine size={16} /></Link>
+                ) : null}
                 <div className="hidden rounded-xl bg-card px-3 py-2 text-right ring-1 ring-border/70 sm:block">
                   <p className="max-w-[180px] truncate text-xs font-semibold text-ink">{auth.user?.name || auth.user?.email}</p>
                   <p className="max-w-[180px] truncate text-[11px] font-medium text-muted">
@@ -181,13 +208,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             {masterSearchOpen && <div className="absolute left-4 right-4 top-full mt-2 max-h-[70vh] overflow-y-auto rounded-xl bg-paper p-1 shadow-soft ring-1 ring-border md:left-auto md:right-8 md:w-[620px]"><MasterSearch compact /></div>}
           </header>
-          <div className="mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-6">
+          <div className={`mx-auto w-full px-4 py-5 md:px-8 md:py-6 ${isOwnerPath ? "max-w-[1480px]" : "max-w-7xl"}`}>
             <RoleRouteGuard pathname={pathname}>
               <PhaseRouteGuard pathname={pathname}>{children}</PhaseRouteGuard>
             </RoleRouteGuard>
           </div>
         </main>
-        <BottomNav />
+        {!isOwnerPath ? <BottomNav /> : null}
         <PWAClient />
       </div>
     </div>

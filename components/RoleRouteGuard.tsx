@@ -4,11 +4,16 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
 import { allowedOSForms, OS_MASTER_SECTIONS } from "@/lib/os-platform";
-import { getExperienceForPerson, getFunctionAccessForPerson, getProductExperienceForPerson } from "@/lib/person-layout";
+import {
+  canAccessOwnerWorkspace,
+  getExperienceForPerson,
+  getFunctionAccessForPerson,
+  getProductExperienceForPerson,
+} from "@/lib/person-layout";
 
 /**
  * Route access under the three product experiences:
- * - Owner: analytics/control routes.
+ * - Owner: Owner Workspace (/owner) plus operational routes when needed.
  * - Salesperson: Sales workspace only.
  * - Worker: My Work, Master, and ordinary operational form routes.
  */
@@ -19,11 +24,15 @@ export function RoleRouteGuard({ pathname, children }: { pathname: string; child
   const functions = person ? getFunctionAccessForPerson(person, permissionRecord) : [];
   const experience = person ? getExperienceForPerson(person, functions) : null;
   const productExperience = person ? getProductExperienceForPerson(person) : null;
+  const isOwnerPath = pathname === "/owner" || pathname.startsWith("/owner/");
 
   let allowed = false;
   const first = `/${pathname.split("/").filter(Boolean)[0] || ""}`;
-  if (person && productExperience === "owner") {
-    allowed = ["/", "/purchase", "/production", "/sales", "/master", "/inventory", "/profiles", "/products", "/settings", "/scan", "/print"].some((prefix) => first === prefix || pathname.startsWith(`${prefix}/`));
+
+  if (isOwnerPath) {
+    allowed = canAccessOwnerWorkspace(person);
+  } else if (person && productExperience === "owner") {
+    allowed = ["/", "/owner", "/purchase", "/production", "/sales", "/master", "/inventory", "/profiles", "/products", "/settings", "/scan", "/print", "/transfer", "/customers", "/my-work"].some((prefix) => first === prefix || pathname.startsWith(`${prefix}/`));
   } else if (person && productExperience === "salesperson") {
     allowed = ["/", "/sales", "/products", "/customers", "/scan", "/print"].some((prefix) => first === prefix || pathname.startsWith(`${prefix}/`));
   } else if (person) {
@@ -46,7 +55,7 @@ export function RoleRouteGuard({ pathname, children }: { pathname: string; child
   if (allowed) return <>{children}</>;
 
   const home = productExperience === "owner" || experience === "analytics"
-    ? "/purchase"
+    ? "/owner"
     : productExperience === "salesperson"
       ? "/sales"
       : "/my-work";
@@ -54,7 +63,11 @@ export function RoleRouteGuard({ pathname, children }: { pathname: string; child
   return (
     <div className="mx-auto max-w-md py-16 text-center">
       <p className="font-display text-2xl text-ink">Not in your workspace</p>
-      <p className="mt-2 text-sm text-ink/55">This area is not part of your role view.</p>
+      <p className="mt-2 text-sm text-ink/55">
+        {isOwnerPath
+          ? "Owner Workspace is limited to Owner and Admin roles."
+          : "This area is not part of your role view."}
+      </p>
       <Link
         href={home}
         className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-sage px-5 text-sm font-black text-white"

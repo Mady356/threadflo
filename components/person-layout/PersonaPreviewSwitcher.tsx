@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
 
 const previewOptions = [
-  { key: "owner", label: "Owner", userId: "u-owner", route: "/purchase" },
+  { key: "owner", label: "Owner", userId: "u-owner", route: "/owner" },
   { key: "salesperson", label: "Salesperson", userId: "u-sales", route: "/sales" },
   { key: "worker", label: "Worker", userId: "u-warehouse", route: "/my-work" },
 ] as const;
