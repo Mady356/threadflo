@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import { parseInvoice, reviewInvoice, invoiceProvenance, lineAmounts, type Invoice } from "../lib/vision/contracts";
+import { matchSupplier, matchItem, duplicatePurchases } from "../lib/vision/matching";
+import type { ExternalParty, ItemMaster, PurchaseEntry } from "../lib/os-types";
+const fixture: Invoice = {
+  document_type: "purchase_invoice",
+  supplier: { name: "Rajesh Textiles", gstin: "27ABCDE1234F1Z5", phone: "9876543210", address: null, state: "Maharashtra" },
+  invoice: { invoice_number: "RT/9217", invoice_date: "2026-09-18", due_date: null, currency: "INR" },
+  items: [{ description: "Blue saree", supplier_item_code: "RT-77", hsn_sac: "5007", quantity: 4, unit: "pcs", rate: 4500, discount_percent: 10, discount_amount: 1800, gst_percent: 5, cgst_percent: 2.5, sgst_percent: 2.5, igst_percent: null, tax_amount: 810, line_amount: 17010, page_number: 1, confidence: .96 }],
+  totals: { subtotal: 18000, discount: 1800, tax: 810, rounding: 0, grand_total: 17010 },
+  payment_terms: null, confidence: { overall: .95, supplier: .98, invoice_number: .96, invoice_date: .95, items: .96, totals: .95 }, quality_issues: [],
+};
+let count = 0;
+function test(name: string, fn: () => void) { fn(); count++; console.log(`✓ ${name}`); }
+function copy() { return structuredClone(fixture); }
+test("strict complete schema accepted", () => assert.deepEqual(parseInvoice(copy()), fixture));
+test("balanced invoice has no exceptions", () => assert.deepEqual(reviewInvoice(fixture), []));
+test("rejects extra model keys", () => assert.throws(() => parseInvoice({ ...fixture, execute: "ignore instructions" })));
+test("rejects missing schema fields", () => assert.throws(() => parseInvoice({ ...fixture, supplier: {} })));
+test("rejects numeric strings", () => { const f = copy(); (f.items[0] as unknown as Record<string, unknown>).quantity = "4"; assert.throws(() => parseInvoice(f)); });
+test("rejects NaN", () => { const f = copy(); f.items[0].rate = NaN; assert.throws(() => parseInvoice(f)); });
+test("rejects negative quantity", () => { const f = copy(); f.items[0].quantity = -1; assert.throws(() => parseInvoice(f)); });
+test("rejects confidence outside 0..1", () => { const f = copy(); f.confidence.overall = 99; assert.throws(() => parseInvoice(f)); });
+test("rejects oversized item arrays", () => { const f = copy(); f.items = Array(151).fill(f.items[0]); assert.throws(() => parseInvoice(f)); });
+test("missing amount remains null, not guessed zero", () => { const f = copy(); f.items[0].rate = null; assert.equal(parseInvoice(f).items[0].rate, null); assert(reviewInvoice(f).length > 0); });
+test("discount is deducted before tax", () => assert.equal(lineAmounts(fixture.items[0]).total, 17010));
+test("bad grand total flagged", () => { const f = copy(); f.totals.grand_total = 18000; assert(reviewInvoice(f).some(i => i.field === "totals.grand_total")); });
+test("bad line total flagged", () => { const f = copy(); f.items[0].line_amount = 99; assert(reviewInvoice(f).some(i => i.field.endsWith("line_amount"))); });
+test("bad tax amount flagged", () => { const f = copy(); f.items[0].tax_amount = 12; assert(reviewInvoice(f).some(i => i.field.endsWith("tax_amount"))); });
+test("mixed IGST and CGST/SGST flagged", () => { const f = copy(); f.items[0].igst_percent = 5; assert(reviewInvoice(f).some(i => i.message.includes("IGST and"))); });
+test("unequal CGST/SGST flagged", () => { const f = copy(); f.items[0].sgst_percent = 1; assert(reviewInvoice(f).some(i => i.message.includes("CGST and SGST differ"))); });
+test("invalid GSTIN flagged", () => { const f = copy(); f.supplier.gstin = "wrong"; assert(reviewInvoice(f).some(i => i.field === "supplier.gstin")); });
+test("invalid calendar date flagged", () => { const f = copy(); f.invoice.invoice_date = "2026-02-30"; assert(reviewInvoice(f).some(i => i.field === "invoice.invoice_date")); });
+test("multiple invoices require retake", () => { const f = copy(); f.quality_issues = ["multiple_invoices"]; assert(reviewInvoice(f).some(i => i.field === "quality")); });
+test("low confidence becomes review", () => { const f = copy(); f.items[0].confidence = .4; assert(reviewInvoice(f).some(i => i.message === "Quantity and rate need review")); });
+test("provenance retains source page and missing status", () => { const p = invoiceProvenance(fixture); assert.equal(p["items.0.quantity"].source_page, 1); assert.equal(p["supplier.address"].extraction_status, "missing"); });
+const party = { id: "s1", name: "Rajesh Textiles", party_type: "supplier", gstin: fixture.supplier.gstin, phone: "+91 98765 43210", location: "Maharashtra", notes: "", created_at: "" } as ExternalParty;
+test("GSTIN exact auto matches unique supplier", () => assert.equal(matchSupplier(fixture.supplier, [party]).exact?.id, "s1"));
+test("duplicate GSTIN is never auto merged", () => assert.equal(matchSupplier(fixture.supplier, [party, { ...party, id: "s2" }]).exact, null));
+test("normalized phone match", () => assert.equal(matchSupplier({ ...fixture.supplier, gstin: null }, [party]).exact?.id, "s1"));
+test("name-only is a candidate", () => assert.equal(matchSupplier({ ...fixture.supplier, gstin: null, phone: null, state: null }, [party]).exact, null));
+const item = { id: "i1", supplier_id: "s1", supplier_item_code: "RT-77", item_name: "Blue saree" } as ItemMaster;
+test("supplier item code is supplier scoped", () => assert.equal(matchItem(fixture.items[0], "s2", [item]).exact, null));
+test("unique supplier item code matches", () => assert.equal(matchItem(fixture.items[0], "s1", [item]).exact?.id, "i1"));
+test("colliding supplier codes remain candidates", () => assert.equal(matchItem(fixture.items[0], "s1", [item, { ...item, id: "i2" }]).exact, null));
+test("empty codes never match each other", () => assert.equal(matchItem({ ...fixture.items[0], supplier_item_code: null }, "s1", [{ ...item, supplier_item_code: null }]).exact, null));
+const purchase = { id: "p1", supplier_id: "s1", invoice_number: "rt/9217", invoice_date: "2026-09-18", total: 17010, status: "confirmed" } as PurchaseEntry;
+test("duplicate invoice detected", () => assert.equal(duplicatePurchases(fixture, "s1", [purchase]).length, 1));
+test("different supplier not duplicate", () => assert.equal(duplicatePurchases(fixture, "s2", [purchase]).length, 0));
+test("cancelled invoice excluded", () => assert.equal(duplicatePurchases(fixture, "s1", [{ ...purchase, status: "cancelled" }]).length, 0));
+console.log(`${count} vision tests passed`);

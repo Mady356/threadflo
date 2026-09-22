@@ -42,6 +42,7 @@ import {
   linkPurchaseLinesToItemMasters,
 } from "@/lib/item-master";
 import { buildInternalItemCodePlan } from "@/lib/worker-item-details";
+import { lineAmounts, parseInvoice, reviewInvoice, type Invoice } from "@/lib/vision/contracts";
 
 type LogInput = { entity_type: string; entity_id?: string | null; event_type: string; actor_user_id?: string | null; source: string; raw_payload: Record<string, unknown>; normalized_payload?: Record<string, unknown> | null; notes?: string | null };
 type CreateInwardProductInput = {
@@ -135,6 +136,8 @@ type CreatePurchaseEntryInput = {
   attachments?: PurchaseEntryAttachmentInput[];
   notes?: string | null;
   ocr_payload?: Record<string, unknown> | null;
+  reviewed_invoice?: Invoice;
+  create_missing_passports?: boolean;
 };
 type PurchaseReturnEntryInput = {
   purchase_entry_id: string;
@@ -1533,6 +1536,14 @@ function useBuildStore() {
   };
 
   const createPurchaseEntryFromInvoice = async (input: CreatePurchaseEntryInput) => {
+    // Vision remains evidence until the canonical purchase handler validates it.
+    const reviewedInvoice = input.reviewed_invoice ? parseInvoice(input.reviewed_invoice) : null;
+    if (reviewedInvoice) {
+      const blockers = reviewInvoice(reviewedInvoice).filter(issue => issue.field !== "confidence" && !issue.field.endsWith(".hsn_sac") && issue.message !== "Quantity and rate need review");
+      if (blockers.length) throw new Error(blockers[0].message);
+      if (input.lines.length !== reviewedInvoice.items.length) throw new Error("Invoice line count changed. Review again.");
+      if (input.ocr_payload?.extraction_id && purchases.some(p => p.raw_ocr_payload?.extraction_id === input.ocr_payload?.extraction_id)) throw new Error("This extracted invoice has already been saved.");
+    }
     const created_at = new Date().toISOString();
     const companyEntityId = input.company_entity_id || defaultEntity.id;
     const supplier = parties.find((p) => p.id === input.supplier_id);
@@ -1544,25 +1555,31 @@ function useBuildStore() {
     const newProductVersions: T.ProductVersion[] = [];
     const newUnits: T.InventoryUnit[] = [];
     const newMovements: T.InventoryMovement[] = [];
-    const lines: T.PurchaseLineItem[] = cleanLines.map((entryLine) => {
+    const lines: T.PurchaseLineItem[] = cleanLines.map((entryLine, lineIndex) => {
       const itemMaster = itemMasters.find((item) => (
-        item.id === entryLine.item_master_id ||
-        item.id === entryLine.internal_code ||
-        item.business_item_code === entryLine.internal_code ||
-        item.barcode === entryLine.internal_code ||
-        item.supplier_item_code === entryLine.supplier_item_code
+        (!!entryLine.item_master_id && item.id === entryLine.item_master_id) ||
+        (!!entryLine.internal_code && [item.id, item.business_item_code, item.barcode].includes(entryLine.internal_code)) ||
+        (!!entryLine.supplier_item_code && item.supplier_id === input.supplier_id && item.supplier_item_code === entryLine.supplier_item_code)
       )) || null;
       const locationId = entryLine.location_id || defaultStockLocation.id;
-      const existingProduct = products.find((product) => (
-        product.id === entryLine.product_id ||
-        product.item_master_id === itemMaster?.id ||
-        product.id === entryLine.internal_code ||
-        product.barcode === entryLine.internal_code ||
-        product.palki_sku === entryLine.internal_code ||
-        product.business_product_code === entryLine.internal_code ||
-        product.barcode_value === entryLine.internal_code ||
-        product.supplier_item_code === entryLine.supplier_item_code
+      let existingProduct = [...products, ...newProducts].find((product) => (
+        (!!entryLine.product_id && product.id === entryLine.product_id) ||
+        (!!itemMaster && product.item_master_id === itemMaster.id) ||
+        (!!entryLine.internal_code && [product.id, product.barcode, product.palki_sku, product.business_product_code, product.barcode_value].includes(entryLine.internal_code)) ||
+        (!!entryLine.supplier_item_code && product.supplier_id === input.supplier_id && product.supplier_item_code === entryLine.supplier_item_code)
       ));
+      if (!existingProduct && itemMaster && input.create_missing_passports && reviewedInvoice) {
+        const productId = id("prod");
+        existingProduct = {
+          id: productId, item_master_id: itemMaster.id, title: itemMaster.item_name,
+          product_type: itemMaster.item_type, category: itemMaster.category, status: "in_stock",
+          origin_entity_id: companyEntityId, current_entity_id: companyEntityId, current_location_id: locationId,
+          supplier_id: input.supplier_id, supplier_item_code: itemMaster.supplier_item_code,
+          color_note: itemMaster.colour || "", price_band: "", created_at, updated_at: created_at,
+        };
+        newProducts.push(existingProduct);
+        newProductVersions.push({ id: id("ver"), product_passport_id: productId, version_number: 1, stage: itemMaster.inventory_class === "finished" ? "finished_good" : "raw_fabric", name: itemMaster.item_name, location: locationId, quantity: entryLine.quantity, unit: entryLine.unit, original_quantity: entryLine.quantity, available_quantity: entryLine.quantity, issued_quantity: 0, consumed_quantity: 0, created_at, created_by: activeUser.id });
+      }
       if (!existingProduct) {
         throw new Error("Purchase Entry cannot create products. Create or link the product in Master first, then post the purchase line.");
       }
@@ -1574,9 +1591,12 @@ function useBuildStore() {
       const quantity = Number.isFinite(entryLine.quantity) && entryLine.quantity > 0 ? entryLine.quantity : 1;
       const rate = Number.isFinite(entryLine.rate) && entryLine.rate >= 0 ? entryLine.rate : 0;
       const gstRate = Number.isFinite(entryLine.gst_rate || 0) ? Number(entryLine.gst_rate || 0) : 0;
-      const taxable = Math.round(quantity * rate * 100) / 100;
-      const lineTotal = Math.round((taxable + (taxable * gstRate / 100)) * 100) / 100;
-      const productVersionId = getCurrentProductVersion(productId)?.id || null;
+      const reviewedLine = reviewedInvoice?.items[lineIndex];
+      if (reviewedLine && (quantity !== reviewedLine.quantity || rate !== reviewedLine.rate)) throw new Error("Invoice values changed. Review again.");
+      const amounts = reviewedLine ? lineAmounts(reviewedLine) : null;
+      const taxable = amounts?.taxable ?? Math.round(quantity * rate * 100) / 100;
+      const lineTotal = amounts?.total ?? Math.round((taxable + (taxable * gstRate / 100)) * 100) / 100;
+      const productVersionId = getCurrentProductVersion(productId)?.id || newProductVersions.find(v => v.product_passport_id === productId)?.id || null;
       const linkedItemMasterId = existingProduct.item_master_id || itemMaster?.id || null;
 
       newUnits.push({
@@ -1634,9 +1654,9 @@ function useBuildStore() {
         location_id: locationId,
       };
     });
-    const subtotal = Math.round(lines.reduce((sum, line) => sum + line.quantity * line.rate, 0) * 100) / 100;
-    const tax_total = Math.round(lines.reduce((sum, line) => sum + (line.quantity * line.rate * Number(line.gst_rate || 0) / 100), 0) * 100) / 100;
-    const total = Math.round((subtotal + tax_total) * 100) / 100;
+    const subtotal = reviewedInvoice ? Math.round(reviewedInvoice.items.reduce((sum, line) => sum + lineAmounts(line).taxable, 0) * 100) / 100 : Math.round(lines.reduce((sum, line) => sum + line.quantity * line.rate, 0) * 100) / 100;
+    const tax_total = reviewedInvoice ? Math.round(reviewedInvoice.items.reduce((sum, line) => sum + lineAmounts(line).tax, 0) * 100) / 100 : Math.round(lines.reduce((sum, line) => sum + (line.quantity * line.rate * Number(line.gst_rate || 0) / 100), 0) * 100) / 100;
+    const total = Math.round((subtotal + tax_total + (reviewedInvoice?.totals.rounding ?? 0)) * 100) / 100;
     const hsn_summary = lines.reduce<Record<string, number>>((summary, line) => {
       const key = line.hsn_code || "needs_review";
       summary[key] = line.gst_rate || 0;
@@ -1712,9 +1732,9 @@ function useBuildStore() {
       entity_id: purchaseId,
       event_type: "purchase_entry_posted",
       actor_user_id: activeUser.id,
-      source: "purchase_entry",
-      raw_payload: { purchase, lines, accounting: accountingRow, attachments: mediaItems, notification: notificationMessage },
-      normalized_payload: { purchase_id: purchaseId, line_count: lines.length, new_products: newProducts.length, accounting_created: true, notification_created: Boolean(notificationMessage) },
+      source: reviewedInvoice ? String(input.ocr_payload?.created_from || "invoice_capture") : "purchase_entry",
+      raw_payload: reviewedInvoice ? { purchase_id: purchaseId, document_id: input.ocr_payload?.document_id, extraction_id: input.ocr_payload?.extraction_id, line_count: lines.length } : { purchase, lines, accounting: accountingRow, attachments: mediaItems, notification: notificationMessage },
+      normalized_payload: { purchase_id: purchaseId, line_count: lines.length, new_products: newProducts.length, accounting_created: true, accounting_export_status: "not_exported", notification_created: Boolean(notificationMessage), created_from: input.ocr_payload?.created_from || "manual", document_id: input.ocr_payload?.document_id || null, extraction_id: input.ocr_payload?.extraction_id || null },
       notes: "Accounting-style purchase entry posted with inventory, media, and board notification",
     });
     return {

@@ -28,6 +28,10 @@ import { findItemByCode, resolveItem, searchItems, type MobileResolvedItem } fro
 import { createMobileScanner } from "@/lib/mobile/scanner";
 import { useOSStore } from "@/lib/os-store";
 import { getItemGstRate } from "@/lib/worker-item-details";
+import { InvoicePurchase } from "@/components/vision/InvoicePurchase";
+import { useInvoiceDraft } from "@/components/vision/useInvoiceDraft";
+import { ProductPhoto } from "@/components/vision/ProductPhoto";
+import { JobReceivePhoto, type ReceivePhoto } from "@/components/vision/JobReceivePhoto";
 import {
   MobileAmountSummary,
   MobileBottomSheet,
@@ -213,6 +217,8 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
   const [receiveQty, setReceiveQty] = useState(1);
   const [receiveResult, setReceiveResult] = useState("accepted");
   const [receiveDone, setReceiveDone] = useState<{ title: string; detail: string; rework?: boolean } | null>(null);
+  const [receivePhoto, setReceivePhoto] = useState<ReceivePhoto | null>(null);
+  const [receivePhotoBusy, setReceivePhotoBusy] = useState(false);
 
   // Sale POS
   const [saleCustomerName, setSaleCustomerName] = useState("Walk-in");
@@ -225,6 +231,8 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
   const [quickCustomerOpen, setQuickCustomerOpen] = useState(false);
 
   // Purchase
+  const [invoiceDraft, setInvoiceDraft] = useInvoiceDraft();
+  const [manualPurchase, setManualPurchase] = useState(false);
   const [purchaseSupplierId, setPurchaseSupplierId] = useState(
     store.parties.find((p) => p.party_type === "supplier")?.id || "",
   );
@@ -514,6 +522,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
         owner_agreed_rate: 0,
         quality_status: receiveResult === "accepted" ? "received" : receiveResult === "rework" ? "rework" : "partial",
         notes: "Received from mobile Worker OS",
+        returned_product_media: receivePhoto,
       });
       const rework = receiveResult === "rework";
       setReceiveDone({
@@ -522,6 +531,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
         rework,
       });
       pushRecent({ kind: "job_receive", title: "Job Receive", subtitle: slip?.slip_number || "Received", status: "submitted" });
+      setReceivePhoto(null);
       setStatus(null);
     } catch (error) {
       setStatus({ tone: "error", text: error instanceof Error ? error.message : "Receive failed. Data kept." });
@@ -1022,6 +1032,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
                 resolved={scanResult}
                 meta={`${locationName(store.locations, scanResult.locationId)} · ${scanResult.qtyOnHand} ${scanResult.unit}`}
               />
+              <ProductPhoto item={scanResult.item} productId={scanResult.product?.id} />
               <p className="text-[13px] font-medium text-muted">Next</p>
               <div className="grid grid-cols-2 gap-2">
                 <MobileSecondaryButton
@@ -1383,10 +1394,11 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
                   { id: "partial", label: "Partial" },
                 ]}
               />
+              <JobReceivePhoto photo={receivePhoto} onChange={setReceivePhoto} onBusy={setReceivePhotoBusy} />
             </div>
           ) : null}
           <MobileStickyFooter>
-            <MobilePrimaryButton type="button" className="ml-auto" loading={saving} disabled={!receiveSlipId} onClick={submitJobReceive}>
+            <MobilePrimaryButton type="button" className="ml-auto" loading={saving} disabled={!receiveSlipId || receivePhotoBusy} onClick={submitJobReceive}>
               Receive →
             </MobilePrimaryButton>
           </MobileStickyFooter>
@@ -1498,6 +1510,13 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
     }
 
     if (screen === "purchase_entry") {
+      if (!manualPurchase) {
+        return (
+          <MobileFormShell>
+            <InvoicePurchase draft={invoiceDraft} onDraft={setInvoiceDraft} onManual={() => setManualPurchase(true)} />
+          </MobileFormShell>
+        );
+      }
       if (purchaseStep === "done") {
         return (
           <MobileSuccessScreen
@@ -1546,6 +1565,9 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
         return (
           <MobileFormShell>
             <MobileFormHeader title="New Purchase" />
+            <MobileSecondaryButton type="button" className="w-full" onClick={() => setManualPurchase(false)}>
+              Scan or upload invoice instead
+            </MobileSecondaryButton>
             <MobileEntityPicker
               label="Supplier"
               value={purchaseSupplierId}
@@ -1563,7 +1585,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
               <MobilePrimaryButton type="button" className="w-full" disabled={!purchaseSupplierId} onClick={() => setPurchaseStep("items")}>
                 Add items →
               </MobilePrimaryButton>
-              <p className="text-center text-[12px] font-medium text-muted">Invoice photo capture coming soon</p>
+              <p className="text-center text-[12px] font-medium text-muted">Manual entry keeps the invoice optional.</p>
             </div>
           </MobileFormShell>
         );
