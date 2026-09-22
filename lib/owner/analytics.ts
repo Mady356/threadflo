@@ -33,6 +33,8 @@ export type OwnerAnalyticsInput = {
 };
 
 const STOCK_STATUSES = new Set(["in_stock", "reserved"]);
+/** Owned inventory for Owner totals: on-hand + reserved + with external workers. */
+const OWNED_STATUSES = new Set(["in_stock", "reserved", "in_production"]);
 
 export function isPurchaseSupplier(party: T.ExternalParty) {
   const roles = party.metadata?.roles;
@@ -91,24 +93,18 @@ function lastActivityAt(
   productId: string,
   unit: T.InventoryUnit | undefined,
   movements: T.InventoryMovement[],
-  sales: T.SaleLineItem[],
-  saleEntries: T.SaleEntry[],
+  _sales: T.SaleLineItem[],
+  _saleEntries: T.SaleEntry[],
 ): string | null {
+  // Owner inventory ageing is stock age (receipt), not last sale of a partial quantity.
+  if (unit?.received_date) return unit.received_date;
+  const stockEvents = new Set(["inward", "transfer", "job_receive", "adjustment"]);
   const movementDates = movements
-    .filter((m) => m.product_id === productId)
+    .filter((m) => m.product_id === productId && stockEvents.has(m.movement_type))
     .map((m) => m.created_at);
-  const saleDates = sales
-    .filter((line) => line.product_id === productId)
-    .map((line) => saleEntries.find((s) => s.id === line.sale_entry_id && s.status === "confirmed")?.sale_date)
-    .filter(Boolean) as string[];
-  const candidates = [
-    unit?.received_date || null,
-    unit?.created_at || null,
-    ...movementDates,
-    ...saleDates,
-  ].filter(Boolean) as string[];
+  const candidates = [unit?.created_at || null, ...movementDates].filter(Boolean) as string[];
   if (!candidates.length) return null;
-  return candidates.sort().at(-1) || null;
+  return candidates.sort()[0];
 }
 
 function colourFamily(raw: string | null | undefined) {
@@ -133,7 +129,7 @@ export function buildAgeingProductRows(
   const asOf = input.asOf || new Date();
   const byProduct = new Map<string, T.InventoryUnit[]>();
   for (const unit of input.inventoryUnits) {
-    if (!STOCK_STATUSES.has(unit.status)) continue;
+    if (!OWNED_STATUSES.has(unit.status)) continue;
     const list = byProduct.get(unit.product_id) || [];
     list.push(unit);
     byProduct.set(unit.product_id, list);
@@ -251,7 +247,7 @@ export function getInventoryAgeingBySupplier(input: OwnerAnalyticsInput, days: I
 
 export function getInventorySummary(input: OwnerAnalyticsInput): InventorySummary {
   const asOf = input.asOf || new Date();
-  const inStock = input.inventoryUnits.filter((unit) => STOCK_STATUSES.has(unit.status));
+  const inStock = input.inventoryUnits.filter((unit) => OWNED_STATUSES.has(unit.status));
   const totalValue = inStock.reduce((sum, unit) => sum + unitValue(unit), 0);
   const productIds = new Set(inStock.map((unit) => unit.product_id));
 
@@ -377,10 +373,16 @@ export function getProductionSummary(input: OwnerAnalyticsInput): ProductionOwne
     return due >= asOf.toISOString().slice(0, 10) && due <= weekEnd;
   });
 
-  const issuedOutside = input.jobIssueSlips.filter((slip) => {
+  const issuedOutsideQty = input.inventoryUnits
+    .filter((unit) => unit.status === "in_production")
+    .reduce((sum, unit) => sum + Math.max(0, Number(unit.quantity) || 0), 0);
+  const issuedOutsideSlips = input.jobIssueSlips.filter((slip) => {
     const job = input.jobs.find((j) => j.id === slip.job_id);
     return Boolean(job && isOpenOwnerJob(job));
   });
+  const itemsOutside = issuedOutsideQty > 0
+    ? issuedOutsideQty
+    : issuedOutsideSlips.reduce((sum, slip) => sum + (Number(slip.quantity) || 0), 0);
 
   const partyMap = new Map<string, { name: string; value: number; count: number }>();
   for (const job of working) {
@@ -398,7 +400,7 @@ export function getProductionSummary(input: OwnerAnalyticsInput): ProductionOwne
   return {
     openJobs: working.length,
     overdueJobs: overdueJobs.length,
-    itemsOutside: issuedOutside.reduce((sum, slip) => sum + (Number(slip.quantity) || 0), 0),
+    itemsOutside,
     dueThisWeek: dueThisWeek.length,
     byParty: shareRows(
       Array.from(partyMap.entries()).map(([id, stats]) => ({

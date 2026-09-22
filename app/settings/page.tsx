@@ -10,6 +10,7 @@ import { getCategoryMasterCode } from "@/lib/business-product-codes";
 import { usePhase } from "@/lib/phase-context";
 import { useOSStore } from "@/lib/os-store";
 import { filterTabs } from "@/lib/role-access";
+import { SyntheticDemoControls } from "@/components/demo/SyntheticDemoControls";
 
 const tabs = ["business", "entities", "locations", "users", "permissions", "categories", "supplier_rules", "price_rules", "barcode_rules", "gst", "legacy", "phase", "internal"] as const;
 type SettingsTab = typeof tabs[number];
@@ -53,7 +54,14 @@ export default function SettingsPage() {
     {tab === "categories" && <section className="grid gap-3 md:grid-cols-4">{["Saree", "Lehenga", "Ghagra set", "Blouse", "Dupatta", "Fabric", "Component", "Other"].map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border"><p className="font-semibold text-ink">{x}</p><p className="mt-1 font-mono text-sm font-semibold text-muted">{getCategoryMasterCode(x)}</p></div>)}</section>}
     {(tab === "supplier_rules" || tab === "price_rules" || tab === "barcode_rules" || tab === "gst") && <SoftCard><h3 className="text-xl font-black">{tabLabels[tab]}</h3><p className="mt-2 text-sm text-ink/55">Configure supplier codes, price codes, barcode conventions, HSN and GST lookup rules.</p></SoftCard>}
     {tab === "legacy" && <SoftCard><h3 className="text-xl font-black">Legacy Import</h3><p className="mt-2 text-sm text-ink/55">Old ERP data is read-only reference. New work should be captured in Satvaseekr records. Import stays here, not as a daily workspace.</p></SoftCard>}
-    {tab === "phase" && <SoftCard><h3 className="text-xl font-black">Phase / Demo Mode</h3><p className="mt-2 text-sm text-ink/55">Pilot rollout and route gating are preserved.</p><Link href="/settings/phase-readiness" className="mt-4 inline-flex rounded-full bg-sage px-4 py-2 text-sm font-black text-white">Open phase readiness</Link></SoftCard>}
+    {tab === "phase" && (
+      <SoftCard>
+        <h3 className="text-xl font-black">Phase / Demo Mode</h3>
+        <p className="mt-2 text-sm text-ink/55">Pilot rollout and route gating are preserved.</p>
+        <Link href="/settings/phase-readiness" className="mt-4 inline-flex rounded-full bg-sage px-4 py-2 text-sm font-black text-white">Open phase readiness</Link>
+        <SyntheticDemoControls />
+      </SoftCard>
+    )}
     {tab === "business" && (
       <SoftCard className="mt-5">
         <h3 className="text-xl font-black text-ink">Accounting integrations</h3>

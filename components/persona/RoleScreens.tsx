@@ -190,16 +190,34 @@ export function IssueScreen() {
 export function TransferScreen() {
   const s = useOSStore();
   const [result, setResult] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const transfer = () => {
-    const product = s.products[0];
-    const target = s.locations.find((location) => location.id !== product?.current_location_id) || s.locations[0];
-    if (!product || !target) return;
-    const output = s.createGodownTransferEntry({ item_code: getProductDisplayCode(product), to_location_id: target.id, quantity: 1, reason: "Stock transfer" });
+    setError(null);
+    const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+    const productIds = (params?.get("productIds") || "").split(",").map((id) => id.trim()).filter(Boolean);
+    const toLocationId = params?.get("toLocationId") || "";
+    const product = (productIds[0] ? s.products.find((p) => p.id === productIds[0]) : null) || s.products.find((p) => ["in_stock", "reserved", "ready", "active", "wip_received"].includes(p.status)) || s.products[0];
+    const target = (toLocationId ? s.locations.find((location) => location.id === toLocationId) : null)
+      || s.locations.find((location) => location.id !== product?.current_location_id)
+      || s.locations[0];
+    if (!product || !target) {
+      setError("No product or destination location available for transfer.");
+      return;
+    }
+    const output = s.createGodownTransferEntry({
+      item_code: getProductDisplayCode(product),
+      to_location_id: target.id,
+      from_location_id: product.current_location_id || undefined,
+      quantity: 1,
+      reason: params?.get("from") === "owner" ? "Owner-requested stock transfer" : "Stock transfer",
+    });
     if (output) setResult(output.movementId);
+    else setError("Transfer could not be created for the selected product.");
   };
   return (
     <PageFrame title="Transfer" action={<PrimaryButton onClick={transfer} icon={Truck}>Create transfer</PrimaryButton>}>
-      <section className="grid gap-4 md:grid-cols-3">{s.locations.map((loc) => <div key={loc.id} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={loc.location_type} /><p className="mt-3 text-xl font-black">{loc.name}</p><p className="mt-2 text-3xl font-black text-ink">{s.inventoryUnits.filter((unit) => unit.location_id === loc.id && unit.status !== "sold").length}</p></div>)}</section>
+      <section className="grid gap-4 md:grid-cols-3">{s.locations.map((loc) => <div key={loc.id} className="rounded-[24px] bg-white p-4 shadow-canopy ring-1 ring-border"><StatusBadge value={loc.location_type} /><p className="mt-3 text-xl font-black">{loc.name}</p><p className="mt-2 text-3xl font-black text-ink">{s.inventoryUnits.filter((unit) => unit.location_id === loc.id && ["in_stock", "reserved", "in_production"].includes(unit.status)).reduce((sum, unit) => sum + Math.max(0, Number(unit.quantity) || 0), 0)}</p></div>)}</section>
+      {error && <p className="text-sm font-semibold text-red-700">{error}</p>}
       {result && <Link href={`/print/godown-transfer/${result}`} className="inline-flex rounded-full bg-sage px-4 py-2 text-sm font-black text-white">Print transfer slip</Link>}
     </PageFrame>
   );

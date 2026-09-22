@@ -11,7 +11,7 @@ export type CustomerPreferenceSource = "salesperson" | "customer" | "customer_ap
 export type DiscountRequestStatus = "pending" | "approved" | "rejected";
 
 export type CompanyEntity = { id: string; name: string; legal_name: string; entity_type: EntityType; gstin?: string | null; owner_user_id: string; parent_group_id?: string | null; created_at: string };
-export type BusinessGroup = { id: string; name: string; business_type: string; created_at: string };
+export type BusinessGroup = { id: string; name: string; business_type: string; created_at: string; is_demo?: boolean; description?: string | null };
 export type User = { id: string; name: string; phone: string; email: string; role: string; default_company_entity_id: string; created_at: string; external_party_id?: string | null };
 export type EntityAccess = { id: string; user_id: string; company_entity_id: string; permissions: Record<string, boolean> };
 export type ExternalParty = { id: string; name: string; party_type: PartyType; phone?: string | null; gstin?: string | null; location?: string | null; notes: string; created_at: string; supplier_code?: string | null; designer_code?: string | null; known_supplier_prefixes?: string[] | null; default_payment_terms?: string | null; metadata?: Record<string, unknown> };

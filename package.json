@@ -16,6 +16,8 @@
     "ocr:smoke": "tsx scripts/ocr-smoke.ts",
     "test:accounting": "esbuild scripts/accounting-integration-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.accounting-test.bundle.cjs && node scripts/.accounting-test.bundle.cjs",
     "test:owner": "esbuild scripts/owner-analytics-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.owner-test.bundle.cjs && node scripts/.owner-test.bundle.cjs",
+    "test:demo-oracle": "esbuild scripts/validate-demo-oracle.ts --bundle --platform=node --alias:@=. --loader:.json=json --outfile=scripts/.demo-oracle.bundle.cjs && node scripts/.demo-oracle.bundle.cjs",
+    "test:inventory": "esbuild scripts/inventory-integrity-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.inventory-test.bundle.cjs && node scripts/.inventory-test.bundle.cjs",
     "seed:phase1": "tsx scripts/seed-phase.ts phase1",
     "seed:phase2": "tsx scripts/seed-phase.ts phase2",
     "seed:phase3": "tsx scripts/seed-phase.ts phase3",

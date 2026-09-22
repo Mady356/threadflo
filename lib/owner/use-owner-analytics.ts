@@ -16,10 +16,12 @@ import { buildInsightExplanation } from "@/lib/owner/explain";
 import { buildOwnerInsights } from "@/lib/owner/insights";
 import { useOSStore } from "@/lib/os-store";
 import type { InventoryAgeingBucket } from "@/lib/owner/types";
+import { isSyntheticDemoBusinessId } from "@/lib/demo/synthetic-tenant";
 
 export function useOwnerAnalyticsInput(): OwnerAnalyticsInput {
   const store = useOSStore();
   return useMemo(() => {
+    const asOf = store.analyticsAsOf ? new Date(store.analyticsAsOf) : undefined;
     const base: OwnerAnalyticsInput = {
       businessId: store.businessGroup.id,
       products: store.products,
@@ -36,10 +38,18 @@ export function useOwnerAnalyticsInput(): OwnerAnalyticsInput {
       jobIssueSlips: store.jobIssueSlips,
       customerPassports: store.customerPassports,
       media: store.media,
+      asOf,
     };
+    // Synthetic demo org already carries real fixture records — never layer the thin overlay.
+    if (store.isSyntheticDemo || isSyntheticDemoBusinessId(store.businessGroup.id) || store.businessGroup.is_demo) {
+      return base;
+    }
     return mergeOwnerDemoOverlay(base);
   }, [
     store.businessGroup.id,
+    store.businessGroup.is_demo,
+    store.isSyntheticDemo,
+    store.analyticsAsOf,
     store.products,
     store.inventoryUnits,
     store.movements,
@@ -59,6 +69,7 @@ export function useOwnerAnalyticsInput(): OwnerAnalyticsInput {
 
 export function useOwnerAnalytics(days: InventoryAgeingBucket = 90) {
   const input = useOwnerAnalyticsInput();
+  const store = useOSStore();
   return useMemo(() => {
     const insights = buildOwnerInsights(input);
     const inventory = getInventorySummary(input);
@@ -78,10 +89,10 @@ export function useOwnerAnalytics(days: InventoryAgeingBucket = 90) {
       customers,
       suppliers,
       businessToday,
-      demoOverlay: isUsingOwnerDemoOverlay(),
+      demoOverlay: store.isSyntheticDemo ? false : isUsingOwnerDemoOverlay(),
       generatedAt: inventory.generatedAt,
     };
-  }, [input, days]);
+  }, [input, days, store.isSyntheticDemo]);
 }
 
 export function useOwnerInsightExplanation(insightId: string) {

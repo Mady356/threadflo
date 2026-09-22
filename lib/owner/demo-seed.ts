@@ -303,6 +303,7 @@ export function seedOwnerAnalyticsDemoData(asOf = new Date()): Pick<
 
 export function mergeOwnerDemoOverlay(base: OwnerAnalyticsInput): OwnerAnalyticsInput {
   if (!isOwnerDemoOverlayEnabled()) return base;
+  if (base.businessId === "demo-palki-2026") return base;
 
   // Skip overlay when real ageing already tells a story
   const realAged = base.inventoryUnits.filter((unit) => {

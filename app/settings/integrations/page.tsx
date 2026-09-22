@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { SoftCard } from "@/components/os/SoftCard";
+import { useOSStore } from "@/lib/os-store";
+import { SYNTHETIC_DEMO_BUSINESS_ID } from "@/lib/demo/synthetic-tenant";
 
 type IntegrationStatus = {
   provider: "zoho_books";
@@ -32,6 +34,8 @@ type IntegrationStatus = {
 type Org = { id: string; name: string; currency_code?: string | null };
 
 export default function IntegrationsSettingsPage() {
+  const store = useOSStore();
+  const demoBlocked = store.isSyntheticDemo || store.businessGroup.is_demo || store.businessGroup.id === SYNTHETIC_DEMO_BUSINESS_ID;
   const [status, setStatus] = useState<IntegrationStatus | null>(null);
   const [orgs, setOrgs] = useState<Org[]>([]);
   const [loading, setLoading] = useState(true);
@@ -165,6 +169,15 @@ export default function IntegrationsSettingsPage() {
           </p>
         </div>
       </div>
+
+      {demoBlocked ? (
+        <SoftCard className="mb-4 border border-amber-700/30 bg-amber-50/70">
+          <p className="text-sm font-black text-amber-950">Synthetic demo tenant — integrations blocked</p>
+          <p className="mt-1 text-sm text-ink/65">
+            Accounting sync, payment posting and commercial reporting enqueue are disabled for {SYNTHETIC_DEMO_BUSINESS_ID}. Demo records stay out of real merchant books.
+          </p>
+        </SoftCard>
+      ) : null}
 
       {message ? (
         <p className="mb-4 rounded-xl bg-white px-4 py-3 text-sm font-medium text-ink shadow-sm ring-1 ring-border">

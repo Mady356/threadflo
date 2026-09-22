@@ -523,29 +523,59 @@ const migrateProductsForBusinessCodes = (items: T.Product[]) => {
 
 function useBuildStore() {
   const initialData = useMemo(() => loadTemporaryLocalData(), []);
+  const isSyntheticDemo = Boolean(
+    initialData?.isSyntheticDemo &&
+      initialData.businessGroup?.is_demo &&
+      initialData.businessGroup.id === "demo-palki-2026",
+  );
   const initialActiveUserId = initialData?.activeUserId ?? "u-owner";
-  const initialActiveEntityId = initialData?.activeEntityId ?? seed.users.find((u) => u.id === initialActiveUserId)?.default_company_entity_id ?? seed.companyEntities[0]?.id;
-  const [businessGroup] = useState(seed.businessGroup);
-  const [companyEntities] = useState(seed.companyEntities);
-  const [users, setUsers] = useState<T.User[]>(initialData?.users ?? seed.users);
-  const [entityAccess, setEntityAccess] = useState<T.EntityAccess[]>(initialData?.entityAccess ?? seed.entityAccess);
+  const baseCompanyEntities = isSyntheticDemo && initialData?.companyEntities?.length
+    ? initialData.companyEntities
+    : seed.companyEntities;
+  const baseLocations = isSyntheticDemo && initialData?.locations?.length
+    ? initialData.locations
+    : seed.locations;
+  const baseBusinessGroup = isSyntheticDemo && initialData?.businessGroup
+    ? initialData.businessGroup
+    : seed.businessGroup;
+  const baseUsers = isSyntheticDemo && initialData?.users?.length ? initialData.users : (initialData?.users ?? seed.users);
+  const initialActiveEntityId = initialData?.activeEntityId
+    ?? baseUsers.find((u) => u.id === initialActiveUserId)?.default_company_entity_id
+    ?? baseCompanyEntities[0]?.id;
+  const [businessGroup] = useState(baseBusinessGroup);
+  const [companyEntities] = useState(baseCompanyEntities);
+  const [users, setUsers] = useState<T.User[]>(baseUsers);
+  const [entityAccess, setEntityAccess] = useState<T.EntityAccess[]>(
+    isSyntheticDemo && initialData?.entityAccess?.length
+      ? initialData.entityAccess
+      : (initialData?.entityAccess ?? seed.entityAccess),
+  );
   const [parties, setParties] = useState<T.ExternalParty[]>(initialData?.parties ?? seed.parties);
-  const [locations] = useState(seed.locations);
+  const [locations] = useState(baseLocations);
+  const [analyticsAsOf] = useState<string | null>(
+    isSyntheticDemo ? (initialData?.analyticsAsOf || "2026-09-22T12:00:00.000Z") : null,
+  );
   const initialProductsBase = initialData?.products ? migrateProductsForBusinessCodes(initialData.products) : seed.products;
   const initialPurchases = initialData?.purchases ?? seed.purchases;
   const initialPurchaseLines = initialData?.purchaseLines ?? seed.purchaseLines;
   const initialInventoryUnits = initialData?.inventoryUnits ?? seed.inventoryUnits;
-  const initialItemMasters = buildItemMastersFromRecords({
-    businessId: seed.businessGroup.id,
-    existing: initialData?.itemMasters ?? [],
-    products: initialProductsBase,
-    purchases: initialPurchases,
-    purchaseLines: initialPurchaseLines,
-    inventoryUnits: initialInventoryUnits,
-    parties: initialData?.parties ?? seed.parties,
-  });
-  const initialProducts = linkProductsToItemMasters(initialProductsBase, initialItemMasters);
-  const linkedInitialPurchaseLines = linkPurchaseLinesToItemMasters(initialPurchaseLines, initialPurchases, initialProducts, initialItemMasters);
+  const initialItemMasters = isSyntheticDemo && initialData?.itemMasters?.length
+    ? initialData.itemMasters
+    : buildItemMastersFromRecords({
+        businessId: baseBusinessGroup.id,
+        existing: initialData?.itemMasters ?? [],
+        products: initialProductsBase,
+        purchases: initialPurchases,
+        purchaseLines: initialPurchaseLines,
+        inventoryUnits: initialInventoryUnits,
+        parties: initialData?.parties ?? seed.parties,
+      });
+  const initialProducts = isSyntheticDemo
+    ? initialProductsBase
+    : linkProductsToItemMasters(initialProductsBase, initialItemMasters);
+  const linkedInitialPurchaseLines = isSyntheticDemo
+    ? initialPurchaseLines
+    : linkPurchaseLinesToItemMasters(initialPurchaseLines, initialPurchases, initialProducts, initialItemMasters);
   const [products, setProducts] = useState<T.Product[]>(initialProducts);
   const [itemMasters, setItemMasters] = useState<T.ItemMaster[]>(initialItemMasters);
   const knownItemMasterIds = useRef(new Set(initialItemMasters.map((item) => item.id)));
@@ -654,6 +684,11 @@ function useBuildStore() {
   };
   useEffect(() => {
     saveTemporaryLocalData({
+      isSyntheticDemo: isSyntheticDemo || undefined,
+      businessGroup: isSyntheticDemo ? businessGroup : undefined,
+      companyEntities: isSyntheticDemo ? companyEntities : undefined,
+      locations: isSyntheticDemo ? locations : undefined,
+      analyticsAsOf: analyticsAsOf || undefined,
       users,
       entityAccess,
       parties,
@@ -717,6 +752,11 @@ function useBuildStore() {
       activeEntityId,
     });
   }, [
+    isSyntheticDemo,
+    businessGroup,
+    companyEntities,
+    locations,
+    analyticsAsOf,
     users,
     entityAccess,
     parties,
@@ -3524,11 +3564,11 @@ function useBuildStore() {
     }));
     accountingRow.related_entity_id = record.id;
     setMedia((current) => current.map((item) => [slipMediaId, productMediaId].includes(item.id) ? { ...item, entity_id: record.id } : item));
-    const unit: T.InventoryUnit = { id: id("unit"), product_id: passportProductId, company_entity_id: defaultEntity.id, location_id: input.received_location_id, sku: parentProduct?.palki_sku || outputCodes.palkiSku || outputCodes.barcode, barcode: parentProduct?.barcode || outputCodes.barcode, quantity: record.quantity_received, status: "in_production", cost_price: input.owner_agreed_rate, selling_price: null, received_date: record.received_date, created_at };
+    const unit: T.InventoryUnit = { id: id("unit"), product_id: passportProductId, company_entity_id: defaultEntity.id, location_id: input.received_location_id, sku: parentProduct?.palki_sku || outputCodes.palkiSku || outputCodes.barcode, barcode: parentProduct?.barcode || outputCodes.barcode, quantity: record.quantity_received, status: "in_stock", cost_price: input.owner_agreed_rate, selling_price: null, received_date: record.received_date, created_at };
     const movement: T.InventoryMovement = { id: id("mov"), product_id: passportProductId, from_entity_id: defaultEntity.id, to_entity_id: defaultEntity.id, from_location_id: locations.find((location) => location.location_type === "transit")?.id || null, to_location_id: input.received_location_id, movement_type: "job_receive", quantity: record.quantity_received, reason: `Received WIP output against ${slip.slip_number}`, authorized_by: activeUser.id, related_document_id: record.id, created_at };
     const additionalUnits: T.InventoryUnit[] = receiveLines.slice(1).map((line) => {
       const product = products.find((item) => item.id === line.product_passport_id);
-      return { id: id("unit"), product_id: line.product_passport_id, company_entity_id: defaultEntity.id, location_id: input.received_location_id, sku: product?.palki_sku || product?.barcode || line.product_passport_id, barcode: product?.barcode || null, quantity: line.quantity_received, status: "in_production", cost_price: line.agreed_rate ?? line.quoted_rate, selling_price: null, received_date: record.received_date, created_at };
+      return { id: id("unit"), product_id: line.product_passport_id, company_entity_id: defaultEntity.id, location_id: input.received_location_id, sku: product?.palki_sku || product?.barcode || line.product_passport_id, barcode: product?.barcode || null, quantity: line.quantity_received, status: "in_stock", cost_price: line.agreed_rate ?? line.quoted_rate, selling_price: null, received_date: record.received_date, created_at };
     });
     const additionalMovements: T.InventoryMovement[] = receiveLines.slice(1).map((line) => ({ id: id("mov"), product_id: line.product_passport_id, from_entity_id: defaultEntity.id, to_entity_id: defaultEntity.id, from_location_id: locations.find((location) => location.location_type === "transit")?.id || null, to_location_id: input.received_location_id, movement_type: "job_receive", quantity: line.quantity_received, reason: `Received line against ${slip.slip_number}`, authorized_by: activeUser.id, related_document_id: record.id, created_at }));
     const board = findBoardForParty(job.assigned_party_id);
@@ -3547,6 +3587,10 @@ function useBuildStore() {
     const printItem = queuePrint({ document_type: "job_receive_record", document_id: record.id, printable_url: `/print/job-receive/${record.id}`, copies: 1, notes: "Job receive record ready to print" });
     queuePrint({ document_type: "barcode_label", document_id: passportProductId, printable_url: `/print/barcode/${passportProductId}`, copies: record.quantity_received, notes: "WIP barcode label ready to print" });
     const receivedProductIds = new Set(receiveLines.map((line) => line.product_passport_id));
+    const receivedQtyByProduct = new Map<string, number>();
+    for (const line of receiveLines) {
+      receivedQtyByProduct.set(line.product_passport_id, (receivedQtyByProduct.get(line.product_passport_id) || 0) + (Number(line.quantity_received) || 0));
+    }
     setProducts((current) => parentProduct
       ? current.map((item) => receivedProductIds.has(item.id) ? { ...item, status: "wip_received", current_entity_id: defaultEntity.id, current_location_id: input.received_location_id, updated_at: created_at } : item)
       : [outputProduct, ...current]);
@@ -3554,7 +3598,20 @@ function useBuildStore() {
       ...allReturnedVersions,
       ...current.map((version) => version.id === sourceVersion?.id ? { ...version, consumed_quantity: returnedVersion.consumed_quantity, available_quantity: Math.max(0, (version.available_quantity ?? version.quantity) - record.quantity_received) } : version),
     ]);
-    setInventoryUnits((current) => [unit, ...additionalUnits, ...current]);
+    // Consume issued (in_production) units, then add received on-hand units — avoid double-counting stock.
+    setInventoryUnits((current) => {
+      const remaining = new Map(receivedQtyByProduct);
+      const consumed = current.map((unit) => {
+        const need = remaining.get(unit.product_id);
+        if (!need || need <= 0 || unit.status !== "in_production") return unit;
+        const available = Math.max(0, Number(unit.quantity) || 0);
+        const take = Math.min(available, need);
+        remaining.set(unit.product_id, need - take);
+        const nextQty = available - take;
+        return { ...unit, quantity: nextQty, status: nextQty <= 0 ? ("transferred" as const) : unit.status };
+      });
+      return [unit, ...additionalUnits, ...consumed];
+    });
     setMovements((current) => [movement, ...additionalMovements, ...current]);
     setAccounting((current) => [accountingRow, ...current]);
     setJobReceiveRecords((current) => [record, ...current]);
@@ -3616,7 +3673,46 @@ function useBuildStore() {
     const printItem = queuePrint({ document_type: "godown_transfer", document_id: movement.id, printable_url: `/print/godown-transfer/${movement.id}`, copies: 1, notes: "Godown transfer slip ready to print" });
     setMovements((current) => [movement, ...current]);
     setProducts((current) => current.map((item) => item.id === product.id ? { ...item, current_entity_id: movement.to_entity_id || item.current_entity_id, current_location_id: input.to_location_id, updated_at: created_at } : item));
-    setInventoryUnits((current) => current.map((unit) => unit.product_id === product.id ? { ...unit, company_entity_id: movement.to_entity_id || unit.company_entity_id, location_id: input.to_location_id, status: "transferred" } : unit));
+    // Keep stock-bearing status. Status "transferred" is not owned inventory — it was wiping Owner stock value after every godown move.
+    setInventoryUnits((current) => {
+      let remaining = Number(movement.quantity) || 0;
+      const next: T.InventoryUnit[] = [];
+      for (const unit of current) {
+        const movable = unit.product_id === product.id
+          && unit.location_id === fromLocation
+          && ["in_stock", "reserved", "in_production"].includes(unit.status)
+          && remaining > 0;
+        if (!movable) {
+          next.push(unit);
+          continue;
+        }
+        const available = Math.max(0, Number(unit.quantity) || 0);
+        const take = Math.min(available, remaining);
+        remaining -= take;
+        if (take <= 0) {
+          next.push(unit);
+          continue;
+        }
+        if (take === available) {
+          next.push({
+            ...unit,
+            company_entity_id: movement.to_entity_id || unit.company_entity_id,
+            location_id: input.to_location_id,
+          });
+        } else {
+          next.push({ ...unit, quantity: available - take });
+          next.push({
+            ...unit,
+            id: id("unit"),
+            quantity: take,
+            company_entity_id: movement.to_entity_id || unit.company_entity_id,
+            location_id: input.to_location_id,
+            created_at,
+          });
+        }
+      }
+      return next;
+    });
     const currentVersion = getCurrentProductVersion(product.id);
     if (currentVersion) setProductVersions((current) => current.map((version) => version.id === currentVersion.id ? { ...version, location: input.to_location_id } : version));
     if (message) setBoardMessages((current) => [message, ...current]);
@@ -4604,6 +4700,15 @@ function useBuildStore() {
     const discountTotal = Math.round(lineRows.reduce((sum, line) => sum + line.discount, 0) * 100) / 100;
     const total = Math.round(lineRows.reduce((sum, line) => sum + line.line_total, 0) * 100) / 100;
     const taxTotal = Math.round((total - subtotal + discountTotal) * 100) / 100;
+    // Reject sale lines that exceed available on-hand stock before mutating.
+    for (const line of lineRows) {
+      const available = inventoryUnits
+        .filter((unit) => unit.product_id === line.product_id && ["in_stock", "reserved"].includes(unit.status))
+        .reduce((sum, unit) => sum + Math.max(0, Number(unit.quantity) || 0), 0);
+      if (line.quantity > available) {
+        throw new Error(`Insufficient stock for sale: need ${line.quantity}, available ${available} (${line.product_id}).`);
+      }
+    }
     const mediaId = createWorkflowMedia(input.note_media, "customer_fitting", "sale_entry", "pending", lineRows[0]?.product_id);
     const sale: T.SaleEntry = { id: id("sale"), company_entity_id: defaultEntity.id, customer_id: customer.id, customer_passport_id: saleCustomerPassport.id, salesperson_id: activeUser.id, invoice_number: `SALE-${Date.now()}`, sale_date: created_at.slice(0, 10), subtotal, discount_total: discountTotal, tax_total: taxTotal, total, status: "confirmed", discount_approval_status: discountTotal > 0 ? "requested" : "not_required", discount_approved_by: null, discount_approved_at: null, created_at, sale_channel: input.sale_channel, customer_name: customer.name, customer_phone: customer.phone, occasion: input.occasion || null, age_range: input.age_range || null, looking_for: input.looking_for || null, notes: input.notes || null, source_media_id: mediaId, payment_amount: input.payment_amount, payment_mode: input.payment_mode, e_invoice_required: true, e_way_bill_required: total > 50000 && input.transport_mode !== "hand", accounting_id: null };
     lineRows.forEach((line) => { line.sale_entry_id = sale.id; });
@@ -4617,8 +4722,29 @@ function useBuildStore() {
     setSaleEntries((current) => [sale, ...current]);
     setSaleLines((current) => [...lineRows, ...current]);
     setAccounting((current) => [accountingSale, ...(paymentRow ? [paymentRow] : []), ...current]);
-    setProducts((current) => current.map((product) => lineRows.some((line) => line.product_id === product.id) ? { ...product, status: "sold", updated_at: created_at } : product));
-    setInventoryUnits((current) => current.map((unit) => lineRows.some((line) => line.product_id === unit.product_id) ? { ...unit, status: "sold" as const } : unit));
+    const soldQtyByProduct = new Map<string, number>();
+    for (const line of lineRows) {
+      soldQtyByProduct.set(line.product_id, (soldQtyByProduct.get(line.product_id) || 0) + (Number(line.quantity) || 0));
+    }
+    setInventoryUnits((current) => {
+      const remaining = new Map(soldQtyByProduct);
+      return current.map((unit) => {
+        const need = remaining.get(unit.product_id);
+        if (!need || need <= 0 || !["in_stock", "reserved"].includes(unit.status)) return unit;
+        const available = Math.max(0, Number(unit.quantity) || 0);
+        const take = Math.min(available, need);
+        remaining.set(unit.product_id, need - take);
+        const nextQty = available - take;
+        return { ...unit, quantity: nextQty, status: nextQty <= 0 ? ("sold" as const) : unit.status };
+      });
+    });
+    setProducts((current) => current.map((product) => {
+      if (!soldQtyByProduct.has(product.id)) return product;
+      const stillOnHand = inventoryUnits
+        .filter((unit) => unit.product_id === product.id && ["in_stock", "reserved"].includes(unit.status))
+        .reduce((sum, unit) => sum + Math.max(0, Number(unit.quantity) || 0), 0) - (soldQtyByProduct.get(product.id) || 0);
+      return { ...product, status: stillOnHand <= 0 ? "sold" : product.status, updated_at: created_at };
+    }));
     const soldVersions: T.ProductVersion[] = lineRows
       .map((line): T.ProductVersion | null => {
         const currentVersion = getCurrentProductVersion(line.product_id);
@@ -4936,8 +5062,11 @@ function useBuildStore() {
       nextItems.forEach((item) => emitOperationalEvent({ eventType: "task_assigned", title: item.title, linkedRecords: { linked_product_passport_id: item.linked_product_passport_id || null, linked_item_master_id: item.linked_item_master_id || null, linked_job_issue_id: item.linked_job_issue_id || null, linked_invoice_id: item.linked_invoice_id || null, linked_task_id: item.id }, assignedRole: item.assigned_role, assignedUserId: item.assigned_user_id || null, source: "operational_form_pipeline" }));
     }
 
-    // Accounting outbox — never blocks or rolls back the operational result.
+    // Accounting outbox — blocked for synthetic demo tenants; never blocks ops.
     try {
+      if (businessGroup.is_demo || isSyntheticDemo) {
+        // Demo org must never enqueue real accounting / payment sync.
+      } else {
       const primary = result.primaryRecord as { id?: string; purchaseId?: string; saleId?: string } | null;
       if (formKey === "sales_invoice" && (primary?.id || primary?.saleId)) {
         enqueueAccountingSync({
@@ -4967,6 +5096,7 @@ function useBuildStore() {
           payloadSnapshot: { id: primary.id, ...payload },
         });
       }
+      }
     } catch {
       // ignore — accounting must not affect operational success
     }
@@ -4974,7 +5104,7 @@ function useBuildStore() {
     return { ...result, operationalEventId: formEvent.id, nextWorkItemIds: nextItems.map((item) => item.id) };
   };
 
-  return { businessGroup, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, itemMasters, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, generatedReports, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, submitOperationalForm, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, updateExternalParty, createUserProfile, updatePersonAccess, createPurchaseDraft, createInwardProduct, createItemMaster, updateItemMaster, generateItemInternalCode, generateItemBarcode, markItemLabelPrinted, createItemReorderRequest, createProductPassportFromItem, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, prepareTaxReturn, addInteraction, addBoardMessage, updateOrder, linkLegacy };
+  return { businessGroup, isSyntheticDemo, analyticsAsOf, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, itemMasters, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, generatedReports, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, submitOperationalForm, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, updateExternalParty, createUserProfile, updatePersonAccess, createPurchaseDraft, createInwardProduct, createItemMaster, updateItemMaster, generateItemInternalCode, generateItemBarcode, markItemLabelPrinted, createItemReorderRequest, createProductPassportFromItem, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, prepareTaxReturn, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
 export function OSStoreProvider({ children }: { children: React.ReactNode }) { return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>; }

@@ -1,0 +1,58 @@
+{
+  "as_of": "2026-09-22",
+  "business_id": "demo-palki-2026",
+  "synthetic": true,
+  "counts": {
+    "locations": 4,
+    "purchase_suppliers": 10,
+    "external_workers": 8,
+    "customers": 60,
+    "item_masters": 94,
+    "product_passports": 94,
+    "purchase_invoices": 36,
+    "godown_transfers": 31,
+    "job_issues": 38,
+    "job_receives": 18,
+    "sales_invoices": 93,
+    "purchase_returns": 7,
+    "sales_returns": 9,
+    "inventory_movements": 372,
+    "customer_requests": 5,
+    "chat_projects": 2,
+    "chat_conversations": 5
+  },
+  "expected_owner_metrics": {
+    "total_owned_inventory_value_inr": 7859500,
+    "owned_inventory_units": 831,
+    "inventory_ageing_90d_value_inr": 2025200,
+    "inventory_ageing_90d_batch_count": 33,
+    "open_job_count": 25,
+    "overdue_job_count": 8,
+    "due_next_7_days_count": 9,
+    "items_with_external_workers": 39,
+    "sales_this_month_inr": 1855543,
+    "sales_today_inr": 254219,
+    "customers_with_completed_sales": 34,
+    "sales_invoices": 93,
+    "supplier_ageing_value_inr": {
+      "DEMO-SUP-0004": 380000,
+      "DEMO-SUP-0010": 281600,
+      "DEMO-SUP-0001": 123800,
+      "DEMO-SUP-0005": 95100,
+      "DEMO-SUP-0002": 53300,
+      "DEMO-SUP-0007": 174200,
+      "DEMO-SUP-0003": 173300,
+      "DEMO-SUP-0008": 453500,
+      "DEMO-SUP-0009": 98900,
+      "DEMO-SUP-0006": 191500
+    },
+    "inventory_value_by_category_inr": {
+      "Dupatta": 330300,
+      "Blouse": 189400,
+      "Lehenga": 4842900,
+      "Kurta": 391400,
+      "Saree": 1826700,
+      "Fabric": 278800
+    }
+  }
+}

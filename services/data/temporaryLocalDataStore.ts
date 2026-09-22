@@ -5,6 +5,12 @@ import type { OperationalEvent } from "@/lib/operational-events-types";
 const STORE_KEY = "satvaseekr_os_local_data_v1";
 
 export type TemporaryLocalData = {
+  /** When true, workspace is the isolated synthetic demo org (never a real merchant). */
+  isSyntheticDemo?: boolean;
+  businessGroup?: T.BusinessGroup;
+  companyEntities?: T.CompanyEntity[];
+  locations?: T.InventoryLocation[];
+  analyticsAsOf?: string;
   users?: T.User[];
   entityAccess?: T.EntityAccess[];
   parties?: T.ExternalParty[];

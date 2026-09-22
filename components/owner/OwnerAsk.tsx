@@ -239,7 +239,7 @@ export function OwnerAskPage() {
             ) : (
               <h1 className="font-display text-3xl text-ink">Ask Satvaseekr</h1>
             )}
-            <p className="text-xs text-muted">Grounded in your calculated business data</p>
+            <p className="text-xs text-muted">Answers use calculated records from this business</p>
           </div>
           {activeId && projects.length ? (
             <select
@@ -261,7 +261,7 @@ export function OwnerAskPage() {
         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5 md:px-8">
           {!messages.length ? (
             <div className="mx-auto max-w-xl py-10 text-center">
-              <p className="font-display text-2xl text-ink">Ask about your business</p>
+              <p className="font-display text-2xl text-ink">New chat</p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
                 {["Why is inventory ageing?", "Which jobs are overdue?", "What should I reorder?"].map((q) => (
                   <button

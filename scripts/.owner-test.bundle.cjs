@@ -51,7 +51,30 @@ function daysBetween(fromIso, to = /* @__PURE__ */ new Date()) {
 }
 
 // lib/owner/analytics.ts
-var STOCK_STATUSES = /* @__PURE__ */ new Set(["in_stock", "reserved"]);
+var OWNED_STATUSES = /* @__PURE__ */ new Set(["in_stock", "reserved", "in_production"]);
+function isPurchaseSupplier(party) {
+  const roles = party.metadata?.roles;
+  return party.party_type === "supplier" || Array.isArray(roles) && roles.includes("supplier");
+}
+function isOpenOwnerJob(job) {
+  return !job.completed_at && !["completed", "cancelled", "returned", "closed"].includes(String(job.status).toLowerCase());
+}
+function ownerJobDueDate(input, job) {
+  return job.due_date || input.jobIssueSlips.filter((s) => s.job_id === job.id).sort((a, b) => b.issue_date.localeCompare(a.issue_date))[0]?.expected_return_date || null;
+}
+function getCustomerSales(input, id) {
+  const passport = input.customerPassports.find((c) => c.id === id || c.customer_id === id);
+  const ids = new Set([id, passport?.id, passport?.customer_id].filter(Boolean));
+  return input.saleEntries.filter((s) => s.status === "confirmed" && (ids.has(s.customer_id || void 0) || ids.has(s.customer_passport_id || void 0)));
+}
+function getProductSupplier(input, product) {
+  const master = input.itemMasters.find((m) => m.id === product.item_master_id);
+  const allocatedLines = new Set(input.purchaseLineAllocations?.filter((a) => a.product_passport_id === product.id).map((a) => a.purchase_line_item_id));
+  const purchaseIds = new Set(input.purchaseLines.filter((l) => l.product_id === product.id || l.mapped_product_passport_id === product.id || allocatedLines.has(l.id)).map((l) => l.purchase_entry_id));
+  const source = input.purchases.filter((p) => p.status === "confirmed" && purchaseIds.has(p.id)).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  const supplierId = source?.supplier_id || product.supplier_id || master?.supplier_id;
+  return input.parties.find((p) => p.id === supplierId && isPurchaseSupplier(p)) || null;
+}
 function shareRows(rows) {
   const total = rows.reduce((sum, row) => sum + row.value, 0) || 1;
   return rows.filter((row) => row.value > 0).sort((a, b) => b.value - a.value).map((row) => ({
@@ -66,17 +89,13 @@ function unitValue(unit) {
   const rate = Number(unit.cost_price ?? unit.selling_price ?? 0) || 0;
   return rate * Math.max(0, Number(unit.quantity) || 0);
 }
-function lastActivityAt(productId, unit, movements, sales, saleEntries) {
-  const movementDates = movements.filter((m) => m.product_id === productId).map((m) => m.created_at);
-  const saleDates = sales.filter((line) => line.product_id === productId).map((line) => saleEntries.find((s) => s.id === line.sale_entry_id)?.sale_date).filter(Boolean);
-  const candidates = [
-    unit?.received_date || null,
-    unit?.created_at || null,
-    ...movementDates,
-    ...saleDates
-  ].filter(Boolean);
+function lastActivityAt(productId, unit, movements, _sales, _saleEntries) {
+  if (unit?.received_date) return unit.received_date;
+  const stockEvents = /* @__PURE__ */ new Set(["inward", "transfer", "job_receive", "adjustment"]);
+  const movementDates = movements.filter((m) => m.product_id === productId && stockEvents.has(m.movement_type)).map((m) => m.created_at);
+  const candidates = [unit?.created_at || null, ...movementDates].filter(Boolean);
   if (!candidates.length) return null;
-  return candidates.sort().at(-1) || null;
+  return candidates.sort()[0];
 }
 function colourFamily(raw) {
   const text = String(raw || "").toLowerCase();
@@ -90,7 +109,7 @@ function buildAgeingProductRows(input, days) {
   const asOf = input.asOf || /* @__PURE__ */ new Date();
   const byProduct = /* @__PURE__ */ new Map();
   for (const unit of input.inventoryUnits) {
-    if (!STOCK_STATUSES.has(unit.status)) continue;
+    if (!OWNED_STATUSES.has(unit.status)) continue;
     const list = byProduct.get(unit.product_id) || [];
     list.push(unit);
     byProduct.set(unit.product_id, list);
@@ -102,13 +121,13 @@ function buildAgeingProductRows(input, days) {
     const quantity = units.reduce((sum, unit) => sum + Math.max(0, Number(unit.quantity) || 0), 0);
     if (quantity <= 0) continue;
     const value = units.reduce((sum, unit) => sum + unitValue(unit), 0);
-    const primary = units[0];
+    const primary = units.slice().sort((a, b) => (b.received_date || b.created_at).localeCompare(a.received_date || a.created_at))[0];
     const lastMovementAt = lastActivityAt(productId, primary, input.movements, input.saleLines, input.saleEntries);
     const aged = daysBetween(lastMovementAt || primary?.received_date || product.created_at, asOf);
     if (aged == null || aged < days) continue;
     const master = product.item_master_id ? input.itemMasters.find((item) => item.id === product.item_master_id) : null;
-    const supplierId = product.supplier_id || master?.supplier_id || null;
-    const supplier = supplierId ? input.parties.find((party) => party.id === supplierId) : null;
+    const supplier = getProductSupplier(input, product);
+    const supplierId = supplier?.id || null;
     rows.push({
       productId,
       itemMasterId: product.item_master_id || null,
@@ -116,7 +135,7 @@ function buildAgeingProductRows(input, days) {
       code: product.business_product_code || product.barcode_value || product.palki_sku || master?.business_item_code || productId,
       category: product.category || master?.category || product.product_type || "Other",
       supplierId,
-      supplierName: supplier?.name || master?.supplier_name || "Unknown supplier",
+      supplierName: supplier?.name || "Unlinked purchase source",
       quantity,
       unit: master?.default_unit || "pcs",
       value,
@@ -185,7 +204,7 @@ function getInventoryAgeing(input, days = 90) {
 }
 function getInventorySummary(input) {
   const asOf = input.asOf || /* @__PURE__ */ new Date();
-  const inStock = input.inventoryUnits.filter((unit) => STOCK_STATUSES.has(unit.status));
+  const inStock = input.inventoryUnits.filter((unit) => OWNED_STATUSES.has(unit.status));
   const totalValue = inStock.reduce((sum, unit) => sum + unitValue(unit), 0);
   const productIds = new Set(inStock.map((unit) => unit.product_id));
   let fast = 0;
@@ -197,7 +216,8 @@ function getInventorySummary(input) {
     const value = units.reduce((sum, unit) => sum + unitValue(unit), 0);
     const product = input.products.find((p) => p.id === productId);
     if (!product || value <= 0) continue;
-    const last = lastActivityAt(productId, units[0], input.movements, input.saleLines, input.saleEntries);
+    const latest = units.slice().sort((a, b) => (b.received_date || b.created_at).localeCompare(a.received_date || a.created_at))[0];
+    const last = lastActivityAt(productId, latest, input.movements, input.saleLines, input.saleEntries);
     const aged = daysBetween(last || units[0]?.received_date || product.created_at, asOf) ?? 0;
     if (aged < 30) fast += value;
     else if (aged < 90) moderate += value;
@@ -223,7 +243,7 @@ function getSalesSummary(input) {
   const asOf = input.asOf || /* @__PURE__ */ new Date();
   const today = asOf.toISOString().slice(0, 10);
   const monthPrefix = today.slice(0, 7);
-  const confirmed = input.saleEntries.filter((sale) => sale.status !== "cancelled");
+  const confirmed = input.saleEntries.filter((sale) => sale.status === "confirmed");
   const todaySales = confirmed.filter((sale) => sale.sale_date.slice(0, 10) === today);
   const monthSales = confirmed.filter((sale) => sale.sale_date.slice(0, 7) === monthPrefix);
   const monthTotal = monthSales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
@@ -263,7 +283,7 @@ function getSalesVelocity(input, days = 30) {
   const asOf = input.asOf || /* @__PURE__ */ new Date();
   const cutoff = new Date(asOf.getTime() - days * 864e5).toISOString().slice(0, 10);
   const recentSales = input.saleEntries.filter(
-    (sale) => sale.status !== "cancelled" && sale.sale_date >= cutoff
+    (sale) => sale.status === "confirmed" && sale.sale_date >= cutoff
   );
   const lines = input.saleLines.filter((line) => recentSales.some((sale) => sale.id === line.sale_entry_id));
   const byProduct = /* @__PURE__ */ new Map();
@@ -278,45 +298,40 @@ function getSalesVelocity(input, days = 30) {
 }
 function getProductionSummary(input) {
   const asOf = input.asOf || /* @__PURE__ */ new Date();
-  const openStatuses = /* @__PURE__ */ new Set(["open", "issued", "in_progress", "pending", "active"]);
-  const openJobs = input.jobs.filter((job) => openStatuses.has(String(job.status).toLowerCase()) || !job.completed_at);
-  const active = input.jobs.filter((job) => {
-    const status = String(job.status).toLowerCase();
-    return !["completed", "cancelled", "returned", "closed"].includes(status) && !job.completed_at;
-  });
-  const working = active.length ? active : openJobs.filter((job) => !job.completed_at);
+  const working = input.jobs.filter(isOpenOwnerJob);
   const overdueJobs = working.filter((job) => {
-    if (!job.due_date) return false;
-    return job.due_date.slice(0, 10) < asOf.toISOString().slice(0, 10);
+    const due = ownerJobDueDate(input, job);
+    return Boolean(due && due.slice(0, 10) < asOf.toISOString().slice(0, 10));
   });
   const weekEnd = new Date(asOf.getTime() + 7 * 864e5).toISOString().slice(0, 10);
   const dueThisWeek = working.filter((job) => {
-    if (!job.due_date) return false;
-    const due = job.due_date.slice(0, 10);
+    const date = ownerJobDueDate(input, job);
+    if (!date) return false;
+    const due = date.slice(0, 10);
     return due >= asOf.toISOString().slice(0, 10) && due <= weekEnd;
   });
-  const issuedOutside = input.jobIssueSlips.filter((slip) => {
+  const issuedOutsideQty = input.inventoryUnits.filter((unit) => unit.status === "in_production").reduce((sum, unit) => sum + Math.max(0, Number(unit.quantity) || 0), 0);
+  const issuedOutsideSlips = input.jobIssueSlips.filter((slip) => {
     const job = input.jobs.find((j) => j.id === slip.job_id);
-    if (!job) return true;
-    const status = String(job.status).toLowerCase();
-    return !["completed", "cancelled", "returned", "closed"].includes(status);
+    return Boolean(job && isOpenOwnerJob(job));
   });
+  const itemsOutside = issuedOutsideQty > 0 ? issuedOutsideQty : issuedOutsideSlips.reduce((sum, slip) => sum + (Number(slip.quantity) || 0), 0);
   const partyMap = /* @__PURE__ */ new Map();
-  for (const slip of issuedOutside) {
-    const party = input.parties.find((p) => p.id === slip.issued_to_party_id);
-    const existing = partyMap.get(slip.issued_to_party_id) || {
+  for (const job of working) {
+    const party = input.parties.find((p) => p.id === job.assigned_party_id);
+    const existing = partyMap.get(job.assigned_party_id) || {
       name: party?.name || "External worker",
-      value: Number(slip.quantity) || 0,
+      value: 0,
       count: 0
     };
-    existing.value += Number(slip.quantity) || 0;
+    existing.value += 1;
     existing.count += 1;
-    partyMap.set(slip.issued_to_party_id, existing);
+    partyMap.set(job.assigned_party_id, existing);
   }
   return {
     openJobs: working.length,
     overdueJobs: overdueJobs.length,
-    itemsOutside: issuedOutside.reduce((sum, slip) => sum + (Number(slip.quantity) || 0), 0),
+    itemsOutside,
     dueThisWeek: dueThisWeek.length,
     byParty: shareRows(
       Array.from(partyMap.entries()).map(([id, stats]) => ({
@@ -330,15 +345,15 @@ function getProductionSummary(input) {
   };
 }
 function getOverdueJobs(input) {
-  const summary = getProductionSummary(input);
   const asOf = (input.asOf || /* @__PURE__ */ new Date()).toISOString().slice(0, 10);
   return input.jobs.filter((job) => {
-    const status = String(job.status).toLowerCase();
-    if (["completed", "cancelled", "returned", "closed"].includes(status) || job.completed_at) return false;
-    return Boolean(job.due_date && job.due_date.slice(0, 10) < asOf);
+    if (!isOpenOwnerJob(job)) return false;
+    const due = ownerJobDueDate(input, job);
+    return Boolean(due && due.slice(0, 10) < asOf);
   }).map((job) => ({
     ...job,
-    daysOverdue: daysBetween(job.due_date, input.asOf || /* @__PURE__ */ new Date()) || 0,
+    due_date: ownerJobDueDate(input, job),
+    daysOverdue: daysBetween(ownerJobDueDate(input, job), input.asOf || /* @__PURE__ */ new Date()) || 0,
     partyName: input.parties.find((p) => p.id === job.assigned_party_id)?.name || "External worker",
     productTitle: input.products.find((p) => p.id === job.product_id)?.title || job.product_id
   }));
@@ -346,14 +361,37 @@ function getOverdueJobs(input) {
 function getSupplierPurchaseConcentration(input) {
   const map = /* @__PURE__ */ new Map();
   for (const purchase of input.purchases) {
+    if (purchase.status !== "confirmed") continue;
     const party = input.parties.find((p) => p.id === purchase.supplier_id);
-    if (party && party.party_type !== "supplier") continue;
-    if (!party && !purchase.supplier_id) continue;
+    if (!party || !isPurchaseSupplier(party)) continue;
     const existing = map.get(purchase.supplier_id) || { name: party?.name || "Supplier", value: 0 };
     existing.value += Number(purchase.total) || 0;
     map.set(purchase.supplier_id, existing);
   }
   return shareRows(Array.from(map.entries()).map(([id, stats]) => ({ id, name: stats.name, value: stats.value })));
+}
+function getCustomerSummary(input) {
+  const asOf = input.asOf || /* @__PURE__ */ new Date();
+  const cutoff = new Date(asOf.getTime() - 90 * 864e5).toISOString();
+  const valueByCustomer = /* @__PURE__ */ new Map();
+  for (const sale of input.saleEntries.filter((s) => s.status === "confirmed")) {
+    const passport = input.customerPassports.find((c) => c.id === sale.customer_passport_id || c.customer_id === sale.customer_id);
+    const id = passport?.id || sale.customer_id;
+    if (!id) continue;
+    const party = input.parties.find((p) => p.id === sale.customer_id);
+    const existing = valueByCustomer.get(id) || {
+      name: passport?.display_name || party?.name || sale.customer_name || "Customer",
+      value: 0
+    };
+    existing.value += Number(sale.total) || 0;
+    valueByCustomer.set(id, existing);
+  }
+  return {
+    totalCustomers: (/* @__PURE__ */ new Set([...input.customerPassports.map((c) => c.customer_id), ...input.parties.filter((p) => p.party_type === "customer").map((p) => p.id)])).size,
+    recentCustomers: input.customerPassports.filter((c) => c.created_at >= cutoff).length,
+    topByValue: Array.from(valueByCustomer.entries()).map(([id, stats]) => ({ id, name: stats.name, value: stats.value })).sort((a, b) => b.value - a.value),
+    generatedAt: asOf.toISOString()
+  };
 }
 function getBusinessToday(input) {
   const sales = getSalesSummary(input);
@@ -365,11 +403,11 @@ function getBusinessToday(input) {
   const thisMonth = asOf.toISOString().slice(0, 7);
   const priorDate = new Date(asOf.getFullYear(), asOf.getMonth() - 1, 15);
   const priorMonth = priorDate.toISOString().slice(0, 7);
-  const thisTotal = input.saleEntries.filter((s) => s.status !== "cancelled" && s.sale_date.startsWith(thisMonth)).reduce((sum, s) => sum + (Number(s.total) || 0), 0);
-  const priorTotal = input.saleEntries.filter((s) => s.status !== "cancelled" && s.sale_date.startsWith(priorMonth)).reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const thisTotal = input.saleEntries.filter((s) => s.status === "confirmed" && s.sale_date.startsWith(thisMonth)).reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const priorTotal = input.saleEntries.filter((s) => s.status === "confirmed" && s.sale_date.startsWith(priorMonth)).reduce((sum, s) => sum + (Number(s.total) || 0), 0);
   const salesDeltaPct = priorTotal > 0 ? Math.round((thisTotal - priorTotal) / priorTotal * 1e3) / 10 : null;
   return {
-    salesTotal: sales.monthTotal || sales.todayTotal,
+    salesTotal: sales.todayTotal,
     salesDeltaPct,
     inventoryValue: inventory.totalValue,
     ageingSharePct,
@@ -379,7 +417,7 @@ function getBusinessToday(input) {
 }
 function formatAgeingHeadline(ageing) {
   const topCategory = ageing.byCategory[0];
-  const topSupplier = ageing.bySupplier[0];
+  const topSupplier = ageing.bySupplier.find((s) => ageing.products.some((p) => p.supplierId === s.id));
   const bits = [
     topCategory ? `Mostly ${topCategory.name.toLowerCase()} (${formatOwnerPct(topCategory.percentage)})` : null,
     topSupplier ? `concentrated with ${topSupplier.name} (${formatOwnerPct(topSupplier.percentage)})` : null
@@ -984,7 +1022,8 @@ function answerOwnerQuestion(input, question, opts) {
   }
   if (page?.productId || /this (product|item|stock)|hasn't this moved|has not moved/i.test(q)) {
     const productId = page?.productId || ageing.products[0]?.productId;
-    const row = ageing.products.find((p) => p.productId === productId) || ageing.products[0];
+    const row = ageing.products.find((p) => p.productId === productId);
+    if (!row && page?.productId) return { id: `ask-${Date.now()}`, role: "satvaseekr", text: "This selected product is not in the current 90+ day ageing results. Open its Product Passport to inspect stock and movement history.", references: [{ type: "product", id: page.productId, label: input.products.find((p) => p.id === page.productId)?.title || "Selected product" }], createdAt: now };
     if (row) {
       return {
         id: `ask-${Date.now()}`,
@@ -1063,9 +1102,7 @@ function answerOwnerQuestion(input, question, opts) {
   if (/customer|bought|mrs |sharma|show her/i.test(q) || page?.domain === "customers" || page?.customerId) {
     const customerId = page?.customerId;
     const passport = customerId ? input.customerPassports.find((c) => c.id === customerId || c.customer_id === customerId) : input.customerPassports[0];
-    const sales = input.saleEntries.filter(
-      (s) => s.customer_passport_id === passport?.id || s.customer_id === passport?.customer_id || s.customer_id === customerId
-    );
+    const sales = passport || customerId ? getCustomerSales(input, passport?.id || customerId) : [];
     const lines = passport ? [
       `${passport.display_name}: ${sales.length} recorded sale(s), total ${formatOwnerInr(sales.reduce((sum, s) => sum + (Number(s.total) || 0), 0), { compact: false })}.`,
       passport.preferred_categories?.length ? `Preferred categories on file: ${passport.preferred_categories.join(", ")}.` : "No preference fields beyond purchase history are recorded yet."
@@ -1289,6 +1326,23 @@ function run() {
   };
   const ageing = getInventoryAgeing(demoInput, 90);
   import_strict.default.ok(ageing.productCount >= 10);
+  const closedOnly = { ...demoInput, jobs: demoInput.jobs.map((j) => ({ ...j, status: "returned", completed_at: null })) };
+  import_strict.default.equal(getProductionSummary(closedOnly).openJobs, 0, "returned jobs without completed_at stay closed");
+  import_strict.default.equal(getProductionSummary(closedOnly).overdueJobs, getOverdueJobs(closedOnly).length);
+  const slipDue = { ...demoInput, jobs: demoInput.jobs.map((j) => ({ ...j, due_date: null })), jobIssueSlips: demoInput.jobIssueSlips.map((s) => ({ ...s, expected_return_date: "2026-09-01" })) };
+  import_strict.default.equal(getProductionSummary(slipDue).overdueJobs, getOverdueJobs(slipDue).length, "metrics and rows use the same slip due date");
+  import_strict.default.ok(getOverdueJobs(slipDue).length > 0);
+  const drafts = { ...demoInput, saleEntries: demoInput.saleEntries.map((s) => ({ ...s, status: "draft" })) };
+  import_strict.default.equal(getSalesSummary(drafts).monthTotal, 0, "drafts do not count as confirmed sales");
+  import_strict.default.equal(getCustomerSummary(drafts).topByValue.length, 0);
+  import_strict.default.equal(getBusinessToday(demoInput).salesTotal, getSalesSummary(demoInput).todayTotal, "Today never displays a monthly total");
+  const customerSales = getCustomerSales(demoInput, demoInput.saleEntries[0].customer_id);
+  import_strict.default.ok(customerSales.every((s) => s.status === "confirmed"));
+  import_strict.default.equal(getCustomerSales({ ...demoInput, saleEntries: [{ ...demoInput.saleEntries[0], customer_id: null, customer_passport_id: null }] }, "missing").length, 0, "missing IDs cannot match anonymous customers");
+  const mappedProduct = demoInput.products[0];
+  const sourceInput = { ...demoInput, products: [{ ...mappedProduct, supplier_id: "party-karigar" }], purchases: [{ ...demoInput.purchases[0], id: "purchase-source", supplier_id: "party-supplier", status: "confirmed" }], purchaseLines: [{ id: "source-line", product_id: mappedProduct.id, purchase_entry_id: "purchase-source" }] };
+  import_strict.default.equal(getProductSupplier(sourceInput, sourceInput.products[0])?.id, "party-supplier", "purchase source takes priority over production assignment");
+  import_strict.default.equal(getProductSupplier({ ...sourceInput, purchases: [], purchaseLines: [] }, sourceInput.products[0]), null, "karigar cannot become a purchase supplier");
   const supplierConc = getSupplierPurchaseConcentration(demoInput);
   import_strict.default.ok(supplierConc.every((row) => row.id !== "party-karigar"), "karigar must not appear in supplier purchase concentration");
   const insights = buildOwnerInsights(demoInput);

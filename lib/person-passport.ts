@@ -164,6 +164,7 @@ function getKind(person: T.PersonProfile, party: T.ExternalParty | null): Profil
 
 function findPerson(data: PersonPassportData, id: string) {
   return data.personProfiles.find((profile) => profile.id === id)
+    || data.personProfiles.find((profile) => profile.linked_external_party_id === id)
     || data.personProfiles.find((profile) => `person-${profile.linked_external_party_id}` === id)
     || data.personProfiles.find((profile) => `person-${profile.linked_user_id}` === id)
     || null;
@@ -227,8 +228,45 @@ export function getProfilePrimaryCurrentResponsibility(context: Pick<ProfileOper
 }
 
 export function getProfileOperationalContext({ data, personProfileId }: ContextArgs): ProfileOperationalContext | null {
-  const person = findPerson(data, personProfileId);
-  if (!person) return null;
+  let person = findPerson(data, personProfileId);
+  if (!person) {
+    // Owner panels and Master links often pass ExternalParty ids. Synthesize a read-only profile so supplier/worker deep-links are not dead ends.
+    const party = data.parties.find((item) => item.id === personProfileId);
+    if (!party) return null;
+    const role_category: T.PersonRoleCategory =
+      party.party_type === "supplier" || party.party_type === "manufacturer"
+        ? "supplier_manufacturer"
+        : party.party_type === "customer"
+          ? "salesperson"
+          : "production_partner";
+    person = {
+      id: `person-${party.id}`,
+      linked_user_id: null,
+      linked_external_party_id: party.id,
+      business_group_id: data.businessGroup.id,
+      name: party.name,
+      photo_url: null,
+      phone: party.phone || null,
+      role_label: party.party_type,
+      role_category,
+      role_preset: party.party_type === "supplier" ? "supplier" : "external_worker",
+      profile_type:
+        party.party_type === "customer"
+          ? "customer"
+          : party.party_type === "supplier" || party.party_type === "manufacturer"
+            ? "supplier"
+            : "external_worker",
+      entity_id: data.companyEntities[0]?.id || null,
+      access_level: "relationship_record",
+      status: "active",
+      joined_or_added_date: (party.created_at || "").slice(0, 10),
+      notes: party.notes,
+      payment_terms: null,
+      metadata: { synthesized_from_party: true, party_type: party.party_type },
+      created_at: party.created_at,
+      updated_at: party.created_at,
+    };
+  }
 
   const linkedUser = person.linked_user_id ? data.users.find((user) => user.id === person.linked_user_id) || null : null;
   const linkedParty = person.linked_external_party_id ? data.parties.find((party) => party.id === person.linked_external_party_id) || null : null;

@@ -293,9 +293,13 @@ export function getOwnerWorkspaceNavigation(): PersonaNavItem[] {
   ];
 }
 
-/** TEMP: open Owner Workspace to all roles; restrict to Owner/Admin later. */
-export function canAccessOwnerWorkspace(_person: PersonProfile | null | undefined): boolean {
-  return true;
+/** Owner Workspace access: Owner/Admin dashboards, or explicit open flag for demos. */
+export function canAccessOwnerWorkspace(person: PersonProfile | null | undefined): boolean {
+  if (typeof process !== "undefined" && process.env.NEXT_PUBLIC_OWNER_OPEN === "1") {
+    return true;
+  }
+  if (!person) return false;
+  return getProductExperienceForPerson(person) === "owner";
 }
 
 /**
