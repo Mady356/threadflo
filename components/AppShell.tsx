@@ -23,16 +23,8 @@ const PUBLIC_SHELL_PATHS = new Set(["/login", "/signup", "/logout"]);
 
 const workspaceName = (pathname: string, role: string) => {
   if (pathname === "/owner" || pathname.startsWith("/owner/")) {
-    if (pathname.startsWith("/owner/inventory")) return "Inventory";
-    if (pathname.startsWith("/owner/sales")) return "Sales";
-    if (pathname.startsWith("/owner/production")) return "Production";
-    if (pathname.startsWith("/owner/customers")) return "Customers";
-    if (pathname.startsWith("/owner/suppliers")) return "Suppliers";
-    if (pathname.startsWith("/owner/ask")) return "Ask Satvaseekr";
-    if (pathname.startsWith("/owner/decisions")) return "Decisions";
-    if (pathname.startsWith("/owner/insights")) return "Insight";
-    if (pathname.startsWith("/owner/more")) return "More";
-    return "Owner Overview";
+    // Single chrome label — page titles live in Owner page content.
+    return "Owner Workspace";
   }
   if (pathname === "/" || pathname === "/my-work") return "My Work";
   const active = normalizePersonaHref(pathname);

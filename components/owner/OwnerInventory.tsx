@@ -2,83 +2,137 @@
 
 import Link from "next/link";
 import {
-  EmptyAnalytics,
+  OwnerEmpty,
+  OwnerEntityButton,
   OwnerFreshness,
+  OwnerInsightRow,
+  OwnerMetricRow,
+  OwnerPage,
+  OwnerReportLink,
   OwnerSection,
-  ShareBars,
-  StateShares,
+  OwnerShareBars,
+  OwnerTable,
 } from "@/components/owner/ui";
 import { formatOwnerInr } from "@/lib/owner/format";
 import { useOwnerAnalytics } from "@/lib/owner/use-owner-analytics";
+import { useOwnerPanel } from "@/lib/owner/panel-context";
+import { getReportsForDomain } from "@/lib/owner/reports";
 
 export function OwnerInventoryPage() {
-  const { inventory, ageing, insights, generatedAt, demoOverlay } = useOwnerAnalytics(90);
-  const keyInsights = insights.filter((i) => i.domain === "inventory");
+  const { inventory, ageing, insights, generatedAt, demoOverlay, input } = useOwnerAnalytics(90);
+  const { openProduct, openSupplier } = useOwnerPanel();
+  const keyInsights = insights.filter((i) => i.domain === "inventory").slice(0, 3);
+  const supplierShares = ageing.bySupplier.filter((row) => {
+    const party = input.parties.find((p) => p.id === row.id || p.name === row.name);
+    return !party || party.party_type === "supplier";
+  });
+  const needsAttention = ageing.products.slice(0, 12);
+  const reports = getReportsForDomain("inventory");
 
   if (inventory.totalValue <= 0) {
     return (
-      <EmptyAnalytics
-        title="Inventory"
-        body="Not enough stock records yet. As your team records purchases, transfers and sales, Satvaseekr will begin summarising inventory health."
-      />
+      <OwnerPage title="Inventory">
+        <OwnerEmpty
+          title="No inventory recorded yet"
+          body="As purchases, transfers and sales are recorded, Satvaseekr will summarise stock health and ageing."
+        />
+      </OwnerPage>
     );
   }
 
   return (
-    <div className="grid gap-8">
-      <header className="grid gap-1">
-        <h1 className="font-display text-3xl text-ink">Inventory</h1>
-        <OwnerFreshness iso={generatedAt} demo={demoOverlay} />
-      </header>
+    <OwnerPage
+      title="Inventory"
+      meta={`Total value ${formatOwnerInr(inventory.totalValue)} · ${inventory.productCount} products`}
+      actions={<Link href="/owner/inventory/items?days=90" className="text-sm font-semibold text-sageDark">View ageing items →</Link>}
+    >
+      <p className="-mt-6"><OwnerFreshness iso={generatedAt} demo={demoOverlay} /></p>
 
-      <div>
-        <p className="text-xs font-medium text-muted">Total inventory value</p>
-        <p className="font-display text-4xl text-ink">{formatOwnerInr(inventory.totalValue)}</p>
+      <OwnerMetricRow
+        items={[
+          { label: "Total value", value: formatOwnerInr(inventory.totalValue) },
+          { label: "Slow moving", value: `${inventory.slowShare}%`, hint: "90+ days" },
+          { label: "Ageing value", value: formatOwnerInr(ageing.totalValue), hint: `${ageing.productCount} products` },
+          { label: "Products", value: String(inventory.productCount) },
+        ]}
+      />
+
+      <div className="grid gap-10 lg:grid-cols-2">
+        <OwnerSection
+          title="Inventory state"
+          action={<OwnerReportLink href="/owner/reports/inventory_ageing" label="View report" />}
+        >
+          <OwnerShareBars
+            rows={[
+              { id: "fast", name: "0–30 days", value: inventory.fastShare, percentage: inventory.fastShare },
+              { id: "mod", name: "31–90 days", value: inventory.moderateShare, percentage: inventory.moderateShare },
+              { id: "slow", name: "90+ days", value: inventory.slowShare, percentage: inventory.slowShare },
+            ]}
+          />
+        </OwnerSection>
+        <OwnerSection
+          title="By category"
+          action={<OwnerReportLink href="/owner/reports/inventory_by_category" label="View report" />}
+        >
+          <OwnerShareBars rows={inventory.byCategory} />
+        </OwnerSection>
       </div>
 
-      <OwnerSection title="Inventory state">
-        <div className="max-w-md rounded-2xl bg-white p-4 ring-1 ring-border/50">
-          <StateShares
-            fast={inventory.fastShare}
-            moderate={inventory.moderateShare}
-            slow={inventory.slowShare}
-          />
-        </div>
+      <OwnerSection
+        title="By supplier"
+        action={<OwnerReportLink href="/owner/reports/inventory_by_supplier" label="View report" />}
+      >
+        <OwnerShareBars rows={supplierShares} />
       </OwnerSection>
 
-      <OwnerSection title="Inventory by category">
-        <div className="max-w-lg rounded-2xl bg-white p-4 ring-1 ring-border/50">
-          <ShareBars rows={inventory.byCategory} />
-        </div>
+      {keyInsights.length ? (
+        <OwnerSection title="Needs attention">
+          {keyInsights.map((insight) => (
+            <OwnerInsightRow
+              key={insight.id}
+              title={insight.title}
+              summary={insight.summary}
+              href={insight.href}
+            />
+          ))}
+        </OwnerSection>
+      ) : null}
+
+      <OwnerSection title="Products needing attention">
+        {needsAttention.length ? (
+          <OwnerTable headers={["Product", "Category", "Issue", "Stock", "Value", "Supplier"]}>
+            {needsAttention.map((row) => (
+              <tr key={row.productId} className="border-b border-[#e8dfd0]/60 last:border-0">
+                <td className="py-3 pr-4">
+                  <OwnerEntityButton onClick={() => openProduct(row.productId)}>{row.title}</OwnerEntityButton>
+                  <p className="text-xs text-muted">{row.code}</p>
+                </td>
+                <td className="py-3 pr-4 text-muted">{row.category}</td>
+                <td className="py-3 pr-4 text-muted">{row.daysAged}+ days</td>
+                <td className="py-3 pr-4">{row.quantity} {row.unit}</td>
+                <td className="py-3 pr-4">{formatOwnerInr(row.value)}</td>
+                <td className="py-3">
+                  {row.supplierId ? (
+                    <OwnerEntityButton onClick={() => openSupplier(row.supplierId!)}>{row.supplierName}</OwnerEntityButton>
+                  ) : (
+                    row.supplierName
+                  )}
+                </td>
+              </tr>
+            ))}
+          </OwnerTable>
+        ) : (
+          <p className="text-sm text-muted">No ageing products in the current window.</p>
+        )}
       </OwnerSection>
 
-      <OwnerSection title="Key insights">
-        <div className="grid gap-3">
-          {keyInsights.length ? (
-            keyInsights.map((insight) => (
-              <Link
-                key={insight.id}
-                href={insight.href || `/owner/insights/${insight.id}`}
-                className="rounded-2xl bg-white px-4 py-3 text-sm font-medium text-ink ring-1 ring-border/50"
-              >
-                {insight.title} →
-              </Link>
-            ))
-          ) : ageing.productCount > 0 ? (
-            <Link
-              href="/owner/inventory/ageing?days=90"
-              className="rounded-2xl bg-white px-4 py-3 text-sm font-medium text-ink ring-1 ring-border/50"
-            >
-              {formatOwnerInr(ageing.totalValue)} of inventory is 90+ days old →
-            </Link>
-          ) : (
-            <p className="text-sm text-muted">No ageing concentration insights yet.</p>
-          )}
-          <Link href="/owner/inventory/ageing?days=90" className="text-sm font-semibold text-sageDark">
-            Explore ageing →
-          </Link>
+      <OwnerSection title="Reports">
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          {reports.map((report) => (
+            <OwnerReportLink key={report.key} href={report.href} label={report.title} />
+          ))}
         </div>
       </OwnerSection>
-    </div>
+    </OwnerPage>
   );
 }

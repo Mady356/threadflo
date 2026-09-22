@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { listOwnerDecisions, seedDemoOwnerDecision } from "@/lib/owner/decisions";
 import { useOSStore } from "@/lib/os-store";
 import type { OwnerDecision } from "@/lib/owner/types";
+import { OWNER_REPORTS } from "@/lib/owner/reports";
+import { OwnerPage, OwnerSection } from "@/components/owner/ui";
 
 export function OwnerDecisionsPage() {
   const { businessGroup } = useOSStore();
@@ -16,20 +18,13 @@ export function OwnerDecisionsPage() {
   }, [businessGroup.id]);
 
   return (
-    <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="font-display text-3xl text-ink">Decisions</h1>
-        <p className="text-sm text-muted">
-          Satvaseekr recommended → you chose → outcome tracking.
-        </p>
-      </header>
-
+    <OwnerPage title="Decisions">
       {!decisions.length ? (
         <p className="text-sm text-muted">No owner decisions recorded yet.</p>
       ) : (
-        <div className="grid gap-3">
+        <div className="grid gap-4">
           {decisions.map((decision) => (
-            <article key={decision.id} className="rounded-2xl bg-white p-4 ring-1 ring-border/50">
+            <article key={decision.id} className="border-b border-[#e8dfd0]/70 py-4">
               <p className="font-semibold text-ink">
                 {String(decision.recommendation_payload?.product || decision.recommendation_type)}
               </p>
@@ -40,17 +35,12 @@ export function OwnerDecisionsPage() {
                 Response: {decision.owner_response}
                 {decision.final_action ? ` · ${decision.final_action}` : ""}
               </p>
-              {decision.owner_reason ? (
-                <p className="mt-2 text-sm text-ink">Reason: {decision.owner_reason}</p>
-              ) : null}
-              <p className="mt-3 text-xs font-medium text-muted">
-                Outcome: {decision.outcome_tracking_status}
-              </p>
+              <p className="mt-2 text-xs text-muted">Outcome: {decision.outcome_tracking_status}</p>
             </article>
           ))}
         </div>
       )}
-    </div>
+    </OwnerPage>
   );
 }
 
@@ -59,27 +49,38 @@ export function OwnerMorePage() {
     { href: "/owner/production", label: "Production" },
     { href: "/owner/customers", label: "Customers" },
     { href: "/owner/suppliers", label: "Suppliers" },
-    { href: "/owner/decisions", label: "Decisions / Activity" },
     { href: "/owner/ask", label: "Ask Satvaseekr" },
+    { href: "/owner/decisions", label: "Decisions" },
     { href: "/settings", label: "Settings" },
   ];
 
   return (
-    <div className="grid gap-6">
-      <header>
-        <h1 className="font-display text-3xl text-ink">More</h1>
-      </header>
-      <div className="grid gap-2">
+    <OwnerPage title="More">
+      <div className="grid gap-1">
         {links.map((link) => (
           <Link
             key={link.href}
             href={link.href}
-            className="rounded-2xl bg-white px-4 py-4 text-sm font-semibold text-ink ring-1 ring-border/50"
+            className="border-b border-[#e8dfd0]/70 py-4 text-sm font-semibold text-ink"
           >
             {link.label} →
           </Link>
         ))}
       </div>
-    </div>
+
+      <OwnerSection title="Reports">
+        <div className="grid gap-1">
+          {OWNER_REPORTS.map((report) => (
+            <Link
+              key={report.key}
+              href={report.href}
+              className="border-b border-[#e8dfd0]/60 py-3 text-sm font-medium text-ink"
+            >
+              {report.title} →
+            </Link>
+          ))}
+        </div>
+      </OwnerSection>
+    </OwnerPage>
   );
 }

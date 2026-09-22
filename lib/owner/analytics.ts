@@ -405,6 +405,9 @@ export function getSupplierPurchaseConcentration(input: OwnerAnalyticsInput): Na
   const map = new Map<string, { name: string; value: number }>();
   for (const purchase of input.purchases) {
     const party = input.parties.find((p) => p.id === purchase.supplier_id);
+    // Only real purchase suppliers — never karigar/tailor/jobber contacts.
+    if (party && party.party_type !== "supplier") continue;
+    if (!party && !purchase.supplier_id) continue;
     const existing = map.get(purchase.supplier_id) || { name: party?.name || "Supplier", value: 0 };
     existing.value += Number(purchase.total) || 0;
     map.set(purchase.supplier_id, existing);
@@ -444,10 +447,15 @@ export function getCustomerSummary(input: OwnerAnalyticsInput): CustomerOwnerSum
 
 export function getSupplierSummary(input: OwnerAnalyticsInput): SupplierOwnerSummary {
   const ageing = getInventoryAgeing(input, 90);
+  const supplierIds = new Set(input.parties.filter((p) => p.party_type === "supplier").map((p) => p.id));
+  const ageingBySupplier = ageing.bySupplier.filter((row) => {
+    const party = input.parties.find((p) => p.id === row.id || p.name === row.name);
+    return party ? party.party_type === "supplier" : supplierIds.has(row.id);
+  });
   return {
-    totalSuppliers: input.parties.filter((p) => p.party_type === "supplier").length,
+    totalSuppliers: supplierIds.size,
     purchaseValueBySupplier: getSupplierPurchaseConcentration(input),
-    ageingBySupplier: ageing.bySupplier,
+    ageingBySupplier,
     generatedAt: (input.asOf || new Date()).toISOString(),
   };
 }

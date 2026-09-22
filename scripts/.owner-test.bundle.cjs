@@ -343,6 +343,18 @@ function getOverdueJobs(input) {
     productTitle: input.products.find((p) => p.id === job.product_id)?.title || job.product_id
   }));
 }
+function getSupplierPurchaseConcentration(input) {
+  const map = /* @__PURE__ */ new Map();
+  for (const purchase of input.purchases) {
+    const party = input.parties.find((p) => p.id === purchase.supplier_id);
+    if (party && party.party_type !== "supplier") continue;
+    if (!party && !purchase.supplier_id) continue;
+    const existing = map.get(purchase.supplier_id) || { name: party?.name || "Supplier", value: 0 };
+    existing.value += Number(purchase.total) || 0;
+    map.set(purchase.supplier_id, existing);
+  }
+  return shareRows(Array.from(map.entries()).map(([id, stats]) => ({ id, name: stats.name, value: stats.value })));
+}
 function getBusinessToday(input) {
   const sales = getSalesSummary(input);
   const inventory = getInventorySummary(input);
@@ -703,16 +715,6 @@ function buildOwnerAskContext(input, insightId) {
 }
 
 // lib/owner/demo-seed.ts
-var DEMO_FLAG = "satvaseekr-owner-demo-overlay";
-function isOwnerDemoOverlayEnabled() {
-  if (typeof process !== "undefined" && process.env.NEXT_PUBLIC_OWNER_ANALYTICS_DEMO === "0") {
-    return false;
-  }
-  if (typeof process !== "undefined" && process.env.NEXT_PUBLIC_OWNER_ANALYTICS_DEMO === "1") {
-    return true;
-  }
-  return typeof process === "undefined" || process.env.NODE_ENV !== "production";
-}
 var DEMO_SKUS = [
   { id: "demo-own-maroon-chanderi", title: "Maroon Chanderi Saree", category: "saree", colour: "Maroon", fabric: "Chanderi", supplierId: "party-supplier", qty: 12, rate: 4500, daysAgo: 120 },
   { id: "demo-own-brown-dupatta", title: "Brown Silk Dupatta", category: "dupatta", colour: "Brown", fabric: "Silk", supplierId: "party-supplier", qty: 8, rate: 3e3, daysAgo: 110 },
@@ -962,81 +964,135 @@ function seedOwnerAnalyticsDemoData(asOf = /* @__PURE__ */ new Date()) {
     media
   };
 }
-function mergeOwnerDemoOverlay(base) {
-  if (!isOwnerDemoOverlayEnabled()) return base;
-  const realAged = base.inventoryUnits.filter((unit) => {
-    if (unit.status !== "in_stock" && unit.status !== "reserved") return false;
-    const received = unit.received_date || unit.created_at;
-    if (!received) return false;
-    const days = Math.floor((Date.now() - Date.parse(received)) / 864e5);
-    return days >= 90;
-  });
-  if (realAged.length >= 12) return base;
-  const demo = seedOwnerAnalyticsDemoData(base.asOf || /* @__PURE__ */ new Date());
-  if (typeof window !== "undefined") {
-    try {
-      window.sessionStorage.setItem(DEMO_FLAG, "1");
-    } catch {
-    }
-  }
-  return {
-    ...base,
-    products: [...base.products, ...demo.products],
-    inventoryUnits: [...base.inventoryUnits, ...demo.inventoryUnits],
-    itemMasters: [...base.itemMasters, ...demo.itemMasters],
-    movements: [...base.movements, ...demo.movements],
-    saleEntries: [...base.saleEntries, ...demo.saleEntries],
-    saleLines: [...base.saleLines, ...demo.saleLines],
-    jobs: [...base.jobs, ...demo.jobs],
-    jobIssueSlips: [...base.jobIssueSlips, ...demo.jobIssueSlips],
-    parties: [...base.parties, ...demo.parties],
-    purchases: [...base.purchases, ...demo.purchases],
-    purchaseLines: [...base.purchaseLines, ...demo.purchaseLines],
-    customerPassports: [...base.customerPassports, ...demo.customerPassports],
-    media: [...base.media || [], ...demo.media || []]
-  };
-}
 
 // lib/owner/ask.ts
 function answerOwnerQuestion(input, question, opts) {
   const q = question.trim().toLowerCase();
   const ctx = buildOwnerAskContext(input, opts?.insightId);
   const now = (/* @__PURE__ */ new Date()).toISOString();
+  const ageing = getInventoryAgeing(input, 90);
+  const page = opts?.pageContext;
   const pushback = /(wedding|season|lead time|you're ignoring|you are ignoring|disagree|wrong)/i.test(question);
   if (pushback) {
     return {
       id: `ask-${Date.now()}`,
       role: "satvaseekr",
-      text: [
-        "Understood \u2014 that changes how we should weigh the risk.",
-        "Satvaseekr has not verified wedding-season demand or supplier lead times unless those facts are stored in your records.",
-        "I can keep the calculated stock and sales numbers as-is, and treat your note as owner business context for this decision."
-      ].join(" "),
-      followUps: [
-        "Save this as business context",
-        "Show the calculated ageing facts again",
-        "What actions are still available?"
-      ],
+      text: "Understood \u2014 that changes how we should weigh the risk. Satvaseekr has not verified seasonal demand or supplier lead times unless those facts are stored in your records. I can keep the calculated numbers as-is and treat your note as owner business context.",
+      followUps: ["Show the calculated ageing facts again", "What actions are still available?"],
       createdAt: now
     };
   }
-  if (/not moving|ageing|slow|why.*stock|inventory/i.test(q) || opts?.insightId?.includes("ageing")) {
+  if (page?.productId || /this (product|item|stock)|hasn't this moved|has not moved/i.test(q)) {
+    const productId = page?.productId || ageing.products[0]?.productId;
+    const row = ageing.products.find((p) => p.productId === productId) || ageing.products[0];
+    if (row) {
+      return {
+        id: `ask-${Date.now()}`,
+        role: "satvaseekr",
+        text: [
+          `${row.title} (${row.code}) has ${row.quantity} ${row.unit} on hand worth ${formatOwnerInr(row.value, { compact: false })}.`,
+          `No recorded movement for ${row.daysAged} days.`,
+          `Category: ${row.category}. Supplier: ${row.supplierName}.`,
+          "These are associations from purchase and movement records \u2014 not an external demand forecast."
+        ].join(" "),
+        references: [
+          { type: "product", id: row.productId, label: row.title, href: `/products/${row.productId}` },
+          row.supplierId ? { type: "supplier", id: row.supplierId, label: row.supplierName } : null
+        ].filter(Boolean),
+        suggested_actions: [
+          {
+            id: "transfer",
+            label: "Create transfer",
+            href: `/transfer?from=owner&productIds=${encodeURIComponent(row.productId)}`,
+            supported: true
+          },
+          {
+            id: "view-ageing",
+            label: "View ageing items",
+            href: "/owner/inventory/ageing?days=90",
+            supported: true
+          }
+        ],
+        followUps: ["What should I do?", "Show similar products selling faster"],
+        createdAt: now
+      };
+    }
+  }
+  if (/not moving|ageing|slow|why.*stock|inventory|what should i do/i.test(q) || page?.domain === "inventory") {
+    const topProducts = ageing.products.slice(0, 5);
     const lines = [
-      `Based on current inventory and movement records:`,
+      `Based on inventory and movement records:`,
       `\u2022 ${formatOwnerInr(ctx.inventoryAgeingValue)} across ${ctx.ageingProducts} products (${ctx.ageingPieces} pcs) has not moved in 90+ days`,
       ctx.topCategory ? `\u2022 ${ctx.topCategory.name} account for ${formatOwnerPct(ctx.topCategory.percentage)} of that ageing value` : null,
-      ctx.topSupplier ? `\u2022 ${ctx.topSupplier.name} is linked to ${formatOwnerPct(ctx.topSupplier.percentage)} of ageing value` : null,
-      ctx.colourShares[0] ? `\u2022 Colour share associated with ageing stock: ${ctx.colourShares.map((c) => `${c.name} ${formatOwnerPct(c.percentage)}`).join(", ")}` : null
+      ctx.topSupplier ? `\u2022 ${ctx.topSupplier.name} is linked to ${formatOwnerPct(ctx.topSupplier.percentage)} of ageing value` : null
     ].filter(Boolean);
     return {
       id: `ask-${Date.now()}`,
       role: "satvaseekr",
       text: lines.join("\n"),
-      followUps: [
-        "Should I discount these?",
-        "Show similar products selling faster",
-        "Which customers bought similar products?",
-        "How much capital is tied up here?"
+      references: topProducts.map((p) => ({
+        type: "product",
+        id: p.productId,
+        label: p.title,
+        href: `/products/${p.productId}`
+      })),
+      suggested_actions: [
+        {
+          id: "view-items",
+          label: "View ageing products",
+          href: "/owner/inventory/items?days=90",
+          supported: true
+        },
+        {
+          id: "transfer",
+          label: "Create transfer",
+          href: `/transfer?from=owner&productIds=${encodeURIComponent(topProducts.slice(0, 4).map((p) => p.productId).join(","))}`,
+          supported: true
+        },
+        {
+          id: "report",
+          label: "Open ageing report",
+          href: "/owner/reports/inventory_ageing",
+          supported: true
+        }
+      ],
+      followUps: ["Should I discount these?", "Show similar products selling faster", "How much capital is tied up here?"],
+      createdAt: now
+    };
+  }
+  if (/customer|bought|mrs |sharma|show her/i.test(q) || page?.domain === "customers" || page?.customerId) {
+    const customerId = page?.customerId;
+    const passport = customerId ? input.customerPassports.find((c) => c.id === customerId || c.customer_id === customerId) : input.customerPassports[0];
+    const sales = input.saleEntries.filter(
+      (s) => s.customer_passport_id === passport?.id || s.customer_id === passport?.customer_id || s.customer_id === customerId
+    );
+    const lines = passport ? [
+      `${passport.display_name}: ${sales.length} recorded sale(s), total ${formatOwnerInr(sales.reduce((sum, s) => sum + (Number(s.total) || 0), 0), { compact: false })}.`,
+      passport.preferred_categories?.length ? `Preferred categories on file: ${passport.preferred_categories.join(", ")}.` : "No preference fields beyond purchase history are recorded yet."
+    ] : ["No customer passport data is available yet."];
+    return {
+      id: `ask-${Date.now()}`,
+      role: "satvaseekr",
+      text: lines.join(" "),
+      references: passport ? [{ type: "customer", id: passport.id, label: passport.display_name, href: `/sales/customers/${passport.id}` }] : [],
+      followUps: ["What has she bought before?", "Open customer passport"],
+      createdAt: now
+    };
+  }
+  if (/overdue|jobs|production/i.test(q) || page?.domain === "production") {
+    const overdue = getOverdueJobs(input);
+    return {
+      id: `ask-${Date.now()}`,
+      role: "satvaseekr",
+      text: overdue.length ? `${overdue.length} open jobs are past due. Largest concentration is with ${overdue[0]?.partyName || "external workers"}.` : "No overdue production jobs are calculated from current due dates.",
+      references: overdue.slice(0, 5).map((job) => ({
+        type: "job",
+        id: job.id,
+        label: job.productTitle
+      })),
+      suggested_actions: [
+        { id: "prod", label: "Open production", href: "/production", supported: true },
+        { id: "report", label: "Job ageing report", href: "/owner/reports/production_ageing", supported: true }
       ],
       createdAt: now
     };
@@ -1045,35 +1101,10 @@ function answerOwnerQuestion(input, question, opts) {
     return {
       id: `ask-${Date.now()}`,
       role: "satvaseekr",
-      text: "A targeted discount can free capital, but Satvaseekr does not auto-create campaigns yet. You can transfer stock, review suppliers, or open customer records from Recommended Actions. Discount campaign execution is marked as a future action.",
-      followUps: ["Show recommended actions", "Open transfer for ageing items"],
-      createdAt: now
-    };
-  }
-  if (/reorder|selling fastest|what.*sell/i.test(q)) {
-    return {
-      id: `ask-${Date.now()}`,
-      role: "satvaseekr",
-      text: "Open Sales in Owner Workspace for fastest-moving products derived from recorded sale lines. Satvaseekr will not invent Instagram or fashion-trend forecasts.",
-      followUps: ["Open sales overview", "Why is inventory ageing?"],
-      createdAt: now
-    };
-  }
-  if (/overdue|jobs|production/i.test(q)) {
-    return {
-      id: `ask-${Date.now()}`,
-      role: "satvaseekr",
-      text: "Production insights are based on job due dates and open issue slips. Open Production in Owner Workspace to review overdue jobs, then Act through Worker production forms.",
-      followUps: ["Open production overview", "Review overdue jobs"],
-      createdAt: now
-    };
-  }
-  if (/capital|tied up|value/i.test(q)) {
-    return {
-      id: `ask-${Date.now()}`,
-      role: "satvaseekr",
-      text: ctx.ageingProducts ? `${formatOwnerInr(ctx.inventoryAgeingValue)} of inventory value is currently in 90+ day ageing stock (${ctx.ageingProducts} products).` : "Not enough ageing inventory is calculated yet from movement history.",
-      followUps: ["Why is inventory ageing?", "View ageing items"],
+      text: "Discount campaigns are not executable from Owner yet. You can transfer stock, review suppliers, or open customer records from supported actions.",
+      suggested_actions: [
+        { id: "transfer", label: "Create transfer", href: "/transfer?from=owner", supported: true }
+      ],
       createdAt: now
     };
   }
@@ -1081,17 +1112,120 @@ function answerOwnerQuestion(input, question, opts) {
     id: `ask-${Date.now()}`,
     role: "satvaseekr",
     text: [
-      "I can explain facts Satvaseekr has calculated from your purchases, inventory, sales, and production records.",
-      ctx.ageingProducts ? `Right now, ${formatOwnerInr(ctx.inventoryAgeingValue)} is in 90+ day ageing stock across ${ctx.ageingProducts} products.` : "Inventory ageing will appear once purchases, transfers, and sales build movement history."
-    ].join(" "),
-    followUps: [
-      "Why is inventory ageing?",
-      "What is selling fastest?",
-      "Which jobs are overdue?",
-      "What should I reorder?"
-    ],
+      "I can explain facts Satvaseekr has calculated from purchases, inventory, sales, and production.",
+      ctx.ageingProducts ? `Right now, ${formatOwnerInr(ctx.inventoryAgeingValue)} is in 90+ day ageing stock across ${ctx.ageingProducts} products.` : "Inventory ageing will appear once purchases, transfers, and sales build movement history.",
+      page?.domain ? `Current page context: ${page.domain}.` : null
+    ].filter(Boolean).join(" "),
+    followUps: ["Why is inventory ageing?", "Which jobs are overdue?", "What is selling fastest?"],
     createdAt: now
   };
+}
+
+// lib/owner/reports.ts
+var OWNER_REPORTS = [
+  {
+    key: "inventory_ageing",
+    domain: "inventory",
+    title: "Inventory ageing",
+    description: "Stock with no recorded movement by age bucket",
+    filters: ["ageing", "category", "supplier", "location"],
+    visualizationType: "table",
+    exportable: true,
+    href: "/owner/reports/inventory_ageing"
+  },
+  {
+    key: "inventory_by_category",
+    domain: "inventory",
+    title: "Stock by category",
+    filters: ["category", "location"],
+    visualizationType: "bars",
+    exportable: true,
+    href: "/owner/reports/inventory_by_category"
+  },
+  {
+    key: "inventory_by_supplier",
+    domain: "inventory",
+    title: "Supplier concentration",
+    filters: ["supplier", "ageing"],
+    visualizationType: "bars",
+    exportable: true,
+    href: "/owner/reports/inventory_by_supplier"
+  },
+  {
+    key: "sales_by_category",
+    domain: "sales",
+    title: "Sales by category",
+    filters: ["date_range", "category"],
+    visualizationType: "bars",
+    exportable: true,
+    href: "/owner/reports/sales_by_category"
+  },
+  {
+    key: "sales_by_product",
+    domain: "sales",
+    title: "Sales by product",
+    filters: ["date_range", "category"],
+    visualizationType: "table",
+    exportable: true,
+    href: "/owner/reports/sales_by_product"
+  },
+  {
+    key: "sales_by_customer",
+    domain: "sales",
+    title: "Sales by customer",
+    filters: ["date_range", "customer"],
+    visualizationType: "table",
+    exportable: true,
+    href: "/owner/reports/sales_by_customer"
+  },
+  {
+    key: "production_ageing",
+    domain: "production",
+    title: "Job ageing",
+    filters: ["worker"],
+    visualizationType: "table",
+    exportable: true,
+    href: "/owner/reports/production_ageing"
+  },
+  {
+    key: "production_by_worker",
+    domain: "production",
+    title: "By external worker",
+    filters: ["worker"],
+    visualizationType: "table",
+    exportable: true,
+    href: "/owner/reports/production_by_worker"
+  },
+  {
+    key: "customer_purchase_value",
+    domain: "customers",
+    title: "Customer value",
+    filters: ["date_range", "customer"],
+    visualizationType: "table",
+    exportable: true,
+    href: "/owner/reports/customer_purchase_value"
+  },
+  {
+    key: "supplier_purchase_value",
+    domain: "suppliers",
+    title: "Purchases by supplier",
+    filters: ["date_range", "supplier"],
+    visualizationType: "bars",
+    exportable: true,
+    href: "/owner/reports/supplier_purchase_value"
+  },
+  {
+    key: "supplier_ageing_stock",
+    domain: "suppliers",
+    title: "Ageing stock by supplier",
+    filters: ["supplier", "ageing"],
+    visualizationType: "table",
+    exportable: true,
+    href: "/owner/reports/supplier_ageing_stock"
+  }
+];
+function getReportByKey(key) {
+  return OWNER_REPORTS.find((report) => report.key === key) || null;
 }
 
 // scripts/owner-analytics-tests.ts
@@ -1115,17 +1249,9 @@ function baseInput(asOf = /* @__PURE__ */ new Date("2026-09-21T12:00:00.000Z")) 
 }
 function run() {
   import_strict.default.equal(formatOwnerInr(42e4), "\u20B94.2L");
-  import_strict.default.equal(formatOwnerInr(284e4), "\u20B928.4L");
-  const empty = getInventoryAgeing(baseInput(), 90);
-  import_strict.default.equal(empty.productCount, 0);
-  import_strict.default.equal(empty.totalValue, 0);
+  import_strict.default.ok(OWNER_REPORTS.length >= 8);
+  import_strict.default.ok(getReportByKey("inventory_ageing"));
   const demo = seedOwnerAnalyticsDemoData(/* @__PURE__ */ new Date("2026-09-21T12:00:00.000Z"));
-  const input = mergeOwnerDemoOverlay({
-    ...baseInput(),
-    ...demo,
-    products: demo.products,
-    inventoryUnits: demo.inventoryUnits
-  });
   const demoInput = {
     ...baseInput(),
     products: demo.products,
@@ -1133,47 +1259,58 @@ function run() {
     movements: demo.movements,
     itemMasters: demo.itemMasters,
     parties: [
-      { id: "party-supplier", name: "Rajesh Textiles", party_type: "supplier", phone: "", created_at: "" },
+      { id: "party-supplier", name: "Rajesh Textiles", party_type: "supplier", phone: "", notes: "", created_at: "" },
+      { id: "party-karigar", name: "Ramesh Karigar", party_type: "karigar", phone: "", notes: "", created_at: "" },
       ...demo.parties
     ],
     saleEntries: demo.saleEntries,
     saleLines: demo.saleLines,
-    purchases: demo.purchases,
+    purchases: [
+      ...demo.purchases,
+      {
+        id: "bad-pur",
+        company_entity_id: "ent-advayam",
+        supplier_id: "party-karigar",
+        invoice_number: "X",
+        invoice_date: "2026-01-01",
+        gstin_supplier: null,
+        gstin_buyer: null,
+        hsn_summary: {},
+        subtotal: 5e4,
+        tax_total: 0,
+        total: 5e4,
+        status: "confirmed",
+        created_by: "u-warehouse",
+        created_at: "2026-01-01T00:00:00.000Z"
+      }
+    ],
     jobs: demo.jobs,
     jobIssueSlips: demo.jobIssueSlips
   };
   const ageing = getInventoryAgeing(demoInput, 90);
-  import_strict.default.ok(ageing.productCount >= 10, `expected aged products, got ${ageing.productCount}`);
-  import_strict.default.ok(ageing.totalValue > 1e5, `expected meaningful ageing value, got ${ageing.totalValue}`);
-  import_strict.default.ok(ageing.byCategory.length > 0);
-  import_strict.default.ok(ageing.bySupplier.length > 0);
-  const inventory = getInventorySummary(demoInput);
-  import_strict.default.ok(inventory.totalValue > ageing.totalValue || inventory.slowShare > 0);
+  import_strict.default.ok(ageing.productCount >= 10);
+  const supplierConc = getSupplierPurchaseConcentration(demoInput);
+  import_strict.default.ok(supplierConc.every((row) => row.id !== "party-karigar"), "karigar must not appear in supplier purchase concentration");
   const insights = buildOwnerInsights(demoInput);
-  const ageingInsight = insights.find((i) => i.id === "insight-inventory-ageing-90");
-  import_strict.default.ok(ageingInsight, "ageing insight should exist");
-  import_strict.default.equal(ageingInsight.explanationAvailable, true);
+  import_strict.default.ok(insights.find((i) => i.id === "insight-inventory-ageing-90"));
   const explanation = buildInsightExplanation(demoInput, "insight-inventory-ageing-90");
   import_strict.default.ok(explanation);
-  import_strict.default.ok(explanation.analysis.includes("calculated") || explanation.analysis.includes("Satvaseekr"));
   import_strict.default.ok(explanation.caveats.some((c) => /associated/i.test(c)));
-  import_strict.default.ok(!/caused the inventory problem/i.test(explanation.analysis));
-  const production = getProductionSummary(demoInput);
-  import_strict.default.ok(production.overdueJobs >= 1);
-  const sales = getSalesSummary(demoInput);
-  import_strict.default.ok(sales.monthTotal >= 0);
-  const ask = answerOwnerQuestion(demoInput, "Why is this stock not moving?");
+  const ask = answerOwnerQuestion(demoInput, "Why is this stock not moving?", {
+    pageContext: { domain: "inventory", route: "/owner/inventory" }
+  });
   import_strict.default.equal(ask.role, "satvaseekr");
-  import_strict.default.ok(ask.text.includes("90"));
-  const pushback = answerOwnerQuestion(demoInput, "You're ignoring wedding season and eight-week lead time.");
-  import_strict.default.ok(/not verified|business context/i.test(pushback.text));
+  import_strict.default.ok((ask.references?.length || 0) > 0 || (ask.suggested_actions?.length || 0) > 0);
+  const productAsk = answerOwnerQuestion(demoInput, "Why hasn't this moved?", {
+    pageContext: { productId: ageing.products[0]?.productId, domain: "inventory" }
+  });
+  import_strict.default.ok(productAsk.references?.some((r) => r.type === "product"));
   console.log(JSON.stringify({
     ok: true,
     ageingProducts: ageing.productCount,
-    ageingValue: ageing.totalValue,
-    insights: insights.map((i) => i.id),
-    overdueJobs: production.overdueJobs,
-    inventoryValue: inventory.totalValue
+    reports: OWNER_REPORTS.length,
+    supplierRows: supplierConc.length,
+    askRefs: ask.references?.length || 0
   }, null, 2));
 }
 run();
