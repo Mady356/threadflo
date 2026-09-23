@@ -6,11 +6,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, LockKeyhole, Route } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { BRAND, newToBrandQuestion } from "@/lib/branding";
+import { signInDestination } from "@/lib/threadflo/routes";
 
 function nextDestination(searchParams: URLSearchParams) {
-  const next = searchParams.get("next") || "/my-work";
-  if (!next.startsWith("/") || next.startsWith("//")) return "/my-work";
-  return next;
+  return signInDestination(searchParams.get("next"));
 }
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {

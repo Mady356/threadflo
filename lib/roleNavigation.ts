@@ -46,10 +46,8 @@ export function getRoleNavigation(role: PersonaRole): PersonaNavItem[] {
   return navigationByRole[role] || WORKER_NAV;
 }
 
-export function getDefaultRouteForRole(role: PersonaRole): string {
-  if (["owner", "admin"].includes(role)) return "/purchase";
-  if (["salesperson", "sales"].includes(role)) return "/sales";
-  return "/my-work";
+export function getDefaultRouteForRole(_role: PersonaRole): string {
+  return "/";
 }
 
 export function getLensForRole(role: PersonaRole): PassportTab {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
 
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 
@@ -37,6 +38,9 @@ function isDevelopmentFallback(request: NextRequest) {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (legacyRouteDestination(pathname)) {
+    return NextResponse.redirect(new URL(canonicalAppHref(`${pathname}${request.nextUrl.search}`), request.url));
+  }
   if (PUBLIC_PATHS.has(pathname) || isPublicAsset(pathname)) {
     return NextResponse.next();
   }

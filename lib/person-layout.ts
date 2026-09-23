@@ -273,11 +273,8 @@ export function getExperienceForPerson(person: PersonProfile, functionAccess: Fu
   return getProductExperienceForPerson(person) === "owner" && functionAccess.includes("view_analytics") ? "analytics" : "os";
 }
 
-export function getLandingRouteForPerson(person: PersonProfile, functionAccess: FunctionKey[]): string {
-  const experience = getProductExperienceForPerson(person);
-  if (experience === "owner") return "/owner";
-  if (experience === "salesperson") return "/sales";
-  return "/my-work";
+export function getLandingRouteForPerson(_person: PersonProfile, _functionAccess: FunctionKey[]): string {
+  return "/";
 }
 
 /** Desktop Owner Workspace intelligence navigation (not Worker operational forms). */
