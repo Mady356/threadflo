@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-23  
 **Integration branch:** `integrate/threadflo`  
-**Integrated tip:** `4e1bc5b`  
+**Integrated tip:** `900f739`  
 **Staging Supabase project:** `zfxfdnwidxkwbznmnwoy` (unchanged)  
 **Production / live Zoho / external renames:** not performed  
 
@@ -38,8 +38,10 @@ All operational mutate/query, stock, UI form, cross-tenant authz, e2e helpers, m
 ## 2. Integration branch
 
 ```text
-integrate/threadflo @ 4e1bc5b
-├── 4e1bc5b Harden Playwright storage helpers against post-login navigation races
+integrate/threadflo @ 900f739
+├── 900f739 Mark rebrand report merged via integrate/threadflo
+├── 8790db8 Document threadflo integration…
+├── 4e1bc5b Harden Playwright storage helpers…
 ├── b48e26e Integrate threadflo rebrand onto browser-verified staging cutover
 │   ├── 088f1b8 Ship staging operational cutover…   (browser base)
 │   └── c30b5e1 Rebrand user-facing product to threadflo (Ask threadflo)
