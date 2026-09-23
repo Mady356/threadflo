@@ -28,7 +28,7 @@ export async function waitForOperationalHydrate(page: Page) {
  * Does NOT remove Supabase auth keys (`sb-*` / `supabase.*`).
  */
 export async function clearOperationalLocalCache(page: Page) {
-  await page.evaluate(() => {
+  const clear = () => page.evaluate(() => {
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i += 1) {
       const key = localStorage.key(i);
@@ -45,11 +45,52 @@ export async function clearOperationalLocalCache(page: Page) {
       }
     }
   });
+
+  // Post-login client redirects can destroy the evaluate context; retry briefly.
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      await page.waitForLoadState("domcontentloaded").catch(() => undefined);
+      await clear();
+      return;
+    } catch (error) {
+      lastError = error;
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/Execution context was destroyed|Target closed|navigation/i.test(message) || attempt === 3) {
+        throw error;
+      }
+      await page.waitForTimeout(250 * (attempt + 1));
+    }
+  }
+  throw lastError;
+}
+
+async function stablePageEvaluate<T>(page: Page, fn: () => T | Promise<T>): Promise<T>;
+async function stablePageEvaluate<T, A>(page: Page, fn: (arg: A) => T | Promise<T>, arg: A): Promise<T>;
+async function stablePageEvaluate<T, A>(page: Page, fn: ((arg: A) => T | Promise<T>) | (() => T | Promise<T>), arg?: A): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      await page.waitForLoadState("domcontentloaded").catch(() => undefined);
+      if (arguments.length >= 3) {
+        return await page.evaluate(fn as (arg: A) => T | Promise<T>, arg as A);
+      }
+      return await page.evaluate(fn as () => T | Promise<T>);
+    } catch (error) {
+      lastError = error;
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/Execution context was destroyed|Target closed|navigation/i.test(message) || attempt === 3) {
+        throw error;
+      }
+      await page.waitForTimeout(250 * (attempt + 1));
+    }
+  }
+  throw lastError;
 }
 
 /** Prefer laptop Worker forms (not phone-framed MobileWorkerOS) for Playwright. */
 export async function preferDesktopWorkerForms(page: Page) {
-  await page.evaluate(() => {
+  await stablePageEvaluate(page, () => {
     window.localStorage.setItem("satvaseekr-worker-form-mode", "laptop");
   });
 }
@@ -57,7 +98,7 @@ export async function preferDesktopWorkerForms(page: Page) {
 /** Open a Worker form tab via `/my-work?form=` (clears prior open-tab state to avoid hidden duplicate forms). */
 export async function openWorkerForm(page: Page, formKey: string) {
   await preferDesktopWorkerForms(page);
-  await page.evaluate((key) => {
+  await stablePageEvaluate(page, (key) => {
     const prefixes = ["satvaseekr-worker-open-workspace-tabs", "satvaseekr-worker-active-workspace-tab", "satvaseekr:last_opened_operational_form_key"];
     for (let i = localStorage.length - 1; i >= 0; i -= 1) {
       const k = localStorage.key(i);
