@@ -16,7 +16,7 @@
 | Metadata / PWA / offline | **DONE** |
 | Technical env / storage / migrations preserved | **DONE** |
 | Vercel deployment verified | **NO** — not deployed; do not claim live |
-| Merged onto browser-validation branch | **NO** — wait for authenticated browser suite to finish |
+| Merged onto browser-validation branch | **DONE** via `integrate/threadflo` (see `docs/THREADFLO_INTEGRATION_REPORT.md`, tip `8790db8`) |
 
 ---
 
