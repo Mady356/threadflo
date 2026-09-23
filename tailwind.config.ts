@@ -5,6 +5,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        tf: { brand: "#8B9EC4", link: "#5C6F95", page: "#FAFAF8", card: "#FFFFFF", sunken: "#F4F3EE", border: "#E6E5DF", divider: "#EFEEE8", ink: "#1A1A2E", strong: "#0E0E1C", muted: "#45495E", subtle: "#6B6F84", healthy: "#3D7A5A", healthyFill: "#D2E2D8", watch: "#7A6418", watchFill: "#F4E6A8", urgent: "#A84444", urgentFill: "#E9C5C5" },
         // Figma Master-inspired global Satvaseekr UI standard
         paper: "#F7F3EA",
         card: "#FBF8F1",
@@ -45,7 +46,10 @@ const config: Config = {
         display: ['"Tiro Devanagari Hindi"', "serif"],
         body: ["Inter", "ui-sans-serif", "system-ui"]
       },
+      borderRadius: { control: "10px", card: "16px", chip: "999px" },
       boxShadow: {
+        resting: "0 1px 2px rgba(26,26,46,.05)",
+        overlay: "0 -12px 32px rgba(26,26,46,.12)",
         canopy: "0 1px 2px rgba(33, 30, 25, 0.035)",
         soft: "0 1px 3px rgba(33, 30, 25, 0.045)",
         satva: "0 1px 2px rgba(33, 30, 25, 0.035)"

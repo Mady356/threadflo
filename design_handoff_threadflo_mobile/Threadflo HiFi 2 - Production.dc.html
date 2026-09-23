@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/colors_and_type.css">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/styles.css">
+<script src="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/_ds_bundle.js"></script>
+<script src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EFEEE9;font-family:var(--font-body);font-weight:500;color:#1A1A2E}
+a{color:#5C6F95}a:hover{color:#1A1A2E}
+.sec{padding:48px 48px 56px;border-bottom:1px solid rgba(0,0,0,.08)}
+.sech{font:400 28px/1.15 var(--font-display);margin:0 0 6px}
+.secd{font-size:14px;line-height:1.5;color:#45495E;max-width:760px;margin:0 0 28px}
+.flow{display:flex;gap:36px;align-items:flex-start}
+.sc{display:flex;flex-direction:column;gap:12px;width:390px;flex:none}
+.sct{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B6F84}
+.scn{font-size:13px;line-height:1.5;color:#45495E;text-wrap:pretty}
+.phone{width:390px;height:844px;background:#FAFAF8;border-radius:44px;box-shadow:0 0 0 10px #1A1A2E,0 24px 48px rgba(26,26,46,.18);overflow:hidden;display:flex;flex-direction:column;position:relative;flex-shrink:0}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:14px;font-weight:600;flex-shrink:0}
+.status span{display:flex;gap:6px;align-items:center}.status svg{width:16px;height:16px}
+.top{display:flex;align-items:center;gap:8px;padding:0 12px 8px;min-height:52px;flex-shrink:0}
+.top .t{font:400 20px/1.2 var(--font-display);flex:1;min-width:0}
+.top .bk{width:44px;height:44px;display:grid;place-items:center;color:#45495E;margin-left:-4px}
+.top .act{font-size:14px;font-weight:600;color:#5C6F95;padding:0 4px}
+.scroll{flex:1;overflow:hidden;padding:4px 16px 16px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#45495E}
+.h1{font-family:var(--font-display);font-size:28px;line-height:1.15;color:#0E0E1C}
+.h2{font-family:var(--font-display);font-size:20px;line-height:1.2;color:#0E0E1C}
+.h3{font-family:var(--font-display);font-size:16px;line-height:1.3;color:#0E0E1C}
+.sub{font-size:13px;color:#45495E;line-height:1.45}
+.cap{font-size:12px;color:#6B6F84;line-height:1.4}
+.card{background:#fff;border:1px solid #E6E5DF;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(26,26,46,.05)}
+.list{background:#fff;border:1px solid #E6E5DF;border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:64px;border-bottom:1px solid #EFEEE8}
+.row:last-child{border-bottom:0}
+.ph{width:48px;height:48px;border-radius:10px;background:#E2E7EF;flex-shrink:0;display:grid;place-items:center;color:#8B9EC4}
+.ph svg{width:18px;height:18px}
+.ph.new{background:#F4E6A8;color:#7A6418}
+.ph.dash{background:#fff;border:1.5px dashed #A8B7D2}
+.name{font-size:15px;font-weight:600;color:#0E0E1C;line-height:1.3}
+.meta{font-size:12px;color:#45495E;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.4}
+.grow{flex:1;min-width:0}
+.num{font-weight:600;font-variant-numeric:tabular-nums}
+.r{text-align:right}
+.chev{color:#6B6F84}.chev svg{width:18px;height:18px}
+.badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:76px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid;white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:999px}
+.b-h{background:#D2E2D8;border-color:#3D7A5A;color:#28543C}.b-h i{background:#3D7A5A}
+.b-w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}.b-w i{background:#7A6418}
+.b-u{background:#E9C5C5;border-color:#A84444;color:#7A2D2D}.b-u i{background:#A84444}
+.b-n{background:#F4F3EE;border-color:#D2D0C7;color:#45495E}.b-n i{background:#6B6F84}
+.dot{width:8px;height:8px;border-radius:999px;flex:none;display:inline-block}
+.d-h{background:#3D7A5A}.d-w{background:#7A6418}.d-u{background:#A84444}
+.alert{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;border:1px solid}
+.alert .t{font-size:15px;font-weight:600;line-height:1.35}.alert .s{font-size:13px;line-height:1.45}
+.a-w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}
+.a-u{background:#E9C5C5;border-color:#A84444;color:#7A2D2D}
+.a-n{background:#fff;border-color:#E6E5DF;color:#1A1A2E}
+.search{height:44px;border-radius:10px;border:1px solid #E6E5DF;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;color:#6B6F84;font-size:15px;flex-shrink:0}
+.search svg{width:18px;height:18px}
+.search.on{border-color:#4C5E8A;box-shadow:0 0 0 3px rgba(76,94,138,.2);color:#1A1A2E}
+.chips{display:flex;gap:8px;overflow:hidden;flex-wrap:nowrap;flex-shrink:0}
+.chips.wrap{flex-wrap:wrap}
+.chip{height:36px;padding:0 14px;border-radius:10px;border:1px solid #E6E5DF;background:#fff;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#1A1A2E}
+.chip.on{background:#8B9EC4;border-color:#8B9EC4;color:#fff;font-weight:600}
+.chip.w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}
+.chip svg{width:16px;height:16px}
+.tabbar{height:84px;background:#fff;border-top:1px solid #E6E5DF;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;padding-top:8px;flex-shrink:0}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#6B6F84;min-height:44px}
+.tab svg{width:24px;height:24px}.tab.on{color:#5C6F95}
+.foot{padding:12px 16px 30px;background:#fff;border-top:1px solid #E6E5DF;display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#45495E}
+.tot b{font-size:17px;color:#0E0E1C;font-variant-numeric:tabular-nums}
+.btn2{height:44px;border-radius:10px;border:1px solid #DDD9CC;background:#fff;color:#1A1A2E;font-size:14px;font-weight:600;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn2 svg{width:16px;height:16px}
+.lnk{font-size:14px;font-weight:600;color:#5C6F95;text-align:center;padding:4px 0}
+.scrim{position:absolute;inset:0;background:rgba(26,26,46,.32)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -12px 32px rgba(26,26,46,.12);padding:12px 16px 32px;display:flex;flex-direction:column;gap:14px}
+.grab{width:36px;height:4px;border-radius:999px;background:#DDD9CC;margin:0 auto}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid #EFEEE8}
+.field:last-child{border-bottom:0}
+.field .l{font-size:13px;color:#45495E}.field .v{font-size:15px;font-weight:600;color:#0E0E1C;display:flex;align-items:center;gap:8px;text-align:right}
+.field.flag{background:#F4E6A8;margin:0 -16px;padding:0 16px;border-bottom:1px solid #EFEEE8}
+.field.flag .l,.field.flag .v{color:#5C4A0F}
+.field.sel{box-shadow:inset 3px 0 0 #7A6418}
+.fields{background:#fff;border:1px solid #E6E5DF;border-radius:16px;padding:0 16px;overflow:hidden}
+.step{display:flex;align-items:center;gap:6px}.step span{width:36px;height:36px;border-radius:10px;border:1px solid #E6E5DF;display:grid;place-items:center;font-size:18px;color:#5C6F95;background:#fff}
+.step b{min-width:28px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #E6E5DF;border-radius:10px;overflow:hidden;background:#fff;flex-shrink:0}
+.seg span{height:40px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#45495E;border-left:1px solid #E6E5DF}
+.seg span:first-child{border-left:0}.seg .on{background:#8B9EC4;color:#fff}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:#fff;border:1px solid #E6E5DF;border-radius:16px}
+.opt.on{border-color:#8B9EC4;background:#F3F5FA}
+.rad{width:20px;height:20px;border-radius:999px;border:1.5px solid #B7BAC6;flex:none;margin-top:1px}
+.opt.on .rad{border:6px solid #8B9EC4}
+.doc{background:#E2E7EF;position:relative;overflow:hidden;flex-shrink:0}
+.paper{position:absolute;background:#fff;box-shadow:0 2px 8px rgba(26,26,46,.12);border-radius:3px;padding:14px 16px;display:flex;flex-direction:column;gap:7px}
+.dl{height:5px;background:#E6E5DF;border-radius:2px}
+.hl{position:absolute;border:2px solid #3D7A5A;border-radius:4px}
+.hl.w{border:2.5px solid #7A6418;background:rgba(244,230,168,.45)}
+.cam{background:#1A1A2E;color:#C7D0E0}
+.shutter{width:72px;height:72px;border-radius:999px;border:4px solid #fff;display:grid;place-items:center}.shutter i{width:58px;height:58px;border-radius:999px;background:#fff;display:block}
+.ic16 svg{width:16px;height:16px}
+.photo{border-radius:16px;background:#E2E7EF;display:grid;place-items:center;color:#8B9EC4;flex-shrink:0}
+.photo svg{width:28px;height:28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hr{height:1px;background:#EFEEE8}
+</style>
+</helmet>
+
+<section class="sec" data-screen-label="Job issue">
+<div class="sech">Job issue</div>
+<p class="secd">Starts from the design number, a barcode scan or manual entry. The stage is always chosen explicitly.</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">01 · Pick design</div>
+<div class="phone" data-screen-label="01 Pick design"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Job issue</div></div>
+<div class="scroll">
+<div style="display:flex;gap:8px"><div class="search on" style="flex:1"><i data-lucide="search"></i>D-45</div><span class="btn2" style="width:44px;padding:0;border-color:#8B9EC4;color:#5C6F95"><i data-lucide="scan-line"></i></span></div>
+<div style="display:flex;gap:8px"><span class="btn2" style="flex:1"><i data-lucide="scan-line"></i>Scan barcode</span><span class="btn2" style="flex:1"><i data-lucide="pencil"></i>Enter manually</span></div>
+<div class="eyebrow">Recent designs</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p15.jpg) center/cover"></div><div class="grow"><div class="name">D-4530 Organza saree</div><div class="meta">Last: Dyeing → Embroidery</div></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p16.jpg) center/cover"></div><div class="grow"><div class="name">D-4521 Banarasi saree</div><div class="meta">Finished good</div></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p1.jpg) center/cover"></div><div class="grow"><div class="name">L-207 Lehenga set</div><div class="meta">3 parts · Stitching open</div></div></div>
+<div class="row"><div class="ph dash" style="color:#5C6F95"><i data-lucide="plus"></i></div><div class="grow"><div class="name" style="color:#5C6F95">New design</div></div></div></div></div></div>
+<div class="scn">Scanning a material tag adds it straight to the issue.</div></div>
+
+<div class="sc"><div class="sct">02 · Issue form</div>
+<div class="phone" data-screen-label="02 Issue form"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Job issue · D-4530</div></div>
+<div class="scroll" style="gap:14px">
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">Stage</div><div class="chips wrap"><span class="chip">Dyeing</span><span class="chip on">Embroidery</span><span class="chip">Stitching</span><span class="chip">Finishing</span></div></div>
+<div class="fields"><div class="field"><span class="l">Karigar</span><span class="v">Salim Ansari<span class="dot d-h"></span></span></div><div class="field"><span class="l">Expect back</span><span class="v num">20 sarees · 5 Oct</span></div></div>
+<div class="eyebrow">Issuing</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p2.jpg) center/cover"></div><div class="grow"><div class="name">Kora organza, dyed ivory</div><div class="meta">Dyeing godown</div></div><span class="num">100 m</span></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p3.jpg) center/cover"></div><div class="grow"><div class="name">Zari thread, gold</div><div class="meta">Main godown</div></div><span class="num">4 kg</span></div>
+<div class="row" style="min-height:52px;gap:8px"><span class="lnk" style="flex:1;text-align:left">+ Material</span><span class="lnk">Scan material</span></div></div>
+<div class="chips"><span class="chip"><i data-lucide="camera"></i>Photo</span><span class="chip"><i data-lucide="mic"></i>Voice note</span><span class="chip"><i data-lucide="sticky-note"></i>Note</span></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Review issue</x-import></div></div>
+<div class="scn">Materials come from the design's last issue. Stage is shown even when the karigar implies it.</div></div>
+
+<div class="sc"><div class="sct">03 · Add material</div>
+<div class="phone" data-screen-label="03 Add material"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Job issue · D-4530</div></div>
+<div class="scroll"><div class="fields"><div class="field"><span class="l">Stage</span><span class="v">Embroidery</span></div></div></div>
+<div class="scrim"></div>
+<div class="sheet"><div class="grab"></div><div class="h2">Add material</div>
+<div style="display:flex;gap:8px"><div class="search on" style="flex:1"><i data-lucide="search"></i>Zari</div><span class="btn2" style="width:44px;padding:0"><i data-lucide="scan-line"></i></span></div>
+<div class="list">
+<div class="row" style="background:#F3F5FA"><div class="ph" style="background:#E2E7EF url(assets/products/p4.jpg) center/cover"></div><div class="grow"><div class="name">Zari thread, gold</div><div class="meta">Main 12 kg · Dyeing 0</div></div><span class="dot d-h"></span></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p5.jpg) center/cover"></div><div class="grow"><div class="name">Zari thread, silver</div><div class="meta">Main 3 kg</div></div></div></div>
+<div class="fields"><div class="field"><span class="l">From</span><span class="v">Main godown</span></div><div class="field"><span class="l">Qty</span><div class="step"><span>−</span><b>4</b><span>+</span></div></div></div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Add 4 kg</x-import></div></div></div>
+
+<div class="sc"><div class="sct">04 · Review issue</div>
+<div class="phone" data-screen-label="04 Review issue"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Review issue</div></div>
+<div class="scroll" style="gap:12px">
+<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between"><div class="name">Embroidery · Salim Ansari</div><span class="lnk" style="font-size:13px;padding:0">Edit</span></div><div class="meta">D-4530 Organza saree</div></div>
+<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between"><div class="name">Issuing</div><span class="lnk" style="font-size:13px;padding:0">Edit</span></div><div class="meta">100 m kora organza · Dyeing godown</div><div class="meta">4 kg zari gold · Main godown</div></div>
+<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between"><div class="name">Expect back</div><span class="lnk" style="font-size:13px;padding:0">Edit</span></div><div class="meta">20 sarees · due 5 Oct</div></div>
+<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between"><div class="name">Instructions</div><span class="lnk" style="font-size:13px;padding:0">Edit</span></div><div style="display:flex;gap:8px;margin-top:8px;align-items:center"><div class="ph" style="width:44px;height:44px;background:#E2E7EF url(assets/products/p6.jpg) center/cover"></div><span class="chip"><i data-lucide="play"></i>Voice 0:32</span></div></div>
+<div class="fields"><div class="field"><span class="l">Rate</span><span class="v" style="color:#45495E;font-weight:500">Quoted at receive</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Issue job</x-import></div></div></div>
+
+<div class="sc"><div class="sct">05 · Job slip</div>
+<div class="phone" data-screen-label="05 Job slip"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">JI-0461</div><span class="badge b-n"><i></i>Open</span></div>
+<div class="scroll">
+<div class="card" style="display:flex;flex-direction:column;gap:10px;padding:20px">
+<div class="eyebrow">Job slip · Agarwal Sarees</div>
+<div class="h2">Embroidery · Salim Ansari</div>
+<div class="photo" style="height:150px;border-radius:10px;background:#E2E7EF url(assets/products/p7.jpg) center/cover"></div>
+<div class="fields" style="border:0;padding:0">
+<div class="field"><span class="l">Design</span><span class="v">D-4530</span></div>
+<div class="field"><span class="l">Issued</span><span class="v num">100 m · 4 kg zari</span></div>
+<div class="field"><span class="l">Expect back</span><span class="v num">20 sarees</span></div>
+<div class="field"><span class="l">Due</span><span class="v">5 Oct</span></div></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Send on WhatsApp</x-import><div style="display:flex;justify-content:center;gap:24px"><span class="lnk">Print</span><span class="lnk">PDF</span></div></div></div>
+<div class="scn">Replaces the paper job card.</div></div>
+</div></section>
+
+<section class="sec" data-screen-label="Job receive">
+<div class="sech">Job receive</div>
+<p class="secd">Always recorded against an open issue. Jobs can come back in batches, and rates are reviewed as they arrive.</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">06 · Pick job</div>
+<div class="phone" data-screen-label="06 Pick job"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Job receive</div></div>
+<div class="scroll">
+<div class="search"><i data-lucide="search"></i>Karigar, job no., design</div>
+<div class="eyebrow">Open jobs · Salim Ansari</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p8.jpg) center/cover"></div><div class="grow"><div class="name">JI-0448 · L-207 Lehenga set</div><div class="meta">Stitching · 60 of 100 back</div><div style="height:4px;background:#E2E7EF;border-radius:2px;margin-top:8px"><div style="width:60%;height:4px;background:#8B9EC4;border-radius:2px"></div></div></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p9.jpg) center/cover"></div><div class="grow"><div class="name">JI-0461 · D-4530 Organza</div><div class="meta">Embroidery · 0 of 20 · due 5 Oct</div><div style="height:4px;background:#E2E7EF;border-radius:2px;margin-top:8px"></div></div></div></div>
+<div class="eyebrow">Other karigars</div>
+<div class="list"><div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p10.jpg) center/cover"></div><div class="grow"><div class="name">JI-0455 · D-4502 · Ramesh</div><div class="meta">Dyeing · 0 of 300 m</div></div><span class="badge b-u"><i></i>Overdue</span></div></div></div></div></div>
+
+<div class="sc"><div class="sct">07 · Receive batch</div>
+<div class="phone" data-screen-label="07 Receive batch"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Receive · JI-0448</div></div>
+<div class="scroll" style="gap:14px">
+<div style="display:flex;gap:12px;align-items:center"><div class="ph" style="width:64px;height:64px;background:#E2E7EF url(assets/products/p11.jpg) center/cover"></div><div class="grow"><div class="name">L-207 Lehenga set</div><div class="meta">Issued 100 · back 60 · open 40</div></div></div>
+<div class="fields">
+<div class="field"><span class="l">Received now</span><div class="step"><span>−</span><b>35</b><span>+</span></div></div>
+<div class="field"><span class="l">Damaged / short</span><div class="step"><span>−</span><b>5</b><span>+</span></div></div>
+<div class="field"><span class="l">Still open</span><span class="v num">0</span></div>
+<div class="field"><span class="l">Output</span><span class="v">Same design</span></div></div>
+<div class="fields"><div class="field"><span class="l">Rate quoted</span><span class="v num">₹340 / pc</span></div></div>
+<div class="seg"><span class="on">Accepted</span><span>Needs revision</span></div>
+<span class="btn2" style="align-self:flex-start;height:36px"><i data-lucide="camera"></i>Photo of damage</span></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Review receipt</x-import></div></div>
+<div class="scn">If the output is a new design, Output opens the photo-first item setup, linked to this job.</div></div>
+
+<div class="sc"><div class="sct">08 · Review receipt</div>
+<div class="phone" data-screen-label="08 Review receipt"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Review receipt</div></div>
+<div class="scroll" style="gap:12px">
+<div class="card" style="padding:14px 16px"><div class="name">JI-0448 · Stitching · Salim</div><div class="meta">L-207 Lehenga set</div></div>
+<div class="fields">
+<div class="field"><span class="l">Issued</span><span class="v num">100</span></div>
+<div class="field"><span class="l">Earlier · 12 Sep</span><span class="v num">60</span></div>
+<div class="field"><span class="l">Now</span><span class="v num">35</span></div>
+<div class="field"><span class="l">Damaged / short</span><span class="v num">5</span></div>
+<div class="field"><span class="l" style="font-weight:600;color:#0E0E1C">Still open</span><span class="v num">0</span></div></div>
+<div class="fields">
+<div class="field"><span class="l">Rate</span><span class="v num">₹340 · Accepted</span></div>
+<div class="field"><span class="l">Amount due</span><span class="v num">₹11,900</span></div>
+<div class="field"><span class="l">Receive into</span><span class="v">Showroom godown</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Receive and close job</x-import></div></div></div>
+
+<div class="sc"><div class="sct">09 · Rate revision</div>
+<div class="phone" data-screen-label="09 Rate revision"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">JR-0205 rate</div><span class="badge b-w"><i></i>Revise</span></div>
+<div class="scroll">
+<div class="fields">
+<div class="field"><span class="l">Quoted by Salim</span><span class="v num">₹380 / pc</span></div>
+<div class="field"><span class="l">Last 3 jobs, same work</span><span class="v num" style="font-weight:500">₹320 · ₹340 · ₹340</span></div></div>
+<div class="eyebrow">Agreed rate</div>
+<div class="search on" style="font-size:20px;font-weight:600;color:#0E0E1C;height:52px">₹350</div>
+<div class="chips"><span class="chip"><i data-lucide="sticky-note"></i>Note</span><span class="chip"><i data-lucide="mic"></i>Voice</span></div>
+<div class="eyebrow">History</div>
+<div class="list"><div class="row" style="min-height:52px"><div class="grow"><div class="name" style="font-size:14px">Quoted ₹380</div><div class="meta">23 Sep · entered by Ravi</div></div></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Accept at ₹350</x-import></div></div>
+<div class="scn">The original quote and every change are kept.</div></div>
+
+<div class="sc"><div class="sct">10 · Production lineage</div>
+<div class="phone" data-screen-label="10 Lineage"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">L-207 lineage</div></div>
+<div class="scroll" style="gap:0">
+<div style="display:flex;gap:14px;padding:10px 0"><div style="display:flex;flex-direction:column;align-items:center"><span class="dot d-h" style="width:12px;height:12px;margin-top:4px"></span><div style="flex:1;width:2px;background:#E6E5DF;margin-top:4px"></div></div><div class="grow"><div class="name">Purchase PE-0877</div><div class="meta">Raw silk 300 m · Kalamkari · 28 Aug</div></div></div>
+<div style="display:flex;gap:14px;padding:10px 0"><div style="display:flex;flex-direction:column;align-items:center"><span class="dot d-h" style="width:12px;height:12px;margin-top:4px"></span><div style="flex:1;width:2px;background:#E6E5DF;margin-top:4px"></div></div><div class="grow"><div class="name">Dyeing · Ramesh</div><div class="meta">JI-0421 · 300 m → 290 m · ₹18/m</div></div></div>
+<div style="display:flex;gap:14px;padding:10px 0"><div style="display:flex;flex-direction:column;align-items:center"><span class="dot d-h" style="width:12px;height:12px;margin-top:4px"></span><div style="flex:1;width:2px;background:#E6E5DF;margin-top:4px"></div></div><div class="grow"><div class="name">Stitching · Salim</div><div class="meta">JI-0448 · 100 sets issued</div><div class="card" style="padding:10px 12px;margin-top:8px;box-shadow:none"><div class="meta" style="margin:0">Back 60 · 12 Sep</div><div class="meta">Back 35 · 23 Sep · 5 damaged</div></div></div></div>
+<div style="display:flex;gap:14px;padding:10px 0"><div><span class="dot" style="width:12px;height:12px;margin-top:4px;background:#fff;border:2px solid #8B9EC4"></span></div><div class="grow"><div class="name">95 sets in Showroom godown</div><div class="meta">Cost ₹2,140 / set</div></div></div></div></div>
+<div class="scn">Cost rolls up across stages. Hidden without cost permission.</div></div>
+
+<div class="sc"><div class="sct">11 · Jobwork payment</div>
+<div class="phone" data-screen-label="11 Jobwork payment"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Pay Salim Ansari</div></div>
+<div class="scroll" style="gap:10px">
+<div class="sub">Select receipts to pay for</div>
+<div class="opt on" style="align-items:center"><span class="rad" style="border-radius:5px;border:0;background:#8B9EC4"></span><div class="grow"><div class="name">JR-0203 · L-207 · 35 pcs</div><div class="meta">₹340 accepted</div></div><span class="num">₹11,900</span></div>
+<div class="opt on" style="align-items:center"><span class="rad" style="border-radius:5px;border:0;background:#8B9EC4"></span><div class="grow"><div class="name">JR-0188 · L-207 · 60 pcs</div><div class="meta">₹340 accepted</div></div><span class="num">₹20,400</span></div>
+<div class="opt" style="align-items:center;opacity:.55"><span class="rad" style="border-radius:5px"></span><div class="grow"><div class="name">JR-0205 · D-4530</div><div class="meta">Rate needs revision</div></div><span class="num">—</span></div>
+<div class="fields">
+<div class="field"><span class="l">Less damage · 5 pcs</span><span class="v num">− ₹1,700</span></div>
+<div class="field"><span class="l">Pay by</span><span class="v">UPI</span></div></div></div>
+<div class="foot"><div class="tot"><span>Total</span><b>₹30,600</b></div><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Record payment</x-import></div></div></div>
+
+<div class="sc"><div class="sct">12 · Karigar page</div>
+<div class="phone" data-screen-label="12 Karigar page"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Salim Ansari</div><span class="act">Edit</span></div>
+<div class="scroll" style="gap:12px">
+<div class="sub">Embroidery, stitching · Dharavi · 98xxx</div>
+<div class="card" style="display:flex;justify-content:space-between;align-items:baseline"><span class="sub">You owe</span><span class="num" style="font-size:22px">₹30,600</span></div>
+<div class="eyebrow">Open jobs</div>
+<div class="list"><div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p12.jpg) center/cover"></div><div class="grow"><div class="name">JI-0461 · D-4530</div><div class="meta">Embroidery · due 5 Oct</div></div><span class="num">0 / 20</span></div></div>
+<div class="eyebrow">Last 90 days</div>
+<div class="fields">
+<div class="field"><span class="l">Pieces received</span><span class="v num">412</span></div>
+<div class="field"><span class="l">Damaged</span><span class="v num">4.1%</span></div>
+<div class="field"><span class="l">On time</span><span class="v num">78%</span></div>
+<div class="field"><span class="l">Stitching rate</span><span class="v num">₹320–350</span></div></div></div>
+<div class="foot" style="flex-direction:row;gap:8px"><span class="btn2" style="flex:1"><i data-lucide="arrow-up-right"></i>Issue job</span><span class="btn2" style="flex:1"><i data-lucide="wallet"></i>Pay</span></div></div></div>
+</div></section>
+
+<section class="sec" data-screen-label="Godown transfer">
+<div class="sech">Godown transfer</div>
+<p class="secd">From, to, items, and transport details if there are any. No approval step at the receiving end.</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">13 · Locations</div>
+<div class="phone" data-screen-label="13 Transfer locations"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Godown transfer</div></div>
+<div class="scroll" style="gap:20px">
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">From</div><div class="chips wrap"><span class="chip on">Main godown</span><span class="chip">Dyeing unit</span><span class="chip">Bandra store</span><span class="chip">Linking Rd store</span></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">To</div><div class="chips wrap"><span class="chip" style="opacity:.4">Main godown</span><span class="chip">Dyeing unit</span><span class="chip on">Bandra store</span><span class="chip">Linking Rd store</span></div></div>
+<div class="cap">Your usual route is pre-selected.</div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: items</x-import></div></div></div>
+
+<div class="sc"><div class="sct">14 · Items</div>
+<div class="phone" data-screen-label="14 Transfer items"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Main → Bandra</div></div>
+<div class="scroll">
+<div class="cam" style="height:130px;border-radius:16px;display:grid;place-items:center;font-size:13px;flex-shrink:0">Scanning · point at tags</div>
+<div class="search"><i data-lucide="search"></i>Or search design no.</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p13.jpg) center/cover"></div><div class="grow"><div class="name">D-4521-MR</div><div class="meta">Available 10</div></div><div class="step"><span>−</span><b>4</b><span>+</span></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p14.jpg) center/cover"></div><div class="grow"><div class="name">D-4522-TL</div><div class="meta">Available 5</div></div><div class="step"><span>−</span><b>4</b><span>+</span></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p15.jpg) center/cover"></div><div class="grow"><div class="name">L-207 Lehenga set · M</div><div class="meta">Available 3</div></div><div class="step"><span>−</span><b>2</b><span>+</span></div></div></div></div>
+<div class="foot"><div class="tot"><span>3 designs</span><b>10 pcs</b></div><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Review transfer</x-import></div></div></div>
+
+<div class="sc"><div class="sct">15 · Over quantity</div>
+<div class="phone" data-screen-label="15 Over quantity"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Main → Bandra</div></div>
+<div class="scroll">
+<div class="list">
+<div class="row" style="background:#FDF4F4"><div class="ph" style="background:#E2E7EF url(assets/products/p16.jpg) center/cover"></div><div class="grow"><div class="name">D-4521-MR</div><div class="meta" style="color:#7A2D2D">Only 4 at Main godown</div></div><div class="step"><span>−</span><b style="color:#7A2D2D">6</b><span>+</span></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p1.jpg) center/cover"></div><div class="grow"><div class="name">D-4522-TL</div><div class="meta">Available 5</div></div><div class="step"><span>−</span><b>4</b><span>+</span></div></div></div>
+<div class="alert a-u"><div class="t">Only 4 in Main godown</div><div class="s">2 more at Linking Rd store.</div></div>
+<div style="display:flex;gap:8px"><span class="btn2" style="flex:1">Send 4</span><span class="btn2" style="flex:1">Stock count is wrong</span></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" disabled="{{ true }}" hint-size="100%,44px">Review transfer</x-import></div></div>
+<div class="scn">"Stock count is wrong" records a correction with a reason. Same pattern for returns and job issue.</div></div>
+
+<div class="sc"><div class="sct">16 · Review</div>
+<div class="phone" data-screen-label="16 Transfer review"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Review transfer</div></div>
+<div class="scroll" style="gap:12px">
+<div class="card"><div style="display:flex;align-items:center;gap:10px" class="name">Main godown <span class="chev"><i data-lucide="arrow-right"></i></span> Bandra store</div><div class="meta">3 designs · 10 pcs</div></div>
+<div class="fields">
+<div class="field"><span class="l">Transport</span><span class="v">Own tempo</span></div>
+<div class="field"><span class="l">Vehicle / LR no.</span><span class="v" style="color:#6B6F84;font-weight:500">Optional</span></div>
+<div class="field"><span class="l">Note</span><span class="v" style="color:#6B6F84;font-weight:500">Optional</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Transfer 10 pcs</x-import></div></div>
+<div class="scn">Stock moves on confirm. A challan can be shared from the record.</div></div>
+</div></section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() { this.icons(); this.t = setInterval(() => this.icons(), 800); setTimeout(() => clearInterval(this.t), 6000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  icons() { if (window.lucide && document.querySelector('i[data-lucide]')) window.lucide.createIcons({ attrs: { 'stroke-width': 1.5, width: 20, height: 20 } }); }
+  renderVals() { return { printIcon: null }; }
+}
+</script>
+</body>
+</html>

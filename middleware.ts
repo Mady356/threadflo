@@ -15,7 +15,8 @@ const PUBLIC_PATHS = new Set([
 ]);
 
 function isPublicAsset(pathname: string) {
-  return pathname.startsWith("/_next/")
+  return pathname.startsWith("/fonts/")
+    || pathname.startsWith("/_next/")
     || pathname.startsWith("/icons/")
     || pathname === "/favicon.ico"
     || pathname === "/apple-touch-icon.png";

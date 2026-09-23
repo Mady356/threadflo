@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/colors_and_type.css">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/styles.css">
+<script src="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/_ds_bundle.js"></script>
+<script src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EFEEE9;font-family:var(--font-body);font-weight:500;color:#1A1A2E}
+a{color:#5C6F95}a:hover{color:#1A1A2E}
+.sec{padding:48px 48px 56px;border-bottom:1px solid rgba(0,0,0,.08)}
+.sech{font:400 28px/1.15 var(--font-display);margin:0 0 6px}
+.secd{font-size:14px;line-height:1.5;color:#45495E;max-width:760px;margin:0 0 28px}
+.flow{display:flex;gap:36px;align-items:flex-start}
+.sc{display:flex;flex-direction:column;gap:12px;width:390px;flex:none}
+.sct{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B6F84}
+.scn{font-size:13px;line-height:1.5;color:#45495E;text-wrap:pretty}
+.phone{width:390px;height:844px;background:#FAFAF8;border-radius:44px;box-shadow:0 0 0 10px #1A1A2E,0 24px 48px rgba(26,26,46,.18);overflow:hidden;display:flex;flex-direction:column;position:relative;flex-shrink:0}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:14px;font-weight:600;flex-shrink:0}
+.status span{display:flex;gap:6px;align-items:center}.status svg{width:16px;height:16px}
+.top{display:flex;align-items:center;gap:8px;padding:0 12px 8px;min-height:52px;flex-shrink:0}
+.top .t{font:400 20px/1.2 var(--font-display);flex:1;min-width:0}
+.top .bk{width:44px;height:44px;display:grid;place-items:center;color:#45495E;margin-left:-4px}
+.top .act{font-size:14px;font-weight:600;color:#5C6F95;padding:0 4px}
+.scroll{flex:1;overflow:hidden;padding:4px 16px 16px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#45495E}
+.h1{font-family:var(--font-display);font-size:28px;line-height:1.15;color:#0E0E1C}
+.h2{font-family:var(--font-display);font-size:20px;line-height:1.2;color:#0E0E1C}
+.h3{font-family:var(--font-display);font-size:16px;line-height:1.3;color:#0E0E1C}
+.sub{font-size:13px;color:#45495E;line-height:1.45}
+.cap{font-size:12px;color:#6B6F84;line-height:1.4}
+.card{background:#fff;border:1px solid #E6E5DF;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(26,26,46,.05)}
+.list{background:#fff;border:1px solid #E6E5DF;border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:64px;border-bottom:1px solid #EFEEE8}
+.row:last-child{border-bottom:0}
+.ph{width:48px;height:48px;border-radius:10px;background:#E2E7EF;flex-shrink:0;display:grid;place-items:center;color:#8B9EC4}
+.ph svg{width:18px;height:18px}
+.ph.new{background:#F4E6A8;color:#7A6418}
+.ph.dash{background:#fff;border:1.5px dashed #A8B7D2}
+.name{font-size:15px;font-weight:600;color:#0E0E1C;line-height:1.3}
+.meta{font-size:12px;color:#45495E;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.4}
+.grow{flex:1;min-width:0}
+.num{font-weight:600;font-variant-numeric:tabular-nums}
+.r{text-align:right}
+.chev{color:#6B6F84}.chev svg{width:18px;height:18px}
+.badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:76px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid;white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:999px}
+.b-h{background:#D2E2D8;border-color:#3D7A5A;color:#28543C}.b-h i{background:#3D7A5A}
+.b-w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}.b-w i{background:#7A6418}
+.b-u{background:#E9C5C5;border-color:#A84444;color:#7A2D2D}.b-u i{background:#A84444}
+.b-n{background:#F4F3EE;border-color:#D2D0C7;color:#45495E}.b-n i{background:#6B6F84}
+.dot{width:8px;height:8px;border-radius:999px;flex:none;display:inline-block}
+.d-h{background:#3D7A5A}.d-w{background:#7A6418}.d-u{background:#A84444}
+.alert{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;border:1px solid}
+.alert .t{font-size:15px;font-weight:600;line-height:1.35}.alert .s{font-size:13px;line-height:1.45}
+.a-w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}
+.a-u{background:#E9C5C5;border-color:#A84444;color:#7A2D2D}
+.a-n{background:#fff;border-color:#E6E5DF;color:#1A1A2E}
+.search{height:44px;border-radius:10px;border:1px solid #E6E5DF;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;color:#6B6F84;font-size:15px;flex-shrink:0}
+.search svg{width:18px;height:18px}
+.search.on{border-color:#4C5E8A;box-shadow:0 0 0 3px rgba(76,94,138,.2);color:#1A1A2E}
+.chips{display:flex;gap:8px;overflow:hidden;flex-wrap:nowrap;flex-shrink:0}
+.chips.wrap{flex-wrap:wrap}
+.chip{height:36px;padding:0 14px;border-radius:10px;border:1px solid #E6E5DF;background:#fff;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#1A1A2E}
+.chip.on{background:#8B9EC4;border-color:#8B9EC4;color:#fff;font-weight:600}
+.chip.w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}
+.chip svg{width:16px;height:16px}
+.tabbar{height:84px;background:#fff;border-top:1px solid #E6E5DF;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;padding-top:8px;flex-shrink:0}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#6B6F84;min-height:44px}
+.tab svg{width:24px;height:24px}.tab.on{color:#5C6F95}
+.foot{padding:12px 16px 30px;background:#fff;border-top:1px solid #E6E5DF;display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#45495E}
+.tot b{font-size:17px;color:#0E0E1C;font-variant-numeric:tabular-nums}
+.btn2{height:44px;border-radius:10px;border:1px solid #DDD9CC;background:#fff;color:#1A1A2E;font-size:14px;font-weight:600;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn2 svg{width:16px;height:16px}
+.lnk{font-size:14px;font-weight:600;color:#5C6F95;text-align:center;padding:4px 0}
+.scrim{position:absolute;inset:0;background:rgba(26,26,46,.32)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -12px 32px rgba(26,26,46,.12);padding:12px 16px 32px;display:flex;flex-direction:column;gap:14px}
+.grab{width:36px;height:4px;border-radius:999px;background:#DDD9CC;margin:0 auto}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid #EFEEE8}
+.field:last-child{border-bottom:0}
+.field .l{font-size:13px;color:#45495E}.field .v{font-size:15px;font-weight:600;color:#0E0E1C;display:flex;align-items:center;gap:8px;text-align:right}
+.field.flag{background:#F4E6A8;margin:0 -16px;padding:0 16px;border-bottom:1px solid #EFEEE8}
+.field.flag .l,.field.flag .v{color:#5C4A0F}
+.field.sel{box-shadow:inset 3px 0 0 #7A6418}
+.fields{background:#fff;border:1px solid #E6E5DF;border-radius:16px;padding:0 16px;overflow:hidden}
+.step{display:flex;align-items:center;gap:6px}.step span{width:36px;height:36px;border-radius:10px;border:1px solid #E6E5DF;display:grid;place-items:center;font-size:18px;color:#5C6F95;background:#fff}
+.step b{min-width:28px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #E6E5DF;border-radius:10px;overflow:hidden;background:#fff;flex-shrink:0}
+.seg span{height:40px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#45495E;border-left:1px solid #E6E5DF}
+.seg span:first-child{border-left:0}.seg .on{background:#8B9EC4;color:#fff}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:#fff;border:1px solid #E6E5DF;border-radius:16px}
+.opt.on{border-color:#8B9EC4;background:#F3F5FA}
+.rad{width:20px;height:20px;border-radius:999px;border:1.5px solid #B7BAC6;flex:none;margin-top:1px}
+.opt.on .rad{border:6px solid #8B9EC4}
+.doc{background:#E2E7EF;position:relative;overflow:hidden;flex-shrink:0}
+.paper{position:absolute;background:#fff;box-shadow:0 2px 8px rgba(26,26,46,.12);border-radius:3px;padding:14px 16px;display:flex;flex-direction:column;gap:7px}
+.dl{height:5px;background:#E6E5DF;border-radius:2px}
+.hl{position:absolute;border:2px solid #3D7A5A;border-radius:4px}
+.hl.w{border:2.5px solid #7A6418;background:rgba(244,230,168,.45)}
+.cam{background:#1A1A2E;color:#C7D0E0}
+.shutter{width:72px;height:72px;border-radius:999px;border:4px solid #fff;display:grid;place-items:center}.shutter i{width:58px;height:58px;border-radius:999px;background:#fff;display:block}
+.ic16 svg{width:16px;height:16px}
+.photo{border-radius:16px;background:#E2E7EF;display:grid;place-items:center;color:#8B9EC4;flex-shrink:0}
+.photo svg{width:28px;height:28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hr{height:1px;background:#EFEEE8}
+</style>
+</helmet>
+
+<section class="sec" data-screen-label="Access">
+<div class="sech">Login and onboarding</div>
+<p class="secd">Phone login, then one-time setup by the owner. Data is imported first so the later steps can learn from it.</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">01 · Login</div>
+<div class="phone" data-screen-label="01 Login"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="scroll" style="justify-content:center;gap:20px;padding:0 24px 80px">
+<div style="font:400 40px/1 var(--font-display);text-align:center"><span>thread</span><span style="color:#8B9EC4">flo</span></div>
+<div class="fields"><div class="field"><span class="l">Phone</span><span class="v num">+91 98xxx xxxxx</span></div></div>
+<div class="eyebrow" style="text-align:center">OTP sent on WhatsApp</div>
+<div style="display:flex;gap:8px;justify-content:center"><div class="search num" style="width:44px;justify-content:center;color:#0E0E1C;font-size:20px">4</div><div class="search num" style="width:44px;justify-content:center;color:#0E0E1C;font-size:20px">8</div><div class="search num" style="width:44px;justify-content:center;color:#0E0E1C;font-size:20px">2</div><div class="search on" style="width:44px"></div><div class="search" style="width:44px"></div><div class="search" style="width:44px"></div></div>
+<div class="cap" style="text-align:center">Resend in 0:24 · Send by SMS</div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Log in</x-import></div></div></div>
+
+<div class="sc"><div class="sct">02 · Invite accepted</div>
+<div class="phone" data-screen-label="02 Invite accepted"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="scroll" style="gap:16px;padding-top:60px">
+<div class="h1">Welcome, Kavita</div>
+<div class="sub" style="font-size:15px">Rahul added you to <b>Agarwal Sarees</b>.</div>
+<div class="fields"><div class="field"><span class="l">Role</span><span class="v">Sales staff</span></div><div class="field"><span class="l">Store</span><span class="v">Bandra store</span></div></div>
+<div class="eyebrow">You can</div>
+<div class="list">
+<div class="row" style="min-height:48px"><span class="chev" style="color:#3D7A5A"><i data-lucide="check"></i></span><div class="grow" style="font-size:14px">Make sale invoices and returns</div></div>
+<div class="row" style="min-height:48px"><span class="chev" style="color:#3D7A5A"><i data-lucide="check"></i></span><div class="grow" style="font-size:14px">See stock at all stores</div></div>
+<div class="row" style="min-height:48px"><span class="chev" style="color:#3D7A5A"><i data-lucide="check"></i></span><div class="grow" style="font-size:14px">Add and edit customer details</div></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Start</x-import></div></div></div>
+
+<div class="sc"><div class="sct">03 · Bring your data</div>
+<div class="phone" data-screen-label="03 Data source"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div style="flex:1;font:400 26px/1 var(--font-display)">thread<span style="color:#8B9EC4">flo</span></div><span class="cap">Step 1 of 8</span></div>
+<div class="scroll" style="gap:12px">
+<div class="h2">Where is your data today?</div>
+<div class="sub">Pick all that apply.</div>
+<div class="opt on"><span class="rad" style="border-radius:5px;border:0;background:#8B9EC4"></span><div class="grow"><div class="name">Tally</div><div class="meta">Masters and 2 years of vouchers</div></div></div>
+<div class="opt"><span class="rad" style="border-radius:5px"></span><div class="grow"><div class="name">Another ERP</div><div class="meta">Busy, Marg, Vyapar</div></div></div>
+<div class="opt on"><span class="rad" style="border-radius:5px;border:0;background:#8B9EC4"></span><div class="grow"><div class="name">Excel sheets</div><div class="meta">Products, parties, stock</div></div></div>
+<div class="opt on"><span class="rad" style="border-radius:5px;border:0;background:#8B9EC4"></span><div class="grow"><div class="name">Photos and documents</div><div class="meta">Old catalogs, product photos</div></div></div>
+<div class="lnk">Start fresh</div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Continue</x-import></div></div></div>
+
+<div class="sc"><div class="sct">04 · Connect Tally</div>
+<div class="phone" data-screen-label="04 Connect Tally"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Connect Tally</div></div>
+<div class="scroll" style="gap:12px">
+<div class="sub">Tally runs on your office computer. Install the Threadflo connector there.</div>
+<div class="list">
+<div class="row"><div class="ph num" style="font-size:15px;color:#5C6F95">1</div><div class="grow" style="font-size:14px">On that computer, open <b>threadflo.in/tally</b></div></div>
+<div class="row"><div class="ph num" style="font-size:15px;color:#5C6F95">2</div><div class="grow" style="font-size:14px">Enter this code</div></div></div>
+<div class="card" style="text-align:center;font-size:32px;font-weight:600;letter-spacing:.2em;font-variant-numeric:tabular-nums">482 913</div>
+<div class="alert a-w" style="flex-direction:row;gap:10px;align-items:center"><span class="dot d-w"></span><span class="s">Waiting for connector…</span></div></div>
+<div class="foot"><span class="btn2"><i data-lucide="message-circle"></i>Send steps to my accountant</span></div></div></div>
+
+<div class="sc"><div class="sct">05 · Excel mapping</div>
+<div class="phone" data-screen-label="05 Excel mapping"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">stock_list.xlsx</div></div>
+<div class="scroll" style="gap:12px">
+<div class="sub">We matched your columns. Fix any that are wrong.</div>
+<div class="fields">
+<div class="field"><span class="l">"Item Code"</span><span class="v">Design no.<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">"Colour"</span><span class="v">Colour<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">"Qty"</span><span class="v">Stock<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">"MRP"</span><span class="v">Selling price<span class="dot d-h"></span></span></div>
+<div class="field flag"><span class="l">"Rate"</span><span class="v">Cost?<span class="dot d-w"></span></span></div>
+<div class="field"><span class="l">"Remarks"</span><span class="v" style="color:#6B6F84;font-weight:500">Don't import</span></div></div>
+<div class="card" style="background:#F4F3EE;box-shadow:none;padding:12px 14px"><div class="eyebrow">Row 1</div><div class="meta num" style="font-size:13px">D-4521 · MR · 6 · ₹12,900 · ₹4,200</div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Import 1,240 rows</x-import></div></div></div>
+
+<div class="sc"><div class="sct">06 · Import summary</div>
+<div class="phone" data-screen-label="06 Import summary"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">We found</div><span class="cap">Step 2 of 8</span></div>
+<div class="scroll" style="gap:12px">
+<div class="fields">
+<div class="field"><span class="l">Products</span><span class="v num">1,240<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">Suppliers</span><span class="v num">86<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">Customers</span><span class="v num">3,412<span class="dot d-w"></span></span></div>
+<div class="field"><span class="l">Karigars / jobbers</span><span class="v num">24<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">Godowns</span><span class="v num">3<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">Vouchers · 2 yrs</span><span class="v num">18,906<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">Photos matched</span><span class="v num">612 of 1,240</span></div></div>
+<div class="alert a-w"><div class="s">41 customers look like duplicates. You can review them at the end.</div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Continue</x-import></div></div></div>
+
+<div class="sc"><div class="sct">07 · Bulk photos</div>
+<div class="phone" data-screen-label="07 Bulk photos"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Old product photos</div></div>
+<div class="scroll" style="gap:12px">
+<div class="fields">
+<div class="field"><span class="l">From gallery / Drive</span><span class="v num">1,460</span></div>
+<div class="field"><span class="l">Matched by filename</span><span class="v num">540<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">Matched by look</span><span class="v num">72<span class="dot d-w"></span></span></div>
+<div class="field"><span class="l">Not matched</span><span class="v num">848</span></div></div>
+<div class="eyebrow">Check a look match</div>
+<div class="card" style="display:flex;gap:12px;align-items:center"><div class="ph" style="width:80px;height:80px;background:#E2E7EF url(assets/products/p1.jpg) center/cover"></div><div class="grow"><div class="cap">Looks like</div><div class="name">D-4410 Chanderi</div><div style="display:flex;gap:8px;margin-top:8px"><span class="btn2" style="height:36px">No</span><span class="btn2" style="height:36px;background:#8B9EC4;border-color:#8B9EC4;color:#fff">Yes</span></div></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Check 72 matches</x-import></div></div></div>
+
+<div class="sc"><div class="sct">08 · Design numbers today</div>
+<div class="phone" data-screen-label="08 Design numbers today"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Your design numbers</div><span class="cap">Step 3 of 8</span></div>
+<div class="scroll" style="gap:12px">
+<div class="sub">Real codes from your Tally data:</div>
+<div class="fields">
+<div class="field" style="min-height:44px"><span class="v num">D-4521-MR</span><span class="l">Banarasi saree, maroon</span></div>
+<div class="field" style="min-height:44px"><span class="v num">D-4521-TL</span><span class="l">Banarasi saree, teal</span></div>
+<div class="field" style="min-height:44px"><span class="v num">L-207-M</span><span class="l">Lehenga set, size M</span></div></div>
+<div class="card" style="padding:12px 14px"><div class="name" style="font-size:14px">Same design in two colours</div><div class="cap">e.g. Banarasi in maroon and teal</div><div class="seg" style="margin-top:8px"><span>Same code</span><span class="on">Separate code each</span></div></div>
+<div class="card" style="padding:12px 14px"><div class="name" style="font-size:14px">Same design in two sizes</div><div class="cap">e.g. Lehenga set in M and L</div><div class="seg" style="margin-top:8px"><span>Same code</span><span class="on">Separate code each</span></div></div>
+<div class="card" style="padding:12px 14px"><div class="name" style="font-size:14px">A lehenga set</div><div class="cap">Lehenga, blouse, dupatta</div><div class="seg" style="margin-top:8px"><span>One code</span><span class="on">One per piece</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Yes, that's how we do it</x-import><div class="lnk">We don't have a fixed way</div></div></div>
+<div class="scn">Answers are pre-selected from your codes.</div></div>
+
+<div class="sc"><div class="sct">09 · Going forward</div>
+<div class="phone" data-screen-label="09 Design numbers forward"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">New items from now on</div></div>
+<div class="scroll" style="gap:12px">
+<div class="opt on"><span class="rad"></span><div class="grow"><div class="name">Keep my current way</div><div class="meta">The next new design continues your series</div></div></div>
+<div class="opt"><span class="rad"></span><div class="grow"><div class="name">Use Threadflo's suggestion</div><div class="meta">Category + number + colour + size. Old codes stay as they are.</div></div></div>
+<div class="eyebrow" style="margin-top:4px">Your next new saree will be</div>
+<div class="card" style="text-align:center;padding:20px"><div style="font-size:28px;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums">D-4531<span style="color:#8B9EC4">-IV</span></div><div class="chips" style="justify-content:center;margin-top:10px"><span class="chip" style="height:30px">Design no. · next</span><span class="chip" style="height:30px">Colour</span></div></div>
+<div class="fields">
+<div class="field"><span class="l">Colour short forms</span><span class="v">18 found</span></div>
+<div class="field"><span class="l">Prefix by category</span><span class="v">D saree · L lehenga</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Use this going forward</x-import></div></div></div>
+
+<div class="sc"><div class="sct">10 · Locations and channels</div>
+<div class="phone" data-screen-label="10 Locations"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Where goods live</div><span class="cap">Step 4 of 8</span></div>
+<div class="scroll" style="gap:12px">
+<div class="eyebrow">Stores</div>
+<div class="list"><div class="row" style="min-height:52px"><span class="chev"><i data-lucide="store"></i></span><div class="grow name" style="font-size:14px">Bandra store</div><span class="lnk" style="font-size:13px">Edit</span></div><div class="row" style="min-height:52px"><span class="chev"><i data-lucide="store"></i></span><div class="grow name" style="font-size:14px">Linking Rd store</div><span class="lnk" style="font-size:13px">Edit</span></div></div>
+<div class="eyebrow">Godowns</div>
+<div class="list"><div class="row" style="min-height:52px"><span class="chev"><i data-lucide="warehouse"></i></span><div class="grow name" style="font-size:14px">Main godown</div><span class="cap">From Tally</span></div><div class="row" style="min-height:52px"><span class="chev"><i data-lucide="warehouse"></i></span><div class="grow name" style="font-size:14px">Dyeing unit</div><span class="cap">From Tally</span></div><div class="row" style="min-height:48px"><span class="lnk" style="text-align:left">+ Location</span></div></div>
+<div class="eyebrow">Sales channels</div>
+<div class="chips wrap"><span class="chip on">Retail</span><span class="chip on">Wholesale</span><span class="chip">Instagram</span><span class="chip">Website</span></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Continue</x-import></div></div></div>
+
+<div class="sc"><div class="sct">11 · Labels, GST, numbering</div>
+<div class="phone" data-screen-label="11 Documents"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Documents</div><span class="cap">Step 5 of 8</span></div>
+<div class="scroll" style="gap:12px">
+<div class="eyebrow">Barcode label</div>
+<div class="card" style="display:flex;gap:12px;align-items:center"><div class="ph" style="width:80px;height:52px;border-radius:6px"><i data-lucide="barcode"></i></div><div class="grow"><div class="name">38 × 25 mm</div><div class="meta">Code · price · design</div></div><span class="lnk" style="font-size:13px">Edit</span></div>
+<div class="eyebrow">GST</div>
+<div class="fields"><div class="field"><span class="l">GSTIN</span><span class="v num">27AAxxx…<span class="dot d-h"></span></span></div><div class="field"><span class="l">Default rates</span><span class="v">By HSN</span></div></div>
+<div class="eyebrow">Continue numbering from Tally</div>
+<div class="fields"><div class="field"><span class="l">Sale invoice</span><span class="v num">SI-2231</span></div><div class="field"><span class="l">Purchase</span><span class="v num">PE-0919</span></div><div class="field"><span class="l">Job issue</span><span class="v num">JI-0462</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Continue</x-import></div></div></div>
+
+<div class="sc"><div class="sct">12 · Team</div>
+<div class="phone" data-screen-label="12 Team"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Add your team</div><span class="cap">Step 6 of 8</span></div>
+<div class="scroll" style="gap:12px">
+<div class="list">
+<div class="row"><div class="ph"><i data-lucide="user"></i></div><div class="grow"><div class="name">Ravi</div><div class="meta">Main godown</div></div><span class="badge b-n"><i></i>Purchase</span></div>
+<div class="row"><div class="ph"><i data-lucide="user"></i></div><div class="grow"><div class="name">Priya</div><div class="meta">All stores</div></div><span class="badge b-n"><i></i>Finance</span></div>
+<div class="row"><div class="ph"><i data-lucide="user"></i></div><div class="grow"><div class="name">Anil</div><div class="meta">Bandra store</div></div><span class="badge b-n"><i></i>Sales</span></div>
+<div class="row" style="min-height:52px"><span class="lnk" style="text-align:left">+ Invite by phone</span></div></div>
+<div class="alert a-n"><div class="s">Found 6 salespeople in Tally. <b style="color:#5C6F95">Invite them</b></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: review masters</x-import></div></div></div>
+
+<div class="sc"><div class="sct">13 · Review imported masters</div>
+<div class="phone" data-screen-label="13 Review masters"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Check what we imported</div><span class="cap">7 of 8</span></div>
+<div class="scroll" style="gap:10px">
+<div class="sub">Everything is usable now. Fixing these makes autofill more accurate.</div>
+<div class="list">
+<div class="row"><div class="grow"><div class="name">Products · 1,240</div><div class="meta">628 no photo · 36 no HSN · 12 codes off-rule</div></div><span class="badge b-w" style="min-width:52px"><i></i>676</span></div>
+<div class="row"><div class="grow"><div class="name">Customers · 3,412</div><div class="meta">41 possible duplicates · 1,080 no phone</div></div><span class="badge b-w" style="min-width:52px"><i></i>41</span></div>
+<div class="row"><div class="grow"><div class="name">Suppliers · 86</div><div class="meta">3 missing GSTIN</div></div><span class="badge b-w" style="min-width:52px"><i></i>3</span></div>
+<div class="row"><div class="grow"><div class="name">Karigars · 24</div><div class="meta">No stage set for 9</div></div><span class="badge b-w" style="min-width:52px"><i></i>9</span></div>
+<div class="row"><div class="grow"><div class="name">Godowns · 3</div><div class="meta">All good</div></div><span class="badge b-h" style="min-width:52px"><i></i>Done</span></div>
+<div class="row"><div class="grow"><div class="name">Staff · 9</div><div class="meta">All good</div></div><span class="badge b-h" style="min-width:52px"><i></i>Done</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Start with customers</x-import><div class="lnk">Finish setup, review later</div></div></div>
+<div class="scn">Stays pinned in More → Import / export until cleared.</div></div>
+
+<div class="sc"><div class="sct">14 · Fix one issue</div>
+<div class="phone" data-screen-label="14 Merge duplicate"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Possible duplicate</div><span class="cap">1 of 41</span></div>
+<div class="scroll" style="gap:12px">
+<div class="card"><div class="name">Meena Agarwal</div><div class="meta">98xxx xx521 · Mumbai · 3 sales</div></div>
+<div class="card"><div class="name">Meena Agarwal</div><div class="meta">No phone · Mumbai · 1 sale · 2021</div></div>
+<div class="sub">Same name and city. Merging keeps both sales histories.</div>
+<div style="flex:1"></div>
+<div style="display:flex;gap:8px"><span class="btn2" style="flex:1">Different people</span><div style="flex:1"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Merge</x-import></div></div></div>
+<div class="foot" style="flex-direction:row;justify-content:space-between"><span class="lnk">Skip</span><span class="lnk">Merge all with same phone</span></div></div></div>
+
+<div class="sc"><div class="sct">15 · Photo queue</div>
+<div class="phone cam" data-screen-label="15 Photo queue"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><span class="bk" style="color:#fff"><i data-lucide="x"></i></span><div class="t" style="color:#fff">12 of 628 without photo</div></div>
+<div style="margin:0 16px;background:#fff;border-radius:16px;padding:12px 16px;color:#1A1A2E"><div class="name">D-3110 Chanderi · Rose</div><div class="meta">Bandra store · 3 in stock</div></div>
+<div style="flex:1;margin:16px;border:2px solid rgba(199,208,224,.6);border-radius:16px"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 32px 36px;font-size:13px"><span>Skip</span><div class="shutter"><i></i></div><span>Scan tag</span></div></div>
+<div class="scn">Walk the store and shoot each piece. It moves to the next item automatically.</div></div>
+</div></section>
+<section class="sec" data-screen-label="Masters">
+<div class="sech">More and Masters</div>
+<p class="secd">For managing reference records directly. Most people reach these pages through search or links on records.</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">16 · More</div>
+<div class="phone" data-screen-label="16 More"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div class="h1" style="flex:1">More</div></div>
+<div class="scroll" style="gap:12px">
+<div class="search"><i data-lucide="search"></i>Search design no., invoice, phone</div>
+<div class="eyebrow">Masters</div>
+<div class="list">
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="shirt"></i></span><div class="grow name" style="font-size:14px">Products / SKUs</div><span class="cap num">1,243</span></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="building-2"></i></span><div class="grow name" style="font-size:14px">Suppliers</div><span class="cap num">86</span></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="users"></i></span><div class="grow name" style="font-size:14px">Customers</div><span class="cap num">3,371</span></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="scissors"></i></span><div class="grow name" style="font-size:14px">Karigars / jobbers</div><span class="cap num">24</span></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="badge-check"></i></span><div class="grow name" style="font-size:14px">Staff and salespeople</div><span class="cap num">9</span></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="warehouse"></i></span><div class="grow name" style="font-size:14px">Godowns / locations</div><span class="cap num">4</span></div></div>
+<div class="list">
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="plug"></i></span><div class="grow name" style="font-size:14px">Integrations</div><span class="cap">Tally synced</span></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="shield"></i></span><div class="grow name" style="font-size:14px">Users and permissions</div></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="scroll-text"></i></span><div class="grow name" style="font-size:14px">Audit log</div></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="arrow-down-up"></i></span><div class="grow name" style="font-size:14px">Import / export</div></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="settings"></i></span><div class="grow name" style="font-size:14px">Settings</div></div></div></div>
+<div class="tabbar"><div class="tab"><i data-lucide="package"></i>Purchase</div><div class="tab"><i data-lucide="scissors"></i>Production</div><div class="tab"><i data-lucide="shopping-bag"></i>Sales</div><div class="tab"><i data-lucide="bar-chart-3"></i>Intelligence</div><div class="tab on"><i data-lucide="menu"></i>More</div></div></div></div>
+
+<div class="sc"><div class="sct">17 · Products</div>
+<div class="phone" data-screen-label="17 Products"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Products</div><span class="btn2" style="height:36px"><i data-lucide="plus"></i>New</span></div>
+<div class="scroll" style="gap:12px">
+<div class="search"><i data-lucide="search"></i>Design, colour, fabric</div>
+<div class="chips"><span class="chip on">Sarees</span><span class="chip">No photo · 628</span><span class="chip"><i data-lucide="sliders-horizontal"></i>Filter</span></div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p2.jpg) center/cover"></div><div class="grow"><div class="name">D-4521 Banarasi</div><div class="meta">3 colours · 14 in stock</div></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p3.jpg) center/cover"></div><div class="grow"><div class="name">D-4522 Banarasi</div><div class="meta">2 colours · 9 in stock</div></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p4.jpg) center/cover"></div><div class="grow"><div class="name">D-4530 Organza zari buta</div><div class="meta">1 colour · in production</div></div></div>
+<div class="row"><div class="ph dash"></div><div class="grow"><div class="name">D-3110 Chanderi</div><div class="meta">Imported · no photo</div></div></div></div></div></div></div>
+
+<div class="sc"><div class="sct">18 · Product page</div>
+<div class="phone" data-screen-label="18 Product page"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="photo" style="height:240px;border-radius:0;background:#E2E7EF url(assets/products/p5.jpg) center/cover"></div>
+<div class="scroll" style="padding-top:14px;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><div class="h2">D-4521 Banarasi</div><span class="lnk" style="font-size:13px;padding:0">Edit</span></div>
+<div class="chips wrap"><span class="chip" style="height:30px">Silk</span><span class="chip" style="height:30px">Zari</span><span class="chip" style="height:30px">HSN 5007</span><span class="chip" style="height:30px">Kalamkari</span></div>
+<div class="chips"><span class="chip on">MR · 6</span><span class="chip">TL · 5</span><span class="chip">IV · 3</span></div>
+<div class="fields">
+<div class="field" style="min-height:44px"><span class="l">Bandra store</span><span class="v num">4</span></div>
+<div class="field" style="min-height:44px"><span class="l">Main godown</span><span class="v num">2</span></div></div>
+<div class="seg"><span class="on">All</span><span>Purchase</span><span>Production</span><span>Sales</span></div>
+<div class="meta" style="font-size:13px">23 Sep · Sold 1 · SI-2231 · Meena</div></div></div>
+<div class="scn">One page across every workflow. Cost and margin rows depend on permission.</div></div>
+
+<div class="sc"><div class="sct">19 · Set parts</div>
+<div class="phone" data-screen-label="19 Set parts"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">L-207 Lehenga set</div></div>
+<div class="scroll" style="gap:12px">
+<div class="photo" style="height:160px;background:#E2E7EF url(assets/products/p6.jpg) center/cover"></div>
+<div class="eyebrow">Parts</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p7.jpg) center/cover"></div><div class="grow"><div class="name">L-207-LH Lehenga</div><div class="meta">Stock 4 · sold alone</div></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p8.jpg) center/cover"></div><div class="grow"><div class="name">L-207-BL Blouse</div><div class="meta">Stock 5 · sold alone</div></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p9.jpg) center/cover"></div><div class="grow"><div class="name">L-207-DP Dupatta</div><div class="meta">Stock 7 · sold alone</div></div></div>
+<div class="row" style="min-height:48px"><span class="lnk" style="text-align:left">+ Part</span></div></div>
+<div class="fields"><div class="field"><span class="l">Full sets available</span><span class="v num">4</span></div></div></div></div>
+<div class="scn">Full sets = the lowest part count.</div></div>
+
+<div class="sc"><div class="sct">20 · Supplier page</div>
+<div class="phone" data-screen-label="20 Supplier page"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Kalamkari Textiles</div><span class="act">Edit</span></div>
+<div class="scroll" style="gap:12px">
+<div class="sub">Surat · 24AABC1234F1Z5 · 98xxx</div>
+<div class="grid2"><div class="card"><div class="eyebrow">You owe</div><div class="num" style="font-size:22px;margin-top:6px">₹2.4L</div></div><div class="card"><div class="eyebrow">Returns pending</div><div class="num" style="font-size:22px;margin-top:6px">₹13,230</div></div></div>
+<div class="eyebrow">What you buy from them</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p10.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p11.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p12.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p13.jpg) center/cover"></div></div>
+<div class="list">
+<div class="row" style="min-height:52px"><div class="grow"><div class="name" style="font-size:14px">PR-0112 Return</div><div class="meta">23 Sep</div></div><span class="badge b-w"><i></i>Pending</span></div>
+<div class="row" style="min-height:52px"><div class="grow"><div class="name" style="font-size:14px">PE-0918 Purchase</div><div class="meta">12 Sep</div></div><span class="num">₹1.84L</span></div></div></div>
+<div class="foot" style="flex-direction:row;gap:8px"><span class="btn2" style="flex:1"><i data-lucide="wallet"></i>Record payment</span><span class="btn2" style="flex:1"><i data-lucide="message-circle"></i>WhatsApp</span></div></div></div>
+
+<div class="sc"><div class="sct">21 · Customer page</div>
+<div class="phone" data-screen-label="21 Customer page"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Meena Agarwal</div><span class="act">Edit</span></div>
+<div class="scroll" style="gap:12px">
+<div class="sub">98xxx xx521 · Mumbai · Retail</div>
+<div class="chips wrap"><span class="chip" style="height:32px">Wedding · Dec</span><span class="chip" style="height:32px">Likes silk</span><span class="chip" style="height:32px">Blouse 36</span><span class="chip" style="height:32px"><i data-lucide="plus"></i>Add</span></div>
+<div class="grid2"><div class="card"><div class="eyebrow">Balance due</div><div class="num" style="font-size:22px;margin-top:6px">₹2,655</div></div><div class="card"><div class="eyebrow">Store credit</div><div class="num" style="font-size:22px;margin-top:6px">₹0</div></div></div>
+<div class="eyebrow">Bought · 3 visits · ₹58,400</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p14.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p15.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p16.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p1.jpg) center/cover"></div></div></div>
+<div class="foot" style="flex-direction:row;gap:8px"><span class="btn2" style="flex:1"><i data-lucide="shopping-bag"></i>New sale</span><span class="btn2" style="flex:1"><i data-lucide="wallet"></i>Receive payment</span></div></div>
+<div class="scn">The profile fills in from each sale.</div></div>
+</div></section>
+
+<section class="sec" data-screen-label="Users">
+<div class="sech">Users and permissions</div>
+<p class="secd">Set per role, with each person limited to their locations.</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">22 · Users</div>
+<div class="phone" data-screen-label="22 Users"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Users and permissions</div></div>
+<div class="scroll" style="gap:12px">
+<div class="seg"><span class="on">People</span><span>Roles</span></div>
+<div class="list">
+<div class="row"><div class="ph"><i data-lucide="user"></i></div><div class="grow"><div class="name">Rahul (you)</div><div class="meta">All stores</div></div><span class="badge b-n"><i></i>Owner</span></div>
+<div class="row"><div class="ph"><i data-lucide="user"></i></div><div class="grow"><div class="name">Ravi</div><div class="meta">Main godown</div></div><span class="badge b-n"><i></i>Purchase</span></div>
+<div class="row"><div class="ph"><i data-lucide="user"></i></div><div class="grow"><div class="name">Priya</div><div class="meta">All stores</div></div><span class="badge b-n"><i></i>Finance</span></div>
+<div class="row"><div class="ph"><i data-lucide="user"></i></div><div class="grow"><div class="name">Anil</div><div class="meta">Bandra store</div></div><span class="badge b-n"><i></i>Sales</span></div>
+<div class="row"><div class="ph"><i data-lucide="user"></i></div><div class="grow"><div class="name">Suresh</div><div class="meta">Invited · not joined</div></div><span class="badge b-w"><i></i>Invited</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Invite</x-import></div></div></div>
+
+<div class="sc"><div class="sct">23 · Role</div>
+<div class="phone" data-screen-label="23 Role"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Sales staff</div><span class="cap">4 people</span></div>
+<div class="scroll" style="gap:10px">
+<div class="eyebrow">Forms</div>
+<div class="fields">
+<div class="field" style="min-height:46px"><span class="l">Sale invoice</span><span class="v">Create</span></div>
+<div class="field" style="min-height:46px"><span class="l">Sales return</span><span class="v">Create</span></div>
+<div class="field" style="min-height:46px"><span class="l">Purchase, Production</span><span class="v" style="color:#6B6F84">No access</span></div>
+<div class="field" style="min-height:46px"><span class="l">Edit confirmed records</span><span class="v" style="color:#6B6F84">No</span></div>
+<div class="field" style="min-height:46px"><span class="l">Delete records</span><span class="v" style="color:#6B6F84">No</span></div></div>
+<div class="eyebrow">Information</div>
+<div class="fields">
+<div class="field" style="min-height:46px"><span class="l">Cost and margin</span><span class="v" style="color:#6B6F84">Hidden</span></div>
+<div class="field" style="min-height:46px"><span class="l">Intelligence</span><span class="v" style="color:#6B6F84">No access</span></div>
+<div class="field" style="min-height:46px"><span class="l">Edit masters</span><span class="v">Customers only</span></div>
+<div class="field" style="min-height:46px"><span class="l">Stock at other stores</span><span class="v">View</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Save role</x-import></div></div></div>
+
+<div class="sc"><div class="sct">24 · Invite</div>
+<div class="phone" data-screen-label="24 Invite"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Invite</div></div>
+<div class="scroll" style="gap:14px">
+<div class="fields"><div class="field"><span class="l">Phone</span><span class="v num">98xxx xxxxx</span></div><div class="field"><span class="l">Name</span><span class="v">Kavita</span></div></div>
+<div class="eyebrow">Role</div>
+<div class="chips wrap"><span class="chip on">Sales staff</span><span class="chip">Purchase staff</span><span class="chip">Production</span><span class="chip">Finance</span><span class="chip">Owner</span></div>
+<div class="eyebrow">Locations</div>
+<div class="chips wrap"><span class="chip on">Bandra store</span><span class="chip">Linking Rd</span><span class="chip">Main godown</span></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Send invite on WhatsApp</x-import></div></div>
+<div class="scn">Phone OTP login only.</div></div>
+</div></section>
+
+<section class="sec" data-screen-label="Records and sync">
+<div class="sech">Record actions, history and sync</div>
+<p class="secd">Editing, deleting and permission blocks on confirmed records. Also the change history, the offline queue, and the Tally connection.</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">25 · Edit mode</div>
+<div class="phone" data-screen-label="25 Edit mode"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="x"></i></span><div class="t">Editing PE-0918</div></div>
+<div class="scroll" style="gap:12px">
+<div class="alert a-w"><div class="s">Changes are logged. This is already in Tally, so you'll confirm the Tally update after saving.</div></div>
+<div class="fields">
+<div class="field"><span class="l">Supplier</span><span class="v">Kalamkari Textiles</span></div>
+<div class="field"><span class="l">Bill no.</span><span class="v">KT/24-25/0918</span></div>
+<div class="field" style="background:#E8ECF4;margin:0 -16px;padding:0 16px"><span class="l">Freight</span><span class="v num"><s style="color:#6B6F84;font-weight:500">₹1,200</s> ₹1,450</span></div>
+<div class="field"><span class="l">Items</span><span class="v">12 lines</span></div></div>
+<div class="eyebrow">Reason</div>
+<div class="chips wrap"><span class="chip on">Supplier revised bill</span><span class="chip">Entry mistake</span><span class="chip">Other</span></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Save 1 change</x-import></div></div></div>
+
+<div class="sc"><div class="sct">26 · Post-sync amendment</div>
+<div class="phone" data-screen-label="26 Amendment"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">PE-0918</div><span class="badge b-w"><i></i>Amended</span></div>
+<div class="scroll" style="gap:12px">
+<div class="alert a-w"><div class="t">Already in Tally</div><div class="s">Your edit won't be sent until you confirm.</div></div>
+<div class="fields">
+<div class="field"><span class="l">Freight</span><span class="v num"><s style="color:#6B6F84;font-weight:500">₹1,200</s> ₹1,450</span></div>
+<div class="field"><span class="l">Total</span><span class="v num"><s style="color:#6B6F84;font-weight:500">₹1,84,110</s> ₹1,84,360</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Update Tally</x-import><div class="lnk">Not yet</div></div></div></div>
+
+<div class="sc"><div class="sct">27 · Delete</div>
+<div class="phone" data-screen-label="27 Delete"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">PE-0918</div></div>
+<div class="scroll"></div>
+<div class="scrim"></div>
+<div class="sheet"><div class="grab"></div><div class="h2">Delete PE-0918?</div>
+<div class="sub">This will also:</div>
+<div class="list">
+<div class="row" style="min-height:44px;font-size:14px">Remove 84 pcs from Main godown stock</div>
+<div class="row" style="min-height:44px;font-size:14px">Unlink 3 new products (they stay in Masters)</div>
+<div class="row" style="min-height:44px;font-size:14px">Send a deletion to Tally for review</div></div>
+<div class="chips wrap"><span class="chip on">Duplicate entry</span><span class="chip">Wrong supplier</span><span class="chip">Other</span></div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="danger" size="lg" full-width="{{ true }}" hint-size="100%,44px">Delete purchase</x-import>
+<div class="cap" style="text-align:center">It stays in history, marked deleted.</div></div></div></div>
+
+<div class="sc"><div class="sct">28 · Blocked by role</div>
+<div class="phone" data-screen-label="28 Blocked"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">SI-2231</div><span class="badge b-h"><i></i>Confirmed</span></div>
+<div class="scroll"><div class="card"><div class="name">Meena Agarwal</div><div class="meta">3 items · ₹32,655</div></div></div>
+<div class="scrim"></div>
+<div class="sheet"><div class="grab"></div><div class="h2">You can't edit confirmed sales</div>
+<div class="sub">Your role (Sales staff) can create sales but not change them after confirming.</div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Ask Rahul on WhatsApp</x-import>
+<div class="lnk">Start a sales return instead</div></div></div></div>
+
+<div class="sc"><div class="sct">29 · Hidden fields</div>
+<div class="phone" data-screen-label="29 Hidden fields"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="photo" style="height:220px;border-radius:0;background:#E2E7EF url(assets/products/p2.jpg) center/cover"></div>
+<div class="scroll" style="padding-top:14px;gap:12px">
+<div class="h2">L-207 Lehenga set</div>
+<div class="fields">
+<div class="field"><span class="l">Price</span><span class="v num">₹18,500</span></div>
+<div class="field"><span class="l">Cost</span><span class="v" style="color:#6B6F84;font-weight:500;gap:6px"><i data-lucide="lock"></i>Hidden for your role</span></div>
+<div class="field"><span class="l">Margin</span><span class="v" style="color:#6B6F84;font-weight:500;gap:6px"><i data-lucide="lock"></i>Hidden for your role</span></div>
+<div class="field"><span class="l">Stock</span><span class="v num">7 here · 3 elsewhere</span></div></div></div></div>
+<div class="scn">Layout stays the same for every role.</div></div>
+
+<div class="sc"><div class="sct">30 · History</div>
+<div class="phone" data-screen-label="30 History"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">PE-0918 history</div></div>
+<div class="scroll">
+<div class="list">
+<div class="row"><div class="grow"><div class="name">Freight ₹1,200 → ₹1,450</div><div class="meta">Priya · 23 Sep, 11:02 · supplier revised bill</div></div></div>
+<div class="row"><div class="grow"><div class="name">Confirmed</div><div class="meta">Ravi · 12 Sep, 6:40 pm</div></div></div>
+<div class="row"><div class="grow"><div class="name">LR 88218 → 88213</div><div class="meta">Ravi · corrected our read (low confidence)</div></div></div>
+<div class="row"><div class="grow"><div class="name">Created from invoice photo</div><div class="meta">23 fields read · 2 pages</div></div><span class="lnk" style="font-size:13px">View</span></div></div></div></div>
+<div class="scn">Corrections also teach autofill for this business.</div></div>
+
+<div class="sc"><div class="sct">31 · Waiting to sync</div>
+<div class="phone" data-screen-label="31 Sync queue"><div class="status"><span>9:41</span><span><i data-lucide="signal-zero"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Waiting to sync</div></div>
+<div class="scroll">
+<div class="list">
+<div class="row"><span class="dot d-w"></span><div class="grow"><div class="name">SI-2231 Sale · Meena</div><div class="meta">Saved 4:12 pm</div></div></div>
+<div class="row"><span class="dot d-w"></span><div class="grow"><div class="name">Invoice photo · 2 pages</div><div class="meta">We'll read it when you're online</div></div></div>
+<div class="row"><span class="dot d-u"></span><div class="grow"><div class="name">JI-0462 Job issue</div><div class="meta">Zari stock changed on another phone</div></div><span class="btn2" style="height:36px">Fix</span></div></div></div></div></div>
+
+<div class="sc"><div class="sct">32 · Sync conflict</div>
+<div class="phone" data-screen-label="32 Sync conflict"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">JI-0462 couldn't sync</div></div>
+<div class="scroll" style="gap:10px">
+<div class="alert a-u"><div class="s">You issued 4 kg zari offline. Meanwhile Ravi issued 10 kg of the 12 kg.</div></div>
+<div class="fields"><div class="field"><span class="l">Available now</span><span class="v num">2 kg</span></div></div>
+<div class="opt on"><span class="rad"></span><div class="grow"><div class="name">Issue 2 kg now</div><div class="meta">Rest later</div></div></div>
+<div class="opt"><span class="rad"></span><div class="grow"><div class="name">Issue 4 kg anyway</div><div class="meta">The stock was physically there</div></div></div>
+<div class="opt"><span class="rad"></span><div class="grow"><div class="name">Take from another godown</div></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Sync</x-import></div></div></div>
+
+<div class="sc"><div class="sct">33 · Tally status</div>
+<div class="phone" data-screen-label="33 Tally status"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Tally</div><span class="badge b-h"><i></i>Connected</span></div>
+<div class="scroll" style="gap:12px">
+<div class="fields"><div class="field"><span class="l">Last sync</span><span class="v">4 min ago</span></div><div class="field"><span class="l">Sent today</span><span class="v num">46 vouchers</span></div></div>
+<div class="alert a-u"><div class="t">2 failed</div></div>
+<div class="list">
+<div class="row"><div class="grow"><div class="name">SI-2229</div><div class="meta">Ledger "Meena Textiles" missing in Tally</div></div><span class="btn2" style="height:36px">Fix</span></div>
+<div class="row"><div class="grow"><div class="name">PE-0916</div><div class="meta">HSN 5007 rate differs</div></div><span class="btn2" style="height:36px">Fix</span></div></div>
+<div class="alert a-w" style="flex-direction:row;justify-content:space-between;align-items:center"><span class="s"><b>1 amendment</b> to confirm</span><span class="s">PE-0918</span></div></div></div></div>
+</div></section>
+
+<section class="sec" data-screen-label="Admin">
+<div class="sech">Admin</div>
+<p class="secd">Admin screens under More.</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">34 · Integrations</div>
+<div class="phone" data-screen-label="34 Integrations"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Integrations</div></div>
+<div class="scroll">
+<div class="list">
+<div class="row"><div class="grow"><div class="name">Tally Prime</div><div class="meta">Accounting · connected</div></div><span class="badge b-h"><i></i>On</span></div>
+<div class="row"><div class="grow"><div class="name">WhatsApp Business</div><div class="meta">Sharing and OTP</div></div><span class="badge b-h"><i></i>On</span></div>
+<div class="row"><div class="grow"><div class="name">Label printer</div><div class="meta">TSC · Bandra counter</div></div><span class="badge b-h"><i></i>On</span></div>
+<div class="row"><div class="grow"><div class="name">UPI payment links</div><div class="meta">Collect balances</div></div><span class="btn2" style="height:36px">Set up</span></div>
+<div class="row"><div class="grow"><div class="name">Online store</div><div class="meta">Shopify, website</div></div><span class="btn2" style="height:36px">Set up</span></div></div></div></div></div>
+
+<div class="sc"><div class="sct">35 · Audit log</div>
+<div class="phone" data-screen-label="35 Audit log"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Audit log</div></div>
+<div class="scroll" style="gap:12px">
+<div class="chips"><span class="chip on">All people</span><span class="chip">Edits</span><span class="chip">Deletes</span><span class="chip">This week</span></div>
+<div class="list">
+<div class="row"><div class="grow"><div class="name">Priya edited PE-0918</div><div class="meta">Freight ₹1,200 → ₹1,450 · 11:02</div></div></div>
+<div class="row"><div class="grow"><div class="name">Anil confirmed SI-2231</div><div class="meta">₹32,655 · Meena Agarwal · 4:12 pm</div></div></div>
+<div class="row"><div class="grow"><div class="name">Rahul deleted PE-0911</div><div class="meta">Duplicate entry · yesterday</div></div></div>
+<div class="row"><div class="grow"><div class="name">Stock correction D-4521-MR</div><div class="meta">6 → 4 · Main godown · Ravi</div></div></div></div></div></div></div>
+
+<div class="sc"><div class="sct">36 · Import / export</div>
+<div class="phone" data-screen-label="36 Import export"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Import / export</div></div>
+<div class="scroll" style="gap:12px">
+<div class="alert a-w" style="flex-direction:row;justify-content:space-between;align-items:center"><span class="s"><b>Master review:</b> 680 left</span><span class="s" style="font-weight:600">Continue</span></div>
+<div class="eyebrow">Import</div>
+<div class="list"><div class="row" style="min-height:48px;font-size:14px">Products and stock · Excel</div><div class="row" style="min-height:48px;font-size:14px">Customers and suppliers · Excel</div><div class="row" style="min-height:48px;font-size:14px">Photos</div></div>
+<div class="eyebrow">Export</div>
+<div class="list"><div class="row" style="min-height:48px;font-size:14px">Any master to Excel</div><div class="row" style="min-height:48px;font-size:14px">Transactions by date range</div><div class="row" style="min-height:48px;font-size:14px">Full backup</div></div></div></div></div>
+
+<div class="sc"><div class="sct">37 · Printer setup</div>
+<div class="phone" data-screen-label="37 Printer"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Label printer</div></div>
+<div class="scroll" style="gap:12px">
+<div class="eyebrow">Found nearby</div>
+<div class="list">
+<div class="row" style="background:#F3F5FA"><div class="grow"><div class="name">TSC TE244</div><div class="meta">Bluetooth · Bandra counter</div></div><span class="badge b-h"><i></i>Connected</span></div>
+<div class="row"><div class="grow"><div class="name">Zebra ZD220</div><div class="meta">Wi-Fi · Main godown</div></div><span class="btn2" style="height:36px">Connect</span></div></div>
+<div class="fields"><div class="field"><span class="l">Label size</span><span class="v">38 × 25 mm</span></div><div class="field"><span class="l">Shows</span><span class="v">Code · price · design</span></div></div>
+<div class="card" style="display:flex;gap:12px;align-items:center"><div class="ph" style="width:90px;height:58px;border-radius:6px"><i data-lucide="barcode"></i></div><span class="sub">Preview</span></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Print test label</x-import></div></div></div>
+</div></section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() { this.icons(); this.t = setInterval(() => this.icons(), 800); setTimeout(() => clearInterval(this.t), 6000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  icons() { if (window.lucide && document.querySelector('i[data-lucide]')) window.lucide.createIcons({ attrs: { 'stroke-width': 1.5, width: 20, height: 20 } }); }
+  renderVals() { return { printIcon: null }; }
+}
+</script>
+</body>
+</html>

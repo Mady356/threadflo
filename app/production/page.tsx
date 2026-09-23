@@ -1,7 +1,2 @@
-"use client";
-
-import { ProductionWorkQueue } from "@/components/master/ProductionPassportWorkspace";
-
-export default function ProductionPage() {
-  return <ProductionWorkQueue />;
-}
+import { Welcome, Launcher } from "@/components/threadflo/Launchers";
+export default function Page() { return <Launcher section="production" />; }

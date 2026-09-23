@@ -154,7 +154,9 @@ type PurchaseEntryAttachmentInput = {
   purpose: T.MediaPurpose;
   file_name?: string | null;
 };
+type VoucherAdjustments = { charges: number; round: number; tcs: number; tds: number };
 type CreatePurchaseEntryInput = {
+  voucher_adjustments?: VoucherAdjustments;
   supplier_id: string;
   company_entity_id?: string;
   invoice_number?: string | null;
@@ -366,6 +368,7 @@ type SaleLineInput = {
   gst_rate?: number | null;
 };
 type CreateSaleEntryInput = {
+  voucher_adjustments?: VoucherAdjustments;
   customer_name: string;
   customer_phone: string;
   occasion?: string | null;
@@ -1839,7 +1842,7 @@ function useBuildStore() {
         (!!entryLine.internal_code && [product.id, product.barcode, product.palki_sku, product.business_product_code, product.barcode_value].includes(entryLine.internal_code)) ||
         (!!entryLine.supplier_item_code && product.supplier_id === input.supplier_id && product.supplier_item_code === entryLine.supplier_item_code)
       ));
-      if (!existingProduct && itemMaster && input.create_missing_passports && reviewedInvoice) {
+      if (!existingProduct && itemMaster && input.create_missing_passports) {
         const productId = id("prod");
         existingProduct = {
           id: productId, item_master_id: itemMaster.id, title: itemMaster.item_name,
@@ -1928,7 +1931,8 @@ function useBuildStore() {
     });
     const subtotal = reviewedInvoice ? Math.round(reviewedInvoice.items.reduce((sum, line) => sum + lineAmounts(line).taxable, 0) * 100) / 100 : Math.round(lines.reduce((sum, line) => sum + line.quantity * line.rate, 0) * 100) / 100;
     const tax_total = reviewedInvoice ? Math.round(reviewedInvoice.items.reduce((sum, line) => sum + lineAmounts(line).tax, 0) * 100) / 100 : Math.round(lines.reduce((sum, line) => sum + (line.quantity * line.rate * Number(line.gst_rate || 0) / 100), 0) * 100) / 100;
-    const total = Math.round((subtotal + tax_total + (reviewedInvoice?.totals.rounding ?? 0)) * 100) / 100;
+    const adjustment = input.voucher_adjustments;
+    const total = Math.round((subtotal + tax_total + (adjustment ? adjustment.charges + adjustment.round + adjustment.tcs - adjustment.tds : (reviewedInvoice?.totals.rounding ?? 0))) * 100) / 100;
     const hsn_summary = lines.reduce<Record<string, number>>((summary, line) => {
       const key = line.hsn_code || "needs_review";
       summary[key] = line.gst_rate || 0;
@@ -5174,13 +5178,15 @@ function useBuildStore() {
     const lineRows: T.SaleLineItem[] = input.lines.map((line) => {
       const product = products.find((item) => item.id === line.product_id);
       const taxable = Math.max(0, line.quantity * line.rate - line.discount);
-      const tax = Math.round(((taxable * Number(line.gst_rate || 5)) / 100) * 100) / 100;
+      const tax = Math.round(((taxable * Number(line.gst_rate ?? 5)) / 100) * 100) / 100;
       return { id: id("sl"), sale_entry_id: "pending", product_id: line.product_id, quantity: line.quantity, selling_price: line.rate, discount: line.discount, hsn_code: line.hsn_code || "6214", gst_rate: line.gst_rate ?? 5, line_total: Math.round((taxable + tax) * 100) / 100, item_code: product?.id || line.product_id, unit: "pcs" };
     });
     const subtotal = Math.round(lineRows.reduce((sum, line) => sum + line.quantity * line.selling_price, 0) * 100) / 100;
     const discountTotal = Math.round(lineRows.reduce((sum, line) => sum + line.discount, 0) * 100) / 100;
-    const total = Math.round(lineRows.reduce((sum, line) => sum + line.line_total, 0) * 100) / 100;
-    const taxTotal = Math.round((total - subtotal + discountTotal) * 100) / 100;
+    const lineTotal = Math.round(lineRows.reduce((sum, line) => sum + line.line_total, 0) * 100) / 100;
+    const adjustment = input.voucher_adjustments;
+    const total = Math.round((lineTotal + (adjustment ? adjustment.charges + adjustment.round + adjustment.tcs - adjustment.tds : 0)) * 100) / 100;
+    const taxTotal = Math.round((lineTotal - subtotal + discountTotal) * 100) / 100;
     // Reject sale lines that exceed available on-hand stock before mutating.
     for (const line of lineRows) {
       const available = inventoryUnits
@@ -5562,7 +5568,7 @@ function useBuildStore() {
       eventType: result.eventType,
       title: `${definition.label} submitted`,
       linkedRecords: { ...analytics.linkedRecords, linked_person_profile_id: analytics.linkedRecords.linked_person_profile_id || personIdForActor(activeUser.id) },
-      afterState: { form_key: formKey, primary_record: result.primaryRecord as unknown, analytics_targets: analytics.analyticsTargets },
+      afterState: { form_key: formKey, primary_record: result.primaryRecord as unknown, analytics_targets: analytics.analyticsTargets, ...(payload.voucher_document ? { voucher_document: payload.voucher_document } : {}) },
       metadata: analytics.eventMetadata,
       source: "operational_form_pipeline",
     });

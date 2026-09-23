@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/colors_and_type.css">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/styles.css">
+<script src="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/_ds_bundle.js"></script>
+<style>
+body{margin:0;background:#F0EFEA;font-family:var(--font-body);color:#1A1A2E}
+a{color:#5C6F95}a:hover{color:#1A1A2E}
+.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}
+.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1A1A2E;color:#fff;border-radius:4px;text-decoration:none}
+.dv-tname{font:600 13px/1.2 var(--font-body);color:#1A1A2E}
+.dv-opts{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1A1A2E;border-radius:5px;text-decoration:none}
+.dv-olabel{display:flex;align-items:baseline;gap:8px;font:500 12px/1.3 var(--font-body);color:#45495E}
+.dv-card{max-width:100%;background:#fff;border:1px solid #E6E5DF;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:20px}
+.dv-opt:target .dv-oid{background:#8B9EC4;color:#fff}
+.dv-next{margin:22px 0 0;font:12px/1.5 var(--font-body);color:#6B6F84}
+.grp{font:400 22px/1.2 var(--font-display);margin:36px 0 6px}
+.grpd{font:500 13px/1.5 var(--font-body);color:#45495E;margin:0 0 18px;max-width:720px}
+.flow{display:flex;align-items:flex-start;gap:10px}
+.st{display:flex;flex-direction:column;gap:8px;width:240px;flex:none}
+.stt{font:600 11px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:#6B6F84}
+.arr{flex:none;align-self:center;margin-top:-80px;font:500 20px var(--font-body);color:#8B9EC4}
+.note{font:500 11px/1.45 var(--font-body);color:#45495E;text-wrap:pretty}
+.note b{color:#1A1A2E;font-weight:600}
+.ph b{font-weight:600}
+.ph{font:500 11px/1.35 var(--font-body);width:240px;height:560px;border:2px solid #1A1A2E;border-radius:28px;background:#FAFAF8;overflow:hidden;display:flex;flex-direction:column;position:relative;box-sizing:border-box}
+.sb{height:22px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font:600 9px var(--font-body);color:#6B6F84}
+.hd{flex:none;padding:4px 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.h1{font:400 19px/1.15 var(--font-display)}
+.h2{font:400 15px/1.2 var(--font-display)}
+.bd{flex:1;padding:0 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0}
+.ft{flex:none;padding:10px 12px 14px;border-top:1px dashed #C7C2B2;display:flex;flex-direction:column;gap:6px;background:#FAFAF8}
+.tb{flex:none;height:46px;border-top:1.5px solid #1A1A2E;display:grid;grid-template-columns:repeat(5,1fr);font:600 8.5px var(--font-body);color:#6B6F84;background:#fff}
+.tb span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tb span:before{content:"";width:14px;height:14px;border:1.5px solid currentColor;border-radius:4px}
+.tb .on{color:#5C6F95}.tb .on:before{background:#8B9EC4;border-color:#8B9EC4}
+.bx{border:1.5px solid #1A1A2E;border-radius:10px;padding:8px 10px;background:#fff;font:500 11px/1.35 var(--font-body)}
+.bxs{border:1px solid #DDD9CC;border-radius:10px;padding:8px 10px;background:#fff;font:500 11px/1.35 var(--font-body)}
+.dsh{border:1.5px dashed #8B9EC4;border-radius:10px;padding:8px 10px;font:500 11px/1.35 var(--font-body);color:#5C6F95;text-align:center}
+.ln{height:6px;background:#E6E5DF;border-radius:3px}
+.img{background:repeating-linear-gradient(45deg,#E6E5DF 0 5px,#EFEEE9 5px 10px);border-radius:10px;flex:none}
+.ch{border:1.5px solid #1A1A2E;border-radius:999px;padding:3px 8px;font:600 9.5px/1.2 var(--font-body);white-space:nowrap}
+.cha{background:#8B9EC4;border-color:#8B9EC4;color:#fff}
+.row{display:flex;align-items:center;gap:8px}
+.sp{justify-content:space-between}
+.col{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.lbl{font:600 8.5px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:#6B6F84}
+.sm{font:500 10px/1.35 var(--font-body);color:#45495E}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
+.fld{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #E6E5DF;font:500 11px/1.3 var(--font-body)}
+.fld>span:first-child{color:#6B6F84}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
+.dh{background:#D2E2D8;border:1px solid #3D7A5A}
+.dw{background:#F4E6A8;border:1px solid #7A6418}
+.du{background:#E9C5C5;border:1px solid #A84444}
+.wt{background:#F4E6A8;border:1px solid #7A6418;color:#5C4A0F}
+.ug{background:#E9C5C5;border:1px solid #A84444;color:#7A2D2D}
+.ok{background:#D2E2D8;border:1px solid #3D7A5A;color:#28543C}
+.srch{border:1.5px solid #1A1A2E;border-radius:10px;height:32px;display:flex;align-items:center;padding:0 10px;font:500 11px var(--font-body);color:#6B6F84;background:#fff}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #1A1A2E;border-radius:18px 18px 0 0;padding:10px 12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 -8px 24px rgba(26,26,46,.12)}
+.grab{width:36px;height:4px;border-radius:2px;background:#C7C2B2;align-self:center}
+.scrim{position:absolute;inset:0;background:rgba(26,26,46,.28)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid #1A1A2E;border-radius:10px;overflow:hidden;font:600 9.5px var(--font-body);text-align:center}
+.seg span{padding:6px 2px;border-left:1px solid #1A1A2E}.seg span:first-child{border-left:0}.seg .on{background:#8B9EC4;color:#fff}
+.inv{font:500 11px var(--font-body);color:#6B6F84}
+</style>
+</helmet>
+
+<section class="dv-turn" id="t4">
+<div class="dv-thd"><a class="dv-tid" href="#t4">4</a><span class="dv-tname">Home / default landing screen</span></div>
+<p class="grpd">What opens when the app launches. The brief bans dashboards inside Purchase, Production and Sales, so none of these show KPIs. The home screen lists things to act on, not numbers to read.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="4d"><div class="dv-olabel"><a class="dv-oid" href="#4d">4d</a>Welcome screen, no tab selected <span class="ch ok">Chosen</span></div><div class="dv-card"><div class="flow">
+<div class="st"><div class="stt">On open</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">threadflo</span><span class="sm">Bandra store</span></div>
+<div class="bd"><div class="srch">Search design no., invoice, phone…</div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 6px">
+<div class="h1" style="font-size:24px">Good morning, Rahul</div>
+<div class="sm" style="font-size:12px">Wednesday, 23 September</div>
+<div class="sm" style="font-size:12px;margin-top:8px">Pick a section below to start.</div></div></div>
+<div class="tb"><span>Purchase</span><span>Production</span><span>Sales</span><span>Intel</span><span>More</span></div></div>
+<div class="note">Same 5 tabs, none highlighted. Only a greeting, the date, the store and search. No numbers, no lists.</div></div>
+<div class="arr">→</div>
+<div class="st"><div class="stt">Tap Purchase</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">Purchase</span></div>
+<div class="bd"><div class="srch">Search design no., invoice, phone…</div>
+<div class="lbl" style="margin-top:6px">New purchase entry</div>
+<div class="bx row" style="padding:12px 10px"><div class="img" style="width:34px;height:34px"></div><div class="col"><b>Photograph invoice</b><span class="sm">Paper bill from supplier</span></div></div>
+<div class="bx row" style="padding:12px 10px"><div class="img" style="width:34px;height:34px"></div><div class="col"><b>Upload PDF</b><span class="sm">From WhatsApp or email</span></div></div>
+<div class="bxs row" style="padding:12px 10px"><div class="col"><b>Enter manually</b><span class="sm">No invoice available</span></div></div>
+<div class="lbl" style="margin-top:6px">Other forms</div>
+<div class="bxs row" style="padding:12px 10px"><div class="col"><b>Purchase return</b><span class="sm">Against an earlier purchase</span></div></div></div>
+<div class="tb"><span class="on">Purchase</span><span>Production</span><span>Sales</span><span>Intel</span><span>More</span></div></div>
+<div class="note">Tapping a tab selects it and shows its forms (<a class="dv-oid" href="#1a">1a</a>). Tapping the wordmark returns to the welcome screen.</div></div>
+</div></div></div>
+
+<div class="dv-opt" id="4a"><div class="dv-olabel"><a class="dv-oid" href="#4a">4a</a>No home tab: open on your role's tab</div><div class="dv-card"><div class="st">
+<div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">Sales</span><span class="sm">Bandra store</span></div>
+<div class="bd"><div class="srch">Search design no., invoice, phone…</div>
+<div class="bx row" style="padding:14px 10px;border-color:#8B9EC4"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>New sale</b><span class="sm">Customer, then catalog</span></div></div>
+<div class="bxs row" style="padding:14px 10px"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>Sales return</b><span class="sm">Against an earlier sale</span></div></div>
+<div class="lbl" style="margin-top:6px">Continue</div>
+<div class="bxs row sp"><div class="col"><b>Blouse pickup · Meena</b><span class="sm">SI-2231 · ₹2,655 due · ready 2 Oct</span></div></div>
+<div class="bxs row sp"><div class="col"><b>Alteration ready · Rekha</b><span class="sm">SI-2219 · send WhatsApp</span></div></div></div>
+<div class="tb"><span>Purchase</span><span>Production</span><span class="on">Sales</span><span>Intel</span><span>More</span></div></div>
+<div class="note">Keeps the 5 tabs exactly as in the brief. Sales staff land on Sales, godown staff on Purchase, karigar managers on Production, owners on Intelligence. A short <b>Continue</b> list shows only this person's open items for this tab.</div></div></div></div>
+
+<div class="dv-opt" id="4b"><div class="dv-olabel"><a class="dv-oid" href="#4b">4b</a>Home tab: every form + what needs you</div><div class="dv-card"><div class="st">
+<div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">threadflo</span><span class="sm">Bandra store</span></div>
+<div class="bd"><div class="srch">Search design no., invoice, phone…</div>
+<div class="lbl" style="margin-top:4px">New</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+<div class="bx" style="text-align:center;padding:10px 2px;border-color:#8B9EC4">Sale</div><div class="bx" style="text-align:center;padding:10px 2px">Purchase</div><div class="bx" style="text-align:center;padding:10px 2px">Job issue</div>
+<div class="bxs" style="text-align:center;padding:10px 2px">Job receive</div><div class="bxs" style="text-align:center;padding:10px 2px">Transfer</div><div class="bxs" style="text-align:center;padding:10px 2px">Return</div></div>
+<div class="lbl" style="margin-top:6px">Needs you · 4</div>
+<div class="bxs row" style="gap:8px"><i class="dot dw"></i><div class="col"><b>3 items need setup</b><span class="sm">PE-0918 · Kalamkari</span></div></div>
+<div class="bxs row" style="gap:8px"><i class="dot du"></i><div class="col"><b>JI-0448 overdue</b><span class="sm">Salim · 40 of 100 open</span></div></div>
+<div class="bxs row" style="gap:8px"><i class="dot dw"></i><div class="col"><b>PR-0112 settlement pending</b><span class="sm">Kalamkari · ₹13,230</span></div></div>
+<div class="bxs row" style="gap:8px"><i class="dot du"></i><div class="col"><b>2 Tally sync failures</b><span class="sm">SI-2229, PE-0916</span></div></div></div>
+<div class="tb" style="grid-template-columns:repeat(6,1fr)"><span class="on">Home</span><span>Purch.</span><span>Prod.</span><span>Sales</span><span>Intel</span><span>More</span></div></div>
+<div class="note">One place to start any form, plus a to-do list of open work filtered by role. Adds a 6th tab, which makes the labels tight. The "Return" button asks purchase or sale.</div></div></div></div>
+
+<div class="dv-opt" id="4c"><div class="dv-olabel"><a class="dv-oid" href="#4c">4c</a>Home replaces the three workspace tabs</div><div class="dv-card"><div class="st">
+<div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">threadflo</span><span class="sm">Bandra store</span></div>
+<div class="bd"><div class="srch">Search design no., invoice, phone…</div>
+<div class="lbl" style="margin-top:4px">Purchase</div>
+<div class="row" style="gap:6px"><div class="bx" style="flex:1;padding:10px 6px">Purchase entry</div><div class="bxs" style="flex:1;padding:10px 6px">Purchase return</div></div>
+<div class="lbl">Production</div>
+<div class="row" style="gap:6px"><div class="bx" style="flex:1;padding:10px 6px">Job issue</div><div class="bx" style="flex:1;padding:10px 6px">Job receive</div></div>
+<div class="bxs" style="padding:10px 6px">Godown transfer</div>
+<div class="lbl">Sales</div>
+<div class="row" style="gap:6px"><div class="bx" style="flex:1;padding:10px 6px;border-color:#8B9EC4">Sale invoice</div><div class="bxs" style="flex:1;padding:10px 6px">Sales return</div></div>
+<div class="lbl" style="margin-top:4px">Needs you · 4</div>
+<div class="bxs row" style="gap:8px"><i class="dot dw"></i><div class="col"><b>3 items need setup</b><span class="sm">PE-0918</span></div></div>
+<div class="bxs row" style="gap:8px"><i class="dot du"></i><div class="col"><b>JI-0448 overdue</b><span class="sm">Salim · 40 open</span></div></div></div>
+<div class="tb" style="grid-template-columns:repeat(3,1fr)"><span class="on">Home</span><span>Intelligence</span><span>More</span></div></div>
+<div class="note">All 7 forms fit on one screen, so separate workspace tabs aren't needed. This is the simplest nav (3 tabs), but it changes the brief's top-level structure (§6). Forms the role can't use are hidden, so a sales staff home shows only Sales.</div></div></div></div>
+</div>
+<p class="dv-next">Try next: "start high-res" · "add a short tip line to <a class="dv-oid" href="#4d">4d</a>"</p>
+</section>
+
+<section class="dv-turn" id="t3">
+<div class="dv-thd"><a class="dv-tid" href="#t3">3</a><span class="dv-tname">Gaps from the screen inventory, using shell <a class="dv-oid" href="#1a">1a</a> and review <a class="dv-oid" href="#1g">1g</a></span></div>
+
+<div class="grp">3a · Access and sharing</div>
+<p class="grpd">Login, first run after an invite, and the one share sheet used by every record and report.</p>
+<div class="dv-opt" id="3a"><div class="dv-olabel"><a class="dv-oid" href="#3a">3a</a>Login · invite accepted · share sheet</div><div class="dv-card"><div class="flow" style="gap:24px">
+
+<div class="st"><div class="stt">N07 · Login</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="bd" style="justify-content:center;gap:12px"><div class="h1" style="text-align:center">threadflo</div>
+<div class="fld"><span>Phone</span><b>+91 98xxx xxxxx</b></div>
+<div class="lbl">OTP sent on WhatsApp</div>
+<div class="row" style="gap:6px;justify-content:center"><div class="bx num" style="width:28px;text-align:center">4</div><div class="bx num" style="width:28px;text-align:center">8</div><div class="bx num" style="width:28px;text-align:center">2</div><div class="bx" style="width:28px;border-color:#8B9EC4">&nbsp;</div><div class="bxs" style="width:28px">&nbsp;</div><div class="bxs" style="width:28px">&nbsp;</div></div>
+<div class="sm" style="text-align:center">Resend in 0:24 · Send by SMS</div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Log in</x-import></div></div>
+<div class="note">Phone and OTP only. The phone stays logged in, and an owner can sign it out remotely from Users.</div></div>
+
+<div class="st"><div class="stt">N08 · Invite accepted</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="bd" style="gap:10px;padding-top:30px"><div class="h1">Welcome, Kavita</div>
+<div class="sm">Rahul added you to <b>Agarwal Sarees</b>.</div>
+<div class="bxs"><div class="fld"><span>Role</span><b>Sales staff</b></div><div class="fld" style="border:0"><span>Store</span><b>Bandra store</b></div></div>
+<div class="lbl">You can</div>
+<div class="sm">Make sale invoices and sales returns · See stock at all stores · Add customer details</div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Start</x-import></div></div>
+<div class="note">Explains in plain words what this role can do. Opens on the tab they use most (Sales).</div></div>
+
+<div class="st"><div class="stt">N09 · Share sheet</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">SI-2231</span></div><div class="bd"><div class="img" style="height:140px"></div></div>
+<div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="h2">Share SI-2231</div>
+<div class="seg"><span class="on">Image card</span><span>PDF</span><span>Live link</span></div>
+<div class="bx row sp"><span><b>WhatsApp</b> · Meena Agarwal</span><span class="sm">98xxx</span></div>
+<div class="row" style="gap:6px"><div class="bxs" style="flex:1;text-align:center;padding:10px 0">Print</div><div class="bxs" style="flex:1;text-align:center;padding:10px 0">Download</div><div class="bxs" style="flex:1;text-align:center;padding:10px 0">Other app</div></div>
+<div class="sm">Live link opens in Threadflo, for your team only.</div></div></div>
+<div class="note">Choose a format, then where to send it. WhatsApp pre-fills the party on the record. The same sheet is used for records and reports.</div></div>
+</div></div></div>
+
+<div class="grp">3b · Production gaps</div>
+<p class="grpd">The missing steps of <a class="dv-oid" href="#1i">1i</a>: adding material, reviews, rate revision, paying the karigar, and the karigar page.</p>
+<div class="dv-opt" id="3b"><div class="dv-olabel"><a class="dv-oid" href="#3b">3b</a>Add material · issue review · receive review · rate revision · jobwork payment · karigar page</div><div class="dv-card"><div class="flow" style="gap:24px">
+
+<div class="st"><div class="stt">F15 · Add material</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Job issue · D-4530</span></div><div class="bd"><div class="ln" style="width:60%"></div><div class="ln"></div><div class="ln" style="width:80%"></div></div>
+<div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="h2">Add material</div>
+<div class="row" style="gap:6px"><div class="srch" style="flex:1">Zari</div><div class="bx" style="height:32px;box-sizing:border-box;display:flex;align-items:center;border-color:#8B9EC4;color:#5C6F95">Scan</div></div>
+<div class="row"><div class="img" style="width:34px;height:34px"></div><div class="col"><b>Zari thread, gold</b><span class="sm">Main 12 kg · Dyeing 0</span></div></div>
+<div class="row"><div class="img" style="width:34px;height:34px"></div><div class="col"><b>Zari thread, silver</b><span class="sm">Main 3 kg</span></div></div>
+<div class="fld"><span>From</span><b>Main godown</b></div>
+<div class="fld"><span>Qty</span><b class="num">4 kg</b></div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Add</x-import></div></div>
+<div class="note">Stock per godown is shown so the right source is picked. Scanning a roll or bag tag fills in item and godown.</div></div>
+
+<div class="st"><div class="stt">R03 · Job issue review</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Review issue</span></div>
+<div class="bd">
+<div class="bxs"><div class="row sp"><b>Embroidery · Salim Ansari</b><span class="sm">Edit</span></div><div class="sm">D-4530 Organza saree</div></div>
+<div class="bxs"><div class="row sp"><b>Issuing</b><span class="sm">Edit</span></div><div class="sm">100 m kora organza · Dyeing godown</div><div class="sm">4 kg zari gold · Main godown</div></div>
+<div class="bxs"><div class="row sp"><b>Expect back</b><span class="sm">Edit</span></div><div class="sm">20 sarees · due 5 Oct</div></div>
+<div class="bxs"><div class="row sp"><b>Instructions</b><span class="sm">Edit</span></div><div class="row" style="gap:4px;margin-top:4px"><div class="img" style="width:36px;height:36px"></div><span class="ch">Voice 0:32</span></div></div>
+<div class="fld"><span>Rate</span><span class="sm">Quoted at receive</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Issue job</x-import></div></div>
+<div class="note">Same collapsed-section review as R01. Issuing moves stock out of the godowns into "with karigar".</div></div>
+
+<div class="st"><div class="stt">R04 · Job receive review</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Review receipt</span></div>
+<div class="bd">
+<div class="bxs"><b>JI-0448 · Stitching · Salim</b><div class="sm">D-4507 Lehenga set</div></div>
+<div class="bxs"><div class="fld"><span>Issued</span><b class="num">100</b></div><div class="fld"><span>Earlier (12 Sep)</span><b class="num">60</b></div><div class="fld"><span>Now</span><b class="num">35</b></div><div class="fld"><span>Damaged / short</span><b class="num">5</b></div><div class="fld" style="border:0"><b>Still open</b><b class="num">0</b></div></div>
+<div class="fld"><span>Rate</span><b class="num">₹340 · Accepted</b></div>
+<div class="fld"><span>Amount due</span><b class="num">₹11,900</b></div>
+<div class="fld"><span>Receive into</span><b>Showroom godown</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Receive and close job</x-import></div></div>
+<div class="note">The button says whether the job closes or stays open. Damaged pieces are recorded against the karigar.</div></div>
+
+<div class="st"><div class="stt">F19 · Rate revision</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">JR-0203 rate</span><span class="ch wt">Needs revision</span></div>
+<div class="bd">
+<div class="fld"><span>Quoted by Salim</span><b class="num">₹380 / pc</b></div>
+<div class="fld"><span>Last 3 jobs, same work</span><span class="num sm">₹320 · ₹340 · ₹340</span></div>
+<div class="lbl" style="margin-top:4px">Agreed rate</div>
+<div class="bx num" style="font-size:16px;border-color:#8B9EC4">₹350</div>
+<div class="row" style="gap:4px"><span class="ch">+ Note</span><span class="ch">+ Voice</span></div>
+<div class="lbl" style="margin-top:4px">History</div>
+<div class="sm">23 Sep · Quoted ₹380 · Ravi</div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Accept at ₹350</x-import></div></div>
+<div class="note">Opened from the receipt record. Past rates for the same work are shown as context. The original quote and every change are kept (§25).</div></div>
+
+<div class="st"><div class="stt">F34 · Jobwork payment</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Pay Salim Ansari</span></div>
+<div class="bd">
+<div class="sm">Select receipts to pay for</div>
+<div class="bx row" style="border-color:#8B9EC4"><div class="col"><b>JR-0203 · D-4507 · 35 pcs</b><span class="sm">₹340 accepted</span></div><b class="num">₹11,900</b></div>
+<div class="bx row" style="border-color:#8B9EC4"><div class="col"><b>JR-0188 · D-4507 · 60 pcs</b><span class="sm">₹340 accepted</span></div><b class="num">₹20,400</b></div>
+<div class="bxs row" style="opacity:.55"><div class="col"><b>JR-0205 · D-4530</b><span class="sm">Rate needs revision</span></div><b class="num">—</b></div>
+<div class="fld"><span>Less damage (5 pcs)</span><b class="num">− ₹1,700</b></div>
+<div class="fld"><span>Pay by</span><b>UPI</b></div></div>
+<div class="ft"><div class="row sp"><span class="sm">Total</span><b class="num">₹30,600</b></div><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Record payment</x-import></div></div>
+<div class="note">Started from the karigar page or a receipt. Receipts without an agreed rate can't be paid yet. The damage deduction can be removed.</div></div>
+
+<div class="st"><div class="stt">M09 · Karigar page</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Salim Ansari</span><span class="sm">Edit</span></div>
+<div class="bd">
+<div class="sm">Embroidery, stitching · Dharavi · 98xxx</div>
+<div class="bxs row sp"><span>You owe</span><b class="num">₹30,600</b></div>
+<div class="lbl" style="margin-top:2px">Open jobs</div>
+<div class="bxs"><div class="row sp"><b>JI-0461 · D-4530</b><span class="sm num">0 / 20</span></div><div class="sm">Embroidery · due 5 Oct</div></div>
+<div class="lbl" style="margin-top:2px">Last 90 days</div>
+<div class="fld"><span>Pieces received</span><b class="num">412</b></div>
+<div class="fld"><span>Damaged</span><b class="num">4.1%</b></div>
+<div class="fld"><span>On time</span><b class="num">78%</b></div>
+<div class="fld"><span>Stitching rate</span><b class="num">₹320–350</b></div></div>
+<div class="ft"><div class="row"><div class="bxs" style="flex:1;text-align:center;padding:11px 0">Issue job</div><div class="bxs" style="flex:1;text-align:center;padding:11px 0">Pay</div></div></div></div>
+<div class="note">Same layout as the supplier page, with open jobs, damage and rates. The numbers here feed Intelligence insights like the one in <a class="dv-oid" href="#1k">1k</a>.</div></div>
+</div></div></div>
+
+<div class="grp">3c · Sale invoice gaps</div>
+<p class="grpd">The missing pieces of <a class="dv-oid" href="#1j">1j</a>: line-item details, custom order entry, the final review, and wholesale payment allocation.</p>
+<div class="dv-opt" id="3c"><div class="dv-olabel"><a class="dv-oid" href="#3c">3c</a>Line item detail · custom order · sale review · on-account allocation</div><div class="dv-card"><div class="flow" style="gap:24px">
+
+<div class="st"><div class="stt">F26 · Line item detail</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Sale invoice</span></div><div class="bd"><div class="ln"></div><div class="ln" style="width:70%"></div></div>
+<div class="scrim"></div><div class="sheet"><div class="grab"></div>
+<div class="row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4507 Lehenga set · M</b><span class="sm">₹18,500</span></div></div>
+<div class="fld"><span>Qty</span><b class="num">1</b></div><div class="fld"><span>Discount</span><b>5%</b></div>
+<div class="lbl">Alteration</div>
+<div class="row" style="gap:6px"><div class="bxs col" style="flex:1"><span class="sm">Waist</span><b class="num">28 in</b></div><div class="bxs col" style="flex:1"><span class="sm">Length</span><b class="num">41 in</b></div><div class="dsh" style="flex:1;padding:6px 2px">+</div></div>
+<div class="lbl">Attach</div>
+<div class="row" style="gap:4px"><span class="ch">Photo</span><span class="ch">Video</span><span class="ch cha">Voice 0:12</span><span class="ch">Note</span></div>
+<div class="fld"><span>Ready by</span><b>28 Sep</b></div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Done</x-import></div></div>
+<div class="note">Tapping a cart line opens this sheet, with no separate workflow (§32). Measurement fields use the category's template, and the last ones used for this customer are pre-filled.</div></div>
+
+<div class="st"><div class="stt">F27 · Custom order line</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Sale invoice</span></div><div class="bd"><div class="ln"></div><div class="ln" style="width:70%"></div></div>
+<div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="h2">Custom item</div>
+<div class="fld"><span>Item name</span><b>Custom blouse</b></div>
+<div class="fld"><span>Based on</span><b>D-4521 (optional)</b></div>
+<div class="row" style="gap:6px"><div class="img" style="width:56px;height:56px"></div><div class="dsh" style="width:56px;height:56px;box-sizing:border-box;display:flex;align-items:center;justify-content:center">+ Ref</div></div>
+<div class="fld"><span>Price</span><b class="num">₹2,400</b></div>
+<div class="fld"><span>Ready by</span><b>2 Oct</b></div>
+<div class="sm">Add measurements, voice notes and more after adding.</div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Add to invoice</x-import></div></div>
+<div class="note">Only the name is required (§33). Reference photos can be the customer's own. The line then works like any other (F26).</div></div>
+
+<div class="st"><div class="stt">R06 · Sale review</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Review sale</span></div>
+<div class="bd">
+<div class="bxs"><div class="row sp"><b>Meena Agarwal · Retail</b><span class="sm">Edit</span></div><div class="sm">Bandra store · Anil</div></div>
+<div class="bxs"><div class="row sp"><b>3 items</b><span class="sm">Edit</span></div><div class="row" style="gap:4px;margin-top:4px"><div class="img" style="width:32px;height:32px"></div><div class="img" style="width:32px;height:32px"></div><div class="dsh" style="width:32px;height:32px;box-sizing:border-box;padding:0"></div></div><div class="sm" style="margin-top:4px">1 alteration · 1 custom, due 2 Oct</div></div>
+<div class="bxs"><div class="fld"><span>Subtotal</span><span class="num">₹33,800</span></div><div class="fld"><span>Discount</span><span class="num">− ₹645</span></div><div class="fld"><span>GST</span><span class="num">incl.</span></div><div class="fld" style="border:0"><b>Total</b><b class="num">₹32,655</b></div></div>
+<div class="bxs"><div class="row sp"><b>Paid ₹30,000</b><span class="sm">Edit</span></div><div class="sm">Advance ₹5,000 · UPI ₹20,000 · Cash ₹5,000</div></div>
+<div class="bx wt row sp"><span>Balance due</span><b class="num">₹2,655</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Confirm sale</x-import></div></div>
+<div class="note">Sits between payment and done in <a class="dv-oid" href="#1j">1j</a>. The line photos make it easy to check the items with the customer.</div></div>
+
+<div class="st"><div class="stt">F32 · On-account receipt</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Receive from Meena Textiles</span></div>
+<div class="bd">
+<div class="fld"><span>Amount received</span><b class="num">₹30,000</b></div>
+<div class="fld"><span>Mode</span><b>NEFT · ref 88213</b></div>
+<div class="lbl" style="margin-top:4px">Allocate to invoices (oldest first)</div>
+<div class="bx row" style="border-color:#8B9EC4"><div class="col"><b>SI-2011 · 2 Aug</b><span class="sm">Due ₹18,000</span></div><b class="num">₹18,000</b></div>
+<div class="bx row" style="border-color:#8B9EC4"><div class="col"><b>SI-2098 · 21 Aug</b><span class="sm">Due ₹16,400</span></div><b class="num">₹12,000</b></div>
+<div class="bxs row"><div class="col"><b>SI-2160 · 9 Sep</b><span class="sm">Due ₹7,600</span></div><b class="num">₹0</b></div>
+<div class="bxs row sp"><span>Keep on account</span><b class="num">₹0</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Record receipt</x-import></div></div>
+<div class="note">From the customer page (<a class="dv-oid" href="#2f">2f</a>). Allocates oldest invoices first and every amount can be changed. Leftover money can stay on account and be allocated later (§35).</div></div>
+</div></div></div>
+
+<div class="grp">3d · Record actions</div>
+<p class="grpd">What can be done to a confirmed record: edit, delete, being blocked, and viewing the source evidence.</p>
+<div class="dv-opt" id="3d"><div class="dv-olabel"><a class="dv-oid" href="#3d">3d</a>Edit mode · delete · blocked · evidence viewer</div><div class="dv-card"><div class="flow" style="gap:24px">
+
+<div class="st"><div class="stt">R09 · Edit mode</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Editing PE-0918</span><span class="sm">Cancel</span></div>
+<div class="bd">
+<div class="bx wt">Changes will be logged. Already in Tally: you'll confirm the update after saving.</div>
+<div class="fld"><span>Supplier</span><b>Kalamkari Textiles</b></div>
+<div class="fld"><span>Bill no.</span><b>KT/24-25/0918</b></div>
+<div class="fld" style="background:#E2E7EF;margin:0 -6px;padding:6px;border-radius:6px"><span>Freight</span><span><s class="sm">₹1,200</s> <b class="num">₹1,450</b></span></div>
+<div class="fld"><span>Items</span><b>12 lines</b></div>
+<div class="lbl" style="margin-top:4px">Reason</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch cha">Supplier revised bill</span><span class="ch">Entry mistake</span><span class="ch">Other</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Save 1 change</x-import></div></div>
+<div class="note">Same form, now editable. Changed fields show the old value struck through. A reason is required. Saving leads to the amendment screen in <a class="dv-oid" href="#1l">1l</a>.</div></div>
+
+<div class="st"><div class="stt">R10 · Delete</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">PE-0918</span></div><div class="bd"><div class="ln"></div><div class="ln" style="width:70%"></div></div>
+<div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="h2">Delete PE-0918?</div>
+<div class="sm">This will also:</div>
+<div class="sm">· Remove 84 pcs from Main godown stock</div>
+<div class="sm">· Unlink 3 new products (they stay in Masters)</div>
+<div class="sm">· Send a deletion to Tally for review</div>
+<div class="lbl">Reason</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch cha">Duplicate entry</span><span class="ch">Wrong supplier</span><span class="ch">Other</span></div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="danger" size="lg" full-width="{{ true }}" hint-size="100%,44px">Delete purchase</x-import>
+<div class="sm" style="text-align:center">It stays in history, marked deleted.</div></div></div>
+<div class="note">Lists every knock-on effect before deleting. A record with linked returns or sales can't be deleted until those are handled.</div></div>
+
+<div class="st"><div class="stt">P03 · Action blocked</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">SI-2231</span><span class="ch ok">Confirmed</span></div>
+<div class="bd"><div class="bxs"><b>Meena Agarwal</b><div class="sm">3 items · ₹32,655</div></div><div class="ln"></div><div class="ln" style="width:70%"></div></div>
+<div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="h2">You can't edit confirmed sales</div>
+<div class="sm">Your role (Sales staff) can create sales but not change them after confirming.</div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Ask Rahul on WhatsApp</x-import>
+<div class="sm" style="text-align:center">Start a sales return instead</div></div></div>
+<div class="note">The Edit button stays visible and explains the block when tapped. It suggests who to ask and the action this role can take instead.</div></div>
+
+<div class="st"><div class="stt">V09 · Evidence viewer</div><div class="ph" style="background:#1A1A2E"><div class="sb" style="color:#C7D0E0"><span>9:41</span><span>4G</span></div>
+<div class="hd" style="color:#fff"><span class="h2">Invoice · page 1 of 2</span><span class="sm" style="color:#C7D0E0">Close</span></div>
+<div class="img" style="flex:1;margin:0 8px;position:relative"><div style="position:absolute;left:14px;top:30px;width:110px;height:14px;border:2px solid #3D7A5A;border-radius:3px"></div><div style="position:absolute;left:14px;top:120px;width:190px;height:120px;border:2px solid #3D7A5A;border-radius:3px"></div><div style="position:absolute;left:120px;top:260px;width:80px;height:16px;border:2.5px solid #7A6418;border-radius:3px"></div></div>
+<div class="ft" style="background:#1A1A2E;border-color:#45495E"><div class="row" style="gap:4px"><span class="ch cha">Show read fields</span><span class="ch" style="color:#fff;border-color:#C7D0E0">Page 2</span><span class="ch" style="color:#fff;border-color:#C7D0E0">Share</span></div><div class="sm" style="color:#C7D0E0">Tap a box to see the value, confidence and any correction.</div></div></div>
+<div class="note">Full-screen with pinch-zoom. The read-fields overlay shows how the record was built (§5). Also used for job slips and label photos.</div></div>
+</div></div></div>
+
+<div class="grp">3e · Error and uncertain states</div>
+<p class="grpd">Each shows up where the problem happens and offers one clear way forward.</p>
+<div class="dv-opt" id="3e"><div class="dv-olabel"><a class="dv-oid" href="#3e">3e</a>Unreadable photo · duplicate bill · over quantity · code off-rule · total mismatch</div><div class="dv-card"><div class="flow" style="gap:24px">
+
+<div class="st"><div class="stt">E05 · Unreadable photo</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Purchase entry</span></div>
+<div class="bd"><div class="img" style="height:170px;opacity:.6"></div>
+<div class="bx ug"><b>We couldn't read this invoice.</b> The photo is blurred on the item lines.</div>
+<div class="sm">We did read: Kalamkari Textiles · KT/24-25/0918</div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Retake photo</x-import><div class="sm" style="text-align:center">Enter items manually</div></div></div>
+<div class="note">Anything we did read is kept either way. Blur is also checked on the camera screen before capture.</div></div>
+
+<div class="st"><div class="stt">E06 · Duplicate bill</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Purchase entry</span></div>
+<div class="bd">
+<div class="bx wt"><b>This bill may already be entered.</b></div>
+<div class="bxs"><div class="lbl">Existing</div><b>PE-0918 · KT/24-25/0918</b><div class="sm">Kalamkari · 12 Sep · ₹1,84,110 · by Ravi</div></div>
+<div class="bxs"><div class="lbl">This invoice</div><b>KT/24-25/0918</b><div class="sm">Kalamkari · 12 Sep · ₹1,84,110</div></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Open PE-0918</x-import><div class="sm" style="text-align:center">It's a different bill, continue</div></div></div>
+<div class="note">Checked right after the header is read, before any item work, using supplier + bill no. + amount.</div></div>
+
+<div class="st"><div class="stt">E07 · Over quantity</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Main → Bandra</span></div>
+<div class="bd">
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>D-4521-MR</b><span class="sm">Available 4 at Main godown</span></div><b class="num" style="color:#7A2D2D">6</b></div>
+<div class="bx ug">Only 4 at Main godown. 2 more at Linking Rd store.</div>
+<div class="row" style="gap:6px"><div class="bxs" style="flex:1;text-align:center;padding:10px 2px">Send 4</div><div class="bxs" style="flex:1;text-align:center;padding:10px 2px">Stock is wrong</div></div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>D-4522-TL</b><span class="sm">Available 5</span></div><b class="num">4</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" disabled="{{ true }}" hint-size="100%,44px">Review transfer</x-import></div></div>
+<div class="note">Shown on the line itself. <b>Stock is wrong</b> records a stock correction with a reason, since the physical count wins. Same pattern for returns and job issue.</div></div>
+
+<div class="st"><div class="stt">E08 · Code off-rule</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">New item 2 of 3</span></div>
+<div class="bd">
+<div class="fld"><span>Code</span><b class="num">KT-0918-3</b></div>
+<div class="bx wt">This doesn't follow your rule (design no. + colour).</div>
+<div class="bx row" style="border-color:#8B9EC4"><div class="col"><b class="num">D-4531-IV</b><span class="sm">Follows your rule</span></div></div>
+<div class="sm">KT-0918-3 was the supplier's code. We'll keep it as the supplier reference.</div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Use D-4531-IV</x-import><div class="sm" style="text-align:center">Keep KT-0918-3 anyway</div></div></div>
+<div class="note">Happens when a code is typed or copied from the invoice. The supplier's code is saved for future matching (§13).</div></div>
+
+<div class="st"><div class="stt">E09 · Total mismatch</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Review purchase</span></div>
+<div class="bd">
+<div class="bx ug"><b>Totals don't match by ₹1,200.</b></div>
+<div class="fld"><span>Invoice total (read)</span><b class="num">₹1,85,310</b></div>
+<div class="fld"><span>Items + tax + freight</span><b class="num">₹1,84,110</b></div>
+<div class="lbl" style="margin-top:4px">Likely cause</div>
+<div class="bx row" style="border-color:#8B9EC4"><div class="col"><b>Packing ₹1,200 not captured</b><span class="sm">Found on page 2</span></div><span class="ch">Add</span></div>
+<div class="bxs">Check each line</div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" disabled="{{ true }}" hint-size="100%,44px">Confirm purchase</x-import></div></div>
+<div class="note">Confirm is blocked until the totals match. We suggest the most likely cause, found on the evidence.</div></div>
+</div></div></div>
+
+<div class="grp">3f · Onboarding imports and sets</div>
+<p class="grpd">Detail behind <a class="dv-oid" href="#2e">2e</a> step 1, the photo queue from step 8, and linking a set's components.</p>
+<div class="dv-opt" id="3f"><div class="dv-olabel"><a class="dv-oid" href="#3f">3f</a>Tally connect · Excel mapping · bulk photos · photo queue · set linking</div><div class="dv-card"><div class="flow" style="gap:24px">
+
+<div class="st"><div class="stt">B02 · Tally connect</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Connect Tally</span></div>
+<div class="bd">
+<div class="sm">Tally runs on your office computer. Install the Threadflo connector there.</div>
+<div class="bxs row" style="gap:10px"><b class="num">1</b><span>Open <b>threadflo.in/tally</b> on that computer</span></div>
+<div class="bxs row" style="gap:10px"><b class="num">2</b><span>Enter this code</span></div>
+<div class="bx num" style="font-size:22px;text-align:center;letter-spacing:.2em">482 913</div>
+<div class="bxs row" style="gap:10px"><i class="dot dw"></i><span class="sm">Waiting for connector…</span></div>
+<div class="sm" style="text-align:center">Send these steps to my accountant</div></div></div>
+<div class="note">Tally is desktop-only, so setup is phone-guided. The steps can be shared with whoever sits at the Tally computer.</div></div>
+
+<div class="st"><div class="stt">B03 · Excel mapping</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">stock_list.xlsx</span></div>
+<div class="bd">
+<div class="sm">We matched your columns. Fix any that are wrong.</div>
+<div class="fld"><span>"Item Code"</span><b>Design no. <i class="dot dh"></i></b></div>
+<div class="fld"><span>"Colour"</span><b>Colour <i class="dot dh"></i></b></div>
+<div class="fld"><span>"Qty"</span><b>Stock <i class="dot dh"></i></b></div>
+<div class="fld"><span>"MRP"</span><b>Selling price <i class="dot dh"></i></b></div>
+<div class="fld" style="background:#F4E6A8;margin:0 -6px;padding:6px"><span>"Rate"</span><b>Cost? <i class="dot dw"></i></b></div>
+<div class="fld"><span>"Loc"</span><b>Location <i class="dot dh"></i></b></div>
+<div class="fld"><span>"Remarks"</span><span class="sm">Don't import</span></div>
+<div class="lbl" style="margin-top:4px">Row 1 preview</div>
+<div class="sm">D-4521 · MR · 6 · ₹12,900 · ₹4,200 · Bandra</div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Import 1,240 rows</x-import></div></div>
+<div class="note">Column names vary between shops. We map them and flag the ones we aren't sure about, with a real row as a preview.</div></div>
+
+<div class="st"><div class="stt">B04 · Bulk photo import</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Old product photos</span></div>
+<div class="bd">
+<div class="bxs row sp"><span>From phone gallery / Drive</span><b class="num">1,460</b></div>
+<div class="fld"><span>Matched by filename</span><b class="num">540 <i class="dot dh"></i></b></div>
+<div class="fld"><span>Matched by look</span><b class="num">72 <i class="dot dw"></i></b></div>
+<div class="fld"><span>Not matched</span><b class="num">848</b></div>
+<div class="lbl" style="margin-top:4px">Check look matches</div>
+<div class="row" style="gap:6px"><div class="img" style="width:60px;height:60px"></div><div class="col"><span class="sm">Looks like</span><b>D-4410 Chanderi</b><div class="row" style="gap:4px"><span class="ch">No</span><span class="ch cha">Yes</span></div></div></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Check 72 matches</x-import></div></div>
+<div class="note">Unmatched photos are kept so they can be attached later from the product page.</div></div>
+
+<div class="st"><div class="stt">B13 · Photo queue</div><div class="ph" style="background:#1A1A2E"><div class="sb" style="color:#C7D0E0"><span>9:41</span><span>4G</span></div>
+<div class="hd" style="color:#fff"><span class="h2">12 of 628 without photo</span></div>
+<div class="bd"><div class="bxs row" style="background:#fff"><div class="col"><b>D-3110 Chanderi · Rose</b><span class="sm">Bandra store · 3 in stock</span></div></div>
+<div style="flex:1;border:2px dashed #C7D0E0;border-radius:10px"></div>
+<div class="row sp" style="color:#C7D0E0;font-size:10px;padding:10px 6px"><span>Skip</span><span style="width:52px;height:52px;border-radius:50%;border:3px solid #fff"></span><span>Scan tag</span></div></div></div>
+<div class="note">Walk the store: scan a tag or follow the list, then shoot. It moves to the next item automatically and is filtered by the store you're in.</div></div>
+
+<div class="st"><div class="stt">M04 · Set components</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">L-207 Lehenga set</span></div>
+<div class="bd">
+<div class="img" style="height:100px"></div>
+<div class="lbl">Parts</div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>L-207-LH Lehenga</b><span class="sm">Stock 4 · sold alone: yes</span></div></div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>L-207-BL Blouse</b><span class="sm">Stock 5 · sold alone: yes</span></div></div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>L-207-DP Dupatta</b><span class="sm">Stock 7 · sold alone: yes</span></div></div>
+<div class="dsh">+ Part</div>
+<div class="fld"><span>Full sets available</span><b class="num">4</b></div></div></div>
+<div class="note">Each part has its own code and stock (§17). Full sets available is the lowest part count. Opened from the product page.</div></div>
+</div></div></div>
+
+<div class="grp">3g · Intelligence gaps</div>
+<p class="grpd">Drill-downs and report controls behind <a class="dv-oid" href="#1k">1k</a>.</p>
+<div class="dv-opt" id="3g"><div class="dv-olabel"><a class="dv-oid" href="#3g">3g</a>Insight detail · Ask records · filter sheet · chart view · saved reports</div><div class="dv-card"><div class="flow" style="gap:24px">
+
+<div class="st"><div class="stt">I02 · Insight detail</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Blue sarees in Delhi</span></div>
+<div class="bd">
+<div class="sm">Days to sell, last 60 days, Delhi store</div>
+<div class="bxs"><div class="row" style="align-items:flex-end;gap:6px;height:80px"><div style="flex:1;height:40%;background:#8B9EC4;border-radius:3px 3px 0 0"></div><div style="flex:1;height:65%;background:#8B9EC4;border-radius:3px 3px 0 0"></div><div style="flex:1;height:70%;background:#8B9EC4;border-radius:3px 3px 0 0"></div><div style="flex:1;height:90%;background:#8B9EC4;border-radius:3px 3px 0 0"></div></div><div class="row sp sm" style="margin-top:4px"><span>Blue</span><span>Maroon</span><span>Ivory</span><span>Green</span></div></div>
+<div class="fld"><span>Blue</span><b class="num">11 days · 36 sold</b></div>
+<div class="fld"><span>All other</span><b class="num">18 days · 88 sold</b></div>
+<div class="lbl" style="margin-top:4px">Blue sarees sold</div>
+<div class="row" style="gap:4px"><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div></div></div>
+<div class="ft"><div class="row"><div class="bxs" style="flex:1;text-align:center;padding:11px 0">Open as report</div><div class="bxs" style="flex:1;text-align:center;padding:11px 0">Share</div></div></div></div>
+<div class="note">Shows the numbers behind the sentence and the products. Descriptive only, with no "buy more" advice. <b>Open as report</b> hands off to the builder.</div></div>
+
+<div class="st"><div class="stt">I04 · Ask: records</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">38 sale invoices</span></div>
+<div class="bd">
+<div class="sm">Kalamkari Textiles sarees · 20 Oct–10 Nov</div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>SI-2410 · Meena Agarwal</b><span class="sm">D-4521 · 1 · ₹12,900</span></div></div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>SI-2412 · Walk-in</b><span class="sm">D-4522 · 2 · ₹25,800</span></div></div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>SI-2419 · Rekha Shah</b><span class="sm">D-4530 · 1 · ₹9,400</span></div></div>
+<div class="sm" style="text-align:center">+ 35 more</div>
+<div class="bxs sm">How we counted: sale lines where product supplier = Kalamkari Textiles, category = saree, date in Diwali window you set.</div></div></div>
+<div class="note">Every Ask answer opens its real records (§39). The logic is spelled out in plain words so it can be checked.</div></div>
+
+<div class="st"><div class="stt">I06 · Group / filter sheet</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Sarees · Delhi · 90d</span></div><div class="bd"><div class="ln"></div></div>
+<div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="h2">Group by</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch cha">Colour</span><span class="ch">Fabric</span><span class="ch">Supplier</span><span class="ch">Karigar</span><span class="ch">Price band</span><span class="ch">Store</span><span class="ch">Channel</span><span class="ch">Customer type</span><span class="ch">Month</span></div>
+<div class="lbl">Measure</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch cha">Revenue</span><span class="ch">Pieces</span><span class="ch">Margin</span><span class="ch">Sell-through</span><span class="ch">Days to sell</span></div>
+<div class="lbl">Sort</div>
+<div class="seg"><span class="on">High to low</span><span>Low to high</span></div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Show</x-import></div></div>
+<div class="note">Tapping any chip in the query row opens its sheet. Options are limited to data that actually exists, so there are no empty results. Margin is hidden without cost permission.</div></div>
+
+<div class="st"><div class="stt">I07 · Chart view</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Sarees · Delhi · 90d</span></div>
+<div class="bd">
+<div class="seg"><span>Grid</span><span class="on">Chart</span><span>List</span></div>
+<div class="bxs" style="display:flex;flex-direction:column;gap:6px">
+<div class="row" style="gap:6px"><span class="sm" style="width:44px">Blue</span><div style="height:12px;width:100%;background:#8B9EC4;border-radius:3px"></div></div>
+<div class="row" style="gap:6px"><span class="sm" style="width:44px">Maroon</span><div style="height:12px;width:65%;background:#8B9EC4;border-radius:3px"></div></div>
+<div class="row" style="gap:6px"><span class="sm" style="width:44px">Ivory</span><div style="height:12px;width:40%;background:#8B9EC4;border-radius:3px"></div></div>
+<div class="row" style="gap:6px"><span class="sm" style="width:44px">Green</span><div style="height:12px;width:22%;background:#8B9EC4;border-radius:3px"></div></div></div>
+<div class="sm">Tap a bar to see its products.</div>
+<div class="row sp"><b>Blue</b><span class="num sm">₹4.8L · 36 pcs</span></div>
+<div class="row" style="gap:4px"><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div></div></div></div>
+<div class="note">One measure, one colour (DS rule). Tapping a bar shows its products underneath, so the photos are never far away.</div></div>
+
+<div class="st"><div class="stt">I08 · Saved reports</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">Intelligence</span></div>
+<div class="bd"><div class="srch">Search design no., invoice, phone…</div>
+<div class="seg"><span>For you</span><span>Ask</span><span class="on">Reports</span></div>
+<div class="dsh">+ New report</div>
+<div class="bxs"><b>Sarees · Delhi · by colour</b><div class="sm">Saved by you · shared with Priya</div></div>
+<div class="bxs"><b>Karigar damage, monthly</b><div class="sm">From Ask · 12 Sep</div></div>
+<div class="bxs"><b>Dead stock 90+ days</b><div class="sm">Every Monday on WhatsApp</div></div>
+<div class="bxs"><b>Supplier sell-through, Diwali</b><div class="sm">Saved by Rahul</div></div></div>
+<div class="tb"><span>Purchase</span><span>Production</span><span>Sales</span><span class="on">Intel</span><span>More</span></div></div>
+<div class="note">Reports are saved, reused, shared or sent on a schedule (§40). Dates update when a report is opened.</div></div>
+</div></div></div>
+
+<div class="grp">3h · Global search states</div>
+<p class="grpd">Supporting states for <a class="dv-oid" href="#1d">1d</a>.</p>
+<div class="dv-opt" id="3h"><div class="dv-olabel"><a class="dv-oid" href="#3h">3h</a>Empty · no results · scan to search</div><div class="dv-card"><div class="flow" style="gap:24px">
+
+<div class="st"><div class="stt">Q02 · Empty</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd" style="padding-top:8px"><div class="srch" style="flex:1;border-color:#8B9EC4">Search</div><span class="ch">Scan</span></div>
+<div class="bd">
+<div class="lbl">Recent searches</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch">4521</span><span class="ch">Salim</span><span class="ch">KT/24-25</span></div>
+<div class="lbl" style="margin-top:4px">Recently opened</div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>D-4507 Lehenga set</b><span class="sm">Product</span></div></div>
+<div class="row"><div class="col"><b>SI-2231 · Meena Agarwal</b><span class="sm">Sale invoice · 23 Sep</span></div></div>
+<div class="row"><div class="col"><b>JI-0448 · Salim Ansari</b><span class="sm">Job issue · open</span></div></div>
+<div class="lbl" style="margin-top:4px">Try</div>
+<div class="sm">Design no., phone, bill no., karigar, godown</div></div></div>
+<div class="note">Recent records come first, because most searches are for something you just touched.</div></div>
+
+<div class="st"><div class="stt">Q03 · No results</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd" style="padding-top:8px"><div class="srch" style="flex:1;color:#1A1A2E">D-4852</div><span class="sm">Cancel</span></div>
+<div class="bd">
+<div class="h2" style="margin-top:10px">Nothing for "D-4852"</div>
+<div class="lbl">Did you mean</div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>D-4582 Kanjivaram</b><span class="sm">Product</span></div></div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>D-4852-B (deleted)</b><span class="sm">Removed 2 Aug by Rahul</span></div></div>
+<div class="sm" style="margin-top:6px">Your role can't see purchases, so some results may be hidden.</div></div></div>
+<div class="note">Suggests close codes (swapped digits) and deleted records. Says when permissions might be hiding results.</div></div>
+
+<div class="st"><div class="stt">Q04 · Scan to search</div><div class="ph" style="background:#1A1A2E"><div class="sb" style="color:#C7D0E0"><span>9:41</span><span>4G</span></div>
+<div class="bd" style="padding:12px"><div style="height:200px;border:2px dashed #C7D0E0;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#C7D0E0;font-size:11px">Point at a tag or bill barcode</div></div>
+<div class="sheet"><div class="grab"></div><div class="row"><div class="img" style="width:44px;height:44px"></div><div class="col"><b>D-4521-MR Banarasi</b><span class="sm">Bandra 4 · Main 2 · ₹12,900</span></div></div><div class="sm">Came in on PE-0918 · Kalamkari</div><div class="row" style="gap:6px"><div class="bxs" style="flex:1;text-align:center;padding:10px 0">Open</div><div class="bxs" style="flex:1;text-align:center;padding:10px 0">Scan next</div></div></div></div>
+<div class="note">A piece tag opens the product. A bill barcode opens the invoice. A preview appears first so you can keep scanning.</div></div>
+</div></div></div>
+
+<div class="grp">3i · Sync and admin</div>
+<p class="grpd">Resolving conflicts, the Tally connection, and the admin screens under More.</p>
+<div class="dv-opt" id="3i"><div class="dv-olabel"><a class="dv-oid" href="#3i">3i</a>Sync conflict · Tally status · integrations · audit log · import/export · printer</div><div class="dv-card"><div class="flow" style="gap:24px">
+
+<div class="st"><div class="stt">O04 · Sync conflict</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">JI-0462 couldn't sync</span></div>
+<div class="bd">
+<div class="bx ug">Zari gold: you issued 4 kg offline. Ravi issued 10 kg of the 12 kg in the meantime.</div>
+<div class="fld"><span>Available now</span><b class="num">2 kg</b></div>
+<div class="bx row" style="border-color:#8B9EC4;gap:10px"><i class="dot" style="background:#8B9EC4;width:12px;height:12px"></i><div class="col"><b>Issue 2 kg now</b><span class="sm">Rest later</span></div></div>
+<div class="bxs row" style="gap:10px"><i class="dot" style="border:1.5px solid #1A1A2E;width:10px;height:10px"></i><div class="col"><b>Issue 4 kg anyway</b><span class="sm">Physical stock was there</span></div></div>
+<div class="bxs row" style="gap:10px"><i class="dot" style="border:1.5px solid #1A1A2E;width:10px;height:10px"></i><div class="col"><b>Take from another godown</b></div></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Sync</x-import></div></div>
+<div class="note">Opened from the queue in <a class="dv-oid" href="#1l">1l</a>. It explains what happened and who else was involved. Nothing is dropped without asking.</div></div>
+
+<div class="st"><div class="stt">O06 · Tally status</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Tally</span><span class="ch ok">Connected</span></div>
+<div class="bd">
+<div class="fld"><span>Last sync</span><b>4 min ago</b></div>
+<div class="fld"><span>Sent today</span><b class="num">46 vouchers</b></div>
+<div class="bx ug row sp"><span><b>2 failed</b></span><span class="ch" style="border-color:#A84444">Fix</span></div>
+<div class="bxs"><b>SI-2229</b><div class="sm">Ledger "Meena Textiles" missing in Tally</div></div>
+<div class="bxs"><b>PE-0916</b><div class="sm">HSN 5007 rate differs</div></div>
+<div class="bx wt row sp"><span>1 amendment to confirm</span><span class="sm">PE-0918</span></div></div></div>
+<div class="note">Each failure is explained in plain words and linked to its record. Amendments (<a class="dv-oid" href="#1l">1l</a>) wait here as well.</div></div>
+
+<div class="st"><div class="stt">A01 · Integrations</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Integrations</span></div>
+<div class="bd">
+<div class="bxs row sp"><div class="col"><b>Tally Prime</b><span class="sm">Accounting · connected</span></div><span class="ch ok">On</span></div>
+<div class="bxs row sp"><div class="col"><b>WhatsApp Business</b><span class="sm">Sharing and OTP</span></div><span class="ch ok">On</span></div>
+<div class="bxs row sp"><div class="col"><b>Label printer</b><span class="sm">TSC · Bandra counter</span></div><span class="ch ok">On</span></div>
+<div class="bxs row sp"><div class="col"><b>Payment gateway / UPI</b><span class="sm">Payment links</span></div><span class="ch">Set up</span></div>
+<div class="bxs row sp"><div class="col"><b>Online store</b><span class="sm">Shopify, website</span></div><span class="ch">Set up</span></div></div></div>
+<div class="note">A short list of what is connected. Each row opens its status page (like O06).</div></div>
+
+<div class="st"><div class="stt">A02 · Audit log</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Audit log</span></div>
+<div class="bd">
+<div class="row" style="gap:4px"><span class="ch cha">All people</span><span class="ch">Edits</span><span class="ch">Deletes</span><span class="ch">This week</span></div>
+<div class="col" style="padding:4px 0"><b>Priya edited PE-0918</b><span class="sm">Freight ₹1,200 → ₹1,450 · 11:02</span></div>
+<div class="col" style="padding:4px 0"><b>Anil confirmed SI-2231</b><span class="sm">₹32,655 · Meena Agarwal · 4:12 pm</span></div>
+<div class="col" style="padding:4px 0"><b>Rahul deleted PE-0911</b><span class="sm">Reason: duplicate entry · yesterday</span></div>
+<div class="col" style="padding:4px 0"><b>Ravi changed role of Kavita</b><span class="sm">Sales staff → Store manager</span></div>
+<div class="col" style="padding:4px 0"><b>Stock correction D-4521-MR</b><span class="sm">6 → 4 Main godown · Ravi</span></div></div></div>
+<div class="note">Every change across the business in one place (§10). Each row opens the record's own history (<a class="dv-oid" href="#1l">1l</a>).</div></div>
+
+<div class="st"><div class="stt">A03 · Import / export</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Import / export</span></div>
+<div class="bd">
+<div class="bx wt row sp"><span>Master review: 680 left</span><span class="sm">Continue</span></div>
+<div class="lbl">Import</div>
+<div class="bxs">Products, stock (Excel)</div><div class="bxs">Customers, suppliers (Excel)</div><div class="bxs">Photos</div>
+<div class="lbl" style="margin-top:4px">Export</div>
+<div class="bxs">Any master to Excel</div><div class="bxs">Transactions by date range</div><div class="bxs">Full backup</div></div></div>
+<div class="note">The unfinished master review from <a class="dv-oid" href="#2e">2e</a> step 7 stays pinned here. Exports respect permissions.</div></div>
+
+<div class="st"><div class="stt">A05 · Printer setup</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Label printer</span></div>
+<div class="bd">
+<div class="lbl">Found nearby</div>
+<div class="bx row sp" style="border-color:#8B9EC4"><div class="col"><b>TSC TE244</b><span class="sm">Bluetooth · Bandra counter</span></div><span class="ch ok">Connected</span></div>
+<div class="bxs row sp"><div class="col"><b>Zebra ZD220</b><span class="sm">Wi-Fi · Main godown</span></div><span class="ch">Connect</span></div>
+<div class="fld"><span>Label size</span><b>38 × 25 mm</b></div>
+<div class="fld"><span>Shows</span><b>Code · price · design</b></div>
+<div class="bx" style="display:flex;gap:8px;align-items:center"><div class="img" style="width:70px;height:46px"></div><span class="sm">Preview</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Print test label</x-import></div></div>
+<div class="note">Each location can have its own printer. The label format is set once in <a class="dv-oid" href="#2e">2e</a> step 5.</div></div>
+</div></div></div>
+
+<p class="dv-next">Try next: "start high-res on Purchase entry" · "change the wording on E-states" · "combine Tally status into Integrations"</p>
+</section>
+
+<section class="dv-turn" id="t2">
+<div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Remaining workflows, using shell <a class="dv-oid" href="#1a">1a</a> and review <a class="dv-oid" href="#1g">1g</a></span></div>
+
+<div class="grp">Flow 2a · Purchase return</div>
+<p class="grpd">A new form, linked to the original purchase (§19). The goods going back and the money side are recorded separately, so the return can be saved before the supplier agrees.</p>
+<div class="dv-opt" id="2a"><div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>Find purchase → pick items → resolution → record</div><div class="dv-card"><div class="flow">
+
+<div class="st"><div class="stt">1 · Find original purchase</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Purchase return</span></div>
+<div class="bd"><div class="row" style="gap:6px"><div class="srch" style="flex:1">Supplier, bill no., item…</div><div class="bx" style="height:32px;box-sizing:border-box;display:flex;align-items:center;border-color:#8B9EC4;color:#5C6F95">Scan</div></div>
+<div class="row" style="gap:4px"><span class="ch cha">Kalamkari Textiles</span><span class="ch">Last 60 days</span></div>
+<div class="bxs"><div class="row sp"><b>PE-0918 · KT/24-25/0918</b><span class="sm">12 Sep</span></div><div class="sm">12 items · 84 pcs · ₹1,84,110</div></div>
+<div class="bxs"><div class="row sp"><b>PE-0877 · KT/24-25/0871</b><span class="sm">28 Aug</span></div><div class="sm">Raw silk 300 m · ₹96,000</div></div>
+<div class="bxs"><div class="row sp"><b>PE-0802 · KT/24-25/0799</b><span class="sm">2 Aug</span></div><div class="sm">9 items · 60 pcs · ₹1,12,400</div></div></div></div>
+<div class="note">Search by supplier, bill no., voucher, date or item. Scanning a piece's barcode finds the purchase it came in on. Starting from a purchase record's <b>Return</b> skips this step.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">2 · Items going back</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Return · PE-0918</span></div>
+<div class="bd">
+<div class="sm">Tap items to return. Quantities can't exceed what was received.</div>
+<div class="bx row" style="border-color:#8B9EC4"><div class="img" style="width:38px;height:38px"></div><div class="col"><b>D-4522-TL Teal</b><span class="sm">Received 8 · ₹4,200</span></div><div class="bx num row" style="gap:8px;padding:4px 7px">– 3 +</div></div>
+<div class="row" style="gap:4px;flex-wrap:wrap;padding-left:4px"><span class="ch cha">Damaged</span><span class="ch">Wrong colour</span><span class="ch">Short length</span><span class="ch">Other</span></div>
+<div class="row" style="gap:4px;padding-left:4px"><span class="ch">+ Photo</span></div>
+<div class="bxs row"><div class="img" style="width:38px;height:38px"></div><div class="col"><b>D-4521-MR Maroon</b><span class="sm">Received 10</span></div></div>
+<div class="bxs row"><div class="img" style="width:38px;height:38px"></div><div class="col"><b>D-4530-IV Ivory</b><span class="sm">Received 6</span></div></div>
+<div class="fld"><span>Return from</span><b>Main godown</b></div></div>
+<div class="ft"><div class="row sp"><span class="sm">3 pcs</span><b class="num">₹12,600 + GST</b></div><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: settlement</x-import></div></div>
+<div class="note">Item details, rate and tax come from the original purchase. A photo of the damage stays with the return as evidence.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3 · Financial resolution</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Settlement</span></div>
+<div class="bd">
+<div class="sm">₹13,230 incl. GST. Choose what's agreed so far.</div>
+<div class="bx row" style="border-color:#8B9EC4;gap:10px"><i class="dot" style="background:#8B9EC4;width:12px;height:12px"></i><div class="col"><b>Pending supplier confirmation</b><span class="sm">Record the return now, settle later</span></div></div>
+<div class="bxs row" style="gap:10px"><i class="dot" style="border:1.5px solid #1A1A2E;width:10px;height:10px"></i><div class="col"><b>Debit note now</b><span class="sm">Reduces what you owe Kalamkari</span></div></div>
+<div class="bxs row" style="gap:10px"><i class="dot" style="border:1.5px solid #1A1A2E;width:10px;height:10px"></i><div class="col"><b>Adjust against next bill</b></div></div>
+<div class="bxs row" style="gap:10px"><i class="dot" style="border:1.5px solid #1A1A2E;width:10px;height:10px"></i><div class="col"><b>Refund received</b><span class="sm">Cash, UPI or bank</span></div></div>
+<div class="fld"><span>Transport / LR</span><b>Add</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Review return</x-import></div></div>
+<div class="note">The system shows the money status as it stands instead of forcing one settlement order.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">4 · Return record</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">PR-0112</span><span class="ch wt">Settlement pending</span></div>
+<div class="bd">
+<div class="bxs"><b>Kalamkari Textiles</b><div class="sm">Against PE-0918 · 3 pcs · ₹13,230</div></div>
+<div class="row"><div class="img" style="width:48px;height:48px"></div><div class="img" style="width:48px;height:48px"></div></div>
+<div class="bxs row sp"><span>Original purchase</span><span class="sm">PE-0918</span></div>
+<div class="bxs row sp"><span>Stock</span><span class="sm">−3 Main godown</span></div>
+<div class="bxs row sp"><span>History</span><span class="sm">1 entry</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Mark settled</x-import><div class="row" style="justify-content:center;gap:16px"><span class="sm">Send on WhatsApp</span><span class="sm">Edit</span></div></div></div>
+<div class="note">The status stays open until settled. <b>Mark settled</b> opens the same options as step 3. The return also shows on PE-0918.</div></div>
+</div></div></div>
+
+<div class="grp">Flow 2b · Sales return</div>
+<p class="grpd">Same structure as purchase return (§34). The returned piece goes back to stock or is set aside, and the money outcome can stay pending.</p>
+<div class="dv-opt" id="2b"><div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a>Find invoice → items + condition → outcome → done</div><div class="dv-card"><div class="flow">
+
+<div class="st"><div class="stt">1 · Find sale</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Sales return</span></div>
+<div class="bd"><div class="row" style="gap:6px"><div class="srch" style="flex:1;color:#1A1A2E">98xxx xx521</div><div class="bx" style="height:32px;box-sizing:border-box;display:flex;align-items:center;border-color:#8B9EC4;color:#5C6F95">Scan</div></div>
+<div class="lbl">Meena Agarwal · 3 sales</div>
+<div class="bxs"><div class="row sp"><b>SI-2231</b><span class="sm">23 Sep</span></div><div class="row" style="gap:4px;margin-top:4px"><div class="img" style="width:30px;height:30px"></div><div class="img" style="width:30px;height:30px"></div><div class="img" style="width:30px;height:30px"></div></div></div>
+<div class="bxs"><div class="row sp"><b>SI-1987</b><span class="sm">14 Aug</span></div><div class="row" style="gap:4px;margin-top:4px"><div class="img" style="width:30px;height:30px"></div></div></div></div></div>
+<div class="note">Find the sale by phone, name, invoice no., the bill's barcode, or the piece's tag. Sales show product photos so they're easy to recognise at the counter.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">2 · Items + condition</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Return · SI-2231</span></div>
+<div class="bd">
+<div class="bx row" style="border-color:#8B9EC4"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4521 Banarasi saree</b><span class="sm">Sold 1 · ₹12,255 after discount</span></div></div>
+<div class="lbl">Condition</div>
+<div class="seg"><span class="on">Back to stock</span><span>Damaged</span><span>Needs repair</span></div>
+<div class="lbl">Reason</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch">Colour</span><span class="ch cha">Didn't like</span><span class="ch">Defect</span><span class="ch">Size</span></div>
+<div class="bxs row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4507 Lehenga set · M</b><span class="sm">Sold 1</span></div></div>
+<div class="bxs row" style="opacity:.5"><div class="dsh" style="width:40px;height:40px;box-sizing:border-box;padding:0"></div><div class="col"><b>Custom blouse</b><span class="sm">Not returnable</span></div></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: outcome</x-import></div></div>
+<div class="note">Condition decides where stock goes: sellable, damaged, or sent to a karigar for repair (which starts a job issue).</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3 · Outcome</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">₹12,255 to settle</span></div>
+<div class="bd">
+<div class="bx row" style="border-color:#8B9EC4;gap:10px"><i class="dot" style="background:#8B9EC4;width:12px;height:12px"></i><div class="col"><b>Exchange</b><span class="sm">Pick new items from the catalog</span></div></div>
+<div class="bxs row" style="gap:10px"><i class="dot" style="border:1.5px solid #1A1A2E;width:10px;height:10px"></i><div class="col"><b>Store credit</b><span class="sm">Added to Meena's account</span></div></div>
+<div class="bxs row" style="gap:10px"><i class="dot" style="border:1.5px solid #1A1A2E;width:10px;height:10px"></i><div class="col"><b>Refund</b><span class="sm">UPI or cash</span></div></div>
+<div class="bxs row" style="gap:10px"><i class="dot" style="border:1.5px solid #1A1A2E;width:10px;height:10px"></i><div class="col"><b>Adjust against ₹2,655 due</b></div></div>
+<div class="bxs row" style="gap:10px"><i class="dot" style="border:1.5px solid #1A1A2E;width:10px;height:10px"></i><div class="col"><b>Decide later</b></div></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Choose items</x-import></div></div>
+<div class="note">Exchange opens the sale catalog from <a class="dv-oid" href="#1j">1j</a> with ₹12,255 already credited. The system suggests adjusting against the open balance but doesn't choose it for you.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">4 · Review</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Review return</span></div>
+<div class="bd">
+<div class="bxs"><div class="row sp"><b>Returned</b><span class="sm">Edit</span></div><div class="sm">D-4521 · back to stock, Bandra store</div></div>
+<div class="bxs"><div class="row sp"><b>Exchanged for</b><span class="sm">Edit</span></div><div class="sm">D-4522 Banarasi teal · ₹12,900</div></div>
+<div class="bxs"><div class="fld"><span>Credit</span><span class="num">− ₹12,255</span></div><div class="fld" style="border:0"><b>Customer pays</b><b class="num">₹645</b></div></div>
+<div class="fld"><span>Payment</span><b>UPI</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Confirm return</x-import></div></div>
+<div class="note">Creates a sales return plus a new sale invoice for the exchange, linked to each other and to SI-2231.</div></div>
+</div></div></div>
+
+<div class="grp">Flow 2c · Godown transfer</div>
+<p class="grpd">Kept simple for now (§26): from, to, items, transport details if any. No approval step at the receiving end.</p>
+<div class="dv-opt" id="2c"><div class="dv-olabel"><a class="dv-oid" href="#2c">2c</a>From/to → items → review</div><div class="dv-card"><div class="flow">
+
+<div class="st"><div class="stt">1 · Locations</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Godown transfer</span></div>
+<div class="bd">
+<div class="lbl">From</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch cha">Main godown</span><span class="ch">Dyeing unit</span><span class="ch">Bandra store</span><span class="ch">Linking Rd store</span></div>
+<div class="lbl" style="margin-top:6px">To</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch" style="opacity:.4">Main godown</span><span class="ch">Dyeing unit</span><span class="ch cha">Bandra store</span><span class="ch">Linking Rd store</span></div>
+<div class="sm" style="margin-top:6px">Your last transfer was Main godown → Bandra store.</div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: items</x-import></div></div>
+<div class="note">Chips because most businesses have fewer than 10 locations. Your usual route is pre-selected.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">2 · Items</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Main → Bandra</span></div>
+<div class="bd">
+<div class="bx" style="height:90px;background:#1A1A2E;border-color:#1A1A2E;color:#C7D0E0;display:flex;align-items:center;justify-content:center">Scanning… point at tags</div>
+<div class="row" style="gap:6px"><div class="srch" style="flex:1">Or search design no.</div></div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>D-4521-MR</b><span class="sm">Available 10</span></div><b class="num">4</b></div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>D-4522-TL</b><span class="sm">Available 5</span></div><b class="num">4</b></div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>D-4507 Lehenga set · M</b><span class="sm">Available 3</span></div><b class="num">2</b></div></div>
+<div class="ft"><div class="row sp"><span class="sm">3 designs</span><b class="num">10 pcs</b></div><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Review transfer</x-import></div></div>
+<div class="note">Each scan adds one piece. Only stock available at the source can be added.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3 · Review</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Review transfer</span></div>
+<div class="bd">
+<div class="bxs"><b>Main godown → Bandra store</b><div class="sm">3 designs · 10 pcs</div></div>
+<div class="fld"><span>Transport</span><b>Own tempo</b></div>
+<div class="fld"><span>LR / vehicle no.</span><span class="sm">Optional</span></div>
+<div class="fld"><span>Note</span><span class="sm">Optional</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Transfer 10 pcs</x-import></div></div>
+<div class="note">Stock moves when confirmed. A challan can be shared on WhatsApp from the record.</div></div>
+</div></div></div>
+
+<div class="grp">Flow 2d · Manual purchase entry</div>
+<p class="grpd">Path B (§11), for when there's no invoice. It still reuses supplier history, and it ends on the same items, setup, labels and review screens as <a class="dv-oid" href="#1h">1h</a>.</p>
+<div class="dv-opt" id="2d"><div class="dv-olabel"><a class="dv-oid" href="#2d">2d</a>Supplier → items → bill details → joins <a class="dv-oid" href="#1h">1h</a> step 5</div><div class="dv-card"><div class="flow">
+
+<div class="st"><div class="stt">1 · Supplier</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Purchase entry</span><span class="sm">Manual</span></div>
+<div class="bd"><div class="srch">Supplier name or phone</div>
+<div class="lbl">Recent</div>
+<div class="bxs"><b>Kalamkari Textiles</b><div class="sm">Surat · last bill 12 Sep</div></div>
+<div class="bxs"><b>Surat Silk House</b><div class="sm">Surat · last bill 3 Sep</div></div>
+<div class="bxs"><b>Jaipur Block Prints</b><div class="sm">Jaipur · last bill 20 Aug</div></div>
+<div class="dsh">+ New supplier</div></div></div>
+<div class="note">GSTIN, state and tax type come from the supplier master.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">2 · Items</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Surat Silk House</span></div>
+<div class="bd">
+<div class="lbl">Usually bought from them</div>
+<div class="row" style="gap:6px"><div style="flex:1"><div class="img" style="aspect-ratio:1"></div><div class="sm">D-4440</div></div><div style="flex:1"><div class="img" style="aspect-ratio:1"></div><div class="sm">D-4441</div></div><div style="flex:1"><div class="img" style="aspect-ratio:1"></div><div class="sm">D-4460</div></div></div>
+<div class="row" style="gap:6px"><span class="dsh" style="flex:1;padding:6px">Scan</span><span class="dsh" style="flex:1;padding:6px">Search</span><span class="dsh" style="flex:1;padding:6px">+ Photo new</span></div>
+<div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>D-4440 Kanjivaram</b><span class="sm">12 × ₹6,800 <span style="color:#6B6F84">(last rate)</span></span></div></div>
+<div class="row"><div class="img" style="width:36px;height:36px;background:#F4E6A8"></div><div class="col"><b style="color:#5C4A0F">New item (photo)</b><span class="sm">8 × ₹5,200</span></div><i class="dot dw"></i></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: bill details</x-import></div></div>
+<div class="note">Photo-first even without an invoice: photograph a new piece and set it up later, in a batch. The rate defaults to the last price paid.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3 · Bill details</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Bill details</span></div>
+<div class="bd">
+<div class="fld"><span>Bill no.</span><b>Tap to add</b></div>
+<div class="fld"><span>Bill date</span><b>Today</b></div>
+<div class="fld"><span>GST</span><b>IGST 5% <i class="dot dh"></i></b></div>
+<div class="fld"><span>Receive into</span><b>Main godown</b></div>
+<div class="fld"><span>Payment</span><b>On credit · 30 days</b></div>
+<div class="sm" style="margin-top:4px">Add if needed</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch">+ Freight</span><span class="ch">+ Transport / LR</span><span class="ch">+ Discount</span><span class="ch">+ Photo of bill</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: set up 1 item</x-import></div></div>
+<div class="note">Only bill no. is required. Rarely used fields are added as chips. From here the flow continues as <a class="dv-oid" href="#1h">1h</a> step 5 onward.</div></div>
+</div></div></div>
+
+<div class="grp">Flow 2e · Onboarding and setup</div>
+<p class="grpd">Done once, usually by the owner (§54–56). Import comes first so the other setup steps can learn from the data you already have.</p>
+<div class="dv-opt" id="2e"><div class="dv-olabel"><a class="dv-oid" href="#2e">2e</a>Connect → import → design numbers (today + going forward) → locations → labels & GST → team → review masters</div><div class="dv-card"><div class="flow">
+
+<div class="st"><div class="stt">1 · Bring your data</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">threadflo</span></div>
+<div class="bd">
+<div class="h2">Where is your data today?</div>
+<div class="bx row" style="padding:12px 10px;border-color:#8B9EC4"><div class="col"><b>Tally</b><span class="sm">Connect and import masters + history</span></div></div>
+<div class="bxs row" style="padding:12px 10px"><div class="col"><b>Another ERP</b><span class="sm">Busy, Marg, Vyapar…</span></div></div>
+<div class="bxs row" style="padding:12px 10px"><div class="col"><b>Excel sheets</b><span class="sm">Products, parties, stock</span></div></div>
+<div class="bxs row" style="padding:12px 10px"><div class="col"><b>Photos and documents</b><span class="sm">Old catalogs, product photos</span></div></div>
+<div class="sm" style="text-align:center;margin-top:4px">Start fresh</div></div></div>
+<div class="note">You can pick more than one. Photos are matched to products by design number in the filename, or visually.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">2 · Import review</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">We found</span></div>
+<div class="bd">
+<div class="fld"><span>Products</span><b class="num">1,240 <i class="dot dh"></i></b></div>
+<div class="fld"><span>Suppliers</span><b class="num">86 <i class="dot dh"></i></b></div>
+<div class="fld"><span>Customers</span><b class="num">3,412 <i class="dot dw"></i></b></div>
+<div class="fld"><span>Karigars / jobbers</span><b class="num">24 <i class="dot dh"></i></b></div>
+<div class="fld"><span>Godowns</span><b class="num">3 <i class="dot dh"></i></b></div>
+<div class="fld"><span>Vouchers (2 yrs)</span><b class="num">18,906 <i class="dot dh"></i></b></div>
+<div class="fld"><span>Photos matched</span><b class="num">612 of 1,240</b></div>
+<div class="bx wt">41 customers look like duplicates. <b>Review</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Continue</x-import></div></div>
+<div class="note">Issues are flagged here but don't block you. Duplicates can be merged now or later from Masters.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3a · Design numbers today</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Your design numbers today</span></div>
+<div class="bd">
+<div class="sm">These are real codes from your Tally data:</div>
+<div class="bxs" style="padding:0"><div class="fld" style="padding:7px 10px"><b class="num">D-4521-MR</b><span class="sm">Banarasi saree, maroon</span></div><div class="fld" style="padding:7px 10px"><b class="num">D-4521-TL</b><span class="sm">Banarasi saree, teal</span></div><div class="fld" style="padding:7px 10px;border:0"><b class="num">L-207-M</b><span class="sm">Lehenga set, size M</span></div></div>
+<div class="lbl" style="margin-top:4px">Is this right?</div>
+<div class="bx"><b>Same design in two colours</b><div class="sm" style="margin:2px 0 6px">e.g. Banarasi saree in maroon and teal</div><div class="row" style="gap:4px"><span class="ch">Same code</span><span class="ch cha">Separate code each</span></div></div>
+<div class="bx"><b>Same design in two sizes</b><div class="sm" style="margin:2px 0 6px">e.g. Lehenga set in M and L</div><div class="row" style="gap:4px"><span class="ch">Same code</span><span class="ch cha">Separate code each</span></div></div>
+<div class="bx"><b>A lehenga set</b><div class="sm" style="margin:2px 0 6px">Lehenga, blouse, dupatta</div><div class="row" style="gap:4px"><span class="ch">One code</span><span class="ch cha">One per piece</span></div></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Yes, that's how we do it</x-import><div class="sm" style="text-align:center">We don't have a fixed way</div></div></div>
+<div class="note">We read your codes and pre-select answers. Each question is plain yes/no about one real example, so no knowledge of "SKU rules" is needed. <b>We don't have a fixed way</b> skips to 3b with a suggestion.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3b · Design numbers going forward</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">New items from now on</span></div>
+<div class="bd">
+<div class="bx row" style="border-color:#8B9EC4;gap:10px;align-items:flex-start"><i class="dot" style="background:#8B9EC4;width:12px;height:12px;margin-top:2px"></i><div class="col"><b>Keep my current way</b><span class="sm">Next new design continues your series</span></div></div>
+<div class="bxs row" style="gap:10px;align-items:flex-start"><i class="dot" style="border:1.5px solid #1A1A2E;width:10px;height:10px;margin-top:2px"></i><div class="col"><b>Use Threadflo's suggestion</b><span class="sm">Category + number + colour + size. Old codes stay as they are.</span></div></div>
+<div class="lbl" style="margin-top:6px">Your next new saree will be coded</div>
+<div class="bx" style="text-align:center;padding:12px"><div style="font-size:18px;letter-spacing:.02em"><b>D-4531</b>-<b style="color:#5C6F95">IV</b></div><div class="row" style="gap:4px;justify-content:center;margin-top:6px"><span class="ch">Design no. · next in series</span><span class="ch">Colour</span></div></div>
+<div class="fld"><span>Colour short forms</span><b>MR, TL, IV… 18 found</b></div>
+<div class="fld"><span>Prefix by category</span><b>D saree · L lehenga</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Use this going forward</x-import></div></div>
+<div class="note">A live example shows exactly what the next code will look like. This rule drives invoice matching, new-item codes (<a class="dv-oid" href="#1h">1h</a> step 5), barcodes and reports (§55).</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">4 · Locations + channels</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Where goods live</span></div>
+<div class="bd">
+<div class="lbl">Stores</div>
+<div class="bxs row sp"><span>Bandra store</span><span class="sm">Edit</span></div>
+<div class="bxs row sp"><span>Linking Rd store</span><span class="sm">Edit</span></div>
+<div class="lbl" style="margin-top:4px">Godowns</div>
+<div class="bxs row sp"><span>Main godown</span><span class="sm">From Tally</span></div>
+<div class="bxs row sp"><span>Dyeing unit</span><span class="sm">From Tally</span></div>
+<div class="dsh">+ Location</div>
+<div class="lbl" style="margin-top:4px">Sales channels</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch cha">Retail</span><span class="ch cha">Wholesale</span><span class="ch">Instagram</span><span class="ch">Website</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Continue</x-import></div></div>
+<div class="note">Prefilled from the import. Can be edited later in More → Settings.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">5 · Labels, tax, numbering</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Documents</span></div>
+<div class="bd">
+<div class="lbl">Barcode label</div>
+<div class="bx row" style="gap:8px"><div class="img" style="width:60px;height:40px"></div><div class="col"><b>38 × 25 mm</b><span class="sm">Code · price · design</span></div><span class="sm">Edit</span></div>
+<div class="lbl" style="margin-top:4px">GST</div>
+<div class="fld"><span>GSTIN</span><b>27AAxxx… <i class="dot dh"></i></b></div>
+<div class="fld"><span>Default rates</span><b>By HSN</b></div>
+<div class="lbl" style="margin-top:4px">Continue numbering from Tally</div>
+<div class="fld"><span>Sale invoice</span><b class="num">SI-2231</b></div>
+<div class="fld"><span>Purchase</span><b class="num">PE-0919</b></div>
+<div class="fld"><span>Job issue</span><b class="num">JI-0462</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Continue</x-import></div></div>
+<div class="note">Numbering continues from your current voucher series, so nothing gets duplicated in Tally.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">6 · Team</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Add your team</span></div>
+<div class="bd">
+<div class="bxs row"><div class="col"><b>Ravi</b><span class="sm">Purchase · Main godown</span></div><span class="ch">Purchase staff</span></div>
+<div class="bxs row"><div class="col"><b>Priya</b><span class="sm">Accounts</span></div><span class="ch">Finance</span></div>
+<div class="bxs row"><div class="col"><b>Anil</b><span class="sm">Bandra store</span></div><span class="ch">Sales staff</span></div>
+<div class="dsh">+ Invite by phone</div>
+<div class="sm">Salespeople from Tally: 6. Invite them?</div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: review masters</x-import></div></div>
+<div class="note">Roles come with sensible permissions that can be changed later (<a class="dv-oid" href="#2g">2g</a>). Invites go by SMS/WhatsApp.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">7 · Review imported masters</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Check what we imported</span></div>
+<div class="bd">
+<div class="sm">Everything is usable now. Fixing these makes autofill more accurate.</div>
+<div class="bx row"><div class="col"><b>Products · 1,240</b><span class="sm">628 no photo · 36 no HSN · 12 codes don't fit your rule</span></div><span class="ch wt">676</span></div>
+<div class="bx row"><div class="col"><b>Customers · 3,412</b><span class="sm">41 possible duplicates · 1,080 no phone</span></div><span class="ch wt">41</span></div>
+<div class="bx row"><div class="col"><b>Suppliers · 86</b><span class="sm">3 missing GSTIN</span></div><span class="ch wt">3</span></div>
+<div class="bx row"><div class="col"><b>Karigars · 24</b><span class="sm">No stage set for 9</span></div><span class="ch wt">9</span></div>
+<div class="bxs row"><div class="col"><b>Godowns · 3</b><span class="sm">All good</span></div><span class="ch ok">Done</span></div>
+<div class="bxs row"><div class="col"><b>Staff · 9</b><span class="sm">All good</span></div><span class="ch ok">Done</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Start with customers</x-import><div class="sm" style="text-align:center">Finish setup, review later</div></div></div>
+<div class="note">One checklist for every master, showing counts and what needs attention. This list stays in More → Import until it's cleared, so it can be finished later.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">8 · Review one master</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Possible duplicate · 1 of 41</span></div>
+<div class="bd">
+<div class="bxs"><b>Meena Agarwal</b><div class="sm">98xxx xx521 · Mumbai · 3 sales</div></div>
+<div class="bxs"><b>Meena Agarwal</b><div class="sm">No phone · Mumbai · 1 sale · 2021</div></div>
+<div class="sm">Same name and city. Merging keeps both sales histories.</div>
+<div style="flex:1"></div>
+<div class="row"><div class="bxs" style="flex:1;text-align:center;padding:12px 4px">Different people</div><div style="flex:1"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Merge</x-import></div></div></div>
+<div class="ft"><div class="row sp"><span class="sm">Skip</span><span class="sm">Merge all 41 with same phone</span></div></div></div>
+<div class="note">Fixes run one at a time as cards, with a bulk action where it's safe. Products missing photos open a camera queue: photograph each piece, and we match it to the code.</div></div>
+</div></div></div>
+
+<div class="grp">Flow 2f · More, Masters and entity pages</div>
+<p class="grpd">Masters are for managing reference records directly (§42). Most people will reach these pages through search or a link on a record, not by browsing.</p>
+<div class="dv-opt" id="2f"><div class="dv-olabel"><a class="dv-oid" href="#2f">2f</a>More → product master → product / supplier / customer pages</div><div class="dv-card"><div class="flow">
+
+<div class="st"><div class="stt">1 · More tab</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">More</span></div>
+<div class="bd"><div class="srch">Search design no., invoice, phone…</div>
+<div class="lbl">Masters</div>
+<div class="bxs" style="padding:0"><div class="fld" style="padding:9px 10px"><span style="color:#1A1A2E">Products / SKUs</span><span class="sm num">1,243</span></div><div class="fld" style="padding:9px 10px"><span style="color:#1A1A2E">Suppliers</span><span class="sm num">86</span></div><div class="fld" style="padding:9px 10px"><span style="color:#1A1A2E">Customers</span><span class="sm num">3,371</span></div><div class="fld" style="padding:9px 10px"><span style="color:#1A1A2E">Karigars / jobbers</span><span class="sm num">24</span></div><div class="fld" style="padding:9px 10px"><span style="color:#1A1A2E">Staff</span><span class="sm num">9</span></div><div class="fld" style="padding:9px 10px;border:0"><span style="color:#1A1A2E">Godowns / locations</span><span class="sm num">4</span></div></div>
+<div class="bxs" style="padding:0"><div class="fld" style="padding:9px 10px"><span style="color:#1A1A2E">Integrations</span><span class="sm">Tally · synced</span></div><div class="fld" style="padding:9px 10px"><span style="color:#1A1A2E">Users & permissions</span></div><div class="fld" style="padding:9px 10px"><span style="color:#1A1A2E">Audit log</span></div><div class="fld" style="padding:9px 10px"><span style="color:#1A1A2E">Import / export</span></div><div class="fld" style="padding:9px 10px;border:0"><span style="color:#1A1A2E">Settings</span></div></div></div>
+<div class="tb"><span>Purchase</span><span>Production</span><span>Sales</span><span>Intel</span><span class="on">More</span></div></div>
+<div class="note">A plain list with counts, grouped into Masters and admin.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">2 · Products master</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Products</span><span class="ch">+ New</span></div>
+<div class="bd"><div class="srch">Search design, colour, fabric…</div>
+<div class="row" style="gap:4px"><span class="ch cha">Sarees</span><span class="ch">No photo · 628</span><span class="ch">Filter</span></div>
+<div class="row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4521 Banarasi</b><span class="sm">3 colours · 14 in stock</span></div></div>
+<div class="row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4522 Banarasi</b><span class="sm">2 colours · 9 in stock</span></div></div>
+<div class="row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4530 Organza zari buta</b><span class="sm">1 colour · in production</span></div></div>
+<div class="row"><div class="dsh" style="width:40px;height:40px;box-sizing:border-box;padding:0"></div><div class="col"><b>D-3110 Chanderi</b><span class="sm">Imported · no photo</span></div></div></div></div>
+<div class="note">Grouped by design with colours/sizes underneath, following your coding rule. The <b>No photo</b> filter helps fill gaps left by the import.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3 · Product page</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="img" style="height:150px;border-radius:0"></div>
+<div class="bd" style="padding-top:8px">
+<div class="row sp"><span class="h2">D-4521 Banarasi</span><span class="sm">Edit</span></div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch">Silk</span><span class="ch">Zari</span><span class="ch">HSN 5007</span><span class="ch">Kalamkari</span></div>
+<div class="row" style="gap:4px"><span class="ch cha">MR · 6</span><span class="ch">TL · 5</span><span class="ch">IV · 3</span></div>
+<div class="lbl">Stock</div>
+<div class="fld"><span>Bandra store</span><b class="num">4</b></div><div class="fld"><span>Main godown</span><b class="num">2</b></div>
+<div class="lbl" style="margin-top:4px">Activity</div>
+<div class="seg"><span class="on">All</span><span>Purchase</span><span>Prod.</span><span>Sales</span></div>
+<div class="sm">23 Sep · Sold 1 · SI-2231 · Meena</div><div class="sm">12 Sep · Received 10 · PE-0918</div></div></div>
+<div class="note">One page per product across every workflow (§43): stock by location, lineage (<a class="dv-oid" href="#1i">1i</a> step 6), linked records, media. Cost and margin rows depend on permission.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">4 · Supplier page</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Kalamkari Textiles</span><span class="sm">Edit</span></div>
+<div class="bd">
+<div class="sm">Surat · 24AABC1234F1Z5 · 98xxx</div>
+<div class="bxs row sp"><span>You owe</span><b class="num">₹2.4L</b></div>
+<div class="bxs row sp"><span>Returns pending</span><b class="num">1 · ₹13,230</b></div>
+<div class="lbl" style="margin-top:4px">What you buy from them</div>
+<div class="row" style="gap:4px"><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div></div>
+<div class="lbl" style="margin-top:4px">Records</div>
+<div class="sm">PR-0112 Return · 23 Sep · Pending</div><div class="sm">PE-0918 Purchase · 12 Sep · ₹1.84L</div><div class="sm">PE-0877 Purchase · 28 Aug · ₹96k</div></div>
+<div class="ft"><div class="row"><div class="bxs" style="flex:1;text-align:center;padding:11px 0">Record payment</div><div class="bxs" style="flex:1;text-align:center;padding:11px 0">WhatsApp</div></div></div></div>
+<div class="note">Balance, open returns and product photos. Karigar pages follow the same layout, with open jobs and rates instead.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">5 · Customer page</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Meena Agarwal</span><span class="sm">Edit</span></div>
+<div class="bd">
+<div class="sm">98xxx xx521 · Mumbai · Retail</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch">Wedding · Dec</span><span class="ch">Likes silk</span><span class="ch">Blouse size 36</span><span class="ch">+ Add</span></div>
+<div class="bxs row sp"><span>Balance due</span><b class="num">₹2,655</b></div>
+<div class="bxs row sp"><span>Store credit</span><b class="num">₹0</b></div>
+<div class="lbl" style="margin-top:4px">Bought</div>
+<div class="row" style="gap:4px"><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div></div>
+<div class="sm">3 visits · ₹58,400 total</div></div>
+<div class="ft"><div class="row"><div class="bxs" style="flex:1;text-align:center;padding:11px 0">New sale</div><div class="bxs" style="flex:1;text-align:center;padding:11px 0">Receive payment</div></div></div></div>
+<div class="note">The profile fills in from each sale. For wholesale customers, <b>Receive payment</b> records an on-account receipt and allocates it across open invoices (§35).</div></div>
+</div></div></div>
+
+<div class="grp">Flow 2g · Users and permissions</div>
+<p class="grpd">Needed from day one (§46). Permissions are set per role and can be adjusted per person. Approval rules come later.</p>
+<div class="dv-opt" id="2g"><div class="dv-olabel"><a class="dv-oid" href="#2g">2g</a>Users → role → invite</div><div class="dv-card"><div class="flow">
+
+<div class="st"><div class="stt">1 · Users</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Users & permissions</span></div>
+<div class="bd">
+<div class="seg"><span class="on">People</span><span>Roles</span></div>
+<div class="bxs row"><div class="col"><b>Rahul (you)</b><span class="sm">All stores</span></div><span class="ch">Owner</span></div>
+<div class="bxs row"><div class="col"><b>Ravi</b><span class="sm">Main godown</span></div><span class="ch">Purchase staff</span></div>
+<div class="bxs row"><div class="col"><b>Priya</b><span class="sm">All stores</span></div><span class="ch">Finance</span></div>
+<div class="bxs row"><div class="col"><b>Anil</b><span class="sm">Bandra store</span></div><span class="ch">Sales staff</span></div>
+<div class="bxs row"><div class="col"><b>Suresh</b><span class="sm">Invited · not joined</span></div><span class="ch">Production</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Invite</x-import></div></div>
+<div class="note">Each person has a role and the locations they can see.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">2 · Role</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Sales staff</span><span class="sm">4 people</span></div>
+<div class="bd" style="gap:4px">
+<div class="lbl">Forms</div>
+<div class="fld"><span>Sale invoice</span><b>Create</b></div>
+<div class="fld"><span>Sales return</span><b>Create</b></div>
+<div class="fld"><span>Purchase</span><span class="sm">No access</span></div>
+<div class="fld"><span>Production</span><span class="sm">No access</span></div>
+<div class="fld"><span>Edit confirmed records</span><span class="sm">No</span></div>
+<div class="fld"><span>Delete records</span><span class="sm">No</span></div>
+<div class="lbl" style="margin-top:6px">Information</div>
+<div class="fld"><span>See cost & margin</span><span class="sm">No</span></div>
+<div class="fld"><span>Intelligence</span><span class="sm">No access</span></div>
+<div class="fld"><span>Edit masters</span><b>Customers only</b></div>
+<div class="fld"><span>Stock at other stores</span><b>View</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Save role</x-import></div></div>
+<div class="note">Each row is a simple level (No access · View · Create · Edit). Hidden fields look like <a class="dv-oid" href="#1l">1l</a> "No permission".</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3 · Invite</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Invite</span></div>
+<div class="bd">
+<div class="fld"><span>Phone</span><b>98xxx xxxxx</b></div>
+<div class="fld"><span>Name</span><b>Kavita</b></div>
+<div class="lbl" style="margin-top:4px">Role</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch cha">Sales staff</span><span class="ch">Purchase staff</span><span class="ch">Production</span><span class="ch">Finance</span><span class="ch">Owner</span></div>
+<div class="lbl" style="margin-top:4px">Locations</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch cha">Bandra store</span><span class="ch">Linking Rd</span><span class="ch">Main godown</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Send invite on WhatsApp</x-import></div></div>
+<div class="note">Login is by phone OTP. No emails or passwords.</div></div>
+</div></div></div>
+
+<p class="dv-next">Try next: "write the screen list" · "on-account receipt allocation for wholesale" · "karigar page and job rate revisions"</p>
+</section>
+
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">End-to-end wireframes: shell, autofill review, and four core workflows</span></div>
+
+<div class="grp">Decision A · App shell and global search</div>
+<p class="grpd">Five tabs per the brief. Purchase, Production and Sales tabs are launchers for forms only: no KPIs, no feeds, no search inside them. The open question is where global search and the fastest capture action live.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1a"><div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Search bar pinned on every tab <span class="ch ok">Chosen</span></div><div class="dv-card"><div class="st">
+<div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">Purchase</span></div>
+<div class="bd"><div class="srch">Search design no., invoice, phone…</div>
+<div class="lbl" style="margin-top:6px">New purchase entry</div>
+<div class="bx row" style="padding:12px 10px"><div class="img" style="width:34px;height:34px"></div><div class="col"><b>Photograph invoice</b><span class="sm">Paper bill from supplier</span></div></div>
+<div class="bx row" style="padding:12px 10px"><div class="img" style="width:34px;height:34px"></div><div class="col"><b>Upload PDF</b><span class="sm">From WhatsApp or email</span></div></div>
+<div class="bxs row" style="padding:12px 10px"><div class="col"><b>Enter manually</b><span class="sm">No invoice available</span></div></div>
+<div class="lbl" style="margin-top:6px">Other forms</div>
+<div class="bxs row" style="padding:12px 10px"><div class="col"><b>Purchase return</b><span class="sm">Against an earlier purchase</span></div></div>
+</div>
+<div class="tb"><span class="on">Purchase</span><span>Production</span><span>Sales</span><span>Intel</span><span>More</span></div></div>
+<div class="note">Search always visible at the top. Costs vertical space on every tab, but it's the most discoverable option.</div></div></div></div>
+
+<div class="dv-opt" id="1b"><div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Search icon in header, capture leads</div><div class="dv-card"><div class="st">
+<div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">Purchase</span><span class="ch">Search</span></div>
+<div class="bd">
+<div class="bx" style="padding:0;overflow:hidden;border-color:#8B9EC4"><div class="img" style="height:120px;border-radius:0"></div><div style="padding:10px"><b>Photograph supplier invoice</b><div class="sm">We read it and build the purchase entry</div></div></div>
+<div class="row"><div class="bxs" style="flex:1;text-align:center;padding:10px 4px">Upload PDF</div><div class="bxs" style="flex:1;text-align:center;padding:10px 4px">Enter manually</div></div>
+<div class="lbl" style="margin-top:6px">Other forms</div>
+<div class="bxs" style="padding:12px 10px"><b>Purchase return</b></div>
+</div>
+<div class="tb"><span class="on">Purchase</span><span>Production</span><span>Sales</span><span>Intel</span><span>More</span></div></div>
+<div class="note">The most common start (invoice photo) is one tap. Search sits top-right, so it's harder to reach one-handed.</div></div></div></div>
+
+<div class="dv-opt" id="1c"><div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Search pill floating in thumb zone</div><div class="dv-card"><div class="st">
+<div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">Purchase</span></div>
+<div class="bd">
+<div class="bx row" style="padding:14px 10px"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>Purchase entry</b><span class="sm">Photo, PDF or manual</span></div></div>
+<div class="bx row" style="padding:14px 10px"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>Purchase return</b><span class="sm">Against an earlier purchase</span></div></div>
+<div style="flex:1"></div>
+<div class="srch" style="border-radius:999px;margin-bottom:8px;box-shadow:0 4px 12px rgba(26,26,46,.12)">Search anything</div>
+</div>
+<div class="tb"><span class="on">Purchase</span><span>Production</span><span>Sales</span><span>Intel</span><span>More</span></div></div>
+<div class="note">Each tab is a short list of its forms, and choosing a start path happens in the next step. Search sits right above the thumb.</div></div></div></div>
+
+<div class="dv-opt" id="1d"><div class="dv-olabel"><a class="dv-oid" href="#1d">1d</a>Global search results (works with any shell)</div><div class="dv-card"><div class="st">
+<div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd" style="padding-top:8px"><div class="srch" style="flex:1;color:#1A1A2E">4521</div><span class="sm">Cancel</span></div>
+<div class="bd">
+<div class="row" style="gap:4px"><span class="ch cha">All</span><span class="ch">Products</span><span class="ch">Records</span><span class="ch">Parties</span></div>
+<div class="lbl" style="margin-top:4px">Products</div>
+<div class="row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4521 Banarasi saree</b><span class="sm">Maroon · 14 in stock</span></div></div>
+<div class="row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4521-B Blouse piece</b><span class="sm">Component of D-4521</span></div></div>
+<div class="lbl" style="margin-top:4px">Records</div>
+<div class="row"><div class="col"><b>Purchase entry PE-4521</b><span class="sm">Kalamkari Textiles · 12 Sep</span></div></div>
+<div class="row"><div class="col"><b>Job issue JI-0452</b><span class="sm">D-4521 · Embroidery · Salim</span></div></div>
+<div class="lbl" style="margin-top:4px">Parties</div>
+<div class="row"><div class="col"><b>Meena Agarwal</b><span class="sm">Customer · 98xxx 4521x</span></div></div>
+</div></div>
+<div class="note">Matches design no., SKU, invoice, voucher, phone. No quick actions on results. Tapping opens the record, and actions live there.</div></div></div></div>
+</div>
+
+<div class="grp">Decision B · How autofill is reviewed</div>
+<p class="grpd">Same moment in every photo-driven form: we've read the evidence and filled fields. The brief asks that no inferred value be invisible and that every one be editable before you confirm. Shown on a purchase invoice.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1e"><div class="dv-olabel"><a class="dv-oid" href="#1e">1e</a>Inline confidence on every field</div><div class="dv-card"><div class="st">
+<div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Purchase entry</span><span class="sm">Invoice</span></div>
+<div class="bd">
+<div class="bx wt" style="font-size:10.5px">We filled 23 fields. <b>3 need a check.</b></div>
+<div class="fld"><span>Supplier</span><span class="row" style="gap:5px">Kalamkari Textiles <i class="dot dh"></i></span></div>
+<div class="fld"><span>Bill no.</span><span class="row" style="gap:5px">KT/24-25/0918 <i class="dot dh"></i></span></div>
+<div class="fld"><span>Bill date</span><span class="row" style="gap:5px">12 Sep 2026 <i class="dot dh"></i></span></div>
+<div class="fld" style="background:#F4E6A8;margin:0 -6px;padding:6px"><span>GSTIN</span><span class="row" style="gap:5px">24AAB…1Z<b>?</b> <i class="dot dw"></i></span></div>
+<div class="fld"><span>Place of supply</span><span class="row" style="gap:5px">Gujarat <i class="dot dh"></i></span></div>
+<div class="fld" style="background:#F4E6A8;margin:0 -6px;padding:6px"><span>Transport / LR</span><span class="row" style="gap:5px">VRL · 88213 <i class="dot dw"></i></span></div>
+<div class="fld"><span>Freight</span><span class="row num" style="gap:5px">₹1,200 <i class="dot dh"></i></span></div>
+<div class="fld"><span>Items</span><span class="row" style="gap:5px">12 lines <i class="dot dw"></i></span></div>
+</div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: items</x-import></div></div>
+<div class="note">Full form, flagged rows tinted. Tap any row to edit. Everything is visible at once, but it's dense on a phone.</div></div></div></div>
+
+<div class="dv-opt" id="1f"><div class="dv-olabel"><a class="dv-oid" href="#1f">1f</a>Uncertain fields first, one card at a time</div><div class="dv-card"><div class="st">
+<div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Check 1 of 3</span><span class="sm">Skip all</span></div>
+<div class="bd">
+<div class="img" style="height:110px;position:relative"><div style="position:absolute;left:30px;top:44px;width:120px;height:18px;border:2px solid #7A6418;border-radius:4px"></div></div>
+<div class="lbl">GSTIN on invoice</div>
+<div class="bx" style="font-size:14px;letter-spacing:.02em">24AAB<b style="background:#F4E6A8">C</b>1234F1Z<b style="background:#F4E6A8">5</b></div>
+<div class="sm">Two characters were unclear. The supplier master has <b>24AABC1234F1Z5</b>.</div>
+<div style="flex:1"></div>
+<div class="row"><div class="bxs" style="flex:1;text-align:center;padding:12px 4px">Edit</div><div style="flex:2"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Use master value</x-import></div></div>
+</div>
+<div class="ft"><div class="row" style="gap:4px;justify-content:center"><i class="dot" style="background:#8B9EC4"></i><i class="dot" style="background:#E6E5DF"></i><i class="dot" style="background:#E6E5DF"></i></div></div></div>
+<div class="note">Only the 3 doubtful values get your attention, each shown with the crop it came from. Confident fields show up afterwards on the final review.</div></div></div></div>
+
+<div class="dv-opt" id="1g"><div class="dv-olabel"><a class="dv-oid" href="#1g">1g</a>Evidence on top, fields below, linked <span class="ch ok">Chosen</span></div><div class="dv-card"><div class="st">
+<div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Purchase entry</span><span class="ch">Invoice photo</span></div>
+<div class="img" style="height:170px;border-radius:0;position:relative;flex:none"><div style="position:absolute;left:18px;top:20px;width:110px;height:16px;border:2px solid #3D7A5A;border-radius:4px"></div><div style="position:absolute;left:120px;top:52px;width:90px;height:16px;border:2.5px solid #7A6418;border-radius:4px;background:rgba(244,230,168,.5)"></div><div style="position:absolute;left:18px;top:84px;width:190px;height:60px;border:2px solid #3D7A5A;border-radius:4px"></div></div>
+<div class="bd" style="padding-top:8px">
+<div class="fld"><span>Supplier</span><span class="row" style="gap:5px">Kalamkari Textiles <i class="dot dh"></i></span></div>
+<div class="fld" style="background:#F4E6A8;margin:0 -6px;padding:6px;border:1.5px solid #7A6418;border-radius:6px"><span>GSTIN</span><span class="row" style="gap:5px">24AAB…1Z? <i class="dot dw"></i></span></div>
+<div class="fld"><span>Bill no.</span><span class="row" style="gap:5px">KT/24-25/0918 <i class="dot dh"></i></span></div>
+<div class="fld"><span>Bill date</span><span class="row" style="gap:5px">12 Sep 2026 <i class="dot dh"></i></span></div>
+</div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: items</x-import></div></div>
+<div class="note">Tap a field and its source region lights up on the invoice (and the reverse). Best for auditability, and pinch-zoom works on the photo.</div></div></div></div>
+</div>
+
+<div class="grp">Flow 1h · Purchase entry from a supplier invoice</div>
+<p class="grpd">Path A from the brief. Review uses the chosen pattern <a class="dv-oid" href="#1g">1g</a>: the invoice stays on top and each field points to where it was read.</p>
+<div class="dv-opt" id="1h"><div class="dv-olabel"><a class="dv-oid" href="#1h">1h</a>Invoice → draft → items → setup → labels → review → done</div><div class="dv-card"><div class="flow">
+
+<div class="st"><div class="stt">1 · Capture</div><div class="ph" style="background:#1A1A2E"><div class="sb" style="color:#C7D0E0"><span>9:41</span><span>4G</span></div>
+<div class="bd" style="padding:12px"><div style="flex:1;border:2px dashed #C7D0E0;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#C7D0E0;font-size:11px">Align invoice in frame</div>
+<div class="row sp" style="color:#C7D0E0;font-size:10px;padding:14px 6px"><span>PDF</span><span style="width:52px;height:52px;border-radius:50%;border:3px solid #fff"></span><span>2 pages</span></div></div></div>
+<div class="note">Multi-page capture. <b>PDF</b> opens the file picker instead. Works offline: the photo is queued and reading happens on sync.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">2 · Supplier match</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Reading invoice…</span></div>
+<div class="bd"><div class="fld"><span>Supplier</span><span class="ln" style="width:80px"></span></div><div class="fld"><span>Bill no.</span><span class="ln" style="width:60px"></span></div><div class="fld"><span>Items</span><span class="ln" style="width:40px"></span></div></div>
+<div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="h2">Is this the supplier?</div>
+<div class="bx row" style="border-color:#8B9EC4"><div class="col"><b>Kalamkari Textiles, Surat</b><span class="sm">Master · 18 past purchases</span></div><span class="ch wt">Likely</span></div>
+<div class="bxs"><b>Kalamkari Prints, Jaipur</b></div>
+<div class="dsh">+ New supplier from invoice details</div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Use Kalamkari Textiles</x-import></div></div>
+<div class="note">Only asked when the match is uncertain (§12). If we're confident, this step is skipped and the supplier shows as filled.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3 · Header review</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Purchase entry</span><span class="ch">Invoice photo</span></div>
+<div class="img" style="height:150px;border-radius:0;position:relative;flex:none"><div style="position:absolute;left:18px;top:16px;width:110px;height:16px;border:2px solid #3D7A5A;border-radius:4px"></div><div style="position:absolute;left:18px;top:44px;width:80px;height:14px;border:2px solid #3D7A5A;border-radius:4px"></div><div style="position:absolute;left:130px;top:108px;width:80px;height:18px;border:2.5px solid #7A6418;border-radius:4px;background:rgba(244,230,168,.5)"></div></div>
+<div class="bd" style="padding-top:8px">
+<div class="bx wt" style="font-size:10.5px">We read 23 fields. <b>2 need a check.</b></div>
+<div class="fld"><span>Supplier</span><span class="row" style="gap:5px">Kalamkari Textiles <i class="dot dh"></i></span></div>
+<div class="fld"><span>Bill no.</span><span class="row" style="gap:5px">KT/24-25/0918 <i class="dot dh"></i></span></div>
+<div class="fld"><span>Bill date</span><span class="row" style="gap:5px">12 Sep 2026 <i class="dot dh"></i></span></div>
+<div class="fld" style="background:#F4E6A8;margin:0 -6px;padding:6px;border:1.5px solid #7A6418;border-radius:6px"><span>Transport / LR</span><span class="row" style="gap:5px">VRL · 88213 <i class="dot dw"></i></span></div>
+<div class="fld" style="background:#F4E6A8;margin:0 -6px;padding:6px"><span>GSTIN</span><span class="row" style="gap:5px">24AAB…1Z? <i class="dot dw"></i></span></div>
+<div class="fld"><span>Freight</span><span class="row num" style="gap:5px">₹1,200 <i class="dot dh"></i></span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: items</x-import></div></div>
+<div class="note">Pattern <a class="dv-oid" href="#1g">1g</a>. The selected field (LR, handwritten) is highlighted on the invoice. Tap a flagged row to edit, or tap the photo to jump to its field.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">4 · Line items</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">12 items · ₹1.84L</span></div>
+<div class="bd">
+<div class="bx wt row sp"><span><b>3 items need setup</b></span><span class="ch" style="border-color:#7A6418">Set up all</span></div>
+<div class="row"><div class="img" style="width:38px;height:38px"></div><div class="col"><b>D-4521 Banarasi · Maroon</b><span class="sm">"BNR SLK MRN 5.5M" · 10 × ₹4,200</span></div><i class="dot dh"></i></div>
+<div class="row"><div class="img" style="width:38px;height:38px"></div><div class="col"><b>D-4522 Banarasi · Teal</b><span class="sm">"BNR SLK TL 5.5M" · 8 × ₹4,200</span></div><i class="dot dh"></i></div>
+<div class="row"><div class="img" style="width:38px;height:38px;background:#F4E6A8"></div><div class="col"><b style="color:#5C4A0F">New item</b><span class="sm">"KORA ORG ZARI BTA" · 6 × ₹3,100</span></div><i class="dot dw"></i></div>
+<div class="row"><div class="img" style="width:38px;height:38px;background:#F4E6A8"></div><div class="col"><b style="color:#5C4A0F">New item</b><span class="sm">"KORA ORG PLN" · 6 × ₹2,600</span></div><i class="dot dw"></i></div>
+<div class="sm" style="text-align:center">+ 8 more linked</div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" disabled="{{ true }}" hint-size="100%,44px">Review purchase</x-import></div></div>
+<div class="note">Supplier text sits under our internal name, so you can see why each line was matched. Lines link through past mappings. Review stays blocked until all items are set up.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">5 · New item setup (1 of 3)</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">New item 1 of 3</span><span class="sm">Later</span></div>
+<div class="bd">
+<div class="row"><div class="img" style="width:72px;height:72px"></div><div class="dsh" style="width:72px;height:72px;display:flex;align-items:center;justify-content:center;box-sizing:border-box">+ Photo</div></div>
+<div class="sm">From invoice: "KORA ORG ZARI BTA" · 6 pcs · ₹3,100 · HSN 5007</div>
+<div class="lbl">We see</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch cha">Saree</span><span class="ch cha">Ivory</span><span class="ch cha">Zari buta</span><span class="ch wt">Kora organza?</span></div>
+<div class="fld"><span>Fabric</span><b>Tap to confirm</b></div>
+<div class="fld"><span>Code</span><span class="num">D-4530-IV <i class="dot dh"></i></span></div>
+<div class="sm">Code follows your rule: design no. + colour.</div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Save, next item</x-import></div></div>
+<div class="note">Batch resolution (§15). Invoice data carries forward. The photo is encouraged but optional, and attributes are inferred from it. Fabric is asked because a photo can't tell.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">6 · Barcode labels</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Print labels</span></div>
+<div class="bd">
+<div class="sm">One label per piece received. Change any count.</div>
+<div class="row"><div class="img" style="width:34px;height:34px"></div><div class="col"><b>D-4521-MR</b><span class="sm">Received 10</span></div><div class="bx num row" style="gap:10px;padding:5px 8px">– 10 +</div></div>
+<div class="row"><div class="img" style="width:34px;height:34px"></div><div class="col"><b>D-4522-TL</b><span class="sm">Received 8</span></div><div class="bx num row" style="gap:10px;padding:5px 8px">– 8 +</div></div>
+<div class="row"><div class="img" style="width:34px;height:34px"></div><div class="col"><b>D-4530-IV</b><span class="sm">New · Received 6</span></div><div class="bx num row" style="gap:10px;padding:5px 8px">– 6 +</div></div>
+<div class="sm" style="text-align:center">+ 9 more · 84 labels total</div>
+<div class="fld"><span>Printer</span><b>TSC counter · 38×25</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Print 84 labels</x-import><div class="sm" style="text-align:center">Skip, print later</div></div></div>
+<div class="note">Part of the purchase flow (§18). Can also run after confirmation.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">7 · Final review</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Review purchase</span></div>
+<div class="bd">
+<div class="bxs"><div class="row sp"><b>Kalamkari Textiles</b><span class="sm">Edit</span></div><div class="sm">KT/24-25/0918 · 12 Sep · VRL 88213</div></div>
+<div class="bxs"><div class="row sp"><b>12 items · 84 pcs</b><span class="sm">Edit</span></div><div class="sm">3 created now · 9 linked</div></div>
+<div class="bxs"><div class="fld"><span>Taxable</span><span class="num">₹1,74,200</span></div><div class="fld"><span>IGST 5%</span><span class="num">₹8,710</span></div><div class="fld"><span>Freight</span><span class="num">₹1,200</span></div><div class="fld" style="border:0"><b>Total</b><b class="num">₹1,84,110</b></div></div>
+<div class="row sm" style="gap:5px"><i class="dot dw"></i>2 values you edited · <i class="dot dh"></i>21 read from invoice</div>
+<div class="fld"><span>Receive into</span><b>Main godown</b></div>
+<div class="fld"><span>Payment</span><b>On credit · 30 days</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Confirm purchase</x-import></div></div>
+<div class="note">Every form ends here (§50). Collapsed sections, each editable. The legend shows what was read and what was changed.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">8 · Confirmed (record view)</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">PE-0918</span><span class="ch ok">Confirmed</span></div>
+<div class="bd">
+<div class="sm">Opens as the same form, read-only (§9).</div>
+<div class="bxs"><b>Kalamkari Textiles</b><div class="sm">₹1,84,110 · 84 pcs · Main godown</div></div>
+<div class="row"><div class="img" style="width:48px;height:48px"></div><div class="img" style="width:48px;height:48px"></div><div class="img" style="width:48px;height:48px"></div><div class="bxs" style="width:48px;height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center">+9</div></div>
+<div class="bxs row sp"><span>Source invoice (2 pages)</span><span class="sm">View</span></div>
+<div class="bxs row sp"><span>History</span><span class="sm">3 edits</span></div>
+<div class="bxs row sp"><span>Tally</span><span class="ch">Queued</span></div>
+</div>
+<div class="ft"><div class="row"><div class="bxs" style="flex:1;text-align:center;padding:11px 0">Share</div><div class="bxs" style="flex:1;text-align:center;padding:11px 0">Return</div><div class="bxs" style="flex:1;text-align:center;padding:11px 0">Edit</div></div></div></div>
+<div class="note">Evidence, history and sync status stay attached. <b>Return</b> starts a purchase return with this purchase already linked.</div></div>
+</div></div></div>
+
+<div class="grp">Flow 1i · Job issue → job receive</div>
+<p class="grpd">Starts from the design number, not a photo (§21). Receipts always link to the issue and can arrive in batches. Lineage is kept when the output is a new SKU.</p>
+<div class="dv-opt" id="1i"><div class="dv-olabel"><a class="dv-oid" href="#1i">1i</a>Issue → slip → receive batch → rate → lineage</div><div class="dv-card"><div class="flow">
+
+<div class="st"><div class="stt">1 · Pick design</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Job issue</span></div>
+<div class="bd"><div class="row" style="gap:6px"><div class="srch" style="flex:1;color:#1A1A2E">D-45</div><div class="bx" style="height:32px;box-sizing:border-box;display:flex;align-items:center;border-color:#8B9EC4;color:#5C6F95">Scan</div></div>
+<div class="row" style="gap:6px"><span class="dsh" style="flex:1;padding:6px">Scan barcode</span><span class="dsh" style="flex:1;padding:6px">Enter manually</span></div>
+<div class="lbl" style="margin-top:2px">Recent designs</div>
+<div class="row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4530 Organza saree</b><span class="sm">Last: Dyeing → Embroidery</span></div></div>
+<div class="row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4521 Banarasi saree</b><span class="sm">Finished good</span></div></div>
+<div class="row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4507 Lehenga set</b><span class="sm">3 components</span></div></div>
+<div class="dsh">+ New design</div></div></div>
+<div class="note">Three ways in: type a design no., <b>scan</b> a design or material barcode (adds that item to the issue directly), or <b>enter manually</b> for a design with no code yet. Recent designs are listed first.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">2 · Issue form</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Job issue · D-4530</span></div>
+<div class="bd">
+<div class="lbl">Stage</div>
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch">Dyeing</span><span class="ch cha">Embroidery</span><span class="ch">Stitching</span><span class="ch">Finishing</span></div>
+<div class="fld"><span>Karigar</span><b>Salim Ansari <i class="dot dh"></i></b></div>
+<div class="lbl" style="margin-top:4px">Issuing</div>
+<div class="row"><div class="img" style="width:32px;height:32px"></div><div class="col"><b>Kora organza, dyed ivory</b><span class="sm">From Dyeing godown</span></div><b class="num">100 m</b></div>
+<div class="row"><div class="img" style="width:32px;height:32px"></div><div class="col"><b>Zari thread, gold</b><span class="sm">Main godown</span></div><b class="num">4 kg</b></div>
+<div class="row" style="gap:6px"><span class="dsh" style="flex:1;padding:6px">+ Material</span><span class="dsh" style="flex:1;padding:6px">Scan material</span></div>
+<div class="fld"><span>Expect back</span><b class="num">20 sarees</b></div>
+<div class="row" style="gap:4px"><span class="ch">+ Photo</span><span class="ch">+ Voice note</span><span class="ch">+ Note</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Review issue</x-import></div></div>
+<div class="note">Stage is shown and picked explicitly, even when we could infer it from the karigar. Materials come from the design's last BOM.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3 · Slip issued</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">JI-0461</span><span class="ch">Open</span></div>
+<div class="bd">
+<div class="bx" style="padding:12px"><div class="lbl">Job slip</div><div class="h2" style="margin:6px 0">Embroidery · Salim Ansari</div><div class="sm">D-4530 · 100 m organza · 4 kg zari → 20 sarees</div><div class="img" style="height:70px;margin-top:8px"></div><div class="sm" style="margin-top:6px">Due 5 Oct · Rate to be quoted</div></div>
+</div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Send on WhatsApp</x-import><div class="row" style="justify-content:center;gap:16px" ><span class="sm">Print</span><span class="sm">PDF</span></div></div></div>
+<div class="note">The slip replaces the paper job card. Sharing happens outside the app (§51).</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">4 · Receive: pick job</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Job receive</span></div>
+<div class="bd"><div class="srch">Karigar, job no., design</div>
+<div class="lbl">Open jobs · Salim Ansari</div>
+<div class="bxs"><div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>JI-0461 · D-4530</b><span class="sm">Embroidery · 0 of 20 back</span></div></div></div>
+<div class="bxs"><div class="row"><div class="img" style="width:36px;height:36px"></div><div class="col"><b>JI-0448 · D-4507</b><span class="sm">Stitching · 60 of 100 back</span></div></div><div style="height:4px;background:#E6E5DF;border-radius:2px;margin-top:6px"><div style="width:60%;height:4px;background:#8B9EC4;border-radius:2px"></div></div></div></div></div>
+<div class="note">Receiving always starts from an open issue (§23). Partially received jobs show progress.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">5 · Receive batch + rate</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Receive · JI-0448</span></div>
+<div class="bd">
+<div class="row"><div class="img" style="width:56px;height:56px"></div><div class="col"><b>D-4507 Lehenga set</b><span class="sm">Issued 100 · back 60 · open 40</span></div></div>
+<div class="fld"><span>Received now</span><b class="num">35</b></div>
+<div class="fld"><span>Damaged / short</span><b class="num">5</b></div>
+<div class="fld"><span>Still open</span><b class="num">0</b></div>
+<div class="fld"><span>Output</span><b>Same design</b></div>
+<div class="fld"><span>Rate quoted</span><b class="num">₹340 / pc</b></div>
+<div class="seg"><span class="on">Accepted</span><span>Needs revision</span></div>
+<div class="row" style="gap:4px"><span class="ch">+ Photo of damage</span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Review receipt</x-import></div></div>
+<div class="note">Batch 2 of 2 closes the job. If the output is a new design, <b>Output</b> opens the same photo-first item setup as <a class="dv-oid" href="#1h">1h</a> step 5.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">6 · Production lineage</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">D-4507 lineage</span></div>
+<div class="bd" style="gap:0">
+<div class="row" style="align-items:flex-start;gap:10px;padding:6px 0"><i class="dot dh" style="margin-top:4px"></i><div class="col"><b>Purchase PE-0877</b><span class="sm">Raw silk 300 m · Kalamkari</span></div></div>
+<div style="border-left:1.5px solid #C7C2B2;margin-left:3px;height:10px"></div>
+<div class="row" style="align-items:flex-start;gap:10px;padding:6px 0"><i class="dot dh" style="margin-top:4px"></i><div class="col"><b>Dyeing · Ramesh</b><span class="sm">JI-0421 · 300 m → 290 m · ₹18/m</span></div></div>
+<div style="border-left:1.5px solid #C7C2B2;margin-left:3px;height:10px"></div>
+<div class="row" style="align-items:flex-start;gap:10px;padding:6px 0"><i class="dot dh" style="margin-top:4px"></i><div class="col"><b>Stitching · Salim</b><span class="sm">JI-0448 · 100 sets issued</span><span class="sm">Back 60 · 12 Sep</span><span class="sm">Back 35 · 23 Sep · 5 damaged</span></div></div>
+<div style="border-left:1.5px solid #C7C2B2;margin-left:3px;height:10px"></div>
+<div class="row" style="align-items:flex-start;gap:10px;padding:6px 0"><i class="dot" style="background:#E6E5DF;border:1px solid #6B6F84;margin-top:4px"></i><div class="col"><b>95 sets in Showroom godown</b><span class="sm">Cost ₹2,140 / set</span></div></div>
+</div></div>
+<div class="note">Visible on the product page and from any linked job. Cost rolls up through the stages. Hidden for users without cost permission.</div></div>
+</div></div></div>
+
+<div class="grp">Flow 1j · Sale invoice</div>
+<p class="grpd">Starts with the customer, then shopping-style browsing of finished stock. The cart becomes the invoice, and sale type is chosen inside it rather than being a separate form.</p>
+<div class="dv-opt" id="1j"><div class="dv-olabel"><a class="dv-oid" href="#1j">1j</a>Customer → catalog → item → cart/invoice → payment → share</div><div class="dv-card"><div class="flow">
+
+<div class="st"><div class="stt">1 · Customer</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">New sale</span></div>
+<div class="bd"><div class="srch" style="color:#1A1A2E">Meena</div>
+<div class="row"><div class="col"><b>Meena Agarwal</b><span class="sm">98xxx xx521 · Last visit Aug</span></div></div>
+<div class="row"><div class="col"><b>Meena Textiles (wholesale)</b><span class="sm">No phone · ₹42k due</span></div></div>
+<div class="dsh">+ New customer "Meena"</div>
+<div style="flex:1"></div><div class="sm" style="text-align:center">Walk-in, no details</div></div></div>
+<div class="note">Search by phone or name, since imported customers may have no phone (§28). A walk-in sale is allowed, and details can be added in the cart.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">2 · Catalog</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd" style="padding-bottom:4px"><span class="ch">Meena Agarwal</span><span class="ch">Scan</span></div>
+<div class="bd"><div class="srch">Search or design no.</div>
+<div class="row" style="gap:4px"><span class="ch cha">Sarees</span><span class="ch">Lehengas</span><span class="ch">Kurta sets</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<div><div class="img" style="aspect-ratio:1"></div><div class="sm"><b>D-4521</b> ₹12,900</div></div>
+<div><div class="img" style="aspect-ratio:1"></div><div class="sm"><b>D-4522</b> ₹12,900</div></div>
+<div><div class="img" style="aspect-ratio:1"></div><div class="sm"><b>D-4530</b> ₹9,400</div></div>
+<div><div class="img" style="aspect-ratio:1"></div><div class="sm"><b>D-4507</b> ₹18,500</div></div></div></div>
+<div class="ft" style="border-top:1.5px solid #1A1A2E"><div class="row sp"><span><b>2 items</b> · <span class="num">₹31,400</span></span><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" hint-size="auto,38px">Cart</x-import></div></div></div>
+<div class="note">Only available finished stock at this store. One surface for browsing, text search, design no. and barcode scan.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3 · Product sheet</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="img" style="height:190px;border-radius:0"></div>
+<div class="scrim" style="background:rgba(26,26,46,.12)"></div>
+<div class="sheet"><div class="grab"></div><div class="row sp"><span class="h2">D-4507 Lehenga set</span><b class="num">₹18,500</b></div>
+<div class="lbl">Size</div><div class="row" style="gap:4px"><span class="ch">S · 2</span><span class="ch cha">M · 4</span><span class="ch">L · 1</span><span class="ch" style="opacity:.4">XL · 0</span></div>
+<div class="lbl">Sell as</div><div class="seg"><span class="on">Full set</span><span>Lehenga</span><span>Blouse</span><span>Dupatta</span></div>
+<div class="sm">Also 3 at Linking Road store</div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Add to cart</x-import></div></div>
+<div class="note">Components of a set can sell separately (§17). Stock at other stores is shown for context only.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">4 · Cart = invoice</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Sale invoice</span></div>
+<div class="bd">
+<div class="seg"><span class="on">Retail</span><span>Wholesale</span><span>Credit</span></div>
+<div class="bxs"><div class="row sp"><b>Meena Agarwal</b><span class="sm">98xxx xx521</span></div><div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap"><span class="ch">+ Occasion</span><span class="ch">+ City</span><span class="ch">+ Age</span><span class="ch">+ Size</span></div></div>
+<div class="row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4507 Lehenga set · M</b><span class="sm">1 · ₹18,500</span><div class="row" style="gap:4px"><span class="ch">Alteration</span><span class="ch">Voice 0:12</span></div></div></div>
+<div class="row"><div class="img" style="width:40px;height:40px"></div><div class="col"><b>D-4521 Banarasi saree</b><span class="sm">1 · ₹12,900 · −5%</span></div></div>
+<div class="row"><div class="dsh" style="width:40px;height:40px;box-sizing:border-box;padding:0"></div><div class="col"><b>Custom blouse</b><span class="sm">Ref D-4521 · Due 2 Oct · ₹2,400</span></div></div>
+<div class="row" style="gap:6px"><span class="dsh" style="flex:1;padding:6px">+ Item</span><span class="dsh" style="flex:1;padding:6px">+ Custom</span></div></div>
+<div class="ft"><div class="row sp"><span class="sm">Total</span><b class="num">₹32,655</b></div><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Take payment</x-import></div></div>
+<div class="note">Customer chips add detail over time without blocking the sale (§29). Any line can hold media and measurements. A custom order is just a line item with a name.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">5 · Payment</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Payment · ₹32,655</span></div>
+<div class="bd">
+<div class="bxs row sp"><span>Advance received 18 Sep</span><b class="num">− ₹5,000</b></div>
+<div class="bx row sp"><span>UPI</span><b class="num">₹20,000</b></div>
+<div class="bx row sp"><span>Cash</span><b class="num">₹5,000</b></div>
+<div class="dsh">+ Card, credit note, other</div>
+<div class="bx wt row sp"><span>Balance due</span><b class="num">₹2,655</b></div>
+<div class="fld"><span>Due by</span><b>On blouse pickup</b></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Review sale</x-import></div></div>
+<div class="note">Covers full, partial, split, advance and credit (§36). A wholesale on-account receipt lives on the customer page and is allocated from there.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">6 · Done + share</div><div class="ph"><div class="sb"><span>9:41</span><span>No signal</span></div>
+<div class="hd"><span class="h2">SI-2231</span><span class="ch ok">Confirmed</span></div>
+<div class="bd">
+<div class="bxs row" style="gap:6px"><i class="dot dw"></i><span class="sm">Saved on this phone. Syncs when you're back online.</span></div>
+<div class="bx" style="padding:12px"><div class="img" style="height:90px"></div><div class="h2" style="margin-top:8px">Thank you, Meena</div><div class="sm">3 items · ₹32,655 · Balance ₹2,655</div></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Send bill on WhatsApp</x-import><div class="row" style="justify-content:center;gap:16px"><span class="sm">Print</span><span class="sm">PDF</span><span class="sm">New sale</span></div></div></div>
+<div class="note">The whole sale works offline (§48). The shared image card includes product photos.</div></div>
+</div></div></div>
+
+<div class="grp">Flow 1k · Intelligence</div>
+<p class="grpd">Descriptive only (§37). Three surfaces under one tab: a feed of patterns you didn't ask for, Ask, and Reports. Every number drills down to the underlying records.</p>
+<div class="dv-opt" id="1k"><div class="dv-olabel"><a class="dv-oid" href="#1k">1k</a>Feed → Ask → report builder</div><div class="dv-card"><div class="flow">
+
+<div class="st"><div class="stt">1 · Patterns feed</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h1">Intelligence</span></div>
+<div class="bd"><div class="srch">Search design no., invoice, phone…</div>
+<div class="seg"><span class="on">For you</span><span>Ask</span><span>Reports</span></div>
+<div class="bxs"><div class="row" style="gap:4px"><div class="img" style="width:30px;height:30px"></div><div class="img" style="width:30px;height:30px"></div><div class="img" style="width:30px;height:30px"></div></div><div style="margin-top:6px"><b>Blue sarees sold 38% faster in Delhi</b></div><div class="sm">Than other colours, last 60 days</div></div>
+<div class="bxs"><div class="row" style="align-items:flex-end;gap:5px;height:40px"><div style="flex:1;height:60%;background:#8B9EC4;border-radius:3px 3px 0 0"></div><div style="flex:1;height:85%;background:#8B9EC4;border-radius:3px 3px 0 0"></div><div style="flex:1;height:40%;background:#8B9EC4;border-radius:3px 3px 0 0"></div><div style="flex:1;height:100%;background:#8B9EC4;border-radius:3px 3px 0 0"></div></div><div style="margin-top:6px"><b>Salim's embroidery returns 4% damaged</b></div><div class="sm">Other karigars average 1.2%</div></div>
+<div class="bxs"><b>₹3.2L in lehengas unsold for 90+ days</b><div class="sm">41 SKUs across 2 stores</div></div></div>
+<div class="tb"><span>Purchase</span><span>Production</span><span>Sales</span><span class="on">Intel</span><span>More</span></div></div>
+<div class="note">Proactive, because owners may not know what to ask. Cards lead with product photos where they're relevant.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">2 · Ask</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Ask</span></div>
+<div class="bd">
+<div class="bxs" style="align-self:flex-end;max-width:80%;background:#E2E7EF;border-color:#C7D0E0">Which supplier's sarees sold fastest this Diwali?</div>
+<div class="sm"><b style="color:#1A1A2E">Kalamkari Textiles.</b> 142 of 180 pieces sold in 21 days (79% sell-through). Next: Surat Silk House, 61%.</div>
+<div class="row" style="gap:4px"><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div><div class="img" style="width:44px;height:44px"></div></div>
+<div class="bxs row sp"><span>Based on 38 sale invoices</span><span class="sm">View</span></div>
+<div class="bxs row sp"><span>Save as report</span><span class="sm">›</span></div>
+<div style="flex:1"></div>
+<div class="srch" style="border-radius:999px">Ask about your business</div></div></div>
+<div class="note">Grounded answers, with a link to the records behind them (§39). Any answer can be saved as a report.</div></div>
+<div class="arr">→</div>
+
+<div class="st"><div class="stt">3 · Report builder</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">Sarees · Delhi · 90d</span><span class="ch">Share</span></div>
+<div class="bd">
+<div class="row" style="gap:4px;flex-wrap:wrap"><span class="ch cha">Sarees</span><span class="ch cha">Delhi</span><span class="ch cha">90 days</span><span class="ch">+ Filter</span></div>
+<div class="row" style="gap:4px"><span class="ch">Group: Colour</span><span class="ch">Sort: Revenue</span><span class="ch">Grid</span></div>
+<div class="row sp" style="margin-top:4px"><b>Blue</b><span class="num sm">₹4.8L · 36 pcs</span></div>
+<div class="row" style="gap:4px"><div class="img" style="width:50px;height:50px"></div><div class="img" style="width:50px;height:50px"></div><div class="img" style="width:50px;height:50px"></div><div class="img" style="width:50px;height:50px"></div></div>
+<div class="row sp"><b>Maroon</b><span class="num sm">₹3.1L · 24 pcs</span></div>
+<div class="row" style="gap:4px"><div class="img" style="width:50px;height:50px"></div><div class="img" style="width:50px;height:50px"></div><div class="img" style="width:50px;height:50px"></div></div>
+<div class="row sp"><b>Ivory</b><span class="num sm">₹1.9L · 15 pcs</span></div></div></div>
+<div class="note">The query is a row of chips; edit any one. The view switches between grid, chart and list, and products stay visible in every group (§40).</div></div>
+</div></div></div>
+
+<div class="grp">1l · Edge states</div>
+<p class="grpd">Examples from the brief's required state inventory. Each gets reused across all forms.</p>
+<div class="dv-opt" id="1l"><div class="dv-olabel"><a class="dv-oid" href="#1l">1l</a>Offline queue · permission · post-sync amendment · audit history</div><div class="dv-card"><div class="flow" style="gap:24px">
+
+<div class="st"><div class="stt">Offline queue</div><div class="ph"><div class="sb"><span>9:41</span><span>No signal</span></div>
+<div class="hd"><span class="h2">Waiting to sync</span></div>
+<div class="bd">
+<div class="bxs row" style="gap:8px"><i class="dot dw"></i><div class="col"><b>SI-2231 Sale · Meena</b><span class="sm">Saved 4:12 pm</span></div></div>
+<div class="bxs row" style="gap:8px"><i class="dot dw"></i><div class="col"><b>Invoice photo · 2 pages</b><span class="sm">Reading happens when online</span></div></div>
+<div class="bxs row" style="gap:8px"><i class="dot du"></i><div class="col"><b>JI-0462 Job issue</b><span class="sm">Zari stock changed on another phone</span></div><span class="ch ug">Fix</span></div></div></div>
+<div class="note">Reached from a small sync pill in the header. Conflicts found on sync come back here to be fixed.</div></div>
+
+<div class="st"><div class="stt">No permission</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">D-4507 Lehenga set</span></div>
+<div class="bd"><div class="img" style="height:120px"></div>
+<div class="fld"><span>Price</span><b class="num">₹18,500</b></div>
+<div class="fld"><span>Cost</span><span class="sm">Hidden for your role</span></div>
+<div class="fld"><span>Margin</span><span class="sm">Hidden for your role</span></div>
+<div class="fld"><span>Stock</span><b class="num">7 here · 3 elsewhere</b></div></div></div>
+<div class="note">Restricted fields show as hidden instead of disappearing, so the layout stays the same for every role. Forms you can't use are removed from the tab.</div></div>
+
+<div class="st"><div class="stt">Post-sync amendment</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">PE-0918</span><span class="ch wt">Amended</span></div>
+<div class="bd">
+<div class="bx wt"><b>Already in Tally.</b> Your edit won't be sent until you confirm.</div>
+<div class="fld"><span>Freight</span><span><s class="sm">₹1,200</s> <b class="num">₹1,450</b></span></div>
+<div class="fld"><span>Total</span><span><s class="sm">₹1,84,110</s> <b class="num">₹1,84,360</b></span></div></div>
+<div class="ft"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Update Tally</x-import></div></div>
+<div class="note">Edits made after syncing are never pushed automatically (§53).</div></div>
+
+<div class="st"><div class="stt">History</div><div class="ph"><div class="sb"><span>9:41</span><span>4G</span></div>
+<div class="hd"><span class="h2">PE-0918 history</span></div>
+<div class="bd" style="gap:10px">
+<div class="col"><b>Freight ₹1,200 → ₹1,450</b><span class="sm">Priya · 23 Sep, 11:02</span></div>
+<div class="col"><b>Confirmed</b><span class="sm">Ravi · 12 Sep, 6:40 pm</span></div>
+<div class="col"><b>LR 88218 → 88213</b><span class="sm">Ravi · corrected our read (low confidence)</span></div>
+<div class="col"><b>Created from invoice photo</b><span class="sm">23 fields read · 2 pages</span></div></div></div>
+<div class="note">Evidence → extraction → corrections → final record, all kept (§5, §10). Corrections also improve future autofill.</div></div>
+</div></div></div>
+
+<p class="dv-next">Try next: "go with <a class="dv-oid" href="#1c">1c</a> and <a class="dv-oid" href="#1f">1f</a>" · "wireframe purchase return, sales return and godown transfer" · "onboarding and SKU-code setup" · "Masters + product page"</p>
+</section>
+</x-dc>
+</body>
+</html>

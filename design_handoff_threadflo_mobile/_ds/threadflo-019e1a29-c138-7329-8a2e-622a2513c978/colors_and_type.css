@@ -1,0 +1,267 @@
+/* =========================================================================
+   Threadflo — Core Tokens (colors + type)
+   Light mode only. Mobile-first operations software for Indian fashion retail.
+   ========================================================================= */
+
+/* ---------- Fonts ------------------------------------------------------- */
+@font-face {
+  font-family: "Tiro Devanagari Hindi";
+  src: url("fonts/TiroDevanagariHindi-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tiro Devanagari Hindi";
+  src: url("fonts/TiroDevanagariHindi-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-VariableFont.ttf") format("truetype-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-Italic-VariableFont.ttf") format("truetype-variations");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* ------------- Brand ------------------------------------------------- */
+  --brand-indigo:     #1A1A2E; /* text + wordmark only — use minimally */
+  --brand-ajrakh:     #8B9EC4; /* the app colour */
+  --brand-satva:      var(--brand-indigo); /* legacy alias */
+  --brand-seekr:      var(--brand-ajrakh); /* legacy alias */
+  --brand-accent:     #4C5E8A; /* mid-tone Ajrakh, for active states / links */
+
+  /* ------------- Surfaces ---------------------------------------------- */
+  --bg:               #FAFAF8; /* page background — warm off-white */
+  --bg-sunken:        #F4F3EE; /* deeper sunken (table stripes, code blocks) */
+  --surface:          #FFFFFF; /* cards, pop-outs, panels */
+  --surface-hover:    #FBFBF9; /* hover wash on rows */
+  --overlay-scrim:    rgba(26, 26, 46, 0.32);
+
+  /* ------------- Text -------------------------------------------------- */
+  --fg:               #1A1A2E; /* primary text — deep indigo */
+  --fg-strong:        #0E0E1C; /* headings emphasis */
+  --fg-muted:         #45495E; /* secondary text, captions */
+  --fg-subtle:        #6B6F84; /* tertiary, helper, axis labels */
+  --fg-disabled:      #B7BAC6;
+  --fg-on-dark:       #FAFAF8;
+  --fg-on-accent:     #FFFFFF;
+
+  /* ------------- Borders + lines --------------------------------------- */
+  --border:           #E6E5DF; /* default — warm taupe-ish */
+  --border-strong:    #D2D0C7; /* hairline emphasis, table headers */
+  --border-faint:     #EFEEE8; /* internal dividers */
+  --border-focus:     #4C5E8A; /* focus ring */
+
+  /* ------------- Signal — Healthy (sage green) ------------------------- */
+  --healthy:          #3D7A5A;
+  --healthy-fg:       #28543C; /* on tints */
+  --healthy-tint:     #E8F0EB;
+  --healthy-tint-2:   #D2E2D8;
+
+  /* ------------- Signal — Watch (warm amber / ochre) ------------------- */
+  --watch:            #7A6418; /* deepened for contrast on tints */
+  --watch-dot:        #7A6418;
+  --watch-fg:         #5C4A0F;
+  --watch-tint:       #FBF4D9;
+  --watch-tint-2:     #F4E6A8;
+
+  /* ------------- Signal — Urgent (brick red) --------------------------- */
+  --urgent:           #A84444;
+  --urgent-fg:        #7A2D2D; /* on tints */
+  --urgent-tint:      #F4E1E1;
+  --urgent-tint-2:    #E9C5C5;
+
+  /* ------------- Info (Ajrakh blue tints) ------------------------------ */
+  --info:             #4C5E8A;
+  --info-tint:        #E8ECF4;
+  --info-tint-2:      #C9D2E3;
+
+  /* ------------- Data-viz palette (Ajrakh ramp) ------------------------ */
+  /* Default: ONE color (--viz-base) for single-series charts.
+     Stepped: walk down the ramp for 2–4 series. Darkest = primary / now.
+     Signal colors (sage/ochre/brick) are reserved for status, not category. */
+  --viz-base:  #8B9EC4; /* Ajrakh 500 — default */
+  --ajrakh-700: #5C6F95;
+  --ajrakh-500: #8B9EC4;
+  --ajrakh-400: #A8B7D2;
+  --ajrakh-300: #C7D0E0;
+  --ajrakh-200: #E2E7EF;
+
+  /* ------------- Radii ------------------------------------------------- */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+  /* Semantic radii — use these */
+  --radius-control: 10px;
+  --radius-card: 16px;
+
+  /* ------------- Shadows + elevation ----------------------------------- */
+  /* Quiet, low-contrast shadows. Premium feels close to the page. */
+  --shadow-0: 0 0 0 1px var(--border);
+  --shadow-1: 0 1px 2px rgba(26, 26, 46, 0.04), 0 0 0 1px var(--border);
+  --shadow-2: 0 2px 6px rgba(26, 26, 46, 0.06), 0 0 0 1px var(--border);
+  --shadow-3: 0 8px 24px rgba(26, 26, 46, 0.08), 0 0 0 1px var(--border);
+  --shadow-4: 0 24px 64px rgba(26, 26, 46, 0.14), 0 0 0 1px var(--border);
+  /* Semantic elevation — use these */
+  --shadow-resting: 0 1px 2px rgba(26, 26, 46, 0.05), 0 0 0 1px var(--border);
+  --shadow-overlay: 0 12px 32px rgba(26, 26, 46, 0.12), 0 0 0 1px var(--border);
+  --shadow-inset: inset 0 0 0 1px var(--border);
+  --ring-focus: 0 0 0 3px rgba(76, 94, 138, 0.28);
+
+  /* ------------- Spacing scale (4px base) ------------------------------ */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+  --space-11: 80px;
+  --space-12: 96px;
+  /* Semantic spacing — use these */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+
+  /* ------------- Type families ----------------------------------------- */
+  --font-display: "Tiro Devanagari Hindi", "Cormorant Garamond", Georgia, serif;
+  --font-body:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono:    ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* ------------- Type scale (mobile-first) ----------------------------- */
+  /* Display = Tiro Devanagari (Headings + logo). Body = Inter Medium.
+     Three heading levels only — H1 page, H2 card/section, H3 sub-section.
+     Sized for mobile (primary surface); reads fine on desktop too. */
+
+  --h1-size:           28px;
+  --h1-lh: 1.15; /* @kind font */
+  --h1-track: -0.01em; /* @kind font */
+  --h2-size:           20px;
+  --h2-lh: 1.20; /* @kind font */
+  --h2-track: -0.005em; /* @kind font */
+  --h3-size:           16px;
+  --h3-lh: 1.30; /* @kind font */
+  --h3-track:  0; /* @kind font */
+
+  --body-lg-size:      17px;
+  --body-lg-lh: 1.55; /* @kind font */
+  --body-size:         15px;
+  --body-lh:    1.55; /* @kind font */
+  --body-sm-size:      13px;
+  --body-sm-lh: 1.50; /* @kind font */
+  --caption-size:      12px;
+  --caption-lh: 1.40; /* @kind font */
+  --micro-size:        11px;
+  --micro-lh:   1.30; /* @kind font */
+
+  /* Numeric / data — Inter w/ tabular nums */
+  --data-lg-size:      28px;
+  --data-lg-lh: 1.10; /* @kind font */
+  --data-md-size:      20px;
+  --data-md-lh: 1.15; /* @kind font */
+  --data-sm-size:      14px;
+  --data-sm-lh: 1.20; /* @kind font */
+
+  /* Body weight default — Inter Medium */
+  --weight-regular: 400; /* @kind font */
+  --weight-medium:  500; /* @kind font */
+  --weight-semi:    600; /* @kind font */
+  --weight-bold:    700; /* @kind font */
+
+  /* ------------- Motion ------------------------------------------------ */
+  --ease-out:    cubic-bezier(0.22, 1, 0.36, 1); /* @kind other */
+  --ease-in-out: cubic-bezier(0.6, 0, 0.4, 1); /* @kind other */
+  --dur-1: 120ms; /* @kind other */
+  --dur-2: 180ms; /* @kind other */
+  --dur-3: 280ms; /* @kind other */
+  --dur-4: 480ms; /* @kind other */
+}
+
+/* =========================================================================
+   Semantic element styles — sensible defaults
+   ========================================================================= */
+html, body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
+  font-size: var(--body-size);
+  line-height: var(--body-lh);
+  font-feature-settings: "cv11", "ss01", "ss03";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--fg-strong);
+  margin: 0;
+}
+
+h1, .h1 { font-size: var(--h1-size); line-height: var(--h1-lh); letter-spacing: var(--h1-track); }
+h2, .h2 { font-size: var(--h2-size); line-height: var(--h2-lh); letter-spacing: var(--h2-track); }
+h3, .h3 { font-size: var(--h3-size); line-height: var(--h3-lh); letter-spacing: var(--h3-track); }
+
+p, .body { font-size: var(--body-size); line-height: var(--body-lh); }
+.body-lg { font-size: var(--body-lg-size); line-height: var(--body-lg-lh); }
+.body-sm { font-size: var(--body-sm-size); line-height: var(--body-sm-lh); color: var(--fg-muted); }
+.caption { font-size: var(--caption-size); line-height: var(--caption-lh); color: var(--fg-muted); }
+.micro   { font-size: var(--micro-size);   line-height: var(--micro-lh);   color: var(--fg-subtle); letter-spacing: 0.04em; text-transform: uppercase; font-weight: var(--weight-semi); }
+
+.data-lg { font-family: var(--font-body); font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; font-size: var(--data-lg-size); line-height: var(--data-lg-lh); font-weight: var(--weight-semi); letter-spacing: -0.01em; color: var(--fg-strong); }
+.data-md { font-family: var(--font-body); font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; font-size: var(--data-md-size); line-height: var(--data-md-lh); font-weight: var(--weight-semi); color: var(--fg-strong); }
+.data-sm { font-family: var(--font-body); font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; font-size: var(--data-sm-size); line-height: var(--data-sm-lh); font-weight: var(--weight-medium); color: var(--fg); }
+
+code, kbd, samp, pre, .mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  background: var(--bg-sunken);
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  color: var(--fg);
+}
+
+a {
+  color: var(--brand-accent);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-accent) 30%, transparent);
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+a:hover { color: var(--fg-strong); border-bottom-color: var(--fg-strong); }
+
+hr { border: 0; border-top: 1px solid var(--border-faint); margin: var(--space-6) 0; }
+
+::selection { background: color-mix(in srgb, var(--brand-seekr) 50%, transparent); color: var(--fg-strong); }
+
+/* Focus ring */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--ring-focus);
+  border-color: var(--border-focus);
+}
+
+/* Utility */
+.tabular { font-variant-numeric: tabular-nums; }
+.devanagari-em { font-family: var(--font-display); font-style: italic; color: var(--brand-seekr); }

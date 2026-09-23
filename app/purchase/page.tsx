@@ -1,5 +1,2 @@
-import { InventoryMasterWorkspace } from "@/components/master/InventoryMasterWorkspace";
-
-export default function PurchaseLandingPage() {
-  return <InventoryMasterWorkspace />;
-}
+import { Welcome, Launcher } from "@/components/threadflo/Launchers";
+export default function Page() { return <Launcher section="purchase" />; }

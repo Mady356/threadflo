@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/colors_and_type.css">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/styles.css">
+<script src="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/_ds_bundle.js"></script>
+<style>body{margin:0;background:#FAFAF8;font-family:var(--font-body);color:#1A1A2E}a{color:#5C6F95}a:hover{color:#1A1A2E}</style>
+</helmet>
+<div style="max-width:880px;margin:0 auto;padding:40px 20px 80px;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div style="font:600 11px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:#6B6F84">Threadflo · before high-res</div>
+    <h1 style="font:400 28px/1.15 var(--font-display);margin:0">Screen inventory</h1>
+    <p style="font:500 15px/1.55 var(--font-body);color:#45495E;margin:0;max-width:640px;text-wrap:pretty">Every screen, form step and state the brief (§58) asks for, in its 12 categories. Each row links to its wireframe. "Uses pattern" means the screen reuses a drawn layout and doesn't need its own wireframe. "To draw" is a gap. Gaps were wireframed in Turn 3.</p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+    <div style="display:flex;gap:24px;font:500 13px/1.3 var(--font-body);color:#45495E">
+      <span><b style="font:600 20px var(--font-body);color:#1A1A2E;font-variant-numeric:tabular-nums">{{ total }}</b> items</span>
+      <span><b style="font:600 20px var(--font-body);color:#28543C;font-variant-numeric:tabular-nums">{{ nW }}</b> wireframed</span>
+      <span><b style="font:600 20px var(--font-body);color:#1A1A2E;font-variant-numeric:tabular-nums">{{ nP }}</b> use pattern</span>
+      <span><b style="font:600 20px var(--font-body);color:#5C4A0F;font-variant-numeric:tabular-nums">{{ nG }}</b> to draw</span>
+    </div>
+    <div style="flex:1"></div>
+    <div style="display:flex;gap:8px">
+      <x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="{{ vAll }}" size="sm" on-click="{{ showAll }}" hint-size="48px,32px">All</x-import>
+      <x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="{{ vGap }}" size="sm" on-click="{{ showGap }}" hint-size="80px,32px">To draw</x-import>
+    </div>
+  </div>
+  <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="4">
+    <section style="display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid #E6E5DF">
+      <div style="display:flex;align-items:baseline;gap:12px">
+        <span style="font:600 12px var(--font-mono);color:#6B6F84">{{ sec.n }}</span>
+        <h2 style="font:400 20px/1.2 var(--font-display);margin:0">{{ sec.title }}</h2>
+        <span style="font:500 12px var(--font-body);color:#6B6F84">{{ sec.count }}</span>
+      </div>
+      <p style="font:500 13px/1.5 var(--font-body);color:#45495E;margin:0 0 4px;max-width:640px;text-wrap:pretty">{{ sec.desc }}</p>
+      <div style="background:#fff;border:1px solid #E6E5DF;border-radius:16px;overflow:hidden">
+        <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="5">
+          <sc-if value="{{ r.isGroup }}">
+            <div style="padding:12px 16px 6px;font:600 11px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:#6B6F84;background:#FAFAF8;border-top:1px solid #E6E5DF">{{ r.name }}</div>
+          </sc-if>
+          <sc-if value="{{ r.isRow }}">
+            <div style="display:grid;grid-template-columns:52px minmax(0,1fr) 64px 96px;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid #F0EFEA">
+              <span style="font:500 11px var(--font-mono);color:#6B6F84">{{ r.id }}</span>
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                <span style="font:500 14px/1.35 var(--font-body)">{{ r.name }}</span>
+                <sc-if value="{{ r.note }}"><span style="font:500 12px/1.4 var(--font-body);color:#6B6F84;text-wrap:pretty">{{ r.note }}</span></sc-if>
+              </div>
+              <span style="font:600 11px var(--font-mono)"><sc-if value="{{ r.href }}"><a href="{{ r.href }}" target="_blank" style="text-decoration:none;padding:3px 6px;background:#E2E7EF;border-radius:5px">{{ r.ref }}</a></sc-if></span>
+              <x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.StatusBadge" status="{{ r.badge }}" hint-size="84px,22px">{{ r.label }}</x-import>
+            </div>
+          </sc-if>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const G = (name) => ({ g: name });
+const DATA = [
+ ['Screens and navigation', 'The app shell. Purchase, Production and Sales tabs list their forms only.', [
+  ['N01','Purchase tab: form launcher with pinned search','1a','w'],
+  ['N02','Production tab: Job issue, Job receive, Godown transfer','1a','p','Same layout as N01'],
+  ['N03','Sales tab: Sale invoice, Sales return','1a','p','Same layout as N01'],
+  ['N04','Intelligence tab (For you · Ask · Reports)','1k','w'],
+  ['N05','More tab: Masters and admin','2f','w'],
+  ['N06','Sync status pill in header','1l','p','Opens offline queue O02'],
+  ['N07','Login with phone OTP','3a','w'],
+  ['N08','Invite accepted: first login, role and store shown','3a','w'],
+  ['N09','Share sheet: WhatsApp, PDF, image card, print, link','3a','w','Used by every record and report (§51)'],
+ ]],
+ ['Forms and steps', 'Each operational form with its steps in order. Every form ends on a final review (section 4).', [
+  G('Purchase entry: from invoice'),
+  ['F01','Capture invoice photo or PDF (multi-page)','1h','w'],
+  ['F02','Supplier match sheet (only when uncertain)','1h','w'],
+  ['F03','Header review with invoice evidence','1h','w'],
+  ['F04','Line items: linked vs needs setup','1h','w'],
+  ['F05','New item setup, batch (photo-first)','1h','w'],
+  ['F06','Barcode label counts and print','1h','w'],
+  G('Purchase entry: manual'),
+  ['F07','Pick supplier (recent first)','2d','w'],
+  ['F08','Add items: usual from supplier, scan, search, photo new','2d','w'],
+  ['F09','Bill details with optional chips','2d','w','Then continues at F05'],
+  G('Purchase return'),
+  ['F10','Find original purchase','2a','w'],
+  ['F11','Items going back, reason, photo','2a','w'],
+  ['F12','Financial resolution','2a','w'],
+  G('Job issue'),
+  ['F13','Pick design: search, scan barcode, manual','1i','w'],
+  ['F14','Issue form: stage, karigar, materials, expected output','1i','w'],
+  ['F15','Add material sheet (search or scan, godown, qty)','3b','w'],
+  G('Job receive'),
+  ['F16','Pick open job','1i','w'],
+  ['F17','Receive batch: qty, damaged, rate, accepted / needs revision','1i','w'],
+  ['F18','Output is a new design: item setup linked to job','1h','p','Reuses F05, keeps lineage'],
+  ['F19','Rate revision on an accepted job','3b','w','Original vs revised rate with history (§25)'],
+  G('Godown transfer'),
+  ['F20','From and to locations','2c','w'],
+  ['F21','Items by scan or search','2c','w'],
+  G('Sale invoice'),
+  ['F22','Customer: search by phone or name, new, walk-in','1j','w'],
+  ['F23','Visual catalog with search and scan','1j','w'],
+  ['F24','Product sheet: size, sell as set or component','1j','w'],
+  ['F25','Cart as invoice: sale type, customer chips, lines','1j','w'],
+  ['F26','Line item detail: photos, video, voice, measurements, notes','3c','w'],
+  ['F27','Custom order line entry','3c','w','Minimum: item name (§33)'],
+  ['F28','Payment: split, advance, partial, credit','1j','w'],
+  G('Sales return'),
+  ['F29','Find sale','2b','w'],
+  ['F30','Items and condition','2b','w'],
+  ['F31','Outcome: exchange, credit, refund, adjust, later','2b','w'],
+  G('Payments'),
+  ['F32','Wholesale on-account receipt and allocation across invoices','3c','w','§35'],
+  ['F33','Supplier payment','2f','p','From supplier page'],
+  ['F34','Jobwork payment to karigar','3b','w'],
+ ]],
+ ['Review and confirmation states', 'The last step of every form, plus what happens to a record after it is confirmed.', [
+  ['R01','Purchase entry final review','1h','w'],
+  ['R02','Purchase return review','2a','p','Same layout as R01'],
+  ['R03','Job issue review','3b','w'],
+  ['R04','Job receive review (shows open vs received)','3b','w'],
+  ['R05','Godown transfer review','2c','w'],
+  ['R06','Sale invoice review','3c','w','Between payment and done'],
+  ['R07','Sales return and exchange review','2b','w'],
+  ['R08','Confirmed record, read-only','1h','w'],
+  ['R09','Edit mode on a confirmed record','3d','w','Explicit Edit, reason for change (§9)'],
+  ['R10','Delete with reason, kept in history','3d','w','§10'],
+ ]],
+ ['Error and uncertain-autofill states', 'Where we are unsure or something is wrong. Autofill is never invisible.', [
+  ['E01','Field flagged low confidence, linked to evidence','1g','w'],
+  ['E02','Supplier match uncertain','1h','w'],
+  ['E03','Unknown invoice items need setup','1h','w'],
+  ['E04','Photo can\'t decide attribute (e.g. fabric)','1h','w'],
+  ['E05','Invoice photo unreadable or blurry','3e','w','Retake or enter manually'],
+  ['E06','Duplicate bill: same supplier and bill no. already entered','3e','w'],
+  ['E07','Quantity exceeds available or received','3e','w','Transfer, returns, job issue'],
+  ['E08','New code doesn\'t fit the business\'s coding rule','3e','w'],
+  ['E09','Invoice total doesn\'t match line items','3e','w'],
+ ]],
+ ['Record views', 'A confirmed form reopens as the same form (§9). History and evidence are on every record.', [
+  ['V01','Purchase entry record','1h','w'],
+  ['V02','Purchase return record with settlement status','2a','w'],
+  ['V03','Job issue slip and record','1i','w'],
+  ['V04','Job receive record','1i','p'],
+  ['V05','Godown transfer record and challan','2c','p'],
+  ['V06','Sale invoice record','1j','w'],
+  ['V07','Sales return record','2b','p'],
+  ['V08','Record history / audit trail','1l','w'],
+  ['V09','Source evidence viewer (full invoice, zoom, extracted overlay)','3d','w'],
+  ['V10','Production lineage','1i','w'],
+ ]],
+ ['Master management', 'Reached through search and links on records, and directly from More.', [
+  ['M01','Products list (grouped by design)','2f','w'],
+  ['M02','Product page','2f','w'],
+  ['M03','Create / edit product outside a purchase','1h','p','Reuses F05'],
+  ['M04','Set / component linking (lehenga set)','3f','w','§17'],
+  ['M05','Suppliers list','2f','p'],
+  ['M06','Supplier page','2f','w'],
+  ['M07','Customers list','2f','p'],
+  ['M08','Customer page','2f','w'],
+  ['M09','Karigar / jobber page: open jobs, rates, damage rate','3b','w'],
+  ['M10','Staff and salespeople','2g','p'],
+  ['M11','Godowns / locations','2e','p'],
+  ['M12','Merge duplicates','2e','w'],
+ ]],
+ ['Onboarding', 'Done once by the owner. Import comes first so later steps can learn from existing data.', [
+  ['B01','Where is your data today','2e','w'],
+  ['B02','Tally connect','3f','w'],
+  ['B03','Excel upload and column mapping','3f','w'],
+  ['B04','Bulk photo import and matching to products','3f','w'],
+  ['B05','Import summary','2e','w'],
+  ['B06','Design numbers today','2e','w'],
+  ['B07','Design numbers going forward','2e','w'],
+  ['B08','Stores, godowns, sales channels','2e','w'],
+  ['B09','Label, GST, voucher numbering','2e','w'],
+  ['B10','Add team','2e','w'],
+  ['B11','Review imported masters checklist','2e','w'],
+  ['B12','Fix one master issue (card)','2e','w'],
+  ['B13','Photo-missing camera queue','3f','w'],
+ ]],
+ ['Intelligence and reports', 'Descriptive only. Every number drills to its records.', [
+  ['I01','For you: patterns feed','1k','w'],
+  ['I02','Insight detail with drill-down','3g','w'],
+  ['I03','Ask: conversation','1k','w'],
+  ['I04','Ask: supporting records list','3g','w'],
+  ['I05','Report builder: query chips, grouped products','1k','w'],
+  ['I06','Filter / group / sort / metric sheets','3g','w'],
+  ['I07','Switch view: grid, chart, list','3g','w'],
+  ['I08','Saved reports list','3g','w'],
+  ['I09','Share and export a report','','p','Uses share sheet N09'],
+ ]],
+ ['Global search states', '', [
+  ['Q01','Results grouped by products, records, parties','1d','w'],
+  ['Q02','Empty state: recent searches and records','3h','w'],
+  ['Q03','No results','3h','w'],
+  ['Q04','Scan to search','3h','w'],
+ ]],
+ ['Offline and sync states', 'Core forms work offline and sync when back online (§48).', [
+  ['O01','Saved offline banner on a confirmed form','1j','w'],
+  ['O02','Waiting-to-sync queue','1l','w'],
+  ['O03','Invoice photo queued for reading','1l','w'],
+  ['O04','Sync conflict resolution','3i','w','E.g. stock changed on another phone'],
+  ['O05','Post-sync amendment to accounting','1l','w'],
+  ['O06','Tally / ERP sync status and errors','3i','w'],
+ ]],
+ ['Permission and access states', 'Set by role and location (§46).', [
+  ['P01','Hidden field (cost, margin)','1l','w'],
+  ['P02','Form not available: removed from tab','','p','No screen needed'],
+  ['P03','Action blocked (edit / delete confirmed record)','3d','w'],
+  ['P04','Users list','2g','w'],
+  ['P05','Role permissions','2g','w'],
+  ['P06','Invite','2g','w'],
+ ]],
+ ['Other admin', 'Under More.', [
+  ['A01','Integrations','3i','w'],
+  ['A02','Business-wide audit log','3i','w'],
+  ['A03','Import / export','3i','w'],
+  ['A04','Settings','','p','Reuses onboarding screens B06–B09'],
+  ['A05','Barcode printer setup','3i','w'],
+ ]],
+];
+const WF = 'Threadflo%20Wireframes.dc.html#';
+const B = { w:['healthy','Wireframed'], p:['neutral','Uses pattern'], g:['watch','To draw'] };
+class Component extends DCLogic {
+  state = { gapsOnly: false };
+  renderVals() {
+    const all = DATA.flatMap(s => s[2].filter(r => Array.isArray(r)));
+    const cnt = k => all.filter(r => r[3] === k).length;
+    const sections = DATA.map(([title, desc, rows], i) => {
+      let out = [];
+      let pendingGroup = null;
+      rows.forEach(r => {
+        if (!Array.isArray(r)) { pendingGroup = { isGroup: true, name: r.g }; return; }
+        if (this.state.gapsOnly && r[3] !== 'g') return;
+        if (pendingGroup) { out.push(pendingGroup); pendingGroup = null; }
+        const [id, name, ref, st, note] = r;
+        out.push({ isRow: true, id, name, ref, note: note || '', href: ref ? WF + ref : '', badge: B[st][0], label: B[st][1] });
+      });
+      const n = out.filter(r => r.isRow).length;
+      return { n: String(i + 1).padStart(2, '0'), title, desc, rows: out, count: n + (n === 1 ? ' item' : ' items'), n2: n };
+    }).filter(s => s.n2 > 0);
+    return {
+      sections, total: all.length, nW: cnt('w'), nP: cnt('p'), nG: cnt('g'),
+      vAll: this.state.gapsOnly ? 'secondary' : 'primary',
+      vGap: this.state.gapsOnly ? 'primary' : 'secondary',
+      showAll: () => this.setState({ gapsOnly: false }),
+      showGap: () => this.setState({ gapsOnly: true }),
+    };
+  }
+}
+</script>
+</body>
+</html>

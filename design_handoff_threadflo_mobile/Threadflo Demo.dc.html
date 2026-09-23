@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/colors_and_type.css">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/styles.css">
+<script src="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/_ds_bundle.js"></script>
+<script src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EFEEE9;font-family:var(--font-body);font-weight:500;color:#1A1A2E}
+a{color:#5C6F95}a:hover{color:#1A1A2E}
+.sec{padding:48px 48px 56px;border-bottom:1px solid rgba(0,0,0,.08)}
+.sech{font:400 28px/1.15 var(--font-display);margin:0 0 6px}
+.secd{font-size:14px;line-height:1.5;color:#45495E;max-width:760px;margin:0 0 28px}
+.flow{display:flex;gap:36px;align-items:flex-start}
+.sc{display:flex;flex-direction:column;gap:12px;width:390px;flex:none}
+.sct{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B6F84}
+.scn{font-size:13px;line-height:1.5;color:#45495E;text-wrap:pretty}
+.phone{width:390px;height:844px;background:#FAFAF8;border-radius:44px;box-shadow:0 0 0 10px #1A1A2E,0 24px 48px rgba(26,26,46,.18);overflow:hidden;display:flex;flex-direction:column;position:relative;flex-shrink:0}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:14px;font-weight:600;flex-shrink:0}
+.status span{display:flex;gap:6px;align-items:center}.status svg{width:16px;height:16px}
+.top{display:flex;align-items:center;gap:8px;padding:0 12px 8px;min-height:52px;flex-shrink:0}
+.top .t{font:400 20px/1.2 var(--font-display);flex:1;min-width:0}
+.top .bk{width:44px;height:44px;display:grid;place-items:center;color:#45495E;margin-left:-4px}
+.top .act{font-size:14px;font-weight:600;color:#5C6F95;padding:0 4px}
+.scroll{flex:1;overflow:hidden;padding:4px 16px 16px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#45495E}
+.h1{font-family:var(--font-display);font-size:28px;line-height:1.15;color:#0E0E1C}
+.h2{font-family:var(--font-display);font-size:20px;line-height:1.2;color:#0E0E1C}
+.h3{font-family:var(--font-display);font-size:16px;line-height:1.3;color:#0E0E1C}
+.sub{font-size:13px;color:#45495E;line-height:1.45}
+.cap{font-size:12px;color:#6B6F84;line-height:1.4}
+.card{background:#fff;border:1px solid #E6E5DF;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(26,26,46,.05)}
+.list{background:#fff;border:1px solid #E6E5DF;border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:64px;border-bottom:1px solid #EFEEE8}
+.row:last-child{border-bottom:0}
+.ph{width:48px;height:48px;border-radius:10px;background:#E2E7EF;flex-shrink:0;display:grid;place-items:center;color:#8B9EC4}
+.ph svg{width:18px;height:18px}
+.ph.new{background:#F4E6A8;color:#7A6418}
+.ph.dash{background:#fff;border:1.5px dashed #A8B7D2}
+.name{font-size:15px;font-weight:600;color:#0E0E1C;line-height:1.3}
+.meta{font-size:12px;color:#45495E;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.4}
+.grow{flex:1;min-width:0}
+.num{font-weight:600;font-variant-numeric:tabular-nums}
+.r{text-align:right}
+.chev{color:#6B6F84}.chev svg{width:18px;height:18px}
+.badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:76px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid;white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:999px}
+.b-h{background:#D2E2D8;border-color:#3D7A5A;color:#28543C}.b-h i{background:#3D7A5A}
+.b-w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}.b-w i{background:#7A6418}
+.b-u{background:#E9C5C5;border-color:#A84444;color:#7A2D2D}.b-u i{background:#A84444}
+.b-n{background:#F4F3EE;border-color:#D2D0C7;color:#45495E}.b-n i{background:#6B6F84}
+.dot{width:8px;height:8px;border-radius:999px;flex:none;display:inline-block}
+.d-h{background:#3D7A5A}.d-w{background:#7A6418}.d-u{background:#A84444}
+.alert{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;border:1px solid}
+.alert .t{font-size:15px;font-weight:600;line-height:1.35}.alert .s{font-size:13px;line-height:1.45}
+.a-w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}
+.a-u{background:#E9C5C5;border-color:#A84444;color:#7A2D2D}
+.a-n{background:#fff;border-color:#E6E5DF;color:#1A1A2E}
+.search{height:44px;border-radius:10px;border:1px solid #E6E5DF;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;color:#6B6F84;font-size:15px;flex-shrink:0}
+.search svg{width:18px;height:18px}
+.search.on{border-color:#4C5E8A;box-shadow:0 0 0 3px rgba(76,94,138,.2);color:#1A1A2E}
+.chips{display:flex;gap:8px;overflow:hidden;flex-wrap:nowrap;flex-shrink:0}
+.chips.wrap{flex-wrap:wrap}
+.chip{height:36px;padding:0 14px;border-radius:10px;border:1px solid #E6E5DF;background:#fff;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#1A1A2E}
+.chip.on{background:#8B9EC4;border-color:#8B9EC4;color:#fff;font-weight:600}
+.chip.w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}
+.chip svg{width:16px;height:16px}
+.tabbar{height:84px;background:#fff;border-top:1px solid #E6E5DF;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;padding-top:8px;flex-shrink:0}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#6B6F84;min-height:44px}
+.tab svg{width:24px;height:24px}.tab.on{color:#5C6F95}
+.foot{padding:12px 16px 30px;background:#fff;border-top:1px solid #E6E5DF;display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#45495E}
+.tot b{font-size:17px;color:#0E0E1C;font-variant-numeric:tabular-nums}
+.btn2{height:44px;border-radius:10px;border:1px solid #DDD9CC;background:#fff;color:#1A1A2E;font-size:14px;font-weight:600;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn2 svg{width:16px;height:16px}
+.lnk{font-size:14px;font-weight:600;color:#5C6F95;text-align:center;padding:4px 0}
+.scrim{position:absolute;inset:0;background:rgba(26,26,46,.32)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -12px 32px rgba(26,26,46,.12);padding:12px 16px 32px;display:flex;flex-direction:column;gap:14px}
+.grab{width:36px;height:4px;border-radius:999px;background:#DDD9CC;margin:0 auto}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid #EFEEE8}
+.field:last-child{border-bottom:0}
+.field .l{font-size:13px;color:#45495E}.field .v{font-size:15px;font-weight:600;color:#0E0E1C;display:flex;align-items:center;gap:8px;text-align:right}
+.field.flag{background:#F4E6A8;margin:0 -16px;padding:0 16px;border-bottom:1px solid #EFEEE8}
+.field.flag .l,.field.flag .v{color:#5C4A0F}
+.field.sel{box-shadow:inset 3px 0 0 #7A6418}
+.fields{background:#fff;border:1px solid #E6E5DF;border-radius:16px;padding:0 16px;overflow:hidden}
+.step{display:flex;align-items:center;gap:6px}.step span{width:36px;height:36px;border-radius:10px;border:1px solid #E6E5DF;display:grid;place-items:center;font-size:18px;color:#5C6F95;background:#fff}
+.step b{min-width:28px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #E6E5DF;border-radius:10px;overflow:hidden;background:#fff;flex-shrink:0}
+.seg span{height:40px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#45495E;border-left:1px solid #E6E5DF}
+.seg span:first-child{border-left:0}.seg .on{background:#8B9EC4;color:#fff}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:#fff;border:1px solid #E6E5DF;border-radius:16px}
+.opt.on{border-color:#8B9EC4;background:#F3F5FA}
+.rad{width:20px;height:20px;border-radius:999px;border:1.5px solid #B7BAC6;flex:none;margin-top:1px}
+.opt.on .rad{border:6px solid #8B9EC4}
+.doc{background:#E2E7EF;position:relative;overflow:hidden;flex-shrink:0}
+.paper{position:absolute;background:#fff;box-shadow:0 2px 8px rgba(26,26,46,.12);border-radius:3px;padding:14px 16px;display:flex;flex-direction:column;gap:7px}
+.dl{height:5px;background:#E6E5DF;border-radius:2px}
+.hl{position:absolute;border:2px solid #3D7A5A;border-radius:4px}
+.hl.w{border:2.5px solid #7A6418;background:rgba(244,230,168,.45)}
+.cam{background:#1A1A2E;color:#C7D0E0}
+.shutter{width:72px;height:72px;border-radius:999px;border:4px solid #fff;display:grid;place-items:center}.shutter i{width:58px;height:58px;border-radius:999px;background:#fff;display:block}
+.ic16 svg{width:16px;height:16px}
+.photo{border-radius:16px;background:#E2E7EF;display:grid;place-items:center;color:#8B9EC4;flex-shrink:0}
+.photo svg{width:28px;height:28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hr{height:1px;background:#EFEEE8}
+i[data-lucide]{display:inline-flex;align-items:center;justify-content:center;font-style:normal}
+.tap{cursor:pointer}.tap:active{opacity:.7}
+.pnav{display:flex;flex-direction:column;gap:6px;width:220px}
+.pbtn{height:40px;border-radius:10px;border:1px solid #E6E5DF;background:#fff;font:600 13px var(--font-body);color:#1A1A2E;padding:0 12px;display:flex;align-items:center;cursor:pointer;text-align:left}
+.pbtn.on{background:#8B9EC4;border-color:#8B9EC4;color:#fff}
+.inp{border:0;background:transparent;font:600 15px var(--font-body);color:#0E0E1C;text-align:right;text-align-last:right;min-width:0;flex:1;max-width:62%;padding:6px 0;outline:none;font-variant-numeric:tabular-nums;appearance:none;-webkit-appearance:none}
+.inp:focus{box-shadow:inset 0 -2px 0 #8B9EC4}
+.inp[readonly],.inp:disabled{opacity:1;color:#0E0E1C;box-shadow:none}
+.qinp{flex:1;border:0;outline:none;background:transparent;font:500 15px var(--font-body);color:#1A1A2E;min-width:0}
+.tabsx{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;flex-shrink:0;scrollbar-width:none}
+.tb2{height:34px;padding:0 12px;border-radius:999px;border:1px solid #E6E5DF;background:#fff;font:600 13px var(--font-body);color:#45495E;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
+.tb2.on{background:#8B9EC4;border-color:#8B9EC4;color:#fff}
+.tb2.warn{border-color:#7A6418;color:#5C4A0F;background:#F4E6A8}
+.ph.pri{background:#8B9EC4;color:#fff}.row.wrow{background:#FBF4D9}
+.tgl{width:44px;height:26px;border-radius:999px;background:#D2D0C7;position:relative;flex:none}.tgl.on{background:#8B9EC4}.tgl b{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:999px;background:#fff}.tgl.on b{left:21px}
+.toast{position:absolute;left:16px;right:16px;bottom:100px;background:#1A1A2E;color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;z-index:5}
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;gap:48px;align-items:flex-start;justify-content:center;padding:40px 24px">
+<div class="pnav">
+<div style="font:400 26px/1 var(--font-display);margin-bottom:6px">thread<span style="color:#8B9EC4">flo</span></div>
+<div class="cap" style="margin-bottom:12px">Demo. Every form saves, and every record reopens. Fields follow your ERP layout, including HSN, GST, LR and billing terms.</div>
+<sc-for list="{{ navList }}" as="n" hint-placeholder-count="10"><div class="pbtn tap" onClick="{{ n.go }}">{{ n.label }}</div></sc-for>
+<div class="cap" style="margin-top:12px">{{ recCount }} records saved this session</div>
+</div>
+<div class="phone">
+<div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+
+<sc-if value="{{ s.welcome }}" hint-placeholder-val="{{ true }}">
+<div class="top" style="padding:0 16px 8px"><div style="flex:1;font:400 26px/1 var(--font-display)">thread<span style="color:#8B9EC4">flo</span></div><span class="chip"><i data-lucide="store"></i>Bandra store</span></div>
+<div class="scroll"><div class="search tap" onClick="{{ go.search }}"><i data-lucide="search"></i>Search design no., invoice, phone</div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 8px 80px"><div class="h1" style="font-size:34px">Good morning, Rahul</div><div class="sub" style="font-size:15px">Wednesday, 23 September</div><div class="cap" style="font-size:14px;margin-top:12px">Pick a section below to start.</div></div></div>
+</sc-if>
+
+<sc-if value="{{ s.tab }}">
+<div class="top" style="padding:0 16px 8px"><div class="h1 tap" style="flex:1" onClick="{{ go.welcome }}">{{ tabTitle }}</div></div>
+<div class="scroll"><div class="search tap" onClick="{{ go.search }}"><i data-lucide="search"></i>Search design no., invoice, phone</div>
+<sc-for list="{{ tabGroups }}" as="g" hint-placeholder-count="2">
+<div class="eyebrow">{{ g.label }}</div>
+<div class="list"><sc-for list="{{ g.items }}" as="it" hint-placeholder-count="2">
+<div class="row tap" onClick="{{ it.go }}"><div class="ph {{ it.phCls }}"><i data-lucide="{{ it.icon }}"></i></div><div class="grow"><div class="name">{{ it.label }}</div><div class="meta">{{ it.sub }}</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+</sc-for></div>
+</sc-for></div>
+</sc-if>
+<sc-if value="{{ s.intel }}">
+<div class="top" style="padding:0 16px 8px"><div class="h1 tap" style="flex:1" onClick="{{ go.welcome }}">Intelligence</div></div>
+<div class="scroll" style="gap:12px">
+<div class="seg"><span class="{{ iTab.feed }} tap" onClick="{{ setI.feed }}">For you</span><span class="{{ iTab.ask }} tap" onClick="{{ setI.ask }}">Ask</span><span class="{{ iTab.rep }} tap" onClick="{{ setI.rep }}">Reports</span></div>
+<sc-if value="{{ iShow.feed }}">
+<div class="card tap" style="display:flex;flex-direction:column;gap:10px" onClick="{{ go.in_insight }}"><div style="display:flex;gap:6px"><div class="ph" style="width:64px;height:64px;background:url(assets/products/p16.jpg) center/cover"></div><div class="ph" style="width:64px;height:64px;background:url(assets/products/p12.jpg) center/cover"></div><div class="ph" style="width:64px;height:64px;background:url(assets/products/p15.jpg) center/cover"></div></div><div class="h3">Printed tussars sold 2.1× faster than plain</div><div class="meta" style="margin:0">Kalamkari, Madhubani, Pichwai · last 60 days</div></div>
+<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:6px"><div class="ph" style="width:64px;height:64px;background:url(assets/products/p5.jpg) center/cover"></div><div class="ph" style="width:64px;height:64px;background:url(assets/products/p6.jpg) center/cover"></div></div><div class="h3">Jacket and corset sets are 41% of set revenue</div><div class="meta" style="margin:0">Up from 18% in August</div></div>
+<div class="card"><div class="h3">₹3.2L in bridal lehengas unsold for 90+ days</div><div class="meta">6 pieces across 2 stores</div></div>
+</sc-if>
+<sc-if value="{{ iShow.ask }}">
+<div style="align-self:flex-end;max-width:80%;background:#E2E7EF;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:15px;line-height:1.45">Which tussar print sold fastest this month?</div>
+<div style="font-size:15px;line-height:1.55"><b>Kalamkari.</b> 22 of 30 pieces sold in 19 days, 73% sell-through. Madhubani was next at 58%.</div>
+<div style="display:flex;gap:6px"><div class="ph" style="width:72px;height:72px;background:url(assets/products/p16.jpg) center/cover"></div><div class="ph" style="width:72px;height:72px;background:url(assets/products/p12.jpg) center/cover"></div><div class="ph" style="width:72px;height:72px;background:url(assets/products/p13.jpg) center/cover"></div></div>
+<div class="list"><div class="row" style="min-height:48px"><span class="chev"><i data-lucide="receipt"></i></span><div class="grow name" style="font-size:14px">Based on 22 sale invoices</div><span class="chev"><i data-lucide="chevron-right"></i></span></div></div>
+<div style="flex:1"></div><div class="search" style="border-radius:999px"><i data-lucide="sparkles"></i>Ask about your business</div>
+</sc-if>
+<sc-if value="{{ iShow.rep }}">
+<div class="chips wrap"><span class="chip on">Sarees</span><span class="chip on">All stores</span><span class="chip on">60 days</span></div>
+<div class="chips"><span class="chip">Group: Print</span><span class="chip">Sort: Revenue</span></div>
+<div style="display:flex;justify-content:space-between"><span class="h3">Kalamkari</span><span class="meta num">₹18.7k · 22 pcs</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:url(assets/products/p16.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:url(assets/products/p15.jpg) center/cover"></div></div>
+<div style="display:flex;justify-content:space-between"><span class="h3">Madhubani</span><span class="meta num">₹14.5k · 17 pcs</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:url(assets/products/p12.jpg) center/cover"></div></div>
+<div style="display:flex;justify-content:space-between"><span class="h3">Embroidered organza</span><span class="meta num">₹1.2L · 12 pcs</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:url(assets/products/p10.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:url(assets/products/p11.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:url(assets/products/p7.jpg) center/cover"></div></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.in_insight }}">
+<div class="top"><span class="bk tap" onClick="{{ go.intel }}"><i data-lucide="chevron-left"></i></span><div class="t">Printed tussars</div></div>
+<div class="scroll" style="gap:12px">
+<div class="sub">Average days to sell, last 60 days</div>
+<div class="card" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:grid;grid-template-columns:84px 1fr 60px;gap:10px;align-items:center"><span class="sub">Kalamkari</span><div style="height:16px;width:38%;background:#8B9EC4;border-radius:4px"></div><span class="meta num r">8 days</span></div>
+<div style="display:grid;grid-template-columns:84px 1fr 60px;gap:10px;align-items:center"><span class="sub">Madhubani</span><div style="height:16px;width:48%;background:#8B9EC4;border-radius:4px"></div><span class="meta num r">10 days</span></div>
+<div style="display:grid;grid-template-columns:84px 1fr 60px;gap:10px;align-items:center"><span class="sub">Pichwai</span><div style="height:16px;width:52%;background:#8B9EC4;border-radius:4px"></div><span class="meta num r">11 days</span></div>
+<div style="display:grid;grid-template-columns:84px 1fr 60px;gap:10px;align-items:center"><span class="sub">Plain</span><div style="height:16px;width:100%;background:#8B9EC4;border-radius:4px"></div><span class="meta num r">21 days</span></div></div>
+<div class="eyebrow">Sold in the last 60 days</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:url(assets/products/p16.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:url(assets/products/p12.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:url(assets/products/p13.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:url(assets/products/p15.jpg) center/cover"></div></div></div>
+<div class="foot" style="flex-direction:row;gap:8px"><span class="btn2 tap" style="flex:1" onClick="{{ setI.repGo }}"><i data-lucide="table-2"></i>Open as report</span><span class="btn2" style="flex:1"><i data-lucide="share-2"></i>Share</span></div>
+</sc-if>
+
+<sc-if value="{{ s.more }}">
+<div class="top" style="padding:0 16px 8px"><div class="h1 tap" style="flex:1" onClick="{{ go.welcome }}">More</div></div>
+<div class="scroll" style="gap:12px"><div class="search tap" onClick="{{ go.search }}"><i data-lucide="search"></i>Search design no., invoice, phone</div>
+<div class="eyebrow">Masters</div>
+<div class="list">
+<div class="row tap" style="min-height:48px" onClick="{{ go.products }}"><span class="chev"><i data-lucide="shirt"></i></span><div class="grow name" style="font-size:14px">Products / SKUs</div><span class="cap num">1,243</span></div>
+<div class="row tap" style="min-height:48px" onClick="{{ go.suppliers }}"><span class="chev"><i data-lucide="building-2"></i></span><div class="grow name" style="font-size:14px">Suppliers</div><span class="cap num">86</span></div>
+<div class="row tap" style="min-height:48px" onClick="{{ go.customers }}"><span class="chev"><i data-lucide="users"></i></span><div class="grow name" style="font-size:14px">Customers</div><span class="cap num">3,371</span></div>
+<div class="row tap" style="min-height:48px" onClick="{{ go.karigars }}"><span class="chev"><i data-lucide="scissors"></i></span><div class="grow name" style="font-size:14px">Karigars / jobbers</div><span class="cap num">24</span></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="warehouse"></i></span><div class="grow name" style="font-size:14px">Godowns / locations</div><span class="cap num">4</span></div></div>
+<div class="list">
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="plug"></i></span><div class="grow name" style="font-size:14px">Integrations</div><span class="cap">Tally synced</span></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="shield"></i></span><div class="grow name" style="font-size:14px">Users and permissions</div></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="settings"></i></span><div class="grow name" style="font-size:14px">Settings</div></div></div></div>
+</sc-if>
+
+<sc-if value="{{ s.products }}">
+<div class="top"><span class="bk tap" onClick="{{ go.more }}"><i data-lucide="chevron-left"></i></span><div class="t">Products</div></div>
+<div class="scroll" style="gap:12px"><div class="search"><i data-lucide="search"></i>Design, colour, fabric</div>
+<div class="list"><sc-for list="{{ masterList }}" as="p" hint-placeholder-count="6">
+<div class="row tap" onClick="{{ p.open }}"><div class="ph" style="background:url({{ p.img }}) center/cover"></div><div class="grow"><div class="name">{{ p.name }}</div><div class="meta">{{ p.code }} · {{ p.stockTxt }}</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+</sc-for></div></div>
+</sc-if>
+
+<sc-if value="{{ s.product }}">
+<div class="photo" style="height:300px;border-radius:0;background:url({{ sel.img }}) center/cover"></div>
+<div class="scroll" style="padding-top:14px;gap:12px">
+<div style="display:flex;align-items:center;gap:8px"><span class="bk tap" style="width:32px;height:32px;margin-left:-6px" onClick="{{ go.products }}"><i data-lucide="chevron-left"></i></span><div class="h2" style="flex:1">{{ sel.name }}</div><span class="num">{{ sel.priceTxt }}</span></div>
+<div class="chips wrap"><span class="chip" style="height:30px">{{ sel.code }}</span><span class="chip" style="height:30px">{{ sel.cat }}</span><span class="chip" style="height:30px">{{ sel.supplier }}</span></div>
+<div class="fields"><div class="field" style="min-height:44px"><span class="l">Bandra store</span><span class="v num">{{ sel.stockA }}</span></div><div class="field" style="min-height:44px"><span class="l">Main godown</span><span class="v num">{{ sel.stockB }}</span></div></div>
+<div class="seg"><span class="on">All</span><span>Purchase</span><span>Production</span><span>Sales</span></div>
+<div class="meta" style="font-size:13px">23 Sep · Sold 1 · SI-2231 · Meena</div>
+<div class="meta" style="font-size:13px">12 Sep · Received · PE-0918</div></div>
+</sc-if>
+
+<sc-if value="{{ s.search }}">
+<div class="top" style="padding:0 16px 8px"><div class="search on" style="flex:1"><i data-lucide="search"></i><input class="qinp" value="{{ q }}" onChange="{{ setQ }}" placeholder="Design no., invoice, phone, party"></div><span class="act tap" onClick="{{ go.welcome }}">Cancel</span></div>
+<div class="scroll" style="overflow:auto">
+<sc-if value="{{ qEmpty }}"><div class="cap">Try: tussar, T-405, Meena, SI/2230, Salim, 98201</div></sc-if>
+<sc-for list="{{ results }}" as="g" hint-placeholder-count="0">
+<div class="eyebrow">{{ g.label }}</div>
+<div class="list"><sc-for list="{{ g.items }}" as="r" hint-placeholder-count="1">
+<div class="row tap" onClick="{{ r.go }}"><div class="ph" style="background-image:url({{ r.img }});background-size:cover;background-position:center"><i data-lucide="{{ r.icon }}"></i></div><div class="grow"><div class="name">{{ r.title }}</div><div class="meta">{{ r.sub }}</div></div></div>
+</sc-for></div>
+</sc-for>
+<sc-if value="{{ noResults }}"><div class="h2" style="padding-top:12px">Nothing for "{{ q }}"</div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ s.parties }}">
+<div class="top"><span class="bk tap" onClick="{{ go.more }}"><i data-lucide="chevron-left"></i></span><div class="t">{{ partyTitle }}</div></div>
+<div class="scroll"><div class="list"><sc-for list="{{ partyList }}" as="p" hint-placeholder-count="3">
+<div class="row tap" onClick="{{ p.go }}"><div class="ph"><i data-lucide="{{ p.icon }}"></i></div><div class="grow"><div class="name">{{ p.name }}</div><div class="meta">{{ p.sub }}</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+</sc-for></div></div>
+</sc-if>
+
+<sc-if value="{{ s.party }}">
+<div class="top"><span class="bk tap" onClick="{{ pty.back }}"><i data-lucide="chevron-left"></i></span><div class="t">{{ pty.name }}</div></div>
+<div class="scroll" style="overflow:auto;gap:12px">
+<div class="fields"><sc-for list="{{ pty.facts }}" as="f" hint-placeholder-count="3"><div class="field"><span class="l">{{ f.l }}</span><span class="v">{{ f.v }}</span></div></sc-for></div>
+<div class="eyebrow">Records</div>
+<div class="list"><sc-for list="{{ pty.recs }}" as="r" hint-placeholder-count="1"><div class="row tap" onClick="{{ r.go }}"><div class="grow"><div class="name">{{ r.title }}</div><div class="meta">{{ r.sub }}</div></div><span class="num">{{ r.amt }}</span></div></sc-for></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" on-click="{{ pty.action }}" hint-size="100%,44px">{{ pty.actionLabel }}</x-import></div>
+</sc-if>
+
+<sc-if value="{{ s.cam }}">
+<div style="flex:1;display:flex;flex-direction:column;background:#1A1A2E;color:#C7D0E0;margin-top:-44px;padding-top:44px">
+<div class="top" style="padding:0 16px 8px"><span class="bk tap" style="color:#fff" onClick="{{ go.tab_purchase }}"><i data-lucide="x"></i></span><div class="t" style="color:#fff">Photograph invoice</div></div>
+<div style="flex:1;margin:8px 20px;border-radius:16px;background:#2A2A42;position:relative;overflow:hidden">
+<div class="paper" style="left:30px;right:30px;top:40px;bottom:60px;transform:rotate(-1.5deg)"><div class="dl" style="width:50%;height:8px"></div><div class="dl" style="width:35%"></div><div class="dl" style="width:60%"></div><div style="height:12px"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl" style="width:70%"></div></div>
+<div style="position:absolute;inset:24px;border:2px solid #8B9EC4;border-radius:10px"></div>
+<div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:13px;color:#fff">{{ camMsg }}</div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:20px 32px 36px"><span style="font-size:12px">MS/26-27/0918</span><div class="shutter tap" onClick="{{ shoot }}"><i></i></div><span class="tap" style="font-size:12px" onClick="{{ shoot }}">PDF</span></div></div>
+</sc-if>
+
+<sc-if value="{{ s.form }}">
+<div class="top"><span class="bk tap" onClick="{{ d.close }}"><i data-lucide="{{ d.closeIcon }}"></i></span><div class="t">{{ d.title }}</div><span class="badge {{ d.badgeCls }}"><i></i>{{ d.badge }}</span></div>
+<div class="tabsx"><sc-for list="{{ d.tabs }}" as="t" hint-placeholder-count="5"><span class="tb2 {{ t.cls }} tap" onClick="{{ t.go }}">{{ t.label }}</span></sc-for></div>
+<div class="scroll" style="overflow:auto;gap:12px;padding-top:0">
+<sc-if value="{{ d.showEvidence }}"><div class="doc" style="height:150px;border-radius:16px"><div class="paper" style="left:20px;right:20px;top:12px;bottom:-10px"><div class="dl" style="width:55%;height:8px"></div><div class="dl" style="width:40%"></div><div class="dl" style="width:48%"></div><div style="height:8px"></div><div class="dl"></div><div class="dl"></div><div class="dl" style="width:80%"></div></div><div class="hl" style="left:30px;top:20px;width:170px;height:16px"></div><div class="hl w" style="left:200px;top:110px;width:110px;height:20px"></div></div></sc-if>
+<sc-for list="{{ d.alerts }}" as="a" hint-placeholder-count="0"><div class="alert {{ a.cls }}"><div class="s">{{ a.txt }}</div></div></sc-for>
+<sc-if value="{{ d.isFields }}"><div class="fields"><sc-for list="{{ d.fields }}" as="f" hint-placeholder-count="6">
+<div class="field {{ f.cls }}"><span class="l">{{ f.label }}</span>
+<sc-if value="{{ f.isInput }}"><input class="inp" type="{{ f.type }}" value="{{ f.value }}" onChange="{{ f.set }}" readOnly="{{ f.ro }}" placeholder="{{ f.ph }}"></sc-if>
+<sc-if value="{{ f.isSelect }}"><select class="inp" onChange="{{ f.set }}" disabled="{{ f.ro }}"><sc-for list="{{ f.options }}" as="o"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></sc-if>
+<sc-if value="{{ f.isToggle }}"><span class="tgl {{ f.tgl }} tap" onClick="{{ f.toggle }}"><b></b></span></sc-if>
+<sc-if value="{{ f.isRo }}"><span class="v">{{ f.value }}</span></sc-if>
+<sc-if value="{{ f.dot }}"><span class="dot {{ f.dot }}"></span></sc-if>
+</div></sc-for></div></sc-if>
+<sc-if value="{{ d.isItems }}">
+<sc-if value="{{ d.canAdd }}"><div style="display:flex;gap:8px"><span class="btn2 tap" style="flex:1" onClick="{{ d.openPicker }}"><i data-lucide="plus"></i>Add item</span><span class="btn2 tap" style="flex:1" onClick="{{ d.scan }}"><i data-lucide="scan-line"></i>Scan barcode</span></div></sc-if>
+<div class="list"><sc-for list="{{ d.lines }}" as="l" hint-placeholder-count="2">
+<div class="row tap {{ l.cls }}" onClick="{{ l.open }}"><div class="ph {{ l.phCls }}" style="background-image:url({{ l.img }});background-size:cover;background-position:center"><i data-lucide="{{ l.icon }}"></i></div><div class="grow"><div class="name">{{ l.name }}</div><div class="meta">{{ l.sub }}</div><div class="meta">{{ l.sub2 }}</div></div><div style="text-align:right"><div class="num">{{ l.amt }}</div><sc-if value="{{ l.badge }}"><span class="badge b-w" style="min-width:0;margin-top:4px"><i></i>{{ l.badge }}</span></sc-if></div></div>
+</sc-for>
+<sc-if value="{{ d.noLines }}"><div class="row"><div class="grow cap">{{ d.emptyTxt }}</div></div></sc-if></div>
+<div class="fields"><sc-for list="{{ d.miniTotals }}" as="t" hint-placeholder-count="3"><div class="field" style="min-height:40px"><span class="l">{{ t.l }}</span><span class="v num">{{ t.v }}</span></div></sc-for></div>
+</sc-if>
+<sc-if value="{{ d.isReview }}">
+<sc-for list="{{ d.summary }}" as="c" hint-placeholder-count="3"><div class="card tap" style="padding:12px 16px" onClick="{{ c.go }}"><div style="display:flex;justify-content:space-between"><div class="name">{{ c.title }}</div><span class="lnk" style="font-size:13px;padding:0">{{ c.act }}</span></div><div class="meta">{{ c.sub }}</div></div></sc-for>
+<div class="fields"><sc-for list="{{ d.totals }}" as="t" hint-placeholder-count="6"><div class="field {{ t.cls }}" style="min-height:40px"><span class="l">{{ t.l }}</span><span class="v num">{{ t.v }}</span></div></sc-for></div>
+<sc-if value="{{ d.hasHistory }}"><div class="eyebrow">History</div><div class="list"><sc-for list="{{ d.history }}" as="h" hint-placeholder-count="1"><div class="row" style="min-height:48px"><div class="grow"><div class="name" style="font-size:14px">{{ h.t }}</div><div class="meta">{{ h.s }}</div></div></div></sc-for></div></sc-if>
+</sc-if>
+</div>
+<div class="foot">
+<div class="tot"><span>{{ d.footLabel }}</span><b>{{ d.netTxt }}</b></div>
+<sc-if value="{{ d.isView }}"><div style="display:flex;gap:8px"><span class="btn2 tap" style="flex:1" onClick="{{ d.share }}"><i data-lucide="share-2"></i>Share</span><span class="btn2 tap" style="flex:1" onClick="{{ d.print }}"><i data-lucide="printer"></i>Print</span><span class="btn2 tap" style="flex:1" onClick="{{ d.edit }}"><i data-lucide="pencil"></i>Edit</span><sc-if value="{{ d.canReturn }}"><span class="btn2 tap" style="flex:1" onClick="{{ d.ret }}"><i data-lucide="{{ d.retIcon }}"></i>{{ d.retLabel }}</span></sc-if></div></sc-if>
+<sc-if value="{{ d.isEdit }}"><div style="display:flex;gap:8px"><sc-if value="{{ d.hasPrev }}"><span class="btn2 tap" onClick="{{ d.prev }}"><i data-lucide="chevron-left"></i>Back</span></sc-if><div style="flex:1"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" disabled="{{ d.primaryDisabled }}" on-click="{{ d.primary }}" hint-size="100%,44px">{{ d.primaryLabel }}</x-import></div></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ sheet.on }}">
+<div class="scrim tap" onClick="{{ sheet.close }}"></div>
+<div class="sheet" style="max-height:78%;overflow:auto"><div class="grab"></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><div class="h2">{{ sheet.title }}</div><span class="act tap" onClick="{{ sheet.close }}">Close</span></div>
+<sc-if value="{{ sheet.isPicker }}">
+<div class="search on"><i data-lucide="search"></i><input class="qinp" value="{{ pq }}" onChange="{{ setPq }}" placeholder="Search name or code"></div>
+<div class="grid2"><sc-for list="{{ pickList }}" as="p" hint-placeholder-count="4"><div class="tap" onClick="{{ p.add }}"><div class="photo" style="aspect-ratio:1;background-image:url({{ p.img }});background-size:cover;background-position:center"><i data-lucide="{{ p.icon }}"></i></div><div class="name" style="font-size:14px;margin-top:6px">{{ p.name }}</div><div class="meta">{{ p.sub }}</div></div></sc-for></div>
+<sc-if value="{{ pickNew }}"><span class="btn2 tap" onClick="{{ addUnknown }}"><i data-lucide="plus"></i>New item not in catalog</span></sc-if>
+</sc-if>
+<sc-if value="{{ sheet.isFields }}">
+<sc-if value="{{ sheet.img }}"><div style="display:flex;gap:12px;align-items:center"><div class="ph" style="width:64px;height:64px;background-image:url({{ sheet.img }});background-size:cover;background-position:center"></div><div class="grow"><div class="name">{{ sheet.name }}</div><div class="meta">{{ sheet.sub }}</div></div></div></sc-if>
+<sc-if value="{{ sheet.note }}"><div class="card" style="padding:10px 14px;background:#F4F3EE;box-shadow:none"><div class="meta" style="margin:0;font-size:13px">{{ sheet.note }}</div></div></sc-if>
+<div class="fields"><sc-for list="{{ sheet.fields }}" as="f" hint-placeholder-count="5">
+<div class="field {{ f.cls }}"><span class="l">{{ f.label }}</span>
+<sc-if value="{{ f.isInput }}"><input class="inp" type="{{ f.type }}" value="{{ f.value }}" onChange="{{ f.set }}" readOnly="{{ f.ro }}" placeholder="{{ f.ph }}"></sc-if>
+<sc-if value="{{ f.isSelect }}"><select class="inp" onChange="{{ f.set }}" disabled="{{ f.ro }}"><sc-for list="{{ f.options }}" as="o"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></sc-if>
+<sc-if value="{{ f.isRo }}"><span class="v">{{ f.value }}</span></sc-if>
+<sc-if value="{{ f.dot }}"><span class="dot {{ f.dot }}"></span></sc-if>
+</div></sc-for></div>
+<sc-if value="{{ sheet.canEdit }}"><div style="display:flex;gap:8px"><sc-if value="{{ sheet.canRemove }}"><span class="btn2 tap" onClick="{{ sheet.remove }}"><i data-lucide="trash-2"></i>Remove</span></sc-if><div style="flex:1"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" on-click="{{ sheet.done }}" hint-size="100%,44px">{{ sheet.doneLabel }}</x-import></div></div></sc-if>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ showTabs }}">
+<div class="tabbar"><div class="tab {{ tab.purchase }} tap" onClick="{{ go.purchase }}"><i data-lucide="package"></i>Purchase</div><div class="tab {{ tab.production }} tap" onClick="{{ go.production }}"><i data-lucide="scissors"></i>Production</div><div class="tab {{ tab.sales }} tap" onClick="{{ go.sales }}"><i data-lucide="shopping-bag"></i>Sales</div><div class="tab {{ tab.intel }} tap" onClick="{{ go.intel }}"><i data-lucide="bar-chart-3"></i>Intelligence</div><div class="tab {{ tab.more }} tap" onClick="{{ go.more }}"><i data-lucide="menu"></i>More</div></div>
+</sc-if>
+<sc-if value="{{ toast }}"><div class="toast">{{ toast }}</div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const BIZ = '27', TODAY = '2026-09-23';
+const STATES = { '27':'Maharashtra', '33':'Tamil Nadu', '24':'Gujarat', '08':'Rajasthan' };
+const GODOWNS = ['Main godown','Bandra store','Linking Rd store','Dyeing unit','Showroom godown'];
+const PARTIES = {
+ s1:{type:'supplier',name:'Mullai Silks',city:'Chennai',state:'33',gstin:'33AAMFM4521K1Z3',phone:'94440 12345'},
+ s2:{type:'supplier',name:'Surat Silk House',city:'Surat',state:'24',gstin:'24AABCS1234F1Z5',phone:'98250 55012'},
+ s3:{type:'supplier',name:'Rangrez Prints',city:'Jaipur',state:'08',gstin:'08AAHFR7788L1Z2',phone:'94140 22331'},
+ s4:{type:'supplier',name:'Kalamkari Textiles',city:'Mumbai',state:'27',gstin:'27AAKFK1122M1Z9',phone:'98200 77110'},
+ c1:{type:'customer',name:'Meena Agarwal',city:'Mumbai',state:'27',gstin:'',phone:'98201 45521',ctype:'Retail'},
+ c2:{type:'customer',name:'Meena Textiles',city:'Pune',state:'27',gstin:'27AAPFM3344N1Z1',phone:'—',ctype:'Wholesale'},
+ c3:{type:'customer',name:'Rekha Shah',city:'Ahmedabad',state:'24',gstin:'',phone:'99300 11223',ctype:'Retail'},
+ c4:{type:'customer',name:'Walk-in customer',city:'Mumbai',state:'27',gstin:'',phone:'',ctype:'Retail'},
+ k1:{type:'karigar',name:'Salim Ansari',city:'Dharavi',state:'27',gstin:'',phone:'98190 44120',skills:'Embroidery, stitching'},
+ k2:{type:'karigar',name:'Ramesh Dyers',city:'Bhiwandi',state:'27',gstin:'27AAGFR2211P1Z4',phone:'98670 11002',skills:'Dyeing'},
+ k3:{type:'karigar',name:'Farida Finishing',city:'Kurla',state:'27',gstin:'',phone:'99870 33445',skills:'Finishing'},
+};
+// code, name, cat, price, cost, bandra, main, supplier, hsn, gst, unit
+const P = {
+ p1:['K-2201','Patchwork kurta set','Kurtas',8900,3900,3,2,'s3','6204',12,'set'],
+ p2:['L-207','Bridal lehenga set','Sets',185000,98000,1,1,'','6204',12,'set'],
+ p3:['S-3104','Rust sharara set','Sets',14500,6200,2,4,'','6204',12,'set'],
+ p4:['K-2240','Monochrome kaftan kurta','Kurtas',6800,2900,4,3,'s3','6204',12,'pcs'],
+ p5:['C-1102','Ajrakh corset set','Sets',16900,7400,2,5,'','6204',12,'set'],
+ p6:['C-1115','Blush jacket set','Sets',19500,8600,3,6,'','6204',12,'set'],
+ p7:['D-5010','Peach organza dupatta','Dupattas',7400,3100,5,4,'s2','6214',5,'pcs'],
+ p8:['D-4521','Wine silk saree, cranes','Sarees',12900,5800,2,3,'s2','5007',5,'pcs'],
+ p9:['D-4522','Grey polka silk saree','Sarees',11200,5000,3,2,'s2','5007',5,'pcs'],
+ p10:['D-4530','Ivory lotus organza saree','Sarees',9400,4200,4,2,'s2','5007',5,'pcs'],
+ p11:['D-4531','Aqua crane organza saree','Sarees',10800,4800,2,2,'s2','5007',5,'pcs'],
+ p12:['T-403','Mullai tussar · Madhubani','Sarees',1450,620,8,10,'s1','5007',5,'pcs'],
+ p13:['T-404','Mullai tussar · Pichwai','Sarees',1450,620,6,10,'s1','5007',5,'pcs'],
+ p14:['N-119-NV','Linen saree, birds','Sarees',2400,1650,0,0,'s1','5309',5,'pcs'],
+ p15:['T-406','Mullai tussar · Rajasthani','Sarees',1450,620,5,8,'s1','5007',5,'pcs'],
+ p16:['T-405','Mullai tussar · Kalamkari','Sarees',1450,620,6,8,'s1','5007',5,'pcs'],
+ m1:['M-01','Ajrakh printed modal','Material',0,280,0,180,'s3','5516',5,'mtr'],
+ m2:['M-02','Sequin and zari','Material',0,1800,0,12,'','5605',12,'kg'],
+};
+const ORDER = ['p6','p5','p3','p1','p4','p8','p9','p10','p11','p16','p12','p13','p15','p14','p7','p2'];
+const FD = {series:['Series','select','series'],vchr:['Voucher no.','ro'],bill_no:['Party bill no.','text'],party:['Party','select','party'],party_ro:['Party','ro'],date:['Date','date'],acc_date:['Accounting date','date'],godown:['Godown','select','godowns'],inv_ac:['Inventory A/C','select','inv_ac'],agent:['Agent','text'],pos:['Place of supply','ro'],reverse:['Reverse charge','toggle'],
+ freight:['Freight','num'],packing:['Packing','num'],other_ch:['Other charges','num'],discount_ch:['Bill discount','num'],tcs:['TCS %','num'],tds:['TDS %','num'],
+ transporter:['Transporter','text'],lr_no:['LR no.','text'],lr_date:['LR date','date'],vehicle:['Vehicle no.','text'],eway:['E-way bill no.','text'],parcels:['Parcels','num'],weight:['Weight (kg)','num'],
+ supplier_gstin:['Supplier GSTIN','text'],buyer_gstin:['Buyer GSTIN','text'],remarks:['Remarks','text'],
+ orig:['Against','select','orig'],reason:['Reason','select','reasons'],settlement:['Settlement','select','settlement'],
+ stage:['Stage','select','stages'],job_ac:['Job A/C','select','job_ac'],expected:['Expected return','date'],out_design:['Output design','text'],given_by:['Given by','text'],packed_by:['Packed by','text'],party_chl:['Party challan no.','text'],rate_status:['Rate status','select','rate_status'],
+ from:['From godown','select','godowns'],to:['To godown','select','godowns'],
+ sale_type:['Sale type','select','sale_type'],mobile:['Mobile','text'],sales_ac:['Sales A/C','select','sales_ac'],salesperson:['Salesperson','select','staff'],
+ advance:['Advance received','num'],pay_upi:['UPI','num'],pay_cash:['Cash','num'],pay_card:['Card','num'],due_date:['Balance due by','date'],balance:['Balance due','ro'],outcome:['Outcome','select','outcome']};
+const LD = {qty:['Qty','num'],unit:['Unit','select','units'],rate:['Rate','num'],disc:['Disc %','num'],hsn:['HSN','text'],gst:['GST %','select','gst'],note:['Note / alteration','text'],orig_qty:['Original qty','ro'],issued:['Issued','ro'],prev:['Received earlier','ro'],received:['Received now','num'],damaged:['Damaged / short','num'],cond:['Condition','select','cond']};
+const SRC = {series:['MAIN','BANDRA','LINKING RD'],godowns:GODOWNS,inv_ac:['Purchase A/C','Purchase - Interstate','Purchase - Local'],reasons:['Damaged','Wrong colour','Short length','Excess supply','Other'],settlement:['Pending supplier confirmation','Debit note now','Adjust against next bill','Refund received'],stages:['Dyeing','Printing','Embroidery','Stitching','Finishing'],job_ac:['Job work A/C','Embroidery charges','Stitching charges'],rate_status:['Accepted','Needs revision'],sale_type:['Retail','Wholesale','Credit'],sales_ac:['Sales A/C','Sales - Local','Sales - Interstate'],staff:['Anil','Kavita','Rahul'],outcome:['Exchange','Store credit','Refund','Adjust against balance','Decide later'],units:['pcs','set','mtr','kg'],gst:['0','5','12','18'],cond:['Back to stock','Damaged','Needs repair']};
+const TR = ['transporter','lr_no','lr_date','vehicle','eway','parcels','weight'];
+const F = {
+ pe:{name:'Purchase entry',pre:'PE',pt:'supplier',taxed:1,tabs:['Header','Items','Charges','Transport','Other','Review'],Header:['series','vchr','bill_no','party','date','acc_date','godown','inv_ac','agent','pos','reverse'],Charges:['freight','packing','other_ch','discount_ch'],Transport:TR,Other:['supplier_gstin','buyer_gstin','remarks'],line:['qty','unit','rate','disc','hsn','gst'],confirm:'Confirm purchase',icon:'package'},
+ pr:{name:'Purchase return',pre:'PR',pt:'supplier',taxed:1,tabs:['Header','Items','Charges','Transport','Review'],Header:['series','vchr','orig','party_ro','date','godown','inv_ac','reason','settlement'],Charges:['freight','other_ch'],Transport:TR,line:['orig_qty','qty','rate','disc','hsn','gst'],confirm:'Confirm return',icon:'undo-2',from:'pe'},
+ ji:{name:'Job issue',pre:'JI',pt:'karigar',taxed:0,tabs:['Header','Items','Other','Review'],Header:['series','vchr','date','party','stage','godown','job_ac','expected','out_design'],Other:['given_by','packed_by','remarks'],line:['qty','unit','rate'],confirm:'Issue job',icon:'arrow-up-right'},
+ jr:{name:'Job receive',pre:'JR',pt:'karigar',taxed:1,tabs:['Header','Items','Charges','Review'],Header:['series','vchr','orig','party_ro','date','godown','job_ac','party_chl','rate_status'],Charges:['tds','other_ch'],line:['issued','prev','received','damaged','rate','gst'],confirm:'Receive',icon:'arrow-down-left',from:'ji'},
+ gt:{name:'Godown transfer',pre:'GT',pt:'',taxed:0,tabs:['Header','Items','Transport','Review'],Header:['series','vchr','date','from','to'],Transport:TR,line:['qty','unit','rate'],confirm:'Transfer',icon:'truck'},
+ si:{name:'Sale invoice',pre:'SI',pt:'customer',taxed:1,tabs:['Customer','Items','Charges','Payment','Transport','Review'],Customer:['series','vchr','date','sale_type','party','mobile','godown','sales_ac','salesperson','pos'],Charges:['freight','packing','discount_ch','tcs'],Payment:['advance','pay_upi','pay_cash','pay_card','due_date','balance'],Transport:['transporter','lr_no','vehicle','eway'],line:['qty','unit','rate','disc','hsn','gst','note'],confirm:'Confirm sale',icon:'shopping-bag'},
+ sr:{name:'Sales return',pre:'SR',pt:'customer',taxed:1,tabs:['Header','Items','Review'],Header:['series','vchr','orig','party_ro','date','godown','inv_ac','outcome'],line:['orig_qty','qty','rate','gst','cond'],confirm:'Confirm return',icon:'undo-2',from:'si'},
+};
+const inr = n => (n < 0 ? '−' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN');
+const inr2 = n => (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nice = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${+dd} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m - 1]}`; };
+const vno = (pre, n) => `${pre}/${String(n).padStart(4, '0')}/26-27`;
+const baseH = form => ({ series:'MAIN', date:TODAY, acc_date:TODAY, godown: form === 'si' || form === 'sr' ? 'Bandra store' : form === 'jr' ? 'Showroom godown' : 'Main godown', inv_ac:'Purchase A/C', sale_type:'Retail', sales_ac:'Sales A/C', salesperson:'Anil', rate_status:'Accepted', settlement:'Pending supplier confirmation', reason:'Damaged', outcome:'Exchange', stage:'Embroidery', job_ac:'Job work A/C', from:'Main godown', to:'Bandra store', buyer_gstin:'27AAHFA9021Q1Z6', party:'', reverse:false });
+const mkLine = (pid, form) => { const [code, name, cat, price, cost, , , , hsn, gst, unit] = P[pid]; return { pid, qty:1, unit, rate: form === 'si' ? price : form === 'ji' && cat !== 'Material' ? 340 : cost, disc:0, hsn, gst:String(gst), note:'' }; };
+const SEED = [
+ { id:vno('PE', 917), form:'pe', h:{ ...baseH('pe'), vchr:vno('PE', 917), party:'s2', bill_no:'SSH/26-27/2231', date:'2026-09-02', acc_date:'2026-09-02', transporter:'Gati', lr_no:'GT-55120', freight:600 }, lines:[{ ...mkLine('p8','pe'), qty:4 }, { ...mkLine('p10','pe'), qty:6 }, { ...mkLine('p7','pe'), qty:5 }], history:[{ t:'Created from invoice photo', s:'Ravi · 2 Sep' }] },
+ { id:vno('SI', 2230), form:'si', h:{ ...baseH('si'), vchr:vno('SI', 2230), party:'c1', mobile:'98201 45521', date:'2026-09-18', pay_upi:20000, pay_cash:1800 }, lines:[{ ...mkLine('p8','si'), qty:1 }, { ...mkLine('p1','si'), qty:1 }], history:[{ t:'Created', s:'Anil · 18 Sep' }] },
+ { id:vno('JI', 448), form:'ji', h:{ ...baseH('ji'), vchr:vno('JI', 448), party:'k1', stage:'Stitching', date:'2026-09-05', expected:'2026-09-30' }, lines:[{ ...mkLine('p6','ji'), qty:100, unit:'set', received:60 }], history:[{ t:'Issued', s:'Ravi · 5 Sep' }] },
+];
+const PTNAME = { supplier:'Suppliers', customer:'Customers', karigar:'Karigars / jobbers' };
+
+class Component extends DCLogic {
+  state = { screen:'welcome', tabKey:'purchase', ptype:'supplier', pid:'', sel:'p6', q:'', pq:'', toast:'', iTab:'feed', camMsg:'Edges found · tap the shutter', records:SEED, n:{ pe:919, pr:113, ji:462, jr:204, gt:88, si:2231, sr:57 }, doc:null, sheet:null, p14:false, stock:Object.fromEntries(Object.keys(P).map(k => [k, { b:P[k][5], m:P[k][6] }])) };
+  componentDidMount() {
+    this.icons();
+    this.mo = new MutationObserver(() => { clearTimeout(this.raf); this.raf = setTimeout(() => this.icons(), 30); });
+    this.mo.observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['data-lucide'] });
+    this.poll = setInterval(() => { if (window.lucide) { this.icons(); clearInterval(this.poll); } }, 200);
+    this.dead = e => { if (!e.target.closest('.phone') || e.target.closest('.tap, button, input, select, textarea, a')) return; if (e.target.closest('.btn2, .chip, .search, .lnk, .opt, .bk, .step span, .seg span')) this.flash('Not wired in this demo'); };
+    document.addEventListener('click', this.dead);
+  }
+  componentDidUpdate() { clearTimeout(this.raf); this.raf = setTimeout(() => this.icons(), 30); }
+  componentWillUnmount() { document.removeEventListener('click', this.dead); this.mo && this.mo.disconnect(); clearInterval(this.poll); clearTimeout(this.tt); }
+  icons() {
+    const L = window.lucide; if (!L || !L.icons) return;
+    document.querySelectorAll('i[data-lucide]').forEach(el => {
+      const n = el.getAttribute('data-lucide') || ''; if (el.dataset.done === n) return;
+      el.innerHTML = ''; el.dataset.done = n; if (!n) return;
+      const key = n.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(''); const node = L.icons[key]; if (!node) return;
+      const svg = L.createElement(node); svg.setAttribute('width', '20'); svg.setAttribute('height', '20'); svg.setAttribute('stroke-width', '1.5'); el.appendChild(svg);
+    });
+  }
+  flash(msg) { this.setState({ toast:msg }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast:'' }), 2200); }
+  go(screen, extra) { this.setState({ screen, sheet:null, ...(extra || {}) }); }
+  prod(id) { const [code, name, cat, price, cost, , , sup, hsn, gst, unit] = P[id]; const st = this.state.stock[id]; return { id, code, name, cat, price, cost, sup, hsn, gst, unit, priceTxt: price ? inr(price) : inr(cost) + ' / ' + unit, stockA: st.b, stockB: st.m, supplier: sup ? PARTIES[sup].name : 'In-house', img: id[0] === 'p' ? `assets/products/${id}.jpg` : '', stockTxt: `${st.b + st.m} in stock` }; }
+  visible() { return ORDER.filter(id => id !== 'p14' || this.state.p14); }
+  // ---------- documents ----------
+  newDoc(form, patch) {
+    const n = this.state.n[form], h = { ...baseH(form), vchr: vno(F[form].pre, n), ...(patch && patch.h || {}) };
+    const doc = { form, mode:'edit', isNew:true, tab:0, h, lines:[], conf:{}, corr:[], back:this.state.screen, ...(patch || {}), h };
+    if (h.party) this.partyFill(doc, h.party);
+    if (h.orig) this.seedFrom(doc, h.orig);
+    this.go('form', { doc });
+  }
+  photoDoc() {
+    const h = { ...baseH('pe'), vchr: vno('PE', this.state.n.pe), party:'s1', bill_no:'MS/26-27/0918', date:'2026-09-12', acc_date:TODAY, transporter:'VRL Logistics', lr_no:'882?3', lr_date:'2026-09-13', eway:'3310 4521 8870', parcels:2, weight:18, freight:400, agent:'Kumar & Sons', inv_ac:'Purchase - Interstate' };
+    const conf = { party:'h', bill_no:'h', date:'h', supplier_gstin:'h', freight:'h', eway:'h', transporter:'h', lr_no:'w', lr_date:'h', parcels:'h' };
+    const lines = [['p12',10],['p13',10],['p16',8],['p15',8]].map(([p, q]) => ({ ...mkLine(p, 'pe'), qty:q, raw:`MT-${P[p][0].slice(2)} ${P[p][1].split('· ')[1].slice(0, 3).toUpperCase()}`, conf:'h' }));
+    lines.push({ pid:'', raw:'LNN SAREE BIRD NVY', qty:6, unit:'pcs', rate:1650, disc:0, hsn:'5309', gst:'5', needsSetup:true });
+    const doc = { form:'pe', mode:'edit', isNew:true, tab:0, h, lines, conf, corr:[], source:'photo', back:'tab' };
+    this.partyFill(doc, 's1');
+    this.go('form', { doc, tabKey:'purchase' });
+    this.flash('We read 23 fields from the invoice');
+  }
+  partyFill(doc, pid) { const p = PARTIES[pid]; if (!p) return; if (doc.form === 'pe' || doc.form === 'pr') doc.h.supplier_gstin = p.gstin; if (doc.form === 'si' || doc.form === 'sr') { doc.h.mobile = p.phone; if (p.ctype === 'Wholesale') doc.h.sale_type = 'Wholesale'; } }
+  seedFrom(doc, rid) {
+    const r = this.state.records.find(x => x.id === rid); if (!r) return;
+    doc.h.party = r.h.party;
+    if (doc.form === 'jr') doc.lines = r.lines.map(l => { const prev = l.received || 0, left = l.qty - prev; return { pid:l.pid, unit:l.unit, issued:l.qty, prev, received:Math.min(35, left), damaged:Math.min(5, Math.max(0, left - 35)), rate:l.rate, gst:'5', disc:0, hsn:'9988' }; });
+    else doc.lines = r.lines.map((l, i) => ({ ...l, orig_qty:l.qty, qty: i === 0 ? 1 : 0, cond:'Back to stock' }));
+  }
+  upd(fn) { this.setState(s => { const doc = JSON.parse(JSON.stringify(s.doc)); fn(doc, s); return { doc }; }); }
+  setH(k, v) {
+    this.upd(doc => {
+      const old = doc.h[k];
+      if (doc.conf[k] === 'w' && String(old) !== String(v)) doc.corr.push({ t:`${FD[k][0]}: ${old} → ${v}`, s:'Corrected our read · Rahul' });
+      if (doc.conf[k]) doc.conf[k] = 'u';
+      doc.h[k] = v;
+      if (k === 'party') this.partyFill(doc, v);
+      if (k === 'orig') this.seedFrom(doc, v);
+    });
+  }
+  setL(i, k, v) { this.upd(doc => { doc.lines[i][k] = v; if (doc.lines[i].conf) doc.lines[i].conf = 'u'; }); }
+  calc(doc) {
+    const f = F[doc.form], party = PARTIES[doc.h.party], inter = !!(f.taxed && party && party.state !== BIZ), h = doc.h;
+    const T = { qty:0, pcs:0, mtr:0, gross:0, disc:0, taxable:0, cgst:0, sgst:0, igst:0 };
+    const lines = doc.lines.map(l => { const q = doc.form === 'jr' ? +l.received || 0 : +l.qty || 0; const gross = q * (+l.rate || 0), d = gross * (+l.disc || 0) / 100, tx = gross - d, tax = f.taxed && !h.reverse ? tx * (+l.gst || 0) / 100 : 0;
+      T.qty += q; if (l.unit === 'mtr') T.mtr += q; else T.pcs += q; T.gross += gross; T.disc += d; T.taxable += tx; if (inter) T.igst += tax; else { T.cgst += tax / 2; T.sgst += tax / 2; } return { ...l, q, taxable:tx, tax, amount:tx + tax }; });
+    T.ch = (+h.freight || 0) + (+h.packing || 0) + (+h.other_ch || 0) - (+h.discount_ch || 0);
+    let pre = T.taxable + T.cgst + T.sgst + T.igst + T.ch; T.tcs = pre * (+h.tcs || 0) / 100; T.tds = T.taxable * (+h.tds || 0) / 100; pre += T.tcs - T.tds;
+    T.net = f.taxed ? Math.round(pre) : pre; T.round = T.net - pre; T.inter = inter;
+    T.paid = (+h.advance || 0) + (+h.pay_upi || 0) + (+h.pay_cash || 0) + (+h.pay_card || 0); T.balance = T.net - T.paid;
+    return { lines, T };
+  }
+  blockers(doc, T) {
+    const f = F[doc.form], b = [];
+    if (f.pt && !doc.h.party) b.push(`Choose the ${f.pt}`);
+    if (f.from && !doc.h.orig) b.push('Choose the original record in Header');
+    if (!doc.lines.some(l => (doc.form === 'jr' ? +l.received || +l.damaged : +l.qty) > 0)) b.push('Add at least one item');
+    const ns = doc.lines.filter(l => l.needsSetup).length; if (ns) b.push(`${ns} item${ns > 1 ? 's need' : ' needs'} setup`);
+    if (doc.form === 'gt' && doc.h.from === doc.h.to) b.push('From and To godown are the same');
+    if (doc.form === 'pe' && !doc.h.bill_no) b.push('Enter the party bill no.');
+    return b;
+  }
+  confirm() {
+    const s = this.state, doc = s.doc, { T } = this.calc(doc), f = F[doc.form];
+    const stock = JSON.parse(JSON.stringify(s.stock)); let records = s.records.slice();
+    const key = g => g === 'Bandra store' || g === 'Linking Rd store' ? 'b' : 'm';
+    if (doc.isNew) doc.lines.forEach(l => { if (!l.pid || !stock[l.pid]) return; const q = +l.qty || 0;
+      if (doc.form === 'pe' || doc.form === 'sr') stock[l.pid][key(doc.h.godown)] += q;
+      if (doc.form === 'pr' || doc.form === 'si' || doc.form === 'ji') stock[l.pid][key(doc.h.godown)] = Math.max(0, stock[l.pid][key(doc.h.godown)] - q);
+      if (doc.form === 'gt') { stock[l.pid][key(doc.h.from)] = Math.max(0, stock[l.pid][key(doc.h.from)] - q); stock[l.pid][key(doc.h.to)] += q; }
+      if (doc.form === 'jr') stock[l.pid].m += +l.received || 0; });
+    if (doc.form === 'jr' && doc.isNew) records = records.map(r => r.id !== doc.h.orig ? r : { ...r, lines: r.lines.map((l, i) => ({ ...l, received:(l.received || 0) + (+doc.lines[i].received || 0) + (+doc.lines[i].damaged || 0) })) });
+    const when = 'Rahul · 23 Sep, ' + new Date().toTimeString().slice(0, 5);
+    const history = doc.isNew ? [...doc.corr, { t: doc.source === 'photo' ? 'Created from invoice photo · 23 fields read' : 'Created', s:when }] : [{ t:'Edited after confirmation · sent to Tally for review', s:when }, ...doc.corr, ...(doc.history || [])];
+    const rec = { ...doc, id:doc.h.vchr, mode:'view', isNew:false, tab:f.tabs.length - 1, history, corr:[], net:T.net };
+    const i = records.findIndex(r => r.id === rec.id); if (i >= 0) records[i] = rec; else records.unshift(rec);
+    const n = doc.isNew ? { ...s.n, [doc.form]: s.n[doc.form] + 1 } : s.n;
+    this.setState({ records, stock, n, doc:rec });
+    this.flash(doc.isNew ? `${rec.id} saved · queued for Tally` : 'Changes saved · Tally update waiting for your review');
+  }
+  openRec(id) { const r = this.state.records.find(x => x.id === id); if (r) this.go('form', { doc:{ ...JSON.parse(JSON.stringify(r)), mode:'view', back:this.state.screen, tab:0 } }); }
+  fld(def, val, set, o) {
+    const [label, type, src] = def, f = { label, value: val == null ? '' : val, set: e => set(e.target.value), ro: !!o.ro, ph: o.ro ? '' : 'Add', cls:'', dot:'' };
+    if (o.conf === 'w') { f.cls = 'flag sel'; f.dot = 'd-w'; } else if (o.conf === 'h') f.dot = 'd-h';
+    if (type === 'ro') f.isRo = true;
+    else if (type === 'select') { f.isSelect = true; f.options = (o.options || SRC[src] || []).map(x => typeof x === 'string' ? { v:x, l:x } : x).map(x => ({ ...x, sel: String(x.v) === String(f.value) })); }
+    else if (type === 'toggle') { f.isToggle = true; f.tgl = val ? 'on' : ''; f.toggle = o.ro ? null : () => set(!val); }
+    else { f.isInput = true; f.type = type === 'num' ? 'number' : type === 'date' ? 'date' : 'text'; }
+    return f;
+  }
+  docVals() {
+    const s = this.state, doc = s.doc; if (!doc) return {};
+    const f = F[doc.form], { lines, T } = this.calc(doc), ro = doc.mode === 'view', tab = f.tabs[doc.tab], party = PARTIES[doc.h.party];
+    const opts = src => {
+      if (src === 'party') return [{ v:'', l:'Select…' }, ...Object.keys(PARTIES).filter(k => PARTIES[k].type === f.pt).map(k => ({ v:k, l:PARTIES[k].name }))];
+      if (src === 'orig') return [{ v:'', l:'Select…' }, ...s.records.filter(r => r.form === f.from).map(r => ({ v:r.id, l:`${r.id} · ${PARTIES[r.h.party] ? PARTIES[r.h.party].name : ''}` }))];
+      return null;
+    };
+    const roVal = k => k === 'vchr' ? doc.h.vchr : k === 'party_ro' ? (party ? party.name : 'From original') : k === 'pos' ? (party ? `${STATES[party.state]} · ${T.inter ? 'IGST' : 'CGST + SGST'}` : '—') : k === 'balance' ? inr(T.balance) : '';
+    const fields = (f[tab] || []).map(k => { const def = FD[k]; return this.fld(def, def[1] === 'ro' ? roVal(k) : doc.h[k], v => this.setH(k, v), { ro, conf:doc.conf[k], options:opts(def[2]) }); });
+    const flagged = Object.keys(doc.conf).filter(k => doc.conf[k] === 'w');
+    const tabHasFlag = t => (f[t] || []).some(k => doc.conf[k] === 'w') || (t === 'Items' && doc.lines.some(l => l.needsSetup));
+    const blk = this.blockers(doc, T), last = doc.tab === f.tabs.length - 1;
+    const alerts = [];
+    if (doc.mode === 'edit' && !doc.isNew) alerts.push({ cls:'a-w', txt:'Editing a confirmed record. Every change is logged, and the Tally update waits for your review.' });
+    if (doc.source === 'photo' && doc.tab === 0 && doc.isNew) alerts.push({ cls: flagged.length ? 'a-w' : 'a-n', txt: flagged.length ? `We read 23 fields from the invoice. ${flagged.length} needs a check: ${flagged.map(k => FD[k][0]).join(', ')}. It's under Transport.` : 'We read 23 fields from the invoice. All checked.' });
+    if (tab === 'Items' && doc.lines.some(l => l.needsSetup)) alerts.push({ cls:'a-w', txt:'1 item is new to your catalog. Tap it to set it up. The invoice details carry over.' });
+    if (tab === 'Review' && !ro) blk.forEach(b => alerts.push({ cls:'a-u', txt:b }));
+    if (tab === 'Header' && doc.form === 'jr' && doc.h.orig) alerts.push({ cls:'a-n', txt:`Receiving against ${doc.h.orig}. Issued lines are loaded in Items.` });
+    const L = lines.map((l, i) => {
+      const p = l.pid ? this.prod(l.pid) : null, name = p ? p.name : 'New item', code = p ? p.code : `"${l.raw}"`;
+      let sub2 = `${l.qty} ${l.unit} × ${inr(+l.rate || 0)}${+l.disc ? ` −${l.disc}%` : ''}`;
+      if (doc.form === 'jr') sub2 = `Issued ${l.issued} · earlier ${l.prev} · now ${l.received || 0} · short ${l.damaged || 0}`;
+      if (doc.form === 'pr' || doc.form === 'sr') sub2 = `Bought ${l.orig_qty} · returning ${l.qty || 0}${doc.form === 'sr' ? ' · ' + l.cond : ''}`;
+      return { name, img: p ? p.img : '', icon: p ? (p.img ? '' : 'layers') : 'plus', phCls: p ? '' : 'new', sub: `${code}${f.taxed ? ` · HSN ${l.hsn || '—'} · GST ${l.gst}%` : ''}${l.raw && p ? ` · "${l.raw}"` : ''}`, sub2, amt: inr(f.taxed ? l.amount : l.taxable), badge: l.needsSetup ? 'Set up' : '', cls: l.needsSetup ? 'wrow' : '', open: () => this.setState({ sheet: l.needsSetup ? { kind:'setup', i, fab:'Confirm fabric', name:'Linen saree, birds', colour:'Navy', cat:'Sarees', price:2400 } : { kind:'line', i } }) };
+    });
+    const mini = f.taxed ? [{ l:'Total qty', v:`${T.qty}` }, { l:'Taxable', v:inr2(T.taxable) }, { l: T.inter ? 'IGST' : 'CGST + SGST', v:inr2(T.igst + T.cgst + T.sgst) }] : [{ l:'Total qty', v:`${T.qty}` }, { l:'Value', v:inr(T.taxable) }];
+    const totals = [{ l:'Total qty', v:`${T.qty}` }]; if (T.pcs) totals.push({ l:'PCS', v:`${T.pcs}` }); if (T.mtr) totals.push({ l:'MTR', v:`${T.mtr}` });
+    totals.push({ l:'Gross', v:inr2(T.gross) }); if (T.disc) totals.push({ l:'Line discount', v:inr2(-T.disc) });
+    if (f.taxed) { totals.push({ l:'Taxable', v:inr2(T.taxable) }); if (T.inter) totals.push({ l:'IGST', v:inr2(T.igst) }); else { totals.push({ l:'CGST', v:inr2(T.cgst) }); totals.push({ l:'SGST', v:inr2(T.sgst) }); } if (doc.h.reverse) totals.push({ l:'Reverse charge', v:'Tax payable by you' }); }
+    if (T.ch) totals.push({ l:'Charges', v:inr2(T.ch) }); if (T.tcs) totals.push({ l:'TCS', v:inr2(T.tcs) }); if (T.tds) totals.push({ l:'TDS', v:inr2(-T.tds) }); if (f.taxed) totals.push({ l:'Round off', v:inr2(T.round) });
+    totals.push({ l: f.taxed ? 'Net amount' : 'Value', v:inr2(T.net), cls:'' });
+    if (doc.form === 'si') { totals.push({ l:'Paid', v:inr2(T.paid) }); totals.push({ l:'Balance due', v:inr2(T.balance), cls: T.balance > 0 ? 'flag' : '' }); }
+    const hdrTab = f.tabs[0];
+    const summary = [{ title: party ? party.name : (doc.form === 'gt' ? `${doc.h.from} → ${doc.h.to}` : 'No party yet'), sub:`${doc.h.vchr} · ${nice(doc.h.date)}${doc.h.bill_no ? ' · Bill ' + doc.h.bill_no : ''}${doc.h.orig ? ' · Against ' + doc.h.orig : ''}${doc.h.stage && doc.form === 'ji' ? ' · ' + doc.h.stage : ''}`, act: ro ? 'View' : 'Edit', go:() => this.upd(d => d.tab = 0) },
+      { title:`${lines.length} item${lines.length === 1 ? '' : 's'} · ${T.qty} qty`, sub: lines.slice(0, 3).map(l => l.pid ? P[l.pid][0] : l.raw).join(', ') + (lines.length > 3 ? ` +${lines.length - 3}` : ''), act: ro ? 'View' : 'Edit', go:() => this.upd(d => d.tab = f.tabs.indexOf('Items')) }];
+    if (f.Transport && doc.h.transporter) summary.push({ title:'Transport', sub:`${doc.h.transporter}${doc.h.lr_no ? ' · LR ' + doc.h.lr_no : ''}${doc.h.eway ? ' · E-way ' + doc.h.eway : ''}`, act: ro ? 'View' : 'Edit', go:() => this.upd(d => d.tab = f.tabs.indexOf('Transport')) });
+    let badge = 'Draft', badgeCls = 'b-n';
+    if (ro) { badge = 'Confirmed'; badgeCls = 'b-h'; if (doc.form === 'si' && T.balance > 0) { badge = 'Balance due'; badgeCls = 'b-w'; } if (doc.form === 'pr' && doc.h.settlement.startsWith('Pending')) { badge = 'Pending'; badgeCls = 'b-w'; } if (doc.form === 'ji') { const open = doc.lines.some(l => (l.received || 0) < l.qty); badge = open ? 'Open' : 'Closed'; badgeCls = open ? 'b-n' : 'b-h'; } }
+    else if (!doc.isNew) { badge = 'Editing'; badgeCls = 'b-w'; } else if (flagged.length) { badge = 'Check'; badgeCls = 'b-w'; }
+    const retMap = { pe:['pr','Return','undo-2'], si:['sr','Return','undo-2'], ji:['jr','Receive','arrow-down-left'] }, rm = retMap[doc.form];
+    const primaryLabel = last ? (doc.isNew ? (doc.form === 'gt' ? `Transfer ${T.qty} pcs` : f.confirm) : 'Save changes') : `Next: ${f.tabs[doc.tab + 1]}`;
+    return {
+      title: `${f.name} · ${doc.h.vchr.split('/')[1]}`, badge, badgeCls, closeIcon: ro ? 'chevron-left' : 'x',
+      close: () => this.go(doc.back === 'form' || !doc.back ? 'tab' : doc.back),
+      tabs: f.tabs.map((t, i) => ({ label:t, cls: i === doc.tab ? 'on' : tabHasFlag(t) && !ro ? 'warn' : '', go:() => this.upd(d => d.tab = i) })),
+      showEvidence: doc.source === 'photo' && (tab === 'Header' || tab === 'Transport'), alerts,
+      isFields: !!f[tab], fields, isItems: tab === 'Items', isReview: tab === 'Review',
+      canAdd: !ro && !f.from, openPicker: () => this.setState({ sheet:{ kind:'picker' }, pq:'' }), scan: () => this.scan(),
+      lines: L, noLines: !L.length, emptyTxt: f.from ? 'Choose the original record in Header. Its items load here.' : 'No items yet. Add or scan.', miniTotals: mini,
+      summary, totals, hasHistory: !!(doc.history && doc.history.length), history: doc.history || [],
+      footLabel: f.taxed ? (T.inter ? 'Net · IGST' : 'Net · CGST + SGST') : 'Value', netTxt: inr(T.net),
+      isView: ro, isEdit: !ro, hasPrev: doc.tab > 0, prev: () => this.upd(d => d.tab--),
+      primary: () => last ? this.confirm() : this.upd(d => d.tab++), primaryLabel, primaryDisabled: last && blk.length > 0,
+      share: () => this.flash('Opening WhatsApp · image card with product photos'), print: () => this.flash('Sent to printer · A5 GST invoice'),
+      edit: () => this.upd(d => { d.mode = 'edit'; d.tab = 0; }), canReturn: !!rm, retLabel: rm ? rm[1] : '', retIcon: rm ? rm[2] : '',
+      ret: () => rm && this.newDoc(rm[0], { h:{ orig:doc.id } }),
+    };
+  }
+  scan() { const doc = this.state.doc, have = doc.lines.map(l => l.pid); const pool = this.pickPool(doc.form).filter(id => !have.includes(id)); if (!pool.length) return this.flash('Nothing left to scan'); const id = pool[0]; this.upd(d => d.lines.push(mkLine(id, d.form))); this.flash(`Scanned ${P[id][0]} · ${P[id][1]}`); }
+  pickPool(form) { const fin = this.visible(); return form === 'ji' ? ['m1','m2', ...fin] : fin; }
+  sheetVals() {
+    const s = this.state, sh = s.sheet; if (!sh) return { on:false };
+    if (sh.kind === 'picker') return { on:true, isPicker:true, title:'Add item', close:() => this.setState({ sheet:null }) };
+    const doc = s.doc, f = F[doc.form], ro = doc.mode === 'view', l = doc.lines[sh.i]; if (!l) return { on:false };
+    if (sh.kind === 'setup') {
+      const set = k => v => this.setState(x => ({ sheet:{ ...x.sheet, [k]:v } }));
+      const fields = [this.fld(['Name','text'], sh.name, set('name'), {}), this.fld(['Category','select'], sh.cat, set('cat'), { options:['Sarees','Sets','Kurtas','Dupattas'] }), this.fld(['Colour','text'], sh.colour, set('colour'), { conf:'h' }), this.fld(['Fabric','select'], sh.fab, set('fab'), { conf: sh.fab === 'Confirm fabric' ? 'w' : 'h', options:['Confirm fabric','Linen','Cotton silk','Tussar','Organza'] }), this.fld(['Code','ro'], 'N-119-NV', null, { conf:'h' }), this.fld(['HSN','text'], l.hsn, v => this.setL(sh.i, 'hsn', v), {}), this.fld(['GST %','select','gst'], l.gst, v => this.setL(sh.i, 'gst', v), {}), this.fld(['Selling price','num'], sh.price, set('price'), {})];
+      return { on:true, isFields:true, canEdit:true, title:'New item', img:'assets/products/p14.jpg', name:'Photo taken', sub:'We see: saree · navy · bird pallu', note:`From invoice: "${l.raw}" · ${l.qty} pcs · ${inr(l.rate)} · HSN ${l.hsn}. Code follows your rule: design no. + colour.`, fields, doneLabel:'Save item', close:() => this.setState({ sheet:null }),
+        done:() => { if (sh.fab === 'Confirm fabric') return this.flash('Confirm the fabric first'); this.upd(d => { const x = d.lines[sh.i]; x.pid = 'p14'; x.needsSetup = false; }); this.setState({ sheet:null, p14:true }); this.flash('N-119-NV created · barcode ready'); } };
+    }
+    const p = l.pid ? this.prod(l.pid) : null;
+    const fields = f.line.map(k => { const def = LD[k]; return this.fld(def, l[k], v => this.setL(sh.i, k, v), { ro: ro || def[1] === 'ro', conf: l.conf === 'h' && ['qty','rate','hsn','gst'].includes(k) ? 'h' : '' }); });
+    const c = this.calc(doc).lines[sh.i];
+    if (f.taxed) fields.push(this.fld(['Taxable','ro'], inr2(c.taxable), null, {}), this.fld(['Tax','ro'], inr2(c.tax), null, {}));
+    fields.push(this.fld(['Amount','ro'], inr2(f.taxed ? c.amount : c.taxable), null, {}));
+    return { on:true, isFields:true, canEdit:!ro, canRemove:!f.from, title: p ? p.name : 'Item', img: p ? p.img : '', name: p ? p.code : '', sub: p ? `${p.stockA} at Bandra · ${p.stockB} at Main godown` : '', note: l.raw ? `Invoice text: "${l.raw}"` : '', fields, doneLabel:'Done', close:() => this.setState({ sheet:null }), done:() => this.setState({ sheet:null }), remove:() => { this.upd(d => d.lines.splice(sh.i, 1)); this.setState({ sheet:null }); } };
+  }
+  renderVals() {
+    const st = this.state;
+    const go = {}; ['welcome','search','intel','in_insight','more','products','cam'].forEach(k => go[k] = () => this.go(k, k === 'cam' ? { camMsg:'Edges found · tap the shutter' } : k === 'search' ? { q:'' } : null));
+    ['purchase','production','sales'].forEach(k => { go[k] = () => this.go('tab', { tabKey:k }); go['tab_' + k] = go[k]; });
+    ['supplier','customer','karigar'].forEach(k => go[k + 's'] = () => this.go('parties', { ptype:k }));
+    const s = { [st.screen]:true };
+    const TABOF = { tab:st.tabKey, intel:'intel', in_insight:'intel', more:'more', products:'more', product:'more', parties:'more', party:'more' };
+    const tab = { purchase:'', production:'', sales:'', intel:'', more:'' }; if (TABOF[st.screen]) tab[TABOF[st.screen]] = 'on';
+    const openJobs = st.records.filter(r => r.form === 'ji' && r.lines.some(l => (l.received || 0) < l.qty)).length;
+    const G = {
+      purchase:[{ label:'New purchase entry', items:[{ label:'Photograph invoice', sub:'We read it and fill the entry', icon:'camera', phCls:'pri', go:go.cam }, { label:'Upload PDF', sub:'From WhatsApp or email', icon:'file-text', go:() => this.photoDoc() }, { label:'Enter manually', sub:'No invoice available', icon:'pencil', go:() => this.newDoc('pe') }] }, { label:'Other forms', items:[{ label:'Purchase return', sub:'Against an earlier purchase', icon:'undo-2', go:() => this.newDoc('pr') }] }],
+      production:[{ label:'Forms', items:[{ label:'Job issue', sub:'Send material or goods to a karigar', icon:'arrow-up-right', phCls:'pri', go:() => this.newDoc('ji') }, { label:'Job receive', sub:`Against an open job · ${openJobs} open`, icon:'arrow-down-left', go:() => this.newDoc('jr') }, { label:'Godown transfer', sub:'Move stock between locations', icon:'truck', go:() => this.newDoc('gt') }] }],
+      sales:[{ label:'Forms', items:[{ label:'Sale invoice', sub:'Retail, wholesale or credit', icon:'shopping-bag', phCls:'pri', go:() => this.newDoc('si') }, { label:'Sales return', sub:'Against an earlier sale', icon:'undo-2', go:() => this.newDoc('sr') }] }],
+    };
+    const q = st.q.trim().toLowerCase(), results = [];
+    if (q) {
+      const pr = this.visible().map(id => this.prod(id)).filter(p => (p.name + ' ' + p.code + ' ' + p.cat).toLowerCase().includes(q)).map(p => ({ title:p.name, sub:`${p.code} · ${p.stockTxt}`, img:p.img, icon:'', go:() => this.go('product', { sel:p.id }) }));
+      const rc = st.records.filter(r => (r.id + ' ' + (r.h.bill_no || '') + ' ' + (PARTIES[r.h.party] ? PARTIES[r.h.party].name + ' ' + PARTIES[r.h.party].phone : '') + ' ' + r.lines.map(l => l.pid ? P[l.pid][0] + ' ' + P[l.pid][1] : '').join(' ')).toLowerCase().includes(q)).map(r => ({ title:`${r.id} · ${F[r.form].name}`, sub:`${PARTIES[r.h.party] ? PARTIES[r.h.party].name : r.h.from + ' → ' + r.h.to} · ${nice(r.h.date)}`, img:'', icon:F[r.form].icon, go:() => this.openRec(r.id) }));
+      const pt = Object.keys(PARTIES).filter(k => (PARTIES[k].name + ' ' + PARTIES[k].phone + ' ' + PARTIES[k].gstin).toLowerCase().includes(q)).map(k => ({ title:PARTIES[k].name, sub:`${PARTIES[k].type} · ${PARTIES[k].phone || PARTIES[k].city}`, img:'', icon: PARTIES[k].type === 'customer' ? 'user' : PARTIES[k].type === 'karigar' ? 'scissors' : 'building-2', go:() => this.go('party', { pid:k }) }));
+      if (pr.length) results.push({ label:'Products', items:pr.slice(0, 5) }); if (rc.length) results.push({ label:'Records', items:rc.slice(0, 6) }); if (pt.length) results.push({ label:'Parties', items:pt });
+    }
+    const pq = st.pq.trim().toLowerCase(), doc = st.doc;
+    const pickList = doc ? this.pickPool(doc.form).map(id => this.prod(id)).filter(p => !pq || (p.name + ' ' + p.code).toLowerCase().includes(pq)).map(p => ({ ...p, icon: p.img ? '' : 'layers', sub: doc.form === 'si' ? `${p.priceTxt} · ${p.stockA} here` : `${p.code} · ${inr(p.cost)} · ${p.stockB} in Main`, add:() => { this.upd(d => d.lines.push(mkLine(p.id, d.form))); this.setState({ sheet:null }); this.flash(`Added ${p.code}`); } })) : [];
+    const pp = PARTIES[st.pid], precs = pp ? st.records.filter(r => r.h.party === st.pid) : [];
+    const pty = pp ? { name:pp.name, back:() => this.go('parties', { ptype:pp.type }), facts:[{ l:'Type', v:pp.ctype ? `${pp.type} · ${pp.ctype}` : pp.type }, { l:'City', v:`${pp.city}, ${STATES[pp.state]}` }, { l:'GSTIN', v:pp.gstin || '—' }, { l:'Phone', v:pp.phone || '—' }, ...(pp.skills ? [{ l:'Work', v:pp.skills }] : []), { l: pp.type === 'customer' ? 'Balance due' : 'You owe', v: inr(precs.reduce((a, r) => { const { T } = this.calc(r); return a + (r.form === 'si' ? Math.max(0, T.balance) : r.form === 'pe' || r.form === 'jr' ? T.net : 0); }, 0)) }],
+      recs: precs.map(r => ({ title:`${r.id} · ${F[r.form].name}`, sub:nice(r.h.date), amt:inr(this.calc(r).T.net), go:() => this.openRec(r.id) })),
+      actionLabel: pp.type === 'customer' ? 'New sale' : pp.type === 'karigar' ? 'Issue job' : 'New purchase entry', action:() => this.newDoc(pp.type === 'customer' ? 'si' : pp.type === 'karigar' ? 'ji' : 'pe', { h:{ party:st.pid } }) } : { facts:[], recs:[] };
+    const iTab = { feed:'', ask:'', rep:'' }; iTab[st.iTab] = 'on';
+    return {
+      go, s, tab, showTabs: ['welcome','tab','intel','in_insight','more','products','product','parties','party'].includes(st.screen), toast:st.toast,
+      navList: [['Start · Welcome', go.welcome], ['Purchase entry from invoice', go.cam], ['Purchase entry, manual', () => this.newDoc('pe')], ['Purchase return', () => this.newDoc('pr', { h:{ orig:vno('PE', 917) } })], ['Job issue', () => this.newDoc('ji')], ['Job receive', () => this.newDoc('jr', { h:{ orig:vno('JI', 448) } })], ['Godown transfer', () => this.newDoc('gt')], ['Sale invoice', () => this.newDoc('si', { h:{ party:'c1' } })], ['Sales return', () => this.newDoc('sr', { h:{ orig:vno('SI', 2230) } })], ['Intelligence', go.intel], ['Masters', go.more], ['Search', go.search]].map(([label, g]) => ({ label, go:g })),
+      recCount: st.records.length - SEED.length,
+      tabTitle: { purchase:'Purchase', production:'Production', sales:'Sales' }[st.tabKey], tabGroups: G[st.tabKey] || [],
+      q:st.q, setQ:e => this.setState({ q:e.target.value }), qEmpty:!q, results, noResults: !!q && !results.length,
+      pq:st.pq, setPq:e => this.setState({ pq:e.target.value }), pickList, pickNew: !!doc && doc.form === 'pe', addUnknown:() => { this.upd(d => d.lines.push({ pid:'', raw:'LNN SAREE BIRD NVY', qty:6, unit:'pcs', rate:1650, disc:0, hsn:'5309', gst:'5', needsSetup:true })); this.setState({ sheet:null }); },
+      partyTitle: PTNAME[st.ptype], partyList: Object.keys(PARTIES).filter(k => PARTIES[k].type === st.ptype).map(k => ({ name:PARTIES[k].name, sub:`${PARTIES[k].city} · ${PARTIES[k].phone || PARTIES[k].gstin || '—'}`, icon: st.ptype === 'customer' ? 'user' : st.ptype === 'karigar' ? 'scissors' : 'building-2', go:() => this.go('party', { pid:k }) })), pty,
+      camMsg:st.camMsg, shoot:() => { this.setState({ camMsg:'Reading invoice…' }); setTimeout(() => this.photoDoc(), 900); },
+      d: this.docVals(), sheet: this.sheetVals(),
+      sel: this.prod(st.sel), masterList: this.visible().map(id => ({ ...this.prod(id), open:() => this.go('product', { sel:id }) })),
+      iTab, iShow:{ [st.iTab]:true }, setI:{ feed:() => this.setState({ iTab:'feed' }), ask:() => this.setState({ iTab:'ask' }), rep:() => this.setState({ iTab:'rep' }), repGo:() => this.go('intel', { iTab:'rep' }) },
+    };
+  }
+}
+</script>
+</body>
+</html>

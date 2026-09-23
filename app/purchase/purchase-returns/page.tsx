@@ -1,5 +1,3 @@
-import { redirect } from "next/navigation";
-
-export default function PurchaseReturnsPage() {
-  redirect("/purchase");
-}
+import { Suspense } from "react";
+import { VoucherForm } from "@/components/threadflo/VoucherForm";
+export default function Page() { return <Suspense fallback={null}><VoucherForm formKey="pr" /></Suspense>; }

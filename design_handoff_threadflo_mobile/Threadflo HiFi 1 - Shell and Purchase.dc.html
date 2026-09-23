@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/colors_and_type.css">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/styles.css">
+<script src="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/_ds_bundle.js"></script>
+<script src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EFEEE9;font-family:var(--font-body);font-weight:500;color:#1A1A2E}
+a{color:#5C6F95}a:hover{color:#1A1A2E}
+.sec{padding:48px 48px 56px;border-bottom:1px solid rgba(0,0,0,.08)}
+.sech{font:400 28px/1.15 var(--font-display);margin:0 0 6px}
+.secd{font-size:14px;line-height:1.5;color:#45495E;max-width:760px;margin:0 0 28px}
+.flow{display:flex;gap:36px;align-items:flex-start}
+.sc{display:flex;flex-direction:column;gap:12px;width:390px;flex:none}
+.sct{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B6F84}
+.scn{font-size:13px;line-height:1.5;color:#45495E;text-wrap:pretty}
+.phone{width:390px;height:844px;background:#FAFAF8;border-radius:44px;box-shadow:0 0 0 10px #1A1A2E,0 24px 48px rgba(26,26,46,.18);overflow:hidden;display:flex;flex-direction:column;position:relative;flex-shrink:0}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:14px;font-weight:600;flex-shrink:0}
+.status span{display:flex;gap:6px;align-items:center}.status svg{width:16px;height:16px}
+.top{display:flex;align-items:center;gap:8px;padding:0 12px 8px;min-height:52px;flex-shrink:0}
+.top .t{font:400 20px/1.2 var(--font-display);flex:1;min-width:0}
+.top .bk{width:44px;height:44px;display:grid;place-items:center;color:#45495E;margin-left:-4px}
+.top .act{font-size:14px;font-weight:600;color:#5C6F95;padding:0 4px}
+.scroll{flex:1;overflow:hidden;padding:4px 16px 16px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#45495E}
+.h1{font-family:var(--font-display);font-size:28px;line-height:1.15;color:#0E0E1C}
+.h2{font-family:var(--font-display);font-size:20px;line-height:1.2;color:#0E0E1C}
+.h3{font-family:var(--font-display);font-size:16px;line-height:1.3;color:#0E0E1C}
+.sub{font-size:13px;color:#45495E;line-height:1.45}
+.cap{font-size:12px;color:#6B6F84;line-height:1.4}
+.card{background:#fff;border:1px solid #E6E5DF;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(26,26,46,.05)}
+.list{background:#fff;border:1px solid #E6E5DF;border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:64px;border-bottom:1px solid #EFEEE8}
+.row:last-child{border-bottom:0}
+.ph{width:48px;height:48px;border-radius:10px;background:#E2E7EF;flex-shrink:0;display:grid;place-items:center;color:#8B9EC4}
+.ph svg{width:18px;height:18px}
+.ph.new{background:#F4E6A8;color:#7A6418}
+.ph.dash{background:#fff;border:1.5px dashed #A8B7D2}
+.name{font-size:15px;font-weight:600;color:#0E0E1C;line-height:1.3}
+.meta{font-size:12px;color:#45495E;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.4}
+.grow{flex:1;min-width:0}
+.num{font-weight:600;font-variant-numeric:tabular-nums}
+.r{text-align:right}
+.chev{color:#6B6F84}.chev svg{width:18px;height:18px}
+.badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:76px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid;white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:999px}
+.b-h{background:#D2E2D8;border-color:#3D7A5A;color:#28543C}.b-h i{background:#3D7A5A}
+.b-w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}.b-w i{background:#7A6418}
+.b-u{background:#E9C5C5;border-color:#A84444;color:#7A2D2D}.b-u i{background:#A84444}
+.b-n{background:#F4F3EE;border-color:#D2D0C7;color:#45495E}.b-n i{background:#6B6F84}
+.dot{width:8px;height:8px;border-radius:999px;flex:none;display:inline-block}
+.d-h{background:#3D7A5A}.d-w{background:#7A6418}.d-u{background:#A84444}
+.alert{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;border:1px solid}
+.alert .t{font-size:15px;font-weight:600;line-height:1.35}.alert .s{font-size:13px;line-height:1.45}
+.a-w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}
+.a-u{background:#E9C5C5;border-color:#A84444;color:#7A2D2D}
+.a-n{background:#fff;border-color:#E6E5DF;color:#1A1A2E}
+.search{height:44px;border-radius:10px;border:1px solid #E6E5DF;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;color:#6B6F84;font-size:15px;flex-shrink:0}
+.search svg{width:18px;height:18px}
+.search.on{border-color:#4C5E8A;box-shadow:0 0 0 3px rgba(76,94,138,.2);color:#1A1A2E}
+.chips{display:flex;gap:8px;overflow:hidden;flex-wrap:nowrap;flex-shrink:0}
+.chips.wrap{flex-wrap:wrap}
+.chip{height:36px;padding:0 14px;border-radius:10px;border:1px solid #E6E5DF;background:#fff;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#1A1A2E}
+.chip.on{background:#8B9EC4;border-color:#8B9EC4;color:#fff;font-weight:600}
+.chip.w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}
+.chip svg{width:16px;height:16px}
+.tabbar{height:84px;background:#fff;border-top:1px solid #E6E5DF;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;padding-top:8px;flex-shrink:0}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#6B6F84;min-height:44px}
+.tab svg{width:24px;height:24px}.tab.on{color:#5C6F95}
+.foot{padding:12px 16px 30px;background:#fff;border-top:1px solid #E6E5DF;display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#45495E}
+.tot b{font-size:17px;color:#0E0E1C;font-variant-numeric:tabular-nums}
+.btn2{height:44px;border-radius:10px;border:1px solid #DDD9CC;background:#fff;color:#1A1A2E;font-size:14px;font-weight:600;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn2 svg{width:16px;height:16px}
+.lnk{font-size:14px;font-weight:600;color:#5C6F95;text-align:center;padding:4px 0}
+.scrim{position:absolute;inset:0;background:rgba(26,26,46,.32)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -12px 32px rgba(26,26,46,.12);padding:12px 16px 32px;display:flex;flex-direction:column;gap:14px}
+.grab{width:36px;height:4px;border-radius:999px;background:#DDD9CC;margin:0 auto}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid #EFEEE8}
+.field:last-child{border-bottom:0}
+.field .l{font-size:13px;color:#45495E}.field .v{font-size:15px;font-weight:600;color:#0E0E1C;display:flex;align-items:center;gap:8px;text-align:right}
+.field.flag{background:#F4E6A8;margin:0 -16px;padding:0 16px;border-bottom:1px solid #EFEEE8}
+.field.flag .l,.field.flag .v{color:#5C4A0F}
+.field.sel{box-shadow:inset 3px 0 0 #7A6418}
+.fields{background:#fff;border:1px solid #E6E5DF;border-radius:16px;padding:0 16px;overflow:hidden}
+.step{display:flex;align-items:center;gap:6px}.step span{width:36px;height:36px;border-radius:10px;border:1px solid #E6E5DF;display:grid;place-items:center;font-size:18px;color:#5C6F95;background:#fff}
+.step b{min-width:28px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #E6E5DF;border-radius:10px;overflow:hidden;background:#fff;flex-shrink:0}
+.seg span{height:40px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#45495E;border-left:1px solid #E6E5DF}
+.seg span:first-child{border-left:0}.seg .on{background:#8B9EC4;color:#fff}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:#fff;border:1px solid #E6E5DF;border-radius:16px}
+.opt.on{border-color:#8B9EC4;background:#F3F5FA}
+.rad{width:20px;height:20px;border-radius:999px;border:1.5px solid #B7BAC6;flex:none;margin-top:1px}
+.opt.on .rad{border:6px solid #8B9EC4}
+.doc{background:#E2E7EF;position:relative;overflow:hidden;flex-shrink:0}
+.paper{position:absolute;background:#fff;box-shadow:0 2px 8px rgba(26,26,46,.12);border-radius:3px;padding:14px 16px;display:flex;flex-direction:column;gap:7px}
+.dl{height:5px;background:#E6E5DF;border-radius:2px}
+.hl{position:absolute;border:2px solid #3D7A5A;border-radius:4px}
+.hl.w{border:2.5px solid #7A6418;background:rgba(244,230,168,.45)}
+.cam{background:#1A1A2E;color:#C7D0E0}
+.shutter{width:72px;height:72px;border-radius:999px;border:4px solid #fff;display:grid;place-items:center}.shutter i{width:58px;height:58px;border-radius:999px;background:#fff;display:block}
+.ic16 svg{width:16px;height:16px}
+.photo{border-radius:16px;background:#E2E7EF;display:grid;place-items:center;color:#8B9EC4;flex-shrink:0}
+.photo svg{width:28px;height:28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hr{height:1px;background:#EFEEE8}
+</style>
+</helmet>
+
+<section class="sec" data-screen-label="Shell">
+<div class="sech">Shell, welcome and search</div>
+<p class="secd">Opens on the welcome screen with no tab selected (4d). Each tab lists its forms only. Search is pinned at the top of every tab (1a).</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">01 · Welcome</div>
+<div class="phone" data-screen-label="01 Welcome"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div style="flex:1;font:400 26px/1 var(--font-display)"><span style="color:#1A1A2E">thread</span><span style="color:#8B9EC4">flo</span></div><span class="chip"><i data-lucide="store"></i>Bandra store</span></div>
+<div class="scroll">
+<div class="search"><i data-lucide="search"></i>Search design no., invoice, phone</div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 8px 80px">
+<div class="h1" style="font-size:34px">Good morning, Rahul</div>
+<div class="sub" style="font-size:15px">Wednesday, 23 September</div>
+<div class="cap" style="font-size:14px;margin-top:12px">Pick a section below to start.</div>
+</div></div>
+<div class="tabbar"><div class="tab"><i data-lucide="package"></i>Purchase</div><div class="tab"><i data-lucide="scissors"></i>Production</div><div class="tab"><i data-lucide="shopping-bag"></i>Sales</div><div class="tab"><i data-lucide="bar-chart-3"></i>Intelligence</div><div class="tab"><i data-lucide="menu"></i>More</div></div></div>
+<div class="scn">No tab highlighted. Tapping the wordmark from any tab returns here.</div></div>
+
+<div class="sc"><div class="sct">02 · Purchase</div>
+<div class="phone" data-screen-label="02 Purchase tab"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div class="h1" style="flex:1">Purchase</div></div>
+<div class="scroll">
+<div class="search"><i data-lucide="search"></i>Search design no., invoice, phone</div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">New purchase entry</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#8B9EC4;color:#fff"><i data-lucide="camera"></i></div><div class="grow"><div class="name">Photograph invoice</div><div class="meta">Paper bill from supplier</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+<div class="row"><div class="ph"><i data-lucide="file-text"></i></div><div class="grow"><div class="name">Upload PDF</div><div class="meta">From WhatsApp or email</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+<div class="row"><div class="ph"><i data-lucide="pencil"></i></div><div class="grow"><div class="name">Enter manually</div><div class="meta">No invoice available</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">Other forms</div>
+<div class="list"><div class="row"><div class="ph"><i data-lucide="undo-2"></i></div><div class="grow"><div class="name">Purchase return</div><div class="meta">Against an earlier purchase</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div></div></div>
+</div>
+<div class="tabbar"><div class="tab on"><i data-lucide="package"></i>Purchase</div><div class="tab"><i data-lucide="scissors"></i>Production</div><div class="tab"><i data-lucide="shopping-bag"></i>Sales</div><div class="tab"><i data-lucide="bar-chart-3"></i>Intelligence</div><div class="tab"><i data-lucide="menu"></i>More</div></div></div>
+<div class="scn">Forms only. No KPIs, no feed.</div></div>
+
+<div class="sc"><div class="sct">03 · Production</div>
+<div class="phone" data-screen-label="03 Production tab"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div class="h1" style="flex:1">Production</div></div>
+<div class="scroll">
+<div class="search"><i data-lucide="search"></i>Search design no., invoice, phone</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#8B9EC4;color:#fff"><i data-lucide="arrow-up-right"></i></div><div class="grow"><div class="name">Job issue</div><div class="meta">Send material to a karigar</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+<div class="row"><div class="ph"><i data-lucide="arrow-down-left"></i></div><div class="grow"><div class="name">Job receive</div><div class="meta">Against an open job · 6 open</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+<div class="row"><div class="ph"><i data-lucide="truck"></i></div><div class="grow"><div class="name">Godown transfer</div><div class="meta">Move stock between locations</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+</div></div>
+<div class="tabbar"><div class="tab"><i data-lucide="package"></i>Purchase</div><div class="tab on"><i data-lucide="scissors"></i>Production</div><div class="tab"><i data-lucide="shopping-bag"></i>Sales</div><div class="tab"><i data-lucide="bar-chart-3"></i>Intelligence</div><div class="tab"><i data-lucide="menu"></i>More</div></div></div></div>
+
+<div class="sc"><div class="sct">04 · Sales</div>
+<div class="phone" data-screen-label="04 Sales tab"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div class="h1" style="flex:1">Sales</div></div>
+<div class="scroll">
+<div class="search"><i data-lucide="search"></i>Search design no., invoice, phone</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#8B9EC4;color:#fff"><i data-lucide="shopping-bag"></i></div><div class="grow"><div class="name">New sale</div><div class="meta">Customer, then catalog</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+<div class="row"><div class="ph"><i data-lucide="undo-2"></i></div><div class="grow"><div class="name">Sales return</div><div class="meta">Against an earlier sale</div></div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+</div></div>
+<div class="tabbar"><div class="tab"><i data-lucide="package"></i>Purchase</div><div class="tab"><i data-lucide="scissors"></i>Production</div><div class="tab on"><i data-lucide="shopping-bag"></i>Sales</div><div class="tab"><i data-lucide="bar-chart-3"></i>Intelligence</div><div class="tab"><i data-lucide="menu"></i>More</div></div></div></div>
+
+<div class="sc"><div class="sct">05 · Search · empty</div>
+<div class="phone" data-screen-label="05 Search empty"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div class="search on" style="flex:1"><i data-lucide="search"></i>Search</div><span class="btn2" style="width:44px;padding:0"><i data-lucide="scan-line"></i></span></div>
+<div class="scroll">
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">Recent searches</div><div class="chips wrap"><span class="chip"><i data-lucide="history"></i>4521</span><span class="chip"><i data-lucide="history"></i>Salim</span><span class="chip"><i data-lucide="history"></i>KT/24-25</span></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">Recently opened</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p1.jpg) center/cover"></div><div class="grow"><div class="name">D-4507 Lehenga set</div><div class="meta">Product</div></div></div>
+<div class="row"><div class="ph"><i data-lucide="receipt"></i></div><div class="grow"><div class="name">SI-2231 · Meena Agarwal</div><div class="meta">Sale invoice · 23 Sep</div></div></div>
+<div class="row"><div class="ph"><i data-lucide="scissors"></i></div><div class="grow"><div class="name">JI-0448 · Salim Ansari</div><div class="meta">Job issue · open</div></div></div>
+</div></div>
+<div class="cap">Search by design no., SKU, phone, bill no., voucher, karigar or godown.</div>
+</div></div></div>
+
+<div class="sc"><div class="sct">06 · Search · results</div>
+<div class="phone" data-screen-label="06 Search results"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div class="search on" style="flex:1"><i data-lucide="search"></i>4521</div><span class="act">Cancel</span></div>
+<div class="scroll">
+<div class="chips"><span class="chip on">All</span><span class="chip">Products</span><span class="chip">Records</span><span class="chip">Parties</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">Products</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p2.jpg) center/cover"></div><div class="grow"><div class="name">D-4521 Banarasi saree</div><div class="meta">Maroon, teal, ivory · 14 in stock</div></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p3.jpg) center/cover"></div><div class="grow"><div class="name">D-4521-B Blouse piece</div><div class="meta">Part of D-4521</div></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">Records</div>
+<div class="list">
+<div class="row"><div class="ph"><i data-lucide="package"></i></div><div class="grow"><div class="name">PE-4521 Purchase entry</div><div class="meta">Kalamkari Textiles · 12 Sep</div></div></div>
+<div class="row"><div class="ph"><i data-lucide="scissors"></i></div><div class="grow"><div class="name">JI-0452 Job issue</div><div class="meta">D-4521 · Embroidery · Salim</div></div></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">Parties</div>
+<div class="list"><div class="row"><div class="ph"><i data-lucide="user"></i></div><div class="grow"><div class="name">Meena Agarwal</div><div class="meta">Customer · 98xxx 4521x</div></div></div></div></div>
+</div></div>
+<div class="scn">Rows open the record. No quick actions on results.</div></div>
+
+<div class="sc"><div class="sct">07 · Search · no results</div>
+<div class="phone" data-screen-label="07 Search no results"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div class="search on" style="flex:1"><i data-lucide="search"></i>D-4852</div><span class="act">Cancel</span></div>
+<div class="scroll">
+<div style="padding:16px 0 0"><div class="h2">Nothing for "D-4852"</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">Did you mean</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p4.jpg) center/cover"></div><div class="grow"><div class="name">D-4582 Kanjivaram</div><div class="meta">Product · digits swapped</div></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p5.jpg) center/cover"></div><div class="grow"><div class="name">D-4852-B</div><div class="meta">Deleted 2 Aug by Rahul</div></div><span class="badge b-n"><i></i>Deleted</span></div></div></div>
+<div class="alert a-n"><div class="s">Your role can't see purchases, so some results may be hidden.</div></div>
+</div></div></div>
+
+<div class="sc"><div class="sct">08 · Scan to search</div>
+<div class="phone cam" data-screen-label="08 Scan to search"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px;color:#fff"><span class="bk" style="color:#fff"><i data-lucide="x"></i></span><div class="t" style="color:#fff">Scan</div></div>
+<div style="margin:24px 40px;height:260px;border:2px solid rgba(199,208,224,.7);border-radius:16px;display:grid;place-items:center;font-size:13px">Point at a tag or bill barcode</div>
+<div class="sheet"><div class="grab"></div>
+<div style="display:flex;gap:12px;align-items:center"><div class="ph" style="width:64px;height:64px;background:#E2E7EF url(assets/products/p6.jpg) center/cover"></div><div class="grow"><div class="name">D-4521-MR Banarasi</div><div class="meta">Bandra 4 · Main 2 · ₹12,900</div><div class="cap">Came in on PE-0918 · Kalamkari</div></div></div>
+<div style="display:flex;gap:8px"><span class="btn2" style="flex:1">Scan next</span><div style="flex:1"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Open</x-import></div></div></div></div>
+<div class="scn">A piece tag opens the product. A bill barcode opens the invoice.</div></div>
+</div></section>
+
+<section class="sec" data-screen-label="Purchase entry invoice">
+<div class="sech">Purchase entry from a supplier invoice</div>
+<p class="secd">Photo or PDF in, a full purchase draft out. Review keeps the invoice on screen and links each field to where it was read (1g).</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">09 · Capture</div>
+<div class="phone cam" data-screen-label="09 Capture invoice"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><span class="bk" style="color:#fff"><i data-lucide="x"></i></span><div class="t" style="color:#fff">Photograph invoice</div><span class="chip" style="background:transparent;color:#fff;border-color:rgba(199,208,224,.5)">Page 2</span></div>
+<div style="flex:1;margin:8px 20px;border-radius:16px;background:#2A2A42;position:relative;overflow:hidden">
+<div class="paper" style="left:30px;right:30px;top:40px;bottom:60px;transform:rotate(-1.5deg)"><div class="dl" style="width:50%;height:8px"></div><div class="dl" style="width:35%"></div><div class="dl" style="width:60%"></div><div style="height:12px"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl" style="width:70%"></div></div>
+<div style="position:absolute;inset:24px;border:2px solid #8B9EC4;border-radius:10px"></div>
+<div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:13px;color:#fff">Hold steady · edges found</div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:20px 32px 36px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px"><div style="width:44px;height:44px;border-radius:10px;background:#E2E7EF"></div>1 page</div>
+<div class="shutter"><i></i></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px"><span style="width:44px;height:44px;display:grid;place-items:center"><i data-lucide="file-text"></i></span>PDF</div></div></div>
+<div class="scn">Multi-page. Blur is checked before capture. Offline, the photo is queued and read on sync.</div></div>
+
+<div class="sc"><div class="sct">10 · Supplier match</div>
+<div class="phone" data-screen-label="10 Supplier match"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Reading invoice</div></div>
+<div class="scroll"><div class="fields"><div class="field"><span class="l">Supplier</span><span class="dl" style="width:120px"></span></div><div class="field"><span class="l">Bill no.</span><span class="dl" style="width:90px"></span></div><div class="field"><span class="l">Items</span><span class="dl" style="width:60px"></span></div></div></div>
+<div class="scrim"></div>
+<div class="sheet"><div class="grab"></div><div class="h2">Is this the supplier?</div>
+<div class="sub">The invoice says "Kalamkari Tex., Surat, GSTIN 24AABC…".</div>
+<div class="opt on"><span class="rad"></span><div class="grow"><div class="name">Kalamkari Textiles, Surat</div><div class="meta">18 past purchases · GSTIN matches</div></div><span class="badge b-w"><i></i>Likely</span></div>
+<div class="opt"><span class="rad"></span><div class="grow"><div class="name">Kalamkari Prints, Jaipur</div><div class="meta">2 past purchases</div></div></div>
+<div class="opt"><span style="color:#5C6F95" class="ic16"><i data-lucide="plus"></i></span><div class="grow"><div class="name" style="color:#5C6F95">New supplier from invoice</div></div></div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Use Kalamkari Textiles</x-import></div></div>
+<div class="scn">Only shown when the match is uncertain. Confident matches skip this.</div></div>
+
+<div class="sc"><div class="sct">11 · Header review</div>
+<div class="phone" data-screen-label="11 Header review"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Purchase entry</div><span class="act">1 of 2 pages</span></div>
+<div class="doc" style="height:250px"><div class="paper" style="left:24px;right:24px;top:14px;bottom:-20px"><div class="dl" style="width:55%;height:8px"></div><div class="dl" style="width:40%"></div><div class="dl" style="width:48%"></div><div style="height:10px"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl" style="width:80%"></div><div style="height:6px"></div><div class="dl" style="width:40%;margin-left:auto"></div></div>
+<div class="hl" style="left:34px;top:22px;width:190px;height:18px"></div><div class="hl" style="left:34px;top:44px;width:140px;height:14px"></div><div class="hl w" style="left:220px;top:196px;width:120px;height:22px"></div></div>
+<div class="scroll" style="padding-top:12px;gap:12px">
+<div class="alert a-w" style="padding:10px 14px"><div class="s"><b>We read 23 fields.</b> 2 need a check.</div></div>
+<div class="fields">
+<div class="field"><span class="l">Supplier</span><span class="v">Kalamkari Textiles<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">Bill no.</span><span class="v">KT/24-25/0918<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">Bill date</span><span class="v">12 Sep 2026<span class="dot d-h"></span></span></div>
+<div class="field flag sel"><span class="l">Transport / LR</span><span class="v">VRL · 88213<span class="dot d-w"></span></span></div>
+<div class="field flag"><span class="l">GSTIN</span><span class="v">24AAB…1Z?<span class="dot d-w"></span></span></div>
+<div class="field"><span class="l">Freight</span><span class="v num">₹1,200<span class="dot d-h"></span></span></div>
+</div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: 12 items</x-import></div></div>
+<div class="scn">Selected field outlined on the invoice. Tap the photo to jump to a field. Pinch to zoom.</div></div>
+
+<div class="sc"><div class="sct">12 · Line items</div>
+<div class="phone" data-screen-label="12 Line items"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">12 items · ₹1.84L</div><span class="act">Invoice</span></div>
+<div class="scroll">
+<div class="alert a-w"><div class="t">3 items need setup</div><div class="s">New to your catalog. Invoice details are carried over.</div><div style="margin-top:6px"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="secondary" size="md" hint-size="120px,38px">Set up all 3</x-import></div></div>
+<div class="list">
+<div class="row"><div class="ph new"><i data-lucide="plus"></i></div><div class="grow"><div class="name">New item</div><div class="meta">"KORA ORG ZARI BTA" · 6 × ₹3,100</div></div><span class="badge b-w"><i></i>Set up</span></div>
+<div class="row"><div class="ph new"><i data-lucide="plus"></i></div><div class="grow"><div class="name">New item</div><div class="meta">"KORA ORG PLN" · 6 × ₹2,600</div></div><span class="badge b-w"><i></i>Set up</span></div>
+<div class="row"><div class="ph new"><i data-lucide="plus"></i></div><div class="grow"><div class="name">New item</div><div class="meta">"TSR SLK MSTRD" · 4 × ₹5,800</div></div><span class="badge b-w"><i></i>Set up</span></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p7.jpg) center/cover"></div><div class="grow"><div class="name">D-4521-MR Banarasi</div><div class="meta">"BNR SLK MRN 5.5M" · 10 × ₹4,200</div></div><span class="dot d-h"></span></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p8.jpg) center/cover"></div><div class="grow"><div class="name">D-4522-TL Banarasi</div><div class="meta">"BNR SLK TL 5.5M" · 8 × ₹4,200</div></div><span class="dot d-h"></span></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p9.jpg) center/cover"></div><div class="grow"><div class="name">D-4440-GR Kanjivaram</div><div class="meta">"KNJ GRN" · 6 × ₹6,800</div></div><span class="dot d-h"></span></div>
+</div>
+<div class="cap" style="text-align:center">+ 6 more linked from past purchases</div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" disabled="{{ true }}" hint-size="100%,44px">Review purchase</x-import></div></div>
+<div class="scn">Supplier's text under our name shows why a line matched. Review waits until all items are set up.</div></div>
+
+<div class="sc"><div class="sct">13 · New item setup</div>
+<div class="phone" data-screen-label="13 New item setup"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="x"></i></span><div class="t">New item 1 of 3</div><span class="act">Later</span></div>
+<div class="scroll">
+<div style="display:flex;gap:8px"><div class="photo" style="width:120px;height:120px;background:#E2E7EF url(assets/products/p10.jpg) center/cover"></div><div class="photo" style="width:120px;height:120px;background:#fff;border:1.5px dashed #A8B7D2;color:#5C6F95;font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center"><i data-lucide="camera"></i>Add photo</div></div>
+<div class="card" style="padding:12px 14px;background:#F4F3EE;box-shadow:none"><div class="eyebrow">From invoice</div><div class="meta" style="font-size:13px">"KORA ORG ZARI BTA" · 6 pcs · ₹3,100 · HSN 5007</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">We see in the photo</div>
+<div class="chips wrap"><span class="chip on">Saree</span><span class="chip on">Ivory</span><span class="chip on">Zari buta</span><span class="chip w">Kora organza?</span></div></div>
+<div class="fields">
+<div class="field flag"><span class="l">Fabric</span><span class="v">Tap to confirm</span></div>
+<div class="field"><span class="l">Code</span><span class="v num">D-4530-IV<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">Selling price</span><span class="v num">₹9,400</span></div>
+</div>
+<div class="cap">Code follows your rule: design no. + colour.</div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Save, next item</x-import></div></div>
+<div class="scn">Photo encouraged, not required. Fabric is asked because a photo can't tell.</div></div>
+
+<div class="sc"><div class="sct">14 · Barcode labels</div>
+<div class="phone" data-screen-label="14 Barcode labels"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Print labels</div></div>
+<div class="scroll">
+<div class="sub">One label per piece received. Change any count.</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p11.jpg) center/cover"></div><div class="grow"><div class="name">D-4521-MR</div><div class="meta">Received 10</div></div><div class="step"><span>−</span><b>10</b><span>+</span></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p12.jpg) center/cover"></div><div class="grow"><div class="name">D-4522-TL</div><div class="meta">Received 8</div></div><div class="step"><span>−</span><b>8</b><span>+</span></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p13.jpg) center/cover"></div><div class="grow"><div class="name">D-4530-IV</div><div class="meta">New · received 6</div></div><div class="step"><span>−</span><b>6</b><span>+</span></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p14.jpg) center/cover"></div><div class="grow"><div class="name">D-4531-IV</div><div class="meta">New · received 6</div></div><div class="step"><span>−</span><b>6</b><span>+</span></div></div>
+</div>
+<div class="cap" style="text-align:center">+ 8 more · 84 labels total</div>
+<div class="fields"><div class="field"><span class="l">Printer</span><span class="v">TSC counter · 38×25</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" icon="{{ printIcon }}" hint-size="100%,44px">Print 84 labels</x-import><div class="lnk">Skip, print later</div></div></div></div>
+
+<div class="sc"><div class="sct">15 · Final review</div>
+<div class="phone" data-screen-label="15 Final review"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Review purchase</div></div>
+<div class="scroll" style="gap:12px">
+<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between"><div class="name">Kalamkari Textiles</div><span class="act" style="font-size:13px;color:#5C6F95;font-weight:600">Edit</span></div><div class="meta">KT/24-25/0918 · 12 Sep · VRL 88213</div></div>
+<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between"><div class="name">12 items · 84 pcs</div><span style="font-size:13px;color:#5C6F95;font-weight:600">Edit</span></div><div class="meta">3 created now · 9 linked</div><div style="display:flex;gap:6px;margin-top:10px"><div class="ph" style="width:40px;height:40px;background:#E2E7EF url(assets/products/p15.jpg) center/cover"></div><div class="ph" style="width:40px;height:40px;background:#E2E7EF url(assets/products/p16.jpg) center/cover"></div><div class="ph" style="width:40px;height:40px;background:#E2E7EF url(assets/products/p1.jpg) center/cover"></div><div class="ph" style="width:40px;height:40px;background:#E2E7EF url(assets/products/p2.jpg) center/cover"></div><div class="ph" style="width:40px;height:40px;font-size:12px;font-weight:600;color:#5C6F95">+8</div></div></div>
+<div class="fields">
+<div class="field"><span class="l">Taxable</span><span class="v num">₹1,74,200</span></div>
+<div class="field"><span class="l">IGST 5%</span><span class="v num">₹8,710</span></div>
+<div class="field"><span class="l">Freight</span><span class="v num">₹1,200</span></div>
+<div class="field"><span class="l" style="color:#0E0E1C;font-weight:600;font-size:15px">Total</span><span class="v num" style="font-size:17px">₹1,84,110</span></div></div>
+<div class="fields">
+<div class="field"><span class="l">Receive into</span><span class="v">Main godown</span></div>
+<div class="field"><span class="l">Payment</span><span class="v">On credit · 30 days</span></div></div>
+<div style="display:flex;gap:14px;font-size:12px;color:#45495E"><span style="display:flex;gap:6px;align-items:center"><span class="dot d-h"></span>21 read from invoice</span><span style="display:flex;gap:6px;align-items:center"><span class="dot d-w"></span>2 edited by you</span></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Confirm purchase</x-import></div></div></div>
+
+<div class="sc"><div class="sct">16 · Confirmed record</div>
+<div class="phone" data-screen-label="16 Purchase record"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">PE-0918</div><span class="badge b-h"><i></i>Confirmed</span></div>
+<div class="scroll" style="gap:12px">
+<div class="card" style="padding:14px 16px"><div class="name">Kalamkari Textiles</div><div class="meta">KT/24-25/0918 · 12 Sep · Main godown</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span class="sub">84 pcs · 12 items</span><span class="num" style="font-size:20px">₹1,84,110</span></div></div>
+<div class="grid2" style="grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p3.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p4.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p5.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;font-size:13px;font-weight:600;color:#5C6F95">+9</div></div>
+<div class="list">
+<div class="row" style="min-height:52px"><span class="chev"><i data-lucide="file-image"></i></span><div class="grow name" style="font-size:14px">Source invoice · 2 pages</div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+<div class="row" style="min-height:52px"><span class="chev"><i data-lucide="history"></i></span><div class="grow name" style="font-size:14px">History</div><span class="cap">3 entries</span></div>
+<div class="row" style="min-height:52px"><span class="chev"><i data-lucide="refresh-cw"></i></span><div class="grow name" style="font-size:14px">Tally</div><span class="badge b-n"><i></i>Queued</span></div>
+<div class="row" style="min-height:52px"><span class="chev"><i data-lucide="wallet"></i></span><div class="grow name" style="font-size:14px">Payment</div><span class="cap">Due 12 Oct</span></div></div></div>
+<div class="foot" style="flex-direction:row;gap:8px"><span class="btn2" style="flex:1"><i data-lucide="share-2"></i>Share</span><span class="btn2" style="flex:1"><i data-lucide="undo-2"></i>Return</span><span class="btn2" style="flex:1"><i data-lucide="pencil"></i>Edit</span></div></div>
+<div class="scn">Reopens as the same form, read-only. Return starts a purchase return already linked.</div></div>
+</div></section>
+
+<section class="sec" data-screen-label="Purchase errors">
+<div class="sech">Purchase errors and evidence</div>
+<p class="secd">Each problem appears where it happens, with one clear way forward.</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">17 · Unreadable photo</div>
+<div class="phone" data-screen-label="17 Unreadable photo"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Purchase entry</div></div>
+<div class="scroll">
+<div class="doc" style="height:280px;border-radius:16px;filter:blur(1.5px)"><div class="paper" style="left:30px;right:30px;top:20px;bottom:20px"><div class="dl" style="width:55%"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div></div></div>
+<div class="alert a-u"><div class="t">We couldn't read the item lines</div><div class="s">The photo is blurred in the middle. Try again in better light.</div></div>
+<div class="fields"><div class="field"><span class="l">Read so far</span><span class="v">Kalamkari · KT/24-25/0918</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Retake photo</x-import><div class="lnk">Enter items manually</div></div></div></div>
+
+<div class="sc"><div class="sct">18 · Duplicate bill</div>
+<div class="phone" data-screen-label="18 Duplicate bill"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Purchase entry</div></div>
+<div class="scroll">
+<div class="alert a-w"><div class="t">This bill may already be entered</div><div class="s">Same supplier, bill no. and amount.</div></div>
+<div class="card"><div class="eyebrow">Already entered</div><div class="name" style="margin-top:6px">PE-0918 · KT/24-25/0918</div><div class="meta">Kalamkari · 12 Sep · ₹1,84,110 · by Ravi</div></div>
+<div class="card"><div class="eyebrow">This invoice</div><div class="name" style="margin-top:6px">KT/24-25/0918</div><div class="meta">Kalamkari · 12 Sep · ₹1,84,110</div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Open PE-0918</x-import><div class="lnk">It's a different bill, continue</div></div></div></div>
+
+<div class="sc"><div class="sct">19 · Code breaks rule</div>
+<div class="phone" data-screen-label="19 Code off-rule"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="x"></i></span><div class="t">New item 2 of 3</div></div>
+<div class="scroll">
+<div class="fields"><div class="field flag"><span class="l">Code</span><span class="v num">KT-0918-3<span class="dot d-w"></span></span></div></div>
+<div class="alert a-w"><div class="s">This doesn't follow your rule: design no. + colour.</div></div>
+<div class="opt on"><span class="rad"></span><div class="grow"><div class="name num">D-4531-IV</div><div class="meta">Next in your series · ivory</div></div></div>
+<div class="opt"><span class="rad"></span><div class="grow"><div class="name num">KT-0918-3</div><div class="meta">Keep the supplier's code</div></div></div>
+<div class="cap">The supplier's code is saved either way, for matching their next invoice.</div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Use D-4531-IV</x-import></div></div></div>
+
+<div class="sc"><div class="sct">20 · Totals don't match</div>
+<div class="phone" data-screen-label="20 Total mismatch"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Review purchase</div></div>
+<div class="scroll">
+<div class="alert a-u"><div class="t">Totals are ₹1,200 apart</div><div class="s">Fix this before confirming.</div></div>
+<div class="fields">
+<div class="field"><span class="l">Invoice total (read)</span><span class="v num">₹1,85,310</span></div>
+<div class="field"><span class="l">Items + tax + freight</span><span class="v num">₹1,84,110</span></div></div>
+<div class="eyebrow">Likely cause</div>
+<div class="opt on"><span style="color:#5C6F95" class="ic16"><i data-lucide="search"></i></span><div class="grow"><div class="name">Packing ₹1,200 not captured</div><div class="meta">Found on page 2 of the invoice</div></div><span class="btn2" style="height:36px">Add</span></div>
+<div class="opt"><span style="color:#5C6F95" class="ic16"><i data-lucide="list"></i></span><div class="grow"><div class="name">Check each line</div></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" disabled="{{ true }}" hint-size="100%,44px">Confirm purchase</x-import></div></div></div>
+
+<div class="sc"><div class="sct">21 · Evidence viewer</div>
+<div class="phone cam" data-screen-label="21 Evidence viewer"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div class="t" style="color:#fff">Invoice · page 1 of 2</div><span class="bk" style="color:#fff"><i data-lucide="x"></i></span></div>
+<div style="flex:1;position:relative;margin:0 12px"><div class="paper" style="left:0;right:0;top:0;bottom:0;gap:10px;padding:20px"><div class="dl" style="width:55%;height:9px"></div><div class="dl" style="width:40%"></div><div class="dl" style="width:48%"></div><div style="height:20px"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl"></div><div class="dl" style="width:80%"></div></div>
+<div class="hl" style="left:14px;top:14px;width:200px;height:20px"></div><div class="hl" style="left:14px;top:108px;width:338px;height:150px"></div><div class="hl w" style="left:220px;top:300px;width:120px;height:22px"></div>
+<div style="position:absolute;left:150px;top:328px;background:#fff;border-radius:10px;box-shadow:0 12px 32px rgba(26,26,46,.2);padding:10px 12px;width:200px;color:#1A1A2E"><div class="eyebrow">Transport / LR</div><div class="name" style="font-size:14px">VRL · 88213</div><div class="meta">Read 88218 · corrected by Ravi</div></div></div>
+<div style="display:flex;gap:8px;padding:14px 16px 32px"><span class="chip on">Show read fields</span><span class="chip" style="background:transparent;color:#fff;border-color:rgba(199,208,224,.5)">Page 2</span><span class="chip" style="background:transparent;color:#fff;border-color:rgba(199,208,224,.5)">Share</span></div></div>
+<div class="scn">How the record was built: source, what we read, what was corrected.</div></div>
+</div></section>
+
+<section class="sec" data-screen-label="Purchase manual">
+<div class="sech">Purchase entry, manual</div>
+<p class="secd">For when there's no invoice. Joins the invoice flow at new-item setup (13).</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">22 · Supplier</div>
+<div class="phone" data-screen-label="22 Manual supplier"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Purchase entry</div><span class="badge b-n"><i></i>Manual</span></div>
+<div class="scroll">
+<div class="search"><i data-lucide="search"></i>Supplier name or phone</div>
+<div class="eyebrow">Recent</div>
+<div class="list">
+<div class="row"><div class="ph"><i data-lucide="building-2"></i></div><div class="grow"><div class="name">Kalamkari Textiles</div><div class="meta">Surat · last bill 12 Sep</div></div></div>
+<div class="row"><div class="ph"><i data-lucide="building-2"></i></div><div class="grow"><div class="name">Surat Silk House</div><div class="meta">Surat · last bill 3 Sep</div></div></div>
+<div class="row"><div class="ph"><i data-lucide="building-2"></i></div><div class="grow"><div class="name">Jaipur Block Prints</div><div class="meta">Jaipur · last bill 20 Aug</div></div></div>
+<div class="row"><div class="ph dash" style="color:#5C6F95"><i data-lucide="plus"></i></div><div class="grow"><div class="name" style="color:#5C6F95">New supplier</div></div></div></div></div></div></div>
+
+<div class="sc"><div class="sct">23 · Items</div>
+<div class="phone" data-screen-label="23 Manual items"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Surat Silk House</div></div>
+<div class="scroll">
+<div class="eyebrow">Usually bought from them</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div><div class="photo" style="aspect-ratio:1;border-radius:10px;background:#E2E7EF url(assets/products/p6.jpg) center/cover"></div><div class="cap" style="margin-top:4px;color:#1A1A2E;font-weight:600">D-4440</div></div><div><div class="photo" style="aspect-ratio:1;border-radius:10px;background:#E2E7EF url(assets/products/p7.jpg) center/cover"></div><div class="cap" style="margin-top:4px;color:#1A1A2E;font-weight:600">D-4441</div></div><div><div class="photo" style="aspect-ratio:1;border-radius:10px;background:#E2E7EF url(assets/products/p8.jpg) center/cover"></div><div class="cap" style="margin-top:4px;color:#1A1A2E;font-weight:600">D-4460</div></div></div>
+<div style="display:flex;gap:8px"><span class="btn2" style="flex:1"><i data-lucide="scan-line"></i>Scan</span><span class="btn2" style="flex:1"><i data-lucide="search"></i>Search</span><span class="btn2" style="flex:1"><i data-lucide="camera"></i>New</span></div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p9.jpg) center/cover"></div><div class="grow"><div class="name">D-4440 Kanjivaram</div><div class="meta">12 × ₹6,800 · last rate</div></div><span class="num">₹81,600</span></div>
+<div class="row"><div class="ph new"><i data-lucide="image"></i></div><div class="grow"><div class="name">New item (photo)</div><div class="meta">8 × ₹5,200 · set up later</div></div><span class="num">₹41,600</span></div></div></div>
+<div class="foot"><div class="tot"><span>2 items · 20 pcs</span><b>₹1,23,200</b></div><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: bill details</x-import></div></div></div>
+
+<div class="sc"><div class="sct">24 · Bill details</div>
+<div class="phone" data-screen-label="24 Manual bill details"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Bill details</div></div>
+<div class="scroll">
+<div class="fields">
+<div class="field"><span class="l">Bill no.</span><span class="v" style="color:#5C6F95">Add</span></div>
+<div class="field"><span class="l">Bill date</span><span class="v">Today</span></div>
+<div class="field"><span class="l">GST</span><span class="v">IGST 5%<span class="dot d-h"></span></span></div>
+<div class="field"><span class="l">Receive into</span><span class="v">Main godown</span></div>
+<div class="field"><span class="l">Payment</span><span class="v">On credit · 30 days</span></div></div>
+<div class="eyebrow">Add if needed</div>
+<div class="chips wrap"><span class="chip"><i data-lucide="plus"></i>Freight</span><span class="chip"><i data-lucide="plus"></i>Transport / LR</span><span class="chip"><i data-lucide="plus"></i>Discount</span><span class="chip"><i data-lucide="plus"></i>Photo of bill</span></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: set up 1 item</x-import></div></div>
+<div class="scn">Tax comes from the supplier's GSTIN and state.</div></div>
+</div></section>
+
+<section class="sec" data-screen-label="Purchase return">
+<div class="sech">Purchase return</div>
+<p class="secd">A new form linked to the original purchase. The goods and the money are settled separately.</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">25 · Find purchase</div>
+<div class="phone" data-screen-label="25 Return find purchase"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Purchase return</div></div>
+<div class="scroll">
+<div style="display:flex;gap:8px"><div class="search" style="flex:1"><i data-lucide="search"></i>Supplier, bill no., item</div><span class="btn2" style="width:44px;padding:0"><i data-lucide="scan-line"></i></span></div>
+<div class="chips"><span class="chip on">Kalamkari Textiles</span><span class="chip">Last 60 days</span></div>
+<div class="list">
+<div class="row"><div class="grow"><div class="name">PE-0918 · KT/24-25/0918</div><div class="meta">12 items · 84 pcs · ₹1,84,110</div></div><span class="cap">12 Sep</span></div>
+<div class="row"><div class="grow"><div class="name">PE-0877 · KT/24-25/0871</div><div class="meta">Raw silk 300 m · ₹96,000</div></div><span class="cap">28 Aug</span></div>
+<div class="row"><div class="grow"><div class="name">PE-0802 · KT/24-25/0799</div><div class="meta">9 items · 60 pcs · ₹1,12,400</div></div><span class="cap">2 Aug</span></div></div></div></div>
+<div class="scn">Scan a piece's tag to find the purchase it came in on.</div></div>
+
+<div class="sc"><div class="sct">26 · Items going back</div>
+<div class="phone" data-screen-label="26 Return items"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Return · PE-0918</div></div>
+<div class="scroll">
+<div class="card" style="border-color:#8B9EC4;background:#F3F5FA;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:12px;align-items:center"><div class="ph" style="background:#E2E7EF url(assets/products/p10.jpg) center/cover"></div><div class="grow"><div class="name">D-4522-TL Teal</div><div class="meta">Received 8 · ₹4,200</div></div><div class="step"><span>−</span><b>3</b><span>+</span></div></div>
+<div class="chips wrap"><span class="chip on">Damaged</span><span class="chip">Wrong colour</span><span class="chip">Short length</span></div>
+<span class="btn2" style="align-self:flex-start;height:36px"><i data-lucide="camera"></i>Photo of damage</span></div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p11.jpg) center/cover"></div><div class="grow"><div class="name">D-4521-MR Maroon</div><div class="meta">Received 10</div></div><span class="lnk" style="font-size:13px">Add</span></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p12.jpg) center/cover"></div><div class="grow"><div class="name">D-4530-IV Ivory</div><div class="meta">Received 6</div></div><span class="lnk" style="font-size:13px">Add</span></div></div></div>
+<div class="foot"><div class="tot"><span>3 pcs</span><b>₹12,600 + GST</b></div><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Next: settlement</x-import></div></div></div>
+
+<div class="sc"><div class="sct">27 · Settlement</div>
+<div class="phone" data-screen-label="27 Return settlement"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Settlement</div></div>
+<div class="scroll" style="gap:10px">
+<div class="sub">₹13,230 incl. GST. Choose what's agreed so far.</div>
+<div class="opt on"><span class="rad"></span><div class="grow"><div class="name">Pending supplier confirmation</div><div class="meta">Record now, settle later</div></div></div>
+<div class="opt"><span class="rad"></span><div class="grow"><div class="name">Debit note now</div><div class="meta">Reduces what you owe Kalamkari</div></div></div>
+<div class="opt"><span class="rad"></span><div class="grow"><div class="name">Adjust against next bill</div></div></div>
+<div class="opt"><span class="rad"></span><div class="grow"><div class="name">Refund received</div><div class="meta">Cash, UPI or bank</div></div></div>
+<div class="fields"><div class="field"><span class="l">Transport / LR</span><span class="v" style="color:#5C6F95">Add</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Review return</x-import></div></div></div>
+
+<div class="sc"><div class="sct">28 · Return record</div>
+<div class="phone" data-screen-label="28 Return record"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">PR-0112</div><span class="badge b-w"><i></i>Pending</span></div>
+<div class="scroll" style="gap:12px">
+<div class="card"><div class="name">Kalamkari Textiles</div><div class="meta">Against PE-0918 · 3 pcs · damaged</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><span class="sub">Settlement pending</span><span class="num" style="font-size:20px">₹13,230</span></div></div>
+<div style="display:flex;gap:8px"><div class="ph" style="width:72px;height:72px;background:#E2E7EF url(assets/products/p13.jpg) center/cover"></div><div class="ph" style="width:72px;height:72px;background:#E2E7EF url(assets/products/p14.jpg) center/cover"></div></div>
+<div class="list">
+<div class="row" style="min-height:52px"><span class="chev"><i data-lucide="package"></i></span><div class="grow name" style="font-size:14px">Original purchase</div><span class="cap">PE-0918</span></div>
+<div class="row" style="min-height:52px"><span class="chev"><i data-lucide="warehouse"></i></span><div class="grow name" style="font-size:14px">Stock</div><span class="cap num">−3 Main godown</span></div>
+<div class="row" style="min-height:52px"><span class="chev"><i data-lucide="history"></i></span><div class="grow name" style="font-size:14px">History</div><span class="cap">1 entry</span></div></div></div>
+<div class="foot"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Mark settled</x-import><div class="lnk">Send on WhatsApp</div></div></div></div>
+</div></section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() { this.icons(); this.t = setInterval(() => this.icons(), 800); setTimeout(() => clearInterval(this.t), 6000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  icons() { if (window.lucide && document.querySelector('i[data-lucide]')) window.lucide.createIcons({ attrs: { 'stroke-width': 1.5, width: 20, height: 20 } }); }
+  renderVals() { return { printIcon: null }; }
+}
+</script>
+</body>
+</html>

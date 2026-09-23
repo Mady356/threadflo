@@ -1,0 +1,52 @@
+import type { OperationalFormKey } from "@/lib/operational-form-registry";
+export type VoucherKey = "pe" | "pr" | "ji" | "jr" | "gt" | "si" | "sr";
+export type FieldDefinition = [string, string, string?];
+export type VoucherLine = { id: string; pid: string; name: string; code: string; photo?: string; itemMasterId?: string; category?: string; issueLineId?: string; sourceVersionId?: string; needsSetup?: boolean; [key: string]: string | number | boolean | undefined };
+export type VoucherDocument = { id: string; form: VoucherKey; h: Record<string,string | number | boolean>; lines: VoucherLine[]; conf: Record<string,"h"|"w"|"u">; history: {title:string; detail:string}[]; source?: string; sourceUrl?: string; sourceTotal?: number; recordId?: string; confirmed?: boolean; posted?: Record<string,string>; };
+export type VoucherDefinition = {name:string;pre:string;pt:string;taxed:number;tabs:string[];line:string[];confirm:string;icon:string;from?:VoucherKey;[key:string]:string|string[]|number|undefined};
+export const FD: Record<string,FieldDefinition> = {series:['Series','select','series'],vchr:['Voucher no.','ro'],bill_no:['Party bill no.','text'],party:['Party','select','party'],party_ro:['Party','ro'],date:['Date','date'],acc_date:['Accounting date','date'],godown:['Godown','select','godowns'],inv_ac:['Inventory A/C','select','inv_ac'],agent:['Agent','text'],pos:['Place of supply','ro'],reverse:['Reverse charge','toggle'],
+ freight:['Freight','num'],packing:['Packing','num'],other_ch:['Other charges','num'],discount_ch:['Bill discount','num'],tcs:['TCS %','num'],tds:['TDS %','num'],
+ transporter:['Transporter','text'],lr_no:['LR no.','text'],lr_date:['LR date','date'],vehicle:['Vehicle no.','text'],eway:['E-way bill no.','text'],parcels:['Parcels','num'],weight:['Weight (kg)','num'],
+ supplier_gstin:['Supplier GSTIN','text'],buyer_gstin:['Buyer GSTIN','text'],remarks:['Remarks','text'],
+ orig:['Against','select','orig'],reason:['Reason','select','reasons'],settlement:['Settlement','select','settlement'],
+ stage:['Stage','select','stages'],job_ac:['Job A/C','select','job_ac'],expected:['Expected return','date'],out_design:['Output design','text'],given_by:['Given by','text'],packed_by:['Packed by','text'],party_chl:['Party challan no.','text'],rate_status:['Rate status','select','rate_status'],
+ from:['From godown','select','godowns'],to:['To godown','select','godowns'],
+ sale_type:['Sale type','select','sale_type'],mobile:['Mobile','text'],sales_ac:['Sales A/C','select','sales_ac'],salesperson:['Salesperson','select','staff'],
+ advance:['Advance received','num'],pay_upi:['UPI','num'],pay_cash:['Cash','num'],pay_card:['Card','num'],due_date:['Balance due by','date'],balance:['Balance due','ro'],outcome:['Outcome','select','outcome']};
+export const LD: Record<string,FieldDefinition> = {qty:['Qty','num'],unit:['Unit','select','units'],rate:['Rate','num'],disc:['Disc %','num'],hsn:['HSN','text'],gst:['GST %','select','gst'],note:['Note / alteration','text'],orig_qty:['Original qty','ro'],issued:['Issued','ro'],prev:['Received earlier','ro'],received:['Received now','num'],damaged:['Damaged / short','num'],cond:['Condition','select','cond']};
+export const SRC: Record<string,string[]> = {series:['MAIN'],godowns:[],inv_ac:['Purchase A/C','Purchase - Interstate','Purchase - Local'],reasons:['Damaged','Wrong colour','Short length','Excess supply','Other'],settlement:['Pending supplier confirmation','Debit note now','Adjust against next bill','Refund received'],stages:['Dyeing','Printing','Embroidery','Stitching','Finishing'],job_ac:['Job work A/C','Embroidery charges','Stitching charges'],rate_status:['Accepted','Needs revision'],sale_type:['Retail','Wholesale','Credit'],sales_ac:['Sales A/C','Sales - Local','Sales - Interstate'],staff:[],outcome:['Exchange','Store credit','Refund','Adjust against balance','Decide later'],units:['pcs','set','mtr','kg'],gst:['0','5','12','18'],cond:['Back to stock','Damaged','Needs repair']};
+const TR = ["transporter","lr_no","lr_date","vehicle","eway","parcels","weight"];
+export const F: Record<VoucherKey,VoucherDefinition> = {
+ pe:{name:'Purchase entry',pre:'PE',pt:'supplier',taxed:1,tabs:['Header','Items','Charges','Transport','Other','Review'],Header:['series','vchr','bill_no','party','date','acc_date','godown','inv_ac','agent','pos','reverse'],Charges:['freight','packing','other_ch','discount_ch'],Transport:TR,Other:['supplier_gstin','buyer_gstin','remarks'],line:['qty','unit','rate','disc','hsn','gst'],confirm:'Confirm purchase',icon:'package'},
+ pr:{name:'Purchase return',pre:'PR',pt:'supplier',taxed:1,tabs:['Header','Items','Charges','Transport','Review'],Header:['series','vchr','orig','party_ro','date','godown','inv_ac','reason','settlement'],Charges:['freight','other_ch'],Transport:TR,line:['orig_qty','qty','rate','disc','hsn','gst'],confirm:'Confirm return',icon:'undo-2',from:'pe'},
+ ji:{name:'Job issue',pre:'JI',pt:'karigar',taxed:0,tabs:['Header','Items','Other','Review'],Header:['series','vchr','date','party','stage','godown','job_ac','expected','out_design'],Other:['given_by','packed_by','remarks'],line:['qty','unit','rate'],confirm:'Issue job',icon:'arrow-up-right'},
+ jr:{name:'Job receive',pre:'JR',pt:'karigar',taxed:1,tabs:['Header','Items','Charges','Review'],Header:['series','vchr','orig','party_ro','date','godown','job_ac','party_chl','rate_status'],Charges:['tds','other_ch'],line:['issued','prev','received','damaged','rate','gst'],confirm:'Receive',icon:'arrow-down-left',from:'ji'},
+ gt:{name:'Godown transfer',pre:'GT',pt:'',taxed:0,tabs:['Header','Items','Transport','Review'],Header:['series','vchr','date','from','to'],Transport:TR,line:['qty','unit','rate'],confirm:'Transfer',icon:'truck'},
+ si:{name:'Sale invoice',pre:'SI',pt:'customer',taxed:1,tabs:['Customer','Items','Charges','Payment','Transport','Review'],Customer:['series','vchr','date','sale_type','party','mobile','godown','sales_ac','salesperson','pos'],Charges:['freight','packing','discount_ch','tcs'],Payment:['advance','pay_upi','pay_cash','pay_card','due_date','balance'],Transport:['transporter','lr_no','vehicle','eway'],line:['qty','unit','rate','disc','hsn','gst','note'],confirm:'Confirm sale',icon:'shopping-bag'},
+ sr:{name:'Sales return',pre:'SR',pt:'customer',taxed:1,tabs:['Header','Items','Review'],Header:['series','vchr','orig','party_ro','date','godown','inv_ac','outcome'],line:['orig_qty','qty','rate','gst','cond'],confirm:'Confirm return',icon:'undo-2',from:'si'},
+};
+export const FORM_KEYS: Record<VoucherKey,OperationalFormKey> = {pe:"purchase_entry",pr:"purchase_return",ji:"job_issue",jr:"job_receive",gt:"godown_transfer",si:"sales_invoice",sr:"sales_return"};
+export const FORM_ROUTES: Record<VoucherKey,string> = {pe:"/purchase/purchase-entry",pr:"/purchase/purchase-returns",ji:"/production/job-issue",jr:"/production/job-receive",gt:"/production/godown-transfer",si:"/sales/record-sale",sr:"/sales/sales-returns"};
+export const number = (v: unknown) => Number.isFinite(Number(v)) ? Number(v) : 0;
+export function calculate(doc: VoucherDocument, interstate: boolean) {
+ const f=F[doc.form], h=doc.h;
+ const T={qty:0,gross:0,disc:0,taxable:0,cgst:0,sgst:0,igst:0};
+ const lines=doc.lines.map((l): VoucherLine & {taxable:number;tax:number;amount:number}=>{const qty=number(doc.form==="jr"?l.received:l.qty),gross=qty*number(l.rate),discount=gross*number(l.disc)/100,taxable=gross-discount,tax=f.taxed&&!h.reverse?taxable*number(l.gst)/100:0;
+ T.qty+=qty;T.gross+=gross;T.disc+=discount;T.taxable+=taxable;if(interstate)T.igst+=tax;else{T.cgst+=tax/2;T.sgst+=tax/2;}return {...l,taxable,tax,amount:taxable+tax};});
+ const charges=number(h.freight)+number(h.packing)+number(h.other_ch)-number(h.discount_ch);
+ const base=T.taxable+T.cgst+T.sgst+T.igst+charges,tcs=base*number(h.tcs)/100,tds=T.taxable*number(h.tds)/100,pre=base+tcs-tds,net=f.taxed?Math.round(pre):pre;
+ const paid=number(h.advance)+number(h.pay_upi)+number(h.pay_cash)+number(h.pay_card);
+ return {lines,...T,charges,tcs,tds,net,round:net-pre,paid,balance:net-paid};
+}
+export function validateVoucher(doc: VoucherDocument): string[] {
+ const f=F[doc.form], errors:string[]=[];
+ if(f.pt&&!doc.h.party)errors.push(`Choose the ${f.pt}`);
+ if(f.from&&!doc.h.orig)errors.push("Choose the original record in Header");
+ if(!doc.lines.some(l=>number(doc.form==="jr"?l.received:l.qty)>0 || (doc.form==="jr"&&number(l.damaged)>0)))errors.push("Add at least one item");
+ if(doc.lines.some(l=>l.needsSetup))errors.push("Set up every new item before confirming");
+ if(doc.form==="pe"&&!String(doc.h.bill_no||"").trim())errors.push("Enter the party bill no.");
+ if(doc.form==="gt"&&(!doc.h.from||!doc.h.to||doc.h.from===doc.h.to))errors.push("Choose different From and To godowns");
+ if(doc.form!=="gt"&&!doc.h.godown)errors.push("Choose a godown");
+ for(const l of doc.lines){if(number(l.qty)<0||number(l.received)<0||number(l.damaged)<0||number(l.rate)<0)errors.push(`${l.name}: quantities and rates cannot be negative`);if(number(l.disc)<0||number(l.disc)>100)errors.push(`${l.name}: discount must be between 0 and 100%`);if((doc.form==="pr"||doc.form==="sr")&&number(l.qty)>number(l.orig_qty))errors.push(`${l.name}: return exceeds remaining quantity`);if(doc.form==="jr"&&number(l.received)+number(l.damaged)>number(l.issued)-number(l.prev))errors.push(`${l.name}: receipt exceeds the open quantity`);}
+ return errors;
+}

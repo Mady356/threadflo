@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/colors_and_type.css">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/styles.css">
+<script src="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/_ds_bundle.js"></script>
+<script src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EFEEE9;font-family:var(--font-body);font-weight:500;color:#1A1A2E}
+a{color:#5C6F95}a:hover{color:#1A1A2E}
+.sec{padding:48px 48px 56px;border-bottom:1px solid rgba(0,0,0,.08)}
+.sech{font:400 28px/1.15 var(--font-display);margin:0 0 6px}
+.secd{font-size:14px;line-height:1.5;color:#45495E;max-width:760px;margin:0 0 28px}
+.flow{display:flex;gap:36px;align-items:flex-start}
+.sc{display:flex;flex-direction:column;gap:12px;width:390px;flex:none}
+.sct{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B6F84}
+.scn{font-size:13px;line-height:1.5;color:#45495E;text-wrap:pretty}
+.phone{width:390px;height:844px;background:#FAFAF8;border-radius:44px;box-shadow:0 0 0 10px #1A1A2E,0 24px 48px rgba(26,26,46,.18);overflow:hidden;display:flex;flex-direction:column;position:relative;flex-shrink:0}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:14px;font-weight:600;flex-shrink:0}
+.status span{display:flex;gap:6px;align-items:center}.status svg{width:16px;height:16px}
+.top{display:flex;align-items:center;gap:8px;padding:0 12px 8px;min-height:52px;flex-shrink:0}
+.top .t{font:400 20px/1.2 var(--font-display);flex:1;min-width:0}
+.top .bk{width:44px;height:44px;display:grid;place-items:center;color:#45495E;margin-left:-4px}
+.top .act{font-size:14px;font-weight:600;color:#5C6F95;padding:0 4px}
+.scroll{flex:1;overflow:hidden;padding:4px 16px 16px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#45495E}
+.h1{font-family:var(--font-display);font-size:28px;line-height:1.15;color:#0E0E1C}
+.h2{font-family:var(--font-display);font-size:20px;line-height:1.2;color:#0E0E1C}
+.h3{font-family:var(--font-display);font-size:16px;line-height:1.3;color:#0E0E1C}
+.sub{font-size:13px;color:#45495E;line-height:1.45}
+.cap{font-size:12px;color:#6B6F84;line-height:1.4}
+.card{background:#fff;border:1px solid #E6E5DF;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(26,26,46,.05)}
+.list{background:#fff;border:1px solid #E6E5DF;border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:64px;border-bottom:1px solid #EFEEE8}
+.row:last-child{border-bottom:0}
+.ph{width:48px;height:48px;border-radius:10px;background:#E2E7EF;flex-shrink:0;display:grid;place-items:center;color:#8B9EC4}
+.ph svg{width:18px;height:18px}
+.ph.new{background:#F4E6A8;color:#7A6418}
+.ph.dash{background:#fff;border:1.5px dashed #A8B7D2}
+.name{font-size:15px;font-weight:600;color:#0E0E1C;line-height:1.3}
+.meta{font-size:12px;color:#45495E;font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.4}
+.grow{flex:1;min-width:0}
+.num{font-weight:600;font-variant-numeric:tabular-nums}
+.r{text-align:right}
+.chev{color:#6B6F84}.chev svg{width:18px;height:18px}
+.badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:76px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid;white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:999px}
+.b-h{background:#D2E2D8;border-color:#3D7A5A;color:#28543C}.b-h i{background:#3D7A5A}
+.b-w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}.b-w i{background:#7A6418}
+.b-u{background:#E9C5C5;border-color:#A84444;color:#7A2D2D}.b-u i{background:#A84444}
+.b-n{background:#F4F3EE;border-color:#D2D0C7;color:#45495E}.b-n i{background:#6B6F84}
+.dot{width:8px;height:8px;border-radius:999px;flex:none;display:inline-block}
+.d-h{background:#3D7A5A}.d-w{background:#7A6418}.d-u{background:#A84444}
+.alert{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;border:1px solid}
+.alert .t{font-size:15px;font-weight:600;line-height:1.35}.alert .s{font-size:13px;line-height:1.45}
+.a-w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}
+.a-u{background:#E9C5C5;border-color:#A84444;color:#7A2D2D}
+.a-n{background:#fff;border-color:#E6E5DF;color:#1A1A2E}
+.search{height:44px;border-radius:10px;border:1px solid #E6E5DF;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;color:#6B6F84;font-size:15px;flex-shrink:0}
+.search svg{width:18px;height:18px}
+.search.on{border-color:#4C5E8A;box-shadow:0 0 0 3px rgba(76,94,138,.2);color:#1A1A2E}
+.chips{display:flex;gap:8px;overflow:hidden;flex-wrap:nowrap;flex-shrink:0}
+.chips.wrap{flex-wrap:wrap}
+.chip{height:36px;padding:0 14px;border-radius:10px;border:1px solid #E6E5DF;background:#fff;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#1A1A2E}
+.chip.on{background:#8B9EC4;border-color:#8B9EC4;color:#fff;font-weight:600}
+.chip.w{background:#F4E6A8;border-color:#7A6418;color:#5C4A0F}
+.chip svg{width:16px;height:16px}
+.tabbar{height:84px;background:#fff;border-top:1px solid #E6E5DF;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;padding-top:8px;flex-shrink:0}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#6B6F84;min-height:44px}
+.tab svg{width:24px;height:24px}.tab.on{color:#5C6F95}
+.foot{padding:12px 16px 30px;background:#fff;border-top:1px solid #E6E5DF;display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#45495E}
+.tot b{font-size:17px;color:#0E0E1C;font-variant-numeric:tabular-nums}
+.btn2{height:44px;border-radius:10px;border:1px solid #DDD9CC;background:#fff;color:#1A1A2E;font-size:14px;font-weight:600;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn2 svg{width:16px;height:16px}
+.lnk{font-size:14px;font-weight:600;color:#5C6F95;text-align:center;padding:4px 0}
+.scrim{position:absolute;inset:0;background:rgba(26,26,46,.32)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -12px 32px rgba(26,26,46,.12);padding:12px 16px 32px;display:flex;flex-direction:column;gap:14px}
+.grab{width:36px;height:4px;border-radius:999px;background:#DDD9CC;margin:0 auto}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid #EFEEE8}
+.field:last-child{border-bottom:0}
+.field .l{font-size:13px;color:#45495E}.field .v{font-size:15px;font-weight:600;color:#0E0E1C;display:flex;align-items:center;gap:8px;text-align:right}
+.field.flag{background:#F4E6A8;margin:0 -16px;padding:0 16px;border-bottom:1px solid #EFEEE8}
+.field.flag .l,.field.flag .v{color:#5C4A0F}
+.field.sel{box-shadow:inset 3px 0 0 #7A6418}
+.fields{background:#fff;border:1px solid #E6E5DF;border-radius:16px;padding:0 16px;overflow:hidden}
+.step{display:flex;align-items:center;gap:6px}.step span{width:36px;height:36px;border-radius:10px;border:1px solid #E6E5DF;display:grid;place-items:center;font-size:18px;color:#5C6F95;background:#fff}
+.step b{min-width:28px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #E6E5DF;border-radius:10px;overflow:hidden;background:#fff;flex-shrink:0}
+.seg span{height:40px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#45495E;border-left:1px solid #E6E5DF}
+.seg span:first-child{border-left:0}.seg .on{background:#8B9EC4;color:#fff}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:#fff;border:1px solid #E6E5DF;border-radius:16px}
+.opt.on{border-color:#8B9EC4;background:#F3F5FA}
+.rad{width:20px;height:20px;border-radius:999px;border:1.5px solid #B7BAC6;flex:none;margin-top:1px}
+.opt.on .rad{border:6px solid #8B9EC4}
+.doc{background:#E2E7EF;position:relative;overflow:hidden;flex-shrink:0}
+.paper{position:absolute;background:#fff;box-shadow:0 2px 8px rgba(26,26,46,.12);border-radius:3px;padding:14px 16px;display:flex;flex-direction:column;gap:7px}
+.dl{height:5px;background:#E6E5DF;border-radius:2px}
+.hl{position:absolute;border:2px solid #3D7A5A;border-radius:4px}
+.hl.w{border:2.5px solid #7A6418;background:rgba(244,230,168,.45)}
+.cam{background:#1A1A2E;color:#C7D0E0}
+.shutter{width:72px;height:72px;border-radius:999px;border:4px solid #fff;display:grid;place-items:center}.shutter i{width:58px;height:58px;border-radius:999px;background:#fff;display:block}
+.ic16 svg{width:16px;height:16px}
+.photo{border-radius:16px;background:#E2E7EF;display:grid;place-items:center;color:#8B9EC4;flex-shrink:0}
+.photo svg{width:28px;height:28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hr{height:1px;background:#EFEEE8}
+</style>
+</helmet>
+
+<section class="sec" data-screen-label="Intelligence">
+<div class="sech">Intelligence</div>
+<p class="secd">Descriptive only. For you shows patterns nobody asked about, Ask answers questions, and Reports builds views. Every number opens its records.</p>
+<div class="flow">
+
+<div class="sc"><div class="sct">01 · For you</div>
+<div class="phone" data-screen-label="01 For you"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div class="h1" style="flex:1">Intelligence</div></div>
+<div class="scroll" style="gap:12px">
+<div class="search"><i data-lucide="search"></i>Search design no., invoice, phone</div>
+<div class="seg"><span class="on">For you</span><span>Ask</span><span>Reports</span></div>
+<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:6px"><div class="ph" style="width:56px;height:56px;background:#E2E7EF url(assets/products/p6.jpg) center/cover"></div><div class="ph" style="width:56px;height:56px;background:#E2E7EF url(assets/products/p7.jpg) center/cover"></div><div class="ph" style="width:56px;height:56px;background:#E2E7EF url(assets/products/p8.jpg) center/cover"></div></div><div class="h3">Blue sarees sold 38% faster in Delhi</div><div class="meta" style="margin:0">Than other colours · last 60 days</div></div>
+<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:flex-end;gap:8px;height:56px"><div style="flex:1;height:30%;background:#8B9EC4;border-radius:4px 4px 0 0"></div><div style="flex:1;height:25%;background:#8B9EC4;border-radius:4px 4px 0 0"></div><div style="flex:1;height:100%;background:#8B9EC4;border-radius:4px 4px 0 0"></div><div style="flex:1;height:35%;background:#8B9EC4;border-radius:4px 4px 0 0"></div></div><div class="h3">Salim's embroidery comes back 4.1% damaged</div><div class="meta" style="margin:0">Other karigars average 1.2%</div></div>
+<div class="card"><div class="h3">₹3.2L in lehengas unsold for 90+ days</div><div class="meta">41 SKUs across 2 stores</div></div></div>
+<div class="tabbar"><div class="tab"><i data-lucide="package"></i>Purchase</div><div class="tab"><i data-lucide="scissors"></i>Production</div><div class="tab"><i data-lucide="shopping-bag"></i>Sales</div><div class="tab on"><i data-lucide="bar-chart-3"></i>Intelligence</div><div class="tab"><i data-lucide="menu"></i>More</div></div></div></div>
+
+<div class="sc"><div class="sct">02 · Insight detail</div>
+<div class="phone" data-screen-label="02 Insight detail"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Blue sarees in Delhi</div></div>
+<div class="scroll" style="gap:12px">
+<div class="sub">Average days to sell, last 60 days, Delhi store</div>
+<div class="card"><div style="display:flex;align-items:flex-end;gap:10px;height:120px"><div style="flex:1;height:38%;background:#8B9EC4;border-radius:4px 4px 0 0"></div><div style="flex:1;height:62%;background:#8B9EC4;border-radius:4px 4px 0 0"></div><div style="flex:1;height:68%;background:#8B9EC4;border-radius:4px 4px 0 0"></div><div style="flex:1;height:90%;background:#8B9EC4;border-radius:4px 4px 0 0"></div></div><div style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin-top:8px" class="cap"><span>Blue</span><span>Maroon</span><span>Ivory</span><span>Green</span></div></div>
+<div class="fields">
+<div class="field"><span class="l">Blue</span><span class="v num">11 days · 36 sold</span></div>
+<div class="field"><span class="l">All other colours</span><span class="v num">18 days · 88 sold</span></div></div>
+<div class="eyebrow">Blue sarees sold</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p9.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p10.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p11.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p12.jpg) center/cover"></div></div></div>
+<div class="foot" style="flex-direction:row;gap:8px"><span class="btn2" style="flex:1"><i data-lucide="table-2"></i>Open as report</span><span class="btn2" style="flex:1"><i data-lucide="share-2"></i>Share</span></div></div></div>
+
+<div class="sc"><div class="sct">03 · Ask</div>
+<div class="phone" data-screen-label="03 Ask"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div class="h1" style="flex:1">Intelligence</div></div>
+<div class="scroll" style="gap:12px">
+<div class="seg"><span>For you</span><span class="on">Ask</span><span>Reports</span></div>
+<div style="align-self:flex-end;max-width:80%;background:#E2E7EF;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:15px;line-height:1.45">Which supplier's sarees sold fastest this Diwali?</div>
+<div style="display:flex;flex-direction:column;gap:10px"><div style="font-size:15px;line-height:1.55"><b>Kalamkari Textiles.</b> 142 of 180 pieces sold in 21 days, 79% sell-through. Next was Surat Silk House at 61%.</div>
+<div style="display:flex;gap:6px"><div class="ph" style="width:64px;height:64px;background:#E2E7EF url(assets/products/p13.jpg) center/cover"></div><div class="ph" style="width:64px;height:64px;background:#E2E7EF url(assets/products/p14.jpg) center/cover"></div><div class="ph" style="width:64px;height:64px;background:#E2E7EF url(assets/products/p15.jpg) center/cover"></div><div class="ph" style="width:64px;height:64px;background:#E2E7EF url(assets/products/p16.jpg) center/cover"></div></div>
+<div class="list">
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="receipt"></i></span><div class="grow name" style="font-size:14px">Based on 38 sale invoices</div><span class="chev"><i data-lucide="chevron-right"></i></span></div>
+<div class="row" style="min-height:48px"><span class="chev"><i data-lucide="bookmark"></i></span><div class="grow name" style="font-size:14px">Save as report</div><span class="chev"><i data-lucide="chevron-right"></i></span></div></div></div>
+<div style="flex:1"></div>
+<div class="search" style="border-radius:999px"><i data-lucide="sparkles"></i>Ask about your business</div></div>
+<div class="tabbar"><div class="tab"><i data-lucide="package"></i>Purchase</div><div class="tab"><i data-lucide="scissors"></i>Production</div><div class="tab"><i data-lucide="shopping-bag"></i>Sales</div><div class="tab on"><i data-lucide="bar-chart-3"></i>Intelligence</div><div class="tab"><i data-lucide="menu"></i>More</div></div></div></div>
+
+<div class="sc"><div class="sct">04 · Ask · records</div>
+<div class="phone" data-screen-label="04 Ask records"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">38 sale invoices</div></div>
+<div class="scroll" style="gap:12px">
+<div class="sub">Kalamkari Textiles sarees · 20 Oct – 10 Nov</div>
+<div class="list">
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p1.jpg) center/cover"></div><div class="grow"><div class="name">SI-2410 · Meena Agarwal</div><div class="meta">D-4521 · 1 · ₹12,900</div></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p2.jpg) center/cover"></div><div class="grow"><div class="name">SI-2412 · Walk-in</div><div class="meta">D-4522 · 2 · ₹25,800</div></div></div>
+<div class="row"><div class="ph" style="background:#E2E7EF url(assets/products/p3.jpg) center/cover"></div><div class="grow"><div class="name">SI-2419 · Rekha Shah</div><div class="meta">D-4530 · 1 · ₹9,400</div></div></div></div>
+<div class="cap" style="text-align:center">+ 35 more</div>
+<div class="card" style="background:#F4F3EE;box-shadow:none"><div class="eyebrow">How we counted</div><div class="meta" style="font-size:13px;margin-top:6px">Sale lines where the product's supplier is Kalamkari Textiles, category is saree, and the date is in the Diwali window you set.</div></div></div></div>
+<div class="scn">The logic is written out in plain words so anyone can check it.</div></div>
+
+<div class="sc"><div class="sct">05 · Report builder</div>
+<div class="phone" data-screen-label="05 Report builder"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Sarees · Delhi · 90d</div><span class="btn2" style="width:44px;padding:0"><i data-lucide="share-2"></i></span></div>
+<div class="scroll" style="gap:12px">
+<div class="chips wrap"><span class="chip on">Sarees</span><span class="chip on">Delhi</span><span class="chip on">90 days</span><span class="chip"><i data-lucide="plus"></i>Filter</span></div>
+<div class="chips"><span class="chip">Group: Colour</span><span class="chip">Sort: Revenue</span><span class="chip"><i data-lucide="layout-grid"></i></span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="h3">Blue</span><span class="meta num">₹4.8L · 36 pcs</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p4.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p5.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p6.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p7.jpg) center/cover"></div></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="h3">Maroon</span><span class="meta num">₹3.1L · 24 pcs</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p8.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p9.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p10.jpg) center/cover"></div></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="h3">Ivory</span><span class="meta num">₹1.9L · 15 pcs</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p11.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p12.jpg) center/cover"></div></div></div></div>
+<div class="scn">The query is a row of chips, and each opens its own sheet.</div></div>
+
+<div class="sc"><div class="sct">06 · Group sheet</div>
+<div class="phone" data-screen-label="06 Group sheet"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Sarees · Delhi · 90d</div></div>
+<div class="scroll"></div>
+<div class="scrim"></div>
+<div class="sheet"><div class="grab"></div><div class="h2">Group by</div>
+<div class="chips wrap"><span class="chip on">Colour</span><span class="chip">Fabric</span><span class="chip">Supplier</span><span class="chip">Karigar</span><span class="chip">Price band</span><span class="chip">Store</span><span class="chip">Channel</span><span class="chip">Customer type</span><span class="chip">Month</span></div>
+<div class="eyebrow">Measure</div>
+<div class="chips wrap"><span class="chip on">Revenue</span><span class="chip">Pieces</span><span class="chip">Margin</span><span class="chip">Sell-through</span><span class="chip">Days to sell</span></div>
+<div class="eyebrow">Sort</div>
+<div class="seg"><span class="on">High to low</span><span>Low to high</span></div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" size="lg" full-width="{{ true }}" hint-size="100%,44px">Show</x-import></div></div>
+<div class="scn">Only options with data. Margin needs cost permission.</div></div>
+
+<div class="sc"><div class="sct">07 · Chart view</div>
+<div class="phone" data-screen-label="07 Chart view"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top"><span class="bk"><i data-lucide="chevron-left"></i></span><div class="t">Sarees · Delhi · 90d</div></div>
+<div class="scroll" style="gap:12px">
+<div class="seg"><span>Grid</span><span class="on">Chart</span><span>List</span></div>
+<div class="card" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:grid;grid-template-columns:64px 1fr 56px;gap:10px;align-items:center"><span class="sub">Blue</span><div style="height:16px;background:#5C6F95;border-radius:4px"></div><span class="meta num r">₹4.8L</span></div>
+<div style="display:grid;grid-template-columns:64px 1fr 56px;gap:10px;align-items:center"><span class="sub">Maroon</span><div style="height:16px;width:65%;background:#8B9EC4;border-radius:4px"></div><span class="meta num r">₹3.1L</span></div>
+<div style="display:grid;grid-template-columns:64px 1fr 56px;gap:10px;align-items:center"><span class="sub">Ivory</span><div style="height:16px;width:40%;background:#8B9EC4;border-radius:4px"></div><span class="meta num r">₹1.9L</span></div>
+<div style="display:grid;grid-template-columns:64px 1fr 56px;gap:10px;align-items:center"><span class="sub">Green</span><div style="height:16px;width:22%;background:#8B9EC4;border-radius:4px"></div><span class="meta num r">₹1.0L</span></div></div>
+<div class="cap">Blue selected</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p13.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p14.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p15.jpg) center/cover"></div><div class="ph" style="width:auto;height:auto;aspect-ratio:1;background:#E2E7EF url(assets/products/p16.jpg) center/cover"></div></div></div></div>
+<div class="scn">One measure in one colour. The selected bar is in the darker Ajrakh shade, and its products show below.</div></div>
+
+<div class="sc"><div class="sct">08 · Saved reports</div>
+<div class="phone" data-screen-label="08 Saved reports"><div class="status"><span>9:41</span><span><i data-lucide="signal"></i><i data-lucide="battery-full"></i></span></div>
+<div class="top" style="padding:0 16px 8px"><div class="h1" style="flex:1">Intelligence</div></div>
+<div class="scroll" style="gap:12px">
+<div class="search"><i data-lucide="search"></i>Search design no., invoice, phone</div>
+<div class="seg"><span>For you</span><span>Ask</span><span class="on">Reports</span></div>
+<x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="secondary" size="lg" full-width="{{ true }}" hint-size="100%,44px">New report</x-import>
+<div class="list">
+<div class="row"><div class="grow"><div class="name">Sarees · Delhi · by colour</div><div class="meta">Saved by you · shared with Priya</div></div></div>
+<div class="row"><div class="grow"><div class="name">Karigar damage, monthly</div><div class="meta">From Ask · 12 Sep</div></div></div>
+<div class="row"><div class="grow"><div class="name">Dead stock 90+ days</div><div class="meta">Every Monday on WhatsApp</div></div></div>
+<div class="row"><div class="grow"><div class="name">Supplier sell-through, Diwali</div><div class="meta">Saved by Rahul</div></div></div></div></div>
+<div class="tabbar"><div class="tab"><i data-lucide="package"></i>Purchase</div><div class="tab"><i data-lucide="scissors"></i>Production</div><div class="tab"><i data-lucide="shopping-bag"></i>Sales</div><div class="tab on"><i data-lucide="bar-chart-3"></i>Intelligence</div><div class="tab"><i data-lucide="menu"></i>More</div></div></div></div>
+</div></section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() { this.icons(); this.t = setInterval(() => this.icons(), 800); setTimeout(() => clearInterval(this.t), 6000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  icons() { if (window.lucide && document.querySelector('i[data-lucide]')) window.lucide.createIcons({ attrs: { 'stroke-width': 1.5, width: 20, height: 20 } }); }
+  renderVals() { return { printIcon: null }; }
+}
+</script>
+</body>
+</html>
