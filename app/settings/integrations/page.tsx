@@ -165,7 +165,7 @@ export default function IntegrationsSettingsPage() {
           </p>
           <h1 className="mt-1 font-display text-3xl text-ink">Accounting</h1>
           <p className="mt-2 text-sm text-muted">
-            Satvaseekr remains the operational system of record. Zoho Books receives accounting consequences after sales and purchases are finalized.
+            threadflo remains the operational system of record. Zoho Books receives accounting consequences after sales and purchases are finalized.
           </p>
         </div>
       </div>
@@ -276,7 +276,7 @@ export default function IntegrationsSettingsPage() {
       {selectOrg ? (
         <SoftCard className="mt-4">
           <h3 className="text-lg font-black text-ink">Select Zoho organization</h3>
-          <p className="mt-1 text-sm text-muted">Choose the Books organization that should receive Satvaseekr accounting posts.</p>
+          <p className="mt-1 text-sm text-muted">Choose the Books organization that should receive threadflo accounting posts.</p>
           {!orgs.length ? (
             <button
               type="button"

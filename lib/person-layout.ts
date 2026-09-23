@@ -289,7 +289,7 @@ export function getOwnerWorkspaceNavigation(): PersonaNavItem[] {
     nav("/owner/production", "Production", "production"),
     nav("/owner/customers", "Customers", "customers"),
     nav("/owner/suppliers", "Suppliers", "purchases"),
-    nav("/owner/ask", "Ask Satvaseekr", "messages"),
+    nav("/owner/ask", "Ask threadflo", "messages"),
   ];
 }
 

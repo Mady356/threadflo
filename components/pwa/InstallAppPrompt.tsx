@@ -62,9 +62,9 @@ export function InstallAppPrompt() {
       <div className="flex items-start gap-3">
         <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sageSoft text-sageDark"><Download size={17} /></div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-ink">Install Satvaseekr</p>
+          <p className="text-sm font-semibold text-ink">Install threadflo</p>
           <p className="mt-0.5 text-xs font-medium leading-5 text-muted">
-            {installEvent ? "Open Satvaseekr from your home screen or desktop." : "On iPhone/iPad, open Safari, tap Share, then Add to Home Screen."}
+            {installEvent ? "Open threadflo from your home screen or desktop." : "On iPhone/iPad, open Safari, tap Share, then Add to Home Screen."}
           </p>
           {installEvent && <button type="button" onClick={install} className="mt-2 min-h-9 rounded-xl bg-sage px-3 text-xs font-semibold text-white">Install app</button>}
         </div>

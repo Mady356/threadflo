@@ -5,8 +5,11 @@
 @tailwind utilities;
 
 :root {
+  /* Brand alias — keep --satvaseekr-* for compatibility */
+  --threadflo-sidebar-width: var(--satvaseekr-sidebar-width, 16rem);
+
   color-scheme: light;
-  /* Figma Master-inspired global Satvaseekr UI standard */
+  /* Figma Master-inspired global threadflo UI standard (legacy satvaseekr tokens preserved) */
   --background: #F7F3EA;
   --foreground: #3D372F;
   --paper: #F7F3EA;

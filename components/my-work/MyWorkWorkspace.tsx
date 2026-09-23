@@ -145,7 +145,7 @@ function lineNet(row: PurchaseEntryRow) {
   return lineTaxable(row) + lineTax(row);
 }
 
-// ---- Shared Satvaseekr Worker OS ERP form grammar (Figma Master visual standard) ----
+// ---- Shared threadflo Worker OS ERP form grammar (Figma Master visual standard) ----
 const ERP_LABEL = satva.fieldLabel;
 const ERP_INPUT = satva.input;
 const ERP_INPUT_RO = satva.inputReadonly;

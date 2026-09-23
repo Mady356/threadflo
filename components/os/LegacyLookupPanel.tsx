@@ -13,7 +13,7 @@ export function LegacyLookupPanel({ productId }: { productId?: string }) {
     <section className="rounded-2xl bg-white p-4 shadow-soft ring-1 ring-border">
       <div className="mb-3">
         <h3 className="font-black">Old data lookup</h3>
-        <p className="text-sm text-ink/55">Old ERP data is read-only. Satvaseekr is source of truth for new entries.</p>
+        <p className="text-sm text-ink/55">Old ERP data is read-only. threadflo is source of truth for new entries.</p>
       </div>
       <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search old SKU, supplier, notes" className="mb-3 min-h-11 w-full rounded-lg bg-sageSoft px-3 outline-none" />
       <div className="overflow-hidden rounded-xl ring-1 ring-border">

@@ -175,14 +175,14 @@ function promptFor(kind: OCRKind) {
   }
   if (kind === "product_photo") {
     return [
-      "You are Satvaseekr's product photo OCR/tagging service.",
+      "You are threadflo's product photo OCR/tagging service.",
       "Describe visible garment facts only. Return JSON with product_attributes and confidence.",
       "product_attributes may include item_type, category, color, fabric, work_type, motif, condition, visible_text, suggested_notes.",
       "Never invent. Human review is always required.",
     ].join(" ");
   }
   return [
-    "You are Satvaseekr's document OCR service.",
+    "You are threadflo's document OCR service.",
     "Extract readable text and important fields. Return JSON with document_type, extracted_text, fields, confidence, notes.",
     "Never invent missing values. Human review is always required.",
   ].join(" ");

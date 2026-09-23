@@ -53,7 +53,7 @@ export default function SettingsPage() {
     {tab === "permissions" && <SoftCard><h3 className="text-xl font-black">Permissions</h3><p className="mt-2 text-sm text-ink/55">Owner sees all. Staff visibility follows assigned role and entity access.</p></SoftCard>}
     {tab === "categories" && <section className="grid gap-3 md:grid-cols-4">{["Saree", "Lehenga", "Ghagra set", "Blouse", "Dupatta", "Fabric", "Component", "Other"].map((x) => <div key={x} className="rounded-2xl bg-white p-4 shadow-canopy ring-1 ring-border"><p className="font-semibold text-ink">{x}</p><p className="mt-1 font-mono text-sm font-semibold text-muted">{getCategoryMasterCode(x)}</p></div>)}</section>}
     {(tab === "supplier_rules" || tab === "price_rules" || tab === "barcode_rules" || tab === "gst") && <SoftCard><h3 className="text-xl font-black">{tabLabels[tab]}</h3><p className="mt-2 text-sm text-ink/55">Configure supplier codes, price codes, barcode conventions, HSN and GST lookup rules.</p></SoftCard>}
-    {tab === "legacy" && <SoftCard><h3 className="text-xl font-black">Legacy Import</h3><p className="mt-2 text-sm text-ink/55">Old ERP data is read-only reference. New work should be captured in Satvaseekr records. Import stays here, not as a daily workspace.</p></SoftCard>}
+    {tab === "legacy" && <SoftCard><h3 className="text-xl font-black">Legacy Import</h3><p className="mt-2 text-sm text-ink/55">Old ERP data is read-only reference. New work should be captured in threadflo records. Import stays here, not as a daily workspace.</p></SoftCard>}
     {tab === "phase" && (
       <SoftCard>
         <h3 className="text-xl font-black">Phase / Demo Mode</h3>

@@ -2,16 +2,28 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { AuthProvider } from "@/lib/auth";
+import { BRAND } from "@/lib/branding";
 import { OSStoreProvider } from "@/lib/os-store";
 import { PhaseProvider } from "@/lib/phase-context";
 
 export const metadata: Metadata = {
-  title: "Satvaseekr OS",
-  description: "Product passport operating system for textile businesses",
+  title: BRAND.documentTitle,
+  description: BRAND.tagline,
   manifest: "/manifest.json",
+  openGraph: {
+    title: BRAND.name,
+    description: BRAND.tagline,
+    siteName: BRAND.name,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: BRAND.name,
+    description: BRAND.tagline,
+  },
   appleWebApp: {
     capable: true,
-    title: "Satvaseekr",
+    title: BRAND.appName,
     statusBarStyle: "default",
   },
   icons: {

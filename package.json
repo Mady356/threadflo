@@ -22,7 +22,8 @@
     "seed:phase2": "tsx scripts/seed-phase.ts phase2",
     "seed:phase3": "tsx scripts/seed-phase.ts phase3",
     "seed:phase4": "tsx scripts/seed-phase.ts phase4",
-    "seed:phase5": "tsx scripts/seed-phase.ts phase5"
+    "seed:phase5": "tsx scripts/seed-phase.ts phase5",
+    "test:branding": "tsx scripts/branding-tests.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",

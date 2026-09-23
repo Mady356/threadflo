@@ -20,7 +20,7 @@ export default function PrintPersonIdPage() {
       <section className="border-2 border-black p-6">
         <div className="flex items-start justify-between gap-6 border-b-2 border-black pb-4">
           <div>
-            <p className="text-xs font-black uppercase tracking-wide">Satvaseekr Digital Role ID</p>
+            <p className="text-xs font-black uppercase tracking-wide">threadflo Digital Role ID</p>
             <h1 className="mt-2 text-3xl font-black">{person.name}</h1>
             <p className="mt-1 text-base font-bold">{formatHumanLabel(person.role_label)}</p>
           </div>

@@ -112,7 +112,7 @@ export function ContextualAssistant() {
     <>
       <button
         type="button"
-        aria-label="Ask Satvaseekr"
+        aria-label="Ask threadflo"
         onClick={() => setOpen(true)}
         className="fixed bottom-24 right-5 z-[75] grid h-12 w-12 place-items-center rounded-full bg-sage text-white shadow-[0_8px_24px_rgba(63,111,90,0.28)] transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 md:bottom-8 md:right-8"
       >
@@ -123,7 +123,7 @@ export function ContextualAssistant() {
         <div className="fixed bottom-40 right-4 z-[76] flex h-[min(480px,60vh)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[#e8dfd0] bg-[#fbf8f1] shadow-[0_16px_40px_rgba(33,30,25,0.12)] md:bottom-24 md:right-8">
           <div className="flex items-start justify-between gap-2 border-b border-[#e8dfd0]/80 px-4 py-3">
             <div>
-              <p className="font-display text-lg text-ink">Ask Satvaseekr</p>
+              <p className="font-display text-lg text-ink">Ask threadflo</p>
               {contextLabel ? <p className="mt-0.5 text-[11px] font-medium text-muted">Context: {contextLabel}</p> : null}
             </div>
             <div className="flex items-center gap-1">

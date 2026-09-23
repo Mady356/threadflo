@@ -42,7 +42,7 @@ export function answerOwnerQuestion(
     return {
       id: `ask-${Date.now()}`,
       role: "satvaseekr",
-      text: "Understood — that changes how we should weigh the risk. Satvaseekr has not verified seasonal demand or supplier lead times unless those facts are stored in your records. I can keep the calculated numbers as-is and treat your note as owner business context.",
+      text: "Understood — that changes how we should weigh the risk. threadflo has not verified seasonal demand or supplier lead times unless those facts are stored in your records. I can keep the calculated numbers as-is and treat your note as owner business context.",
       followUps: ["Show the calculated ageing facts again", "What actions are still available?"],
       createdAt: now,
     };
@@ -200,7 +200,7 @@ export function answerOwnerQuestion(
     id: `ask-${Date.now()}`,
     role: "satvaseekr",
     text: [
-      "I can explain facts Satvaseekr has calculated from purchases, inventory, sales, and production.",
+      "I can explain facts threadflo has calculated from purchases, inventory, sales, and production.",
       ctx.ageingProducts
         ? `Right now, ${formatOwnerInr(ctx.inventoryAgeingValue)} is in 90+ day ageing stock across ${ctx.ageingProducts} products.`
         : "Inventory ageing will appear once purchases, transfers, and sales build movement history.",

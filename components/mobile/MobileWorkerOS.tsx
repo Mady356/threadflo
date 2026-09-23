@@ -832,7 +832,7 @@ export function MobileWorkerOS({ framed = false }: { framed?: boolean }) {
           <div className="flex min-w-0 items-center gap-2">
             {screen !== "home" && <button type="button" onClick={() => navigate(parentSection || "home")} aria-label={parentSection ? `Back to ${parentSection}` : "Back to home"} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-sageDark active:bg-white"><ArrowLeft size={20} /></button>}
             <div className="min-w-0">
-            <p className="text-[15px] font-semibold leading-tight text-ink">Satvaseekr</p>
+            <p className="text-[15px] font-semibold leading-tight text-ink">threadflo</p>
             <p className="truncate text-[12px] font-medium leading-tight text-muted">
               {auth.user?.businessName || store.businessGroup?.name || "Worker OS"}
             </p>

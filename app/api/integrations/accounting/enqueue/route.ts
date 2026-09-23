@@ -3,7 +3,8 @@ import { AccountingService, isAccountingV1Entity } from "@/lib/integrations/acco
 import { AuthError, authErrorResponse, requireAuth } from "@/lib/server/auth";
 
 /**
- * Fire-and-forget outbox enqueue after a successful Satvaseekr operational write.
+ * Fire-and-forget outbox enqueue after a successful threadflo operational write.
+ * (Internal package / env identifiers may still use the satvaseekr legacy name.)
  * Never rolls back the operational transaction — errors return soft failure.
  */
 export async function POST(request: NextRequest) {
