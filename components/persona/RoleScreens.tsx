@@ -170,11 +170,11 @@ export function ReceiveScreen() {
 export function IssueScreen() {
   const s = useOSStore();
   const [result, setResult] = useState<{ slipId: string; jobId: string } | null>(null);
-  const issue = () => {
+  const issue = async () => {
     const product = s.products.find((item) => item.status !== "sold") || s.products[0];
     const party = s.parties.find((item) => ["karigar", "tailor", "dyer", "finisher"].includes(item.party_type));
     if (!product || !party) return;
-    const output = s.createJobIssueEntry({ party_id: party.id, stage: party.party_type === "dyer" ? "dyer" : party.party_type === "tailor" ? "tailor" : "karigar", expected_return_date: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), instructions: "Work as discussed. Return with product photo and slip.", lines: [{ item_code: getProductDisplayCode(product), quantity: 1, unit: "pcs", rate: 0 }] });
+    const output = await s.createJobIssueEntry({ party_id: party.id, stage: party.party_type === "dyer" ? "dyer" : party.party_type === "tailor" ? "tailor" : "karigar", expected_return_date: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), instructions: "Work as discussed. Return with product photo and slip.", lines: [{ item_code: getProductDisplayCode(product), quantity: 1, unit: "pcs", rate: 0 }] });
     if (output) setResult(output);
   };
   return (
@@ -191,7 +191,7 @@ export function TransferScreen() {
   const s = useOSStore();
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const transfer = () => {
+  const transfer = async () => {
     setError(null);
     const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
     const productIds = (params?.get("productIds") || "").split(",").map((id) => id.trim()).filter(Boolean);
@@ -204,7 +204,7 @@ export function TransferScreen() {
       setError("No product or destination location available for transfer.");
       return;
     }
-    const output = s.createGodownTransferEntry({
+    const output = await s.createGodownTransferEntry({
       item_code: getProductDisplayCode(product),
       to_location_id: target.id,
       from_location_id: product.current_location_id || undefined,
@@ -294,14 +294,18 @@ export function SalesEntryScreen() {
     const version = s.getCurrentProductVersion(item.id);
     return item.status !== "sold" && (["in_stock", "ready", "active"].includes(item.status) || sellableStages.has(version?.stage || ""));
   });
-  const sell = () => {
+  const sell = async () => {
     if (!product) {
       setStatus("No sellable item available. Tag a finished good first.");
       return;
     }
     const unit = s.inventoryUnits.find((item) => item.product_id === product.id);
-    const result = s.createSaleEntry({ customer_name: "Walk-in Customer", customer_phone: "9999999999", occasion: "wedding", age_range: "30-45", looking_for: product.category, sale_channel: "retail", lines: [{ product_id: product.id, quantity: 1, rate: unit?.selling_price || 10000, discount: 0, hsn_code: "6214", gst_rate: 5 }], payment_amount: unit?.selling_price || 10000, payment_mode: "cash" });
-    setStatus(result ? `Sale recorded: ${result.invoiceNumber}` : "Sale could not be recorded.");
+    try {
+      const result = await s.createSaleEntry({ customer_name: "Walk-in Customer", customer_phone: "9999999999", occasion: "wedding", age_range: "30-45", looking_for: product.category, sale_channel: "retail", lines: [{ product_id: product.id, quantity: 1, rate: unit?.selling_price || 10000, discount: 0, hsn_code: "6214", gst_rate: 5 }], payment_amount: unit?.selling_price || 10000, payment_mode: "cash" });
+      setStatus(result ? `Sale recorded: ${result.invoiceNumber}` : "Sale could not be recorded.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Sale could not be recorded.");
+    }
   };
   return <PageFrame title="Sales" action={<PrimaryButton onClick={sell} icon={Banknote}>Confirm sale</PrimaryButton>}><section className="grid gap-4 lg:grid-cols-[360px_1fr]">{product && <ProductMiniCard product={product} showMoney={false} />}<SoftCard>{status ? <p className="font-black text-sageDark">{status}</p> : <p className="font-black text-ink">Select product, customer, price, discount, and confirm.</p>}<div className="mt-4 grid gap-3 md:grid-cols-2">{s.saleEntries.slice(0, 4).map((sale) => <div key={sale.id} className="rounded-2xl bg-sageSoft p-3"><StatusBadge value={sale.status} /><p className="mt-2 font-black">{sale.invoice_number}</p><p className="text-sm text-ink/55">Rs {sale.total.toLocaleString("en-IN")}</p></div>)}</div></SoftCard></section></PageFrame>;
 }

@@ -396,7 +396,7 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
     setReturnStatus("Posting purchase return, accounting row, proof, and board notification...");
     try {
       const proof = await storeProof(returnPhoto);
-      const result = s.createPurchaseReturnEntry({
+      const result = await s.createPurchaseReturnEntry({
         purchase_entry_id: returnForm.purchaseId,
         item_code: returnForm.itemCode,
         reason: returnForm.reason,

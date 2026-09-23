@@ -33,6 +33,33 @@ import type { FieldProvenance } from "@/lib/os-foundation-types";
 import { interactionEventType } from "@/lib/customer-interaction-foundation";
 import type { InvoiceLineType, StructuredInvoiceSummary } from "@/lib/invoice-classification";
 import {
+  isOperationalBackendPreferred,
+} from "@/lib/operational/backend-client";
+import {
+  commitOperationalMutation,
+  newIdempotencyKey,
+  refreshOperationalCache,
+} from "@/lib/operational/commit";
+import {
+  hydrateOperationalFromServer,
+  isDemoClient,
+  isServerBackedClient,
+  persistDemoOperationalState,
+} from "@/lib/operational/hydrate";
+import type { TemporaryLocalData } from "@/services/data/temporaryLocalDataStore";
+import {
+  applyGodownTransfer,
+  applyJobIssue,
+  applyJobReceive,
+  applyPurchaseInward,
+  applyPurchaseReturn,
+  applySale,
+  applySalesReturn,
+  isDuplicatePurchaseKey,
+  remainingReturnableQuantity,
+  type InventoryUnitLike,
+} from "@/lib/inventory/domain";
+import {
   buildItemMastersFromRecords,
   findItemMasterForReference,
   getItemMasterId,
@@ -118,6 +145,8 @@ type PurchaseEntryLineInput = {
   hsn_code?: string | null;
   gst_rate?: number | null;
   location_id?: string | null;
+  /** When true, create a distinct physical batch instead of merging stock. */
+  is_new_product?: boolean;
 };
 type PurchaseEntryAttachmentInput = {
   media_url: string;
@@ -138,6 +167,8 @@ type CreatePurchaseEntryInput = {
   ocr_payload?: Record<string, unknown> | null;
   reviewed_invoice?: Invoice;
   create_missing_passports?: boolean;
+  /** Durable key for staging/production backend retries. */
+  idempotency_key?: string | null;
 };
 type PurchaseReturnEntryInput = {
   purchase_entry_id: string;
@@ -356,6 +387,7 @@ type SalesReturnEntryInput = {
   reason: string;
   condition: string;
   refund_amount: number;
+  quantity?: number;
   media?: WorkflowMediaInput | null;
 };
 type CustomerPassportInput = {
@@ -524,9 +556,10 @@ const migrateProductsForBusinessCodes = (items: T.Product[]) => {
 function useBuildStore() {
   const initialData = useMemo(() => loadTemporaryLocalData(), []);
   const isSyntheticDemo = Boolean(
-    initialData?.isSyntheticDemo &&
-      initialData.businessGroup?.is_demo &&
-      initialData.businessGroup.id === "demo-palki-2026",
+    isDemoClient() ||
+      (initialData?.isSyntheticDemo &&
+        initialData.businessGroup?.is_demo &&
+        initialData.businessGroup.id === "demo-palki-2026"),
   );
   const initialActiveUserId = initialData?.activeUserId ?? "u-owner";
   const baseCompanyEntities = isSyntheticDemo && initialData?.companyEntities?.length
@@ -542,8 +575,8 @@ function useBuildStore() {
   const initialActiveEntityId = initialData?.activeEntityId
     ?? baseUsers.find((u) => u.id === initialActiveUserId)?.default_company_entity_id
     ?? baseCompanyEntities[0]?.id;
-  const [businessGroup] = useState(baseBusinessGroup);
-  const [companyEntities] = useState(baseCompanyEntities);
+  const [businessGroup, setBusinessGroup] = useState(baseBusinessGroup);
+  const [companyEntities, setCompanyEntities] = useState(baseCompanyEntities);
   const [users, setUsers] = useState<T.User[]>(baseUsers);
   const [entityAccess, setEntityAccess] = useState<T.EntityAccess[]>(
     isSyntheticDemo && initialData?.entityAccess?.length
@@ -551,9 +584,11 @@ function useBuildStore() {
       : (initialData?.entityAccess ?? seed.entityAccess),
   );
   const [parties, setParties] = useState<T.ExternalParty[]>(initialData?.parties ?? seed.parties);
-  const [locations] = useState(baseLocations);
+  const [locations, setLocations] = useState(baseLocations);
   const [analyticsAsOf] = useState<string | null>(
-    isSyntheticDemo ? (initialData?.analyticsAsOf || "2026-09-22T12:00:00.000Z") : null,
+    isSyntheticDemo || isDemoClient()
+      ? (initialData?.analyticsAsOf || "2026-09-22T12:00:00.000Z")
+      : null,
   );
   const initialProductsBase = initialData?.products ? migrateProductsForBusinessCodes(initialData.products) : seed.products;
   const initialPurchases = initialData?.purchases ?? seed.purchases;
@@ -683,6 +718,9 @@ function useBuildStore() {
     return "ready_for_sale";
   };
   useEffect(() => {
+    // Server-backed modes: do not treat localStorage as operational SoT.
+    // Keep local snapshot only for offline recovery / local synthetic demo.
+    if (isServerBackedClient() && !isSyntheticDemo) return;
     saveTemporaryLocalData({
       isSyntheticDemo: isSyntheticDemo || undefined,
       businessGroup: isSyntheticDemo ? businessGroup : undefined,
@@ -819,6 +857,150 @@ function useBuildStore() {
     activeUserId,
     activeEntityId,
   ]);
+
+  // Hydrate from Postgres (demo snapshot or operational query) on mount + focus.
+  const applyOperationalSnapshot = (data: TemporaryLocalData) => {
+    if (data.businessGroup) setBusinessGroup(data.businessGroup);
+    if (data.companyEntities?.length) {
+      setCompanyEntities(data.companyEntities);
+      setActiveEntityId((current) => data.companyEntities!.some((e) => e.id === current) ? current : data.companyEntities![0].id);
+    }
+    if (data.locations?.length) setLocations(data.locations);
+    if (data.parties) setParties(data.parties);
+
+    const nextProducts = data.products;
+    const nextPurchases = data.purchases;
+    const nextPurchaseLines = data.purchaseLines;
+    const nextUnits = data.inventoryUnits;
+    const nextParties = data.parties;
+    if (nextProducts) {
+      const masters = data.itemMasters?.length
+        ? data.itemMasters
+        : buildItemMastersFromRecords({
+            businessId: data.businessGroup?.id || businessGroup.id,
+            existing: [],
+            products: nextProducts,
+            purchases: nextPurchases || [],
+            purchaseLines: nextPurchaseLines || [],
+            inventoryUnits: nextUnits || [],
+            parties: nextParties || [],
+          });
+      const linkedProducts = linkProductsToItemMasters(nextProducts, masters);
+      setItemMasters(masters);
+      setProducts(linkedProducts);
+      if (nextPurchaseLines) {
+        setPurchaseLines(linkPurchaseLinesToItemMasters(
+          nextPurchaseLines,
+          nextPurchases || [],
+          linkedProducts,
+          masters,
+        ));
+      }
+    } else if (data.itemMasters) {
+      setItemMasters(data.itemMasters);
+    }
+    if (data.productVersions) setProductVersions(data.productVersions);
+    if (data.inventoryUnits) setInventoryUnits(data.inventoryUnits);
+    if (data.movements) setMovements(data.movements);
+    if (data.purchases) setPurchases(data.purchases);
+    if (data.purchaseLines && !nextProducts) setPurchaseLines(data.purchaseLines);
+    if (data.saleEntries) setSaleEntries(data.saleEntries);
+    if (data.saleLines) setSaleLines(data.saleLines);
+    if (data.salesReturns) setSalesReturns(data.salesReturns);
+    if (data.jobs) setJobs(data.jobs);
+    if (data.jobIssueSlips) setJobIssueSlips(data.jobIssueSlips);
+    if (data.jobReceives) setJobReceives(data.jobReceives);
+    if (data.jobReceiveRecords) setJobReceiveRecords(data.jobReceiveRecords);
+    if (data.customerPassports) setCustomerPassports(data.customerPassports);
+    if (data.purchaseReturns) setPurchaseReturns(data.purchaseReturns);
+    if (data.media) setMedia(data.media);
+    if (data.accounting) setAccounting(data.accounting);
+  };
+
+  const usesOperationalBackend = () => isOperationalBackendPreferred() && !isSyntheticDemo;
+
+  /** Seed demo ids must never be sent as claimedBusinessId against staging JWT membership. */
+  const claimedOperationalBusinessId = () => {
+    const id = String(businessGroup?.id || "");
+    if (!id || id.startsWith("grp-") || id.startsWith("ent-") || id.startsWith("loc-")) return null;
+    return id;
+  };
+
+  const refreshOperationalFromServer = async () => {
+    const result = await refreshOperationalCache();
+    if (!result.ok || !result.data) {
+      throw new Error(result.error || "Failed to refresh operational data from server.");
+    }
+    applyOperationalSnapshot(result.data);
+    return result;
+  };
+
+  useEffect(() => {
+    if (!isServerBackedClient()) return;
+    let cancelled = false;
+    const apply = async () => {
+      const result = await hydrateOperationalFromServer();
+      if (cancelled || !result.ok || !result.data) return;
+      applyOperationalSnapshot(result.data);
+    };
+    void apply();
+    const onFocus = () => { void apply(); };
+    window.addEventListener("focus", onFocus);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", onFocus);
+    };
+  }, []);
+
+  // Demo deployment: persist committed operational state to Postgres snapshot (debounced).
+  useEffect(() => {
+    if (!isDemoClient() || !isSyntheticDemo) return;
+    const handle = window.setTimeout(() => {
+      void persistDemoOperationalState({
+        isSyntheticDemo: true,
+        businessGroup,
+        companyEntities,
+        locations,
+        analyticsAsOf: analyticsAsOf || undefined,
+        users,
+        entityAccess,
+        parties,
+        products,
+        itemMasters,
+        productVersions,
+        inventoryUnits,
+        movements,
+        purchases,
+        purchaseLines,
+        saleEntries,
+        saleLines,
+        salesReturns,
+        jobs,
+        jobIssueSlips,
+        jobReceives,
+        jobReceiveRecords,
+        customerPassports,
+        purchaseReturns,
+        media,
+        accounting,
+        activeUserId,
+        activeEntityId,
+      });
+    }, 1200);
+    return () => window.clearTimeout(handle);
+  }, [
+    isSyntheticDemo,
+    parties,
+    products,
+    inventoryUnits,
+    movements,
+    purchases,
+    saleEntries,
+    jobs,
+    salesReturns,
+    purchaseReturns,
+  ]);
+
   const nextStageForJob = (stage: T.JobStage): T.ProductVersionStage => {
     if (stage === "dyer") return "dyed_fabric";
     if (stage === "karigar") return "embroidered_fabric";
@@ -1532,13 +1714,54 @@ function useBuildStore() {
 
   const confirmPurchase = (purchaseId: string) => {
     const pur = purchases.find((p) => p.id === purchaseId); if (!pur) return;
+    if (pur.status === "confirmed") {
+      // Idempotent: already confirmed purchases must not create duplicate stock.
+      return;
+    }
+    const created_at = new Date().toISOString();
     setPurchases((x) => x.map((p) => p.id === purchaseId ? { ...p, status: "confirmed" } : p));
+    let workingUnits: InventoryUnitLike[] = inventoryUnits as InventoryUnitLike[];
+    const newMovements: T.InventoryMovement[] = [];
     purchaseLines.filter((l) => l.purchase_entry_id === purchaseId && l.product_id).forEach((line) => {
-      const unit: T.InventoryUnit = { id: id("unit"), product_id: line.product_id!, company_entity_id: pur.company_entity_id, location_id: defaultStockLocation.id, sku: line.internal_code || line.supplier_code || id("SKU"), barcode: line.internal_code || null, quantity: line.quantity, status: "in_stock", cost_price: line.rate, selling_price: Math.round(line.rate * 1.6), received_date: pur.invoice_date, created_at: new Date().toISOString() };
-      const mov: T.InventoryMovement = { id: id("mov"), product_id: line.product_id!, from_entity_id: null, to_entity_id: pur.company_entity_id, from_location_id: null, to_location_id: defaultStockLocation.id, movement_type: "inward", quantity: line.quantity, reason: "Purchase confirmed", authorized_by: activeUser.id, related_document_id: pur.id, created_at: unit.created_at };
-      setInventoryUnits((x) => [unit, ...x]); setMovements((x) => [mov, ...x]); setProducts((x) => x.map((p) => p.id === line.product_id ? { ...p, status: "in_stock", current_entity_id: pur.company_entity_id, current_location_id: defaultStockLocation.id, updated_at: unit.created_at } : p));
+      const locationId = line.location_id || defaultStockLocation.id;
+      const inward = applyPurchaseInward(workingUnits, {
+        productId: line.product_id!,
+        companyEntityId: pur.company_entity_id,
+        locationId,
+        quantity: line.quantity,
+        rate: line.rate,
+        sellingPrice: Math.round(line.rate * 1.6),
+        receivedDate: pur.invoice_date || created_at.slice(0, 10),
+        createdAt: created_at,
+        sku: line.internal_code || line.supplier_code || id("SKU"),
+        barcode: line.internal_code || null,
+        newBatch: Boolean(line.is_new_product),
+        nextId: () => id("unit"),
+      });
+      workingUnits = inward.units;
+      newMovements.push({
+        id: id("mov"),
+        product_id: line.product_id!,
+        from_entity_id: null,
+        to_entity_id: pur.company_entity_id,
+        from_location_id: null,
+        to_location_id: locationId,
+        movement_type: "inward",
+        quantity: line.quantity,
+        reason: `Purchase confirmed${inward.merged ? " (stock merged)" : ""}`,
+        authorized_by: activeUser.id,
+        related_document_id: pur.id,
+        created_at,
+      });
     });
-    setAccounting((x) => [{ id: id("acct"), company_entity_id: pur.company_entity_id, transaction_type: "purchase", related_entity_type: "purchase_entry", related_entity_id: pur.id, transaction_date: pur.invoice_date || new Date().toISOString().slice(0, 10), debit_account: "Stock", credit_account: "Supplier", amount: pur.total, gst_fields: { gstin_supplier: pur.gstin_supplier, gstin_buyer: pur.gstin_buyer, hsn_summary: pur.hsn_summary, taxable_value: pur.subtotal, tax_total: pur.tax_total, total: pur.total }, export_status: "not_exported", created_at: new Date().toISOString() }, ...x]);
+    setInventoryUnits(workingUnits as T.InventoryUnit[]);
+    if (newMovements.length) setMovements((x) => [...newMovements, ...x]);
+    setProducts((x) => x.map((p) => {
+      const line = purchaseLines.find((l) => l.purchase_entry_id === purchaseId && l.product_id === p.id);
+      if (!line) return p;
+      return { ...p, status: "in_stock", current_entity_id: pur.company_entity_id, current_location_id: line.location_id || defaultStockLocation.id, updated_at: created_at };
+    }));
+    setAccounting((x) => [{ id: id("acct"), company_entity_id: pur.company_entity_id, transaction_type: "purchase", related_entity_type: "purchase_entry", related_entity_id: pur.id, transaction_date: pur.invoice_date || created_at.slice(0, 10), debit_account: "Stock", credit_account: "Supplier", amount: pur.total, gst_fields: { gstin_supplier: pur.gstin_supplier, gstin_buyer: pur.gstin_buyer, hsn_summary: pur.hsn_summary, taxable_value: pur.subtotal, tax_total: pur.tax_total, total: pur.total }, export_status: "not_exported", created_at }, ...x]);
     logEvent({ entity_type: "purchase_entry", entity_id: pur.id, event_type: "purchase_confirmed", actor_user_id: "u-warehouse", source: "inward", raw_payload: pur, normalized_payload: { status: "confirmed" }, notes: "Purchase confirmed, inventory and accounting created" });
   };
 
@@ -1582,7 +1805,15 @@ function useBuildStore() {
       const blockers = reviewInvoice(reviewedInvoice).filter(issue => issue.field !== "confidence" && !issue.field.endsWith(".hsn_sac") && issue.message !== "Quantity and rate need review");
       if (blockers.length) throw new Error(blockers[0].message);
       if (input.lines.length !== reviewedInvoice.items.length) throw new Error("Invoice line count changed. Review again.");
-      if (input.ocr_payload?.extraction_id && purchases.some(p => p.raw_ocr_payload?.extraction_id === input.ocr_payload?.extraction_id)) throw new Error("This extracted invoice has already been saved.");
+    }
+    const duplicateKey = isDuplicatePurchaseKey(purchases, {
+      supplierId: input.supplier_id,
+      invoiceNumber: input.invoice_number,
+      extractionId: input.ocr_payload?.extraction_id ? String(input.ocr_payload.extraction_id) : null,
+    });
+    if (duplicateKey === "duplicate_extraction") throw new Error("This extracted invoice has already been saved.");
+    if (duplicateKey === "duplicate_supplier_invoice") {
+      throw new Error(`Duplicate purchase: invoice ${input.invoice_number} is already posted for this supplier.`);
     }
     const created_at = new Date().toISOString();
     const companyEntityId = input.company_entity_id || defaultEntity.id;
@@ -1593,7 +1824,7 @@ function useBuildStore() {
     const sourceMediaId = input.attachments?.[0]?.media_url ? id("media") : null;
     const newProducts: T.Product[] = [];
     const newProductVersions: T.ProductVersion[] = [];
-    const newUnits: T.InventoryUnit[] = [];
+    let workingUnits: InventoryUnitLike[] = inventoryUnits as InventoryUnitLike[];
     const newMovements: T.InventoryMovement[] = [];
     const lines: T.PurchaseLineItem[] = cleanLines.map((entryLine, lineIndex) => {
       const itemMaster = itemMasters.find((item) => (
@@ -1639,20 +1870,21 @@ function useBuildStore() {
       const productVersionId = getCurrentProductVersion(productId)?.id || newProductVersions.find(v => v.product_passport_id === productId)?.id || null;
       const linkedItemMasterId = existingProduct.item_master_id || itemMaster?.id || null;
 
-      newUnits.push({
-        id: id("unit"),
-        product_id: productId,
-        company_entity_id: companyEntityId,
-        location_id: locationId,
+      const inward = applyPurchaseInward(workingUnits, {
+        productId,
+        companyEntityId,
+        locationId,
+        quantity,
+        rate,
+        sellingPrice: rate ? Math.round(rate * 1.6) : null,
+        receivedDate: input.invoice_date || created_at.slice(0, 10),
+        createdAt: created_at,
         sku: getProductDisplayCode(existingProduct) || codes.palkiSku || codes.internalCode,
         barcode: getProductBarcodeValue(existingProduct) || codes.barcode,
-        quantity,
-        status: "in_stock",
-        cost_price: rate,
-        selling_price: rate ? Math.round(rate * 1.6) : null,
-        received_date: input.invoice_date || created_at.slice(0, 10),
-        created_at,
+        newBatch: Boolean(entryLine.is_new_product),
+        nextId: () => id("unit"),
       });
+      workingUnits = inward.units;
       newMovements.push({
         id: id("mov"),
         product_id: productId,
@@ -1663,7 +1895,7 @@ function useBuildStore() {
         to_location_id: locationId,
         movement_type: "inward",
         quantity,
-        reason: `Purchase entry ${input.invoice_number || purchaseId}`,
+        reason: `Purchase entry ${input.invoice_number || purchaseId}${inward.merged ? " (stock merged)" : ""}`,
         authorized_by: activeUser.id,
         related_document_id: purchaseId,
         created_at,
@@ -1758,11 +1990,64 @@ function useBuildStore() {
       created_at,
     } : null;
 
+    if (usesOperationalBackend()) {
+      const commit = await commitOperationalMutation({
+        operation: "purchase_inward",
+        idempotencyKey: input.idempotency_key || newIdempotencyKey("purchase_inward", `${input.supplier_id}:${purchase.invoice_number}`),
+        payload: {
+          company_entity_id: companyEntityId,
+          supplier_id: input.supplier_id,
+          invoice_number: purchase.invoice_number,
+          invoice_date: purchase.invoice_date,
+          subtotal,
+          tax_total,
+          total,
+          lines: lines.map((line) => ({
+            product_id: line.product_id,
+            item_master_id: line.item_master_id,
+            location_id: line.location_id || defaultStockLocation.id,
+            quantity: line.quantity,
+            rate: line.rate,
+            unit: line.unit,
+            hsn_code: line.hsn_code,
+            gst_rate: line.gst_rate,
+            line_total: line.line_total,
+            raw_description: line.raw_description,
+            internal_code: line.internal_code,
+            sku: line.internal_code,
+            barcode: line.mapped_business_product_code,
+          })),
+        },
+        claimedBusinessId: claimedOperationalBusinessId(),
+      });
+      await refreshOperationalFromServer();
+      if (mediaItems.length) setMedia((current) => [...mediaItems, ...current]);
+      if (notificationMessage) setBoardMessages((current) => [notificationMessage, ...current]);
+      logEvent({
+        entity_type: "purchase_entry",
+        entity_id: String(commit.result?.purchaseId || purchaseId),
+        event_type: "purchase_entry_posted",
+        actor_user_id: activeUser.id,
+        source: reviewedInvoice ? String(input.ocr_payload?.created_from || "invoice_capture") : "purchase_entry",
+        raw_payload: { purchase_id: commit.result?.purchaseId, line_count: lines.length, backend: true },
+        normalized_payload: { purchase_id: commit.result?.purchaseId, line_count: lines.length, backend_committed: true },
+        notes: "Purchase entry committed to operational backend",
+      });
+      return {
+        purchaseId: String(commit.result?.purchaseId || purchaseId),
+        lineCount: lines.length,
+        newProductCount: newProducts.length,
+        accountingId: accountingRow.id,
+        notificationBoardId: notificationBoard?.id || null,
+        barcodeProductIds: lines.map((line) => line.product_id).filter(Boolean) as string[],
+      };
+    }
+
     setProducts((current) => [...newProducts, ...current]);
     setProductVersions((current) => [...newProductVersions, ...current]);
     setPurchases((current) => [purchase, ...current]);
     setPurchaseLines((current) => [...lines, ...current]);
-    setInventoryUnits((current) => [...newUnits, ...current]);
+    setInventoryUnits(workingUnits as T.InventoryUnit[]);
     setMovements((current) => [...newMovements, ...current]);
     setMedia((current) => [...mediaItems, ...current]);
     setAccounting((current) => [accountingRow, ...current]);
@@ -3096,14 +3381,12 @@ function useBuildStore() {
       related_document_id: returnRow.id,
       created_at,
     };
-    let remainingToReturn = quantity;
-    setInventoryUnits((current) => current.map((unit) => {
-      if (unit.product_id !== product.id || remainingToReturn <= 0) return unit;
-      const taken = Math.min(unit.quantity, remainingToReturn);
-      remainingToReturn -= taken;
-      const nextQuantity = Math.max(0, unit.quantity - taken);
-      return { ...unit, quantity: nextQuantity, status: nextQuantity === 0 ? "returned" : unit.status };
-    }));
+    setInventoryUnits(
+      applyPurchaseReturn(inventoryUnits as InventoryUnitLike[], {
+        productId: product.id,
+        quantity,
+      }) as T.InventoryUnit[],
+    );
     setProductVersions((current) => current.map((item) => item.id === productVersionId ? { ...item, available_quantity: Math.max(0, available - quantity), notes: [item.notes, `Returned ${quantity} ${input.unit || item.unit} to supplier: ${input.reason}`].filter(Boolean).join("\n") } : item));
     setProducts((current) => current.map((item) => item.id === product.id ? { ...item, status: available - quantity <= 0 ? "returned" : item.status, updated_at: created_at } : item));
     setPurchaseReturns((current) => [returnRow, ...current]);
@@ -3141,7 +3424,7 @@ function useBuildStore() {
     return slip;
   };
 
-  const createJobIssueEntry = (input: JobIssueEntryInput) => {
+  const createJobIssueEntry = async (input: JobIssueEntryInput) => {
     const created_at = new Date().toISOString();
     const resolvedLines = input.lines
       .map((line) => ({ line, product: findProductForCode(line.item_code) }))
@@ -3257,6 +3540,43 @@ function useBuildStore() {
     } : null;
     slip.board_message_id = message?.id || null;
     const printItem = queuePrint({ document_type: "job_issue_slip", document_id: slip.id, printable_url: `/print/job-issue/${slip.id}`, copies: 1, notes: "Job issue slip ready to print" });
+
+    if (usesOperationalBackend()) {
+      let firstResult: Record<string, unknown> | null = null;
+      for (const { line, product } of resolvedLines) {
+        const qty = Number.isFinite(line.quantity) && line.quantity > 0 ? line.quantity : 1;
+        const toLoc = movementsForLines.find((movement) => movement.product_id === product.id)?.to_location_id || defaultStockLocation.id;
+        const commit = await commitOperationalMutation({
+          operation: "job_issue",
+          idempotencyKey: (input as { idempotency_key?: string }).idempotency_key
+            ? `${(input as { idempotency_key?: string }).idempotency_key}:${product.id}`
+            : newIdempotencyKey("job_issue", `${product.id}:${input.party_id}:${qty}:${slip.slip_number}`),
+          payload: {
+            product_id: product.id,
+            from_location_id:
+              inventoryUnits.find((unit) => unit.product_id === product.id && Number(unit.quantity || 0) > 0)?.location_id
+              || product.current_location_id
+              || defaultStockLocation.id,
+            to_location_id: toLoc,
+            company_entity_id: defaultEntity.id,
+            quantity: qty,
+            party_id: input.party_id,
+            stage: input.stage,
+            instructions: input.instructions,
+            expected_return_date: input.expected_return_date || null,
+            slip_number: slip.slip_number,
+            reason: `Issued to ${parties.find((party) => party.id === input.party_id)?.name || "worker"} for ${input.stage}`,
+          },
+          claimedBusinessId: claimedOperationalBusinessId(),
+        });
+        if (!firstResult) firstResult = commit.result || null;
+      }
+      await refreshOperationalFromServer();
+      if (message) setBoardMessages((current) => [message, ...current]);
+      logEvent({ entity_type: "job_issue_slip", entity_id: String(firstResult?.slipId || slip.id), event_type: "job_issue_created", actor_user_id: activeUser.id, source: "production_job_issue", raw_payload: { backend: true, result: firstResult }, normalized_payload: { job_id: firstResult?.jobId, line_count: resolvedLines.length, backend_committed: true }, notes: "Job issue committed to operational backend" });
+      return { slipId: String(firstResult?.slipId || slip.id), jobId: String(firstResult?.jobId || job.id), slipNumber: slip.slip_number, printQueueId: printItem.id, notificationBoardId: board?.id || null };
+    }
+
     setJobs((current) => [job, ...current]);
     setJobIssueSlips((current) => [slip, ...current]);
     setJobIssueLineItems((current) => [...lineItems, ...current]);
@@ -3267,8 +3587,32 @@ function useBuildStore() {
       const issued = (version.issued_quantity || 0) + line.quantity;
       return { ...version, issued_quantity: issued, available_quantity: Math.max(0, (version.available_quantity ?? version.quantity) - line.quantity), notes: version.notes || "Issued to work." };
     }));
-    setProducts((current) => current.map((product) => resolvedLines.some((item) => item.product.id === product.id) ? { ...product, status: "in_production", current_entity_id: defaultEntity.id, current_location_id: movementsForLines.find((movement) => movement.product_id === product.id)?.to_location_id || product.current_location_id, updated_at: created_at } : product));
-    setInventoryUnits((current) => current.map((unit) => resolvedLines.some((item) => item.product.id === unit.product_id) ? { ...unit, status: "in_production", location_id: movementsForLines.find((movement) => movement.product_id === unit.product_id)?.to_location_id || unit.location_id } : unit));
+    setProducts((current) => current.map((product) => {
+      const issued = resolvedLines.find((item) => item.product.id === product.id);
+      if (!issued) return product;
+      return {
+        ...product,
+        status: "in_production",
+        current_entity_id: defaultEntity.id,
+        current_location_id: movementsForLines.find((movement) => movement.product_id === product.id)?.to_location_id || product.current_location_id,
+        updated_at: created_at,
+      };
+    }));
+    let workingUnits: InventoryUnitLike[] = inventoryUnits as InventoryUnitLike[];
+    for (const { line, product } of resolvedLines) {
+      const qty = Number.isFinite(line.quantity) && line.quantity > 0 ? line.quantity : 1;
+      const toLoc = movementsForLines.find((movement) => movement.product_id === product.id)?.to_location_id || defaultStockLocation.id;
+      workingUnits = applyJobIssue(workingUnits, {
+        productId: product.id,
+        quantity: qty,
+        fromLocationId: product.current_location_id || defaultStockLocation.id,
+        toLocationId: toLoc,
+        companyEntityId: defaultEntity.id,
+        createdAt: created_at,
+        nextId: () => id("unit"),
+      });
+    }
+    setInventoryUnits(workingUnits as T.InventoryUnit[]);
     if (message) setBoardMessages((current) => [message, ...current]);
     logEvent({ entity_type: "job_issue_slip", entity_id: slip.id, event_type: "job_issue_created", actor_user_id: activeUser.id, source: "production_job_issue", raw_payload: { job, slip, movements: movementsForLines, media_ids: mediaIds, notification: message }, normalized_payload: { job_id: job.id, line_count: resolvedLines.length, source_version_id: slip.source_version_id, expected_next_stage: slip.expected_next_stage, notification_created: Boolean(message) }, notes: "Job issue created from stored item/version with inventory movement" });
     lineItems.forEach((lineItem) => logEvent({ entity_type: "job_issue_line_item", entity_id: lineItem.id, event_type: "job_issue_line_created", actor_user_id: activeUser.id, source: "production_job_issue", raw_payload: lineItem as unknown as Record<string, unknown>, normalized_payload: { job_issue_id: job.id, product_id: lineItem.product_passport_id, source_product_version_id: lineItem.source_product_version_id, quantity: lineItem.quantity_issued, unit: lineItem.unit }, notes: "Job issue line created for exact product version" }));
@@ -3295,70 +3639,68 @@ function useBuildStore() {
     return { slipId: slip.id, jobId: job.id, slipNumber: slip.slip_number, printQueueId: printItem.id, notificationBoardId: board?.id || null };
   };
 
-  const receiveJob = (jobId: string, input?: Partial<T.JobReceiveRecord>) => {
+  const receiveJob = async (jobId: string, input?: Partial<T.JobReceiveRecord>) => {
     const job = jobs.find((j) => j.id === jobId) || jobs[0];
     if (!job) return null;
-    const created_at = new Date().toISOString();
-    const quoted = input?.karigar_quoted_rate ?? job.quoted_rate ?? 2500;
-    const agreed = input?.owner_agreed_rate ?? job.agreed_rate ?? Math.max(0, quoted - 250);
-    const returnedPhotoId = addPhotoEvidence({ product_id: job.product_id, purpose: "job_receive", uploaded_by: activeUser.id });
-    const record: T.JobReceiveRecord = {
-      id: id("jrr"),
-      job_id: job.id,
-      received_by: activeUser.id,
-      received_date: created_at.slice(0, 10),
-      quantity_received: input?.quantity_received ?? 1,
-      quantity_rejected: input?.quantity_rejected ?? 0,
-      returned_slip_media_id: input?.returned_slip_media_id ?? null,
-      returned_product_media_id: returnedPhotoId,
-      quality_status: input?.quality_status || "needs_review",
-      karigar_quoted_rate: quoted,
-      owner_agreed_rate: agreed,
-      rate_difference: quoted - agreed,
-      rate_cut_reason: input?.rate_cut_reason || (quoted > agreed ? "Owner reviewed finishing and adjusted final rate" : null),
-      approved_by: input?.approved_by || activeUser.id,
-      notes: input?.notes || "Human receive and quality review captured.",
-      created_at,
-    };
-    setJobReceiveRecords((x) => [record, ...x]);
-    setJobs((x) => x.map((j) => j.id === job.id ? { ...j, status: "returned", receive_media_id: returnedPhotoId, quoted_rate: quoted, agreed_rate: agreed, quality_status: record.quality_status } : j));
-    setAccounting((x) => [{ id: id("acct"), company_entity_id: defaultEntity.id, transaction_type: "cost_entry", related_entity_type: "production_job", related_entity_id: job.id, transaction_date: record.received_date, debit_account: "Jobwork Cost", credit_account: "Karigar", amount: agreed, gst_fields: { quoted_rate: quoted, agreed_rate: agreed, rate_difference: record.rate_difference }, export_status: "not_exported", created_at }, ...x]);
-    logEvent({ entity_type: "job_receive_record", entity_id: record.id, event_type: "job_receive_created", actor_user_id: activeUser.id, source: "production", raw_payload: record as unknown as Record<string, unknown>, normalized_payload: { job_id: job.id, quoted_rate: quoted, agreed_rate: agreed, rate_difference: record.rate_difference }, notes: "Job receive captured with quoted and agreed rates" });
-    emitOperationalEvent({
-      eventType: "job_received",
-      title: `Work received for ${job.product_id}`,
-      linkedRecords: { linked_product_passport_id: job.product_id, linked_job_issue_id: record.issue_slip_id || null },
-      source: "production",
-      afterState: { quality_status: record.quality_status, agreed_rate: agreed },
-    });
-    if (agreed > 0) {
-      emitOperationalEvent({
-        eventType: "rate_approved",
-        title: "Worker rate approved on receive",
-        linkedRecords: { linked_product_passport_id: job.product_id },
-        source: "production",
-        afterState: { quoted_rate: quoted, agreed_rate: agreed },
+    const slip = jobIssueSlips.find((item) => item.job_id === job.id) || jobIssueSlips.find((item) => item.product_id === job.product_id);
+    if (slip) {
+      const created = await createJobReceiveEntry({
+        issue_slip_id: slip.id,
+        quantity_received: input?.quantity_received ?? slip.quantity ?? 1,
+        quantity_rejected: input?.quantity_rejected ?? 0,
+        received_location_id: defaultStockLocation.id,
+        output_title: products.find((p) => p.id === job.product_id)?.title || "Received work",
+        output_category: products.find((p) => p.id === job.product_id)?.category || "saree",
+        karigar_quoted_rate: input?.karigar_quoted_rate ?? job.quoted_rate ?? 0,
+        owner_agreed_rate: input?.owner_agreed_rate ?? job.agreed_rate ?? input?.karigar_quoted_rate ?? job.quoted_rate ?? 0,
+        quality_status: input?.quality_status || "needs_review",
+        rate_cut_reason: input?.rate_cut_reason || null,
+        notes: input?.notes || "Received via canonical job receive path",
+        line_receives: [{
+          product_passport_id: job.product_id,
+          source_product_version_id: slip.source_version_id || getCurrentProductVersion(job.product_id)?.id || null,
+          quantity_received: input?.quantity_received ?? slip.quantity ?? 1,
+          quantity_rejected: input?.quantity_rejected ?? 0,
+          unit: "pcs",
+          qc_status: input?.quality_status || "needs_review",
+          quoted_rate: input?.karigar_quoted_rate ?? job.quoted_rate ?? 0,
+          agreed_rate: input?.owner_agreed_rate ?? job.agreed_rate ?? 0,
+          returned_stage: "ready_for_sale",
+          notes: input?.notes || null,
+        }],
       });
-      trackFieldProvenance({
-        entityType: "production_job",
-        entityId: job.id,
-        fieldName: "agreed_rate",
-        valueSnapshot: String(agreed),
-        sourceType: "job_receive",
-        sourceRecordId: record.id,
-        createdByUserId: activeUser.id,
-        approvedByUserId: record.approved_by || activeUser.id,
-      });
+      if (created) {
+        return {
+          id: created.receiveId,
+          job_id: job.id,
+          issue_slip_id: slip.id,
+          received_by: activeUser.id,
+          received_date: new Date().toISOString().slice(0, 10),
+          quantity_received: input?.quantity_received ?? slip.quantity ?? 1,
+          quantity_rejected: input?.quantity_rejected ?? 0,
+          quality_status: input?.quality_status || "needs_review",
+          karigar_quoted_rate: input?.karigar_quoted_rate ?? job.quoted_rate ?? 0,
+          owner_agreed_rate: input?.owner_agreed_rate ?? job.agreed_rate ?? 0,
+          rate_difference: 0,
+          created_at: new Date().toISOString(),
+        } as T.JobReceiveRecord;
+      }
     }
-    return record;
+    throw new Error("Job receive requires an issue slip. Use the Job Receive form against the originating Job Issue.");
   };
 
-  const createJobReceiveEntry = (input: JobReceiveEntryInput) => {
+  const createJobReceiveEntry = async (input: JobReceiveEntryInput) => {
     const created_at = new Date().toISOString();
     const slip = jobIssueSlips.find((item) => item.id === input.issue_slip_id || item.slip_number === input.issue_slip_id) || jobIssueSlips[0];
     if (!slip) return null;
     const job = jobs.find((item) => item.id === slip.job_id) || jobs[0];
     if (!job) return null;
+    const resolveOperationalLocationId = (candidate?: string | null) => {
+      if (candidate && locations.some((location) => location.id === candidate)) return candidate;
+      return defaultStockLocation?.id || locations[0]?.id || "";
+    };
+    const receivedLocationId = resolveOperationalLocationId(input.received_location_id);
+    if (!receivedLocationId) throw new Error("Job receive requires a valid destination location.");
     const parentProduct = products.find((item) => item.id === slip.product_id);
     const sourceVersion = slip.source_version_id ? productVersions.find((version) => version.id === slip.source_version_id) || null : getCurrentProductVersion(slip.product_id);
     const outputStage = slip.expected_next_stage || nextStageForJob(job.stage);
@@ -3372,7 +3714,7 @@ function useBuildStore() {
       status: "wip_received",
       origin_entity_id: defaultEntity.id,
       current_entity_id: defaultEntity.id,
-      current_location_id: input.received_location_id,
+      current_location_id: receivedLocationId,
       parent_product_id: parentProduct?.id || null,
       advayam_design_id: parentProduct?.advayam_design_id || null,
       palki_sku: outputCodes.palkiSku,
@@ -3425,7 +3767,7 @@ function useBuildStore() {
       output_barcode: outputCodes.barcode,
       output_title: outputProduct.title,
       output_category: outputProduct.category,
-      received_location_id: input.received_location_id,
+      received_location_id: receivedLocationId,
       accounting_id: accountingRow.id,
       created_at,
     };
@@ -3437,7 +3779,7 @@ function useBuildStore() {
       stage: outputStage,
       name: input.output_title || parentProduct?.title || outputProduct.title,
       photo_url: input.returned_product_media?.media_url || null,
-      location: input.received_location_id,
+      location: receivedLocationId,
       quantity: record.quantity_received,
       unit: slip.lines?.[0]?.unit || "pcs",
       original_quantity: sourceVersion?.original_quantity ?? sourceVersion?.quantity ?? record.quantity_received,
@@ -3472,14 +3814,38 @@ function useBuildStore() {
           created_at: slip.created_at,
           updated_at: slip.created_at,
         }));
+    // Hydrated slips may lack nested lines — fall back to slip header product/qty.
+    const resolvedIssueLines: T.JobIssueLineItem[] = issueLineItemsForSlip.length
+      ? issueLineItemsForSlip
+      : [{
+        id: id("jili"),
+        job_issue_id: job.id,
+        product_passport_id: slip.product_id,
+        source_product_version_id: slip.source_version_id || getCurrentProductVersion(slip.product_id)?.id || "",
+        item_name: parentProduct?.title || slip.product_id,
+        source_stage: "raw_fabric",
+        quantity_issued: Number(slip.quantity || input.quantity_received || 1),
+        unit: "pcs",
+        expected_next_stage: outputStage,
+        line_notes: null,
+        status: "issued" as const,
+        created_at: slip.created_at || created_at,
+        updated_at: slip.created_at || created_at,
+      }];
     const lineInputs = input.line_receives?.length
       ? input.line_receives
-      : issueLineItemsForSlip.map((line) => ({
+      : resolvedIssueLines.map((line, index) => ({
         job_issue_line_item_id: line.id,
         product_passport_id: line.product_passport_id,
         source_product_version_id: line.source_product_version_id,
-        quantity_received: line.quantity_issued,
-        quantity_rejected: 0,
+        quantity_received: resolvedIssueLines.length === 1 && Number.isFinite(input.quantity_received) && input.quantity_received > 0
+          ? input.quantity_received
+          : (index === 0 && Number.isFinite(input.quantity_received) && input.quantity_received > 0
+            ? input.quantity_received
+            : line.quantity_issued),
+        quantity_rejected: resolvedIssueLines.length === 1 && Number.isFinite(input.quantity_rejected)
+          ? Math.max(0, input.quantity_rejected)
+          : 0,
         unit: line.unit,
         qc_status: input.quality_status || "needs_review",
         quoted_rate: input.karigar_quoted_rate,
@@ -3487,6 +3853,24 @@ function useBuildStore() {
         returned_stage: line.expected_next_stage || outputStage,
         notes: line.line_notes || input.notes || null,
       }));
+    // Outstanding qty against prior receives for this issue must stay non-negative.
+    for (const lineInput of lineInputs) {
+      const issueLine = resolvedIssueLines.find((item) => item.id === lineInput.job_issue_line_item_id)
+        || resolvedIssueLines.find((item) => item.product_passport_id === lineInput.product_passport_id);
+      const issuedQty = Number(issueLine?.quantity_issued ?? slip.quantity ?? 0);
+      const priorReceived = jobReceiveLines
+        .filter((row) => {
+          if (lineInput.job_issue_line_item_id && row.job_issue_line_item_id === lineInput.job_issue_line_item_id) return true;
+          const header = jobReceives.find((h) => h.id === row.job_receive_id);
+          return header?.job_issue_id === job.id && row.product_passport_id === lineInput.product_passport_id;
+        })
+        .reduce((sum, row) => sum + Math.max(0, Number(row.quantity_received) || 0) + Math.max(0, Number(row.quantity_rejected) || 0), 0);
+      const requesting = Math.max(0, Number(lineInput.quantity_received) || 0) + Math.max(0, Number(lineInput.quantity_rejected) || 0);
+      const outstanding = Math.max(0, issuedQty - priorReceived);
+      if (requesting > outstanding) {
+        throw new Error(`Cannot receive ${requesting}: only ${outstanding} outstanding against job issue ${slip.slip_number}.`);
+      }
+    }
     const additionalLineVersions: T.ProductVersion[] = lineInputs.slice(1).map((line) => {
       const source = productVersions.find((version) => version.id === line.source_product_version_id) || getCurrentProductVersion(line.product_passport_id);
       const productForLine = products.find((item) => item.id === line.product_passport_id);
@@ -3497,7 +3881,7 @@ function useBuildStore() {
         stage: line.returned_stage,
         name: productForLine?.title || "Returned work",
         photo_url: input.returned_product_media?.media_url || null,
-        location: input.received_location_id,
+        location: receivedLocationId,
         quantity: line.quantity_received,
         unit: line.unit,
         original_quantity: source?.original_quantity ?? source?.quantity ?? line.quantity_received,
@@ -3518,7 +3902,7 @@ function useBuildStore() {
       job_issue_id: job.id,
       received_by_person_id: personForUser(activeUser.id)?.id || null,
       received_date: record.received_date,
-      status: lineInputs.length >= issueLineItemsForSlip.length ? "received" : "partially_received",
+      status: lineInputs.length >= resolvedIssueLines.length ? "received" : "partially_received",
       created_at,
     };
     const receiveLines: T.JobReceiveLine[] = lineInputs.map((line, index) => {
@@ -3526,7 +3910,7 @@ function useBuildStore() {
       return {
         id: id("jrl"),
         job_receive_id: receiveHeader.id,
-        job_issue_line_item_id: line.job_issue_line_item_id || issueLineItemsForSlip[index]?.id || "",
+        job_issue_line_item_id: line.job_issue_line_item_id || resolvedIssueLines[index]?.id || "",
         product_passport_id: line.product_passport_id,
         source_product_version_id: line.source_product_version_id || returned.source_version_id || "",
         returned_product_version_id: returned.id,
@@ -3564,13 +3948,8 @@ function useBuildStore() {
     }));
     accountingRow.related_entity_id = record.id;
     setMedia((current) => current.map((item) => [slipMediaId, productMediaId].includes(item.id) ? { ...item, entity_id: record.id } : item));
-    const unit: T.InventoryUnit = { id: id("unit"), product_id: passportProductId, company_entity_id: defaultEntity.id, location_id: input.received_location_id, sku: parentProduct?.palki_sku || outputCodes.palkiSku || outputCodes.barcode, barcode: parentProduct?.barcode || outputCodes.barcode, quantity: record.quantity_received, status: "in_stock", cost_price: input.owner_agreed_rate, selling_price: null, received_date: record.received_date, created_at };
-    const movement: T.InventoryMovement = { id: id("mov"), product_id: passportProductId, from_entity_id: defaultEntity.id, to_entity_id: defaultEntity.id, from_location_id: locations.find((location) => location.location_type === "transit")?.id || null, to_location_id: input.received_location_id, movement_type: "job_receive", quantity: record.quantity_received, reason: `Received WIP output against ${slip.slip_number}`, authorized_by: activeUser.id, related_document_id: record.id, created_at };
-    const additionalUnits: T.InventoryUnit[] = receiveLines.slice(1).map((line) => {
-      const product = products.find((item) => item.id === line.product_passport_id);
-      return { id: id("unit"), product_id: line.product_passport_id, company_entity_id: defaultEntity.id, location_id: input.received_location_id, sku: product?.palki_sku || product?.barcode || line.product_passport_id, barcode: product?.barcode || null, quantity: line.quantity_received, status: "in_stock", cost_price: line.agreed_rate ?? line.quoted_rate, selling_price: null, received_date: record.received_date, created_at };
-    });
-    const additionalMovements: T.InventoryMovement[] = receiveLines.slice(1).map((line) => ({ id: id("mov"), product_id: line.product_passport_id, from_entity_id: defaultEntity.id, to_entity_id: defaultEntity.id, from_location_id: locations.find((location) => location.location_type === "transit")?.id || null, to_location_id: input.received_location_id, movement_type: "job_receive", quantity: line.quantity_received, reason: `Received line against ${slip.slip_number}`, authorized_by: activeUser.id, related_document_id: record.id, created_at }));
+    const movement: T.InventoryMovement = { id: id("mov"), product_id: passportProductId, from_entity_id: defaultEntity.id, to_entity_id: defaultEntity.id, from_location_id: locations.find((location) => location.location_type === "transit")?.id || null, to_location_id: receivedLocationId, movement_type: "job_receive", quantity: record.quantity_received, reason: `Received WIP output against ${slip.slip_number}`, authorized_by: activeUser.id, related_document_id: record.id, created_at };
+    const additionalMovements: T.InventoryMovement[] = receiveLines.slice(1).map((line) => ({ id: id("mov"), product_id: line.product_passport_id, from_entity_id: defaultEntity.id, to_entity_id: defaultEntity.id, from_location_id: locations.find((location) => location.location_type === "transit")?.id || null, to_location_id: receivedLocationId, movement_type: "job_receive", quantity: line.quantity_received, reason: `Received line against ${slip.slip_number}`, authorized_by: activeUser.id, related_document_id: record.id, created_at }));
     const board = findBoardForParty(job.assigned_party_id);
     const message: T.BoardMessage | null = board ? {
       id: id("msg"),
@@ -3587,31 +3966,82 @@ function useBuildStore() {
     const printItem = queuePrint({ document_type: "job_receive_record", document_id: record.id, printable_url: `/print/job-receive/${record.id}`, copies: 1, notes: "Job receive record ready to print" });
     queuePrint({ document_type: "barcode_label", document_id: passportProductId, printable_url: `/print/barcode/${passportProductId}`, copies: record.quantity_received, notes: "WIP barcode label ready to print" });
     const receivedProductIds = new Set(receiveLines.map((line) => line.product_passport_id));
-    const receivedQtyByProduct = new Map<string, number>();
-    for (const line of receiveLines) {
-      receivedQtyByProduct.set(line.product_passport_id, (receivedQtyByProduct.get(line.product_passport_id) || 0) + (Number(line.quantity_received) || 0));
+
+    if (usesOperationalBackend()) {
+      if (!receiveLines.length) {
+        throw new Error("Job receive has no lines to commit. Select a job issue with issued quantity.");
+      }
+      let firstResult: Record<string, unknown> | null = null;
+      for (const line of receiveLines) {
+        const commit = await commitOperationalMutation({
+          operation: "job_receive",
+          idempotencyKey: (input as { idempotency_key?: string }).idempotency_key
+            ? `${(input as { idempotency_key?: string }).idempotency_key}:${line.product_passport_id}`
+            : newIdempotencyKey("job_receive", `${slip.id}:${line.product_passport_id}:${line.quantity_received}`),
+          payload: {
+            product_id: line.product_passport_id,
+            received_location_id: receivedLocationId,
+            // Prefer the issued product's current location; server also resolves in_production rows.
+            from_location_id: resolveOperationalLocationId(parentProduct?.current_location_id) || receivedLocationId,
+            company_entity_id: defaultEntity.id,
+            quantity_received: line.quantity_received,
+            quantity_rejected: line.quantity_rejected,
+            job_id: job.id,
+            issue_slip_id: slip.id,
+            quality_status: input.quality_status || "needs_review",
+            karigar_quoted_rate: input.karigar_quoted_rate,
+            owner_agreed_rate: input.owner_agreed_rate,
+            agreed_rate: line.agreed_rate ?? input.owner_agreed_rate,
+            notes: input.notes || null,
+            received_date: record.received_date,
+          },
+          claimedBusinessId: claimedOperationalBusinessId(),
+        });
+        if (!firstResult) firstResult = commit.result || null;
+      }
+      await refreshOperationalFromServer();
+      if (message) setBoardMessages((current) => [message, ...current]);
+      logEvent({ entity_type: "job_receive_record", entity_id: String(firstResult?.receiveId || record.id), event_type: "job_receipt_created", actor_user_id: activeUser.id, source: "production_job_receive", raw_payload: { backend: true, result: firstResult }, normalized_payload: { issue_slip_id: slip.id, product_id: passportProductId, backend_committed: true }, notes: "Job receive committed to operational backend" });
+      return {
+        receiveId: String(firstResult?.receiveId || record.id),
+        jobId: job.id,
+        outputProductId: passportProductId,
+        outputVersionId: returnedVersion.id,
+        internalCode: outputCodes.internalCode,
+        barcode: outputCodes.barcode,
+        accountingId: accountingRow.id,
+        printQueueId: printItem.id,
+        notificationBoardId: board?.id || null,
+      };
     }
+
     setProducts((current) => parentProduct
-      ? current.map((item) => receivedProductIds.has(item.id) ? { ...item, status: "wip_received", current_entity_id: defaultEntity.id, current_location_id: input.received_location_id, updated_at: created_at } : item)
+      ? current.map((item) => receivedProductIds.has(item.id) ? { ...item, status: "wip_received", current_entity_id: defaultEntity.id, current_location_id: receivedLocationId, updated_at: created_at } : item)
       : [outputProduct, ...current]);
     setProductVersions((current) => [
       ...allReturnedVersions,
       ...current.map((version) => version.id === sourceVersion?.id ? { ...version, consumed_quantity: returnedVersion.consumed_quantity, available_quantity: Math.max(0, (version.available_quantity ?? version.quantity) - record.quantity_received) } : version),
     ]);
     // Consume issued (in_production) units, then add received on-hand units — avoid double-counting stock.
-    setInventoryUnits((current) => {
-      const remaining = new Map(receivedQtyByProduct);
-      const consumed = current.map((unit) => {
-        const need = remaining.get(unit.product_id);
-        if (!need || need <= 0 || unit.status !== "in_production") return unit;
-        const available = Math.max(0, Number(unit.quantity) || 0);
-        const take = Math.min(available, need);
-        remaining.set(unit.product_id, need - take);
-        const nextQty = available - take;
-        return { ...unit, quantity: nextQty, status: nextQty <= 0 ? ("transferred" as const) : unit.status };
-      });
-      return [unit, ...additionalUnits, ...consumed];
-    });
+    setInventoryUnits(
+      applyJobReceive(inventoryUnits as InventoryUnitLike[], {
+        lines: receiveLines.map((line) => {
+          const product = products.find((item) => item.id === line.product_passport_id);
+          return {
+            productId: line.product_passport_id,
+            quantityReceived: line.quantity_received,
+            locationId: receivedLocationId,
+            companyEntityId: defaultEntity.id,
+            sku: product?.palki_sku || product?.barcode || line.product_passport_id,
+            barcode: product?.barcode || null,
+            costPrice: line.agreed_rate ?? line.quoted_rate,
+            receivedDate: record.received_date,
+          };
+        }),
+        createdAt: created_at,
+        nextId: () => id("unit"),
+      }) as T.InventoryUnit[],
+    );
     setMovements((current) => [movement, ...additionalMovements, ...current]);
     setAccounting((current) => [accountingRow, ...current]);
     setJobReceiveRecords((current) => [record, ...current]);
@@ -3625,7 +4055,7 @@ function useBuildStore() {
       const fullyReceived = receivedLine.quantity_received + receivedLine.quantity_rejected >= line.quantity_issued;
       return { ...line, status: fullyReceived ? "received" : "partially_received", updated_at: created_at };
     }));
-    setJobIssueSlips((current) => current.map((item) => item.id === slip.id ? { ...item, line_items: (item.line_items || issueLineItemsForSlip).map((line) => {
+    setJobIssueSlips((current) => current.map((item) => item.id === slip.id ? { ...item, line_items: (item.line_items || resolvedIssueLines).map((line) => {
       const receivedLine = receiveLines.find((row) => row.job_issue_line_item_id === line.id);
       return receivedLine ? { ...line, status: receivedLine.quantity_received + receivedLine.quantity_rejected >= line.quantity_issued ? "received" : "partially_received", updated_at: created_at } : line;
     }) } : item));
@@ -3641,78 +4071,74 @@ function useBuildStore() {
     return { receiveId: record.id, jobId: job.id, outputProductId: passportProductId, outputVersionId: returnedVersion.id, internalCode: outputCodes.internalCode, barcode: outputCodes.barcode, accountingId: accountingRow.id, printQueueId: printItem.id, notificationBoardId: board?.id || null };
   };
 
-  const createGodownTransferEntry = (input: GodownTransferEntryInput) => {
+  const createGodownTransferEntry = async (input: GodownTransferEntryInput) => {
     const created_at = new Date().toISOString();
     const product = findProductForCode(input.item_code) || products[0];
     if (!product) return null;
     const fromLocation = input.from_location_id || product.current_location_id || defaultStockLocation.id;
-    const movement: T.InventoryMovement = {
-      id: id("mov"),
-      product_id: product.id,
-      from_entity_id: product.current_entity_id,
-      to_entity_id: locations.find((location) => location.id === input.to_location_id)?.company_entity_id || product.current_entity_id,
-      from_location_id: fromLocation,
-      to_location_id: input.to_location_id,
-      movement_type: "transfer",
-      quantity: Number.isFinite(input.quantity) && input.quantity > 0 ? input.quantity : 1,
-      reason: input.reason || "Godown transfer",
-      authorized_by: activeUser.id,
-      related_document_id: null,
-      created_at,
-    };
-    const board = boards.find((item) => item.company_entity_id === movement.to_entity_id) || boards[0] || null;
+    const quantity = Number.isFinite(input.quantity) && input.quantity > 0 ? input.quantity : 1;
+    const toEntityId = locations.find((location) => location.id === input.to_location_id)?.company_entity_id || product.current_entity_id;
+    const board = boards.find((item) => item.company_entity_id === toEntityId) || boards[0] || null;
     const message: T.BoardMessage | null = board ? {
       id: id("msg"),
       board_id: board.id,
       sender_user_id: activeUser.id,
       message_type: "text",
-      text: `Godown transfer posted: ${product.id} · ${locations.find((location) => location.id === fromLocation)?.name || "Source"} to ${locations.find((location) => location.id === input.to_location_id)?.name || "Destination"} · Qty ${movement.quantity}`,
+      text: `Godown transfer posted: ${product.id} · ${locations.find((location) => location.id === fromLocation)?.name || "Source"} to ${locations.find((location) => location.id === input.to_location_id)?.name || "Destination"} · Qty ${quantity}`,
       linked_product_id: product.id,
       created_at,
     } : null;
+
+    if (usesOperationalBackend()) {
+      const commit = await commitOperationalMutation({
+        operation: "godown_transfer",
+        idempotencyKey: (input as { idempotency_key?: string }).idempotency_key || newIdempotencyKey("godown_transfer", `${product.id}:${fromLocation}:${input.to_location_id}:${quantity}`),
+        payload: {
+          product_id: product.id,
+          from_location_id: fromLocation,
+          to_location_id: input.to_location_id,
+          company_entity_id: toEntityId,
+          quantity,
+          reason: input.reason || "Godown transfer",
+        },
+        claimedBusinessId: claimedOperationalBusinessId(),
+      });
+      await refreshOperationalFromServer();
+      const movementId = String(commit.result?.movementId || id("mov"));
+      const printItem = queuePrint({ document_type: "godown_transfer", document_id: movementId, printable_url: `/print/godown-transfer/${movementId}`, copies: 1, notes: "Godown transfer slip ready to print" });
+      if (message) setBoardMessages((current) => [message, ...current]);
+      logEvent({ entity_type: "inventory_movement", entity_id: movementId, event_type: "godown_transfer_posted", actor_user_id: activeUser.id, source: "godown_transfer", raw_payload: { movementId, notification: message, backend: true }, normalized_payload: { product_id: product.id, from_location_id: fromLocation, to_location_id: input.to_location_id, backend_committed: true }, notes: "Godown transfer committed to operational backend" });
+      return { movementId, productId: product.id, printQueueId: printItem.id, notificationBoardId: board?.id || null };
+    }
+
+    const movement: T.InventoryMovement = {
+      id: id("mov"),
+      product_id: product.id,
+      from_entity_id: product.current_entity_id,
+      to_entity_id: toEntityId,
+      from_location_id: fromLocation,
+      to_location_id: input.to_location_id,
+      movement_type: "transfer",
+      quantity,
+      reason: input.reason || "Godown transfer",
+      authorized_by: activeUser.id,
+      related_document_id: null,
+      created_at,
+    };
     const printItem = queuePrint({ document_type: "godown_transfer", document_id: movement.id, printable_url: `/print/godown-transfer/${movement.id}`, copies: 1, notes: "Godown transfer slip ready to print" });
     setMovements((current) => [movement, ...current]);
     setProducts((current) => current.map((item) => item.id === product.id ? { ...item, current_entity_id: movement.to_entity_id || item.current_entity_id, current_location_id: input.to_location_id, updated_at: created_at } : item));
-    // Keep stock-bearing status. Status "transferred" is not owned inventory — it was wiping Owner stock value after every godown move.
-    setInventoryUnits((current) => {
-      let remaining = Number(movement.quantity) || 0;
-      const next: T.InventoryUnit[] = [];
-      for (const unit of current) {
-        const movable = unit.product_id === product.id
-          && unit.location_id === fromLocation
-          && ["in_stock", "reserved", "in_production"].includes(unit.status)
-          && remaining > 0;
-        if (!movable) {
-          next.push(unit);
-          continue;
-        }
-        const available = Math.max(0, Number(unit.quantity) || 0);
-        const take = Math.min(available, remaining);
-        remaining -= take;
-        if (take <= 0) {
-          next.push(unit);
-          continue;
-        }
-        if (take === available) {
-          next.push({
-            ...unit,
-            company_entity_id: movement.to_entity_id || unit.company_entity_id,
-            location_id: input.to_location_id,
-          });
-        } else {
-          next.push({ ...unit, quantity: available - take });
-          next.push({
-            ...unit,
-            id: id("unit"),
-            quantity: take,
-            company_entity_id: movement.to_entity_id || unit.company_entity_id,
-            location_id: input.to_location_id,
-            created_at,
-          });
-        }
-      }
-      return next;
-    });
+    setInventoryUnits(
+      applyGodownTransfer(inventoryUnits as InventoryUnitLike[], {
+        productId: product.id,
+        fromLocationId: fromLocation,
+        toLocationId: input.to_location_id,
+        toEntityId: movement.to_entity_id || product.current_entity_id,
+        quantity: movement.quantity,
+        createdAt: created_at,
+        nextId: () => id("unit"),
+      }) as T.InventoryUnit[],
+    );
     const currentVersion = getCurrentProductVersion(product.id);
     if (currentVersion) setProductVersions((current) => current.map((version) => version.id === currentVersion.id ? { ...version, location: input.to_location_id } : version));
     if (message) setBoardMessages((current) => [message, ...current]);
@@ -4037,15 +4463,25 @@ function useBuildStore() {
     }) || lines[0];
   };
 
-  const createPurchaseReturnEntry = (input: PurchaseReturnEntryInput) => {
+  const createPurchaseReturnEntry = async (input: PurchaseReturnEntryInput & { purchase_id?: string }) => {
     const created_at = new Date().toISOString();
-    const purchase = purchases.find((entry) => entry.id === input.purchase_entry_id) || purchases[0];
+    const purchaseId = input.purchase_entry_id || input.purchase_id || "";
+    const purchase = purchases.find((entry) => entry.id === purchaseId) || purchases[0];
     if (!purchase) return null;
     const line = findPurchaseLineForCode(purchase.id, input.item_code);
     if (!line) return null;
     const supplier = parties.find((party) => party.id === purchase.supplier_id);
     const product = products.find((item) => item.id === line.product_id);
-    const quantity = Number.isFinite(input.quantity) && input.quantity > 0 ? Math.min(input.quantity, line.quantity) : 1;
+    const priorReturned = purchaseReturns
+      .filter((ret) => ret.purchase_line_id === line.id && ["posted", "pending_review"].includes(ret.status))
+      .reduce((sum, ret) => sum + Math.max(0, Number(ret.quantity) || 0), 0);
+    const returnable = remainingReturnableQuantity(line.quantity, priorReturned);
+    const requested = Number.isFinite(input.quantity) && input.quantity > 0 ? input.quantity : 1;
+    if (returnable <= 0) throw new Error(`Nothing left to return on purchase line ${line.id}.`);
+    const quantity = Math.min(requested, returnable);
+    if (requested > returnable) {
+      throw new Error(`Cannot return ${requested}: only ${returnable} remaining on original purchase line.`);
+    }
     const taxable = Math.round(quantity * line.rate * 100) / 100;
     const tax = Math.round(((taxable * Number(line.gst_rate || 0)) / 100) * 100) / 100;
     const total = Math.round((taxable + tax) * 100) / 100;
@@ -4069,9 +4505,17 @@ function useBuildStore() {
       source_media_id: mediaId,
       created_at,
     };
+    const companyEntityId = (purchase.company_entity_id && companyEntities.some((e) => e.id === purchase.company_entity_id))
+      ? purchase.company_entity_id
+      : defaultEntity.id;
+    const locationId = (() => {
+      const candidate = product?.current_location_id || defaultStockLocation.id;
+      if (candidate && locations.some((location) => location.id === candidate)) return candidate;
+      return defaultStockLocation?.id || locations[0]?.id || "";
+    })();
     const accountingRow: T.AccountingTransaction = {
       id: id("acct"),
-      company_entity_id: purchase.company_entity_id,
+      company_entity_id: companyEntityId,
       transaction_type: "return",
       related_entity_type: "purchase_return",
       related_entity_id: returnRow.id,
@@ -4079,7 +4523,7 @@ function useBuildStore() {
       debit_account: supplier?.name || "Supplier",
       credit_account: "Purchase Return / Stock",
       amount: total,
-      gst_fields: { original_purchase_entry_id: purchase.id, supplier_code: line.supplier_code, internal_code: returnRow.internal_code, taxable_value: taxable, tax_total: tax, total, hsn_code: line.hsn_code, gst_rate: line.gst_rate },
+      gst_fields: { original_purchase_entry_id: purchase.id, supplier_code: line.supplier_code, internal_code: returnRow.internal_code, taxable_value: taxable, tax_total: tax, total, hsn_code: line.hsn_code, gst_rate: line.gst_rate, original_quantity: line.quantity, previously_returned: priorReturned, remaining_returnable: returnable - quantity },
       export_status: "not_exported",
       created_at,
     };
@@ -4123,16 +4567,53 @@ function useBuildStore() {
       media_id: mediaId,
       created_at,
     } : null;
+
+    if (usesOperationalBackend()) {
+      if (!line.product_id) throw new Error("Purchase return requires a linked product.");
+      if (!locationId) throw new Error("Purchase return requires a valid stock location.");
+      const commit = await commitOperationalMutation({
+        operation: "purchase_return",
+        idempotencyKey: (input as { idempotency_key?: string }).idempotency_key || newIdempotencyKey("purchase_return", `${purchase.id}:${line.id}:${quantity}`),
+        payload: {
+          product_id: line.product_id,
+          location_id: locationId,
+          company_entity_id: companyEntityId,
+          quantity,
+          purchase_entry_id: purchase.id,
+          supplier_id: purchase.supplier_id,
+          reason: returnRow.reason,
+          total_amount: total,
+        },
+        claimedBusinessId: claimedOperationalBusinessId(),
+      });
+      await refreshOperationalFromServer();
+      if (mediaItem) setMedia((current) => [mediaItem, ...current]);
+      if (message) setBoardMessages((current) => [message, ...current]);
+      logEvent({ entity_type: "purchase_return", entity_id: String(commit.result?.returnId || returnRow.id), event_type: "purchase_return_posted", actor_user_id: activeUser.id, source: "purchase_returns", raw_payload: { backend: true, result: commit.result }, normalized_payload: { purchase_entry_id: purchase.id, product_id: line.product_id, backend_committed: true }, notes: "Purchase return committed to operational backend" });
+      return { returnId: String(commit.result?.returnId || returnRow.id), accountingId: accountingRow.id, mediaId, notificationBoardId: board?.id || null, productId: line.product_id || null };
+    }
+
     setPurchaseReturns((current) => [returnRow, ...current]);
     setAccounting((current) => [accountingRow, ...current]);
     if (movement) setMovements((current) => [movement, ...current]);
     if (mediaItem) setMedia((current) => [mediaItem, ...current]);
     if (message) setBoardMessages((current) => [message, ...current]);
     if (line.product_id) {
-      setInventoryUnits((current) => current.map((unit) => unit.product_id === line.product_id ? { ...unit, status: "returned" } : unit));
-      setProducts((current) => current.map((item) => item.id === line.product_id ? { ...item, status: "returned", updated_at: created_at } : item));
+      setInventoryUnits(
+        applyPurchaseReturn(inventoryUnits as InventoryUnitLike[], {
+          productId: line.product_id,
+          quantity,
+        }) as T.InventoryUnit[],
+      );
+      setProducts((current) => current.map((item) => {
+        if (item.id !== line.product_id) return item;
+        const stillOwned = (inventoryUnits as InventoryUnitLike[])
+          .filter((u) => u.product_id === line.product_id && ["in_stock", "reserved", "in_production"].includes(u.status))
+          .reduce((sum, u) => sum + Math.max(0, Number(u.quantity) || 0), 0) - quantity;
+        return { ...item, status: stillOwned <= 0 ? "returned" : item.status, updated_at: created_at };
+      }));
     }
-    logEvent({ entity_type: "purchase_return", entity_id: returnRow.id, event_type: "purchase_return_posted", actor_user_id: activeUser.id, source: "purchase_returns", raw_payload: { return: returnRow, accounting: accountingRow, movement, media: mediaItem, notification: message }, normalized_payload: { purchase_entry_id: purchase.id, product_id: line.product_id, movement_id: movement?.id || null, accounting_created: true, notification_created: Boolean(message) }, notes: "Purchase return accounting and inventory movement posted" });
+    logEvent({ entity_type: "purchase_return", entity_id: returnRow.id, event_type: "purchase_return_posted", actor_user_id: activeUser.id, source: "purchase_returns", raw_payload: { return: returnRow, accounting: accountingRow, movement, media: mediaItem, notification: message }, normalized_payload: { purchase_entry_id: purchase.id, product_id: line.product_id, movement_id: movement?.id || null, accounting_created: true, notification_created: Boolean(message), remaining_returnable: returnable - quantity }, notes: "Purchase return accounting and inventory movement posted" });
     return { returnId: returnRow.id, accountingId: accountingRow.id, mediaId, notificationBoardId: board?.id || null, productId: line.product_id || null };
   };
 
@@ -4631,7 +5112,7 @@ function useBuildStore() {
     return { configured: false, error: "OTP provider is not configured." };
   };
 
-  const createSaleEntry = (input: CreateSaleEntryInput) => {
+  const createSaleEntry = async (input: CreateSaleEntryInput) => {
     const created_at = new Date().toISOString();
     const phone = input.customer_phone.trim();
     const existingCustomer = parties.find((party) => party.party_type === "customer" && party.phone === phone);
@@ -4709,6 +5190,42 @@ function useBuildStore() {
         throw new Error(`Insufficient stock for sale: need ${line.quantity}, available ${available} (${line.product_id}).`);
       }
     }
+
+    if (usesOperationalBackend()) {
+      const commit = await commitOperationalMutation({
+        operation: "sale",
+        idempotencyKey: (input as { idempotency_key?: string }).idempotency_key || newIdempotencyKey("sale", `${customer.phone || customer.name}:${total}:${lineRows.map((l) => l.product_id).join(",")}`),
+        payload: {
+          company_entity_id: defaultEntity.id,
+          customer_name: customer.name,
+          invoice_number: `SALE-${Date.now()}`,
+          sale_date: created_at.slice(0, 10),
+          total,
+          default_location_id: defaultStockLocation.id,
+          lines: lineRows.map((line) => ({
+            product_id: line.product_id,
+            quantity: line.quantity,
+            rate: line.selling_price,
+            discount: line.discount,
+            line_total: line.line_total,
+            location_id: products.find((p) => p.id === line.product_id)?.current_location_id || defaultStockLocation.id,
+          })),
+        },
+        claimedBusinessId: claimedOperationalBusinessId(),
+      });
+      await refreshOperationalFromServer();
+      if (!existingCustomer) {
+        setParties((current) => [customer, ...current]);
+        if (customerPersonProfile) setPersonProfiles((current) => [customerPersonProfile, ...current]);
+      }
+      if (!existingCustomerPassport) setCustomerPassports((current) => [saleCustomerPassport, ...current]);
+      const saleId = String(commit.result?.saleId || id("sale"));
+      const invoiceNumber = String(commit.result?.invoiceNumber || `SALE-${Date.now()}`);
+      const printItem = queuePrint({ document_type: "sale_invoice", document_id: saleId, printable_url: `/print/sale-invoice/${saleId}`, copies: 1, notes: "Sale invoice ready to print/share" });
+      logEvent({ entity_type: "sale_entry", entity_id: saleId, event_type: "sale_recorded", actor_user_id: activeUser.id, source: "sales_entry", raw_payload: { backend: true, result: commit.result }, normalized_payload: { customer_id: customer.id, total, backend_committed: true }, notes: "Sale committed to operational backend" });
+      return { saleId, invoiceNumber, accountingId: null, paymentAccountingId: null, printQueueId: printItem.id, customerId: customer.id, alterationId: null };
+    }
+
     const mediaId = createWorkflowMedia(input.note_media, "customer_fitting", "sale_entry", "pending", lineRows[0]?.product_id);
     const sale: T.SaleEntry = { id: id("sale"), company_entity_id: defaultEntity.id, customer_id: customer.id, customer_passport_id: saleCustomerPassport.id, salesperson_id: activeUser.id, invoice_number: `SALE-${Date.now()}`, sale_date: created_at.slice(0, 10), subtotal, discount_total: discountTotal, tax_total: taxTotal, total, status: "confirmed", discount_approval_status: discountTotal > 0 ? "requested" : "not_required", discount_approved_by: null, discount_approved_at: null, created_at, sale_channel: input.sale_channel, customer_name: customer.name, customer_phone: customer.phone, occasion: input.occasion || null, age_range: input.age_range || null, looking_for: input.looking_for || null, notes: input.notes || null, source_media_id: mediaId, payment_amount: input.payment_amount, payment_mode: input.payment_mode, e_invoice_required: true, e_way_bill_required: total > 50000 && input.transport_mode !== "hand", accounting_id: null };
     lineRows.forEach((line) => { line.sale_entry_id = sale.id; });
@@ -4726,23 +5243,16 @@ function useBuildStore() {
     for (const line of lineRows) {
       soldQtyByProduct.set(line.product_id, (soldQtyByProduct.get(line.product_id) || 0) + (Number(line.quantity) || 0));
     }
-    setInventoryUnits((current) => {
-      const remaining = new Map(soldQtyByProduct);
-      return current.map((unit) => {
-        const need = remaining.get(unit.product_id);
-        if (!need || need <= 0 || !["in_stock", "reserved"].includes(unit.status)) return unit;
-        const available = Math.max(0, Number(unit.quantity) || 0);
-        const take = Math.min(available, need);
-        remaining.set(unit.product_id, need - take);
-        const nextQty = available - take;
-        return { ...unit, quantity: nextQty, status: nextQty <= 0 ? ("sold" as const) : unit.status };
-      });
-    });
+    const nextUnits = applySale(
+      inventoryUnits as InventoryUnitLike[],
+      lineRows.map((line) => ({ productId: line.product_id, quantity: line.quantity })),
+    ) as T.InventoryUnit[];
+    setInventoryUnits(nextUnits);
     setProducts((current) => current.map((product) => {
       if (!soldQtyByProduct.has(product.id)) return product;
-      const stillOnHand = inventoryUnits
+      const stillOnHand = nextUnits
         .filter((unit) => unit.product_id === product.id && ["in_stock", "reserved"].includes(unit.status))
-        .reduce((sum, unit) => sum + Math.max(0, Number(unit.quantity) || 0), 0) - (soldQtyByProduct.get(product.id) || 0);
+        .reduce((sum, unit) => sum + Math.max(0, Number(unit.quantity) || 0), 0);
       return { ...product, status: stillOnHand <= 0 ? "sold" : product.status, updated_at: created_at };
     }));
     const soldVersions: T.ProductVersion[] = lineRows
@@ -4802,24 +5312,83 @@ function useBuildStore() {
     return updated;
   };
 
-  const createSalesReturnEntry = (input: SalesReturnEntryInput) => {
+  const createSalesReturnEntry = async (input: SalesReturnEntryInput) => {
     const created_at = new Date().toISOString();
     const sale = saleEntries.find((entry) => entry.id === input.sale_id) || saleEntries[0];
     const product = products.find((item) => item.id === input.product_id) || products.find((item) => item.id === saleLines.find((line) => line.sale_entry_id === sale?.id)?.product_id);
     if (!sale || !product) return null;
+    const originalLine = saleLines.find((line) => line.sale_entry_id === sale.id && line.product_id === product.id)
+      || saleLines.find((line) => line.sale_entry_id === sale.id);
+    const originalQty = Math.max(0, Number(originalLine?.quantity) || 0);
+    const priorReturned = salesReturns
+      .filter((ret) => ret.sale_id === sale.id && ret.product_id === product.id && ret.status === "posted")
+      .reduce((sum, ret) => sum + Math.max(0, Number(ret.quantity) || 0), 0);
+    const returnable = remainingReturnableQuantity(originalQty || 1, priorReturned);
+    const requested = Number.isFinite(input.quantity) && (input.quantity as number) > 0 ? Number(input.quantity) : (originalQty || 1);
+    if (returnable <= 0) throw new Error(`Nothing left to return on sale ${sale.invoice_number || sale.id}.`);
+    if (requested > returnable) throw new Error(`Cannot return ${requested}: only ${returnable} remaining on original sale.`);
+    const quantity = requested;
+    const locationId = (() => {
+      const candidate = product.current_location_id || defaultStockLocation.id;
+      if (candidate && locations.some((location) => location.id === candidate)) return candidate;
+      return defaultStockLocation?.id || locations[0]?.id || "";
+    })();
+    if (!locationId) throw new Error("Sales return requires a valid destination location.");
+
+    if (usesOperationalBackend()) {
+      const commit = await commitOperationalMutation({
+        operation: "sales_return",
+        idempotencyKey: (input as { idempotency_key?: string }).idempotency_key || newIdempotencyKey("sales_return", `${sale.id}:${product.id}:${quantity}`),
+        payload: {
+          product_id: product.id,
+          location_id: locationId,
+          company_entity_id: (sale.company_entity_id && companyEntities.some((e) => e.id === sale.company_entity_id))
+            ? sale.company_entity_id
+            : defaultEntity.id,
+          quantity,
+          sale_id: sale.id,
+          reason: input.reason,
+          refund_amount: input.refund_amount,
+        },
+        claimedBusinessId: claimedOperationalBusinessId(),
+      });
+      await refreshOperationalFromServer();
+      const returnId = String(commit.result?.returnId || id("sret"));
+      queuePrint({ document_type: "sales_return", document_id: returnId, printable_url: `/print/sales-return/${returnId}`, copies: 1, notes: "Sales return ready to print" });
+      logEvent({ entity_type: "sales_return", entity_id: returnId, event_type: "sales_return_posted", actor_user_id: activeUser.id, source: "sales_returns", raw_payload: { backend: true, result: commit.result }, normalized_payload: { sale_id: sale.id, product_id: product.id, quantity, backend_committed: true }, notes: "Sales return committed to operational backend" });
+      return { returnId, accountingId: null, productId: product.id };
+    }
+
     const mediaId = createWorkflowMedia(input.media, "other", "sales_return", "pending", product.id);
-    const ret: T.SalesReturn = { id: id("sret"), sale_id: sale.id, product_id: product.id, customer_id: sale.customer_id || null, reason: input.reason, condition: input.condition, refund_amount: input.refund_amount, status: "posted", source_media_id: mediaId, created_at };
-    const accountingRow: T.AccountingTransaction = { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "return", related_entity_type: "sales_return", related_entity_id: ret.id, transaction_date: created_at.slice(0, 10), debit_account: "Sales Return", credit_account: sale.customer_name || "Customer", amount: input.refund_amount, gst_fields: { original_sale_id: sale.id, product_id: product.id, reason: input.reason, condition: input.condition }, export_status: "not_exported", created_at };
+    const ret: T.SalesReturn = { id: id("sret"), sale_id: sale.id, product_id: product.id, customer_id: sale.customer_id || null, reason: input.reason, condition: input.condition, refund_amount: input.refund_amount, quantity, status: "posted", source_media_id: mediaId, created_at };
+    const accountingRow: T.AccountingTransaction = { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "return", related_entity_type: "sales_return", related_entity_id: ret.id, transaction_date: created_at.slice(0, 10), debit_account: "Sales Return", credit_account: sale.customer_name || "Customer", amount: input.refund_amount, gst_fields: { original_sale_id: sale.id, product_id: product.id, reason: input.reason, condition: input.condition, original_quantity: originalQty, previously_returned: priorReturned, remaining_returnable: returnable - quantity, quantity }, export_status: "not_exported", created_at };
     ret.accounting_id = accountingRow.id;
     setMedia((current) => current.map((item) => item.id === mediaId ? { ...item, entity_id: ret.id } : item));
     setSalesReturns((current) => [ret, ...current]);
     setAccounting((current) => [accountingRow, ...current]);
-    setSaleEntries((current) => current.map((entry) => entry.id === sale.id ? { ...entry, status: "returned" } : entry));
+    const fullyReturned = returnable - quantity <= 0 && saleLines.filter((line) => line.sale_entry_id === sale.id).every((line) => {
+      if (line.product_id === product.id) return true;
+      const otherPrior = salesReturns.filter((r) => r.sale_id === sale.id && r.product_id === line.product_id && r.status === "posted").reduce((s, r) => s + Math.max(0, Number(r.quantity) || 0), 0);
+      return remainingReturnableQuantity(line.quantity, otherPrior) <= 0;
+    });
+    setSaleEntries((current) => current.map((entry) => entry.id === sale.id ? { ...entry, status: fullyReturned ? "returned" : entry.status } : entry));
+    setInventoryUnits(
+      applySalesReturn(inventoryUnits as InventoryUnitLike[], {
+        productId: product.id,
+        quantity,
+        locationId,
+        companyEntityId: sale.company_entity_id,
+        sku: product.palki_sku || product.barcode || product.id,
+        barcode: product.barcode || null,
+        costPrice: originalLine?.selling_price ?? null,
+        createdAt: created_at,
+        nextId: () => id("unit"),
+      }) as T.InventoryUnit[],
+    );
     setProducts((current) => current.map((item) => item.id === product.id ? { ...item, status: "in_stock", updated_at: created_at } : item));
-    setInventoryUnits((current) => current.map((unit) => unit.product_id === product.id ? { ...unit, status: "in_stock" as const } : unit));
-    setMovements((current) => [{ id: id("mov"), product_id: product.id, from_entity_id: sale.company_entity_id, to_entity_id: sale.company_entity_id, from_location_id: null, to_location_id: product.current_location_id || defaultStockLocation.id, movement_type: "return", quantity: 1, reason: `Sales return: ${input.reason}`, authorized_by: activeUser.id, related_document_id: ret.id, created_at }, ...current]);
+    setMovements((current) => [{ id: id("mov"), product_id: product.id, from_entity_id: sale.company_entity_id, to_entity_id: sale.company_entity_id, from_location_id: null, to_location_id: locationId, movement_type: "return", quantity, reason: `Sales return: ${input.reason}`, authorized_by: activeUser.id, related_document_id: ret.id, created_at }, ...current]);
     queuePrint({ document_type: "sales_return", document_id: ret.id, printable_url: `/print/sales-return/${ret.id}`, copies: 1, notes: "Sales return ready to print" });
-    logEvent({ entity_type: "sales_return", entity_id: ret.id, event_type: "sales_return_posted", actor_user_id: activeUser.id, source: "sales_returns", raw_payload: { return: ret, accounting: accountingRow }, normalized_payload: { sale_id: sale.id, product_id: product.id, refund_amount: input.refund_amount, accounting_created: true }, notes: "Sales return posted with inventory and accounting impact" });
+    logEvent({ entity_type: "sales_return", entity_id: ret.id, event_type: "sales_return_posted", actor_user_id: activeUser.id, source: "sales_returns", raw_payload: { return: ret, accounting: accountingRow }, normalized_payload: { sale_id: sale.id, product_id: product.id, refund_amount: input.refund_amount, quantity, remaining_returnable: returnable - quantity, accounting_created: true }, notes: "Sales return posted with inventory and accounting impact" });
     return { returnId: ret.id, accountingId: accountingRow.id, productId: product.id };
   };
 
@@ -4871,7 +5440,11 @@ function useBuildStore() {
     const role: AppRole = isAppRole(String(mappedRole)) ? String(mappedRole) as AppRole : "viewer";
     const permissionRecord = entityAccess.find((entry) => entry.user_id === activeUser.id && entry.company_entity_id === activeEntityId);
     const actor = { id: activeUser.id, role, businessId: businessGroup.id, grants: functionGrantsFromPermissions(permissionRecord?.permissions) };
-    const result = await runOperationalFormPipeline<T>({ formKey, payload, actor }, async (handler, rawPayload) => {
+    const durablePayload = {
+      ...payload,
+      idempotency_key: String(payload.idempotency_key || newIdempotencyKey(formKey, `${activeUser.id}:${Date.now()}`)),
+    };
+    const result = await runOperationalFormPipeline<T>({ formKey, payload: durablePayload, actor }, async (handler, rawPayload) => {
       let primaryRecord: unknown = null;
       let linkedIds: Parameters<typeof emitOperationalEvent>[0]["linkedRecords"] = {};
       let linkedRecords: Record<string, unknown> = {};
@@ -4881,6 +5454,17 @@ function useBuildStore() {
         primaryRecord = created;
         linkedIds = { linked_invoice_id: created.purchaseId, linked_product_passport_id: created.barcodeProductIds[0] || null };
         linkedRecords = { product_ids: created.barcodeProductIds };
+      } else if (handler === "createInwardProduct") {
+        const created = await createInwardProduct(rawPayload as unknown as CreateInwardProductInput);
+        if (!created) throw new Error("Inward product could not be created.");
+        primaryRecord = created;
+        linkedIds = {
+          linked_invoice_id: created.purchaseId,
+          linked_product_passport_id: created.productId,
+          linked_product_version_id: created.productVersionId,
+          linked_inventory_movement_id: created.movementId,
+          linked_item_master_id: (rawPayload.item_master_id as string) || null,
+        };
       } else if (handler === "confirmPurchase") {
         const purchaseId = String(rawPayload.purchase_id || "");
         confirmPurchase(purchaseId);
@@ -4893,19 +5477,19 @@ function useBuildStore() {
         primaryRecord = { product_id: product.id, barcode: getProductBarcodeValue(product) };
         linkedIds = { linked_product_passport_id: product.id, linked_item_master_id: product.item_master_id || null };
       } else if (handler === "createGodownTransferEntry") {
-        const created = createGodownTransferEntry(rawPayload as unknown as GodownTransferEntryInput);
+        const created = await createGodownTransferEntry(rawPayload as unknown as GodownTransferEntryInput);
         if (!created) throw new Error("Stock transfer could not be created.");
         primaryRecord = created;
         linkedIds = { linked_product_passport_id: created.productId, linked_inventory_movement_id: created.movementId };
       } else if (handler === "createJobIssueEntry") {
-        const created = createJobIssueEntry(rawPayload as unknown as JobIssueEntryInput);
+        const created = await createJobIssueEntry(rawPayload as unknown as JobIssueEntryInput);
         if (!created) throw new Error("Job issue could not be created.");
         const firstLine = (rawPayload.lines as JobIssueLineInput[])[0];
         const product = firstLine ? findProductForCode(firstLine.item_code) : null;
         primaryRecord = created;
         linkedIds = { linked_product_passport_id: product?.id || null, linked_job_issue_id: created.slipId };
       } else if (handler === "createJobReceiveEntry") {
-        const created = createJobReceiveEntry(rawPayload as unknown as JobReceiveEntryInput);
+        const created = await createJobReceiveEntry(rawPayload as unknown as JobReceiveEntryInput);
         if (!created) throw new Error("Job receive could not be created.");
         primaryRecord = created;
         linkedIds = { linked_product_passport_id: created.outputProductId, linked_product_version_id: created.outputVersionId, linked_job_issue_id: String(rawPayload.issue_slip_id || "") };
@@ -4915,7 +5499,7 @@ function useBuildStore() {
         primaryRecord = created;
         linkedIds = { linked_product_passport_id: created.productId, linked_inventory_movement_id: created.stockUnitId };
       } else if (handler === "createPurchaseReturnEntry") {
-        const created = createPurchaseReturnEntry(rawPayload as unknown as PurchaseReturnEntryInput);
+        const created = await createPurchaseReturnEntry(rawPayload as unknown as PurchaseReturnEntryInput);
         if (!created) throw new Error("Purchase return could not be created.");
         primaryRecord = created;
         linkedIds = { linked_invoice_id: String(rawPayload.purchase_entry_id || ""), linked_product_passport_id: created.productId || null };
@@ -4935,13 +5519,13 @@ function useBuildStore() {
         primaryRecord = created;
         linkedIds = { linked_product_passport_id: productId, linked_customer_passport_id: customerPassportId, linked_cart_id: created.cart.id };
       } else if (handler === "createSaleEntry") {
-        const created = createSaleEntry(rawPayload as unknown as CreateSaleEntryInput);
+        const created = await createSaleEntry(rawPayload as unknown as CreateSaleEntryInput);
         if (!created) throw new Error("Sale could not be created.");
         primaryRecord = created;
         const firstLine = (rawPayload.lines as CreateSaleEntryInput["lines"])[0];
         linkedIds = { linked_product_passport_id: firstLine?.product_id || null, linked_sale_id: created.saleId, linked_customer_passport_id: customerPassports.find((passport) => passport.customer_id === created.customerId)?.id || null };
       } else if (handler === "createSalesReturnEntry") {
-        const created = createSalesReturnEntry(rawPayload as unknown as SalesReturnEntryInput);
+        const created = await createSalesReturnEntry(rawPayload as unknown as SalesReturnEntryInput);
         if (!created) throw new Error("Sales return could not be created.");
         primaryRecord = created;
         linkedIds = { linked_product_passport_id: created.productId, linked_sale_id: String(rawPayload.sale_id || "") };
@@ -5067,7 +5651,7 @@ function useBuildStore() {
       if (businessGroup.is_demo || isSyntheticDemo) {
         // Demo org must never enqueue real accounting / payment sync.
       } else {
-      const primary = result.primaryRecord as { id?: string; purchaseId?: string; saleId?: string } | null;
+      const primary = result.primaryRecord as { id?: string; purchaseId?: string; saleId?: string; returnId?: string } | null;
       if (formKey === "sales_invoice" && (primary?.id || primary?.saleId)) {
         enqueueAccountingSync({
           entityType: "sales_invoice",
@@ -5082,18 +5666,18 @@ function useBuildStore() {
           payloadSnapshot: { id: primary.purchaseId || primary.id, ...payload },
         });
       }
-      if (formKey === "sales_return" && primary?.id) {
+      if (formKey === "sales_return" && (primary?.id || primary?.returnId)) {
         enqueueAccountingSync({
           entityType: "sales_return",
-          entityId: String(primary.id),
-          payloadSnapshot: { id: primary.id, ...payload },
+          entityId: String(primary.returnId || primary.id),
+          payloadSnapshot: { id: primary.returnId || primary.id, ...payload },
         });
       }
-      if (formKey === "purchase_return" && primary?.id) {
+      if (formKey === "purchase_return" && (primary?.id || primary?.returnId)) {
         enqueueAccountingSync({
           entityType: "purchase_return",
-          entityId: String(primary.id),
-          payloadSnapshot: { id: primary.id, ...payload },
+          entityId: String(primary.returnId || primary.id),
+          payloadSnapshot: { id: primary.returnId || primary.id, ...payload },
         });
       }
       }

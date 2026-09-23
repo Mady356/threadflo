@@ -294,7 +294,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
       return;
     }
     const sourceVersion = firstProduct ? s.getCurrentProductVersion(firstProduct.id) : null;
-    const submission = await s.submitOperationalForm<ReturnType<typeof s.createJobIssueEntry>>("job_issue", { party_id: issueForm.partyId, stage: issueForm.stage, source_version_id: sourceVersion?.id || null, expected_next_stage: issueForm.expectedNextStage, work_type: issueForm.stage, expected_return_date: issueForm.expectedReturnDate || null, instructions: issueForm.instructions, design_intent: issueForm.designIntent, lines: issueLines.map((line) => ({ item_code: line.itemCode, quantity: line.quantity, unit: line.unit, rate: line.rate })), media: issueMedia });
+    const submission = await s.submitOperationalForm<Awaited<ReturnType<typeof s.createJobIssueEntry>>>("job_issue", { party_id: issueForm.partyId, stage: issueForm.stage, source_version_id: sourceVersion?.id || null, expected_next_stage: issueForm.expectedNextStage, work_type: issueForm.stage, expected_return_date: issueForm.expectedReturnDate || null, instructions: issueForm.instructions, design_intent: issueForm.designIntent, lines: issueLines.map((line) => ({ item_code: line.itemCode, quantity: line.quantity, unit: line.unit, rate: line.rate })), media: issueMedia });
     const result = submission.primaryRecord;
     setSavedIssue(result);
     if (result) {
@@ -313,7 +313,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
       setReceiveStatus("Quantity received, QC status, and quoted rate are required.");
       return;
     }
-    const submission = await s.submitOperationalForm<ReturnType<typeof s.createJobReceiveEntry>>("job_receive", { issue_slip_id: receiveForm.issueSlipId, output_title: receiveForm.outputTitle, output_category: receiveForm.outputCategory, received_location_id: receiveForm.receivedLocationId, quantity_received: receiveForm.quantityReceived, quantity_rejected: receiveForm.quantityRejected, karigar_quoted_rate: receiveForm.quotedRate, owner_agreed_rate: receiveForm.agreedRate, rate_cut_reason: receiveForm.rateCutReason, quality_status: receiveForm.qualityStatus, notes: receiveForm.notes, returned_slip_media: receiveSlipMedia, returned_product_media: receiveProductMedia });
+    const submission = await s.submitOperationalForm<Awaited<ReturnType<typeof s.createJobReceiveEntry>>>("job_receive", { issue_slip_id: receiveForm.issueSlipId, output_title: receiveForm.outputTitle, output_category: receiveForm.outputCategory, received_location_id: receiveForm.receivedLocationId, quantity_received: receiveForm.quantityReceived, quantity_rejected: receiveForm.quantityRejected, karigar_quoted_rate: receiveForm.quotedRate, owner_agreed_rate: receiveForm.agreedRate, rate_cut_reason: receiveForm.rateCutReason, quality_status: receiveForm.qualityStatus, notes: receiveForm.notes, returned_slip_media: receiveSlipMedia, returned_product_media: receiveProductMedia });
     const result = submission.primaryRecord;
     setSavedReceive(result);
     setReceiveStatus(result ? `Receive posted: ${result.receiveId}.` : "Could not post receive. Check issue slip and returned quantity.");
@@ -323,7 +323,7 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
       setTransferStatus("Product, destination, quantity, and reason are required.");
       return;
     }
-    const submission = await s.submitOperationalForm<ReturnType<typeof s.createGodownTransferEntry>>("godown_transfer", { item_code: transferForm.itemCode, from_location_id: transferForm.fromLocationId || null, to_location_id: transferForm.toLocationId, quantity: transferForm.quantity, reason: transferForm.reason });
+    const submission = await s.submitOperationalForm<Awaited<ReturnType<typeof s.createGodownTransferEntry>>>("godown_transfer", { item_code: transferForm.itemCode, from_location_id: transferForm.fromLocationId || null, to_location_id: transferForm.toLocationId, quantity: transferForm.quantity, reason: transferForm.reason });
     const result = submission.primaryRecord;
     setSavedTransfer(result);
     setTransferStatus(result ? `Transfer saved: ${result.movementId}.` : "Could not save transfer.");

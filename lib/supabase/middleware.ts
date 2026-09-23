@@ -5,6 +5,8 @@ import { assertSupabaseConfigured } from "@/lib/supabase/config";
 export async function updateSupabaseSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const { url, anonKey } = assertSupabaseConfigured();
+  const authorization = request.headers.get("authorization") || undefined;
+  const bearer = authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length).trim() : "";
 
   try {
     const supabase = createServerClient(url, anonKey, {
@@ -20,9 +22,12 @@ export async function updateSupabaseSession(request: NextRequest) {
           });
         },
       },
+      global: authorization ? { headers: { Authorization: authorization } } : undefined,
     });
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = bearer
+      ? await supabase.auth.getUser(bearer)
+      : await supabase.auth.getUser();
     return { response, user, unreachable: false as const };
   } catch {
     // Host/DNS/network failures must not crash every request.

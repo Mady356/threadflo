@@ -8,3 +8,17 @@ satvaseekr-*.png
 .satvaseekr-dev.log
 .satvaseekr/
 *.accounting-test.bundle.cjs
+
+.playwright-browsers/
+test-results/
+playwright-report/
+
+# Staging / test esbuild bundles
+scripts/.staging-*.bundle.*
+scripts/.ops-security.bundle.cjs
+scripts/.inventory-test.bundle.cjs
+scripts/.demo-*.bundle.cjs
+scripts/.owner-test.bundle.cjs
+
+env.local.staging
+.env.local.staging

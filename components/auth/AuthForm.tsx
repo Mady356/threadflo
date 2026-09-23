@@ -135,6 +135,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             {mode === "login" ? "Create account" : "Login"}
           </Link>
         </p>
+        {process.env.NEXT_PUBLIC_DEMO_URL ? (
+          <p className="mt-3 text-center text-sm font-medium text-muted">
+            <a href={process.env.NEXT_PUBLIC_DEMO_URL} className="font-semibold text-sageDark hover:text-sage">
+              Open Demo
+            </a>
+            <span className="text-muted"> — isolated sample business</span>
+          </p>
+        ) : null}
       </section>
     </main>
   );

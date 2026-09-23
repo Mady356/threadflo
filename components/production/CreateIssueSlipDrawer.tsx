@@ -100,7 +100,7 @@ export function CreateIssueSlipDrawer({
   });
   const [media, setMedia] = useState<WorkflowMediaDraft | null>(null);
   const [status, setStatus] = useState("");
-  const [result, setResult] = useState<ReturnType<typeof s.createJobIssueEntry> | null>(null);
+  const [result, setResult] = useState<Awaited<ReturnType<typeof s.createJobIssueEntry>> | null>(null);
 
   const updateLine = (productId: string, patch: Partial<(typeof lineForms)[number]>) => {
     setLineForms((current) => current.map((line) => line.productId === productId ? { ...line, ...patch } : line));
@@ -127,7 +127,7 @@ export function CreateIssueSlipDrawer({
       return;
     }
     try {
-      const submission = await s.submitOperationalForm<ReturnType<typeof s.createJobIssueEntry>>("job_issue", {
+      const submission = await s.submitOperationalForm<Awaited<ReturnType<typeof s.createJobIssueEntry>>>("job_issue", {
       party_id: form.partyId,
       stage: form.stage,
       source_version_id: lineForms[0]?.sourceVersionId || null,

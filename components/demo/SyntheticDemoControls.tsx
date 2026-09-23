@@ -1,30 +1,66 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   activateSyntheticDemo,
   isSyntheticDemoLoaded,
   resetSyntheticDemo,
 } from "@/lib/demo/activate-synthetic-demo";
 import { SYNTHETIC_DEMO_BUSINESS_ID } from "@/lib/demo/synthetic-tenant";
+import {
+  isDemoClient,
+  loadDemoSeedRemote,
+  resetDemoSeedRemote,
+  validateDemoSeedRemote,
+} from "@/lib/operational/hydrate";
 import { useOSStore } from "@/lib/os-store";
 
 /**
  * Load / reset the isolated synthetic demo organization.
- * Hard-guarded: never runs against a real merchant tenant.
+ * - Local/dev: writes TemporaryLocalData (existing path).
+ * - Demo deployment: seeds/resets Postgres snapshot via /api/demo/seed.
  */
 export function SyntheticDemoControls() {
   const store = useOSStore();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const active = store.isSyntheticDemo || isSyntheticDemoLoaded() || store.businessGroup.id === SYNTHETIC_DEMO_BUSINESS_ID;
+  const [seedInfo, setSeedInfo] = useState<string | null>(null);
+  const demoDeploy = isDemoClient();
+  const active = store.isSyntheticDemo || isSyntheticDemoLoaded() || store.businessGroup.id === SYNTHETIC_DEMO_BUSINESS_ID || demoDeploy;
 
-  const onLoad = () => {
+  useEffect(() => {
+    if (!demoDeploy) return;
+    void validateDemoSeedRemote().then((result) => {
+      if (result.ok && "status" in result) {
+        const status = result.status as { seedVersion?: string; matchesFixture?: boolean; installed?: boolean };
+        setSeedInfo(
+          status?.installed
+            ? `Seed ${status.seedVersion || "unknown"}${status.matchesFixture ? " (matches fixture)" : " (drifted)"}`
+            : "Demo seed not installed in database yet",
+        );
+      }
+    });
+  }, [demoDeploy]);
+
+  const onLoad = async () => {
     setError(null);
     setBusy(true);
     try {
+      if (demoDeploy) {
+        const ok = window.confirm(
+          `Load demo seed into the demo database?\n\nThis installs the versioned synthetic dataset for ${SYNTHETIC_DEMO_BUSINESS_ID}. Repeated loads with the same checksum are no-ops.`,
+        );
+        if (!ok) {
+          setBusy(false);
+          return;
+        }
+        const result = await loadDemoSeedRemote({ force: false });
+        if (!result.ok) throw new Error(result.error);
+        window.location.reload();
+        return;
+      }
+
       if (store.businessGroup.id && store.businessGroup.id !== SYNTHETIC_DEMO_BUSINESS_ID && !store.businessGroup.is_demo) {
-        // Switching away from a real merchant: require explicit confirm.
         const ok = window.confirm(
           `Load synthetic demo org (${SYNTHETIC_DEMO_BUSINESS_ID})?\n\nThis replaces local workspace data with the demo fixture. It will not write to a real merchant database. Continue?`,
         );
@@ -40,53 +76,69 @@ export function SyntheticDemoControls() {
     }
   };
 
-  const onReset = () => {
+  const onReset = async () => {
     setError(null);
-    if (!active) {
+    if (!active && !demoDeploy) {
       setError("Reset is only available while the synthetic demo organization is loaded.");
       return;
     }
     const ok = window.confirm(
-      `Reset synthetic demo data for ${SYNTHETIC_DEMO_BUSINESS_ID} only?\n\nThis deletes demo-owned local records and restores the default seed. Real merchant tenants are never touched.`,
+      `Reset synthetic demo data for ${SYNTHETIC_DEMO_BUSINESS_ID}?\n\nTransactions made after loading the demo will be discarded. Real merchant tenants are never touched.`,
     );
     if (!ok) return;
     setBusy(true);
     try {
+      if (demoDeploy) {
+        const result = await resetDemoSeedRemote();
+        if (!result.ok) throw new Error(result.error);
+        window.location.reload();
+        return;
+      }
       resetSyntheticDemo({ reload: true });
+      activateSyntheticDemo({ reload: true });
     } catch (err) {
       setBusy(false);
       setError(err instanceof Error ? err.message : "Failed to reset synthetic demo");
     }
   };
 
+  const onValidate = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      if (demoDeploy) {
+        const result = await validateDemoSeedRemote();
+        if (!result.ok) throw new Error(result.error);
+        setSeedInfo(JSON.stringify(result.validation || result.status || result, null, 2));
+      } else {
+        setSeedInfo(active ? "Local synthetic demo is loaded in browser storage." : "Local synthetic demo is not loaded.");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Validate failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <div className="mt-6 rounded-2xl border border-dashed border-amber-700/40 bg-amber-50/60 p-4">
-      <p className="text-xs font-black uppercase tracking-wide text-amber-900/70">Synthetic demo organization</p>
-      <h4 className="mt-1 text-lg font-black text-ink">Realistic test tenant</h4>
-      <p className="mt-2 text-sm text-ink/60">
-        Loads a separate <span className="font-mono text-xs">{SYNTHETIC_DEMO_BUSINESS_ID}</span> business
-        ({active ? "currently active" : "not loaded"}) with purchases, stock, jobs, sales and Owner metrics.
-        Accounting / payment sync stays blocked. Reset only deletes this demo org&apos;s local records.
+    <div className="rounded-2xl bg-card p-4 ring-1 ring-border/70">
+      <h3 className="text-lg font-black">Synthetic demo organization</h3>
+      <p className="mt-1 text-sm text-ink/60">
+        Isolated sample business ({SYNTHETIC_DEMO_BUSINESS_ID}). {demoDeploy ? "Demo deployment uses the Postgres snapshot seeder." : "Local mode uses browser storage only."}
       </p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onLoad}
-          className="min-h-10 rounded-full bg-ink px-4 text-sm font-black text-white disabled:opacity-50"
-        >
+      {seedInfo ? <pre className="mt-2 max-h-40 overflow-auto rounded bg-black/5 p-2 text-xs">{seedInfo}</pre> : null}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" className="btn" disabled={busy} onClick={() => void onLoad()}>
           {active ? "Reload demo data" : "Load synthetic demo data"}
         </button>
-        <button
-          type="button"
-          disabled={busy || !active}
-          onClick={onReset}
-          className="min-h-10 rounded-full bg-white px-4 text-sm font-black text-ink ring-1 ring-border disabled:opacity-40"
-        >
-          Reset demo data
+        <button type="button" className="btn" disabled={busy || (!active && !demoDeploy)} onClick={() => void onReset()}>
+          Reset demo
+        </button>
+        <button type="button" className="btn" disabled={busy} onClick={() => void onValidate()}>
+          Validate dataset
         </button>
       </div>
-      {error ? <p className="mt-3 text-sm font-semibold text-red-700">{error}</p> : null}
+      {error ? <p className="mt-2 text-sm text-red-700">{error}</p> : null}
     </div>
   );
 }

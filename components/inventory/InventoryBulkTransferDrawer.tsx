@@ -35,7 +35,7 @@ export function InventoryBulkTransferDrawer({
       const quantity = Number(quantities[product!.id] || 0);
       if (quantity <= 0) return;
       try {
-        const submission = await s.submitOperationalForm<ReturnType<typeof s.createGodownTransferEntry>>("godown_transfer", { item_code: product!.id, from_location_id: version?.location || product!.current_location_id || null, to_location_id: toLocationId, quantity, reason });
+        const submission = await s.submitOperationalForm<Awaited<ReturnType<typeof s.createGodownTransferEntry>>>("godown_transfer", { item_code: product!.id, from_location_id: version?.location || product!.current_location_id || null, to_location_id: toLocationId, quantity, reason });
         if (submission.primaryRecord) saved += 1;
       } catch (error) {
         setStatus(error instanceof Error ? error.message : "A selected transfer could not be saved.");

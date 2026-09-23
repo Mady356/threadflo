@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "start": "next start",
     "dev:keepalive": "node scripts/dev-keepalive.mjs",
     "dev:stop": "node scripts/dev-stop.mjs",
     "dev:service": "node scripts/dev-launchagent.mjs",
@@ -18,11 +19,20 @@
     "test:owner": "esbuild scripts/owner-analytics-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.owner-test.bundle.cjs && node scripts/.owner-test.bundle.cjs",
     "test:demo-oracle": "esbuild scripts/validate-demo-oracle.ts --bundle --platform=node --alias:@=. --loader:.json=json --outfile=scripts/.demo-oracle.bundle.cjs && node scripts/.demo-oracle.bundle.cjs",
     "test:inventory": "esbuild scripts/inventory-integrity-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.inventory-test.bundle.cjs && node scripts/.inventory-test.bundle.cjs",
+    "test:ops-security": "esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs",
+    "test:demo-seed-meta": "esbuild scripts/demo-seed-meta-tests.ts --bundle --platform=node --alias:@=. --loader:.json=json --outfile=scripts/.demo-seed-meta.bundle.cjs && node scripts/.demo-seed-meta.bundle.cjs",
+    "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test",
+    "test:e2e:smoke": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test e2e/operational-smoke.spec.ts --project=chromium",
+    "seed:demo-db": "tsx scripts/seed-demo-database.ts",
     "seed:phase1": "tsx scripts/seed-phase.ts phase1",
     "seed:phase2": "tsx scripts/seed-phase.ts phase2",
     "seed:phase3": "tsx scripts/seed-phase.ts phase3",
     "seed:phase4": "tsx scripts/seed-phase.ts phase4",
-    "seed:phase5": "tsx scripts/seed-phase.ts phase5"
+    "seed:phase5": "tsx scripts/seed-phase.ts phase5",
+    "test:staging-local": "esbuild scripts/staging-validate-local.ts --bundle --platform=node --format=esm --packages=external --outfile=scripts/.staging-local.bundle.mjs && node scripts/.staging-local.bundle.mjs",
+    "test:staging-remote": "esbuild scripts/staging-validate-remote.ts --bundle --platform=node --format=cjs --outfile=scripts/.staging-remote.bundle.cjs && node scripts/.staging-remote.bundle.cjs",
+    "staging:apply-migrations": "esbuild scripts/staging-apply-migrations.ts --bundle --platform=node --packages=external --format=cjs --outfile=scripts/.staging-apply.bundle.cjs && node scripts/.staging-apply.bundle.cjs",
+    "staging:probe": "node -e \"console.log(\"use: node scripts via allowlist or npm run test:staging-local\")\""
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
@@ -33,12 +43,16 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.3.16",
+    "@playwright/test": "^1.63.0",
     "@types/node": "^22.9.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.1",
     "eslint-config-next": "^15.0.3",
+    "pg": "^8.23.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.15",
     "tsx": "^4.19.2",

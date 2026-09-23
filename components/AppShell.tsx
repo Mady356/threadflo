@@ -9,6 +9,7 @@ import { RoleRouteGuard } from "@/components/RoleRouteGuard";
 import { AppSidebar } from "@/components/AppSidebar";
 import { BottomNav } from "@/components/os/BottomNav";
 import { PWAClient } from "@/components/pwa/PWAClient";
+import { EnvironmentBanner } from "@/components/demo/EnvironmentBanner";
 import { PersonaPreviewSwitcher } from "@/components/person-layout/PersonaPreviewSwitcher";
 import { OwnerWorkspaceSwitch } from "@/components/owner/OwnerWorkspaceSwitch";
 import { useAuth } from "@/lib/auth";
@@ -161,6 +162,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className={authReady ? "min-h-screen" : "hidden"} aria-hidden={!authReady}>
+        <EnvironmentBanner />
         <AppSidebar
           collapsed={sidebarCollapsed}
           onCollapsedChange={updateSidebarCollapsed}

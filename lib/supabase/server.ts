@@ -1,10 +1,12 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { assertSupabaseConfigured } from "@/lib/supabase/config";
 
 export async function createSupabaseServerClient() {
   const { url, anonKey } = assertSupabaseConfigured();
   const cookieStore = await cookies();
+  const headerStore = await headers();
+  const authorization = headerStore.get("authorization") || undefined;
 
   return createServerClient(url, anonKey, {
     cookies: {
@@ -21,5 +23,7 @@ export async function createSupabaseServerClient() {
         }
       },
     },
+    // Allow API clients (staging remote tests, mobile) to authenticate via Bearer access token.
+    global: authorization ? { headers: { Authorization: authorization } } : undefined,
   });
 }

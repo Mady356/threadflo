@@ -56,9 +56,12 @@ export function buildItemMastersFromRecords(input: BuildInput): T.ItemMaster[] {
   });
 
   input.products.forEach((product) => {
-    if (!product.supplier_item_code && !product.item_master_id) return;
     const supplierName = input.parties?.find((party) => party.id === product.supplier_id)?.name || null;
-    const key = getItemMasterMatchKey({ supplierId: product.supplier_id, supplierItemCode: product.supplier_item_code, description: product.supplier_item_description || product.title });
+    const key = getItemMasterMatchKey({
+      supplierId: product.supplier_id,
+      supplierItemCode: product.supplier_item_code || product.barcode || product.palki_sku || product.business_product_code,
+      description: product.supplier_item_description || product.title,
+    });
     const group = grouped.get(key) || { lines: [], products: [], supplierId: product.supplier_id || null, supplierName };
     if (!group.products.some((entry) => entry.id === product.id)) group.products.push(product);
     grouped.set(key, group);
@@ -124,7 +127,11 @@ export function buildItemMastersFromRecords(input: BuildInput): T.ItemMaster[] {
 export function linkProductsToItemMasters(products: T.Product[], items: T.ItemMaster[]) {
   return products.map((product) => {
     if (product.item_master_id && items.some((item) => item.id === product.item_master_id)) return product;
-    const match = findItemMasterForReference(items, { supplierId: product.supplier_id, supplierItemCode: product.supplier_item_code, description: product.supplier_item_description || product.title });
+    const match = findItemMasterForReference(items, {
+      supplierId: product.supplier_id,
+      supplierItemCode: product.supplier_item_code || product.barcode || product.palki_sku || product.business_product_code,
+      description: product.supplier_item_description || product.title,
+    });
     return match ? { ...product, item_master_id: match.id } : product;
   });
 }

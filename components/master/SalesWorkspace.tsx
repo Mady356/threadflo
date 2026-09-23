@@ -774,7 +774,7 @@ export function SalesWorkspace() {
       const price = productPrice(s, product);
       return { product_id: product.id, quantity: 1, rate: price, discount: discountFor(price), hsn_code: "6214", gst_rate: 5 };
     });
-    const submission = await s.submitOperationalForm<ReturnType<typeof s.createSaleEntry>>("checkout", {
+    const submission = await s.submitOperationalForm<Awaited<ReturnType<typeof s.createSaleEntry>>>("checkout", {
       customer_name: passport.display_name || "Walk-in customer",
       customer_phone: passport.primary_phone || "",
       occasion: passport.preferred_occasions[0] || null,

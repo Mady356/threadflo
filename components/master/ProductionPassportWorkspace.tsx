@@ -798,7 +798,7 @@ function IssueAction({
     instructions: defaultInstructions,
   });
   const [status, setStatus] = useState("");
-  const [result, setResult] = useState<ReturnType<typeof s.createJobIssueEntry> | null>(null);
+  const [result, setResult] = useState<Awaited<ReturnType<typeof s.createJobIssueEntry>> | null>(null);
   const [createdNotified, setCreatedNotified] = useState(false);
   const updateLine = (productId: string, patch: Partial<(typeof lineForms)[number]>) => setLineForms((current) => current.map((line) => line.productId === productId ? { ...line, ...patch } : line));
   const removeLine = (productId: string) => setLineForms((current) => current.filter((line) => line.productId !== productId));
@@ -806,7 +806,7 @@ function IssueAction({
     setForm((current) => ({ ...current, stage }));
     setLineForms((current) => current.map((line) => ({ ...line, expectedNextStage: nextStageForUi(stage) })));
   };
-  const submit = () => {
+  const submit = async () => {
     if (!lineForms.length || !form.partyId || !form.stage || !form.expectedReturn) {
       setStatus("At least one item, assigned person, work type, and expected return are required.");
       return;
@@ -816,7 +816,7 @@ function IssueAction({
       setStatus(`Check quantity and next stage for ${invalidLine.itemName}.`);
       return;
     }
-    const created = s.createJobIssueEntry({
+    const created = await s.createJobIssueEntry({
       party_id: form.partyId,
       stage: form.stage,
       source_version_id: lineForms[0]?.sourceVersionId || null,
@@ -931,7 +931,7 @@ function ReceiveAction({ item, onClose }: { item: ProductionSnapshot; onClose: (
     notes: line.line_notes || "",
   })));
   const [status, setStatus] = useState("");
-  const [result, setResult] = useState<ReturnType<typeof s.createJobReceiveEntry> | null>(null);
+  const [result, setResult] = useState<Awaited<ReturnType<typeof s.createJobReceiveEntry>> | null>(null);
   const updateLine = (lineItemId: string, patch: Partial<(typeof lineForms)[number]>) => setLineForms((current) => current.map((line) => line.lineItemId === lineItemId ? { ...line, ...patch } : line));
   const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -939,7 +939,7 @@ function ReceiveAction({ item, onClose }: { item: ProductionSnapshot; onClose: (
     if (!file) return;
     setPhoto({ media_url: await fileToDataUrl(file), media_type: mediaTypeFor(file), file_name: file.name, notes: "Returned product photo" });
   };
-  const submit = () => {
+  const submit = async () => {
     if (!item.activeSlip) {
       setStatus("No active issue slip found for this passport.");
       return;
@@ -957,7 +957,7 @@ function ReceiveAction({ item, onClose }: { item: ProductionSnapshot; onClose: (
     const totalRejected = lineForms.reduce((sum, line) => sum + Number(line.quantityRejected || 0), 0);
     const quoted = lineForms.reduce((sum, line) => sum + Number(line.quotedRate || 0), 0);
     const agreed = lineForms.reduce((sum, line) => sum + Number(line.agreedRate || line.quotedRate || 0), 0);
-    const created = s.createJobReceiveEntry({
+    const created = await s.createJobReceiveEntry({
       issue_slip_id: item.activeSlip.id,
       output_title: item.product.title,
       output_category: item.product.category,
@@ -1143,13 +1143,13 @@ function TransferAction({ item, onClose }: { item: ProductionSnapshot; onClose: 
   const s = useOSStore();
   const [form, setForm] = useState({ toLocationId: s.locations.find((location) => location.id !== (item.currentVersion?.location || item.product.current_location_id))?.id || s.locations[0]?.id || "", quantity: String(item.currentVersion?.available_quantity ?? item.currentVersion?.quantity ?? 1), reason: "Production movement" });
   const [status, setStatus] = useState("");
-  const [result, setResult] = useState<ReturnType<typeof s.createGodownTransferEntry> | null>(null);
-  const submit = () => {
+  const [result, setResult] = useState<Awaited<ReturnType<typeof s.createGodownTransferEntry>> | null>(null);
+  const submit = async () => {
     if (!form.toLocationId || Number(form.quantity) <= 0 || !form.reason.trim()) {
       setStatus("Destination, quantity, and reason are required.");
       return;
     }
-    const created = s.createGodownTransferEntry({ item_code: item.product.id, from_location_id: item.currentVersion?.location || item.product.current_location_id || null, to_location_id: form.toLocationId, quantity: Number(form.quantity), reason: form.reason });
+    const created = await s.createGodownTransferEntry({ item_code: item.product.id, from_location_id: item.currentVersion?.location || item.product.current_location_id || null, to_location_id: form.toLocationId, quantity: Number(form.quantity), reason: form.reason });
     setResult(created);
     setStatus(created ? "Transfer saved." : "Could not save transfer.");
   };
@@ -1174,16 +1174,16 @@ function BulkTransferAction({ items, onClose, onDone }: { items: ProductionSnaps
   const [reason, setReason] = useState("Production movement");
   const [quantities, setQuantities] = useState<Record<string, string>>(() => Object.fromEntries(items.map((item) => [item.product.id, String(item.currentVersion?.available_quantity ?? item.currentVersion?.quantity ?? 1)])));
   const [status, setStatus] = useState("");
-  const submit = () => {
+  const submit = async () => {
     if (!toLocationId || !reason.trim()) {
       setStatus("Destination and reason are required.");
       return;
     }
     let saved = 0;
-    items.forEach((item) => {
+    for (const item of items) {
       const quantity = Number(quantities[item.product.id] || 0);
-      if (quantity <= 0) return;
-      const result = s.createGodownTransferEntry({
+      if (quantity <= 0) continue;
+      const result = await s.createGodownTransferEntry({
         item_code: item.product.id,
         from_location_id: item.currentVersion?.location || item.product.current_location_id || null,
         to_location_id: toLocationId,
@@ -1191,7 +1191,7 @@ function BulkTransferAction({ items, onClose, onDone }: { items: ProductionSnaps
         reason,
       });
       if (result) saved += 1;
-    });
+    }
     if (!saved) {
       setStatus("Add a quantity for at least one selected item.");
       return;

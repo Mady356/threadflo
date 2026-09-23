@@ -748,6 +748,32 @@ function PurchaseInvoiceForm({ form: _form, onOpenForm }: { form: OperationalFor
     setBarcodeInput(defaultRows[0]?.barcode || "");
   }, [defaultRows, rows.length]);
 
+  // After operational hydrate replaces seed demo data, rebind supplier/location/lines once.
+  const boundOperationalBg = useRef<string | null>(null);
+  useEffect(() => {
+    const bgId = s.businessGroup?.id;
+    if (!bgId || bgId.startsWith("grp-")) return;
+    const rowsPointAtSeed = rows.some((row) => row.productId && !s.products.some((p) => p.id === row.productId));
+    const supplierIsSeed = !state.supplierId || state.supplierId.startsWith("party-");
+    const locationIsSeed = !state.locationId || state.locationId.startsWith("loc-");
+    if (boundOperationalBg.current === bgId && !rowsPointAtSeed && !supplierIsSeed && !locationIsSeed) return;
+    if (!s.products.length && !s.parties.length) return;
+    boundOperationalBg.current = bgId;
+    const nextSupplier = suppliers[0]?.id || s.parties[0]?.id || "";
+    const nextLocation = s.locations[0]?.id || "";
+    setState((current) => ({
+      ...current,
+      supplierId: supplierIsSeed && nextSupplier ? nextSupplier : current.supplierId,
+      locationId: locationIsSeed && nextLocation ? nextLocation : current.locationId,
+    }));
+    if (defaultRows.length && (rowsPointAtSeed || !rows.length)) {
+      setRows(defaultRows);
+      setSelectedRowId(defaultRows[0]?.id || "");
+      setBarcodeInput(defaultRows[0]?.barcode || "");
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.businessGroup?.id, s.products, s.parties, s.locations, s.itemMasters]);
+
   const selectedSupplier = s.parties.find((party) => party.id === state.supplierId) || firstSupplier || null;
   const selectedRow = rows.find((row) => row.id === selectedRowId) || rows[0] || null;
   const selectedProduct = selectedRow ? s.products.find((product) => product.id === selectedRow.productId) || null : null;
@@ -1473,7 +1499,13 @@ function PurchaseReturnForm({ form: _form }: { form: OperationalFormDefinition }
     try {
       let count = 0;
       for (const r of valid) {
-        await s.submitOperationalForm("purchase_return", { purchase_entry_id: state.purchaseId, item_code: r.itemCode, quantity: Number(r.returnQty), reason: state.reason });
+        await s.submitOperationalForm("purchase_return", {
+          purchase_id: state.purchaseId,
+          purchase_entry_id: state.purchaseId,
+          item_code: r.itemCode || r.productId,
+          quantity: Number(r.returnQty),
+          reason: state.reason,
+        });
         count += 1;
       }
       setStatus(`Purchase return posted for ${count} line(s) against ${selectedPurchase?.invoice_number || state.purchaseId}.`);
@@ -1810,6 +1842,18 @@ function JobReceiveForm({ form: _form }: { form: OperationalFormDefinition }) {
     outputCategory: "saree",
   });
 
+  // After operational hydrate replaces seed locations, keep destination on a real location id.
+  useEffect(() => {
+    if (!s.locations.length) return;
+    setState((current) => {
+      if (s.locations.some((location) => location.id === current.locationId)) return current;
+      const next = s.locations.find((location) => ["godown", "shop_floor", "display"].includes(location.location_type))?.id
+        || s.locations[0]?.id
+        || "";
+      return next === current.locationId ? current : { ...current, locationId: next };
+    });
+  }, [s.locations]);
+
   const rowsFromSlip = (slipId: string): ReceiveRow[] => {
     const slip = s.jobIssueSlips.find((x) => x.id === slipId);
     if (!slip) return [];
@@ -1833,6 +1877,12 @@ function JobReceiveForm({ form: _form }: { form: OperationalFormDefinition }) {
   const submit = async () => {
     if (!state.issueSlipId) { setStatus("Select the linked Job Issue to receive against."); return; }
     if (totalReceived <= 0) { setStatus("Enter received quantity for at least one issued line."); return; }
+    const resolvedLocationId = s.locations.some((location) => location.id === state.locationId)
+      ? state.locationId
+      : (s.locations.find((location) => ["godown", "shop_floor", "display"].includes(location.location_type))?.id
+        || s.locations[0]?.id
+        || "");
+    if (!resolvedLocationId) { setStatus("Select a destination godown before receiving."); return; }
     setSaving(true);
     setStatus("Posting job receive…");
     try {
@@ -1840,7 +1890,7 @@ function JobReceiveForm({ form: _form }: { form: OperationalFormDefinition }) {
         issue_slip_id: state.issueSlipId,
         output_title: rows[0]?.itemName || "Received work",
         output_category: state.outputCategory,
-        received_location_id: state.locationId,
+        received_location_id: resolvedLocationId,
         quantity_received: totalReceived,
         quantity_rejected: totalCut,
         karigar_quoted_rate: Number(state.quotedRate),
@@ -2164,7 +2214,20 @@ function SalesInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) 
     const im = product?.item_master_id ? s.itemMasters.find((i) => i.id === product.item_master_id) : null;
     return { id: `si-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, productId, itemCode: product ? getProductDisplayCode(product) || product.id : "", quantity: "1", unit: "pcs", rate: String(unit?.selling_price || 0), discount: "0", gstRate: "5", hsn: im?.hsn_sac || "6214" };
   };
-  const [rows, setRows] = useState<SaleRow[]>([makeRow(s.products.find((p) => p.status !== "sold")?.id || s.products[0]?.id || "")]);
+  const [rows, setRows] = useState<SaleRow[]>([makeRow()]);
+
+  // Drop stale seed product defaults once operational hydrate replaces the catalog.
+  useEffect(() => {
+    setRows((current) => {
+      if (!current.length) return [makeRow()];
+      const next = current.map((row) => {
+        if (!row.productId) return row;
+        if (s.products.some((product) => product.id === row.productId)) return row;
+        return makeRow();
+      });
+      return next.some((row, index) => row.productId !== current[index]?.productId || row.id !== current[index]?.id) ? next : current;
+    });
+  }, [s.products]);
 
   const customerPassport = s.customerPassports.find((c) => c.primary_phone && c.primary_phone === state.customerPhone) || null;
   const selectedRow = rows.find((r) => r.id === selectedRowId) || null;
@@ -2194,6 +2257,8 @@ function SalesInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) 
       const blank = cur.findIndex((r) => !r.productId);
       const row = makeRow(product.id);
       if (blank >= 0) { const next = [...cur]; next[blank] = row; setSelectedRowId(row.id); return next; }
+      // Prefer replacing the single default line so scan does not append a second unpaid seed row.
+      if (cur.length === 1) { setSelectedRowId(row.id); return [row]; }
       setSelectedRowId(row.id);
       return [...cur, row];
     });
@@ -2398,7 +2463,14 @@ function SalesReturnForm({ form: _form }: { form: OperationalFormDefinition }) {
       let count = 0;
       for (const r of valid) {
         const refundShare = Number(state.refund) ? Number(state.refund) / valid.length : Number(r.returnQty) * Number(r.rate);
-        await s.submitOperationalForm("sales_return", { sale_id: state.saleId, product_id: r.productId, reason: state.reason, condition: state.condition, refund_amount: refundShare });
+        await s.submitOperationalForm("sales_return", {
+          sale_id: state.saleId,
+          product_id: r.productId,
+          quantity: Number(r.returnQty),
+          reason: state.reason,
+          condition: state.condition,
+          refund_amount: refundShare,
+        });
         count += 1;
       }
       setStatus(`Sales return posted for ${count} line(s) against ${selectedSale?.invoice_number || state.saleId}.`);

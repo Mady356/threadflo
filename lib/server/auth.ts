@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { headers } from "next/headers";
 import { isAppRole } from "@/lib/auth-access";
 import type { AppRole, AuthSessionUser, BusinessRecord, UserProfileRecord } from "@/lib/auth-types";
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -40,8 +41,14 @@ async function loadProfileForUser(userId: string): Promise<{ profile: UserProfil
 export async function getCurrentUser(): Promise<AuthSessionUser | null> {
   if (!isSupabaseConfigured()) return null;
 
+  const headerStore = await headers();
+  const authorization = headerStore.get("authorization");
+  const bearer = authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length).trim() : "";
+
   const supabase = await createSupabaseServerClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const { data: { user }, error } = bearer
+    ? await supabase.auth.getUser(bearer)
+    : await supabase.auth.getUser();
   if (error || !user?.email) return null;
 
   const { profile, business } = await loadProfileForUser(user.id);
@@ -120,6 +127,14 @@ export async function provisionBusinessAccount(input: {
   if (businessError || !business) {
     throw new AuthError(businessError?.message || "Could not create business.", 500);
   }
+
+  // Bridge auth business → operational business_group (same UUID when possible).
+  await admin.from("business_groups").upsert({
+    id: business.id,
+    name: input.businessName,
+    auth_business_id: business.id,
+    is_demo: false,
+  });
 
   const { data: profile, error: profileError } = await admin
     .from("user_profiles")

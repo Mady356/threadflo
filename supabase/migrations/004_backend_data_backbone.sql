@@ -619,6 +619,8 @@ select 'accounting_warning', id, 'accounting_warning', created_at, status from a
 union all
 select 'qc_pending', id, 'qc_record', created_at, resolution_status from qc_records where resolution_status in ('open','under_review');
 
+-- Fresh-install safe: media branch must use media_links.linked_entity_id (not bare product_id).
+-- 014 also recreates this view for environments that already applied the buggy form.
 create or replace view product_lifecycle_timeline_view as
 select product_id, 'inventory_movement' event_source, movement_type event_type, created_at, id source_id, reason summary from inventory_movements
 union all
@@ -626,7 +628,9 @@ select product_id, 'production_job', stage || ':' || status, created_at, id, ins
 union all
 select product_id, 'customer_interaction', interaction_type, created_at, id, reason from customer_interactions
 union all
-select product_id, 'media', purpose, ma.created_at, ma.id, ml.notes from media_assets ma join media_links ml on ml.media_id = ma.id and ml.linked_entity_type = 'product';
+select ml.linked_entity_id as product_id, 'media', ma.purpose, ma.created_at, ma.id, ml.notes
+from media_assets ma
+join media_links ml on ml.media_id = ma.id and ml.linked_entity_type = 'product';
 
 create or replace view finance_export_ready_view as
 select atx.*
