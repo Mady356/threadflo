@@ -23,7 +23,7 @@ export function ModuleDisabledScreen({ moduleId }: { moduleId: ModuleId }) {
       <h2 className="text-2xl font-black text-ink">{meta.name}</h2>
       <p className="mt-3 text-sm leading-relaxed text-ink/65">
         This module is built but not enabled in the current pilot phase ({PHASES[effectivePhase].name}).
-        Satvaseekr OS is modular — we expose workflows progressively so pilots stay focused and reliable.
+        threadflo is modular — we expose workflows progressively so pilots stay focused and reliable.
       </p>
       {nextPhaseName && (
         <p className="mt-2 text-sm font-semibold text-muted">

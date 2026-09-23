@@ -43,7 +43,11 @@ export function resetAccountingMemoryForTests() {
   memory.webhooks = [];
 }
 
+/** Unit tests must never touch live Supabase even when staging env is loaded. */
 function isMemoryBackend() {
+  if (process.env.ACCOUNTING_USE_MEMORY === "1" || process.env.ACCOUNTING_USE_MEMORY === "true") {
+    return true;
+  }
   return !hasSupabaseAdminClient();
 }
 

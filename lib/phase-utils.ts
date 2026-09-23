@@ -14,7 +14,8 @@ import {
 
 export function getEnvPhase(): PhaseId {
   if (typeof process !== "undefined") {
-    return parsePhaseId(process.env.NEXT_PUBLIC_SATVASEEKR_PHASE);
+    // Prefer legacy SATVASEEKR_* (deployed envs); optional THREADFLO_* alias.
+    return parsePhaseId(process.env.NEXT_PUBLIC_SATVASEEKR_PHASE || process.env.NEXT_PUBLIC_THREADFLO_PHASE);
   }
   return DEFAULT_PHASE;
 }

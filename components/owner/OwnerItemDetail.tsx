@@ -194,7 +194,7 @@ export function OwnerItemDetailPage() {
         <h2 className="font-display text-xl text-ink">Recommended actions</h2>
         <ActionList actions={actions.slice(0, 3)} />
         <Link href={`/owner/ask?insight=${encodeURIComponent("insight-inventory-ageing-90")}&q=${encodeURIComponent("Why is this stock not moving?")}`} className="text-sm font-semibold text-sageDark">
-          Ask Satvaseekr about this item →
+          Ask threadflo about this item →
         </Link>
       </aside>
     </div>

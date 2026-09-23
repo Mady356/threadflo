@@ -5,7 +5,8 @@ import { assertAccountingAllowed, isDemoEnvironment } from "@/lib/server/environ
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Fire-and-forget outbox enqueue after a successful Satvaseekr operational write.
+ * Fire-and-forget outbox enqueue after a successful threadflo operational write.
+ * (Internal package / env identifiers may still use the satvaseekr legacy name.)
  * Never rolls back the operational transaction — errors return soft failure.
  * Demo environment and demo businesses are blocked server-side.
  */

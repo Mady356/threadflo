@@ -17,6 +17,7 @@ import { formatHumanLabel } from "@/lib/os-format";
 import { useOSStore } from "@/lib/os-store";
 import { getRoleNavigation, normalizePersonaHref } from "@/lib/persona";
 import { useWorkerFormMode, type WorkerFormMode } from "@/lib/worker-form-mode";
+import { BRAND, openingBrandMessage } from "@/lib/branding";
 
 const SIDEBAR_COLLAPSED_KEY = "satvaseekr-sidebar-collapsed";
 const PUBLIC_SHELL_PATHS = new Set(["/login", "/signup", "/logout"]);
@@ -123,6 +124,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const shellStyle = {
     "--satvaseekr-sidebar-width": sidebarCollapsed ? "5rem" : "16rem",
+    "--threadflo-sidebar-width": sidebarCollapsed ? "5rem" : "16rem",
   } as CSSProperties;
 
   if (mobileWorkerShell || mobileOwnerShell) {
@@ -132,7 +134,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="fixed inset-0 z-50 grid place-items-center bg-paper px-4">
             <div className="flex items-center gap-3 rounded-2xl bg-card p-5 text-sm font-medium text-ink shadow-soft ring-1 ring-border">
               <Loader2 className="animate-spin text-sage" size={18} />
-              Opening Satvaseekr...
+              {openingBrandMessage()}
             </div>
           </div>
         )}
@@ -156,7 +158,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-50 grid place-items-center bg-paper px-4">
           <div className="flex items-center gap-3 rounded-2xl bg-card p-5 text-sm font-medium text-ink shadow-soft ring-1 ring-border">
             <Loader2 className="animate-spin text-sage" size={18} />
-            Opening Satvaseekr...
+            {openingBrandMessage()}
           </div>
         </div>
       )}
@@ -173,7 +175,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <header className="sticky top-0 z-20 border-b border-border/70 bg-paper/90 px-4 py-2.5 backdrop-blur md:px-8">
             <div className="flex items-center justify-between gap-4">
               {!isOwnerPath ? <div>
-                <p className="text-xs font-medium text-muted">Satvaseekr</p>
+                <p className="text-xs font-medium text-muted">{BRAND.name}</p>
                 <h1 className="font-display text-2xl text-ink md:text-3xl">{workspaceName(pathname, activeUser.role)}</h1>
               </div> : <div className="hidden md:block" />}
               <div className={`flex flex-wrap items-center gap-2 ${isOwnerPath ? "owner-toolbar ml-auto" : ""}`}>

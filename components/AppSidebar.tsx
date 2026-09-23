@@ -6,6 +6,7 @@ import { Banknote, Barcode, ClipboardList, Factory, FileCheck2, HandCoins, Home,
 import type { LucideIcon } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
 import { getFunctionAccessForPerson, getNavigationForPerson, getOwnerWorkspaceNavigation } from "@/lib/person-layout";
+import { BRAND } from "@/lib/branding";
 
 const ICONS: Record<string, LucideIcon> = {
   home: Home,
@@ -71,7 +72,7 @@ export function AppSidebar({
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sage text-white"><Route size={20} /></div>
           {!collapsed && (
             <div className="min-w-0">
-              <p className="truncate font-display text-xl text-ink">Satvaseekr</p>
+              <p className="truncate font-display text-xl text-ink">{BRAND.name}</p>
               <p className="truncate text-xs font-medium text-ink/55">{label}{ownerMode ? " · Owner" : ""}</p>
             </div>
           )}

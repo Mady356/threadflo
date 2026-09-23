@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { getDefaultRouteForRole } from "@/lib/persona";
 import { useOSStore } from "@/lib/os-store";
+import { openingBrandMessage } from "@/lib/branding";
 
 export default function HomePage() {
   const router = useRouter();
@@ -26,7 +27,7 @@ export default function HomePage() {
     <div className="grid min-h-[50vh] place-items-center">
       <div className="flex items-center gap-3 rounded-xl bg-card px-4 py-3 text-sm font-medium text-muted ring-1 ring-border/80">
         <Loader2 className="animate-spin text-sage" size={17} />
-        Opening Satvaseekr...
+        {openingBrandMessage()}
       </div>
     </div>
   );

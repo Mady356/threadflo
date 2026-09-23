@@ -49,7 +49,7 @@ export function OwnerMorePage() {
     { href: "/owner/production", label: "Production" },
     { href: "/owner/customers", label: "Customers" },
     { href: "/owner/suppliers", label: "Suppliers" },
-    { href: "/owner/ask", label: "Ask Satvaseekr" },
+    { href: "/owner/ask", label: "Ask threadflo" },
     { href: "/owner/decisions", label: "Decisions" },
     { href: "/settings", label: "Settings" },
   ];

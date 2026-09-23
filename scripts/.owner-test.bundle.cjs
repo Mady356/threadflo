@@ -660,7 +660,7 @@ function buildInsightExplanation(input, insightId) {
     }
     keyReasons.push(`${ageing.productCount} products \xB7 ${ageing.pieceCount} pcs have not moved in ${ageing.days}+ days`);
     const analysisParts = [
-      `Satvaseekr calculated ${formatOwnerInr(ageing.totalValue)} across ${ageing.productCount} products with no recorded movement for ${ageing.days}+ days.`,
+      `threadflo calculated ${formatOwnerInr(ageing.totalValue)} across ${ageing.productCount} products with no recorded movement for ${ageing.days}+ days.`,
       topCategory ? `The largest share is associated with ${topCategory.name.toLowerCase()} (${formatOwnerPct(topCategory.percentage)}).` : null,
       topSupplier ? `Supplier concentration is highest with ${topSupplier.name} (${formatOwnerPct(topSupplier.percentage)}).` : null,
       dark ? `Colour patterns associated with this stock skew toward ${dark.name.toLowerCase()} (${formatOwnerPct(dark.percentage)}).` : null
@@ -672,7 +672,7 @@ function buildInsightExplanation(input, insightId) {
       keyReasons,
       caveats: [
         "These patterns are associated with the ageing stock.",
-        "Satvaseekr does not claim a single external cause (seasonality, fashion demand, or customer intent) unless that data is recorded in the system."
+        "threadflo does not claim a single external cause (seasonality, fashion demand, or customer intent) unless that data is recorded in the system."
       ],
       supporting: {
         byCategory: ageing.byCategory,
@@ -1015,7 +1015,7 @@ function answerOwnerQuestion(input, question, opts) {
     return {
       id: `ask-${Date.now()}`,
       role: "satvaseekr",
-      text: "Understood \u2014 that changes how we should weigh the risk. Satvaseekr has not verified seasonal demand or supplier lead times unless those facts are stored in your records. I can keep the calculated numbers as-is and treat your note as owner business context.",
+      text: "Understood \u2014 that changes how we should weigh the risk. threadflo has not verified seasonal demand or supplier lead times unless those facts are stored in your records. I can keep the calculated numbers as-is and treat your note as owner business context.",
       followUps: ["Show the calculated ageing facts again", "What actions are still available?"],
       createdAt: now
     };
@@ -1149,7 +1149,7 @@ function answerOwnerQuestion(input, question, opts) {
     id: `ask-${Date.now()}`,
     role: "satvaseekr",
     text: [
-      "I can explain facts Satvaseekr has calculated from purchases, inventory, sales, and production.",
+      "I can explain facts threadflo has calculated from purchases, inventory, sales, and production.",
       ctx.ageingProducts ? `Right now, ${formatOwnerInr(ctx.inventoryAgeingValue)} is in 90+ day ageing stock across ${ctx.ageingProducts} products.` : "Inventory ageing will appear once purchases, transfers, and sales build movement history.",
       page?.domain ? `Current page context: ${page.domain}.` : null
     ].filter(Boolean).join(" "),

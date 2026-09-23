@@ -237,7 +237,7 @@ export function OwnerAskPage() {
                 {sidebarOpen ? "Hide chats" : "Chats"}
               </button>
             ) : (
-              <h1 className="font-display text-3xl text-ink">Ask Satvaseekr</h1>
+              <h1 className="font-display text-3xl text-ink">Ask threadflo</h1>
             )}
             <p className="text-xs text-muted">Answers use calculated records from this business</p>
           </div>
@@ -323,7 +323,7 @@ export function OwnerAskPage() {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               rows={2}
-              placeholder="Message Satvaseekr…"
+              placeholder="Message threadflo…"
               className="min-h-12 flex-1 resize-none rounded-2xl bg-white px-4 py-3 text-sm outline-none ring-1 ring-[#e8dfd0] focus:ring-sage/40"
             />
             <button type="submit" className="inline-flex h-12 items-center self-end rounded-xl bg-sage px-4 text-sm font-semibold text-white">
@@ -331,7 +331,7 @@ export function OwnerAskPage() {
             </button>
           </div>
           <p className="mx-auto mt-2 max-w-3xl text-[11px] text-muted">
-            Satvaseekr can make mistakes. Check important information against your records.
+            threadflo can make mistakes. Check important information against your records.
           </p>
         </form>
       </section>

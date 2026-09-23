@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Shared desktop-ERP form grammar for Satvaseekr operational forms.
+ * Shared desktop-ERP form grammar for threadflo operational forms.
  *
  * Grammar (top → bottom):
  *   1. Compact transaction header (ErpFormHeader)
@@ -13,7 +13,7 @@
  *   7. Charges / particulars table (ChargesAdjustmentGrid)
  *   8. Sticky form-action footer (StickyTransactionFooter)
  *
- * Warm, minimal Satvaseekr identity: subtle borders, small radii, dense tables,
+ * Warm, minimal threadflo identity: subtle borders, small radii, dense tables,
  * little shadow. No SuccessERP blue chrome.
  */
 

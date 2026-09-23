@@ -15,7 +15,7 @@
     "seed:palki-demo": "tsx scripts/seed-palki-demo.ts",
     "backend:smoke": "tsx scripts/backend-smoke.ts",
     "ocr:smoke": "tsx scripts/ocr-smoke.ts",
-    "test:accounting": "esbuild scripts/accounting-integration-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.accounting-test.bundle.cjs && node scripts/.accounting-test.bundle.cjs",
+    "test:accounting": "ACCOUNTING_USE_MEMORY=1 esbuild scripts/accounting-integration-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.accounting-test.bundle.cjs && ACCOUNTING_USE_MEMORY=1 node scripts/.accounting-test.bundle.cjs",
     "test:owner": "esbuild scripts/owner-analytics-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.owner-test.bundle.cjs && node scripts/.owner-test.bundle.cjs",
     "test:demo-oracle": "esbuild scripts/validate-demo-oracle.ts --bundle --platform=node --alias:@=. --loader:.json=json --outfile=scripts/.demo-oracle.bundle.cjs && node scripts/.demo-oracle.bundle.cjs",
     "test:inventory": "esbuild scripts/inventory-integrity-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.inventory-test.bundle.cjs && node scripts/.inventory-test.bundle.cjs",
@@ -32,7 +32,8 @@
     "test:staging-local": "esbuild scripts/staging-validate-local.ts --bundle --platform=node --format=esm --packages=external --outfile=scripts/.staging-local.bundle.mjs && node scripts/.staging-local.bundle.mjs",
     "test:staging-remote": "esbuild scripts/staging-validate-remote.ts --bundle --platform=node --format=cjs --outfile=scripts/.staging-remote.bundle.cjs && node scripts/.staging-remote.bundle.cjs",
     "staging:apply-migrations": "esbuild scripts/staging-apply-migrations.ts --bundle --platform=node --packages=external --format=cjs --outfile=scripts/.staging-apply.bundle.cjs && node scripts/.staging-apply.bundle.cjs",
-    "staging:probe": "node -e \"console.log(\"use: node scripts via allowlist or npm run test:staging-local\")\""
+    "staging:probe": "node -e \"console.log(\"use: node scripts via allowlist or npm run test:staging-local\")\"",
+    "test:branding": "tsx scripts/branding-tests.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",

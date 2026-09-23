@@ -1,20 +1,20 @@
-# Satvaseekr OS
+# threadflo
 
 **A product-passport operating system for textile businesses.**
 
-Satvaseekr OS is an internal business workspace for textile stores, workshops, and boutiques that need to track every product from intake to sale. Instead of treating purchase, production, inventory, and sales as disconnected ERP pages, Satvaseekr treats every item as a living **Product Passport**.
+threadflo is an internal business workspace for textile stores, workshops, and boutiques that need to track every product from intake to sale. Instead of treating purchase, production, inventory, and sales as disconnected ERP pages, threadflo treats every item as a living **Product Passport**.
 
 <p align="center">
-  <img src="./satvaseekr-inventory-passport-gallery.png" alt="Satvaseekr Product Passport gallery" width="100%" />
+  <img src="./satvaseekr-inventory-passport-gallery.png" alt="threadflo Product Passport gallery" width="100%" />
 </p>
 
-Satvaseekr is built around a simple idea:
+threadflo is built around a simple idea:
 
 > Every product has a story. The app should preserve that story across purchase, production, inventory, sales, customer interactions, visual evidence, and barcode/QR lookup.
 
 ---
 
-## What Satvaseekr Solves
+## What threadflo Solves
 
 Textile businesses often manage operations across a mix of notebooks, WhatsApp photos, supplier invoices, job-work slips, barcode labels, staff memory, and disconnected accounting tools.
 
@@ -28,7 +28,7 @@ That creates recurring problems:
 - Customer likes, rejects, carts, alterations, and purchases are not connected back to the product story.
 - Barcode and QR labels exist, but they are not tied to a secure internal passport.
 
-Satvaseekr OS is designed to make the product itself the center of the operating system.
+threadflo is designed to make the product itself the center of the operating system.
 
 ---
 
@@ -40,7 +40,7 @@ Satvaseekr OS is designed to make the product itself the center of the operating
 
 ### Role-Based Operations Desk
 
-<img src="./satvaseekr-flow-role-desk.png" alt="Satvaseekr role-based operations desk" width="100%" />
+<img src="./satvaseekr-flow-role-desk.png" alt="threadflo role-based operations desk" width="100%" />
 
 ### Inventory Master / Product Intake
 
@@ -131,7 +131,7 @@ A **Customer Passport** stores customer context for internal sales:
 - sales history
 - alterations and returns
 
-The future customer-facing app can be built on this foundation, but Satvaseekr OS is currently an internal business workspace.
+The future customer-facing app can be built on this foundation, but threadflo is currently an internal business workspace.
 
 ---
 
@@ -231,7 +231,7 @@ This is not fake AI. It is structured visual data that can support future learni
 
 ## Business Product Codes
 
-Satvaseekr separates internal IDs, supplier item codes, and business-facing product codes.
+threadflo separates internal IDs, supplier item codes, and business-facing product codes.
 
 ### Internal Product Passport ID
 
@@ -309,11 +309,11 @@ After login, the user returns to the scan route and opens the correct Product Pa
 
 ## PWA Support
 
-Satvaseekr is designed as an **online-first PWA**.
+threadflo is designed as an **online-first PWA**.
 
 Users should be able to:
 
-1. open the Satvaseekr URL
+1. open the threadflo URL
 2. log in
 3. use the app normally
 4. install it from browser controls
@@ -331,7 +331,7 @@ Implemented PWA foundations:
 
 Security principle:
 
-> Satvaseekr does not aggressively cache private business data.
+> threadflo does not aggressively cache private business data.
 
 The service worker is intentionally conservative. It may cache static app assets, icons, manifest, and the offline page. It should not cache Product Passport records, invoices, customer data, purchase records, production records, inventory data, or sales data.
 
@@ -339,7 +339,7 @@ The service worker is intentionally conservative. It may cache static app assets
 
 ## Authentication and Security
 
-Satvaseekr is an internal business operating system. Product Passport data should not be public.
+threadflo is an internal business operating system. Product Passport data should not be public.
 
 Authentication direction:
 
@@ -391,7 +391,7 @@ Future hardening should include full Supabase SSR session verification, business
 
 ## Architecture Overview
 
-Satvaseekr is built as a Next.js application with modular workspaces.
+threadflo is built as a Next.js application with modular workspaces.
 
 High-level structure:
 
@@ -449,7 +449,7 @@ Core helpers include:
 
 ## Data Model Direction
 
-Satvaseekr's long-term backend should be business-scoped.
+threadflo's long-term backend should be business-scoped.
 
 Important tables/entities:
 
@@ -481,7 +481,7 @@ Business-scoped records should include `business_id` and be protected by Row Lev
 
 ## Visual and Product Rules
 
-Satvaseekr uses a warm textile-ledger visual direction.
+threadflo uses a warm textile-ledger visual direction.
 
 Current palette direction:
 
@@ -589,7 +589,7 @@ OCR should be treated as an enhancement. Invoice mapping should not pretend OCR 
 
 ## Production Security Checklist
 
-Before using Satvaseekr with real business data:
+Before using threadflo with real business data:
 
 - configure real Supabase Auth
 - remove any development-only auth fallback from production
@@ -689,7 +689,7 @@ Important non-goals:
 
 ## Design Principle
 
-Satvaseekr should feel like:
+threadflo should feel like:
 
 - a calm internal operating system
 - a premium textile ledger
@@ -697,7 +697,7 @@ Satvaseekr should feel like:
 - a workflow control surface
 - a living memory of products, people, and customers
 
-Satvaseekr should not feel like:
+threadflo should not feel like:
 
 - a generic ERP
 - an ecommerce storefront
@@ -709,5 +709,5 @@ Satvaseekr should not feel like:
 
 ## Name
 
-**Satvaseekr** combines the feeling of a careful textile archive with a modern operating system: a place where every fabric, product, person, customer, and decision can be found, understood, and acted on.
+**threadflo** combines the feeling of a careful textile archive with a modern operating system: a place where every fabric, product, person, customer, and decision can be found, understood, and acted on.
 

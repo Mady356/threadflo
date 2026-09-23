@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, LockKeyhole, Route } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { BRAND, newToBrandQuestion } from "@/lib/branding";
 
 function nextDestination(searchParams: URLSearchParams) {
   const next = searchParams.get("next") || "/my-work";
@@ -68,7 +69,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <div className="flex items-center gap-3">
           <div className="grid h-11 w-11 place-items-center rounded-2xl bg-sageSoft text-sageDark"><Route size={21} /></div>
           <div>
-            <p className="font-display text-2xl text-ink">Satvaseekr</p>
+            <p className="font-display text-2xl text-ink">{BRAND.name}</p>
             <p className="text-sm font-medium text-muted">Product passport operating system for textile businesses</p>
           </div>
         </div>
@@ -130,7 +131,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </form>
 
         <p className="mt-5 text-center text-sm font-medium text-muted">
-          {mode === "login" ? "New to Satvaseekr?" : "Already have access?"}{" "}
+          {mode === "login" ? newToBrandQuestion() : "Already have access?"}{" "}
           <Link href={mode === "login" ? "/signup" : "/login"} className="font-semibold text-sageDark hover:text-sage">
             {mode === "login" ? "Create account" : "Login"}
           </Link>

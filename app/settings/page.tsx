@@ -56,7 +56,7 @@ export default function SettingsPage() {
     {(tab === "supplier_rules" || tab === "price_rules" || tab === "barcode_rules" || tab === "gst") && <SoftCard><h3 className="text-xl font-black">{tabLabels[tab]}</h3><p className="mt-2 text-sm text-ink/55">Configure supplier codes, price codes, barcode conventions, HSN and GST lookup rules.</p></SoftCard>}
     {tab === "legacy" && (
       <div className="space-y-4">
-        <SoftCard><h3 className="text-xl font-black">Legacy Import</h3><p className="mt-2 text-sm text-ink/55">Old ERP data is read-only reference. New work should be captured in Satvaseekr records. Import stays here, not as a daily workspace.</p></SoftCard>
+        <SoftCard><h3 className="text-xl font-black">Legacy Import</h3><p className="mt-2 text-sm text-ink/55">Old ERP data is read-only reference. New work should be captured in threadflo records. Import stays here, not as a daily workspace.</p></SoftCard>
         <LocalDataMigrationControls />
       </div>
     )}

@@ -36,7 +36,7 @@ export function buildInsightExplanation(
     keyReasons.push(`${ageing.productCount} products · ${ageing.pieceCount} pcs have not moved in ${ageing.days}+ days`);
 
     const analysisParts = [
-      `Satvaseekr calculated ${formatOwnerInr(ageing.totalValue)} across ${ageing.productCount} products with no recorded movement for ${ageing.days}+ days.`,
+      `threadflo calculated ${formatOwnerInr(ageing.totalValue)} across ${ageing.productCount} products with no recorded movement for ${ageing.days}+ days.`,
       topCategory
         ? `The largest share is associated with ${topCategory.name.toLowerCase()} (${formatOwnerPct(topCategory.percentage)}).`
         : null,
@@ -55,7 +55,7 @@ export function buildInsightExplanation(
       keyReasons,
       caveats: [
         "These patterns are associated with the ageing stock.",
-        "Satvaseekr does not claim a single external cause (seasonality, fashion demand, or customer intent) unless that data is recorded in the system.",
+        "threadflo does not claim a single external cause (seasonality, fashion demand, or customer intent) unless that data is recorded in the system.",
       ],
       supporting: {
         byCategory: ageing.byCategory,
@@ -127,7 +127,7 @@ export function buildInsightExplanation(
   };
 }
 
-/** Structured facts for Ask Satvaseekr / LLM context builders. */
+/** Structured facts for Ask threadflo / LLM context builders. */
 export function buildOwnerAskContext(input: OwnerAnalyticsInput, insightId?: string) {
   const ageing = getInventoryAgeing(input, 90);
   return {

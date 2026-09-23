@@ -36,6 +36,8 @@ import {
 import { AccountingService } from "../lib/integrations/accounting/service";
 
 process.env.ZOHO_TOKEN_ENCRYPTION_KEY = Buffer.from(createHash("sha256").update("test-key").digest()).toString("base64");
+// Keep repository on in-memory backend — never write fixture ids like "biz-1" to staging UUIDs.
+process.env.ACCOUNTING_USE_MEMORY = "1";
 
 function section(name: string) {
   console.log(`\n✓ ${name}`);

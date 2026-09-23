@@ -18,7 +18,7 @@ import { useOSStore } from "@/lib/os-store";
 type MenuEntry = { key: string; label: string; href: string; later?: boolean };
 
 /**
- * ERP-style top form navigation for Satvaseekr OS.
+ * ERP-style top form navigation for threadflo OS.
  * Each module opens a compact menu of its operational forms; only implemented
  * forms are clickable, planned ones are visibly marked "Later".
  */
@@ -67,7 +67,7 @@ export function OSFormNav() {
   if (!modules.length) return null;
 
   return (
-    <nav ref={navRef} aria-label="Satvaseekr OS forms" className="border-b border-border/70 bg-paper/95 px-4 backdrop-blur md:px-8">
+    <nav ref={navRef} aria-label="threadflo forms" className="border-b border-border/70 bg-paper/95 px-4 backdrop-blur md:px-8">
       <div className="safe-scroll mx-auto flex max-w-5xl items-center gap-0.5 overflow-x-auto">
         {modules.map((module) => {
           const open = openModule === module.key;
