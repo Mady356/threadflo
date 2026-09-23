@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-23  
 **Integration branch:** `integrate/threadflo`  
-**Integrated tip:** `900f739`  
+**Integrated tip:** `cdcdc38`  
 **Staging Supabase project:** `zfxfdnwidxkwbznmnwoy` (unchanged)  
 **Production / live Zoho / external renames:** not performed  
 
@@ -38,7 +38,8 @@ All operational mutate/query, stock, UI form, cross-tenant authz, e2e helpers, m
 ## 2. Integration branch
 
 ```text
-integrate/threadflo @ 900f739
+integrate/threadflo @ `cdcdc38`
+├── cdcdc38 Point integration report tip…
 ├── 900f739 Mark rebrand report merged via integrate/threadflo
 ├── 8790db8 Document threadflo integration…
 ├── 4e1bc5b Harden Playwright storage helpers…
