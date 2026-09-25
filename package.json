@@ -34,6 +34,9 @@
     "staging:apply-migrations": "esbuild scripts/staging-apply-migrations.ts --bundle --platform=node --packages=external --format=cjs --outfile=scripts/.staging-apply.bundle.cjs && node scripts/.staging-apply.bundle.cjs",
     "staging:probe": "node -e \"console.log(\"use: node scripts via allowlist or npm run test:staging-local\")\"",
     "test:branding": "tsx scripts/branding-tests.ts"
+    ,"vision:fixtures": "tsx scripts/process-visual-fixtures.ts"
+    ,"vision:pretrained": "tsx scripts/run-hybrid-benchmark.ts"
+    ,"test:visual-decomposition": "tsx scripts/visual-decomposition-tests.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",

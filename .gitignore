@@ -22,3 +22,8 @@ scripts/.owner-test.bundle.cjs
 
 env.local.staging
 .env.local.staging
+
+# Local vision experiments (weights, SAM checkout, Python env)
+models/
+external/
+.venv-vision/

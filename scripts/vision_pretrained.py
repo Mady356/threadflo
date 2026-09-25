@@ -1,0 +1,310 @@
+"""Local pretrained vision worker for Threadflo.
+
+Reads a JSON request and writes SAM 2.1 masks plus DINOv2 embeddings.
+PyTorch stays in this process. Next.js only spawns it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import resource
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+import torch
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECKPOINT = ROOT / "models" / "sam2" / "sam2.1_hiera_tiny.pt"
+CHECKPOINT_SHA256 = "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69"
+CHECKPOINT_URL = "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt"
+SAM_CONFIG = "configs/sam2.1/sam2.1_hiera_t.yaml"
+SAM_REVISION = "2b90b9f5ceec907a1c18123530e92e794ad901a4"
+DINO_PREPROCESS = {
+    "id": "imagenet-resize-224-bicubic",
+    "version": "1.0.0",
+    "resize": 224,
+    "interpolation": "bicubic",
+    "mean": [0.485, 0.456, 0.406],
+    "std": [0.229, 0.224, 0.225],
+    "patch": 14,
+    "backbone": "dinov2_vits14",
+}
+
+
+def peak_memory_bytes() -> int:
+    usage = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    # macOS reports bytes. Linux reports kilobytes.
+    return int(usage if usage > 10_000_000 else usage * 1024)
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def mask_runs(mask: np.ndarray) -> list[list[int]]:
+    runs: list[list[int]] = []
+    height, width = mask.shape
+    for y in range(height):
+        row = mask[y]
+        x = 0
+        while x < width:
+            if row[x]:
+                start = x
+                while x < width and row[x]:
+                    x += 1
+                runs.append([y, int(start), int(x - 1)])
+            else:
+                x += 1
+    return runs
+
+
+def box_from_mask(mask: np.ndarray) -> dict[str, int] | None:
+    ys, xs = np.where(mask)
+    if len(xs) == 0:
+        return None
+    x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+    return {"x": x0, "y": y0, "width": x1 - x0 + 1, "height": y1 - y0 + 1}
+
+
+def inside_fraction(mask: np.ndarray, runs: list[list[int]], width: int, height: int) -> float | None:
+    if not runs or int(mask.sum()) == 0:
+        return None
+    classical = np.zeros((height, width), dtype=bool)
+    for y, x1, x2 in runs:
+        if 0 <= y < height:
+            classical[y, max(0, x1): min(width, x2 + 1)] = True
+    return float(np.logical_and(mask, classical).sum() / mask.sum())
+
+
+def iou_runs(width: int, height: int, left: list[list[int]], right: np.ndarray) -> float | None:
+    if not left:
+        return None
+    classical = np.zeros((height, width), dtype=bool)
+    for y, x1, x2 in left:
+        if 0 <= y < height:
+            classical[y, max(0, x1) : min(width, x2 + 1)] = True
+    union = np.logical_or(classical, right).sum()
+    if union == 0:
+        return None
+    return float(np.logical_and(classical, right).sum() / union)
+
+
+def run_sam(image: Image.Image, prompts: list[dict], classical_runs: list[list[int]] | None) -> dict:
+    requested = "mps" if torch.backends.mps.is_available() else "cpu"
+    started = time.perf_counter()
+    checksum = sha256_file(CHECKPOINT) if CHECKPOINT.exists() else None
+    if checksum != CHECKPOINT_SHA256:
+        return {
+            "ok": False,
+            "device": None,
+            "requestedDevice": requested,
+            "initMs": None,
+            "inferMs": None,
+            "peakMemoryBytes": peak_memory_bytes(),
+            "fallbackReason": None,
+            "error": f"SAM2.1 checkpoint missing or checksum mismatch at {CHECKPOINT}",
+            "masks": [],
+        }
+    from sam2.build_sam import build_sam2
+    from sam2.sam2_image_predictor import SAM2ImagePredictor
+
+    def load(device: str):
+        model = build_sam2(SAM_CONFIG, str(CHECKPOINT), device=device)
+        return SAM2ImagePredictor(model)
+
+    fallback = None
+    device = requested
+    try:
+        predictor = load(device)
+    except Exception as error:
+        if device == "mps":
+            fallback = f"MPS initialization failed: {error}"
+            device = "cpu"
+            predictor = load(device)
+        else:
+            raise
+    init_ms = round((time.perf_counter() - started) * 1000, 1)
+    array = np.array(image)
+    infer_started = time.perf_counter()
+    try:
+        predictor.set_image(array)
+    except Exception as error:
+        if device == "mps":
+            fallback = f"MPS image encoding failed: {error}"
+            device = "cpu"
+            predictor = load(device)
+            predictor.set_image(array)
+        else:
+            raise
+    masks = []
+    for prompt in prompts:
+        if not prompt.get("sam"):
+            continue
+        box = prompt.get("box")
+        points = prompt.get("points") or []
+        predict_args = {"multimask_output": False, "normalize_coords": True}
+        if box:
+            predict_args["box"] = np.array([box["x"], box["y"], box["x"] + box["width"], box["y"] + box["height"]], dtype=np.float32)
+        if points:
+            predict_args["point_coords"] = np.array([[point["x"], point["y"]] for point in points], dtype=np.float32)
+            predict_args["point_labels"] = np.array([1 if point.get("label") else 0 for point in points], dtype=np.int32)
+        if "box" not in predict_args and "point_coords" not in predict_args:
+            continue
+        try:
+            predicted, scores, _ = predictor.predict(**predict_args)
+        except Exception as error:
+            if device == "mps":
+                fallback = f"MPS mask decoding failed: {error}"
+                device = "cpu"
+                predictor = load(device)
+                predictor.set_image(array)
+                predicted, scores, _ = predictor.predict(**predict_args)
+            else:
+                raise
+        binary = predicted[0] > 0
+        area = int(binary.sum())
+        total = binary.size
+        score = float(scores[0])
+        valid = area >= 32 and area / total < 0.98 and np.isfinite(score)
+        masks.append({
+            "id": prompt["id"],
+            "label": prompt.get("label"),
+            "level": prompt.get("level"),
+            "score": round(score, 6),
+            "area": area,
+            "valid": bool(valid),
+            "bbox": box_from_mask(binary),
+            "runs": mask_runs(binary) if valid else [],
+            "overlapWithClassicalGarment": iou_runs(image.width, image.height, classical_runs or [], binary) if prompt.get("level") == "whole" else None,
+            "insideClassicalGarment": inside_fraction(binary, classical_runs or [], image.width, image.height),
+        })
+    return {
+        "ok": True,
+        "device": device,
+        "requestedDevice": requested,
+        "initMs": init_ms,
+        "inferMs": round((time.perf_counter() - infer_started) * 1000, 1),
+        "peakMemoryBytes": peak_memory_bytes(),
+        "fallbackReason": fallback,
+        "error": None,
+        "checkpointSha256": checksum,
+        "config": SAM_CONFIG,
+        "revision": SAM_REVISION,
+        "source": CHECKPOINT_URL,
+        "license": "Apache-2.0",
+        "masks": masks,
+    }
+
+
+def run_dino(image: Image.Image, prompts: list[dict]) -> dict:
+    requested = "mps" if torch.backends.mps.is_available() else "cpu"
+    started = time.perf_counter()
+    fallback = None
+    device = requested
+    model = torch.hub.load("facebookresearch/dinov2", "dinov2_vits14", trust_repo=True)
+    try:
+        model = model.to(device).eval()
+    except Exception as error:
+        fallback = f"Could not move DINOv2 to {device}: {error}"
+        device = "cpu"
+        model = model.to(device).eval()
+    init_ms = round((time.perf_counter() - started) * 1000, 1)
+    mean = torch.tensor(DINO_PREPROCESS["mean"]).view(3, 1, 1)
+    std = torch.tensor(DINO_PREPROCESS["std"]).view(3, 1, 1)
+    tensors = []
+    kept = []
+    for prompt in prompts:
+        if not prompt.get("dino"):
+            continue
+        box = prompt["box"]
+        crop = image.crop((box["x"], box["y"], box["x"] + box["width"], box["y"] + box["height"])).convert("RGB")
+        if crop.width < 2 or crop.height < 2:
+            continue
+        resized = crop.resize((224, 224), Image.Resampling.BICUBIC)
+        tensor = torch.from_numpy(np.array(resized)).permute(2, 0, 1).float() / 255
+        tensors.append((tensor - mean) / std)
+        kept.append(prompt)
+    infer_started = time.perf_counter()
+    embeddings = []
+    if tensors:
+        batch = torch.stack(tensors)
+        try:
+            with torch.inference_mode():
+                output = model(batch.to(device))
+        except Exception as error:
+            if device == "mps":
+                fallback = f"MPS DINOv2 inference failed: {error}"
+                device = "cpu"
+                model = model.to(device).eval()
+                with torch.inference_mode():
+                    output = model(batch.to(device))
+            else:
+                raise
+        output = torch.nn.functional.normalize(output.float(), dim=-1).cpu()
+        for prompt, vector in zip(kept, output):
+            values = [round(float(value), 6) for value in vector.tolist()]
+            embeddings.append({
+                "id": prompt["id"],
+                "label": prompt.get("label"),
+                "level": prompt.get("level") or "component",
+                "vector": values,
+                "box": prompt["box"],
+            })
+    return {
+        "ok": True,
+        "device": device,
+        "requestedDevice": requested,
+        "initMs": init_ms,
+        "inferMs": round((time.perf_counter() - infer_started) * 1000, 1),
+        "peakMemoryBytes": peak_memory_bytes(),
+        "fallbackReason": fallback,
+        "error": None,
+        "dimension": 384,
+        "preprocessing": DINO_PREPROCESS,
+        "embeddings": embeddings,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--request", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    request = json.loads(Path(args.request).read_text())
+    image = Image.open(request["image"]).convert("RGB")
+    prompts = request.get("prompts") or []
+    result = {"image": {"width": image.width, "height": image.height}, "sam": None, "dino": None}
+    try:
+        result["sam"] = run_sam(image, prompts, request.get("classicalGarmentRuns"))
+    except Exception:
+        result["sam"] = {"ok": False, "error": traceback.format_exc(), "masks": [], "device": None, "requestedDevice": "mps" if torch.backends.mps.is_available() else "cpu", "fallbackReason": None}
+    if request.get("skipDino"):
+        result["dino"] = {"ok": True, "embeddings": [], "skipped": True}
+    else:
+        try:
+            result["dino"] = run_dino(image, prompts)
+        except Exception:
+            result["dino"] = {"ok": False, "error": traceback.format_exc(), "embeddings": [], "device": None, "requestedDevice": "mps" if torch.backends.mps.is_available() else "cpu", "fallbackReason": None}
+    Path(args.output).write_text(json.dumps(result))
+    print(json.dumps({
+        "samDevice": (result["sam"] or {}).get("device"),
+        "samOk": (result["sam"] or {}).get("ok"),
+        "samFallback": (result["sam"] or {}).get("fallbackReason"),
+        "dinoDevice": (result["dino"] or {}).get("device"),
+        "dinoOk": (result["dino"] or {}).get("ok"),
+        "embeddings": len((result["dino"] or {}).get("embeddings") or []),
+        "masks": len((result["sam"] or {}).get("masks") or []),
+    }))
+
+
+if __name__ == "__main__":
+    main()
