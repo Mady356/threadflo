@@ -77,8 +77,8 @@ export function rememberedVisual(productId: string, photo: string): Partial<Vouc
   } catch { return null; }
 }
 
-async function remember(line: VoucherLine, field: string, previous: string, next: string) {
-  const payload = { regionId: String(line.visualRegion || line.id), originalValue: previous, correctedValue: next, source: "purchase", field, modelId: "threadflo.garment-layout-heuristics", modelVersion: "1.0.0", createdAt: new Date().toISOString(), verified: false };
+async function remember(line: VoucherLine, field: string, previous: string, next: string, reviewer = "", businessId = "") {
+  const payload = { regionId: String(line.visualRegion || line.id), originalValue: previous, correctedValue: next, source: "purchase", field, modelId: "threadflo.garment-layout-heuristics", modelVersion: "1.0.0", createdAt: new Date().toISOString(), verified: false, productId: line.pid || "", imageId: line.visualImageId || "", lineId: line.id, reviewer, businessId };
   localStorage.setItem(`threadflo:visual-correction:${line.id}:${field}`, JSON.stringify(payload));
   await fetch("/api/visual-decomposition/corrections", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => null);
 }
@@ -121,18 +121,22 @@ export function GarmentCapture({ line, onClose, onAccept }: { line: VoucherLine;
 }
 
 export function AnalysisScreen({ line, onClose, onRetry }: { line: VoucherLine; onClose: () => void; onRetry: () => void }) {
+  const uploadFailed = line.visualUploadStatus === "failed";
+  const uploading = line.visualUploadStatus === "uploading";
   const failed = line.visualStatus === "failed";
+  const title = uploadFailed ? "The photograph is still here." : uploading ? "Saving photograph." : failed ? "The photograph is saved." : "Analyzing photo.";
+  const detail = uploadFailed ? "It has not been saved permanently yet. You can try again." : failed ? "You can try the reading again later." : "You can go back to the invoice. This usually takes less than a minute.";
   return <section className="tf-capture tf-light">
     <header className="tf-top"><button type="button" className="tf-back" aria-label="Back to items" onClick={onClose}><ChevronLeft/></button><div className="tf-grow"><div className="tf-name">{line.code}</div><div className="tf-sub">{line.name}</div></div></header>
     <div className="tf-body">
-      <div className="tf-card tf-horizontal"><Photo src={line.photo}/><div><strong>{failed ? "The photograph is saved." : "Analyzing photo."}</strong><p className="tf-sub">{failed ? "You can try the reading again later." : "You can go back to the invoice. This usually takes less than a minute."}</p></div></div>
+      <div className="tf-card tf-horizontal"><Photo src={line.photo}/><div><strong>{title}</strong><p className="tf-sub">{detail}</p></div></div>
       {line.photoPending ? <p className="tf-sub">Confirm which product this is before the photograph is linked.</p> : null}
-      {failed ? <Button onClick={onRetry}>Try again</Button> : <Button variant="primary" onClick={onClose}>Back to invoice</Button>}
+      {uploadFailed || failed ? <Button onClick={onRetry}>Try again</Button> : <Button variant="primary" onClick={onClose}>Back to invoice</Button>}
     </div>
   </section>;
 }
 
-export function AttributeReview({ line, onClose, onChange, onLater }: { line: VoucherLine; onClose: () => void; onChange: (patch: Partial<VoucherLine>) => void; onLater: () => void }) {
+export function AttributeReview({ line, onClose, onChange, onLater, reviewer = "", businessId = "" }: { line: VoucherLine; onClose: () => void; onChange: (patch: Partial<VoucherLine>) => void; onLater: () => void; reviewer?: string; businessId?: string }) {
   const [regions, setRegions] = useState<Region[]>([]);
   const [editing, setEditing] = useState<AttributeKey | null>(null);
   const [query, setQuery] = useState("");
@@ -141,12 +145,12 @@ export function AttributeReview({ line, onClose, onChange, onLater }: { line: Vo
   const image = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const jobId = String(line.visualJobId || "");
-    if (!jobId || line.visualReused) return;
+    if (!jobId) return;
     fetch(`/api/visual-decomposition/jobs/${jobId}`).then(response => response.ok ? response.json() : null).then((job: DecompositionJob | null) => { if (job?.result) setRegions(job.result.regions.filter(region => region.kind === "component" && !region.model.id.includes("sam2"))); }).catch(() => setRegions([]));
   }, [line.visualJobId, line.visualReused]);
   const selected = regions.find(region => region.id === line.visualRegion);
   const pick = async (key: AttributeKey, value: string) => {
-    await remember(line, key, String(line[`${key}Original`] || line[key] || ""), value);
+    await remember(line, key, String(line[`${key}Original`] || line[key] || ""), value, reviewer, businessId);
     onChange({ [key]: value, visualReview: "edited" });
     setEditing(null); setQuery("");
   };
@@ -169,7 +173,7 @@ export function AttributeReview({ line, onClose, onChange, onLater }: { line: Vo
       <button type="button" className="tf-link" onClick={onLater}>I&apos;ll review later</button>
     </div>
     {field ? <Sheet title={field.label} onClose={() => setEditing(null)}><SearchInput value={query} onChange={setQuery} placeholder="Search or type your own"/><div className="tf-list">{field.options.filter(option => option.toLowerCase().includes(query.toLowerCase())).map(option => <button type="button" className="tf-row" key={option} onClick={() => void pick(field.key, option)}><span className="tf-grow">{option}</span></button>)}{query && !field.options.some(option => option.toLowerCase() === query.toLowerCase()) ? <button type="button" className="tf-row" onClick={() => void pick(field.key, query)}><span className="tf-grow">Use “{query}”</span></button> : null}</div></Sheet> : null}
-    {refining ? <RefineSelection line={line} region={selected} onClose={() => setRefining(false)} onSave={mask => { onChange({ ...mask, visualReview: "edited" }); setRefining(false); }}/> : null}
+    {refining ? <RefineSelection line={line} region={selected} reviewer={reviewer} businessId={businessId} onClose={() => setRefining(false)} onSave={mask => { onChange({ ...mask, visualReview: "edited" }); setRefining(false); }}/> : null}
   </section>;
 }
 
@@ -178,7 +182,7 @@ function MaskOverlay({ runs, width, height }: { runs: string; width: number; hei
   return <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">{parsed.slice(0, 400).map(([y, x1, x2], index) => <line key={index} x1={x1} x2={x2} y1={y} y2={y} stroke="var(--tf-brand)" strokeWidth={Math.max(2, height / 180)}/>)}</svg>;
 }
 
-function RefineSelection({ line, region, onClose, onSave }: { line: VoucherLine; region?: Region; onClose: () => void; onSave: (patch: Partial<VoucherLine>) => void }) {
+function RefineSelection({ line, region, onClose, onSave, reviewer = "", businessId = "" }: { line: VoucherLine; region?: Region; onClose: () => void; onSave: (patch: Partial<VoucherLine>) => void; reviewer?: string; businessId?: string }) {
   const [history, setHistory] = useState<Point[][]>([[]]);
   const [cursor, setCursor] = useState(0);
   const [mode, setMode] = useState<1 | 0>(1);
@@ -208,7 +212,7 @@ function RefineSelection({ line, region, onClose, onSave }: { line: VoucherLine;
     <footer className="tf-capture-bar tf-light-bar">
       {error ? <p>{error}</p> : <p>{busy ? "Updating the outline." : mode ? "Tap to add to the selection." : "Tap to remove from the selection."}</p>}
       <div className="tf-actions"><Button aria-pressed={mode === 1} onClick={() => setMode(1)}><Plus/>Add</Button><Button aria-pressed={mode === 0} onClick={() => setMode(0)}><Minus/>Remove</Button><Button disabled={cursor === 0} onClick={() => { const next = Math.max(0, cursor - 1); setCursor(next); if (history[next]?.length) void update(history[next]); else setMask(null); }}><Undo2/>Undo</Button><Button disabled={cursor >= history.length - 1} onClick={() => { const next = Math.min(history.length - 1, cursor + 1); setCursor(next); if (history[next]?.length) void update(history[next]); }}><Redo2/>Redo</Button></div>
-      <Button variant="primary" disabled={!mask} onClick={() => { if (!mask) return; void remember(line, "mask", "", "refined selection"); onSave({ visualMask: JSON.stringify(mask.runs), visualMaskWidth: mask.width, visualMaskHeight: mask.height }); }}>Save selection</Button>
+      <Button variant="primary" disabled={!mask} onClick={() => { if (!mask) return; void remember(line, "mask", "", "refined selection", reviewer, businessId); onSave({ visualMask: JSON.stringify(mask.runs), visualMaskWidth: mask.width, visualMaskHeight: mask.height }); }}>Save selection</Button>
       <button type="button" className="tf-link" onClick={onClose}>Cancel</button>
     </footer>
   </section>;

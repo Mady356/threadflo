@@ -40,13 +40,17 @@ export function ownerSuggestions(input: { category?: string | null; fabric?: str
   };
 }
 
-export function suggestionsFromResult(result: Decomposition, category?: string | null, fabric?: string | null): OwnerSuggestions {
-  const color = result.observations.find(item => item.attributeId === "vision.color.observed_lab_distribution" && item.observability === "observed");
-  const hex = (color?.value as { displayHexRange?: string[] } | undefined)?.displayHexRange?.[1] || "";
-  const groups = result.observations.find(item => item.attributeId === "vision.pattern.motif_count");
+export function ownerInputs(result: Pick<Decomposition, "observations" | "regions"> | null | undefined) {
+  const color = result?.observations?.find(item => item.attributeId === "vision.color.observed_lab_distribution" && item.observability === "observed");
+  const observedHex = (color?.value as { displayHexRange?: string[] } | undefined)?.displayHexRange?.[1] || "";
+  const groups = result?.observations?.find(item => item.attributeId === "vision.pattern.motif_count");
   const motifGroups = typeof groups?.value === "object" && groups.value && "groups" in (groups.value as object) ? Number((groups.value as { groups?: number }).groups || 0) : 0;
-  const borderBands = result.regions.filter(region => region.kind === "border_band" && !region.model.id.includes("sam2")).length;
-  return ownerSuggestions({ category, fabric, observedHex: hex, borderBands, motifGroups });
+  const borderBands = result?.regions?.filter(region => region.kind === "border_band" && !region.model?.id.includes("sam2")).length || 0;
+  return { observedHex, borderBands, motifGroups };
+}
+
+export function suggestionsFromResult(result: Decomposition, category?: string | null, fabric?: string | null): OwnerSuggestions {
+  return ownerSuggestions({ category, fabric, ...ownerInputs(result) });
 }
 
 export function visualCacheKey(productId: string, photo: string) {

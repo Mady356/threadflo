@@ -27,3 +27,6 @@ env.local.staging
 models/
 external/
 .venv-vision/
+
+# Durable local visual workflow (photographs, jobs, corrections). Not a hosted database.
+.data/

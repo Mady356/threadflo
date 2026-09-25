@@ -206,4 +206,12 @@ export type DecompositionJob = {
   error: string | null;
   createdAt: string;
   completedAt: string | null;
+  updatedAt?: string;
+  attempt?: number;
+  businessId?: string;
+  imageId?: string;
+  sha256?: string;
+  pipelineVersion?: string;
+  productId?: string | null;
+  reused?: boolean;
 };

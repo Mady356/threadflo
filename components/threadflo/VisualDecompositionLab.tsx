@@ -104,7 +104,7 @@ export function VisualDecompositionLab() {
     const payload = { regionId: selected.id, originalValue: selected.label, correctedValue: labelDraft.trim(), source: "vision-lab", modelId: selected.model.id, modelVersion: selected.model.version, imageSha256: result.image.sha256, createdAt: new Date().toISOString() };
     localStorage.setItem(`threadflo:visual-correction:${result.image.sha256}:${selected.id}`, JSON.stringify(payload));
     const response = await fetch("/api/visual-decomposition/corrections", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then(item => item.json()).catch(() => ({ durable: false }));
-    setCorrection(response.durable ? "Correction stored separately from the model prediction." : "Saved in this browser only. It is not in the database.");
+    setCorrection(response.hosted ? "Correction stored separately from the model prediction." : response.durable ? "Saved on this server, separate from the model prediction. Supabase is not configured, so it is not in the hosted database." : "Saved in this browser only. It is not in the database.");
   };
 
   return <main className="vl-page">
