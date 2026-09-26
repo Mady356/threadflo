@@ -34,6 +34,10 @@ import {
   completeSyncEvent,
 } from "../lib/integrations/accounting/repository";
 import { AccountingService } from "../lib/integrations/accounting/service";
+import { decideRemoteWrite, externalReference } from "../lib/integrations/accounting/idempotency";
+import { reportFromCache } from "../lib/integrations/accounting/reports";
+import { TallyPrimeConnector, tallyVoucherXml } from "../lib/integrations/accounting/providers/tally-prime/connector";
+import { listRecentSyncEvents } from "../lib/integrations/accounting/repository";
 
 process.env.ZOHO_TOKEN_ENCRYPTION_KEY = Buffer.from(createHash("sha256").update("test-key").digest()).toString("base64");
 // Keep repository on in-memory backend — never write fixture ids like "biz-1" to staging UUIDs.
@@ -238,6 +242,110 @@ async function main() {
   {
     assert.equal(booksApiBase("https://www.zohoapis.in"), "https://www.zohoapis.in/books/v4");
     assert.equal(booksApiBase("https://www.zohoapis.eu"), "https://www.zohoapis.eu/books/v4");
+  }
+
+  section("repeated enqueue keeps one open event");
+  {
+    resetAccountingMemoryForTests();
+    const first = await enqueueSyncEvent({
+      business_id: "biz-1",
+      connection_id: null,
+      event_type: "PURCHASE_BILL_POST",
+      entity_type: "purchase_entry",
+      entity_id: "pur-1",
+      status: "awaiting_connection",
+    });
+    const second = await enqueueSyncEvent({
+      business_id: "biz-1",
+      connection_id: "conn-1",
+      event_type: "PURCHASE_BILL_POST",
+      entity_type: "purchase_entry",
+      entity_id: "pur-1",
+    });
+    assert.equal(second.id, first.id);
+    assert.equal((await listRecentSyncEvents("biz-1")).length, 1);
+  }
+
+  section("uncertain remote lookup does not authorize a second create");
+  {
+    assert.equal(decideRemoteWrite({ lookupUncertain: true }), "defer");
+    assert.equal(decideRemoteWrite({ lookedUpRemoteId: "bill-9" }), "reuse");
+    assert.equal(decideRemoteWrite({ existingRemoteId: "bill-1", lookupUncertain: true }), "reuse");
+    assert.equal(decideRemoteWrite({}), "create");
+    assert.equal(externalReference("purchase", "pur-1"), "SATVASEEKR-PUR-pur-1");
+  }
+
+  section("reports do not invent figures");
+  {
+    const empty = reportFromCache("profit_and_loss", []);
+    assert.equal(empty.source, "unavailable");
+    assert.equal(empty.figures, null);
+    const cached = reportFromCache("profit_and_loss", [{
+      provider: "zoho_books",
+      organization_id: "org-1",
+      remote_id: "pl-1",
+      remote_type: "report_profit_and_loss",
+      currency: "INR",
+      basis: "accrual",
+      period_start: "2026-04-01",
+      period_end: "2026-04-30",
+      retrieved_at: "2026-05-01T00:00:00.000Z",
+      normalized: { figures: { net_profit: 1200 }, lines: [{ remoteId: "pl-1", label: "Net profit", amount: 1200 }] },
+    }]);
+    assert.equal(cached.figures?.net_profit, 1200);
+    assert.equal(cached.basis, "accrual");
+  }
+
+  section("tally connector does not post");
+  {
+    const tally = new TallyPrimeConnector(false);
+    const result = await tally.syncPurchaseEntry({
+      id: "pur-1",
+      reference: "INV-1",
+      supplierId: "s1",
+      billDate: "2026-04-01",
+      lines: [],
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.status, "requires_review");
+    const xml = tallyVoucherXml({ voucherType: "Purchase", reference: "A&B", party: "Mill", amount: 10 });
+    assert.ok(xml.includes("A&amp;B"));
+    assert.ok(!xml.includes("A&B<"));
+  }
+
+  section("enqueue without a connection is kept for later");
+  {
+    resetAccountingMemoryForTests();
+    const result = await AccountingService.enqueueAfterOperationalSuccess({
+      businessId: "biz-9",
+      entityType: "sales_invoice",
+      entityId: "sale-1",
+      payloadSnapshot: { id: "sale-1" },
+    });
+    assert.equal(result.enqueued, true);
+    const rows = await listRecentSyncEvents("biz-9");
+    assert.equal(rows[0]?.status, "awaiting_connection");
+    const claimed = await claimPendingSyncEvents(5);
+    assert.equal(claimed.length, 0);
+  }
+
+  section("stale processing is claimed again");
+  {
+    resetAccountingMemoryForTests();
+    await enqueueSyncEvent({
+      business_id: "biz-1",
+      connection_id: "c1",
+      event_type: "SALES_INVOICE_POST",
+      entity_type: "sales_invoice",
+      entity_id: "sale-2",
+    });
+    const first = await claimPendingSyncEvents(1);
+    assert.equal(first.length, 1);
+    first[0].status = "processing";
+    first[0].started_at = new Date(Date.now() - 20 * 60 * 1000).toISOString();
+    const second = await claimPendingSyncEvents(1);
+    assert.equal(second[0]?.id, first[0].id);
+    assert.equal(second[0]?.status, "processing");
   }
 
   console.log("\nAll accounting integration tests passed.\n");

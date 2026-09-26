@@ -49,14 +49,15 @@ export async function getCurrentUser(): Promise<AuthSessionUser | null> {
   const { data: { user }, error } = bearer
     ? await supabase.auth.getUser(bearer)
     : await supabase.auth.getUser();
-  if (error || !user?.email) return null;
+  if (error || !user) return null;
 
   const { profile, business } = await loadProfileForUser(user.id);
   const role = profile?.role && isAppRole(profile.role) ? profile.role : null;
 
   return {
     id: user.id,
-    email: user.email,
+    email: user.email || "",
+    phone: user.phone || null,
     name: profile?.full_name ?? (typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null),
     businessId: business?.id ?? profile?.business_id ?? null,
     businessName: business?.name ?? (typeof user.user_metadata?.business_name === "string" ? user.user_metadata.business_name : null),

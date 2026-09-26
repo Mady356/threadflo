@@ -15,7 +15,8 @@ export const LEGACY_ROUTES: Record<string, string> = {
   "/profiles/manufacturers": "/more/suppliers", "/profiles/staff": "/more/staff",
   "/profiles/karigars": "/more/karigars", "/profiles/tailors": "/more/karigars",
   "/profiles/dyers": "/more/karigars", "/profiles/finishers": "/more/karigars",
-  "/settings": "/more/settings", "/exports": "/more/import-export",
+  "/settings": "/more/settings", "/settings/integrations": "/more/integrations/zoho",
+  "/exports": "/more/import-export",
   "/reports": "/intelligence", "/insights": "/intelligence",
   "/purchase/analysis": "/intelligence", "/production/analysis": "/intelligence",
   "/sales/analysis": "/intelligence", "/purchase/inventory-master": "/more/products",
@@ -27,12 +28,13 @@ export const LEGACY_ROUTES: Record<string, string> = {
   "/retail": "/sales/record-sale", "/sales/catalogue": "/sales/record-sale",
   "/scan": "/search", "/discover": "/search", "/add": "/purchase",
   "/customer/login": "/login",
+  "/onboarding": "/welcome",
 };
 
 const UNAVAILABLE_ROUTES = new Set([
   "/accounting", "/finance", "/gst", "/payments", "/rates", "/messages",
   "/alterations", "/approvals", "/boards", "/orders", "/requests", "/vocabulary",
-  "/onboarding", "/settings/integrations", "/settings/phase-readiness", "/customer/me",
+  "/settings/phase-readiness", "/customer/me",
   "/inventory/wip", "/inventory/movements", "/production/wip", "/production/timeline",
   "/production/finished-goods-tagging", "/production/qc-correction",
   "/purchase/credit-notes", "/purchase/debit-notes", "/sales/alterations",

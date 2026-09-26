@@ -9,6 +9,7 @@ const PUBLIC_PATHS = new Set([
   "/login",
   "/signup",
   "/logout",
+  "/welcome",
   "/offline.html",
   "/manifest.json",
   "/sw.js",
@@ -24,10 +25,10 @@ function isPublicAsset(pathname: string) {
 }
 
 function loginRedirect(request: NextRequest) {
-  const login = new URL("/login", request.url);
+  const welcome = new URL("/welcome", request.url);
   const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
-  login.searchParams.set("next", next);
-  return NextResponse.redirect(login);
+  if (next !== "/welcome") welcome.searchParams.set("next", next);
+  return NextResponse.redirect(welcome);
 }
 
 function isDevelopmentFallback(request: NextRequest) {
@@ -41,7 +42,13 @@ export async function middleware(request: NextRequest) {
   if (legacyRouteDestination(pathname)) {
     return NextResponse.redirect(new URL(canonicalAppHref(`${pathname}${request.nextUrl.search}`), request.url));
   }
-  if (PUBLIC_PATHS.has(pathname) || isPublicAsset(pathname)) {
+  if (
+    PUBLIC_PATHS.has(pathname)
+    || pathname.startsWith("/join/")
+    || pathname === "/api/onboarding/otp/send"
+    || (request.method === "GET" && /^\/api\/onboarding\/invitations\/[^/]+$/.test(pathname))
+    || isPublicAsset(pathname)
+  ) {
     return NextResponse.next();
   }
 

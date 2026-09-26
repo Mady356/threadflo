@@ -198,7 +198,11 @@ export default function IntegrationsSettingsPage() {
             ) : (
               <div className="mt-2 space-y-1 text-sm">
                 <p className="font-semibold text-sageDark">
-                  {conn.status === "connected" ? "Connected ✓" : conn.status.replace("_", " ")}
+                  {conn.status === "connected" && conn.organizationId
+                    ? "Organization selected"
+                    : conn.status === "connected"
+                      ? "Authorization saved — organization not selected"
+                      : conn.status.replaceAll("_", " ")}
                 </p>
                 {conn.organizationName ? (
                   <p className="text-muted">Organization: {conn.organizationName}</p>
@@ -305,6 +309,14 @@ export default function IntegrationsSettingsPage() {
           )}
         </SoftCard>
       ) : null}
+
+      <SoftCard className="mt-4">
+        <h2 className="text-xl font-black text-ink">TallyPrime</h2>
+        <p className="mt-2 text-sm text-muted">Not paired. No vouchers are sent, and live Tally compatibility has not been verified.</p>
+        <p className="mt-2 text-sm text-muted">
+          A local bridge must connect outward to threadflo. Tally&apos;s HTTP port stays on the shop network. Until a test company is paired, download is the only import path.
+        </p>
+      </SoftCard>
 
       {status?.issues && status.issues.length > 0 ? (
         <SoftCard className="mt-4">

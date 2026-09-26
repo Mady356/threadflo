@@ -1,5 +1,6 @@
 import type { AccountingConnector } from "./connector";
 import { isAccountingError } from "./errors";
+import { ACCOUNTING_MAX_ATTEMPTS } from "./idempotency";
 import { gstLocalKey, nextAttemptAt } from "./mappings";
 import {
   completeSyncEvent,
@@ -23,6 +24,7 @@ import type {
   AccountingSyncEvent,
 } from "./types";
 import { ZohoBooksConnector, type ZohoLinkStore } from "./providers/zoho-books/connector";
+import { TallyPrimeConnector } from "./providers/tally-prime/connector";
 
 function createZohoLinkStore(connection: AccountingConnection): ZohoLinkStore {
   return {
@@ -69,6 +71,9 @@ function createZohoLinkStore(connection: AccountingConnection): ZohoLinkStore {
 export function createConnectorForConnection(connection: AccountingConnection): AccountingConnector | null {
   if (connection.provider === "zoho_books") {
     return new ZohoBooksConnector(connection, createZohoLinkStore(connection));
+  }
+  if (connection.provider === "tally_prime") {
+    return new TallyPrimeConnector(Boolean(connection.provider_organization_id));
   }
   return null;
 }
@@ -203,15 +208,23 @@ export async function processAccountingOutbox(limit = 10): Promise<{ processed: 
       });
     } catch (error) {
       const retryable = isAccountingError(error) ? error.retryable : true;
-      const message = error instanceof Error ? error.message : "Sync failed";
-      const maxAttempts = 8;
-      const status = !retryable || event.attempt_count >= maxAttempts
-        ? (isAccountingError(error) && error.code === "tax_mapping_missing" ? "requires_review" : "failed")
-        : "failed";
+      const uncertain = isAccountingError(error) && (error.code === "network_error" || error.code === "provider_5xx");
+      const message = uncertain
+        ? `${error instanceof Error ? error.message : "Sync failed"}. Remote success is uncertain; reconcile before creating another document.`
+        : error instanceof Error ? error.message : "Sync failed";
+      const exhausted = event.attempt_count >= ACCOUNTING_MAX_ATTEMPTS;
+      const status = isAccountingError(error) && error.code === "tax_mapping_missing"
+        ? "requires_review"
+        : !retryable
+          ? "requires_review"
+          : exhausted
+            ? "dead_letter"
+            : "failed";
       await completeSyncEvent(event.id, {
         status,
         last_error: message,
-        next_attempt_at: retryable && event.attempt_count < maxAttempts ? nextAttemptAt(event.attempt_count) : undefined,
+        uncertain,
+        next_attempt_at: retryable && !exhausted ? nextAttemptAt(event.attempt_count) : undefined,
       });
       failed += 1;
       console.info("[accounting-sync]", {

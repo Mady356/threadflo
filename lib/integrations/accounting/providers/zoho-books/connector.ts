@@ -14,6 +14,7 @@ import type {
   SyncResult,
 } from "@/lib/integrations/accounting/types";
 import { decryptSecret, encryptSecret } from "@/lib/integrations/accounting/crypto";
+import { decideRemoteWrite, externalReference } from "@/lib/integrations/accounting/idempotency";
 import { ZohoBooksClient } from "./client";
 import {
   mapCustomerToZohoContact,
@@ -358,6 +359,26 @@ export class ZohoBooksConnector implements AccountingConnector {
     return result;
   }
 
+  private async lookupByReference(path: string, listKey: string, idKey: string, reference: string) {
+    try {
+      const data = await this.withAuthRetry((accessToken) =>
+        this.client.get<Record<string, Array<Record<string, string>>>>({
+          path,
+          organizationId: this.connection.provider_organization_id!,
+          accessToken,
+          apiDomain: this.connection.api_domain!,
+          query: { reference_number: reference },
+        }),
+      );
+      const rows = data[listKey] || [];
+      const exact = rows.find((row) => row.reference_number === reference);
+      return { id: exact?.[idKey] || null, uncertain: false };
+    } catch (error) {
+      if (isAccountingError(error) && error.retryable) return { id: null, uncertain: true };
+      throw error;
+    }
+  }
+
   async syncSalesInvoice(invoice: AccountingSalesInvoicePayload): Promise<SyncResult> {
     const existing = await this.store.getLink("sales_invoice", invoice.id);
     if (existing) {
@@ -387,6 +408,27 @@ export class ZohoBooksConnector implements AccountingConnector {
       };
     }
 
+    const reference = externalReference("sale", invoice.id);
+    const lookup = await this.lookupByReference("/invoices", "invoices", "invoice_id", reference);
+    const decision = decideRemoteWrite({ lookedUpRemoteId: lookup.id, lookupUncertain: lookup.uncertain });
+    if (decision === "defer") {
+      return {
+        ok: false,
+        status: "failed",
+        message: "Invoice acknowledgement is uncertain. The next attempt looks up the existing Zoho invoice before creating another.",
+      };
+    }
+    if (decision === "reuse" && lookup.id) {
+      await this.store.upsertLink({
+        localType: "sales_invoice",
+        localId: invoice.id,
+        remoteType: "invoice",
+        remoteId: lookup.id,
+        remoteReference: reference,
+      });
+      return { ok: true, status: "synced", remoteEntityId: lookup.id, remoteEntityType: "invoice", message: "Matched existing Zoho invoice" };
+    }
+
     const locationRemoteId = await this.store.getLocationRemoteId(invoice.locationId);
     const body = mapSalesInvoiceToZoho({
       invoice,
@@ -411,7 +453,7 @@ export class ZohoBooksConnector implements AccountingConnector {
       localId: invoice.id,
       remoteType: "invoice",
       remoteId,
-      remoteReference: `SATVASEEKR-SALE-${invoice.id}`,
+      remoteReference: reference,
     });
     return { ok: true, status: "synced", remoteEntityId: remoteId, remoteEntityType: "invoice" };
   }
@@ -436,6 +478,27 @@ export class ZohoBooksConnector implements AccountingConnector {
         requiresReview: true,
       };
     }
+    const reference = externalReference("purchase", purchase.id);
+    const lookup = await this.lookupByReference("/bills", "bills", "bill_id", reference);
+    const decision = decideRemoteWrite({ lookedUpRemoteId: lookup.id, lookupUncertain: lookup.uncertain });
+    if (decision === "defer") {
+      return {
+        ok: false,
+        status: "failed",
+        message: "Bill acknowledgement is uncertain. The next attempt looks up the existing Zoho bill before creating another.",
+      };
+    }
+    if (decision === "reuse" && lookup.id) {
+      await this.store.upsertLink({
+        localType: "purchase_entry",
+        localId: purchase.id,
+        remoteType: "bill",
+        remoteId: lookup.id,
+        remoteReference: reference,
+      });
+      return { ok: true, status: "synced", remoteEntityId: lookup.id, remoteEntityType: "bill", message: "Matched existing Zoho bill" };
+    }
+
     const body = mapPurchaseToZohoBill({
       purchase,
       vendorRemoteId: vendor.remoteId,
@@ -457,7 +520,7 @@ export class ZohoBooksConnector implements AccountingConnector {
       localId: purchase.id,
       remoteType: "bill",
       remoteId,
-      remoteReference: `SATVASEEKR-PUR-${purchase.id}`,
+      remoteReference: reference,
     });
     return { ok: true, status: "synced", remoteEntityId: remoteId, remoteEntityType: "bill" };
   }

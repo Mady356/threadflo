@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     const oauthError = request.nextUrl.searchParams.get("error");
 
     if (oauthError) {
-      return NextResponse.redirect(new URL(`/settings/integrations?error=${encodeURIComponent(oauthError)}`, request.url));
+      return NextResponse.redirect(new URL(`/more/integrations/zoho?error=${encodeURIComponent(oauthError)}`, request.url));
     }
 
     const { businessId } = await AccountingService.completeZohoOAuth({
@@ -22,13 +22,13 @@ export async function GET(request: NextRequest) {
 
     // Ensure callback business matches authenticated user business
     if (user.businessId && user.businessId !== businessId) {
-      return NextResponse.redirect(new URL("/settings/integrations?error=business_mismatch", request.url));
+      return NextResponse.redirect(new URL("/more/integrations/zoho?error=business_mismatch", request.url));
     }
 
-    return NextResponse.redirect(new URL("/settings/integrations?connected=1&select_org=1", request.url));
+    return NextResponse.redirect(new URL("/more/integrations/zoho?connected=1&select_org=1", request.url));
   } catch (error) {
     if (error instanceof AuthError) return authErrorResponse(error);
     const message = isAccountingError(error) ? error.message : "OAuth callback failed";
-    return NextResponse.redirect(new URL(`/settings/integrations?error=${encodeURIComponent(message)}`, request.url));
+    return NextResponse.redirect(new URL(`/more/integrations/zoho?error=${encodeURIComponent(message)}`, request.url));
   }
 }
