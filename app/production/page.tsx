@@ -1,2 +1,2 @@
-import { Welcome, Launcher } from "@/components/threadflo/Launchers";
-export default function Page() { return <Launcher section="production" />; }
+import { ProductionBoard } from "@/components/threadflo/Desk";
+export default function Page() { return <ProductionBoard />; }

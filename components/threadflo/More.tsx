@@ -1,5 +1,42 @@
 "use client";
+import type { ReactNode } from "react";
+import { Boxes, ClipboardList, HelpCircle, MapPin, Plug, Scissors, Settings, Shield, Sparkles, Store, Truck, Users, UserRound } from "lucide-react";
+import Link from "next/link";
 import { useOSStore } from "@/lib/os-store";
 import { useOSAccess } from "@/components/os/useOSAccess";
-import { Screen, SearchEntry, Row } from "./ui";
-export function More(){const s=useOSStore(),access=useOSAccess();const manage=access.functionAccess.includes("manage_permissions");return <Screen title="More"><div className="tf-card"><div className="tf-name">{s.businessGroup.name}</div><div className="tf-meta">{s.activeUser.name} · {s.activeUser.role}</div></div><SearchEntry/><div className="tf-stack"><div className="tf-eyebrow">Masters</div><div className="tf-list"><Row title="Products / SKUs" href="/more/products" end={<span className="tf-cap">{s.products.length.toLocaleString("en-IN")}</span>}/><Row title="Suppliers" href="/more/suppliers" end={<span className="tf-cap">{s.parties.filter(p=>["supplier","manufacturer"].includes(p.party_type)).length}</span>}/><Row title="Customers" href="/more/customers" end={<span className="tf-cap">{s.customerPassports.length}</span>}/><Row title="Karigars / jobbers" href="/more/karigars" end={<span className="tf-cap">{s.parties.filter(p=>["karigar","tailor","dyer","finisher","jobber","embroiderer"].includes(p.party_type)).length}</span>}/><Row title="Staff and salespeople" meta="Operational staff, separate from sign-in accounts" href="/more/staff" end={<span className="tf-cap">{s.users.length}</span>}/><Row title="Godowns / locations" href="/more/locations" end={<span className="tf-cap">{s.locations.length}</span>}/></div></div>{manage?<div className="tf-stack"><div className="tf-eyebrow">Team</div><div className="tf-list"><Row title="Users and permissions" meta="Sign-in accounts and roles" href="/more/users"/><Row title="Invitations" meta="Invite people to this business" href="/more/team"/></div></div>:null}<div className="tf-stack"><div className="tf-eyebrow">Business</div><div className="tf-list">{manage?<><Row title="Integrations" href="/more/integrations"/><Row title="Audit log" href="/more/audit"/><Row title="Import / export" href="/more/import-export"/><Row title="Vision Lab" meta="Advanced visual analysis" href="/more/vision-lab"/></>:null}<Row title="Settings and support" href="/more/settings"/></div></div></Screen>}
+import { Screen } from "./ui";
+
+function Item({ href, icon, title, end }: { href: string; icon: ReactNode; title: string; end?: ReactNode }) {
+  return <Link className="tf-dir" href={href}>{icon}<span className="tf-grow">{title}</span>{end}</Link>;
+}
+
+export function More() {
+  const store = useOSStore(), access = useOSAccess();
+  const manage = access.functionAccess.includes("manage_permissions");
+  const initial = (store.businessGroup.name || "B").slice(0, 1).toUpperCase();
+  return (
+    <Screen title="More">
+      <Link className="tf-attn" href={manage ? "/more/team" : "/more/settings"}>
+        <span className="tf-mark blue">{initial}</span>
+        <span><b>{store.businessGroup.name}</b><small>{store.activeUser.role}</small></span>
+      </Link>
+      <div className="tf-card" style={{ padding: "4px 12px" }}>
+        <Item href="/more/products" icon={<Boxes />} title="Products / SKUs" end={<span className="tf-cap">{store.products.length}</span>} />
+        <Item href="/more/suppliers" icon={<Truck />} title="Suppliers" end={<span className="tf-cap">{store.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type)).length}</span>} />
+        <Item href="/more/customers" icon={<Store />} title="Customers" end={<span className="tf-cap">{store.customerPassports.length}</span>} />
+        <Item href="/more/karigars" icon={<Scissors />} title="Karigars / jobbers" end={<span className="tf-cap">{store.parties.filter((party) => ["karigar", "tailor", "dyer", "finisher", "jobber", "embroiderer"].includes(party.party_type)).length}</span>} />
+        <Item href="/more/staff" icon={<UserRound />} title="Staff and salespeople" end={<span className="tf-cap">{store.users.length}</span>} />
+        <Item href="/more/locations" icon={<MapPin />} title="Godowns / locations" end={<span className="tf-cap">{store.locations.length}</span>} />
+      </div>
+      <div className="tf-card" style={{ padding: "4px 12px" }}>
+        {manage ? <Item href="/more/users" icon={<Users />} title="Users and permissions" /> : null}
+        {manage ? <Item href="/more/team" icon={<Shield />} title="Invitations" /> : null}
+        {manage ? <Item href="/more/vision-lab" icon={<Sparkles />} title="Visual decomposition" /> : null}
+        {manage ? <Item href="/more/integrations" icon={<Plug />} title="Integrations" /> : null}
+        {manage ? <Item href="/more/audit" icon={<ClipboardList />} title="Audit log" /> : null}
+        <Item href="/more/settings" icon={<Settings />} title="Settings" />
+        <Item href="/more/settings" icon={<HelpCircle />} title="Help and support" />
+      </div>
+    </Screen>
+  );
+}
