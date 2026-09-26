@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useId, useRef, type ReactNode, type ButtonHTMLAttributes } from "react";
 import { ChevronLeft, ChevronRight, ImageIcon, Search, X } from "lucide-react";
 
+// Shared screen chrome. Layout and behavior are unchanged.
+
 export function Screen({ title, back, action, children, footer, tabs, detail = false }: { title?: string; back?: string; action?: ReactNode; children: ReactNode; footer?: ReactNode; tabs?: ReactNode; detail?: boolean }) {
   return <section className={`tf-screen ${detail ? "tf-detail" : ""}`}><div className="tf-safe-top" />{title && !detail && !back ? <Link className="tf-wordmark" href="/" style={{ display: "block", marginBottom: 8 }}>thread<span>flo</span></Link> : null}{title ? <header className={`tf-top ${detail ? "tf-record-top" : ""}`}>{back ? <Link className="tf-back" href={back} aria-label="Back"><ChevronLeft /></Link> : null}<h1>{title}</h1>{action}</header> : null}{tabs}<div className="tf-body">{children}</div>{footer ? <footer className="tf-footer">{footer}</footer> : null}</section>;
 }
