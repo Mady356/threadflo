@@ -124,5 +124,5 @@ create policy visual_relationships_read on public.visual_spatial_relationships f
 create policy visual_corrections_read on public.visual_human_corrections for select to authenticated using (business_id = public.vision_business_id());
 grant select on public.visual_attribute_definitions to authenticated;
 grant select on public.visual_model_artifacts, public.visual_product_images, public.visual_pipeline_runs, public.visual_regions, public.visual_landmarks, public.visual_observations, public.visual_embeddings, public.visual_spatial_relationships, public.visual_human_corrections to authenticated;
-grant all on public.visual_attribute_definitions, public.visual_model_artifacts, public.visual_product_images, public.visual_pipeline_runs, public.visual_regions, public.visual_landmarks, public.visual_observations, public.visual_embeddings, public.visual_spatial_relationships, public.visual_human_corrections to service_role;
+grant  all on public.visual_attribute_definitions, public.visual_model_artifacts, public.visual_product_images, public.visual_pipeline_runs, public.visual_regions, public.visual_landmarks, public.visual_observations, public.visual_embeddings, public.visual_spatial_relationships, public.visual_human_corrections to service_role;
 commit;
