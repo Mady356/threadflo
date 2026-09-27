@@ -1,6 +1,7 @@
 import type { Decomposition } from "@/lib/visual-decomposition/contracts";
 import { decomposeImage } from "@/lib/visual-decomposition/engine";
 import { attachPretrainedModels } from "@/lib/visual-decomposition/pretrained";
+import { readSemanticAttributes } from "@/lib/intelligence/semantic-worker";
 import { enqueueVisualWork, jobWithResult, locateJob, resumeInterruptedJobs, type VisualProcessor } from "@/lib/server/visual-store";
 import { VISION_LAB_BUSINESS } from "@/lib/server/visual-access";
 
@@ -8,7 +9,9 @@ const extensionFor = (mime: string) => mime === "image/jpeg" ? "jpg" : mime === 
 
 export const runHybridPipeline: VisualProcessor = async (buffer, file, jobId) => {
   const classical = await decomposeImage(buffer, { name: file.name, mime: file.type, runId: jobId });
-  return attachPretrainedModels(classical, buffer, extensionFor(file.type));
+  const hybrid = await attachPretrainedModels(classical, buffer, extensionFor(file.type));
+  const semantic = await readSemanticAttributes(buffer, extensionFor(file.type));
+  return { ...hybrid, semantic };
 };
 
 export async function createVisualJob(buffer: Buffer, file: { name: string; type: string }, scope?: { businessId?: string | null; productId?: string | null; draftLineId?: string | null; retry?: boolean }) {

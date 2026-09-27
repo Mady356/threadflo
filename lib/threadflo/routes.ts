@@ -77,5 +77,5 @@ export function canonicalAppHref(href: string): string {
 export function signInDestination(next: string | null): string {
   const destination = canonicalAppHref(next || "/");
   const path = destination.split(/[?#]/)[0];
-  return ["/login", "/signup", "/logout"].includes(path) || path.startsWith("/api/") ? "/" : destination;
+  return ["/login", "/signup", "/logout"].includes(path) || path.startsWith("/auth/") || path.startsWith("/api/") ? "/" : destination;
 }

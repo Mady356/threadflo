@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appEntryBlock, isPublicAuthPath } from "@/lib/auth/onboarding";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
 
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 
-const PUBLIC_PATHS = new Set([
-  "/login",
-  "/signup",
-  "/logout",
+const PUBLIC_ASSETS = new Set([
   "/offline.html",
   "/manifest.json",
   "/sw.js",
@@ -41,12 +39,28 @@ export async function middleware(request: NextRequest) {
   if (legacyRouteDestination(pathname)) {
     return NextResponse.redirect(new URL(canonicalAppHref(`${pathname}${request.nextUrl.search}`), request.url));
   }
-  if (PUBLIC_PATHS.has(pathname) || isPublicAsset(pathname)) {
+  if (PUBLIC_ASSETS.has(pathname) || isPublicAuthPath(pathname) || isPublicAsset(pathname)) {
     return NextResponse.next();
   }
 
   if (isSupabaseConfigured()) {
     const { response, user, unreachable } = await updateSupabaseSession(request);
+    const block = user ? appEntryBlock({
+      emailConfirmedAt: user.email_confirmed_at ?? null,
+      createdAt: user.created_at ?? null,
+      metadata: (user.user_metadata ?? null) as Record<string, unknown> | null,
+    }) : null;
+    if (user && block) {
+      if (pathname === "/api/auth/signout") return response;
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json(
+          { error: "Verify your email before opening the organization.", code: block },
+          { status: 403 },
+        );
+      }
+      const pending = block === "confirmation_disabled" ? "disabled" : "1";
+      return NextResponse.redirect(new URL(`/signup?pending=${pending}`, request.url));
+    }
     if (user) return response;
 
     // Unreachable Supabase in local/dev: fall back to demo cookie auth.

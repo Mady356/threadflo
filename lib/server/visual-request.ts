@@ -21,7 +21,7 @@ export async function visualProfile() {
     const db = createSupabaseAdminClient();
     const { data } = await db.from("user_profiles").select("business_id,role").eq("user_id", user.id).maybeSingle();
     if (typeof data?.business_id !== "string" || !VISUAL_ROLES.has(String(data.role))) return null;
-    return { businessId: data.business_id, userId: user.id };
+    return { businessId: data.business_id, userId: user.id, role: String(data.role) };
   } catch {
     return null;
   }

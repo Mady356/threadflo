@@ -13,6 +13,7 @@ const PRIVATE_PREFIXES = [
   "/login",
   "/signup",
   "/logout",
+  "/auth",
   "/my-work",
   "/purchase",
   "/production",

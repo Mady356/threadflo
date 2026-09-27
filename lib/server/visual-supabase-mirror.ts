@@ -188,6 +188,16 @@ async function persistDecompositionRows(job: StoredJob, result: Decomposition, o
   }
 }
 
+export async function hostedImageOwned(businessId: string, imageId: string) {
+  if (!hasSupabaseAdminClient() || !isUuid(businessId) || !isUuid(imageId)) return false;
+  const schema = await hostedSchema();
+  if (schema === "none") return false;
+  const db = createSupabaseAdminClient();
+  const table = schema === "visual" ? "visual_product_images" : "vision_documents";
+  const row = await db.from(table).select("id").eq("business_id", businessId).eq("id", imageId).maybeSingle();
+  return Boolean(row.data?.id);
+}
+
 export async function mirrorCorrection(record: StoredCorrection, userId?: string | null) {
   const schema = await hostedSchema();
   if (schema === "none" || !isUuid(record.businessId)) return false;

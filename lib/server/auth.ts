@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { isAppRole } from "@/lib/auth-access";
+import { provisioningBlock, readPendingOrganization } from "@/lib/auth/onboarding";
+import {
+  ensureDefaultWorkspace,
+  OrganizationProvisionError,
+  ProfileAlreadyExistsError,
+  provisionOrganization,
+  type OrganizationRepository,
+} from "@/lib/auth/provision-organization";
 import type { AppRole, AuthSessionUser, BusinessRecord, UserProfileRecord } from "@/lib/auth-types";
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -8,10 +16,12 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export class AuthError extends Error {
   status: number;
+  code?: string;
 
-  constructor(message: string, status = 401) {
+  constructor(message: string, status = 401, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -94,78 +104,260 @@ export async function requireRole(allowedRoles: AppRole[]): Promise<AuthSessionU
   return user;
 }
 
-export async function provisionBusinessAccount(input: {
-  userId: string;
-  email: string;
-  fullName: string;
-  businessName: string;
-}): Promise<{ business: BusinessRecord; profile: UserProfileRecord }> {
+const provisionLocks = new Map<string, Promise<{ business: BusinessRecord; profile: UserProfileRecord; created: boolean }>>();
+
+function requireAdmin() {
   if (!hasSupabaseAdminClient()) {
     throw new AuthError("Account provisioning is not configured. Set SUPABASE_SERVICE_ROLE_KEY and apply migration 007.", 503);
   }
+  return createSupabaseAdminClient();
+}
 
-  const admin = createSupabaseAdminClient();
-  const { data: existingProfile } = await admin
-    .from("user_profiles")
-    .select("*")
-    .eq("user_id", input.userId)
-    .maybeSingle();
+function organizationRepository(admin: ReturnType<typeof createSupabaseAdminClient>): OrganizationRepository {
+  return {
+    async findProfile(userId) {
+      const { data, error } = await admin.from("user_profiles").select("*").eq("user_id", userId).maybeSingle();
+      if (error) throw new OrganizationProvisionError("failed", "Could not read the user profile.");
+      if (!data) return null;
+      const profile = data as UserProfileRecord;
+      return {
+        id: profile.id,
+        userId: profile.user_id,
+        businessId: profile.business_id,
+        fullName: profile.full_name,
+        role: "owner",
+      };
+    },
+    async findBusiness(id) {
+      const { data, error } = await admin.from("businesses").select("*").eq("id", id).maybeSingle();
+      if (error) throw new OrganizationProvisionError("failed", "Could not read the organization.");
+      if (!data) return null;
+      const business = data as BusinessRecord;
+      return { id: business.id, name: business.name };
+    },
+    async insertBusiness(name) {
+      const { data, error } = await admin.from("businesses").insert({ name }).select("*").single();
+      if (error || !data) throw new OrganizationProvisionError("failed", "Could not create the organization.");
+      return { id: data.id, name: data.name };
+    },
+    async deleteBusiness(id) {
+      await admin.from("businesses").delete().eq("id", id);
+    },
+    async upsertGroup(group) {
+      const result = await admin.from("business_groups").upsert({
+        id: group.id,
+        name: group.name,
+        auth_business_id: group.authBusinessId,
+        is_demo: false,
+      });
+      if (result.error) throw new OrganizationProvisionError("failed", "Could not create the organization.");
+    },
+    async deleteGroup(id) {
+      await admin.from("business_groups").delete().eq("id", id);
+    },
+    async insertProfile(profile) {
+      const { data, error } = await admin.from("user_profiles").insert({
+        user_id: profile.userId,
+        business_id: profile.businessId,
+        full_name: profile.fullName,
+        role: "owner",
+      }).select("*").single();
+      if (error || !data) {
+        if (error?.code === "23505" || /duplicate|unique/i.test(error?.message || "")) throw new ProfileAlreadyExistsError();
+        throw new OrganizationProvisionError("failed", "Could not create the organization.");
+      }
+      const created = data as UserProfileRecord;
+      return {
+        id: created.id,
+        userId: created.user_id,
+        businessId: created.business_id,
+        fullName: created.full_name,
+        role: "owner",
+      };
+    },
+    async findBranch(businessGroupId) {
+      const existing = await admin.from("company_entities").select("id").eq("business_group_id", businessGroupId).limit(1);
+      if (existing.error) throw new OrganizationProvisionError("failed", "Could not read the first branch.");
+      return existing.data?.[0] ? { id: existing.data[0].id } : null;
+    },
+    async insertBranch(input) {
+      const entity = await admin.from("company_entities").insert({
+        name: input.name,
+        business_group_id: input.businessGroupId,
+      }).select("id").single();
+      if (entity.error || !entity.data) throw new OrganizationProvisionError("failed", "Could not create the first branch.");
+      return { id: entity.data.id };
+    },
+    async findLocation(entityId) {
+      const locations = await admin.from("inventory_locations").select("id").eq("company_entity_id", entityId).limit(1);
+      if (locations.error) throw new OrganizationProvisionError("failed", "Could not read the first location.");
+      return locations.data?.[0] ? { id: locations.data[0].id } : null;
+    },
+    async insertLocation(input) {
+      const location = await admin.from("inventory_locations").insert({
+        name: input.name,
+        company_entity_id: input.entityId,
+        business_group_id: input.businessGroupId,
+        location_type: input.locationType,
+      });
+      if (location.error) throw new OrganizationProvisionError("failed", "Could not create the first location.");
+    },
+    async rememberOrganization(input) {
+      const current = await admin.auth.admin.getUserById(input.userId);
+      const metadata = (current.data.user?.user_metadata ?? {}) as Record<string, unknown>;
+      await admin.auth.admin.updateUserById(input.userId, {
+        user_metadata: {
+          ...metadata,
+          full_name: input.fullName,
+          business_name: input.businessName,
+          business_id: input.businessId,
+          role: "owner",
+          pending_organization: false,
+          organization_email_verified: true,
+        },
+      }).catch(() => undefined);
+    },
+  };
+}
 
-  if (existingProfile) {
-    const profile = existingProfile as UserProfileRecord;
-    const { data: business } = await admin.from("businesses").select("*").eq("id", profile.business_id).maybeSingle();
-    if (!business) throw new AuthError("Business profile exists but business record is missing.", 500);
-    return { business: business as BusinessRecord, profile };
+/** Looks up whether an email is already registered. Does not confirm the user or create an organization. */
+export async function classifySignupEmail(email: string): Promise<"confirmed" | "pending" | "absent"> {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) throw new AuthError("Email is required.", 400);
+  const admin = requireAdmin();
+  for (let page = 1; page <= 5; page += 1) {
+    const listed = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (listed.error) throw new AuthError("Could not check that email.", 500);
+    const match = listed.data.users.find((user) => user.email?.toLowerCase() === normalized);
+    if (match) return match.email_confirmed_at ? "confirmed" : "pending";
+    if (listed.data.users.length < 200) break;
   }
+  return "absent";
+}
 
-  const { data: business, error: businessError } = await admin
-    .from("businesses")
-    .insert({ name: input.businessName })
-    .select("*")
-    .single();
-
-  if (businessError || !business) {
-    throw new AuthError(businessError?.message || "Could not create business.", 500);
-  }
-
-  // Bridge auth business → operational business_group (same UUID when possible).
-  await admin.from("business_groups").upsert({
-    id: business.id,
-    name: input.businessName,
-    auth_business_id: business.id,
-    is_demo: false,
-  });
-
-  const { data: profile, error: profileError } = await admin
-    .from("user_profiles")
-    .insert({
-      user_id: input.userId,
-      business_id: business.id,
-      full_name: input.fullName,
-      role: "owner",
-    })
-    .select("*")
-    .single();
-
-  if (profileError || !profile) {
-    throw new AuthError(profileError?.message || "Could not create user profile.", 500);
-  }
-
-  await admin.auth.admin.updateUserById(input.userId, {
+async function markOrganizationEmailVerified(userId: string, metadata: Record<string, unknown>) {
+  const admin = requireAdmin();
+  const updated = await admin.auth.admin.updateUserById(userId, {
     user_metadata: {
-      full_name: input.fullName,
-      business_name: input.businessName,
-      business_id: business.id,
-      role: "owner",
+      ...metadata,
+      organization_email_verified: true,
+      pending_organization: false,
     },
   });
+  if (updated.error) throw new AuthError("Could not finish email verification.", 500);
+}
 
-  return { business: business as BusinessRecord, profile: profile as UserProfileRecord };
+/**
+ * Creates the organization for the signed-in user after Supabase has verified the email.
+ * Repeated calls return the existing organization.
+ */
+export async function provisionVerifiedOwnerFromSession(options: { viaConfirmationCallback?: boolean } = {}) {
+  if (!isSupabaseConfigured()) throw new AuthError("Authentication backend is not configured.", 503);
+  const supabase = await createSupabaseServerClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user?.email) throw new AuthError("Authentication required", 401);
+
+  const existingLock = provisionLocks.get(user.id);
+  if (existingLock) return existingLock;
+
+  const run = provisionVerifiedUser(user, options).finally(() => {
+    provisionLocks.delete(user.id);
+  });
+  provisionLocks.set(user.id, run);
+  return run;
+}
+
+async function provisionVerifiedUser(
+  user: { id: string; email?: string; email_confirmed_at?: string | null; created_at?: string; user_metadata?: Record<string, unknown> },
+  options: { viaConfirmationCallback?: boolean },
+) {
+  if (!user.email_confirmed_at) {
+    throw new AuthError("Verify your email before opening the organization.", 403, "unverified");
+  }
+
+  const admin = requireAdmin();
+  const repo = organizationRepository(admin);
+  const existing = await repo.findProfile(user.id);
+  if (existing) {
+    const business = await repo.findBusiness(existing.businessId);
+    if (!business) throw new AuthError("Business profile exists but business record is missing.", 500, "business_missing");
+    await ensureDefaultWorkspace(repo, business.id, business.name);
+    const { data: profile } = await admin.from("user_profiles").select("*").eq("user_id", user.id).maybeSingle();
+    const { data: businessRow } = await admin.from("businesses").select("*").eq("id", business.id).maybeSingle();
+    return {
+      business: businessRow as BusinessRecord,
+      profile: profile as UserProfileRecord,
+      created: false,
+    };
+  }
+
+  const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
+  const block = provisioningBlock({
+    emailConfirmedAt: user.email_confirmed_at,
+    createdAt: user.created_at ?? null,
+    metadata,
+    viaConfirmationCallback: options.viaConfirmationCallback === true,
+  });
+  if (block === "missing_metadata") {
+    throw new AuthError(
+      "This account is verified, but the organization name from signup is missing. We will not attach it to another organization.",
+      422,
+      "missing_metadata",
+    );
+  }
+  if (block === "confirmation_disabled") {
+    throw new AuthError(
+      "Email confirmation is not enabled for this project, so the organization was not created.",
+      403,
+      "confirmation_disabled",
+    );
+  }
+  if (block === "unverified") {
+    throw new AuthError("Verify your email before opening the organization.", 403, "unverified");
+  }
+
+  if (options.viaConfirmationCallback) await markOrganizationEmailVerified(user.id, metadata);
+  const pending = readPendingOrganization(metadata);
+  if (!pending) {
+    throw new AuthError(
+      "This account is verified, but the organization name from signup is missing. We will not attach it to another organization.",
+      422,
+      "missing_metadata",
+    );
+  }
+
+  try {
+    const result = await provisionOrganization(repo, {
+      userId: user.id,
+      fullName: pending.fullName,
+      businessName: pending.businessName,
+    });
+    const { data: profile } = await admin.from("user_profiles").select("*").eq("user_id", user.id).maybeSingle();
+    const { data: businessRow } = await admin.from("businesses").select("*").eq("id", result.business.id).maybeSingle();
+    if (!profile || !businessRow) throw new AuthError("Could not create the organization.", 500);
+    return {
+      business: businessRow as BusinessRecord,
+      profile: profile as UserProfileRecord,
+      created: result.created,
+    };
+  } catch (error) {
+    if (error instanceof AuthError) throw error;
+    if (error instanceof OrganizationProvisionError) {
+      const status = error.code === "missing_metadata" ? 422 : 500;
+      throw new AuthError(error.message, status, error.code);
+    }
+    throw new AuthError("Could not create the organization.", 500);
+  }
+}
+
+export async function ensureWorkspaceForBusiness(businessId: string, businessName: string) {
+  if (!hasSupabaseAdminClient()) return;
+  await ensureDefaultWorkspace(organizationRepository(createSupabaseAdminClient()), businessId, businessName);
 }
 
 export function authErrorResponse(error: unknown) {
   if (error instanceof AuthError) {
-    return NextResponse.json({ error: error.message }, { status: error.status });
+    return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
   }
   return NextResponse.json({ error: "Authentication failed" }, { status: 500 });
 }

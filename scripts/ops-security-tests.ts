@@ -3,12 +3,14 @@
  * Run: npm run test:ops-security
  */
 import assert from "node:assert/strict";
+import { runAuthOnboardingTests } from "./auth-onboarding-tests";
 import { databaseKeyBindingProblems } from "../lib/server/environment";
 import { assertOperationRole, hashPayload, idempotencyReplayDecision } from "../lib/server/operational/authz";
 import { AuthError } from "../lib/server/auth";
 import { limitsHit, scopeOperationalRows } from "../lib/server/operational/snapshot";
 
-function main() {
+async function main() {
+  await runAuthOnboardingTests();
   const a = hashPayload({ product_id: "p1", quantity: 2 });
   const b = hashPayload({ product_id: "p1", quantity: 2 });
   const c = hashPayload({ product_id: "p1", quantity: 3 });
@@ -158,8 +160,30 @@ function main() {
     anonKey: jwt("zfxfdnwidxkwbznmnwoy", "anon"),
     serviceKey: jwt("zfxfdnwidxkwbznmnwoy", "service_role"),
   }), []);
+  assert.ok(databaseKeyBindingProblems({
+    nodeEnv: "development",
+    url: productionUrl,
+    anonKey: jwt("hedaspnaeqwekzdeuukd", "anon"),
+    serviceKey: jwt("hedaspnaeqwekzdeuukd", "service_role"),
+  }).some((problem) => problem.includes("Local development must stay on the staging")));
+  assert.deepEqual(databaseKeyBindingProblems({
+    declaredEnv: "production",
+    url: productionUrl,
+    anonKey: `sb_publishable_${"a".repeat(31)}`,
+    serviceKey: `sb_secret_${"b".repeat(20)}`,
+    operationalBackend: "supabase",
+  }), []);
+  assert.ok(databaseKeyBindingProblems({
+    declaredEnv: "staging",
+    url: productionUrl,
+    anonKey: `sb_publishable_${"a".repeat(31)}`,
+    operationalBackend: "supabase",
+  }).some((problem) => problem.includes("Staging must not")));
 
-  console.log(JSON.stringify({ ok: true, hashStable: true, roles: true, orphansDropped: true, keyBinding: true }));
+  console.log(JSON.stringify({ ok: true, hashStable: true, roles: true, orphansDropped: true, keyBinding: true, authOnboarding: true }));
 }
 
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

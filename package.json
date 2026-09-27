@@ -38,6 +38,7 @@
     ,"vision:pretrained": "tsx scripts/run-hybrid-benchmark.ts"
     ,"test:visual-decomposition": "tsx scripts/visual-decomposition-tests.ts"
     ,"test:visual-persistence": "tsx scripts/visual-persistence-tests.ts"
+    ,"test:intelligence": "tsx scripts/intelligence-tests.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
