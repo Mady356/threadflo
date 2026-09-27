@@ -325,6 +325,15 @@ test.describe("Authenticated browser validation (staging)", () => {
     );
     expect(forged.res.status()).toBe(403);
 
+    const workerPurchase = await mutateApi(
+      request,
+      workerToken,
+      "purchase_inward",
+      { lines: [] },
+      `worker-purchase-${fx.stamp}`,
+    );
+    expect(workerPurchase.res.status()).toBe(403);
+
     const ownerBToken = await signInToken(fx.ownerB.email, fx.password);
     const crossQuery = await queryApi(request, ownerBToken, fx.businessAId);
     if (crossQuery.res.status() === 200) {
