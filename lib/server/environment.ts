@@ -62,12 +62,19 @@ export function assertAccountingAllowed(input: { isDemoBusiness?: boolean; reaso
 export const PRODUCTION_SUPABASE_REF = "hedaspnaeqwekzdeuukd";
 export const STAGING_SUPABASE_REF = "zfxfdnwidxkwbznmnwoy";
 
+function decodeJwtSegment(segment: string): string {
+  const b64 = segment.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+  if (typeof Buffer !== "undefined") return Buffer.from(padded, "base64").toString("utf8");
+  return atob(padded);
+}
+
 export function supabaseProjectRefFromJwt(token: string | undefined): string | null {
   if (!token) return null;
   const segment = token.split(".")[1];
   if (!segment) return null;
   try {
-    const json = JSON.parse(Buffer.from(segment.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8")) as { ref?: unknown };
+    const json = JSON.parse(decodeJwtSegment(segment)) as { ref?: unknown };
     return typeof json.ref === "string" && json.ref ? json.ref : null;
   } catch {
     return null;
@@ -85,19 +92,41 @@ export function databaseKeyBindingProblems(input: {
   url?: string;
   anonKey?: string;
   serviceKey?: string;
+  nodeEnv?: string;
+  vercelEnv?: string;
+  nextPhase?: string;
+  operationalBackend?: string;
+  requireServiceKey?: boolean;
 }): string[] {
   const problems: string[] = [];
   const declared = (input.declaredEnv || "").trim().toLowerCase();
+  const vercelEnv = (input.vercelEnv || "").trim().toLowerCase();
+  const building = input.nextPhase === "phase-production-build";
   const urlRef = supabaseProjectRefFromUrl(input.url);
-  const keyRefs = [supabaseProjectRefFromJwt(input.anonKey), supabaseProjectRefFromJwt(input.serviceKey)].filter(
-    (ref): ref is string => Boolean(ref),
-  );
+  const anonRef = supabaseProjectRefFromJwt(input.anonKey);
+  const serviceRef = supabaseProjectRefFromJwt(input.serviceKey);
+  const keyRefs = [anonRef, serviceRef].filter((ref): ref is string => Boolean(ref));
+  const missingDeclaredOnProductionRuntime = input.nodeEnv === "production"
+    && !declared
+    && vercelEnv !== "preview"
+    && vercelEnv !== "development"
+    && !building;
+  const productionDeployment = declared === "production"
+    || vercelEnv === "production"
+    || missingDeclaredOnProductionRuntime;
+
   if (urlRef && keyRefs.some((ref) => ref !== urlRef)) {
     problems.push("Supabase key project does not match NEXT_PUBLIC_SUPABASE_URL.");
   }
-  if (declared === "production") {
-    if (urlRef !== PRODUCTION_SUPABASE_REF) problems.push("Production must use the production Supabase project.");
-    if (keyRefs.some((ref) => ref !== PRODUCTION_SUPABASE_REF)) problems.push("Production must use production Supabase keys.");
+  if (productionDeployment) {
+    if (!declared) problems.push("Declared environment is missing.");
+    if (urlRef !== PRODUCTION_SUPABASE_REF) problems.push("Supabase URL points to the wrong project.");
+    const keysFromAnotherProject = !anonRef
+      || anonRef !== PRODUCTION_SUPABASE_REF
+      || keyRefs.some((ref) => ref !== PRODUCTION_SUPABASE_REF)
+      || (input.requireServiceKey && !serviceRef);
+    if (keysFromAnotherProject) problems.push("Configured Supabase keys belong to another project.");
+    if (input.operationalBackend !== "supabase") problems.push("The required operational backend is disabled.");
   }
   if (declared === "staging" && (urlRef === PRODUCTION_SUPABASE_REF || keyRefs.includes(PRODUCTION_SUPABASE_REF))) {
     problems.push("Staging must not use production Supabase credentials.");
@@ -112,6 +141,11 @@ export function assertDatabaseKeysMatchDeployment() {
     url: process.env.NEXT_PUBLIC_SUPABASE_URL,
     anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    nodeEnv: process.env.NODE_ENV,
+    vercelEnv: process.env.VERCEL_ENV,
+    nextPhase: process.env.NEXT_PHASE,
+    operationalBackend: process.env.NEXT_PUBLIC_OPERATIONAL_BACKEND,
+    requireServiceKey: typeof window === "undefined",
   });
   if (problems.length) {
     throw new Error(problems[0]);

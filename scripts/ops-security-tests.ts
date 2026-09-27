@@ -97,6 +97,53 @@ function main() {
     url: productionUrl,
     anonKey: jwt("hedaspnaeqwekzdeuukd", "anon"),
   }).some((problem) => problem.includes("Staging must not")));
+  assert.deepEqual(databaseKeyBindingProblems({
+    declaredEnv: "production",
+    url: productionUrl,
+    anonKey: jwt("hedaspnaeqwekzdeuukd", "anon"),
+    serviceKey: jwt("hedaspnaeqwekzdeuukd", "service_role"),
+    operationalBackend: "supabase",
+  }), []);
+  assert.ok(databaseKeyBindingProblems({
+    declaredEnv: "production",
+    url: productionUrl,
+    anonKey: jwt("hedaspnaeqwekzdeuukd", "anon"),
+    serviceKey: jwt("hedaspnaeqwekzdeuukd", "service_role"),
+  }).some((problem) => problem.includes("operational backend is disabled")));
+  assert.ok(databaseKeyBindingProblems({
+    nodeEnv: "production",
+    url: stagingUrl,
+    anonKey: jwt("zfxfdnwidxkwbznmnwoy", "anon"),
+    serviceKey: jwt("zfxfdnwidxkwbznmnwoy", "service_role"),
+  }).some((problem) => problem.includes("Declared environment is missing")));
+  assert.ok(databaseKeyBindingProblems({
+    declaredEnv: "production",
+    url: stagingUrl,
+    anonKey: jwt("zfxfdnwidxkwbznmnwoy", "anon"),
+    serviceKey: jwt("zfxfdnwidxkwbznmnwoy", "service_role"),
+    operationalBackend: "supabase",
+  }).some((problem) => problem.includes("wrong project")));
+  assert.ok(databaseKeyBindingProblems({
+    vercelEnv: "production",
+    declaredEnv: "production",
+    url: productionUrl,
+    anonKey: jwt("zfxfdnwidxkwbznmnwoy", "anon"),
+    serviceKey: jwt("zfxfdnwidxkwbznmnwoy", "service_role"),
+    operationalBackend: "supabase",
+  }).some((problem) => problem.includes("belong to another project")));
+  assert.deepEqual(databaseKeyBindingProblems({
+    nodeEnv: "production",
+    nextPhase: "phase-production-build",
+    url: stagingUrl,
+    anonKey: jwt("zfxfdnwidxkwbznmnwoy", "anon"),
+    serviceKey: jwt("zfxfdnwidxkwbznmnwoy", "service_role"),
+  }), []);
+  assert.deepEqual(databaseKeyBindingProblems({
+    nodeEnv: "development",
+    url: stagingUrl,
+    anonKey: jwt("zfxfdnwidxkwbznmnwoy", "anon"),
+    serviceKey: jwt("zfxfdnwidxkwbznmnwoy", "service_role"),
+  }), []);
 
   console.log(JSON.stringify({ ok: true, hashStable: true, roles: true, orphansDropped: true, keyBinding: true }));
 }

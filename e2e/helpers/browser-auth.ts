@@ -3,9 +3,18 @@ import type { Page } from "@playwright/test";
 /** UI login — AuthForm labels: Work email / Password / Login. */
 export async function loginAs(page: Page, email: string, password: string) {
   await page.goto("/login", { waitUntil: "domcontentloaded" });
+  // Controlled inputs reset when React hydrates. Filling before that
+  // submits an empty form and the URL stays on /login.
+  await page.waitForFunction(() => {
+    const form = document.querySelector("form");
+    if (!form) return false;
+    return Object.keys(form).some((key) => key.startsWith("__reactProps") || key.startsWith("__reactFiber"));
+  }, undefined, { timeout: 30_000 });
   await preferDesktopWorkerForms(page);
-  await page.getByLabel(/Work email/i).fill(email);
-  await page.getByLabel(/^Password$/i).fill(password);
+  const emailInput = page.getByLabel(/Work email/i);
+  const passwordInput = page.getByLabel(/^Password$/i);
+  await emailInput.fill(email);
+  await passwordInput.fill(password);
   await page.getByRole("button", { name: /^(Login|Sign in|Continue)$/i }).click();
   await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 45_000 });
   await preferDesktopWorkerForms(page);

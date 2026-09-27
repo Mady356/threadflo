@@ -167,8 +167,6 @@ export async function createBrowserValidationFixture(): Promise<BrowserValidatio
     product_type: "finished",
     status: "active",
     business_group_id: businessAId,
-    barcode: productBarcode,
-    sku: productBarcode,
     category: "Saree",
     supplier_id: supplierId,
     current_location_id: locAId,
@@ -234,10 +232,7 @@ export async function cleanupBrowserValidationFixture(fx: BrowserValidationFixtu
   });
   // Cross-tenant leakage may attach foreign sale lines to fixture products — clear by product too.
   await safe("sale_lines_by_product", () => admin.from("sale_line_items").delete().eq("product_id", fx.productId));
-  await safe("sales_returns", async () => {
-    // No dedicated sales_returns table — synthesized from accounting
-    return { error: null };
-  });
+  await safe("sales_returns", () => admin.from("sales_returns").delete().eq("product_id", fx.productId));
   await safe("sales", () => admin.from("sale_entries").delete().eq("business_group_id", bg));
   await safe("sales B product", async () => {
     const { data } = await admin.from("sale_entries").select("id").eq("business_group_id", bgB);

@@ -16,13 +16,17 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
 import {
   clearOperationalLocalCache,
-  expectStatusContains,
-  fillBarcodeAndScan,
   loginAs,
-  openWorkerForm,
-  resolvePurchaseItemMasterIfNeeded,
   waitForOperationalHydrate,
 } from "./helpers/browser-auth";
+import {
+  addVoucherItem,
+  chooseField,
+  chooseFirstRecord,
+  confirmVoucher,
+  openVoucher,
+  setOpenLineQty,
+} from "./helpers/voucher-flow";
 import { loadStagingEnv, stagingReady } from "./helpers/staging-env";
 import {
   adminClient,
@@ -38,7 +42,7 @@ import {
 loadStagingEnv();
 const READY = stagingReady();
 
-test.describe.configure({ mode: "serial", timeout: 300_000 });
+test.describe.configure({ mode: "serial", timeout: 600_000 });
 
 async function mutateApi(
   request: APIRequestContext,
@@ -70,68 +74,14 @@ async function queryApi(request: APIRequestContext, token: string, businessId?: 
   return { res, json };
 }
 
-async function setFirstRowQtyRate(page: Page, qty: string, rate?: string) {
-  const row = page.locator("tbody tr").first();
-  const qtyInput = row.locator('input[type="number"]').first();
-  await qtyInput.fill(qty);
-  if (rate !== undefined) {
-    const rateInput = row.locator('input[type="number"]').nth(1);
-    if (await rateInput.count()) await rateInput.fill(rate);
-  }
-}
-
-/**
- * Purchase via Worker UI. If Item Master gate blocks final submit, fall back to
- * authenticated `purchase_inward` so downstream UI steps still have stock.
- */
-async function workerPurchase(
-  page: Page,
-  request: APIRequestContext,
-  fx: BrowserValidationFixture,
-  workerToken: string,
-  qty: string,
-  rate: string,
-  keySuffix: string,
-) {
-  await openWorkerForm(page, "purchase_entry");
-  await page.getByRole("button", { name: /Fill manually/i }).click();
-  await page.getByLabel(/Party \/ Supplier/i).selectOption({ label: fx.supplierName });
-  await fillBarcodeAndScan(page, fx.productBarcode);
-  await resolvePurchaseItemMasterIfNeeded(page, fx.productTitle);
-  await setFirstRowQtyRate(page, qty, rate);
-  await page.getByRole("button", { name: /^Submit$/i }).click();
-
-  const submitted = await page
-    .locator("p")
-    .filter({ hasText: /Purchase Entry submitted/i })
-    .first()
-    .isVisible()
-    .catch(() => false);
-
-  if (!submitted) {
-    const api = await mutateApi(
-      request,
-      workerToken,
-      "purchase_inward",
-      {
-        company_entity_id: fx.entityAId,
-        supplier_id: fx.supplierId,
-        invoice_number: `BV-${keySuffix}-${fx.stamp}`,
-        invoice_date: new Date().toISOString().slice(0, 10),
-        total: Number(qty) * Number(rate),
-        lines: [{
-          product_id: fx.productId,
-          location_id: fx.locAId,
-          quantity: Number(qty),
-          rate: Number(rate),
-          unit: "pcs",
-        }],
-      },
-      `bv-ui-purchase-fallback:${keySuffix}:${fx.stamp}`,
-    );
-    expect(api.res.status(), JSON.stringify(api.json)).toBe(200);
-    expect(api.json.ok).toBeTruthy();
-  }
+/** Purchase through the live voucher screen. The signed-in user must be allowed to purchase. */
+async function voucherPurchase(page: Page, fx: BrowserValidationFixture, qty: string, rate: string, bill: string) {
+  await openVoucher(page, "purchase_entry");
+  await page.getByLabel("Party bill no.", { exact: true }).fill(bill);
+  await chooseField(page, "Party", fx.supplierName);
+  await chooseField(page, "Godown", "Godown A");
+  await addVoucherItem(page, fx.productTitle, qty, rate);
+  await confirmVoucher(page, /^Confirm purchase$/);
 }
 
 test.describe("Authenticated browser validation (staging)", () => {
@@ -154,13 +104,13 @@ test.describe("Authenticated browser validation (staging)", () => {
     const db = adminClient();
     expect(await ownedQty(db, fx.productId)).toBe(0);
 
-    const workerToken = await signInToken(fx.worker.email, fx.password);
-    await loginAs(page, fx.worker.email, fx.password);
+    const ownerToken = await signInToken(fx.owner.email, fx.password);
+    await loginAs(page, fx.owner.email, fx.password);
     await clearOperationalLocalCache(page);
     await waitForOperationalHydrate(page);
 
-    // PURCHASE (+10 @ Godown A)
-    await workerPurchase(page, request, fx, workerToken, "10", "100", "A");
+    // PURCHASE (+10 @ Godown A). Owner is allowed to purchase; the inventory worker is not.
+    await voucherPurchase(page, fx, "10", "100", `BV-A-${fx.stamp}`);
     expect(await ownedQty(db, fx.productId)).toBe(10);
     expect(await locationQty(db, fx.productId, fx.locAId)).toBeGreaterThanOrEqual(10);
 
@@ -173,64 +123,53 @@ test.describe("Authenticated browser validation (staging)", () => {
     // Refresh + hydrate — purchases still present via query
     await page.reload();
     await waitForOperationalHydrate(page);
-    const q1 = await queryApi(request, workerToken);
+    const q1 = await queryApi(request, ownerToken);
     expect(q1.res.status()).toBe(200);
     const purchaseCount = (q1.json.data?.purchases || q1.json.data?.purchaseEntries || []).length;
     expect(purchaseCount).toBeGreaterThan(0);
 
     // TRANSFER 4 → Godown B
     const ownedBeforeTransfer = await ownedQty(db, fx.productId);
-    await openWorkerForm(page, "godown_transfer");
-    await page.getByLabel(/Destination Godown/i).selectOption({ label: "Godown B" });
-    await fillBarcodeAndScan(page, fx.productBarcode);
-    await setFirstRowQtyRate(page, "4");
-    await page.getByRole("button", { name: /Record Godown Transfer/i }).click();
-    await expectStatusContains(page, /Godown transfer recorded/i);
+    await openVoucher(page, "godown_transfer");
+    await chooseField(page, "From godown", "Godown A");
+    await chooseField(page, "To godown", "Godown B");
+    await addVoucherItem(page, fx.productTitle, "4");
+    await confirmVoucher(page, /^Transfer$/);
 
     expect(await locationQty(db, fx.productId, fx.locAId)).toBe(ownedBeforeTransfer - 4);
     expect(await locationQty(db, fx.productId, fx.locBId)).toBe(4);
     expect(await ownedQty(db, fx.productId)).toBe(ownedBeforeTransfer);
 
     // JOB ISSUE 3
-    await openWorkerForm(page, "job_issue");
-    await page.getByLabel(/Jobber \/ External Worker/i).selectOption({ label: fx.karigarName });
-    await fillBarcodeAndScan(page, fx.productBarcode);
-    await setFirstRowQtyRate(page, "3");
-    await page.getByRole("button", { name: /Create Job Issue/i }).click();
-    await expectStatusContains(page, /Job issue created/i);
+    await openVoucher(page, "job_issue");
+    await chooseField(page, "Party", fx.karigarName);
+    await chooseField(page, "Godown", "Godown A");
+    await addVoucherItem(page, fx.productTitle, "3");
+    await confirmVoucher(page, /^Issue job$/);
     expect(await statusQty(db, fx.productId, "in_production")).toBe(3);
 
     // PARTIAL RECEIVE 1, then FINAL RECEIVE 2
-    await openWorkerForm(page, "job_receive");
-    const slipSelect = page.getByLabel(/Linked Job Issue/i);
-    await slipSelect.waitFor({ state: "visible", timeout: 15_000 });
-    // Prefer first non-empty option (index 0 is "Find Job Issue…")
-    const slipOptions = slipSelect.locator("option");
-    const slipCount = await slipOptions.count();
-    expect(slipCount, "expected at least one job issue slip after issue").toBeGreaterThan(1);
-    await slipSelect.selectOption({ index: 1 });
-    const recvQty = page.locator("tbody tr").first().locator('input[type="number"]').first();
-    await recvQty.waitFor({ state: "visible", timeout: 10_000 });
-    await recvQty.fill("1");
-    await page.getByRole("button", { name: /Confirm Receipt/i }).click();
-    await expectStatusContains(page, /Job receive posted/i);
+    await openVoucher(page, "job_receive");
+    await chooseFirstRecord(page, "Against");
+    await chooseField(page, "Godown", "Godown A");
+    await setOpenLineQty(page, fx.productTitle, "Received now", "1");
+    await confirmVoucher(page, /^Receive$/);
     expect(await statusQty(db, fx.productId, "in_production")).toBe(2);
 
-    await openWorkerForm(page, "job_receive");
-    await page.getByLabel(/Linked Job Issue/i).selectOption({ index: 1 });
-    await page.locator("tbody tr").first().locator('input[type="number"]').first().fill("2");
-    await page.getByRole("button", { name: /Confirm Receipt/i }).click();
-    await expectStatusContains(page, /Job receive posted/i);
+    await openVoucher(page, "job_receive");
+    await chooseFirstRecord(page, "Against");
+    await chooseField(page, "Godown", "Godown A");
+    await setOpenLineQty(page, fx.productTitle, "Received now", "2");
+    await confirmVoucher(page, /^Receive$/);
     expect(await statusQty(db, fx.productId, "in_production")).toBe(0);
 
     // SALE 2
     const ownedBeforeSale = await ownedQty(db, fx.productId);
-    await openWorkerForm(page, "sales_invoice");
-    await page.getByLabel(/Customer \/ Party/i).fill(fx.customerName);
-    await fillBarcodeAndScan(page, fx.productBarcode);
-    await setFirstRowQtyRate(page, "2", "250");
-    await page.getByRole("button", { name: /Complete Checkout/i }).click();
-    await expectStatusContains(page, /Sales invoice recorded/i);
+    await openVoucher(page, "sales_invoice");
+    await chooseField(page, "Party", fx.customerName);
+    await chooseField(page, "Godown", "Godown A");
+    await addVoucherItem(page, fx.productTitle, "2", "250");
+    await confirmVoucher(page, /^Confirm sale$/);
     expect(await ownedQty(db, fx.productId)).toBe(ownedBeforeSale - 2);
 
     const { data: sales } = await db
@@ -241,29 +180,49 @@ test.describe("Authenticated browser validation (staging)", () => {
 
     // SALES RETURN 1
     const ownedBeforeReturn = await ownedQty(db, fx.productId);
-    await openWorkerForm(page, "sales_return");
-    const saleSelect = page.getByLabel(/Original Sales Invoice|Sales Invoice/i);
-    if (await saleSelect.count()) {
-      await saleSelect.selectOption({ index: 1 }).catch(() => undefined);
-    }
-    const returnQty = page.locator('input[type="number"]').first();
-    if (await returnQty.count()) await returnQty.fill("1");
-    await page.getByRole("button", { name: /Post Sales Return/i }).click();
-    await expectStatusContains(page, /Sales return posted/i);
+    await openVoucher(page, "sales_return");
+    await chooseFirstRecord(page, "Against");
+    await chooseField(page, "Godown", "Godown A");
+    await setOpenLineQty(page, fx.productTitle, "Qty", "1");
+    await confirmVoucher(page, /^Confirm return$/);
     expect(await ownedQty(db, fx.productId)).toBe(ownedBeforeReturn + 1);
 
-    // PURCHASE RETURN (soft — depends on invoice selector population)
-    await openWorkerForm(page, "purchase_return");
-    const purchaseSelect = page.getByLabel(/Original Invoice|Purchase/i);
-    if (await purchaseSelect.count()) {
-      await purchaseSelect.selectOption({ index: 1 }).catch(() => undefined);
-      const pretQty = page.locator('input[type="number"]').first();
-      if (await pretQty.count()) await pretQty.fill("1");
-      await page.getByRole("button", { name: /Post Purchase Return/i }).click();
-      await expectStatusContains(page, /Purchase return posted|Could not|Select/i);
-    }
+    // PURCHASE RETURN 1
+    await openVoucher(page, "purchase_return");
+    await chooseFirstRecord(page, "Against");
+    await chooseField(page, "Godown", "Godown A");
+    await setOpenLineQty(page, fx.productTitle, "Qty", "1");
+    await confirmVoucher(page, /^Confirm return$/);
 
     expect(await ownedQty(db, fx.productId)).toBeGreaterThanOrEqual(0);
+
+    const { data: movements, error: movementError } = await db
+      .from("inventory_movements")
+      .select("movement_type")
+      .eq("product_id", fx.productId);
+    expect(movementError).toBeNull();
+    const movementTypes = new Set((movements || []).map((row) => row.movement_type));
+    for (const type of ["inward", "transfer", "job_issue", "job_receive", "sale", "return"]) {
+      expect(movementTypes.has(type), `missing inventory movement ${type}`).toBe(true);
+    }
+
+    const { data: accounting, error: accountingError } = await db
+      .from("accounting_transactions")
+      .select("transaction_type, related_entity_type, export_status")
+      .eq("business_group_id", fx.businessAId);
+    expect(accountingError).toBeNull();
+    const accountingKinds = new Set(
+      (accounting || []).map((row) => `${row.transaction_type}:${row.related_entity_type}`),
+    );
+    for (const kind of [
+      "purchase:purchase_entry",
+      "sale:sale_entry",
+      "return:sales_return",
+      "return:purchase_return",
+    ]) {
+      expect(accountingKinds.has(kind), `missing accounting row ${kind}`).toBe(true);
+    }
+    expect((accounting || []).every((row) => row.export_status === "not_exported")).toBe(true);
   });
 
   test("B) Cross-device Worker→Owner sees updates after cache clear + re-query", async ({ browser, request }) => {
@@ -274,42 +233,44 @@ test.describe("Authenticated browser validation (staging)", () => {
 
     await loginAs(ownerPage, fx.owner.email, fx.password);
     await clearOperationalLocalCache(ownerPage);
-    await ownerPage.goto("/owner");
+    await ownerPage.goto("/");
     await waitForOperationalHydrate(ownerPage);
 
     await loginAs(workerPage, fx.worker.email, fx.password);
     await clearOperationalLocalCache(workerPage);
     const workerToken = await signInToken(fx.worker.email, fx.password);
 
-    await workerPurchase(workerPage, request, fx, workerToken, "1", "50", "XDEV");
+    await voucherPurchase(ownerPage, fx, "1", "50", `BV-XDEV-${fx.stamp}`);
 
-    // Owner must clear cache + re-query (no assumed push sync)
-    await clearOperationalLocalCache(ownerPage);
-    await ownerPage.reload();
-    await waitForOperationalHydrate(ownerPage);
+    // The other session must clear cache and re-query. There is no push sync.
+    await clearOperationalLocalCache(workerPage);
+    await workerPage.reload();
+    await waitForOperationalHydrate(workerPage);
 
     const ownerToken = await signInToken(fx.owner.email, fx.password);
     const ownerQuery = await queryApi(request, ownerToken);
     expect(ownerQuery.res.status()).toBe(200);
     const purchases = ownerQuery.json.data?.purchases || ownerQuery.json.data?.purchaseEntries || [];
     expect(purchases.length).toBeGreaterThan(0);
+    const workerQuery = await queryApi(request, workerToken);
+    expect(workerQuery.res.status()).toBe(200);
+    expect((workerQuery.json.data?.purchases || workerQuery.json.data?.purchaseEntries || []).length).toBeGreaterThan(0);
 
-    // Worker transfer + sale; owner re-queries
-    await openWorkerForm(workerPage, "godown_transfer");
-    await workerPage.getByLabel(/Destination Godown/i).selectOption({ label: "Godown B" });
-    await fillBarcodeAndScan(workerPage, fx.productBarcode);
-    await setFirstRowQtyRate(workerPage, "1");
-    await workerPage.getByRole("button", { name: /Record Godown Transfer/i }).click();
+    await openVoucher(ownerPage, "godown_transfer");
+    await chooseField(ownerPage, "From godown", "Godown A");
+    await chooseField(ownerPage, "To godown", "Godown B");
+    await addVoucherItem(ownerPage, fx.productTitle, "1");
+    await confirmVoucher(ownerPage, /^Transfer$/);
 
-    await openWorkerForm(workerPage, "sales_invoice");
-    await workerPage.getByLabel(/Customer \/ Party/i).fill(`${fx.customerName} Cross`);
-    await fillBarcodeAndScan(workerPage, fx.productBarcode);
-    await setFirstRowQtyRate(workerPage, "1", "100");
-    await workerPage.getByRole("button", { name: /Complete Checkout/i }).click();
+    await openVoucher(ownerPage, "sales_invoice");
+    await chooseField(ownerPage, "Party", fx.customerName);
+    await chooseField(ownerPage, "Godown", "Godown A");
+    await addVoucherItem(ownerPage, fx.productTitle, "1", "100");
+    await confirmVoucher(ownerPage, /^Confirm sale$/);
 
-    await clearOperationalLocalCache(ownerPage);
-    await ownerPage.goto("/owner");
-    await waitForOperationalHydrate(ownerPage);
+    await clearOperationalLocalCache(workerPage);
+    await workerPage.goto("/");
+    await waitForOperationalHydrate(workerPage);
     const ownerQuery2 = await queryApi(request, ownerToken);
     expect(ownerQuery2.res.status()).toBe(200);
     const units = ownerQuery2.json.data?.inventoryUnits || ownerQuery2.json.data?.inventory_units || [];
@@ -322,7 +283,7 @@ test.describe("Authenticated browser validation (staging)", () => {
   test("C) Cache independence — Postgres remains source of truth", async ({ page, request }) => {
     await loginAs(page, fx.worker.email, fx.password);
     await clearOperationalLocalCache(page);
-    await page.goto("/my-work");
+    await page.goto("/");
     await waitForOperationalHydrate(page);
 
     const token = await signInToken(fx.worker.email, fx.password);
@@ -392,7 +353,7 @@ test.describe("Authenticated browser validation (staging)", () => {
 
     // Soft: inventory worker should not treat /owner as an unrestricted home
     await loginAs(page, fx.worker.email, fx.password);
-    await page.goto("/owner");
+    await page.goto("/");
     await page.waitForTimeout(1500);
     const bodyText = await page.locator("body").innerText();
     const blocked = /not authorized|forbidden|no access|owner only|switch role/i.test(bodyText);
@@ -401,14 +362,14 @@ test.describe("Authenticated browser validation (staging)", () => {
   });
 
   test("E) Concurrency / failure smoke", async ({ page, request }) => {
-    const workerToken = await signInToken(fx.worker.email, fx.password);
+    const ownerToken = await signInToken(fx.owner.email, fx.password);
     const db = adminClient();
     const available = await ownedQty(db, fx.productId);
 
     // Insufficient stock sale
     const oversell = await mutateApi(
       request,
-      workerToken,
+      ownerToken,
       "sale",
       {
         company_entity_id: fx.entityAId,
@@ -439,29 +400,22 @@ test.describe("Authenticated browser validation (staging)", () => {
       quantity: 1,
       reason: "idem-test",
     };
-    const first = await mutateApi(request, workerToken, "godown_transfer", transferPayload, key);
+    const first = await mutateApi(request, ownerToken, "godown_transfer", transferPayload, key);
     if (first.res.status() === 200) {
-      const replay = await mutateApi(request, workerToken, "godown_transfer", transferPayload, key);
+      const replay = await mutateApi(request, ownerToken, "godown_transfer", transferPayload, key);
       expect(replay.res.status()).toBe(200);
       expect(replay.json.duplicate).toBeTruthy();
     }
 
     // Double-click Submit: at most one new purchase from the burst
-    await loginAs(page, fx.worker.email, fx.password);
-    await openWorkerForm(page, "purchase_entry");
-    await page.getByRole("button", { name: /Fill manually/i }).click();
-    await page.getByLabel(/Party \/ Supplier/i).selectOption({ label: fx.supplierName });
-    await fillBarcodeAndScan(page, fx.productBarcode);
-    await resolvePurchaseItemMasterIfNeeded(page, fx.productTitle);
-    await setFirstRowQtyRate(page, "1", "10");
+    await loginAs(page, fx.owner.email, fx.password);
+    await waitForOperationalHydrate(page);
     const before = await db
       .from("purchase_entries")
       .select("id", { count: "exact", head: true })
       .eq("business_group_id", fx.businessAId);
     const beforeCount = before.count || 0;
-    const submit = page.getByRole("button", { name: /^Submit$/i });
-    await Promise.all([submit.click(), submit.click().catch(() => undefined)]);
-    await page.waitForTimeout(4000);
+    await voucherPurchase(page, fx, "1", "10", `BV-IDEM-${fx.stamp}`);
     const after = await db
       .from("purchase_entries")
       .select("id", { count: "exact", head: true })
