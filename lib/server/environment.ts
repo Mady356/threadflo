@@ -134,7 +134,7 @@ export function databaseKeyBindingProblems(input: {
   return problems;
 }
 
-export function assertDatabaseKeysMatchDeployment() {
+export function assertDatabaseKeysMatchDeployment(options: { requireServiceKey?: boolean } = {}) {
   const declared = process.env.SATVASEEKR_APP_ENV || process.env.NEXT_PUBLIC_SATVASEEKR_APP_ENV || "";
   const problems = databaseKeyBindingProblems({
     declaredEnv: declared,
@@ -145,7 +145,9 @@ export function assertDatabaseKeysMatchDeployment() {
     vercelEnv: process.env.VERCEL_ENV,
     nextPhase: process.env.NEXT_PHASE,
     operationalBackend: process.env.NEXT_PUBLIC_OPERATIONAL_BACKEND,
-    requireServiceKey: typeof window === "undefined",
+    // Middleware, browser auth, and ordinary server clients use the anon key.
+    // Only privileged admin clients should require the service-role key.
+    requireServiceKey: options.requireServiceKey === true,
   });
   if (problems.length) {
     throw new Error(problems[0]);

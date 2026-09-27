@@ -4,11 +4,13 @@ import { assertSupabaseConfigured } from "@/lib/supabase/config";
 
 export async function updateSupabaseSession(request: NextRequest) {
   let response = NextResponse.next({ request });
-  const { url, anonKey } = assertSupabaseConfigured();
   const authorization = request.headers.get("authorization") || undefined;
   const bearer = authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length).trim() : "";
 
   try {
+    // Keep configuration validation inside the boundary: a missing or mismatched
+    // deployment variable must send the user to login, not crash every route.
+    const { url, anonKey } = assertSupabaseConfigured();
     const supabase = createServerClient(url, anonKey, {
       cookies: {
         getAll() {

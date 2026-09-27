@@ -104,6 +104,20 @@ function main() {
     serviceKey: jwt("hedaspnaeqwekzdeuukd", "service_role"),
     operationalBackend: "supabase",
   }), []);
+  assert.deepEqual(databaseKeyBindingProblems({
+    declaredEnv: "production",
+    url: productionUrl,
+    anonKey: jwt("hedaspnaeqwekzdeuukd", "anon"),
+    operationalBackend: "supabase",
+    requireServiceKey: false,
+  }), []);
+  assert.ok(databaseKeyBindingProblems({
+    declaredEnv: "production",
+    url: productionUrl,
+    anonKey: jwt("hedaspnaeqwekzdeuukd", "anon"),
+    operationalBackend: "supabase",
+    requireServiceKey: true,
+  }).some((problem) => problem.includes("belong to another project")));
   assert.ok(databaseKeyBindingProblems({
     declaredEnv: "production",
     url: productionUrl,
