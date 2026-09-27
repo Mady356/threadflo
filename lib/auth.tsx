@@ -56,6 +56,16 @@ function clearPwaCaches() {
   }
 }
 
+export function clearAccountWorkspace() {
+  if (!isBrowser()) return;
+  for (const storage of [window.localStorage, window.sessionStorage]) {
+    for (const key of Object.keys(storage)) {
+      if (key.startsWith("threadflo:draft:") || key.startsWith("threadflo:setup:") || key.startsWith("threadflo:branch:") || key.startsWith("satvaseekr_os_local_data")) storage.removeItem(key);
+    }
+  }
+  clearPwaCaches();
+}
+
 function readDevelopmentUser(): AuthSessionUser | null {
   if (!isBrowser()) return null;
   try {
@@ -113,6 +123,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isDevelopmentFallback = !hasAuthBackend && isDevRuntime();
 
   const applyUser = useCallback((nextUser: AuthSessionUser | null, nextStatus: AuthStatus = nextUser ? "authenticated" : "unauthenticated") => {
+    if (nextUser?.email && isBrowser()) {
+      const email = nextUser.email.trim().toLowerCase();
+      const previous = window.localStorage.getItem("threadflo:last-account");
+      if (previous && previous !== email) clearAccountWorkspace();
+      window.localStorage.setItem("threadflo:last-account", email);
+    }
     setUser(nextUser);
     setStatus(nextStatus);
     if (!hasAuthBackend && isDevRuntime()) {

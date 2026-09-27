@@ -9,7 +9,7 @@ export function productLine(s:Store,p:Product,form:VoucherKey):VoucherLine {
 }
 export function newVoucher(s:Store,form:VoucherKey):VoucherDocument{
  const date=new Date(),localDate=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10),entity=s.companyEntities.find(e=>e.id===s.activeEntityId),location=s.locations.find(l=>l.company_entity_id===s.activeEntityId);
- return {id:crypto.randomUUID(),form,h:{series:"MAIN",vchr:"Auto on confirmation",date:localDate,acc_date:localDate,godown:location?.id||"",from:location?.id||"",to:"",inv_ac:"Purchase A/C",sales_ac:"Sales A/C",job_ac:"Job work A/C",buyer_gstin:entity?.gstin||"",party:"",sale_type:"Retail",salesperson:s.activeUser.id,stage:"Embroidery",settlement:"Pending supplier confirmation",reason:"Damaged",outcome:"Exchange",rate_status:"Accepted",reverse:false},lines:[],conf:{},history:[]};
+ return {id:crypto.randomUUID(),form,h:{series:"MAIN",vchr:"Auto on confirmation",date:localDate,acc_date:localDate,godown:location?.id||"",from:location?.id||"",to:"",inv_ac:"Purchase A/C",sales_ac:"Sales A/C",job_ac:"Job work A/C",buyer_gstin:entity?.gstin||"",party:"",sale_type:"Retail",salesperson:s.activeUser.id,stage:"Embroidery",settlement:"Pending supplier confirmation",reason:"Damaged",outcome:"Refund",rate_status:"Accepted",reverse:false},lines:[],conf:{},history:[]};
 }
 export function businessState(s:Store){return s.companyEntities.find(e=>e.id===s.activeEntityId)?.gstin?.slice(0,2)||"";}
 export function partyState(s:Store,doc:VoucherDocument){const p=s.parties.find(p=>p.id===doc.h.party);return p?.gstin?.slice(0,2)||String(p?.metadata?.state_code||businessState(s));}
@@ -40,7 +40,7 @@ export function recordDocuments(s:Store):VoucherDocument[]{
  return Array.from(docs.values());
 }
 export function seedOriginal(s:Store,doc:VoucherDocument,original:VoucherDocument):VoucherDocument{
- return {...doc,h:{...doc.h,orig:original.recordId||original.id,party:original.h.party},lines:original.lines.map((l,i)=>{
+ return {...doc,h:{...doc.h,orig:original.recordId||original.id,party:original.h.party,godown:original.h.godown||doc.h.godown},lines:original.lines.map((l,i)=>{
   if(doc.form==="jr") {const prior=s.jobReceiveLines.filter(r=>r.job_issue_line_item_id===l.issueLineId).reduce((a,r)=>a+r.quantity_received+r.quantity_rejected,0);return {...l,id:crypto.randomUUID(),issued:number(l.qty),prev:prior,received:Math.max(0,number(l.qty)-prior),damaged:0,gst:0};}
   const returned=doc.form==="pr"?s.purchaseReturns.filter(r=>r.purchase_entry_id===original.id&&r.product_id===l.pid).reduce((a,r)=>a+number(r.quantity),0):s.salesReturns.filter(r=>r.sale_id===original.id&&r.product_id===l.pid).reduce((a,r)=>a+number(r.quantity),0);
   const remaining=Math.max(0,number(l.qty)-returned);return {...l,id:crypto.randomUUID(),orig_qty:remaining,qty:i===0?Math.min(1,remaining):0,cond:"Back to stock"};
