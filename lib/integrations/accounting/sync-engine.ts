@@ -138,8 +138,8 @@ async function processEvent(event: AccountingSyncEvent, connector: AccountingCon
  * Process pending accounting outbox events.
  * Never throws to the caller for individual event failures — updates event status instead.
  */
-export async function processAccountingOutbox(limit = 10): Promise<{ processed: number; synced: number; failed: number }> {
-  const events = await claimPendingSyncEvents(limit);
+export async function processAccountingOutbox(limit = 10, businessId?: string): Promise<{ processed: number; synced: number; failed: number }> {
+  const events = await claimPendingSyncEvents(limit, businessId);
   let synced = 0;
   let failed = 0;
 

@@ -46,6 +46,7 @@ import {
   isServerBackedClient,
   persistDemoOperationalState,
 } from "@/lib/operational/hydrate";
+import { setOperationalSnapshotComplete } from "@/lib/operational/snapshot-status";
 import type { TemporaryLocalData } from "@/services/data/temporaryLocalDataStore";
 import {
   applyGodownTransfer,
@@ -934,6 +935,7 @@ function useBuildStore() {
     if (!result.ok || !result.data) {
       throw new Error(result.error || "Failed to refresh operational data from server.");
     }
+    setOperationalSnapshotComplete(result.complete !== false);
     applyOperationalSnapshot(result.data);
     return result;
   };
@@ -944,6 +946,7 @@ function useBuildStore() {
     const apply = async () => {
       const result = await hydrateOperationalFromServer();
       if (cancelled || !result.ok || !result.data) return;
+      setOperationalSnapshotComplete(result.complete !== false);
       applyOperationalSnapshot(result.data);
     };
     void apply();

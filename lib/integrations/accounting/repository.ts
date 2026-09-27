@@ -278,11 +278,12 @@ export async function enqueueSyncEvent(input: {
   return data as AccountingSyncEvent;
 }
 
-export async function claimPendingSyncEvents(limit = 10): Promise<AccountingSyncEvent[]> {
+export async function claimPendingSyncEvents(limit = 10, businessId?: string): Promise<AccountingSyncEvent[]> {
   if (isMemoryBackend()) {
     const now = Date.now();
     const claimed = memory.events
       .filter((e) => (e.status === "pending" || e.status === "failed") && Date.parse(e.next_attempt_at) <= now)
+      .filter((e) => !businessId || e.business_id === businessId)
       .slice(0, limit);
     for (const event of claimed) {
       event.status = "processing";
@@ -293,13 +294,15 @@ export async function claimPendingSyncEvents(limit = 10): Promise<AccountingSync
   }
 
   const admin = createSupabaseAdminClient();
-  const { data, error } = await admin
+  let query = admin
     .from("accounting_sync_events")
     .select("*")
     .in("status", ["pending", "failed"])
     .lte("next_attempt_at", nowIso())
     .order("created_at", { ascending: true })
     .limit(limit);
+  if (businessId) query = query.eq("business_id", businessId);
+  const { data, error } = await query;
   if (error) throw error;
   const rows = (data || []) as AccountingSyncEvent[];
   const claimed: AccountingSyncEvent[] = [];

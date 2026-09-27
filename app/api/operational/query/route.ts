@@ -1,13 +1,55 @@
 import { NextResponse } from "next/server";
-import { authErrorResponse } from "@/lib/server/auth";
+import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { requireOperationalActor } from "@/lib/server/operational/authz";
+import { limitsHit, scopeOperationalRows, type SnapshotRow } from "@/lib/server/operational/snapshot";
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { mapOperationalQueryToLocalData } from "@/lib/operational/map-query";
 
+const PARENT_LIMITS = {
+  products: 5000,
+  units: 10000,
+  movements: 5000,
+  purchases: 2000,
+  sales: 2000,
+  jobs: 2000,
+  locations: 500,
+  parties: 2000,
+  companyEntities: 200,
+  accounting: 5000,
+  media: 2000,
+} as const;
+
+const CHILD_LIMIT = 10000;
+
+type QueryError = { message?: string; code?: string } | null;
+
+function missingRelation(error: QueryError) {
+  const message = error?.message || "";
+  return error?.code === "42P01" || error?.code === "PGRST205" || /does not exist|schema cache/i.test(message);
+}
+
+async function rowsForParents(
+  admin: ReturnType<typeof createSupabaseAdminClient>,
+  table: string,
+  column: string,
+  ids: string[],
+  limit: number,
+) {
+  if (!ids.length) return { data: [] as SnapshotRow[], truncated: false };
+  const out: SnapshotRow[] = [];
+  for (let i = 0; i < ids.length && out.length < limit; i += 80) {
+    const chunk = ids.slice(i, i + 80);
+    const res = await admin.from(table).select("*").in(column, chunk).limit(limit);
+    if (res.error) throw new Error(res.error.message);
+    out.push(...((res.data || []) as SnapshotRow[]));
+  }
+  return { data: out.slice(0, limit), truncated: out.length >= limit };
+}
+
 /**
  * Returns canonical operational snapshot for the authenticated business.
- * Used by Worker/Owner clients after cutover (and for cross-device refresh).
+ * Child rows are loaded only for parents that belong to that business.
  */
 export async function GET(request: Request) {
   if (!isSupabaseConfigured() || !hasSupabaseAdminClient()) {
@@ -25,51 +67,83 @@ export async function GET(request: Request) {
     const admin = createSupabaseAdminClient();
     const bg = actor.businessGroupId;
 
-    const { data: groupRow } = await admin
-      .from("business_groups")
-      .select("id, name, is_demo")
-      .eq("id", bg)
-      .maybeSingle();
+    const groupRow = await admin.from("business_groups").select("id, name, is_demo").eq("id", bg).maybeSingle();
+    if (groupRow.error) {
+      return NextResponse.json({ ok: false, error: "Operational snapshot failed." }, { status: 500 });
+    }
 
     const [
       products,
       units,
       movements,
       purchases,
-      purchaseLines,
       sales,
-      saleLines,
       jobs,
-      jobIssueSlips,
-      jobReceiveRecords,
-      purchaseReturns,
       locations,
       parties,
       companyEntities,
       accounting,
       media,
     ] = await Promise.all([
-      admin.from("products").select("*").eq("business_group_id", bg).limit(5000),
-      admin.from("inventory_units").select("*, products!inner(business_group_id)").eq("products.business_group_id", bg).limit(10000),
-      admin.from("inventory_movements").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(5000),
-      admin.from("purchase_entries").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(2000),
-      admin.from("purchase_line_items").select("*").limit(10000),
-      admin.from("sale_entries").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(2000),
-      admin.from("sale_line_items").select("*").limit(10000),
-      admin.from("production_jobs").select("*").eq("business_group_id", bg).limit(2000),
-      admin.from("job_issue_slips").select("*").limit(2000),
-      admin.from("job_receive_records").select("*").order("created_at", { ascending: false }).limit(2000),
-      admin.from("purchase_returns").select("*").order("created_at", { ascending: false }).limit(2000),
-      admin.from("inventory_locations").select("*").eq("business_group_id", bg).limit(500),
-      admin.from("external_parties").select("*").eq("business_group_id", bg).limit(2000),
-      admin.from("company_entities").select("*").eq("business_group_id", bg).limit(200),
-      admin.from("accounting_transactions").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(5000),
-      admin.from("media_assets").select("*").eq("business_group_id", bg).limit(2000),
+      admin.from("products").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.products),
+      admin.from("inventory_units").select("*, products!inner(business_group_id)").eq("products.business_group_id", bg).limit(PARENT_LIMITS.units),
+      admin.from("inventory_movements").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.movements),
+      admin.from("purchase_entries").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.purchases),
+      admin.from("sale_entries").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.sales),
+      admin.from("production_jobs").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.jobs),
+      admin.from("inventory_locations").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.locations),
+      admin.from("external_parties").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.parties),
+      admin.from("company_entities").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.companyEntities),
+      admin.from("accounting_transactions").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.accounting),
+      admin.from("media_assets").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.media),
     ]);
 
-    const purchaseIds = new Set((purchases.data || []).map((p) => p.id as string));
-    const saleIds = new Set((sales.data || []).map((s) => s.id as string));
-    const jobIds = new Set((jobs.data || []).map((j) => j.id as string));
+    const parentErrors = [products, units, movements, purchases, sales, jobs, locations, parties, companyEntities, accounting, media]
+      .map((result) => result.error?.message)
+      .filter(Boolean);
+    if (parentErrors.length) {
+      return NextResponse.json({ ok: false, error: "Operational snapshot failed." }, { status: 500 });
+    }
+
+    const purchaseIds = (purchases.data || []).map((row) => String(row.id));
+    const saleIds = (sales.data || []).map((row) => String(row.id));
+    const jobIds = (jobs.data || []).map((row) => String(row.id));
+
+    const [purchaseLines, saleLines, jobIssueSlips, jobReceiveRecords, purchaseReturns, salesReturns] = await Promise.all([
+      rowsForParents(admin, "purchase_line_items", "purchase_entry_id", purchaseIds, CHILD_LIMIT),
+      rowsForParents(admin, "sale_line_items", "sale_entry_id", saleIds, CHILD_LIMIT),
+      rowsForParents(admin, "job_issue_slips", "job_id", jobIds, 2000),
+      rowsForParents(admin, "job_receive_records", "job_id", jobIds, 2000),
+      rowsForParents(admin, "purchase_returns", "purchase_entry_id", purchaseIds, 2000),
+      rowsForParents(admin, "sales_returns", "sale_id", saleIds, 2000).catch((error: Error) => {
+        if (missingRelation({ message: error.message })) return { data: [] as SnapshotRow[], truncated: false };
+        throw error;
+      }),
+    ]);
+
+    const scoped = scopeOperationalRows({
+      purchaseIds: new Set(purchaseIds),
+      saleIds: new Set(saleIds),
+      jobIds: new Set(jobIds),
+      purchaseLines: purchaseLines.data,
+      saleLines: saleLines.data,
+      jobIssueSlips: jobIssueSlips.data,
+      jobReceiveRecords: jobReceiveRecords.data,
+      purchaseReturns: purchaseReturns.data,
+    });
+
+    const hit = limitsHit([
+      { name: "products", rows: products.data?.length || 0, limit: PARENT_LIMITS.products },
+      { name: "inventoryUnits", rows: units.data?.length || 0, limit: PARENT_LIMITS.units },
+      { name: "movements", rows: movements.data?.length || 0, limit: PARENT_LIMITS.movements },
+      { name: "purchases", rows: purchases.data?.length || 0, limit: PARENT_LIMITS.purchases },
+      { name: "sales", rows: sales.data?.length || 0, limit: PARENT_LIMITS.sales },
+      { name: "jobs", rows: jobs.data?.length || 0, limit: PARENT_LIMITS.jobs },
+      { name: "purchaseLines", rows: purchaseLines.data.length, limit: CHILD_LIMIT },
+      { name: "saleLines", rows: saleLines.data.length, limit: CHILD_LIMIT },
+    ]);
+    if (purchaseLines.truncated) hit.push("purchaseLines");
+    if (saleLines.truncated) hit.push("saleLines");
 
     const rawData = {
       products: products.data || [],
@@ -79,27 +153,27 @@ export async function GET(request: Request) {
       }),
       movements: movements.data || [],
       purchases: purchases.data || [],
-      purchaseLines: (purchaseLines.data || []).filter((line) => purchaseIds.has(String(line.purchase_entry_id))),
+      purchaseLines: scoped.purchaseLines,
       saleEntries: sales.data || [],
-      saleLines: (saleLines.data || []).filter((line) => saleIds.has(String(line.sale_entry_id))),
+      saleLines: scoped.saleLines,
       jobs: jobs.data || [],
-      jobIssueSlips: (jobIssueSlips.data || []).filter((slip) => jobIds.has(String(slip.job_id))),
-      jobReceiveRecords: (jobReceiveRecords.data || []).filter(
-        (rec) => !rec.job_id || jobIds.has(String(rec.job_id)),
-      ),
-      purchaseReturns: (purchaseReturns.data || []).filter((ret) => purchaseIds.has(String(ret.purchase_entry_id))),
+      jobIssueSlips: scoped.jobIssueSlips,
+      jobReceiveRecords: scoped.jobReceiveRecords,
+      purchaseReturns: scoped.purchaseReturns,
       locations: locations.data || [],
       parties: parties.data || [],
       companyEntities: companyEntities.data || [],
       accounting: accounting.data || [],
       media: media.data || [],
-      salesReturns: [],
+      salesReturns: salesReturns.data,
     };
 
     const mapped = mapOperationalQueryToLocalData(rawData);
 
     return NextResponse.json({
       ok: true,
+      complete: hit.length === 0,
+      limitsHit: Array.from(new Set(hit)),
       businessId: actor.businessId,
       businessGroupId: actor.businessGroupId,
       isDemo: actor.isDemo,
@@ -108,27 +182,15 @@ export async function GET(request: Request) {
         ...mapped,
         businessGroup: {
           id: actor.businessGroupId,
-          name: String(groupRow?.name || "Business"),
+          name: String(groupRow.data?.name || "Business"),
           business_type: "hybrid",
           created_at: new Date().toISOString(),
-          is_demo: Boolean(groupRow?.is_demo ?? actor.isDemo),
+          is_demo: Boolean(groupRow.data?.is_demo ?? actor.isDemo),
         },
-      },
-      errors: {
-        products: products.error?.message || null,
-        units: units.error?.message || null,
-        movements: movements.error?.message || null,
-        purchases: purchases.error?.message || null,
-        sales: sales.error?.message || null,
-        jobs: jobs.error?.message || null,
-        jobIssueSlips: jobIssueSlips.error?.message || null,
-        jobReceiveRecords: jobReceiveRecords.error?.message || null,
-        purchaseReturns: purchaseReturns.error?.message || null,
-        accounting: accounting.error?.message || null,
-        media: media.error?.message || null,
       },
     });
   } catch (error) {
-    return authErrorResponse(error);
+    if (error instanceof AuthError) return authErrorResponse(error);
+    return NextResponse.json({ ok: false, error: "Operational snapshot failed." }, { status: 500 });
   }
 }

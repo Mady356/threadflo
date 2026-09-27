@@ -14,6 +14,7 @@ import {
 import { mergeOwnerDemoOverlay, isUsingOwnerDemoOverlay } from "@/lib/owner/demo-seed";
 import { buildInsightExplanation } from "@/lib/owner/explain";
 import { buildOwnerInsights } from "@/lib/owner/insights";
+import { isOperationalSnapshotComplete } from "@/lib/operational/snapshot-status";
 import { useOSStore } from "@/lib/os-store";
 import type { InventoryAgeingBucket } from "@/lib/owner/types";
 import { isSyntheticDemoBusinessId } from "@/lib/demo/synthetic-tenant";
@@ -90,6 +91,7 @@ export function useOwnerAnalytics(days: InventoryAgeingBucket = 90) {
       suppliers,
       businessToday,
       demoOverlay: store.isSyntheticDemo ? false : isUsingOwnerDemoOverlay(),
+      snapshotComplete: isOperationalSnapshotComplete(),
       generatedAt: inventory.generatedAt,
     };
   }, [input, days, store.isSyntheticDemo]);

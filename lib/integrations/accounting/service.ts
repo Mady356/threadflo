@@ -257,8 +257,8 @@ export class AccountingService {
     }
   }
 
-  static async processOutbox(limit = 10) {
-    return processAccountingOutbox(limit);
+  static async processOutbox(limit = 10, businessId?: string) {
+    return processAccountingOutbox(limit, businessId);
   }
 
   static async listIssues(businessId: string) {

@@ -6,7 +6,7 @@ import { useOwnerPanel } from "@/lib/owner/panel-context";
 import { isPurchaseSupplier } from "@/lib/owner/analytics";
 
 export function OwnerOverviewPage() {
-  const { insights, businessToday, customers, generatedAt, demoOverlay, input } = useOwnerAnalytics(90);
+  const { insights, businessToday, customers, generatedAt, demoOverlay, snapshotComplete, input } = useOwnerAnalytics(90);
   const { openProduct, openSupplier, openCustomer } = useOwnerPanel();
   const activities = [
     ...input.purchases.filter(p => p.status === "confirmed").map(p => {
@@ -21,6 +21,7 @@ export function OwnerOverviewPage() {
     ...input.movements.map(m => ({ id: `movement-${m.id}`, title: `${m.movement_type.replaceAll("_", " ")} · ${input.products.find(p => p.id === m.product_id)?.title || "Product"}`, date: m.created_at, detail: `${m.quantity} ${m.unit || "pcs"}`, onClick: () => openProduct(m.product_id) })),
   ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
   return <OwnerPage title="Overview" meta={<OwnerFreshness iso={generatedAt} demo={demoOverlay} />}>
+    {snapshotComplete ? null : <p className="text-sm text-muted">These figures stop at the loaded records. The business has more than this snapshot includes.</p>}
     <OwnerSection title="Needs attention">
       {insights.length ? <div className="owner-pair">{insights.slice(0, 3).map(insight => <OwnerInsightRow key={insight.id} title={insight.title} summary={insight.summary} href={insight.href} cta={insight.domain === "production" ? "Review production →" : "Understand why →"} />)}</div> : <p className="text-sm text-muted">Nothing urgent from current records.</p>}
     </OwnerSection>

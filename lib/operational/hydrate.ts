@@ -19,6 +19,7 @@ export async function hydrateOperationalFromServer(): Promise<{
   ok: boolean;
   source: "demo_snapshot" | "operational_query" | "none";
   data: TemporaryLocalData | null;
+  complete?: boolean;
   error?: string;
 }> {
   if (!isServerBackedClient()) return { ok: false, source: "none", data: null, error: "local_mode" };
@@ -34,7 +35,12 @@ export async function hydrateOperationalFromServer(): Promise<{
   const json = await res.json().catch(() => ({}));
   if (!res.ok) return { ok: false, source: "operational_query", data: null, error: String(json.error || res.statusText) };
   // Query route already maps to TemporaryLocalData-compatible snake_case fields.
-  return { ok: true, source: "operational_query", data: (json.data as TemporaryLocalData) || null };
+  return {
+    ok: true,
+    source: "operational_query",
+    data: (json.data as TemporaryLocalData) || null,
+    complete: json.complete !== false,
+  };
 }
 
 export async function persistDemoOperationalState(payload: TemporaryLocalData) {

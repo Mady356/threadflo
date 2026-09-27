@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { assertDatabaseKeysMatchDeployment } from "@/lib/server/environment";
 import { assertSupabaseConfigured, getSupabaseServiceRoleKey, getSupabaseUrl } from "@/lib/supabase/config";
 
 export function createSupabaseAdminClient() {
@@ -6,6 +7,7 @@ export function createSupabaseAdminClient() {
   if (!serviceRoleKey) {
     throw new Error("SUPABASE_SERVICE_ROLE_KEY is required for server-side provisioning.");
   }
+  assertDatabaseKeysMatchDeployment();
   const { url } = assertSupabaseConfigured();
   return createClient(url, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },

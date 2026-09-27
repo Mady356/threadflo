@@ -1,3 +1,5 @@
+import { assertDatabaseKeysMatchDeployment } from "@/lib/server/environment";
+
 export type SupabaseConfigStatus = "configured" | "missing";
 
 export function getSupabaseUrl(): string | undefined {
@@ -26,5 +28,6 @@ export function assertSupabaseConfigured(): { url: string; anonKey: string } {
   if (!url || !anonKey) {
     throw new Error("Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.");
   }
+  assertDatabaseKeysMatchDeployment();
   return { url, anonKey };
 }

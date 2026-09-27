@@ -30,7 +30,7 @@ export async function POST() {
   try {
     const user = await requireRole(["owner", "admin"]);
     if (!user.businessId) return NextResponse.json({ error: "Business context required" }, { status: 400 });
-    const result = await AccountingService.processOutbox(20);
+    const result = await AccountingService.processOutbox(20, user.businessId);
     const status = await AccountingService.getStatus(user.businessId);
     return NextResponse.json({ result, status });
   } catch (error) {

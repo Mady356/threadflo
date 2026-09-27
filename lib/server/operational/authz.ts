@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { AppRole } from "@/lib/auth-types";
+import { ROLE_FUNCTION_PRESETS, type FunctionKey } from "@/lib/function-access";
 import { AuthError, requireAuth } from "@/lib/server/auth";
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -13,6 +14,39 @@ export type OperationalActor = {
 };
 
 const WRITE_ROLES: AppRole[] = ["owner", "admin", "manager", "purchase", "production", "inventory", "sales"];
+
+const OPERATION_FUNCTIONS: Record<string, FunctionKey[]> = {
+  godown_transfer: ["godown_transfer"],
+  sale: ["checkout", "sales_entry"],
+  purchase_inward: ["purchase_entry"],
+  job_issue: ["job_issue"],
+  job_receive: ["job_receive"],
+  purchase_return: ["purchase_entry"],
+  sales_return: ["return_request"],
+};
+
+export function assertOperationRole(role: AppRole, operation: string) {
+  const required = OPERATION_FUNCTIONS[operation];
+  if (!required) throw new AuthError(`Unsupported operation: ${operation}`, 400);
+  if (role === "owner" || role === "admin" || role === "manager") return;
+  const allowed = ROLE_FUNCTION_PRESETS[role] || [];
+  if (!required.some((key) => allowed.includes(key))) {
+    throw new AuthError("Your role cannot post this operation.", 403);
+  }
+}
+
+export function idempotencyReplayDecision(
+  existing: { status?: string | null; request_hash?: string | null } | null,
+  requestHash: string,
+): "replay" | "mismatch" | "in_progress" | "start" {
+  if (!existing) return "start";
+  if (existing.status === "committed") {
+    if (existing.request_hash && existing.request_hash !== requestHash) return "mismatch";
+    return "replay";
+  }
+  if (existing.status === "in_progress") return "in_progress";
+  return "start";
+}
 
 export async function requireOperationalActor(opts?: { write?: boolean }): Promise<OperationalActor> {
   if (!isSupabaseConfigured() || !hasSupabaseAdminClient()) {
@@ -63,10 +97,14 @@ export async function beginIdempotency(input: {
     .eq("idempotency_key", input.idempotencyKey)
     .maybeSingle();
 
-  if (existing?.status === "committed") {
-    return { replay: true, snapshot: (existing.response_snapshot as Record<string, unknown>) || {} };
+  const decision = idempotencyReplayDecision(existing, input.requestHash);
+  if (decision === "mismatch") {
+    throw new AuthError("Idempotency key was already used with a different payload.", 409);
   }
-  if (existing?.status === "in_progress") {
+  if (decision === "replay") {
+    return { replay: true, snapshot: (existing?.response_snapshot as Record<string, unknown>) || {} };
+  }
+  if (decision === "in_progress") {
     throw new AuthError("Duplicate request is already in progress.", 409);
   }
 

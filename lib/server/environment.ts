@@ -59,15 +59,79 @@ export function assertAccountingAllowed(input: { isDemoBusiness?: boolean; reaso
   }
 }
 
+export const PRODUCTION_SUPABASE_REF = "hedaspnaeqwekzdeuukd";
+export const STAGING_SUPABASE_REF = "zfxfdnwidxkwbznmnwoy";
+
+export function supabaseProjectRefFromJwt(token: string | undefined): string | null {
+  if (!token) return null;
+  const segment = token.split(".")[1];
+  if (!segment) return null;
+  try {
+    const json = JSON.parse(Buffer.from(segment.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8")) as { ref?: unknown };
+    return typeof json.ref === "string" && json.ref ? json.ref : null;
+  } catch {
+    return null;
+  }
+}
+
+export function supabaseProjectRefFromUrl(url: string | undefined): string | null {
+  const match = (url || "").match(/https:\/\/([a-z0-9]+)\.supabase\.co/i);
+  return match?.[1] || null;
+}
+
+/** Refuses mixed or cross-environment Supabase credentials. Does not read secret values into logs. */
+export function databaseKeyBindingProblems(input: {
+  declaredEnv?: string;
+  url?: string;
+  anonKey?: string;
+  serviceKey?: string;
+}): string[] {
+  const problems: string[] = [];
+  const declared = (input.declaredEnv || "").trim().toLowerCase();
+  const urlRef = supabaseProjectRefFromUrl(input.url);
+  const keyRefs = [supabaseProjectRefFromJwt(input.anonKey), supabaseProjectRefFromJwt(input.serviceKey)].filter(
+    (ref): ref is string => Boolean(ref),
+  );
+  if (urlRef && keyRefs.some((ref) => ref !== urlRef)) {
+    problems.push("Supabase key project does not match NEXT_PUBLIC_SUPABASE_URL.");
+  }
+  if (declared === "production") {
+    if (urlRef !== PRODUCTION_SUPABASE_REF) problems.push("Production must use the production Supabase project.");
+    if (keyRefs.some((ref) => ref !== PRODUCTION_SUPABASE_REF)) problems.push("Production must use production Supabase keys.");
+  }
+  if (declared === "staging" && (urlRef === PRODUCTION_SUPABASE_REF || keyRefs.includes(PRODUCTION_SUPABASE_REF))) {
+    problems.push("Staging must not use production Supabase credentials.");
+  }
+  return problems;
+}
+
+export function assertDatabaseKeysMatchDeployment() {
+  const declared = process.env.SATVASEEKR_APP_ENV || process.env.NEXT_PUBLIC_SATVASEEKR_APP_ENV || "";
+  const problems = databaseKeyBindingProblems({
+    declaredEnv: declared,
+    url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  });
+  if (problems.length) {
+    throw new Error(problems[0]);
+  }
+}
+
 /**
  * Detect accidental cross-wiring of Supabase URL vs declared environment.
- * Soft warnings only — hard-fail when SATVASEEKR_STRICT_ENV=1.
+ * Hard-fails when SATVASEEKR_STRICT_ENV=1. Production key mismatches are also refused at client creation.
  */
 export function validateEnvironmentDatabaseBinding(): { ok: boolean; warnings: string[] } {
   const env = getAppEnvironment();
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").toLowerCase();
   const expectedHint = (process.env.SATVASEEKR_EXPECTED_DB_HINT || "").toLowerCase();
-  const warnings: string[] = [];
+  const warnings: string[] = [...databaseKeyBindingProblems({
+    declaredEnv: process.env.SATVASEEKR_APP_ENV || process.env.NEXT_PUBLIC_SATVASEEKR_APP_ENV || "",
+    url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  })];
 
   if (expectedHint && url && !url.includes(expectedHint)) {
     warnings.push(`Supabase URL does not contain expected hint "${expectedHint}" for ${env}.`);

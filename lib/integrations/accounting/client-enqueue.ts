@@ -14,7 +14,7 @@ export function enqueueAccountingSync(input: {
   void fetch("/api/integrations/accounting/enqueue", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
+    body: JSON.stringify({ entityType: input.entityType, entityId: input.entityId }),
   }).catch(() => {
     // Accounting sync must never interrupt operational work.
   });

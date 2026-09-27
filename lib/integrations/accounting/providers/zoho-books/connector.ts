@@ -358,6 +358,26 @@ export class ZohoBooksConnector implements AccountingConnector {
     return result;
   }
 
+  /** Read Zoho before creating so a lost response cannot post a second document. */
+  private async findRemoteByReference(
+    path: string,
+    listKey: "invoices" | "bills",
+    idKey: "invoice_id" | "bill_id",
+    reference: string,
+  ): Promise<string | null> {
+    const accessToken = await this.getValidAccessToken();
+    const listed = await this.client.get<Record<string, Array<Record<string, string>> | undefined>>({
+      path,
+      organizationId: this.connection.provider_organization_id!,
+      accessToken,
+      apiDomain: this.connection.api_domain!,
+      query: { reference_number: reference },
+    });
+    const rows = listed[listKey] || [];
+    const match = rows.find((row) => row.reference_number === reference);
+    return match?.[idKey] || null;
+  }
+
   async syncSalesInvoice(invoice: AccountingSalesInvoicePayload): Promise<SyncResult> {
     const existing = await this.store.getLink("sales_invoice", invoice.id);
     if (existing) {
@@ -388,6 +408,27 @@ export class ZohoBooksConnector implements AccountingConnector {
     }
 
     const locationRemoteId = await this.store.getLocationRemoteId(invoice.locationId);
+    const saleReference = `SATVASEEKR-SALE-${invoice.id}`;
+    let existingInvoice: string | null;
+    try {
+      existingInvoice = await this.findRemoteByReference("/invoices", "invoices", "invoice_id", saleReference);
+    } catch (error) {
+      return {
+        ok: false,
+        status: "failed",
+        message: error instanceof Error ? error.message : "Could not check Zoho for an existing invoice",
+      };
+    }
+    if (existingInvoice) {
+      await this.store.upsertLink({
+        localType: "sales_invoice",
+        localId: invoice.id,
+        remoteType: "invoice",
+        remoteId: existingInvoice,
+        remoteReference: saleReference,
+      });
+      return { ok: true, status: "synced", remoteEntityId: existingInvoice, remoteEntityType: "invoice", message: "Matched existing Zoho invoice" };
+    }
     const body = mapSalesInvoiceToZoho({
       invoice,
       customerRemoteId: customer.remoteId,
@@ -435,6 +476,27 @@ export class ZohoBooksConnector implements AccountingConnector {
         message: error instanceof Error ? error.message : "Line mapping failed",
         requiresReview: true,
       };
+    }
+    const purchaseReference = `SATVASEEKR-PUR-${purchase.id}`;
+    let existingBill: string | null;
+    try {
+      existingBill = await this.findRemoteByReference("/bills", "bills", "bill_id", purchaseReference);
+    } catch (error) {
+      return {
+        ok: false,
+        status: "failed",
+        message: error instanceof Error ? error.message : "Could not check Zoho for an existing bill",
+      };
+    }
+    if (existingBill) {
+      await this.store.upsertLink({
+        localType: "purchase_entry",
+        localId: purchase.id,
+        remoteType: "bill",
+        remoteId: existingBill,
+        remoteReference: purchaseReference,
+      });
+      return { ok: true, status: "synced", remoteEntityId: existingBill, remoteEntityType: "bill", message: "Matched existing Zoho bill" };
     }
     const body = mapPurchaseToZohoBill({
       purchase,

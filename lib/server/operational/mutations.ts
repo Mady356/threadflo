@@ -1,10 +1,14 @@
 /**
  * Server-side operational mutations.
- * Client submits authorized requests; service role writes atomically where RPCs exist.
+ * Client submits authorized requests. Each posted workflow runs as one Postgres function.
  * Demo businesses never enqueue live accounting.
  */
+import { AccountingService } from "@/lib/integrations/accounting";
+import type { AccountingLocalEntityType } from "@/lib/integrations/accounting/types";
 import { AuthError } from "@/lib/server/auth";
+import { deriveAccountingSnapshot } from "@/lib/server/operational/accounting-source";
 import {
+  assertOperationRole,
   beginIdempotency,
   commitIdempotency,
   failIdempotency,
@@ -73,36 +77,65 @@ async function assertProductsOwnedByActor(
   }
 }
 
-async function applyStockDelta(admin: ReturnType<typeof createSupabaseAdminClient>, args: {
-  productId: string;
-  locationId: string;
-  companyEntityId: string;
-  delta: number;
-  allowedStatuses: string[];
-  targetStatus?: string | null;
-  targetLocationId?: string | null;
-  sku?: string | null;
-  barcode?: string | null;
-  costPrice?: number | null;
-}) {
-  const { data, error } = await admin.rpc("apply_stock_delta", {
-    p_product_id: args.productId,
-    p_location_id: args.locationId,
-    p_company_entity_id: args.companyEntityId,
-    p_delta: args.delta,
-    p_allowed_statuses: args.allowedStatuses,
-    p_target_status: args.targetStatus ?? null,
-    p_target_location_id: args.targetLocationId ?? null,
-    p_sku: args.sku ?? null,
-    p_barcode: args.barcode ?? null,
-    p_cost_price: args.costPrice ?? null,
-  });
-  if (error) throw new Error(error.message);
-  return data;
+async function callCommit(
+  admin: ReturnType<typeof createSupabaseAdminClient>,
+  fn: string,
+  args: Record<string, unknown>,
+) {
+  const { data, error } = await admin.rpc(fn, args);
+  if (error) {
+    const message = error.message || "commit_failed";
+    if (error.code === "PGRST202" || /could not find the function/i.test(message) || /schema cache/i.test(message)) {
+      throw new AuthError("Apply migration 019 before posting this operation.", 503);
+    }
+    if (error.code === "23505" || /duplicate/i.test(message)) {
+      throw new AuthError("Duplicate document already posted.", 409);
+    }
+    if (/return_exceeds_sale/i.test(message)) {
+      throw new AuthError("Return quantity exceeds the original sale.", 409);
+    }
+    if (/no_in_production_stock/i.test(message)) {
+      throw new AuthError("No in-production stock available to receive.", 400);
+    }
+    throw new Error(message);
+  }
+  return (data || {}) as Record<string, unknown>;
+}
+
+const ACCOUNTING_ENTITY: Partial<Record<OperationalMutationRequest["operation"], AccountingLocalEntityType>> = {
+  sale: "sales_invoice",
+  purchase_inward: "purchase_entry",
+  sales_return: "sales_return",
+  purchase_return: "purchase_return",
+};
+
+async function enqueueVerifiedAccounting(
+  admin: ReturnType<typeof createSupabaseAdminClient>,
+  actor: OperationalActor,
+  operation: OperationalMutationRequest["operation"],
+  result: Record<string, unknown>,
+) {
+  if (actor.isDemo) return;
+  const entityType = ACCOUNTING_ENTITY[operation];
+  const entityId = String(result.saleId || result.purchaseId || result.returnId || "");
+  if (!entityType || !entityId) return;
+  try {
+    const payloadSnapshot = await deriveAccountingSnapshot(admin, actor.businessGroupId, entityType, entityId);
+    if (!payloadSnapshot) return;
+    await AccountingService.enqueueAfterOperationalSuccess({
+      businessId: actor.businessId,
+      entityType,
+      entityId,
+      payloadSnapshot,
+    });
+  } catch {
+    // The posted operation stays committed. Accounting can be retried from the source row.
+  }
 }
 
 export async function executeOperationalMutation(input: OperationalMutationRequest) {
   const actor = await requireOperationalActor({ write: true });
+  assertOperationRole(actor.role, input.operation);
   assertSameBusiness(actor, input.claimedBusinessId);
 
   const requestHash = hashPayload(input.payload);
@@ -151,6 +184,7 @@ export async function executeOperationalMutation(input: OperationalMutationReque
       idempotencyKey: input.idempotencyKey,
       snapshot: result,
     });
+    await enqueueVerifiedAccounting(admin, actor, input.operation, result);
     return { ok: true, duplicate: false, result, actor };
   } catch (error) {
     const message = error instanceof Error ? error.message : "mutation_failed";
@@ -188,45 +222,16 @@ async function mutateGodownTransfer(
   await assertEntityOwnedByActor(admin, actor, companyEntityId);
   await assertProductsOwnedByActor(admin, actor, [productId]);
 
-  // Two-step transfer avoids full-unit move qty=0 bug in apply_stock_delta.
-  await applyStockDelta(admin, {
-    productId,
-    locationId: fromLocationId,
-    companyEntityId,
-    delta: -quantity,
-    allowedStatuses: ["in_stock", "reserved", "in_production"],
-    targetStatus: "sold",
+  return callCommit(admin, "commit_godown_transfer", {
+    p_business_group_id: actor.businessGroupId,
+    p_actor: actor.userId,
+    p_product_id: productId,
+    p_from_location_id: fromLocationId,
+    p_to_location_id: toLocationId,
+    p_company_entity_id: companyEntityId,
+    p_quantity: quantity,
+    p_reason: String(payload.reason || "Godown transfer"),
   });
-  await applyStockDelta(admin, {
-    productId,
-    locationId: toLocationId,
-    companyEntityId,
-    delta: quantity,
-    allowedStatuses: ["in_stock"],
-    targetStatus: "in_stock",
-  });
-
-  const { data: movement, error } = await admin
-    .from("inventory_movements")
-    .insert({
-      business_group_id: actor.businessGroupId,
-      product_id: productId,
-      from_location_id: fromLocationId,
-      to_location_id: toLocationId,
-      to_entity_id: companyEntityId,
-      movement_type: "transfer",
-      quantity,
-      reason: String(payload.reason || "Godown transfer"),
-      authorized_by: actor.userId,
-      created_by: actor.userId,
-    })
-    .select("id")
-    .single();
-  if (error) throw new Error(error.message);
-
-  await admin.from("products").update({ current_location_id: toLocationId, updated_at: new Date().toISOString() }).eq("id", productId);
-
-  return { movementId: movement.id, productId, quantity };
 }
 
 async function mutateSale(
@@ -248,76 +253,34 @@ async function mutateSale(
     lines.map((line) => String(line.product_id || "")),
   );
 
-  for (const line of lines) {
+  const normalized = lines.map((line) => {
     const productId = String(line.product_id || "");
     const quantity = Number(line.quantity || 0);
     const locationId = String(line.location_id || payload.default_location_id || "");
     if (!productId || quantity <= 0 || !locationId || !companyEntityId) {
       throw new AuthError("Invalid sale line.", 400);
     }
-    await applyStockDelta(admin, {
-      productId,
-      locationId,
-      companyEntityId,
-      delta: -quantity,
-      allowedStatuses: ["in_stock", "reserved"],
-      targetStatus: "sold",
-    });
-  }
-
-  const { data: sale, error } = await admin
-    .from("sale_entries")
-    .insert({
-      business_group_id: actor.businessGroupId,
-      company_entity_id: companyEntityId,
-      invoice_number: invoiceNumber,
-      sale_date: saleDate,
-      total,
-      status: "confirmed",
-      customer_name: customerName,
-      created_by: actor.userId,
-    })
-    .select("id")
-    .single();
-  if (error) throw new Error(error.message);
-
-  for (const line of lines) {
-    await admin.from("sale_line_items").insert({
-      sale_entry_id: sale.id,
-      product_id: String(line.product_id),
-      quantity: Number(line.quantity),
-      selling_price: Number(line.rate || line.selling_price || 0),
+    return {
+      product_id: productId,
+      quantity,
+      location_id: locationId,
+      rate: Number(line.rate || line.selling_price || 0),
       discount: Number(line.discount || 0),
       line_total: Number(line.line_total || 0),
-    });
-    await admin.from("inventory_movements").insert({
-      business_group_id: actor.businessGroupId,
-      product_id: String(line.product_id),
-      from_location_id: String(line.location_id || payload.default_location_id || null),
-      movement_type: "sale",
-      quantity: Number(line.quantity),
-      reason: `Sale ${invoiceNumber}`,
-      related_entity_type: "sale_entry",
-      related_entity_id: sale.id,
-      authorized_by: actor.userId,
-      created_by: actor.userId,
-    });
-  }
+    };
+  });
 
-  if (!actor.isDemo) {
-    await admin.from("accounting_transactions").insert({
-      business_group_id: actor.businessGroupId,
-      company_entity_id: companyEntityId,
-      transaction_type: "sale",
-      related_entity_type: "sale_entry",
-      related_entity_id: sale.id,
-      transaction_date: saleDate,
-      amount: total,
-      export_status: "not_exported",
-    });
-  }
-
-  return { saleId: sale.id, invoiceNumber, accountingBlocked: actor.isDemo };
+  return callCommit(admin, "commit_sale", {
+    p_business_group_id: actor.businessGroupId,
+    p_actor: actor.userId,
+    p_company_entity_id: companyEntityId,
+    p_customer_name: customerName,
+    p_invoice_number: invoiceNumber,
+    p_sale_date: saleDate,
+    p_total: total,
+    p_is_demo: actor.isDemo,
+    p_lines: normalized,
+  });
 }
 
 async function mutatePurchaseInward(
@@ -373,107 +336,33 @@ async function mutatePurchaseInward(
     return sum + (Number(line.line_total) || qty * rate);
   }, 0);
 
-  const { data: purchase, error } = await admin
-    .from("purchase_entries")
-    .insert({
-      business_group_id: actor.businessGroupId,
-      company_entity_id: companyEntityId,
-      supplier_id: supplierId || null,
-      invoice_number: invoiceNumber || null,
-      invoice_date: String(payload.invoice_date || new Date().toISOString().slice(0, 10)),
-      status: "confirmed",
-      subtotal: Number(payload.subtotal || computedTotal),
-      tax_total: Number(payload.tax_total || 0),
-      total: Number(payload.total || computedTotal),
-      created_by: actor.userId,
-    })
-    .select("id")
-    .single();
-  if (error) {
-    if (error.message.toLowerCase().includes("duplicate") || error.code === "23505") {
-      throw new AuthError("Duplicate purchase: supplier invoice already posted.", 409);
-    }
-    throw new Error(error.message);
-  }
-
-  const lineIds: string[] = [];
-  for (const line of lines) {
-    const productId = String(line.product_id || "");
-    const locationId = String(line.location_id || payload.location_id || "");
-    const quantity = Number(line.quantity || 0);
-    const rate = Number(line.rate || 0);
-
-    const { data: lineRow, error: lineError } = await admin
-      .from("purchase_line_items")
-      .insert({
-        purchase_entry_id: purchase.id,
-        product_id: productId,
-        raw_description: line.raw_description ? String(line.raw_description) : null,
-        internal_code: line.internal_code ? String(line.internal_code) : null,
-        quantity,
-        unit: String(line.unit || "pcs"),
-        rate,
-        hsn_code: line.hsn_code ? String(line.hsn_code) : null,
-        gst_rate: line.gst_rate == null ? null : Number(line.gst_rate),
-        line_total: Number(line.line_total || quantity * rate),
-        metadata: {
-          location_id: locationId,
-          item_master_id: line.item_master_id ? String(line.item_master_id) : null,
-        },
-      })
-      .select("id")
-      .single();
-    if (lineError) throw new Error(lineError.message);
-    if (lineRow?.id) lineIds.push(lineRow.id);
-
-    await applyStockDelta(admin, {
-      productId,
-      locationId,
-      companyEntityId,
-      delta: quantity,
-      allowedStatuses: ["in_stock"],
-      targetStatus: "in_stock",
+  return callCommit(admin, "commit_purchase_inward", {
+    p_business_group_id: actor.businessGroupId,
+    p_actor: actor.userId,
+    p_company_entity_id: companyEntityId,
+    p_supplier_id: supplierId || null,
+    p_invoice_number: invoiceNumber || null,
+    p_invoice_date: String(payload.invoice_date || new Date().toISOString().slice(0, 10)),
+    p_subtotal: Number(payload.subtotal || computedTotal),
+    p_tax_total: Number(payload.tax_total || 0),
+    p_total: Number(payload.total || computedTotal),
+    p_is_demo: actor.isDemo,
+    p_lines: lines.map((line) => ({
+      product_id: String(line.product_id || ""),
+      location_id: String(line.location_id || payload.location_id || ""),
+      quantity: Number(line.quantity || 0),
+      rate: Number(line.rate || 0),
       sku: line.sku ? String(line.sku) : null,
       barcode: line.barcode ? String(line.barcode) : null,
-      costPrice: rate,
-    });
-
-    await admin.from("inventory_movements").insert({
-      business_group_id: actor.businessGroupId,
-      product_id: productId,
-      to_entity_id: companyEntityId,
-      to_location_id: locationId,
-      movement_type: "inward",
-      quantity,
-      reason: `Purchase ${invoiceNumber || purchase.id}`,
-      related_entity_type: "purchase_entry",
-      related_entity_id: purchase.id,
-      authorized_by: actor.userId,
-      created_by: actor.userId,
-    });
-  }
-
-  if (!actor.isDemo) {
-    await admin.from("accounting_transactions").insert({
-      business_group_id: actor.businessGroupId,
-      company_entity_id: companyEntityId,
-      transaction_type: "purchase",
-      related_entity_type: "purchase_entry",
-      related_entity_id: purchase.id,
-      transaction_date: String(payload.invoice_date || new Date().toISOString().slice(0, 10)),
-      amount: Number(payload.total || computedTotal),
-      export_status: "not_exported",
-    });
-  }
-
-  return {
-    purchaseId: purchase.id,
-    lineIds,
-    lineCount: lines.length,
-    productId: String(lines[0].product_id),
-    quantity: lines.reduce((sum, line) => sum + Number(line.quantity || 0), 0),
-    accountingBlocked: actor.isDemo,
-  };
+      unit: String(line.unit || "pcs"),
+      hsn_code: line.hsn_code ? String(line.hsn_code) : null,
+      gst_rate: line.gst_rate == null ? null : Number(line.gst_rate),
+      line_total: Number(line.line_total || Number(line.quantity || 0) * Number(line.rate || 0)),
+      raw_description: line.raw_description ? String(line.raw_description) : null,
+      internal_code: line.internal_code ? String(line.internal_code) : null,
+      item_master_id: line.item_master_id ? String(line.item_master_id) : null,
+    })),
+  });
 }
 
 async function mutateJobIssue(
@@ -492,75 +381,24 @@ async function mutateJobIssue(
   await assertEntityOwnedByActor(admin, actor, companyEntityId);
   await assertProductsOwnedByActor(admin, actor, [productId]);
 
-  // Debit source stock, then credit destination as in_production via direct insert.
-  // (Positive apply_stock_delta always merges into existing in_stock rows, so it cannot create in_production.)
-  await applyStockDelta(admin, {
-    productId,
-    locationId: fromLocationId,
-    companyEntityId,
-    delta: -quantity,
-    allowedStatuses: ["in_stock", "reserved"],
-    targetStatus: "sold",
+  return callCommit(admin, "commit_job_issue", {
+    p_business_group_id: actor.businessGroupId,
+    p_actor: actor.userId,
+    p_product_id: productId,
+    p_from_location_id: fromLocationId,
+    p_to_location_id: toLocationId,
+    p_company_entity_id: companyEntityId,
+    p_quantity: quantity,
+    p_stage: String(payload.stage || "embroidery"),
+    p_party_id: payload.party_id ? String(payload.party_id) : null,
+    p_slip_number: String(payload.slip_number || `JIS-${Date.now()}`),
+    p_instructions: payload.instructions ? String(payload.instructions) : "Work as instructed.",
+    p_expected_return_date: payload.expected_return_date ? String(payload.expected_return_date) : null,
+    p_reason: String(payload.reason || "Job issue"),
+    p_sku: payload.sku ? String(payload.sku) : null,
+    p_barcode: payload.barcode ? String(payload.barcode) : null,
+    p_rate: payload.rate == null ? null : Number(payload.rate),
   });
-  const { error: prodUnitErr } = await admin.from("inventory_units").insert({
-    product_id: productId,
-    company_entity_id: companyEntityId,
-    location_id: toLocationId,
-    sku: payload.sku ? String(payload.sku) : `job-${productId.slice(0, 8)}`,
-    barcode: payload.barcode ? String(payload.barcode) : null,
-    quantity,
-    status: "in_production",
-    cost_price: payload.rate == null ? null : Number(payload.rate),
-    metadata: {},
-  });
-  if (prodUnitErr) throw new Error(prodUnitErr.message);
-
-  const { data: job, error } = await admin
-    .from("production_jobs")
-    .insert({
-      business_group_id: actor.businessGroupId,
-      product_id: productId,
-      stage: String(payload.stage || "embroidery"),
-      assigned_party_id: payload.party_id ? String(payload.party_id) : null,
-      status: "sent",
-      created_by: actor.userId,
-    })
-    .select("id")
-    .single();
-  if (error) throw new Error(error.message);
-
-  const { data: slip, error: slipError } = await admin
-    .from("job_issue_slips")
-    .insert({
-      job_id: job.id,
-      slip_number: String(payload.slip_number || `JIS-${Date.now()}`),
-      issued_to_party_id: payload.party_id ? String(payload.party_id) : null,
-      product_id: productId,
-      quantity,
-      instructions: payload.instructions ? String(payload.instructions) : "Work as instructed.",
-      expected_return_date: payload.expected_return_date ? String(payload.expected_return_date) : null,
-      issued_by: actor.userId,
-      issue_date: new Date().toISOString().slice(0, 10),
-    })
-    .select("id")
-    .single();
-  if (slipError) throw new Error(slipError.message);
-
-  await admin.from("inventory_movements").insert({
-    business_group_id: actor.businessGroupId,
-    product_id: productId,
-    from_location_id: fromLocationId,
-    to_location_id: toLocationId,
-    movement_type: "job_issue",
-    quantity,
-    reason: String(payload.reason || "Job issue"),
-    related_entity_type: "production_job",
-    related_entity_id: job.id,
-    authorized_by: actor.userId,
-    created_by: actor.userId,
-  });
-
-  return { jobId: job.id, slipId: slip.id, productId, quantity };
 }
 
 async function mutateJobReceive(
@@ -579,73 +417,22 @@ async function mutateJobReceive(
   await assertEntityOwnedByActor(admin, actor, companyEntityId);
   await assertProductsOwnedByActor(admin, actor, [productId]);
 
-  // Consume in_production stock from its actual location (issue may have placed it
-  // at a godown different from the product's current_location_id or receive destination).
-  const { data: prodUnits } = await admin
-    .from("inventory_units")
-    .select("id, location_id, quantity, status")
-    .eq("product_id", productId)
-    .eq("status", "in_production")
-    .gt("quantity", 0)
-    .order("created_at", { ascending: false })
-    .limit(20);
-  const preferredFrom = String(payload.from_location_id || "");
-  const fromUnit = (prodUnits || []).find((u) => String(u.location_id) === preferredFrom)
-    || (prodUnits || [])[0];
-  const fromLocationId = String(fromUnit?.location_id || preferredFrom || locationId);
-  if (!fromUnit) {
-    throw new AuthError("No in-production stock available to receive.", 400);
-  }
-
-  await applyStockDelta(admin, {
-    productId,
-    locationId: fromLocationId,
-    companyEntityId,
-    delta: -quantity,
-    allowedStatuses: ["in_production"],
-    targetStatus: "sold",
+  return callCommit(admin, "commit_job_receive", {
+    p_business_group_id: actor.businessGroupId,
+    p_actor: actor.userId,
+    p_product_id: productId,
+    p_received_location_id: locationId,
+    p_from_location_id: payload.from_location_id ? String(payload.from_location_id) : null,
+    p_company_entity_id: companyEntityId,
+    p_quantity: quantity,
+    p_job_id: jobId,
+    p_received_date: String(payload.received_date || new Date().toISOString().slice(0, 10)),
+    p_quantity_rejected: Number(payload.quantity_rejected || 0),
+    p_quality_status: String(payload.quality_status || "needs_review"),
+    p_karigar_quoted_rate: Number(payload.karigar_quoted_rate || 0),
+    p_owner_agreed_rate: Number(payload.owner_agreed_rate || payload.agreed_rate || 0),
+    p_notes: payload.notes ? String(payload.notes) : null,
   });
-  await applyStockDelta(admin, {
-    productId,
-    locationId,
-    companyEntityId,
-    delta: quantity,
-    allowedStatuses: ["in_stock"],
-    targetStatus: "in_stock",
-    costPrice: payload.agreed_rate == null ? null : Number(payload.agreed_rate),
-  });
-
-  const { data: receive, error } = await admin
-    .from("job_receive_records")
-    .insert({
-      job_id: jobId,
-      received_by: actor.userId,
-      received_date: String(payload.received_date || new Date().toISOString().slice(0, 10)),
-      quantity_received: quantity,
-      quantity_rejected: Number(payload.quantity_rejected || 0),
-      quality_status: String(payload.quality_status || "needs_review"),
-      karigar_quoted_rate: Number(payload.karigar_quoted_rate || 0),
-      owner_agreed_rate: Number(payload.owner_agreed_rate || 0),
-      notes: payload.notes ? String(payload.notes) : null,
-    })
-    .select("id")
-    .single();
-  if (error) throw new Error(error.message);
-
-  await admin.from("inventory_movements").insert({
-    business_group_id: actor.businessGroupId,
-    product_id: productId,
-    to_location_id: locationId,
-    movement_type: "job_receive",
-    quantity,
-    reason: "Job receive",
-    related_entity_type: "job_receive_record",
-    related_entity_id: receive.id,
-    authorized_by: actor.userId,
-    created_by: actor.userId,
-  });
-
-  return { receiveId: receive.id, productId, quantity };
 }
 
 async function mutatePurchaseReturn(
@@ -664,57 +451,19 @@ async function mutatePurchaseReturn(
   await assertEntityOwnedByActor(admin, actor, companyEntityId);
   await assertProductsOwnedByActor(admin, actor, [productId]);
 
-  await applyStockDelta(admin, {
-    productId,
-    locationId,
-    companyEntityId,
-    delta: -quantity,
-    allowedStatuses: ["in_stock", "reserved", "in_production"],
-    targetStatus: "returned",
+  return callCommit(admin, "commit_purchase_return", {
+    p_business_group_id: actor.businessGroupId,
+    p_actor: actor.userId,
+    p_product_id: productId,
+    p_location_id: locationId,
+    p_company_entity_id: companyEntityId,
+    p_quantity: quantity,
+    p_purchase_entry_id: purchaseEntryId,
+    p_supplier_id: payload.supplier_id ? String(payload.supplier_id) : null,
+    p_reason: String(payload.reason || "Purchase return"),
+    p_total_amount: Number(payload.total_amount || 0),
+    p_is_demo: actor.isDemo,
   });
-
-  const { data: ret, error } = await admin
-    .from("purchase_returns")
-    .insert({
-      purchase_entry_id: purchaseEntryId,
-      supplier_id: payload.supplier_id ? String(payload.supplier_id) : null,
-      reason: String(payload.reason || "Purchase return"),
-      status: "posted",
-      total_amount: Number(payload.total_amount || 0),
-      product_id: productId,
-      quantity,
-    })
-    .select("id")
-    .single();
-  if (error) throw new Error(error.message);
-
-  await admin.from("inventory_movements").insert({
-    business_group_id: actor.businessGroupId,
-    product_id: productId,
-    from_location_id: locationId,
-    movement_type: "return",
-    quantity,
-    reason: String(payload.reason || "Purchase return"),
-    related_entity_type: "purchase_return",
-    related_entity_id: ret.id,
-    authorized_by: actor.userId,
-    created_by: actor.userId,
-  });
-
-  if (!actor.isDemo) {
-    await admin.from("accounting_transactions").insert({
-      business_group_id: actor.businessGroupId,
-      company_entity_id: companyEntityId,
-      transaction_type: "return",
-      related_entity_type: "purchase_return",
-      related_entity_id: ret.id,
-      transaction_date: new Date().toISOString().slice(0, 10),
-      amount: Number(payload.total_amount || 0),
-      export_status: "not_exported",
-    });
-  }
-
-  return { returnId: ret.id, productId, quantity, accountingBlocked: actor.isDemo };
 }
 
 async function mutateSalesReturn(
@@ -733,48 +482,17 @@ async function mutateSalesReturn(
   await assertEntityOwnedByActor(admin, actor, companyEntityId);
   await assertProductsOwnedByActor(admin, actor, [productId]);
 
-  await applyStockDelta(admin, {
-    productId,
-    locationId,
-    companyEntityId,
-    delta: quantity,
-    allowedStatuses: ["in_stock"],
-    targetStatus: "in_stock",
+  return callCommit(admin, "commit_sales_return", {
+    p_business_group_id: actor.businessGroupId,
+    p_actor: actor.userId,
+    p_product_id: productId,
+    p_location_id: locationId,
+    p_company_entity_id: companyEntityId,
+    p_quantity: quantity,
+    p_sale_id: saleId,
+    p_reason: String(payload.reason || "Sales return"),
+    p_condition: String(payload.condition || "resellable"),
+    p_refund_amount: Number(payload.refund_amount || 0),
+    p_is_demo: actor.isDemo,
   });
-
-  const returnId = crypto.randomUUID();
-
-  await admin.from("inventory_movements").insert({
-    business_group_id: actor.businessGroupId,
-    product_id: productId,
-    to_location_id: locationId,
-    movement_type: "return",
-    quantity,
-    reason: String(payload.reason || "Sales return"),
-    related_entity_type: "sales_return",
-    related_entity_id: returnId,
-    authorized_by: actor.userId,
-    created_by: actor.userId,
-  });
-
-  if (!actor.isDemo) {
-    await admin.from("accounting_transactions").insert({
-      business_group_id: actor.businessGroupId,
-      company_entity_id: companyEntityId,
-      transaction_type: "return",
-      related_entity_type: "sales_return",
-      related_entity_id: returnId,
-      transaction_date: new Date().toISOString().slice(0, 10),
-      amount: Number(payload.refund_amount || 0),
-      export_status: "not_exported",
-      gst_fields: {
-        original_sale_id: saleId,
-        product_id: productId,
-        quantity,
-        reason: payload.reason || "Sales return",
-      },
-    });
-  }
-
-  return { returnId, productId, quantity, saleId, accountingBlocked: actor.isDemo };
 }
