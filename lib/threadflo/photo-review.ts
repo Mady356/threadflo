@@ -1,4 +1,5 @@
 import type { Decomposition } from "@/lib/visual-decomposition/contracts";
+import { purchaseSuggestionsFromSemantic } from "@/lib/intelligence/semantic";
 
 export type OwnerSuggestions = {
   visualType: string;
@@ -30,12 +31,12 @@ export function colourName(hex?: string | null) {
   return "Not identified";
 }
 
-export function ownerSuggestions(input: { category?: string | null; fabric?: string | null; observedHex?: string | null; borderBands: number; motifGroups: number }): OwnerSuggestions {
+export function ownerSuggestions(input: { category?: string | null; fabric?: string | null; observedHex?: string | null; borderBands: number; motifGroups: number; semanticNeckline?: string | null; semanticDecoration?: string | null; semanticColor?: string | null; semanticCategory?: string | null }): OwnerSuggestions {
   return {
-    visualType: input.category?.trim() || "Not identified",
-    visualColorName: colourName(input.observedHex),
-    visualCollar: "Not identified",
-    visualDecoration: input.borderBands > 0 ? "Border along the lower edge" : input.motifGroups > 2 ? "Repeated decoration" : "Not identified",
+    visualType: input.category?.trim() || input.semanticCategory || "Not identified",
+    visualColorName: input.semanticColor || colourName(input.observedHex),
+    visualCollar: input.semanticNeckline || "Not identified",
+    visualDecoration: input.semanticDecoration || (input.borderBands > 0 ? "Border along the lower edge" : "Not identified"),
     visualFabric: input.fabric?.trim() || "Not identified",
   };
 }
@@ -50,7 +51,16 @@ export function ownerInputs(result: Pick<Decomposition, "observations" | "region
 }
 
 export function suggestionsFromResult(result: Decomposition, category?: string | null, fabric?: string | null): OwnerSuggestions {
-  return ownerSuggestions({ category, fabric, ...ownerInputs(result) });
+  const semantic = purchaseSuggestionsFromSemantic(result.semantic);
+  return ownerSuggestions({
+    category,
+    fabric,
+    semanticCategory: semantic.visualType,
+    semanticColor: semantic.visualColorName,
+    semanticNeckline: semantic.visualCollar,
+    semanticDecoration: semantic.visualDecoration,
+    ...ownerInputs(result),
+  });
 }
 
 export function visualCacheKey(productId: string, photo: string) {

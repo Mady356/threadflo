@@ -69,8 +69,13 @@ function decodeJwtSegment(segment: string): string {
   return atob(padded);
 }
 
+/** New Supabase publishable and secret keys are not JWTs, so they carry no project ref. */
+export function isOpaqueSupabaseKey(token: string | undefined) {
+  return Boolean(token && /^sb_(publishable|secret)_/.test(token));
+}
+
 export function supabaseProjectRefFromJwt(token: string | undefined): string | null {
-  if (!token) return null;
+  if (!token || isOpaqueSupabaseKey(token)) return null;
   const segment = token.split(".")[1];
   if (!segment) return null;
   try {
@@ -103,6 +108,8 @@ export function databaseKeyBindingProblems(input: {
   const vercelEnv = (input.vercelEnv || "").trim().toLowerCase();
   const building = input.nextPhase === "phase-production-build";
   const urlRef = supabaseProjectRefFromUrl(input.url);
+  const anonOpaque = isOpaqueSupabaseKey(input.anonKey);
+  const serviceOpaque = isOpaqueSupabaseKey(input.serviceKey);
   const anonRef = supabaseProjectRefFromJwt(input.anonKey);
   const serviceRef = supabaseProjectRefFromJwt(input.serviceKey);
   const keyRefs = [anonRef, serviceRef].filter((ref): ref is string => Boolean(ref));
@@ -121,15 +128,21 @@ export function databaseKeyBindingProblems(input: {
   if (productionDeployment) {
     if (!declared) problems.push("Declared environment is missing.");
     if (urlRef !== PRODUCTION_SUPABASE_REF) problems.push("Supabase URL points to the wrong project.");
-    const keysFromAnotherProject = !anonRef
-      || anonRef !== PRODUCTION_SUPABASE_REF
-      || keyRefs.some((ref) => ref !== PRODUCTION_SUPABASE_REF)
-      || (input.requireServiceKey && !serviceRef);
+    const anonFromAnotherProject = anonOpaque ? false : !anonRef || anonRef !== PRODUCTION_SUPABASE_REF;
+    const serviceFromAnotherProject = serviceOpaque ? false : Boolean(serviceRef && serviceRef !== PRODUCTION_SUPABASE_REF);
+    const serviceMissing = input.requireServiceKey === true && !serviceOpaque && !serviceRef;
+    const keysFromAnotherProject = anonFromAnotherProject
+      || serviceFromAnotherProject
+      || serviceMissing
+      || keyRefs.some((ref) => ref !== PRODUCTION_SUPABASE_REF);
     if (keysFromAnotherProject) problems.push("Configured Supabase keys belong to another project.");
     if (input.operationalBackend !== "supabase") problems.push("The required operational backend is disabled.");
   }
   if (declared === "staging" && (urlRef === PRODUCTION_SUPABASE_REF || keyRefs.includes(PRODUCTION_SUPABASE_REF))) {
     problems.push("Staging must not use production Supabase credentials.");
+  }
+  if (input.nodeEnv === "development" && (urlRef === PRODUCTION_SUPABASE_REF || keyRefs.includes(PRODUCTION_SUPABASE_REF))) {
+    problems.push("Local development must stay on the staging Supabase project.");
   }
   return problems;
 }

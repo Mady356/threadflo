@@ -2,14 +2,19 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { AuthSessionUser } from "@/lib/auth-types";
+import {
+  VERIFICATION_PENDING_MESSAGE,
+  authCallbackUrl,
+  classifySignUpResponse,
+} from "@/lib/auth/onboarding";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "session_expired";
 
 type AuthResult =
-  | { ok: true; user?: AuthSessionUser | null; message?: string }
-  | { ok: false; error: string; code?: "backend_not_configured" | "invalid_credentials" | "session_expired" };
+  | { ok: true; user?: AuthSessionUser | null; message?: string; pendingVerification?: boolean; needsRecovery?: boolean }
+  | { ok: false; error: string; code?: "backend_not_configured" | "invalid_credentials" | "session_expired" | "email_unconfirmed" | "already_registered" | "confirmation_disabled" };
 
 type SignUpInput = {
   fullName: string;
@@ -24,8 +29,10 @@ type AuthContextValue = {
   hasAuthBackend: boolean;
   isDevelopmentFallback: boolean;
   backendConfigured: boolean;
+  needsRecovery: boolean;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (input: SignUpInput) => Promise<AuthResult>;
+  resendVerification: (email: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   refreshSession: () => Promise<void>;
 };
@@ -84,45 +91,73 @@ function writeDevelopmentUser(user: AuthSessionUser | null) {
   else window.localStorage.setItem(DEV_USER_KEY, JSON.stringify(user));
 }
 
-async function fetchSessionUser(): Promise<AuthSessionUser | null> {
-  const response = await fetch("/api/auth/me", { credentials: "include" });
-  if (response.status === 401) return null;
-  if (!response.ok) return null;
-  const payload = await response.json() as { user?: AuthSessionUser | null };
-  return payload.user ?? null;
-}
+type SessionPayload = {
+  user: AuthSessionUser | null;
+  needsRecovery: boolean;
+  blocked?: "unverified" | "confirmation_disabled";
+};
 
-async function provisionAccount(input: SignUpInput) {
-  const response = await fetch("/api/auth/provision", {
+async function resendExistingSignup(email: string): Promise<AuthResult> {
+  const response = await fetch("/api/auth/resend", {
     method: "POST",
-    credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ fullName: input.fullName, businessName: input.businessName }),
+    body: JSON.stringify({ email }),
   });
-  if (!response.ok) {
-    const payload = await response.json().catch(() => ({})) as { error?: string };
-    throw new Error(payload.error || "Could not finish account setup.");
+  const payload = await response.json().catch(() => ({})) as { error?: string; status?: string };
+  if (response.status === 429) {
+    return { ok: false, error: payload.error || "Wait a minute before requesting another verification email." };
   }
+  if (!response.ok) {
+    return { ok: false, error: payload.error || "Could not resend the verification email." };
+  }
+  if (payload.status === "confirmed") {
+    return {
+      ok: false,
+      error: "This email already belongs to an organization. Log in instead.",
+      code: "already_registered",
+    };
+  }
+  if (payload.status === "resent") {
+    return {
+      ok: true,
+      pendingVerification: true,
+      message: "This email is still waiting for verification. We sent another email.",
+    };
+  }
+  return { ok: false, error: "We could not find a verification waiting for that email. Create an organization or log in." };
 }
 
-async function maybeProvisionFromMetadata() {
-  if (!backendConfigured) return;
-  const supabase = createSupabaseBrowserClient();
-  const { data } = await supabase.auth.getUser();
-  const metadata = data.user?.user_metadata;
-  const fullName = typeof metadata?.full_name === "string" ? metadata.full_name : "";
-  const businessName = typeof metadata?.business_name === "string" ? metadata.business_name : "";
-  if (!fullName || !businessName) return;
-  await provisionAccount({ fullName, businessName, email: data.user?.email ?? "", password: "" });
+async function fetchSessionUser(): Promise<SessionPayload> {
+  const response = await fetch("/api/auth/me", { credentials: "include" });
+  const payload = await response.json().catch(() => ({})) as {
+    user?: AuthSessionUser | null;
+    needsRecovery?: boolean;
+    code?: string;
+  };
+  if (response.status === 401) return { user: null, needsRecovery: false };
+  if (response.status === 403) {
+    return {
+      user: null,
+      needsRecovery: false,
+      blocked: payload.code === "confirmation_disabled" ? "confirmation_disabled" : "unverified",
+    };
+  }
+  if (!response.ok) return { user: null, needsRecovery: false };
+  const user = payload.user ?? null;
+  return {
+    user,
+    needsRecovery: Boolean(payload.needsRecovery) || Boolean(user && !user.businessId && user.source === "supabase"),
+  };
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [user, setUser] = useState<AuthSessionUser | null>(null);
+  const [needsRecovery, setNeedsRecovery] = useState(false);
   const hasAuthBackend = backendConfigured;
   const isDevelopmentFallback = !hasAuthBackend && isDevRuntime();
 
-  const applyUser = useCallback((nextUser: AuthSessionUser | null, nextStatus: AuthStatus = nextUser ? "authenticated" : "unauthenticated") => {
+  const applyUser = useCallback((nextUser: AuthSessionUser | null, nextStatus: AuthStatus = nextUser ? "authenticated" : "unauthenticated", recovery = false) => {
     if (nextUser?.email && isBrowser()) {
       const email = nextUser.email.trim().toLowerCase();
       const previous = window.localStorage.getItem("threadflo:last-account");
@@ -130,6 +165,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.localStorage.setItem("threadflo:last-account", email);
     }
     setUser(nextUser);
+    setNeedsRecovery(Boolean(recovery && nextUser));
     setStatus(nextStatus);
     if (!hasAuthBackend && isDevRuntime()) {
       setDevAuthCookie(Boolean(nextUser));
@@ -140,8 +176,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshSession = useCallback(async () => {
     try {
       if (hasAuthBackend) {
-        const sessionUser = await fetchSessionUser();
-        applyUser(sessionUser);
+        const session = await fetchSessionUser();
+        if (session.blocked) {
+          const supabase = createSupabaseBrowserClient();
+          await supabase.auth.signOut().catch(() => undefined);
+          applyUser(null);
+          return;
+        }
+        applyUser(session.user, session.user ? "authenticated" : "unauthenticated", session.needsRecovery);
         return;
       }
       applyUser(readDevelopmentUser());
@@ -164,7 +206,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (data.session) {
             const sessionUser = await fetchSessionUser();
             if (!mounted) return;
-            applyUser(sessionUser);
+            if (sessionUser.blocked) {
+              await supabase.auth.signOut().catch(() => undefined);
+              applyUser(null);
+            } else {
+              applyUser(sessionUser.user, sessionUser.user ? "authenticated" : "unauthenticated", sessionUser.needsRecovery);
+            }
           } else {
             applyUser(null);
           }
@@ -179,9 +226,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               applyUser(null, event === "TOKEN_REFRESHED" ? "session_expired" : "unauthenticated");
               return;
             }
-            const sessionUser = await fetchSessionUser().catch(() => null);
+            const sessionUser = await fetchSessionUser().catch((): SessionPayload => ({ user: null, needsRecovery: false }));
             if (!mounted) return;
-            applyUser(sessionUser);
+            if (sessionUser.blocked) {
+              await supabase.auth.signOut().catch(() => undefined);
+              applyUser(null);
+              return;
+            }
+            applyUser(sessionUser.user, sessionUser.user ? "authenticated" : "unauthenticated", sessionUser.needsRecovery);
           });
           unsubscribe = () => listener.data.subscription.unsubscribe();
           return;
@@ -213,16 +265,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const supabase = createSupabaseBrowserClient();
         const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
+        if (error && /not confirmed/i.test(error.message)) {
+          return {
+            ok: false,
+            error: "Verify your email before opening the organization.",
+            code: "email_unconfirmed",
+          };
+        }
         if (error) {
           return { ok: false, error: error.message, code: "invalid_credentials" };
         }
         const sessionUser = await fetchSessionUser();
-        if (!sessionUser?.businessId) {
-          await maybeProvisionFromMetadata().catch(() => undefined);
+        if (sessionUser.blocked === "confirmation_disabled") {
+          await supabase.auth.signOut().catch(() => undefined);
+          applyUser(null);
+          return {
+            ok: false,
+            error: "Email confirmation is not enabled for this project, so the organization was not created.",
+            code: "confirmation_disabled",
+          };
         }
-        const enrichedUser = await fetchSessionUser();
-        applyUser(enrichedUser);
-        return { ok: true, user: enrichedUser };
+        if (sessionUser.blocked === "unverified") {
+          await supabase.auth.signOut().catch(() => undefined);
+          applyUser(null);
+          return {
+            ok: false,
+            error: "Verify your email before opening the organization.",
+            code: "email_unconfirmed",
+          };
+        }
+        if (!sessionUser.user) {
+          return { ok: false, error: "The account signed in, but the organization could not be loaded. Try again." };
+        }
+        applyUser(sessionUser.user, "authenticated", sessionUser.needsRecovery);
+        return { ok: true, user: sessionUser.user, needsRecovery: sessionUser.needsRecovery };
       } catch {
         return { ok: false, error: "Authentication is temporarily unavailable. Try again after the deployment finishes." };
       }
@@ -263,31 +339,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (hasAuthBackend) {
       try {
         const supabase = createSupabaseBrowserClient();
+        const redirectTo = authCallbackUrl(window.location.origin);
         const { data, error } = await supabase.auth.signUp({
           email,
           password: input.password,
-          options: { data: { full_name: fullName, business_name: businessName, role: "owner" } },
+          options: {
+            emailRedirectTo: redirectTo,
+            data: {
+              full_name: fullName,
+              business_name: businessName,
+              role: "owner",
+              pending_organization: true,
+            },
+          },
         });
-        if (error) return { ok: false, error: error.message };
-
-        if (!data.session) {
+        if (data.session) await supabase.auth.signOut();
+        const kind = classifySignUpResponse({
+          errorMessage: error?.message,
+          identities: data.user?.identities,
+          hasSession: Boolean(data.session),
+          emailConfirmed: Boolean(data.user?.email_confirmed_at),
+        });
+        if (kind === "existing") return resendExistingSignup(email);
+        if (kind === "confirmation_disabled") {
           return {
-            ok: true,
-            user: null,
-            message: "Account created. Confirm your email, then log in to finish setup.",
+            ok: false,
+            error: "Email confirmation is not enabled for this project, so the organization was not created.",
+            code: "confirmation_disabled",
           };
         }
-
-        try {
-          await provisionAccount(input);
-        } catch (provisionError) {
-          const message = provisionError instanceof Error ? provisionError.message : "Could not finish account setup.";
-          return { ok: false, error: message };
+        if (kind === "error") {
+          return { ok: false, error: error?.message || "Could not start email verification." };
         }
-
-        const sessionUser = await fetchSessionUser();
-        applyUser(sessionUser);
-        return { ok: true, user: sessionUser, message: "Account created." };
+        return { ok: true, pendingVerification: true, message: VERIFICATION_PENDING_MESSAGE };
       } catch {
         return { ok: false, error: "Account creation is temporarily unavailable. Try again after the deployment finishes." };
       }
@@ -310,6 +394,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { ok: true, user: devUser, message: "Development account created locally." };
   }, [applyUser, hasAuthBackend]);
 
+  const resendVerification = useCallback(async (email: string): Promise<AuthResult> => {
+    const normalized = email.trim().toLowerCase();
+    if (!normalized) return { ok: false, error: "Enter your email first." };
+    if (!hasAuthBackend) return { ok: false, error: "Password recovery is not available in the local preview.", code: "backend_not_configured" };
+    try {
+      return await resendExistingSignup(normalized);
+    } catch {
+      return { ok: false, error: "Could not resend the verification email." };
+    }
+  }, [hasAuthBackend]);
+
   const signOut = useCallback(async () => {
     if (hasAuthBackend) {
       const supabase = createSupabaseBrowserClient();
@@ -325,14 +420,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<AuthContextValue>(() => ({
     status,
     user,
+    needsRecovery,
     hasAuthBackend,
     isDevelopmentFallback,
     backendConfigured,
     signIn,
     signUp,
+    resendVerification,
     signOut,
     refreshSession,
-  }), [hasAuthBackend, isDevelopmentFallback, refreshSession, signIn, signOut, signUp, status, user]);
+  }), [hasAuthBackend, isDevelopmentFallback, needsRecovery, refreshSession, resendVerification, signIn, signOut, signUp, status, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

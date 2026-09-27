@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { MessageSquareText, X } from "lucide-react";
 import { answerOwnerQuestion } from "@/lib/owner/ask";
+import { askThreadfloServer, entityRefs } from "@/lib/intelligence/ask-client";
 import {
   appendMessage,
   createConversation,
@@ -88,15 +89,19 @@ export function ContextualAssistant() {
       context_snapshot: pageContext,
     });
     const reply = answerOwnerQuestion(input, trimmed, { pageContext });
-    const satvaMsg = appendMessage({
-      conversation_id: conversationId,
-      role: "satvaseekr",
-      content: reply.text,
-      context_snapshot: pageContext,
-      references: reply.references,
-      suggested_actions: reply.suggested_actions,
+    void askThreadfloServer({ question: trimmed, productId: pageContext.productId, conversationId, businessId: businessGroup.id }).then((server) => {
+      const text = server && (server.usedKnowledge || server.usedLedger) ? server.text : reply.text;
+      const references = server && (server.usedKnowledge || server.usedLedger) ? server.references : reply.references;
+      const satvaMsg = appendMessage({
+        conversation_id: conversationId,
+        role: "satvaseekr",
+        content: text,
+        context_snapshot: pageContext,
+        references: entityRefs(references) || reply.references,
+        suggested_actions: reply.suggested_actions,
+      });
+      setMessages((current) => [...current, ownerMsg, satvaMsg]);
     });
-    setMessages((current) => [...current, ownerMsg, satvaMsg]);
     setDraft("");
   };
 

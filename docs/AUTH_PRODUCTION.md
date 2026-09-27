@@ -1,6 +1,45 @@
 # Production authentication setup
 
-Satvaseekr uses Supabase Auth with server-verified sessions for production staff access.
+Threadflo uses Supabase Auth with server-verified sessions. Supabase Auth sends verification and password-reset email through Custom SMTP. The app does not call the Resend API.
+
+## Supabase Auth email (production)
+
+Configure this in the Supabase dashboard for project `hedaspnaeqwekzdeuukd`. Do not put the Resend SMTP password or API key in GitHub, source, `NEXT_PUBLIC_*` variables, Vercel, or this document. No Resend secret is required in Vercel when Supabase sends the Auth email.
+
+- Custom SMTP: enabled, provider Resend
+- Confirm email: enabled
+- Site URL: `https://www.threadflo.in`
+- Redirect URLs:
+  - `https://www.threadflo.in/auth/callback`
+  - `http://localhost:3000/auth/callback` (local development against a non-production project only)
+  - `https://threadflo-staging.vercel.app/auth/callback` (staging project only)
+
+The app sends Supabase `emailRedirectTo` / `redirectTo` of `{origin}/auth/callback`. Password reset uses `{origin}/auth/callback?next=/auth/reset-password`.
+
+For links opened on a different device than the signup, set the Confirm signup template to:
+
+```html
+<a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup">Verify your email</a>
+```
+
+And the Reset password template to:
+
+```html
+<a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/auth/reset-password">Reset your password</a>
+```
+
+The callback also accepts Supabase's default `code` redirect when the link is opened in the same browser.
+
+## Signup flow
+
+1. The browser calls `supabase.auth.signUp` with `full_name`, `business_name`, and `role=owner`. The auth user is not confirmed by the app.
+2. No business, business group, profile, branch, or location is created yet, and no application session is kept.
+3. The owner sees: "Check your email to verify your address and finish creating your organization."
+4. `/auth/callback` exchanges the confirmation code or token, checks that the email is verified, then provisions the organization from auth metadata.
+5. Provisioning creates one business, one business group with the same id, the owner profile, the first branch, and the Main Store Floor location. Repeating the callback or logging in again returns that same organization.
+6. A verified user with no profile and no signup metadata sees `/auth/recovery` and is not attached to another organization.
+
+`POST /api/auth/register` does not create users. `POST /api/auth/activate` does not confirm email.
 
 ## Required environment variables
 
@@ -17,21 +56,13 @@ Run migration `007_auth_business_profiles.sql` in Supabase SQL editor or via CLI
 - `businesses` — tenant record (`id`, `name`, `created_at`)
 - `user_profiles` — links `auth.users` to a business with role
 
-Signup provisioning (`POST /api/auth/provision`) uses the service role to create the first business and owner profile.
+Signup provisioning runs after email verification. `GET /api/auth/me` and `POST /api/auth/provision` use the service role to create the first business and owner profile from the verified user's metadata. They do not accept an organization id from the client.
 
 ## Session verification
 
 - Middleware uses `@supabase/ssr` and `supabase.auth.getUser()` on every protected request.
 - Supabase auth cookies are refreshed in middleware.
 - Development fallback auth is available only when `NODE_ENV !== "production"` and Supabase env vars are missing.
-
-## Signup flow
-
-1. Client creates Supabase auth user.
-2. If email confirmation is disabled and a session is returned, client calls `/api/auth/provision`.
-3. Server creates `businesses` row and `user_profiles` row with role `owner`.
-
-If email confirmation is enabled, the user must confirm email, log in, then provisioning can run on first authenticated session (future enhancement: auto-provision on login when metadata exists).
 
 ## RLS status
 

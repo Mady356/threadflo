@@ -46,6 +46,11 @@ export function PurchaseVisionWatcher({ lines, onPatch }: { lines: VoucherLine[]
         if (job.result) {
           const suggestions = suggestionsFromResult(job.result, String(item.line.category || item.line.visualType || ""), String(item.line.visualFabricOriginal || ""));
           patchRef.current(item.index, { visualStatus: "ready", ...applySuggestions(item.line, suggestions) });
+          const productId = item.line.pid || `draft:${item.line.id}`;
+          const originals = job.result.semantic?.originalProposals || [];
+          if (job.result.semantic && (originals.length || job.result.semantic.proposals.length)) {
+            void fetch("/api/intelligence/predictions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, imageId: item.line.visualImageId || "", proposals: originals.length ? originals : job.result.semantic.proposals, modelOutput: job.result.semantic.modelOutput, modelId: job.result.semantic.modelId, modelVersion: job.result.semantic.modelVersion }) });
+          }
           if (item.line.pid && item.line.photo) localStorage.setItem(visualCacheKey(String(item.line.pid), String(item.line.photo)), JSON.stringify({ ...suggestions, visualJobId: item.line.visualJobId }));
         }
       }
@@ -62,8 +67,10 @@ export function PurchaseVisionWatcher({ lines, onPatch }: { lines: VoucherLine[]
 function applySuggestions(line: VoucherLine, suggestions: OwnerSuggestions): Partial<VoucherLine> {
   const patch: Partial<VoucherLine> = {};
   (Object.keys(suggestions) as AttributeKey[]).forEach(key => {
-    if (!line[`${key}Original`]) patch[`${key}Original`] = suggestions[key];
-    if (!line[key]) patch[key] = suggestions[key];
+    if (!line[key] || (String(line[key]) === "Not identified" && line.visualReview !== "edited" && suggestions[key] !== "Not identified")) {
+      if (!line[`${key}Original`] || line[`${key}Original`] === "Not identified") patch[`${key}Original`] = suggestions[key];
+      patch[key] = suggestions[key];
+    }
   });
   return patch;
 }
@@ -80,7 +87,10 @@ export function rememberedVisual(productId: string, photo: string): Partial<Vouc
 async function remember(line: VoucherLine, field: string, previous: string, next: string, reviewer = "", businessId = "") {
   const payload = { regionId: String(line.visualRegion || line.id), originalValue: previous, correctedValue: next, source: "purchase", field, modelId: "threadflo.garment-layout-heuristics", modelVersion: "1.0.0", createdAt: new Date().toISOString(), verified: false, productId: line.pid || "", imageId: line.visualImageId || "", lineId: line.id, reviewer, businessId };
   localStorage.setItem(`threadflo:visual-correction:${line.id}:${field}`, JSON.stringify(payload));
-  await fetch("/api/visual-decomposition/corrections", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => null);
+  const response = await fetch("/api/visual-decomposition/corrections", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => null);
+  if (!response) return "The correction could not be saved. The original suggestion is still on this line.";
+  const body = await response.json().catch(() => null) as { error?: string } | null;
+  return body?.error || "";
 }
 
 export function GarmentCapture({ line, onClose, onAccept }: { line: VoucherLine; onClose: () => void; onAccept: (file: File) => void }) {
@@ -142,15 +152,18 @@ export function AttributeReview({ line, onClose, onChange, onLater, reviewer = "
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState(false);
   const [refining, setRefining] = useState(false);
+  const [rejections, setRejections] = useState<Array<{ attribute: string; originalValue: string; reason: string }>>([]);
+  const [notice, setNotice] = useState("");
   const image = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const jobId = String(line.visualJobId || "");
     if (!jobId) return;
-    fetch(`/api/visual-decomposition/jobs/${jobId}`).then(response => response.ok ? response.json() : null).then((job: DecompositionJob | null) => { if (job?.result) setRegions(job.result.regions.filter(region => region.kind === "component" && !region.model.id.includes("sam2"))); }).catch(() => setRegions([]));
+    fetch(`/api/visual-decomposition/jobs/${jobId}`).then(response => response.ok ? response.json() : null).then((job: DecompositionJob | null) => { if (job?.result) { setRegions(job.result.regions.filter(region => region.kind === "component" && !region.model.id.includes("sam2"))); setRejections(job.result.semantic?.rejections || []); } }).catch(() => setRegions([]));
   }, [line.visualJobId, line.visualReused]);
   const selected = regions.find(region => region.id === line.visualRegion);
   const pick = async (key: AttributeKey, value: string) => {
-    await remember(line, key, String(line[`${key}Original`] || line[key] || ""), value, reviewer, businessId);
+    const message = await remember(line, key, String(line[`${key}Original`] || line[key] || ""), value, reviewer, businessId);
+    setNotice(message);
     onChange({ [key]: value, visualReview: "edited" });
     setEditing(null); setQuery("");
   };
@@ -167,6 +180,8 @@ export function AttributeReview({ line, onClose, onChange, onLater, reviewer = "
     <div className="tf-body">
       <div className="tf-review-photo"><img ref={image} src={String(line.photo || "")} alt="" onClick={tap}/>{selected ? <span style={{ left: `${selected.bboxNormalized.x * 100}%`, top: `${selected.bboxNormalized.y * 100}%`, width: `${selected.bboxNormalized.width * 100}%`, height: `${selected.bboxNormalized.height * 100}%` }}/> : null}{line.visualMask ? <MaskOverlay runs={String(line.visualMask)} width={Number(line.visualMaskWidth || 1)} height={Number(line.visualMaskHeight || 1)}/> : null}</div>
       <p className="tf-sub">Suggested details from this photograph. Changing one does not confirm the others.</p>
+      {notice ? <p className="tf-cap">{notice}</p> : null}
+      {rejections.map(rejection => <p className="tf-cap" key={rejection.attribute}>{rejection.reason} Original model output: {rejection.originalValue}.</p>)}
       <div className="tf-fields">{FIELDS.map(item => <button type="button" className="tf-field" key={item.key} onClick={() => setEditing(item.key)}><span>{item.label}</span><span className="tf-value">{String(line[item.key] || "Not identified")}</span></button>)}</div>
       {menu ? <div className="tf-card"><p className="tf-name">{line.visualRegion === "custom" ? "Name this part" : String(line.visualRegionLabel || "Selected area")}</p>{line.visualRegion === "custom" ? <Field label="Part" value={line.visualRegionLabel} onChange={value => onChange({ visualRegionLabel: String(value), visualReview: "edited" })}/> : null}<div className="tf-actions"><Button onClick={() => setEditing("visualCollar")}>Change label</Button><Button onClick={() => setRefining(true)}>Refine selection</Button><Button onClick={() => { onChange({ visualRegion: "", visualRegionLabel: "", visualMask: "" }); setMenu(false); }}>Remove</Button></div></div> : null}
       <Button variant="primary" onClick={onClose}>Continue to purchase</Button>

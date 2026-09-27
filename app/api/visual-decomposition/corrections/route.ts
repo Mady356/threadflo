@@ -1,7 +1,22 @@
 import { NextResponse } from "next/server";
 import { VISION_LAB_BUSINESS } from "@/lib/server/visual-access";
 import { saveCorrection } from "@/lib/server/visual-store";
+import { isUuid } from "@/lib/server/visual-hosted";
 import { hostedVisualWrites, requireBusiness } from "@/lib/server/visual-request";
+import { imageCorrectionOutcome } from "@/lib/intelligence/knowledge";
+import { openKnowledgeStore } from "@/lib/intelligence/knowledge-runtime";
+import { hostedImageOwned } from "@/lib/server/visual-supabase-mirror";
+import { imageRecord } from "@/lib/server/visual-store";
+
+const ATTRIBUTES: Record<string, string> = {
+  visualCollar: "neckline",
+  visualType: "category",
+  visualColorName: "dominant_color",
+  visualDecoration: "decorative_style",
+  visualFabric: "fabric_composition",
+  label: "component_label",
+  mask: "region_mask",
+};
 
 export const runtime = "nodejs";
 
@@ -30,8 +45,41 @@ export async function POST(request: Request) {
     modelId: body.modelId || "",
     modelVersion: body.modelVersion || "",
   });
-  if (hostedVisualWrites() && !record.hosted) {
-    return NextResponse.json({ durable: false, hosted: false, verified: false, error: "The correction could not be saved to the hosted store." }, { status: 503 });
+  const productId = body.productId || (body.lineId ? `draft:${body.lineId}` : "");
+  const imageId = body.imageId || "";
+  const originalPrediction = typeof body.originalValue === "string" ? body.originalValue : null;
+  const imageAvailable = imageId ? Boolean(await imageRecord(businessId, imageId)) || await hostedImageOwned(businessId, imageId) : false;
+  const imageOutcome = imageCorrectionOutcome(Boolean(imageId), imageAvailable);
+  let knowledgeId: string | null = null;
+  let knowledgeError: string | null = null;
+  if (productId) {
+    try {
+      const claim = await (await openKnowledgeStore()).correct({
+        businessId,
+        productId,
+        attribute: ATTRIBUTES[body.field || "label"] || body.field || "label",
+        value: correctedValue,
+        originalPrediction,
+        sourceImageId: imageOutcome.imageLinked ? imageId : null,
+        sourceRecordId: body.regionId || null,
+        modelId: body.modelId || null,
+        modelVersion: body.modelVersion || null,
+        verifiedBy: body.reviewer || access.userId,
+      });
+      knowledgeId = claim.id;
+    } catch {
+      knowledgeError = "The correction could not be stored. The original suggestion is unchanged.";
+    }
+  }
+  if (knowledgeError) {
+    return NextResponse.json({ durable: false, hosted: record.hosted, verified: false, knowledgeId: null, imageLinked: false, originalPrediction, error: knowledgeError }, { status: 503 });
+  }
+  if (imageOutcome.error) {
+    return NextResponse.json({ durable: true, hosted: record.hosted, verified: false, knowledgeId, imageLinked: false, originalPrediction, error: imageOutcome.error }, { status: imageOutcome.status });
+  }
+  const visualSubject = isUuid(body.imageId) || isUuid(body.regionId);
+  if (hostedVisualWrites() && visualSubject && !record.hosted) {
+    return NextResponse.json({ durable: Boolean(knowledgeId), hosted: false, verified: false, knowledgeId, imageLinked: imageOutcome.imageLinked, originalPrediction, error: "The verified correction was saved. The photograph review copy could not be updated. You can try again." }, { status: knowledgeId ? 200 : 503 });
   }
   return NextResponse.json({
     durable: true,
@@ -39,6 +87,7 @@ export async function POST(request: Request) {
     stored: record.hosted ? "supabase" : "server",
     verified: false,
     id: record.id,
+    knowledgeId,
     reason: record.hosted ? undefined : "Saved on this server, separate from the model prediction. Supabase is not configured, so it is not in the hosted database.",
   });
 }

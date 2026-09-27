@@ -1,7 +1,9 @@
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { normalizeIndianInvoicePayload, type NormalizedInvoiceOCR } from "@/lib/invoice-ocr";
+import { prepareInvoiceImage } from "@/lib/intelligence/image-quality";
+import { invoiceToPurchaseFields } from "@/lib/intelligence/ocr-contract";
+import { documentExtractionService } from "@/lib/server/vision-provider";
 
 export type OCRKind = "invoice" | "product_photo" | "document";
 export type OCRStatus = "extracted" | "failed" | "not_configured" | "invalid_file";
@@ -61,7 +63,7 @@ export type UniversalOCRResult = {
   amount_in_words?: string | null;
   freight_amount?: number | null;
   freight_label?: string | null;
-  bank_details?: NormalizedInvoiceOCR["bank_details"];
+  bank_details?: { account_name?: string | null; bank_name?: string | null; branch?: string | null; account_number?: string | null; ifsc?: string | null } | null;
   terms?: string | null;
   line_items?: Array<Record<string, unknown>>;
   all_lines?: Array<Record<string, unknown>>;
@@ -70,6 +72,12 @@ export type UniversalOCRResult = {
   product_attributes?: Record<string, unknown>;
   extracted_text?: string | null;
   fields?: Record<string, unknown>;
+  contract?: "purchase_invoice_v1";
+  document_reference?: string;
+  quality_issues?: string[];
+  reconciliation?: Array<{ field: string; message: string }>;
+  review_holds?: Array<{ field: string; message: string }>;
+  posting_blocked?: boolean;
 };
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -106,6 +114,12 @@ function dataUrlByteLength(value: string) {
   return Buffer.from(decodeURIComponent(payload)).byteLength;
 }
 
+function dataUrlBytes(value: string) {
+  const [, payload = ""] = value.split(",", 2);
+  if (value.includes(";base64,")) return Buffer.from(payload, "base64");
+  return Buffer.from(decodeURIComponent(payload));
+}
+
 function bufferToDataUrl(buffer: Buffer, mimeType: string) {
   return `data:${mimeType};base64,${buffer.toString("base64")}`;
 }
@@ -137,17 +151,6 @@ function toNumber(value: unknown) {
     return Number.isFinite(parsed) ? parsed : null;
   }
   return null;
-}
-
-function normalizeInvoicePayload(payload: Record<string, unknown>) {
-  const normalized = normalizeIndianInvoicePayload(payload);
-  return {
-    ...normalized,
-    line_items: normalized.line_items.map((line) => ({ ...line })),
-    all_lines: normalized.all_lines?.map((line) => ({ ...line })),
-    structured_invoice: normalized.structured_invoice,
-    summary: normalized.summary,
-  };
 }
 
 function promptFor(kind: OCRKind) {
@@ -406,9 +409,7 @@ async function runOpenAI(kind: OCRKind, source: OCRSource) {
     }),
   });
 
-  if (!response.ok) {
-    throw new Error(await response.text());
-  }
+  if (!response.ok) throw new Error("Invoice reader is unavailable.");
 
   const parsed = parseJSON(readOutputText(await response.json())) as Record<string, unknown>;
   const confidence = toNumber(parsed.confidence) ?? 0;
@@ -437,8 +438,46 @@ export async function runOCR(kind: OCRKind, source: OCRSource): Promise<Universa
 
   try {
     const resolved = await resolveMediaSource(source);
+    if (kind === "invoice") {
+      const bytes = dataUrlBytes(resolved.mediaUrl);
+      const prepared = await prepareInvoiceImage(bytes, resolved.mimeType);
+      if (prepared.unreadable) {
+        const result: UniversalOCRResult = {
+          request_id: requestId,
+          media_id: source.mediaId,
+          provider: "openai",
+          status: "failed",
+          kind,
+          confidence: 0,
+          review_required: true,
+          quality_issues: prepared.issues,
+          posting_blocked: true,
+          document_reference: source.mediaId,
+          error: "This photograph is too blurry to read. The file is kept. Enter the invoice manually.",
+        };
+        await logOCRRequest({ request_id: requestId, business_group_id: source.businessGroupId, kind, provider: "openai", status: result.status, media_id: source.mediaId, mime_type: source.mimeType, file_size: source.fileSize, error: result.error });
+        result.monthly_usage_count = await readMonthlyOCRUsage(source.businessGroupId);
+        return result;
+      }
+      const invoice = await documentExtractionService.extract([{ mime: prepared.mime, name: resolved.fileName || "invoice", bytes: prepared.buffer }]);
+      const fields = invoiceToPurchaseFields(invoice, source.mediaId);
+      const result: UniversalOCRResult = {
+        request_id: requestId,
+        media_id: source.mediaId,
+        provider: "openai",
+        model: process.env.OPENAI_OCR_MODEL || process.env.OPENAI_VISION_MODEL || "gpt-4.1-mini",
+        status: "extracted",
+        kind,
+        confidence: invoice.confidence.overall,
+        review_required: true,
+        ...fields,
+      };
+      await logOCRRequest({ request_id: requestId, business_group_id: source.businessGroupId, actor_user_id: source.actorUserId, kind, provider: "openai", status: result.status, media_id: source.mediaId, mime_type: source.mimeType, file_size: source.fileSize, confidence: result.confidence });
+      result.monthly_usage_count = await readMonthlyOCRUsage(source.businessGroupId);
+      return result;
+    }
     const { model, parsed, confidence } = await runOpenAI(kind, resolved);
-    const normalized = kind === "invoice" ? normalizeInvoicePayload(parsed) : kind === "product_photo"
+    const normalized = kind === "product_photo"
       ? { product_attributes: typeof parsed.product_attributes === "object" && parsed.product_attributes ? parsed.product_attributes as Record<string, unknown> : parsed }
       : {
         document_type: String(parsed.document_type || "") || null,
@@ -469,7 +508,7 @@ export async function runOCR(kind: OCRKind, source: OCRSource): Promise<Universa
       kind,
       confidence: 0,
       review_required: true,
-      error: error instanceof Error ? error.message : "OCR failed.",
+      error: kind === "invoice" ? "The invoice could not be read. The file is kept. Enter the details manually." : "The file could not be read.",
     };
     await logOCRRequest({ request_id: requestId, business_group_id: source.businessGroupId, actor_user_id: source.actorUserId, kind, provider: "openai", status: result.status, media_id: source.mediaId, mime_type: source.mimeType, file_size: source.fileSize, error: result.error });
     result.monthly_usage_count = await readMonthlyOCRUsage(source.businessGroupId);

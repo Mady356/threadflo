@@ -1,3 +1,4 @@
+import type { SemanticReading } from "@/lib/intelligence/semantic";
 export type CapabilityState = "implemented" | "experimental" | "unavailable" | "insufficient_input";
 export type ObservabilityState = "observed" | "estimated" | "unknown" | "not_applicable";
 export type VerificationState = "automated" | "needs_review" | "human_verified" | "rejected";
@@ -171,6 +172,7 @@ export type PretrainedRuntime = {
 
 export type Decomposition = {
   schemaVersion: "visual-decomposition-v1";
+  semantic?: SemanticReading;
   runtime?: { sam2?: PretrainedRuntime; dinov2?: PretrainedRuntime };
   pipelineRun: {
     id: string;
