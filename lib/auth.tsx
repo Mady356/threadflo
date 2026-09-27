@@ -138,12 +138,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [hasAuthBackend]);
 
   const refreshSession = useCallback(async () => {
-    if (hasAuthBackend) {
-      const sessionUser = await fetchSessionUser();
-      applyUser(sessionUser);
-      return;
+    try {
+      if (hasAuthBackend) {
+        const sessionUser = await fetchSessionUser();
+        applyUser(sessionUser);
+        return;
+      }
+      applyUser(readDevelopmentUser());
+    } catch {
+      applyUser(null);
     }
-    applyUser(readDevelopmentUser());
   }, [applyUser, hasAuthBackend]);
 
   useEffect(() => {
@@ -151,39 +155,45 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let unsubscribe: (() => void) | undefined;
 
     async function boot() {
-      if (hasAuthBackend) {
-        const supabase = createSupabaseBrowserClient();
-        const { data } = await supabase.auth.getSession();
-        if (!mounted) return;
-
-        if (data.session) {
-          const sessionUser = await fetchSessionUser();
+      try {
+        if (hasAuthBackend) {
+          const supabase = createSupabaseBrowserClient();
+          const { data } = await supabase.auth.getSession();
           if (!mounted) return;
-          applyUser(sessionUser);
-        } else {
-          applyUser(null);
+
+          if (data.session) {
+            const sessionUser = await fetchSessionUser();
+            if (!mounted) return;
+            applyUser(sessionUser);
+          } else {
+            applyUser(null);
+          }
+
+          const listener = supabase.auth.onAuthStateChange(async (event, session) => {
+            if (!mounted) return;
+            if (event === "SIGNED_OUT") {
+              applyUser(null);
+              return;
+            }
+            if (!session) {
+              applyUser(null, event === "TOKEN_REFRESHED" ? "session_expired" : "unauthenticated");
+              return;
+            }
+            const sessionUser = await fetchSessionUser().catch(() => null);
+            if (!mounted) return;
+            applyUser(sessionUser);
+          });
+          unsubscribe = () => listener.data.subscription.unsubscribe();
+          return;
         }
 
-        const listener = supabase.auth.onAuthStateChange(async (event, session) => {
-          if (!mounted) return;
-          if (event === "SIGNED_OUT") {
-            applyUser(null);
-            return;
-          }
-          if (!session) {
-            applyUser(null, event === "TOKEN_REFRESHED" ? "session_expired" : "unauthenticated");
-            return;
-          }
-          const sessionUser = await fetchSessionUser();
-          if (!mounted) return;
-          applyUser(sessionUser);
-        });
-        unsubscribe = () => listener.data.subscription.unsubscribe();
-        return;
+        if (!mounted) return;
+        applyUser(readDevelopmentUser());
+      } catch {
+        // Configuration or session lookup failures must never leave public auth
+        // screens permanently disabled in the loading state.
+        if (mounted) applyUser(null);
       }
-
-      if (!mounted) return;
-      applyUser(readDevelopmentUser());
     }
 
     boot();
@@ -200,18 +210,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (hasAuthBackend) {
-      const supabase = createSupabaseBrowserClient();
-      const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
-      if (error) {
-        return { ok: false, error: error.message, code: "invalid_credentials" };
+      try {
+        const supabase = createSupabaseBrowserClient();
+        const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
+        if (error) {
+          return { ok: false, error: error.message, code: "invalid_credentials" };
+        }
+        const sessionUser = await fetchSessionUser();
+        if (!sessionUser?.businessId) {
+          await maybeProvisionFromMetadata().catch(() => undefined);
+        }
+        const enrichedUser = await fetchSessionUser();
+        applyUser(enrichedUser);
+        return { ok: true, user: enrichedUser };
+      } catch {
+        return { ok: false, error: "Authentication is temporarily unavailable. Try again after the deployment finishes." };
       }
-      const sessionUser = await fetchSessionUser();
-      if (!sessionUser?.businessId) {
-        await maybeProvisionFromMetadata().catch(() => undefined);
-      }
-      const enrichedUser = await fetchSessionUser();
-      applyUser(enrichedUser);
-      return { ok: true, user: enrichedUser };
     }
 
     if (!isDevRuntime()) {
@@ -247,32 +261,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (hasAuthBackend) {
-      const supabase = createSupabaseBrowserClient();
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password: input.password,
-        options: { data: { full_name: fullName, business_name: businessName, role: "owner" } },
-      });
-      if (error) return { ok: false, error: error.message };
-
-      if (!data.session) {
-        return {
-          ok: true,
-          user: null,
-          message: "Account created. Confirm your email, then log in to finish setup.",
-        };
-      }
-
       try {
-        await provisionAccount(input);
-      } catch (provisionError) {
-        const message = provisionError instanceof Error ? provisionError.message : "Could not finish account setup.";
-        return { ok: false, error: message };
-      }
+        const supabase = createSupabaseBrowserClient();
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password: input.password,
+          options: { data: { full_name: fullName, business_name: businessName, role: "owner" } },
+        });
+        if (error) return { ok: false, error: error.message };
 
-      const sessionUser = await fetchSessionUser();
-      applyUser(sessionUser);
-      return { ok: true, user: sessionUser, message: "Account created." };
+        if (!data.session) {
+          return {
+            ok: true,
+            user: null,
+            message: "Account created. Confirm your email, then log in to finish setup.",
+          };
+        }
+
+        try {
+          await provisionAccount(input);
+        } catch (provisionError) {
+          const message = provisionError instanceof Error ? provisionError.message : "Could not finish account setup.";
+          return { ok: false, error: message };
+        }
+
+        const sessionUser = await fetchSessionUser();
+        applyUser(sessionUser);
+        return { ok: true, user: sessionUser, message: "Account created." };
+      } catch {
+        return { ok: false, error: "Account creation is temporarily unavailable. Try again after the deployment finishes." };
+      }
     }
 
     if (!isDevRuntime()) {
