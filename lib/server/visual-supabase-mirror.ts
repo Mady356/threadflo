@@ -56,11 +56,70 @@ async function uploadBytes(objectPath: string, bytes: Buffer, contentType: strin
   return String(uploaded.error.message || "").toLowerCase().includes("exist");
 }
 
-export async function mirrorVisualImage(record: StoredImage, userId?: string | null) {
+export async function loadHostedImage(businessId: string, imageId: string): Promise<{ image: StoredImage; body: Buffer } | null> {
+  const schema = await hostedSchema();
+  if (schema === "none" || !isUuid(businessId) || !isUuid(imageId)) return null;
+  const db = createSupabaseAdminClient();
+  if (schema === "visual") {
+    const row = await db.from("visual_product_images").select("id,product_id,original_object_path,original_sha256,mime_type,width,height,exif,created_at").eq("id", imageId).eq("business_id", businessId).maybeSingle();
+    const stored = row.data;
+    const objectPath = stored?.original_object_path;
+    if (!stored || !objectPath) return null;
+    const body = await downloadHostedBytes(businessId, objectPath);
+    if (!body) return null;
+    const exif = stored.exif && typeof stored.exif === "object" ? stored.exif as { name?: string; draftLineId?: string; productId?: string } : {};
+    return {
+      body,
+      image: {
+        id: stored.id,
+        businessId,
+        sha256: String(stored.original_sha256 || ""),
+        mime: String(stored.mime_type || "image/jpeg"),
+        name: String(exif.name || "garment.jpg"),
+        width: stored.width ?? null,
+        height: stored.height ?? null,
+        bytes: body.length,
+        productId: (typeof exif.productId === "string" ? exif.productId : stored.product_id) || null,
+        draftLineId: exif.draftLineId || null,
+        createdAt: String(stored.created_at || new Date().toISOString()),
+        uploadStatus: "stored",
+        hosted: true,
+        objectPath,
+      },
+    };
+  }
+  const document = await db.from("vision_documents").select("id,document_hash,files,created_at").eq("id", imageId).eq("business_id", businessId).eq("kind", "product_photo").maybeSingle();
+  const storedDocument = document.data;
+  const file = Array.isArray(storedDocument?.files) ? storedDocument.files[0] : null;
+  if (!storedDocument || !file?.path) return null;
+  const body = await downloadHostedBytes(businessId, file.path);
+  if (!body) return null;
+  return {
+    body,
+    image: {
+      id: storedDocument.id,
+      businessId,
+      sha256: String(storedDocument.document_hash || ""),
+      mime: String(file.mime || "image/jpeg"),
+      name: String(file.name || "garment.jpg"),
+      width: null,
+      height: null,
+      bytes: body.length,
+      productId: typeof file.productId === "string" ? file.productId : null,
+      draftLineId: typeof file.draftLineId === "string" ? file.draftLineId : null,
+      createdAt: String(storedDocument.created_at || new Date().toISOString()),
+      uploadStatus: "stored",
+      hosted: true,
+      objectPath: file.path,
+    },
+  };
+}
+
+export async function mirrorVisualImage(record: StoredImage, userId?: string | null, provided?: Buffer | null) {
   const schema = await hostedSchema();
   if (schema === "none" || !isUuid(record.businessId) || !record.width || !record.height) return false;
   const db = createSupabaseAdminClient();
-  const bytes = await imageBytes(record).catch(() => null);
+  const bytes = provided || await imageBytes(record).catch(() => null);
   if (!bytes) return false;
   const objectPath = evidenceObjectPath(record.businessId, record.id, record.sha256);
   if (schema === "vision" && !isUuid(userId)) return false;

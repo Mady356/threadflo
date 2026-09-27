@@ -6,7 +6,7 @@ import type { Decomposition, DecompositionJob, PipelineStage } from "@/lib/visua
 import { ownerInputs } from "@/lib/threadflo/photo-review";
 import { hasSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/server/visual-hosted";
-import { downloadHostedBytes, hostedCatalog, hostedProcessingJobs, hostedResult, hostedSchema, mirrorVisualImage, mirrorVisualRun, mirrorCorrection } from "@/lib/server/visual-supabase-mirror";
+import { downloadHostedBytes, hostedCatalog, hostedProcessingJobs, hostedResult, hostedSchema, loadHostedImage, mirrorVisualImage, mirrorVisualRun, mirrorCorrection } from "@/lib/server/visual-supabase-mirror";
 
 export const VISUAL_PIPELINE_VERSION = "threadflo-visual-hybrid-1.0.0";
 const MAX_ATTEMPTS = 3;
@@ -137,11 +137,19 @@ async function saveImage(businessId: string, buffer: Buffer, file: { name: strin
     productId: link.productId || null, draftLineId: link.draftLineId || null,
     createdAt: new Date().toISOString(), uploadStatus: "stored", createdBy: link.userId || null,
   };
-  await mkdir(path.join(businessDir(businessId), "blobs"), { recursive: true });
-  await writeFile(path.join(businessDir(businessId), "blobs", hash), buffer);
+  try {
+    await mkdir(path.join(businessDir(businessId), "blobs"), { recursive: true });
+    await writeFile(path.join(businessDir(businessId), "blobs", hash), buffer);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== "EROFS" && code !== "EACCES" && code !== "EPERM") throw error;
+    record.hosted = await mirrorVisualImage(record, link.userId, buffer).catch(() => false);
+    if (!record.hosted) throw error;
+    return record;
+  }
   await writeJson(path.join(businessDir(businessId), "images", `${id}.json`), record);
   await writeJson(path.join(visualDataRoot(), "indexes", "images", `${id}.json`), { businessId });
-  record.hosted = await mirrorVisualImage(record, link.userId).catch(() => false);
+  record.hosted = await mirrorVisualImage(record, link.userId, buffer).catch(() => false);
   if (record.id !== id) {
     await rm(path.join(businessDir(businessId), "images", `${id}.json`), { force: true });
     await rm(path.join(visualDataRoot(), "indexes", "images", `${id}.json`), { force: true });
@@ -170,7 +178,7 @@ export async function imageRecord(businessId: string, imageId: string) {
 
 export async function readImageBytes(businessId: string, imageId: string) {
   const image = await imageRecord(businessId, imageId);
-  if (!image) return null;
+  if (!image) return loadHostedImage(businessId, imageId);
   const file = path.join(businessDir(businessId), "blobs", image.sha256);
   try {
     return { image, body: await readFile(file) };
