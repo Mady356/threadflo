@@ -536,7 +536,7 @@ const extractionCache = new ResultCache<UniversalOCRResult>();
 export async function runCachedOCR(kind: OCRKind, source: OCRSource, verifiedScope: string | null) {
   if (!verifiedScope || !source.mediaUrl.startsWith("data:")) return runOCR(kind, source);
   const digest = createHash("sha256").update(source.mimeType).update(dataUrlBytes(source.mediaUrl)).digest("hex");
-  const key = JSON.stringify([verifiedScope, kind, process.env.OPENAI_VISION_MODEL, process.env.OPENAI_OCR_MODEL, digest]);
+  const key = JSON.stringify(["invoice-review-v2", verifiedScope, kind, process.env.OPENAI_VISION_MODEL, process.env.OPENAI_OCR_MODEL, digest]);
   const result = await extractionCache.get(key, () => runOCR(kind, source), value => value.status === "extracted");
   return {...structuredClone(result), request_id: randomUUID(), media_id: source.mediaId, ...(result.document_reference ? {document_reference:source.mediaId} : {})};
 }

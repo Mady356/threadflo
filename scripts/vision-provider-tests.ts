@@ -1,3 +1,5 @@
+import { compactInvoice } from "../lib/vision/compact-invoice";
+import { invoiceFixture } from "./fixtures/invoice";
 import assert from "node:assert/strict";
 import { documentExtractionService, productImageAnalysisService } from "../lib/server/vision-provider";
 const originalFetch = globalThis.fetch;
@@ -21,8 +23,16 @@ async function main() {
       const result = await productImageAnalysisService.analyze(photo, { colour: ["Blue"] });
       assert.deepEqual(result.attributes.map(a => a.value), ["Blue"]);
     });
+    await test("compact invoice request returns the full validated contract", async () => {
+      globalThis.fetch = async (_url,init) => {
+        const request=JSON.parse(String(init?.body));
+        assert.equal(request.text.format.schema.properties.items.items.properties.qty.description,"quantity");
+        return complete(compactInvoice(invoiceFixture));
+      };
+      assert.deepEqual(await documentExtractionService.extract([photo]),invoiceFixture);
+    });
     await test("PDF uses file input and invoice pipeline", async () => {
-      globalThis.fetch = async (_url, init) => { const body = JSON.parse(String(init?.body)); assert.equal(body.input[0].content[0].type, "input_file"); assert.equal(body.text.format.name, "purchase_invoice_v1"); return complete({ invalid: true }); };
+      globalThis.fetch = async (_url, init) => { const body = JSON.parse(String(init?.body)); assert.equal(body.input[0].content[0].type, "input_file"); assert.equal(body.text.format.name, "purchase_invoice_compact_v1"); return complete({ invalid: true }); };
       await assert.rejects(() => documentExtractionService.extract([{ ...photo, mime: "application/pdf", name: "bill.pdf" }]));
     });
     await test("rejects prose rather than parsing arbitrary JSON fragments", async () => {

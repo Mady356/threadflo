@@ -1,4 +1,5 @@
-import { invoiceSchema, parseInvoice, type Invoice, type Schema, validateSchema, object } from "@/lib/vision/contracts";
+import { compactInvoiceSchema, parseCompactInvoice } from "@/lib/vision/compact-invoice";
+import { type Invoice, type Schema, validateSchema, object } from "@/lib/vision/contracts";
 
 export type VisionFile = { mime: string; name: string; bytes: Buffer };
 export interface DocumentExtractionService { extract(files: VisionFile[]): Promise<Invoice> }
@@ -34,8 +35,8 @@ async function structured(files: VisionFile[], instruction: string, schema: Sche
 }
 export const documentExtractionService: DocumentExtractionService = {
   async extract(files) {
-    return parseInvoice(await structured(files,
-      "Read ONE supplier purchase invoice in supplied page order. Extract goods only as items; do not make tax/subtotal rows into items. Dates YYYY-MM-DD, currency ISO code. line_amount is tax-inclusive; subtotal is before discounts and tax. Preserve observed tax components, do not infer interstate treatment. Do not invent a tax rate. Mark blank, blurred, cropped, glare, handwritten, multiple invoices or non-invoice input in quality_issues. Confidence is 0..1; use low confidence for inferred facts. page_number is the source page or null when unknown.", invoiceSchema, "purchase_invoice_v1"));
+    return parseCompactInvoice(await structured(files,
+      "Read ONE supplier purchase invoice in supplied page order. Extract goods only as items; do not make tax/subtotal rows into items. Dates YYYY-MM-DD, currency ISO code. line_amount is tax-inclusive; subtotal is before discounts and tax. Preserve observed tax components, do not infer interstate treatment. Do not invent a tax rate. Mark blank, blurred, cropped, glare, handwritten, multiple invoices or non-invoice input in quality_issues. Confidence is 0..1; use low confidence for inferred facts. page_number is the source page or null when unknown.", compactInvoiceSchema, "purchase_invoice_compact_v1"));
   },
 };
 export const productImageAnalysisService: ProductImageAnalysisService = {

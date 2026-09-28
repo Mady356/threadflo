@@ -217,7 +217,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
 
           const listener = supabase.auth.onAuthStateChange(async (event, session) => {
-            if (!mounted) return;
+            if (!mounted || (event === "INITIAL_SESSION" && session?.user.id === data.session?.user.id)) return;
             if (event === "SIGNED_OUT") {
               applyUser(null);
               return;

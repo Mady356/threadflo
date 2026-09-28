@@ -23,7 +23,7 @@ export type Invoice = {
 };
 export type ReviewIssue = { field: string; message: string };
 export type Provenance = Record<string, { value: unknown; confidence: number; source_page: number | null; extraction_status: "confident" | "needs_review" | "missing" }>;
-export type Schema = { type?: string | string[]; properties?: Record<string, Schema>; required?: string[]; additionalProperties?: boolean; items?: Schema; enum?: unknown[]; minimum?: number; maximum?: number; maxLength?: number; maxItems?: number };
+export type Schema = { description?: string; type?: string | string[]; properties?: Record<string, Schema>; required?: string[]; additionalProperties?: boolean; items?: Schema; enum?: unknown[]; minimum?: number; maximum?: number; maxLength?: number; maxItems?: number };
 const string: Schema = { type: ["string", "null"], maxLength: 2000 };
 const number: Schema = { type: ["number", "null"], minimum: 0, maximum: 1e12 };
 const confidence: Schema = { type: "number", minimum: 0, maximum: 1 };

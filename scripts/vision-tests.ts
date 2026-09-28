@@ -1,15 +1,12 @@
+import { compactInvoice, parseCompactInvoice } from "../lib/vision/compact-invoice";
+import { invoiceToPurchaseFields } from "../lib/intelligence/ocr-contract";
+import { normalizeIndianInvoicePayload } from "../lib/invoice-ocr";
 import assert from "node:assert/strict";
 import { parseInvoice, reviewInvoice, invoiceProvenance, lineAmounts, type Invoice } from "../lib/vision/contracts";
 import { matchSupplier, matchItem, duplicatePurchases } from "../lib/vision/matching";
 import type { ExternalParty, ItemMaster, PurchaseEntry } from "../lib/os-types";
-const fixture: Invoice = {
-  document_type: "purchase_invoice",
-  supplier: { name: "Rajesh Textiles", gstin: "27ABCDE1234F1Z5", phone: "9876543210", address: null, state: "Maharashtra" },
-  invoice: { invoice_number: "RT/9217", invoice_date: "2026-09-18", due_date: null, currency: "INR" },
-  items: [{ description: "Blue saree", supplier_item_code: "RT-77", hsn_sac: "5007", quantity: 4, unit: "pcs", rate: 4500, discount_percent: 10, discount_amount: 1800, gst_percent: 5, cgst_percent: 2.5, sgst_percent: 2.5, igst_percent: null, tax_amount: 810, line_amount: 17010, page_number: 1, confidence: .96 }],
-  totals: { subtotal: 18000, discount: 1800, tax: 810, rounding: 0, grand_total: 17010 },
-  payment_terms: null, confidence: { overall: .95, supplier: .98, invoice_number: .96, invoice_date: .95, items: .96, totals: .95 }, quality_issues: [],
-};
+import { invoiceFixture as fixture } from "./fixtures/invoice";
+
 let count = 0;
 function test(name: string, fn: () => void) { fn(); count++; console.log(`✓ ${name}`); }
 function copy() { return structuredClone(fixture); }
@@ -48,4 +45,26 @@ const purchase = { id: "p1", supplier_id: "s1", invoice_number: "rt/9217", invoi
 test("duplicate invoice detected", () => assert.equal(duplicatePurchases(fixture, "s1", [purchase]).length, 1));
 test("different supplier not duplicate", () => assert.equal(duplicatePurchases(fixture, "s2", [purchase]).length, 0));
 test("cancelled invoice excluded", () => assert.equal(duplicatePurchases(fixture, "s1", [{ ...purchase, status: "cancelled" }]).length, 0));
+
+
+test("compact extraction keeps every observed invoice field", () => {
+ const wire=compactInvoice(fixture);
+ assert.deepEqual(parseCompactInvoice(wire),fixture);
+ assert.ok(JSON.stringify(wire.items).length<JSON.stringify(fixture.items).length);
+ const bad=structuredClone(wire);bad.items[0].qty="4";assert.throws(()=>parseCompactInvoice(bad));
+});
+test("review mapping keeps contact, line, GST, discount and totals", () => {
+ const input=copy();input.items[0].gst_percent=null;input.items[0].discount_percent=null;
+ const mapped=invoiceToPurchaseFields(input,'doc');
+ assert.deepEqual(mapped.invoice_review,input);
+ const normalized=normalizeIndianInvoicePayload(mapped);
+ assert.equal(normalized.line_items.length,1);
+ assert.equal(normalized.line_items[0].quantity,4);
+ assert.equal(normalized.line_items[0].rate,4500);
+ assert.equal(normalized.line_items[0].gst_rate,5);
+ assert.equal(normalized.line_items[0].discount_percent,10);
+ assert.equal(normalized.supplier_phone,'9876543210');
+ assert.equal(normalized.total,17010);
+});
+
 console.log(`${count} vision tests passed`);

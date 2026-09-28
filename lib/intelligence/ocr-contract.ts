@@ -1,4 +1,4 @@
-import { reviewInvoice, type Invoice, type ReviewIssue, parseInvoice } from "@/lib/vision/contracts";
+import { reviewInvoice, type Invoice, type ReviewIssue, parseInvoice } from "../vision/contracts";
 
 const FINANCIAL = /quantity|rate|tax|total|discount|invoice_number|grand_total|line_amount/;
 
@@ -23,6 +23,12 @@ export function invoiceToPurchaseFields(invoice: Invoice, documentReference: str
   return {
     contract: "purchase_invoice_v1" as const,
     document_reference: documentReference,
+    invoice_review: invoice,
+    due_date: invoice.invoice.due_date,
+    currency: invoice.invoice.currency,
+    terms: invoice.payment_terms,
+    supplier_state: invoice.supplier.state,
+    discount_total: invoice.totals.discount,
     document_type: invoice.document_type,
     invoice_number: invoice.invoice.invoice_number,
     invoice_date: invoice.invoice.invoice_date,
@@ -50,9 +56,12 @@ export function invoiceToPurchaseFields(invoice: Invoice, documentReference: str
       quantity: line.quantity,
       unit: line.unit,
       rate: line.rate,
-      discount_percent: line.discount_percent,
+      discount_percent: line.discount_percent ?? (line.discount_amount!==null && line.quantity && line.rate ? line.discount_amount/(line.quantity*line.rate)*100 : null),
       discount_amount: line.discount_amount,
-      gst_rate: line.gst_percent,
+      gst_rate: line.gst_percent ?? ([line.cgst_percent,line.sgst_percent,line.igst_percent].some(value=>value!==null) ? (line.cgst_percent??0)+(line.sgst_percent??0)+(line.igst_percent??0) : null),
+      cgst_rate: line.cgst_percent,
+      sgst_rate: line.sgst_percent,
+      igst_rate: line.igst_percent,
       tax_amount: line.tax_amount,
       line_total: line.line_amount,
       page_number: line.page_number,

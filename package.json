@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "start": "next start",
+    "preview": "NEXT_DIST_DIR=.next-preview next build && NEXT_DIST_DIR=.next-preview next start",
     "dev:keepalive": "node scripts/dev-keepalive.mjs",
     "dev:stop": "node scripts/dev-stop.mjs",
     "dev:service": "node scripts/dev-launchagent.mjs",

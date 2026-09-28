@@ -242,3 +242,22 @@ test('invoice OCR begins before upload completes and failure keeps the uploaded 
   await expect(page.getByRole('alert').filter({hasText:'Test invoice needs manual entry'})).toBeVisible();
   await expect.poll(async()=>JSON.stringify(await page.evaluate(()=>Object.entries(localStorage).filter(([key])=>key.includes('draft'))))).toContain('/uploads/test-invoice.pdf');
 });
+
+test('OCR review displays full invoice and retains editable item values',async({page})=>{
+  const {invoiceFixture}=await import('../scripts/fixtures/invoice');
+  const {invoiceToPurchaseFields}=await import('../lib/intelligence/ocr-contract');
+  await page.route('**/api/uploads',route=>route.fulfill({json:{url:'/uploads/review-invoice.pdf'}}));
+  await page.route('**/api/ocr',route=>route.fulfill({json:{status:'extracted',confidence:.95,...invoiceToPurchaseFields(invoiceFixture,'review')}}));
+  await page.goto('/purchase/purchase-entry');
+  await page.locator('input[type="file"]').first().setInputFiles({name:'invoice.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n%%EOF')});
+  await expect(page.getByText('Invoice extraction · 1 items · review required')).toBeVisible();
+  await expect(page.getByText('9876543210',{exact:true})).toBeVisible();
+  await expect(page.getByText('Code: RT-77 · HSN: 5007')).toBeVisible();
+  await expect(page.getByText('Tax: 810 · Line total: 17010')).toBeVisible();
+  await expect(page.getByLabel('Supplier invoice number')).toHaveValue('RT/9217');
+  const draft=await page.evaluate(()=>{const entry=Object.entries(localStorage).find(([key])=>key.startsWith('threadflo:draft:')&&key.endsWith(':pe'));return entry?JSON.parse(entry[1]).doc:null;});
+  expect(draft.lines[0]).toMatchObject({qty:4,rate:4500,disc:10,gst:5,hsn:'5007'});
+  expect(draft.extractedInvoice.totals.grand_total).toBe(17010);
+  await page.getByRole('button',{name:'Edit item 1',exact:true}).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});

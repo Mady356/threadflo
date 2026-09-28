@@ -14,7 +14,7 @@ export function Photo({ src, icon, primary = false }: { src?: string | null; ico
 export function Row({ title, meta, photo, end, href, onClick, watch = false }: { title: string; meta?: ReactNode; photo?: ReactNode; end?: ReactNode; href?: string; onClick?: () => void; watch?: boolean }) {
   const content = <>{photo}<span className="tf-grow"><span className="tf-name" style={{ display: "block" }}>{title}</span>{meta ? <span className="tf-meta" style={{ display: "block" }}>{meta}</span> : null}</span>{end || ((href || onClick) ? <ChevronRight className="tf-chevron" /> : null)}</>;
   const className = `tf-row ${watch ? "tf-watch" : ""}`;
-  return href ? <Link href={href} className={className}>{content}</Link> : onClick ? <button type="button" className={className} onClick={onClick}>{content}</button> : <div className={className}>{content}</div>;
+  return href ? <Link href={href} prefetch={true} className={className}>{content}</Link> : onClick ? <button type="button" className={className} onClick={onClick}>{content}</button> : <div className={className}>{content}</div>;
 }
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "healthy" | "watch" | "urgent" }) { return <span className={`tf-badge tf-${tone}`}>{children}</span>; }
 export function Alert({ title, children, tone = "neutral" }: { title: string; children?: ReactNode; tone?: "neutral" | "watch" | "urgent" }) { return <div className={`tf-alert tf-${tone}`} role={tone === "urgent" ? "alert" : "status"}><strong>{title}</strong>{children}</div>; }
