@@ -48,5 +48,9 @@ export function validateVoucher(doc: VoucherDocument): string[] {
  if(doc.form==="gt"&&(!doc.h.from||!doc.h.to||doc.h.from===doc.h.to))errors.push("Choose different From and To locations");
  if(doc.form!=="gt"&&!doc.h.godown)errors.push("Choose a location");
  for(const l of doc.lines){if(number(l.qty)<0||number(l.received)<0||number(l.damaged)<0||number(l.rate)<0)errors.push(`${l.name}: quantities and rates cannot be negative`);if(number(l.disc)<0||number(l.disc)>100)errors.push(`${l.name}: discount must be between 0 and 100%`);if((doc.form==="pr"||doc.form==="sr")&&number(l.qty)>number(l.orig_qty))errors.push(`${l.name}: return exceeds remaining quantity`);if(doc.form==="jr"&&number(l.received)+number(l.damaged)>number(l.issued)-number(l.prev))errors.push(`${l.name}: receipt exceeds the open quantity`);}
- return errors;
+ if(!String(doc.h.date||"").match(/^\d{4}-\d{2}-\d{2}$/)||!Number.isFinite(Date.parse(String(doc.h.date))))errors.push("Enter a valid document date");
+ for(const l of doc.lines){for(const key of ["qty","received","damaged","rate","disc","gst"]){if(l[key]!==undefined&&l[key]!==""&&!Number.isFinite(Number(l[key])))errors.push(`${l.name}: enter a valid ${key}`);}if(number(l.gst)<0||number(l.gst)>100)errors.push(`${l.name}: tax must be between 0 and 100%`);}
+ for(const key of ["freight","packing","other_ch","discount_ch","advance","pay_upi","pay_cash","pay_card","tcs","tds"]){if(doc.h[key]!==undefined&&(!Number.isFinite(Number(doc.h[key]))||number(doc.h[key])<0))errors.push(`${FD[key][0]} must be a positive number or zero`);}
+ if(calculate(doc,false).net<0)errors.push("Discounts cannot exceed the document total");
+ return Array.from(new Set(errors));
 }

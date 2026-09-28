@@ -15,7 +15,7 @@ export function isDemoClient() {
   return process.env.NEXT_PUBLIC_SATVASEEKR_APP_ENV === "demo";
 }
 
-export async function hydrateOperationalFromServer(): Promise<{
+async function fetchOperationalSnapshot(): Promise<{
   ok: boolean;
   source: "demo_snapshot" | "operational_query" | "none";
   data: TemporaryLocalData | null;
@@ -25,13 +25,13 @@ export async function hydrateOperationalFromServer(): Promise<{
   if (!isServerBackedClient()) return { ok: false, source: "none", data: null, error: "local_mode" };
 
   if (isDemoClient()) {
-    const res = await fetch("/api/demo/seed?includePayload=1", { cache: "no-store", credentials: "include" });
+    const res = await fetch("/api/demo/seed?includePayload=1", { cache: "no-store", credentials: "include", signal: AbortSignal.timeout(30000) });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) return { ok: false, source: "demo_snapshot", data: null, error: String(json.error || res.statusText) };
     return { ok: true, source: "demo_snapshot", data: (json.payload as TemporaryLocalData) || null };
   }
 
-  const res = await fetch("/api/operational/query", { cache: "no-store", credentials: "include" });
+  const res = await fetch("/api/operational/query", { cache: "no-store", credentials: "include", signal: AbortSignal.timeout(30000) });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) return { ok: false, source: "operational_query", data: null, error: String(json.error || res.statusText) };
   // Query route already maps to TemporaryLocalData-compatible snake_case fields.
@@ -94,4 +94,10 @@ export async function validateDemoSeedRemote() {
 
 export function clientOperationalMode(): "supabase" | "local" {
   return isServerBackedClient() ? "supabase" : "local";
+}
+
+let inFlight: ReturnType<typeof fetchOperationalSnapshot> | null = null;
+export function hydrateOperationalFromServer() {
+  if (!inFlight) inFlight = fetchOperationalSnapshot().finally(() => { inFlight = null; });
+  return inFlight;
 }

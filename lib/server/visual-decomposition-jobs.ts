@@ -7,10 +7,17 @@ import { VISION_LAB_BUSINESS } from "@/lib/server/visual-access";
 
 const extensionFor = (mime: string) => mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
 
-export const runHybridPipeline: VisualProcessor = async (buffer, file, jobId) => {
+export const runHybridPipeline: VisualProcessor = async (buffer, file, jobId, publish) => {
+  const started = performance.now();
+  // Semantic reading needs only the photo, so start it alongside geometry.
+  const semanticTask = readSemanticAttributes(buffer, extensionFor(file.type));
   const classical = await decomposeImage(buffer, { name: file.name, mime: file.type, runId: jobId });
-  const hybrid = await attachPretrainedModels(classical, buffer, extensionFor(file.type));
-  const semantic = await readSemanticAttributes(buffer, extensionFor(file.type));
+  await publish?.(classical);
+  const hybridTask = attachPretrainedModels(classical, buffer, extensionFor(file.type));
+  const semantic = await semanticTask;
+  await publish?.({ ...classical, semantic });
+  const hybrid = await hybridTask;
+  console.info("[visual] pipeline", { jobId, durationMs: Math.round(performance.now() - started) });
   return { ...hybrid, semantic };
 };
 

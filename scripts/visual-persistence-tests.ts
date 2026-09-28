@@ -65,6 +65,26 @@ const afterLink = await store.enqueueVisualWork({ businessId: business, imageId:
 assert.equal(afterLink?.job.id, pendingJob.job.id);
 assert.equal(afterLink?.reused, true);
 
+// A preview must be readable without declaring the job complete or reusable.
+let finishPreview!: () => void;
+const held = new Promise<void>(resolve => { finishPreview = resolve; });
+const previewImage = await store.storePhotograph(business, Buffer.concat([png, Buffer.from("preview")]), { name: "preview.png", type: "image/png" }, {});
+const progressive = await store.enqueueVisualWork({ businessId: business, imageId: previewImage.id, processor: async (_bytes, _file, _id, publish) => {
+  await publish?.(ready);
+  await held;
+  return ready;
+} });
+assert.ok(progressive);
+await until(async () => {
+  const current = await store.locateJob(progressive.job.id);
+  return current && (await store.jobWithResult(current)).result ? "preview" : null;
+}, "preview");
+const during = await store.jobWithResult((await store.locateJob(progressive.job.id))!);
+assert.equal(during.status, "processing");
+assert.ok(during.result);
+finishPreview();
+await until(async () => (await store.locateJob(progressive.job.id))?.status, "ready");
+
 const correction = await store.saveCorrection({ businessId: business, productId: "prod-blouse", imageId: secondImage.id, lineId: "line-2", field: "visualCollar", regionId: "region-neck", originalValue: "Not identified", correctedValue: "V-neck", source: "purchase", reviewer: "Asha", modelId: "threadflo.garment-layout-heuristics", modelVersion: "1.0.0" });
 assert.equal(correction.verified, false);
 assert.equal(correction.hosted, false);

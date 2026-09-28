@@ -3,3 +3,8 @@ node_modules
 out
 dist
 coverage
+external
+.next-*
+.venv-vision
+
+design_handoff_threadflo_mobile

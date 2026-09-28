@@ -28,47 +28,57 @@ const FIELDS: { key: AttributeKey; label: string; options: string[] }[] = [
 ];
 
 export function PurchaseVisionWatcher({ lines, onPatch }: { lines: VoucherLine[]; onPatch: (index: number, patch: Partial<VoucherLine>) => void }) {
-  const signature = lines.map(line => `${line.visualJobId || ""}:${line.visualStatus || ""}`).join("|");
-  const patchRef = useRef(onPatch);
-  patchRef.current = onPatch;
+  const signature = lines.map(line => `${line.id}:${line.visualJobId || ""}:${line.visualStatus || ""}`).join("|");
+  const patchRef = useRef(onPatch), linesRef = useRef(lines);
+  patchRef.current = onPatch; linesRef.current = lines;
   useEffect(() => {
-    const pending = lines.map((line, index) => ({ line, index })).filter(item => item.line.visualJobId && item.line.visualStatus === "processing");
+    const pending = lines.filter(line => line.visualJobId && line.visualStatus === "processing");
     if (!pending.length) return;
-    let stopped = false;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const revisions = new Map<string, string>();
     const tick = async () => {
-      for (const item of pending) {
-        const response = await fetch(`/api/visual-decomposition/jobs/${item.line.visualJobId}`).catch(() => null);
-        if (stopped || !response) continue;
-        if (response.status === 404) { patchRef.current(item.index, { visualStatus: "failed" }); continue; }
-        if (!response.ok) continue;
-        const job = await response.json() as DecompositionJob;
-        if (job.status === "failed") patchRef.current(item.index, { visualStatus: "failed" });
-        if (job.result) {
-          const suggestions = suggestionsFromResult(job.result, String(item.line.category || item.line.visualType || ""), String(item.line.visualFabricOriginal || ""));
-          patchRef.current(item.index, { visualStatus: "ready", ...applySuggestions(item.line, suggestions) });
-          const productId = item.line.pid || `draft:${item.line.id}`;
-          const originals = job.result.semantic?.originalProposals || [];
-          if (job.result.semantic && (originals.length || job.result.semantic.proposals.length)) {
-            void fetch("/api/intelligence/predictions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, imageId: item.line.visualImageId || "", proposals: originals.length ? originals : job.result.semantic.proposals, modelOutput: job.result.semantic.modelOutput, modelId: job.result.semantic.modelId, modelVersion: job.result.semantic.modelVersion }) });
-          }
-          if (item.line.pid && item.line.photo) localStorage.setItem(visualCacheKey(String(item.line.pid), String(item.line.photo)), JSON.stringify({ ...suggestions, visualJobId: item.line.visualJobId }));
+      await Promise.all(pending.map(async original => {
+        const response = await fetch(`/api/visual-decomposition/jobs/${original.visualJobId}`, {signal: controller.signal}).catch(() => null);
+        if (controller.signal.aborted || !response) return;
+        const job = response.ok ? await response.json().catch(() => null) as DecompositionJob | null : null;
+        if (controller.signal.aborted) return;
+        const index = linesRef.current.findIndex(line => line.id === original.id && line.visualJobId === original.visualJobId);
+        const line = linesRef.current[index];
+        if (!line || line.visualStatus !== "processing") return;
+        if (response.status === 404) { patchRef.current(index, { visualStatus: "failed" }); return; }
+        if (!response.ok) return;
+        if (!job || controller.signal.aborted) return;
+        if (job.status === "failed") { patchRef.current(index, { visualStatus: "failed" }); return; }
+        const revision = `${job.status}:${job.updatedAt}`;
+        if (!job.result || revisions.get(job.id) === revision) return;
+        revisions.set(job.id, revision);
+        const complete = job.status === "ready" || job.status === "needs_review";
+        const suggestions = suggestionsFromResult(job.result, String(line.category || line.visualType || ""), String(line.visualFabricOriginal || ""));
+        patchRef.current(index, { visualStatus: complete ? "ready" : "processing", visualPreview: true, ...applySuggestions(line, suggestions) });
+        if (!complete) return;
+        const productId = line.pid || `draft:${line.id}`;
+        const originals = job.result.semantic?.originalProposals || [];
+        if (job.result.semantic && (originals.length || job.result.semantic.proposals.length)) {
+          void fetch("/api/intelligence/predictions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, imageId: line.visualImageId || "", proposals: originals.length ? originals : job.result.semantic.proposals, modelOutput: job.result.semantic.modelOutput, modelId: job.result.semantic.modelId, modelVersion: job.result.semantic.modelVersion }) }).catch(() => undefined);
         }
-      }
+        try { if (line.pid && line.photo) localStorage.setItem(visualCacheKey(String(line.pid), String(line.photo)), JSON.stringify({ ...suggestions, visualJobId: line.visualJobId })); } catch { /* Optional device cache. */ }
+      }));
+      if (!controller.signal.aborted) timer = setTimeout(() => void tick(), 1000);
     };
     void tick();
-    const timer = setInterval(() => void tick(), 2500);
-    return () => { stopped = true; clearInterval(timer); };
-    // The signature is the processing state. The latest lines are read when it changes.
+    return () => { controller.abort(); clearTimeout(timer); };
+    // Job identity drives subscriptions; refs hold the latest edits.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
   return null;
 }
 
-function applySuggestions(line: VoucherLine, suggestions: OwnerSuggestions): Partial<VoucherLine> {
+export function applySuggestions(line: VoucherLine, suggestions: OwnerSuggestions): Partial<VoucherLine> {
   const patch: Partial<VoucherLine> = {};
   (Object.keys(suggestions) as AttributeKey[]).forEach(key => {
-    if (!line[key] || (String(line[key]) === "Not identified" && line.visualReview !== "edited" && suggestions[key] !== "Not identified")) {
-      if (!line[`${key}Original`] || line[`${key}Original`] === "Not identified") patch[`${key}Original`] = suggestions[key];
+    if (!line[key] || (line.visualReview !== "edited" && suggestions[key] !== "Not identified" && (String(line[key]) === "Not identified" || line[key] === line[`${key}Original`]))) {
+      patch[`${key}Original`] = suggestions[key];
       patch[key] = suggestions[key];
     }
   });
@@ -159,7 +169,7 @@ export function AttributeReview({ line, onClose, onChange, onLater, reviewer = "
     const jobId = String(line.visualJobId || "");
     if (!jobId) return;
     fetch(`/api/visual-decomposition/jobs/${jobId}`).then(response => response.ok ? response.json() : null).then((job: DecompositionJob | null) => { if (job?.result) { setRegions(job.result.regions.filter(region => region.kind === "component" && !region.model.id.includes("sam2"))); setRejections(job.result.semantic?.rejections || []); } }).catch(() => setRegions([]));
-  }, [line.visualJobId, line.visualReused]);
+  }, [line.visualJobId, line.visualReused, line.visualStatus]);
   const selected = regions.find(region => region.id === line.visualRegion);
   const pick = async (key: AttributeKey, value: string) => {
     const message = await remember(line, key, String(line[`${key}Original`] || line[key] || ""), value, reviewer, businessId);
@@ -179,6 +189,7 @@ export function AttributeReview({ line, onClose, onChange, onLater, reviewer = "
     <header className="tf-top"><button type="button" className="tf-back" aria-label="Back to items" onClick={onClose}><ChevronLeft/></button><div className="tf-grow"><div className="tf-name">{line.code}</div><div className="tf-sub">{line.name}</div></div></header>
     <div className="tf-body">
       <div className="tf-review-photo"><img ref={image} src={String(line.photo || "")} alt="" onClick={tap}/>{selected ? <span style={{ left: `${selected.bboxNormalized.x * 100}%`, top: `${selected.bboxNormalized.y * 100}%`, width: `${selected.bboxNormalized.width * 100}%`, height: `${selected.bboxNormalized.height * 100}%` }}/> : null}{line.visualMask ? <MaskOverlay runs={String(line.visualMask)} width={Number(line.visualMaskWidth || 1)} height={Number(line.visualMaskHeight || 1)}/> : null}</div>
+      {line.visualStatus === "processing" ? <p className="tf-cap" role="status">Preview ready. Deeper analysis is still running; you can review these details now.</p> : null}
       <p className="tf-sub">Suggested details from this photograph. Changing one does not confirm the others.</p>
       {notice ? <p className="tf-cap">{notice}</p> : null}
       {rejections.map(rejection => <p className="tf-cap" key={rejection.attribute}>{rejection.reason} Original model output: {rejection.originalValue}.</p>)}

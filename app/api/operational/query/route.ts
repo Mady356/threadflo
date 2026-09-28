@@ -1,3 +1,4 @@
+import { mapConcurrent } from "@/lib/async-work";
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { requireOperationalActor } from "@/lib/server/operational/authz";
@@ -37,12 +38,15 @@ async function rowsForParents(
   limit: number,
 ) {
   if (!ids.length) return { data: [] as SnapshotRow[], truncated: false };
+  const chunks = Array.from({length: Math.ceil(ids.length / 80)}, (_, index) => ids.slice(index * 80, index * 80 + 80));
   const out: SnapshotRow[] = [];
-  for (let i = 0; i < ids.length && out.length < limit; i += 80) {
-    const chunk = ids.slice(i, i + 80);
-    const res = await admin.from(table).select("*").in(column, chunk).limit(limit);
-    if (res.error) throw new Error(res.error.message);
-    out.push(...((res.data || []) as SnapshotRow[]));
+  for (let start = 0; start < chunks.length && out.length < limit; start += 4) {
+    const results = await mapConcurrent(chunks.slice(start, start + 4), 4, async chunk => {
+      const res = await admin.from(table).select("*").in(column, chunk).limit(limit - out.length);
+      if (res.error) throw new Error(res.error.message);
+      return (res.data || []) as SnapshotRow[];
+    });
+    out.push(...results.flat());
   }
   return { data: out.slice(0, limit), truncated: out.length >= limit };
 }

@@ -12,7 +12,7 @@ export const VISUAL_PIPELINE_VERSION = "threadflo-visual-hybrid-1.0.0";
 const MAX_ATTEMPTS = 3;
 const JOB_TIMEOUT_MS = 200_000;
 
-export type VisualProcessor = (image: Buffer, file: { name: string; type: string }, jobId: string) => Promise<Decomposition>;
+export type VisualProcessor = (image: Buffer, file: { name: string; type: string }, jobId: string, publish?: (result: Decomposition) => Promise<void>) => Promise<Decomposition>;
 
 export type StoredImage = {
   id: string;
@@ -234,7 +234,7 @@ export async function locateJob(id: string) {
 }
 
 export async function jobWithResult(job: StoredJob): Promise<DecompositionJob> {
-  let result = job.status === "ready" || job.status === "needs_review"
+  let result = job.status === "processing" || job.status === "ready" || job.status === "needs_review"
     ? await readJson<Decomposition>(path.join(businessDir(job.businessId), "results", `${job.id}.json`))
     : null;
   if (!result && (job.status === "ready" || job.status === "needs_review")) {
@@ -257,7 +257,13 @@ async function execute(job: StoredJob, processor: VisualProcessor) {
     await writeJob(current);
     const image = await readImageBytes(current.businessId, current.imageId);
     if (!image) throw new Error("The photograph is no longer available.");
-    const result = await processor(image.body, { name: image.image.name, type: image.image.mime }, current.id);
+    const result = await processor(image.body, { name: image.image.name, type: image.image.mime }, current.id, async preview => {
+      // A preview is usable but not a completed/durably mirrored analysis.
+      await writeJson(path.join(businessDir(current.businessId), "results", `${current.id}.json`), preview);
+      current.stages = preview.pipelineRun.stages;
+      current.updatedAt = new Date().toISOString();
+      await writeJob(current);
+    });
     const inputs = ownerInputs(result);
     const finished: StoredJob = {
       ...current,

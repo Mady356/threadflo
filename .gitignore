@@ -30,3 +30,10 @@ external/
 
 # Durable local visual workflow (photographs, jobs, corrections). Not a hosted database.
 .data/
+
+.next-*/
+scripts/.workspace-test.bundle.cjs
+
+scripts/.latency-test.bundle.cjs
+scripts/.visual-persistence.bundle.cjs
+scripts/.benchmark-preview.bundle.cjs

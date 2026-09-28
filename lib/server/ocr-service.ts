@@ -1,6 +1,7 @@
+import { ResultCache } from "@/lib/async-work";
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { prepareInvoiceImage } from "@/lib/intelligence/image-quality";
 import { invoiceToPurchaseFields } from "@/lib/intelligence/ocr-contract";
 import { documentExtractionService } from "@/lib/server/vision-provider";
@@ -248,7 +249,7 @@ async function resolveRelativeUpload(mediaUrl: string) {
 }
 
 async function resolveRemoteUrl(mediaUrl: string) {
-  const response = await fetch(mediaUrl);
+  const response = await fetch(mediaUrl, {signal: AbortSignal.timeout(30000)});
   if (!response.ok) throw new Error(`Could not fetch OCR media (${response.status}).`);
   const buffer = Buffer.from(await response.arrayBuffer());
   const mimeType = response.headers.get("content-type")?.split(";")[0]?.trim() || guessMimeFromName(mediaUrl);
@@ -393,6 +394,7 @@ async function runOpenAI(kind: OCRKind, source: OCRSource) {
 
   const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
+    signal: AbortSignal.timeout(90000),
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${openAiApiKey()}`,
@@ -527,4 +529,14 @@ export function invalidOCRResult(kind: OCRKind, message: string): UniversalOCRRe
     review_required: true,
     error: message,
   };
+}
+
+const extractionCache = new ResultCache<UniversalOCRResult>();
+/** Scope is derived by the route from verified auth, never multipart/JSON metadata. */
+export async function runCachedOCR(kind: OCRKind, source: OCRSource, verifiedScope: string | null) {
+  if (!verifiedScope || !source.mediaUrl.startsWith("data:")) return runOCR(kind, source);
+  const digest = createHash("sha256").update(source.mimeType).update(dataUrlBytes(source.mediaUrl)).digest("hex");
+  const key = JSON.stringify([verifiedScope, kind, process.env.OPENAI_VISION_MODEL, process.env.OPENAI_OCR_MODEL, digest]);
+  const result = await extractionCache.get(key, () => runOCR(kind, source), value => value.status === "extracted");
+  return {...structuredClone(result), request_id: randomUUID(), media_id: source.mediaId, ...(result.document_reference ? {document_reference:source.mediaId} : {})};
 }

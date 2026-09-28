@@ -1,5 +1,7 @@
+import { requireAuth, authErrorResponse } from "@/lib/server/auth";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { NextResponse } from "next/server";
-import { invalidOCRResult, runOCR, sourceFromFormData, sourceFromJsonBody, type OCRKind } from "@/lib/server/ocr-service";
+import { invalidOCRResult, runCachedOCR, sourceFromFormData, sourceFromJsonBody, type OCRKind } from "@/lib/server/ocr-service";
 
 const KINDS = new Set<OCRKind>(["invoice", "product_photo", "document"]);
 
@@ -20,6 +22,8 @@ export async function POST(request: Request) {
   }
 
   try {
+    const user = isSupabaseConfigured() ? await requireAuth() : null;
+    const scope = user?.businessId ? `${user.businessId}:${user.id}` : null;
     let kind: OCRKind = "invoice";
 
     if (contentType.includes("multipart/form-data")) {
@@ -38,7 +42,7 @@ export async function POST(request: Request) {
 
       kind = resolveKind(request, form.get("kind"));
       const source = await sourceFromFormData(form, kind);
-      const result = await runOCR(kind, source);
+      const result = await runCachedOCR(kind, {...source, businessGroupId:user?.businessId||null, actorUserId:user?.id||null}, scope);
       const status = result.status === "invalid_file" ? 400 : result.status === "not_configured" ? 503 : 200;
       return NextResponse.json(result, { status });
     }
@@ -53,10 +57,11 @@ export async function POST(request: Request) {
     const body = await request.json() as Partial<import("@/lib/server/ocr-service").OCRSource> & { kind?: OCRKind };
     kind = resolveKind(request, null, body.kind);
     const source = await sourceFromJsonBody(body, kind);
-    const result = await runOCR(kind, source);
+    const result = await runCachedOCR(kind, {...source, businessGroupId:user?.businessId||null, actorUserId:user?.id||null}, scope);
     const status = result.status === "invalid_file" ? 400 : result.status === "not_configured" ? 503 : 200;
     return NextResponse.json(result, { status });
   } catch (error) {
+    if (error instanceof Error && "status" in error) return authErrorResponse(error);
     const message = error instanceof Error ? error.message : "OCR failed.";
     return NextResponse.json(invalidOCRResult("invoice", message), { status: 400 });
   }

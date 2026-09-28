@@ -1,4 +1,4 @@
-import type { VoucherDocument, VoucherLine } from "@/lib/threadflo/voucher-config";
+import { F, type VoucherDocument, type VoucherLine } from "@/lib/threadflo/voucher-config";
 import { ownerSuggestions } from "@/lib/threadflo/photo-review";
 
 const FIELDS = ["visualType", "visualColorName", "visualCollar", "visualDecoration", "visualFabric"] as const;
@@ -45,12 +45,21 @@ export function stripTransientPhotos(doc: VoucherDocument, businessId: string) {
   return copy;
 }
 
+function validDocument(value: unknown): value is VoucherDocument {
+  if (!value || typeof value !== "object") return false;
+  const doc = value as VoucherDocument;
+  return typeof doc.id === "string" && Object.prototype.hasOwnProperty.call(F, doc.form)
+    && Boolean(doc.h && typeof doc.h === "object" && doc.conf && typeof doc.conf === "object")
+    && Array.isArray(doc.history) && Array.isArray(doc.lines)
+    && doc.lines.every(line => line && typeof line.id === "string" && typeof line.name === "string");
+}
+
 export function parseDraft(raw: string | null): DraftEnvelope | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as DraftEnvelope | VoucherDocument;
-    if (parsed && "doc" in parsed && parsed.doc?.lines && typeof parsed.savedAt === "number") return parsed;
-    if (parsed && "lines" in parsed && Array.isArray(parsed.lines)) return { savedAt: 0, doc: parsed };
+    if (parsed && "doc" in parsed && validDocument(parsed.doc) && Number.isFinite(parsed.savedAt)) return parsed;
+    if (parsed && validDocument(parsed)) return { savedAt: 0, doc: parsed };
   } catch { return null; }
   return null;
 }
