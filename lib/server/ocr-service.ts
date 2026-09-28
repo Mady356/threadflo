@@ -168,6 +168,7 @@ function promptFor(kind: OCRKind) {
       "Dates: return invoice_date as ISO YYYY-MM-DD (Indian DD/MM/YYYY invoices use day-first). GSTIN must be 15 characters uppercase.",
       "For interstate invoices use igst; for intrastate use cgst/sgst.",
       "If freight appears separately (e.g. FREIGHT ON SALE), include it as a lines row with line_type=charge and charge_type=freight; also set freight_amount.",
+      "Extract an invoice-level discount separately as summary.discount_total. Do not fold it into a product description or silently drop it.",
       "Return JSON with nested objects:",
       "supplier {name,gstin,pan,address,phone,email}, buyer {name,gstin,address}, ship_to {name,gstin,address},",
       "invoice {document_type, invoice_number, invoice_date, transport, agent, notes},",
@@ -536,7 +537,7 @@ const extractionCache = new ResultCache<UniversalOCRResult>();
 export async function runCachedOCR(kind: OCRKind, source: OCRSource, verifiedScope: string | null) {
   if (!verifiedScope || !source.mediaUrl.startsWith("data:")) return runOCR(kind, source);
   const digest = createHash("sha256").update(source.mimeType).update(dataUrlBytes(source.mediaUrl)).digest("hex");
-  const key = JSON.stringify(["invoice-review-v2", verifiedScope, kind, process.env.OPENAI_VISION_MODEL, process.env.OPENAI_OCR_MODEL, digest]);
+  const key = JSON.stringify(["invoice-review-v2", verifiedScope, kind, process.env.OPENAI_VISION_MODEL, process.env.OPENAI_OCR_MODEL, process.env.OPENAI_OCR_SERVICE_TIER, digest]);
   const result = await extractionCache.get(key, () => runOCR(kind, source), value => value.status === "extracted");
   return {...structuredClone(result), request_id: randomUUID(), media_id: source.mediaId, ...(result.document_reference ? {document_reference:source.mediaId} : {})};
 }

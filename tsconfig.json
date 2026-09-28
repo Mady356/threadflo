@@ -31,10 +31,8 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
-    ".next-cold-test/types/**/*.ts",
     ".next/types/**/*.ts",
-    "next-env.d.ts",
-    ".next-functional/types/**/*.ts"
+    "next-env.d.ts"
   ],
   "exclude": [
     "node_modules",

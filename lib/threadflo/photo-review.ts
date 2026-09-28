@@ -13,6 +13,7 @@ export const NECKLINES = ["Stand collar", "Shirt collar", "Round neck", "V-neck"
 export const PRODUCT_TYPES = ["Kurta", "Saree", "Dupatta", "Lehenga", "Blouse", "Fabric", "Other"];
 export const DECORATION = ["Repeated decoration", "Border along the lower edge", "Plain", "Other"];
 export const COLOURS = ["Olive green", "Green", "Blue", "Red", "Gold", "Ivory", "Black", "White", "Brown", "Grey", "Other"];
+export const FABRICS = ["Cotton", "Silk", "Chanderi", "Linen", "Wool", "Synthetic", "Other"];
 
 export function colourName(hex?: string | null) {
   if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return "Not identified";

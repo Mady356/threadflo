@@ -9,11 +9,11 @@ export function productLine(s:Store,p:Product,form:VoucherKey):VoucherLine {
 }
 export function newVoucher(s:Store,form:VoucherKey):VoucherDocument{
  const date=new Date(),localDate=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10),entity=s.companyEntities.find(e=>e.id===s.activeEntityId),location=s.locations.find(l=>l.company_entity_id===s.activeEntityId);
- return {id:crypto.randomUUID(),form,h:{series:"MAIN",vchr:"Auto on confirmation",date:localDate,acc_date:localDate,godown:location?.id||"",from:location?.id||"",to:"",inv_ac:"Purchase A/C",sales_ac:"Sales A/C",job_ac:"Job work A/C",buyer_gstin:entity?.gstin||"",party:"",sale_type:"Retail",salesperson:s.activeUser.id,stage:"Embroidery",settlement:"Pending supplier confirmation",reason:"Damaged",outcome:"Refund",rate_status:"Accepted",reverse:false},lines:[],conf:{},history:[]};
+ return {id:crypto.randomUUID(),form,h:{series:"MAIN",vchr:"Auto on confirmation",date:localDate,acc_date:localDate,company_entity_id:s.activeEntityId,godown:location?.id||"",from:location?.id||"",to:"",inv_ac:"Purchase A/C",sales_ac:"Sales A/C",job_ac:"Job work A/C",buyer_gstin:entity?.gstin||"",party:"",sale_type:"Retail",salesperson:s.activeUser.id,stage:"Embroidery",settlement:"Pending supplier confirmation",reason:"Damaged",outcome:"Refund",rate_status:"Accepted",reverse:false},lines:[],conf:{},history:[]};
 }
 export function businessState(s:Store){return s.companyEntities.find(e=>e.id===s.activeEntityId)?.gstin?.slice(0,2)||"";}
 export function partyState(s:Store,doc:VoucherDocument){const p=s.parties.find(p=>p.id===doc.h.party);return p?.gstin?.slice(0,2)||String(p?.metadata?.state_code||businessState(s));}
-export function isInterstate(s:Store,doc:VoucherDocument){return Boolean(businessState(s)&&partyState(s,doc)&&businessState(s)!==partyState(s,doc));}
+export function isInterstate(s:Store,doc:VoucherDocument){if(doc.h.tax_treatment==="igst")return true;return Boolean(businessState(s)&&partyState(s,doc)&&businessState(s)!==partyState(s,doc));}
 export function recordDocuments(s:Store):VoucherDocument[]{
  const docs=new Map<string,VoucherDocument>();
  const base=(form:VoucherKey,id:string,no:string,date:string,party:string):VoucherDocument=>({id,recordId:id,form,confirmed:true,h:{vchr:no,series:"MAIN",date,party,godown:"",inv_ac:"Purchase A/C"},lines:[],conf:{},history:[{title:"Created",detail:date}]});

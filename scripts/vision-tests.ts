@@ -6,6 +6,9 @@ import { parseInvoice, reviewInvoice, invoiceProvenance, lineAmounts, type Invoi
 import { matchSupplier, matchItem, duplicatePurchases } from "../lib/vision/matching";
 import type { ExternalParty, ItemMaster, PurchaseEntry } from "../lib/os-types";
 import { invoiceFixture as fixture } from "./fixtures/invoice";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import { InvoiceExtractionReview } from "../components/threadflo/InvoiceExtractionReview";
 
 let count = 0;
 function test(name: string, fn: () => void) { fn(); count++; console.log(`✓ ${name}`); }
@@ -65,6 +68,10 @@ test("review mapping keeps contact, line, GST, discount and totals", () => {
  assert.equal(normalized.line_items[0].discount_percent,10);
  assert.equal(normalized.supplier_phone,'9876543210');
  assert.equal(normalized.total,17010);
+});
+test("invoice reviewer renders the full extraction by default", () => {
+ const html=renderToStaticMarkup(createElement(InvoiceExtractionReview,{invoice:fixture,supplierMatched:true}));
+ for(const expected of ["9876543210","RT-77","5007","Discount:","CGST:","SGST:","Line total:","Payment terms"])assert.ok(html.includes(expected),expected);
 });
 
 console.log(`${count} vision tests passed`);

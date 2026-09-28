@@ -26,6 +26,7 @@ const samplePayload = {
   }],
   freight_amount: 150,
   freight_label: "FREIGHT ON SALE",
+  discount_total: 75,
   subtotal: 1705.25,
   tax_total: 92.76,
   igst_total: 92.76,
@@ -61,6 +62,14 @@ console.log(JSON.stringify({
 }, null, 2));
 
 const failed = classifierResults.filter((row) => !row.ok);
+if (normalized.freight_amount !== 150 || normalized.discount_total !== 75 || normalized.igst_total !== 92.76) {
+  console.error("Invoice charge/tax normalization failed:", {
+    freight: normalized.freight_amount,
+    discount: normalized.discount_total,
+    igst: normalized.igst_total,
+  });
+  process.exit(1);
+}
 if (failed.length) {
   console.error("Classifier smoke failed:", failed);
   process.exit(1);

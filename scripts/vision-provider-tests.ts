@@ -31,6 +31,16 @@ async function main() {
       };
       assert.deepEqual(await documentExtractionService.extract([photo]),invoiceFixture);
     });
+    await test("Fast mode is opt-in for OCR requests", async () => {
+      process.env.OPENAI_OCR_SERVICE_TIER = "fast";
+      globalThis.fetch = async (_url,init) => {
+        const request=JSON.parse(String(init?.body));
+        assert.equal(request.service_tier,"fast");
+        return complete(compactInvoice(invoiceFixture));
+      };
+      assert.deepEqual(await documentExtractionService.extract([photo]),invoiceFixture);
+      delete process.env.OPENAI_OCR_SERVICE_TIER;
+    });
     await test("PDF uses file input and invoice pipeline", async () => {
       globalThis.fetch = async (_url, init) => { const body = JSON.parse(String(init?.body)); assert.equal(body.input[0].content[0].type, "input_file"); assert.equal(body.text.format.name, "purchase_invoice_compact_v1"); return complete({ invalid: true }); };
       await assert.rejects(() => documentExtractionService.extract([{ ...photo, mime: "application/pdf", name: "bill.pdf" }]));

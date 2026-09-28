@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, ChevronLeft, ImagePlus, Minus, Plus, Redo2, Undo2 } from "lucide-react";
 import type { DecompositionJob, Region } from "@/lib/visual-decomposition/contracts";
 import type { VoucherLine } from "@/lib/threadflo/voucher-config";
-import { COLOURS, DECORATION, NECKLINES, PRODUCT_TYPES, suggestionsFromResult, visualCacheKey, type OwnerSuggestions } from "@/lib/threadflo/photo-review";
+import { COLOURS, DECORATION, FABRICS, NECKLINES, PRODUCT_TYPES, suggestionsFromResult, visualCacheKey, type OwnerSuggestions } from "@/lib/threadflo/photo-review";
 import { Button, Field, Photo, SearchInput, Sheet } from "./ui";
 
 type Step = "camera" | "analyzing" | "review" | "refine";
@@ -24,7 +24,7 @@ const FIELDS: { key: AttributeKey; label: string; options: string[] }[] = [
   { key: "visualColorName", label: "Colour", options: COLOURS },
   { key: "visualCollar", label: "Neckline", options: NECKLINES },
   { key: "visualDecoration", label: "Decoration", options: DECORATION },
-  { key: "visualFabric", label: "Fabric", options: ["Cotton", "Silk", "Chanderi", "Other"] },
+  { key: "visualFabric", label: "Fabric", options: FABRICS },
 ];
 
 export function PurchaseVisionWatcher({ lines, onPatch }: { lines: VoucherLine[]; onPatch: (index: number, patch: Partial<VoucherLine>) => void }) {

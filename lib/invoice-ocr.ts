@@ -68,6 +68,7 @@ export type NormalizedInvoiceOCR = {
   line_items: InvoiceOCRLineItem[];
   freight_amount?: number | null;
   freight_label?: string | null;
+  discount_total?: number | null;
   subtotal?: number | null;
   taxable_total?: number | null;
   tax_total?: number | null;
@@ -150,7 +151,8 @@ export function normalizeIndianInvoicePayload(payload: Record<string, unknown>):
 
   const supplierName = String(legacy.supplier_name || payload.supplier_name || "").trim();
   const supplierGuess = String(payload.supplier_guess || supplierName || "").trim();
-  const freightAmount = toOcrNumber(payload.freight_amount ?? payload.freight ?? legacy.freight_amount);
+  const freightLine = structured.lines.find((line) => line.line_type === "charge" && /freight|shipping|transport|delivery|carriage|cartage/i.test(`${line.charge_type || ""} ${line.description}`));
+  const freightAmount = toOcrNumber(payload.freight_amount ?? payload.freight ?? freightLine?.line_total ?? freightLine?.taxable_amount ?? legacy.freight_amount);
   const freightLabel = String(payload.freight_label || payload.freight_description || "FREIGHT ON SALE").trim();
 
   return {
@@ -182,6 +184,7 @@ export function normalizeIndianInvoicePayload(payload: Record<string, unknown>):
     summary: structured.summary,
     freight_amount: freightAmount,
     freight_label: freightLabel || null,
+    discount_total: toOcrNumber(payload.discount_total ?? structured.summary.discount_total),
     subtotal: legacy.subtotal ?? null,
     taxable_total: legacy.taxable_total ?? null,
     tax_total: legacy.tax_total ?? null,
