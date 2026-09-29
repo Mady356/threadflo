@@ -21,6 +21,7 @@
     "test:demo-oracle": "esbuild scripts/validate-demo-oracle.ts --bundle --platform=node --alias:@=. --loader:.json=json --outfile=scripts/.demo-oracle.bundle.cjs && node scripts/.demo-oracle.bundle.cjs",
     "test:inventory": "esbuild scripts/inventory-integrity-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.inventory-test.bundle.cjs && node scripts/.inventory-test.bundle.cjs",
     "test:voucher-calculation": "tsx scripts/voucher-calculation-tests.ts",
+    "test:smart-capture-migrations": "node scripts/smart-capture-migration-tests.mjs",
     "test:ops-security": "esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs",
     "test:demo-seed-meta": "esbuild scripts/demo-seed-meta-tests.ts --bundle --platform=node --alias:@=. --loader:.json=json --outfile=scripts/.demo-seed-meta.bundle.cjs && node scripts/.demo-seed-meta.bundle.cjs",
     "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test",
@@ -35,15 +36,15 @@
     "test:staging-remote": "esbuild scripts/staging-validate-remote.ts --bundle --platform=node --format=cjs --outfile=scripts/.staging-remote.bundle.cjs && node scripts/.staging-remote.bundle.cjs",
     "staging:apply-migrations": "esbuild scripts/staging-apply-migrations.ts --bundle --platform=node --packages=external --format=cjs --outfile=scripts/.staging-apply.bundle.cjs && node scripts/.staging-apply.bundle.cjs",
     "staging:probe": "node -e \"console.log(\"use: node scripts via allowlist or npm run test:staging-local\")\"",
-    "test:branding": "tsx scripts/branding-tests.ts"
-    ,"vision:fixtures": "tsx scripts/process-visual-fixtures.ts"
-    ,"vision:pretrained": "tsx scripts/run-hybrid-benchmark.ts"
-    ,"test:visual-decomposition": "tsx scripts/visual-decomposition-tests.ts"
-    ,"test:visual-persistence": "tsx scripts/visual-persistence-tests.ts"
-    ,"test:intelligence": "tsx scripts/intelligence-tests.ts"
-    ,"benchmark:preview": "esbuild scripts/benchmark-preview.ts --bundle --platform=node --packages=external --outfile=scripts/.benchmark-preview.bundle.cjs && node scripts/.benchmark-preview.bundle.cjs"
-    ,"test:latency": "esbuild scripts/latency-regression-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.latency-test.bundle.cjs && node scripts/.latency-test.bundle.cjs"
-    ,"test:workspace": "esbuild scripts/workspace-functionality-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.workspace-test.bundle.cjs && node scripts/.workspace-test.bundle.cjs"
+    "test:branding": "tsx scripts/branding-tests.ts",
+    "vision:fixtures": "tsx scripts/process-visual-fixtures.ts",
+    "vision:pretrained": "tsx scripts/run-hybrid-benchmark.ts",
+    "test:visual-decomposition": "tsx scripts/visual-decomposition-tests.ts",
+    "test:visual-persistence": "tsx scripts/visual-persistence-tests.ts",
+    "test:intelligence": "tsx scripts/intelligence-tests.ts",
+    "benchmark:preview": "esbuild scripts/benchmark-preview.ts --bundle --platform=node --packages=external --outfile=scripts/.benchmark-preview.bundle.cjs && node scripts/.benchmark-preview.bundle.cjs",
+    "test:latency": "esbuild scripts/latency-regression-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.latency-test.bundle.cjs && node scripts/.latency-test.bundle.cjs",
+    "test:workspace": "esbuild scripts/workspace-functionality-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.workspace-test.bundle.cjs && node scripts/.workspace-test.bundle.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
@@ -51,7 +52,8 @@
     "lucide-react": "^0.468.0",
     "next": "^15.0.3",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.16",

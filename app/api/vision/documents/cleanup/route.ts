@@ -84,7 +84,7 @@ export async function POST(request: Request) {
       if (!t) continue;
       const source = files[i];
       if (source.mime === "application/pdf") continue;
-      let image = sharp(source.bytes).rotate(t.rotate_deg + t.deskew_deg);
+      let image = sharp(source.bytes).rotate((t.rotate_deg || 0) + (t.deskew_deg || 0));
       if (t.crop) {
         image = image.extract({
           left: Math.max(0, Math.floor(t.crop.x)),
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
       const objectPath = `business/${ctx.businessId}/documents/purchase_invoice/${doc.id}/processed/${i + 1}-${Date.now()}.jpg`;
       const uploaded = await db.storage.from(EVIDENCE_BUCKET).upload(objectPath, processed.data, { contentType: "image/jpeg", upsert: false });
       if (uploaded.error) throw new Error("Processed page could not be saved.");
-      await db.from("vision_document_assets").upsert({
+      const asset = await db.from("vision_document_assets").upsert({
         business_id: ctx.businessId,
         document_id: doc.id,
         page_index: i,
@@ -115,6 +115,10 @@ export async function POST(request: Request) {
         height: processed.info.height || null,
         transform_json: { rotate_deg: t.rotate_deg, deskew_deg: t.deskew_deg, crop: t.crop, quality_overrides: t.quality_overrides },
       }, { onConflict: "business_id,document_id,page_index,variant" });
+      if (asset.error) {
+        await db.storage.from(EVIDENCE_BUCKET).remove([objectPath]);
+        throw new VisionError("Could not save cleaned page. Check that migration 022 has been applied.", 503);
+      }
     }
     return NextResponse.json({ ok: true, warnings }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

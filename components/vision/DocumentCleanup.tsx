@@ -73,7 +73,7 @@ export function DocumentCleanup({
                 <div className="text-sm font-semibold">Page {page.index + 1} — {page.name}</div>
               </div>
               <div className="mt-2 grid grid-cols-[380px_1fr] gap-3">
-                <canvas ref={el => (canvasRefs.current[i] = el)} className="rounded border border-border bg-white" />
+                <canvas ref={el => { canvasRefs.current[i] = el; }} className="max-w-full rounded border border-border bg-white" />
                 <div className="grid gap-2">
                   <div className="flex gap-2">
                     <button className={visionButton} onClick={() => setEdits(curr => {

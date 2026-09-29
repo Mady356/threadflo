@@ -18,7 +18,8 @@ create index if not exists vision_document_assets_doc_idx on public.vision_docum
 
 alter table public.vision_document_assets enable row level security;
 -- Read assets for same business
-create policy if not exists vision_document_assets_read on public.vision_document_assets
+drop policy if exists vision_document_assets_read on public.vision_document_assets;
+create policy vision_document_assets_read on public.vision_document_assets
 for select to authenticated
 using (business_id = public.vision_business_id());
 -- Writes only via service role

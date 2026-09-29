@@ -48,8 +48,7 @@ export async function POST(request: Request) {
       try {
         if (user?.businessId) {
           const month = new Date().toISOString().slice(0,7);
-          await createSupabaseAdminClient().from("vision_usage").upsert({ business_id: user.businessId, month, ocr_count: 1 }, { onConflict: "business_id,month" }).update({ ocr_count: (undefined as unknown as number) });
-          // Upsert+update pattern isn't perfect here; production can replace with increment RPC.
+          await createSupabaseAdminClient().rpc("increment_ocr_usage", { p_business_id: user.businessId, p_month: month });
         }
       } catch { /* best effort */ }
       const status = result.status === "invalid_file" ? 400 : result.status === "not_configured" ? 503 : 200;
@@ -70,7 +69,7 @@ export async function POST(request: Request) {
     try {
       if (user?.businessId) {
         const month = new Date().toISOString().slice(0,7);
-        await createSupabaseAdminClient().from("vision_usage").upsert({ business_id: user.businessId, month, ocr_count: 1 }, { onConflict: "business_id,month" }).update({ ocr_count: (undefined as unknown as number) });
+        await createSupabaseAdminClient().rpc("increment_ocr_usage", { p_business_id: user.businessId, p_month: month });
       }
     } catch { /* best effort */ }
     const status = result.status === "invalid_file" ? 400 : result.status === "not_configured" ? 503 : 200;
