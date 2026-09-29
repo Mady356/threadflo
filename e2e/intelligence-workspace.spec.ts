@@ -1,0 +1,51 @@
+import {test,expect} from '@playwright/test';
+test.skip(process.env.THREADFLO_LOCAL_E2E!=='1','Isolated local server; API responses are explicit test fixtures.');
+test('private chat, review, applied result, history and responsive report',async({page,baseURL})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.context().addCookies([{name:'satvaseekr_dev_auth',value:'1',url:baseURL!}]);
+ await page.addInitScript(()=>localStorage.setItem('satvaseekr-dev-auth-user',JSON.stringify({id:'dev-intelligence@example.test',email:'intelligence@example.test',name:'Intelligence tester',businessId:'dev-business',businessName:'Development Store',role:'owner',source:'development'})));
+ let chat:any=null,p:any=null;let applies=0,loseResponse=false,nextStatus='stale';const runs:any[]=[];
+ const before={delivery:0,taxable:30184,tax:1509.2,round:-.2,total:31693},after={delivery:850,taxable:31034,tax:1551.7,round:.3,total:32586};
+ const detail=()=>({chat,runs,proposals:p?[p]:[],next:null});
+ const record={id:'test-purchase',label:'PE/26-27/0418',party:'Shree Balaji Textiles',stage:'received',domain:'purchase'};
+ await page.route('**/api/intelligence/workspace?**',async route=>{
+  const url=new URL(route.request().url()),body=route.request().method()==='POST'?route.request().postDataJSON():null;let data:any={};
+  if(!body){switch(url.searchParams.get('view')){
+   case 'home':data={records:[record],attention:[{...record,title:'Purchase total needs review',detail:'Check the supplier invoice.'}],approvals:[],restricted:[],canApprove:true,refreshedAt:new Date().toISOString()};break;
+   case 'threads':data={threads:chat?[chat]:[],hasMore:false};break;
+   case 'thread':data=detail();break;
+   case 'proposal':data={proposal:p};break;
+   case 'reports':data={reports:[]};break;
+   case 'report':data={report:{label:'Recorded sale totals · including tax',total:21000,count:3,groups:[{label:'2026-09-29',total:21000}],rows:[9300,7500,4200].map((total,i)=>({id:'sale-'+i,invoice_number:'S-'+i,total})),definition:{kind:'sales',from:'2026-09-01',to:'2026-09-30',group:'day',view:'list'},how:'Confirmed bills, not cash collected or profit.',refreshedAt:new Date().toISOString()}};break;
+  }}else{switch(body.action){
+   case 'create':chat={id:body.id,title:body.title,domain:body.domain,record_id:body.recordId,pinned:false,archived:false};data=detail();break;
+   case 'message':if(!runs.some(r=>r.id===body.runId))runs.push({id:body.runId,question:body.question,status:'completed',answer:{text:'Current purchase record.',totals:before}});data=detail();break;
+   case 'prepare':case 'refresh':p={id:'operation-1',thread_id:chat.id,purchase_id:record.id,status:'ready',before_totals:before,after_totals:after,after_document:{h:{vchr:record.label,freight:850}},expires_at:new Date(Date.now()+900000).toISOString()};data={proposal:p};break;
+   case 'proposal':if(p.status!=='applied'&&nextStatus==='applied')applies++;p.status=nextStatus;data={proposal:p};if(loseResponse){loseResponse=false;return route.abort('failed');}break;
+   case 'rename':chat.title=body.title;data=detail();break;
+   case 'pin':chat.pinned=body.value;data=detail();break;
+   case 'archive':chat.archived=body.value;data=detail();break;
+  }}await route.fulfill({json:data});
+ });
+ await page.setViewportSize({width:390,height:844});await page.goto('/intelligence');
+ await expect(page.getByRole('heading',{name:'What needs your attention'})).toBeVisible();
+ await page.getByRole('button',{name:'Review purchase →',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Review PE/26-27/0418'})).toBeVisible();
+ await page.getByLabel('Message Threadflo').fill('<script>alert("untrusted")</script> Read my purchase');await page.getByRole('button',{name:'Send message'}).click();
+ await expect(page.locator('.iw-question')).toContainText('<script>');
+ await page.getByText('Prepare a delivery correction manually',{exact:true}).click();await page.getByLabel('Delivery charge (₹)',{exact:true}).fill('850');
+ await page.getByRole('button',{name:'Prepare preview',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();
+ const dialog=page.getByRole('dialog');await expect(dialog.getByRole('cell',{name:'₹32,586',exact:true})).toBeVisible();
+ await page.screenshot({path:'/private/tmp/intelligence-mobile-review.png',animations:'disabled'});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ await page.setViewportSize({width:320,height:720});await expect(dialog).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ await page.setViewportSize({width:1440,height:1000});await expect(page.getByRole('dialog')).toHaveCount(0);await expect(page.locator('.iw-preview')).toBeVisible();
+ await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'/private/tmp/intelligence-desktop-review.png',animations:'disabled'});
+ await page.getByRole('button',{name:'Approve & apply delivery charge'}).click();await expect(page.getByText(/This preview is out of date/)).toBeVisible();expect(applies).toBe(0);
+ nextStatus='applied';await page.getByRole('button',{name:'Prepare a fresh preview'}).click();loseResponse=true;await page.getByRole('button',{name:'Approve & apply delivery charge'}).click();await expect(page.getByText(/Result not confirmed/)).toBeVisible();
+ await page.getByRole('button',{name:'Check operation status'}).click();await expect(page.getByText('Applied once · no stock receipt or accounting post')).toBeVisible();expect(applies).toBe(1);
+ await page.reload();await page.getByRole('button',{name:'Ask',exact:true}).click();await page.locator('.iw-sidebar').getByRole('button',{name:/Review PE/}).click();await expect(page.locator('.iw-question')).toContainText('Read my purchase');
+ await page.locator('.iw-menu summary').click();await page.getByRole('button',{name:'Rename',exact:true}).click();await page.getByLabel('Name',{exact:true}).fill('Delivery review saved');await page.getByRole('button',{name:'Save name'}).click();await expect(page.getByRole('heading',{name:'Delivery review saved'})).toBeVisible();
+ await page.getByRole('button',{name:'Reports',exact:true}).click();await page.getByRole('button',{name:'Show current records'}).click();await expect(page.getByText('₹21,000',{exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'S-0 ₹9,300'})).toHaveAttribute('href','/r/sale-0');
+ await expect(page.locator('[data-nextjs-dialog]')).toHaveCount(0);expect(errors).toEqual([]);
+});

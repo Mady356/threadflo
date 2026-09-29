@@ -1,2 +1,2 @@
-import { Intelligence } from "@/components/threadflo/Intelligence";
-export default function Page(){return <Intelligence/>}
+import IntelligenceWorkspace from "@/components/threadflo/intelligence/IntelligenceWorkspace";
+export default function Page(){return <IntelligenceWorkspace/>}
