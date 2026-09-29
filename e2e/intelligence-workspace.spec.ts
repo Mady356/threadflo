@@ -39,12 +39,12 @@ test('private chat, review, applied result, history and responsive report',async
  await page.screenshot({path:'/private/tmp/intelligence-mobile-review.png',animations:'disabled'});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  await page.setViewportSize({width:320,height:720});await expect(dialog).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
- await page.setViewportSize({width:1440,height:1000});await expect(page.getByRole('dialog')).toHaveCount(0);await expect(page.locator('.iw-preview')).toBeVisible();
+ await page.setViewportSize({width:1440,height:1000});await expect(page.getByRole('dialog')).toBeVisible();expect((await page.locator('.tf-app').boundingBox())!.width).toBe(390);
  await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'/private/tmp/intelligence-desktop-review.png',animations:'disabled'});
  await page.getByRole('button',{name:'Approve & apply delivery charge'}).click();await expect(page.getByText(/This preview is out of date/)).toBeVisible();expect(applies).toBe(0);
  nextStatus='applied';await page.getByRole('button',{name:'Prepare a fresh preview'}).click();loseResponse=true;await page.getByRole('button',{name:'Approve & apply delivery charge'}).click();await expect(page.getByText(/Result not confirmed/)).toBeVisible();
  await page.getByRole('button',{name:'Check operation status'}).click();await expect(page.getByText('Applied once · no stock receipt or accounting post')).toBeVisible();expect(applies).toBe(1);
- await page.reload();await page.getByRole('button',{name:'Ask',exact:true}).click();await page.locator('.iw-sidebar').getByRole('button',{name:/Review PE/}).click();await expect(page.locator('.iw-question')).toContainText('Read my purchase');
+ await page.reload();await page.getByRole('button',{name:'Ask',exact:true}).click();await page.getByRole('button',{name:'Chat history'}).click();await page.getByRole('dialog').getByRole('button',{name:/Review PE/}).click();await expect(page.locator('.iw-question')).toContainText('Read my purchase');
  await page.locator('.iw-menu summary').click();await page.getByRole('button',{name:'Rename',exact:true}).click();await page.getByLabel('Name',{exact:true}).fill('Delivery review saved');await page.getByRole('button',{name:'Save name'}).click();await expect(page.getByRole('heading',{name:'Delivery review saved'})).toBeVisible();
  await page.getByRole('button',{name:'Reports',exact:true}).click();await page.getByRole('button',{name:'Show current records'}).click();await expect(page.getByText('₹21,000',{exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'S-0 ₹9,300'})).toHaveAttribute('href','/r/sale-0');
  await expect(page.locator('[data-nextjs-dialog]')).toHaveCount(0);expect(errors).toEqual([]);

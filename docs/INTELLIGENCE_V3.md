@@ -1,5 +1,9 @@
 # Intelligence v3 — implementation and continuation
 
+## Layout update
+
+Per the subsequent user request, Intelligence now shares the other tabs’ centred, 390px phone-width shell on every viewport. The initial desktop multi-column layout described below has been removed. History and purchase review use the same sheets on desktop and mobile. The regression test checks the 390px shell on a 1440px viewport and exercises history/review at 320px and 390px without changing business behavior.
+
 ## Delivered scope
 
 `/intelligence` now uses `components/threadflo/intelligence/IntelligenceWorkspace.tsx` and its scoped stylesheet. The reference pack informed the warm neutral surfaces, three primary tabs, private conversation sidebar/drawer, linked-record chip, action cards, mobile review sheet and desktop review panel. Existing global navigation is preserved. The purchase document preview reuses `PurchaseInvoiceDocument` without edit/save callbacks and loads only when opened.
