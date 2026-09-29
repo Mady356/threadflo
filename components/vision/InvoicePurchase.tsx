@@ -135,7 +135,26 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
       {blocking.length > 0 && <div role="alert" className="rounded-xl bg-amber-50 p-3 text-sm">{blocking.map((issue, i) => <p key={i}>{issue.message}</p>)}{invoice.quality_issues.length > 0 && <button className={visionButton} onClick={() => { onDraft({}); setCapture("camera"); }}>Retake invoice</button>}</div>}
       {duplicates.length > 0 && <section className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm"><h4 className="font-semibold">Possible duplicate invoice</h4>{duplicates.map(p => <p key={p.id}>{p.invoice_number} · {p.invoice_date} · ₹{p.total}</p>)}<label className="mt-2 flex gap-2"><input type="checkbox" checked={duplicateOverride} onChange={e => setDuplicateOverride(e.target.checked)} />I reviewed the existing purchase and want to continue anyway</label></section>}
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)} />I have reviewed the supplier, item links and any uncertain quantities, rates or missing HSN values.</label>
-      <button className={`${visionButton} !bg-sage !text-white`} disabled={busy || !reviewed || !!blocking.length || !supplierId || invoice.items.some((_, i) => !linked(i)) || (!!duplicates.length && !duplicateOverride)} onClick={save}>{busy ? "Saving…" : "Save Purchase"}</button>
+      <div className="flex flex-wrap gap-2">
+        <button className={`${visionButton} !bg-sage !text-white`} disabled={busy || !reviewed || !!blocking.length || !supplierId || invoice.items.some((_, i) => !linked(i)) || (!!duplicates.length && !duplicateOverride)} onClick={save}>{busy ? "Saving…" : "Save Purchase"}</button>
+        <button className={visionButton} disabled={busy} onClick={async () => {
+          try {
+            const res = await fetch("/api/invoices/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+              document_id: draft.document?.id || null,
+              extraction_id: draft.extractionId || null,
+              supplier_id: supplierId || null,
+              invoice,
+              links: draft.links || {},
+            }) });
+            if (!res.ok) throw new Error((await res.json()).error || "Could not save draft.");
+            setReviewed(false);
+            setDuplicateOverride(false);
+            setError("Saved as draft. You can finalize it later from Draft Purchases.");
+          } catch (e) {
+            setError(e instanceof Error ? e.message : "Could not save draft.");
+          }
+        }}>Save as Draft</button>
+      </div>
     </>}
     {draft.document?.files.map((file, i) => <a key={file.url} href={file.url} target="_blank" rel="noopener noreferrer" className={`${visionButton} text-center`}>View Original Invoice{draft.document!.files.length > 1 ? ` · page ${i + 1}` : ""}</a>)}
     {creating !== null && invoice && <div role="dialog" aria-modal="true" aria-label="Create invoice item" className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-3"><section className="grid max-h-[85vh] w-full max-w-md gap-3 overflow-auto rounded-2xl bg-paper p-5"><h3 className="text-lg font-semibold">New Item</h3><p>{invoice.items[creating].description}</p><p className="text-xs text-muted">Supplier code: {invoice.items[creating].supplier_item_code} · {invoice.items[creating].unit} · ₹{invoice.items[creating].rate}</p><label className="text-sm">Category<input list="invoice-categories" className={visionInput} value={category} onChange={e => setCategory(e.target.value)} /></label><datalist id="invoice-categories">{Array.from(new Set(s.itemMasters.map(i => i.category))).map(c => <option key={c} value={c} />)}</datalist><label className="text-sm">Product type<input list="invoice-types" className={visionInput} value={itemType} onChange={e => setItemType(e.target.value)} /></label><datalist id="invoice-types">{Array.from(new Set(s.itemMasters.map(i => i.item_type))).map(c => <option key={c} value={c} />)}</datalist><p className="text-xs text-muted">Creates the Item Master now. Stock and its product history are created only when this purchase is saved.</p><button className={visionButton} disabled={!category.trim() || !itemType.trim()} onClick={createItem}>Create and link item</button><button className={visionButton} onClick={() => setCreating(null)}>Cancel</button></section></div>}
