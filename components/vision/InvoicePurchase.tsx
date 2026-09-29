@@ -6,6 +6,7 @@ import { lineAmounts, reviewInvoice, type Invoice, type InvoiceLine } from "@/li
 import { duplicatePurchases, matchItem, matchSupplier } from "@/lib/vision/matching";
 import { uploadEvidence, visionRequest, type UploadedDocument } from "@/lib/vision/client";
 import { DocumentCapture, visionButton, visionInput } from "./DocumentCapture";
+import { DocumentCleanup, type PageTransform } from "./DocumentCleanup";
 
 export type InvoiceDraft = { invoice?: Invoice; document?: UploadedDocument; extractionId?: string; supplierId?: string; links?: Record<number, string>; source?: "invoice_capture" | "invoice_upload"; savedId?: string };
 export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDraft; onDraft: (draft: InvoiceDraft) => void; onManual: () => void }) {
@@ -51,17 +52,32 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
     void poll();
     return () => { cancelled = true; clearTimeout(timer); };
   }, [draft.extractionId, draft.invoice, draft.savedId, s.parties, onDraft, retryCount]);
+  const [needsCleanup, setNeedsCleanup] = useState(false);
+  const [pendingTransforms, setPendingTransforms] = useState<PageTransform[] | null>(null);
   async function read(files: File[]) {
     if (busyRef.current) return;
     busyRef.current = true; setBusy(true); setError(""); setFailed(false);
     try {
       const document = await uploadEvidence(files, "purchase_invoice");
       patch({ document, source: capture === "camera" ? "invoice_capture" : "invoice_upload" });
-      const job = await visionRequest<{ id: string }>("/api/vision/documents/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_id: document.id, document_type: "purchase_invoice" }) });
-      onDraft({ document, extractionId: job.id, source: capture === "camera" ? "invoice_capture" : "invoice_upload" });
+      // Show cleanup step before extraction
+      setNeedsCleanup(true);
       setCapture(null);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Upload failed. Please retry."); }
     finally { busyRef.current = false; setBusy(false); }
+  }
+  async function applyCleanupAndExtract(transforms: PageTransform[] | null) {
+    if (!draft.document) return;
+    setBusy(true); setError("");
+    try {
+      if (transforms && transforms.length) {
+        await visionRequest("/api/vision/documents/cleanup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_id: draft.document.id, transforms }) });
+      }
+      const job = await visionRequest<{ id: string }>("/api/vision/documents/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_id: draft.document.id, document_type: "purchase_invoice" }) });
+      onDraft({ ...latest.current, extractionId: job.id });
+      setNeedsCleanup(false);
+    } catch (e) { setError(e instanceof Error ? e.message : "Cleanup failed."); }
+    finally { setBusy(false); }
   }
   async function save() {
     if (busyRef.current || !invoice || !supplierId || blocking.length || !reviewed || (duplicates.length && !duplicateOverride)) return;
@@ -90,6 +106,14 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
     {error && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm">{error}</p>}
     {!invoice && !draft.extractionId && !capture && <><p className="text-sm text-muted">How do you want to add this purchase?</p>{([ ["camera", Camera, "Scan Invoice", "Take a photo or scan multiple pages"], ["upload", Upload, "Upload Invoice", "Choose a PDF or invoice images"] ] as const).map(([key, Icon, title, detail]) => <button key={key} className={`${visionButton} flex items-center gap-3 text-left`} onClick={() => setCapture(key)}><Icon size={22} /><span>{title}<span className="block text-xs font-normal text-muted">{detail}</span></span></button>)}<button className={`${visionButton} flex items-center gap-3`} onClick={onManual}><Keyboard size={22} />Enter Manually</button></>}
     {capture && !draft.extractionId && <><DocumentCapture initialCamera={capture === "camera"} busy={busy} onContinue={read} /><button className={visionButton} disabled={busy} onClick={onManual}>Enter Manually</button></>}
+    {needsCleanup && draft.document && !draft.extractionId && (
+      <DocumentCleanup
+        busy={busy}
+        pages={draft.document.files.map((f, i) => ({ index: i, url: f.url, name: f.name, mime: f.mime }))}
+        onApply={(t) => { setPendingTransforms(t); void applyCleanupAndExtract(t); }}
+        onSkip={() => { setPendingTransforms(null); void applyCleanupAndExtract(null); }}
+      />
+    )}
     {draft.extractionId && !invoice && <div role="status" className="grid gap-3 rounded-xl border border-[#d8cdbc] bg-white p-4"><h3 className="font-semibold">{failed ? "Invoice needs another attempt" : "Reading invoice…"}</h3><p className="text-sm text-muted">Checking supplier, line items and totals. You can use other screens while this completes.</p>{failed && <button className={visionButton} onClick={async () => { try { await visionRequest(`/api/vision/extractions/${draft.extractionId}`, { method: "POST" }); setFailed(false); setError(""); setRetryCount(count => count + 1); } catch (e) { setError(e instanceof Error ? e.message : "Retry failed"); } }}>Retry reading</button>}<button className={visionButton} onClick={() => { onDraft({}); setCapture("upload"); setFailed(false); }}>Upload different file</button><button className={visionButton} onClick={onManual}>Enter Manually</button></div>}
     {invoice && <>
       <h3 className="text-lg font-semibold">Review Purchase</h3>

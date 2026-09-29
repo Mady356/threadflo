@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { runExtraction } from "@/lib/server/vision-jobs";
 import { visionContext, visionError, VisionError } from "@/lib/server/vision-storage";
+import { toUnifiedDocumentStatus } from "@/lib/vision/states";
 export const maxDuration = 120;
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -12,7 +13,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       await ctx.db.from("document_extractions").update({ status: "failed", error: "Reading took too long. Please retry." }).eq("id", id).eq("business_id", ctx.businessId).eq("status", data.status);
       data.status = "failed"; data.error = "Reading took too long. Please retry.";
     }
-    return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
+    const unified = { ...data, unified_status: toUnifiedDocumentStatus(String(data.status)) };
+    return NextResponse.json(unified, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return visionError(error); }
 }
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
