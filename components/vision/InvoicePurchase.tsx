@@ -6,6 +6,7 @@ import { lineAmounts, reviewInvoice, type Invoice, type InvoiceLine } from "@/li
 import { duplicatePurchases, matchItem, matchSupplier } from "@/lib/vision/matching";
 import { uploadEvidence, visionRequest, type UploadedDocument } from "@/lib/vision/client";
 import { DocumentCapture, visionButton, visionInput } from "./DocumentCapture";
+import { DocumentCleanup, type PageTransform } from "./DocumentCleanup";
 
 export type InvoiceDraft = { invoice?: Invoice; document?: UploadedDocument; extractionId?: string; supplierId?: string; links?: Record<number, string>; source?: "invoice_capture" | "invoice_upload"; savedId?: string };
 export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDraft; onDraft: (draft: InvoiceDraft) => void; onManual: () => void }) {
@@ -51,17 +52,32 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
     void poll();
     return () => { cancelled = true; clearTimeout(timer); };
   }, [draft.extractionId, draft.invoice, draft.savedId, s.parties, onDraft, retryCount]);
+  const [needsCleanup, setNeedsCleanup] = useState(false);
+  const [pendingTransforms, setPendingTransforms] = useState<PageTransform[] | null>(null);
   async function read(files: File[]) {
     if (busyRef.current) return;
     busyRef.current = true; setBusy(true); setError(""); setFailed(false);
     try {
       const document = await uploadEvidence(files, "purchase_invoice");
       patch({ document, source: capture === "camera" ? "invoice_capture" : "invoice_upload" });
-      const job = await visionRequest<{ id: string }>("/api/vision/documents/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_id: document.id, document_type: "purchase_invoice" }) });
-      onDraft({ document, extractionId: job.id, source: capture === "camera" ? "invoice_capture" : "invoice_upload" });
+      // Show cleanup step before extraction
+      setNeedsCleanup(true);
       setCapture(null);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Upload failed. Please retry."); }
     finally { busyRef.current = false; setBusy(false); }
+  }
+  async function applyCleanupAndExtract(transforms: PageTransform[] | null) {
+    if (!draft.document) return;
+    setBusy(true); setError("");
+    try {
+      if (transforms && transforms.length) {
+        await visionRequest("/api/vision/documents/cleanup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_id: draft.document.id, transforms }) });
+      }
+      const job = await visionRequest<{ id: string }>("/api/vision/documents/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ document_id: draft.document.id, document_type: "purchase_invoice" }) });
+      onDraft({ ...latest.current, extractionId: job.id });
+      setNeedsCleanup(false);
+    } catch (e) { setError(e instanceof Error ? e.message : "Cleanup failed."); }
+    finally { setBusy(false); }
   }
   async function save() {
     if (busyRef.current || !invoice || !supplierId || blocking.length || !reviewed || (duplicates.length && !duplicateOverride)) return;
@@ -90,6 +106,14 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
     {error && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm">{error}</p>}
     {!invoice && !draft.extractionId && !capture && <><p className="text-sm text-muted">How do you want to add this purchase?</p>{([ ["camera", Camera, "Scan Invoice", "Take a photo or scan multiple pages"], ["upload", Upload, "Upload Invoice", "Choose a PDF or invoice images"] ] as const).map(([key, Icon, title, detail]) => <button key={key} className={`${visionButton} flex items-center gap-3 text-left`} onClick={() => setCapture(key)}><Icon size={22} /><span>{title}<span className="block text-xs font-normal text-muted">{detail}</span></span></button>)}<button className={`${visionButton} flex items-center gap-3`} onClick={onManual}><Keyboard size={22} />Enter Manually</button></>}
     {capture && !draft.extractionId && <><DocumentCapture initialCamera={capture === "camera"} busy={busy} onContinue={read} /><button className={visionButton} disabled={busy} onClick={onManual}>Enter Manually</button></>}
+    {needsCleanup && draft.document && !draft.extractionId && (
+      <DocumentCleanup
+        busy={busy}
+        pages={draft.document.files.map((f, i) => ({ index: i, url: f.url, name: f.name, mime: f.mime }))}
+        onApply={(t) => { setPendingTransforms(t); void applyCleanupAndExtract(t); }}
+        onSkip={() => { setPendingTransforms(null); void applyCleanupAndExtract(null); }}
+      />
+    )}
     {draft.extractionId && !invoice && <div role="status" className="grid gap-3 rounded-xl border border-[#d8cdbc] bg-white p-4"><h3 className="font-semibold">{failed ? "Invoice needs another attempt" : "Reading invoice…"}</h3><p className="text-sm text-muted">Checking supplier, line items and totals. You can use other screens while this completes.</p>{failed && <button className={visionButton} onClick={async () => { try { await visionRequest(`/api/vision/extractions/${draft.extractionId}`, { method: "POST" }); setFailed(false); setError(""); setRetryCount(count => count + 1); } catch (e) { setError(e instanceof Error ? e.message : "Retry failed"); } }}>Retry reading</button>}<button className={visionButton} onClick={() => { onDraft({}); setCapture("upload"); setFailed(false); }}>Upload different file</button><button className={visionButton} onClick={onManual}>Enter Manually</button></div>}
     {invoice && <>
       <h3 className="text-lg font-semibold">Review Purchase</h3>
@@ -111,7 +135,26 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
       {blocking.length > 0 && <div role="alert" className="rounded-xl bg-amber-50 p-3 text-sm">{blocking.map((issue, i) => <p key={i}>{issue.message}</p>)}{invoice.quality_issues.length > 0 && <button className={visionButton} onClick={() => { onDraft({}); setCapture("camera"); }}>Retake invoice</button>}</div>}
       {duplicates.length > 0 && <section className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm"><h4 className="font-semibold">Possible duplicate invoice</h4>{duplicates.map(p => <p key={p.id}>{p.invoice_number} · {p.invoice_date} · ₹{p.total}</p>)}<label className="mt-2 flex gap-2"><input type="checkbox" checked={duplicateOverride} onChange={e => setDuplicateOverride(e.target.checked)} />I reviewed the existing purchase and want to continue anyway</label></section>}
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)} />I have reviewed the supplier, item links and any uncertain quantities, rates or missing HSN values.</label>
-      <button className={`${visionButton} !bg-sage !text-white`} disabled={busy || !reviewed || !!blocking.length || !supplierId || invoice.items.some((_, i) => !linked(i)) || (!!duplicates.length && !duplicateOverride)} onClick={save}>{busy ? "Saving…" : "Save Purchase"}</button>
+      <div className="flex flex-wrap gap-2">
+        <button className={`${visionButton} !bg-sage !text-white`} disabled={busy || !reviewed || !!blocking.length || !supplierId || invoice.items.some((_, i) => !linked(i)) || (!!duplicates.length && !duplicateOverride)} onClick={save}>{busy ? "Saving…" : "Save Purchase"}</button>
+        <button className={visionButton} disabled={busy} onClick={async () => {
+          try {
+            const res = await fetch("/api/invoices/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+              document_id: draft.document?.id || null,
+              extraction_id: draft.extractionId || null,
+              supplier_id: supplierId || null,
+              invoice,
+              links: draft.links || {},
+            }) });
+            if (!res.ok) throw new Error((await res.json()).error || "Could not save draft.");
+            setReviewed(false);
+            setDuplicateOverride(false);
+            setError("Saved as draft. You can finalize it later from Draft Purchases.");
+          } catch (e) {
+            setError(e instanceof Error ? e.message : "Could not save draft.");
+          }
+        }}>Save as Draft</button>
+      </div>
     </>}
     {draft.document?.files.map((file, i) => <a key={file.url} href={file.url} target="_blank" rel="noopener noreferrer" className={`${visionButton} text-center`}>View Original Invoice{draft.document!.files.length > 1 ? ` · page ${i + 1}` : ""}</a>)}
     {creating !== null && invoice && <div role="dialog" aria-modal="true" aria-label="Create invoice item" className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-3"><section className="grid max-h-[85vh] w-full max-w-md gap-3 overflow-auto rounded-2xl bg-paper p-5"><h3 className="text-lg font-semibold">New Item</h3><p>{invoice.items[creating].description}</p><p className="text-xs text-muted">Supplier code: {invoice.items[creating].supplier_item_code} · {invoice.items[creating].unit} · ₹{invoice.items[creating].rate}</p><label className="text-sm">Category<input list="invoice-categories" className={visionInput} value={category} onChange={e => setCategory(e.target.value)} /></label><datalist id="invoice-categories">{Array.from(new Set(s.itemMasters.map(i => i.category))).map(c => <option key={c} value={c} />)}</datalist><label className="text-sm">Product type<input list="invoice-types" className={visionInput} value={itemType} onChange={e => setItemType(e.target.value)} /></label><datalist id="invoice-types">{Array.from(new Set(s.itemMasters.map(i => i.item_type))).map(c => <option key={c} value={c} />)}</datalist><p className="text-xs text-muted">Creates the Item Master now. Stock and its product history are created only when this purchase is saved.</p><button className={visionButton} disabled={!category.trim() || !itemType.trim()} onClick={createItem}>Create and link item</button><button className={visionButton} onClick={() => setCreating(null)}>Cancel</button></section></div>}

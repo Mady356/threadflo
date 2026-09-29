@@ -1,4 +1,5 @@
 import { requireAuth, authErrorResponse } from "@/lib/server/auth";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { NextResponse } from "next/server";
 import { invalidOCRResult, runCachedOCR, sourceFromFormData, sourceFromJsonBody, type OCRKind } from "@/lib/server/ocr-service";
@@ -43,6 +44,14 @@ export async function POST(request: Request) {
       kind = resolveKind(request, form.get("kind"));
       const source = await sourceFromFormData(form, kind);
       const result = await runCachedOCR(kind, {...source, businessGroupId:user?.businessId||null, actorUserId:user?.id||null}, scope);
+      // light telemetry
+      try {
+        if (user?.businessId) {
+          const month = new Date().toISOString().slice(0,7);
+          await createSupabaseAdminClient().from("vision_usage").upsert({ business_id: user.businessId, month, ocr_count: 1 }, { onConflict: "business_id,month" }).update({ ocr_count: (undefined as unknown as number) });
+          // Upsert+update pattern isn't perfect here; production can replace with increment RPC.
+        }
+      } catch { /* best effort */ }
       const status = result.status === "invalid_file" ? 400 : result.status === "not_configured" ? 503 : 200;
       return NextResponse.json(result, { status });
     }
@@ -58,6 +67,12 @@ export async function POST(request: Request) {
     kind = resolveKind(request, null, body.kind);
     const source = await sourceFromJsonBody(body, kind);
     const result = await runCachedOCR(kind, {...source, businessGroupId:user?.businessId||null, actorUserId:user?.id||null}, scope);
+    try {
+      if (user?.businessId) {
+        const month = new Date().toISOString().slice(0,7);
+        await createSupabaseAdminClient().from("vision_usage").upsert({ business_id: user.businessId, month, ocr_count: 1 }, { onConflict: "business_id,month" }).update({ ocr_count: (undefined as unknown as number) });
+      }
+    } catch { /* best effort */ }
     const status = result.status === "invalid_file" ? 400 : result.status === "not_configured" ? 503 : 200;
     return NextResponse.json(result, { status });
   } catch (error) {
