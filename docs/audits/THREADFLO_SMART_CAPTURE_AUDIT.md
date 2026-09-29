@@ -186,5 +186,19 @@ States mapping:
 
 ### PR link and next steps
 
+- PR: https://github.com/Mady356/threadflo/pull/2
 - This PR adds this audit doc only. Next milestone: design the Draft Purchase queue (server table + UI list) and integrate current OCR review into it without changing transaction posting logic.
+
+---
+
+### Appendix — Atomic operational transaction functions (do not modify)
+
+Source: `lib/server/operational/mutations.ts` — each operation posts via a single Postgres function and enqueues accounting when configured.
+- godown_transfer → `commit_godown_transfer`
+- sale → `commit_sale`
+- purchase_inward → `commit_purchase_inward`
+- job_issue → `commit_job_issue`
+- job_receive → `commit_job_receive`
+- purchase_return → `commit_purchase_return`
+- sales_return → `commit_sales_return`
 
