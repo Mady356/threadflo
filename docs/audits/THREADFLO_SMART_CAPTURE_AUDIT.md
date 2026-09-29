@@ -202,3 +202,32 @@ Source: `lib/server/operational/mutations.ts` — each operation posts via a sin
 - purchase_return → `commit_purchase_return`
 - sales_return → `commit_sales_return`
 
+---
+
+### Milestone B – Document cleanup and draft staging (shipped in this PR)
+
+- Document cleanup UX and pipeline
+  - New server endpoint: `app/api/vision/documents/cleanup` applies rotate/deskew/crop with sharp; saves processed pages to `satvaseekr-evidence` under `processed/` while preserving originals.
+  - New table: `vision_document_assets` (022) records per-page processed assets with transforms and dimensions; RLS-scoped.
+  - New client UI: `components/vision/DocumentCleanup.tsx` (rotate/deskew/crop, original vs processed preview via canvas); integrated post-upload, pre-extraction in `InvoicePurchase`.
+  - Quality warnings (heuristic): glare and framing estimates added server-side during cleanup.
+
+- Draft Purchases staging
+  - New table: `draft_purchases` (023) with RLS; `app/api/invoices/drafts` (POST create, GET list). Saved from the OCR review path without posting operational vouchers.
+
+- Shared capture states
+  - Added `lib/vision/states.ts`; `unified_status` now included in extraction and visual-job responses mapping to {uploaded, processing, needs_review, completed, failed}.
+
+- Light telemetry
+  - New table: `vision_usage` (024); best-effort increment hook in `/api/ocr` per business and month (safe to ignore if not configured).
+
+- Reuse honored
+  - Reused `DocumentCapture`, `vision_documents`, `satvaseekr-evidence`, `DocumentExtractionService`, existing invoice review path, and Supabase RLS model.
+
+- Constraints honored
+  - Originals always preserved; no changes to atomic operational functions; no auto-post from scans; single source of truth remains Supabase.
+
+- Known limitations
+  - Deskew/crop polygonal corner snapping and auto-detection are minimal; current crop is rectangular. Further heuristics can be added without breaking stores.
+  - Telemetry increment uses a best-effort path; production can replace with an increment RPC.
+
