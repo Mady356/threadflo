@@ -24,6 +24,7 @@ import { fieldLabel } from "@/lib/threadflo/steps";
 import { locationName } from "@/lib/threadflo/branch";
 import { matchPurchaseLine } from "@/lib/intelligence/match";
 import { prepareUploadFile, readJsonResponse } from "@/lib/threadflo/upload-file";
+import { draftSyncMessage, syncDraft, writeLocalDraft } from "@/lib/threadflo/draft-sync";
 
 type SheetState = "products" | "scan" | "source" | "share" | "discard" | "newParty" | "editBlocked" | {line:number} | {setup:number} | {photo:number;step:"camera"|"analyzing"|"review"} | null;
 function reconciledOverallDiscount(result:ReturnType<typeof normalizeIndianInvoicePayload>){
@@ -42,6 +43,9 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const files=useRef<HTMLInputElement>(null),lineTarget=useRef<number|null>(null),mounted=useRef(false),saving=useRef(false),keepDraft=useRef(true),edited=useRef(false),localSavedAt=useRef(0);
  const close=useCallback(()=>{setSheet(null);setSearch("")},[]);
  const [saveStatus,setSaveStatus]=useState("Saving…");
+ const [draftReady,setDraftReady]=useState(false),[draftError,setDraftError]=useState(""),[localExit,setLocalExit]=useState(false),[syncAttempt,setSyncAttempt]=useState(0);
+ const latestDraftAt=useRef(0);
+ const remoteDraftChecked=useRef(false);
  const saveQueue=useRef<Promise<unknown>>(Promise.resolve());
  const draftKey=`threadflo:draft:v1:${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${s.activeEntityId}:${recordId?`record:${recordId}`:formKey}`;
  useLayoutEffect(()=>{
@@ -57,14 +61,16 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   void (async()=>{
    let remote: { savedAt?: number; doc?: VoucherDocument } | null = null;
    try {
-    void fetch("/api/visual-decomposition/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ businessId }) });
-    const [draftResponse, catalogResponse] = await Promise.all([fetch(`/api/visual-decomposition/draft?key=${encodeURIComponent(draftKey)}`), fetch("/api/visual-decomposition/catalog")]);
-    if (draftResponse.ok) remote = await draftResponse.json();
-    if (catalogResponse.ok) { const body = await catalogResponse.json() as { masters?: DurableMaster[] }; setMasters(Object.fromEntries((body.masters || []).map(item => [item.productId, item]))); }
+    void fetch("/api/visual-decomposition/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ businessId }) }).catch(()=>undefined);
+    // Catalogue failure must not prevent restoring a cloud draft.
+    void fetch("/api/visual-decomposition/catalog",{signal:AbortSignal.timeout(10000)}).then(async response=>{if(response.ok){const body=await response.json() as {masters?:DurableMaster[]};setMasters(Object.fromEntries((body.masters||[]).map(item=>[item.productId,item])));}}).catch(()=>undefined);
+    const draftResponse = await fetch(`/api/visual-decomposition/draft?key=${encodeURIComponent(draftKey)}`,{signal:AbortSignal.timeout(10000)});
+    if (draftResponse.ok) {remote = await draftResponse.json();remoteDraftChecked.current=true;}
    } catch { /* The form is already open. */ }
+   setDraftReady(true);
    if(edited.current||!keepDraft.current||!remote?.doc?.lines)return;
    const chosen=chooseDraft({savedAt:localSavedAt.current,doc:next},{savedAt:remote.savedAt||0,doc:remote.doc});
-   if(chosen&&chosen.savedAt!==localSavedAt.current)setDoc(chosen.doc);
+   if(chosen&&chosen.savedAt!==localSavedAt.current){localSavedAt.current=chosen.savedAt;setDoc(chosen.doc);}
   })();
  },[formKey,recordId,draftKey,query,s]);
  useEffect(()=>{
@@ -74,11 +80,12 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   let restored=found;
   if(!found.confirmed){try{const local=parseDraft(localStorage.getItem(draftKey));if(local?.doc?.recordId===recordId)restored=local.doc;}catch{/* Retain the durable receipt if local storage is unavailable. */}}
   setDoc(restored);mounted.current=true;
-  if(!found.confirmed)void fetch(`/api/visual-decomposition/draft?key=${encodeURIComponent(draftKey)}`).then(r=>r.ok?r.json():null).then(remote=>{
+  if(!found.confirmed)void fetch(`/api/visual-decomposition/draft?key=${encodeURIComponent(draftKey)}`,{signal:AbortSignal.timeout(10000)}).then(r=>{if(r.ok){remoteDraftChecked.current=true;return r.json();}return null;}).then(remote=>{
    if(edited.current||!keepDraft.current||remote?.doc?.recordId!==recordId)return;
    const local=parseDraft(localStorage.getItem(draftKey));const chosen=chooseDraft(local,remote);
-   if(chosen?.doc?.recordId===recordId)setDoc(chosen.doc);
-  }).catch(()=>undefined);
+   if(chosen?.doc?.recordId===recordId){localSavedAt.current=chosen.savedAt;setDoc(chosen.doc);}
+  }).catch(()=>undefined).finally(()=>setDraftReady(true));
+  else setDraftReady(true);
  },[recordId,s,documents,draftKey]);
  useEffect(()=>{
   if(recordId||!s.operationalHydrated)return;
@@ -96,7 +103,28 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   const found=documents.find(d=>d.id===orig||d.recordId===orig);if(!found)return;
   setDoc(current=>{if(!current||current.confirmed||current.h.orig)return current;return seedOriginal(s,current,found);});
  },[recordId,s.operationalHydrated,query,s,documents]);
- useEffect(()=>{if(!doc||doc.confirmed||!keepDraft.current)return;let cancelled=false;setSaveStatus("Saving…");const payload={savedAt:Date.now(),doc:stripTransientPhotos(doc,s.businessGroup.id)};let local=false;try{localStorage.setItem(draftKey,JSON.stringify(payload));sessionStorage.removeItem(draftKey);local=true;}catch{/* Remote save may still succeed. */}const timer=setTimeout(()=>{if(!keepDraft.current)return;saveQueue.current=saveQueue.current.catch(()=>undefined).then(async()=>{try{const response=await fetch("/api/visual-decomposition/draft",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:draftKey,businessId:s.businessGroup.id,...payload})});if(!response.ok)throw Error("save failed");if(!cancelled)setSaveStatus("Saved");}catch{if(!cancelled)setSaveStatus(local?"On device":"Save failed");}});},400);return()=>{cancelled=true;clearTimeout(timer)};},[doc,draftKey,s.businessGroup.id]);
+ useEffect(()=>{
+  if(!doc||doc.confirmed||!keepDraft.current||(!draftReady&&!edited.current))return;
+  if(!remoteDraftChecked.current&&!edited.current&&syncAttempt===0){setSaveStatus(localSavedAt.current?"On device":"Not saved");setDraftError("Could not check cloud drafts. Your existing local copy is unchanged. Retry cloud save when available.");return;}
+  let cancelled=false;setSaveStatus("Saving…");
+  const payload={savedAt:!edited.current&&localSavedAt.current>0?localSavedAt.current:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(doc,s.businessGroup.id)};
+  localSavedAt.current=payload.savedAt;latestDraftAt.current=payload.savedAt;
+  let local=false;try{local=writeLocalDraft(localStorage,draftKey,payload);}catch{/* Browser storage can be disabled. */}
+  if(!draftReady){setSaveStatus(local?"On device":"Saving…");return;}
+  const timer=setTimeout(()=>{
+   saveQueue.current=saveQueue.current.catch(()=>undefined).then(async()=>{
+    if(cancelled||!keepDraft.current||latestDraftAt.current!==payload.savedAt)return;
+    try{await syncDraft(draftKey,s.businessGroup.id,payload);if(!cancelled){setSaveStatus("Saved");setDraftError("");}}
+    catch(e){if(!cancelled){setSaveStatus(local?"On device":"Save failed");setDraftError(`${local?"Saved on this device only. ":"Not saved yet. "}${draftSyncMessage(e)}`);}}
+   });
+  },400);
+  return()=>{cancelled=true;clearTimeout(timer)};
+ },[doc,draftKey,s.businessGroup.id,draftReady,syncAttempt]);
+ useEffect(()=>{
+  const retry=()=>setSyncAttempt(value=>value+1);
+  window.addEventListener("online",retry);
+  return()=>window.removeEventListener("online",retry);
+ },[]);
  useEffect(()=>{
   if(!doc||doc.form!=="pe"||!s.operationalHydrated)return;
   let cancelled=false;
@@ -111,7 +139,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   }).catch(()=>undefined);
   return()=>{cancelled=true};
  },[doc?.id,s.operationalHydrated]);
- useEffect(()=>{if(!doc||doc.confirmed||!doc.lines.length)return;const guard=(e:BeforeUnloadEvent)=>{e.preventDefault();};window.addEventListener("beforeunload",guard);return()=>window.removeEventListener("beforeunload",guard)},[doc]);
+ useEffect(()=>{if(!doc||doc.confirmed||!doc.lines.length)return;const guard=(e:BeforeUnloadEvent)=>{if(keepDraft.current)e.preventDefault();};window.addEventListener("beforeunload",guard);return()=>window.removeEventListener("beforeunload",guard)},[doc]);
  useEffect(()=>{if(!doc||doc.confirmed)return;const actions=doc.lines.flatMap((line,index)=>{const action=legacyPhotoAction(typeof line.photo==="string"?line.photo:undefined);return action?[{index,action,productId:line.pid||"",draftLineId:line.id}]:[];});if(!actions.length)return;let cancel=false;void(async()=>{for(const item of actions){const response=await fetch("/api/visual-decomposition/photos/reconcile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...item.action,productId:item.productId,draftLineId:item.draftLineId})});const saved=await response.json().catch(()=>null);if(cancel||!response.ok||!saved?.url)continue;setDoc(current=>{if(!current?.lines[item.index])return current;const lines=current.lines.slice();const line=lines[item.index];lines[item.index]={...line,photo:saved.url,visualImageId:saved.imageId,visualSha:saved.sha256,visualUploadStatus:"stored",visualJobId:saved.jobId||line.visualJobId,visualReused:saved.jobId?true:line.visualReused};return {...current,lines};});}})();return()=>{cancel=true;};},[doc?.id]);
  useEffect(()=>{if(!toast)return;const id=setTimeout(()=>setToast(""),3500);return()=>clearTimeout(id)},[toast]);
  const salesVisit=s.saleEntries.find(entry=>entry.id===recordId)?.sales_visit_id;
@@ -149,12 +177,21 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  async function closeInvoice(){
   if(!doc||saving.current)return;
   if(doc.confirmed){router.push("/purchase");return;}
-  const payload={savedAt:Date.now(),doc:stripTransientPhotos(doc,s.businessGroup.id)};
-  try{localStorage.setItem(draftKey,JSON.stringify(payload));}catch{setError("Your draft could not be saved on this device. Please stay here and retry.");return;}
-  saving.current=true;setBusy(true);await saveQueue.current.catch(()=>undefined);
-  try{const response=await fetch("/api/visual-decomposition/draft",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:draftKey,businessId:s.businessGroup.id,...payload})});if(!response.ok)throw Error();keepDraft.current=false;router.push("/purchase");}
-  catch{setError("Saved on this device, but cloud save failed. Retry leaving when connected.");}
+  if(!edited.current&&!localSavedAt.current&&!remoteDraftChecked.current){keepDraft.current=false;router.push("/purchase");return;}
+  const payload={savedAt:!edited.current&&localSavedAt.current>0?localSavedAt.current:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(doc,s.businessGroup.id)};
+  localSavedAt.current=payload.savedAt;latestDraftAt.current=payload.savedAt;
+  let local=false;try{local=writeLocalDraft(localStorage,draftKey,payload);}catch{/* Still try the cloud when device storage is full. */}
+  saving.current=true;setBusy(true);setLocalExit(false);keepDraft.current=false;
+  try{await syncDraft(draftKey,s.businessGroup.id,payload);setDraftError("");router.push("/purchase");}
+  catch(e){keepDraft.current=true;setSaveStatus(local?"On device":"Save failed");setDraftError(`${local?"Saved on this device only. ":"Neither device nor cloud save succeeded. Keep this screen open. "}${draftSyncMessage(e)}`);setLocalExit(local);}
   finally{saving.current=false;setBusy(false);}
+ }
+ function leaveWithLocalDraft(){
+  // Re-save the current document; never exit based only on an earlier successful write.
+  const payload={savedAt:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(doc!,s.businessGroup.id)};
+  let stored=false;try{stored=writeLocalDraft(localStorage,draftKey,payload);}catch{/* Do not discard unsaved changes. */}
+  if(!stored){setLocalExit(false);setDraftError("Could not keep the current draft on this device. Stay here and retry cloud save.");return;}
+  keepDraft.current=false;router.push("/purchase");
  }
  async function transitionInvoice(action:"receive"|"post"){
   if(!doc||saving.current)return;saving.current=true;setBusy(true);setError("");
@@ -192,7 +229,8 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const recordUrl=typeof window!=="undefined"?`${window.location.origin}/r/${encodeURIComponent(doc.recordId||doc.id)}`:`/r/${encodeURIComponent(doc.recordId||doc.id)}`;
  const printRoute=({pe:"purchase-entry",pr:"purchase-return",ji:"job-issue",jr:"job-receive",gt:"godown-transfer",si:"sale-invoice",sr:"sales-return"} as const)[doc.form];
  const printUrl=`/print/${printRoute}/${encodeURIComponent(doc.recordId||doc.id)}`;
- return <>{doc.form==="pe"?<PurchaseInvoiceScreen doc={doc} s={s} sessionConfirmed={auth.status==="authenticated"} busy={busy} saveStatus={doc.confirmed?"Saved":saveStatus} error={error} blockers={blockers} update={update} onClose={()=>void closeInvoice()} onSource={()=>setSheet("source")} onAdd={()=>setSheet("products")} onNewParty={()=>setSheet("newParty")} onSetup={i=>setSheet({setup:i})} onPhoto={i=>{lineTarget.current=i;setSheet({photo:i,step:"camera"});}} onLink={(i,id)=>void linkMatchedProduct(i,id)} onReceive={()=>void transitionInvoice("receive")} onPost={()=>void transitionInvoice("post")}/>:<OperationFlow doc={doc} s={s} totals={totals} busy={busy} error={error} blockers={blockers} warnings={warnings} originals={originals} renderField={renderField} update={update} saved={saved} initialSource={query.get("source")} onConfirm={()=>void confirm()} onSaveDraft={saveDraftAndExit} onClose={()=>ro?router.push(back):setSheet("discard")} onSource={()=>setSheet("source")} onAdd={()=>setSheet("products")} onEditLine={i=>setSheet(doc.lines[i].needsSetup?{setup:i}:{line:i})} onNewParty={()=>setSheet("newParty")} onOriginal={id=>{const o=originals.find(x=>x.id===id);if(o){edited.current=true;setDoc(seedOriginal(s,doc,o));}}} onPhoto={i=>{lineTarget.current=i;setSheet({photo:i,step:"camera"});}} onSetup={i=>setSheet({setup:i})} onShare={()=>setSheet("share")}/>}
+return <>{doc.form==="pe"?<PurchaseInvoiceScreen doc={doc} s={s} sessionConfirmed={auth.status==="authenticated"} busy={busy} saveStatus={doc.confirmed?"Saved":saveStatus} error={error} draftError={draftError} onRetryDraft={()=>setSyncAttempt(value=>value+1)} blockers={blockers} update={update} onClose={()=>void closeInvoice()} onSource={()=>setSheet("source")} onAdd={()=>setSheet("products")} onNewParty={()=>setSheet("newParty")} onSetup={i=>setSheet({setup:i})} onPhoto={i=>{lineTarget.current=i;setSheet({photo:i,step:"camera"});}} onLink={(i,id)=>void linkMatchedProduct(i,id)} onReceive={()=>void transitionInvoice("receive")} onPost={()=>void transitionInvoice("post")}/>:<OperationFlow doc={doc} s={s} totals={totals} busy={busy} error={error} blockers={blockers} warnings={warnings} originals={originals} renderField={renderField} update={update} saved={saved} initialSource={query.get("source")} onConfirm={()=>void confirm()} onSaveDraft={saveDraftAndExit} onClose={()=>ro?router.push(back):setSheet("discard")} onSource={()=>setSheet("source")} onAdd={()=>setSheet("products")} onEditLine={i=>setSheet(doc.lines[i].needsSetup?{setup:i}:{line:i})} onNewParty={()=>setSheet("newParty")} onOriginal={id=>{const o=originals.find(x=>x.id===id);if(o){edited.current=true;setDoc(seedOriginal(s,doc,o));}}} onPhoto={i=>{lineTarget.current=i;setSheet({photo:i,step:"camera"});}} onSetup={i=>setSheet({setup:i})} onShare={()=>setSheet("share")}/>}
+ {localExit?<Sheet title="Draft saved on this device" onClose={()=>setLocalExit(false)}><p>{draftError}</p><p className="tf-sub">You can leave without receiving stock or posting accounts. Reopen this purchase using the same browser, account and branch. Do not clear site data until cloud sync succeeds.</p><Button variant="primary" onClick={leaveWithLocalDraft}>Leave with draft on this device</Button><Button disabled={busy} onClick={()=>void closeInvoice()}>Retry cloud save & leave</Button><Button onClick={()=>setLocalExit(false)}>Keep editing</Button></Sheet>:null}
  <input ref={files} className="tf-file" type="file" accept={doc.h.source_method==="Take photo"?"image/*":"image/*,application/pdf"} capture={doc.h.source_method==="Take photo"||doc.source==="photo"?"environment":undefined} onChange={e=>{const file=e.target.files?.[0];if(file)void capture(file);e.target.value=""}}/>
  {doc.form==="pe"?<PurchaseVisionWatcher lines={doc.lines} onPatch={(index,patch)=>update(d=>Object.assign(d.lines[index],patch))}/>:null}
  {sheet&&typeof sheet==="object"&&"photo"in sheet&&doc.lines[sheet.photo]?(()=>{const line=doc.lines[sheet.photo];const save=(patch:Partial<VoucherLine>)=>update(d=>{Object.assign(d.lines[sheet.photo],patch);const next=d.lines[sheet.photo];if(next.pid&&next.photo)localStorage.setItem(visualCacheKey(String(next.pid),String(next.photo)),JSON.stringify({visualType:next.visualType,visualColorName:next.visualColorName,visualCollar:next.visualCollar,visualDecoration:next.visualDecoration,visualFabric:next.visualFabric,visualJobId:next.visualJobId}));});if(sheet.step==="camera")return <GarmentCapture line={line} onClose={close} onAccept={file=>{lineTarget.current=sheet.photo;void acceptGarmentPhoto(file)}}/>;if(sheet.step==="review"||line.visualStatus==="ready"||line.visualPreview)return <AttributeReview line={line} reviewer={s.activeUser.name} businessId={s.businessGroup.id} onClose={close} onChange={save} onLater={()=>{update(d=>{if(d.lines[sheet.photo].visualReview!=="edited")d.lines[sheet.photo].visualReview="skipped";});close();}}/>;return <AnalysisScreen line={line} onClose={close} onRetry={()=>void retryVisual(sheet.photo)}/>;})():null}

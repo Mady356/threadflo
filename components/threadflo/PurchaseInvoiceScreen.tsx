@@ -13,7 +13,7 @@ import { useAuth } from '@/lib/auth';
 type Props = { doc: VoucherDocument; s: Store; sessionConfirmed: boolean; busy: boolean; saveStatus: string; error: string;
   update: (fn: (doc: VoucherDocument) => void) => void; onClose: () => void; onSource: () => void; onAdd: () => void;
   onNewParty: () => void; onSetup: (index: number) => void; onPhoto: (index: number) => void; onLink: (index: number, id: string) => void;
-  onReceive: () => void; onPost: () => void; blockers: string[] };
+  onReceive: () => void; onPost: () => void; blockers: string[]; draftError?: string; onRetryDraft?: () => void };
 const TRANSPORT = [['transporter','Transporter'],['lr_no','LR no.'],['lr_date','LR date'],['vehicle','Vehicle'],['eway','E-way bill'],['parcels','Packages'],['weight','Weight (kg)']];
 
 export function PurchaseInvoiceScreen(p: Props) {
@@ -82,6 +82,7 @@ export function PurchaseInvoiceScreen(p: Props) {
     <header className="pi-toolbar" data-noprint><button className="pi-back" disabled={p.busy} onClick={p.onClose}><ChevronLeft size={20}/>Purchase</button><span role="status">{p.busy?'Saving…':p.saveStatus}</span><div><button onClick={()=>{setSelected(null);setZoom(!zoom);}}>{zoom?'Fit':'Zoom'}</button><button disabled={p.busy} onClick={p.onSource}>Invoice</button><button onClick={()=>window.print()}>PDF</button></div></header>
     {flags.length>0&&!selected&&stage!=='posted'&&<div className="pi-checks" data-noprint><span>{flags.length} things to check</span><button onClick={next}>Next <ChevronRight size={15}/></button></div>}
     {p.error&&<p className="pi-error" role="alert" data-noprint>{p.error}</p>}
+    {p.draftError&&<div className="pi-error" role="status" data-noprint><p>{p.draftError}</p><button className="tf-button" disabled={p.busy} onClick={p.onRetryDraft}>Retry cloud save</button></div>}
     <div className="pi-canvas" ref={canvas}><div className="pi-page-box" style={{width:794*scale,height:height*scale}}><div className="pi-scaled-page" ref={page} style={{transform:`scale(${scale})`}}>
       <PurchaseInvoiceDocument doc={doc} supplier={supplier} buyer={{name:buyer?.legal_name||buyer?.name,address:String(h.buyer_address||''),gstin:buyer?.gstin}} location={s.locations.find(x=>x.id===h.godown)?.name} selected={selected} flags={flags} onSelect={stage==='posted'?undefined:select} editor={editor} onAdd={received?undefined:p.onAdd}/>
     </div></div></div>
