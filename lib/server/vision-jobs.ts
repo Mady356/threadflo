@@ -1,4 +1,5 @@
 import { invoiceProvenance, PROMPT_VERSION, reviewInvoice, SCHEMA_VERSION } from "@/lib/vision/contracts";
+import { createHash } from "node:crypto";
 import { documentExtractionService, visionModel } from "./vision-provider";
 import { documentFor, downloadFiles, VisionError, type VisionContext } from "./vision-storage";
 
@@ -6,7 +7,11 @@ export async function queueExtraction(ctx: VisionContext, documentId: string) {
   const doc = await documentFor(ctx, documentId);
   if (doc.kind !== "purchase_invoice") throw new VisionError("This file is not a purchase invoice.");
   if (!process.env.OPENAI_API_KEY) throw new VisionError("Invoice reading is not configured yet. You can enter this purchase manually.", 503);
-  const key = { business_id: ctx.businessId, document_id: documentId, schema_version: SCHEMA_VERSION, prompt_version: PROMPT_VERSION, model: visionModel() };
+  const { data: assets, error: assetError } = await ctx.db.from("vision_document_assets").select("page_index,object_path")
+    .eq("business_id", ctx.businessId).eq("document_id", documentId).eq("variant", "processed").order("page_index");
+  if (assetError) throw new Error("Processed document lookup unavailable");
+  const revision = assets?.length ? createHash("sha256").update(JSON.stringify(assets)).digest("hex").slice(0, 16) : "original";
+  const key = { business_id: ctx.businessId, document_id: documentId, schema_version: SCHEMA_VERSION, prompt_version: `${PROMPT_VERSION}:${revision}`, model: visionModel() };
   const { error } = await ctx.db.from("document_extractions").upsert({ ...key, status: "queued" }, { onConflict: "business_id,document_id,schema_version,prompt_version,model", ignoreDuplicates: true });
   if (error) throw new Error("Could not queue extraction");
   const { data } = await ctx.db.from("document_extractions").select("*").match(key).single();
@@ -21,7 +26,7 @@ export async function runExtraction(ctx: VisionContext, id: string) {
   if (!job) return;
   try {
     const doc = await documentFor(ctx, job.document_id);
-    const invoice = await documentExtractionService.extract(await downloadFiles(ctx, doc));
+    const invoice = await documentExtractionService.extract(await downloadFiles(ctx, doc, true));
     const issues = reviewInvoice(invoice);
     const { error } = await ctx.db.from("document_extractions").update({
       status: issues.length ? "needs_review" : "ready", raw_extraction_json: invoice, normalized_extraction_json: invoice,

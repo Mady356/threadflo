@@ -48,8 +48,18 @@ export async function documentFor(ctx: VisionContext, id: string): Promise<Store
   if (error || !data) throw new VisionError("Document not found", 404);
   return data as StoredDocument;
 }
-export async function downloadFiles(ctx: VisionContext, doc: StoredDocument): Promise<VisionFile[]> {
-  return Promise.all(doc.files.map(async file => {
+export async function downloadFiles(ctx: VisionContext, doc: StoredDocument, preferProcessed = false): Promise<VisionFile[]> {
+  let files = doc.files;
+  if (preferProcessed) {
+    const { data, error } = await ctx.db.from("vision_document_assets").select("page_index,object_path,mime_type")
+      .eq("business_id", ctx.businessId).eq("document_id", doc.id).eq("variant", "processed");
+    if (error) throw new Error("Processed document lookup unavailable");
+    files = doc.files.map((file, i) => {
+      const asset = data?.find(row => row.page_index === i);
+      return asset ? { ...file, path: asset.object_path, mime: asset.mime_type, name: `page-${i + 1}.jpg` } : file;
+    });
+  }
+  return Promise.all(files.map(async file => {
     if (!file.path.startsWith(`business/${ctx.businessId}/`)) throw new VisionError("Document not found", 404);
     const { data, error } = await ctx.db.storage.from(EVIDENCE_BUCKET).download(file.path);
     if (error || !data) throw new Error("Document unavailable");

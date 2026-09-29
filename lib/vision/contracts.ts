@@ -1,6 +1,6 @@
 /** Shared, provider-independent vision contracts. No credentials or server imports. */
 export const SCHEMA_VERSION = "purchase_invoice_v1";
-export const PROMPT_VERSION = "vision_review_v1";
+export const PROMPT_VERSION = "vision_review_v2";
 export const MAX_FILES = 8;
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_TOTAL_BYTES = 24 * 1024 * 1024;
