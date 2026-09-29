@@ -1,0 +1,351 @@
+{
+  "plugins": [
+    "react",
+    "import"
+  ],
+  "rules": {
+    "react/forbid-elements": [
+      "warn",
+      {
+        "forbid": []
+      }
+    ],
+    "no-restricted-imports": [
+      "warn",
+      {
+        "patterns": [
+          {
+            "group": [
+              "components/Alert/**",
+              "components/Button/**",
+              "components/FilterChip/**",
+              "components/KPITile/**",
+              "components/StatusBadge/**"
+            ],
+            "message": "Import design-system components from 'index.js', not component internals."
+          }
+        ]
+      }
+    ],
+    "no-restricted-syntax": [
+      "warn",
+      {
+        "selector": "Literal[value=/#[0-9a-fA-F]{3,8}\\b/]",
+        "message": "Raw hex color — use a design-system color token via var()."
+      },
+      {
+        "selector": "Literal[value=/\\b\\d+px\\b/]",
+        "message": "Raw px value — use a design-system spacing token via var()."
+      },
+      {
+        "selector": "Literal[value=/font-family\\s*:\\s*(?!['\\\"]?(?:Tiro Devanagari Hindi|Inter))/i]",
+        "message": "Font not provided by the design system. Available: Tiro Devanagari Hindi, Inter."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='AlertAction'] > JSXAttribute > JSXIdentifier[name!=/^(?:label|onClick|muted|key|ref|className|style|children)$/]",
+        "message": "<AlertAction> doesn't accept that prop. Declared props: label, onClick, muted."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute > JSXIdentifier[name!=/^(?:variant|size|icon|disabled|fullWidth|type|onClick|children|key|ref|className|style|children)$/]",
+        "message": "<Button> doesn't accept that prop. Declared props: variant, size, icon, disabled, fullWidth, type, onClick, children."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='variant'] > Literal[value!=/^(?:primary|secondary|ghost|danger)$/]",
+        "message": "<Button> variant must be one of 'primary' | 'secondary' | 'ghost' | 'danger'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='size'] > Literal[value!=/^(?:sm|md|lg)$/]",
+        "message": "<Button> size must be one of 'sm' | 'md' | 'lg'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='Button'] > JSXAttribute[name.name='type'] > Literal[value!=/^(?:button|submit|reset)$/]",
+        "message": "<Button> type must be one of 'button' | 'submit' | 'reset'."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='FilterChip'] > JSXAttribute > JSXIdentifier[name!=/^(?:active|onClick|onRemove|children|key|ref|className|style|children)$/]",
+        "message": "<FilterChip> doesn't accept that prop. Declared props: active, onClick, onRemove, children."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='KPITile'] > JSXAttribute > JSXIdentifier[name!=/^(?:label|value|delta|flagged|key|ref|className|style|children)$/]",
+        "message": "<KPITile> doesn't accept that prop. Declared props: label, value, delta, flagged."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='StatusBadge'] > JSXAttribute > JSXIdentifier[name!=/^(?:status|fixedWidth|children|key|ref|className|style|children)$/]",
+        "message": "<StatusBadge> doesn't accept that prop. Declared props: status, fixedWidth, children."
+      },
+      {
+        "selector": "JSXOpeningElement[name.name='StatusBadge'] > JSXAttribute[name.name='status'] > Literal[value!=/^(?:healthy|watch|urgent|neutral)$/]",
+        "message": "<StatusBadge> status must be one of 'healthy' | 'watch' | 'urgent' | 'neutral'."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/index.js"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ],
+  "x-omelette": {
+    "components": {
+      "AlertAction": {
+        "replaces": []
+      },
+      "Button": {
+        "replaces": []
+      },
+      "FilterChip": {
+        "replaces": []
+      },
+      "KPITile": {
+        "replaces": []
+      },
+      "StatusBadge": {
+        "replaces": []
+      }
+    },
+    "tokens": [
+      "--ajrakh-200",
+      "--ajrakh-300",
+      "--ajrakh-400",
+      "--ajrakh-500",
+      "--ajrakh-700",
+      "--bg",
+      "--bg-sunken",
+      "--body-lg-lh",
+      "--body-lg-size",
+      "--body-lh",
+      "--body-size",
+      "--body-sm-lh",
+      "--body-sm-size",
+      "--border",
+      "--border-faint",
+      "--border-focus",
+      "--border-strong",
+      "--brand-accent",
+      "--brand-ajrakh",
+      "--brand-indigo",
+      "--brand-satva",
+      "--brand-seekr",
+      "--caption-lh",
+      "--caption-size",
+      "--data-lg-lh",
+      "--data-lg-size",
+      "--data-md-lh",
+      "--data-md-size",
+      "--data-sm-lh",
+      "--data-sm-size",
+      "--dur-1",
+      "--dur-2",
+      "--dur-3",
+      "--dur-4",
+      "--ease-in-out",
+      "--ease-out",
+      "--fg",
+      "--fg-disabled",
+      "--fg-muted",
+      "--fg-on-accent",
+      "--fg-on-dark",
+      "--fg-strong",
+      "--fg-subtle",
+      "--font-body",
+      "--font-display",
+      "--font-mono",
+      "--h1-lh",
+      "--h1-size",
+      "--h1-track",
+      "--h2-lh",
+      "--h2-size",
+      "--h2-track",
+      "--h3-lh",
+      "--h3-size",
+      "--h3-track",
+      "--healthy",
+      "--healthy-fg",
+      "--healthy-tint",
+      "--healthy-tint-2",
+      "--info",
+      "--info-tint",
+      "--info-tint-2",
+      "--micro-lh",
+      "--micro-size",
+      "--overlay-scrim",
+      "--radius-card",
+      "--radius-control",
+      "--radius-lg",
+      "--radius-md",
+      "--radius-pill",
+      "--radius-sm",
+      "--radius-xl",
+      "--radius-xs",
+      "--ring-focus",
+      "--shadow-0",
+      "--shadow-1",
+      "--shadow-2",
+      "--shadow-3",
+      "--shadow-4",
+      "--shadow-inset",
+      "--shadow-overlay",
+      "--shadow-resting",
+      "--space-0",
+      "--space-1",
+      "--space-10",
+      "--space-11",
+      "--space-12",
+      "--space-2",
+      "--space-3",
+      "--space-4",
+      "--space-5",
+      "--space-6",
+      "--space-7",
+      "--space-8",
+      "--space-9",
+      "--space-lg",
+      "--space-md",
+      "--space-sm",
+      "--space-xl",
+      "--space-xs",
+      "--surface",
+      "--surface-hover",
+      "--urgent",
+      "--urgent-fg",
+      "--urgent-tint",
+      "--urgent-tint-2",
+      "--viz-base",
+      "--watch",
+      "--watch-dot",
+      "--watch-fg",
+      "--watch-tint",
+      "--watch-tint-2",
+      "--weight-bold",
+      "--weight-medium",
+      "--weight-regular",
+      "--weight-semi"
+    ],
+    "tokenKinds": {
+      "--brand-indigo": "color",
+      "--brand-ajrakh": "color",
+      "--brand-satva": "color",
+      "--brand-seekr": "color",
+      "--brand-accent": "color",
+      "--bg": "color",
+      "--bg-sunken": "color",
+      "--surface": "color",
+      "--surface-hover": "color",
+      "--overlay-scrim": "color",
+      "--fg": "color",
+      "--fg-strong": "color",
+      "--fg-muted": "color",
+      "--fg-subtle": "color",
+      "--fg-disabled": "color",
+      "--fg-on-dark": "color",
+      "--fg-on-accent": "color",
+      "--border": "color",
+      "--border-strong": "color",
+      "--border-faint": "color",
+      "--border-focus": "color",
+      "--healthy": "color",
+      "--healthy-fg": "color",
+      "--healthy-tint": "color",
+      "--healthy-tint-2": "color",
+      "--watch": "color",
+      "--watch-dot": "color",
+      "--watch-fg": "color",
+      "--watch-tint": "color",
+      "--watch-tint-2": "color",
+      "--urgent": "color",
+      "--urgent-fg": "color",
+      "--urgent-tint": "color",
+      "--urgent-tint-2": "color",
+      "--info": "color",
+      "--info-tint": "color",
+      "--info-tint-2": "color",
+      "--viz-base": "color",
+      "--ajrakh-700": "color",
+      "--ajrakh-500": "color",
+      "--ajrakh-400": "color",
+      "--ajrakh-300": "color",
+      "--ajrakh-200": "color",
+      "--radius-xs": "radius",
+      "--radius-sm": "radius",
+      "--radius-md": "radius",
+      "--radius-lg": "radius",
+      "--radius-xl": "radius",
+      "--radius-pill": "radius",
+      "--radius-control": "radius",
+      "--radius-card": "radius",
+      "--shadow-0": "shadow",
+      "--shadow-1": "shadow",
+      "--shadow-2": "shadow",
+      "--shadow-3": "shadow",
+      "--shadow-4": "shadow",
+      "--shadow-resting": "shadow",
+      "--shadow-overlay": "shadow",
+      "--shadow-inset": "shadow",
+      "--ring-focus": "shadow",
+      "--space-0": "spacing",
+      "--space-1": "spacing",
+      "--space-2": "spacing",
+      "--space-3": "spacing",
+      "--space-4": "spacing",
+      "--space-5": "spacing",
+      "--space-6": "spacing",
+      "--space-7": "spacing",
+      "--space-8": "spacing",
+      "--space-9": "spacing",
+      "--space-10": "spacing",
+      "--space-11": "spacing",
+      "--space-12": "spacing",
+      "--space-xs": "spacing",
+      "--space-sm": "spacing",
+      "--space-md": "spacing",
+      "--space-lg": "spacing",
+      "--space-xl": "spacing",
+      "--font-display": "font",
+      "--font-body": "font",
+      "--font-mono": "font",
+      "--h1-size": "spacing",
+      "--h1-lh": "font",
+      "--h1-track": "font",
+      "--h2-size": "spacing",
+      "--h2-lh": "font",
+      "--h2-track": "font",
+      "--h3-size": "spacing",
+      "--h3-lh": "font",
+      "--h3-track": "font",
+      "--body-lg-size": "spacing",
+      "--body-lg-lh": "font",
+      "--body-size": "spacing",
+      "--body-lh": "font",
+      "--body-sm-size": "spacing",
+      "--body-sm-lh": "font",
+      "--caption-size": "spacing",
+      "--caption-lh": "font",
+      "--micro-size": "spacing",
+      "--micro-lh": "font",
+      "--data-lg-size": "spacing",
+      "--data-lg-lh": "font",
+      "--data-md-size": "spacing",
+      "--data-md-lh": "font",
+      "--data-sm-size": "spacing",
+      "--data-sm-lh": "font",
+      "--weight-regular": "font",
+      "--weight-medium": "font",
+      "--weight-semi": "font",
+      "--weight-bold": "font",
+      "--ease-out": "other",
+      "--ease-in-out": "other",
+      "--dur-1": "other",
+      "--dur-2": "other",
+      "--dur-3": "other",
+      "--dur-4": "other"
+    },
+    "fontFamilies": [
+      "Inter",
+      "Tiro Devanagari Hindi"
+    ]
+  }
+}

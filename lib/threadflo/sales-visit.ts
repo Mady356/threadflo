@@ -1,0 +1,47 @@
+import { calculate, number, validateVoucher, type VoucherDocument, type VoucherLine } from './voucher-config';
+
+export const VISIT_OPTIONS = {
+  buyingFor: ['Woman','Man','Child','Unknown / not shared'],
+  age: ['Under 18','18–24','25–34','35–44','45+','Unknown / not shared'],
+  occasion: ['Wedding','Festive','Party','Daily wear','Gift','Unknown / not shared'],
+} as const;
+export type SalePayment = { id: string; mode: 'Cash'|'UPI'|'Card'; amount: number };
+export type SalesVisit = {
+  id: string; revision: number; status: 'active'|'confirmed'|'no_purchase'|'discarded';
+  createdAt: string; updatedAt: string; operator: string; document: VoucherDocument;
+  context: { buyingFor: string; age: string; occasion: string; budget: string };
+  reactions: Record<string,'like'|'pass'>; requests: { id:string; text:string }[];
+  filters: { query:string; category:string; occasion:string; liked:boolean; maxPrice:string };
+  view: 'items'|'bill'; scroll: number; payments: SalePayment[]; noPurchaseReason: string;
+};
+export type VisitRecord = { id:string; revision:number; status:SalesVisit['status']; document:SalesVisit; sale_id:string|null; updated_at:string; created_at:string; total:number; paid:number; returned:number; fulfilled:boolean; receipts?:Receipt[]; lines?:FulfilmentLine[]; events?:{kind:string;created_at:string}[] };
+export type Receipt = { id:string; amount:number; mode:string; status:string; created_at:string };
+export type FulfilmentLine = { id:string; snapshot:VoucherLine; quantity:number; handed:number; returned:number; total:number; task_id:string|null };
+export const cents = (v:unknown) => Math.round(number(v)*100);
+export const cash = (v:unknown) => cents(v)/100;
+export function visitTotals(visit:SalesVisit){
+  const doc=visit.document;
+  return calculate({...doc,h:{...doc.h,other_ch:number(doc.h.other_ch)+doc.lines.reduce((sum,l)=>sum+number(l.serviceCharge),0)}},doc.h.tax_treatment==='igst');
+}
+export function meaningfulVisit(v:SalesVisit){return Boolean(v.document.lines.length||v.document.h.party||Object.values(v.context).some(Boolean)||Object.keys(v.reactions).length||v.requests.length||v.filters.query);}
+export function visitLabel(v:SalesVisit){return String(v.document.h.customer_name||`Walk-in · ${new Date(v.createdAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})} · ${v.operator}`);}
+export function validateVisit(v:SalesVisit, complete=false){
+  if(!v||v.document?.form!=='si'||!Array.isArray(v.document.lines)||v.document.lines.length>150||!v.context||!v.filters||!Array.isArray(v.payments)||!Array.isArray(v.requests))throw Error('Invalid sales visit');
+  if(complete){
+    for(const key of Object.keys(VISIT_OPTIONS) as (keyof typeof VISIT_OPTIONS)[])if(!(VISIT_OPTIONS[key] as readonly string[]).includes(v.context[key]))throw Error('Finish About this visit. Unknown / not shared is available.');
+    const errors=validateVoucher(v.document);if(errors.length)throw Error(errors.join(' '));
+    if(v.document.lines.some(l=>number(l.qty)<=0||!l.name.trim()))throw Error('Every bill line needs a name and positive quantity.');
+  }
+  for(const p of v.payments)if(!['Cash','UPI','Card'].includes(p.mode)||!Number.isFinite(p.amount)||p.amount<0)throw Error('Enter a valid payment amount.');
+}
+export function paymentAllocation(payments:SalePayment[], remainder:number){
+  if(!Number.isFinite(remainder)||remainder<0||payments.some(p=>!['Cash','UPI','Card'].includes(p.mode)||!Number.isFinite(p.amount)||p.amount<0))throw Error('Enter valid payment amounts.');
+  let left=cents(remainder);const allocations=payments.map(p=>{const tendered=cents(p.amount);if(p.mode!=='Cash'&&tendered>left)throw Error('Non-cash receipts cannot exceed the remaining amount.');const amount=Math.min(left,tendered);left-=amount;return {...p,amount:amount/100,tendered:tendered/100,change:(tendered-amount)/100};});
+  return {allocations,remaining:left/100,paid:(cents(remainder)-left)/100};
+}
+export function addSaleLine(v:SalesVisit,line:VoucherLine,unique=false){
+  const existing=v.document.lines.find(l=>l.pid===line.pid&&l.unit===line.unit);
+  if(existing&&unique)throw Error('This uniquely tracked piece is already on the bill.');
+  if(existing)existing.qty=number(existing.qty)+1;else v.document.lines.push({...line,handover:String(v.document.h.defaultHandover||'Take now'),handoverExplicit:false});
+}
+export function setReaction(v:SalesVisit,pid:string,reaction:'like'|'pass'){if(v.reactions[pid]===reaction)delete v.reactions[pid];else v.reactions[pid]=reaction;}

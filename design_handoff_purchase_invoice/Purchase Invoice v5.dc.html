@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/colors_and_type.css">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/styles.css">
+<script src="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/_ds_bundle.js"></script>
+<style>*{box-sizing:border-box}html,body{margin:0;background:#EFEEE9}a{color:#5C6F95;border:0}a:hover{color:#1A1A2E}input,textarea{font:inherit;color:inherit}input:focus,textarea:focus{outline:none;border-color:#4C5E8A!important;box-shadow:0 0 0 3px rgba(76,94,138,.2)}
+@media print{@page{size:A4;margin:0}html,body{background:#fff}[data-noprint]{display:none!important}#a4-print{box-shadow:none!important;margin:0!important}#a4-wrap{padding:0!important;gap:0!important}[data-region]{background:none!important;box-shadow:none!important}}</style>
+</helmet>
+
+<div id="a4-wrap" style="min-height:100vh;padding:40px 24px;display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start;font-family:var(--font-body);font-weight:500;color:#1A1A2E">
+
+  <div data-noprint="1" style="display:flex;flex-direction:column;gap:12px;align-items:center">
+    <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#45495E">In the app</div>
+    <div style="width:390px;height:844px;background:#FAFAF8;border-radius:44px;box-shadow:0 0 0 10px #1A1A2E,0 24px 48px rgba(26,26,46,.18);overflow:hidden;display:flex;flex-direction:column;position:relative;flex-shrink:0" data-screen-label="App">
+      <div style="height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:600"><span>9:41</span><span style="font-size:12px;color:#45495E">Palki · Advik</span></div>
+
+      <div style="height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 6px">
+        <div style="display:flex;align-items:center;color:#5C6F95;font-size:14px;font-weight:600;min-height:44px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m15 18-6-6 6-6"></path></svg>Purchase</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:11px;color:#6B6F84;margin-right:2px">{{ savedText }}</span>
+          <x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="secondary" size="sm" on-click="{{ toggleZoom }}" hint-size="52px,32px">{{ zoomLabel }}</x-import>
+          <x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="secondary" size="sm" on-click="{{ toggleBill }}" hint-size="72px,32px">Invoice</x-import>
+          <x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="secondary" size="sm" on-click="{{ exportPdf }}" hint-size="48px,32px">PDF</x-import>
+        </div>
+      </div>
+
+      <sc-if value="{{ showChecks }}" hint-placeholder-val="{{ true }}">
+        <div style="flex-shrink:0;margin:0 12px 8px;min-height:40px;padding:0 6px 0 12px;border-radius:10px;background:#F4E6A8;border:1px solid #7A6418;display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:13px;font-weight:600;color:#5C4A0F">{{ checksText }}</span>
+          <span onClick="{{ nextIssue }}" style="height:32px;padding:0 12px;border-radius:10px;background:#fff;border:1px solid #7A6418;color:#5C4A0F;font-size:12px;font-weight:600;display:flex;align-items:center;cursor:pointer" style-active="background:#FBF4D9">Next ›</span>
+        </div>
+      </sc-if>
+
+      <div data-phone-scroll="1" style="flex:1;overflow:auto;background:#EFEEE9;padding:12px">
+        <div data-phone-doc="1" style="{{ docBoxStyle }}">
+          <div style="{{ docInnerStyle }}">
+            <dc-import name="Purchase Invoice A4 v5" inv="{{ inv }}" hint-size="794px,1123px"></dc-import>
+          </div>
+        </div>
+        <div style="height:24px"></div>
+      </div>
+
+      <sc-if value="{{ noEdit }}" hint-placeholder-val="{{ true }}">
+        <div style="flex-shrink:0;padding:10px 16px 28px;background:#fff;border-top:1px solid #E6E5DF;display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:12px;color:#45495E;text-align:center;min-height:16px">{{ actionHint }}</div>
+          <x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="primary" size="lg" full-width="{{ true }}" disabled="{{ actionDisabled }}" on-click="{{ onAction }}" hint-size="100%,44px">{{ actionLabel }}</x-import>
+        </div>
+      </sc-if>
+      <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-shrink:0;padding:10px 16px 28px;background:#fff;border-top:1px solid #E6E5DF;display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div style="display:flex;flex-direction:column;min-width:0"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B6F84">Editing</span><span style="font-size:15px;font-weight:600">{{ editTitle }}</span></div>
+          <div style="display:flex;gap:6px">
+            <sc-if value="{{ hasChecks }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="secondary" size="lg" on-click="{{ nextIssue }}" hint-size="100px,44px">Next issue</x-import></sc-if>
+            <x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="primary" size="lg" on-click="{{ closeEdit }}" hint-size="72px,44px">Done</x-import>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showBill }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;background:rgba(26,26,46,.32)"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;top:92px;background:#fff;border-radius:16px 16px 0 0;box-shadow:var(--shadow-overlay);padding:10px 16px 28px;display:flex;flex-direction:column;gap:12px">
+          <div style="width:36px;height:4px;border-radius:999px;background:#DDD9CC;margin:0 auto"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-family:var(--font-display);font-weight:400;font-size:20px;margin:0">Supplier's invoice</h2><x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="ghost" size="md" on-click="{{ toggleBill }}" hint-size="64px,38px">Close</x-import></div>
+          <div style="display:flex;gap:8px;flex:1;min-height:0">
+            <div style="flex:1;border-radius:10px;background:#E2E7EF;display:grid;place-items:center;color:#5C6F95;font-size:11px;font-weight:600;letter-spacing:.06em">PAGE 1</div>
+            <div style="flex:1;border-radius:10px;background:#E2E7EF;display:grid;place-items:center;color:#5C6F95;font-size:11px;font-weight:600;letter-spacing:.06em">PAGE 2</div>
+          </div>
+          <x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="secondary" size="lg" full-width="{{ true }}" hint-size="100%,44px">Retake or add a page</x-import>
+        </div>
+      </sc-if>
+    </div>
+    <div style="max-width:390px;font-size:13px;color:#45495E;line-height:1.5;text-align:center;text-wrap:pretty">Tap any part of the invoice. It zooms in and you edit it in place.</div>
+    <x-import component-from-global-scope="SatvaseekrDesignSystem_019e1a.Button" variant="ghost" size="sm" on-click="{{ reset }}" hint-size="120px,32px">Reset to fresh read</x-import>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+    <div data-noprint="1" style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#45495E">PDF preview · what the supplier sees</div>
+    <div id="a4-print" style="box-shadow:var(--shadow-resting),0 24px 48px rgba(26,26,46,.08)">
+      <dc-import name="Purchase Invoice A4 v5" inv="{{ invPrint }}" hint-size="794px,1123px"></dc-import>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const OPTS = {
+  Colour: ['Maroon', 'Ivory', 'Mustard', 'Teal', 'Not sure'],
+  Fabric: ['Rayon', 'Cotton', 'Georgette', 'Chanderi', 'Not sure'],
+  Work: ['Print', 'Gota', 'Zari', 'Plain', 'Not sure'],
+};
+const SUPPLIERS = [
+  { name: 'Shri Balaji Tex', meta: 'Surat · 6 invoices · no GSTIN on file' },
+  { name: 'Balaji Fabrics', meta: 'Ahmedabad · 2 invoices' },
+  { name: 'Mehta Silk Mills', meta: 'Surat · 11 invoices' },
+  { name: 'Kanchi Weavers', meta: 'Kanchipuram · 4 invoices' },
+];
+const PRODUCTS = [
+  { code: 'KRT-0212', name: 'Kurta set · Chanderi' },
+  { code: 'ANK-0102', name: 'Anarkali · Cotton print' },
+  { code: 'ANK-0098', name: 'Anarkali · Rayon solid' },
+  { code: 'DUP-0301', name: 'Dupatta · Georgette solid' },
+  { code: 'DUP-0322', name: 'Dupatta · Chiffon plain' },
+];
+const LOCS = ['Karol Bagh store', 'Lajpat Nagar store', 'Okhla godown'];
+const AGENTS = ['Ramesh Agencies', 'Kapoor & Sons', 'No agent'];
+const TRANSPORTERS = ['VRL Logistics', 'Shree Maruti Courier', 'Gati', 'DTDC'];
+const TERMS = ['Immediate', '15 days', '30 days', '45 days', '60 days'];
+const UNITS = ['pcs', 'set', 'mtr', 'kg'];
+const GSTS = ['0', '5', '12', '18'];
+const STATES = { '07': 'Delhi (07)', '24': 'Gujarat (24)', '27': 'Maharashtra (27)', '08': 'Rajasthan (08)', '09': 'Uttar Pradesh (09)' };
+const HKEYS = ['supplier_gstin', 'supplier_address', 'supplier_phone', 'bill_no', 'date', 'due_date', 'freight', 'packing', 'other_ch', 'discount_ch', 'lr_no', 'lr_date', 'vehicle', 'eway', 'parcels', 'weight', 'remarks'];
+const TITLES = { supplier: 'Supplier', meta: 'Invoice details', charges: 'Charges and discounts', tax: 'Tax', total: 'Invoice total', transport: 'Transport', remarks: 'Remarks', notes: 'Notes' };
+const fresh = () => ({
+  sel: null, z: null, docH: 1123, deferred: false, stage: 'draft', busy: false, showBill: false, zoom: false, freightAdded: false,
+  supplier: null, billTotal: '32586', conf: { lr_no: 'w' }, q: { supplier: '', agent: '', transporter: '' }, lq: {}, noteDraft: '', notes: [{ by: 'Advik', at: '28 Sep, 11:02', text: 'Bale 2 had one dupatta with a pulled thread. Kept aside for return.' }],
+  h: {
+    vchr: 'PE/26-27/0418', bill_no: 'SBT/2641', date: '2026-09-24', due_date: '2026-10-24',
+    godown: 'Karol Bagh store', agent: 'Ramesh Agencies', payment_terms: '30 days', reverse: false,
+    supplier_gstin: '24AABCS1234F1Z5', buyer_gstin: '07AAKCP4455M1Z2', supplier_address: 'Ring Road, Surat 395002', supplier_phone: '+91 98250 41230',
+    freight: '', packing: '', other_ch: '', discount_ch: '616',
+    transporter: 'VRL Logistics', lr_no: '4471', lr_date: '2026-09-25', vehicle: 'GJ05 AX 2231', eway: '3412 5578 9021', parcels: '2', weight: '38',
+    remarks: 'Goods received in 2 bales. Dupattas packed separately.',
+  },
+  lines: [
+    { id: 1, sup: 'CHANDERI KURTA SET', supCode: 'CKS-10', key: 'kurta', name: 'Kurta set · Chanderi', code: 'KRT-0212', hsn: '6204', qty: '12', unit: 'set', rate: '1150', disc: '0', gst: '5', isNew: false, photos: 1, analysing: false, sizes: { S: '3', M: '3', L: '3', XL: '3' }, attrs: { Colour: 'Ivory', Fabric: 'Chanderi', Work: 'Gota' }, sugg: {} },
+    { id: 2, sup: 'RAYON ANARKALI PRINT', supCode: 'PRT-218', key: 'anarkali', name: '', code: 'ANK-0119', hsn: '6204', qty: '20', unit: 'pcs', rate: '640', disc: '0', gst: '5', isNew: true, photos: 0, analysing: false, sizes: { S: '', M: '', L: '', XL: '' }, attrs: {}, sugg: { Fabric: 'Rayon' }, photoSugg: { Colour: 'Maroon', Work: 'Print' }, nameSugg: 'Anarkali · Rayon print' },
+    { id: 3, sup: 'GEORGETTE DUPATTA', supCode: 'GD-44', key: 'dupatta', name: '', code: 'DUP-0345', hsn: '6214', qty: '10', unit: 'pcs', rate: '420', disc: '0', gst: '5', isNew: true, photos: 0, analysing: false, sizes: null, attrs: {}, sugg: { Fabric: 'Georgette' }, photoSugg: { Colour: 'Teal', Work: 'Plain' }, nameSugg: 'Dupatta · Georgette plain' },
+  ],
+});
+const num = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.\-]/g, '')); return Number.isFinite(n) ? n : 0; };
+const inr = (n, d = 2) => '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtDate = v => { const d = new Date(v + 'T00:00:00'); return isNaN(d) ? '–' : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); };
+const dash = v => (String(v ?? '').trim() ? v : '–');
+const has = (a, q) => a.toLowerCase().includes(q.trim().toLowerCase());
+function words(n) {
+  const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  const two = x => x < 20 ? a[x] : b[Math.floor(x / 10)] + (x % 10 ? ' ' + a[x % 10] : '');
+  const three = x => x >= 100 ? a[Math.floor(x / 100)] + ' Hundred' + (x % 100 ? ' ' + two(x % 100) : '') : two(x);
+  n = Math.max(0, Math.round(n)); let s = ''; const cr = Math.floor(n / 1e7); n %= 1e7; const l = Math.floor(n / 1e5); n %= 1e5; const th = Math.floor(n / 1000); n %= 1000;
+  if (cr) s += three(cr) + ' Crore '; if (l) s += two(l) + ' Lakh '; if (th) s += two(th) + ' Thousand '; if (n) s += three(n);
+  return 'Rupees ' + (s.trim() || 'Zero') + ' only';
+}
+const ROOT = 'width:794px;background:#fff;position:relative;padding:40px 44px 32px;font-family:var(--font-body);font-weight:500;font-size:10.5px;line-height:1.45;color:#1A1A2E;display:flex;flex-direction:column;gap:14px;overflow:hidden;';
+const REG = 'cursor:pointer;border-radius:6px;padding:7px;margin:-7px;transition:background 120ms,box-shadow 120ms;';
+const chip = (sel, sug, muted) => 'height:30px;padding:0 10px;border-radius:6px;font-size:11px;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap;' + (sel
+  ? 'background:#8B9EC4;border:1px solid #8B9EC4;color:#fff;font-weight:600'
+  : sug ? 'border:1px dashed #5C6F95;background:#E8ECF4;color:#1A1A2E'
+  : 'border:1px solid #D2D0C7;background:#fff;color:' + (muted ? '#6B6F84' : '#1A1A2E'));
+const opt = (sel, add) => 'padding:6px 8px;border-top:1px solid #EFEEE8;display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:pointer;min-height:34px;font-size:11.5px;font-weight:600;' + (sel ? 'background:#E8ECF4;' : 'background:#fff;') + (add ? 'color:#5C6F95;' : '');
+
+function applyZoom(sel, zoom, focus) {
+  const scroll = document.querySelector('[data-phone-scroll]');
+  const box = document.querySelector('[data-phone-doc]');
+  const root = box && box.querySelector('[data-a4root]');
+  if (!scroll || !root) return;
+  const inner = box.firstElementChild;
+  const fit = 366 / 794;
+  let z = zoom ? 0.78 : fit, top = 0, left = 0;
+  if (sel) {
+    const el = root.querySelector('[data-rk="' + sel + '"]');
+    if (el) {
+      let n = el; while (n && n !== root) { top += n.offsetTop; left += n.offsetLeft; n = n.offsetParent; }
+      z = Math.min(1, 366 / (Math.min(el.offsetWidth, 356) + 14));
+    }
+  }
+  const docH = root.offsetHeight;
+  inner.style.transform = 'scale(' + z + ')';
+  box.style.width = Math.round(794 * z) + 'px';
+  box.style.height = Math.round(docH * z) + 'px';
+  const go = () => { box.style.height = Math.round(root.offsetHeight * z) + 'px'; if (focus) scroll.scrollTo({ top: sel ? Math.max(0, top * z - 16) : 0, left: sel ? Math.max(0, left * z - 8) : 0, behavior: 'smooth' }); };
+  requestAnimationFrame(() => requestAnimationFrame(go));
+  setTimeout(() => { box.style.height = Math.round(root.offsetHeight * z) + 'px'; }, 320);
+}
+class Component extends DCLogic {
+  state = fresh();
+  schedule() {
+    const sel = this.state.sel, zoom = this.state.zoom;
+    const focus = window.__tfLastSel !== sel;
+    window.__tfLastSel = sel;
+    clearTimeout(window.__tfMt);
+    window.__tfMt = setTimeout(() => { try { applyZoom(sel, zoom, focus); } catch (e) { console.warn('zoom failed', e && e.message); } }, 60);
+  }
+  upLine(id, fn) { this.setState(s => ({ lines: s.lines.map(l => l.id === id ? { ...l, ...fn(l) } : l) })); }
+  setH(k, v) { this.setState(s => { const conf = { ...s.conf }; delete conf[k]; const h = { ...s.h, [k]: v }; return k === 'freight' ? { h, conf, freightAdded: true } : { h, conf }; }); }
+  setQ(k, v) { this.setState(s => ({ q: { ...s.q, [k]: v } })); }
+  addPhoto(id) {
+    this.upLine(id, l => ({ photos: l.photos + 1, analysing: true }));
+    setTimeout(() => this.upLine(id, l => ({ analysing: false, sugg: { ...l.sugg, ...(l.photoSugg || {}) } })), 1600);
+  }
+  combo(list, q, current, pick, addLabel) {
+    const shown = list.filter(x => !q.trim() || has(x, q)).slice(0, 5).map(x => ({ label: x, style: chip(current === x), pick: () => pick(x) }));
+    if (q.trim() && !list.some(x => x.toLowerCase() === q.trim().toLowerCase())) shown.push({ label: `+ Add “${q.trim()}”`, style: chip(false, true), pick: () => pick(q.trim()) });
+    return shown;
+  }
+  renderVals() {
+    const s = this.state, h = s.h, sel = s.sel;
+    this.schedule();
+    const inter = String(h.supplier_gstin).slice(0, 2) !== String(h.buyer_gstin).slice(0, 2);
+    const taxOn = !h.reverse;
+
+    let gross = 0, lineDisc = 0, goodsTaxable = 0, lineTax = 0, qtyTotal = 0;
+    const calc = s.lines.map(l => {
+      const qty = num(l.qty), g = qty * num(l.rate), d = g * num(l.disc) / 100, taxable = g - d, tax = taxOn ? taxable * num(l.gst) / 100 : 0;
+      gross += g; lineDisc += d; goodsTaxable += taxable; lineTax += tax; qtyTotal += qty;
+      return { ...l, taxable, tax, amount: taxable + tax };
+    });
+    const charges = num(h.freight) + num(h.packing) + num(h.other_ch) - num(h.discount_ch);
+    const eff = goodsTaxable > 0 ? lineTax / goodsTaxable : 0;
+    const totalTax = lineTax + (taxOn ? charges * eff : 0);
+    const taxable = goodsTaxable + charges;
+    const pre = taxable + totalTax, net = Math.round(pre), round = net - pre;
+    const billTotal = num(s.billTotal), diff = billTotal - net, mismatch = Math.abs(diff) > 1;
+    const freightMissing = !s.freightAdded;
+
+    const hsnMap = {};
+    calc.forEach(l => {
+      const key = l.hsn + '|' + l.gst, alloc = goodsTaxable > 0 ? charges * l.taxable / goodsTaxable : 0;
+      const t = l.taxable + alloc, tx = taxOn ? t * num(l.gst) / 100 : 0;
+      hsnMap[key] = hsnMap[key] || { hsn: l.hsn || '–', rate: num(l.gst), taxable: 0, tax: 0 };
+      hsnMap[key].taxable += t; hsnMap[key].tax += tx;
+    });
+    const split = t => ({ igst: inter ? inr(t) : '–', cgst: inter ? '–' : inr(t / 2), sgst: inter ? '–' : inr(t / 2) });
+    const hsnRows = Object.values(hsnMap).map(r => ({ hsn: r.hsn, rate: r.rate + '%', taxable: inr(r.taxable), tax: inr(r.tax), ...split(r.tax) }));
+    hsnRows.push({ hsn: 'Total', rate: '', taxable: inr(taxable), tax: inr(totalTax), ...split(totalTax) });
+
+    const incompleteIds = s.lines.filter(l => l.isNew && !l.name).map(l => 'line:' + l.id);
+    const flags = [];
+    if (!s.supplier) flags.push('supplier');
+    flags.push(...incompleteIds);
+    if (freightMissing) flags.push('charges');
+    if (s.conf.lr_no === 'w') flags.push('transport');
+    if (mismatch && !s.deferred) flags.push('total');
+    const selK = k => () => { if (this.state.sel !== k) this.setState({ sel: k, showBill: false }); };
+    const supState = STATES[String(h.supplier_gstin).slice(0, 2)] || 'Unknown';
+    const buyState = STATES[String(h.buyer_gstin).slice(0, 2)] || 'Unknown';
+
+    const build = phone => {
+      const isSel = k => phone && sel === k;
+      const rs = k => REG + (isSel(k) ? 'background:#fff;box-shadow:0 0 0 2px #5C6F95,0 6px 20px rgba(26,26,46,.12);position:relative;z-index:1;' : flags.includes(k) ? 'background:#FBF4D9;box-shadow:0 0 0 1px #7A6418;' : '');
+      const keys = ['supplier', 'meta', 'transport', 'tax', 'charges', 'total', 'remarks', 'notes'];
+      const ed = {}, ro = {}; keys.forEach(k => { ed[k] = isSel(k); ro[k] = !isSel(k); });
+
+      const lines = calc.map((l, i) => {
+        const k = 'line:' + l.id, incomplete = l.isNew && !l.name, editing = isSel(k);
+        const attrs = [l.attrs.Colour, l.attrs.Fabric, l.attrs.Work].filter(x => x && x !== 'Not sure').join(', ');
+        const base = {
+          rk: k, n: i + 1, hsn: l.hsn || '–', editing,
+          wrapStyle: editing ? 'background:#fff;box-shadow:0 0 0 2px #5C6F95,0 6px 20px rgba(26,26,46,.12);border-radius:6px;position:relative;z-index:1' : '',
+          rs: 'display:grid;grid-template-columns:16px minmax(0,1fr) 40px 50px 56px 32px 70px 34px 72px;gap:7px;padding:7px 6px;align-items:center;border-bottom:1px solid #E6E5DF;cursor:pointer;transition:background 120ms;' + (!editing && incomplete ? 'background:#FBF4D9;box-shadow:inset 0 0 0 1px #7A6418;' : ''),
+          onSel: selK(k),
+          thumbStyle: l.photos ? 'width:40px;height:40px;flex-shrink:0;border-radius:6px;background:#E2E7EF url(assets/sku-placeholder.svg) center/cover;display:grid;place-items:center;font-size:0;color:transparent'
+            : 'width:40px;height:40px;flex-shrink:0;border-radius:6px;border:1px dashed #A8B7D2;display:grid;place-items:center;font-size:8px;font-weight:600;color:#5C6F95;text-align:center',
+          thumbText: l.analysing ? '…' : l.photos ? 'IMG' : 'No photo',
+          docName: l.name || l.sup,
+          docSub: [l.name ? l.code : null, 'Supplier code ' + l.supCode, attrs].filter(Boolean).join(' · '),
+          flag: incomplete ? (l.photos ? 'New product · pick or name it' : 'New product · add photo, pick or name it') : '',
+          qtyText: `${num(l.qty)} ${l.unit}`, rateText: inr(num(l.rate)), discText: num(l.disc) ? num(l.disc) + '%' : '–',
+          taxableText: inr(l.taxable), gstText: num(l.gst) + '%', amountText: inr(l.amount),
+        };
+        if (!editing) return base;
+        const q = s.lq[l.id] ?? '';
+        const setL = key => e => { const v = e.target.value; this.upLine(l.id, () => ({ [key]: v })); };
+        const matches = PRODUCTS.filter(p => q.trim() ? has(p.name + ' ' + p.code, q) : has(p.name, l.key)).slice(0, 3);
+        const thumbS = 'width:18px;height:18px;border-radius:4px;background:#E2E7EF;flex-shrink:0';
+        const opts = matches.map(p => ({ label: p.name, meta: p.code, thumb: thumbS, style: opt(!l.isNew && l.code === p.code), pick: () => { this.upLine(l.id, () => ({ isNew: false, name: p.name, code: p.code })); this.setState(x => ({ lq: { ...x.lq, [l.id]: '' } })); } }));
+        const analysed = !!(l.sugg && l.sugg.Colour);
+        if (analysed && l.nameSugg && !q.trim()) opts.unshift({ label: l.nameSugg, meta: 'suggested from photo', thumb: 'width:18px;height:18px;border-radius:4px;border:1px dashed #5C6F95;flex-shrink:0', style: opt(l.isNew && l.name === l.nameSugg), pick: () => this.upLine(l.id, () => ({ isNew: true, name: l.nameSugg, code: l.code === 'auto' ? 'NEW' : l.code })) });
+        const newName = q.trim() || '';
+        if (newName) opts.push({ label: `+ Create new product “${newName}”`, meta: 'code ' + l.code, thumb: 'display:none', style: opt(false, true), pick: () => { this.upLine(l.id, () => ({ isNew: true, name: newName })); this.setState(x => ({ lq: { ...x.lq, [l.id]: '' } })); } });
+        const sizeSum = l.sizes ? Object.values(l.sizes).reduce((a, v) => a + num(v), 0) : 0;
+        return {
+          ...base, analysing: l.analysing, sup: l.sup, q, opts,
+          onQ: e => { const v = e.target.value; this.setState(x => ({ lq: { ...x.lq, [l.id]: v } })); },
+          qty: l.qty, rate: l.rate, disc: l.disc, hsnRaw: l.hsn,
+          onQty: setL('qty'), onRate: setL('rate'), onDisc: setL('disc'), onHsn: setL('hsn'),
+          photoList: Array.from({ length: l.photos }, (_, j) => ({ label: j === 0 ? 'Main' : '+' + j })),
+          addPhoto: () => this.addPhoto(l.id),
+          unitChips: UNITS.map(u => ({ label: u, style: chip(l.unit === u), pick: () => this.upLine(l.id, () => ({ unit: u })) })),
+          gstChips: GSTS.map(g => ({ label: g + '%', style: chip(String(l.gst) === g), pick: () => this.upLine(l.id, () => ({ gst: g })) })),
+          hasSizes: !!l.sizes, sizeNote: `${sizeSum} of ${num(l.qty)} split`,
+          sizes: l.sizes ? Object.keys(l.sizes).map(sz => ({ k: sz, v: l.sizes[sz], onChange: e => { const v = e.target.value; this.upLine(l.id, x => ({ sizes: { ...x.sizes, [sz]: v } })); } })) : [],
+          attrRows: Object.keys(OPTS).map(a => ({
+            label: a,
+            source: l.attrs[a] === 'Not sure' ? 'owner will check' : !l.attrs[a] && l.sugg[a] ? (a === 'Fabric' ? 'from invoice' : 'from photo') : '',
+            chips: OPTS[a].map(o => ({ label: o, style: chip(l.attrs[a] === o, !l.attrs[a] && l.sugg[a] === o, o === 'Not sure'), pick: () => this.upLine(l.id, x => ({ attrs: { ...x.attrs, [a]: x.attrs[a] === o ? undefined : o } })) })),
+          })),
+          remove: () => this.setState(x => ({ sel: null, lines: x.lines.filter(y => y.id !== l.id) })),
+        };
+      });
+
+      const sq = s.q.supplier;
+      const supOpts = SUPPLIERS.filter(x => !sq.trim() || has(x.name, sq)).map(x => ({ label: x.name, meta: x.meta, style: opt(s.supplier === x.name), pick: () => this.setState({ supplier: x.name }) }));
+      const newSup = sq.trim() || 'Shree Balaji Textiles';
+      if (!SUPPLIERS.some(x => x.name.toLowerCase() === newSup.toLowerCase())) supOpts.push({ label: `+ Add “${newSup}” as new supplier`, meta: 'from invoice details', style: opt(s.supplier === newSup, true), pick: () => this.setState({ supplier: newSup }) });
+
+      const on = {}; HKEYS.forEach(k => { on[k] = e => this.setH(k, e.target.value); });
+      return {
+        internal: phone, notes: s.notes.map(n => ({ ...n, initial: n.by[0] })), noNotes: !s.notes.length,
+        noteDraft: s.noteDraft, onNoteDraft: e => this.setState({ noteDraft: e.target.value }),
+        addNote: () => { const t = this.state.noteDraft.trim(); if (!t) return; this.setState(x => ({ noteDraft: '', notes: [...x.notes, { by: 'Advik', at: 'Just now', text: t }] })); },
+        selNotes: selK('notes'),
+        rootStyle: ROOT + (phone ? 'min-height:1123px;' : 'height:1123px;'),
+        watermark: s.stage === 'posted' ? '' : s.stage === 'draft' ? 'DRAFT' : 'RECEIVED',
+        vchr: h.vchr, stageLabel: { draft: 'Draft · not yet received', received: 'Received · accounts pending', posted: 'Posted to accounts' }[s.stage],
+        buyerGstin: h.buyer_gstin, ed, ro, hv: { ...h, billTotal: s.billTotal }, on,
+        q: s.q, onQ: { supplier: e => this.setQ('supplier', e.target.value), agent: e => this.setQ('agent', e.target.value), transporter: e => this.setQ('transporter', e.target.value) },
+        opts: {
+          supplier: supOpts,
+          godown: LOCS.map(L => ({ label: L, style: chip(h.godown === L), pick: () => this.setState({ h: { ...h, godown: L } }) })),
+          agent: this.combo(AGENTS, s.q.agent, h.agent, v => this.setState(x => ({ h: { ...x.h, agent: v }, q: { ...x.q, agent: '' } }))),
+          transporter: this.combo(TRANSPORTERS, s.q.transporter, h.transporter, v => this.setState(x => ({ h: { ...x.h, transporter: v }, q: { ...x.q, transporter: '' } }))),
+          terms: TERMS.map(t => ({ label: t, style: chip(h.payment_terms === t), pick: () => this.setState({ h: { ...h, payment_terms: t } }) })),
+          reverse: [['No', false], ['Yes', true]].map(([L, v]) => ({ label: L, style: chip(h.reverse === v), pick: () => this.setState({ h: { ...h, reverse: v } }) })),
+        },
+        supplierName: s.supplier || 'Shree Balaji Textiles', supplierAddress: dash(h.supplier_address), supplierPhone: dash(h.supplier_phone), supplierState: supState, supplierGstin: dash(h.supplier_gstin),
+        supFlag: s.supplier ? '' : 'Not sure which supplier this is',
+        supPrompt: s.supplier ? 'Linked to ' + s.supplier : "Similar to a supplier you have, but the GSTIN isn't on file. Pick one or add new.",
+        billNo: dash(h.bill_no), date: fmtDate(h.date), pos: `${buyState} · ${inter ? 'IGST' : 'CGST + SGST'}`, reverseText: h.reverse ? 'Yes' : 'No',
+        godown: h.godown, agent: dash(h.agent), terms: dash(h.payment_terms), dueDate: fmtDate(h.due_date),
+        receivedBy: s.stage === 'draft' ? '–' : 'Advik · 28 Sep 2026', approvedBy: s.stage === 'posted' ? 'Priya · 28 Sep 2026' : '–',
+        rs: Object.fromEntries(keys.map(k => [k, rs(k)])),
+        selSupplier: selK('supplier'), selMeta: selK('meta'), selTax: selK('tax'), selCharges: selK('charges'), selTotal: selK('total'), selTransport: selK('transport'), selRemarks: selK('remarks'),
+        lines, qtyTotal, goodsTaxable: inr(goodsTaxable), linesAmount: inr(goodsTaxable + lineTax),
+        addLine: () => { const id = Date.now(); this.setState(x => ({ sel: 'line:' + id, lines: [...x.lines, { id, sup: 'NEW ITEM', supCode: '–', key: '', name: '', code: 'auto', hsn: '', qty: '1', unit: 'pcs', rate: '0', disc: '0', gst: '5', isNew: true, photos: 0, analysing: false, sizes: null, attrs: {}, sugg: {}, photoSugg: {} }] })); },
+        transporter: dash(h.transporter), lrNo: dash(h.lr_no), lrDate: fmtDate(h.lr_date), vehicle: dash(h.vehicle), eway: dash(h.eway), parcels: dash(h.parcels), weight: h.weight ? h.weight + ' kg' : '–',
+        lrStyle: 'font-weight:600;' + (s.conf.lr_no === 'w' ? 'text-decoration:underline dashed #7A6418;text-underline-offset:3px;' : ''),
+        lrFlag: s.conf.lr_no === 'w', lrLabel: s.conf.lr_no === 'w' ? 'LR no. · hard to read' : 'LR no.',
+        lrBox: s.conf.lr_no === 'w' ? 'background:#FBF4D9;border:1px solid #7A6418;border-radius:6px;padding:4px 6px;margin:-5px -7px' : '',
+        hsnRows, taxReason: !taxOn ? 'Reverse charge: tax payable by Palki.' : inter ? `Inter-state: ${supState} to ${buyState}.` : `Intra-state: ${supState}.`,
+        taxExplain: !taxOn ? 'Reverse charge is on, so no GST is charged on this invoice.' : inter ? `Supplier GSTIN is ${supState}, yours is ${buyState}, so IGST applies. Change the supplier GSTIN to switch.` : `Both GSTINs are in ${buyState}, so CGST + SGST apply.`,
+        words: words(net), remarks: dash(h.remarks),
+        gross: inr(gross), lineDisc: lineDisc ? '− ' + inr(lineDisc) : '–', freight: num(h.freight) ? inr(num(h.freight)) : '–',
+        hasPacking: num(h.packing) > 0, packing: inr(num(h.packing)), hasOther: num(h.other_ch) > 0, other: inr(num(h.other_ch)),
+        overallDisc: num(h.discount_ch) ? '− ' + inr(num(h.discount_ch)) : '–', freightFlag: freightMissing,
+        addFreight: () => this.setH('freight', '850'), effRate: (eff * 100).toFixed(1).replace(/\.0$/, '') + '%',
+        taxable: inr(taxable), taxRows: !taxOn ? [{ label: 'GST · reverse charge', value: '₹0.00' }] : inter ? [{ label: 'IGST', value: inr(totalTax) }] : [{ label: 'CGST', value: inr(totalTax / 2) }, { label: 'SGST', value: inr(totalTax / 2) }],
+        roundOff: (round >= 0 ? '+ ' : '− ') + inr(round), net: inr(net),
+        billTotal: inr(billTotal), onBillTotal: e => this.setState({ billTotal: e.target.value }),
+        mismatch, diffLabel: mismatch ? 'Difference' : 'Matches supplier invoice',
+        diffText: mismatch ? (diff > 0 ? '− ' : '+ ') + inr(Math.abs(diff)) : '✓',
+        totalNote: mismatch && s.deferred ? 'Left for Priya to approve' : '',
+        causeText: freightMissing ? `Likely: ₹850 delivery on page 2 wasn't added. With GST that's ${inr(850 * (1 + eff))}.` : 'Check quantities and rates against the invoice, or the total entered above.',
+        deferTotal: () => this.setState({ deferred: true }), deferLabel: s.deferred ? 'Sent to Priya' : 'Leave for Priya to approve',
+      };
+    };
+
+    const canReceive = !!s.supplier && incompleteIds.length === 0 && String(h.bill_no).trim();
+    let actionLabel, actionDisabled = false, actionHint = '', onAction = () => {};
+    if (s.busy) { actionLabel = s.stage === 'draft' ? 'Receiving…' : 'Posting…'; actionDisabled = true; }
+    else if (s.stage === 'draft') {
+      actionLabel = `Receive ${qtyTotal} items`; actionDisabled = !canReceive;
+      actionHint = !s.supplier ? 'Choose the supplier to receive' : !String(h.bill_no).trim() ? 'Enter the supplier invoice number' : incompleteIds.length ? `Pick or name ${incompleteIds.length} new product${incompleteIds.length > 1 ? 's' : ''} to receive` : mismatch ? 'Total can be settled after receiving' : 'Stock goes to ' + h.godown;
+      onAction = () => { this.setState({ busy: true }); setTimeout(() => this.setState({ busy: false, stage: 'received', sel: null }), 800); };
+    } else if (s.stage === 'received') {
+      actionLabel = `Post ${inr(net, 0)}`; actionDisabled = mismatch;
+      actionHint = mismatch ? 'In stock · settle the total to post' : 'In stock · ready for accounts';
+      onAction = () => { this.setState({ busy: true }); setTimeout(() => this.setState({ busy: false, stage: 'posted' }), 800); };
+    } else { actionLabel = 'Posted'; actionDisabled = true; actionHint = 'In the books as ' + h.vchr; }
+
+    const fit = 366 / 794;
+    const scale = sel ? (s.z || fit) : (s.zoom ? 0.78 : fit);
+    const lineIdx = s.lines.findIndex(x => 'line:' + x.id === sel);
+
+    return {
+      inv: build(true), invPrint: build(false), reset: () => this.setState(fresh()),
+      savedText: s.busy ? 'Saving…' : 'Saved',
+      zoomLabel: s.zoom ? 'Fit' : 'Zoom', toggleZoom: () => this.setState({ zoom: !s.zoom, sel: null }),
+      toggleBill: () => this.setState({ showBill: !s.showBill }), showBill: s.showBill,
+      exportPdf: () => window.print(),
+      docBoxStyle: `position:relative;width:366px;height:518px;box-shadow:0 1px 3px rgba(26,26,46,.12);background:#fff`,
+      docInnerStyle: `position:absolute;left:0;top:0;width:794px;transform:scale(0.460957);transform-origin:0 0;transition:transform 280ms cubic-bezier(.22,1,.36,1)`,
+      showChecks: flags.length > 0 && !sel, hasChecks: flags.length > 0, checksText: `${flags.length} thing${flags.length > 1 ? 's' : ''} to check`,
+      nextIssue: () => { const i = flags.indexOf(sel); this.setState({ sel: flags[(i + 1) % flags.length] || null }); },
+      editing: !!sel, noEdit: !sel, closeEdit: () => this.setState({ sel: null }),
+      editTitle: TITLES[sel] || (sel ? `Item ${lineIdx + 1}` : ''),
+      actionLabel, actionDisabled, actionHint, onAction,
+    };
+  }
+}
+</script>
+</body>
+</html>

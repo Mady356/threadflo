@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280" role="img" aria-label="SKU placeholder — ethnic wear catalog">
+  
+  <rect width="400" height="280" fill="#F4F3EE"></rect>
+  <g transform="translate(200 30)" fill="none" stroke="#8B9EC4" stroke-width="1.6" stroke-linejoin="round">
+    
+    <path d="M-50 8 L-30 0 L-12 6 L0 0 L12 6 L30 0 L50 8              L70 40 L58 50 L50 44              L52 200 L-52 200 L-50 44 L-58 50 L-70 40 Z" fill="#FAFAF8"></path>
+    
+    <path d="M-12 6 Q0 18 12 6"></path>
+    
+    <line x1="-44" y1="180" x2="44" y2="180" stroke="#1A1A2E" stroke-dasharray="2 3"></line>
+    <line x1="-44" y1="190" x2="44" y2="190" stroke="#1A1A2E" stroke-dasharray="4 2"></line>
+  </g>
+  <text x="200" y="258" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#8B8FA3" letter-spacing="0.12em">SKU PHOTO</text>
+</svg>

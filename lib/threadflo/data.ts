@@ -21,10 +21,14 @@ export function recordDocuments(s:Store):VoucherDocument[]{
  for(const p of s.purchases.filter(p=>p.company_entity_id===s.activeEntityId)){
   const stored=p.raw_ocr_payload?.voucher_document as VoucherDocument|undefined;
   const d=stored?{...stored,id:p.id,recordId:p.id,confirmed:true,h:{...stored.h,vchr:p.invoice_number||p.id}}:base("pe",p.id,p.invoice_number||p.id,p.invoice_date||p.created_at.slice(0,10),p.supplier_id);
+  if(stored?.h.purchase_stage==="received")d.confirmed=false;
   const purchaseLocation=s.purchaseLines.find(l=>l.purchase_entry_id===p.id)?.location_id||"";
   if(!stored){d.h.bill_no=p.invoice_number||"";d.lines=s.purchaseLines.filter(l=>l.purchase_entry_id===p.id).map(l=>({...line(l.product_id||l.mapped_product_passport_id||"","pe"),id:l.id,name:l.normalized_description||l.raw_description,qty:l.quantity,unit:l.unit,rate:l.rate,hsn:l.hsn_code||"",gst:l.gst_rate||0}));}d.h.godown=d.h.godown||purchaseLocation;docs.set(p.id,d);
  }
  for(const sale of s.saleEntries.filter(p=>p.company_entity_id===s.activeEntityId)){
+  // Sales v3 has its own immutable inclusive-price snapshot and return limits.
+  // Never reconstruct it through the legacy voucher/return price engine.
+  if(sale.sales_visit_id)continue;
   const customerId=sale.customer_id||s.parties.find(p=>p.name===sale.customer_name)?.id||"";
   const saleMovement=s.movements.find(m=>m.related_document_id===sale.id&&m.movement_type==="sale");
   const d=base("si",sale.id,sale.invoice_number||sale.id,sale.sale_date,customerId);d.h.mobile=sale.customer_phone||"";d.h.pay_cash=sale.payment_amount||0;d.h.sale_type=sale.sale_channel==="wholesale"?"Wholesale":"Retail";d.h.godown=saleMovement?.from_location_id||"";

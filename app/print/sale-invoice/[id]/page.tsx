@@ -1,12 +1,15 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import { useOSStore } from "@/lib/os-store";
 
 export default function PrintSaleInvoicePage() {
   const { id } = useParams<{ id: string }>();
   const s = useOSStore();
-  const sale = s.saleEntries.find((item) => item.id === id) || s.saleEntries[0];
+  const sale = s.saleEntries.find((item) => item.id === id);
+  if (!sale) return <section role="status">{s.operationalHydrated ? 'Sale not found. No other invoice has been substituted.' : 'Loading invoice…'}</section>;
+  if (sale.sales_visit_id) return <Link href={`/print/sales-visit/${sale.sales_visit_id}`}>Open the saved sale invoice</Link>;
   const lines = s.saleLines.filter((line) => line.sale_entry_id === sale?.id);
   const customer = s.parties.find((party) => party.id === sale?.customer_id);
   const entity = s.companyEntities.find((item) => item.id === sale?.company_entity_id);

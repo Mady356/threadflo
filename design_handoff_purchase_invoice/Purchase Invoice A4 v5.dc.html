@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/colors_and_type.css">
+<link rel="stylesheet" href="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/styles.css">
+<script src="_ds/threadflo-019e1a29-c138-7329-8a2e-622a2513c978/_ds_bundle.js"></script>
+</helmet>
+<div data-a4root="1" style="{{ inv.rootStyle }}">
+
+  <sc-if value="{{ inv.watermark }}" hint-placeholder-val="{{ true }}">
+    <div data-noprint="1" style="position:absolute;left:0;right:0;top:430px;text-align:center;transform:rotate(-22deg);font-family:var(--font-display);font-size:150px;color:rgba(26,26,46,.045);pointer-events:none;letter-spacing:.08em">{{ inv.watermark }}</div>
+  </sc-if>
+
+  <div style="position:absolute;left:0;right:0;top:0;height:6px;background:#8B9EC4"></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid #D2D0C7">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="font-family:var(--font-display);font-size:15px;line-height:1"><span style="color:#1A1A2E">thread</span><span style="color:#8B9EC4">flo</span></div>
+      <div style="font-family:var(--font-display);font-size:32px;line-height:1.05;letter-spacing:-.01em">Purchase invoice</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:#E8ECF4;color:#4C5E8A;font-variant-numeric:tabular-nums">{{ inv.vchr }}</span>
+        <span style="font-size:10px;color:#45495E">{{ inv.stageLabel }}</span>
+      </div>
+    </div>
+    <div style="text-align:right;line-height:1.5;color:#45495E">
+      <div style="font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5C6F95">Bill to · receiver</div>
+      <div style="font-weight:600;font-size:12.5px;color:#1A1A2E">Palki Fashions Pvt. Ltd.</div>
+      <div>14/2 Ajmal Khan Road, Karol Bagh, New Delhi 110005</div>
+      <div>State: Delhi (07) · GSTIN <span style="font-weight:600;color:#1A1A2E">{{ inv.buyerGstin }}</span></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start">
+    <!-- SUPPLIER -->
+    <div data-region="1" data-rk="supplier" onClick="{{ inv.selSupplier }}" style="{{ inv.rs.supplier }}">
+      <div style="font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5C6F95;margin-bottom:3px">Supplier</div>
+      <sc-if value="{{ inv.ro.supplier }}" hint-placeholder-val="{{ true }}">
+        <div style="font-size:13.5px;font-weight:600">{{ inv.supplierName }}</div>
+        <div style="color:#45495E">{{ inv.supplierAddress }}</div>
+        <div style="color:#45495E">Phone {{ inv.supplierPhone }}</div>
+        <div style="color:#45495E">State: {{ inv.supplierState }} · GSTIN <span style="font-weight:600;color:#1A1A2E">{{ inv.supplierGstin }}</span></div>
+        <sc-if value="{{ inv.supFlag }}" hint-placeholder-val="{{ false }}"><div data-noprint="1" style="margin-top:4px;font-size:9.5px;font-weight:600;color:#5C4A0F">{{ inv.supFlag }}</div></sc-if>
+      </sc-if>
+      <sc-if value="{{ inv.ed.supplier }}" hint-placeholder-val="{{ false }}">
+        <div data-noprint="1" style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:9.5px;color:#5C4A0F">{{ inv.supPrompt }}</div>
+          <input value="{{ inv.q.supplier }}" placeholder="Search your suppliers" onChange="{{ inv.onQ.supplier }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input>
+          <div style="display:flex;flex-direction:column;border:1px solid #E6E5DF;border-radius:6px;overflow:hidden;background:#fff">
+            <sc-for list="{{ inv.opts.supplier }}" as="o" hint-placeholder-count="3"><div onClick="{{ o.pick }}" style="{{ o.style }}"><span>{{ o.label }}</span><span style="color:#6B6F84;font-size:9.5px;font-weight:500">{{ o.meta }}</span></div></sc-for>
+          </div>
+          <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Address</span><input value="{{ inv.hv.supplier_address }}" onChange="{{ inv.on.supplier_address }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px">
+            <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Phone</span><input value="{{ inv.hv.supplier_phone }}" onChange="{{ inv.on.supplier_phone }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+            <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">GSTIN</span><input value="{{ inv.hv.supplier_gstin }}" onChange="{{ inv.on.supplier_gstin }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12px;font-weight:600;font-family:var(--font-mono)"></input></div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <!-- META -->
+    <div data-region="1" data-rk="meta" onClick="{{ inv.selMeta }}" style="{{ inv.rs.meta }}">
+      <sc-if value="{{ inv.ro.meta }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:2px 14px">
+          <span style="color:#6B6F84">Supplier invoice no.</span><span style="font-weight:600">{{ inv.billNo }}</span>
+          <span style="color:#6B6F84">Invoice date</span><span style="font-weight:600">{{ inv.date }}</span>
+          <span style="color:#6B6F84">Place of supply</span><span style="font-weight:600">{{ inv.pos }}</span>
+          <span style="color:#6B6F84">Reverse charge</span><span style="font-weight:600">{{ inv.reverseText }}</span>
+          <span style="color:#6B6F84">Received at</span><span style="font-weight:600">{{ inv.godown }}</span>
+          <span style="color:#6B6F84">Agent</span><span style="font-weight:600">{{ inv.agent }}</span>
+          <span style="color:#6B6F84">Payment terms</span><span style="font-weight:600">{{ inv.terms }}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ inv.ed.meta }}" hint-placeholder-val="{{ false }}">
+        <div data-noprint="1" style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
+            <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Supplier invoice no.</span><input value="{{ inv.hv.bill_no }}" onChange="{{ inv.on.bill_no }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+            <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Invoice date</span><input type="date" value="{{ inv.hv.date }}" onChange="{{ inv.on.date }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;font-size:12px;font-weight:600;font-family:inherit"></input></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:#45495E"><span>Place of supply</span><span style="font-weight:600;color:#1A1A2E">{{ inv.pos }}</span></div>
+          <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:3px">Received at</span><div style="display:flex;flex-wrap:wrap;gap:5px"><sc-for list="{{ inv.opts.godown }}" as="c" hint-placeholder-count="3"><span onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</span></sc-for></div></div>
+          <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Agent</span><input value="{{ inv.q.agent }}" placeholder="Search agents" onChange="{{ inv.onQ.agent }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px"><sc-for list="{{ inv.opts.agent }}" as="c" hint-placeholder-count="3"><span onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</span></sc-for></div></div>
+          <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:3px">Payment terms</span><div style="display:flex;flex-wrap:wrap;gap:5px"><sc-for list="{{ inv.opts.terms }}" as="c" hint-placeholder-count="4"><span onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</span></sc-for></div></div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end">
+            <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Due date</span><input type="date" value="{{ inv.hv.due_date }}" onChange="{{ inv.on.due_date }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;font-size:12px;font-weight:600;font-family:inherit"></input></div>
+            <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:3px">Reverse charge</span><div style="display:flex;gap:5px"><sc-for list="{{ inv.opts.reverse }}" as="c" hint-placeholder-count="2"><span onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</span></sc-for></div></div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <!-- ITEMS -->
+  <div style="display:flex;flex-direction:column">
+    <div style="display:grid;grid-template-columns:16px minmax(0,1fr) 40px 50px 56px 32px 70px 34px 72px;gap:7px;padding:8px 6px;background:#E2E7EF;border-radius:6px 6px 0 0;font-size:8.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#45495E">
+      <span>#</span><span>Item</span><span>HSN</span><span style="text-align:right">Qty</span><span style="text-align:right">Rate</span><span style="text-align:right">Disc</span><span style="text-align:right">Taxable</span><span style="text-align:right">GST</span><span style="text-align:right">Amount</span>
+    </div>
+    <sc-for list="{{ inv.lines }}" as="l" hint-placeholder-count="3">
+      <div data-rk="{{ l.rk }}" style="{{ l.wrapStyle }}">
+        <div data-region="1" onClick="{{ l.onSel }}" style="{{ l.rs }}">
+          <span style="color:#6B6F84">{{ l.n }}</span>
+          <div style="display:flex;gap:9px;align-items:center;min-width:0">
+            <div style="{{ l.thumbStyle }}">{{ l.thumbText }}</div>
+            <div style="min-width:0;display:flex;flex-direction:column;gap:1px">
+              <span style="font-size:11.5px;font-weight:600">{{ l.docName }}</span>
+              <span style="font-size:9px;color:#6B6F84">{{ l.docSub }}</span>
+              <sc-if value="{{ l.flag }}" hint-placeholder-val="{{ false }}"><span data-noprint="1" style="font-size:9px;font-weight:600;color:#5C4A0F">{{ l.flag }}</span></sc-if>
+            </div>
+          </div>
+          <span style="font-variant-numeric:tabular-nums">{{ l.hsn }}</span>
+          <span style="text-align:right;font-variant-numeric:tabular-nums">{{ l.qtyText }}</span>
+          <span style="text-align:right;font-variant-numeric:tabular-nums">{{ l.rateText }}</span>
+          <span style="text-align:right;font-variant-numeric:tabular-nums;color:#45495E">{{ l.discText }}</span>
+          <span style="text-align:right;font-variant-numeric:tabular-nums">{{ l.taxableText }}</span>
+          <span style="text-align:right;font-variant-numeric:tabular-nums;color:#45495E">{{ l.gstText }}</span>
+          <span style="text-align:right;font-weight:600;font-variant-numeric:tabular-nums">{{ l.amountText }}</span>
+        </div>
+        <sc-if value="{{ l.editing }}" hint-placeholder-val="{{ false }}">
+          <div data-noprint="1" style="padding:4px 6px 14px 29px;display:flex;flex-direction:column;gap:10px;max-width:356px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <sc-for list="{{ l.photoList }}" as="p" hint-placeholder-count="1"><div style="width:48px;height:62px;border-radius:6px;background:#E2E7EF;display:flex;align-items:flex-end;justify-content:center;padding:3px;font-size:8.5px;font-weight:600;color:#5C6F95">{{ p.label }}</div></sc-for>
+              <div onClick="{{ l.addPhoto }}" style="width:48px;height:62px;border-radius:6px;border:1px dashed #A8B7D2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5C6F95;font-size:9px;font-weight:600;cursor:pointer;background:#fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>Photo</div>
+            </div>
+            <sc-if value="{{ l.analysing }}" hint-placeholder-val="{{ false }}"><div style="font-size:10px;color:#5C6F95;font-weight:600">Reading photo… keep going</div></sc-if>
+            <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Product · supplier calls it <span style="font-family:var(--font-mono)">{{ l.sup }}</span></span>
+              <input value="{{ l.q }}" placeholder="Search products, or type a new name" onChange="{{ l.onQ }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input>
+              <div style="display:flex;flex-direction:column;border:1px solid #E6E5DF;border-radius:6px;overflow:hidden;margin-top:5px;background:#fff">
+                <sc-for list="{{ l.opts }}" as="o" hint-placeholder-count="3"><div onClick="{{ o.pick }}" style="{{ o.style }}"><span style="display:flex;align-items:center;gap:6px"><span style="{{ o.thumb }}"></span>{{ o.label }}</span><span style="color:#6B6F84;font-size:9.5px;font-weight:500">{{ o.meta }}</span></div></sc-for>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+              <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Qty</span><input value="{{ l.qty }}" onChange="{{ l.onQty }}" inputMode="decimal" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+              <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Rate ₹</span><input value="{{ l.rate }}" onChange="{{ l.onRate }}" inputMode="decimal" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+              <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Disc %</span><input value="{{ l.disc }}" onChange="{{ l.onDisc }}" inputMode="decimal" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+              <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">HSN</span><input value="{{ l.hsnRaw }}" onChange="{{ l.onHsn }}" inputMode="numeric" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap">
+              <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:3px">Unit</span><div style="display:flex;gap:5px"><sc-for list="{{ l.unitChips }}" as="c" hint-placeholder-count="4"><span onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</span></sc-for></div></div>
+              <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:3px">GST</span><div style="display:flex;gap:5px"><sc-for list="{{ l.gstChips }}" as="c" hint-placeholder-count="4"><span onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</span></sc-for></div></div>
+            </div>
+            <sc-if value="{{ l.hasSizes }}" hint-placeholder-val="{{ false }}">
+              <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:3px">Sizes · {{ l.sizeNote }} · not printed</span>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px"><sc-for list="{{ l.sizes }}" as="s" hint-placeholder-count="4"><label style="border:1px solid #D2D0C7;background:#fff;border-radius:6px;display:flex;flex-direction:column;align-items:center;padding:2px 0"><span style="font-size:9px;color:#6B6F84">{{ s.k }}</span><input value="{{ s.v }}" onChange="{{ s.onChange }}" inputMode="numeric" style="border:0;background:transparent;width:100%;text-align:center;font-size:12.5px;font-weight:600;font-family:inherit"></input></label></sc-for></div>
+              </div>
+            </sc-if>
+            <sc-for list="{{ l.attrRows }}" as="a" hint-placeholder-count="3">
+              <div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:9.5px;color:#6B6F84">{{ a.label }} · not printed</span><span style="font-size:9.5px;color:#6B6F84">{{ a.source }}</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:5px"><sc-for list="{{ a.chips }}" as="c" hint-placeholder-count="4"><span onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</span></sc-for></div></div>
+            </sc-for>
+            <span onClick="{{ l.remove }}" style="font-size:11px;font-weight:600;color:#A84444;cursor:pointer;align-self:flex-start;padding:4px 0">Remove line</span>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+    <div data-noprint="1" onClick="{{ inv.addLine }}" style="padding:7px 6px;font-size:10.5px;font-weight:600;color:#5C6F95;cursor:pointer;border-bottom:1px solid #E6E5DF">+ Add item</div>
+    <div style="display:grid;grid-template-columns:16px minmax(0,1fr) 40px 50px 56px 32px 70px 34px 72px;gap:7px;padding:8px 6px;background:#F4F3EE;border-radius:0 0 6px 6px;font-weight:600;font-variant-numeric:tabular-nums">
+      <span></span><span>Total</span><span></span><span style="text-align:right">{{ inv.qtyTotal }}</span><span></span><span></span><span style="text-align:right">{{ inv.goodsTaxable }}</span><span></span><span style="text-align:right">{{ inv.linesAmount }}</span>
+    </div>
+  </div>
+
+  <!-- TRANSPORT -->
+  <div data-region="1" data-rk="transport" onClick="{{ inv.selTransport }}" style="{{ inv.rs.transport }}">
+    <div style="font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5C6F95;margin-bottom:4px">Transport</div>
+    <sc-if value="{{ inv.ro.transport }}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr 1.1fr 1.3fr .8fr .8fr;gap:10px">
+        <div><div style="color:#6B6F84;font-size:9px">Transporter</div><div style="font-weight:600">{{ inv.transporter }}</div></div>
+        <div><div style="color:#6B6F84;font-size:9px">LR no.</div><div style="{{ inv.lrStyle }}">{{ inv.lrNo }}</div></div>
+        <div><div style="color:#6B6F84;font-size:9px">LR date</div><div style="font-weight:600">{{ inv.lrDate }}</div></div>
+        <div><div style="color:#6B6F84;font-size:9px">Vehicle</div><div style="font-weight:600">{{ inv.vehicle }}</div></div>
+        <div><div style="color:#6B6F84;font-size:9px">E-way bill</div><div style="font-weight:600">{{ inv.eway }}</div></div>
+        <div><div style="color:#6B6F84;font-size:9px">Packages</div><div style="font-weight:600">{{ inv.parcels }}</div></div>
+        <div><div style="color:#6B6F84;font-size:9px">Weight</div><div style="font-weight:600">{{ inv.weight }}</div></div>
+      </div>
+      <sc-if value="{{ inv.lrFlag }}" hint-placeholder-val="{{ false }}"><div data-noprint="1" style="margin-top:4px;font-size:9.5px;font-weight:600;color:#5C4A0F">LR no. was hard to read. Check it against the receipt.</div></sc-if>
+    </sc-if>
+    <sc-if value="{{ inv.ed.transport }}" hint-placeholder-val="{{ false }}">
+      <div data-noprint="1" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:340px">
+        <div style="grid-column:1 / -1"><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Transporter</span><input value="{{ inv.q.transporter }}" placeholder="Search transporters" onChange="{{ inv.onQ.transporter }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px"><sc-for list="{{ inv.opts.transporter }}" as="c" hint-placeholder-count="3"><span onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</span></sc-for></div></div>
+        <div style="{{ inv.lrBox }}"><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">{{ inv.lrLabel }}</span><input value="{{ inv.hv.lr_no }}" onChange="{{ inv.on.lr_no }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+        <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">LR date</span><input type="date" value="{{ inv.hv.lr_date }}" onChange="{{ inv.on.lr_date }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;font-size:12px;font-weight:600;font-family:inherit"></input></div>
+        <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Vehicle</span><input value="{{ inv.hv.vehicle }}" onChange="{{ inv.on.vehicle }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+        <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">E-way bill</span><input value="{{ inv.hv.eway }}" onChange="{{ inv.on.eway }}" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+        <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Packages</span><input value="{{ inv.hv.parcels }}" onChange="{{ inv.on.parcels }}" inputMode="numeric" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+        <div><span style="font-size:9.5px;color:#6B6F84;display:block;margin-bottom:2px">Weight (kg)</span><input value="{{ inv.hv.weight }}" onChange="{{ inv.on.weight }}" inputMode="decimal" style="width:100%;min-width:0;height:32px;border:1px solid #D2D0C7;border-radius:6px;padding:0 8px;background:#fff;font-size:12.5px;font-weight:600;font-family:inherit"></input></div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:24px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <!-- TAX -->
+      <div data-region="1" data-rk="tax" onClick="{{ inv.selTax }}" style="{{ inv.rs.tax }}">
+        <div style="font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5C6F95;margin-bottom:4px">HSN-wise tax summary</div>
+        <div style="display:grid;grid-template-columns:44px 1fr 34px 1fr 1fr 1fr 1fr;border:1px solid #E6E5DF;font-variant-numeric:tabular-nums">
+          <span style="padding:5px 6px;background:#E2E7EF;font-size:8.5px;font-weight:600;text-transform:uppercase;color:#45495E">HSN</span>
+          <span style="padding:5px 6px;background:#E2E7EF;font-size:8.5px;font-weight:600;text-transform:uppercase;color:#45495E;text-align:right">Taxable</span>
+          <span style="padding:5px 6px;background:#E2E7EF;font-size:8.5px;font-weight:600;text-transform:uppercase;color:#45495E;text-align:right">Rate</span>
+          <span style="padding:5px 6px;background:#E2E7EF;font-size:8.5px;font-weight:600;text-transform:uppercase;color:#45495E;text-align:right">IGST</span>
+          <span style="padding:5px 6px;background:#E2E7EF;font-size:8.5px;font-weight:600;text-transform:uppercase;color:#45495E;text-align:right">CGST</span>
+          <span style="padding:5px 6px;background:#E2E7EF;font-size:8.5px;font-weight:600;text-transform:uppercase;color:#45495E;text-align:right">SGST</span>
+          <span style="padding:5px 6px;background:#E2E7EF;font-size:8.5px;font-weight:600;text-transform:uppercase;color:#45495E;text-align:right">Total tax</span>
+          <sc-for list="{{ inv.hsnRows }}" as="r" hint-placeholder-count="2">
+            <span style="padding:4px 6px;border-top:1px solid #EFEEE8">{{ r.hsn }}</span>
+            <span style="padding:4px 6px;border-top:1px solid #EFEEE8;text-align:right">{{ r.taxable }}</span>
+            <span style="padding:4px 6px;border-top:1px solid #EFEEE8;text-align:right">{{ r.rate }}</span>
+            <span style="padding:4px 6px;border-top:1px solid #EFEEE8;text-align:right">{{ r.igst }}</span>
+            <span style="padding:4px 6px;border-top:1px solid #EFEEE8;text-align:right">{{ r.cgst }}</span>
+            <span style="padding:4px 6px;border-top:1px solid #EFEEE8;text-align:right">{{ r.sgst }}</span>
+            <span style="padding:4px 6px;border-top:1px solid #EFEEE8;text-align:right;font-weight:600">{{ r.tax }}</span>
+          </sc-for>
+        </div>
+        <div style="margin-top:4px;font-size:9.5px;color:#45495E">{{ inv.taxReason }}</div>
+        <sc-if value="{{ inv.ed.tax }}" hint-placeholder-val="{{ false }}">
+          <div data-noprint="1" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;max-width:360px">
+            <div style="font-size:11px;color:#1A1A2E;line-height:1.5">{{ inv.taxExplain }}</div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:10px;color:#6B6F84">Reverse charge</span><sc-for list="{{ inv.opts.reverse }}" as="c" hint-placeholder-count="2"><span onClick="{{ c.pick }}" style="{{ c.style }}">{{ c.label }}</span></sc-for></div>
+            <div style="font-size:9.5px;color:#6B6F84">GST rate is set per item. Tap an item to change it.</div>
+          </div>
+        </sc-if>
+      </div>
+      <div>
+        <div style="font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5C6F95;margin-bottom:2px">Amount in words</div>
+        <div style="font-weight:600">{{ inv.words }}</div>
+      </div>
+      <!-- REMARKS -->
+      <div data-region="1" data-rk="remarks" onClick="{{ inv.selRemarks }}" style="{{ inv.rs.remarks }}">
+        <div style="font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5C6F95;margin-bottom:2px">Remarks</div>
+        <sc-if value="{{ inv.ro.remarks }}" hint-placeholder-val="{{ true }}"><div style="color:#45495E">{{ inv.remarks }}</div></sc-if>
+        <sc-if value="{{ inv.ed.remarks }}" hint-placeholder-val="{{ false }}"><textarea data-noprint="1" value="{{ inv.hv.remarks }}" onChange="{{ inv.on.remarks }}" rows="3" style="width:100%;max-width:360px;border:1px solid #D2D0C7;border-radius:6px;padding:6px 8px;background:#fff;font-size:12px;font-family:inherit;resize:none"></textarea></sc-if>
+      </div>
+      <sc-if value="{{ inv.internal }}" hint-placeholder-val="{{ true }}">
+        <div data-noprint="1" data-region="1" data-rk="notes" onClick="{{ inv.selNotes }}" style="{{ inv.rs.notes }}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5C6F95">Notes</span><span style="font-size:8.5px;color:#6B6F84">Team only · not on PDF</span></div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <sc-for list="{{ inv.notes }}" as="n" hint-placeholder-count="1"><div style="display:flex;gap:7px;align-items:flex-start"><span style="width:18px;height:18px;border-radius:999px;background:#E2E7EF;color:#4C5E8A;font-size:8.5px;font-weight:600;display:grid;place-items:center;flex-shrink:0">{{ n.initial }}</span><div style="min-width:0"><div style="color:#1A1A2E">{{ n.text }}</div><div style="font-size:8.5px;color:#6B6F84">{{ n.by }} · {{ n.at }}</div></div></div></sc-for>
+            <sc-if value="{{ inv.noNotes }}" hint-placeholder-val="{{ false }}"><div style="color:#6B6F84">No notes yet</div></sc-if>
+          </div>
+          <sc-if value="{{ inv.ed.notes }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;max-width:360px">
+              <textarea value="{{ inv.noteDraft }}" onChange="{{ inv.onNoteDraft }}" placeholder="Add a note for the team" rows="2" style="width:100%;border:1px solid #D2D0C7;border-radius:6px;padding:6px 8px;background:#fff;font-size:12px;font-family:inherit;resize:none"></textarea>
+              <span onClick="{{ inv.addNote }}" style="align-self:flex-start;height:30px;padding:0 12px;border-radius:6px;background:#8B9EC4;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;cursor:pointer">Add note</span>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+      <div style="color:#6B6F84;font-size:9.5px">Attached: supplier invoice {{ inv.billNo }} (2 pages) · e-way bill {{ inv.eway }}</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <!-- CHARGES -->
+      <div data-region="1" data-rk="charges" onClick="{{ inv.selCharges }}" style="{{ inv.rs.charges }}">
+        <div style="display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums">
+          <div style="display:flex;justify-content:space-between"><span style="color:#45495E">Gross value</span><span>{{ inv.gross }}</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#45495E">Line discounts</span><span>{{ inv.lineDisc }}</span></div>
+          <sc-if value="{{ inv.ro.charges }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;justify-content:space-between"><span style="color:#45495E">Delivery charge</span><span>{{ inv.freight }}</span></div>
+            <sc-if value="{{ inv.hasPacking }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between"><span style="color:#45495E">Packing charge</span><span>{{ inv.packing }}</span></div></sc-if>
+            <sc-if value="{{ inv.hasOther }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between"><span style="color:#45495E">Other charges</span><span>{{ inv.other }}</span></div></sc-if>
+            <div style="display:flex;justify-content:space-between"><span style="color:#45495E">Overall discount</span><span>{{ inv.overallDisc }}</span></div>
+            <sc-if value="{{ inv.freightFlag }}" hint-placeholder-val="{{ true }}"><div data-noprint="1" style="font-size:9.5px;font-weight:600;color:#5C4A0F">Delivery ₹850 on invoice page 2 not added</div></sc-if>
+          </sc-if>
+          <sc-if value="{{ inv.ed.charges }}" hint-placeholder-val="{{ false }}">
+            <div data-noprint="1" style="display:flex;flex-direction:column;gap:5px;padding:4px 0">
+              <sc-if value="{{ inv.freightFlag }}" hint-placeholder-val="{{ true }}"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#F4E6A8;border:1px solid #7A6418;border-radius:6px;padding:5px 6px"><span style="font-size:10px;font-weight:600;color:#5C4A0F">₹850 delivery on page 2</span><span onClick="{{ inv.addFreight }}" style="height:26px;padding:0 10px;border-radius:6px;background:#fff;border:1px solid #7A6418;color:#5C4A0F;font-size:10.5px;font-weight:600;display:flex;align-items:center;cursor:pointer">Add</span></div></sc-if>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#45495E">Delivery charge</span><input value="{{ inv.hv.freight }}" placeholder="0" onChange="{{ inv.on.freight }}" inputMode="decimal" style="width:96px;height:30px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;text-align:right;font-size:12px;font-weight:600;font-family:inherit"></input></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#45495E">Packing charge</span><input value="{{ inv.hv.packing }}" placeholder="0" onChange="{{ inv.on.packing }}" inputMode="decimal" style="width:96px;height:30px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;text-align:right;font-size:12px;font-weight:600;font-family:inherit"></input></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#45495E">Other charges</span><input value="{{ inv.hv.other_ch }}" placeholder="0" onChange="{{ inv.on.other_ch }}" inputMode="decimal" style="width:96px;height:30px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;text-align:right;font-size:12px;font-weight:600;font-family:inherit"></input></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#45495E">Overall discount</span><input value="{{ inv.hv.discount_ch }}" placeholder="0" onChange="{{ inv.on.discount_ch }}" inputMode="decimal" style="width:96px;height:30px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;text-align:right;font-size:12px;font-weight:600;font-family:inherit"></input></div>
+              <div style="font-size:9px;color:#6B6F84">Taxed at the items' average GST ({{ inv.effRate }})</div>
+            </div>
+          </sc-if>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid #E6E5DF;padding-top:3px;margin-top:2px"><span style="color:#45495E">Taxable value</span><span>{{ inv.taxable }}</span></div>
+          <sc-for list="{{ inv.taxRows }}" as="t" hint-placeholder-count="1">
+            <div style="display:flex;justify-content:space-between"><span style="color:#45495E">{{ t.label }}</span><span>{{ t.value }}</span></div>
+          </sc-for>
+          <div style="display:flex;justify-content:space-between"><span style="color:#45495E">Round off</span><span>{{ inv.roundOff }}</span></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#E8ECF4;border-radius:10px;padding:10px 12px;font-variant-numeric:tabular-nums">
+        <span style="display:flex;flex-direction:column"><span style="font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#4C5E8A">Net amount</span><span style="font-size:9.5px;color:#45495E">incl. GST, rounded</span></span><span style="font-size:20px;font-weight:600;letter-spacing:-.01em">{{ inv.net }}</span>
+      </div>
+      <!-- TOTAL CHECK -->
+      <sc-if value="{{ inv.internal }}" hint-placeholder-val="{{ true }}"><div data-noprint="1" data-region="1" data-rk="total" onClick="{{ inv.selTotal }}" style="{{ inv.rs.total }}">
+        <sc-if value="{{ inv.ro.total }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;justify-content:space-between;font-variant-numeric:tabular-nums"><span style="color:#45495E">Supplier invoice total</span><span>{{ inv.billTotal }}</span></div>
+        </sc-if>
+        <sc-if value="{{ inv.ed.total }}" hint-placeholder-val="{{ false }}">
+          <div data-noprint="1" style="display:flex;justify-content:space-between;align-items:center"><span style="color:#45495E">Supplier invoice total</span><input value="{{ inv.hv.billTotal }}" onChange="{{ inv.onBillTotal }}" inputMode="decimal" style="width:96px;height:30px;border:1px solid #D2D0C7;border-radius:6px;padding:0 6px;background:#fff;text-align:right;font-size:12px;font-weight:600;font-family:inherit"></input></div>
+        </sc-if>
+        <div style="display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-weight:600"><span>{{ inv.diffLabel }}</span><span>{{ inv.diffText }}</span></div>
+        <sc-if value="{{ inv.totalNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:9.5px;color:#45495E;margin-top:2px">{{ inv.totalNote }}</div></sc-if>
+        <sc-if value="{{ inv.ed.total }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ inv.mismatch }}" hint-placeholder-val="{{ false }}">
+            <div data-noprint="1" style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+              <div style="font-size:10px;color:#1A1A2E;line-height:1.45">{{ inv.causeText }}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <sc-if value="{{ inv.freightFlag }}" hint-placeholder-val="{{ false }}"><span onClick="{{ inv.addFreight }}" style="height:30px;padding:0 10px;border-radius:6px;background:#8B9EC4;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;cursor:pointer">Add delivery ₹850</span></sc-if>
+                <span onClick="{{ inv.deferTotal }}" style="height:30px;padding:0 10px;border-radius:6px;background:#fff;border:1px solid #D2D0C7;font-size:11px;font-weight:600;display:flex;align-items:center;cursor:pointer">{{ inv.deferLabel }}</span>
+              </div>
+            </div>
+          </sc-if>
+        </sc-if>
+      </div></sc-if>
+      <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#45495E;font-variant-numeric:tabular-nums"><span>Payment due</span><span style="font-weight:600;color:#1A1A2E">{{ inv.dueDate }}</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px">
+      <div style="border-top:1px solid #1A1A2E;padding-top:6px;margin-top:18px"><div style="font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5C6F95">Prepared by</div><div style="font-weight:600">Advik · 28 Sep 2026</div></div>
+      <div style="border-top:1px solid #1A1A2E;padding-top:6px;margin-top:18px"><div style="font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5C6F95">Received by</div><div style="font-weight:600">{{ inv.receivedBy }}</div></div>
+      <div style="border-top:1px solid #1A1A2E;padding-top:6px;margin-top:18px"><div style="font-size:8.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5C6F95">Approved by</div><div style="font-weight:600">{{ inv.approvedBy }}</div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:9px;color:#6B6F84"><span>Generated by <span style="font-family:var(--font-display);font-size:11px;color:#1A1A2E">thread</span><span style="font-family:var(--font-display);font-size:11px;color:#8B9EC4">flo</span> from supplier invoice {{ inv.billNo }} · computer-generated, no signature required</span><span>Page 1 of 1</span></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:794,&quot;height&quot;:1123},&quot;inv&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;}}"></script>
+</body>
+</html>

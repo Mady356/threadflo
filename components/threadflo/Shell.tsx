@@ -15,7 +15,7 @@ const declaredEnv = process.env.NEXT_PUBLIC_SATVASEEKR_APP_ENV;
 const databaseRef = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").match(/https:\/\/([a-z0-9]+)\.supabase\.co/i)?.[1] || "";
 function StagingMark() {
   if (declaredEnv !== "staging") return null;
-  return <div role="status" className="tf-cap" style={{ textAlign: "center", padding: "6px 12px 0" }}>Staging database {databaseRef}</div>;
+  return <div role="status" className="tf-cap print:hidden" style={{ textAlign: "center", padding: "6px 12px 0" }}>Staging database {databaseRef}</div>;
 }
 const tabs = [{href:"/purchase",label:"Purchase",icon:Package},{href:"/production",label:"Production",icon:Scissors},{href:"/sales",label:"Sales",icon:ShoppingBag},{href:"/intelligence",label:"Intelligence",icon:BarChart3},{href:"/more",label:"More",icon:Menu}];
 const primaryRoutes = [
@@ -75,5 +75,5 @@ export function ThreadfloShell({children}:{children:React.ReactNode}) {
   const content = printDocument ? <RoleRouteGuard pathname={pathname}>{children}</RoleRouteGuard>
     : migrated || publicPage ? children
     : <Screen title="Page not found" back="/" detail><Empty title="This page is unavailable"/><Link className="tf-button tf-primary" href="/">Go to home</Link></Screen>;
-  return <div className={`tf-app ${pathname === "/more/vision-lab" ? "tf-app-wide" : ""}`}>{publicPage || auth.status==="authenticated" ? <><StagingMark/>{content}{showTabs?<nav className="tf-tabbar" aria-label="Main navigation">{tabs.map(({href,label,icon:Icon})=><Link key={href} href={href} prefetch={true} className="tf-tab" aria-current={pathname===href?"page":undefined}><Icon/>{label}</Link>)}</nav>:null}<PWAClient/></>:<div className="tf-loading" role="status">Opening threadflo…</div>}</div>;
+  return <div className={`tf-app ${(pathname === "/more/vision-lab" || pathname === "/sales/record-sale") ? "tf-app-wide" : ""}`}>{publicPage || auth.status==="authenticated" ? <><StagingMark/>{content}{showTabs?<nav className="tf-tabbar" aria-label="Main navigation">{tabs.map(({href,label,icon:Icon})=><Link key={href} href={href} prefetch={true} className="tf-tab" aria-current={pathname===href?"page":undefined}><Icon/>{label}</Link>)}</nav>:null}<PWAClient/></>:<div className="tf-loading" role="status">Opening threadflo…</div>}</div>;
 }

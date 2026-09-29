@@ -21,6 +21,12 @@ export async function deriveAccountingSnapshot(
       .eq("business_group_id", businessGroupId)
       .maybeSingle();
     if (error || !sale) return null;
+    // The legacy connector assumes exclusive per-item rates and cannot represent
+    // visit-level charges, return-credit allocation, or custom-order lines yet.
+    // Fail closed rather than export an invoice with GST added twice.
+    const { data: workspace, error: workspaceError } = await admin.from("sales_visits").select("id").eq("sale_id", sale.id).maybeSingle();
+    if (workspace) throw new Error("Sales v3 external export needs the inclusive-price/credit mapping. The internal accounting entry is retained.");
+    if (workspaceError && !["42P01", "PGRST205"].includes(workspaceError.code)) throw new Error("Could not verify the invoice price basis for accounting export.");
     const { data: lines, error: lineError } = await admin
       .from("sale_line_items")
       .select("product_id, quantity, selling_price, discount, gst_rate")
@@ -44,11 +50,11 @@ export async function deriveAccountingSnapshot(
   if (entityType === "purchase_entry") {
     const { data: purchase, error } = await admin
       .from("purchase_entries")
-      .select("id, invoice_number, supplier_id, invoice_date, business_group_id")
+      .select("id, invoice_number, supplier_id, invoice_date, business_group_id, status")
       .eq("id", entityId)
       .eq("business_group_id", businessGroupId)
       .maybeSingle();
-    if (error || !purchase) return null;
+    if (error || !purchase || purchase.status === "received") return null;
     const { data: lines, error: lineError } = await admin
       .from("purchase_line_items")
       .select("product_id, quantity, rate, gst_rate, raw_description, unit")

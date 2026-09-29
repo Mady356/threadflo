@@ -32,9 +32,11 @@ export const number = (v: unknown) => Number.isFinite(Number(v)) ? Number(v) : 0
 export function calculate(doc: VoucherDocument, interstate: boolean) {
  const f=F[doc.form], h=doc.h;
  const T={qty:0,gross:0,disc:0,taxable:0,cgst:0,sgst:0,igst:0};
- const lines=doc.lines.map((l): VoucherLine & {taxable:number;tax:number;amount:number}=>{const qty=number(doc.form==="jr"?l.received:l.qty),gross=qty*number(l.rate),discount=gross*number(l.disc)/100,taxable=gross-discount,tax=f.taxed&&!h.reverse?taxable*number(l.gst)/100:0;
+ const lines=doc.lines.map((l): VoucherLine & {taxable:number;tax:number;amount:number}=>{const qty=number(doc.form==="jr"?l.received:l.qty),gross=qty*number(l.rate),discount=gross*number(l.disc)/100,discounted=gross-discount,inclusive=doc.form==="si"&&h.tax_inclusive===true,taxable=inclusive?discounted/(1+number(l.gst)/100):discounted,tax=f.taxed&&!h.reverse?taxable*number(l.gst)/100:0;
  T.qty+=qty;T.gross+=gross;T.disc+=discount;T.taxable+=taxable;if(interstate)T.igst+=tax;else{T.cgst+=tax/2;T.sgst+=tax/2;}return {...l,taxable,tax,amount:taxable+tax};});
- const charges=number(h.freight)+number(h.packing)+number(h.other_ch)-number(h.discount_ch);
+ const rawCharges=number(h.freight)+number(h.packing)+number(h.other_ch)-number(h.discount_ch);
+ const includedRate=T.taxable>0?(T.cgst+T.sgst+T.igst)/T.taxable:0;
+ const charges=doc.form==="si"&&h.tax_inclusive===true?rawCharges/(1+includedRate):rawCharges;
  const goodsTaxable=T.taxable,lineTax=T.cgst+T.sgst+T.igst;
  // Invoice-level discounts reduce the GST base, while supplier freight, packing,
  // and other incidental charges increase it. Allocate that net adjustment at

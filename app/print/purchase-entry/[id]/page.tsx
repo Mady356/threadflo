@@ -1,25 +1,18 @@
 "use client";
+import { useEffect, useMemo, useState } from 'react';
+import { useParams } from 'next/navigation';
+import { useOSStore } from '@/lib/os-store';
+import { recordDocuments } from '@/lib/threadflo/data';
+import type { VoucherDocument } from '@/lib/threadflo/voucher-config';
+import { PurchaseInvoiceDocument } from '@/components/threadflo/PurchaseInvoiceDocument';
 
-import { useParams } from "next/navigation";
-import Link from "next/link";
-import { useOSStore } from "@/lib/os-store";
-
-export default function PrintPurchaseEntryPage() {
-  const { id } = useParams<{ id: string }>();
-  const s = useOSStore();
-  const purchase = s.purchases.find((p) => p.id === id) || s.purchases[0];
-  const supplier = s.parties.find((p) => p.id === purchase?.supplier_id);
-  const entity = s.companyEntities.find((item) => item.id === purchase?.company_entity_id);
-  const lines = s.purchaseLines.filter((l) => l.purchase_entry_id === purchase?.id);
-  const attachments = s.media.filter((media) => media.entity_type === "purchase_entry" && media.entity_id === purchase?.id || media.id === purchase?.source_media_id);
-  const accounting = s.accounting.find((entry) => entry.related_entity_type === "purchase_entry" && entry.related_entity_id === purchase?.id);
-  return <section className="mx-auto max-w-4xl bg-white p-8 text-black print:p-0">
-    <div className="mb-4 flex items-center justify-between gap-3 print:hidden"><h2 className="text-2xl font-black">Purchase Entry</h2><button onClick={() => window.print()} className="rounded-md bg-black px-4 py-2 text-sm font-black text-white">Print</button></div>
-    <div className="flex items-start justify-between border-b-2 border-black pb-3"><div><h1 className="text-2xl font-black">PURCHASE ENTRY</h1><p className="text-sm font-bold">{s.businessGroup.name}</p><p className="text-xs">{entity?.legal_name || entity?.name}</p><p className="text-xs">Buyer GSTIN: {purchase?.gstin_buyer || entity?.gstin || "Needs review"}</p></div><div className="text-right"><p className="text-xs uppercase">Invoice No.</p><p className="font-black">{purchase?.invoice_number || "Draft"}</p><p className="mt-2 text-xs uppercase">Entry ID</p><p className="font-mono text-xs">{purchase?.id}</p></div></div>
-    <div className="mt-4 grid gap-2 text-sm md:grid-cols-2">{[["Supplier", supplier?.name || "Supplier"], ["Invoice date", purchase?.invoice_date || ""], ["Recorded by", entity?.legal_name || entity?.name || "Unknown branch"], ["Supplier GSTIN", purchase?.gstin_supplier || supplier?.gstin || "Needs review"], ["Status", purchase?.status || "draft"], ["Accounting row", accounting?.id || "Not posted"], ["Debit account", accounting?.debit_account || "Stock"], ["Credit account", accounting?.credit_account || supplier?.name || "Supplier"], ["Export status", accounting?.export_status || "Not exported"]].map(([k,v]) => <div key={k} className="grid grid-cols-[130px_1fr] border-b border-black/20 py-2"><strong>{k}</strong><span>{v}</span></div>)}</div>
-    <table className="mt-5 w-full border-collapse text-xs"><thead><tr className="border-y border-black bg-black text-white"><th className="px-1 py-2 text-left">S.No.</th><th className="px-1 text-left">Supplier Code</th><th className="px-1 text-left">Business Item Code</th><th className="px-1 text-left">Item Description</th><th className="px-1">UOM</th><th className="px-1 text-right">Qty</th><th className="px-1 text-right">Rate</th><th className="px-1">HSN</th><th className="px-1 text-right">GST %</th><th className="px-1 text-left">Godown</th><th className="px-1 text-right">Line Total</th></tr></thead><tbody>{lines.map((l, index) => <tr key={l.id} className="border-b border-black/20"><td className="px-1 py-2">{index + 1}</td><td className="px-1 font-mono">{l.supplier_code || "-"}</td><td className="px-1 font-mono">{l.product_id ? <Link href={`/products/${l.product_id}`} className="underline">{l.internal_code || l.product_id}</Link> : l.internal_code || "-"}</td><td className="px-1">{l.raw_description}</td><td className="px-1 text-center">{l.unit}</td><td className="px-1 text-right">{l.quantity}</td><td className="px-1 text-right">Rs {l.rate.toLocaleString("en-IN")}</td><td className="px-1 text-center">{l.hsn_code || "-"}</td><td className="px-1 text-right">{l.gst_rate ?? 0}</td><td className="px-1">{s.locations.find((location) => location.id === l.location_id)?.name || "Not assigned"}</td><td className="px-1 text-right">Rs {l.line_total.toLocaleString("en-IN")}</td></tr>)}</tbody></table>
-    <div className="ml-auto mt-5 w-full max-w-sm text-sm"><div className="flex justify-between border-b border-black/20 py-2"><strong>Taxable Value</strong><span>Rs {(purchase?.subtotal || 0).toLocaleString("en-IN")}</span></div><div className="flex justify-between border-b border-black/20 py-2"><strong>GST</strong><span>Rs {(purchase?.tax_total || 0).toLocaleString("en-IN")}</span></div><div className="flex justify-between border-b-2 border-black py-2 text-lg"><strong>Total</strong><strong>Rs {(purchase?.total || 0).toLocaleString("en-IN")}</strong></div></div>
-    <div className="mt-5 rounded-md border border-black p-3 text-xs"><strong>Attachments:</strong> {attachments.length ? attachments.map((media) => media.notes || media.purpose).join(", ") : "No invoice/e-way proof attached"}</div>
-    <div className="mt-10 grid grid-cols-3 gap-10 text-sm"><div className="border-t border-black pt-2">Prepared by</div><div className="border-t border-black pt-2">Checked by</div><div className="border-t border-black pt-2">Approved by</div></div>
-  </section>;
+export default function PrintPurchaseEntryPage(){
+  const {id}=useParams<{id:string}>(),s=useOSStore();
+  const [stored,setStored]=useState<VoucherDocument|null>(null);
+  const documents=useMemo(()=>recordDocuments(s),[s]);
+  useEffect(()=>{let cancelled=false;void fetch(`/api/purchase-invoices/lifecycle?id=${encodeURIComponent(id)}`).then(r=>r.ok?r.json():null).then(result=>{if(!cancelled)setStored(result?.document||null);}).catch(()=>undefined);return()=>{cancelled=true}},[id]);
+  const doc=stored||documents.find(d=>d.form==='pe'&&(d.id===id||d.recordId===id));
+  if(!doc)return <section className="p-8">{s.operationalHydrated?'Purchase invoice not found in this business.':'Loading invoice…'}</section>;
+  const supplier=s.parties.find(p=>p.id===doc.h.party),buyer=s.companyEntities.find(e=>e.id===(doc.h.company_entity_id||s.activeEntityId));
+  return <main className="pi-print-root"><div data-noprint className="mb-4 text-center print:hidden"><button className="tf-button" onClick={()=>window.print()}>Print / Save PDF</button></div><PurchaseInvoiceDocument doc={doc} supplier={supplier} buyer={{name:buyer?.legal_name||buyer?.name,address:String(doc.h.buyer_address||''),gstin:buyer?.gstin}} location={s.locations.find(l=>l.id===doc.h.godown)?.name}/></main>;
 }

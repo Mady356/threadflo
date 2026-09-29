@@ -1,0 +1,43 @@
+import { NextResponse } from 'next/server';
+import { AuthError, authErrorResponse } from '@/lib/server/auth';
+import { assertOperationRole, requireOperationalActor } from '@/lib/server/operational/authz';
+import { createSupabaseAdminClient } from '@/lib/supabase/admin';
+import { boundedBody } from '@/lib/server/vision-storage';
+import { calculate, type VoucherDocument } from '@/lib/threadflo/voucher-config';
+import { invoiceInterstate, validatePurchaseAction } from '@/lib/threadflo/purchase-invoice';
+import { deriveAccountingSnapshot } from '@/lib/server/operational/accounting-source';
+import { AccountingService } from '@/lib/integrations/accounting';
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
+export async function GET(request:Request){
+  try {
+    const actor=await requireOperationalActor();const id=new URL(request.url).searchParams.get('id')||'';
+    if(!UUID.test(id))throw new AuthError('Invalid invoice identifier',400);
+    const {data,error}=await createSupabaseAdminClient().from('purchase_invoice_receipts').select('document,stage,purchase_id').eq('business_id',actor.businessId).or(`draft_id.eq.${id},purchase_id.eq.${id}`).maybeSingle();
+    if(error)throw new AuthError('Invoice lifecycle unavailable. Apply migration 026.',503);
+    return json(data||{document:null});
+  }catch(e){return e instanceof AuthError?authErrorResponse(e):json({error:'Could not load invoice'},503);}
+}
+export async function POST(request:Request){
+  try {
+    if(request.headers.get('origin')&&request.headers.get('origin')!==new URL(request.url).origin)throw new AuthError('Request not allowed',403);
+    const actor=await requireOperationalActor({write:true});assertOperationRole(actor.role,'purchase_inward');
+    const {action,document:doc}=await (await boundedBody(request,1024*1024)).json() as {action:'receive'|'post';document:VoucherDocument};
+    if(!['receive','post'].includes(action))throw new AuthError('Invalid action',400);
+    if(action==='post'&&!['owner','admin','manager'].includes(actor.role))throw new AuthError('An owner or manager must approve posting.',403);
+    try{validatePurchaseAction(doc,action);}catch(e){throw new AuthError(e instanceof Error?e.message:'Invalid invoice',400);}
+    const id=String(doc.h.purchase_draft_id||doc.id);
+    if(!UUID.test(id)||!UUID.test(String(doc.h.company_entity_id))||!UUID.test(String(doc.h.party))||!UUID.test(String(doc.h.godown)))throw new AuthError('Choose saved supplier and location records before receiving.',400);
+    const totals=calculate(doc,invoiceInterstate(doc));
+    const {data,error}=await createSupabaseAdminClient().rpc('transition_purchase_invoice',{
+      p_business_id:actor.businessId,p_group_id:actor.businessGroupId,p_actor:actor.userId,p_draft_id:id,p_action:action,
+      p_document:doc,p_financial:{...totals,tax:totals.igst+totals.cgst+totals.sgst},p_is_demo:actor.isDemo,
+    });
+    if(error){const message=/outside_business|business_mismatch/.test(error.message)?'A linked record belongs to another business.':/duplicate_supplier_invoice/.test(error.message)?'This supplier invoice has already been received.':/received_stock_is_locked/.test(error.message)?'Received stock cannot be changed here. Reopen the receipt; use a return for stock corrections.':/supplier_total_mismatch/.test(error.message)?'Resolve the total difference before posting.':/function|schema cache/.test(error.message)?'Apply migration 026 before receiving or posting.':'Could not save this invoice. Your draft is retained.';throw new AuthError(message,409);}
+    if(action==='post'&&!actor.isDemo){
+      try{const payloadSnapshot=await deriveAccountingSnapshot(createSupabaseAdminClient(),actor.businessGroupId,'purchase_entry',String(data.purchaseId));if(payloadSnapshot)await AccountingService.enqueueAfterOperationalSuccess({businessId:actor.businessId,entityType:'purchase_entry',entityId:String(data.purchaseId),payloadSnapshot});}
+      catch{ /* The accounting source is durable and can be retried through existing accounting sync. */ }
+    }
+    return json(data);
+  }catch(e){return e instanceof AuthError?authErrorResponse(e):json({error:'Could not save invoice. Your draft is retained.'},400);}
+}
