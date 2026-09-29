@@ -1,7 +1,7 @@
 "use client";
 import type { Invoice } from '@/lib/vision/contracts';
 import React, { useState } from 'react';
-import { money } from './ui';
+import { money, taxMoney } from './ui';
 
 /**
  * Keep observed invoice values distinct from the editable, calculated voucher.
@@ -22,9 +22,9 @@ export function InvoiceExtractionReview({invoice,onEditLine,supplierMatched}:{in
  <p className="tf-cap">{supplierMatched?'Check the invoice number and date match the paper invoice.':'Check these against the document before saving.'}</p>
  <dl>{fields.map(([label,value])=><div className="tf-doc-kv" key={label}><dt>{label}</dt><dd>{show(value)}</dd></div>)}</dl>
  {supplierMatched&&<button type="button" className="tf-link" onClick={()=>setExpanded(v=>!v)}>{expanded?'Hide full extraction':'Show full extraction'}</button>}
- {invoice.items.map((line,index)=><article className="tf-card" key={index}><b>{index+1}. {show(line.description)}</b><p>Code: {show(line.supplier_item_code)} · HSN: {show(line.hsn_sac)}</p><p>Qty: {show(line.quantity)} {show(line.unit)} · Rate: {line.rate===null?'Not read':money(line.rate)}</p><p>Discount: {show(line.discount_percent)}% / {show(line.discount_amount)}</p>{(line.igst_percent??0)>0?<p>IGST: {show(line.igst_percent)}% · Tax: {show(line.tax_amount)}</p>:(line.cgst_percent||line.sgst_percent)?<p>CGST: {show(line.cgst_percent)}% · SGST: {show(line.sgst_percent)}% · Tax: {show(line.tax_amount)}</p>:<p>GST: {show(line.gst_percent)}% · Tax: {show(line.tax_amount)}</p>}<p>Line total: {line.line_amount===null?'Not read':money(line.line_amount)}</p><p className="tf-cap">{line.confidence<.85?'Check this line carefully':'Review this line'}{line.page_number?` · Page ${line.page_number}`:''}</p>{onEditLine?<button type="button" className="tf-link" onClick={()=>onEditLine(index)}>Edit line {index+1}</button>:null}</article>)}
+ {invoice.items.map((line,index)=><article className="tf-card" key={index}><b>{index+1}. {show(line.description)}</b><p>Code: {show(line.supplier_item_code)} · HSN: {show(line.hsn_sac)}</p><p>Qty: {show(line.quantity)} {show(line.unit)} · Rate: {line.rate===null?'Not read':money(line.rate)}</p><p>Discount: {show(line.discount_percent)}% / {show(line.discount_amount)}</p>{(line.igst_percent??0)>0?<p>IGST: {show(line.igst_percent)}% · Tax: {line.tax_amount===null?'Not read':taxMoney(line.tax_amount)}</p>:(line.cgst_percent||line.sgst_percent)?<p>CGST: {show(line.cgst_percent)}% · SGST: {show(line.sgst_percent)}% · Tax: {line.tax_amount===null?'Not read':taxMoney(line.tax_amount)}</p>:<p>GST: {show(line.gst_percent)}% · Tax: {line.tax_amount===null?'Not read':taxMoney(line.tax_amount)}</p>}<p>Line total: {line.line_amount===null?'Not read':money(line.line_amount)}</p><p className="tf-cap">{line.confidence<.85?'Check this line carefully':'Review this line'}{line.page_number?` · Page ${line.page_number}`:''}</p>{onEditLine?<button type="button" className="tf-link" onClick={()=>onEditLine(index)}>Edit line {index+1}</button>:null}</article>)}
  {!invoice.items.length?<p role="status">No item rows were read. Add the missing items before saving.</p>:null}
- <dl>{Object.entries(invoice.totals).map(([key,value])=><div className="tf-doc-kv" key={key}><dt>{({subtotal:'Subtotal',discount:'Discount',tax:'Tax total',rounding:'Round-off',grand_total:'Invoice total'} as Record<string,string>)[key]}</dt><dd>{value===null?'Not read':money(value)}</dd></div>)}</dl>
+ <dl>{Object.entries(invoice.totals).map(([key,value])=><div className="tf-doc-kv" key={key}><dt>{({subtotal:'Subtotal',discount:'Discount',tax:'Tax total',rounding:'Round-off',grand_total:'Invoice total'} as Record<string,string>)[key]}</dt><dd>{value===null?'Not read':key==='tax'||key==='rounding'?taxMoney(value):money(value)}</dd></div>)}</dl>
  {invoice.quality_issues.map(issue=><p className="tf-cap" key={issue}>{issue.replaceAll('_',' ')}</p>)}
  </div></details>;
 }

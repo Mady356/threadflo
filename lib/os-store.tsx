@@ -156,7 +156,7 @@ type PurchaseEntryAttachmentInput = {
   purpose: T.MediaPurpose;
   file_name?: string | null;
 };
-type VoucherAdjustments = { charges: number; round: number; tcs: number; tds: number };
+type VoucherAdjustments = { charges: number; tax?: number; round: number; tcs: number; tds: number };
 type CreatePurchaseEntryInput = {
   voucher_adjustments?: VoucherAdjustments;
   supplier_id: string;
@@ -1961,8 +1961,9 @@ function useBuildStore() {
       };
     });
     const subtotal = reviewedInvoice ? Math.round(reviewedInvoice.items.reduce((sum, line) => sum + lineAmounts(line).taxable, 0) * 100) / 100 : Math.round(lines.reduce((sum, line) => sum + line.quantity * line.rate, 0) * 100) / 100;
-    const tax_total = reviewedInvoice ? Math.round(reviewedInvoice.items.reduce((sum, line) => sum + lineAmounts(line).tax, 0) * 100) / 100 : Math.round(lines.reduce((sum, line) => sum + (line.quantity * line.rate * Number(line.gst_rate || 0) / 100), 0) * 100) / 100;
+    const lineTaxTotal = reviewedInvoice ? Math.round(reviewedInvoice.items.reduce((sum, line) => sum + lineAmounts(line).tax, 0) * 100) / 100 : Math.round(lines.reduce((sum, line) => sum + (line.quantity * line.rate * Number(line.gst_rate || 0) / 100), 0) * 100) / 100;
     const adjustment = input.voucher_adjustments;
+    const tax_total = Math.round((lineTaxTotal + Number(adjustment?.tax || 0)) * 100) / 100;
     const total = Math.round((subtotal + tax_total + (adjustment ? adjustment.charges + adjustment.round + adjustment.tcs - adjustment.tds : (reviewedInvoice?.totals.rounding ?? 0))) * 100) / 100;
     const hsn_summary = lines.reduce<Record<string, number>>((summary, line) => {
       const key = line.hsn_code || "needs_review";
@@ -2008,7 +2009,7 @@ function useBuildStore() {
       debit_account: "Stock",
       credit_account: supplier?.name || "Supplier",
       amount: total,
-      gst_fields: { gstin_supplier: purchase.gstin_supplier, gstin_buyer: purchase.gstin_buyer, hsn_summary, taxable_value: subtotal, tax_total, total },
+      gst_fields: { gstin_supplier: purchase.gstin_supplier, gstin_buyer: purchase.gstin_buyer, hsn_summary, taxable_value: subtotal + Number(adjustment?.charges || 0), tax_total, total },
       export_status: "not_exported",
       created_at,
     };
@@ -5227,8 +5228,8 @@ function useBuildStore() {
     const discountTotal = Math.round(lineRows.reduce((sum, line) => sum + line.discount, 0) * 100) / 100;
     const lineTotal = Math.round(lineRows.reduce((sum, line) => sum + line.line_total, 0) * 100) / 100;
     const adjustment = input.voucher_adjustments;
-    const total = Math.round((lineTotal + (adjustment ? adjustment.charges + adjustment.round + adjustment.tcs - adjustment.tds : 0)) * 100) / 100;
-    const taxTotal = Math.round((lineTotal - subtotal + discountTotal) * 100) / 100;
+    const total = Math.round((lineTotal + (adjustment ? adjustment.charges + Number(adjustment.tax || 0) + adjustment.round + adjustment.tcs - adjustment.tds : 0)) * 100) / 100;
+    const taxTotal = Math.round((lineTotal - subtotal + discountTotal + Number(adjustment?.tax || 0)) * 100) / 100;
     // Reject sale lines that exceed available on-hand stock before mutating.
     for (const line of lineRows) {
       const available = inventoryUnits
@@ -5282,7 +5283,7 @@ function useBuildStore() {
     const mediaId = createWorkflowMedia(input.note_media, "customer_fitting", "sale_entry", "pending", lineRows[0]?.product_id);
     const sale: T.SaleEntry = { id: id("sale"), company_entity_id: saleEntity, customer_id: customer.id, customer_passport_id: saleCustomerPassport.id, salesperson_id: activeUser.id, invoice_number: `SALE-${Date.now()}`, sale_date: input.sale_date || created_at.slice(0, 10), subtotal, discount_total: discountTotal, tax_total: taxTotal, total, status: "confirmed", discount_approval_status: discountTotal > 0 ? "requested" : "not_required", discount_approved_by: null, discount_approved_at: null, created_at, sale_channel: input.sale_channel, customer_name: customer.name, customer_phone: customer.phone, occasion: input.occasion || null, age_range: input.age_range || null, looking_for: input.looking_for || null, notes: input.notes || null, source_media_id: mediaId, payment_amount: input.payment_amount, payment_mode: input.payment_mode, e_invoice_required: true, e_way_bill_required: total > 50000 && input.transport_mode !== "hand", accounting_id: null };
     lineRows.forEach((line) => { line.sale_entry_id = sale.id; });
-    const accountingSale: T.AccountingTransaction = { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "sale", related_entity_type: "sale_entry", related_entity_id: sale.id, transaction_date: sale.sale_date, debit_account: customer.name, credit_account: "Sales", amount: total, gst_fields: { taxable_value: subtotal - discountTotal, tax_total: taxTotal, total, e_invoice_required: true, e_way_bill_required: sale.e_way_bill_required, channel: input.sale_channel, line_count: lineRows.length }, export_status: "not_exported", created_at };
+    const accountingSale: T.AccountingTransaction = { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "sale", related_entity_type: "sale_entry", related_entity_id: sale.id, transaction_date: sale.sale_date, debit_account: customer.name, credit_account: "Sales", amount: total, gst_fields: { taxable_value: subtotal - discountTotal + Number(adjustment?.charges || 0), tax_total: taxTotal, total, e_invoice_required: true, e_way_bill_required: sale.e_way_bill_required, channel: input.sale_channel, line_count: lineRows.length }, export_status: "not_exported", created_at };
     const paymentRow: T.AccountingTransaction | null = input.payment_amount > 0 ? { id: id("acct"), company_entity_id: sale.company_entity_id, transaction_type: "payment", related_entity_type: "sale_entry", related_entity_id: sale.id, transaction_date: sale.sale_date, debit_account: input.payment_mode || "Cash/Bank", credit_account: customer.name, amount: input.payment_amount, gst_fields: { payment_mode: input.payment_mode, sale_total: total, balance: total - input.payment_amount }, export_status: "not_exported", created_at } : null;
     sale.accounting_id = accountingSale.id;
     const board = boards.find((item) => item.external_party_id === customer.id) || boards.find((item) => item.company_entity_id === sale.company_entity_id) || boards[0] || null;

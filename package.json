@@ -20,6 +20,7 @@
     "test:owner": "esbuild scripts/owner-analytics-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.owner-test.bundle.cjs && node scripts/.owner-test.bundle.cjs",
     "test:demo-oracle": "esbuild scripts/validate-demo-oracle.ts --bundle --platform=node --alias:@=. --loader:.json=json --outfile=scripts/.demo-oracle.bundle.cjs && node scripts/.demo-oracle.bundle.cjs",
     "test:inventory": "esbuild scripts/inventory-integrity-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.inventory-test.bundle.cjs && node scripts/.inventory-test.bundle.cjs",
+    "test:voucher-calculation": "tsx scripts/voucher-calculation-tests.ts",
     "test:ops-security": "esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs",
     "test:demo-seed-meta": "esbuild scripts/demo-seed-meta-tests.ts --bundle --platform=node --alias:@=. --loader:.json=json --outfile=scripts/.demo-seed-meta.bundle.cjs && node scripts/.demo-seed-meta.bundle.cjs",
     "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test",

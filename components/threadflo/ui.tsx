@@ -36,3 +36,4 @@ export function Field({ label, value, onChange, type = "text", options, readOnly
 }
 export function Empty({ title, children }: { title: string; children?: ReactNode }) { return <div className="tf-empty"><h2>{title}</h2><div className="tf-sub">{children}</div></div>; }
 export const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
+export const taxMoney = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);

@@ -35,9 +35,17 @@ export function calculate(doc: VoucherDocument, interstate: boolean) {
  const lines=doc.lines.map((l): VoucherLine & {taxable:number;tax:number;amount:number}=>{const qty=number(doc.form==="jr"?l.received:l.qty),gross=qty*number(l.rate),discount=gross*number(l.disc)/100,taxable=gross-discount,tax=f.taxed&&!h.reverse?taxable*number(l.gst)/100:0;
  T.qty+=qty;T.gross+=gross;T.disc+=discount;T.taxable+=taxable;if(interstate)T.igst+=tax;else{T.cgst+=tax/2;T.sgst+=tax/2;}return {...l,taxable,tax,amount:taxable+tax};});
  const charges=number(h.freight)+number(h.packing)+number(h.other_ch)-number(h.discount_ch);
- const base=T.taxable+T.cgst+T.sgst+T.igst+charges,tcs=base*number(h.tcs)/100,tds=T.taxable*number(h.tds)/100,pre=base+tcs-tds,net=f.taxed?Math.round(pre):pre;
+ const goodsTaxable=T.taxable,lineTax=T.cgst+T.sgst+T.igst;
+ // Invoice-level discounts reduce the GST base, while supplier freight, packing,
+ // and other incidental charges increase it. Allocate that net adjustment at
+ // the effective GST rate of the goods (exact for a single-rate invoice and a
+ // proportional allocation for mixed-rate invoices).
+ const effectiveGstRate=goodsTaxable>0?lineTax/goodsTaxable:0;
+ const chargeTax=f.taxed&&!h.reverse?charges*effectiveGstRate:0;
+ if(interstate)T.igst+=chargeTax;else{T.cgst+=chargeTax/2;T.sgst+=chargeTax/2;}
+ const taxable=goodsTaxable+charges,base=taxable+T.cgst+T.sgst+T.igst,tcs=base*number(h.tcs)/100,tds=goodsTaxable*number(h.tds)/100,pre=base+tcs-tds,net=f.taxed?Math.round(pre):pre;
  const paid=number(h.advance)+number(h.pay_upi)+number(h.pay_cash)+number(h.pay_card);
- return {lines,...T,charges,tcs,tds,net,round:net-pre,paid,balance:net-paid};
+ return {lines,...T,goodsTaxable,taxable,charges,chargeTax,tcs,tds,net,round:net-pre,paid,balance:net-paid};
 }
 export function validateVoucher(doc: VoucherDocument): string[] {
  const f=F[doc.form], errors:string[]=[];
