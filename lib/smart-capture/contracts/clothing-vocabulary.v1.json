@@ -1,0 +1,1445 @@
+{
+  "schema_version": "1.0.0",
+  "vocabulary_version": "1.0.0",
+  "status": "proposed_seed_not_an_industry_standard",
+  "catalogue_kinds": [
+    "saree",
+    "dupatta",
+    "kurta",
+    "kurta_set",
+    "blouse",
+    "lehenga",
+    "lehenga_set",
+    "dress",
+    "bottom",
+    "jacket",
+    "fabric",
+    "outfit_set",
+    "unknown"
+  ],
+  "component_categories": [
+    "saree",
+    "dupatta",
+    "kurta",
+    "blouse",
+    "lehenga",
+    "dress",
+    "bottom",
+    "jacket",
+    "fabric",
+    "unknown"
+  ],
+  "category_regions": {
+    "saree": [
+      "body",
+      "border",
+      "pallu",
+      "blouse_piece_section"
+    ],
+    "dupatta": [
+      "body",
+      "border",
+      "end_panel"
+    ],
+    "kurta": [
+      "front",
+      "back",
+      "neckline",
+      "collar",
+      "sleeve",
+      "cuff",
+      "hem",
+      "yoke",
+      "placket",
+      "lining"
+    ],
+    "blouse": [
+      "front",
+      "back",
+      "neckline",
+      "collar",
+      "sleeve",
+      "cuff",
+      "hem",
+      "yoke",
+      "placket",
+      "lining"
+    ],
+    "lehenga": [
+      "front",
+      "back",
+      "panel",
+      "waistband",
+      "hem",
+      "border",
+      "lining"
+    ],
+    "dress": [
+      "front",
+      "back",
+      "neckline",
+      "collar",
+      "sleeve",
+      "cuff",
+      "hem",
+      "yoke",
+      "placket",
+      "lining"
+    ],
+    "bottom": [
+      "front",
+      "back",
+      "panel",
+      "waistband",
+      "hem",
+      "lining"
+    ],
+    "jacket": [
+      "front",
+      "back",
+      "neckline",
+      "collar",
+      "sleeve",
+      "cuff",
+      "hem",
+      "yoke",
+      "placket",
+      "lining"
+    ],
+    "fabric": [
+      "surface",
+      "selvedge"
+    ],
+    "unknown": []
+  },
+  "attributes": [
+    {
+      "key": "package.relationship",
+      "label": "Package relationship",
+      "value_type": "enum",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "staff_observed",
+        "legacy_imported"
+      ],
+      "priority": "important",
+      "notes": "A model wearing a blouse does not establish that the blouse is included. Primary components are tied to an existing catalogued item; associated components need an explicit relationship decision.",
+      "values": [
+        "included",
+        "optional",
+        "display_only"
+      ]
+    },
+    {
+      "key": "colour.primary",
+      "label": "Primary observed colour",
+      "value_type": "enum",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "core",
+      "notes": "Colour of the specified component/region in the available image, not calibrated physical colour. Gold tone is not gold composition.",
+      "values": [
+        "black",
+        "white",
+        "ivory",
+        "beige",
+        "brown",
+        "grey",
+        "red",
+        "maroon",
+        "pink",
+        "peach",
+        "orange",
+        "yellow",
+        "mustard",
+        "green",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "lavender",
+        "gold_tone",
+        "silver_tone",
+        "copper_tone",
+        "multicolour",
+        "other"
+      ]
+    },
+    {
+      "key": "colour.secondary",
+      "label": "Secondary observed colours",
+      "value_type": "enum_list",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "core",
+      "notes": "",
+      "values": [
+        "black",
+        "white",
+        "ivory",
+        "beige",
+        "brown",
+        "grey",
+        "red",
+        "maroon",
+        "pink",
+        "peach",
+        "orange",
+        "yellow",
+        "mustard",
+        "green",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "lavender",
+        "gold_tone",
+        "silver_tone",
+        "copper_tone",
+        "multicolour",
+        "other"
+      ]
+    },
+    {
+      "key": "colour.shade_label",
+      "label": "Shade name",
+      "value_type": "text",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "staff_observed",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Preserve the supplier/merchandiser shade text. Normalisation and synonyms are organisation-specific and do not discard the original wording."
+    },
+    {
+      "key": "colour.relationship_to_body",
+      "label": "Colour relationship to body",
+      "value_type": "enum",
+      "categories": [
+        "saree",
+        "dupatta"
+      ],
+      "region_kinds": [
+        "border",
+        "pallu",
+        "end_panel"
+      ],
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Needs both the body and target region visible in compatible images; abstain for incompatible lighting.",
+      "values": [
+        "matching",
+        "tonal",
+        "contrasting",
+        "mixed"
+      ]
+    },
+    {
+      "key": "pattern.family",
+      "label": "Visible pattern",
+      "value_type": "enum_list",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "core",
+      "notes": "",
+      "values": [
+        "solid",
+        "stripes",
+        "checks",
+        "dots",
+        "floral",
+        "geometric",
+        "abstract",
+        "figurative",
+        "mixed",
+        "other"
+      ]
+    },
+    {
+      "key": "motif.family",
+      "label": "Motif family",
+      "value_type": "enum_list",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "core",
+      "notes": "",
+      "values": [
+        "floral",
+        "paisley",
+        "leaf",
+        "vine",
+        "geometric",
+        "bird",
+        "animal",
+        "human_figure",
+        "architectural",
+        "lettering",
+        "abstract",
+        "other"
+      ]
+    },
+    {
+      "key": "motif.layout",
+      "label": "Motif arrangement",
+      "value_type": "enum_list",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "core",
+      "notes": "Operational seed vocabulary, subject to merchandiser review. Motif shape is separate from its arrangement.",
+      "values": [
+        "scattered",
+        "regular_repeat",
+        "grid",
+        "small_repeated_butti",
+        "large_repeated_butta",
+        "continuous_jaal",
+        "bands",
+        "central_feature",
+        "edge_only",
+        "other"
+      ]
+    },
+    {
+      "key": "motif.density",
+      "label": "Visible motif density",
+      "value_type": "enum",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Qualitative assessment of the visible region only, not stitch count or a physical measurement. Define a reference-image rubric before automatic acceptance.",
+      "values": [
+        "sparse",
+        "medium",
+        "dense"
+      ]
+    },
+    {
+      "key": "surface.sheen",
+      "label": "Observed sheen",
+      "value_type": "enum",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Image-based appearance under recorded capture conditions; not material composition.",
+      "values": [
+        "matte",
+        "soft_sheen",
+        "lustrous",
+        "metallic_looking",
+        "mixed"
+      ]
+    },
+    {
+      "key": "surface.texture",
+      "label": "Visible texture",
+      "value_type": "enum_list",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "",
+      "values": [
+        "smooth_looking",
+        "slub_like",
+        "crinkled",
+        "ribbed",
+        "pile_like",
+        "net_like",
+        "other"
+      ]
+    },
+    {
+      "key": "surface.sheerness",
+      "label": "Observed sheerness",
+      "value_type": "enum",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Leave unknown when folds, lining, backing or lighting conceal transparency. Not a tested fabric property.",
+      "values": [
+        "visibly_sheer",
+        "appears_opaque"
+      ]
+    },
+    {
+      "key": "work.appearance",
+      "label": "Visible decorative treatment",
+      "value_type": "enum_list",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "core",
+      "notes": "These are appearance suggestions, not confirmed manufacturing techniques.",
+      "values": [
+        "print_like",
+        "woven_pattern_like",
+        "embroidery_like",
+        "metallic_thread_like",
+        "sequin_like",
+        "bead_like",
+        "mirror_like",
+        "applique_like",
+        "cutwork_like",
+        "plain_surface",
+        "other"
+      ]
+    },
+    {
+      "key": "work.technique",
+      "label": "Declared or physically inspected technique",
+      "value_type": "enum_list",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "staff_observed",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Do not promote appearance to this field without an appropriate declaration or recorded physical inspection.",
+      "values": [
+        "printing",
+        "embroidery",
+        "woven_pattern",
+        "zari_work",
+        "gota_patti",
+        "zardozi",
+        "mirror_work",
+        "sequin_work",
+        "beadwork",
+        "applique",
+        "cutwork",
+        "lacework",
+        "tie_dye",
+        "block_print",
+        "other"
+      ]
+    },
+    {
+      "key": "edge.finish",
+      "label": "Visible edge treatment",
+      "value_type": "enum_list",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": [
+        "border",
+        "pallu",
+        "end_panel",
+        "hem",
+        "cuff",
+        "selvedge",
+        "blouse_piece_section"
+      ],
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "",
+      "values": [
+        "straight",
+        "scalloped",
+        "fringed",
+        "tasselled",
+        "lace_like",
+        "piped_like",
+        "other"
+      ]
+    },
+    {
+      "key": "border.visual_width",
+      "label": "Border width appearance",
+      "value_type": "enum",
+      "categories": [
+        "saree",
+        "dupatta",
+        "lehenga"
+      ],
+      "region_kinds": [
+        "border"
+      ],
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Relative visual description, not centimetres. Only assess with suitable body/border context; do not use crop width as physical width.",
+      "values": [
+        "narrow",
+        "medium",
+        "broad",
+        "mixed"
+      ]
+    },
+    {
+      "key": "saree.form",
+      "label": "Saree form",
+      "value_type": "enum",
+      "categories": [
+        "saree"
+      ],
+      "region_kinds": [],
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "staff_observed",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "",
+      "values": [
+        "unstitched_drape",
+        "pre_draped",
+        "ready_to_wear",
+        "other"
+      ]
+    },
+    {
+      "key": "materials.fibre_composition",
+      "label": "Fibre composition",
+      "value_type": "composition",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "important",
+      "notes": "Supplier/label/manufacturer declaration only in v1. Silk with an unspecified percentage does not become 100% silk. A photo or ordinary staff visual inspection cannot verify fibre purity."
+    },
+    {
+      "key": "materials.fabric_name",
+      "label": "Fabric or trade construction name",
+      "value_type": "enum_list",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "staff_observed",
+        "legacy_imported"
+      ],
+      "priority": "important",
+      "notes": "Do not derive fibre from this field. Preserve raw supplier wording in evidence/raw_text.",
+      "values": [
+        "georgette",
+        "chiffon",
+        "organza",
+        "satin",
+        "velvet",
+        "net",
+        "crepe",
+        "tissue",
+        "brocade",
+        "other"
+      ]
+    },
+    {
+      "key": "materials.structure",
+      "label": "Declared structure",
+      "value_type": "enum",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "staff_observed",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "",
+      "values": [
+        "woven",
+        "knitted",
+        "nonwoven",
+        "other"
+      ]
+    },
+    {
+      "key": "trade.style_names",
+      "label": "Declared style/trade names",
+      "value_type": "enum_list",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "staff_observed",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Merchant search vocabulary, not geographical origin, authenticity or manufacturing proof. Preserve original text and bounded mappings.",
+      "values": [
+        "banarasi",
+        "kanjivaram",
+        "chanderi",
+        "paithani",
+        "bandhani",
+        "patola",
+        "ikat",
+        "other"
+      ]
+    },
+    {
+      "key": "provenance.origin",
+      "label": "Declared origin",
+      "value_type": "text",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": ""
+    },
+    {
+      "key": "provenance.loom_method",
+      "label": "Declared loom method",
+      "value_type": "enum",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "",
+      "values": [
+        "handloom",
+        "powerloom",
+        "other"
+      ]
+    },
+    {
+      "key": "provenance.zari_composition",
+      "label": "Declared zari composition",
+      "value_type": "text",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": ""
+    },
+    {
+      "key": "provenance.certification_text",
+      "label": "Certification text reported",
+      "value_type": "text",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Records a declaration/label transcription only. Does not establish certification validity. Verification is a separate future workflow with its own evidence."
+    },
+    {
+      "key": "dimensions.length",
+      "label": "Length",
+      "value_type": "length",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "measured",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": ""
+    },
+    {
+      "key": "dimensions.width",
+      "label": "Width",
+      "value_type": "length",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "measured",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": ""
+    },
+    {
+      "key": "dimensions.border_width",
+      "label": "Border width",
+      "value_type": "length",
+      "categories": [
+        "saree",
+        "dupatta",
+        "lehenga"
+      ],
+      "region_kinds": [
+        "border"
+      ],
+      "allowed_basis": [
+        "measured",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": ""
+    },
+    {
+      "key": "dimensions.weight",
+      "label": "Weight",
+      "value_type": "weight",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": [],
+      "allowed_basis": [
+        "measured",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": ""
+    },
+    {
+      "key": "size.label",
+      "label": "Size label",
+      "value_type": "text",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": [],
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "staff_observed",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": ""
+    },
+    {
+      "key": "size.system",
+      "label": "Size system",
+      "value_type": "text",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": [],
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "staff_observed",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": ""
+    },
+    {
+      "key": "construction.stitching_status",
+      "label": "Stitching status",
+      "value_type": "enum",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "staff_observed",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "",
+      "values": [
+        "stitched",
+        "unstitched",
+        "semi_stitched"
+      ]
+    },
+    {
+      "key": "silhouette.cut",
+      "label": "Visible cut",
+      "value_type": "enum",
+      "categories": [
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket"
+      ],
+      "region_kinds": [],
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Describe garment shape, not inferred size, wearer age or body measurements.",
+      "values": [
+        "straight",
+        "a_line",
+        "flared",
+        "fitted",
+        "relaxed",
+        "other"
+      ]
+    },
+    {
+      "key": "neckline.shape",
+      "label": "Neckline",
+      "value_type": "enum",
+      "categories": [
+        "kurta",
+        "blouse",
+        "dress",
+        "jacket"
+      ],
+      "region_kinds": [
+        "neckline"
+      ],
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "",
+      "values": [
+        "round",
+        "v_neck",
+        "boat",
+        "square",
+        "sweetheart",
+        "halter",
+        "other"
+      ]
+    },
+    {
+      "key": "collar.type",
+      "label": "Collar",
+      "value_type": "enum",
+      "categories": [
+        "kurta",
+        "blouse",
+        "dress",
+        "jacket"
+      ],
+      "region_kinds": [
+        "collar"
+      ],
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "",
+      "values": [
+        "mandarin",
+        "shirt",
+        "shawl",
+        "peter_pan",
+        "other"
+      ]
+    },
+    {
+      "key": "sleeve.length",
+      "label": "Sleeve length",
+      "value_type": "enum",
+      "categories": [
+        "kurta",
+        "blouse",
+        "dress",
+        "jacket"
+      ],
+      "region_kinds": [],
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "Use the component-level field to describe sleeveless garments; do not require a physical sleeve region to assert sleeveless.",
+      "values": [
+        "sleeveless",
+        "short",
+        "elbow",
+        "three_quarter",
+        "long"
+      ]
+    },
+    {
+      "key": "sleeve.style",
+      "label": "Sleeve style",
+      "value_type": "enum",
+      "categories": [
+        "kurta",
+        "blouse",
+        "dress",
+        "jacket"
+      ],
+      "region_kinds": [
+        "sleeve"
+      ],
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "",
+      "values": [
+        "regular",
+        "puffed",
+        "bell",
+        "raglan",
+        "other"
+      ]
+    },
+    {
+      "key": "closure.type",
+      "label": "Visible closure",
+      "value_type": "enum_list",
+      "categories": [
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "visual_inference",
+        "staff_observed",
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": "",
+      "values": [
+        "buttons",
+        "zip",
+        "hook_and_eye",
+        "drawstring",
+        "ties",
+        "elastic",
+        "other"
+      ]
+    },
+    {
+      "key": "styling.occasions",
+      "label": "Merchandiser occasion tags",
+      "value_type": "enum_list",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": [],
+      "allowed_basis": [
+        "merchandiser_tagged"
+      ],
+      "priority": "optional",
+      "notes": "Suitability is a merchandising judgement, separate from observed appearance and the occasion of a specific sales visit.",
+      "values": [
+        "wedding",
+        "festive",
+        "party",
+        "daily_wear",
+        "formal",
+        "casual",
+        "other"
+      ]
+    },
+    {
+      "key": "care.instructions",
+      "label": "Declared care instructions",
+      "value_type": "text",
+      "categories": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "blouse",
+        "lehenga",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "unknown"
+      ],
+      "region_kinds": null,
+      "allowed_basis": [
+        "supplier_declared",
+        "manufacturer_declared",
+        "label_declared",
+        "legacy_imported"
+      ],
+      "priority": "optional",
+      "notes": ""
+    }
+  ],
+  "rules": {
+    "region_kinds": "null = component or any compatible region; [] = component only; nonempty list = a region of one of these kinds only",
+    "unknown_terms": "Preserve raw_text; known Other is not the same as unknown. Propose new terms for an owner, never auto-register them.",
+    "customisation": "Organisation-specific aliases/labels require explicit mapping and versioned vocabulary changes. Do not treat wine, burgundy and maroon as universally identical.",
+    "physical_vs_visual": "Fibre, geographic provenance, loom method, zari purity and certification text have no visual-inference source in v1.",
+    "scope": "No automatic copying of colour to other variants, lot-specific declarations to other lots, or damage/alterations to the base design.",
+    "absent_array": "Omitted observation = not analysed. Empty list is not a substitute for unknown or verified absence.",
+    "review": "Accepted means selected for the catalogue by an authorised user; it never changes the source basis into verified fact."
+  }
+}

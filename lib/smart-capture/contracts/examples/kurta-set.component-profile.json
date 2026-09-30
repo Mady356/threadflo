@@ -1,0 +1,272 @@
+{
+  "schema_version": "1.0.0",
+  "vocabulary_version": "1.0.0",
+  "profile_id": "fixture_kurta_set",
+  "revision": 1,
+  "subject": {
+    "organisation_id": "fixture_palki",
+    "item_id": "fixture_kurta_0212",
+    "scope": "variant",
+    "variant_id": "fixture_ivory",
+    "lot_id": null,
+    "piece_id": null
+  },
+  "catalogue_kind": "kurta_set",
+  "components": [
+    {
+      "component_id": "kurta",
+      "category": "kurta",
+      "role": "primary",
+      "label": "Kurta",
+      "region_slots": [
+        {
+          "region_id": "kurta_front",
+          "kind": "front",
+          "label": "Front"
+        },
+        {
+          "region_id": "kurta_neck",
+          "kind": "neckline",
+          "label": "Neckline"
+        }
+      ]
+    },
+    {
+      "component_id": "dupatta",
+      "category": "dupatta",
+      "role": "associated",
+      "label": "Matching dupatta",
+      "region_slots": [
+        {
+          "region_id": "dupatta_body",
+          "kind": "body",
+          "label": "Body"
+        }
+      ]
+    },
+    {
+      "component_id": "bottom",
+      "category": "bottom",
+      "role": "associated",
+      "label": "Styling trousers shown in photo",
+      "region_slots": []
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "set_photo",
+      "kind": "image",
+      "origin": "store_capture",
+      "roles": [
+        "overview"
+      ],
+      "component_ids": [
+        "kurta",
+        "dupatta",
+        "bottom"
+      ],
+      "asset_version": "fixture-v1"
+    },
+    {
+      "asset_id": "set_doc",
+      "kind": "document",
+      "origin": "supplier",
+      "roles": [
+        "invoice"
+      ],
+      "component_ids": [
+        "kurta",
+        "dupatta",
+        "bottom"
+      ],
+      "asset_version": "fixture-v1"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev_set",
+      "kind": "image_region",
+      "asset_id": "set_photo",
+      "page_number": null,
+      "bbox": null,
+      "description": "Fictional styled outfit photo; pictured is not equivalent to included."
+    },
+    {
+      "evidence_id": "ev_package",
+      "kind": "document_text",
+      "asset_id": "set_doc",
+      "page_number": 1,
+      "bbox": null,
+      "quote": "Kurta with dupatta included. Trousers are for styling only and are not included."
+    }
+  ],
+  "analysis_runs": [
+    {
+      "run_id": "run_visual",
+      "asset_ids": [
+        "set_photo"
+      ],
+      "model_version": "fixture-no-model-executed",
+      "prompt_version": "visual-v1",
+      "pipeline_version": "fixture-v1",
+      "status": "completed",
+      "created_at": "2026-09-29T10:00:00Z"
+    },
+    {
+      "run_id": "run_declared",
+      "asset_ids": [
+        "set_doc"
+      ],
+      "model_version": "fixture-no-model-executed",
+      "prompt_version": "declaration-v1",
+      "pipeline_version": "fixture-v1",
+      "status": "completed",
+      "created_at": "2026-09-29T10:00:00Z"
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "obs_neck",
+      "target": {
+        "component_id": "kurta",
+        "region_id": "kurta_neck"
+      },
+      "attribute_key": "neckline.shape",
+      "availability": "value",
+      "value": "round",
+      "basis": "visual_inference",
+      "evidence_ids": [
+        "ev_set"
+      ],
+      "confidence_band": "medium",
+      "producer": {
+        "kind": "model",
+        "actor_id": "fixture_adapter"
+      },
+      "run_id": "run_visual",
+      "created_at": "2026-09-29T10:00:00Z",
+      "raw_text": null,
+      "supersedes_observation_id": null
+    },
+    {
+      "observation_id": "obs_kurta_colour",
+      "target": {
+        "component_id": "kurta",
+        "region_id": "kurta_front"
+      },
+      "attribute_key": "colour.primary",
+      "availability": "value",
+      "value": "ivory",
+      "basis": "visual_inference",
+      "evidence_ids": [
+        "ev_set"
+      ],
+      "confidence_band": "medium",
+      "producer": {
+        "kind": "model",
+        "actor_id": "fixture_adapter"
+      },
+      "run_id": "run_visual",
+      "created_at": "2026-09-29T10:00:00Z",
+      "raw_text": null,
+      "supersedes_observation_id": null
+    },
+    {
+      "observation_id": "obs_dupatta_colour",
+      "target": {
+        "component_id": "dupatta",
+        "region_id": "dupatta_body"
+      },
+      "attribute_key": "colour.primary",
+      "availability": "value",
+      "value": "teal",
+      "basis": "visual_inference",
+      "evidence_ids": [
+        "ev_set"
+      ],
+      "confidence_band": "medium",
+      "producer": {
+        "kind": "model",
+        "actor_id": "fixture_adapter"
+      },
+      "run_id": "run_visual",
+      "created_at": "2026-09-29T10:00:00Z",
+      "raw_text": null,
+      "supersedes_observation_id": null
+    },
+    {
+      "observation_id": "obs_dupatta_included",
+      "target": {
+        "component_id": "dupatta",
+        "region_id": null
+      },
+      "attribute_key": "package.relationship",
+      "availability": "value",
+      "value": "included",
+      "basis": "supplier_declared",
+      "evidence_ids": [
+        "ev_package"
+      ],
+      "confidence_band": null,
+      "producer": {
+        "kind": "model",
+        "actor_id": "fixture_adapter"
+      },
+      "run_id": "run_declared",
+      "created_at": "2026-09-29T10:00:00Z",
+      "raw_text": null,
+      "supersedes_observation_id": null
+    },
+    {
+      "observation_id": "obs_bottom_display",
+      "target": {
+        "component_id": "bottom",
+        "region_id": null
+      },
+      "attribute_key": "package.relationship",
+      "availability": "value",
+      "value": "display_only",
+      "basis": "supplier_declared",
+      "evidence_ids": [
+        "ev_package"
+      ],
+      "confidence_band": null,
+      "producer": {
+        "kind": "model",
+        "actor_id": "fixture_adapter"
+      },
+      "run_id": "run_declared",
+      "created_at": "2026-09-29T10:00:00Z",
+      "raw_text": null,
+      "supersedes_observation_id": null
+    }
+  ],
+  "review_events": [
+    {
+      "decision_id": "decision_1",
+      "sequence": 1,
+      "action": "accept",
+      "target": {
+        "component_id": "dupatta",
+        "region_id": null
+      },
+      "attribute_key": "package.relationship",
+      "observation_id": "obs_dupatta_included",
+      "actor_user_id": "fixture_merchandiser",
+      "at": "2026-09-29T10:05:00Z"
+    },
+    {
+      "decision_id": "decision_2",
+      "sequence": 2,
+      "action": "accept",
+      "target": {
+        "component_id": "bottom",
+        "region_id": null
+      },
+      "attribute_key": "package.relationship",
+      "observation_id": "obs_bottom_display",
+      "actor_user_id": "fixture_merchandiser",
+      "at": "2026-09-29T10:05:00Z"
+    }
+  ]
+}

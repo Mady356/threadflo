@@ -103,8 +103,9 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
     try {
       const document = await uploadEvidence(files, "purchase_invoice");
       onDraft({ document, source: capture === "camera" ? "invoice_capture" : "invoice_upload" });
-      // Show cleanup step before extraction
-      setNeedsCleanup(true);
+      const job = await visionRequest<{id:string}>("/api/vision/documents/extract",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({document_id:document.id,document_type:"purchase_invoice"})});
+      onDraft({document,source:capture === "camera" ? "invoice_capture" : "invoice_upload",extractionId:job.id});
+      setNeedsCleanup(false);
       setCapture(null);
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Upload failed. Please retry."); }
     finally { busyRef.current = false; setBusy(false); }

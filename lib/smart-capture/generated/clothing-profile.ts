@@ -1,0 +1,601 @@
+/* Generated from canonical Smart Capture v1 JSON Schema. Do not edit. */
+
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "id".
+ */
+export type Id = string;
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "text".
+ */
+export type Text = string;
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "evidence".
+ */
+export type Evidence =
+  | {
+      evidence_id: Id;
+      kind: "image_region";
+      asset_id: Id;
+      page_number: number | null;
+      bbox: Bbox | null;
+      description: Text;
+    }
+  | {
+      evidence_id: Id;
+      kind: "document_text";
+      asset_id: Id;
+      page_number: number | null;
+      bbox: Bbox | null;
+      quote: Text;
+    }
+  | {
+      evidence_id: Id;
+      kind: "record_field";
+      record_type: Id;
+      record_id: Id;
+      record_version: Id;
+      field_path: Text;
+      raw_value: Text;
+    }
+  | {
+      evidence_id: Id;
+      kind: "staff_note";
+      actor_user_id: Id;
+      note: Text;
+      at: Timestamp;
+    }
+  | {
+      evidence_id: Id;
+      kind: "measurement";
+      actor_user_id: Id;
+      method: "tape" | "ruler" | "scale" | "calibrated_image" | "other";
+      asset_id: Id | null;
+      note: Text;
+      at: Timestamp;
+    };
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "timestamp".
+ */
+export type Timestamp = string;
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "observation".
+ */
+export type Observation =
+  | (ObservationBase & {
+      attribute_key?: "package.relationship";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "colour.primary";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "colour.secondary";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "colour.shade_label";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "colour.relationship_to_body";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "pattern.family";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "motif.family";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "motif.layout";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "motif.density";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "surface.sheen";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "surface.texture";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "surface.sheerness";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "work.appearance";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "work.technique";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "edge.finish";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "border.visual_width";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "saree.form";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "materials.fibre_composition";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "materials.fabric_name";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "materials.structure";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "trade.style_names";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "provenance.origin";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "provenance.loom_method";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "provenance.zari_composition";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "provenance.certification_text";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "dimensions.length";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "dimensions.width";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "dimensions.border_width";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "dimensions.weight";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "size.label";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "size.system";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "construction.stitching_status";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "silhouette.cut";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "neckline.shape";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "collar.type";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "sleeve.length";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "sleeve.style";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "closure.type";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "styling.occasions";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "care.instructions";
+      [k: string]: unknown;
+    });
+
+/**
+ * Sparse observations plus explicit user review events. The server owns identity, evidence registry, producer identity and review. This JSON contract is not a suggested DB table layout.
+ */
+export interface ClothingProfile {
+  schema_version: "1.0.0";
+  vocabulary_version: "1.0.0";
+  profile_id: Id;
+  revision: number;
+  subject: {
+    organisation_id: Id;
+    item_id: Id;
+    scope: "design" | "variant" | "lot" | "piece";
+    variant_id: Id | null;
+    lot_id: Id | null;
+    piece_id: Id | null;
+  };
+  catalogue_kind:
+    | "saree"
+    | "dupatta"
+    | "kurta"
+    | "kurta_set"
+    | "blouse"
+    | "lehenga"
+    | "lehenga_set"
+    | "dress"
+    | "bottom"
+    | "jacket"
+    | "fabric"
+    | "outfit_set"
+    | "unknown";
+  /**
+   * @minItems 1
+   */
+  components: [Component, ...Component[]];
+  /**
+   * @minItems 0
+   */
+  assets: Asset[];
+  /**
+   * @minItems 0
+   */
+  evidence: Evidence[];
+  /**
+   * @minItems 0
+   */
+  analysis_runs: Run[];
+  /**
+   * @minItems 0
+   */
+  observations: Observation[];
+  /**
+   * @minItems 0
+   */
+  review_events: Decision[];
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "component".
+ */
+export interface Component {
+  component_id: Id;
+  category: "saree" | "dupatta" | "kurta" | "blouse" | "lehenga" | "dress" | "bottom" | "jacket" | "fabric" | "unknown";
+  role: "primary" | "associated";
+  label: Text;
+  /**
+   * @minItems 0
+   */
+  region_slots: {
+    region_id: Id;
+    kind:
+      | "back"
+      | "blouse_piece_section"
+      | "body"
+      | "border"
+      | "collar"
+      | "cuff"
+      | "end_panel"
+      | "front"
+      | "hem"
+      | "lining"
+      | "neckline"
+      | "pallu"
+      | "panel"
+      | "placket"
+      | "selvedge"
+      | "sleeve"
+      | "surface"
+      | "waistband"
+      | "yoke";
+    label: Text;
+  }[];
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "asset".
+ */
+export interface Asset {
+  asset_id: Id;
+  kind: "image" | "document";
+  origin: "store_capture" | "store_upload" | "supplier" | "manufacturer" | "customer" | "legacy_import";
+  /**
+   * @minItems 1
+   */
+  roles: [
+    (
+      | "overview"
+      | "body_detail"
+      | "border_detail"
+      | "pallu"
+      | "front"
+      | "back"
+      | "neckline_detail"
+      | "sleeve_detail"
+      | "hem_detail"
+      | "blouse_piece"
+      | "label"
+      | "material_detail"
+      | "measurement_reference"
+      | "invoice"
+      | "other"
+    ),
+    ...(
+      | "overview"
+      | "body_detail"
+      | "border_detail"
+      | "pallu"
+      | "front"
+      | "back"
+      | "neckline_detail"
+      | "sleeve_detail"
+      | "hem_detail"
+      | "blouse_piece"
+      | "label"
+      | "material_detail"
+      | "measurement_reference"
+      | "invoice"
+      | "other"
+    )[]
+  ];
+  /**
+   * @minItems 0
+   */
+  component_ids: Id[];
+  asset_version: Id;
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "bbox".
+ */
+export interface Bbox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "run".
+ */
+export interface Run {
+  run_id: Id;
+  /**
+   * @minItems 1
+   */
+  asset_ids: [Id, ...Id[]];
+  model_version: Id;
+  prompt_version: Id;
+  pipeline_version: Id;
+  status: "queued" | "running" | "partial" | "completed" | "failed" | "cancelled";
+  created_at: Timestamp;
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "observation_base".
+ */
+export interface ObservationBase {
+  observation_id: Id;
+  target: Target;
+  attribute_key:
+    | "package.relationship"
+    | "colour.primary"
+    | "colour.secondary"
+    | "colour.shade_label"
+    | "colour.relationship_to_body"
+    | "pattern.family"
+    | "motif.family"
+    | "motif.layout"
+    | "motif.density"
+    | "surface.sheen"
+    | "surface.texture"
+    | "surface.sheerness"
+    | "work.appearance"
+    | "work.technique"
+    | "edge.finish"
+    | "border.visual_width"
+    | "saree.form"
+    | "materials.fibre_composition"
+    | "materials.fabric_name"
+    | "materials.structure"
+    | "trade.style_names"
+    | "provenance.origin"
+    | "provenance.loom_method"
+    | "provenance.zari_composition"
+    | "provenance.certification_text"
+    | "dimensions.length"
+    | "dimensions.width"
+    | "dimensions.border_width"
+    | "dimensions.weight"
+    | "size.label"
+    | "size.system"
+    | "construction.stitching_status"
+    | "silhouette.cut"
+    | "neckline.shape"
+    | "collar.type"
+    | "sleeve.length"
+    | "sleeve.style"
+    | "closure.type"
+    | "styling.occasions"
+    | "care.instructions";
+  availability: "value" | "unknown" | "not_visible" | "not_applicable";
+  value: unknown;
+  basis:
+    | "visual_inference"
+    | "staff_observed"
+    | "supplier_declared"
+    | "manufacturer_declared"
+    | "label_declared"
+    | "measured"
+    | "merchandiser_tagged"
+    | "legacy_imported"
+    | "unestablished";
+  /**
+   * @minItems 0
+   */
+  evidence_ids: Id[];
+  confidence_band: ("low" | "medium" | "high") | null;
+  producer: Producer;
+  run_id: Id | null;
+  created_at: Timestamp;
+  raw_text: Text | null;
+  supersedes_observation_id: Id | null;
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "target".
+ */
+export interface Target {
+  component_id: Id;
+  region_id: Id | null;
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "producer".
+ */
+export interface Producer {
+  kind: "model" | "user" | "import";
+  actor_id: Id;
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "decision".
+ */
+export interface Decision {
+  decision_id: Id;
+  sequence: number;
+  action: "accept" | "reject" | "clear";
+  target: Target;
+  attribute_key:
+    | "package.relationship"
+    | "colour.primary"
+    | "colour.secondary"
+    | "colour.shade_label"
+    | "colour.relationship_to_body"
+    | "pattern.family"
+    | "motif.family"
+    | "motif.layout"
+    | "motif.density"
+    | "surface.sheen"
+    | "surface.texture"
+    | "surface.sheerness"
+    | "work.appearance"
+    | "work.technique"
+    | "edge.finish"
+    | "border.visual_width"
+    | "saree.form"
+    | "materials.fibre_composition"
+    | "materials.fabric_name"
+    | "materials.structure"
+    | "trade.style_names"
+    | "provenance.origin"
+    | "provenance.loom_method"
+    | "provenance.zari_composition"
+    | "provenance.certification_text"
+    | "dimensions.length"
+    | "dimensions.width"
+    | "dimensions.border_width"
+    | "dimensions.weight"
+    | "size.label"
+    | "size.system"
+    | "construction.stitching_status"
+    | "silhouette.cut"
+    | "neckline.shape"
+    | "collar.type"
+    | "sleeve.length"
+    | "sleeve.style"
+    | "closure.type"
+    | "styling.occasions"
+    | "care.instructions";
+  observation_id: Id | null;
+  actor_user_id: Id;
+  at: Timestamp;
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "length".
+ */
+export interface Length {
+  amount: number;
+  unit: "mm" | "cm" | "m" | "inch" | "yard";
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "weight".
+ */
+export interface Weight {
+  amount: number;
+  unit: "g" | "kg";
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "composition".
+ */
+export interface Composition {
+  /**
+   * @minItems 1
+   */
+  constituents: [
+    {
+      fibre:
+        | "silk"
+        | "cotton"
+        | "linen"
+        | "wool"
+        | "viscose"
+        | "modal"
+        | "lyocell"
+        | "polyester"
+        | "nylon"
+        | "elastane"
+        | "acrylic"
+        | "other";
+      percentage: number | null;
+    },
+    ...{
+      fibre:
+        | "silk"
+        | "cotton"
+        | "linen"
+        | "wool"
+        | "viscose"
+        | "modal"
+        | "lyocell"
+        | "polyester"
+        | "nylon"
+        | "elastane"
+        | "acrylic"
+        | "other";
+      percentage: number | null;
+    }[]
+  ];
+  percentages_complete: boolean;
+}

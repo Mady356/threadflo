@@ -22,6 +22,7 @@
     "test:inventory": "esbuild scripts/inventory-integrity-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.inventory-test.bundle.cjs && node scripts/.inventory-test.bundle.cjs",
     "test:voucher-calculation": "tsx scripts/voucher-calculation-tests.ts",
     "test:smart-capture-migrations": "node scripts/smart-capture-migration-tests.mjs",
+    "test:capture-v2": "node --import tsx scripts/capture-v2-tests.ts && node scripts/capture-v2-migration-tests.mjs && node scripts/generate-capture-types.mjs --check",
     "test:ops-security": "esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs",
     "test:demo-seed-meta": "esbuild scripts/demo-seed-meta-tests.ts --bundle --platform=node --alias:@=. --loader:.json=json --outfile=scripts/.demo-seed-meta.bundle.cjs && node scripts/.demo-seed-meta.bundle.cjs",
     "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test",
@@ -49,8 +50,11 @@
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
     "@supabase/supabase-js": "^2.108.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "lucide-react": "^0.468.0",
     "next": "^15.0.3",
+    "pdf-lib": "^1.17.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "sharp": "^0.34.5"
@@ -65,6 +69,7 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.1",
     "eslint-config-next": "^15.0.3",
+    "json-schema-to-typescript": "^15.0.4",
     "pg": "^8.23.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.15",

@@ -23,38 +23,8 @@ function clampDeg(value: number | undefined, min = -10, max = 360) {
   return Math.max(min, Math.min(max, Math.round(value * 10) / 10));
 }
 
-function warnGlare(pixels: Buffer, width: number, height: number) {
-  // Simple over-exposure heuristic: fraction of near-white pixels in the frame.
-  let bright = 0;
-  for (let i = 0; i < pixels.length; i += 3) {
-    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-    if (r > 245 && g > 245 && b > 245) bright++;
-  }
-  const ratio = bright / (width * height);
-  return ratio > 0.06 ? "glare" : null;
-}
-
-function warnFraming(pixels: Buffer, width: number, height: number) {
-  // Heuristic: very wide blank margins near edges.
-  const margin = Math.max(8, Math.floor(Math.min(width, height) * 0.03));
-  let edgeBright = 0;
-  let count = 0;
-  function isBright(x: number, y: number) {
-    const i = (y * width + x) * 3;
-    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-    return r > 245 && g > 245 && b > 245;
-  }
-  for (let x = 0; x < width; x++) {
-    for (let y = 0; y < margin; y++) { edgeBright += isBright(x, y) ? 1 : 0; count++; }
-    for (let y = height - margin; y < height; y++) { edgeBright += isBright(x, y) ? 1 : 0; count++; }
-  }
-  for (let y = margin; y < height - margin; y++) {
-    for (let x = 0; x < margin; x++) { edgeBright += isBright(x, y) ? 1 : 0; count++; }
-    for (let x = width - margin; x < width; x++) { edgeBright += isBright(x, y) ? 1 : 0; count++; }
-  }
-  const ratio = edgeBright / Math.max(1, count);
-  return ratio > 0.35 ? "framing" : null;
-}
+// White paper and blank margins are not evidence of reflection or clipping.
+// Quality must be reviewed against actual obscured content, not pixel whiteness.
 
 export async function POST(request: Request) {
   try {
@@ -94,12 +64,6 @@ export async function POST(request: Request) {
         });
       }
       const processed = await image.jpeg({ quality: 90 }).toBuffer({ resolveWithObject: true });
-      // Quick RGB sampling for warnings (resize small for speed)
-      const preview = await sharp(processed.data).resize({ width: 640, withoutEnlargement: true }).raw().toBuffer({ resolveWithObject: true });
-      const glare = warnGlare(preview.data, preview.info.width, preview.info.height);
-      const framing = warnFraming(preview.data, preview.info.width, preview.info.height);
-      const pageWarnings = [glare, framing].filter(Boolean) as string[];
-      if (pageWarnings.length) warnings.push({ page_index: i, warnings: pageWarnings });
 
       const objectPath = `business/${ctx.businessId}/documents/purchase_invoice/${doc.id}/processed/${i + 1}-${Date.now()}.jpg`;
       const uploaded = await db.storage.from(EVIDENCE_BUCKET).upload(objectPath, processed.data, { contentType: "image/jpeg", upsert: false });

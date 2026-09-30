@@ -1,0 +1,3730 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:threadflo:clothing-profile:1.0.0",
+  "title": "Threadflo clothing profile v1 (proposed canonical snapshot)",
+  "description": "Sparse observations plus explicit user review events. The server owns identity, evidence registry, producer identity and review. This JSON contract is not a suggested DB table layout.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 3000
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "component_id": {
+          "$ref": "#/$defs/id"
+        },
+        "region_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "component_id",
+        "region_id"
+      ],
+      "additionalProperties": false
+    },
+    "bbox": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "length": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "mm",
+            "cm",
+            "m",
+            "inch",
+            "yard"
+          ]
+        }
+      },
+      "required": [
+        "amount",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "weight": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "g",
+            "kg"
+          ]
+        }
+      },
+      "required": [
+        "amount",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "composition": {
+      "type": "object",
+      "properties": {
+        "constituents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fibre": {
+                "type": "string",
+                "enum": [
+                  "silk",
+                  "cotton",
+                  "linen",
+                  "wool",
+                  "viscose",
+                  "modal",
+                  "lyocell",
+                  "polyester",
+                  "nylon",
+                  "elastane",
+                  "acrylic",
+                  "other"
+                ]
+              },
+              "percentage": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "fibre",
+              "percentage"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "percentages_complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "constituents",
+        "percentages_complete"
+      ],
+      "additionalProperties": false
+    },
+    "asset": {
+      "type": "object",
+      "properties": {
+        "asset_id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "image",
+            "document"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "store_capture",
+            "store_upload",
+            "supplier",
+            "manufacturer",
+            "customer",
+            "legacy_import"
+          ]
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "overview",
+              "body_detail",
+              "border_detail",
+              "pallu",
+              "front",
+              "back",
+              "neckline_detail",
+              "sleeve_detail",
+              "hem_detail",
+              "blouse_piece",
+              "label",
+              "material_detail",
+              "measurement_reference",
+              "invoice",
+              "other"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "component_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "asset_version": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "asset_id",
+        "kind",
+        "origin",
+        "roles",
+        "component_ids",
+        "asset_version"
+      ],
+      "additionalProperties": false
+    },
+    "component": {
+      "type": "object",
+      "properties": {
+        "component_id": {
+          "$ref": "#/$defs/id"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "saree",
+            "dupatta",
+            "kurta",
+            "blouse",
+            "lehenga",
+            "dress",
+            "bottom",
+            "jacket",
+            "fabric",
+            "unknown"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "associated"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "region_slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "region_id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "back",
+                  "blouse_piece_section",
+                  "body",
+                  "border",
+                  "collar",
+                  "cuff",
+                  "end_panel",
+                  "front",
+                  "hem",
+                  "lining",
+                  "neckline",
+                  "pallu",
+                  "panel",
+                  "placket",
+                  "selvedge",
+                  "sleeve",
+                  "surface",
+                  "waistband",
+                  "yoke"
+                ]
+              },
+              "label": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "region_id",
+              "kind",
+              "label"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "component_id",
+        "category",
+        "role",
+        "label",
+        "region_slots"
+      ],
+      "additionalProperties": false
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/id"
+        },
+        "asset_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "model_version": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt_version": {
+          "$ref": "#/$defs/id"
+        },
+        "pipeline_version": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "partial",
+            "completed",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "run_id",
+        "asset_ids",
+        "model_version",
+        "prompt_version",
+        "pipeline_version",
+        "status",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "producer": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "model",
+            "user",
+            "import"
+          ]
+        },
+        "actor_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "kind",
+        "actor_id"
+      ],
+      "additionalProperties": false
+    },
+    "decision": {
+      "type": "object",
+      "properties": {
+        "decision_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "accept",
+            "reject",
+            "clear"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "attribute_key": {
+          "type": "string",
+          "enum": [
+            "package.relationship",
+            "colour.primary",
+            "colour.secondary",
+            "colour.shade_label",
+            "colour.relationship_to_body",
+            "pattern.family",
+            "motif.family",
+            "motif.layout",
+            "motif.density",
+            "surface.sheen",
+            "surface.texture",
+            "surface.sheerness",
+            "work.appearance",
+            "work.technique",
+            "edge.finish",
+            "border.visual_width",
+            "saree.form",
+            "materials.fibre_composition",
+            "materials.fabric_name",
+            "materials.structure",
+            "trade.style_names",
+            "provenance.origin",
+            "provenance.loom_method",
+            "provenance.zari_composition",
+            "provenance.certification_text",
+            "dimensions.length",
+            "dimensions.width",
+            "dimensions.border_width",
+            "dimensions.weight",
+            "size.label",
+            "size.system",
+            "construction.stitching_status",
+            "silhouette.cut",
+            "neckline.shape",
+            "collar.type",
+            "sleeve.length",
+            "sleeve.style",
+            "closure.type",
+            "styling.occasions",
+            "care.instructions"
+          ]
+        },
+        "observation_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "actor_user_id": {
+          "$ref": "#/$defs/id"
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "decision_id",
+        "sequence",
+        "action",
+        "target",
+        "attribute_key",
+        "observation_id",
+        "actor_user_id",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "evidence_id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "image_region"
+            },
+            "asset_id": {
+              "$ref": "#/$defs/id"
+            },
+            "page_number": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bbox": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/bbox"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "evidence_id",
+            "kind",
+            "asset_id",
+            "page_number",
+            "bbox",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "evidence_id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "document_text"
+            },
+            "asset_id": {
+              "$ref": "#/$defs/id"
+            },
+            "page_number": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bbox": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/bbox"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "quote": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "evidence_id",
+            "kind",
+            "asset_id",
+            "page_number",
+            "bbox",
+            "quote"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "evidence_id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "record_field"
+            },
+            "record_type": {
+              "$ref": "#/$defs/id"
+            },
+            "record_id": {
+              "$ref": "#/$defs/id"
+            },
+            "record_version": {
+              "$ref": "#/$defs/id"
+            },
+            "field_path": {
+              "$ref": "#/$defs/text"
+            },
+            "raw_value": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "evidence_id",
+            "kind",
+            "record_type",
+            "record_id",
+            "record_version",
+            "field_path",
+            "raw_value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "evidence_id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "staff_note"
+            },
+            "actor_user_id": {
+              "$ref": "#/$defs/id"
+            },
+            "note": {
+              "$ref": "#/$defs/text"
+            },
+            "at": {
+              "$ref": "#/$defs/timestamp"
+            }
+          },
+          "required": [
+            "evidence_id",
+            "kind",
+            "actor_user_id",
+            "note",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "evidence_id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "measurement"
+            },
+            "actor_user_id": {
+              "$ref": "#/$defs/id"
+            },
+            "method": {
+              "type": "string",
+              "enum": [
+                "tape",
+                "ruler",
+                "scale",
+                "calibrated_image",
+                "other"
+              ]
+            },
+            "asset_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "note": {
+              "$ref": "#/$defs/text"
+            },
+            "at": {
+              "$ref": "#/$defs/timestamp"
+            }
+          },
+          "required": [
+            "evidence_id",
+            "kind",
+            "actor_user_id",
+            "method",
+            "asset_id",
+            "note",
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "observation_base": {
+      "type": "object",
+      "properties": {
+        "observation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "attribute_key": {
+          "type": "string",
+          "enum": [
+            "package.relationship",
+            "colour.primary",
+            "colour.secondary",
+            "colour.shade_label",
+            "colour.relationship_to_body",
+            "pattern.family",
+            "motif.family",
+            "motif.layout",
+            "motif.density",
+            "surface.sheen",
+            "surface.texture",
+            "surface.sheerness",
+            "work.appearance",
+            "work.technique",
+            "edge.finish",
+            "border.visual_width",
+            "saree.form",
+            "materials.fibre_composition",
+            "materials.fabric_name",
+            "materials.structure",
+            "trade.style_names",
+            "provenance.origin",
+            "provenance.loom_method",
+            "provenance.zari_composition",
+            "provenance.certification_text",
+            "dimensions.length",
+            "dimensions.width",
+            "dimensions.border_width",
+            "dimensions.weight",
+            "size.label",
+            "size.system",
+            "construction.stitching_status",
+            "silhouette.cut",
+            "neckline.shape",
+            "collar.type",
+            "sleeve.length",
+            "sleeve.style",
+            "closure.type",
+            "styling.occasions",
+            "care.instructions"
+          ]
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "value",
+            "unknown",
+            "not_visible",
+            "not_applicable"
+          ]
+        },
+        "value": {},
+        "basis": {
+          "type": "string",
+          "enum": [
+            "visual_inference",
+            "staff_observed",
+            "supplier_declared",
+            "manufacturer_declared",
+            "label_declared",
+            "measured",
+            "merchandiser_tagged",
+            "legacy_imported",
+            "unestablished"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "confidence_band": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "producer": {
+          "$ref": "#/$defs/producer"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "raw_text": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "supersedes_observation_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "observation_id",
+        "target",
+        "attribute_key",
+        "availability",
+        "value",
+        "basis",
+        "evidence_ids",
+        "confidence_band",
+        "producer",
+        "run_id",
+        "created_at",
+        "raw_text",
+        "supersedes_observation_id"
+      ],
+      "additionalProperties": false
+    },
+    "observation": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "package.relationship"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "included",
+                      "optional",
+                      "display_only"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "colour.primary"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "black",
+                      "white",
+                      "ivory",
+                      "beige",
+                      "brown",
+                      "grey",
+                      "red",
+                      "maroon",
+                      "pink",
+                      "peach",
+                      "orange",
+                      "yellow",
+                      "mustard",
+                      "green",
+                      "teal",
+                      "blue",
+                      "navy",
+                      "purple",
+                      "lavender",
+                      "gold_tone",
+                      "silver_tone",
+                      "copper_tone",
+                      "multicolour",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "colour.secondary"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "black",
+                        "white",
+                        "ivory",
+                        "beige",
+                        "brown",
+                        "grey",
+                        "red",
+                        "maroon",
+                        "pink",
+                        "peach",
+                        "orange",
+                        "yellow",
+                        "mustard",
+                        "green",
+                        "teal",
+                        "blue",
+                        "navy",
+                        "purple",
+                        "lavender",
+                        "gold_tone",
+                        "silver_tone",
+                        "copper_tone",
+                        "multicolour",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "colour.shade_label"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "colour.relationship_to_body"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "matching",
+                      "tonal",
+                      "contrasting",
+                      "mixed"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "pattern.family"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "solid",
+                        "stripes",
+                        "checks",
+                        "dots",
+                        "floral",
+                        "geometric",
+                        "abstract",
+                        "figurative",
+                        "mixed",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "motif.family"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "floral",
+                        "paisley",
+                        "leaf",
+                        "vine",
+                        "geometric",
+                        "bird",
+                        "animal",
+                        "human_figure",
+                        "architectural",
+                        "lettering",
+                        "abstract",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "motif.layout"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "scattered",
+                        "regular_repeat",
+                        "grid",
+                        "small_repeated_butti",
+                        "large_repeated_butta",
+                        "continuous_jaal",
+                        "bands",
+                        "central_feature",
+                        "edge_only",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "motif.density"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "sparse",
+                      "medium",
+                      "dense"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "surface.sheen"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "matte",
+                      "soft_sheen",
+                      "lustrous",
+                      "metallic_looking",
+                      "mixed"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "surface.texture"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "smooth_looking",
+                        "slub_like",
+                        "crinkled",
+                        "ribbed",
+                        "pile_like",
+                        "net_like",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "surface.sheerness"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "visibly_sheer",
+                      "appears_opaque"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "work.appearance"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "print_like",
+                        "woven_pattern_like",
+                        "embroidery_like",
+                        "metallic_thread_like",
+                        "sequin_like",
+                        "bead_like",
+                        "mirror_like",
+                        "applique_like",
+                        "cutwork_like",
+                        "plain_surface",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "work.technique"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "printing",
+                        "embroidery",
+                        "woven_pattern",
+                        "zari_work",
+                        "gota_patti",
+                        "zardozi",
+                        "mirror_work",
+                        "sequin_work",
+                        "beadwork",
+                        "applique",
+                        "cutwork",
+                        "lacework",
+                        "tie_dye",
+                        "block_print",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "edge.finish"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "straight",
+                        "scalloped",
+                        "fringed",
+                        "tasselled",
+                        "lace_like",
+                        "piped_like",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "border.visual_width"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "narrow",
+                      "medium",
+                      "broad",
+                      "mixed"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "saree.form"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "unstitched_drape",
+                      "pre_draped",
+                      "ready_to_wear",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "materials.fibre_composition"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/composition"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "materials.fabric_name"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "georgette",
+                        "chiffon",
+                        "organza",
+                        "satin",
+                        "velvet",
+                        "net",
+                        "crepe",
+                        "tissue",
+                        "brocade",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "materials.structure"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "woven",
+                      "knitted",
+                      "nonwoven",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "trade.style_names"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "banarasi",
+                        "kanjivaram",
+                        "chanderi",
+                        "paithani",
+                        "bandhani",
+                        "patola",
+                        "ikat",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "provenance.origin"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "provenance.loom_method"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "handloom",
+                      "powerloom",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "provenance.zari_composition"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "provenance.certification_text"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "dimensions.length"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "dimensions.width"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "dimensions.border_width"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/length"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "dimensions.weight"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/weight"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "size.label"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "size.system"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "construction.stitching_status"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "stitched",
+                      "unstitched",
+                      "semi_stitched"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "staff_observed",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "silhouette.cut"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "straight",
+                      "a_line",
+                      "flared",
+                      "fitted",
+                      "relaxed",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "neckline.shape"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "round",
+                      "v_neck",
+                      "boat",
+                      "square",
+                      "sweetheart",
+                      "halter",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "collar.type"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "mandarin",
+                      "shirt",
+                      "shawl",
+                      "peter_pan",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "sleeve.length"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "sleeveless",
+                      "short",
+                      "elbow",
+                      "three_quarter",
+                      "long"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "sleeve.style"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "regular",
+                      "puffed",
+                      "bell",
+                      "raglan",
+                      "other"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "closure.type"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "buttons",
+                        "zip",
+                        "hook_and_eye",
+                        "drawstring",
+                        "ties",
+                        "elastic",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "visual_inference",
+                      "staff_observed",
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "styling.occasions"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "wedding",
+                        "festive",
+                        "party",
+                        "daily_wear",
+                        "formal",
+                        "casual",
+                        "other"
+                      ]
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "merchandiser_tagged"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "merchandiser_tagged",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/observation_base"
+            },
+            {
+              "properties": {
+                "attribute_key": {
+                  "const": "care.instructions"
+                }
+              },
+              "if": {
+                "properties": {
+                  "availability": {
+                    "const": "value"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported"
+                    ]
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "value": {
+                    "type": "null"
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "supplier_declared",
+                      "manufacturer_declared",
+                      "label_declared",
+                      "legacy_imported",
+                      "unestablished"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "vocabulary_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "$ref": "#/$defs/id"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "subject": {
+      "type": "object",
+      "properties": {
+        "organisation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "item_id": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "design",
+            "variant",
+            "lot",
+            "piece"
+          ]
+        },
+        "variant_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lot_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "piece_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "organisation_id",
+        "item_id",
+        "scope",
+        "variant_id",
+        "lot_id",
+        "piece_id"
+      ],
+      "additionalProperties": false
+    },
+    "catalogue_kind": {
+      "type": "string",
+      "enum": [
+        "saree",
+        "dupatta",
+        "kurta",
+        "kurta_set",
+        "blouse",
+        "lehenga",
+        "lehenga_set",
+        "dress",
+        "bottom",
+        "jacket",
+        "fabric",
+        "outfit_set",
+        "unknown"
+      ]
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/component"
+      },
+      "minItems": 1
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset"
+      },
+      "minItems": 0
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      },
+      "minItems": 0
+    },
+    "analysis_runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/run"
+      },
+      "minItems": 0
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observation"
+      },
+      "minItems": 0
+    },
+    "review_events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/decision"
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "vocabulary_version",
+    "profile_id",
+    "revision",
+    "subject",
+    "catalogue_kind",
+    "components",
+    "assets",
+    "evidence",
+    "analysis_runs",
+    "observations",
+    "review_events"
+  ],
+  "additionalProperties": false
+}

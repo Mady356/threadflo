@@ -56,13 +56,7 @@ export function PurchaseVisionWatcher({ lines, onPatch }: { lines: VoucherLine[]
         const complete = job.status === "ready" || job.status === "needs_review";
         const suggestions = suggestionsFromResult(job.result, String(line.category || line.visualType || ""), String(line.visualFabricOriginal || ""));
         patchRef.current(index, { visualStatus: complete ? "ready" : "processing", visualPreview: true, ...applySuggestions(line, suggestions) });
-        if (!complete) return;
-        const productId = line.pid || `draft:${line.id}`;
-        const originals = job.result.semantic?.originalProposals || [];
-        if (job.result.semantic && (originals.length || job.result.semantic.proposals.length)) {
-          void fetch("/api/intelligence/predictions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, imageId: line.visualImageId || "", proposals: originals.length ? originals : job.result.semantic.proposals, modelOutput: job.result.semantic.modelOutput, modelId: job.result.semantic.modelId, modelVersion: job.result.semantic.modelVersion }) }).catch(() => undefined);
-        }
-        try { if (line.pid && line.photo) localStorage.setItem(visualCacheKey(String(line.pid), String(line.photo)), JSON.stringify({ ...suggestions, visualJobId: line.visualJobId })); } catch { /* Optional device cache. */ }
+
       }));
       if (!controller.signal.aborted) timer = setTimeout(() => void tick(), 1000);
     };
@@ -75,14 +69,10 @@ export function PurchaseVisionWatcher({ lines, onPatch }: { lines: VoucherLine[]
 }
 
 export function applySuggestions(line: VoucherLine, suggestions: OwnerSuggestions): Partial<VoucherLine> {
-  const patch: Partial<VoucherLine> = {};
-  (Object.keys(suggestions) as AttributeKey[]).forEach(key => {
-    if (!line[key] || (line.visualReview !== "edited" && suggestions[key] !== "Not identified" && (String(line[key]) === "Not identified" || line[key] === line[`${key}Original`]))) {
-      patch[`${key}Original`] = suggestions[key];
-      patch[key] = suggestions[key];
-    }
-  });
-  return patch;
+  // Legacy jobs can publish candidates, never catalogue selections. Explicit
+  // corrections are still made by the contextual review control.
+  if (line.visualReview === "edited") return {};
+  return Object.fromEntries(Object.entries(suggestions).map(([key,value])=>[key+"Original",value]));
 }
 
 export function rememberedVisual(productId: string, photo: string): Partial<VoucherLine> | null {
@@ -90,7 +80,7 @@ export function rememberedVisual(productId: string, photo: string): Partial<Vouc
     const saved = localStorage.getItem(visualCacheKey(productId, photo));
     if (!saved) return null;
     const parsed = JSON.parse(saved) as OwnerSuggestions & { visualJobId?: string };
-    return { ...parsed, visualStatus: "ready", visualOrigin: "master", visualReused: true };
+    return { ...Object.fromEntries(Object.entries(parsed).filter(([key])=>key!=="visualJobId").map(([key,value])=>[key+"Original",value])),visualJobId:parsed.visualJobId, visualStatus: "ready", visualOrigin: "master", visualReused: true };
   } catch { return null; }
 }
 
@@ -174,6 +164,7 @@ export function AttributeReview({ line, onClose, onChange, onLater, reviewer = "
   const pick = async (key: AttributeKey, value: string) => {
     const message = await remember(line, key, String(line[`${key}Original`] || line[key] || ""), value, reviewer, businessId);
     setNotice(message);
+    if(message)return;
     onChange({ [key]: value, visualReview: "edited" });
     setEditing(null); setQuery("");
   };
@@ -193,7 +184,7 @@ export function AttributeReview({ line, onClose, onChange, onLater, reviewer = "
       <p className="tf-sub">Suggested details from this photograph. Changing one does not confirm the others.</p>
       {notice ? <p className="tf-cap">{notice}</p> : null}
       {rejections.map(rejection => <p className="tf-cap" key={rejection.attribute}>{rejection.reason} Original model output: {rejection.originalValue}.</p>)}
-      <div className="tf-fields">{FIELDS.map(item => <button type="button" className="tf-field" key={item.key} onClick={() => setEditing(item.key)}><span>{item.label}</span><span className="tf-value">{String(line[item.key] || "Not identified")}</span></button>)}</div>
+      <div className="tf-fields">{FIELDS.map(item => <button type="button" className="tf-field" key={item.key} onClick={() => setEditing(item.key)}><span>{item.label}</span><span className="tf-value">{String(line[item.key] || (line[`${item.key}Original`]?`Suggestion: ${line[`${item.key}Original`]}`:"Not identified"))}</span></button>)}</div>
       {menu ? <div className="tf-card"><p className="tf-name">{line.visualRegion === "custom" ? "Name this part" : String(line.visualRegionLabel || "Selected area")}</p>{line.visualRegion === "custom" ? <Field label="Part" value={line.visualRegionLabel} onChange={value => onChange({ visualRegionLabel: String(value), visualReview: "edited" })}/> : null}<div className="tf-actions"><Button onClick={() => setEditing("visualCollar")}>Change label</Button><Button onClick={() => setRefining(true)}>Refine selection</Button><Button onClick={() => { onChange({ visualRegion: "", visualRegionLabel: "", visualMask: "" }); setMenu(false); }}>Remove</Button></div></div> : null}
       <Button variant="primary" onClick={onClose}>Continue to purchase</Button>
       <button type="button" className="tf-link" onClick={onLater}>I&apos;ll review later</button>

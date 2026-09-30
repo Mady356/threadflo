@@ -1,0 +1,26 @@
+import {NextResponse} from 'next/server';
+import {captureActor,captureAsset,captureDB,finishCapture} from '@/lib/server/smart-capture';
+import {captureError} from '@/lib/server/capture-http';
+import {EVIDENCE_BUCKET} from '@/lib/server/vision-storage';
+import type {CaptureAsset} from '@/lib/smart-capture/validation';
+export const runtime='nodejs';
+type Context={params:Promise<{id:string}>};
+export async function POST(request:Request,{params}:Context){try{const row=await finishCapture(await captureActor(request),(await params).id);return NextResponse.json({id:row.id,pageId:row.page_id,version:row.version,status:row.status,metadata:row.metadata});}catch(e){return captureError(e);}}
+export async function GET(request:Request,{params}:Context){try{
+ const row=await captureAsset(await captureActor(request),(await params).id);
+ const purpose=new URL(request.url).searchParams.get('view');
+ const meta=row.metadata as CaptureAsset|null;
+ if(new URL(request.url).searchParams.get('metadata')==='1')return NextResponse.json({metadata:meta,pageId:row.page_id,version:row.version},{headers:{'Cache-Control':'private, no-store'}});
+ const derivative=meta?.derivatives.filter(d=>d.purpose===purpose).at(-1);
+ const key=derivative?.file.storage_key||row.original_path;
+ if(row.status!=='stored'||!meta)throw Error('Original is not verified yet');
+ // Large originals must not be proxied through a serverless response-body cap.
+ // Authorization still occurs here; the private object token lasts one minute.
+ if((derivative?.file.byte_size||meta.original.byte_size)>4*1024*1024){
+  const ext=meta.original.mime_type==='application/pdf'?'pdf':meta.original.mime_type==='image/png'?'png':meta.original.mime_type==='image/webp'?'webp':'jpg';
+  const signed=await captureDB().storage.from(EVIDENCE_BUCKET).createSignedUrl(key,60,derivative?{}:{download:`original-${row.id}.${ext}`});if(signed.error||!signed.data)throw Error('Could not authorize original download');
+  return NextResponse.redirect(signed.data.signedUrl,{status:307,headers:{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});
+ }
+ const {data,error}=await captureDB().storage.from(EVIDENCE_BUCKET).download(key);if(error||!data)throw Error('Not stored');
+ return new Response(data,{headers:{'Content-Type':derivative?.file.mime_type||meta?.original.mime_type||'application/octet-stream','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"}});
+ }catch(e){return captureError(e);}}

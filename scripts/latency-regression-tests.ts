@@ -25,7 +25,8 @@ async function main() {
   assert.equal(await expired.get('old',async()=>2,()=>true),2);
   const suggestions={visualType:'Kurta',visualColorName:'Blue',visualCollar:'V-neck',visualDecoration:'Embroidery',visualFabric:'Cotton'} as OwnerSuggestions;
   const line={id:'line',pid:'p',name:'Kurta',code:'K',visualCollar:'Round neck',visualCollarOriginal:'Round neck'};
-  assert.equal(applySuggestions(line,suggestions).visualCollar,'V-neck');
+  assert.equal(applySuggestions(line,suggestions).visualCollar,undefined);
+  assert.equal(applySuggestions(line,suggestions).visualCollarOriginal,'V-neck');
   assert.equal(applySuggestions({...line,visualCollar:'Mandarin collar',visualReview:'edited'},suggestions).visualCollar,undefined);
   const originalFetch=globalThis.fetch;
   const originalBackend=process.env.NEXT_PUBLIC_OPERATIONAL_BACKEND;

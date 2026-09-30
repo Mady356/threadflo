@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "vocabulary_version": "1.0.0",
+  "profile_id": "fixture_basic_no_photos",
+  "revision": 1,
+  "subject": {
+    "organisation_id": "fixture_palki",
+    "item_id": "fixture_item_4521",
+    "scope": "variant",
+    "variant_id": "fixture_maroon",
+    "lot_id": null,
+    "piece_id": null
+  },
+  "catalogue_kind": "unknown",
+  "components": [
+    {
+      "component_id": "main",
+      "category": "unknown",
+      "role": "primary",
+      "label": "New garment",
+      "region_slots": []
+    }
+  ],
+  "assets": [],
+  "evidence": [],
+  "analysis_runs": [],
+  "observations": [],
+  "review_events": []
+}

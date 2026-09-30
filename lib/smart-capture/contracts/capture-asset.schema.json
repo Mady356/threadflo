@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:threadflo:capture-asset:1.0.0",
+  "title": "Shared immutable source and derived capture assets v1",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 3000
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bbox": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "file": {
+      "type": "object",
+      "properties": {
+        "storage_key": {
+          "$ref": "#/$defs/id"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mime_type": {
+          "$ref": "#/$defs/id"
+        },
+        "width_px": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height_px": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "storage_key",
+        "sha256",
+        "byte_size",
+        "mime_type",
+        "width_px",
+        "height_px"
+      ],
+      "additionalProperties": false
+    },
+    "mapping": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "identity",
+            "homography",
+            "dense_map",
+            "unavailable"
+          ]
+        },
+        "matrix3x3": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "map_storage_key": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_page_number": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "kind",
+        "matrix3x3",
+        "map_storage_key",
+        "source_page_number",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "derivative": {
+      "type": "object",
+      "properties": {
+        "derivative_id": {
+          "$ref": "#/$defs/id"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "oriented_source",
+            "document_scan",
+            "analysis",
+            "catalogue",
+            "thumbnail",
+            "evidence_crop"
+          ]
+        },
+        "file": {
+          "$ref": "#/$defs/file"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "orientation",
+              "crop",
+              "perspective",
+              "deskew",
+              "resize",
+              "conservative_contrast",
+              "background_mask",
+              "colour_space_conversion",
+              "nonlinear_dewarp"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "pipeline_version": {
+          "$ref": "#/$defs/id"
+        },
+        "map_to_oriented_source": {
+          "$ref": "#/$defs/mapping"
+        }
+      },
+      "required": [
+        "derivative_id",
+        "purpose",
+        "file",
+        "operations",
+        "pipeline_version",
+        "map_to_oriented_source"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "asset_id": {
+      "$ref": "#/$defs/id"
+    },
+    "organisation_id": {
+      "$ref": "#/$defs/id"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "invoice",
+        "product"
+      ]
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "camera",
+        "upload",
+        "supplier",
+        "manufacturer",
+        "legacy_import"
+      ]
+    },
+    "original": {
+      "$ref": "#/$defs/file"
+    },
+    "original_page_count": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "created_by_user_id": {
+      "$ref": "#/$defs/id"
+    },
+    "derivatives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/derivative"
+      },
+      "minItems": 0
+    },
+    "quality_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": [
+              "invoice_readability",
+              "garment_visibility",
+              "catalogue_presentation"
+            ]
+          },
+          "issue": {
+            "type": "string",
+            "enum": [
+              "blur",
+              "clipped_content",
+              "perspective",
+              "reflection",
+              "shadow",
+              "underexposure",
+              "overexposure",
+              "low_detail",
+              "occlusion",
+              "multiple_garments",
+              "possible_wrong_variant",
+              "background_mask_error"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "blocking_for_analysis"
+            ]
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/bbox"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "required": [
+          "task",
+          "issue",
+          "severity",
+          "bbox",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "asset_id",
+    "organisation_id",
+    "mode",
+    "origin",
+    "original",
+    "original_page_count",
+    "created_at",
+    "created_by_user_id",
+    "derivatives",
+    "quality_findings"
+  ],
+  "additionalProperties": false
+}

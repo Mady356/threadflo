@@ -16,6 +16,7 @@ export type Invoice = {
   supplier: { name: string | null; gstin: string | null; phone: string | null; address: string | null; state: string | null };
   invoice: { invoice_number: string | null; invoice_date: string | null; due_date: string | null; currency: string | null };
   items: InvoiceLine[];
+  charges?: Array<{description:string|null;kind:'freight'|'packing'|'other';amount:number|null;gst_percent:number|null;tax_amount:number|null;page_number:number|null}>;
   totals: { subtotal: number | null; discount: number | null; tax: number | null; rounding: number | null; grand_total: number | null };
   payment_terms: string | null;
   confidence: { overall: number; supplier: number; invoice_number: number; invoice_date: number; items: number; totals: number };
@@ -44,6 +45,8 @@ export const invoiceSchema = object({
   confidence: object(fields(["overall", "supplier", "invoice_number", "invoice_date", "items", "totals"], confidence)),
   quality_issues: { type: "array", maxItems: 10, items: { type: "string", enum: ["blur", "glare", "cropped", "handwritten", "multiple_invoices", "unreadable", "not_invoice"] } },
 });
+// Optional in historical records; required by the current extraction transport.
+invoiceSchema.properties!.charges={type:'array',maxItems:20,items:object({description:string,kind:{type:'string',enum:['freight','packing','other']},amount:number,gst_percent:{...number,maximum:100},tax_amount:number,page_number:{type:['integer','null'],minimum:1,maximum:100}})};
 
 /** Validate again server-side: strict model output is a protocol, not a trust boundary. */
 export function validateSchema(value: unknown, schema: Schema, path = "result"): void {
@@ -59,7 +62,7 @@ export function validateSchema(value: unknown, schema: Schema, path = "result"):
   } else if (value !== null && typeof value === "object") {
     const record = value as Record<string, unknown>;
     if (Object.keys(record).some(key => !schema.properties?.[key])) throw new Error(`Unexpected ${path} field`);
-    for (const key of schema.required || []) validateSchema(record[key], schema.properties![key], `${path}.${key}`);
+    for (const key of Array.from(new Set([...(schema.required||[]),...Object.keys(record)]))) validateSchema(record[key], schema.properties![key], `${path}.${key}`);
   }
 }
 export function parseInvoice(value: unknown): Invoice { validateSchema(value, invoiceSchema); return value as Invoice; }
@@ -100,12 +103,20 @@ export function reviewInvoice(invoice: Invoice): ReviewIssue[] {
   });
   const sum = invoice.items.map(lineAmounts);
   const subtotal = money(sum.reduce((n, l) => n + l.gross, 0));
-  const discount = money(sum.reduce((n, l) => n + l.discount, 0));
-  const tax = money(sum.reduce((n, l) => n + l.tax, 0));
+  const lineDiscount = money(sum.reduce((n, l) => n + l.discount, 0));
+  const discount = invoice.totals.discount ?? lineDiscount;
+  const overallDiscount=Math.max(0,discount-lineDiscount),goodsBase=subtotal-lineDiscount;
+  const charges=invoice.charges||[];
+  let chargeBase=0,chargeTax=0;
+  charges.forEach((charge,index)=>{if(charge.amount===null||charge.gst_percent===null)add(`charges.${index}`,'Charge amount or GST rate is unreadable; confirm manually');chargeBase+=charge.amount??0;const calculated=(charge.amount??0)*(charge.gst_percent??0)/100;chargeTax+=charge.tax_amount??calculated;if(charge.tax_amount!==null&&mismatch(calculated,charge.tax_amount))add(`charges.${index}.tax_amount`,'Charge tax does not reconcile');});
+  // The document discount is total discount, including any line discounts.
+  // Allocate only its invoice-level remainder before calculating goods GST.
+  const goodsTax=sum.reduce((n,l)=>n+(l.taxable-(goodsBase>0?overallDiscount*l.taxable/goodsBase:0))*l.gst/100,0);
+  const tax = money(goodsTax+chargeTax);
   if (invoice.totals.subtotal === null || mismatch(subtotal, invoice.totals.subtotal)) add("totals.subtotal", "Subtotal differs from the item values");
-  if (invoice.totals.discount !== null && mismatch(discount, invoice.totals.discount)) add("totals.discount", "Document discount differs from item discounts");
+  if(discount<lineDiscount||discount>subtotal)add('totals.discount','Document discount is inconsistent with goods and line discounts');
   if (invoice.totals.tax === null || mismatch(tax, invoice.totals.tax)) add("totals.tax", "Tax total needs review");
-  const calculated = money(subtotal - discount + tax + (invoice.totals.rounding ?? 0));
+  const calculated = money(subtotal - discount + chargeBase + tax + (invoice.totals.rounding ?? 0));
   if (invoice.totals.grand_total === null || mismatch(calculated, invoice.totals.grand_total)) add("totals.grand_total", `Calculated total ₹${calculated.toFixed(2)} differs from invoice total`);
   if (invoice.confidence.overall < .85) add("confidence", "Review the extracted invoice before confirming");
   invoice.quality_issues.forEach(issue => add("quality", `Document quality: ${issue.replaceAll("_", " ")}`));

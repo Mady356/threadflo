@@ -35,6 +35,9 @@ test('cloud failure: leave locally, reopen same draft, retry sync',async({page,b
  await expect(page.getByText('RECOVER-ME',{exact:true})).toBeVisible();
  const draft=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),key);
  expect(draft.doc.h.freight).toBe(1100);expect(draft.doc.lines[0].qty).toBe(12);
+ // Wait for the pending autosave to actually fail before restoring connectivity.
+ // Otherwise it may succeed first and correctly remove the retry control.
+ await expect(page.getByRole('button',{name:'Retry cloud save',exact:true})).toBeVisible();
  fail=false;await page.getByRole('button',{name:'Retry cloud save',exact:true}).click();
  await expect(page.locator('.pi-toolbar [role=status]')).toHaveText('Saved');expect(transitions).toBe(0);
  expect(runtimeErrors).toEqual([]);

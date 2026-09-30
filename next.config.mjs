@@ -10,6 +10,7 @@ const nextConfig = {
   // Preserve the requested origin (including loopback IPs) through redirects.
   skipMiddlewareUrlNormalize: true,
   outputFileTracingRoot: path.join(process.cwd()),
+  serverExternalPackages: ['pdf-lib'],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
