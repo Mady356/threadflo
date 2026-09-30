@@ -338,7 +338,7 @@ export async function decomposeImage(buffer: Buffer, input: { name: string; mime
   } else reviewRequired.push("No stable garment candidate was found.");
 
   const completed = new Date().toISOString(), stages: PipelineStage[] = ["ingestion", "quality", "segmentation", "geometry", "color_texture", "explicit_embeddings", "relationship_graph"].map(id => ({ id, status: regions.length ? (id === "segmentation" || id === "geometry" ? "needs_review" as const : "ready" as const) : "failed" as const, startedAt: createdAt, completedAt: completed, error: regions.length ? null : "No garment candidate" }));
-  stages.push({ id: "pretrained_segmentation", status: "unavailable", startedAt: null, completedAt: null, error: "No SAM or garment-parsing weights are installed." }, { id: "learned_embeddings", status: "unavailable", startedAt: null, completedAt: null, error: "No DINO weights are installed; explicit 64-dimensional descriptors were generated separately." });
+  stages.push({ id: "pretrained_segmentation", status: "queued", startedAt: null, completedAt: null, error: null }, { id: "learned_embeddings", status: "queued", startedAt: null, completedAt: null, error: null });
   return {
     schemaVersion: "visual-decomposition-v1",
     pipelineRun: { id: runId, version: PIPELINE_VERSION, createdAt, inputSha256: sha256, status: reviewRequired.length ? "needs_review" : "ready", stages },
@@ -352,8 +352,8 @@ export async function decomposeImage(buffer: Buffer, input: { name: string; mime
       { id: "color", label: "Observed and standardized color", state: "implemented", detail: "Observed CIELAB plus uncertain gray-world estimate." },
       { id: "motifs", label: "Motif candidates", state: "experimental", detail: "Raw contrast components are preserved. Overlapping fragments are marked, and nearby repeats are grouped. A shared 64% score is not used." },
       { id: "explicit_embedding", label: "Explicit visual descriptors", state: "implemented", detail: "64-dimensional Lab, gradient and spatial descriptor." },
-      { id: "pretrained_segmentation", label: "SAM / garment parser", state: "unavailable", detail: "Weights are not installed in this runtime." },
-      { id: "learned_embedding", label: "DINO embedding", state: "unavailable", detail: "Weights are not installed; descriptor vectors are stored in a separate model space." },
+      { id: "pretrained_segmentation", label: "SAM / garment parser", state: "pending", detail: "Not checked yet. The worker will report the actual model outcome." },
+      { id: "learned_embedding", label: "DINO embedding", state: "pending", detail: "Not checked yet. Explicit descriptors are already available separately." },
       { id: "physical_color", label: "Physically calibrated color", state: "insufficient_input", detail: "No known calibration card or reference illuminant is visible." },
     ],
     attributeDefinitions: ATTRIBUTE_DEFINITIONS,

@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+import {localGarmentDB,enqueueGarment,claimGarment,publishGarment,getGarmentJob,closeGarmentDB,queueBusinessId} from '../lib/server/garment-queue';
+import {garmentProposals} from '../lib/smart-capture/garment-mapping';
+import {appendVisual,reviewCandidate} from '../lib/smart-capture/profile';
+import {validateProfile,acceptedProjection,registry} from '../lib/smart-capture/validation';
+import {currentSuggestions} from '../components/vision/ClothingSuggestions';
+async function main(){
+ const db=localGarmentDB()!;assert.ok(db);
+ const raw=(await db.query("select output from visual_pipeline_runs where job_input->>'businessId'='kurta-local-proof' and status='needs_review' order by created_at desc limit 1")).rows[0]?.output;assert.ok(raw,'Run real kurta proof first');
+ const p=JSON.parse(await readFile('lib/smart-capture/contracts/examples/basic.no-photos.json','utf8'));
+ const asset=randomUUID(),business=queueBusinessId('mapping-test'),id=randomUUID(),capture=randomUUID();
+ p.profile_id=id;p.catalogue_kind='kurta';p.components[0].category='kurta';p.subject.organisation_id=business;p.assets=[{asset_id:asset,kind:'image',origin:'store_upload',roles:['front'],component_ids:['main'],asset_version:'1'}];
+ p.components[0].region_slots=registry.category_regions.kurta.map(kind=>({region_id:kind,kind,label:kind}));validateProfile(p);
+ const proposal=garmentProposals(raw,p,asset);assert.ok(proposal.observations.some(o=>o.attribute_key==='colour.primary'&&o.value==='green'));
+ await writeFile('/private/tmp/threadflo-kurta-proposed-profile.json',JSON.stringify(appendVisual(p,proposal,{id:'real-local-kurta',model:'garment-evidence-v1',assetIds:[asset],at:new Date().toISOString(),trustedGeometry:true})));
+ assert.ok(!proposal.observations.some(o=>o.attribute_key?.includes('fibre')));assert.throws(()=>garmentProposals(raw,p,'wrong-image'));
+ const partial=structuredClone(raw);delete partial.semantic;
+ const early=garmentProposals(partial,p,asset);assert.ok(early.evidence.some(e=>e.bbox));
+ const rotated=structuredClone(partial);rotated.image.exif.orientation=6;assert.ok(garmentProposals(rotated,p,asset).evidence.every(e=>e.bbox===null));
+ await db.query('insert into businesses(id) values($1) on conflict do nothing',[business]);
+ await db.query('insert into clothing_profiles(id,business_id,document) values($1,$2,$3)',[id,business,p]);
+ await db.query("insert into capture_runs(id,business_id,mode,profile_id,asset_ids,status) values($1,$2,'product',$3,$4,'queued')",[capture,business,id,[asset]]);
+ // enqueue uses the local namespace mapping on its original business name.
+ const queued=await enqueueGarment({businessId:'mapping-test',captureRunId:capture,key:randomUUID(),payload:{profileAssets:p.assets,components:p.components,category:p.catalogue_kind}});
+ const job=(await claimGarment('mapping-worker',60,queued.id))!;
+ const mapped=appendVisual(p,early,{id:'early',model:'garment-evidence-v1',assetIds:[asset],at:new Date().toISOString(),trustedGeometry:true});
+ assert.equal(await publishGarment(job,'import-early',{output:{views:{[asset]:partial}},profileRevision:p.revision,profileDocument:mapped}),true);
+ assert.equal(await publishGarment(job,'import-early',{profileRevision:p.revision,profileDocument:mapped}),true);
+ const saved=(await db.query('select document from clothing_profiles where id=$1',[id])).rows[0].document;assert.equal(saved.analysis_runs.length,1);
+ assert.equal(acceptedProjection(saved).size,0);
+ const reviewed=reviewCandidate(saved,{revision:saved.revision,action:'accept',observationId:saved.observations[0].observation_id},'reviewer','decision1',new Date().toISOString());
+ assert.equal((await db.query('select save_clothing_profile($1,$2,$3,$4) as ok',[business,id,saved.revision,reviewed])).rows[0].ok,true);
+ const late=appendVisual(saved,proposal,{id:'semantic',model:'garment-evidence-v1',assetIds:[asset],at:new Date().toISOString(),trustedGeometry:true});
+ await assert.rejects(publishGarment(job,'late',{profileRevision:saved.revision,profileDocument:late}),e=>(e as {code:string}).code==='40001');
+ const merged=appendVisual(reviewed,proposal,{id:'semantic',model:'garment-evidence-v1',assetIds:[asset],at:new Date().toISOString(),trustedGeometry:true});
+ assert.equal(await publishGarment(job,'late',{profileRevision:reviewed.revision,profileDocument:merged}),true);assert.equal(acceptedProjection(merged).size,1);
+ assert.deepEqual(appendVisual(merged,proposal,{id:'semantic',model:'adapter',assetIds:[asset],at:new Date().toISOString()}),merged);
+ const retake=structuredClone(merged);retake.assets.push({...retake.assets[0],asset_id:randomUUID(),asset_version:'2'});retake.revision++;
+ await db.query('select save_clothing_profile($1,$2,$3,$4)',[business,id,merged.revision,retake]);
+ assert.equal(currentSuggestions(retake).rows.length,1,'Only historical reviewed choice remains, stale unreviewed views hidden');
+ assert.equal(await publishGarment(job,'old-photo',{status:'needs_review',output:{stale:true}}),false);assert.equal((await getGarmentJob(job.id))!.error,'sources_changed');
+ const clear=reviewCandidate(retake,{revision:retake.revision,action:'clear',observationId:retake.observations[0].observation_id},'reviewer','clear1',new Date().toISOString());assert.equal(acceptedProjection(clear).size,0);
+ await assert.rejects(enqueueGarment({businessId:'another-tenant',captureRunId:capture,key:'forbidden',payload:{}}));
+ console.log(JSON.stringify({passed:'real-model raw mapping, early masked colour, rotation abstention, idempotent atomic import, review CAS, late-result protection, retake fencing, clear projection, tenant isolation',suggestions:proposal.observations.map(o=>({field:o.attribute_key,value:o.value,wording:o.raw_text})),automaticAcceptance:false},null,2));await closeGarmentDB();
+}
+main().catch(e=>{console.error(e);process.exitCode=1;void closeGarmentDB();});

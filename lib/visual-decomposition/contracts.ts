@@ -1,5 +1,5 @@
 import type { SemanticReading } from "@/lib/intelligence/semantic";
-export type CapabilityState = "implemented" | "experimental" | "unavailable" | "insufficient_input";
+export type CapabilityState = "implemented" | "experimental" | "unavailable" | "insufficient_input" | "pending";
 export type ObservabilityState = "observed" | "estimated" | "unknown" | "not_applicable";
 export type VerificationState = "automated" | "needs_review" | "human_verified" | "rejected";
 export type CoordinateSpace = "original_pixel" | "normalized_image" | "garment_relative";

@@ -1,3 +1,4 @@
+import {instrumentRoute,perfSpan} from '@/lib/server/performance';
 import { mapConcurrent } from "@/lib/async-work";
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
@@ -42,7 +43,7 @@ async function rowsForParents(
   const out: SnapshotRow[] = [];
   for (let start = 0; start < chunks.length && out.length < limit; start += 4) {
     const results = await mapConcurrent(chunks.slice(start, start + 4), 4, async chunk => {
-      const res = await admin.from(table).select("*").in(column, chunk).limit(limit - out.length);
+      const res = await perfSpan(`db_${table}`,()=>admin.from(table).select("*").in(column, chunk).limit(limit - out.length));
       if (res.error) throw new Error(res.error.message);
       return (res.data || []) as SnapshotRow[];
     });
@@ -55,13 +56,13 @@ async function rowsForParents(
  * Returns canonical operational snapshot for the authenticated business.
  * Child rows are loaded only for parents that belong to that business.
  */
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   if (!isSupabaseConfigured() || !hasSupabaseAdminClient()) {
     return NextResponse.json({ error: "Operational backend is not configured." }, { status: 503 });
   }
 
   try {
-    const actor = await requireOperationalActor();
+    const actor = await perfSpan("auth",()=>requireOperationalActor());
     const url = new URL(request.url);
     const claimed = url.searchParams.get("businessId");
     if (claimed && claimed !== actor.businessId && claimed !== actor.businessGroupId) {
@@ -71,10 +72,8 @@ export async function GET(request: Request) {
     const admin = createSupabaseAdminClient();
     const bg = actor.businessGroupId;
 
-    const groupRow = await admin.from("business_groups").select("id, name, is_demo").eq("id", bg).maybeSingle();
-    if (groupRow.error) {
-      return NextResponse.json({ ok: false, error: "Operational snapshot failed." }, { status: 500 });
-    }
+    // Group metadata is independent of operational parent queries.
+    const groupTask=perfSpan('db_group',()=>admin.from("business_groups").select("id, name, is_demo").eq("id",bg).maybeSingle());
 
     const [
       products,
@@ -89,19 +88,21 @@ export async function GET(request: Request) {
       accounting,
       media,
     ] = await Promise.all([
-      admin.from("products").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.products),
-      admin.from("inventory_units").select("*, products!inner(business_group_id)").eq("products.business_group_id", bg).limit(PARENT_LIMITS.units),
-      admin.from("inventory_movements").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.movements),
-      admin.from("purchase_entries").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.purchases),
-      admin.from("sale_entries").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.sales),
-      admin.from("production_jobs").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.jobs),
-      admin.from("inventory_locations").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.locations),
-      admin.from("external_parties").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.parties),
-      admin.from("company_entities").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.companyEntities),
-      admin.from("accounting_transactions").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.accounting),
-      admin.from("media_assets").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.media),
+      perfSpan("db_products",()=>admin.from("products").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.products)),
+      perfSpan("db_inventory_units",()=>admin.from("inventory_units").select("*, products!inner(business_group_id)").eq("products.business_group_id", bg).limit(PARENT_LIMITS.units)),
+      perfSpan("db_inventory_movements",()=>admin.from("inventory_movements").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.movements)),
+      perfSpan("db_purchase_entries",()=>admin.from("purchase_entries").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.purchases)),
+      perfSpan("db_sale_entries",()=>admin.from("sale_entries").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.sales)),
+      perfSpan("db_production_jobs",()=>admin.from("production_jobs").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.jobs)),
+      perfSpan("db_inventory_locations",()=>admin.from("inventory_locations").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.locations)),
+      perfSpan("db_external_parties",()=>admin.from("external_parties").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.parties)),
+      perfSpan("db_company_entities",()=>admin.from("company_entities").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.companyEntities)),
+      perfSpan("db_accounting_transactions",()=>admin.from("accounting_transactions").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.accounting)),
+      perfSpan("db_media_assets",()=>admin.from("media_assets").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.media)),
     ]);
 
+    const groupRow=await groupTask;
+    if(groupRow.error)return NextResponse.json({ok:false,error:"Operational snapshot failed."},{status:500});
     const parentErrors = [products, units, movements, purchases, sales, jobs, locations, parties, companyEntities, accounting, media]
       .map((result) => result.error?.message)
       .filter(Boolean);
@@ -172,9 +173,9 @@ export async function GET(request: Request) {
       salesReturns: salesReturns.data,
     };
 
-    const mapped = mapOperationalQueryToLocalData(rawData);
+    const mapped = await perfSpan("mapping",()=>mapOperationalQueryToLocalData(rawData));
 
-    return NextResponse.json({
+    const response=NextResponse.json({
       ok: true,
       complete: hit.length === 0,
       limitsHit: Array.from(new Set(hit)),
@@ -193,8 +194,12 @@ export async function GET(request: Request) {
         },
       },
     });
+    response.headers.set("Cache-Control","private, no-store");
+    return response;
   } catch (error) {
     if (error instanceof AuthError) return authErrorResponse(error);
     return NextResponse.json({ ok: false, error: "Operational snapshot failed." }, { status: 500 });
   }
 }
+
+export const GET=instrumentRoute('operational-query',handleGET);

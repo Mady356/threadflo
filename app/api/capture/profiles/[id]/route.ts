@@ -19,6 +19,16 @@ export async function POST(request:Request,{params}:Context){try{
   const componentId=body.componentId||'main';if(!document.components.some(c=>c.component_id===componentId))throw new AuthError('Choose an existing component.',400);
   if(!document.assets.some(v=>v.asset_id===asset.id))document.assets.push({asset_id:asset.id,kind:'image',origin:asset.capture_method==='video_frame'?'store_capture':'store_upload',roles:[body.role],component_ids:[componentId],asset_version:String(asset.version)});
   document.revision++;
+ }else if(body.action==='correct'){
+  const original=row.document.observations.find((o:{observation_id:string})=>o.observation_id===body.observationId);if(!original)throw new AuthError('Candidate unavailable.',404);
+  const id=randomUUID(),at=new Date().toISOString();
+  document=appendManual(row.document,{target:original.target,attribute_key:original.attribute_key,availability:'value',value:body.value,basis:'staff_observed',note:`Staff corrected suggestion: ${original.raw_text||original.attribute_key}`},a.userId,id,at);
+  document.observations[document.observations.length-1].supersedes_observation_id=original.observation_id;
+  document=reviewCandidate(document,{revision:document.revision,action:'accept',observationId:id},a.userId,randomUUID(),at);document.revision=row.revision+1;
+ }else if(body.action==='accept_selected'){
+  if(!Array.isArray(body.observationIds)||!body.observationIds.length||body.observationIds.length>20)throw new AuthError('Select 1–20 suggestions.',400);
+  document=row.document;
+  const keys=new Set<string>();for(const id of body.observationIds){const candidate=document.observations.find((o:{observation_id:string})=>o.observation_id===id);if(!candidate)throw new AuthError('Candidate unavailable.',404);const key=JSON.stringify([candidate.target,candidate.attribute_key]);if(keys.has(key))throw new AuthError('Choose one value per detail.',400);keys.add(key);document=reviewCandidate(document,{revision:document.revision,action:'accept',observationId:id},a.userId,randomUUID(),new Date().toISOString());}document.revision=row.revision+1;
  }else if(body.action==='component'||body.action==='region')document=extendStructure(row.document,body,randomUUID());
  else if(body.action==='manual')document=appendManual(row.document,body,a.userId,randomUUID(),new Date().toISOString());
  else document=reviewCandidate(row.document,body,a.userId,randomUUID(),new Date().toISOString());

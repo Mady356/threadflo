@@ -1,3 +1,4 @@
+import {perfSpan} from '@/lib/server/performance';
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { isAppRole } from "@/lib/auth-access";
@@ -57,11 +58,11 @@ export async function getCurrentUser(): Promise<AuthSessionUser | null> {
 
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error } = bearer
-    ? await supabase.auth.getUser(bearer)
-    : await supabase.auth.getUser();
+    ? await perfSpan("auth_token",()=>supabase.auth.getUser(bearer))
+    : await perfSpan("auth_token",()=>supabase.auth.getUser());
   if (error || !user?.email) return null;
 
-  const { profile, business } = await loadProfileForUser(user.id);
+  const { profile, business } = await perfSpan("auth_profile_business",()=>loadProfileForUser(user.id));
   const role = profile?.role && isAppRole(profile.role) ? profile.role : null;
 
   return {

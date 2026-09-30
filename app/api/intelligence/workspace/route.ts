@@ -1,3 +1,4 @@
+import {instrumentRoute} from '@/lib/server/performance';
 import {NextResponse} from 'next/server';
 import {AuthError} from '@/lib/server/auth';
 import {allowedEntities,adminRole} from '@/lib/server/sales-workspace';
@@ -9,7 +10,7 @@ export const runtime='nodejs';
 export const maxDuration=60;
 const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const fail=(e:unknown)=>json({error:e instanceof Error?e.message:'Intelligence unavailable.'},e instanceof AuthError?e.status:400);
-export async function GET(request:Request){try{
+async function handleGET(request:Request){try{
  const actor=await intelligenceActor(),q=new URL(request.url).searchParams,view=q.get('view')||'home',entity=q.get('entity')||'';
  if(view==='thread')return json(await chatDetails(actor,uuid(q.get('id')),q.get('before')||undefined));
  if(view==='proposal')return json({proposal:await proposal(actor,uuid(q.get('id')))});
@@ -54,7 +55,7 @@ export async function GET(request:Request){try{
  throw new AuthError('Unknown view',400);
 }catch(e){return fail(e);}}
 
-export async function POST(request:Request){try{
+async function handlePOST(request:Request){try{
  if(request.headers.get('origin')&&request.headers.get('origin')!==new URL(request.url).origin)throw new AuthError('Request not allowed',403);
  const actor=await intelligenceActor();const body=await (await boundedBody(request,100000)).json();
  const action=body.action;
@@ -86,3 +87,7 @@ export async function POST(request:Request){try{
  }
  throw new AuthError('Unsupported operation. No business changes were made.',400);
 }catch(e){return fail(e);}}
+
+export const GET=instrumentRoute('intelligence-read',handleGET);
+
+export const POST=instrumentRoute('intelligence-write',handlePOST);

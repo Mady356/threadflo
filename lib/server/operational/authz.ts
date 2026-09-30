@@ -1,3 +1,4 @@
+import {perfSpan} from '@/lib/server/performance';
 import { createHash } from "node:crypto";
 import type { AppRole } from "@/lib/auth-types";
 import { ROLE_FUNCTION_PRESETS, type FunctionKey } from "@/lib/function-access";
@@ -52,7 +53,7 @@ export async function requireOperationalActor(opts?: { write?: boolean }): Promi
   if (!isSupabaseConfigured() || !hasSupabaseAdminClient()) {
     throw new AuthError("Operational backend is not configured.", 503);
   }
-  const user = await requireAuth();
+  const user = await perfSpan("auth_user",()=>requireAuth());
   if (!user.businessId) throw new AuthError("Business membership required.", 403);
   if (!user.role) throw new AuthError("Role required.", 403);
   if (opts?.write && !WRITE_ROLES.includes(user.role)) {

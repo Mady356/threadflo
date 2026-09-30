@@ -1,14 +1,18 @@
+import {listPage} from '@/lib/list-page';
+import {instrumentRoute} from '@/lib/server/performance';
 import { NextResponse } from 'next/server';
 import { AuthError,authErrorResponse } from '@/lib/server/auth';
 import { assertOperationRole,requireOperationalActor } from '@/lib/server/operational/authz';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { boundedBody } from '@/lib/server/vision-storage';
 const kinds=['supplier','agent','transporter'];
-export async function GET(request:Request){
+async function handleGET(request:Request){
  try{const actor=await requireOperationalActor();const kind=new URL(request.url).searchParams.get('kind')||'';if(!kinds.includes(kind))throw new AuthError('Invalid master kind',400);
-  let query=createSupabaseAdminClient().from('external_parties').select('id,name,gstin,phone,location').eq('business_group_id',actor.businessGroupId).order('name').limit(200);
+  let page:ReturnType<typeof listPage>;try{page=listPage(new URL(request.url).searchParams);}catch{throw new AuthError('Invalid page',400);}
+  let query=createSupabaseAdminClient().from('external_parties').select('id,name,gstin,phone,location').eq('business_group_id',actor.businessGroupId).order('name').order('id');
   query=kind==='supplier'?query.in('party_type',['supplier','manufacturer']):query.contains('metadata',{invoice_master_kind:kind});
-  const {data,error}=await query;if(error)throw new AuthError('Could not load master records',503);return NextResponse.json({records:data},{headers:{'Cache-Control':'no-store'}});
+  if(page.search)query=query.or(`name.ilike.%${page.search}%,gstin.ilike.%${page.search}%`);
+  const {data,error}=await query.range(page.offset,page.offset+page.size);if(error)throw new AuthError('Could not load master records',503);return NextResponse.json({records:(data||[]).slice(0,page.size),hasMore:(data||[]).length>page.size},{headers:{'Cache-Control':'no-store'}});
  }catch(e){return e instanceof AuthError?authErrorResponse(e):NextResponse.json({error:'Lookup unavailable'},{status:503});}
 }
 export async function POST(request:Request){
@@ -22,3 +26,5 @@ export async function POST(request:Request){
   return NextResponse.json(data,{headers:{'Cache-Control':'no-store'}});
  }catch(e){return e instanceof AuthError?authErrorResponse(e):NextResponse.json({error:'Could not save master'},{status:400});}
 }
+
+export const GET=instrumentRoute('master-picker',handleGET);

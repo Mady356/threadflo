@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Decomposition, Embedding, PretrainedRuntime, Region } from "./contracts";
+import {runtimeFailure} from './runtime-error';
 
 const PYTHON = process.env.THREADFLO_VISION_PYTHON || path.join(process.cwd(), ".venv-vision", "bin", "python");
 const WORKER = path.join(process.cwd(), "scripts", "vision_pretrained.py");
@@ -71,20 +72,24 @@ export function applyPretrainedPayload(result: Decomposition, payload: WorkerPay
   const sam = payload?.sam, dino = payload?.dino;
   const samFailed = Boolean(failure) || !sam?.ok;
   const dinoFailed = Boolean(failure) || !dino?.ok;
+  const samError = samFailed ? runtimeFailure(failure || sam?.error || 'SAM did not return a mask') : null;
+  const dinoError = dinoFailed ? runtimeFailure(failure || dino?.error || 'DINO did not return an embedding') : null;
   next.runtime = {
     sam2: runtime("facebookresearch/sam2.1-hiera-tiny", sam?.revision || "sam2.1", sam, { checkpointSha256: sam?.checkpointSha256 || null, source: sam?.source || null, license: sam?.license || "Apache-2.0", error: samFailed ? (failure || sam?.error || "SAM2.1 did not return a mask") : null }),
     dinov2: runtime(DINO_MODEL, DINO_VERSION, dino, { source: "https://github.com/facebookresearch/dinov2", license: "Apache-2.0", error: dinoFailed ? (failure || dino?.error || "DINOv2 did not return an embedding") : null }),
   };
+  if (next.runtime.sam2) {next.runtime.sam2.error=samError?.message||null;if(next.runtime.sam2.fallbackReason)next.runtime.sam2.fallbackReason='Requested device unavailable; worker used a fallback device.';}
+  if (next.runtime.dinov2) {next.runtime.dinov2.error=dinoError?.message||null;if(next.runtime.dinov2.fallbackReason)next.runtime.dinov2.fallbackReason='Requested device unavailable; worker used a fallback device.';}
   const stamp = new Date().toISOString();
   for (const stage of next.pipelineRun.stages) {
-    if (stage.id === "pretrained_segmentation") Object.assign(stage, { status: samFailed ? "unavailable" : "needs_review", startedAt: stamp, completedAt: stamp, error: next.runtime.sam2?.error || null });
-    if (stage.id === "learned_embeddings") Object.assign(stage, { status: dinoFailed ? "unavailable" : "ready", startedAt: stamp, completedAt: stamp, error: next.runtime.dinov2?.error || null });
+    if (stage.id === "pretrained_segmentation") Object.assign(stage, { status: samFailed ? "unavailable" : "needs_review", startedAt: stage.startedAt || stamp, completedAt: stamp, error: samError?.code || null });
+    if (stage.id === "learned_embeddings") Object.assign(stage, { status: dinoFailed ? "unavailable" : "ready", startedAt: stage.startedAt || stamp, completedAt: stamp, error: dinoError?.code || null });
   }
   const samCapability = next.capabilities.find(item => item.id === "pretrained_segmentation");
   const dinoCapability = next.capabilities.find(item => item.id === "learned_embedding");
   if (samCapability) Object.assign(samCapability, samFailed
     ? { state: "unavailable", detail: next.runtime.sam2?.error || "SAM2.1 is unavailable." }
-    : { state: "experimental", detail: `SAM 2.1 Hiera Tiny ran on ${sam?.device}. ${sam?.fallbackReason ? `Fallback: ${sam.fallbackReason}. ` : ""}Masks are model predictions and still need review.` });
+    : { state: "experimental", detail: `SAM 2.1 Hiera Tiny ran on ${sam?.device}. ${sam?.fallbackReason ? 'A device fallback was required. ' : ""}Masks are model predictions and still need review.` });
   if (dinoCapability) Object.assign(dinoCapability, dinoFailed
     ? { state: "unavailable", detail: next.runtime.dinov2?.error || "DINOv2 is unavailable." }
     : { state: "experimental", detail: `DINOv2 ViT-S/14 produced 384D embeddings on ${dino?.device}. Stored as ${DINO_MODEL}@${DINO_VERSION}, separate from the 64D explicit descriptors.` });
@@ -120,14 +125,14 @@ export function applyPretrainedPayload(result: Decomposition, payload: WorkerPay
   return next;
 }
 
-export async function attachPretrainedModels(result: Decomposition, image: Buffer, extension = "png"): Promise<Decomposition> {
+export async function attachPretrainedModels(result: Decomposition, image: Buffer, extension = "png", signal?: AbortSignal): Promise<Decomposition> {
   const directory = await mkdtemp(path.join(tmpdir(), "threadflo-vision-"));
   const imagePath = path.join(directory, `input.${extension}`), requestPath = path.join(directory, "request.json"), outputPath = path.join(directory, "output.json");
   try {
     await writeFile(imagePath, image);
     const garment = result.regions.find(region => region.kind === "garment");
     await writeFile(requestPath, JSON.stringify({ image: imagePath, prompts: pretrainedPrompts(result), classicalGarmentRuns: garment?.mask?.runs || [] }));
-    const { code, stderr } = await runWorker(requestPath, outputPath);
+    const { code, stderr } = await runWorker(requestPath, outputPath, signal);
     if (code !== 0) return applyPretrainedPayload(result, null, stderr || `Vision worker exited ${code}`);
     const payload = JSON.parse(await readFile(outputPath, "utf8")) as WorkerPayload;
     return applyPretrainedPayload(result, payload);
@@ -157,9 +162,10 @@ export async function refineMask(image: Buffer, extension: string, box: Region["
   }
 }
 
-function runWorker(requestPath: string, outputPath: string) {
+function runWorker(requestPath: string, outputPath: string, signal?: AbortSignal) {
   return new Promise<{ code: number; stderr: string }>((resolve, reject) => {
-    const child = spawn(PYTHON, [WORKER, "--request", requestPath, "--output", outputPath], { cwd: process.cwd(), env: process.env });
+    signal?.throwIfAborted();
+    const child = spawn(PYTHON, [WORKER, "--request", requestPath, "--output", outputPath], { cwd: process.cwd(), env: process.env, signal, killSignal:'SIGKILL' });
     let stderr = "";
     const timer = setTimeout(() => { child.kill("SIGKILL"); resolve({ code: 1, stderr: "Pretrained worker timed out after 180s" }); }, 180_000);
     child.stderr.on("data", chunk => { stderr += chunk.toString(); });

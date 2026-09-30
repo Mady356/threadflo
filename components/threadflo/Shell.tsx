@@ -18,16 +18,7 @@ function StagingMark() {
   return <div role="status" className="tf-cap print:hidden" style={{ textAlign: "center", padding: "6px 12px 0" }}>Staging database {databaseRef}</div>;
 }
 const tabs = [{href:"/purchase",label:"Purchase",icon:Package},{href:"/production",label:"Production",icon:Scissors},{href:"/sales",label:"Sales",icon:ShoppingBag},{href:"/intelligence",label:"Intelligence",icon:BarChart3},{href:"/more",label:"More",icon:Menu}];
-const primaryRoutes = [
-  ...tabs.map(tab => tab.href),
-  "/purchase/purchase-entry",
-  "/purchase/purchase-returns",
-  "/production/job-issue",
-  "/production/job-receive",
-  "/production/godown-transfer",
-  "/sales/record-sale",
-  "/sales/sales-returns",
-];
+const nextRoutes:Record<string,string>={'/purchase':'/purchase/purchase-entry','/sales':'/sales/record-sale','/production':'/production/job-issue'};
 export function ThreadfloShell({children}:{children:React.ReactNode}) {
   const auth=useAuth(), pathname=usePathname(),router=useRouter();
   const publicPage=isPublicAuthPath(pathname);
@@ -44,28 +35,18 @@ export function ThreadfloShell({children}:{children:React.ReactNode}) {
   }, [auth.needsRecovery, auth.status, pathname, publicPage, legacyDestination, router]);
   useEffect(() => {
     if (auth.status !== "authenticated") return;
-    let cancelled = false;
-    const warm = async () => {
-      for (const href of primaryRoutes) {
-        if (cancelled) return;
-        router.prefetch(href);
-        // Next disables automatic link prefetching in development. Warm each
-        // route after the first screen is interactive so a click does not pay
-        // the compiler cost.
-        if (process.env.NODE_ENV === "development") {
-          await fetch(href, { credentials: "include" }).then(response => response.body?.cancel()).catch(() => undefined);
-        }
-      }
-    };
+    // Navigation tabs prefetch their own code. Only warm the likely next form;
+    // never fetch full HTML just to compile unrelated development routes.
+    const href=nextRoutes[pathname];if(!href||process.env.NODE_ENV==='development')return;
+    const warm=()=>router.prefetch(href);
     const browser = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     const idleId = browser.requestIdleCallback?.(() => void warm(), { timeout: 2000 });
     const timerId = idleId === undefined ? window.setTimeout(() => void warm(), 500) : undefined;
     return () => {
-      cancelled = true;
       if (idleId !== undefined) browser.cancelIdleCallback?.(idleId);
       if (timerId !== undefined) window.clearTimeout(timerId);
     };
-  }, [auth.status, router]);
+  }, [auth.status, pathname, router]);
   const showTabs=["/","/purchase","/production","/sales","/intelligence","/more"].includes(pathname);
   const migrated = showTabs || pathname.startsWith("/more/") || pathname.startsWith("/r/") || pathname.startsWith("/intelligence/") || pathname === "/search" || ["/purchase/purchase-entry","/purchase/purchase-returns","/production/job-issue","/production/job-receive","/production/godown-transfer","/sales/record-sale","/sales/sales-returns"].includes(pathname);
   if (legacyDestination) return <div className="tf-app"><div className="tf-loading" role="status">Opening threadflo…</div></div>;

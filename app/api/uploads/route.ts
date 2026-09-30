@@ -1,3 +1,4 @@
+import {instrumentRoute} from '@/lib/server/performance';
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
@@ -8,7 +9,7 @@ export const runtime = "nodejs";
 
 const safeName = (name: string) => name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "upload";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const form = await request.formData();
     const file = form.get("file");
@@ -50,3 +51,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status });
   }
 }
+
+export const POST=instrumentRoute('upload',handlePOST);

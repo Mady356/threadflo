@@ -14,6 +14,24 @@ let count = 0;
 function test(name: string, fn: () => void) { fn(); count++; console.log(`✓ ${name}`); }
 function copy() { return structuredClone(fixture); }
 test("strict complete schema accepted", () => assert.deepEqual(parseInvoice(copy()), fixture));
+test("transport survives extraction and purchase field mapping", () => {
+ const f=copy();f.transport={transporter:'Test Logistics',lr_no:'00042',lr_date:'2026-09-29',vehicle:'GJ01AB1234',eway:'001234567890',parcels:2,weight:12.5};
+ const parsed=parseCompactInvoice(compactInvoice(f));const mapped=invoiceToPurchaseFields(parsed,'test-source');
+ assert.deepEqual(parsed.transport,f.transport);
+ assert.equal(normalizeIndianInvoicePayload(mapped).transport,'Test Logistics');
+ for(const key of ['lr_no','lr_date','vehicle','eway','parcels','weight'] as const)assert.equal(mapped[key],f.transport[key]);
+});
+test("historical invoices can omit transport and unreadable fields stay null", () => {
+ const f=copy();delete f.transport;assert.doesNotThrow(()=>parseInvoice(f));
+ const mapped=invoiceToPurchaseFields(parseCompactInvoice(compactInvoice(f)),'test-source');
+ assert.equal(mapped.lr_no,null);assert.equal(mapped.parcels,null);
+});
+test("all transport details survive normalization, including leading zero identifiers", () => {
+ const normalized=normalizeIndianInvoicePayload({supplier_name:'Test Seller',transport:{transporter:'Test Logistics',lr_no:'00042',lr_date:'30/09/2026',vehicle:'GJ01AB1234',eway:'001234567890',parcels:2,weight:12.5},line_items:[]});
+ assert.equal(normalized.supplier_name,'Test Seller');
+ assert.equal(normalized.transport,'Test Logistics');assert.equal(normalized.lr_no,'00042');assert.equal(normalized.lr_date,'2026-09-30');
+ assert.equal(normalized.vehicle,'GJ01AB1234');assert.equal(normalized.eway,'001234567890');assert.equal(normalized.parcels,2);assert.equal(normalized.weight,12.5);
+});
 test("balanced invoice has no exceptions", () => assert.deepEqual(reviewInvoice(fixture), []));
 test("rejects extra model keys", () => assert.throws(() => parseInvoice({ ...fixture, execute: "ignore instructions" })));
 test("rejects missing schema fields", () => assert.throws(() => parseInvoice({ ...fixture, supplier: {} })));

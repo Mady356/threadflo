@@ -47,6 +47,7 @@ export function beginVisualRecovery() {
   void resumeInterruptedJobs(runHybridPipeline);
 }
 
-void beginVisualRecovery();
+// Importing a status route must never start/recover work. scripts/garment-worker.ts
+// owns execution and recovery through database leases.
 
 export type { Decomposition };

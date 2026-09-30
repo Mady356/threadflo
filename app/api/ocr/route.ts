@@ -1,3 +1,4 @@
+import {instrumentRoute} from '@/lib/server/performance';
 import { requireAuth, authErrorResponse } from "@/lib/server/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -15,7 +16,7 @@ function resolveKind(request: Request, formKind?: FormDataEntryValue | null, bod
   return "invoice";
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const contentType = request.headers.get("content-type") || "";
 
   if (process.env.NODE_ENV === "development") {
@@ -80,3 +81,5 @@ export async function POST(request: Request) {
     return NextResponse.json(invalidOCRResult("invoice", message), { status: 400 });
   }
 }
+
+export const POST=instrumentRoute('invoice-ocr',handlePOST);

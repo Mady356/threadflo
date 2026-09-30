@@ -2,6 +2,8 @@
 
 ## Status and activation
 
+September 30 follow-up: garment ownership and automatic purchase-photo suggestions now use migration **031** and a separate supervised worker. See [GARMENT_WORKER.md](GARMENT_WORKER.md) for current activation, real local kurta proof and review behavior. The original verification history below describes the earlier v2 implementation, not hosted sign-off for the new path.
+
 Implemented in the existing Next.js application; no deployment or live database migration was performed. Apply `supabase/migrations/030_smart_capture_v2.sql` after 029 in an authorized staging environment before testing real uploads. Existing basic entry and device/cloud draft workflows remain available when capture services are unavailable.
 
 This is **not a production scanner-quality or model-accuracy sign-off**. Tests below use synthetic images/JSON, mocked browser API responses, an isolated PostgreSQL-compatible database, and a local browser. No paid SDK license was bought. No real supplier invoices or product photographs were sent to a model during this implementation.
@@ -36,7 +38,7 @@ API surface:
 - `POST /api/capture/assets/:id`: verify acquired bytes, checksum, content MIME, size and dimensions; retain source even when later processing cannot succeed.
 - `GET /api/capture/assets/:id?view=…`: authorize every original/derivative read; no public objects or arbitrary storage-key reads. Files above 4 MB use a 60-second scoped signed redirect to avoid function response limits; original redirects request download. `?metadata=1` returns authorized metadata for restoring corner edits.
 - `POST /api/capture/assets/:id/perspective`: invoice-photo-only reversible warp with an actual normalized derivative-to-upright-source homography. Product photos are rejected.
-- `POST /api/capture/runs`, `GET/POST /api/capture/runs/:id`: queue/read/retry from stored sources. Reads resume queued work, atomic claims prevent duplicate workers, attempts/leases support recovery after interrupted functions.
+- `POST /api/capture/runs`, `GET/POST /api/capture/runs/:id`: queue/read/retry from stored sources. GET is read-only. Product analysis is claimed by the separate lease-fenced garment worker; invoice processing retains its existing POST-triggered path. Product POST also supports cancellation without deleting the photo.
 - `POST /api/capture/profiles`, `GET/POST /api/capture/profiles/:id`: exact-target creation, source attachment, manual observation and revision-checked explicit review. Clients cannot submit complete replacement profiles or reviewer identities.
 
 ## Schema mapping and security

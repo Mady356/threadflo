@@ -166,6 +166,8 @@ function analysisPayload(job: StoredJob, result: Decomposition | null | undefine
 }
 
 export async function mirrorVisualRun(job: StoredJob, result?: Decomposition | null) {
+  // New jobs can only publish through the lease-fenced RPC, never this legacy mirror.
+  if (job.pipelineVersion === 'garment-worker-v1') return false;
   const schema = await hostedSchema();
   if (schema === "none" || !isUuid(job.businessId) || !isUuid(job.imageId)) return false;
   const db = createSupabaseAdminClient();

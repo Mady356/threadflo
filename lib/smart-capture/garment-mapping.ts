@@ -1,0 +1,48 @@
+import type {Decomposition} from '@/lib/visual-decomposition/contracts';
+import {validateVisual,registry,type ClothingProfile,type VisualProposal} from './validation';
+export const GARMENT_MAPPING_VERSION='garment-evidence-v1';
+
+/** Conservative adapter: masks support observed colour, never garment-part truth.
+ * Semantic labels remain proposals. DINO stays retrieval-only. No material claims. */
+export function garmentProposals(result:Decomposition,profile:ClothingProfile,assetId:string):VisualProposal{
+ const view=profile.assets.find(a=>a.asset_id===assetId);if(!view)throw Error('Unknown source asset');
+ const component=profile.components.find(c=>c.component_id===view.component_ids[0]);if(!component)throw Error('Unknown component');
+ const evidence:VisualProposal['evidence']=[],observations:VisualProposal['observations']=[];
+ const add=(key:string,value:unknown,wording:string,localized=false)=>{
+  const definition=registry.attributes.find(a=>a.key===key);
+  if(!definition||!definition.categories.includes(component.category)||observations.some(o=>o.attribute_key===key))return;
+  const logical=definition.region_kinds?component.region_slots.filter(r=>(definition.region_kinds as string[]).includes(r.kind)):[];
+  if(definition.region_kinds&&logical.length!==1)return;
+  const values='values'in definition?definition.values:[];
+  if((Array.isArray(value)?value:[value]).some(v=>!values?.includes(v as never)))return;
+  const region=result.regions.find(r=>r.id===result.summary.garmentRegionId);
+  const box=localized&&region?.mask&&(!result.image.exif.orientation||result.image.exif.orientation===1)?region.bboxNormalized:null;
+  const id=`e${evidence.length}`;
+  evidence.push({evidence_id:id,kind:'image_region',asset_id:assetId,page_number:null,bbox:box,description:`${wording}. ${box?'Garment candidate mask; not a verified garment part':'Whole photo; precise localisation unavailable'}. Raw run ${result.pipelineRun.id}; region ${localized?region?.id:'unlocalised'}; SHA256 ${result.image.sha256}; adapter ${GARMENT_MAPPING_VERSION}.`});
+  observations.push({target:{component_id:component.component_id,region_id:logical[0]?.region_id||null},attribute_key:key as VisualProposal['observations'][number]['attribute_key'],availability:'value',value,evidence_ids:[id],confidence_band:'low',raw_text:wording} as VisualProposal['observations'][number]);
+ };
+ const colours:Record<string,string>={'Olive green':'green',Green:'green',Blue:'blue',Red:'red',Gold:'gold_tone',Ivory:'ivory',Black:'black',White:'white',Brown:'brown',Grey:'grey'};
+ // Use semantics first when available; unknowns are not manufactured as absence.
+ for(const p of result.semantic?.proposals||[]){if(!p.value)continue;
+  if(p.attribute==='dominant_color'&&colours[p.value])add('colour.primary',colours[p.value],p.value);
+  if(p.attribute==='secondary_color'&&colours[p.value])add('colour.secondary',[colours[p.value]],p.value);
+  if(p.attribute==='neckline'){
+   const collar:Record<string,string>={'Stand collar':'mandarin','Shirt collar':'shirt'};
+   if(collar[p.value])add('collar.type',collar[p.value],p.value);
+   else add('neckline.shape',({'V-neck':'v_neck','Round neck':'round','Boat neck':'boat'} as Record<string,string>)[p.value],p.value);
+  }
+  if(p.attribute==='sleeve_length')add('sleeve.length',({Full:'long','Three-quarter':'three_quarter',Short:'short',Sleeveless:'sleeveless'} as Record<string,string>)[p.value],p.value);
+  if(p.attribute==='sleeve_type')add('sleeve.style',({Raglan:'raglan'} as Record<string,string>)[p.value],p.value);
+  if(p.attribute==='motif_category')add('motif.family',[({Floral:'floral',Geometric:'geometric',Paisley:'paisley'} as Record<string,string>)[p.value]],p.value);
+  if(p.attribute==='decorative_style')add('work.appearance',[({Embroidered:'embroidery_like',Printed:'print_like','Woven pattern':'woven_pattern_like'} as Record<string,string>)[p.value]],p.value);
+ }
+ const observation=result.observations.find(o=>o.subjectId===result.summary.garmentRegionId&&o.method==='masked_CIELAB_D65');
+ const hex=(observation?.value as {displayHexRange?:string[]})?.displayHexRange?.[1];
+ if(hex&&/^#[0-9a-f]{6}$/i.test(hex)){
+  const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+  // Broad observed families only. Abstain near ambiguous chromatic boundaries.
+  const family=hi<45?'black':lo>225?'white':hi-lo<18?'grey':g>=r*.96&&g>b*1.15?'green':b>r*1.25&&b>g*1.1?'blue':r>g*1.5&&r>b*1.5?'red':null;
+  if(family)add('colour.primary',family,`Observed masked colour ${hex}; uncalibrated candidate`,true);
+ }
+ return validateVisual({schema_version:'1.0.0',category_suggestion:null,evidence,observations,requested_views:[]},[assetId],profile);
+}

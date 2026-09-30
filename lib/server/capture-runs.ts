@@ -9,12 +9,18 @@ import {invoiceToPurchaseFields} from '@/lib/intelligence/ocr-contract';
 import {appendVisual} from '@/lib/smart-capture/profile';
 import type {CaptureAsset} from '@/lib/smart-capture/validation';
 import {EVIDENCE_BUCKET} from './vision-storage';
+import {enqueueCaptureGarment} from './garment-capture';
+import {garmentForCapture,retryGarment} from './garment-queue';
 
 export async function readCaptureRun(a:OperationalActor,id:string){
  const row=captureCheck(await captureDB().from('capture_runs').select('*').eq('id',id).eq('business_id',a.businessId).eq('user_id',a.userId).maybeSingle());
  if(!row)throw new AuthError('Capture run not found.',404);
  for(const assetId of row.asset_ids)await captureAsset(a,assetId);
  if(row.profile_id)await clothingProfile(a,row.profile_id);
+ if(row.mode==='product'){
+  const job=await garmentForCapture(row.id);
+  if(job)return {...row,status:job.error==='sources_changed'?'stale':job.status==='needs_review'?'completed':job.status,stage:job.status==='queued'?'waiting_for_worker':job.status==='needs_review'?'review_required':'analysing_details',started_at:job.started_at,attempts:job.attempts,error:job.error,result:{...row.result,garmentJobId:job.id,stages:job.stages}};
+ }
  return row;
 }
 export async function queueCapture(a:OperationalActor,body:{assetIds:string[];profileId?:string}){
@@ -30,21 +36,23 @@ export async function queueCapture(a:OperationalActor,body:{assetIds:string[];pr
  const manifest=assets.map(x=>({id:x.id,pageId:x.page_id,version:x.version,scan:(x.metadata as CaptureAsset).derivatives.filter(d=>d.purpose==='document_scan').at(-1)?.derivative_id||null}));
  if(profile&&!sameIds(body.assetIds,currentViews(profile.document).map(x=>x.asset_id)))throw new AuthError('Views changed; reload the current selection.',409);
  const profileShape=profile?{category:profile.document.catalogue_kind,components:profile.document.components,views:currentViews(profile.document)}:null;
- const inputKey=createHash('sha256').update(JSON.stringify({business:a.businessId,user:a.userId,entity:first.entity_id,target:[first.target_type,first.target_id,first.line_id],assets:assets.map(x=>[x.id,x.page_id,x.version,(x.metadata as CaptureAsset).original.sha256]),category:profile?.document.catalogue_kind,profile:profile?.id,model:visionModel(),manifest,profileShape,pipeline:'capture-v2.1',schema:'1.0.0',vocabulary:'1.0.0'})).digest('hex');
- const existing=captureCheck(await captureDB().from('capture_runs').select('id').eq('business_id',a.businessId).eq('user_id',a.userId).eq('input_key',inputKey).maybeSingle());if(existing)return readCaptureRun(a,existing.id);
+ const inputKey=createHash('sha256').update(JSON.stringify({business:a.businessId,user:a.userId,entity:first.entity_id,target:[first.target_type,first.target_id,first.line_id],assets:assets.map(x=>[x.id,x.page_id,x.version,(x.metadata as CaptureAsset).original.sha256]),category:profile?.document.catalogue_kind,profile:profile?.id,model:visionModel(),manifest,profileShape,pipeline:'capture-v2.2-supplier-transport',schema:'1.0.0',vocabulary:'1.0.0'})).digest('hex');
+ const existing=captureCheck(await captureDB().from('capture_runs').select('id').eq('business_id',a.businessId).eq('user_id',a.userId).eq('input_key',inputKey).maybeSingle());if(existing){const row=await readCaptureRun(a,existing.id);if(row.mode==='product')await enqueueCaptureGarment(a,row);return readCaptureRun(a,existing.id);}
  const since=new Date(Date.now()-3600000).toISOString();
  const count=await captureDB().from('capture_runs').select('id',{head:true,count:'exact'}).eq('business_id',a.businessId).gte('created_at',since);if(count.error)throw new AuthError('Cannot check capture quota.',503);if((count.count||0)>=30)throw new AuthError('Hourly capture limit reached. Originals are saved; continue manually or retry later.',429);
  const id=randomUUID();captureCheck(await captureDB().from('capture_runs').upsert({id,business_id:a.businessId,user_id:a.userId,entity_id:first.entity_id,mode:first.mode,asset_ids:body.assetIds,asset_manifest:manifest,profile_shape:profileShape,profile_id:profile?.id||null,profile_revision:profile?.revision||null,input_key:inputKey},{onConflict:'business_id,user_id,input_key',ignoreDuplicates:true}));
- const saved=captureCheck(await captureDB().from('capture_runs').select('id').eq('business_id',a.businessId).eq('user_id',a.userId).eq('input_key',inputKey).single());return readCaptureRun(a,saved.id);
+ const saved=captureCheck(await captureDB().from('capture_runs').select('id').eq('business_id',a.businessId).eq('user_id',a.userId).eq('input_key',inputKey).single());const row=await readCaptureRun(a,saved.id);if(row.mode==='product')await enqueueCaptureGarment(a,row);return readCaptureRun(a,saved.id);
 }
 export async function retryCapture(a:OperationalActor,id:string){
- const row=await readCaptureRun(a,id);const expired=row.status==='processing'&&Date.now()-Date.parse(row.started_at)>180000;
+ const row=await readCaptureRun(a,id);
+ if(row.mode==='product'){const job=await garmentForCapture(id);if(job){if(job.status==='failed'&&job.attempts>=3)throw new AuthError('Three processing attempts used. Saved sources and available suggestions remain available for manual review.',429);if(job.error==='sources_changed')throw new AuthError('Photos changed. Analyse the current saved views instead.',409);await retryGarment(a.businessId,job.id);}else await enqueueCaptureGarment(a,row);return readCaptureRun(a,id);}
+ const expired=row.status==='processing'&&Date.now()-Date.parse(row.started_at)>180000;
  if(row.status!=='failed'&&!expired)return row;
  if(row.attempts>=3)throw new AuthError('Three processing attempts used. Saved sources remain available for manual review.',429);
  captureCheck(await captureDB().from('capture_runs').update({status:'queued',error:null}).eq('id',id).eq('status',row.status).eq('attempts',row.attempts));return readCaptureRun(a,id);
 }
 export async function processCapture(a:OperationalActor,id:string){
- const initial=await readCaptureRun(a,id);if(initial.status!=='queued')return;
+ const initial=await readCaptureRun(a,id);if(initial.mode==='product'||initial.status!=='queued')return;
  const claimed=captureCheck(await captureDB().rpc('claim_capture_run',{p_business:a.businessId,p_id:id,p_attempt:initial.attempts}));if(!claimed)return;
  const attempt=initial.attempts+1;let usage:VisionUsage|null=null;const onUsage=(value:VisionUsage)=>{usage=value;};
  const patch=async(values:Record<string,unknown>)=>captureCheck(await captureDB().from('capture_runs').update(values).eq('id',id).eq('status','processing').eq('attempts',attempt));

@@ -1,3 +1,4 @@
+import {enqueueGarment,getGarmentJob,garmentJobsForBusiness,localGarmentDB,type GarmentJob} from './garment-queue';
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -5,12 +6,9 @@ import sharp from "sharp";
 import type { Decomposition, DecompositionJob, PipelineStage } from "@/lib/visual-decomposition/contracts";
 import { ownerInputs } from "@/lib/threadflo/photo-review";
 import { hasSupabaseAdminClient } from "@/lib/supabase/admin";
-import { isUuid } from "@/lib/server/visual-hosted";
-import { downloadHostedBytes, hostedCatalog, hostedProcessingJobs, hostedResult, hostedSchema, loadHostedImage, mirrorVisualImage, mirrorVisualRun, mirrorCorrection } from "@/lib/server/visual-supabase-mirror";
+import { downloadHostedBytes, hostedCatalog, hostedResult, hostedSchema, loadHostedImage, mirrorVisualImage, mirrorCorrection } from "@/lib/server/visual-supabase-mirror";
 
-export const VISUAL_PIPELINE_VERSION = "threadflo-visual-hybrid-1.0.0";
-const MAX_ATTEMPTS = 3;
-const JOB_TIMEOUT_MS = 200_000;
+export const VISUAL_PIPELINE_VERSION = "garment-worker-v1";
 
 export type VisualProcessor = (image: Buffer, file: { name: string; type: string }, jobId: string, publish?: (result: Decomposition) => Promise<void>) => Promise<Decomposition>;
 
@@ -51,6 +49,7 @@ export type StoredJob = {
   productId: string | null;
   draftLineId: string | null;
   inputs: OwnerInputSummary | null;
+  queueOutput?: Decomposition | null;
 };
 
 export type StoredCorrection = {
@@ -71,11 +70,6 @@ export type StoredCorrection = {
   verified: false;
   hosted: boolean;
 };
-
-type RunningState = { running: Set<string>; recoveryStarted: boolean };
-const globalState = globalThis as typeof globalThis & { __threadfloVisualRuntime?: RunningState };
-const runtime: RunningState = globalState.__threadfloVisualRuntime || { running: new Set<string>(), recoveryStarted: false };
-globalState.__threadfloVisualRuntime = runtime;
 
 const chains = new Map<string, Promise<unknown>>();
 function exclusive<T>(key: string, fn: () => Promise<T>): Promise<T> {
@@ -114,7 +108,6 @@ function extension(mime: string) {
   return "jpg";
 }
 
-const queuedStages = (): PipelineStage[] => ["ingestion", "quality", "segmentation", "geometry", "color_texture", "explicit_embeddings", "relationship_graph", "pretrained_segmentation", "learned_embeddings"].map(id => ({ id, status: "queued", startedAt: null, completedAt: null, error: null }));
 
 async function saveImage(businessId: string, buffer: Buffer, file: { name: string; type: string }, link: { productId?: string | null; draftLineId?: string | null; userId?: string | null; imageId?: string | null }) {
   const hash = sha256(buffer);
@@ -210,6 +203,7 @@ export async function associateImage(businessId: string, imageId: string, produc
 }
 
 async function listJobs(businessId: string) {
+  if(localGarmentDB()||hasSupabaseAdminClient()) return (await garmentJobsForBusiness(businessId)).map(queueStoredJob);
   const dir = path.join(businessDir(businessId), "jobs");
   const names = await readdir(dir).catch(() => [] as string[]);
   const jobs = await Promise.all(names.filter(name => name.endsWith(".json")).map(name => readJson<StoredJob>(path.join(dir, name))));
@@ -226,6 +220,7 @@ async function writeJob(job: StoredJob) {
 }
 
 export async function locateJob(id: string) {
+  if(localGarmentDB()||hasSupabaseAdminClient()){const queued=await getGarmentJob(id);if(queued)return queueStoredJob(queued);}
   const indexed = await readJson<{ businessId: string }>(path.join(visualDataRoot(), "indexes", "jobs", `${id}.json`));
   if (!indexed?.businessId) return null;
   const job = await readJson<StoredJob>(path.join(businessDir(indexed.businessId), "jobs", `${id}.json`));
@@ -234,64 +229,16 @@ export async function locateJob(id: string) {
 }
 
 export async function jobWithResult(job: StoredJob): Promise<DecompositionJob> {
-  let result = job.status === "processing" || job.status === "ready" || job.status === "needs_review"
-    ? await readJson<Decomposition>(path.join(businessDir(job.businessId), "results", `${job.id}.json`))
-    : null;
+  let result = job.queueOutput || await readJson<Decomposition>(path.join(businessDir(job.businessId), "results", `${job.id}.json`));
   if (!result && (job.status === "ready" || job.status === "needs_review")) {
     result = await hostedResult(job.businessId, job.id).catch(() => null);
-    if (result) await writeJson(path.join(businessDir(job.businessId), "results", `${job.id}.json`), result);
   }
   return {
     id: job.id, status: result || (job.status !== "ready" && job.status !== "needs_review") ? job.status : "failed",
-    stages: job.stages, result, error: result ? null : job.error || (job.status === "ready" || job.status === "needs_review" ? "The analysis result is missing." : null),
+    stages: job.stages, result, error: job.error || (!result && (job.status === "ready" || job.status === "needs_review") ? "The analysis result is missing." : null),
     createdAt: job.createdAt, completedAt: job.completedAt, updatedAt: job.updatedAt, attempt: job.attempt,
     businessId: job.businessId, imageId: job.imageId, sha256: job.sha256, pipelineVersion: job.pipelineVersion, productId: job.productId,
   };
-}
-
-async function execute(job: StoredJob, processor: VisualProcessor) {
-  if (runtime.running.has(job.id)) return;
-  runtime.running.add(job.id);
-  const current = { ...job, status: "processing" as const, attempt: job.attempt + 1, startedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), error: null };
-  try {
-    await writeJob(current);
-    const image = await readImageBytes(current.businessId, current.imageId);
-    if (!image) throw new Error("The photograph is no longer available.");
-    const result = await processor(image.body, { name: image.image.name, type: image.image.mime }, current.id, async preview => {
-      // A preview is usable but not a completed/durably mirrored analysis.
-      await writeJson(path.join(businessDir(current.businessId), "results", `${current.id}.json`), preview);
-      current.stages = preview.pipelineRun.stages;
-      current.updatedAt = new Date().toISOString();
-      await writeJob(current);
-    });
-    const inputs = ownerInputs(result);
-    const finished: StoredJob = {
-      ...current,
-      status: result.pipelineRun.status,
-      stages: result.pipelineRun.stages,
-      inputs,
-      error: null,
-      completedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    await writeJson(path.join(businessDir(finished.businessId), "results", `${finished.id}.json`), result);
-    if (!image.image.width && result.image?.width) {
-      await writeJson(path.join(businessDir(finished.businessId), "images", `${image.image.id}.json`), { ...image.image, width: result.image.width, height: result.image.height });
-    }
-    const mirrored = await mirrorVisualRun(finished, result).catch(() => false);
-    if (!mirrored && hasSupabaseAdminClient() && isUuid(finished.businessId)) {
-      finished.status = "failed";
-      finished.error = "The analysis could not be saved to the hosted store.";
-    }
-    await writeJob(finished);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Processing failed";
-    const failed: StoredJob = { ...current, status: current.attempt >= MAX_ATTEMPTS ? "failed" : "failed", error: message, completedAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-    failed.stages = failed.stages.map(stage => stage.status === "processing" || stage.status === "queued" ? { ...stage, status: "failed", error: message, completedAt: failed.completedAt } : stage);
-    await writeJob(failed);
-  } finally {
-    runtime.running.delete(job.id);
-  }
 }
 
 export async function enqueueVisualWork(input: {
@@ -303,7 +250,7 @@ export async function enqueueVisualWork(input: {
   productId?: string | null;
   draftLineId?: string | null;
   retry?: boolean;
-  processor: VisualProcessor;
+  processor?: VisualProcessor; // Legacy caller compatibility; execution belongs to the worker.
 }) {
   return exclusive(input.businessId, async () => {
     let image: StoredImage | null = null;
@@ -313,58 +260,16 @@ export async function enqueueVisualWork(input: {
     if (input.productId && !image.productId) image = await linkImage(input.businessId, image.id, input.productId) || image;
     const existing = latestJob(await listJobs(input.businessId), image.id);
     const reusable = existing && (existing.status === "queued" || existing.status === "processing" || existing.status === "ready" || existing.status === "needs_review");
-    if (existing && reusable) {
-      if (!runtime.running.has(existing.id) && (existing.status === "queued" || existing.status === "processing")) void execute(existing, input.processor);
-      return { image, job: existing, reused: true };
-    }
+    if (existing && reusable) return { image, job: existing, reused: true };
     if (existing?.status === "failed" && !input.retry) return { image, job: existing, reused: true };
-    const now = new Date().toISOString();
-    const job: StoredJob = {
-      id: randomUUID(), businessId: input.businessId, imageId: image.id, sha256: image.sha256, pipelineVersion: VISUAL_PIPELINE_VERSION,
-      status: "queued", attempt: 0, error: null, stages: queuedStages(), createdAt: now, updatedAt: now, startedAt: null, completedAt: null,
-      productId: image.productId, draftLineId: input.draftLineId || image.draftLineId, inputs: null,
-    };
-    await writeJob(job);
-    void execute(job, input.processor);
-    return { image, job, reused: false };
+    const queue=await enqueueGarment({businessId:input.businessId,imageId:image.id,key:`${image.id}:${VISUAL_PIPELINE_VERSION}${input.retry?':retry:'+randomUUID():''}`,payload:{kind:'visual',businessId:input.businessId,imageId:image.id,sha256:image.sha256,productId:image.productId,draftLineId:image.draftLineId,previousJobId:existing?.id||null}});
+    return {image,job:queueStoredJob(queue),reused:false};
   });
 }
 
-export async function resumeInterruptedJobs(processor: VisualProcessor) {
-  if (runtime.recoveryStarted) return;
-  runtime.recoveryStarted = true;
-  const businesses = await readdir(visualDataRoot()).catch(() => [] as string[]);
-  for (const businessId of businesses) {
-    if (businessId === "indexes") continue;
-    const jobs = await listJobs(businessId).catch(() => [] as StoredJob[]);
-    for (const job of jobs) {
-      if (runtime.running.has(job.id)) continue;
-      const stale = job.status === "processing" && job.startedAt && Date.now() - Date.parse(job.startedAt) > JOB_TIMEOUT_MS;
-      const interrupted = job.status === "queued" || job.status === "processing";
-      if (!interrupted && !stale) continue;
-      if (job.attempt >= MAX_ATTEMPTS) {
-        await writeJob({ ...job, status: "failed", error: job.error || "Stopped after repeated attempts.", updatedAt: new Date().toISOString(), completedAt: job.completedAt || new Date().toISOString() });
-        continue;
-      }
-      const reset = job.status === "processing" ? { ...job, status: "queued" as const, updatedAt: new Date().toISOString() } : job;
-      if (reset !== job) await writeJob(reset);
-      void execute(reset, processor);
-    }
-  }
-  for (const row of await hostedProcessingJobs().catch(() => [])) await recoverHostedJob(row, processor);
-}
-
-export async function recoverHostedJob(row: { jobId: string; businessId: string; imageId: string; attempt: number; objectPath: string; mime: string; name: string; productId: string | null }, processor: VisualProcessor) {
-  if (runtime.running.has(row.jobId) || await locateJob(row.jobId)) return;
-  if (row.attempt >= MAX_ATTEMPTS || !row.objectPath) return;
-  const bytes = await downloadHostedBytes(row.businessId, row.objectPath).catch(() => null);
-  if (!bytes) return;
-  const image = await storePhotograph(row.businessId, bytes, { name: row.name, type: row.mime }, { productId: row.productId, imageId: row.imageId });
-  const now = new Date().toISOString();
-  const job: StoredJob = { id: row.jobId, businessId: row.businessId, imageId: image.id, sha256: image.sha256, pipelineVersion: VISUAL_PIPELINE_VERSION, status: "queued", attempt: row.attempt, error: null, stages: queuedStages(), createdAt: now, updatedAt: now, startedAt: null, completedAt: null, productId: image.productId, draftLineId: null, inputs: null };
-  await writeJob(job);
-  await execute(job, processor);
-}
+/** Recovery is worker-only. A status read never executes or reclaims a job. */
+export async function resumeInterruptedJobs(_processor: VisualProcessor) { /* retired: worker uses atomic claim RPC */ }
+export async function recoverHostedJob(_row: unknown, _processor: VisualProcessor) { return null; }
 
 export async function saveCorrection(input: Omit<StoredCorrection, "id" | "verified" | "hosted" | "createdAt"> & { createdAt?: string; reviewerUserId?: string | null }) {
   const record: StoredCorrection = {
@@ -422,19 +327,9 @@ export async function catalog(businessId: string) {
   return local.concat(remote.filter(item => !seen.has(item.productId)).map(({ objectPath: _objectPath, ...item }) => item));
 }
 
-export async function cloneFinishedAnalysis(targetBusinessId: string, targetImage: StoredImage, sourceBusinessId: string, sourceImageId: string) {
-  const source = latestJob(await listJobs(sourceBusinessId), sourceImageId);
-  if (!source || (source.status !== "ready" && source.status !== "needs_review")) return null;
-  const result = await readJson<Decomposition>(path.join(businessDir(sourceBusinessId), "results", `${source.id}.json`));
-  if (!result) return null;
-  const existing = latestJob(await listJobs(targetBusinessId), targetImage.id);
-  if (existing && existing.status !== "failed") return existing;
-  const now = new Date().toISOString();
-  const copy: StoredJob = { ...source, id: randomUUID(), businessId: targetBusinessId, imageId: targetImage.id, sha256: targetImage.sha256, productId: targetImage.productId, draftLineId: targetImage.draftLineId, updatedAt: now };
-  await writeJson(path.join(businessDir(targetBusinessId), "results", `${copy.id}.json`), result);
-  await writeJob(copy);
-  void mirrorVisualRun(copy, result).catch(() => undefined);
-  return copy;
+export async function cloneFinishedAnalysis(_targetBusinessId: string, _targetImage: StoredImage, _sourceBusinessId: string, _sourceImageId: string):Promise<StoredJob|null> {
+  // No unfenced copy/identity merge. A new authorised enqueue preserves provenance.
+  return null;
 }
 
 export async function catalogUsesHostedStore(businessId: string) {
@@ -460,6 +355,7 @@ export function supabaseWritesEnabled() {
 }
 
 export function resetVisualRuntimeForTests() {
-  runtime.running.clear();
-  runtime.recoveryStarted = false;
+
 }
+
+function queueStoredJob(j:GarmentJob):StoredJob {return {id:j.id,businessId:j.job_input.businessId||j.business_id,imageId:j.image_id||'',sha256:j.job_input.sha256||'',pipelineVersion:VISUAL_PIPELINE_VERSION,status:j.status as StoredJob['status'],attempt:j.attempts,error:j.error,stages:j.stages,createdAt:j.created_at,updatedAt:j.completed_at||j.started_at||j.created_at,startedAt:j.started_at,completedAt:j.completed_at,productId:j.job_input.productId||null,draftLineId:j.job_input.draftLineId||null,inputs:j.output?ownerInputs(j.output):null,queueOutput:j.output||null};}

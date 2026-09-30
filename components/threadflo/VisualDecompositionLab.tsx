@@ -11,7 +11,7 @@ const FIXTURES = [
   { id: "garment_patchwork", label: "Patchwork garment", json: "/visual-decomposition/garment_patchwork.json", image: "/visual-decomposition/garment_patchwork.jpg" },
 ] as const;
 const COLORS: Record<Region["kind"], string> = { garment: "#5C6F95", component: "#D97706", decorative_region: "#DB2777", border_band: "#059669", motif: "#9333EA" };
-const LABELS: Record<CapabilityState, string> = { implemented: "Measured", experimental: "Review", unavailable: "Unavailable", insufficient_input: "Needs input" };
+const LABELS: Record<CapabilityState, string> = { implemented: "Measured", experimental: "Review", unavailable: "Unavailable", insufficient_input: "Needs input", pending: "Pending" };
 const format = (value: unknown) => typeof value === "number" ? (Number.isInteger(value) ? value.toString() : value.toFixed(3)) : typeof value === "string" ? value : JSON.stringify(value);
 
 function ColorDistribution({ observation }: { observation: Observation }) {

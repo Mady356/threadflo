@@ -5,6 +5,7 @@ import { AuthProvider } from "@/lib/auth";
 import { BRAND } from "@/lib/branding";
 import { OSStoreProvider } from "@/lib/os-store";
 import { PhaseProvider } from "@/lib/phase-context";
+import { PerformanceDiagnostics,PerformanceBoundary } from '@/components/PerformanceDiagnostics';
 
 export const metadata: Metadata = {
   title: BRAND.documentTitle,
@@ -46,10 +47,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <PerformanceDiagnostics/>
         <AuthProvider>
           <PhaseProvider>
             <OSStoreProvider>
-              <AppShell>{children}</AppShell>
+              <PerformanceBoundary><AppShell>{children}</AppShell></PerformanceBoundary>
             </OSStoreProvider>
           </PhaseProvider>
         </AuthProvider>

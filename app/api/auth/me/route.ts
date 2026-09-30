@@ -1,8 +1,9 @@
+import {instrumentRoute} from '@/lib/server/performance';
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse, ensureWorkspaceForBusiness, getCurrentUser, provisionVerifiedOwnerFromSession } from "@/lib/server/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-export async function GET() {
+async function handleGET() {
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ configured: false, user: null }, { status: 503 });
   }
@@ -37,3 +38,5 @@ export async function GET() {
     return authErrorResponse(error);
   }
 }
+
+export const GET=instrumentRoute('auth-bootstrap',handleGET);

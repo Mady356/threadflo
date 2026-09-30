@@ -1,3 +1,4 @@
+import {firstBy,groupBy} from '@/lib/index-rows';
 import type { AppRole } from "@/lib/auth-types";
 import { canAccessFunction, type FunctionGrant, type FunctionKey } from "@/lib/function-access";
 import type * as T from "@/lib/os-types";
@@ -39,14 +40,19 @@ export function buildMasterSearchIndex(data: MasterSearchData, role: AppRole, gr
   const can = (key: FunctionKey) => canAccessFunction(role, key, grants);
   const visible = (actions: MasterSearchAction[]) => actions.filter((entry) => !entry.functionKey || can(entry.functionKey));
   const results: MasterSearchResult[] = [];
+  const versions=new Map<string,T.ProductVersion>();for(const row of data.productVersions){const old=versions.get(row.product_passport_id);if(!old||row.version_number>old.version_number)versions.set(row.product_passport_id,row);}
+  const units=firstBy(data.inventoryUnits.filter(r=>!['sold','written_off'].includes(r.status)),r=>r.product_id);
+  const locations=firstBy(data.locations,r=>r.id),items=firstBy(data.itemMasters,r=>r.id),parties=firstBy(data.parties,r=>r.id),jobs=firstBy(data.jobs,r=>r.id),products=firstBy(data.products,r=>r.id);
+  const activeJobs=data.jobs.filter(j=>!['completed','cancelled'].includes(j.status)),jobsByProduct=firstBy(activeJobs,j=>j.product_id),jobsByParty=groupBy(activeJobs,j=>j.assigned_party_id);
+  const people=firstBy(data.personProfiles,r=>r.linked_external_party_id),lines=groupBy(data.purchaseLines,r=>r.purchase_entry_id);
 
   data.products.forEach((product) => {
-    const version = data.productVersions.filter((row) => row.product_passport_id === product.id).sort((a, b) => b.version_number - a.version_number)[0];
-    const unit = data.inventoryUnits.find((row) => row.product_id === product.id && !["sold", "written_off"].includes(row.status));
-    const location = data.locations.find((row) => row.id === (version?.location || product.current_location_id || unit?.location_id));
-    const item = data.itemMasters.find((row) => row.id === product.item_master_id);
-    const activeJob = data.jobs.find((row) => row.product_id === product.id && !["completed", "cancelled"].includes(row.status));
-    const currentHolder = activeJob ? data.parties.find((party) => party.id === activeJob.assigned_party_id) : null;
+    const version = versions.get(product.id);
+    const unit = units.get(product.id);
+    const location = locations.get(version?.location || product.current_location_id || unit?.location_id || "");
+    const item = items.get(product.item_master_id||"");
+    const activeJob = jobsByProduct.get(product.id);
+    const currentHolder = activeJob ? parties.get(activeJob.assigned_party_id||"") : null;
     const saleReady = Boolean(version && ["finished_good", "ready_for_sale"].includes(version.stage) && !["sold", "out_of_stock"].includes(product.status));
     const available = Boolean(unit && unit.quantity > 0 && !["sold", "written_off"].includes(unit.status));
     const issueable = Boolean(version && ["raw_fabric", "dyed_fabric", "embroidered_fabric", "correction"].includes(version.stage) && !activeJob && available);
@@ -74,7 +80,7 @@ export function buildMasterSearchIndex(data: MasterSearchData, role: AppRole, gr
   });
 
   data.itemMasters.forEach((item) => {
-    const supplier = data.parties.find((row) => row.id === item.supplier_id);
+    const supplier = parties.get(item.supplier_id||"");
     const itemActions = visible([
       action("View Item Master", `/inventory/items/${item.id}`),
       action("Edit item", `/inventory/items/${item.id}`, "item_master_edit"),
@@ -96,31 +102,31 @@ export function buildMasterSearchIndex(data: MasterSearchData, role: AppRole, gr
   });
 
   if (["owner", "admin", "manager", "purchase"].includes(role)) data.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type)).forEach((party) => {
-    const person = data.personProfiles.find((profile) => profile.linked_external_party_id === party.id);
+    const person = people.get(party.id);
     const href = person ? `/profiles/${person.id}` : "/profiles";
     const actions = [action("Open supplier profile", href, "view_person_passport"), action("New purchase entry", `/purchase?tab=purchases&supplier=${party.id}`, "purchase_entry")].filter((entry) => !entry.functionKey || can(entry.functionKey));
     results.push({ id: party.id, type: "supplier", title: party.name, subtitle: [party.supplier_code, party.gstin].filter(Boolean).join(" · ") || "Supplier", currentState: party.location || null, href, keywords: [party.name, party.phone, party.gstin, party.location, party.supplier_code, ...(party.known_supplier_prefixes || [])].map(normalize), suggestedAction: actions[0] || action("Open profiles", "/profiles"), allowedActions: actions });
   });
 
   if (["owner", "admin", "manager", "production"].includes(role)) data.parties.filter((party) => ["karigar", "tailor", "dyer", "finisher", "embroiderer", "jobber", "external_workshop"].includes(party.party_type)).forEach((party) => {
-    const person = data.personProfiles.find((profile) => profile.linked_external_party_id === party.id);
+    const person = people.get(party.id);
     const href = person ? `/profiles/${person.id}` : "/profiles";
-    const activeJobs = data.jobs.filter((job) => job.assigned_party_id === party.id && !["completed", "cancelled"].includes(job.status));
+    const activeJobs = (jobsByParty.get(party.id)||[]);
     const actions = visible([action("Open worker ledger", href, "view_external_worker_ledger"), action("Create job issue", `/production/job-issue?party=${party.id}`, "assign_external_worker")]);
     results.push({ id: party.id, type: "external_worker", title: party.name, subtitle: formatWorkerType(party.party_type), currentState: `${activeJobs.length} active job${activeJobs.length === 1 ? "" : "s"}${party.location ? ` · ${party.location}` : ""}`, href, keywords: [party.name, party.phone, party.location, party.party_type, party.notes].map(normalize), suggestedAction: actions[0] || action("Open profiles", "/profiles"), allowedActions: actions });
   });
 
   if (["owner", "admin", "manager", "purchase"].includes(role)) data.purchases.forEach((purchase) => {
-    const supplier = data.parties.find((party) => party.id === purchase.supplier_id);
-    const lineKeywords = data.purchaseLines.filter((line) => line.purchase_entry_id === purchase.id).flatMap((line) => [line.supplier_item_code, line.raw_description, line.hsn_code]);
+    const supplier = parties.get(purchase.supplier_id);
+    const lineKeywords = (lines.get(purchase.id)||[]).flatMap((line) => [line.supplier_item_code, line.raw_description, line.hsn_code]);
     const actions = [action("Open purchase ledger", "/purchase?tab=purchases"), action("Review invoice", `/purchase?tab=purchases&purchase=${purchase.id}`, "invoice_review")].filter((entry) => !entry.functionKey || can(entry.functionKey));
     results.push({ id: purchase.id, type: "invoice", title: purchase.invoice_number || "Purchase invoice", subtitle: supplier?.name || "Supplier invoice", currentState: `${purchase.status} · Rs ${purchase.total.toLocaleString("en-IN")}`, href: "/purchase?tab=purchases", keywords: [purchase.id, purchase.invoice_number, purchase.gstin_supplier, supplier?.name, supplier?.supplier_code, ...lineKeywords].map(normalize), suggestedAction: actions[0], allowedActions: actions });
   });
 
   if (["owner", "admin", "manager", "production"].includes(role)) data.jobIssueSlips.forEach((slip) => {
-    const job = data.jobs.find((row) => row.id === slip.job_id);
-    const party = data.parties.find((row) => row.id === slip.issued_to_party_id);
-    const product = data.products.find((row) => row.id === slip.product_id);
+    const job = jobs.get(slip.job_id);
+    const party = parties.get(slip.issued_to_party_id);
+    const product = products.get(slip.product_id||"");
     const actions = visible([action("Receive work", `/production/job-receive?issue=${slip.id}`, "job_receive"), action("Open Product Passport", `/products/${slip.product_id}?tab=production`, "view_product_passport")]);
     results.push({ id: slip.id, type: "job_issue", title: slip.slip_number, subtitle: [product?.title, party?.name].filter(Boolean).join(" · "), currentState: `${job?.status || "issued"}${slip.expected_return_date ? ` · due ${slip.expected_return_date}` : ""}`, href: `/production/job-receive?issue=${slip.id}`, keywords: [slip.id, slip.slip_number, slip.work_type, party?.name, product?.title, product?.business_product_code].map(normalize), suggestedAction: actions[0], allowedActions: actions });
   });

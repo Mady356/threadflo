@@ -565,6 +565,8 @@ const migrateProductsForBusinessCodes = (items: T.Product[]) => {
 };
 
 function useBuildStore() {
+  const authSession=useAuth();
+  const hydrationScope=`${authSession.user?.id||""}:${authSession.user?.businessId||""}`;
   const initialData = useMemo(() => loadTemporaryLocalData(), []);
   // Start false on both server and client so server-backed forms cannot initialize
   // against the bundled demo tenant before the authenticated snapshot arrives.
@@ -943,7 +945,7 @@ function useBuildStore() {
   };
 
   const refreshOperationalFromServer = async () => {
-    const result = await refreshOperationalCache();
+    const result = await refreshOperationalCache(hydrationScope);
     if (!result.ok || !result.data) {
       throw new Error(result.error || "Failed to refresh operational data from server.");
     }
@@ -958,12 +960,13 @@ function useBuildStore() {
       setOperationalHydrated(true);
       return;
     }
+    if(authSession.status!=="authenticated"||!authSession.user?.businessId)return;
     setOperationalLoadError("");
     let cancelled = false;
     const apply = async () => {
       if (lastHydratedAt.current && Date.now() - lastHydratedAt.current < 15000) return;
       try {
-        const result = await hydrateOperationalFromServer();
+        const result = await hydrateOperationalFromServer(hydrationScope);
         if (cancelled) return;
         if (!result.ok || !result.data) { lastHydratedAt.current = 0; setOperationalLoadError("Your records could not be loaded. Check your connection and retry."); return; }
         lastHydratedAt.current = Date.now();
@@ -984,7 +987,7 @@ function useBuildStore() {
       cancelled = true;
       window.removeEventListener("focus", onFocus);
     };
-  }, [hydrationAttempt]);
+  }, [hydrationAttempt,authSession.status,hydrationScope,authSession.user?.businessId]);
 
   // Demo deployment: persist committed operational state to Postgres snapshot (debounced).
   useEffect(() => {

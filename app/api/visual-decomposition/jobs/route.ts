@@ -1,3 +1,4 @@
+import {instrumentRoute} from '@/lib/server/performance';
 import { NextResponse } from "next/server";
 import { VISION_LAB_BUSINESS } from "@/lib/server/visual-access";
 import { createVisualJob, enqueueStoredImage } from "@/lib/server/visual-decomposition-jobs";
@@ -11,7 +12,7 @@ function jobResponse(job: { id: string; status: string; reused?: boolean; imageI
   return NextResponse.json({ id: job.id, status: job.status, reused: Boolean(job.reused), imageId: job.imageId || null, url: `/api/visual-decomposition/jobs/${job.id}` }, { status: 202, headers: { "Cache-Control": "no-store" } });
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const origin = request.headers.get("origin");
     if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ error: "Request not allowed" }, { status: 403 });
@@ -35,3 +36,5 @@ export async function POST(request: Request) {
     return job ? jobResponse(job) : NextResponse.json({ error: "The image could not be read." }, { status: 400 });
   } catch { return NextResponse.json({ error: "The image could not be read." }, { status: 400 }); }
 }
+
+export const POST=instrumentRoute('visual-job-enqueue',handlePOST);

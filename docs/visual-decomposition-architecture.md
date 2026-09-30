@@ -13,7 +13,7 @@ The classical slice performs genuine pixel analysis with `sharp` and determinist
 - `lib/visual-decomposition/engine.ts` implements ingestion, quality measurements, CIELAB analysis, segmentation baseline, hierarchy, motifs, texture descriptors, explicit embeddings and graph edges.
 - `lib/visual-decomposition/export.ts` creates product-level annotation exports.
 - `lib/visual-decomposition/pretrained.ts` spawns `scripts/vision_pretrained.py` and merges SAM 2.1 masks and DINOv2 embeddings into the same decomposition contract.
-- `lib/server/visual-decomposition-jobs.ts` provides the local asynchronous job adapter. Classical analysis finishes first; pretrained inference is a child process.
+- `lib/server/visual-decomposition-jobs.ts` provides the enqueue/read adapter. `lib/server/garment-worker.ts` and `scripts/garment-worker.ts` execute through durable database leases; classical analysis finishes first and pretrained inference is a child process.
 - `app/api/visual-decomposition/jobs/**` accepts uploads and exposes status/results.
 - `app/api/visual-decomposition/similarity/route.ts` searches only within one compatible descriptor space.
 - `app/api/visual-decomposition/fixtures/**/annotations/route.ts` exports versioned annotations.
@@ -56,7 +56,7 @@ Recommended next adapters are:
 
 Run `npm run vision:fixtures` to regenerate the two fixture decompositions, then `npm run test:visual-decomposition`. Start the normal Next.js development server and open `/more/vision-lab`. Apply migration `016_visual_decomposition.sql` before enabling durable Supabase persistence.
 
-The local upload job store is process-memory only and supports the complete UI flow during development. Production workers should persist job creation and stage transitions in `visual_pipeline_runs`, store masks/feature maps in the private evidence bucket and dispatch processing through the deployment's durable queue.
+Migration 031 extends `visual_pipeline_runs` with atomic claims, leases and fenced publication. Upload/status routes do not execute or recover jobs. Run the supervised garment worker separately; no in-memory registry grants ownership. See [GARMENT_WORKER.md](GARMENT_WORKER.md) for isolated local setup, actual model results, migration/cutover, and unverified hosted release gates. Pending stages report “not checked”, not “weights missing”.
 
 ## Hardware and model constraints
 

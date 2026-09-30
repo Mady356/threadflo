@@ -1,3 +1,4 @@
+import {instrumentRoute} from '@/lib/server/performance';
 import { NextResponse } from 'next/server';
 import { AuthError, authErrorResponse } from '@/lib/server/auth';
 import { assertOperationRole, requireOperationalActor } from '@/lib/server/operational/authz';
@@ -9,7 +10,7 @@ import { deriveAccountingSnapshot } from '@/lib/server/operational/accounting-so
 import { AccountingService } from '@/lib/integrations/accounting';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
-export async function GET(request:Request){
+async function handleGET(request:Request){
   try {
     const actor=await requireOperationalActor();const id=new URL(request.url).searchParams.get('id')||'';
     if(!UUID.test(id))throw new AuthError('Invalid invoice identifier',400);
@@ -18,7 +19,7 @@ export async function GET(request:Request){
     return json(data||{document:null});
   }catch(e){return e instanceof AuthError?authErrorResponse(e):json({error:'Could not load invoice'},503);}
 }
-export async function POST(request:Request){
+async function handlePOST(request:Request){
   try {
     if(request.headers.get('origin')&&request.headers.get('origin')!==new URL(request.url).origin)throw new AuthError('Request not allowed',403);
     const actor=await requireOperationalActor({write:true});assertOperationRole(actor.role,'purchase_inward');
@@ -41,3 +42,7 @@ export async function POST(request:Request){
     return json(data);
   }catch(e){return e instanceof AuthError?authErrorResponse(e):json({error:'Could not save invoice. Your draft is retained.'},400);}
 }
+
+export const GET=instrumentRoute('purchase-detail',handleGET);
+
+export const POST=instrumentRoute('purchase-mutation',handlePOST);

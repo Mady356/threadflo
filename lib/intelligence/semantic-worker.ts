@@ -3,17 +3,19 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { validateSemanticPayload, type SemanticReading } from "@/lib/intelligence/semantic";
+import {runtimeFailure} from '@/lib/visual-decomposition/runtime-error';
 
 const PYTHON = process.env.THREADFLO_VISION_PYTHON || path.join(process.cwd(), ".venv-vision", "bin", "python");
 const WORKER = path.join(process.cwd(), "scripts", "vision_semantic.py");
 
-export async function readSemanticAttributes(image: Buffer, extension = "png"): Promise<SemanticReading> {
+export async function readSemanticAttributes(image: Buffer, extension = "png", signal?: AbortSignal): Promise<SemanticReading> {
   const dir = await mkdtemp(path.join(tmpdir(), "threadflo-semantic-"));
   const file = path.join(dir, `garment.${extension.replace(/^\./, "")}`);
   try {
     await writeFile(file, image);
     const stdout = await new Promise<string>((resolve, reject) => {
-      const child = spawn(PYTHON, [WORKER, file], { stdio: ["ignore", "pipe", "pipe"] });
+      signal?.throwIfAborted();
+      const child = spawn(PYTHON, [WORKER, file], { stdio: ["ignore", "pipe", "pipe"], signal, killSignal:'SIGKILL' });
       let out = "";
       let err = "";
       const timer = setTimeout(() => { child.kill("SIGKILL"); reject(new Error("Semantic worker timed out")); }, 180_000);
@@ -27,9 +29,10 @@ export async function readSemanticAttributes(image: Buffer, extension = "png"): 
       });
     });
     const parsed = JSON.parse(stdout.trim().split("\n").at(-1) || "{}");
-    return validateSemanticPayload(parsed);
+    const validated=validateSemanticPayload(parsed);
+    return validated.error?{...validated,error:runtimeFailure(validated.error).message}:validated;
   } catch (error) {
-    return validateSemanticPayload({ status: "unavailable", error: error instanceof Error ? error.message : "Semantic worker unavailable" });
+    return validateSemanticPayload({ status: "unavailable", error: runtimeFailure(error instanceof Error ? error.message : "Semantic worker unavailable").message });
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

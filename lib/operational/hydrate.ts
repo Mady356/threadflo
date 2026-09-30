@@ -96,8 +96,9 @@ export function clientOperationalMode(): "supabase" | "local" {
   return isServerBackedClient() ? "supabase" : "local";
 }
 
-let inFlight: ReturnType<typeof fetchOperationalSnapshot> | null = null;
-export function hydrateOperationalFromServer() {
-  if (!inFlight) inFlight = fetchOperationalSnapshot().finally(() => { inFlight = null; });
-  return inFlight;
+const inFlight=new Map<string,ReturnType<typeof fetchOperationalSnapshot>>();
+export function hydrateOperationalFromServer(scope="legacy") {
+  let pending=inFlight.get(scope);
+  if(!pending){pending=fetchOperationalSnapshot().finally(()=>{inFlight.delete(scope);});inFlight.set(scope,pending);}
+  return pending;
 }

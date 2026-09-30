@@ -63,6 +63,12 @@ export type NormalizedInvoiceOCR = {
   buyer_pan?: string | null;
   gstin_buyer?: string | null;
   transport?: string | null;
+  lr_no?: string | null;
+  lr_date?: string | null;
+  vehicle?: string | null;
+  eway?: string | null;
+  parcels?: number | null;
+  weight?: number | null;
   agent?: string | null;
   reverse_charge?: boolean | null;
   line_items: InvoiceOCRLineItem[];
@@ -141,6 +147,8 @@ function normalizeBankDetails(value: unknown): InvoiceOCRBankDetails | null {
 }
 
 export function normalizeIndianInvoicePayload(payload: Record<string, unknown>): NormalizedInvoiceOCR {
+  const transport = payload.transport && typeof payload.transport === 'object' ? payload.transport as Record<string,unknown> : {};
+  const text = (...values:unknown[]) => values.find(v=>typeof v==='string'&&v.trim()) as string | undefined;
   const hsnSummary = typeof payload.hsn_summary === "object" && payload.hsn_summary
     ? payload.hsn_summary as Record<string, unknown>
     : {};
@@ -173,7 +181,13 @@ export function normalizeIndianInvoicePayload(payload: Record<string, unknown>):
     buyer_phone: String(payload.buyer_phone || payload.consignee_phone || "").trim() || null,
     buyer_pan: String(payload.buyer_pan || payload.buyer_pan_number || "").trim() || null,
     gstin_buyer: legacy.gstin_buyer || null,
-    transport: legacy.transport || null,
+    transport: text(transport.transporter,payload.transporter,payload.transporter_name,typeof payload.transport==='string'?payload.transport:null,typeof payload.transport==='object'?null:legacy.transport)?.trim() || null,
+    lr_no: text(payload.lr_no,transport.lr_no,payload.gr_no,payload.consignment_number)?.trim() || null,
+    lr_date: normalizeInvoiceDate(text(payload.lr_date,transport.lr_date,payload.gr_date)),
+    vehicle: text(payload.vehicle,transport.vehicle,payload.vehicle_number)?.trim() || null,
+    eway: text(payload.eway,transport.eway,payload.eway_bill_number)?.trim() || null,
+    parcels: toOcrNumber(payload.parcels??transport.parcels??payload.packages),
+    weight: toOcrNumber(payload.weight??transport.weight??payload.weight_kg),
     agent: legacy.agent || null,
     reverse_charge: typeof payload.reverse_charge === "boolean"
       ? payload.reverse_charge

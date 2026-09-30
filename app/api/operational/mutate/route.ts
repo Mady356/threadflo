@@ -1,10 +1,11 @@
+import {instrumentRoute} from '@/lib/server/performance';
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { executeOperationalMutation, type OperationalMutationRequest } from "@/lib/server/operational/mutations";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { hasSupabaseAdminClient } from "@/lib/supabase/admin";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   if (!isSupabaseConfigured() || !hasSupabaseAdminClient()) {
     return NextResponse.json(
       { error: "Operational backend is not configured.", code: "backend_unavailable" },
@@ -37,3 +38,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status });
   }
 }
+
+export const POST=instrumentRoute('operational-mutate',handlePOST);

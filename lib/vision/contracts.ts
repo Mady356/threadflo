@@ -16,6 +16,7 @@ export type Invoice = {
   supplier: { name: string | null; gstin: string | null; phone: string | null; address: string | null; state: string | null };
   invoice: { invoice_number: string | null; invoice_date: string | null; due_date: string | null; currency: string | null };
   items: InvoiceLine[];
+  transport?: { transporter:string|null; lr_no:string|null; lr_date:string|null; vehicle:string|null; eway:string|null; parcels:number|null; weight:number|null };
   charges?: Array<{description:string|null;kind:'freight'|'packing'|'other';amount:number|null;gst_percent:number|null;tax_amount:number|null;page_number:number|null}>;
   totals: { subtotal: number | null; discount: number | null; tax: number | null; rounding: number | null; grand_total: number | null };
   payment_terms: string | null;
@@ -47,6 +48,9 @@ export const invoiceSchema = object({
 });
 // Optional in historical records; required by the current extraction transport.
 invoiceSchema.properties!.charges={type:'array',maxItems:20,items:object({description:string,kind:{type:'string',enum:['freight','packing','other']},amount:number,gst_percent:{...number,maximum:100},tax_amount:number,page_number:{type:['integer','null'],minimum:1,maximum:100}})};
+
+export const emptyInvoiceTransport = {transporter:null,lr_no:null,lr_date:null,vehicle:null,eway:null,parcels:null,weight:null};
+invoiceSchema.properties!.transport=object({...fields(['transporter','lr_no','lr_date','vehicle','eway'],string),parcels:{...number,type:['integer','null']},weight:number});
 
 /** Validate again server-side: strict model output is a protocol, not a trust boundary. */
 export function validateSchema(value: unknown, schema: Schema, path = "result"): void {
