@@ -12,7 +12,7 @@ export async function enqueueCaptureGarment(a:OperationalActor,row:any){
  const profile=await clothingProfile(a,row.profile_id);
  return enqueueGarment({businessId:a.businessId,captureRunId:row.id,key:`${row.input_key}:garment-v1`,payload:{kind:'capture',businessId:a.businessId,userId:a.userId,captureId:row.id,profileId:profile.id,assetIds:row.asset_ids,profileAssets:profile.document.assets,components:profile.document.components,category:profile.document.catalogue_kind}});
 }
-async function workerActor(job:GarmentJob):Promise<OperationalActor>{
+export async function workerActor(job:GarmentJob):Promise<OperationalActor>{
  const db=captureDB();const user=captureCheck(await db.from('user_profiles').select('business_id,role').eq('user_id',job.job_input.userId).eq('business_id',job.business_id).maybeSingle());
  if(!user||!['owner','admin','manager','purchase','inventory','production'].includes(user.role))throw Error('Capture permission revoked');
  const group=captureCheck(await db.from('business_groups').select('id,is_demo').or(`auth_business_id.eq.${job.business_id},id.eq.${job.business_id}`).maybeSingle());

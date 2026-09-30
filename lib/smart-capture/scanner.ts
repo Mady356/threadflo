@@ -21,6 +21,12 @@ export function validateQuad(q:Quad){if(!Array.isArray(q)||q.length!==4||q.some(
 export function homography(q:Quad):number[]{validateQuad(q);const [a,b,c,d]=q;const dx1=b.x-c.x,dx2=d.x-c.x,dx3=a.x-b.x+c.x-d.x,dy1=b.y-c.y,dy2=d.y-c.y,dy3=a.y-b.y+c.y-d.y;const det=dx1*dy2-dx2*dy1;if(Math.abs(det)<1e-10)throw Error('Degenerate page');const g=(dx3*dy2-dx2*dy3)/det,h=(dx1*dy3-dx3*dy1)/det;return [b.x-a.x+g*b.x,d.x-a.x+h*d.x,a.x,b.y-a.y+g*b.y,d.y-a.y+h*d.y,a.y,g,h,1];}
 export function mapPoint(m:number[],x:number,y:number):Point{const w=m[6]*x+m[7]*y+m[8];return {x:(m[0]*x+m[1]*y+m[2])/w,y:(m[3]*x+m[4]*y+m[5])/w};}
 export class StablePage{
- private previous:Quad|null=null;private frames=0;private latched=false;
- sample(q:Quad|null){if(!q){this.previous=null;this.frames=0;this.latched=false;return false;}const delta=this.previous?Math.max(...q.map((p,i)=>Math.hypot(p.x-this.previous![i].x,p.y-this.previous![i].y))):1;this.frames=delta<.012?this.frames+1:0;this.previous=q;if(this.frames>=5&&!this.latched){this.latched=true;return true;}return false;}
+ private previous:Quad|null=null;private frames=0;private latched=false;private absent=0;private captured:Quad|null=null;
+ rearm(){this.latched=false;this.frames=0;}
+ latch(q:Quad|null){this.latched=true;this.captured=q;this.frames=0;}
+ sample(q:Quad|null){if(!q){this.previous=null;this.frames=0;if(++this.absent>=3)this.rearm();return false;}this.absent=0;const delta=this.previous?Math.max(...q.map((p,i)=>Math.hypot(p.x-this.previous![i].x,p.y-this.previous![i].y))):1;
+  if(this.latched&&this.captured&&Math.max(...q.map((p,i)=>Math.hypot(p.x-this.captured![i].x,p.y-this.captured![i].y)))>.09)this.rearm();
+  this.frames=delta<.012?this.frames+1:0;this.previous=q;if(this.frames>=5&&!this.latched){this.latch(q);return true;}return false;}
 }
+export function conservativeCorners(q:Quad):Quad {const center={x:q.reduce((n,p)=>n+p.x,0)/4,y:q.reduce((n,p)=>n+p.y,0)/4};return q.map(p=>({x:Math.max(0,Math.min(1,p.x+(p.x<center.x?-.008:.008))),y:Math.max(0,Math.min(1,p.y+(p.y<center.y?-.008:.008)))})) as Quad;}
+export function pageGuidance(q:Quad|null){return !q?'Keep the whole page in view against a contrasting background.':quadArea(q)<.38?'Move closer.':'Hold steady.';}

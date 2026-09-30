@@ -14,6 +14,12 @@ async function main(){
  const start=old.indexOf('create or replace function public.save_clothing_profile'),end=old.indexOf('-- Serialise tenant claims',start);
  await db.query(old.slice(start,end));
  await db.query(await readFile('supabase/migrations/031_garment_worker_leases.sql','utf8'));
+ if(process.argv.includes('--invoice')){
+  await db.query(`alter table capture_runs add column user_id uuid, add column asset_manifest jsonb default '[]', add column usage jsonb;
+   create table capture_assets(id uuid primary key,business_id uuid,status text,version integer,metadata jsonb,capture_method text check(capture_method in ('upload','video_frame')));`);
+  await db.query(await readFile('supabase/migrations/032_durable_invoice_scanning.sql','utf8'));
+  console.log('Applied migration 032 in the same isolated local fixture');
+ }
  console.log('Applied migration 031 to a new local test database; minimal prerequisite fixture, no hosted schema touched');await closeGarmentDB();
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;void closeGarmentDB();});

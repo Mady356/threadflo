@@ -2,6 +2,8 @@
 
 ## Status and activation
 
+Latest automatic invoice scanner and durable OCR path: see [AUTOMATIC_INVOICE_SCANNING.md](AUTOMATIC_INVOICE_SCANNING.md). That runbook supersedes the historical invoice executor/opt-in scanner notes below.
+
 September 30 follow-up: garment ownership and automatic purchase-photo suggestions now use migration **031** and a separate supervised worker. See [GARMENT_WORKER.md](GARMENT_WORKER.md) for current activation, real local kurta proof and review behavior. The original verification history below describes the earlier v2 implementation, not hosted sign-off for the new path.
 
 Implemented in the existing Next.js application; no deployment or live database migration was performed. Apply `supabase/migrations/030_smart_capture_v2.sql` after 029 in an authorized staging environment before testing real uploads. Existing basic entry and device/cloud draft workflows remain available when capture services are unavailable.

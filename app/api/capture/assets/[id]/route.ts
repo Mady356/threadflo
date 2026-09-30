@@ -11,7 +11,9 @@ export async function GET(request:Request,{params}:Context){try{
  const purpose=new URL(request.url).searchParams.get('view');
  const meta=row.metadata as CaptureAsset|null;
  if(new URL(request.url).searchParams.get('metadata')==='1')return NextResponse.json({metadata:meta,pageId:row.page_id,version:row.version},{headers:{'Cache-Control':'private, no-store'}});
- const derivative=meta?.derivatives.filter(d=>d.purpose===purpose).at(-1);
+ const derivativeId=new URL(request.url).searchParams.get('derivative');
+ const derivative=derivativeId?meta?.derivatives.find(d=>d.derivative_id===derivativeId):meta?.derivatives.filter(d=>d.purpose===purpose).at(-1);
+ if(derivativeId&&!derivative)throw Error('Source derivative not found');
  const key=derivative?.file.storage_key||row.original_path;
  if(row.status!=='stored'||!meta)throw Error('Original is not verified yet');
  // Large originals must not be proxied through a serverless response-body cap.

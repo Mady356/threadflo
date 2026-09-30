@@ -1,0 +1,4 @@
+export const TRANSPORT_FIELDS=['transporter','lr_no','lr_date','vehicle','eway','parcels','weight'] as const;
+export function transportProposal(raw:Record<string,unknown>){return Object.fromEntries(TRANSPORT_FIELDS.map(k=>[k,raw[k==='transporter'?'transport':k]]).filter(([,v])=>v!==null&&v!==undefined));}
+/** Never overwrite an intervening edit, even when the returned proposal is applied. */
+export function mergeTransport(current:Record<string,unknown>,baseline:Record<string,unknown>,proposal:Record<string,unknown>,manual:string[]=[]){const patch:Record<string,string|number>={},conflicts:string[]=[];for(const field of TRANSPORT_FIELDS){const value=proposal[field];if(typeof value!=='string'&&typeof value!=='number')continue;if(manual.includes(field)||JSON.stringify(current[field]??'')!==JSON.stringify(baseline[field]??'')){conflicts.push(field);continue;}patch[field]=value;}return {patch,conflicts};}

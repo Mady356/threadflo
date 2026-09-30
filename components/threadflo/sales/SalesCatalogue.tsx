@@ -1,4 +1,7 @@
 "use client";
+import {useEffect,useMemo,useState} from 'react';
+import {captureJSON} from '@/lib/smart-capture/client';
+import {selectedSearchText,type CatalogueProfile} from '@/lib/smart-capture/catalogue';
 import {Heart,Ban,ScanLine,SlidersHorizontal} from 'lucide-react';
 import type {Store} from '@/lib/threadflo/data';
 import {productLine,productPhoto} from '@/lib/threadflo/data';
@@ -16,11 +19,14 @@ export function availability(s:Store,pid:string,location:string){
 }
 export function SalesCatalogue({s,visit,update,add,details,scan,filters,request}:{s:Store;visit:SalesVisit;update:(fn:(v:SalesVisit)=>void)=>void;add:(p:Product)=>void;details:(p:Product)=>void;scan:()=>void;filters:()=>void;request:()=>void}){
  const f=visit.filters,location=String(visit.document.h.godown);
+ const [profiles,setProfiles]=useState<CatalogueProfile[]>([]);
+ useEffect(()=>{let active=true;setProfiles([]);const load=async()=>{let offset:number|null=0;const rows:CatalogueProfile[]=[];while(active&&offset!==null){const r=await captureJSON(`/api/capture/profiles?entity=${encodeURIComponent(s.activeEntityId)}&offset=${offset}`);rows.push(...r.rows as CatalogueProfile[]);offset=r.next as number|null;}if(active)setProfiles(rows);};void load().catch(()=>undefined);return()=>{active=false;};},[s.activeEntityId]);
+ const reviewed=useMemo(()=>new Map(profiles.map(p=>[p.productId,selectedSearchText(p)])),[profiles]);
  const products=s.products.filter(p=>{
-  const item=s.itemMasters.find(m=>m.id===p.item_master_id),text=[p.title,p.business_product_code,p.barcode,p.category,p.color_note,item?.fabric,item?.occasion].join(' ').toLowerCase();
+  const item=s.itemMasters.find(m=>m.id===p.item_master_id),text=[p.title,p.business_product_code,p.barcode,p.category,p.color_note,item?.fabric,item?.occasion,reviewed.get(p.id)].join(' ').toLowerCase();
   return (!f.query||text.includes(f.query.toLowerCase()))&&(!f.category||p.category===f.category)&&(!f.occasion||text.includes(f.occasion.toLowerCase()))&&(!f.liked||visit.reactions[p.id]==='like')&&(!f.maxPrice||Number(retailLine(s,p,location).rate)<=Number(f.maxPrice));
  });
- return <section className="sv-catalogue" aria-label="Show items"><div className="sv-search-row"><SearchInput value={f.query} onChange={query=>update(v=>{v.filters.query=query})} placeholder="Name or item code"/><Button aria-label="Scan item" onClick={scan}><ScanLine/></Button></div>
+ return <section className="sv-catalogue" aria-label="Show items"><div className="sv-search-row"><SearchInput value={f.query} onChange={query=>update(v=>{v.filters.query=query})} placeholder="Name, code or reviewed colour/pattern"/><Button aria-label="Scan item" onClick={scan}><ScanLine/></Button></div>
   <div className="sv-filters"><Button onClick={filters}><SlidersHorizontal/>Filters</Button><button aria-pressed={f.liked} onClick={()=>update(v=>{v.filters.liked=!v.filters.liked})}>Liked items</button>{f.category&&<button onClick={()=>update(v=>{v.filters.category=''})}>{f.category} ×</button>}{f.occasion&&<button onClick={()=>update(v=>{v.filters.occasion=''})}>{f.occasion} ×</button>}</div>
   <div className="sv-catalog-caption"><span>{s.locations.find(l=>l.id===location)?.name||'Choose location'}</span><span>{products.length} items</span></div>
   {s.operationalLoadError?<Empty title="Could not load items"><p>{s.operationalLoadError}</p><Button onClick={s.retryOperationalLoad}>Retry</Button></Empty>:!s.operationalHydrated?<Empty title="Loading catalogue…"/>:!products.length?<Empty title={s.products.length?'No matching items':'No stock available here'}><Button onClick={request}>Save customer request</Button><Button onClick={()=>update(v=>{v.filters={query:'',category:'',occasion:'',liked:false,maxPrice:''}})}>Clear filters</Button></Empty>:<div className="sv-products">{products.map(p=>{const line=retailLine(s,p,location),stock=availability(s,p.id,location);return <article key={p.id} className="sv-product">

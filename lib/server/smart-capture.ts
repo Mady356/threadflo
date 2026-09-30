@@ -33,9 +33,12 @@ export async function captureAsset(a:OperationalActor,id:string){
  await captureTarget(a,{entity:row.entity_id,mode:row.mode,targetType:row.target_type,targetId:row.target_id,lineId:row.line_id});
  if(row.target_type==='draft'&&row.user_id!==a.userId)throw new AuthError('Draft capture is private.',403);return row;
 }
-export async function beginCapture(a:OperationalActor,body:CaptureTarget&{size:number;mime:string;method:string;pageId?:string;version?:number}){
+export async function beginCapture(a:OperationalActor,body:CaptureTarget&{size:number;mime:string;method:string;pageId?:string;version?:number;resumeId?:string}){
  await captureTarget(a,body);if(!Number.isInteger(body.size)||body.size<=0||body.size>25*1024*1024||!['image/jpeg','image/png','image/webp',...(body.mode==='invoice'?['application/pdf']:[])].includes(body.mime))throw new AuthError('Choose a JPEG, PNG, WebP or invoice PDF up to 25 MB.',400);
- if(!['upload','video_frame'].includes(body.method))throw new AuthError('Invalid capture method.',400);
+ if(!['upload','video_frame','camera_still'].includes(body.method))throw new AuthError('Invalid capture method.',400);
+ if(body.resumeId){const existing=await captureAsset(a,body.resumeId);if(existing.status!=='uploading'||existing.mode!==body.mode||existing.expected_size!==body.size||existing.expected_mime!==body.mime||existing.entity_id!==body.entity||existing.target_id!==body.targetId||existing.target_type!==body.targetType||(existing.line_id||null)!==(body.lineId||null))throw new AuthError('Upload reservation changed.',409);
+  const signed=await captureDB().storage.from(EVIDENCE_BUCKET).createSignedUploadUrl(existing.original_path,{upsert:false});if(signed.error||!signed.data)throw new AuthError('Upload could not be renewed.',503);
+  return {id:existing.id,path:existing.original_path,token:signed.data.token,bucket:EVIDENCE_BUCKET,pageId:existing.page_id,version:existing.version};}
  const id=randomUUID(),path=`business/${a.businessId}/capture/${id}/original`,pageId=body.pageId&&UUID.test(body.pageId)?body.pageId:randomUUID();
  const version=body.version??1;if(!Number.isInteger(version)||version<1||version>1000)throw new AuthError('Invalid page version.',400);
  const prior=captureCheck(await captureDB().from('capture_assets').select('version,target_type,target_id,line_id,entity_id,mode').eq('business_id',a.businessId).eq('user_id',a.userId).eq('page_id',pageId).order('version',{ascending:false}).limit(1));
@@ -55,7 +58,7 @@ export async function finishCapture(a:OperationalActor,id:string){
  if(!pdf){const meta=await sharp(bytes,{limitInputPixels:60_000_000,failOn:'error'}).metadata();width=meta.width||null;height=meta.height||null;orientation=meta.orientation||1;if(!width||!height)throw new AuthError('Photo cannot be decoded.',400);}
  else {try{pageCount=await inspectCapturePDF(bytes);}catch(e){pdfIssue=e instanceof Error?e.message:'PDF cannot be analysed';}}
  const hash=createHash('sha256').update(bytes).digest('hex');
- const metadata:CaptureAsset={schema_version:'1.0.0',asset_id:id,organisation_id:a.businessId,mode:row.mode,origin:row.capture_method==='video_frame'?'camera':'upload',original:{storage_key:row.original_path,sha256:hash,byte_size:bytes.length,mime_type:mime!,width_px:width,height_px:height},original_page_count:pageCount,created_at:row.created_at,created_by_user_id:row.user_id,derivatives:[],quality_findings:pdfIssue?[{task:"invoice_readability",issue:"low_detail",severity:"blocking_for_analysis",bbox:null,message:pdfIssue}]:[]};
+ const metadata:CaptureAsset={schema_version:'1.0.0',asset_id:id,organisation_id:a.businessId,mode:row.mode,origin:row.capture_method==='upload'?'upload':'camera',original:{storage_key:row.original_path,sha256:hash,byte_size:bytes.length,mime_type:mime!,width_px:width,height_px:height},original_page_count:pageCount,created_at:row.created_at,created_by_user_id:row.user_id,derivatives:[],quality_findings:pdfIssue?[{task:"invoice_readability",issue:"low_detail",severity:"blocking_for_analysis",bbox:null,message:pdfIssue}]:[]};
  // Preserve the acquired bytes first. Derivative failure must never erase a stored photo.
  validateCapture(metadata);captureCheck(await captureDB().from('capture_assets').update({status:'stored',metadata,orientation}).eq('id',id).eq('status','uploading'));
  return {...row,status:'stored',metadata,orientation};
