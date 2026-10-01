@@ -27,11 +27,13 @@ export function ProductCodeScannerDialog({
   open,
   onClose,
   onResolved,
+  onScanValue,
   title = "Scan product label",
 }: {
   open: boolean;
   onClose: () => void;
   onResolved?: (result: MasterSearchResult) => void;
+  onScanValue?: (value: string) => Promise<boolean>;
   title?: string;
 }) {
   const router = useRouter();
@@ -99,7 +101,18 @@ export function ProductCodeScannerDialog({
     return resolveMasterRecordByCode(masterData, value, role, grants)?.href || null;
   };
 
-  const openScannedValue = (rawValue: string) => {
+  const openScannedValue = async (rawValue: string) => {
+    const value = rawValue.trim();
+    try {
+      if (onScanValue && value && await onScanValue(value)) {
+        stopCamera();
+        onClose();
+        return true;
+      }
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "The scanned value could not be looked up.");
+      return false;
+    }
     const path = pathForScanValue(rawValue);
     if (!path) {
       setStatus(`No Product Passport or Item Master found for "${rawValue}".`);
@@ -127,7 +140,7 @@ export function ProductCodeScannerDialog({
       try {
         const results = await detectorRef.current.detect(video);
         const found = results.find((item) => item.rawValue);
-        if (found && openScannedValue(found.rawValue)) return;
+        if (found && await openScannedValue(found.rawValue)) return;
       } catch {
         setStatus("Camera is active, but this frame could not be read. Keep the label steady.");
       } finally {
@@ -264,13 +277,13 @@ export function ProductCodeScannerDialog({
               value={manualCode}
               onChange={(event) => setManualCode(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === "Enter") openScannedValue(manualCode);
+                if (event.key === "Enter") void openScannedValue(manualCode);
               }}
               placeholder="Type product, barcode, or supplier item code"
               className="w-full bg-transparent text-sm font-medium text-ink outline-none placeholder:text-muted/70"
             />
           </label>
-          <button type="button" onClick={() => openScannedValue(manualCode)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-sage px-4 text-sm font-medium text-white">
+          <button type="button" onClick={() => void openScannedValue(manualCode)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-sage px-4 text-sm font-medium text-white">
             <Camera size={16} />
             Open
           </button>

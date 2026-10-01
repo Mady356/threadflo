@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { boundedBody } from "@/lib/server/vision-storage";
 import { salesDatabase } from "@/lib/server/sales-database";
-import { meaningfulVisit, type VisitRecord } from "@/lib/threadflo/sales-visit";
+import { salesHomePage } from "@/lib/server/sales-home";
 import {
   allowedEntities,
   salesActor,
@@ -22,62 +22,28 @@ async function handleGET(request: Request) {
       entity = url.searchParams.get("entity");
     if (entity && !entities.includes(entity))
       throw new AuthError("Location not authorised", 403);
-    const data: VisitRecord[] = [];
-    for (let offset = 0; ; offset += 1000) {
-      const { data: batch, error } = await salesDatabase()
-        .from("sales_visits")
-        .select("*")
-        .eq("business_id", actor.businessId)
-        .in("company_entity_id", entity ? [entity] : entities)
-        .neq("status", "discarded")
-        .order("updated_at", { ascending: false })
-        .range(offset, offset + 999);
-      if (error)
-        throw new AuthError(
-          "Sales visits unavailable. Apply migration 027.",
-          503,
-        );
-      data.push(...(batch || []));
-      if ((batch || []).length < 1000) break;
-    }
     if (url.searchParams.get("home")) {
-      const q = (url.searchParams.get("q") || "").toLowerCase(),
-        filter = url.searchParams.get("filter") || "All",
-        page = Math.max(1, Number(url.searchParams.get("page")) || 1);
-      const matches = data.filter((r) =>
-        [
-          r.document.document.h.customer_name,
-          r.document.document.h.mobile,
-          "SAL-" + r.id.slice(0, 8),
-          r.sale_id,
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(q),
-      );
-      const confirmed = matches.filter((r) => r.status === "confirmed"),
-        counts = {
-          All: confirmed.length,
-          "To fulfil": confirmed.filter((r) => !r.fulfilled).length,
-          "Payment due": confirmed.filter(
-            (r) => r.total - r.returned - r.paid > 0,
-          ).length,
-        };
-      const selected = confirmed.filter(
-        (r) =>
-          filter === "All" ||
-          (filter === "To fulfil" && !r.fulfilled) ||
-          (filter === "Payment due" && r.total - r.returned - r.paid > 0),
-      );
-      return json({
-        visits: selected.slice((page - 1) * 20, page * 20),
-        drafts: data.filter(
-          (r) => r.status === "active" && meaningfulVisit(r.document),
-        ),
-        counts,
-        total: selected.length,
-      });
+      const rawFilter = url.searchParams.get("filter") || "All";
+      const filter = ["All", "To fulfil", "Payment due"].includes(rawFilter)
+        ? rawFilter as "All" | "To fulfil" | "Payment due" : "All";
+      const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
+      return json(await salesHomePage(actor, {
+        entity: entity || entities[0], filter,
+        query: (url.searchParams.get("q") || "").trim().slice(0, 120),
+        offset: (page - 1) * 20, limit: 20,
+      }));
     }
+    const cursor = Number(url.searchParams.get("cursor") || 0);
+    const offset = Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : 0;
+    const { data, error } = await salesDatabase()
+      .from("sales_visits")
+      .select("id,revision,status,document,sale_id,customer_id,updated_at,created_at,total,paid,returned,fulfilled")
+      .eq("business_id", actor.businessId)
+      .in("company_entity_id", entity ? [entity] : entities)
+      .eq("status", "confirmed")
+      .order("updated_at", { ascending: false })
+      .range(offset, offset + 49);
+    if (error) throw new AuthError("Sales visits unavailable. Apply migration 027.", 503);
     return json({ visits: data });
   } catch (e) {
     return e instanceof AuthError

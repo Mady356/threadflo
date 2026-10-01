@@ -13,8 +13,12 @@ export type ProductionData = {
   moves: any[];
   receipts: any[];
   issues: any[];
+  counts?: Record<string, number>;
+  total?: number;
+  nextCursor?: string | null;
 };
-export function useProduction(entity: string, user: string) {
+type HomeQuery = { query: string; filter: string; page: number };
+export function useProduction(entity: string, user: string, home: HomeQuery) {
   const [data, setData] = useState<ProductionData | null>(null),
     [dataScope, setDataScope] = useState(""),
     [recovered, setRecovered] = useState<any>(null),
@@ -24,19 +28,56 @@ export function useProduction(entity: string, user: string) {
     [status, setStatus] = useState("Loading…");
   const pending = useRef<{ entity: string; command: Command } | null>(null),
     lock = useRef(false),
-    generation = useRef(0);
+    generation = useRef(0),
+    homeRef = useRef(home),
+    lastHome = useRef("");
+  homeRef.current = home;
   const cache = `threadflo:production-operation:v1:${user}:${entity}`;
   const load = useCallback(
-    async (id?: string) => {
+    async (id?: string, requestedHome?: HomeQuery) => {
       const version = generation.current;
+      const page = requestedHome || homeRef.current;
       const r = await fetch(
-          `/api/production/workspace?entity=${encodeURIComponent(entity)}${id ? `&id=${id}` : ""}`,
+          id
+            ? `/api/production/jobs/${encodeURIComponent(id)}?entity=${encodeURIComponent(entity)}`
+            : `/api/production/home?entity=${encodeURIComponent(entity)}&filter=${encodeURIComponent(page.filter)}&q=${encodeURIComponent(page.query)}&cursor=${Math.max(0, page.page - 1) * 20}`,
           { cache: "no-store" },
         ),
         body = await r.json();
       if (!r.ok) throw Error(body.error || "Production unavailable");
       if (version === generation.current) {
-        setData(body);
+        setData((current) => {
+          if (!id) {
+            if (page.page <= 1 || !current) return body;
+            const jobs = [...current.jobs];
+            for (const row of body.jobs || []) {
+              const index = jobs.findIndex((job) => job.id === row.id);
+              if (index >= 0) jobs[index] = row;
+              else jobs.push(row);
+            }
+            const workers = new Map(current.workers.map((worker) => [worker.id, worker]));
+            for (const worker of body.workers || []) workers.set(worker.id, worker);
+            return { ...current, ...body, jobs, workers: Array.from(workers.values()) };
+          }
+          if (!current) return body;
+          const jobs = [...current.jobs];
+          const index = jobs.findIndex((job) => job.id === body.job?.id);
+          if (body.job && index >= 0) jobs[index] = body.job;
+          else if (body.job) jobs.push(body.job);
+          const merge = (left: any[], right: any[]) => {
+            const rows = new Map(left.map((row) => [row.id, row]));
+            right.forEach((row) => rows.set(row.id, row));
+            return Array.from(rows.values());
+          };
+          return {
+            ...current,
+            ...body,
+            jobs,
+            products: merge(current.products, body.products || []),
+            workers: merge(current.workers, body.workers || []),
+            stocks: body.stocks || [],
+          };
+        });
         setDataScope(cache);
       }
       return body as ProductionData;
@@ -44,6 +85,11 @@ export function useProduction(entity: string, user: string) {
     [entity, cache],
   );
   useEffect(() => {
+    if (!entity || !user) {
+      setData(null);
+      setStatus("Opening workspace…");
+      return;
+    }
     const version = ++generation.current;
     setData(null);
     setError("");
@@ -55,7 +101,9 @@ export function useProduction(entity: string, user: string) {
       pending.current = null;
     }
     setUncertain(Boolean(pending.current));
-    void load()
+    const initial = homeRef.current;
+    lastHome.current = JSON.stringify(initial);
+    void load(undefined, initial)
       .then(() => {
         if (version === generation.current) setStatus("");
       })
@@ -67,7 +115,69 @@ export function useProduction(entity: string, user: string) {
     return () => {
       generation.current = version + 1;
     };
-  }, [cache, load]);
+  }, [cache, load, entity, user]);
+  useEffect(() => {
+    if (dataScope !== cache) return;
+    const key = JSON.stringify(home);
+    if (lastHome.current === key) return;
+    const timer = window.setTimeout(() => {
+      lastHome.current = key;
+      setStatus("Loading…");
+      void load(undefined, home).then(() => setStatus("")).catch((e) => setError(e.message));
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [cache, dataScope, home, load]);
+  const patchResult = useCallback((result: any) => {
+    setData((current) => {
+      if (!current) return current;
+      let jobs = [...current.jobs];
+      if (result.job) {
+        const index = jobs.findIndex((job) => job.id === result.job.id);
+        if (result.job.status === "discarded") jobs = jobs.filter((job) => job.id !== result.job.id);
+        else if (index >= 0) jobs[index] = result.job;
+        else jobs.unshift(result.job);
+      }
+      const stocks = new Map(current.stocks.map((stock) => [stock.id, stock]));
+      for (const change of result.stockChanges || []) stocks.set(change.after.id, change.after);
+      const workers = result.worker
+        ? [result.worker, ...current.workers.filter((worker) => worker.id !== result.worker.id)]
+        : current.workers;
+      return {
+        ...current,
+        jobs,
+        workers,
+        stocks: Array.from(stocks.values()),
+        events: result.operation ? [...current.events, { id: result.operation.id, event_type: result.operation.action, event_data: result.operation, created_at: result.operation.at }] : current.events,
+        receipts: result.receipt ? [...current.receipts, result.receipt] : current.receipts,
+        issues: result.issue ? [...current.issues, result.issue] : current.issues,
+        moves: result.action === "move" ? [result, ...(current.moves || [])].slice(0, 20) : current.moves,
+      };
+    });
+  }, []);
+  const search = useCallback(async (
+    kind: "stock" | "workers" | "products",
+    params: Record<string, string> = {},
+  ) => {
+    const query = new URLSearchParams({ entity, ...params });
+    const response = await fetch(`/api/production/${kind}/search?${query}`, { cache: "no-store" });
+    const body = await response.json();
+    if (!response.ok) throw Error(body.error || "Search unavailable");
+    setData((current) => {
+      if (!current) return current;
+      const merge = (left: any[], right: any[]) => {
+        const rows = new Map(left.map((row) => [row.id, row]));
+        right.forEach((row) => rows.set(row.id, row));
+        return Array.from(rows.values());
+      };
+      return {
+        ...current,
+        stocks: merge(current.stocks, body.stocks || []),
+        products: merge(current.products, body.products || []),
+        workers: merge(current.workers, body.workers || []),
+      };
+    });
+    return body;
+  }, [entity]);
   const send = useCallback(
     async (body: { entity: string; command: Command }) => {
       if (lock.current) return null;
@@ -103,9 +213,7 @@ export function useProduction(entity: string, user: string) {
         localStorage.removeItem(cache);
         setUncertain(false);
         setStatus("Saved");
-        await load(result.job?.id).catch((e) =>
-          setError(`Recorded, but refreshing failed: ${e.message}`),
-        );
+        patchResult(result);
         return result;
       } catch (e) {
         if (version === generation.current) {
@@ -121,7 +229,7 @@ export function useProduction(entity: string, user: string) {
         if (version === generation.current) setBusy(false);
       }
     },
-    [cache, load],
+    [cache, patchResult],
   );
   async function command(c: Command) {
     if (pending.current) {
@@ -153,7 +261,7 @@ export function useProduction(entity: string, user: string) {
         setUncertain(false);
         setStatus("Saved");
         setError("");
-        await load(body.result.job?.id);
+        patchResult(body.result);
       } else
         setError(
           "No committed result yet. This does not prove failure. Check again or retry the identical operation.",
@@ -174,6 +282,7 @@ export function useProduction(entity: string, user: string) {
     uncertain,
     status,
     load,
+    search,
     command,
     check,
     retry: async () => {

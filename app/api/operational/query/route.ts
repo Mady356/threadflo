@@ -11,6 +11,8 @@ import {allowedEntities} from '@/lib/server/sales-workspace';
 import {canAccessFunction} from '@/lib/function-access';
 import {salesLocalDB} from '@/lib/server/sales-database';
 import {salesLocalSnapshot} from '@/lib/server/sales-local-snapshot';
+import {intelligenceLocalDB} from '@/lib/server/intelligence-database';
+import {intelligenceLocalSnapshot} from '@/lib/server/intelligence-local-snapshot';
 
 const PARENT_LIMITS = {
   products: 5000,
@@ -61,6 +63,7 @@ async function rowsForParents(
  * Child rows are loaded only for parents that belong to that business.
  */
 async function handleGET(request: Request) {
+  if(intelligenceLocalDB()){try{return await intelligenceLocalSnapshot()}catch(error){return error instanceof AuthError?authErrorResponse(error):NextResponse.json({error:'Local Intelligence fixture unavailable'},{status:503})}}
   if(salesLocalDB()) {try{return await salesLocalSnapshot();}catch(error){return error instanceof AuthError?authErrorResponse(error):NextResponse.json({error:'Local Sales fixture unavailable'},{status:503});}}
   if (!isSupabaseConfigured() || !hasSupabaseAdminClient()) {
     return NextResponse.json({ error: "Operational backend is not configured." }, { status: 503 });

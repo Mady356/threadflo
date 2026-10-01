@@ -31,6 +31,9 @@ async function main() {
     await readFile("supabase/migrations/034_sales_connected_visit.sql", "utf8"),
   );
   await db.query(
+    await readFile("supabase/migrations/036_screen_specific_performance.sql", "utf8"),
+  );
+  await db.query(
     "insert into businesses(id,name) values($1,'Fictional Sales tests') on conflict do nothing",
     [actor.businessId],
   );

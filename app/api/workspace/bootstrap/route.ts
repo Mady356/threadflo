@@ -1,0 +1,65 @@
+import { NextResponse } from "next/server";
+import { AuthError, authErrorResponse } from "@/lib/server/auth";
+import { instrumentRoute } from "@/lib/server/performance";
+import { requireOperationalActor } from "@/lib/server/operational/authz";
+import { salesActor } from "@/lib/server/sales-workspace";
+import { salesDatabase, salesLocalDB } from "@/lib/server/sales-database";
+import { productionActor, productionLocalDB, productionRows } from "@/lib/server/production-workspace";
+
+async function handleGET(request: Request) {
+  try {
+    const salesLocal = salesLocalDB();
+    const productionLocal = productionLocalDB();
+    const actor = salesLocal
+      ? await salesActor()
+      : productionLocal
+        ? await productionActor(request)
+        : await requireOperationalActor();
+    let entities: any[] = [], locations: any[] = [], group: any = null;
+    if (productionLocal) {
+      const [groupEntities, grants] = await Promise.all([
+        productionRows("company_entities", { business_group_id: actor.businessGroupId }),
+        productionRows("entity_access", { user_id: actor.userId }),
+      ]);
+      entities = ["owner", "admin", "manager"].includes(actor.role)
+        ? groupEntities
+        : groupEntities.filter((entity) => grants.some((grant) =>
+            grant.company_entity_id === entity.id && grant.permissions?.view === true));
+      if (!entities.length) throw new AuthError("No authorised branch is available", 403);
+      locations = await productionRows("inventory_locations", { company_entity_id: entities.map((row) => row.id) });
+      group = { id: actor.businessGroupId, name: "Business", is_demo: actor.isDemo };
+    } else {
+      const db = salesDatabase();
+      const [entityRows, grantRows, groupRow] = await Promise.all([
+        db.from("company_entities").select("id,name,entity_type,gstin").eq("business_group_id", actor.businessGroupId).order("name"),
+        db.from("entity_access").select("company_entity_id,permissions").eq("user_id", actor.userId),
+        db.from("business_groups").select("id,name,is_demo").eq("id", actor.businessGroupId).maybeSingle(),
+      ]);
+      if (entityRows.error || grantRows.error || groupRow.error)
+        throw new AuthError("Workspace configuration unavailable", 503);
+      const groupEntities = entityRows.data || [];
+      entities = ["owner", "admin", "manager"].includes(actor.role)
+        ? groupEntities
+        : groupEntities.filter((entity: { id: string }) => (grantRows.data || []).some((grant: any) =>
+            grant.company_entity_id === entity.id && grant.permissions?.view === true));
+      if (!entities.length) throw new AuthError("No authorised branch is available", 403);
+      const permitted = entities.map((entity) => entity.id);
+      const locationRows = await db.from("inventory_locations")
+        .select("id,name,company_entity_id,location_type").in("company_entity_id", permitted).order("name");
+      if (locationRows.error) throw new AuthError("Workspace configuration unavailable", 503);
+      locations = locationRows.data || [];
+      group = groupRow.data;
+    }
+    if (!entities.length) throw new AuthError("No authorised branch is available", 403);
+    return NextResponse.json({
+      user: { id: actor.userId, role: actor.role },
+      business: group || { id: actor.businessGroupId, name: "Business", is_demo: actor.isDemo },
+      entities,
+      locations,
+      activeEntityId: entities[0].id,
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    return error instanceof AuthError ? authErrorResponse(error) : NextResponse.json({ error: "Workspace configuration unavailable" }, { status: 503 });
+  }
+}
+export const GET = instrumentRoute("workspace-bootstrap", handleGET);

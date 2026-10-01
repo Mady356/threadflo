@@ -1,20 +1,38 @@
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { salesActor, UUID } from "@/lib/server/sales-workspace";
-import { salesDatabase } from "@/lib/server/sales-database";
+import { salesDatabase, salesLocalDB } from "@/lib/server/sales-database";
 import { boundedBody } from "@/lib/server/vision-storage";
-export async function GET() {
+import { listPage } from "@/lib/list-page";
+export async function GET(request: Request) {
   try {
-    const actor = await salesActor();
-    const { data, error } = await salesDatabase()
-      .from("customers")
-      .select("id,name,phone")
-      .eq("business_group_id", actor.businessGroupId)
-      .order("name")
-      .limit(1000);
+    const actor = await salesActor(),
+      page = listPage(new URL(request.url).searchParams),
+      local = salesLocalDB();
+    if (local) {
+      const values: unknown[] = [actor.businessGroupId];
+      let where = "business_group_id=$1";
+      if (page.search) {
+        values.push(`%${page.search.toLowerCase()}%`);
+        where += ` and (lower(name) like $2 or lower(coalesce(phone,'')) like $2)`;
+      }
+      values.push(page.size, page.offset);
+      const rows = (await local.query(
+        `select id,name,phone from customers where ${where} order by name,id limit $${values.length - 1} offset $${values.length}`,
+        values,
+      )).rows;
+      return NextResponse.json({ customers: rows, next: rows.length === page.size ? page.offset + page.size : null }, {
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    let query: any = salesDatabase().from("customers").select("id,name,phone")
+      .eq("business_group_id", actor.businessGroupId);
+    if (page.search)
+      query = query.or(`name.ilike.%${page.search}%,phone.ilike.%${page.search}%`);
+    const { data, error } = await query.order("name").range(page.offset, page.offset + page.size - 1);
     if (error) throw Error("Could not load customers");
     return NextResponse.json(
-      { customers: data },
+      { customers: data, next: data?.length === page.size ? page.offset + page.size : null },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (e) {

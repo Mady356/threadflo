@@ -1,5 +1,6 @@
 "use client";
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import * as seed from "@/lib/os-data";
 import type * as T from "@/lib/os-types";
@@ -566,6 +567,7 @@ const migrateProductsForBusinessCodes = (items: T.Product[]) => {
 
 function useBuildStore() {
   const authSession=useAuth();
+  const pathname=usePathname();
   const hydrationScope=`${authSession.user?.id||""}:${authSession.user?.businessId||""}`;
   const initialData = useMemo(() => loadTemporaryLocalData(), []);
   // Start false on both server and client so server-backed forms cannot initialize
@@ -960,6 +962,11 @@ function useBuildStore() {
       setOperationalHydrated(true);
       return;
     }
+    const screenSpecific = pathname === "/sales" || pathname === "/production";
+    if (screenSpecific && !isDemoClient()) {
+      setOperationalHydrated(true);
+      return;
+    }
     if(authSession.status!=="authenticated"||!authSession.user?.businessId)return;
     setOperationalLoadError("");
     let cancelled = false;
@@ -987,7 +994,7 @@ function useBuildStore() {
       cancelled = true;
       window.removeEventListener("focus", onFocus);
     };
-  }, [hydrationAttempt,authSession.status,hydrationScope,authSession.user?.businessId]);
+  }, [hydrationAttempt,authSession.status,hydrationScope,authSession.user?.businessId,pathname]);
 
   // Demo deployment: persist committed operational state to Postgres snapshot (debounced).
   useEffect(() => {

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SearchInput, Button } from "../ui";
 type Customer = { id: string; name: string; phone: string };
 export function SalesCustomer({
@@ -15,20 +15,21 @@ export function SalesCustomer({
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const identity = useRef("");
-  async function load() {
+  const load = useCallback(async (search: string) => {
     setError("");
     try {
-      const r = await fetch("/api/sales/customers"),
+      const r = await fetch(`/api/sales/customers?q=${encodeURIComponent(search)}`),
         b = await r.json();
       if (!r.ok) throw Error(b.error);
       setCustomers(b.customers);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load customers");
     }
-  }
-  useEffect(() => {
-    void load();
   }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => void load(query), 200);
+    return () => window.clearTimeout(timer);
+  }, [query, load]);
   async function create() {
     if (busy) return;
     setBusy(true);
@@ -55,9 +56,7 @@ export function SalesCustomer({
       setBusy(false);
     }
   }
-  const matches = customers.filter((c) =>
-    `${c.name} ${c.phone}`.toLowerCase().includes(query.toLowerCase()),
-  );
+  const matches = customers;
   return (
     <div className="sv-sheet-content">
       <SearchInput
@@ -68,7 +67,7 @@ export function SalesCustomer({
       {error && (
         <p role="alert">
           {error}
-          <Button onClick={load}>Retry search</Button>
+          <Button onClick={() => void load(query)}>Retry search</Button>
         </p>
       )}
       <div className="sv-customer-results">

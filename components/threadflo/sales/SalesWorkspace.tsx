@@ -260,26 +260,11 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       return;
     }
     let live = true;
-    void fetch(`/api/sales/visits?entity=${visit.document.h.company_entity_id}`)
+    void fetch(`/api/sales/customer-balance?entity=${encodeURIComponent(String(visit.document.h.company_entity_id))}&customer=${encodeURIComponent(String(visit.document.h.party))}&exclude=${encodeURIComponent(visit.id)}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((body) => {
         if (live && body)
-          setOlderDue(
-            body.visits
-              .filter(
-                (v: { id: string; customer_id: string; status: string }) =>
-                  v.id !== visit.id &&
-                  v.customer_id === visit.document.h.party &&
-                  v.status === "confirmed",
-              )
-              .reduce(
-                (
-                  sum: number,
-                  v: { total: number; returned: number; paid: number },
-                ) => sum + Math.max(0, v.total - v.returned - v.paid),
-                0,
-              ),
-          );
+          setOlderDue(Number(body.balance || 0));
       })
       .catch(() => undefined);
     return () => {

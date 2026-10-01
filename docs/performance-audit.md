@@ -138,3 +138,88 @@ Local form/line edits already respond immediately; draft recovery distinguishes 
 ## Architecture recommendation
 
 Separate four concerns: small authenticated workspace context; paginated screen read models; authoritative transactional commands; durable asynchronous analysis. Cache stable metadata only within explicit user/business scopes, invalidate on confirmed writes, and retain transactional posting as the sole authority for inventory/accounting. This incremental separation addresses the dominant bottleneck without making incomplete snapshots appear complete.
+
+## Screen-specific data architecture implementation
+
+Implemented on branch `codex/screen-specific-data-performance`. The historical findings above remain the baseline; this section records the targeted Sales/Production changes.
+
+### Architecture and endpoint contracts
+
+The authenticated workspace bootstrap is now `GET /api/workspace/bootstrap`. It returns the actor, business, authorised entities, locations and active entity only. The Sales and Production landing routes use it and do not wait for `/api/operational/query`. Legacy routes still hydrate OSStore when they need the complete legacy contract.
+
+| Endpoint | Contract | Bound / pagination | Authorization |
+|---|---|---|---|
+| `GET /api/sales/home?entity=&filter=&q=&cursor=` | Confirmed page, meaningful drafts, counts, bounded legacy rows, `nextCursor` | 20 rows; offset cursor is opaque to the UI contract and can later become a keyset cursor | Authenticated business plus allowed entity |
+| `GET /api/sales/customer-balance?entity=&customer=&exclude=` | Server aggregate for earlier outstanding balance | One numeric aggregate; no visit transfer | Same business/entity checks |
+| `GET /api/sales/customers?q=&offset=` | Customer `id,name,phone` search | 25 rows, literal sanitized search, next offset | Authenticated business group |
+| `GET /api/production/home?entity=&filter=&q=&cursor=` | Bounded jobs/drafts, counts, referenced workers, recent moves and basic configuration | 20 jobs, 20 drafts, 20 moves; server filter/search | Request-scoped Production access context |
+| `GET /api/production/jobs/:id?entity=` | Exact job, its custody/input stock, referenced products/worker, last 100 events/issues/receipts | One job; no unrelated jobs | Exact group/entity plus ledger permission |
+| `GET /api/production/stock/search` | Matching authorised stock identities plus referenced product projections | 25 rows | Request-scoped entity access |
+| `GET /api/production/workers/search` | Worker `id,name,phone,party_type,metadata` | 25 rows | Request-scoped entity access |
+| `GET /api/production/products/search` | Product output-picker projection | 25 rows | Request-scoped entity access |
+
+`/api/production/workspace` remains a compatibility route. Its GET now delegates to the bounded home or exact-detail implementation. POST remains the authoritative command route.
+
+### Query behavior
+
+| Path | Before | After |
+|---|---|---|
+| Sales home | Batch every visit in groups of 1,000, filter/count in Node, slice 20 | Indexed database search/filter/count, return 20 |
+| Sales customer balance | Fetch a broad visit list and reduce in the browser | Tenant/entity/customer SQL aggregate |
+| Customer picker | Up to 1,000 customers, client filter | 25 matching rows per request |
+| Production home | All jobs, products, workers, locations, stock and all committed Production idempotency rows | 20 selected jobs plus bounded drafts/moves, referenced workers and complete basic branch configuration |
+| Production detail | Call broad `productionData()` first, then load selected history | Exact job first; query only its custody, referenced identities and bounded history |
+| Production command | Broad `productionData()`, all group stock, repeated authorization | One request-scoped access context; exact job, referenced stock/products/worker and that job's custody |
+| Recent moves | All committed Production idempotency history then JS filter | Indexed entity/action predicate ordered newest, limit 20 |
+
+The additive migration `036_screen_specific_performance.sql` adds search projections and indexes matching these predicates: Sales scope/status/search/customer balance; Production scope/status/search/job custody; and recent idempotency operations. Existing migrations and transactional RPC behavior are unchanged.
+
+### Request counts
+
+| Action | Before | After |
+|---|---:|---:|
+| Sales home page 1 | 1 request transferring every visit | 1 request returning 20 |
+| Open Production job | 1 broad workspace GET | 1 exact job-detail GET |
+| Save Production draft | POST + detail GET | POST |
+| Production issue/receive/accept/rework/move | POST + detail GET in `send()` + another detail GET in `selectJob()` | POST; returned job/stock/event/receipt patches local state |
+| Ambiguous Production recovery | operation GET + broad/detail refresh | operation GET; committed response patches local state |
+
+The request-count regression test checks that `send()` no longer calls `load(result.job?.id)` and that commands no longer call `productionData()`. Browser request counting remains part of the isolated connected suite.
+
+### Measured synthetic results
+
+`npm run benchmark:screen-reads` ran an in-process PostgreSQL-compatible fixture with 20,000 sales, 20,000 jobs, 40,000 stock rows and 60,000 events. These are observed local medians after one warm-up, not hosted p50/p95 and not network/render measurements.
+
+| Action | Before | After | Response/query rows |
+|---|---:|---:|---|
+| Sales page 1 | 240.65 ms / 5,157,245 B | 15.69 ms / 3,680 B | 20,000 → 20 |
+| Production home | 378.18 ms / 8,607,523 B | 28.22 ms / 1,682 B | 20,000 jobs → 20 |
+| Open Production job | 330.83 ms / 8,607,682 B | 0.41 ms / 372 B | 19,999 unrelated jobs → 0 |
+
+The byte values serialize the benchmark query results. Live Supabase, authentication, function cold starts and browser rendering are excluded. Production-like p50/p95 still requires a deployed representative tenant.
+
+### Correctness boundaries retained
+
+Production authorization is computed once per request and passed through home/detail/command helpers. Destination branch grants, private media ownership, sales-linked input immutability, exact stock identity, complete custody for the selected job, revision checks, role permissions, idempotency hashes and `commit_production_workspace` remain enforced. Command responses add the already-validated stock/event/receipt effects after the transactional RPC succeeds; uncertain recovery still checks the persisted operation before any retry.
+
+### Remaining global snapshot consumers
+
+The following areas still use OSStore and therefore remain candidates for screen-specific migration:
+
+- Sales record-sale/catalogue, Sales returns, customer detail and print documents.
+- Purchase forms, purchase workspace, vouchers, invoice review, purchase returns and debit/credit notes.
+- Inventory workspace, item/product detail, stock scanning and Inventory Master.
+- Legacy Production Passport and print documents; the new Production workspace uses OSStore only as a fallback while bootstrap loads. Production scanner values resolve through bounded Production search endpoints.
+- Profiles, people/admin, settings/integrations, accounting, messages, flow, global search, More/Masters and sidebar access components.
+- Intelligence still reads the active entity from OSStore although its connected data APIs are separate.
+
+Concrete source groups are `components/threadflo/sales/SalesWorkspace.tsx`, `SalesReturns.tsx`, `SalesCatalogue.tsx`; `components/threadflo/VoucherForm.tsx`, `Launchers.tsx`, `Masters.tsx`, `ItemMasterV2.tsx`; `components/master/*Workspace.tsx`; `components/os/*`; and the `app/print/*`, `app/inventory/*`, `app/profiles/*`, `app/settings/*`, `app/accounting`, `app/scan`, `app/flow`, `app/messages` and customer-detail routes listed by the repository `useOSStore` search.
+
+### Remaining P1/P2 work
+
+- Migrate the Sales catalogue/product picker and returns search to bounded APIs, then replace their remaining whole-snapshot refresh with product/sale-specific invalidation.
+- Add cursor/keyset pagination for Production history beyond the bounded initial 100 events/issues/receipts and for Sales returns/history.
+- Move the shared scanner's default product resolution off OSStore for its remaining Inventory, Sales, Passport, global-search and scan-page consumers; Production already overrides it with bounded server search.
+- Migrate Purchase, Inventory, master/profile, record and print consumers before shrinking `/api/operational/query` fields or limits.
+- Collect authenticated hosted p50/p95, database timing and response sizes with representative tenant data; run EXPLAIN on the new search/count functions before further index changes.
+- Keep the current 650 ms Sales and 900 ms Production autosave debounce until request-volume measurements justify changing them. Draft POSTs no longer trigger Production workspace reloads, so debounce can be assessed independently.

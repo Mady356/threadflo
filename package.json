@@ -54,6 +54,8 @@
     "test:intelligence": "tsx scripts/intelligence-tests.ts",
     "benchmark:preview": "esbuild scripts/benchmark-preview.ts --bundle --platform=node --packages=external --outfile=scripts/.benchmark-preview.bundle.cjs && node scripts/.benchmark-preview.bundle.cjs",
     "test:latency": "esbuild scripts/latency-regression-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.latency-test.bundle.cjs && node scripts/.latency-test.bundle.cjs",
+    "test:screen-performance": "node --import tsx scripts/screen-specific-performance-tests.ts",
+    "benchmark:screen-reads": "node --import tsx scripts/screen-read-benchmark.ts",
     "test:workspace": "esbuild scripts/workspace-functionality-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.workspace-test.bundle.cjs && node scripts/.workspace-test.bundle.cjs"
   },
   "dependencies": {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
 import { useAuth } from "@/lib/auth";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
   visitLabel,
   visitTotals,
@@ -16,6 +17,7 @@ import "./sales.css";
 export function SalesHome() {
   const s = useOSStore(),
     auth = useAuth(),
+    workspace = useWorkspaceBootstrap(),
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState("All"),
     [page, setPage] = useState(1),
@@ -24,14 +26,15 @@ export function SalesHome() {
       scope: string;
       visits: VisitRecord[];
       drafts: VisitRecord[];
+      legacy: Array<{ id: string; invoice_number?: string; customer_name?: string; total: number }>;
       counts: Record<string, number>;
       total: number;
     } | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
-  const scope =
-      auth.user?.businessId + ":" + auth.user?.id + ":" + s.activeEntityId,
+  const activeEntity = workspace.data?.activeEntityId || (workspace.loading ? "" : s.activeEntityId),
+    scope = auth.user?.businessId + ":" + auth.user?.id + ":" + activeEntity,
     current = data?.scope === scope ? data : null;
   const restoredScope = useRef("");
   useEffect(() => {
@@ -62,7 +65,7 @@ export function SalesHome() {
     rows: VisitRecord[];
   }>({ scope: "", rows: [] });
   useEffect(() => {
-    if (!auth.user || !s.operationalHydrated) return;
+    if (!auth.user) return;
     const prefix = `threadflo:sales:v3:${auth.user.businessId}:${auth.user.id}:`,
       rows: VisitRecord[] = [];
     try {
@@ -72,7 +75,7 @@ export function SalesHome() {
         const v: SalesVisit = JSON.parse(localStorage.getItem(key) || "null");
         if (
           v?.status === "active" &&
-          v.document.h.company_entity_id === s.activeEntityId &&
+          v.document.h.company_entity_id === activeEntity &&
           meaningfulVisit(v)
         )
           rows.push({
@@ -86,22 +89,22 @@ export function SalesHome() {
       /* Keep server records available when local cache is inaccessible. */
     }
     setCachedDrafts({ scope, rows });
-  }, [scope, auth.user, s.operationalHydrated, s.activeEntityId]);
+  }, [scope, auth.user, activeEntity]);
   useEffect(() => {
-    if (!s.operationalHydrated || !auth.user) return;
+    if (!auth.user || !activeEntity) return;
     let live = true;
     setLoading(true);
     setError("");
     const timer = setTimeout(() => {
       void fetch(
-        "/api/sales/visits?home=1&entity=" +
-          encodeURIComponent(s.activeEntityId) +
+        "/api/sales/home?entity=" +
+          encodeURIComponent(activeEntity) +
           "&q=" +
           encodeURIComponent(query) +
           "&filter=" +
           encodeURIComponent(filter) +
-          "&page=" +
-          page,
+          "&cursor=" +
+          (page - 1) * 20,
       )
         .then(async (r) => {
           const b = await r.json();
@@ -120,8 +123,7 @@ export function SalesHome() {
       clearTimeout(timer);
     };
   }, [
-    s.operationalHydrated,
-    s.activeEntityId,
+    activeEntity,
     auth.user,
     scope,
     query,
@@ -222,16 +224,7 @@ export function SalesHome() {
         {!loading &&
           !error &&
           filter === "All" &&
-          s.saleEntries
-            .filter(
-              (sale) =>
-                sale.company_entity_id === s.activeEntityId &&
-                !sale.sales_visit_id &&
-                [sale.invoice_number, sale.customer_name]
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(query.toLowerCase()),
-            )
+          current?.legacy
             .map((sale) => (
               <article key={sale.id} className="sv-sale-row">
                 <Link href={`/r/${sale.id}`}>

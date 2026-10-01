@@ -22,7 +22,7 @@ async function main() {
   for (const file of files.filter(
     (f) =>
       Number(f.slice(0, 3)) <= 15 ||
-      [19, 26, 27, 28, 33].includes(Number(f.slice(0, 3))),
+      [19, 26, 27, 28, 33, 36].includes(Number(f.slice(0, 3))),
   )) {
     try {
       await db.query(await readFile(`supabase/migrations/${file}`, "utf8"));

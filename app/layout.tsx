@@ -4,6 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import { AuthProvider } from "@/lib/auth";
 import { BRAND } from "@/lib/branding";
 import { OSStoreProvider } from "@/lib/os-store";
+import { WorkspaceBootstrapProvider } from "@/lib/workspace-bootstrap";
 import { PhaseProvider } from "@/lib/phase-context";
 import { PerformanceDiagnostics,PerformanceBoundary } from '@/components/PerformanceDiagnostics';
 
@@ -49,11 +50,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <PerformanceDiagnostics/>
         <AuthProvider>
-          <PhaseProvider>
-            <OSStoreProvider>
-              <PerformanceBoundary><AppShell>{children}</AppShell></PerformanceBoundary>
-            </OSStoreProvider>
-          </PhaseProvider>
+          <WorkspaceBootstrapProvider>
+            <PhaseProvider>
+              <OSStoreProvider>
+                <PerformanceBoundary><AppShell>{children}</AppShell></PerformanceBoundary>
+              </OSStoreProvider>
+            </PhaseProvider>
+          </WorkspaceBootstrapProvider>
         </AuthProvider>
       </body>
     </html>

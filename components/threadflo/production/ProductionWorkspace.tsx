@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ChevronLeft, Plus, Search, ScanLine } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
 import { useAuth } from "@/lib/auth";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
   blankJob,
   repeatJob,
@@ -57,19 +58,22 @@ export function ProductionWorkspace({
   const store = useOSStore(),
     router = useRouter(),
     auth = useAuth(),
+    workspace = useWorkspaceBootstrap(),
     params = useSearchParams(),
-    entity = params.get("entity") || store.activeEntityId;
+    entity = params.get("entity") || workspace.data?.activeEntityId || (workspace.loading ? "" : store.activeEntityId);
   const [transfer, setTransfer] = useState<any>(null);
-  const api = useProduction(entity, auth.user?.id || ""),
+  const [query, setQuery] = useState(""),
+    [filter, setFilter] = useState("Active"),
+    [page, setPage] = useState(1);
+  const homeQuery = useMemo(() => ({ query, filter, page }), [query, filter, page]);
+  const api = useProduction(entity, auth.user?.id || "", homeQuery),
     [job, setJob] = useState<Job | null>(null),
     [sheet, setSheet] = useState<SheetName>(null),
-    [query, setQuery] = useState(""),
-    [filter, setFilter] = useState("Active"),
-    [page, setPage] = useState(1),
     [search, setSearch] = useState(""),
     [notice, setNotice] = useState(""),
     [scan, setScan] = useState(false),
     [draftsOpen, setDraftsOpen] = useState(false);
+  const loadProduction = api.load, searchProduction = api.search;
   const [workerName, setWorkerName] = useState(""),
     [workerPhone, setWorkerPhone] = useState(""),
     [workerStep, setWorkerStep] = useState("");
@@ -117,12 +121,12 @@ export function ProductionWorkspace({
     }
     setSheet(next);
   }
-  function selectJob(j: Job, next: SheetName = null) {
+  function selectJob(j: Job, next: SheetName = null, fetchDetail = true) {
     setJob(structuredClone(j));
     saved.current = JSON.stringify(j);
     setDirty(false);
     openSheet(next);
-    void api.load(j.id);
+    if (fetchDetail) void api.load(j.id);
   }
   function newJob(parent?: Job) {
     const next = parent
@@ -178,10 +182,13 @@ export function ProductionWorkspace({
     if (wanted) {
       const found = data.jobs.find((j) => j.id === wanted);
       if (found) selectJob(found, entry === "receive" ? "receive" : null);
+      else void loadProduction(wanted).then((detail: any) => {
+        if (detail.job) selectJob(detail.job, entry === "receive" ? "receive" : null, false);
+      }).catch(() => undefined);
     } else if (entry === "new") newJob();
     else if (entry === "receive") setSheet("receivePicker");
     else if (entry === "move") setSheet("move");
-  }, [data, scope]); // Entry is consumed once, never resets edited work on refresh.
+  }, [data, scope, loadProduction]); // Entry is consumed once, never resets edited work on refresh.
   useEffect(() => {
     if (!sheet || sheetOpen.current) return;
     sheetOpen.current = true;
@@ -191,6 +198,21 @@ export function ProductionWorkspace({
       window.location.href,
     );
   }, [sheet]);
+  useEffect(() => {
+    if (!sheet) return;
+    const timer = window.setTimeout(() => {
+      const q = search.trim();
+      if (sheet === "worker") void searchProduction("workers", { q }).catch((e) => setNotice(e.message));
+      else if (sheet === "output") void searchProduction("products", { q }).catch((e) => setNotice(e.message));
+      else if (["items", "additional", "move"].includes(sheet))
+        void searchProduction("stock", {
+          q,
+          mode: sheet === "move" ? "move" : "available",
+          ...(sheet === "items" && job?.source ? { location: job.source } : {}),
+        }).catch((e) => setNotice(e.message));
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [sheet, search, job?.source, searchProduction]);
   useEffect(() => {
     const pop = () => {
       if (closingHistory.current) {
@@ -318,7 +340,7 @@ export function ProductionWorkspace({
         return true;
       }
       if (result.job) {
-        selectJob(result.job);
+        selectJob(result.job, null, false);
         setNotice(
           action === "issue"
             ? "Goods sent. Issue recorded."
@@ -402,7 +424,20 @@ export function ProductionWorkspace({
     return (
       <section className="pr-workspace">
         <h1>Production</h1>
-        <p role="status">{api.status}</p>
+        <div className="pr-search-row">
+          <SearchInput
+            value={query}
+            onChange={(value) => {
+              setQuery(value);
+              setPage(1);
+            }}
+            placeholder="Search job no., worker or item"
+          />
+        </div>
+        <div className="pr-tabs" aria-hidden="true">
+          {["Active", "Overdue", "Completed"].map((label) => <span key={label}>{label}</span>)}
+        </div>
+        <p role="status">{api.status || "Loading authorised jobs and locations…"}</p>
         {api.error ? (
           <div className="pr-warning" role="alert">
             {api.error}
@@ -410,9 +445,7 @@ export function ProductionWorkspace({
               Try again
             </Button>
           </div>
-        ) : (
-          <p>Loading authorised jobs and locations…</p>
-        )}
+        ) : <div className="pr-card" aria-hidden="true">Loading authorised jobs…</div>}
       </section>
     );
   const jobs = data.jobs.filter(
@@ -620,15 +653,7 @@ export function ProductionWorkspace({
                 }}
               >
                 {f}{" "}
-                {
-                  jobs.filter((j) =>
-                    f === "Completed"
-                      ? j.status === "completed"
-                      : f === "Overdue"
-                        ? overdue(j)
-                        : j.status !== "completed",
-                  ).length
-                }
+                {data.counts?.[f] ?? 0}
               </button>
             ))}
           </div>
@@ -681,21 +706,19 @@ export function ProductionWorkspace({
                         j,
                         outstanding(j).some((o) => o.quantity > 0)
                           ? "receive"
-                          : heldStock(j, data.stocks).length
-                            ? "holds"
-                            : "reconcile",
+                          : null,
                       )
                     }
                   >
                     {outstanding(j).some((o) => o.quantity > 0)
                       ? "Receive"
-                      : "Review"}
+                      : "Open"}
                   </Button>
                 ) : null}
               </article>
             ))
           )}
-          {filtered.length > page * 20 ? (
+          {data.nextCursor ? (
             <Button onClick={() => setPage((p) => p + 1)}>Load more</Button>
           ) : null}
           {data.moves?.length ? (
@@ -1672,6 +1695,22 @@ export function ProductionWorkspace({
         <ProductCodeScannerDialog
           open
           onClose={() => setScan(false)}
+          onScanValue={async (value) => {
+            if (!job && !sheet) {
+              setQuery(value);
+              return true;
+            }
+            setSearch(value);
+            if (sheet === "output") await searchProduction("products", { q: value });
+            else if (["items", "additional", "move"].includes(String(sheet))) {
+              await searchProduction("stock", {
+                q: value,
+                mode: sheet === "move" ? "move" : "available",
+                ...(sheet === "items" && job?.source ? { location: job.source } : {}),
+              });
+            }
+            return true;
+          }}
           onResolved={(result) => {
             if (!job && !sheet) setQuery(result.title);
             else if (

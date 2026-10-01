@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import {
   productionActor,
-  productionScope,
-  productionData,
-  productionRows,
+  productionAccess,
+  productionHomePage,
+  productionJobDetail,
   productionCommand,
   productionOperation,
 } from "@/lib/server/production-workspace";
@@ -29,38 +29,18 @@ export async function GET(request: Request) {
     const a = await productionActor(request),
       url = new URL(request.url),
       entity = url.searchParams.get("entity") || "";
-    await productionScope(a, entity);
+    const access = await productionAccess(a, entity);
     const operation = url.searchParams.get("operation");
     if (operation)
       return NextResponse.json(
         await productionOperation(a, entity, operation),
         { headers: { "Cache-Control": "no-store" } },
       );
-    const data = await productionData(a, entity),
-      id = url.searchParams.get("id");
-    if (id && !data.jobs.some((j) => j.id === id))
-      return NextResponse.json({ error: "Job not found" }, { status: 404 });
-    return NextResponse.json(
-      {
-        ...data,
-        events: id
-          ? (
-              await productionRows("production_job_events", {
-                production_job_id: id,
-              })
-            ).sort(
-              (a, b) =>
-                new Date(a.created_at).getTime() -
-                new Date(b.created_at).getTime(),
-            )
-          : [],
-        issues: id
-          ? await productionRows("job_issue_slips", { job_id: id })
-          : [],
-        receipts: id
-          ? await productionRows("job_receive_records", { job_id: id })
-          : [],
-      },
+    const id = url.searchParams.get("id");
+    const data = id
+      ? await productionJobDetail(a, entity, id, access)
+      : await productionHomePage(a, entity, { filter: "Active", query: "", offset: 0, limit: 20 }, access);
+    return NextResponse.json(data,
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (e) {

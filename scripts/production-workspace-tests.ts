@@ -38,6 +38,9 @@ async function main() {
     await readFile("supabase/migrations/033_production_workspace.sql", "utf8"),
   );
   await db.query(
+    await readFile("supabase/migrations/036_screen_specific_performance.sql", "utf8"),
+  );
+  await db.query(
     "insert into businesses(id,name) values($1,$2) on conflict do nothing",
     [actor.businessId, "Isolated Production fixture"],
   );

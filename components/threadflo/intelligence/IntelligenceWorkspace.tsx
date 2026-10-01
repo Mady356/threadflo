@@ -1,74 +1,1182 @@
 "use client";
-
-import {useCallback,useEffect,useRef,useState} from 'react';
-import Link from 'next/link';
-import dynamic from 'next/dynamic';
-import {ArrowUp,Check,ChevronRight,History,MessageSquare,Plus,ShieldCheck,Sparkles} from 'lucide-react';
-import {useOSStore} from '@/lib/os-store';
-import {Sheet,money} from '../ui';
-import {PROPOSAL_LABELS,type Totals,type ReportDefinition} from '@/lib/intelligence/workspace';
-import type {VoucherDocument} from '@/lib/threadflo/voucher-config';
-import './intelligence.css';
-
-type Chat={id:string;title:string;pinned:boolean;archived:boolean;record_id:string|null;domain:string};
-type Report={label:string;total:number;count:number;groups:{label:string;total:number}[];rows:{id:string;invoice_number:string;total:number}[];definition:ReportDefinition;how:string;refreshedAt:string};
-type Proposal={id:string;thread_id:string;purchase_id:string;status:string;requester:string;before_totals:Totals;after_totals:Totals;after_document:VoucherDocument;expires_at:string;created_at:string};
-type Run={id:string;question:string;status:string;answer?:{text:string;proposalId?:string;totals?:Totals;report?:Report}};
-type Detail={chat:Chat;runs:Run[];proposals:Proposal[];next:string|null};
-type RecordRef={id:string;label:string;party?:string;stage?:string;title?:string;detail?:string;domain:string;href?:string};
-type Home={records:RecordRef[];attention:RecordRef[];approvals:{id:string}[];restricted:string[];refreshedAt:string;canApprove:boolean};
-type SavedReport={id:string;title:string;definition:ReportDefinition};
-const endpoint='/api/intelligence/workspace';
-async function api<T>(query:Record<string,string>={},body?:unknown):Promise<T>{
- const response=await fetch(endpoint+'?'+new URLSearchParams(query),{method:body?'POST':'GET',cache:'no-store',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(55000)});
- const data=await response.json();if(!response.ok)throw Error(data.error||'Unable to load Intelligence.');return data;
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowUp, Menu, Plus, SquarePen, X, ChevronRight } from "lucide-react";
+import { useOSStore } from "@/lib/os-store";
+import { useAuth } from "@/lib/auth";
+import { Sheet, money } from "../ui";
+import { PROPOSAL_LABELS, type Totals } from "@/lib/intelligence/workspace";
+import type { ReportResult } from "@/lib/intelligence/reports";
+import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
+import { api, IntelligenceError } from "./client";
+import { Reports, ReportView } from "./Reports";
+import "./intelligence.css";
+type Chat = {
+  context?: { recordLabel?: string };
+  id: string;
+  title: string;
+  domain: string;
+  record_id: string | null;
+  pinned: boolean;
+  archived: boolean;
+  updated_at: string;
+};
+type Candidate = {
+  id: string;
+  label: string;
+  party: string;
+  stage: string;
+  total?: number;
+};
+type Proposal = {
+  basis?: { kind: string; page?: number | null; amount?: number };
+  id: string;
+  status: string;
+  requester: string;
+  purchase_id: string;
+  after_document: VoucherDocument;
+  before_totals: Totals;
+  after_totals: Totals;
+  expires_at: string;
+  result?: unknown;
+};
+type Run = {
+  id: string;
+  question: string;
+  created_at: string;
+  status: string;
+  answer?: {
+    text: string;
+    provider?: string;
+    proposalId?: string;
+    report?: ReportResult;
+    totals?: Totals;
+    candidates?: Candidate[];
+    hasMore?: boolean;
+    choices?: { label: string; question: string }[];
+  };
+};
+type Detail = {
+  chat: Chat;
+  runs: Run[];
+  proposals: Proposal[];
+  next: string | null;
+};
+function ProposalCard({
+  proposal: p,
+  canApprove,
+  busy,
+  onCommand,
+  onEdit,
+  owned = true,
+  uncertain = false,
+}: {
+  proposal: Proposal;
+  canApprove: boolean;
+  busy: boolean;
+  onCommand: (p: Proposal, action: string) => void;
+  onEdit: (p: Proposal) => void;
+  owned?: boolean;
+  uncertain?: boolean;
+}) {
+  const executable =
+    ["ready", "awaiting"].includes(p.status) &&
+    Date.parse(p.expires_at) > Date.now();
+  const charges =
+    p.after_document.extractedInvoice?.charges?.filter(
+      (c) => c.kind === "freight",
+    ) || [];
+  let pages: { url: string; mime?: string; name?: string }[] = [];
+  try {
+    const parsed = JSON.parse(String(p.after_document.h.capture_pages || "[]"));
+    if (Array.isArray(parsed))
+      pages = parsed.filter(
+        (v) =>
+          typeof v.url === "string" &&
+          /^\/api\/(capture\/assets|vision\/documents)\/[0-9a-f-]+(?:\?|$)/i.test(
+            v.url,
+          ),
+      );
+  } catch {
+    /* Historical records may not retain page metadata. */
+  }
+  return (
+    <article className="in-proposal">
+      <div className="in-eyebrow">
+        {p.status === "applied" ? "Recorded" : "This will record"}
+      </div>
+      <h3>Update delivery charge</h3>
+      <p>
+        {String(p.after_document.h.vchr || p.purchase_id)} · received, accounts
+        pending
+      </p>
+      <div className="in-table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Before</th>
+              <th>After</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(
+              [
+                ["delivery", "Delivery"],
+                ["taxable", "Taxable value"],
+                ["tax", "Tax"],
+                ["round", "Round off"],
+                ["total", "Purchase total"],
+              ] as [keyof Totals, string][]
+            ).map(([k, label]) => (
+              <tr key={k}>
+                <td>{label}</td>
+                <td>{money(p.before_totals[k])}</td>
+                <td>{money(p.after_totals[k])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="in-muted">
+        No stock, payment or accounting posting.{" "}
+        {p.basis?.kind === "invoice_extraction"
+          ? "Amount from this purchase’s retained OCR extraction; it may be wrong."
+          : "Amount supplied by you."}{" "}
+        Verify against the original invoice. No source page is asserted without
+        evidence.
+      </p>
+      <details className="in-evidence">
+        <summary>Invoice evidence</summary>
+        {charges.length ? (
+          charges.map((c, i) => (
+            <p key={i}>
+              {c.description || "Freight"} ·{" "}
+              {c.amount === null ? "Amount unreadable" : money(c.amount)} ·{" "}
+              {c.page_number
+                ? `Extracted from page ${c.page_number}`
+                : "Source page not recorded"}
+              <small>
+                Supplier extraction, not independently verified. Record{" "}
+                {String(p.after_document.h.vchr || p.purchase_id)}.
+              </small>
+            </p>
+          ))
+        ) : (
+          <p>
+            No extracted delivery evidence is retained on this purchase. Verify
+            the original invoice before applying.
+          </p>
+        )}
+        {pages.map((page, i) => (
+          <a key={page.url} href={page.url} target="_blank" rel="noreferrer">
+            Open retained invoice source {i + 1} ↗
+          </a>
+        ))}
+        {!pages.length && (
+          <Link href={`/r/${p.purchase_id}`}>
+            View this purchase and its retained source
+          </Link>
+        )}
+      </details>
+      <p role="status">
+        {PROPOSAL_LABELS[p.status] || p.status}
+        {!executable && ["ready", "awaiting"].includes(p.status)
+          ? " · expired"
+          : ""}
+      </p>
+      <Link href={`/r/${p.purchase_id}`}>Open purchase</Link>
+      <div className="in-actions">
+        {uncertain && (
+          <p role="status">
+            Outcome not yet confirmed. Check status or retry the same approval
+            before editing.
+          </p>
+        )}
+        {uncertain && executable && canApprove && (
+          <button disabled={busy} onClick={() => onCommand(p, "apply")}>
+            Retry same approval
+          </button>
+        )}
+        {executable && !uncertain && (
+          <>
+            <button
+              disabled={busy}
+              className="in-primary"
+              onClick={() => onCommand(p, canApprove ? "apply" : "request")}
+            >
+              {canApprove ? "Apply change" : "Send for approval"}
+            </button>
+            {owned && (
+              <button disabled={busy} onClick={() => onEdit(p)}>
+                Edit
+              </button>
+            )}
+            <button
+              disabled={busy}
+              onClick={() => onCommand(p, owned ? "discard" : "decline")}
+            >
+              {owned ? "Discard" : "Decline"}
+            </button>
+          </>
+        )}
+        <button disabled={busy} onClick={() => onCommand(p, "status")}>
+          Check status
+        </button>
+      </div>
+    </article>
+  );
 }
-const fields:[keyof Totals,string][]=[['delivery','Delivery charge'],['taxable','Taxable value'],['tax','Tax'],['round','Round off'],['total','Purchase total']];
-const InvoiceDocument=dynamic(()=>import('../PurchaseInvoiceDocument').then(m=>m.PurchaseInvoiceDocument));
-function ReadOnlyInvoice({doc}:{doc:VoucherDocument}){const [open,setOpen]=useState(false);return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>View proposed invoice · read only</summary>{open?<div className="iw-invoice"><InvoiceDocument doc={doc} supplier={{name:String(doc.h.supplier_name||'Supplier on original record')}}/></div>:null}</details>}
-function Comparison({proposal:p}:{proposal:Proposal}){return <><table className="iw-comparison"><thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody>{fields.map(([key,label])=><tr key={key}><th>{label}</th><td>{money(p.before_totals[key])}</td><td>{money(p.after_totals[key])}</td></tr>)}</tbody></table><ReadOnlyInvoice doc={p.after_document}/></>}
-function ReportView({report:r,onSave}:{report:Report;onSave:()=>void}){return <article className="iw-card"><span className="iw-eyebrow">Live report</span><h2>{r.label}</h2><strong className="iw-amount">{money(r.total)}</strong><p>{r.count} recorded bills · refreshed {new Date(r.refreshedAt).toLocaleString()}</p>{r.definition.view==='chart'?r.groups.map(g=><div key={g.label} className="iw-chart"><span>{g.label}</span><strong>{money(g.total)}</strong><meter min={0} max={Math.max(1,...r.groups.map(x=>x.total))} value={g.total}/></div>):r.rows.map(row=><Link className="iw-row" href={'/r/'+encodeURIComponent(row.id)} key={row.id}><span>{row.invoice_number}</span><strong>{money(row.total)}</strong><ChevronRight size={16}/></Link>)}{!r.count?<p>No confirmed bills in this date range. This is a zero result, not a loading failure.</p>:null}<details><summary>How we counted</summary><p>{r.how}</p></details><button onClick={onSave}>Save this report</button></article>}
-
-export default function IntelligenceWorkspace(){const store=useOSStore();return <Workspace key={store.activeUser.id+'|'+store.activeEntityId}/>;}
-function Workspace(){
- const store=useOSStore(),entity=store.activeEntityId,identity=store.activeUser.id+'|'+entity;
- const [tab,setTab]=useState('For you'),[home,setHome]=useState<Home|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
- const [threads,setThreads]=useState<Chat[]>([]),[detail,setDetail]=useState<Detail|null>(null),[history,setHistory]=useState(false),[search,setSearch]=useState(''),[archived,setArchived]=useState(false),[moreThreads,setMoreThreads]=useState(false);
- const [question,setQuestion]=useState(''),[p,setP]=useState<Proposal|null>(null),[amount,setAmount]=useState(''),[attach,setAttach]=useState(false),[recordSearch,setRecordSearch]=useState(''),[report,setReport]=useState<Report|null>(null),[reports,setReports]=useState<SavedReport[]>([]);
- const [from,setFrom]=useState(new Date(Date.now()-30*86400000).toISOString().slice(0,10)),[to,setTo]=useState(new Date().toISOString().slice(0,10)),[group,setGroup]=useState<'day'|'none'>('day'),[chart,setChart]=useState(false);
- const [audit,setAudit]=useState<{operation_id:string;created_at:string;after_totals:Totals}[]|null>(null),[uncertain,setUncertain]=useState(false),[rename,setRename]=useState(false),[title,setTitle]=useState(''),[deleting,setDeleting]=useState(false);
- const currentIdentity=useRef(identity),loadedIdentity=useRef(identity),lock=useRef(false),pendingRun=useRef<{threadId:string;runId:string;question:string}|null>(null),bottom=useRef<HTMLDivElement>(null);
- currentIdentity.current=identity;
- const same=()=>currentIdentity.current===loadedIdentity.current;
- const reloadHome=useCallback(async()=>{const key=identity;const value=await api<Home>({entity,view:'home'});if(currentIdentity.current===key)setHome(value);},[entity,identity]);
- const loadThreads=useCallback(async(offset=0)=>{const key=identity;const result=await api<{threads:Chat[];hasMore:boolean}>({entity,view:'threads',search,archived:String(archived),offset:String(offset)});if(currentIdentity.current===key){setThreads(old=>offset?[...old,...result.threads]:result.threads);setMoreThreads(result.hasMore);}},[entity,identity,search,archived]);
- useEffect(()=>{loadedIdentity.current=identity;setHome(null);setDetail(null);setThreads([]);setP(null);setReport(null);setReports([]);setAudit(null);setQuestion('');setError('');setNotice('');pendingRun.current=null;setUncertain(false);void reloadHome().catch(e=>{if(currentIdentity.current===identity)setError(e.message);});},[identity,reloadHome]);
- useEffect(()=>{const timer=setTimeout(()=>void loadThreads().catch(e=>{if(currentIdentity.current===identity)setError(e.message);}),250);return()=>clearTimeout(timer);},[loadThreads,identity]);
- useEffect(()=>{bottom.current?.scrollIntoView({block:'nearest'});},[detail?.runs.length]);
- async function work(fn:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{await fn();}catch(e){if(same())setError(e instanceof Error?e.message:'Unable to complete this request.');}finally{lock.current=false;setBusy(false);}}
- async function open(id:string){const key=identity;const value=await api<Detail>({view:'thread',id});if(currentIdentity.current!==key)return;setDetail(value);setP(null);setTab('Ask');setHistory(false);pendingRun.current=null;setUncertain(false);}
- async function create(record?:RecordRef,domain='purchase'){const key=identity;const data=await api<Detail>({}, {action:'create',id:crypto.randomUUID(),entity,domain:record?.domain||domain,recordId:record?.id,title:record?'Review '+record.label:'New '+domain+' chat'});if(currentIdentity.current!==key)return;setDetail(data);setTab('Ask');setAttach(false);setHistory(false);setP(null);await loadThreads();}
- async function send(){if(!detail||!question.trim())return;const key=identity;const operation=pendingRun.current||{threadId:detail.chat.id,runId:crypto.randomUUID(),question:question.trim()};pendingRun.current=operation;try{const data=await api<Detail>({}, {action:'message',...operation});if(currentIdentity.current!==key)return;setDetail(data);setQuestion('');pendingRun.current=null;setUncertain(false);await loadThreads();}catch(e){setUncertain(true);throw e;}}
- async function selectProposal(id:string){const key=identity;const data=await api<{proposal:Proposal}>({view:'proposal',id});if(currentIdentity.current===key){setP(data.proposal);setAmount(String(data.proposal.after_totals.delivery));setUncertain(false);}}
- async function prepare(){if(!detail)return;const key=identity;const data=await api<{proposal:Proposal}>({}, {action:p?'refresh':'prepare',id:p?.id,threadId:detail.chat.id,amount:Number(amount)});if(currentIdentity.current!==key)return;setP(data.proposal);setDetail(await api<Detail>({view:'thread',id:detail.chat.id}));}
- async function act(command:string){if(!p)return;const key=identity;try{const data=await api<{proposal:Proposal}>({}, {action:'proposal',id:p.id,command,expected:p.after_document});if(currentIdentity.current!==key)return;setP(data.proposal);setUncertain(false);if(data.proposal.status==='applied'){store.retryOperationalLoad();setNotice('Saved to the purchase. Still received and unposted.');}if(detail)setDetail(await api<Detail>({view:'thread',id:detail.chat.id}));await reloadHome();}catch(e){setUncertain(true);throw e;}}
- async function manage(action:string,value?:boolean){if(!detail)return;await api({}, {action,id:detail.chat.id,value,title});if(action==='delete'){setDetail(null);setP(null);setDeleting(false);}else{await open(detail.chat.id);setRename(false);}await loadThreads();}
- async function runReport(def?:ReportDefinition){const key=identity;const d=def||{kind:'sales',from,to,group,view:chart?'chart':'list'};const result=await api<{report:Report}>({entity,view:'report',from:d.from,to:d.to,group:d.group,chart:String(d.view==='chart')});if(currentIdentity.current!==key)return;setReport(result.report);setFrom(d.from);setTo(d.to);setGroup(d.group);setChart(d.view==='chart');setTab('Reports');}
- async function savedReports(){const data=await api<{reports:SavedReport[]}>({entity,view:'reports'});if(same())setReports(data.reports);}
- async function saveReport(r:Report){await api({}, {action:'save-report',id:crypto.randomUUID(),entity,title:`Recorded sales · ${r.definition.from} – ${r.definition.to}`,definition:r.definition});setNotice('Report definition saved. Opening it recalculates authorised current records.');await savedReports();}
- const historyBody=<><button className="iw-primary" onClick={()=>{setAttach(true);setHistory(false);}}><Plus size={16}/>New chat</button><label className="iw-label">Search your chats<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by title"/></label><label className="iw-check"><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/>Archived chats</label><p className="iw-eyebrow">Only you can see your conversations</p>{threads.map(t=><button key={t.id} className={'iw-thread '+(detail?.chat.id===t.id?'selected':'')} onClick={()=>void work(()=>open(t.id))}><MessageSquare size={16}/><span>{t.pinned?'⌖ ':''}{t.title}<small>{t.domain} · {t.archived?'Archived':'Saved'}</small></span><ChevronRight size={14}/></button>)}{!threads.length?<p className="iw-muted">No matching conversations.</p>:null}{moreThreads?<button onClick={()=>void work(()=>loadThreads(threads.length))}>Load more chats</button>:null}</>;
- const preview=p?<div className="iw-preview-content"><span className={'iw-status '+p.status}>{PROPOSAL_LABELS[p.status]||p.status}</span><h2>Review purchase change</h2><p>{String(p.after_document.h.vchr||'Purchase')} · received, accounts pending</p><div className="iw-info"><ShieldCheck size={18}/><span>One field changed. Totals recalculated using this invoice’s settings.</span></div><Comparison proposal={p}/><h3>Not changing</h3><ul className="iw-unchanged">{['Items, quantities and stock','Received status — still unposted','Payments and supplier details','Original supplier invoice'].map(x=><li key={x}><Check size={15}/>{x}</li>)}</ul><Link className="iw-row" href={'/r/'+encodeURIComponent(p.purchase_id)}>Open purchase and source invoice<ChevronRight size={16}/></Link><p className="iw-muted">Delivery amount is user-supplied. Check the original invoice; no page evidence has been inferred.</p>{['ready','awaiting'].includes(p.status)?<><p className="iw-muted">Approval expires {new Date(p.expires_at).toLocaleTimeString()}. Changes to the record require a fresh review.</p>{p.status==='awaiting'?<p>Approval shares this proposal, not the requester’s private chat.</p>:null}{home?.canApprove?<button className="iw-primary" disabled={busy||uncertain} onClick={()=>void work(()=>act('apply'))}>Approve & apply delivery charge</button>:p.status==='ready'?<button className="iw-primary" disabled={busy||uncertain} onClick={()=>void work(()=>act('request'))}>Send for owner approval</button>:null}{p.status==='awaiting'&&home?.canApprove?<button disabled={busy} onClick={()=>void work(()=>act('decline'))}>Decline proposal</button>:null}</>:null}{['stale','expired'].includes(p.status)?<div className="iw-info">This preview is out of date. Refresh and review again; the previous approval cannot be used.</div>:null}{detail?.chat.id===p.thread_id&&p.status!=='applied'?<><label className="iw-label">Delivery charge (₹)<input type="number" min="0" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)}/></label><button disabled={busy||!amount} onClick={()=>void work(prepare)}>Prepare a fresh preview</button>{['ready','awaiting'].includes(p.status)?<button disabled={busy} onClick={()=>void work(()=>act('discard'))}>Discard proposal</button>:null}</>:null}{p.status==='applied'?<><div className="iw-info"><Check/>Applied once · no stock receipt or accounting post</div><button onClick={()=>void work(async()=>{const result=await api<{events:NonNullable<typeof audit>}>({view:'audit',entity,id:p.purchase_id});setAudit(result.events);})}>View audit trail</button></>:null}{uncertain?<div className="iw-info">Result not confirmed. Check the saved operation before doing anything else.<button onClick={()=>void work(()=>selectProposal(p.id))}>Check operation status</button></div>:null}</div>:null;
- // Never render the previous account/branch while effects load the next scope.
- if(loadedIdentity.current!==identity)return <main className="iw"><p role="status">Loading authorised workspace…</p></main>;
- return <main className="iw"><header className="iw-header"><h1>Intelligence</h1><span>{store.companyEntities.find(e=>e.id===entity)?.name||'Current branch'}</span></header><nav className="iw-tabs" aria-label="Intelligence views">{['For you','Ask','Reports'].map(t=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>{setTab(t);if(t==='Reports')void work(savedReports);}}>{t}</button>)}</nav>{error?<div className="iw-banner" role="alert">{error}<button disabled={busy} onClick={()=>void work(reloadHome)}>Retry connection</button></div>:null}{notice?<div className="iw-banner success" role="status">{notice}</div>:null}{busy?<div className="iw-progress" role="status">Checking saved records…</div>:null}
- {tab==='For you'?<section className="iw-home"><div className="iw-heading"><div><span className="iw-eyebrow">A little clarity for your day</span><h2>What needs your attention</h2></div><button disabled={busy} onClick={()=>void work(reloadHome)}>Refresh</button></div><button className="iw-prompt" onClick={()=>{setTab('Ask');setAttach(true);}}><Sparkles size={22}/><span>Ask about your business<small>Review records. Prepare a change. Stay in control.</small></span><ChevronRight/></button>{home?.approvals.map(a=><button key={a.id} className="iw-card iw-attention" onClick={()=>void work(async()=>{await selectProposal(a.id);setTab('Ask');setDetail(null);})}><span className="iw-eyebrow">Approval requested</span><h3>Review a purchase correction</h3><p>Inspect the exact change before approving.</p><span className="iw-link">Review request →</span></button>)}{home?.attention.map(r=><article className="iw-card" key={r.id}><span className="iw-eyebrow">{r.domain}</span><h3>{r.title}</h3><p>{r.label} · {r.party}</p><p>{r.detail}</p>{r.href?<Link href={r.href}>Open record →</Link>:<button onClick={()=>void work(()=>create(r))}>Review purchase →</button>}</article>)}{home&&!home.attention.length&&!home.approvals.length?<article className="iw-card"><Check/><h3>No flagged items in the supported checks</h3><p>Review a purchase or open a recorded-sales report. This is not a complete operational audit.</p></article>:null}{home?<p className="iw-muted">Checked {new Date(home.refreshedAt).toLocaleString()}{home.restricted.length?' · Restricted: '+home.restricted.join(', '):''}</p>:<p>Loading your authorised records…</p>}<div className="iw-card"><h3>Available here</h3><p>Received purchase delivery corrections and recorded-sales reports.</p><details><summary>Why are other actions unavailable?</summary><p>Posting, payments, production receipt, promises and stock moves need their domain-specific approval paths. Customer messaging has no connected sending provider. Use the existing modules for those operations; Intelligence will not simulate them.</p></details></div></section>:null}
- {tab==='Ask'?<div className={'iw-workspace '+(p?'has-preview':'')}><section className="iw-conversation"><header className="iw-chat-header"><button className="iw-history-button" aria-label="Chat history" onClick={()=>setHistory(true)}><History size={20}/></button><div><h2>{detail?.chat.title||'Ask Threadflo'}</h2><small>Private to you{detail?.chat.archived?' · Archived':''}</small></div>{detail?<details className="iw-menu"><summary aria-label="Conversation options">•••</summary><button onClick={()=>{setTitle(detail.chat.title);setRename(true);}}>Rename</button><button onClick={()=>void work(()=>manage('pin',!detail.chat.pinned))}>{detail.chat.pinned?'Unpin':'Pin'}</button><button onClick={()=>void work(()=>manage('archive',!detail.chat.archived))}>{detail.chat.archived?'Unarchive':'Archive'}</button><button onClick={()=>setDeleting(true)}>Delete</button></details>:null}</header>{detail?.chat.record_id?<Link className="iw-record-chip" href={'/r/'+encodeURIComponent(detail.chat.record_id)}>Linked purchase · Open current record ↗</Link>:null}<div className="iw-messages">{!detail?<div className="iw-welcome"><Sparkles size={32}/><h2>What are we working on?</h2><p>Start with a record. I’ll prepare changes for you to review — nothing is applied from a chat message.</p><button onClick={()=>setAttach(true)}>Review a purchase <ChevronRight size={16}/></button><button onClick={()=>void work(()=>create(undefined,'sales'))}>Explore recorded sales <ChevronRight size={16}/></button><p className="iw-muted">Your conversations are saved privately to your account.</p></div>:null}{detail&&!detail.runs.length?<p className="iw-muted">Ask about the linked record, or prepare a delivery correction below. Your conversation is saved.</p>:null}{detail?.next?<button onClick={()=>void work(async()=>{const older=await api<Detail>({view:'thread',id:detail.chat.id,before:detail.next!});setDetail({...detail,next:older.next,runs:[...older.runs,...detail.runs]});})}>Load earlier messages</button>:null}{detail?.runs.map(r=><div className="iw-exchange" key={r.id}><div className="iw-question">{r.question}</div><div className="iw-answer"><span className="iw-eyebrow"><Sparkles size={14}/>Threadflo · {r.status}</span><p>{r.answer?.text||'Checking this request…'}</p>{r.answer?.totals?<dl>{fields.map(([key,label])=><div className="iw-row" key={key}><dt>{label}</dt><dd>{money(r.answer!.totals![key])}</dd></div>)}</dl>:null}{r.answer?.report?<ReportView report={r.answer.report} onSave={()=>void work(()=>saveReport(r.answer!.report!))}/>:null}</div></div>)}{detail?.proposals.map(proposal=><article key={proposal.id} className="iw-card iw-proposal"><span className="iw-status">{PROPOSAL_LABELS[proposal.status]}</span><h3>Update delivery charge</h3><p>{money(proposal.before_totals.delivery)} → {money(proposal.after_totals.delivery)}</p><p>Purchase total {money(proposal.after_totals.total)}. No posting or stock change.</p><button onClick={()=>void work(()=>selectProposal(proposal.id))}>{proposal.status==='applied'?'View result':'Review change'}<ChevronRight size={16}/></button></article>)}{detail?.chat.record_id&&!detail.chat.archived?<details className="iw-manual"><summary>Prepare a delivery correction manually</summary><p>No model required. Enter the amount from your invoice; review before applying.</p><label className="iw-label">Delivery charge (₹)<input type="number" min="0" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)}/></label><button disabled={busy||!amount} onClick={()=>void work(prepare)}>Prepare preview</button></details>:null}<div ref={bottom}/></div>{detail&&!detail.chat.archived?<form className="iw-composer" onSubmit={e=>{e.preventDefault();void work(send);}}><textarea aria-label="Message Threadflo" placeholder="Ask or describe a change…" maxLength={4000} rows={2} value={question} disabled={!!pendingRun.current} onChange={e=>setQuestion(e.target.value)}/><button aria-label="Send message" className="iw-primary" disabled={busy||!question.trim()}><ArrowUp size={20}/></button><small>{uncertain&&pendingRun.current?'Response not confirmed. Send again safely with the same request ID.':'Changes always need a separate review and approval.'}</small></form>:null}</section></div>:null}
- {tab==='Reports'?<section className="iw-home"><div className="iw-heading"><div><span className="iw-eyebrow">Saved views, current records</span><h2>Your reports</h2></div></div><div className="iw-card"><h3>Recorded sales</h3><div className="iw-report-filters"><label className="iw-label">From<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label className="iw-label">To<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><label className="iw-label">Group<select value={group} onChange={e=>setGroup(e.target.value as 'day'|'none')}><option value="day">Day</option><option value="none">All bills</option></select></label><label className="iw-check"><input type="checkbox" checked={chart} onChange={e=>setChart(e.target.checked)}/>Chart</label></div><button className="iw-primary" disabled={busy} onClick={()=>void work(()=>runReport())}>Show current records</button></div>{report?<ReportView report={report} onSave={()=>void work(()=>saveReport(report))}/>:null}<h3>Saved by you</h3>{reports.map(r=><button className="iw-row" key={r.id} onClick={()=>void work(()=>runReport(r.definition))}>{r.title}<ChevronRight size={16}/></button>)}{!reports.length?<p className="iw-muted">Save a report to return to its filters. Totals are recalculated each time you open it.</p>:null}</section>:null}
- {history?<Sheet title="Your conversations" onClose={()=>setHistory(false)}><div className="iw-dialog">{historyBody}</div></Sheet>:null}
- {attach?<Sheet title="Start with a purchase" onClose={()=>setAttach(false)}><div className="iw-dialog"><label className="iw-label">Find a received purchase<input value={recordSearch} onChange={e=>setRecordSearch(e.target.value)} placeholder="Invoice or supplier"/></label>{home?.records.filter(r=>(r.label+' '+r.party).toLowerCase().includes(recordSearch.toLowerCase())).map(r=><button className="iw-thread" key={r.id} disabled={busy} onClick={()=>void work(()=>create(r))}><span>{r.label}<small>{r.party} · {r.stage}</small></span><ChevronRight size={16}/></button>)}{!home?.records.length?<p>No accessible received purchases loaded. Check the connection or record purchases in the Purchase module first.</p>:null}</div></Sheet>:null}
- {p&&tab==='Ask'?<div className="iw-mobile-preview"><Sheet title="Review change" onClose={()=>setP(null)}><div className="iw-dialog">{preview}</div></Sheet></div>:null}
- {rename?<Sheet title="Rename conversation" onClose={()=>setRename(false)}><div className="iw-dialog"><label className="iw-label">Name<input value={title} maxLength={160} onChange={e=>setTitle(e.target.value)}/></label><button disabled={busy||!title.trim()} onClick={()=>void work(()=>manage('rename'))}>Save name</button></div></Sheet>:null}
- {deleting?<Sheet title="Delete this private conversation?" onClose={()=>setDeleting(false)}><div className="iw-dialog"><p>It cannot be reopened. Pending proposals are cancelled. Applied changes and their audit records remain.</p><button disabled={busy} onClick={()=>void work(()=>manage('delete'))}>Delete conversation</button></div></Sheet>:null}
- {audit?<Sheet title="Purchase audit trail" onClose={()=>setAudit(null)}><div className="iw-dialog">{audit.map(a=><article className="iw-card" key={a.operation_id}><h3>Delivery correction applied</h3><p>{new Date(a.created_at).toLocaleString()}</p><p>Delivery {money(a.after_totals.delivery)} · Total {money(a.after_totals.total)}</p><small>Operation {a.operation_id}</small></article>)}{!audit.length?<p>No Intelligence corrections recorded.</p>:null}</div></Sheet>:null}
- </main>;
+export default function IntelligenceWorkspace() {
+  const s = useOSStore(),
+    auth = useAuth();
+  return (
+    <Workspace
+      key={`${auth.user?.id}|${auth.user?.businessId}|${s.activeEntityId}`}
+    />
+  );
+}
+function Workspace() {
+  const s = useOSStore(),
+    auth = useAuth(),
+    entity = s.activeEntityId;
+  const [tab, setTab] = useState<"Ask" | "Reports">("Ask"),
+    [detail, setDetail] = useState<Detail | null>(null),
+    [question, setQuestion] = useState(""),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [history, setHistory] = useState(false),
+    [historyLoaded, setHistoryLoaded] = useState(false),
+    [threads, setThreads] = useState<Chat[]>([]),
+    [search, setSearch] = useState(""),
+    [archived, setArchived] = useState(false),
+    [more, setMore] = useState(false),
+    [attach, setAttach] = useState(false),
+    [records, setRecords] = useState<Candidate[]>([]),
+    [moreRecords, setMoreRecords] = useState(false),
+    [recordSearch, setRecordSearch] = useState(""),
+    [attached, setAttached] = useState<Candidate | null>(null),
+    [manage, setManage] = useState(false),
+    [title, setTitle] = useState(""),
+    [editing, setEditing] = useState<Proposal | null>(null),
+    [amount, setAmount] = useState(""),
+    [initialReport, setInitialReport] = useState<ReportResult | null>(null),
+    [reportContext, setReportContext] = useState<ReportResult | null>(null),
+    [uncertain, setUncertain] = useState(false);
+  const [approvals, setApprovals] = useState<Proposal[] | null>(null);
+  const [answerSave, setAnswerSave] = useState<ReportResult | null>(null),
+    [reportName, setReportName] = useState("");
+  const [unresolved, setUnresolved] = useState<string[]>([]);
+  const recoveryKey = `threadflo:intelligence:pending:${auth.user?.id}:${auth.user?.businessId}:${entity}`;
+  useEffect(() => {
+    try {
+      setUnresolved(JSON.parse(sessionStorage.getItem(recoveryKey) || "[]"));
+    } catch {
+      setUnresolved([]);
+    }
+  }, [recoveryKey]);
+  function remember(id: string, pending: boolean) {
+    setUnresolved((old) => {
+      const next = pending
+        ? Array.from(new Set([...old, id]))
+        : old.filter((x) => x !== id);
+      sessionStorage.setItem(recoveryKey, JSON.stringify(next));
+      return next;
+    });
+  }
+  const live = useRef(true),
+    lock = useRef(false),
+    abort = useRef(new AbortController()),
+    pending = useRef<{
+      threadId: string;
+      runId: string;
+      question: string;
+      snapshotId?: string;
+    } | null>(null),
+    newId = useRef(crypto.randomUUID()),
+    bottom = useRef<HTMLDivElement>(null);
+  const canApprove = ["owner", "admin", "manager"].includes(
+    auth.user?.role || s.activeUser.role,
+  );
+  useEffect(() => {
+    live.current = true;
+    const controller = new AbortController();
+    abort.current = controller;
+    return () => {
+      live.current = false;
+      controller.abort();
+    };
+  }, []);
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ block: "nearest" });
+  }, [detail?.runs.length, busy]);
+  async function work(fn: () => Promise<void>) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await fn();
+    } catch (e) {
+      if (live.current) {
+        if (e instanceof IntelligenceError && e.status === 403) {
+          setDetail(null);
+          setInitialReport(null);
+          setReportContext(null);
+          setAttached(null);
+          setApprovals(null);
+          setAnswerSave(null);
+          setEditing(null);
+          setAttach(false);
+          setHistory(false);
+        }
+        setError((e as Error).message);
+      }
+    } finally {
+      lock.current = false;
+      if (live.current) setBusy(false);
+    }
+  }
+  const list = useCallback(
+    async (offset = 0) => {
+      const v = await api<{ threads: Chat[]; hasMore: boolean }>(
+        {
+          view: "threads",
+          entity,
+          search,
+          archived: String(archived),
+          offset: String(offset),
+        },
+        undefined,
+        abort.current.signal,
+      );
+      if (live.current) {
+        setThreads((old) => (offset ? [...old, ...v.threads] : v.threads));
+        setMore(v.hasMore);
+        setHistoryLoaded(true);
+      }
+    },
+    [entity, search, archived],
+  );
+  useEffect(() => {
+    if (!history) return;
+    setHistoryLoaded(false);
+    const timer = setTimeout(
+      () => void list().catch((e) => live.current && setError(e.message)),
+      250,
+    );
+    return () => clearTimeout(timer);
+  }, [history, list]);
+  async function open(id: string) {
+    const v = await api<Detail>(
+      { view: "thread", id },
+      undefined,
+      abort.current.signal,
+    );
+    if (!live.current) return;
+    setDetail(v);
+    setHistory(false);
+    setTab("Ask");
+    setAttached(null);
+    setReportContext(
+      v.runs
+        .slice()
+        .reverse()
+        .find((r) => r.answer?.report?.id)?.answer?.report || null,
+    );
+    pending.current = null;
+    setUncertain(false);
+  }
+  function newChat() {
+    if (busy) return;
+    if (
+      question.trim() &&
+      !window.confirm("Start a new chat and clear the unsent message?")
+    )
+      return;
+    setDetail(null);
+    setAttached(null);
+    setQuestion("");
+    setReportContext(null);
+    setHistory(false);
+    setTab("Ask");
+    pending.current = null;
+    newId.current = crypto.randomUUID();
+    setUncertain(false);
+    setError("");
+  }
+  async function send() {
+    if (!question.trim() && !pending.current) return;
+    let chat = detail;
+    if (!chat) {
+      chat = await api<Detail>(
+        {},
+        {
+          action: "create",
+          id: newId.current,
+          entity,
+          domain: attached ? "purchase" : "business",
+          recordId: attached?.id,
+          title: question.trim().slice(0, 100),
+        },
+        abort.current.signal,
+      );
+      if (!live.current) return;
+      setDetail(chat);
+    }
+    const operation = pending.current || {
+      threadId: chat.chat.id,
+      runId: crypto.randomUUID(),
+      question: question.trim(),
+      snapshotId: reportContext?.id,
+    };
+    pending.current = operation;
+    try {
+      const v = await api<Detail>(
+        {},
+        { action: "message", ...operation },
+        abort.current.signal,
+      );
+      if (live.current) {
+        setDetail(v);
+        setQuestion("");
+        pending.current = null;
+        setUncertain(false);
+      }
+    } catch (e) {
+      if (live.current) setUncertain(true);
+      throw e;
+    }
+  }
+  async function choose(r: Candidate) {
+    if (detail) {
+      const v = await api<Detail>(
+        {},
+        { action: "attach", id: detail.chat.id, recordId: r.id },
+      );
+      if (live.current) setDetail(v);
+    }
+    if (live.current) {
+      setAttached(r);
+      setAttach(false);
+      if (!question) setQuestion("Review this purchase");
+    }
+  }
+  async function loadRecords(offset = 0) {
+    setAttach(true);
+    const v = await api<{ records: Candidate[]; hasMore: boolean }>({
+      view: "records",
+      entity,
+      search: recordSearch,
+      offset: String(offset),
+    });
+    if (live.current) {
+      setRecords((old) => (offset ? [...old, ...v.records] : v.records));
+      setMoreRecords(v.hasMore);
+    }
+  }
+  async function command(p: Proposal, command: string) {
+    if (command === "request") {
+      const { approvers } = await api<{
+        approvers: { full_name: string; role: string }[];
+      }>({ view: "approvers", entity });
+      if (!approvers.length)
+        throw Error(
+          "No eligible branch approver is configured. Ask your administrator.",
+        );
+      if (
+        !window.confirm(
+          `Share only this proposal with the authorised branch approvers: ${approvers.map((a) => `${a.full_name} (${a.role})`).join(", ")}? Your private conversation will not be shared.`,
+        )
+      )
+        return;
+    }
+    if (
+      command === "apply" &&
+      !window.confirm(
+        "Apply this exact delivery correction? No posting or payment will be made.",
+      )
+    )
+      return;
+    if (command === "apply") remember(p.id, true);
+    const v =
+      command === "status"
+        ? await api<{ proposal: Proposal }>({ view: "proposal", id: p.id })
+        : await api<{ proposal: Proposal }>(
+            {},
+            {
+              action: "proposal",
+              id: p.id,
+              command,
+              expected: p.after_document,
+            },
+          );
+    if (live.current) {
+      if (
+        command === "apply" ||
+        !["ready", "awaiting"].includes(v.proposal.status)
+      )
+        remember(p.id, false);
+      setApprovals(
+        (old) => old?.map((x) => (x.id === p.id ? v.proposal : x)) || null,
+      );
+      setDetail((old) =>
+        old
+          ? {
+              ...old,
+              proposals: old.proposals.map((x) =>
+                x.id === p.id ? v.proposal : x,
+              ),
+            }
+          : old,
+      );
+    }
+  }
+  async function manageChat(action: string, value?: boolean) {
+    if (!detail) return;
+    const v = await api<Detail>(
+      {},
+      { action, id: detail.chat.id, title, value },
+    );
+    if (!live.current) return;
+    if (action === "delete") {
+      setDetail(null);
+      pending.current = null;
+      newId.current = crypto.randomUUID();
+    } else setDetail(v);
+    setManage(false);
+  }
+  function askReport(r: ReportResult) {
+    setReportContext(r);
+    setInitialReport(r);
+    setTab("Ask");
+    setQuestion((q) => q || "Explain this report");
+  }
+  return (
+    <main className="in-workspace">
+      <header className="in-header">
+        <button aria-label="Chat history" onClick={() => setHistory(true)}>
+          <Menu size={21} />
+        </button>
+        <button
+          className="in-chat-title"
+          disabled={!detail}
+          onClick={() => {
+            setTitle(detail?.chat.title || "");
+            setManage(true);
+          }}
+        >
+          {detail?.chat.title || "Intelligence"}
+          {detail ? "⌄" : ""}
+        </button>
+        <button aria-label="New chat" disabled={busy} onClick={newChat}>
+          <SquarePen size={21} />
+        </button>
+      </header>
+      <nav className="in-tabs" aria-label="Intelligence sections">
+        <button
+          aria-current={tab === "Ask" ? "page" : undefined}
+          onClick={() => setTab("Ask")}
+        >
+          Ask
+        </button>
+        <button
+          aria-current={tab === "Reports" ? "page" : undefined}
+          onClick={() => setTab("Reports")}
+        >
+          Reports
+        </button>
+      </nav>
+      {error && (
+        <div className="in-alert" role="alert">
+          {error}
+          {uncertain && (
+            <button disabled={busy} onClick={() => void work(send)}>
+              Recover response
+            </button>
+          )}
+        </div>
+      )}
+      {tab === "Reports" ? (
+        <Reports
+          entity={entity}
+          locations={s.locations.filter((l) => l.company_entity_id === entity)}
+          initial={initialReport}
+          onAsk={askReport}
+        />
+      ) : (
+        <>
+          <div className="in-conversation">
+            {!detail?.runs.length ? (
+              <div className="in-welcome">
+                <h1>What would you like to know?</h1>
+                <p>
+                  {s.companyEntities.find((e) => e.id === entity)?.name ||
+                    "Your business"}
+                  <br />
+                  We’ll work it out together.
+                </p>
+              </div>
+            ) : (
+              <>
+                {detail.next && (
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      void work(async () => {
+                        const v = await api<Detail>({
+                          view: "thread",
+                          id: detail.chat.id,
+                          before: detail.next!,
+                        });
+                        if (live.current)
+                          setDetail({
+                            ...v,
+                            runs: [...v.runs, ...detail.runs],
+                          });
+                      })
+                    }
+                  >
+                    Earlier messages
+                  </button>
+                )}
+                {detail.runs.map((run) => (
+                  <div className="in-turn" key={run.id}>
+                    <div className="in-question">{run.question}</div>
+                    <div className="in-answer">
+                      <p>
+                        {run.answer?.text ||
+                          (run.status === "running"
+                            ? "Reading authorised records…"
+                            : "Response interrupted. Check saved proposals before continuing.")}
+                      </p>
+                      {run.answer?.provider && (
+                        <small className="in-muted">
+                          {run.answer.provider}
+                        </small>
+                      )}
+                      {['failed','interrupted'].includes(run.status)&&<button className="in-pill" disabled={busy} onClick={()=>setQuestion(old=>old.trim()?old+'\n'+run.question:run.question)}>Retry question</button>}
+                      {run.status==='running'&&<button className="in-pill" disabled={busy} onClick={()=>void work(()=>open(detail.chat.id))}>Check response</button>}
+                      {run.answer?.choices?.map((choice) => (
+                        <button
+                          key={choice.label}
+                          className="in-pill"
+                          disabled={busy}
+                          onClick={() => setQuestion(choice.question)}
+                        >
+                          {choice.label}
+                        </button>
+                      ))}
+                      <small className="in-muted">
+                        {new Date(run.created_at).toLocaleString()}
+                      </small>
+                      {run.answer?.candidates?.map((r) => (
+                        <button
+                          key={r.id}
+                          disabled={busy}
+                          className="in-row"
+                          onClick={() => void work(() => choose(r))}
+                        >
+                          <span>
+                            {r.label}
+                            <small>
+                              {r.party} · {r.stage}
+                            </small>
+                          </span>
+                          <span>
+                            {r.total === undefined ? "" : money(r.total)}
+                            <ChevronRight size={16} />
+                          </span>
+                        </button>
+                      ))}
+                      {run.answer?.hasMore && (
+                        <p>
+                          More matches exist. Refine your question or attach the
+                          exact record.
+                        </p>
+                      )}
+                      {run.answer?.totals && (
+                        <dl>
+                          {Object.entries(run.answer.totals).map(([k, v]) => (
+                            <div className="in-row" key={k}>
+                              <dt>{k}</dt>
+                              <dd>{money(v)}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      {run.answer?.report && (
+                        <ReportView
+                          result={run.answer.report}
+                          onAsk={() => askReport(run.answer!.report!)}
+                          onOpen={() => {
+                            setInitialReport(run.answer!.report!);
+                            setTab("Reports");
+                          }}
+                          onSave={() => {
+                            setAnswerSave(run.answer!.report!);
+                            setReportName(run.answer!.report!.title);
+                          }}
+                        />
+                      )}
+                      {detail.proposals
+                        .filter((p) => p.id === run.answer?.proposalId)
+                        .map((p) => (
+                          <ProposalCard
+                            key={p.id}
+                            proposal={p}
+                            uncertain={unresolved.includes(p.id)}
+                            busy={busy}
+                            canApprove={canApprove}
+                            onCommand={(p, c) => void work(() => command(p, c))}
+                            onEdit={(p) => {
+                              setEditing(p);
+                              setAmount(String(p.after_totals.delivery));
+                            }}
+                          />
+                        ))}
+                    </div>
+                  </div>
+                ))}
+                {detail.proposals
+                  .filter(
+                    (p) =>
+                      !detail.runs.some((r) => r.answer?.proposalId === p.id),
+                  )
+                  .map((p) => (
+                    <ProposalCard
+                      key={p.id}
+                      proposal={p}
+                      uncertain={unresolved.includes(p.id)}
+                      busy={busy}
+                      canApprove={canApprove}
+                      onCommand={(p, c) => void work(() => command(p, c))}
+                      onEdit={(p) => {
+                        setEditing(p);
+                        setAmount(String(p.after_totals.delivery));
+                      }}
+                    />
+                  ))}
+              </>
+            )}
+            {busy && <p role="status">Working…</p>}
+            <div ref={bottom} />
+          </div>
+          <div className="in-composer-wrap">
+            {!detail?.runs.length && (
+              <div className="in-suggestions">
+                {[
+                  "How are sales this month?",
+                  "What payments are due?",
+                  "Show jobs in progress",
+                ].map((q) => (
+                  <button
+                    key={q}
+                    onClick={() =>
+                      setQuestion((old) => (old.trim() ? old + "\n" + q : q))
+                    }
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
+            {(attached || detail?.chat.record_id) && (
+              <p className="in-context">
+                Purchase attached ·{" "}
+                {attached?.label ||
+                  detail?.chat.context?.recordLabel ||
+                  detail?.chat.record_id}
+                <button
+                  aria-label="Remove purchase attachment"
+                  disabled={busy || uncertain}
+                  onClick={() =>
+                    void work(async () => {
+                      if (detail) {
+                        const v = await api<Detail>(
+                          {},
+                          {
+                            action: "attach",
+                            id: detail.chat.id,
+                            recordId: null,
+                          },
+                        );
+                        if (live.current) setDetail(v);
+                      }
+                      setAttached(null);
+                    })
+                  }
+                >
+                  <X size={14} />
+                </button>
+              </p>
+            )}
+            {reportContext && (
+              <p className="in-context">
+                {reportContext.title} · snapshot{" "}
+                {new Date(reportContext.asOf).toLocaleDateString()}{" "}
+                <button
+                  aria-label="Remove report context"
+                  onClick={() => setReportContext(null)}
+                >
+                  <X size={14} />
+                </button>
+              </p>
+            )}
+            {detail?.chat.archived ? (
+              <p>
+                Archived conversation. Unarchive using its title to continue.
+              </p>
+            ) : (
+              <form
+                className="in-composer"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void work(send);
+                }}
+              >
+                <button
+                  type="button"
+                  aria-label="Attach existing purchase"
+                  disabled={busy}
+                  onClick={() => void work(loadRecords)}
+                >
+                  <Plus size={21} />
+                </button>
+                <textarea
+                  aria-label="Ask about your business"
+                  placeholder="Ask about your business…"
+                  value={question}
+                  maxLength={4000}
+                  disabled={busy || uncertain}
+                  rows={1}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter" &&
+                      !e.shiftKey &&
+                      !e.nativeEvent.isComposing
+                    ) {
+                      e.preventDefault();
+                      if (question.trim() && !busy) void work(send);
+                    }
+                  }}
+                />
+                <button
+                  className="in-send"
+                  aria-label="Send question"
+                  disabled={busy || !question.trim() || uncertain}
+                >
+                  <ArrowUp size={20} />
+                </button>
+              </form>
+            )}
+            <small className="in-disclaimer">
+              Check important details. Nothing changes without your approval.
+            </small>
+          </div>
+        </>
+      )}
+      {history && (
+        <Sheet title="Your chats" onClose={() => setHistory(false)}>
+          <div className="in-drawer">
+            <input
+              aria-label="Search chats"
+              placeholder="Search chats"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <button className="in-row" onClick={newChat}>
+              ＋ New chat
+            </button>
+            <button
+              className="in-row"
+              onClick={() => {
+                setTab("Reports");
+                setHistory(false);
+              }}
+            >
+              Reports <ChevronRight size={18} />
+            </button>
+            <label>
+              <input
+                type="checkbox"
+                checked={archived}
+                onChange={(e) => setArchived(e.target.checked)}
+              />{" "}
+              Archived
+            </label>
+            {canApprove && (
+              <button
+                className="in-row"
+                onClick={() =>
+                  void work(async () => {
+                    const v = await api<{ approvals: Proposal[] }>({
+                      view: "approvals",
+                      entity,
+                    });
+                    if (live.current) {
+                      setApprovals(v.approvals);
+                      setHistory(false);
+                    }
+                  })
+                }
+              >
+                Shared proposals for approval
+              </button>
+            )}
+            {!historyLoaded ? (
+              <p role="status">Loading conversations…</p>
+            ) : (
+              !threads.length && <p>No conversations here yet.</p>
+            )}
+            {threads.map((t, i) => (
+              <div key={t.id}>
+                {(i === 0 ||
+                  threads[i - 1].updated_at.slice(0, 10) !==
+                    t.updated_at.slice(0, 10)) && (
+                  <h3 className="in-eyebrow">
+                    {new Date(t.updated_at).toLocaleDateString()}
+                  </h3>
+                )}
+                <button
+                  className="in-row"
+                  onClick={() => void work(() => open(t.id))}
+                >
+                  {t.pinned ? "• " : ""}
+                  {t.title}
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            ))}
+            {more && (
+              <button onClick={() => void work(() => list(threads.length))}>
+                Older chats
+              </button>
+            )}
+            <footer>
+              <strong>{s.businessGroup.name}</strong>
+              <p>{s.companyEntities.find((e) => e.id === entity)?.name}</p>
+              <Link href="/">Switch branch</Link>
+              <p className="in-muted">
+                Conversations are private to your account and business.
+              </p>
+            </footer>
+          </div>
+        </Sheet>
+      )}
+      {approvals && (
+        <Sheet title="Shared proposals" onClose={() => setApprovals(null)}>
+          <p>
+            Only the proposal is shared. Private conversations remain private.
+          </p>
+          {!approvals.length && <p>No proposals await approval.</p>}
+          {approvals.map((p) => (
+            <ProposalCard
+              key={p.id}
+              proposal={p}
+              uncertain={unresolved.includes(p.id)}
+              canApprove={canApprove}
+              busy={busy}
+              owned={p.requester === (auth.user?.id || s.activeUser.id)}
+              onCommand={(p, c) => void work(() => command(p, c))}
+              onEdit={(p) => {
+                setEditing(p);
+                setAmount(String(p.after_totals.delivery));
+                setApprovals(null);
+              }}
+            />
+          ))}
+        </Sheet>
+      )}
+      {attach && (
+        <Sheet title="Attach a purchase" onClose={() => setAttach(false)}>
+          {error && (
+            <p role="alert" className="in-alert">
+              Attachment failed: {error}
+            </p>
+          )}
+          <div className="in-settings">
+            <input
+              aria-label="Search purchases"
+              placeholder="Reference or supplier"
+              value={recordSearch}
+              onChange={(e) => setRecordSearch(e.target.value)}
+            />
+            <button
+              disabled={busy}
+              onClick={() => void work(() => loadRecords())}
+            >
+              Search purchases
+            </button>
+            <p>
+              Attach an existing authorised purchase. This does not scan, create
+              or post an invoice.
+            </p>
+            {records
+              .filter((r) =>
+                `${r.label} ${r.party}`
+                  .toLowerCase()
+                  .includes(recordSearch.toLowerCase()),
+              )
+              .map((r) => (
+                <button
+                  key={r.id}
+                  className="in-row"
+                  onClick={() => void work(() => choose(r))}
+                >
+                  <span>
+                    {r.label}
+                    <small>
+                      {r.party} · {r.stage}
+                    </small>
+                  </span>
+                  <ChevronRight size={18} />
+                </button>
+              ))}
+            {!records.length && <p>No received purchase records available.</p>}
+            {moreRecords && (
+              <button
+                disabled={busy}
+                onClick={() => void work(() => loadRecords(records.length))}
+              >
+                More purchases
+              </button>
+            )}
+          </div>
+        </Sheet>
+      )}
+      {manage && detail && (
+        <Sheet title="Conversation" onClose={() => setManage(false)}>
+          <div className="in-settings">
+            <label>
+              Name
+              <input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={160}
+              />
+            </label>
+            <button
+              disabled={busy || !title.trim()}
+              onClick={() => void work(() => manageChat("rename"))}
+            >
+              Rename
+            </button>
+            <button
+              disabled={busy}
+              onClick={() =>
+                void work(() => manageChat("pin", !detail.chat.pinned))
+              }
+            >
+              {detail.chat.pinned ? "Unpin" : "Pin"}
+            </button>
+            <button
+              disabled={busy}
+              onClick={() =>
+                void work(() => manageChat("archive", !detail.chat.archived))
+              }
+            >
+              {detail.chat.archived ? "Unarchive" : "Archive"}
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Delete this conversation? Unapplied proposals become unusable; financial audit remains.",
+                  )
+                )
+                  void work(() => manageChat("delete"));
+              }}
+            >
+              Delete conversation
+            </button>
+          </div>
+        </Sheet>
+      )}
+      {answerSave && (
+        <Sheet title="Save report" onClose={() => setAnswerSave(null)}>
+          <div className="in-settings">
+            <label>
+              Name
+              <input
+                value={reportName}
+                onChange={(e) => setReportName(e.target.value)}
+                maxLength={160}
+              />
+            </label>
+            <p>
+              The same filters, measure and period will be saved. Rolling dates
+              remain rolling.
+            </p>
+            <button
+              disabled={busy || !reportName.trim()}
+              className="in-primary"
+              onClick={() =>
+                void work(async () => {
+                  await api(
+                    {},
+                    {
+                      action: "save-report",
+                      id: crypto.randomUUID(),
+                      entity,
+                      title: reportName,
+                      definition: answerSave.definition,
+                    },
+                  );
+                  setAnswerSave(null);
+                })
+              }
+            >
+              Save report
+            </button>
+          </div>
+        </Sheet>
+      )}
+      {editing && (
+        <Sheet title="Edit proposal" onClose={() => setEditing(null)}>
+          {error && (
+            <p role="alert" className="in-alert">
+              {error}
+            </p>
+          )}
+          <div className="in-settings">
+            <label>
+              Delivery charge
+              <input
+                inputMode="decimal"
+                type="number"
+                min="0"
+                step="0.01"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+            </label>
+            <p>Creates a new preview. This does not edit the live purchase.</p>
+            <button
+              disabled={busy || amount.trim() === ""}
+              className="in-primary"
+              onClick={() =>
+                void work(async () => {
+                  await api(
+                    {},
+                    {
+                      action: "refresh",
+                      id: editing.id,
+                      amount: Number(amount),
+                    },
+                  );
+                  if (detail) await open(detail.chat.id);
+                  setEditing(null);
+                })
+              }
+            >
+              Review revised proposal
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </main>
+  );
 }

@@ -6,7 +6,7 @@ import {
   hashPayload,
   type OperationalActor,
 } from "./operational/authz";
-import { allowedEntities, UUID } from "./sales-workspace";
+import { UUID } from "./sales-workspace";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { canAccessFunction, type FunctionKey } from "@/lib/function-access";
 import {
@@ -47,6 +47,161 @@ const tables = [
   "job_issue_slips",
   "job_receive_records",
 ] as const;
+type ProductionTable = (typeof tables)[number];
+type ProductionAccessContext = {
+  actor: OperationalActor;
+  currentEntity: string;
+  groupEntities: string[];
+  permittedEntities: string[];
+  grants: any[];
+};
+
+const permissionFor = (action: string): FunctionKey =>
+  action === "worker"
+    ? "create_external_worker"
+    : action === "move"
+      ? "godown_transfer"
+      : action === "receive" || action === "rework_return"
+        ? "job_receive"
+        : ["accept", "rework", "loss", "reconcile"].includes(action)
+          ? "qc_check"
+          : action === "payment"
+            ? "record_external_worker_payment_later"
+            : "job_issue";
+
+function assertProductionRole(a: OperationalActor, action: string) {
+  const readable: FunctionKey[] = ["job_issue", "job_receive", "qc_check", "godown_transfer"];
+  const allowed = action === "read"
+    ? readable.some((key) => canAccessFunction(a.role, key))
+    : canAccessFunction(a.role, permissionFor(action));
+  if (!allowed)
+    throw new AuthError("This Production action is not permitted for your role", 403);
+}
+
+function assertProductionEntity(context: ProductionAccessContext, entity: string, action = "read") {
+  if (!UUID.test(entity) || !context.permittedEntities.includes(entity))
+    throw new AuthError("Branch is not authorised", 403);
+  const permission = permissionFor(action);
+  if (context.grants.some((g) =>
+    g.company_entity_id === entity &&
+    (g.permissions?.view === false || g.permissions?.[permission] === false)
+  )) throw new AuthError("Branch permission denied", 403);
+}
+
+export async function productionAccess(
+  a: OperationalActor,
+  entity: string,
+  action = "read",
+): Promise<ProductionAccessContext> {
+  assertProductionRole(a, action);
+  const [entityRows, grants] = await Promise.all([
+    productionRows("company_entities", { business_group_id: a.businessGroupId }),
+    productionRows("entity_access", { user_id: a.userId }),
+  ]);
+  const groupEntities = entityRows.map((row) => row.id as string);
+  const permittedEntities = ["owner", "admin", "manager"].includes(a.role)
+    ? groupEntities
+    : grants.filter((grant) =>
+        grant.permissions?.view === true && groupEntities.includes(grant.company_entity_id)
+      ).map((grant) => grant.company_entity_id as string);
+  const context = { actor: a, currentEntity: entity, groupEntities, permittedEntities, grants };
+  assertProductionEntity(context, entity, action);
+  return context;
+}
+
+async function productionLimitedRows(
+  table: ProductionTable,
+  filters: Record<string, string | string[]> = {},
+  options: { columns?: string; order?: string; ascending?: boolean; limit?: number; offset?: number } = {},
+) {
+  const local = productionLocalDB();
+  const limit = Math.min(Math.max(options.limit || 50, 1), 250);
+  const offset = Math.max(options.offset || 0, 0);
+  if (local) {
+    const entries = Object.entries(filters);
+    const safe = (value: string) => {
+      if (!/^[a-z_]+$/.test(value)) throw Error("Invalid field");
+      return value;
+    };
+    const columns = (options.columns || "*").split(",").map((value) => value.trim() === "*" ? "*" : safe(value.trim())).join(",");
+    const where = entries.map(([key, value], index) =>
+      `${safe(key)}${Array.isArray(value) ? ` = any($${index + 1})` : ` = $${index + 1}`}`
+    ).join(" and ");
+    const order = options.order ? ` order by ${safe(options.order)} ${options.ascending === false ? "desc" : "asc"}` : "";
+    return (await local.query(
+      `select ${columns} from public.${table}${where ? ` where ${where}` : ""}${order} limit ${limit} offset ${offset}`,
+      entries.map(([, value]) => value),
+    )).rows;
+  }
+  let query: any = createSupabaseAdminClient().from(table).select(options.columns || "*");
+  for (const [key, value] of Object.entries(filters))
+    query = Array.isArray(value) ? query.in(key, value) : query.eq(key, value);
+  if (options.order) query = query.order(options.order, { ascending: options.ascending !== false });
+  const { data, error } = await query.range(offset, offset + limit - 1);
+  if (error) throw new AuthError("Production storage is unavailable", 503);
+  return data || [];
+}
+
+async function productionProjectedRows(
+  table: ProductionTable,
+  filters: Record<string, string | string[]>,
+  columns: string,
+  order?: string,
+) {
+  const local = productionLocalDB();
+  const fields = columns.split(",").map((value) => value.trim());
+  if (fields.some((value) => !/^[a-z_]+$/.test(value))) throw Error("Invalid field");
+  if (order && !/^[a-z_]+$/.test(order)) throw Error("Invalid field");
+  if (local) {
+    const entries = Object.entries(filters);
+    const where = entries.map(([key, value], index) =>
+      `${key}${Array.isArray(value) ? ` = any($${index + 1})` : ` = $${index + 1}`}`
+    ).join(" and ");
+    return (await local.query(
+      `select ${fields.join(",")} from public.${table}${where ? ` where ${where}` : ""}${order ? ` order by ${order}` : ""}`,
+      entries.map(([, value]) => value),
+    )).rows;
+  }
+  const rows: any[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    let query: any = createSupabaseAdminClient().from(table).select(columns);
+    for (const [key, value] of Object.entries(filters))
+      query = Array.isArray(value) ? query.in(key, value) : query.eq(key, value);
+    if (order) query = query.order(order);
+    const { data, error } = await query.range(offset, offset + 999);
+    if (error) throw new AuthError("Production configuration is unavailable", 503);
+    rows.push(...(data || []));
+    if (!data || data.length < 1000) return rows;
+  }
+}
+
+async function productionCustodyRows(groupEntities: string[], jobId: string) {
+  if (!groupEntities.length) return [];
+  const local = productionLocalDB();
+  if (local) return (await local.query(
+    "select * from inventory_units where company_entity_id=any($1) and metadata->>'productionJob'=$2",
+    [groupEntities, jobId],
+  )).rows;
+  const { data, error } = await createSupabaseAdminClient().from("inventory_units").select("*")
+    .in("company_entity_id", groupEntities).contains("metadata", { productionJob: jobId });
+  if (error) throw new AuthError("Production custody is unavailable", 503);
+  return data || [];
+}
+
+async function productionRecentMoves(businessId: string, entity: string) {
+  const local = productionLocalDB();
+  if (local) return (await local.query(
+    "select response_snapshot from operational_idempotency_keys where business_id=$1 and operation='production_workspace' and status='committed' and response_snapshot->>'action'='move' and response_snapshot->>'entity'=$2 order by created_at desc limit 20",
+    [businessId, entity],
+  )).rows.map((row) => row.response_snapshot);
+  const { data, error } = await createSupabaseAdminClient().from("operational_idempotency_keys")
+    .select("response_snapshot,created_at").eq("business_id", businessId)
+    .eq("operation", "production_workspace").eq("status", "committed")
+    .contains("response_snapshot", { action: "move", entity })
+    .order("created_at", { ascending: false }).limit(20);
+  if (error) throw new AuthError("Recent Production moves are unavailable", 503);
+  return (data || []).map((row) => row.response_snapshot);
+}
 export async function productionRows(
   table: (typeof tables)[number],
   filters: Record<string, string | string[]> = {},
@@ -112,66 +267,7 @@ export async function productionScope(
   entity: string,
   action = "read",
 ) {
-  const permission: FunctionKey =
-    action === "worker"
-      ? "create_external_worker"
-      : action === "move"
-        ? "godown_transfer"
-        : action === "receive" || action === "rework_return"
-          ? "job_receive"
-          : ["accept", "rework", "loss", "reconcile"].includes(action)
-            ? "qc_check"
-            : action === "payment"
-              ? "record_external_worker_payment_later"
-              : "job_issue";
-  const readable: FunctionKey[] = [
-    "job_issue",
-    "job_receive",
-    "qc_check",
-    "godown_transfer",
-  ];
-  if (
-    !(action === "read"
-      ? readable.some((key) => canAccessFunction(a.role, key))
-      : canAccessFunction(a.role, permission))
-  )
-    throw new AuthError(
-      "This Production action is not permitted for your role",
-      403,
-    );
-  const local = productionLocalDB();
-  const groupEntities = local
-    ? (
-        await productionRows("company_entities", {
-          business_group_id: a.businessGroupId,
-        })
-      ).map((v) => v.id)
-    : [];
-  const permitted = local
-    ? ["owner", "admin", "manager"].includes(a.role)
-      ? groupEntities
-      : (await productionRows("entity_access", { user_id: a.userId }))
-          .filter(
-            (g) =>
-              g.permissions?.view === true &&
-              groupEntities.includes(g.company_entity_id),
-          )
-          .map((g) => g.company_entity_id)
-    : await allowedEntities(a);
-  if (!UUID.test(entity) || !permitted.includes(entity))
-    throw new AuthError("Branch is not authorised", 403);
-  const grants = await productionRows("entity_access", {
-    user_id: a.userId,
-    company_entity_id: entity,
-  });
-  if (
-    grants.some(
-      (g) =>
-        g.permissions?.view === false || g.permissions?.[permission] === false,
-    )
-  )
-    throw new AuthError("Branch permission denied", 403);
-  return permitted;
+  return (await productionAccess(a, entity, action)).permittedEntities;
 }
 export async function productionData(a: OperationalActor, entity: string) {
   const permitted = await productionScope(a, entity);
@@ -189,11 +285,7 @@ export async function productionData(a: OperationalActor, entity: string) {
   const stocks = await productionRows("inventory_units", {
     company_entity_id: permitted,
   });
-  const operations = await productionRows("operational_idempotency_keys", {
-    business_id: a.businessId,
-    operation: "production_workspace",
-    status: "committed",
-  });
+  const operations = await productionRecentMoves(a.businessId, entity);
   const readJobs = canAccessFunction(a.role, "view_external_worker_ledger");
   return {
     jobs: jobs
@@ -228,28 +320,202 @@ export async function productionData(a: OperationalActor, entity: string) {
       metadata: s.metadata || {},
     })) as Stock[],
     entities,
-    moves: operations
-      .filter(
-        (r) =>
-          r.response_snapshot?.action === "move" &&
-          r.response_snapshot?.entity === entity,
-      )
-      .map((r) => r.response_snapshot)
-      .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt)),
+    moves: operations,
   };
+}
+
+export async function productionHomePage(
+  a: OperationalActor,
+  entity: string,
+  input: { filter: string; query: string; offset: number; limit: number },
+  access?: ProductionAccessContext,
+) {
+  const context = access || await productionAccess(a, entity);
+  const args = {
+    p_group: a.businessGroupId,
+    p_business: a.businessId,
+    p_entity: entity,
+    p_filter: input.filter,
+    p_query: input.query,
+    p_offset: input.offset,
+    p_limit: input.limit,
+    p_read_jobs: canAccessFunction(a.role, "view_external_worker_ledger"),
+  };
+  const local = productionLocalDB();
+  const pageTask = local
+    ? local.query("select production_home_page($1,$2,$3,$4,$5,$6,$7,$8) result", Object.values(args))
+        .then((result) => result.rows[0].result)
+    : createSupabaseAdminClient().rpc("production_home_page", args).then(({ data, error }) => {
+        if (error || !data) throw new AuthError("Production home is unavailable. Apply migration 036.", 503);
+        return data;
+      });
+  const [page, locations, entities] = await Promise.all([
+    pageTask,
+    productionProjectedRows("inventory_locations", { company_entity_id: context.permittedEntities }, "id,name,company_entity_id,location_type", "name"),
+    productionProjectedRows("company_entities", { id: context.permittedEntities }, "id,name,entity_type", "name"),
+  ]);
+  return {
+    ...page,
+    jobs: [...(page.drafts || []), ...(page.jobs || [])],
+    locations,
+    entities,
+    products: [],
+    stocks: [],
+    events: [],
+    issues: [],
+    receipts: [],
+  };
+}
+
+export async function productionJobDetail(
+  a: OperationalActor,
+  entity: string,
+  id: string,
+  access?: ProductionAccessContext,
+) {
+  if (!UUID.test(id)) throw new AuthError("Invalid job", 400);
+  const context = access || await productionAccess(a, entity);
+  if (!canAccessFunction(a.role, "view_external_worker_ledger"))
+    throw new AuthError("Job history is not permitted for your role", 403);
+  const rows = await productionLimitedRows("production_jobs", {
+    id, business_group_id: a.businessGroupId, company_entity_id: entity,
+  }, { columns: "id,workspace", limit: 1 });
+  const job = rows[0]?.workspace as Job | undefined;
+  if (!job) throw new AuthError("Job not found", 404);
+  const stockIds = Array.from(new Set(job.inputs.map((line) => line.stockId).filter(UUID.test)));
+  const productIds = Array.from(new Set([
+    ...job.inputs.map((line) => line.productId),
+    ...job.outputs.map((line) => line.productId),
+  ].filter(UUID.test)));
+  const [custody, inputStocks, products, workers, locations, entities, eventsDesc, issuesDesc, receiptsDesc] = await Promise.all([
+    productionCustodyRows(context.groupEntities, id),
+    stockIds.length ? productionLimitedRows("inventory_units", { id: stockIds }, { limit: Math.min(stockIds.length, 250) }) : [],
+    productIds.length ? productionLimitedRows("products", { id: productIds, business_group_id: a.businessGroupId }, {
+      columns: "id,title,business_product_code,piece_serial,metadata", limit: Math.min(productIds.length, 250),
+    }) : [],
+    job.worker ? productionLimitedRows("external_parties", { id: job.worker, business_group_id: a.businessGroupId }, {
+      columns: "id,name,phone,party_type,metadata", limit: 1,
+    }) : [],
+    productionProjectedRows("inventory_locations", { company_entity_id: context.permittedEntities }, "id,name,company_entity_id,location_type", "name"),
+    productionProjectedRows("company_entities", { id: context.permittedEntities }, "id,name,entity_type", "name"),
+    productionLimitedRows("production_job_events", { production_job_id: id }, { order: "created_at", ascending: false, limit: 100 }),
+    productionLimitedRows("job_issue_slips", { job_id: id }, { order: "created_at", ascending: false, limit: 100 }),
+    productionLimitedRows("job_receive_records", { job_id: id }, { order: "created_at", ascending: false, limit: 100 }),
+  ]);
+  const stocksById = new Map<string, any>();
+  [...custody, ...inputStocks].forEach((stock) => stocksById.set(stock.id, {
+    ...stock, quantity: Number(stock.quantity), metadata: stock.metadata || {},
+  }));
+  if (Array.from(stocksById.values()).some((stock) => !context.permittedEntities.includes(stock.company_entity_id)))
+    throw new AuthError("This job has goods at a location you cannot access", 403);
+  return {
+    job,
+    jobs: [job],
+    stocks: Array.from(stocksById.values()),
+    products,
+    workers,
+    locations,
+    entities,
+    events: eventsDesc.reverse(),
+    issues: issuesDesc.reverse(),
+    receipts: receiptsDesc.reverse(),
+    legacy: [],
+    moves: [],
+  };
+}
+
+export async function productionStockSearch(
+  a: OperationalActor,
+  entity: string,
+  input: { query: string; location?: string; product?: string; mode: string; offset: number; limit: number },
+  access?: ProductionAccessContext,
+) {
+  const context = access || await productionAccess(a, entity);
+  const args = {
+    p_group: a.businessGroupId,
+    p_entities: context.permittedEntities,
+    p_query: input.query,
+    p_location: input.location && UUID.test(input.location) ? input.location : null,
+    p_product: input.product && UUID.test(input.product) ? input.product : null,
+    p_mode: input.mode === "move" ? "move" : "available",
+    p_offset: input.offset,
+    p_limit: input.limit,
+  };
+  const local = productionLocalDB();
+  const result = local
+    ? (await local.query("select production_stock_search($1,$2,$3,$4,$5,$6,$7,$8) result", Object.values(args))).rows[0].result
+    : await createSupabaseAdminClient().rpc("production_stock_search", args).then(({ data, error }) => {
+        if (error || !data) throw new AuthError("Stock search is unavailable. Apply migration 036.", 503);
+        return data;
+      });
+  const products = new Map<string, any>();
+  const stocks = (result.rows || []).map((row: any) => {
+    products.set(row.product.id, row.product);
+    const { product: _product, ...stock } = row;
+    return { ...stock, quantity: Number(stock.quantity), metadata: stock.metadata || {} };
+  });
+  return { stocks, products: Array.from(products.values()), next: result.next };
+}
+
+export async function productionWorkerSearch(
+  a: OperationalActor,
+  entity: string,
+  input: { query: string; offset: number; limit: number },
+  access?: ProductionAccessContext,
+) {
+  if (access) assertProductionEntity(access, entity);
+  else await productionAccess(a, entity);
+  const local = productionLocalDB();
+  const pattern = `%${input.query.toLowerCase()}%`;
+  if (local) {
+    const rows = (await local.query(
+      "select id,name,phone,party_type,metadata from external_parties where business_group_id=$1 and party_type=any($2) and ($3='' or lower(concat_ws(' ',name,phone)) like $4) order by name,id limit $5 offset $6",
+      [a.businessGroupId, ["karigar", "tailor", "dyer", "finisher"], input.query, pattern, input.limit, input.offset],
+    )).rows;
+    return { workers: rows, next: rows.length === input.limit ? input.offset + input.limit : null };
+  }
+  let query: any = createSupabaseAdminClient().from("external_parties")
+    .select("id,name,phone,party_type,metadata")
+    .eq("business_group_id", a.businessGroupId)
+    .in("party_type", ["karigar", "tailor", "dyer", "finisher"]);
+  if (input.query) query = query.or(`name.ilike.%${input.query}%,phone.ilike.%${input.query}%`);
+  const { data, error } = await query.order("name").range(input.offset, input.offset + input.limit - 1);
+  if (error) throw new AuthError("Worker search is unavailable", 503);
+  return { workers: data || [], next: data?.length === input.limit ? input.offset + input.limit : null };
+}
+
+export async function productionProductSearch(
+  a: OperationalActor,
+  entity: string,
+  input: { query: string; offset: number; limit: number },
+  access?: ProductionAccessContext,
+) {
+  if (access) assertProductionEntity(access, entity);
+  else await productionAccess(a, entity);
+  const args = { p_group: a.businessGroupId, p_query: input.query, p_offset: input.offset, p_limit: input.limit };
+  const local = productionLocalDB();
+  const result = local
+    ? (await local.query("select production_product_search($1,$2,$3,$4) result", Object.values(args))).rows[0].result
+    : await createSupabaseAdminClient().rpc("production_product_search", args).then(({ data, error }) => {
+        if (error || !data) throw new AuthError("Product search is unavailable. Apply migration 036.", 503);
+        return data;
+      });
+  return { products: result.rows || [], next: result.next };
 }
 export async function productionOperation(
   a: OperationalActor,
   entity: string,
   id: string,
+  access?: ProductionAccessContext,
 ) {
-  await productionScope(a, entity);
+  if (access) assertProductionEntity(access, entity);
+  else await productionAccess(a, entity);
   if (!UUID.test(id)) throw new AuthError("Invalid operation", 400);
-  const [row] = await productionRows("operational_idempotency_keys", {
+  const [row] = await productionLimitedRows("operational_idempotency_keys", {
     business_id: a.businessId,
     operation: "production_workspace",
     idempotency_key: id,
-  });
+  }, { limit: 1 });
   if (row && row.response_snapshot?.entity !== entity)
     throw new AuthError("Operation not available here", 404);
   if (
@@ -265,12 +531,76 @@ export async function productionOperation(
       }
     : { status: "unresolved" };
 }
+
+export async function getProductionCommandContext(
+  a: OperationalActor,
+  entity: string,
+  c: Command,
+  access: ProductionAccessContext,
+) {
+  const currentRows = await productionLimitedRows("production_jobs", {
+    id: c.id, business_group_id: a.businessGroupId, company_entity_id: entity,
+  }, { columns: "id,workspace", limit: 1 });
+  const current = (currentRows[0]?.workspace || null) as Job | null;
+  const document = c.document || current;
+  const payloadLines = Array.isArray(c.payload?.lines) ? c.payload.lines : [];
+  const stockIds = Array.from(new Set([
+    ...(document?.inputs || []).map((line) => line.stockId),
+    ...payloadLines.map((line: any) => line.stockId),
+    String(c.payload?.stockId || ""),
+  ].filter((id) => UUID.test(id))));
+  const [custody, selectedStocks, locations, parentRows] = await Promise.all([
+    current ? productionCustodyRows(access.groupEntities, current.id) : [],
+    stockIds.length ? productionLimitedRows("inventory_units", {
+      id: stockIds, company_entity_id: access.groupEntities,
+    }, { limit: Math.min(stockIds.length, 250) }) : [],
+    productionProjectedRows("inventory_locations", { company_entity_id: access.permittedEntities }, "id,company_entity_id"),
+    c.document?.parentId ? productionLimitedRows("production_jobs", {
+      id: c.document.parentId,
+      business_group_id: a.businessGroupId,
+      company_entity_id: entity,
+    }, { columns: "id", limit: 1 }) : [],
+  ]);
+  if (custody.some((stock) =>
+    Number(stock.quantity) > 0 && !access.permittedEntities.includes(stock.company_entity_id)
+  )) throw new AuthError("This job has goods at a location you cannot access", 403);
+  const stocks = new Map<string, any>();
+  [...custody, ...selectedStocks].forEach((stock) => stocks.set(stock.id, {
+    ...stock, quantity: Number(stock.quantity), metadata: stock.metadata || {},
+  }));
+  const productIds = Array.from(new Set([
+    ...(document?.inputs || []).map((line) => line.productId),
+    ...(document?.outputs || []).map((line) => line.productId),
+    ...Array.from(stocks.values()).map((stock) => stock.product_id),
+  ].filter((id) => UUID.test(id))));
+  const workerIds = Array.from(new Set([
+    document?.worker,
+    String(c.payload?.worker || ""),
+  ].filter((id) => UUID.test(String(id))) as string[]));
+  const [products, workers] = await Promise.all([
+    productIds.length ? productionLimitedRows("products", {
+      id: productIds, business_group_id: a.businessGroupId,
+    }, { columns: "id,title,business_product_code,piece_serial,metadata", limit: Math.min(productIds.length, 250) }) : [],
+    workerIds.length ? productionLimitedRows("external_parties", {
+      id: workerIds, business_group_id: a.businessGroupId,
+    }, { columns: "id,party_type", limit: Math.min(workerIds.length, 250) }) : [],
+  ]);
+  return {
+    current,
+    parentAuthorised: !c.document?.parentId || parentRows.length === 1,
+    stocks: Array.from(stocks.values()) as Stock[],
+    products,
+    locations,
+    workers,
+  };
+}
+
 export async function productionCommand(
   a: OperationalActor,
   entity: string,
   c: Command,
 ) {
-  await productionScope(a, entity, c.action);
+  const access = await productionAccess(a, entity, c.action);
   if (
     !UUID.test(c.id) ||
     !UUID.test(c.operationId) ||
@@ -279,7 +609,7 @@ export async function productionCommand(
   )
     throw new AuthError("Invalid operation identity", 400);
   const hash = hashPayload({ entity, command: c });
-  const existing = await productionOperation(a, entity, c.operationId);
+  const existing = await productionOperation(a, entity, c.operationId, access);
   if (existing.status === "committed") {
     if (existing.hash !== hash)
       throw new AuthError(
@@ -288,8 +618,8 @@ export async function productionCommand(
       );
     return existing.result;
   }
-  const data = await productionData(a, entity),
-    current = data.jobs.find((j) => j.id === c.id) || null;
+  const commandContext = await getProductionCommandContext(a, entity, c, access),
+    current = commandContext.current;
   if (
     !current &&
     c.action !== "save" &&
@@ -301,7 +631,7 @@ export async function productionCommand(
     throw new AuthError("Draft branch changed", 403);
   if (
     c.document?.parentId &&
-    !data.jobs.some((j) => j.id === c.document?.parentId)
+    !commandContext.parentAuthorised
   )
     throw new AuthError("Original job is not authorised in this branch", 403);
   if (
@@ -339,25 +669,6 @@ export async function productionCommand(
         409,
       );
   }
-  const allEntities = await productionRows("company_entities", {
-    business_group_id: a.businessGroupId,
-  });
-  const allStocks = await productionRows("inventory_units", {
-    company_entity_id: allEntities.map((e) => e.id),
-  });
-  if (
-    current &&
-    allStocks.some(
-      (s) =>
-        s.metadata?.productionJob === current.id &&
-        Number(s.quantity) > 0 &&
-        !data.locations.some((l) => l.id === s.location_id),
-    )
-  )
-    throw new AuthError(
-      "This job has goods at a location you cannot access",
-      403,
-    );
   let effect;
   try {
     effect = applyProduction(
@@ -367,13 +678,13 @@ export async function productionCommand(
         now: new Date().toISOString(),
         actor: a.userId,
         role: a.role,
-        stocks: data.stocks,
-        products: data.products,
-        locations: data.locations.map((l) => l.id),
+        stocks: commandContext.stocks,
+        products: commandContext.products,
+        locations: commandContext.locations.map((l: any) => l.id),
         locationEntities: Object.fromEntries(
-          data.locations.map((l) => [l.id, l.company_entity_id]),
+          commandContext.locations.map((l: any) => [l.id, l.company_entity_id]),
         ),
-        workers: data.workers.map((w) => w.id),
+        workers: commandContext.workers.map((w: any) => w.id),
       },
       randomUUID,
     );
@@ -386,7 +697,7 @@ export async function productionCommand(
   for (const destination of Array.from(
     new Set(effect.stocks.map((s) => s.after.company_entity_id)),
   ))
-    await productionScope(a, destination, c.action);
+    assertProductionEntity(access, destination, c.action);
   if (effect.job) {
     if (
       !Array.isArray(effect.job.references) ||
@@ -412,7 +723,7 @@ export async function productionCommand(
         asset.metadata.salesVisit !== effect.job.salesVisitId
       )
         throw new AuthError("Reference belongs to another sale", 403);
-      await productionScope(a, asset.metadata.entity);
+      assertProductionEntity(access, asset.metadata.entity);
     }
   }
   const args = {
@@ -428,8 +739,8 @@ export async function productionCommand(
   };
   const local = productionLocalDB();
   try {
-    if (local)
-      return (
+    if (local) {
+      const committed = (
         await local.query(
           "select commit_production_workspace($1,$2,$3,$4,$5,$6,$7,$8,$9) result",
           Object.values(args).map((v) =>
@@ -437,12 +748,14 @@ export async function productionCommand(
           ),
         )
       ).rows[0].result;
+      return { ...committed, stockChanges: effect.stocks, receipt: effect.receipt, issue: effect.issue, operation: effect.event };
+    }
     const { data: result, error } = await createSupabaseAdminClient().rpc(
       "commit_production_workspace",
       args,
     );
     if (error) throw error;
-    return result;
+    return { ...result, stockChanges: effect.stocks, receipt: effect.receipt, issue: effect.issue, operation: effect.event };
   } catch (e) {
     const err = e as { code?: string; message?: string };
     throw new AuthError(

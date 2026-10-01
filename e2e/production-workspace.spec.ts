@@ -32,13 +32,19 @@ test("isolated database: mobile overview, contextual worker creation, autosave, 
     ),
   );
   const errors: string[] = [];
+  const productionRequests: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith("/api/production/"))
+      productionRequests.push(`${request.method()} ${url.pathname}`);
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   let releaseLoading!: () => void;
   const loadingGate = new Promise<void>((resolve) => {
     releaseLoading = resolve;
   });
-  await page.route("**/api/production/workspace?*", async (route) => {
+  await page.route("**/api/production/home?*", async (route) => {
     await loadingGate;
     await route.continue();
   });
@@ -54,7 +60,7 @@ test("isolated database: mobile overview, contextual worker creation, autosave, 
   await expect(
     page.getByRole("button", { name: "New job", exact: true }),
   ).toBeVisible({ timeout: 15000 });
-  await page.unroute("**/api/production/workspace?*");
+  await page.unroute("**/api/production/home?*");
   await page.screenshot({ path: "/private/tmp/production-overview-390.png" });
   await page
     .getByPlaceholder("Search job no., worker or item")
@@ -171,11 +177,14 @@ test("isolated database: mobile overview, contextual worker creation, autosave, 
     .click();
   await expect(dialog.getByRole("spinbutton").first()).toHaveValue("");
   await dialog.getByRole("button", { name: /Fill all remaining/ }).click();
+  productionRequests.length = 0;
   await dialog.getByRole("button", { name: /Record receipt/ }).click();
   await expect(dialog).toHaveCount(0);
   await expect(
     page.getByText("Receipt recorded.", { exact: true }),
   ).toBeVisible();
+  expect(productionRequests.filter((request) => request === "POST /api/production/workspace")).toHaveLength(1);
+  expect(productionRequests.filter((request) => request.startsWith("GET /api/production/"))).toHaveLength(0);
   await page.screenshot({
     path: "/private/tmp/production-completed-390.png",
     animations: "disabled",
