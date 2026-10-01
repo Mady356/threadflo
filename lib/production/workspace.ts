@@ -1,0 +1,1158 @@
+/** One job, append-only events. Inventory remains in inventory_units. */
+export type Material = {
+  id: string;
+  stockId: string;
+  productId: string;
+  name: string;
+  code: string;
+  unit: string;
+  quantity: number;
+  used: number;
+  unused: number;
+  scrap: number;
+  loss: number;
+};
+export type Output = {
+  id: string;
+  productId: string;
+  name: string;
+  code: string;
+  unit: string;
+  quantity: number;
+  returned: number;
+  accepted: number;
+  lost: number;
+};
+export type Agreement = {
+  status: "to_agree" | "agreed";
+  rate: number | null;
+  basis: "accepted" | "fixed";
+  due: "acceptance" | "completion" | "approval";
+  approved: number;
+  version: number;
+};
+export type Job = {
+  id: string;
+  revision: number;
+  entity: string;
+  reference: string;
+  worker: string;
+  process: string;
+  source: string;
+  due: string;
+  instructions: string;
+  references: string[];
+  notes: string;
+  mode: "same" | "different";
+  inputs: Material[];
+  outputs: Output[];
+  rate: Agreement;
+  paid: number;
+  status: "draft" | "active" | "completed" | "discarded";
+  createdAt: string;
+  completedAt: string | null;
+  parentId?: string;
+  alterationId?: string;
+  salesLineId?: string;
+  salesVisitId?: string;
+};
+export type Stock = {
+  id: string;
+  product_id: string;
+  company_entity_id: string;
+  location_id: string;
+  quantity: number;
+  status: string;
+  sku: string;
+  barcode?: string | null;
+  cost_price?: number | null;
+  selling_price?: number | null;
+  component_id?: string | null;
+  metadata: Record<string, any>;
+};
+export type Command = {
+  id: string;
+  operationId: string;
+  revision: number;
+  action:
+    | "save"
+    | "discard"
+    | "issue"
+    | "receive"
+    | "accept"
+    | "rework"
+    | "rework_return"
+    | "loss"
+    | "reconcile"
+    | "rate"
+    | "payment"
+    | "move"
+    | "revise"
+    | "worker"
+    | "approve_charges"
+    | "add_issue"
+    | "material_loss_review";
+  document?: Job;
+  payload: Record<string, any>;
+};
+export type Context = {
+  now: string;
+  actor: string;
+  role: string;
+  stocks: Stock[];
+  products: {
+    id: string;
+    title: string;
+    business_product_code?: string;
+    piece_serial?: string | null;
+  }[];
+  locations: string[];
+  locationEntities?: Record<string, string>;
+  workers: string[];
+};
+export type Effect = {
+  job: Job | null;
+  stocks: { before: Stock | null; after: Stock }[];
+  movements: Record<string, unknown>[];
+  event: {
+    id: string;
+    action: string;
+    actor: string;
+    at: string;
+    payload: Record<string, unknown>;
+  };
+  receipt?: Record<string, unknown>;
+  issue?: Record<string, unknown>;
+  payment?: Record<string, unknown>;
+  worker?: Record<string, unknown>;
+  review?: Record<string, unknown>;
+};
+export function demand(ok: unknown, message: string): asserts ok {
+  if (!ok) throw Error(message);
+}
+export const amount = (n: number) => Math.round(n * 100) / 100;
+export function quantity(value: unknown, unit: string, zero = false) {
+  const n = Number(value);
+  demand(
+    Number.isFinite(n) && (zero ? n >= 0 : n > 0),
+    "Enter a valid quantity",
+  );
+  demand(
+    Math.abs(n * 1000 - Math.round(n * 1000)) < 1e-6,
+    "Use at most three decimal places",
+  );
+  if (
+    !["m", "mtr", "metre", "meter", "kg", "g", "litre", "l"].includes(
+      unit.toLowerCase(),
+    )
+  )
+    demand(Number.isInteger(n), "Pieces and spools require whole quantities");
+  return Math.round(n * 1000) / 1000;
+}
+export function grouped(rows: { quantity: number; unit: string }[]) {
+  const totals = new Map<string, number>();
+  rows.forEach((r) =>
+    totals.set(r.unit, (totals.get(r.unit) || 0) + r.quantity),
+  );
+  return (
+    Array.from(totals)
+      .filter(([, n]) => n > 0)
+      .map(([unit, n]) => `${Math.round(n * 1000) / 1000} ${unit}`)
+      .join(" · ") || "No quantities"
+  );
+}
+export function outstanding(job: Job) {
+  return job.outputs.map((o) => ({
+    ...o,
+    quantity: Math.max(0, o.quantity - o.returned),
+  }));
+}
+export function heldStock(job: Job, stocks: Stock[]) {
+  return stocks.filter(
+    (s) =>
+      s.metadata.productionJob === job.id &&
+      s.metadata.condition === "held" &&
+      s.quantity > 0,
+  );
+}
+export function materialRemaining(m: Material) {
+  return (
+    Math.round((m.quantity - m.used - m.unused - m.scrap - m.loss) * 1000) /
+    1000
+  );
+}
+export function isComplete(job: Job, stocks: Stock[]) {
+  return (
+    job.outputs.length > 0 &&
+    job.outputs.every((o) => o.returned === o.quantity) &&
+    !stocks.some(
+      (s) =>
+        s.metadata.productionJob === job.id &&
+        s.quantity > 0 &&
+        (s.metadata.condition === "held" || s.metadata.rework),
+    ) &&
+    (job.mode === "same" || job.inputs.every((m) => materialRemaining(m) === 0))
+  );
+}
+export function charges(job: Job) {
+  if (job.rate.status !== "agreed" || job.rate.rate === null) return null;
+  return amount(
+    job.rate.basis === "accepted"
+      ? job.outputs.reduce((n, o) => n + o.accepted, 0) * job.rate.rate
+      : job.status === "completed"
+        ? job.rate.rate
+        : 0,
+  );
+}
+export function payable(job: Job) {
+  const recognised = charges(job);
+  if (recognised === null) return null;
+  const due =
+    job.rate.due === "approval"
+      ? Math.min(recognised, job.rate.approved)
+      : job.rate.due === "completion" && job.status !== "completed"
+        ? 0
+        : recognised;
+  return amount(Math.max(0, due - job.paid));
+}
+export function blankJob(id: string, entity: string, now: string): Job {
+  return {
+    id,
+    revision: 0,
+    entity,
+    reference: `JI/${id.replaceAll("-", "").slice(0, 16).toUpperCase()}`,
+    worker: "",
+    process: "",
+    source: "",
+    due: "",
+    instructions: "",
+    references: [],
+    notes: "",
+    mode: "same",
+    inputs: [],
+    outputs: [],
+    rate: {
+      status: "to_agree",
+      rate: null,
+      basis: "accepted",
+      due: "approval",
+      approved: 0,
+      version: 1,
+    },
+    paid: 0,
+    status: "draft",
+    createdAt: now,
+    completedAt: null,
+  };
+}
+export function repeatJob(old: Job, id: string, now: string) {
+  const j = blankJob(id, old.entity, now);
+  return {
+    ...j,
+    worker: old.worker,
+    process: old.process,
+    source: old.source,
+    instructions: old.instructions,
+    references: [...old.references],
+    mode: old.mode,
+    inputs: old.inputs.map((m) => ({
+      ...m,
+      used: 0,
+      unused: 0,
+      scrap: 0,
+      loss: 0,
+    })),
+    outputs: old.outputs.map((o) => ({
+      ...o,
+      returned: 0,
+      accepted: 0,
+      lost: 0,
+    })),
+    parentId: old.id,
+  };
+}
+export function meaningful(job: Job) {
+  return Boolean(
+    job.worker || job.inputs.length || job.instructions || job.outputs.length,
+  );
+}
+export function applyProduction(
+  current: Job | null,
+  command: Command,
+  context: Context,
+  uuid: () => string,
+): Effect {
+  const c = command,
+    p = c.payload || {},
+    now = context.now;
+  let job = current ? structuredClone(current) : null;
+  const working = context.stocks.map((s) => ({
+    ...s,
+    metadata: { ...s.metadata },
+  }));
+  const changes = new Map<string, { before: Stock | null; after: Stock }>();
+  const effect: Effect = {
+    job,
+    stocks: [],
+    movements: [],
+    event: {
+      id: c.operationId,
+      action: c.action,
+      actor: context.actor,
+      at: now,
+      payload: structuredClone(p),
+    },
+  };
+  const manager = ["owner", "admin", "manager"].includes(context.role);
+  function location(id: string) {
+    demand(context.locations.includes(id), "Location is not authorised");
+  }
+  function product(id: string) {
+    const found = context.products.find((v) => v.id === id);
+    demand(found, "Product is not available in this business");
+    return found;
+  }
+  function get(id: string) {
+    const s = working.find((v) => v.id === id);
+    demand(s, "Stock identity changed; reload availability");
+    location(s.location_id);
+    return s;
+  }
+  function save(s: Stock) {
+    const previous = changes.get(s.id);
+    changes.set(s.id, {
+      before: previous
+        ? previous.before
+        : context.stocks.find((v) => v.id === s.id) || null,
+      after: structuredClone(s),
+    });
+  }
+  function split(
+    s: Stock,
+    n: number,
+    destination: string,
+    status: string,
+    metadata: Record<string, any>,
+  ) {
+    location(destination);
+    quantity(n, String(s.metadata.unit || "pcs"));
+    demand(
+      n <= s.quantity,
+      "Stock changed: entered quantity exceeds this exact stock identity",
+    );
+    if (product(s.product_id).piece_serial)
+      demand(n === 1, "A unique piece cannot be split or duplicated");
+    s.quantity = Math.round((s.quantity - n) * 1000) / 1000;
+    if (s.quantity === 0) s.status = "archived";
+    save(s);
+    const copy: Stock = {
+      ...s,
+      id: uuid(),
+      quantity: n,
+      location_id: destination,
+      company_entity_id:
+        context.locationEntities?.[destination] || s.company_entity_id,
+      status: status === "in_stock" && metadata.salesLine ? "reserved" : status,
+      metadata: {
+        ...metadata,
+        originStockId: s.metadata.originStockId || s.id,
+      },
+    };
+    working.push(copy);
+    changes.set(copy.id, { before: null, after: structuredClone(copy) });
+    return copy;
+  }
+  function move(
+    s: Stock,
+    n: number,
+    to: string,
+    status = s.status,
+    metadata = s.metadata,
+    kind = "transfer",
+  ) {
+    n = quantity(n, String(s.metadata.unit || "pcs"));
+    const from = s.location_id;
+    const result = split(s, n, to, status, metadata);
+    effect.movements.push({
+      id: uuid(),
+      product_id: s.product_id,
+      from_location_id: from,
+      to_location_id: to,
+      from_entity_id: s.company_entity_id,
+      to_entity_id: result.company_entity_id,
+      movement_type: kind,
+      quantity: n,
+      reason: p.reason || c.action,
+      related_entity_type: "production_job",
+      related_entity_id: job?.id || null,
+      authorized_by: context.actor,
+      created_by: context.actor,
+    });
+    return result;
+  }
+  if (c.action === "worker") {
+    demand(manager, "An authorised manager must create a worker");
+    const name = String(p.name || "").trim();
+    const phone = String(p.phone || "").trim();
+    demand(name.length >= 2 && name.length <= 120, "Enter the worker's name");
+    demand(!phone || /^[+\d ()-]{7,24}$/.test(phone), "Check the phone number");
+    effect.worker = {
+      id: c.id,
+      name,
+      phone: phone || null,
+      party_type: "karigar",
+      metadata: {
+        defaultWorkType: String(p.workType || ""),
+        creationOperation: c.operationId,
+      },
+    };
+    effect.job = null;
+  } else if (c.action === "move") {
+    location(p.from);
+    location(p.to);
+    demand(p.from !== p.to, "Pick a different destination");
+    demand(Array.isArray(p.lines) && p.lines.length, "Choose stock to move");
+    const seen = new Set<string>();
+    for (const l of p.lines) {
+      demand(!seen.has(l.stockId), "Duplicate stock line");
+      seen.add(l.stockId);
+      const s = get(l.stockId);
+      demand(s.location_id === p.from, "Source location changed");
+      demand(
+        ["in_stock", "reserved", "damaged"].includes(s.status),
+        "This stock is not eligible for a completed move",
+      );
+      move(s, quantity(l.quantity, String(s.metadata.unit || "pcs")), p.to);
+    }
+    effect.job = null;
+  } else {
+    demand(c.id === job?.id || !job, "Job identity changed");
+    demand(
+      (job?.revision || 0) === c.revision,
+      "Job changed. Reload before recording this action",
+    );
+    if (c.action === "save") {
+      demand(
+        !job || job.status === "draft",
+        "Recorded work cannot be overwritten by a draft",
+      );
+      demand(
+        c.document?.id === c.id && c.document.revision === c.revision,
+        "Draft identity changed",
+      );
+      job = structuredClone(c.document);
+      demand(job.status === "draft" && job.paid === 0, "Invalid draft state");
+      demand(meaningful(job), "Untouched drafts are not saved");
+      demand(
+        job.inputs.length <= 100 && job.outputs.length <= 100,
+        "Too many lines",
+      );
+      job.inputs = job.inputs.map((m) => ({
+        ...m,
+        used: 0,
+        unused: 0,
+        scrap: 0,
+        loss: 0,
+      }));
+      job.outputs = job.outputs.map((o) => ({
+        ...o,
+        returned: 0,
+        accepted: 0,
+        lost: 0,
+      }));
+      job.rate.approved = 0;
+      job.completedAt = null;
+    } else {
+      demand(job, "Save the job before recording work");
+      if (c.action === "discard") {
+        demand(job.status === "draft", "Historical jobs cannot be discarded");
+        job.status = "discarded";
+      } else if (c.action === "issue") {
+        demand(job.status === "draft", "This issue has already been recorded");
+        location(job.source);
+        demand(
+          context.workers.includes(job.worker),
+          "Choose an authorised worker",
+        );
+        demand(job.process.trim(), "Choose a work step");
+        demand(job.inputs.length > 0, "Select items to send");
+        demand(
+          new Set(job.inputs.map((m) => m.id)).size === job.inputs.length,
+          "Duplicate issue line identity",
+        );
+        demand(
+          new Set(job.inputs.map((m) => m.stockId)).size === job.inputs.length,
+          "Duplicate stock identity",
+        );
+        if (job.mode === "same")
+          job.outputs = job.inputs.map((m) => ({
+            id: m.id,
+            productId: m.productId,
+            name: m.name,
+            code: m.code,
+            unit: m.unit,
+            quantity: m.quantity,
+            returned: 0,
+            accepted: 0,
+            lost: 0,
+          }));
+        demand(job.outputs.length > 0, "Define expected output");
+        demand(
+          new Set(job.outputs.map((o) => o.id)).size === job.outputs.length,
+          "Duplicate output identity",
+        );
+        for (const o of job.outputs) {
+          product(o.productId);
+          quantity(o.quantity, o.unit);
+        }
+        for (const m of job.inputs) {
+          const s = get(m.stockId);
+          demand(
+            s.product_id === m.productId && s.location_id === job.source,
+            "Selected variant or source changed",
+          );
+          demand(
+            ((s.status === "in_stock" && !s.metadata.reservation) ||
+              (s.status === "reserved" &&
+                job.salesLineId === s.metadata.salesLine &&
+                job.salesVisitId === s.metadata.salesVisit)) &&
+              !s.metadata.condition &&
+              !s.metadata.rework,
+            "Only eligible available stock can be sent",
+          );
+          demand(
+            m.unit === (s.metadata.unit || "pcs"),
+            "Stock unit changed; reload the exact identity",
+          );
+          quantity(m.quantity, m.unit);
+          const custody = move(
+            s,
+            m.quantity,
+            job.source,
+            "in_production",
+            {
+              ...s.metadata,
+              productionJob: job.id,
+              inputId: m.id,
+              worker: job.worker,
+            },
+            "job_issue",
+          );
+          m.stockId = custody.id;
+        }
+        job.status = "active";
+        effect.issue = {
+          id: uuid(),
+          job_id: job.id,
+          slip_number: job.reference,
+          issued_to_party_id: job.worker,
+          product_id: job.inputs[0].productId,
+          quantity:
+            new Set(job.inputs.map((m) => m.unit)).size === 1
+              ? job.inputs.reduce((n, m) => n + m.quantity, 0)
+              : null,
+          workspace_lines: job.inputs,
+          instructions: job.instructions,
+          expected_return_date: job.due || null,
+          issued_by: context.actor,
+          issue_date: now.slice(0, 10),
+        };
+      } else {
+        demand(
+          ["active", "completed"].includes(job.status),
+          "Issue this job first",
+        );
+        if (c.action === "add_issue") {
+          demand(
+            job.status === "active",
+            "Completed work needs a new linked job, not another issue against a settled agreement",
+          );
+          location(p.source);
+          demand(
+            Array.isArray(p.lines) && p.lines.length > 0,
+            "Choose additional materials",
+          );
+          const seen = new Set<string>();
+          const added: Material[] = [];
+          for (const line of p.lines) {
+            demand(!seen.has(line.stockId), "Duplicate stock identity");
+            seen.add(line.stockId);
+            const s = get(line.stockId),
+              prod = product(s.product_id),
+              unit = String(s.metadata.unit || "pcs"),
+              n = quantity(line.quantity, unit);
+            demand(
+              s.location_id === p.source &&
+                s.status === "in_stock" &&
+                !s.metadata.condition &&
+                !s.metadata.reservation &&
+                !s.metadata.rework,
+              "Only available stock at the selected source can be sent",
+            );
+            const id = uuid(),
+              custody = move(
+                s,
+                n,
+                p.source,
+                "in_production",
+                {
+                  ...s.metadata,
+                  productionJob: job.id,
+                  inputId: id,
+                  worker: job.worker,
+                },
+                "job_issue",
+              );
+            const m: Material = {
+              id,
+              stockId: custody.id,
+              productId: s.product_id,
+              name: prod.title,
+              code: s.sku,
+              unit,
+              quantity: n,
+              used: 0,
+              unused: 0,
+              scrap: 0,
+              loss: 0,
+            };
+            job.inputs.push(m);
+            added.push(m);
+            if (job.mode === "same")
+              job.outputs.push({
+                id,
+                productId: m.productId,
+                name: m.name,
+                code: m.code,
+                unit,
+                quantity: n,
+                returned: 0,
+                accepted: 0,
+                lost: 0,
+              });
+          }
+          effect.issue = {
+            id: uuid(),
+            job_id: job.id,
+            slip_number: `${job.reference}/${c.operationId.slice(0, 8)}`,
+            issued_to_party_id: job.worker,
+            product_id: added[0].productId,
+            quantity:
+              new Set(added.map((m) => m.unit)).size === 1
+                ? added.reduce((n, m) => n + m.quantity, 0)
+                : null,
+            workspace_lines: added,
+            instructions: job.instructions,
+            expected_return_date: job.due || null,
+            issued_by: context.actor,
+            issue_date: now.slice(0, 10),
+          };
+        } else if (c.action === "receive") {
+          location(p.location);
+          demand(
+            Array.isArray(p.lines) && p.lines.length,
+            "Enter what arrived",
+          );
+          const seen = new Set<string>();
+          let total = 0,
+            held = 0;
+          const receiptId = uuid();
+          for (const l of p.lines) {
+            demand(!seen.has(l.outputId), "Duplicate output line");
+            seen.add(l.outputId);
+            const o = job.outputs.find((v) => v.id === l.outputId);
+            demand(o, "Output changed");
+            const n = quantity(l.quantity, o.unit, true),
+              h = quantity(l.held || 0, o.unit, true);
+            demand(h <= n, "Held cannot exceed back today");
+            if (!n) continue;
+            demand(
+              n <= o.quantity - o.returned,
+              "Receipt exceeds outstanding quantity; refresh this job",
+            );
+            if (h)
+              demand(String(l.reason || "").trim(), "Choose a hold reason");
+            const accepted = n - h;
+            let source: Stock;
+            if (job.mode === "same") {
+              const m = job.inputs.find((v) => v.id === o.id)!;
+              source = get(m.stockId);
+              demand(
+                source.status === "in_production" &&
+                  source.metadata.productionJob === job.id,
+                "Custody changed",
+              );
+            } else {
+              source = {
+                id: uuid(),
+                product_id: o.productId,
+                company_entity_id: job.entity,
+                location_id: p.location,
+                quantity: n,
+                status: "in_production",
+                sku: o.code || o.productId,
+                metadata: { unit: o.unit },
+              };
+              working.push(source);
+              changes.set(source.id, {
+                before: null,
+                after: structuredClone(source),
+              });
+            }
+            const metadata = {
+              ...source.metadata,
+              productionJob: job.id,
+              outputId: o.id,
+              receiptId,
+              unit: o.unit,
+              worker: null,
+              inputId: null,
+            };
+            if (accepted)
+              move(
+                source,
+                accepted,
+                p.location,
+                "in_stock",
+                { ...metadata, condition: null },
+                "job_receive",
+              );
+            if (h)
+              move(
+                source,
+                h,
+                p.location,
+                "damaged",
+                { ...metadata, condition: "held", reason: l.reason },
+                "job_receive",
+              );
+            o.returned = Math.round((o.returned + n) * 1000) / 1000;
+            o.accepted = Math.round((o.accepted + accepted) * 1000) / 1000;
+            total += n;
+            held += h;
+          }
+          demand(total > 0, "Enter at least one arrival");
+          const compatible =
+            new Set(
+              job.outputs
+                .filter((o) =>
+                  p.lines.some(
+                    (l: any) => l.outputId === o.id && Number(l.quantity) > 0,
+                  ),
+                )
+                .map((o) => o.unit),
+            ).size === 1;
+          effect.receipt = {
+            id: receiptId,
+            job_id: job.id,
+            received_by: context.actor,
+            received_date: now.slice(0, 10),
+            quantity_received: compatible ? total : null,
+            quantity_rejected: compatible ? held : null,
+            workspace_lines: p.lines.map((l: any) => ({
+              ...l,
+              unit: job!.outputs.find((o) => o.id === l.outputId)?.unit,
+            })),
+            quality_status: held ? "needs_review" : "accepted",
+            notes: p.note || null,
+          };
+        } else if (
+          ["accept", "rework", "rework_return", "loss"].includes(c.action)
+        ) {
+          const s = get(p.stockId);
+          demand(
+            s.metadata.productionJob === job.id,
+            "Held identity does not belong to this job",
+          );
+          const o = job.outputs.find((v) => v.id === s.metadata.outputId);
+          demand(o, "Original output identity missing");
+          const n = quantity(p.quantity, o.unit);
+          demand(n <= s.quantity, "Held quantity changed");
+          if (c.action === "rework_return") {
+            demand(
+              s.status === "in_production" && s.metadata.rework,
+              "This rework is not outstanding",
+            );
+            location(p.location);
+            const h = quantity(p.held || 0, o.unit, true);
+            demand(h <= n, "Held cannot exceed returned rework");
+            if (h) demand(p.reason, "Choose a hold reason");
+            effect.receipt = {
+              id: uuid(),
+              job_id: job.id,
+              received_by: context.actor,
+              received_date: now.slice(0, 10),
+              quantity_received: n,
+              quantity_rejected: h,
+              quality_status: h ? "needs_review" : "accepted",
+              notes:
+                "Rework return: original output identity retained; not additional production output.",
+              workspace_lines: [
+                {
+                  kind: "rework",
+                  outputId: o.id,
+                  quantity: n,
+                  held: h,
+                  unit: o.unit,
+                  reason: p.reason || "",
+                  dispatchId: s.metadata.rework,
+                  originReceiptId: s.metadata.receiptId,
+                },
+              ],
+            };
+            if (n - h)
+              move(
+                s,
+                n - h,
+                p.location,
+                "in_stock",
+                { ...s.metadata, condition: null, rework: null, worker: null },
+                "job_receive",
+              );
+            if (h)
+              move(
+                s,
+                h,
+                p.location,
+                "damaged",
+                { ...s.metadata, rework: null, worker: null, reason: p.reason },
+                "job_receive",
+              );
+            o.accepted = Math.round((o.accepted + n - h) * 1000) / 1000;
+          } else {
+            demand(
+              s.metadata.condition === "held" && s.status === "damaged",
+              "This held cohort was already resolved",
+            );
+            if (c.action === "accept") {
+              move(
+                s,
+                n,
+                s.location_id,
+                "in_stock",
+                { ...s.metadata, condition: null },
+                "adjustment",
+              );
+              o.accepted = Math.round((o.accepted + n) * 1000) / 1000;
+            }
+            if (c.action === "rework") {
+              demand(
+                context.workers.includes(p.worker),
+                "Confirm the rework recipient",
+              );
+              demand(
+                String(p.instructions || "").trim(),
+                "Enter rework instructions",
+              );
+              effect.issue = {
+                id: uuid(),
+                job_id: job.id,
+                slip_number: `${job.reference}/RW/${c.operationId.slice(0, 8)}`,
+                issued_to_party_id: p.worker,
+                product_id: s.product_id,
+                quantity: n,
+                workspace_lines: [
+                  {
+                    kind: "rework",
+                    id: c.operationId,
+                    stockId: s.id,
+                    productId: s.product_id,
+                    name: o.name,
+                    code: o.code,
+                    quantity: n,
+                    unit: o.unit,
+                    originReceiptId: s.metadata.receiptId,
+                  },
+                ],
+                instructions: p.instructions,
+                expected_return_date: p.due || null,
+                issued_by: context.actor,
+                issue_date: now.slice(0, 10),
+              };
+              move(
+                s,
+                n,
+                s.location_id,
+                "in_production",
+                {
+                  ...s.metadata,
+                  rework: c.operationId,
+                  worker: p.worker,
+                  reworkInstructions: p.instructions,
+                  reworkDue: p.due || null,
+                },
+                "job_issue",
+              );
+            }
+            if (c.action === "loss") {
+              demand(manager, "A manager must review this loss");
+              demand(
+                p.approval && String(p.reason || "").trim(),
+                "Record approval reference and actual loss reason",
+              );
+              demand(
+                p.physicallyLost === true,
+                "Recoverable damaged goods are not physical loss",
+              );
+              // No established loss valuation/approval policy exists in the current
+              // application. Persist a real review, never imply a completed write-off.
+              effect.review = {
+                id: uuid(),
+                product_id: s.product_id,
+                production_job_id: job.id,
+                issue_type: "physical_loss_review",
+                severity: "high",
+                description: JSON.stringify({
+                  stockId: s.id,
+                  quantity: n,
+                  unit: o.unit,
+                  location: s.location_id,
+                  reason: p.reason,
+                  reference: p.approval,
+                }),
+                detected_by: context.actor,
+                resolution_status: "under_review",
+              };
+              save(s);
+              effect.event.payload.outcome = "review_required_no_stock_write";
+            }
+          }
+        } else if (c.action === "material_loss_review") {
+          demand(manager, "A manager must review material loss");
+          const m = job.inputs.find((m) => m.id === p.inputId);
+          demand(m, "Choose the exact material");
+          const s = get(m.stockId),
+            n = quantity(p.quantity, m.unit);
+          demand(
+            n <= materialRemaining(m) && n <= s.quantity,
+            "Loss report exceeds unresolved custody",
+          );
+          demand(
+            p.physicallyLost === true && String(p.reason || "").trim(),
+            "Describe an actual physical loss; recoverable scrap is not loss",
+          );
+          effect.review = {
+            id: uuid(),
+            product_id: m.productId,
+            production_job_id: job.id,
+            issue_type: "material_loss_review",
+            severity: "high",
+            description: JSON.stringify({
+              inputId: m.id,
+              stockId: s.id,
+              quantity: n,
+              unit: m.unit,
+              location: s.location_id,
+              reason: p.reason,
+            }),
+            detected_by: context.actor,
+            resolution_status: "under_review",
+          };
+          save(s);
+          effect.event.payload.outcome = "review_required_no_stock_write";
+        } else if (c.action === "reconcile") {
+          demand(
+            job.mode === "different",
+            "Only different-output jobs reconcile materials",
+          );
+          location(p.location);
+          demand(Array.isArray(p.lines), "Enter cumulative material totals");
+          const seen = new Set<string>();
+          for (const l of p.lines) {
+            demand(!seen.has(l.inputId), "Duplicate material line");
+            seen.add(l.inputId);
+            const m = job.inputs.find((v) => v.id === l.inputId);
+            demand(m, "Material identity changed");
+            const used = quantity(l.used, m.unit, true),
+              unused = quantity(l.unused, m.unit, true),
+              scrap = quantity(l.scrap, m.unit, true);
+            demand(
+              used >= m.used && unused >= m.unused && scrap >= m.scrap,
+              "Lowering recorded totals requires an authorised correction",
+            );
+            demand(
+              Math.round((used + unused + scrap + m.loss) * 1000) / 1000 <=
+                m.quantity,
+              "Material totals exceed issued quantity",
+            );
+            const s = get(m.stockId);
+            demand(
+              s.metadata.productionJob === job.id &&
+                (s.status === "in_production" ||
+                  (s.status === "archived" &&
+                    s.quantity === 0 &&
+                    materialRemaining(m) === 0)),
+              "Material custody changed",
+            );
+            if (unused > m.unused)
+              move(
+                s,
+                unused - m.unused,
+                p.location,
+                "in_stock",
+                {
+                  ...s.metadata,
+                  productionJob: null,
+                  inputId: null,
+                  returnedFromJob: job.id,
+                },
+                "job_receive",
+              );
+            if (scrap > m.scrap) {
+              demand(p.scrapLocation, "Choose where recoverable scrap is kept");
+              location(p.scrapLocation);
+              move(
+                s,
+                scrap - m.scrap,
+                p.scrapLocation,
+                "damaged",
+                { ...s.metadata, condition: "scrap" },
+                "adjustment",
+              );
+            }
+            if (used > m.used)
+              move(
+                s,
+                used - m.used,
+                s.location_id,
+                "archived",
+                { ...s.metadata, condition: "consumed" },
+                "adjustment",
+              );
+            Object.assign(m, { used, unused, scrap });
+          }
+        } else if (c.action === "rate") {
+          demand(manager, "A manager must agree or revise the rate");
+          demand(
+            job.paid === 0 && (charges(job) || 0) === 0,
+            "Recognised or paid charges require a separate authorised adjustment, not repricing",
+          );
+          job.rate = { ...p.rate, version: job.rate.version + 1, approved: 0 };
+        } else if (c.action === "approve_charges") {
+          demand(manager, "A manager must approve charges");
+          const recognised = charges(job);
+          const approved = Number(p.amount);
+          demand(
+            recognised !== null &&
+              Number.isFinite(approved) &&
+              approved >= job.rate.approved &&
+              approved <= recognised,
+            "Approval must be within recognised charges and cannot reverse earlier approvals",
+          );
+          demand(
+            String(p.reference || "").trim(),
+            "Enter the approval reference",
+          );
+          job.rate.approved = amount(approved);
+        } else if (c.action === "payment") {
+          demand(
+            ["owner", "admin"].includes(context.role),
+            "Only authorised payment operators can record worker payments",
+          );
+          const balance = payable(job);
+          demand(
+            balance !== null &&
+              Number(p.amount) > 0 &&
+              amount(Number(p.amount)) <= balance,
+            "Payment exceeds this job’s approved balance",
+          );
+          demand(
+            ["Cash", "UPI", "Bank transfer", "Cheque"].includes(p.method) &&
+              /^\d{4}-\d{2}-\d{2}$/.test(p.date),
+            "Choose payment method and date",
+          );
+          job.paid = amount(job.paid + Number(p.amount));
+          effect.payment = {
+            id: uuid(),
+            company_entity_id: job.entity,
+            transaction_type: "payment",
+            related_entity_type: "production_job",
+            related_entity_id: job.id,
+            transaction_date: p.date,
+            amount: amount(Number(p.amount)),
+            export_status: "not_exported",
+            gst_fields: {
+              method: p.method,
+              reference: p.reference || "",
+              verification: "staff_recorded",
+              operation_id: c.operationId,
+            },
+          };
+        } else if (c.action === "revise") {
+          demand(
+            p.instructions !== undefined ||
+              p.due !== undefined ||
+              p.references !== undefined,
+            "Choose a detail to revise",
+          );
+          if (p.instructions !== undefined)
+            job.instructions = String(p.instructions);
+          if (p.due !== undefined) job.due = String(p.due);
+          if (p.references !== undefined) job.references = p.references;
+        } else throw Error("Unsupported production action");
+        const complete = isComplete(job, working);
+        job.status = complete ? "completed" : "active";
+        job.completedAt = complete ? job.completedAt || now : null;
+      }
+    }
+    demand(job, "Missing job");
+    demand(
+      context.locations.includes(job.source) ||
+        (job.status === "draft" && !job.source),
+      "Source is not authorised",
+    );
+    demand(["same", "different"].includes(job.mode), "Invalid output mode");
+    demand(
+      ["agreed", "to_agree"].includes(job.rate.status) &&
+        ["accepted", "fixed"].includes(job.rate.basis) &&
+        ["acceptance", "completion", "approval"].includes(job.rate.due),
+      "Invalid rate agreement",
+    );
+    if (job.rate.status === "agreed") {
+      demand(
+        manager ||
+          (current?.rate.status === "agreed" &&
+            JSON.stringify(current.rate) === JSON.stringify(job.rate)),
+        "A manager must approve a new agreement",
+      );
+      demand(
+        job.rate.rate !== null &&
+          Number.isFinite(job.rate.rate) &&
+          job.rate.rate >= 0,
+        "Enter the agreed rate",
+      );
+      if (job.rate.basis === "accepted")
+        demand(
+          new Set(job.outputs.map((o) => o.unit)).size <= 1,
+          "Per-unit rates cannot combine different units",
+        );
+    } else job.rate.rate = null;
+    job.revision = c.revision + 1;
+    effect.job = job;
+  }
+  effect.event.payload.agreementBefore = current?.rate || null;
+  effect.event.payload.recognisedBefore = current ? charges(current) : null;
+  effect.event.payload.recognisedAfter = effect.job
+    ? charges(effect.job)
+    : null;
+  if (c.action === "revise")
+    effect.event.payload.previous = {
+      instructions: current?.instructions,
+      due: current?.due,
+      references: current?.references,
+    };
+  if (c.action === "move")
+    effect.event.payload.lines = p.lines.map((l: any) => {
+      const s = context.stocks.find((s) => s.id === l.stockId)!;
+      return {
+        ...l,
+        name: product(s.product_id).title,
+        unit: s.metadata.unit || "pcs",
+        condition: s.metadata.condition || s.status,
+        productId: s.product_id,
+        metadata: s.metadata,
+      };
+    });
+  effect.stocks = Array.from(changes.values());
+  return effect;
+}

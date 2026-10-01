@@ -1,0 +1,152 @@
+import { Pool } from "pg";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+let pool: Pool | undefined;
+export function salesLocalDB() {
+  const url = process.env.THREADFLO_SALES_TEST_DATABASE_URL;
+  if (!url) return null;
+  const parsed = new URL(url);
+  if (
+    process.env.NODE_ENV === "production" ||
+    !["127.0.0.1", "localhost"].includes(parsed.hostname) ||
+    parsed.pathname !== "/threadflo_sales_20261001"
+  )
+    throw Error(
+      "Sales test adapter requires the isolated loopback Sales database",
+    );
+  return (pool ||= new Pool({ connectionString: url, max: 6 }));
+}
+export async function closeSalesDB() {
+  await pool?.end();
+  pool = undefined;
+}
+const tables = new Set([
+  "business_groups",
+  "company_entities",
+  "entity_access",
+  "sales_visits",
+  "sales_receipts",
+  "sales_visit_lines",
+  "sales_visit_events",
+  "sales_return_resolutions",
+  "production_jobs",
+  "inventory_locations",
+  "products",
+  "inventory_units",
+  "purchase_line_items",
+  "sale_line_items",
+  "customers",
+  "sale_entries",
+  "media_assets",
+  "item_masters",
+  "alteration_requests",
+]);
+/** Development-only Postgres adapter. Same authorization/domain/RPC, real SQL persistence. */
+export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
+  const local = salesLocalDB();
+  if (!local) return createSupabaseAdminClient();
+  function from(table: string) {
+    if (!tables.has(table)) throw Error("Unsupported Sales table");
+    let columns = "*",
+      offset = 0,
+      limit: number | undefined,
+      single = false;
+    const filters: { field: string; op: string; value: unknown }[] = [],
+      orders: { field: string; asc: boolean }[] = [];
+    const field = (name: string) => {
+      if (!/^[a-z_]+(?:\.[a-z_]+)?$/.test(name))
+        throw Error("Invalid SQL field");
+      return name.includes(".") ? name : `${table}.${name}`;
+    };
+    const builder: any = {
+      select: (value = "*") => {
+        columns = value;
+        return builder;
+      },
+      eq: (f: string, v: unknown) => {
+        filters.push({ field: f, op: "=", value: v });
+        return builder;
+      },
+      neq: (f: string, v: unknown) => {
+        filters.push({ field: f, op: "<>", value: v });
+        return builder;
+      },
+      gt: (f: string, v: unknown) => {
+        filters.push({ field: f, op: ">", value: v });
+        return builder;
+      },
+      in: (f: string, v: unknown[]) => {
+        filters.push({ field: f, op: "any", value: v });
+        return builder;
+      },
+      order: (f: string, o: { ascending?: boolean } = {}) => {
+        orders.push({ field: f, asc: o.ascending !== false });
+        return builder;
+      },
+      range: (a: number, b: number) => {
+        offset = a;
+        limit = b - a + 1;
+        return builder;
+      },
+      limit: (n: number) => {
+        limit = n;
+        return builder;
+      },
+      maybeSingle: () => {
+        single = true;
+        return builder;
+      },
+      then: (resolve: any, reject: any) => {
+        const joined = columns.includes("!inner")
+          ? table === "purchase_line_items"
+            ? "purchase_entries"
+            : "sale_entries"
+          : null;
+        const selected = joined
+          ? `${table}.product_id,${table}.gst_rate`
+          : columns === "*"
+            ? `${table}.*`
+            : columns.split(",").map(field).join(",");
+        const values = filters.map((f) => f.value),
+          where = filters
+            .map(
+              (f, i) =>
+                `${field(f.field)}${f.op === "any" ? ` = any($${i + 1})` : ` ${f.op} $${i + 1}`}`,
+            )
+            .join(" and ");
+        const sql = `select ${selected} from ${table}${joined ? ` join ${joined} on ${joined}.id=${table}.${joined === "purchase_entries" ? "purchase_entry_id" : "sale_entry_id"}` : ""}${where ? " where " + where : ""}${orders.length ? " order by " + orders.map((o) => field(o.field) + (o.asc ? " asc" : " desc")).join(",") : ""}${limit !== undefined ? ` limit ${Number(limit)}` : ""} offset ${Number(offset)}`;
+        return local!
+          .query(sql, values)
+          .then((r) => ({
+            data: single ? r.rows[0] || null : r.rows,
+            error: null,
+          }))
+          .catch((e) => ({ data: null, error: { message: e.message } }))
+          .then(resolve, reject);
+      },
+    };
+    return builder;
+  }
+  return {
+    from,
+    rpc: async (name: string, p: Record<string, unknown>) => {
+      if (!["sales_visit_command", "sales_customer_create"].includes(name))
+        throw Error("Unsupported Sales RPC");
+      try {
+        const values = Object.values(p),
+          keys = Object.keys(p);
+        if (keys.some((k) => !/^p_[a-z]+$/.test(k)))
+          throw Error("Invalid RPC parameter");
+        const r = await local.query(
+          `select ${name}(${keys.map((k, i) => `${k} => $${i + 1}`).join(",")}) result`,
+          values,
+        );
+        return { data: r.rows[0].result, error: null };
+      } catch (e) {
+        return {
+          data: null,
+          error: { message: e instanceof Error ? e.message : "Database error" },
+        };
+      }
+    },
+  } as unknown as ReturnType<typeof createSupabaseAdminClient>;
+}

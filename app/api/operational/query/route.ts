@@ -7,6 +7,10 @@ import { limitsHit, scopeOperationalRows, type SnapshotRow } from "@/lib/server/
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { mapOperationalQueryToLocalData } from "@/lib/operational/map-query";
+import {allowedEntities} from '@/lib/server/sales-workspace';
+import {canAccessFunction} from '@/lib/function-access';
+import {salesLocalDB} from '@/lib/server/sales-database';
+import {salesLocalSnapshot} from '@/lib/server/sales-local-snapshot';
 
 const PARENT_LIMITS = {
   products: 5000,
@@ -57,6 +61,7 @@ async function rowsForParents(
  * Child rows are loaded only for parents that belong to that business.
  */
 async function handleGET(request: Request) {
+  if(salesLocalDB()) {try{return await salesLocalSnapshot();}catch(error){return error instanceof AuthError?authErrorResponse(error):NextResponse.json({error:'Local Sales fixture unavailable'},{status:503});}}
   if (!isSupabaseConfigured() || !hasSupabaseAdminClient()) {
     return NextResponse.json({ error: "Operational backend is not configured." }, { status: 503 });
   }
@@ -111,6 +116,12 @@ async function handleGET(request: Request) {
     }
 
     const purchaseIds = (purchases.data || []).map((row) => String(row.id));
+    // New Production JSON holds private agreement/reference data. The legacy
+    // snapshot must not bypass the workspace's branch and ledger permissions.
+    const permitted=await allowedEntities(actor),readProduction=canAccessFunction(actor.role,'view_external_worker_ledger');
+    jobs.data=(jobs.data||[]).filter(row=>!row.workspace||(readProduction&&permitted.includes(row.company_entity_id)));
+    media.data=(media.data||[]).filter(row=>!row.metadata?.job||(readProduction&&permitted.includes(row.metadata.entity)));
+    accounting.data=(accounting.data||[]).filter(row=>row.related_entity_type!=='production_job'||(readProduction&&permitted.includes(row.company_entity_id)));
     const saleIds = (sales.data || []).map((row) => String(row.id));
     const jobIds = (jobs.data || []).map((row) => String(row.id));
 

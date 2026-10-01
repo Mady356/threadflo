@@ -10,7 +10,7 @@ async function main(){
  assert.throws(()=>paymentAllocation([{id:'upi',mode:'UPI',amount:10000}],9300),/exceed/);
  setReaction(sample,id(6),'like');assert.equal(sample.document.lines.length,2);setReaction(sample,id(6),'pass');assert.equal(sample.document.lines.length,2);
  assert.throws(()=>addSaleLine(sample,sample.document.lines[0],true),/already/);
- const missing=fixture();missing.context.age='';assert.throws(()=>validateVisit(missing,true),/About this visit/);
+ const missing=fixture();missing.context={age:'',buyingFor:'',occasion:'',budget:''};assert.doesNotThrow(()=>validateVisit(missing,true));
  const db=new PGlite();try{
  await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;
  create table businesses(id uuid primary key);create table business_groups(id uuid primary key,auth_business_id uuid);

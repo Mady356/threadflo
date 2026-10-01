@@ -221,6 +221,13 @@ async function mutateGodownTransfer(
   }
   await assertEntityOwnedByActor(admin, actor, companyEntityId);
   await assertProductsOwnedByActor(admin, actor, [productId]);
+  const { data: identities, error: identityError } = await admin
+    .from("inventory_units").select("metadata")
+    .eq("product_id", productId).eq("location_id", fromLocationId).gt("quantity", 0);
+  if (identityError) throw new AuthError("Could not verify stock identity before transfer.", 503);
+  if (identities?.some(row => row.metadata?.productionJob)) {
+    throw new AuthError("Use Production → Move stock for these goods so their job, hold and lot identities are preserved.", 409);
+  }
 
   return callCommit(admin, "commit_godown_transfer", {
     p_business_group_id: actor.businessGroupId,

@@ -1,97 +1,1753 @@
 "use client";
-import Link from 'next/link';
-import {useCallback,useEffect,useRef,useState} from 'react';
-import {useRouter,useSearchParams} from 'next/navigation';
-import {ChevronLeft,ChevronDown,MoreHorizontal,User,ScanLine,Heart} from 'lucide-react';
-import {useOSStore} from '@/lib/os-store';
-import {useAuth} from '@/lib/auth';
-import {newVoucher,productPhoto} from '@/lib/threadflo/data';
-import {number,type VoucherLine} from '@/lib/threadflo/voucher-config';
-import {VISIT_OPTIONS,visitTotals,paymentAllocation,addSaleLine,visitLabel,type SalesVisit} from '@/lib/threadflo/sales-visit';
-import type {Product} from '@/lib/os-types';
-import {ProductCodeScannerDialog} from '@/components/os/ProductCodeScannerDialog';
-import {Button,Sheet,Photo,Empty,money} from '../ui';
-import {VoucherForm} from '../VoucherForm';
-import {SalesCatalogue,retailLine,availability} from './SalesCatalogue';
-import {SalesBill} from './SalesBill';
-import {SalesCustomer} from './SalesCustomer';
-import {useSalesVisit} from './useSalesVisit';
-import './sales.css';
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  ChevronLeft,
+  ChevronDown,
+  MoreHorizontal,
+  User,
+  ScanLine,
+  Heart,
+} from "lucide-react";
+import { useOSStore } from "@/lib/os-store";
+import { useAuth } from "@/lib/auth";
+import { newVoucher, productPhoto } from "@/lib/threadflo/data";
+import { number, type VoucherLine } from "@/lib/threadflo/voucher-config";
+import {
+  VISIT_OPTIONS,
+  visitTotals,
+  paymentAllocation,
+  addSaleLine,
+  visitLabel,
+  type SalesVisit,
+} from "@/lib/threadflo/sales-visit";
+import type { Product } from "@/lib/os-types";
+import { ProductCodeScannerDialog } from "@/components/os/ProductCodeScannerDialog";
+import { Button, Sheet, Photo, Empty, money } from "../ui";
+import { VoucherForm } from "../VoucherForm";
+import { SalesCatalogue, retailLine, availability } from "./SalesCatalogue";
+import { SalesBill } from "./SalesBill";
+import { SalesCustomer } from "./SalesCustomer";
+import { VisitContextEditor } from "./VisitContextEditor";
+import { SalesCollection } from "./SalesCollection";
+import { useSalesVisit } from "./useSalesVisit";
+import "./sales.css";
 
-export function SalesWorkspace(){
- const s=useOSStore(),auth=useAuth(),query=useSearchParams(),[initial,setInitial]=useState<SalesVisit|null>(null);
- const wanted=query.get('visit'),exchange=query.get('exchange'),newId=useRef<string>();
- if(!newId.current)newId.current=crypto.randomUUID();
- useEffect(()=>{if(!s.operationalHydrated||!auth.user||query.get('legacy')==='1')return;setInitial(old=>{if(old&&(!wanted||old.id===wanted))return old;const document=newVoucher(s,'si');document.id=wanted||newId.current!;document.h.tax_inclusive=true;
-  if(exchange)document.h.return_source_visit_id=exchange;
-  const visit:SalesVisit={id:document.id,revision:0,status:'active',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),operator:auth.user?.name||s.activeUser.name,document,context:{buyingFor:'',age:'',occasion:'',budget:''},reactions:{},requests:[],filters:{query:'',category:'',occasion:'',liked:false,maxPrice:''},view:'items',scroll:0,payments:[],noPurchaseReason:''};
-  return visit;});},[s.operationalHydrated,wanted,auth.user,s,exchange,query]);
- useEffect(()=>{if(initial&&!wanted)window.history.replaceState(null,'',`/sales/record-sale?visit=${initial.id}`);},[initial,wanted]);
- if(query.get('legacy')==='1')return <VoucherForm formKey="si"/>;
- if(s.operationalLoadError)return <Empty title="Could not load Sales"><p>{s.operationalLoadError}</p><Button onClick={s.retryOperationalLoad}>Retry</Button></Empty>;
- if(!initial||!auth.user)return <Empty title="Loading your sales workspace…"/>;
- return <Workspace key={`${auth.user.id}:${initial.id}`} initial={initial} scope={`${auth.user.businessId}:${auth.user.id}`}/>;
+export function SalesWorkspace() {
+  const s = useOSStore(),
+    auth = useAuth(),
+    query = useSearchParams(),
+    [initial, setInitial] = useState<SalesVisit | null>(null);
+  const wanted = query.get("visit"),
+    exchange = query.get("exchange"),
+    newId = useRef<string>();
+  if (!newId.current) newId.current = crypto.randomUUID();
+  useEffect(() => {
+    if (!s.operationalHydrated || !auth.user || query.get("legacy") === "1")
+      return;
+    setInitial((old) => {
+      if (old && (!wanted || old.id === wanted)) return old;
+      const document = newVoucher(s, "si");
+      document.id = wanted || newId.current!;
+      document.h.tax_inclusive = true;
+      if (exchange) document.h.return_source_visit_id = exchange;
+      const visit: SalesVisit = {
+        id: document.id,
+        revision: 0,
+        status: "active",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        operator: auth.user?.name || s.activeUser.name,
+        document,
+        context: { buyingFor: "", age: "", occasion: "", budget: "" },
+        reactions: {},
+        requests: [],
+        filters: {
+          query: "",
+          category: "",
+          occasion: "",
+          liked: false,
+          maxPrice: "",
+        },
+        view: "items",
+        scroll: 0,
+        payments: [],
+        noPurchaseReason: "",
+      };
+      return visit;
+    });
+  }, [s.operationalHydrated, wanted, auth.user, s, exchange, query]);
+  useEffect(() => {
+    if (initial && !wanted)
+      window.history.replaceState(
+        null,
+        "",
+        `/sales/record-sale?visit=${initial.id}`,
+      );
+  }, [initial, wanted]);
+  if (query.get("legacy") === "1") return <VoucherForm formKey="si" />;
+  if (s.operationalLoadError)
+    return (
+      <Empty title="Could not load Sales">
+        <p>{s.operationalLoadError}</p>
+        <Button onClick={s.retryOperationalLoad}>Retry</Button>
+      </Empty>
+    );
+  if (!initial || !auth.user)
+    return <Empty title="Loading your sales workspace…" />;
+  return (
+    <Workspace
+      key={`${auth.user.id}:${initial.id}`}
+      initial={initial}
+      scope={`${auth.user.businessId}:${auth.user.id}`}
+    />
+  );
 }
-function Workspace({initial,scope}:{initial:SalesVisit;scope:string}){
- const s=useOSStore(),auth=useAuth(),router=useRouter(),state=useSalesVisit(initial,scope),{visit,record,update}=state;
- const [productQty,setProductQty]=useState(1);
- const [sheet,setSheet]=useState<string|null>(null),[scan,setScan]=useState(false),[product,setProduct]=useState<Product|null>(null),[message,setMessage]=useState(''),[request,setRequest]=useState(''),[split,setSplit]=useState(false),[collect,setCollect]=useState({id:'',qty:1,ready:false}),[followPayments,setFollowPayments]=useState<SalesVisit['payments']>([]);
- const sheetHistory=useRef(false);
- const close=useCallback(()=>setSheet(null),[]),root=useRef<HTMLElement>(null),catalogue=useRef<HTMLDivElement>(null),[height,setHeight]=useState<number>();
- const [uploading,setUploading]=useState(false),[olderDue,setOlderDue]=useState<number|null>(null),[returnCredit,setReturnCredit]=useState(0);
- const totals=visitTotals(visit),issued=visit.status==='confirmed',readOnly=visit.status!=='active',loc=String(visit.document.h.godown),canOverride=['owner','admin','manager'].includes(auth.user?.role||'');
- const editLine=sheet?.startsWith('line:')?visit.document.lines.find(l=>l.id===sheet.slice(5)):null;
- const creditApplied=visit.document.h.apply_return_credit?Math.min(returnCredit,totals.net):0;
- useEffect(()=>{if(!state.ready||!visit.document.h.return_source_visit_id)return;let live=true;void fetch(`/api/sales/visits?id=${visit.document.h.return_source_visit_id}`).then(async r=>{const b=await r.json();if(!r.ok)throw Error(b.error);if(!live)return;setReturnCredit((b.credits||[]).reduce((n:number,c:{credit_remaining:number})=>n+Number(c.credit_remaining),0));if(!visit.document.h.party)update(v=>{v.document.h.party=b.customer_id||'';v.document.h.customer_name=b.document.document.h.customer_name||'';v.document.h.mobile=b.document.document.h.mobile||'';});}).catch(e=>{if(live)setMessage(e.message)});return()=>{live=false};},[state.ready,visit.document.h.return_source_visit_id,visit.document.h.party,update]);
- const lineUpdate=(fn:(l:VoucherLine)=>void)=>update(v=>{const l=v.document.lines.find(l=>l.id===editLine?.id);if(l)fn(l)});
- const setH=(key:string,value:string|number|boolean)=>update(v=>{v.document.h[key]=value});
- useEffect(()=>{const measure=()=>setHeight(Math.max(250,(window.visualViewport?.height||window.innerHeight)-(root.current?.getBoundingClientRect().top||0)));measure();window.visualViewport?.addEventListener('resize',measure);window.addEventListener('resize',measure);return()=>{window.visualViewport?.removeEventListener('resize',measure);window.removeEventListener('resize',measure)}},[]);
- useEffect(()=>{if(sheet&&!sheetHistory.current){window.history.pushState({...window.history.state,salesSheet:visit.id},'',window.location.href);sheetHistory.current=true;}else if(!sheet&&sheetHistory.current){sheetHistory.current=false;window.history.back();}},[sheet,visit.id]);
- useEffect(()=>{const pop=()=>{if(sheetHistory.current){sheetHistory.current=false;setSheet(null);}};window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop)},[]);
- const initialScroll=useRef(visit.scroll);if(!state.ready)initialScroll.current=visit.scroll;
- useEffect(()=>{if(!state.ready)return;const top=initialScroll.current;requestAnimationFrame(()=>{if(catalogue.current)catalogue.current.scrollTop=top});},[state.ready]);
- useEffect(()=>{if(!visit.document.h.party){setOlderDue(null);return;}let live=true;void fetch(`/api/sales/visits?entity=${visit.document.h.company_entity_id}`).then(r=>r.ok?r.json():null).then(body=>{if(live&&body)setOlderDue(body.visits.filter((v:{id:string;customer_id:string;status:string})=>v.id!==visit.id&&v.customer_id===visit.document.h.party&&v.status==='confirmed').reduce((sum:number,v:{total:number;returned:number;paid:number})=>sum+Math.max(0,v.total-v.returned-v.paid),0));}).catch(()=>undefined);return()=>{live=false};},[visit.document.h.party,visit.document.h.company_entity_id,visit.id]);
- function add(p:Product,quantity=1){try{const draft=structuredClone(visit);const line=retailLine(s,p,loc),stock=availability(s,p.id,loc);if(!Number.isFinite(quantity)||quantity<=0||Boolean(p.piece_serial)&&quantity>1)throw Error('Enter a valid quantity for this item.');if(draft.document.lines.filter(l=>l.pid===p.id).reduce((n,l)=>n+number(l.qty),0)+quantity>stock.here)throw Error('No more available stock at this location.');addSaleLine(draft,line,Boolean(p.piece_serial));const added=draft.document.lines.find(l=>l.pid===p.id&&l.unit===line.unit)!;added.qty=number(added.qty)+quantity-1;update(v=>{v.document.lines=draft.document.lines});setMessage(`${p.title} added`);return added.id;}catch(e){setMessage(e instanceof Error?e.message:'Could not add item')}}
- function showPayment(){if(issued){setFollowPayments([{id:crypto.randomUUID(),mode:'Cash',amount:Math.max(0,(record?.total||0)-(record?.returned||0)-(record?.paid||0))}]);setSheet('collect-payment');}else{if(!visit.payments.length)update(v=>{v.payments=[{id:crypto.randomUUID(),mode:'Cash',amount:Math.max(0,totals.net-creditApplied)}]});setSheet('payment');}}
- async function action(kind:string,payload:Record<string,unknown>={}){if(await state.command(kind,payload)){setSheet(null);s.retryOperationalLoad();}}
- const field=(label:string,value:string|number,change:(value:string)=>void,type='text',disabled=false)=><label className="sv-field">{label}<input type={type} step={type==='number'?'any':undefined} disabled={disabled} value={value} onChange={e=>change(e.target.value)}/></label>;
- const chips=(label:string,values:readonly string[],value:string,change:(value:string)=>void)=><div className="sv-choice"><label>{label}</label><div>{values.map(v=><button key={v} aria-pressed={v===value} disabled={readOnly} onClick={()=>change(v)}>{v}</button>)}</div></div>;
- async function reference(file:File){if(!editLine||uploading)return;const id=editLine.id;setUploading(true);try{const data=new FormData();data.append('file',file);const r=await fetch('/api/uploads',{method:'POST',body:data}),b=await r.json();if(!r.ok||!b.url)throw Error(b.error||'Upload failed');update(v=>{const l=v.document.lines.find(l=>l.id===id);if(l)l.reference=b.url});}catch(e){setMessage(e instanceof Error?e.message:'Upload failed');}finally{setUploading(false)}}
- if(!state.ready)return <Empty title="Opening visit…"/>;
- return <section className="sv-workspace" ref={root} style={{height}}>
-  <header className="sv-header"><button className="sv-icon" aria-label="Back to Sales" onClick={async()=>{if(sheet){close();return;}if(await state.resumeLater())router.push('/sales')}}><ChevronLeft/></button><h1>{issued?'Sale':visit.status==='no_purchase'?'Visit closed':'New sale'}</h1><span className="sv-save" role="status">{state.status}</span><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>
-  <div className="sv-context"><button className="sv-location" onClick={()=>setSheet('location')}><span>{s.companyEntities.find(e=>e.id===visit.document.h.company_entity_id)?.name} · {s.locations.find(l=>l.id===loc)?.name||'Choose location'}</span><ChevronDown/></button><button className="sv-customer" onClick={()=>!readOnly&&setSheet('customer')}><User/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><span>{readOnly?'':visit.document.h.party?'Change':'Add customer'}</span></button><button className="sv-visit-context" onClick={()=>setSheet('context')}>{[visit.context.occasion,visit.context.buyingFor,visit.context.age].filter(Boolean).join(' · ')||'About this visit · add details'}<ChevronDown/></button></div>
-  {(state.error||message)&&<div className="sv-notice" role="status">{state.error||message}{message&&<button onClick={()=>setMessage('')}>Dismiss</button>}{state.uncertain&&<><Button onClick={()=>void state.reconcile()}>Check saved result</Button><Button onClick={()=>void state.retry()}>Retry same operation</Button></>}{state.error&&!state.uncertain&&<Button onClick={()=>window.location.reload()}>Reload saved visit</Button>}</div>}
-  {!readOnly&&<div className="sv-tabs" role="tablist"><button role="tab" aria-selected={visit.view==='items'} onClick={()=>update(v=>{v.view='items'})}>Show items</button><button role="tab" aria-selected={visit.view==='bill'} onClick={()=>update(v=>{v.view='bill'})}>Bill{visit.document.lines.length?` · ${visit.document.lines.length}`:''}</button></div>}
-  <div className={`sv-columns ${issued?'sv-issued':''}`} data-view={readOnly?'bill':visit.view}>
-   {!readOnly&&<div className="sv-catalog-scroll" ref={catalogue} onScroll={e=>{const top=e.currentTarget.scrollTop;if(Math.abs(top-visit.scroll)>80)update(v=>{v.scroll=top})}}><SalesCatalogue s={s} visit={visit} update={update} add={add} details={p=>{setProduct(p);setProductQty(1);setSheet('product')}} scan={()=>setScan(true)} filters={()=>setSheet('filters')} request={()=>{setRequest([visit.filters.query,visit.filters.category,visit.filters.occasion,visit.filters.maxPrice?`Under ₹${visit.filters.maxPrice}`:''].filter(Boolean).join(' · '));setSheet('request')}}/></div>}
-   <div className="sv-bill-scroll"><SalesBill visit={visit} record={record} edit={id=>setSheet(`line:${id}`)} add={()=>update(v=>{v.view='items'})} scan={()=>setScan(true)} charges={()=>setSheet('charges')} tax={()=>setSheet('tax')}/>{issued&&<div className="sv-issued-actions"><Button disabled={state.busy||((record?.total||0)-(record?.returned||0)-(record?.paid||0)<=0)} onClick={showPayment}>Collect remaining payment</Button><Button onClick={()=>setSheet('handover')}>Record item collection</Button><Link className="tf-button" href={`/print/sales-visit/${visit.id}`}>View / print invoice</Link><Link className="tf-button" href={`/sales/sales-returns?visit=${visit.id}`}>Return / exchange</Link><Button onClick={()=>router.push(`/sales/record-sale?visit=${crypto.randomUUID()}`)}>New sale</Button><details><summary>Receipts & activity</summary>{record?.receipts?.map(p=><p key={p.id}>{p.mode} · {money(p.amount)} · {p.status.replaceAll('_',' ')}</p>)}{record?.events?.map((e,i)=><p key={i}>{e.kind.replaceAll('_',' ')} · {new Date(e.created_at).toLocaleString()}</p>)}</details></div>}</div>
-  </div>
-  {!readOnly&&<footer className="sv-footer"><div><span>{visit.document.lines.length?`${visit.document.lines.length} items · total incl. GST`:'No items on bill yet'}</span><strong>{money(totals.net)}</strong></div><Button variant="primary" disabled={state.busy} onClick={()=>!visit.document.lines.length?setScan(true):visit.view==='items'?update(v=>{v.view='bill'}):showPayment()}>{!visit.document.lines.length?'Scan item':visit.view==='items'?'View bill':'Complete sale'}</Button></footer>}
-  {sheet&&<Sheet title={editLine?'Item details':({product:'Item details',customer:'Add customer',context:'About this visit',location:'Handover & location',filters:'Find items',charges:'Discounts & charges',tax:'Tax details',payment:'Complete sale','collect-payment':'Record payment',handover:'Record item collection',request:'Save customer request',options:'This visit','no-purchase':'No purchase today',discard:'Discard draft'} as Record<string,string>)[sheet]||'Details'} onClose={state.busy&&!state.uncertain?()=>{}:close}>
-   <div className="sv-sheet-content">
-   {(state.error||message)&&<p className="sv-notice" role="alert">{state.error||message}</p>}{state.uncertain&&<div className="sv-actions"><Button onClick={()=>void state.reconcile()}>Check saved result</Button><Button onClick={()=>void state.retry()}>Retry same operation</Button></div>}
-   {sheet==='customer'&&<SalesCustomer select={c=>{update(v=>{v.document.h.party=c.id;v.document.h.customer_name=c.name;v.document.h.mobile=c.phone});close()}}/>}
-   {sheet==='context'&&<>{(Object.keys(VISIT_OPTIONS) as (keyof typeof VISIT_OPTIONS)[]).map(k=><div key={k}>{chips(({buyingFor:'Buying for',age:"Wearer’s age group",occasion:'Occasion'})[k],VISIT_OPTIONS[k],visit.context[k],value=>update(v=>{v.context[k]=value;if(k==='occasion')v.filters.occasion=value==='Unknown / not shared'?'':value}))}</div>)}{field('Budget (optional)',visit.context.budget,value=>update(v=>{v.context.budget=value}),'number',readOnly)}<Button variant="primary" onClick={close}>Done</Button></>}
-   {sheet==='location'&&<><label>Selling location<select disabled={readOnly} value={loc} onChange={e=>{setH('godown',e.target.value);setMessage('Location changed. Review availability and each handover plan before confirming.')}}>{s.locations.filter(l=>l.company_entity_id===visit.document.h.company_entity_id).map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label><p>Changing this visit does not change your app-wide location.</p>{chips('Default for ready items',['Take now','Collect later','Deliver'],String(visit.document.h.defaultHandover||'Take now'),value=>update(v=>{v.document.h.defaultHandover=value;v.document.lines.forEach(l=>{if(!l.handoverExplicit&&!l.service)l.handover=value})}))}{visit.document.lines.map(l=><button className="sv-disclosure" key={l.id} onClick={()=>setSheet(`line:${l.id}`)}>{l.name}<span>{String(l.handover||'Take now')}</span></button>)}<Button variant="primary" onClick={close}>Save handover details</Button></>}
-   {sheet==='filters'&&<><label>Category<select value={visit.filters.category} onChange={e=>update(v=>{v.filters.category=e.target.value})}><option value="">All categories</option>{Array.from(new Set(s.products.map(p=>p.category))).map(c=><option key={c}>{c}</option>)}</select></label>{field('Maximum selling price',visit.filters.maxPrice,value=>update(v=>{v.filters.maxPrice=value}),'number')}<Button variant="primary" onClick={close}>Show items</Button></>}
-   {sheet==='product'&&product&&<><div className="sv-detail-photo"><Photo src={productPhoto(s,product.id)}/></div><h2>{product.title}</h2><p>{product.business_product_code}</p><strong>{money(Number(retailLine(s,product,loc).rate))} incl. GST</strong><p>{availability(s,product.id,loc).label}</p>{field('Quantity',productQty,value=>setProductQty(Number(value)),'number')}<label>Variant<select value={product.id} onChange={e=>{const p=s.products.find(p=>p.id===e.target.value);if(p){setProduct(p);setProductQty(1)}}}><option value={product.id}>{product.title} · {product.color_note||'Current variant'}</option>{s.products.filter(p=>p.id!==product.id&&p.item_master_id&&p.item_master_id===product.item_master_id).map(p=><option key={p.id} value={p.id}>{p.title} · {p.color_note}</option>)}</select></label><div className="sv-actions"><Button onClick={()=>update(v=>{v.reactions[product.id]='like'})}><Heart/>Save to likes</Button><Button variant="primary" disabled={!availability(s,product.id,loc).here} onClick={()=>{if(add(product,productQty))close()}}>Add to sale</Button></div></>}
-   {editLine&&<><div className="sv-line-heading"><Photo src={editLine.photo}/><div><h2>{editLine.name}</h2><small>{String(editLine.priceOrigin||'Saved transaction price')}</small></div></div>{field('Quantity',number(editLine.qty),value=>lineUpdate(l=>{l.qty=value}),'number',readOnly)}{field('Selling price',number(editLine.rate),value=>lineUpdate(l=>{l.rate=value}),'number',readOnly||!canOverride)}{field('Discount %',number(editLine.disc),value=>lineUpdate(l=>{l.disc=value}),'number',readOnly||!canOverride)}{chips('Unit',['pcs','set','mtr','kg'],String(editLine.unit||'pcs'),value=>lineUpdate(l=>{l.unit=value}))}
-    {!readOnly&&<label>Variant<select value={editLine.pid} onChange={e=>{const p=s.products.find(p=>p.id===e.target.value);if(p)lineUpdate(l=>{const originalId=l.id;Object.assign(l,retailLine(s,p,loc),{id:originalId});});}}><option value={editLine.pid}>{editLine.name} · {String(editLine.variant||'Current variant')}</option>{s.products.filter(p=>p.id!==editLine.pid&&p.item_master_id&&p.item_master_id===editLine.itemMasterId).map(p=><option key={p.id} value={p.id}>{p.title} · {p.color_note}</option>)}</select></label>}
-    {editLine.custom&&field('Custom item description',editLine.name,value=>lineUpdate(l=>{l.name=value}),'text',readOnly)}{field('Line notes',String(editLine.note||''),value=>lineUpdate(l=>{l.note=value}),'text',readOnly)}{chips('Handover',['Take now','Collect later','Deliver'],String(editLine.handover||'Take now'),value=>lineUpdate(l=>{l.handover=value;l.handoverExplicit=true}))}{editLine.handover==='Deliver'&&field('Delivery address / instructions',String(editLine.deliveryAddress||''),value=>lineUpdate(l=>{l.deliveryAddress=value}),'text',readOnly)}
-    <label>Alteration / service<select disabled={readOnly} value={String(editLine.service||'')} onChange={e=>lineUpdate(l=>{l.service=e.target.value;if(e.target.value){l.handover='Collect later';l.handoverExplicit=true}})}><option value="">None</option>{['Add tassels','Fall / pico','Fitting','Stitching','Other'].map(t=><option key={t}>{t}</option>)}</select></label>
-    {editLine.service&&<><label>Instructions<textarea disabled={readOnly} value={String(editLine.instructions||'')} onChange={e=>lineUpdate(l=>{l.instructions=e.target.value})}/></label>{field('Measurements',String(editLine.measurements||''),value=>lineUpdate(l=>{l.measurements=value}),'text',readOnly)}{field('Ready / collection date',String(editLine.readyDate||''),value=>lineUpdate(l=>{l.readyDate=value}),'date',readOnly)}{field('Additional service charge (0 = included)',number(editLine.serviceCharge),value=>lineUpdate(l=>{l.serviceCharge=value}),'number',readOnly||!canOverride)}{editLine.reference&&<a href={String(editLine.reference)} target="_blank" rel="noreferrer">View alteration reference</a>}{!readOnly&&<label>Reference photo<input type="file" accept="image/*" disabled={uploading} onChange={e=>{const f=e.target.files?.[0];if(f)void reference(f)}}/></label>}<small>{issued?'Instructions saved with the alteration task.':'These are draft instructions. No task is created until confirmation.'}</small></>}
-    {!readOnly&&<Button variant="danger" onClick={()=>{update(v=>{v.document.lines=v.document.lines.filter(l=>l.id!==editLine.id)});close()}}>Remove from bill</Button>}<Button variant="primary" onClick={close}>Done</Button></>}
-   {sheet==='charges'&&<><label>Sale channel<select disabled={readOnly} value={String(visit.document.h.sale_type||'Retail')} onChange={e=>setH('sale_type',e.target.value)}><option>Retail</option><option>Wholesale</option><option>Custom order</option></select></label><p>Changing channel does not reprice existing lines. A manager can explicitly change each selling price.</p>{['discount_ch','freight','packing','other_ch'].map((k,i)=><div key={k}>{field(['Overall discount','Delivery charge','Packing','Other charges'][i],number(visit.document.h[k]),value=>setH(k,value),'number',readOnly||!canOverride)}</div>)}<p>Amounts follow this sale’s {visit.document.h.tax_inclusive?'tax-inclusive':'tax-exclusive'} price basis.</p><Button variant="primary" onClick={close}>Done</Button></>}
-   {sheet==='tax'&&<>{!readOnly&&canOverride&&<label>GST treatment<select value={String(visit.document.h.tax_treatment||'local')} onChange={e=>setH('tax_treatment',e.target.value)}><option value="local">CGST + SGST</option><option value="igst">IGST</option></select></label>}<p>Configured rates from the product’s transaction history are shown per line.</p>{totals.lines.map(l=><div className="sv-disclosure" key={l.id}><span>{l.name} · {number(l.gst)}%</span><b>{money(l.tax)}</b></div>)}<p>Taxable {money(totals.taxable)} · GST {money(totals.cgst+totals.sgst+totals.igst)} · Rounding {money(totals.round)}</p><strong>Total {money(totals.net)}</strong></>}
-   {(sheet==='payment'||sheet==='collect-payment')&&(()=>{const payments=issued?followPayments:visit.payments,amount=issued?Math.max(0,(record?.total||0)-(record?.returned||0)-(record?.paid||0)):Math.max(0,totals.net-creditApplied);let allocation:ReturnType<typeof paymentAllocation>|undefined;try{allocation=paymentAllocation(payments,amount)}catch{}const change=(fn:(p:SalesVisit['payments'])=>void)=>issued?setFollowPayments(p=>{const next=structuredClone(p);fn(next);return next}):update(v=>fn(v.payments));return <><div className="sv-payment-total"><small>{issued?'Remaining on this sale':'This sale'}</small><strong>{money(amount)}</strong><small>{issued?`Previously recorded / applied ${money(record?.paid||0)}`:'GST included · nothing received yet'}</small></div>{payments.map((p,i)=><div key={p.id}><label>Payment method<select value={p.mode} onChange={e=>change(a=>{a[i].mode=e.target.value as typeof p.mode})}>{['Cash','UPI','Card'].map(m=><option key={m}>{m}</option>)}</select></label>{field(p.mode==='Cash'?'Cash tendered':'Amount received',p.amount,value=>change(a=>{a[i].amount=Number(value)}),'number')}</div>)}<Button onClick={()=>{setSplit(true);change(p=>p.push({id:crypto.randomUUID(),mode:'Cash',amount:allocation?.remaining||0}))}}>{split?'Add another receipt':'Split / partial payment'}</Button><p>Staff-recorded receipt. UPI/Card is not provider-verified here.</p>{allocation?<><p>Record {money(allocation.paid)} · change {money(allocation.allocations.reduce((n,p)=>n+p.change,0))} · remaining {money(allocation.remaining)}</p>{allocation.remaining>0&&<p>Partial payment requires an identified customer and manager approval.</p>}</>:<p role="alert">Check payment amounts; non-cash receipts cannot exceed the remainder.</p>}{!issued&&returnCredit>0&&<label><input type="checkbox" checked={Boolean(visit.document.h.apply_return_credit)} onChange={e=>update(v=>{v.document.h.apply_return_credit=e.target.checked;v.payments=[{id:crypto.randomUUID(),mode:'Cash',amount:Math.max(0,totals.net-(e.target.checked?Math.min(returnCredit,totals.net):0))}];})}/>Apply up to {money(Math.min(returnCredit,totals.net))} from this linked return (remaining credit stays on account)</label>}{olderDue!==null&&olderDue>0&&<p className="sv-staff-note">Other recorded sales due: {money(olderDue)}. Not included or collected here.</p>}{!issued&&<><button className="sv-disclosure" onClick={()=>setSheet('location')}>Handover<span>{visit.document.lines.filter(l=>l.handover==='Take now'&&!l.service).length} items now · others later</span></button><button className="sv-disclosure" onClick={()=>setSheet('context')}>About this visit<span>{Object.values(visit.context).filter(Boolean).length?'Review details':'Details needed'}</span></button></>}<Button variant="primary" disabled={state.busy||!allocation} onClick={()=>void action(issued?'payment':'confirm',issued?{payments:followPayments}:{})}>{issued?`Record ${money(allocation?.paid||0)} payment`:`Record ${money(allocation?.paid||0)} & confirm sale`}</Button></>})()}
-   {sheet==='handover'&&<><p>Payment is not changed by recording item collection.</p><label>Item<select value={collect.id} onChange={e=>setCollect(c=>({...c,id:e.target.value}))}><option value="">Choose an open item</option>{record?.lines?.filter(l=>l.quantity-l.handed>0).map(l=><option key={l.id} value={l.id}>{l.snapshot.name} · {l.quantity-l.handed} open</option>)}</select></label>{field('Quantity handed over',collect.qty,value=>setCollect(c=>({...c,qty:Number(value)})),'number')}<label><input type="checkbox" checked={collect.ready} onChange={e=>setCollect(c=>({...c,ready:e.target.checked}))}/> Required alteration is completed and checked</label><Button variant="primary" disabled={state.busy||!collect.id||collect.qty<=0} onClick={()=>void action('handover',{lines:[{id:collect.id,quantity:collect.qty,serviceComplete:collect.ready}]})}>Record handover only</Button></>}
-   {sheet==='request'&&<><label>Customer request<textarea value={request} onChange={e=>setRequest(e.target.value)}/></label><Button variant="primary" disabled={!request.trim()} onClick={()=>{update(v=>{v.requests.push({id:crypto.randomUUID(),text:request.trim()})});close()}}>Save request with visit</Button></>}
-   {sheet==='options'&&<>{!readOnly&&<><Button onClick={async()=>{if(await state.resumeLater())router.push('/sales')}}>Resume later</Button><Button onClick={()=>setSheet('no-purchase')}>No purchase today</Button>{canOverride&&<Button onClick={()=>{const id=crypto.randomUUID();update(v=>{v.document.lines.push({id,pid:'',name:'Custom order',code:'CUSTOM',qty:1,unit:'pcs',rate:0,gst:0,custom:true,handover:'Collect later'})});setSheet(`line:${id}`)}}>Add custom order</Button>}<Button variant="danger" onClick={()=>setSheet('discard')}>Discard draft</Button></>}<Link href="/sales" className="tf-button">Sales home</Link></>}
-   {sheet==='no-purchase'&&<><p>Keep this visit’s customer, context, likes, passes and requests. No invoice, receipt, stock movement or alteration task will be created.</p><Button onClick={()=>setSheet('context')}>Finish visit details</Button><label>Reason (optional)<textarea value={visit.noPurchaseReason} onChange={e=>update(v=>{v.noPurchaseReason=e.target.value})}/></label><p>{Object.keys(visit.reactions).length} reactions · {visit.requests.length} requests saved with this visit</p><Button variant="primary" disabled={state.busy} onClick={()=>void action('no_purchase')}>Close visit · no purchase</Button></>}
-   {sheet==='discard'&&<><p>Discard this unfinished bill? No stock or money has been recorded. The discarded visit remains in the audit history.</p><Button onClick={close}>Keep visit</Button><Button variant="danger" disabled={state.busy} onClick={async()=>{if(await state.command('discard'))router.push('/sales')}}>Discard this draft</Button></>}
-   </div>
-  </Sheet>}
-  <ProductCodeScannerDialog open={scan} onClose={()=>setScan(false)} title="Scan item or enter code" onResolved={result=>{const p=s.products.find(p=>p.id===result.id);if(p)add(p);else{update(v=>{v.filters.query=result.title||result.id});setMessage('Choose the matching variant before adding.');}}}/>
- </section>;
+function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
+  const params = useSearchParams(),
+    openedAction = useRef(false),
+    returnToCollection = useRef(false);
+  const [collection, setCollection] = useState<Record<string, number>>({});
+  const s = useOSStore(),
+    auth = useAuth(),
+    router = useRouter(),
+    state = useSalesVisit(initial, scope),
+    { visit, record, update } = state;
+  const [productQty, setProductQty] = useState(1);
+  const [sheet, setSheet] = useState<string | null>(null),
+    [scan, setScan] = useState(false),
+    [product, setProduct] = useState<Product | null>(null),
+    [message, setMessage] = useState(""),
+    [request, setRequest] = useState(""),
+    [split, setSplit] = useState(false),
+    [lineDraft, setLineDraft] = useState<VoucherLine | null>(null),
+    [followPayments, setFollowPayments] = useState<SalesVisit["payments"]>([]);
+  const sheetHistory = useRef(false);
+  const close = useCallback(() => setSheet(null), []),
+    root = useRef<HTMLElement>(null),
+    catalogue = useRef<HTMLDivElement>(null),
+    [height, setHeight] = useState<number>();
+  const [uploading, setUploading] = useState(false),
+    [olderDue, setOlderDue] = useState<number | null>(null),
+    [returnCredit, setReturnCredit] = useState(0);
+  const totals = visitTotals(visit),
+    issued = visit.status === "confirmed",
+    readOnly = visit.status !== "active",
+    loc = String(visit.document.h.godown),
+    canOverride = ["owner", "admin", "manager"].includes(auth.user?.role || "");
+  const editLine = sheet?.startsWith("line:")
+    ? lineDraft?.id === sheet.slice(5)
+      ? lineDraft
+      : null
+    : null;
+  useEffect(() => {
+    setLineDraft(
+      sheet?.startsWith("line:")
+        ? structuredClone(
+            visit.document.lines.find((l) => l.id === sheet.slice(5)) || null,
+          )
+        : null,
+    );
+    // Stage one editor session; autosave updates must not overwrite unsaved typing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheet]);
+  const creditApplied = visit.exchange
+    ? Math.min(visit.exchange.value, totals.net)
+    : visit.document.h.apply_return_credit
+      ? Math.min(returnCredit, totals.net)
+      : 0;
+  useEffect(() => {
+    if (!state.ready || !visit.document.h.return_source_visit_id) return;
+    let live = true;
+    void fetch(
+      `/api/sales/visits?id=${visit.document.h.return_source_visit_id}`,
+    )
+      .then(async (r) => {
+        const b = await r.json();
+        if (!r.ok) throw Error(b.error);
+        if (!live) return;
+        setReturnCredit(
+          (b.credits || []).reduce(
+            (n: number, c: { credit_remaining: number }) =>
+              n + Number(c.credit_remaining),
+            0,
+          ),
+        );
+        if (!visit.document.h.party)
+          update((v) => {
+            v.document.h.party = b.customer_id || "";
+            v.document.h.customer_name =
+              b.document.document.h.customer_name || "";
+            v.document.h.mobile = b.document.document.h.mobile || "";
+          });
+      })
+      .catch((e) => {
+        if (live) setMessage(e.message);
+      });
+    return () => {
+      live = false;
+    };
+  }, [
+    state.ready,
+    visit.document.h.return_source_visit_id,
+    visit.document.h.party,
+    update,
+  ]);
+  const lineUpdate = (fn: (l: VoucherLine) => void) =>
+    setLineDraft((old) => {
+      if (!old) return old;
+      const next = structuredClone(old);
+      fn(next);
+      return next;
+    });
+  const setH = (key: string, value: string | number | boolean) =>
+    update((v) => {
+      v.document.h[key] = value;
+    });
+  useEffect(() => {
+    const measure = () =>
+      setHeight(
+        Math.max(
+          250,
+          (window.visualViewport?.height || window.innerHeight) -
+            (root.current?.getBoundingClientRect().top || 0),
+        ),
+      );
+    measure();
+    window.visualViewport?.addEventListener("resize", measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.visualViewport?.removeEventListener("resize", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  useEffect(() => {
+    if (sheet && !sheetHistory.current) {
+      window.history.pushState(
+        { ...window.history.state, salesSheet: visit.id },
+        "",
+        window.location.href,
+      );
+      sheetHistory.current = true;
+    } else if (!sheet && sheetHistory.current) {
+      sheetHistory.current = false;
+      window.history.back();
+    }
+  }, [sheet, visit.id]);
+  useEffect(() => {
+    const pop = () => {
+      if (sheetHistory.current) {
+        sheetHistory.current = false;
+        setSheet(null);
+      }
+    };
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
+  const initialScroll = useRef(visit.scroll);
+  if (!state.ready) initialScroll.current = visit.scroll;
+  useEffect(() => {
+    if (!state.ready) return;
+    const top = initialScroll.current;
+    requestAnimationFrame(() => {
+      if (catalogue.current) catalogue.current.scrollTop = top;
+    });
+  }, [state.ready]);
+  useEffect(() => {
+    if (!visit.document.h.party) {
+      setOlderDue(null);
+      return;
+    }
+    let live = true;
+    void fetch(`/api/sales/visits?entity=${visit.document.h.company_entity_id}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => {
+        if (live && body)
+          setOlderDue(
+            body.visits
+              .filter(
+                (v: { id: string; customer_id: string; status: string }) =>
+                  v.id !== visit.id &&
+                  v.customer_id === visit.document.h.party &&
+                  v.status === "confirmed",
+              )
+              .reduce(
+                (
+                  sum: number,
+                  v: { total: number; returned: number; paid: number },
+                ) => sum + Math.max(0, v.total - v.returned - v.paid),
+                0,
+              ),
+          );
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [visit.document.h.party, visit.document.h.company_entity_id, visit.id]);
+  function add(p: Product, quantity = 1) {
+    try {
+      const draft = structuredClone(visit);
+      const line = retailLine(s, p, loc),
+        stock = availability(s, p.id, loc);
+      if (
+        !Number.isFinite(quantity) ||
+        quantity <= 0 ||
+        (Boolean(p.piece_serial) && quantity > 1)
+      )
+        throw Error("Enter a valid quantity for this item.");
+      if (
+        draft.document.lines
+          .filter((l) => l.pid === p.id)
+          .reduce((n, l) => n + number(l.qty), 0) +
+          quantity >
+        stock.here
+      )
+        throw Error("No more available stock at this location.");
+      addSaleLine(draft, line, Boolean(p.piece_serial));
+      const added = draft.document.lines.find(
+        (l) => l.pid === p.id && l.unit === line.unit,
+      )!;
+      added.qty = number(added.qty) + quantity - 1;
+      update((v) => {
+        v.document.lines = draft.document.lines;
+      });
+      setMessage(`${p.title} added`);
+      return added.id;
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Could not add item");
+    }
+  }
+  function showPayment() {
+    setMessage("");
+    if (issued) {
+      setFollowPayments([
+        {
+          id: crypto.randomUUID(),
+          mode: "Cash",
+          amount: Math.max(
+            0,
+            (record?.total || 0) -
+              (record?.returned || 0) -
+              (record?.paid || 0),
+          ),
+        },
+      ]);
+      setSheet("collect-payment");
+    } else {
+      if (!visit.payments.length)
+        update((v) => {
+          v.payments = [
+            {
+              id: crypto.randomUUID(),
+              mode: "Cash",
+              amount: Math.max(0, totals.net - creditApplied),
+            },
+          ];
+        });
+      setSheet("payment");
+    }
+  }
+  async function action(kind: string, payload: Record<string, unknown> = {}) {
+    if (await state.command(kind, payload)) {
+      setSheet(
+        kind === "payment" && returnToCollection.current ? "handover" : null,
+      );
+      returnToCollection.current = false;
+      s.retryOperationalLoad();
+    }
+  }
+  useEffect(() => {
+    if (!state.ready || !issued || openedAction.current) return;
+    const requested = params.get("action");
+    if (requested === "collection") {
+      openedAction.current = true;
+      setSheet("handover");
+    } else if (requested === "payment") {
+      openedAction.current = true;
+      setFollowPayments([
+        {
+          id: crypto.randomUUID(),
+          mode: "Cash",
+          amount: Math.max(
+            0,
+            (record?.total || 0) -
+              (record?.returned || 0) -
+              (record?.paid || 0),
+          ),
+        },
+      ]);
+      setSheet("collect-payment");
+    }
+  }, [params, state.ready, issued, record]);
+  const field = (
+    label: string,
+    value: string | number,
+    change: (value: string) => void,
+    type = "text",
+    disabled = false,
+  ) => (
+    <label className="sv-field">
+      {label}
+      <input
+        type={type}
+        step={type === "number" ? "any" : undefined}
+        disabled={disabled}
+        value={value}
+        onChange={(e) => change(e.target.value)}
+      />
+    </label>
+  );
+  const chips = (
+    label: string,
+    values: readonly string[],
+    value: string,
+    change: (value: string) => void,
+  ) => (
+    <div className="sv-choice">
+      <label>{label}</label>
+      <div>
+        {values.map((v) => (
+          <button
+            key={v}
+            aria-pressed={v === value}
+            disabled={readOnly}
+            onClick={() => change(v)}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+  async function reference(file: File) {
+    if (!editLine || uploading) return;
+    const id = editLine.id;
+    setUploading(true);
+    try {
+      if (!(await state.resumeLater()))
+        throw Error("Save the draft before attaching a private reference");
+      const data = new FormData();
+      data.append("file", file);
+      const r = await fetch(`/api/sales/media?visit=${visit.id}`, {
+          method: "POST",
+          body: data,
+        }),
+        b = await r.json();
+      if (!r.ok || !b.url) throw Error(b.error || "Upload failed");
+      setLineDraft((old) =>
+        old?.id === id ? { ...old, reference: b.url } : old,
+      );
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
+  if (!state.ready) return <Empty title="Opening visit…" />;
+  return (
+    <section className="sv-workspace" ref={root} style={{ height }}>
+      <header className="sv-header">
+        <button
+          className="sv-icon"
+          aria-label="Back to Sales"
+          onClick={async () => {
+            if (sheet) {
+              close();
+              return;
+            }
+            if (await state.resumeLater()) router.push("/sales");
+          }}
+        >
+          <ChevronLeft />
+        </button>
+        <h1>
+          {issued
+            ? "Sale"
+            : visit.status === "no_purchase"
+              ? "Visit closed"
+              : visit.exchange
+                ? "Exchange"
+                : "New sale"}
+        </h1>
+        <span className="sv-save" role="status">
+          {state.status}
+        </span>
+        <button
+          className="sv-icon"
+          aria-label="Visit options"
+          onClick={() => setSheet("options")}
+        >
+          <MoreHorizontal />
+        </button>
+      </header>
+      <div className="sv-context">
+        <button className="sv-location" onClick={() => setSheet("location")}>
+          <span>
+            {
+              s.companyEntities.find(
+                (e) => e.id === visit.document.h.company_entity_id,
+              )?.name
+            }{" "}
+            · {s.locations.find((l) => l.id === loc)?.name || "Choose location"}
+          </span>
+          <ChevronDown />
+        </button>
+        <button
+          className="sv-customer"
+          onClick={() => !readOnly && setSheet("customer")}
+        >
+          <User />
+          <strong>{String(visit.document.h.customer_name || "Walk-in")}</strong>
+          <span>
+            {readOnly ? "" : visit.document.h.party ? "Change" : "Add customer"}
+          </span>
+        </button>
+        <button
+          className="sv-visit-context"
+          onClick={() => setSheet("context")}
+        >
+          {[visit.context.occasion, visit.context.buyingFor]
+            .filter(Boolean)
+            .join(" · ") || "This visit · add details"}
+          <ChevronDown />
+        </button>
+      </div>
+      {(state.error || message) && (
+        <div className="sv-notice" role="status">
+          {state.error || message}
+          {message && <button onClick={() => setMessage("")}>Dismiss</button>}
+          {state.uncertain && (
+            <>
+              <Button onClick={() => void state.reconcile()}>
+                Check saved result
+              </Button>
+              <Button onClick={() => void state.retry()}>
+                Retry same operation
+              </Button>
+            </>
+          )}
+          {state.error && !state.uncertain && (
+            <Button onClick={() => window.location.reload()}>
+              Reload saved visit
+            </Button>
+          )}
+        </div>
+      )}
+      {!readOnly && (
+        <div className="sv-tabs" role="tablist">
+          <button
+            role="tab"
+            aria-selected={visit.view === "items"}
+            onClick={() =>
+              update((v) => {
+                v.view = "items";
+              })
+            }
+          >
+            Show items
+          </button>
+          <button
+            role="tab"
+            aria-selected={visit.view === "bill"}
+            onClick={() =>
+              update((v) => {
+                v.view = "bill";
+              })
+            }
+          >
+            Bill
+            {visit.document.lines.length
+              ? ` · ${visit.document.lines.length}`
+              : ""}
+          </button>
+        </div>
+      )}
+      <div
+        className={`sv-columns ${issued ? "sv-issued" : ""}`}
+        data-view={readOnly ? "bill" : visit.view}
+      >
+        {!readOnly && (
+          <div
+            className="sv-catalog-scroll"
+            ref={catalogue}
+            onScroll={(e) => {
+              const top = e.currentTarget.scrollTop;
+              if (Math.abs(top - visit.scroll) > 80)
+                update((v) => {
+                  v.scroll = top;
+                });
+            }}
+          >
+            <SalesCatalogue
+              s={s}
+              visit={visit}
+              update={update}
+              add={add}
+              details={(p) => {
+                setProduct(p);
+                setProductQty(1);
+                setSheet("product");
+              }}
+              scan={() => setScan(true)}
+              filters={() => setSheet("filters")}
+              request={() => {
+                setRequest(
+                  [
+                    visit.filters.query,
+                    visit.filters.category,
+                    visit.filters.occasion,
+                    visit.filters.maxPrice
+                      ? `Under ₹${visit.filters.maxPrice}`
+                      : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
+                );
+                setSheet("request");
+              }}
+            />
+          </div>
+        )}
+        <div className="sv-bill-scroll">
+          <SalesBill
+            visit={visit}
+            record={record}
+            edit={(id) => setSheet(`line:${id}`)}
+            add={() =>
+              update((v) => {
+                v.view = "items";
+              })
+            }
+            scan={() => setScan(true)}
+            charges={() => setSheet("charges")}
+            tax={() => setSheet("tax")}
+          />
+          {issued && (
+            <div className="sv-issued-actions">
+              {(record?.total || 0) -
+                (record?.returned || 0) -
+                (record?.paid || 0) >
+                0 && (
+                <Button
+                  disabled={
+                    state.busy ||
+                    (record?.total || 0) -
+                      (record?.returned || 0) -
+                      (record?.paid || 0) <=
+                      0
+                  }
+                  onClick={showPayment}
+                >
+                  Collect remaining payment
+                </Button>
+              )}
+              {!record?.fulfilled && (
+                <Button onClick={() => setSheet("handover")}>
+                  Record collection
+                </Button>
+              )}
+              <Link
+                className="tf-button"
+                href={`/print/sales-visit/${visit.id}`}
+              >
+                View / print invoice
+              </Link>
+              <Link
+                className="tf-button"
+                href={`/sales/sales-returns?visit=${visit.id}`}
+              >
+                Return
+              </Link>
+              <Button
+                onClick={() =>
+                  router.push(`/sales/record-sale?visit=${crypto.randomUUID()}`)
+                }
+              >
+                New sale
+              </Button>
+              <details>
+                <summary>Receipts & activity</summary>
+                {record?.receipts?.map((p) => (
+                  <p key={p.id}>
+                    {p.mode} · {money(p.amount)} ·{" "}
+                    {p.status.replaceAll("_", " ")}
+                  </p>
+                ))}
+                {record?.events
+                  ?.filter((e) => e.kind !== "save")
+                  .map((e, i) => (
+                    <p key={i}>
+                      {e.kind.replaceAll("_", " ")} ·{" "}
+                      {new Date(e.created_at).toLocaleString()}
+                    </p>
+                  ))}
+              </details>
+            </div>
+          )}
+        </div>
+      </div>
+      {!readOnly && (
+        <footer className="sv-footer">
+          <div>
+            <span>
+              {visit.exchange
+                ? "Customer pays"
+                : visit.document.lines.length
+                  ? `${visit.document.lines.length} items · total incl. GST`
+                  : "No items on bill yet"}
+            </span>
+            <strong>
+              {money(
+                visit.exchange
+                  ? Math.max(0, totals.net - creditApplied)
+                  : totals.net,
+              )}
+            </strong>
+          </div>
+          {visit.exchange && (
+            <small>
+              Replacement {money(totals.net)} · return applied{" "}
+              {money(creditApplied)} · customer pays{" "}
+              {money(Math.max(0, totals.net - creditApplied))}
+            </small>
+          )}
+          <Button
+            variant="primary"
+            disabled={state.busy}
+            onClick={() =>
+              !visit.document.lines.length
+                ? setScan(true)
+                : visit.view === "items"
+                  ? update((v) => {
+                      v.view = "bill";
+                    })
+                  : showPayment()
+            }
+          >
+            {!visit.document.lines.length
+              ? "Scan item"
+              : visit.view === "items"
+                ? "View bill"
+                : visit.exchange
+                  ? "Review exchange"
+                  : "Complete sale"}
+          </Button>
+        </footer>
+      )}
+      {sheet && (
+        <Sheet
+          title={
+            editLine
+              ? "Item details"
+              : (
+                  {
+                    product: "Item details",
+                    customer: "Add customer",
+                    context: "This visit",
+                    location: "Handover & location",
+                    filters: "Find items",
+                    charges: "Discounts & charges",
+                    tax: "Tax details",
+                    payment: "Complete sale",
+                    "collect-payment": "Record payment",
+                    handover: "Record collection",
+                    request: "Save customer request",
+                    options: "This visit",
+                    "no-purchase": "No purchase today",
+                    discard: "Discard draft",
+                  } as Record<string, string>
+                )[sheet] || "Details"
+          }
+          onClose={state.busy && !state.uncertain ? () => {} : close}
+        >
+          <div className="sv-sheet-content">
+            {(state.error || message) && (
+              <p className="sv-notice" role="alert">
+                {state.error || message}
+              </p>
+            )}
+            {state.uncertain && (
+              <div className="sv-actions">
+                <Button onClick={() => void state.reconcile()}>
+                  Check saved result
+                </Button>
+                <Button onClick={() => void state.retry()}>
+                  Retry same operation
+                </Button>
+              </div>
+            )}
+            {sheet === "customer" && (
+              <SalesCustomer
+                select={(c) => {
+                  update((v) => {
+                    v.document.h.party = c.id;
+                    v.document.h.customer_name = c.name;
+                    v.document.h.mobile = c.phone;
+                  });
+                  close();
+                }}
+              />
+            )}
+            {sheet === "context" && (
+              <VisitContextEditor
+                visit={visit}
+                disabled={readOnly}
+                save={(context, reason) => {
+                  update((v) => {
+                    v.context = context;
+                    v.noPurchaseReason = reason;
+                  });
+                  close();
+                }}
+                closeVisit={(context, reason) => {
+                  update((v) => {
+                    v.context = context;
+                    v.noPurchaseReason = reason;
+                  });
+                  setSheet("no-purchase");
+                }}
+              />
+            )}
+            {sheet === "location" && (
+              <>
+                <label>
+                  Selling location
+                  <select
+                    disabled={readOnly}
+                    value={loc}
+                    onChange={(e) => {
+                      setH("godown", e.target.value);
+                      setMessage(
+                        "Location changed. Review availability and each handover plan before confirming.",
+                      );
+                    }}
+                  >
+                    {s.locations
+                      .filter(
+                        (l) =>
+                          l.company_entity_id ===
+                          visit.document.h.company_entity_id,
+                      )
+                      .map((l) => (
+                        <option key={l.id} value={l.id}>
+                          {l.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <p>
+                  Changing this visit does not change your app-wide location.
+                </p>
+                {chips(
+                  "Default for ready items",
+                  ["Take now", "Collect later", "Deliver"],
+                  String(visit.document.h.defaultHandover || "Take now"),
+                  (value) =>
+                    update((v) => {
+                      v.document.h.defaultHandover = value;
+                      v.document.lines.forEach((l) => {
+                        if (!l.handoverExplicit && !l.service)
+                          l.handover = value;
+                      });
+                    }),
+                )}
+                {visit.document.lines.map((l) => (
+                  <button
+                    className="sv-disclosure"
+                    key={l.id}
+                    onClick={() => setSheet(`line:${l.id}`)}
+                  >
+                    {l.name}
+                    <span>{String(l.handover || "Take now")}</span>
+                  </button>
+                ))}
+                <Button variant="primary" onClick={close}>
+                  Save handover details
+                </Button>
+              </>
+            )}
+            {sheet === "filters" && (
+              <>
+                <label>
+                  Category
+                  <select
+                    value={visit.filters.category}
+                    onChange={(e) =>
+                      update((v) => {
+                        v.filters.category = e.target.value;
+                      })
+                    }
+                  >
+                    <option value="">All categories</option>
+                    {Array.from(new Set(s.products.map((p) => p.category))).map(
+                      (c) => (
+                        <option key={c}>{c}</option>
+                      ),
+                    )}
+                  </select>
+                </label>
+                {field(
+                  "Maximum selling price",
+                  visit.filters.maxPrice,
+                  (value) =>
+                    update((v) => {
+                      v.filters.maxPrice = value;
+                    }),
+                  "number",
+                )}
+                <Button variant="primary" onClick={close}>
+                  Show items
+                </Button>
+              </>
+            )}
+            {sheet === "product" && product && (
+              <>
+                <div className="sv-detail-photo">
+                  <Photo src={productPhoto(s, product.id)} />
+                </div>
+                <h2>{product.title}</h2>
+                <p>{product.business_product_code}</p>
+                <strong>
+                  {money(Number(retailLine(s, product, loc).rate))} incl. GST
+                </strong>
+                <p>{availability(s, product.id, loc).label}</p>
+                {field(
+                  "Quantity",
+                  productQty,
+                  (value) => setProductQty(Number(value)),
+                  "number",
+                )}
+                <label>
+                  Variant
+                  <select
+                    value={product.id}
+                    onChange={(e) => {
+                      const p = s.products.find((p) => p.id === e.target.value);
+                      if (p) {
+                        setProduct(p);
+                        setProductQty(1);
+                      }
+                    }}
+                  >
+                    <option value={product.id}>
+                      {product.title} ·{" "}
+                      {product.color_note || "Current variant"}
+                    </option>
+                    {s.products
+                      .filter(
+                        (p) =>
+                          p.id !== product.id &&
+                          p.item_master_id &&
+                          p.item_master_id === product.item_master_id,
+                      )
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.title} · {p.color_note}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <div className="sv-actions">
+                  <Button
+                    onClick={() =>
+                      update((v) => {
+                        v.reactions[product.id] = "like";
+                      })
+                    }
+                  >
+                    <Heart />
+                    Save to likes
+                  </Button>
+                  <Button
+                    variant="primary"
+                    disabled={!availability(s, product.id, loc).here}
+                    onClick={() => {
+                      if (add(product, productQty)) close();
+                    }}
+                  >
+                    Add to sale
+                  </Button>
+                </div>
+              </>
+            )}
+            {editLine && (
+              <>
+                <div className="sv-line-heading">
+                  <Photo src={editLine.photo} />
+                  <div>
+                    <h2>{editLine.name}</h2>
+                    <small>
+                      {String(
+                        editLine.priceOrigin || "Saved transaction price",
+                      )}
+                    </small>
+                  </div>
+                </div>
+                {field(
+                  "Quantity",
+                  number(editLine.qty),
+                  (value) =>
+                    lineUpdate((l) => {
+                      l.qty = value;
+                    }),
+                  "number",
+                  readOnly,
+                )}
+                {field(
+                  "Selling price",
+                  number(editLine.rate),
+                  (value) =>
+                    lineUpdate((l) => {
+                      l.rate = value;
+                    }),
+                  "number",
+                  readOnly || !canOverride,
+                )}
+                {field(
+                  "Discount %",
+                  number(editLine.disc),
+                  (value) =>
+                    lineUpdate((l) => {
+                      l.disc = value;
+                    }),
+                  "number",
+                  readOnly || !canOverride,
+                )}
+                {chips(
+                  "Unit",
+                  ["pcs", "set", "mtr", "kg"],
+                  String(editLine.unit || "pcs"),
+                  (value) =>
+                    lineUpdate((l) => {
+                      l.unit = value;
+                    }),
+                )}
+                {!readOnly && (
+                  <label>
+                    Variant
+                    <select
+                      value={editLine.pid}
+                      onChange={(e) => {
+                        const p = s.products.find(
+                          (p) => p.id === e.target.value,
+                        );
+                        if (p)
+                          lineUpdate((l) => {
+                            const originalId = l.id;
+                            Object.assign(l, retailLine(s, p, loc), {
+                              id: originalId,
+                            });
+                          });
+                      }}
+                    >
+                      <option value={editLine.pid}>
+                        {editLine.name} ·{" "}
+                        {String(editLine.variant || "Current variant")}
+                      </option>
+                      {s.products
+                        .filter(
+                          (p) =>
+                            p.id !== editLine.pid &&
+                            p.item_master_id &&
+                            p.item_master_id === editLine.itemMasterId,
+                        )
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.title} · {p.color_note}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
+                {editLine.custom &&
+                  field(
+                    "Custom item description",
+                    editLine.name,
+                    (value) =>
+                      lineUpdate((l) => {
+                        l.name = value;
+                      }),
+                    "text",
+                    readOnly,
+                  )}
+                {field(
+                  "Line notes",
+                  String(editLine.note || ""),
+                  (value) =>
+                    lineUpdate((l) => {
+                      l.note = value;
+                    }),
+                  "text",
+                  readOnly,
+                )}
+                {chips(
+                  "Handover",
+                  ["Take now", "Collect later", "Deliver"],
+                  String(editLine.handover || "Take now"),
+                  (value) =>
+                    lineUpdate((l) => {
+                      l.handover = value;
+                      l.handoverExplicit = true;
+                    }),
+                )}
+                {editLine.handover === "Deliver" &&
+                  field(
+                    "Delivery address / instructions",
+                    String(editLine.deliveryAddress || ""),
+                    (value) =>
+                      lineUpdate((l) => {
+                        l.deliveryAddress = value;
+                      }),
+                    "text",
+                    readOnly,
+                  )}
+                <label>
+                  Alteration / service
+                  <select
+                    disabled={readOnly}
+                    value={String(editLine.service || "")}
+                    onChange={(e) =>
+                      lineUpdate((l) => {
+                        l.service = e.target.value;
+                        if (e.target.value) {
+                          if (l.handover !== "Deliver")
+                            l.handover = "Collect later";
+                          l.handoverExplicit = true;
+                        } else l.serviceCharge = 0;
+                      })
+                    }
+                  >
+                    <option value="">None</option>
+                    {[
+                      "Add tassels",
+                      "Fall / pico",
+                      "Fitting",
+                      "Stitching",
+                      "Other",
+                    ].map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
+                </label>
+                {editLine.service && (
+                  <>
+                    <label>
+                      Instructions
+                      <textarea
+                        disabled={readOnly}
+                        value={String(editLine.instructions || "")}
+                        onChange={(e) =>
+                          lineUpdate((l) => {
+                            l.instructions = e.target.value;
+                          })
+                        }
+                      />
+                    </label>
+                    {field(
+                      "Measurements",
+                      String(editLine.measurements || ""),
+                      (value) =>
+                        lineUpdate((l) => {
+                          l.measurements = value;
+                        }),
+                      "text",
+                      readOnly,
+                    )}
+                    {field(
+                      "Ready / collection date",
+                      String(editLine.readyDate || ""),
+                      (value) =>
+                        lineUpdate((l) => {
+                          l.readyDate = value;
+                        }),
+                      "date",
+                      readOnly,
+                    )}
+                    {field(
+                      "Additional service charge (0 = included)",
+                      number(editLine.serviceCharge),
+                      (value) =>
+                        lineUpdate((l) => {
+                          l.serviceCharge = value;
+                        }),
+                      "number",
+                      readOnly || !canOverride,
+                    )}
+                    {editLine.reference && (
+                      <a
+                        href={String(editLine.reference)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        View alteration reference
+                      </a>
+                    )}
+                    {!readOnly && (
+                      <label>
+                        Reference photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploading}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) void reference(f);
+                          }}
+                        />
+                      </label>
+                    )}
+                    <small>
+                      {issued
+                        ? "Instructions saved with the alteration task."
+                        : "These are draft instructions. No task is created until confirmation."}
+                    </small>
+                  </>
+                )}
+                {!readOnly && (
+                  <Button
+                    variant="danger"
+                    onClick={() => {
+                      update((v) => {
+                        v.document.lines = v.document.lines.filter(
+                          (l) => l.id !== editLine.id,
+                        );
+                      });
+                      close();
+                    }}
+                  >
+                    Remove from bill
+                  </Button>
+                )}
+                <Button
+                  variant="primary"
+                  disabled={uploading}
+                  onClick={() => {
+                    if (!readOnly && editLine)
+                      update((v) => {
+                        v.document.lines = v.document.lines.map((l) =>
+                          l.id === editLine.id ? structuredClone(editLine) : l,
+                        );
+                      });
+                    close();
+                  }}
+                >
+                  Done
+                </Button>
+              </>
+            )}
+            {sheet === "charges" && (
+              <>
+                <label>
+                  Sale channel
+                  <select
+                    disabled={readOnly}
+                    value={String(visit.document.h.sale_type || "Retail")}
+                    onChange={(e) => setH("sale_type", e.target.value)}
+                  >
+                    <option>Retail</option>
+                    <option>Wholesale</option>
+                    <option>Custom order</option>
+                  </select>
+                </label>
+                <p>
+                  Changing channel does not reprice existing lines. A manager
+                  can explicitly change each selling price.
+                </p>
+                {["discount_ch", "freight", "packing", "other_ch"].map(
+                  (k, i) => (
+                    <div key={k}>
+                      {field(
+                        [
+                          "Overall discount",
+                          "Delivery charge",
+                          "Packing",
+                          "Other charges",
+                        ][i],
+                        number(visit.document.h[k]),
+                        (value) => setH(k, value),
+                        "number",
+                        readOnly || !canOverride,
+                      )}
+                    </div>
+                  ),
+                )}
+                <p>
+                  Amounts follow this sale’s{" "}
+                  {visit.document.h.tax_inclusive
+                    ? "tax-inclusive"
+                    : "tax-exclusive"}{" "}
+                  price basis.
+                </p>
+                <Button variant="primary" onClick={close}>
+                  Done
+                </Button>
+              </>
+            )}
+            {sheet === "tax" && (
+              <>
+                {!readOnly && canOverride && (
+                  <label>
+                    GST treatment
+                    <select
+                      value={String(visit.document.h.tax_treatment || "local")}
+                      onChange={(e) => setH("tax_treatment", e.target.value)}
+                    >
+                      <option value="local">CGST + SGST</option>
+                      <option value="igst">IGST</option>
+                    </select>
+                  </label>
+                )}
+                <p>
+                  Configured rates from the product’s transaction history are
+                  shown per line.
+                </p>
+                {totals.lines.map((l) => (
+                  <div className="sv-disclosure" key={l.id}>
+                    <span>
+                      {l.name} · {number(l.gst)}%
+                    </span>
+                    <b>{money(l.tax)}</b>
+                  </div>
+                ))}
+                <p>
+                  Taxable {money(totals.taxable)} · GST{" "}
+                  {money(totals.cgst + totals.sgst + totals.igst)} · Rounding{" "}
+                  {money(totals.round)}
+                </p>
+                <strong>Total {money(totals.net)}</strong>
+              </>
+            )}
+            {(sheet === "payment" || sheet === "collect-payment") &&
+              (() => {
+                const payments = issued ? followPayments : visit.payments,
+                  amount = issued
+                    ? Math.max(
+                        0,
+                        (record?.total || 0) -
+                          (record?.returned || 0) -
+                          (record?.paid || 0),
+                      )
+                    : Math.max(0, totals.net - creditApplied);
+                let allocation:
+                  ReturnType<typeof paymentAllocation> | undefined;
+                try {
+                  allocation = paymentAllocation(payments, amount);
+                } catch {}
+                const change = (fn: (p: SalesVisit["payments"]) => void) =>
+                  issued
+                    ? setFollowPayments((p) => {
+                        const next = structuredClone(p);
+                        fn(next);
+                        return next;
+                      })
+                    : update((v) => fn(v.payments));
+                return (
+                  <>
+                    <div className="sv-payment-total">
+                      <small>
+                        {issued ? "Remaining on this sale" : "This sale"}
+                      </small>
+                      <strong>{money(amount)}</strong>
+                      <small>
+                        {issued
+                          ? `Previously recorded / applied ${money(record?.paid || 0)}`
+                          : "GST included · nothing received yet"}
+                      </small>
+                    </div>
+                    {payments.map((p, i) => (
+                      <div key={p.id}>
+                        <label>
+                          Payment method
+                          <select
+                            value={p.mode}
+                            onChange={(e) =>
+                              change((a) => {
+                                a[i].mode = e.target.value as typeof p.mode;
+                              })
+                            }
+                          >
+                            {["Cash", "UPI", "Card"].map((m) => (
+                              <option key={m}>{m}</option>
+                            ))}
+                          </select>
+                        </label>
+                        {field(
+                          p.mode === "Cash"
+                            ? "Cash tendered"
+                            : "Amount received",
+                          p.amount,
+                          (value) =>
+                            change((a) => {
+                              a[i].amount = Number(value);
+                            }),
+                          "number",
+                        )}
+                      </div>
+                    ))}
+                    <Button
+                      onClick={() => {
+                        setSplit(true);
+                        change((p) =>
+                          p.push({
+                            id: crypto.randomUUID(),
+                            mode: "Cash",
+                            amount: allocation?.remaining || 0,
+                          }),
+                        );
+                      }}
+                    >
+                      {split
+                        ? "Add another receipt"
+                        : "Split / partial payment"}
+                    </Button>
+                    <p>
+                      Staff-recorded receipt. UPI/Card is not provider-verified
+                      here.
+                    </p>
+                    {allocation ? (
+                      <>
+                        <p>
+                          Record {money(allocation.paid)} · change{" "}
+                          {money(
+                            allocation.allocations.reduce(
+                              (n, p) => n + p.change,
+                              0,
+                            ),
+                          )}{" "}
+                          · remaining {money(allocation.remaining)}
+                        </p>
+                        {allocation.remaining > 0 && (
+                          <p>
+                            Partial payment requires an identified customer and
+                            manager approval.
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <p role="alert">
+                        Check payment amounts; non-cash receipts cannot exceed
+                        the remainder.
+                      </p>
+                    )}
+                    {!issued && returnCredit > 0 && (
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(
+                            visit.document.h.apply_return_credit,
+                          )}
+                          onChange={(e) =>
+                            update((v) => {
+                              v.document.h.apply_return_credit =
+                                e.target.checked;
+                              v.payments = [
+                                {
+                                  id: crypto.randomUUID(),
+                                  mode: "Cash",
+                                  amount: Math.max(
+                                    0,
+                                    totals.net -
+                                      (e.target.checked
+                                        ? Math.min(returnCredit, totals.net)
+                                        : 0),
+                                  ),
+                                },
+                              ];
+                            })
+                          }
+                        />
+                        Apply up to {money(Math.min(returnCredit, totals.net))}{" "}
+                        from this linked return (remaining credit stays on
+                        account)
+                      </label>
+                    )}
+                    {olderDue !== null && olderDue > 0 && (
+                      <p className="sv-staff-note">
+                        Other recorded sales due: {money(olderDue)}. Not
+                        included or collected here.
+                      </p>
+                    )}
+                    {!issued && (
+                      <>
+                        <button
+                          className="sv-disclosure"
+                          onClick={() => setSheet("location")}
+                        >
+                          Handover
+                          <span>
+                            {
+                              visit.document.lines.filter(
+                                (l) => l.handover === "Take now" && !l.service,
+                              ).length
+                            }{" "}
+                            items now · others later
+                          </span>
+                        </button>
+                        <button
+                          className="sv-disclosure"
+                          onClick={() => setSheet("context")}
+                        >
+                          This visit
+                          <span>
+                            {Object.values(visit.context).filter(Boolean).length
+                              ? "Review details"
+                              : "Optional details"}
+                          </span>
+                        </button>
+                      </>
+                    )}
+                    {visit.exchange && visit.exchange.value > totals.net ? (
+                      <label>
+                        Remaining return value{" "}
+                        {money(visit.exchange.value - totals.net)}
+                        <select
+                          value={visit.exchange.residual || ""}
+                          onChange={(e) =>
+                            update((v) => {
+                              if (v.exchange)
+                                v.exchange.residual = e.target.value as
+                                  "Store credit" | "Refund";
+                            })
+                          }
+                        >
+                          <option value="">Choose resolution</option>
+                          <option value="Store credit">
+                            Retain existing customer-account store credit (not a
+                            credit note)
+                          </option>
+                          <option value="Refund">
+                            Record staff-issued refund (not a provider transfer)
+                          </option>
+                        </select>
+                      </label>
+                    ) : null}
+                    {!issued ? (
+                      <div className="sv-preview">
+                        <h3>This will record</h3>
+                        {visit.exchange ? (
+                          <p>
+                            Original items received to{" "}
+                            {visit.exchange.lines
+                              .map((l) => l.disposition)
+                              .join(", ")}{" "}
+                            · return value {money(visit.exchange.value)}{" "}
+                            allocated to this replacement.
+                          </p>
+                        ) : null}
+                        <p>
+                          Sale confirmed · final invoice reference assigned when
+                          saved.
+                        </p>
+                        <p>
+                          Payment {money(allocation?.paid || 0)} ·{" "}
+                          {payments.map((p) => p.mode).join(" + ")} ·{" "}
+                          {money(allocation?.remaining || 0)} remaining.
+                        </p>
+                        {visit.document.lines.map((l) => (
+                          <p key={l.id}>
+                            {l.name} · {l.qty} {l.unit} ·{" "}
+                            {l.handover === "Take now" && !l.service
+                              ? "Handed over now"
+                              : l.service
+                                ? "Retained with a linked Production work request; not issued to a worker"
+                                : l.handover === "Deliver"
+                                  ? "Delivery commitment recorded; not delivered"
+                                  : "Retained for later collection"}
+                          </p>
+                        ))}
+                      </div>
+                    ) : null}
+                    <Button
+                      variant="primary"
+                      disabled={state.busy || !allocation}
+                      onClick={() =>
+                        void action(
+                          issued
+                            ? "payment"
+                            : visit.exchange
+                              ? "exchange"
+                              : "confirm",
+                          issued ? { payments: followPayments } : {},
+                        )
+                      }
+                    >
+                      {issued
+                        ? `Record ${money(allocation?.paid || 0)} payment`
+                        : visit.exchange
+                          ? "Confirm exchange"
+                          : "Confirm and record"}
+                    </Button>
+                  </>
+                );
+              })()}
+            {sheet === "handover" && record && (
+              <SalesCollection
+                record={record}
+                selected={collection}
+                setSelected={setCollection}
+                busy={state.busy}
+                payment={() => {
+                  returnToCollection.current = true;
+                  showPayment();
+                }}
+                save={() =>
+                  void action("handover", {
+                    lines: Object.entries(collection)
+                      .filter(([, n]) => n > 0)
+                      .map(([id, quantity]) => ({ id, quantity })),
+                  })
+                }
+              />
+            )}
+            {sheet === "request" && (
+              <>
+                <label>
+                  Customer request
+                  <textarea
+                    value={request}
+                    onChange={(e) => setRequest(e.target.value)}
+                  />
+                </label>
+                <Button
+                  variant="primary"
+                  disabled={!request.trim()}
+                  onClick={() => {
+                    update((v) => {
+                      v.requests.push({
+                        id: crypto.randomUUID(),
+                        text: request.trim(),
+                      });
+                    });
+                    close();
+                  }}
+                >
+                  Save request with visit
+                </Button>
+              </>
+            )}
+            {sheet === "options" && (
+              <>
+                {!readOnly && (
+                  <>
+                    <Button
+                      onClick={async () => {
+                        if (await state.resumeLater()) router.push("/sales");
+                      }}
+                    >
+                      Resume later
+                    </Button>
+                    <Button onClick={() => setSheet("no-purchase")}>
+                      No purchase today
+                    </Button>
+                    {canOverride && (
+                      <Button
+                        onClick={() => {
+                          const id = crypto.randomUUID();
+                          update((v) => {
+                            v.document.lines.push({
+                              id,
+                              pid: "",
+                              name: "Custom order",
+                              code: "CUSTOM",
+                              qty: 1,
+                              unit: "pcs",
+                              rate: 0,
+                              gst: 0,
+                              custom: true,
+                              handover: "Collect later",
+                            });
+                          });
+                          setSheet(`line:${id}`);
+                        }}
+                      >
+                        Add custom order
+                      </Button>
+                    )}
+                    <Button
+                      variant="danger"
+                      onClick={() => setSheet("discard")}
+                    >
+                      Discard draft
+                    </Button>
+                  </>
+                )}
+                <Link href="/sales" className="tf-button">
+                  Sales home
+                </Link>
+              </>
+            )}
+            {sheet === "no-purchase" && (
+              <>
+                <p>
+                  Keep this visit’s customer, context, likes, passes and
+                  requests. No invoice, receipt, stock movement or alteration
+                  task will be created.
+                </p>
+                <Button onClick={() => setSheet("context")}>
+                  Finish visit details
+                </Button>
+                <label>
+                  Reason (optional)
+                  <textarea
+                    value={visit.noPurchaseReason}
+                    onChange={(e) =>
+                      update((v) => {
+                        v.noPurchaseReason = e.target.value;
+                      })
+                    }
+                  />
+                </label>
+                <p>
+                  {Object.keys(visit.reactions).length} reactions ·{" "}
+                  {visit.requests.length} requests saved with this visit
+                </p>
+                <Button
+                  variant="primary"
+                  disabled={state.busy}
+                  onClick={() => void action("no_purchase")}
+                >
+                  Close visit · no purchase
+                </Button>
+              </>
+            )}
+            {sheet === "discard" && (
+              <>
+                <p>
+                  Discard this unfinished bill? No stock or money has been
+                  recorded. The discarded visit remains in the audit history.
+                </p>
+                <Button onClick={close}>Keep visit</Button>
+                <Button
+                  variant="danger"
+                  disabled={state.busy}
+                  onClick={async () => {
+                    if (await state.command("discard")) router.push("/sales");
+                  }}
+                >
+                  Discard this draft
+                </Button>
+              </>
+            )}
+          </div>
+        </Sheet>
+      )}
+      <ProductCodeScannerDialog
+        open={scan}
+        onClose={() => setScan(false)}
+        title="Scan item or enter code"
+        onResolved={(result) => {
+          const p = s.products.find((p) => p.id === result.id);
+          if (p) add(p);
+          else {
+            update((v) => {
+              v.filters.query = result.title || result.id;
+            });
+            setMessage("Choose the matching variant before adding.");
+          }
+        }}
+      />
+    </section>
+  );
 }

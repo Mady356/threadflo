@@ -9,7 +9,6 @@ import { BulkActionBar, PassportSelectionToolbar, PassportSelectButton } from "@
 import { InventoryBulkTransferDrawer } from "@/components/inventory/InventoryBulkTransferDrawer";
 import { ProductCodeScannerDialog } from "@/components/os/ProductCodeScannerDialog";
 import { StatusBadge } from "@/components/os/StatusBadge";
-import { CreateIssueSlipDrawer } from "@/components/production/CreateIssueSlipDrawer";
 import { getBulkActionsForSelectedPassports } from "@/lib/bulk-actions";
 import { generateBusinessProductCode, getCategoryMasterCode, getNextPieceSerial, getSupplierMasterCode } from "@/lib/business-product-codes";
 import { extractProductPhotoFields, getOCRStatus, type InvoiceOCRResult, type OCRStatusResult } from "@/lib/os-ai";
@@ -137,7 +136,6 @@ export function InventoryMasterWorkspace() {
   const [passportLocationFilter, setPassportLocationFilter] = useState("all");
   const [invoiceDrawerOpen, setInvoiceDrawerOpen] = useState(false);
   const [returnDrawerOpen, setReturnDrawerOpen] = useState(false);
-  const [issueDrawerOpen, setIssueDrawerOpen] = useState(false);
   const [transferDrawerOpen, setTransferDrawerOpen] = useState(false);
   const [productActionMenuOpen, setProductActionMenuOpen] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
@@ -608,7 +606,7 @@ export function InventoryMasterWorkspace() {
         actions={[
           ...(createJobIssueAction ? [{
             label: "Create Job Issue",
-            onClick: () => setIssueDrawerOpen(true),
+            onClick: () => router.push(`/production/job-issue?entity=${encodeURIComponent(s.activeEntityId)}&stocks=${encodeURIComponent(selectedSavedItems.map(item=>item?.unit?.id).filter(Boolean).join(','))}`),
             disabled: createJobIssueAction.disabled,
             disabledReason: createJobIssueAction.disabledReason,
           }] : []),
@@ -621,19 +619,6 @@ export function InventoryMasterWorkspace() {
         ]}
         onClear={clearSelection}
       />
-
-      {issueDrawerOpen && (
-        <CreateIssueSlipDrawer
-          initialProductPassportIds={selectedIds}
-          initialProductVersionIds={selectedSavedItems.map((item) => item?.version?.id || "")}
-          sourceContext="purchase"
-          onClose={() => setIssueDrawerOpen(false)}
-          onSuccess={() => {
-            setIssueDrawerOpen(false);
-            clearSelection();
-          }}
-        />
-      )}
 
       {invoiceDrawerOpen && (
         <InvoiceMappingDrawer

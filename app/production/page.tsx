@@ -1,2 +1,3 @@
-import { Welcome, Launcher } from "@/components/threadflo/Launchers";
-export default function Page() { return <Launcher section="production" />; }
+import {Suspense} from 'react';
+import {ProductionWorkspace} from '@/components/threadflo/production/ProductionWorkspace';
+export default function Page(){return <Suspense fallback={null}><ProductionWorkspace/></Suspense>;}
