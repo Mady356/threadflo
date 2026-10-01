@@ -69,7 +69,10 @@ with matching as (
       or document ? 'exchange'
       or coalesce(document #>> '{document,h,party}','')<>''
       or coalesce(document #>> '{filters,query}','')<>''
-      or jsonb_object_length(coalesce(document->'reactions','{}'::jsonb))>0
+      or (
+        jsonb_typeof(document->'reactions') = 'object'
+        and document->'reactions' <> '{}'::jsonb
+      )
       or jsonb_array_length(coalesce(document->'requests','[]'::jsonb))>0
     )
   order by updated_at desc,id desc limit 20
@@ -195,8 +198,8 @@ create or replace function public.production_stock_search(
 ) returns jsonb language sql stable security invoker set search_path=public as $$
 with matches as (
   select u.*,jsonb_build_object(
-    'id',p.id,'title',p.title,'business_product_code',p.business_product_code,
-    'piece_serial',p.piece_serial,'metadata',p.metadata
+    'id',p.id,'title',p.title,'business_product_code',coalesce(to_jsonb(p)->>'business_product_code',p.metadata->>'business_product_code'),
+    'piece_serial',coalesce(to_jsonb(p)->>'piece_serial',p.metadata->>'piece_serial'),'metadata',p.metadata
   ) product
   from inventory_units u join products p on p.id=u.product_id
   where p.business_group_id=p_group and u.company_entity_id=any(p_entities)
@@ -208,7 +211,7 @@ with matches as (
       or (p_mode<>'move' and u.status='in_stock' and not(u.metadata ? 'reservation')
         and nullif(u.metadata->>'condition','') is null and nullif(u.metadata->>'rework','') is null)
     )
-    and (p_query='' or lower(concat_ws(' ',u.sku,u.barcode,p.title,p.business_product_code)) like '%'||lower(p_query)||'%')
+    and (p_query='' or lower(concat_ws(' ',u.sku,u.barcode,p.title,coalesce(to_jsonb(p)->>'business_product_code',p.metadata->>'business_product_code'))) like '%'||lower(p_query)||'%')
   order by p.title,u.sku,u.id
 ), page_rows as (
   select * from matches offset greatest(p_offset,0) limit least(greatest(p_limit,1),50)
@@ -227,9 +230,11 @@ create or replace function public.production_product_search(
   p_limit integer default 25
 ) returns jsonb language sql stable security invoker set search_path=public as $$
 with matches as (
-  select id,title,business_product_code,piece_serial,metadata
-  from products where business_group_id=p_group and status<>'archived'
-    and (p_query='' or lower(concat_ws(' ',title,business_product_code,sku)) like '%'||lower(p_query)||'%')
+  select id,title,
+    coalesce(to_jsonb(p)->>'business_product_code',p.metadata->>'business_product_code') as business_product_code,
+    coalesce(to_jsonb(p)->>'piece_serial',p.metadata->>'piece_serial') as piece_serial,metadata
+  from products p where business_group_id=p_group and status<>'archived'
+    and (p_query='' or lower(concat_ws(' ',title,coalesce(to_jsonb(p)->>'business_product_code',p.metadata->>'business_product_code'),sku)) like '%'||lower(p_query)||'%')
   order by title,id
 ), page_rows as (
   select * from matches offset greatest(p_offset,0) limit least(greatest(p_limit,1),50)
