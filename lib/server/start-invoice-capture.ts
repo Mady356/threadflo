@@ -4,6 +4,7 @@ import { readSelection } from "./capture-selection";
 import { queueCapture } from "./capture-runs";
 import { perfSpan } from "./performance";
 import type { OperationalActor } from "./operational/authz";
+import { mapConcurrent } from "@/lib/async-work";
 
 export async function startInvoiceCapture(
   actor: OperationalActor,
@@ -22,7 +23,9 @@ export async function startInvoiceCapture(
   // No bytes travel through this route. Each original is verified in private storage.
   const [assets, selection] = await Promise.all([
     perfSpan("verify_sources", () =>
-      Promise.all(body.assetIds.map((id) => io.finish(actor, id))),
+      // Finalization downloads and validates bytes; avoid eight simultaneous
+      // large originals/PDF workers competing for server memory.
+      mapConcurrent(body.assetIds, 2, (id) => io.finish(actor, id)),
     ),
     perfSpan("selection_read", () => io.selection(actor, body.target)),
   ]);

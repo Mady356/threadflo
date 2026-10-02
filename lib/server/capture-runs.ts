@@ -9,11 +9,14 @@ import {enqueueInvoice} from './invoice-worker';
 import {setSelection,selectionKey,sourceManifest} from './capture-selection';
 import {enqueueCaptureGarment} from './garment-capture';
 import {garmentForCapture,retryGarment} from './garment-queue';
+import {mapConcurrent} from '@/lib/async-work';
 
 export async function readCaptureRun(a:OperationalActor,id:string){
  const row=captureCheck(await captureDB().from('capture_runs').select('*').eq('id',id).eq('business_id',a.businessId).eq('user_id',a.userId).maybeSingle());
  if(!row)throw new AuthError('Capture run not found.',404);
- for(const assetId of row.asset_ids)await captureAsset(a,assetId);
+ // Independent ownership checks must all succeed before any result is returned.
+ // Bound database pressure while avoiding one network round trip per page in series.
+ await mapConcurrent(row.asset_ids as string[],4,assetId=>captureAsset(a,assetId));
  if(row.profile_id)await clothingProfile(a,row.profile_id);
  if(row.mode==='invoice'&&row.selection_key){const selected=captureCheck(await captureDB().from('capture_selections').select('revision').eq('business_id',a.businessId).eq('user_id',a.userId).eq('target_key',row.selection_key).maybeSingle());if(!selected||selected.revision!==row.selection_revision)return {...row,status:'stale',stage:'sources_changed',result:null};}
  {

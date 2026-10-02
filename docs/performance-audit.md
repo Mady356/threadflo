@@ -223,3 +223,66 @@ Concrete source groups are `components/threadflo/sales/SalesWorkspace.tsx`, `Sal
 - Migrate Purchase, Inventory, master/profile, record and print consumers before shrinking `/api/operational/query` fields or limits.
 - Collect authenticated hosted p50/p95, database timing and response sizes with representative tenant data; run EXPLAIN on the new search/count functions before further index changes.
 - Keep the current 650 ms Sales and 900 ms Production autosave debounce until request-volume measurements justify changing them. Draft POSTs no longer trigger Production workspace reloads, so debounce can be assessed independently.
+# 2026-10-01 follow-up: cloud upload and application regression audit
+
+## Scope and evidence
+
+Reviewed invoice acquisition/upload/start/polling, authentication/bootstrap reads,
+shared record/search reconstruction, and existing Sales/Production bounded-read
+guards. This is not a claim that every authenticated production screen has been
+benchmarked. No remote migration or production upload/transaction test was run.
+
+Production request timestamps from the reported invoice attempt spanned roughly
+18 seconds across reserve, finalize, selection and queue calls. These are request
+timestamps, not isolated storage-transfer timings. The original flow made five
+app-server requests for a single page, in addition to the direct storage upload.
+Commit `4d571b0` reduced this to two by combining verification, selection and queue
+startup in one authenticated request. Vercel reported that production deployment
+Ready on `www.threadflo.in`. Request-scoped authorization reuse does not cache
+permissions across requests or users; worker authorization remains independent.
+
+## Further changes
+
+- Status polling now checks source ownership with at most four concurrent checks
+  instead of serially checking up to eight pages. Every check must succeed before
+  results are exposed; denied sources still fail closed.
+- Original-file verification is capped at two concurrent files. Unlike metadata
+  checks, verification reads bytes and can run PDF workers, so unconstrained
+  parallelism can increase memory contention and tail latency.
+- Stage timing is enabled for capture reserve/start so subsequent real requests
+  can distinguish authorization, upload preparation, source verification and queue
+  startup. It does not log document contents or credentials.
+
+## Local measurements and regression coverage
+
+Synthetic fixture: 1,000 products, 1,000 purchases, 5,000 lines, 1,291,450 input
+bytes; nine runs on the development machine. These are CPU timings, not cloud
+latency or mobile-device benchmarks.
+
+| Operation | Median | Worst of nine |
+| --- | ---: | ---: |
+| Record documents, fresh snapshot | 6.05 ms | 17.96 ms |
+| Record documents, unchanged snapshot | 4.96 ms | 7.05 ms |
+| Master search index | 6.15 ms | 35.03 ms |
+
+Performance regression, latency, and screen-specific checks passed: identity
+scoping, in-flight request deduplication, retry/expiry/eviction, bounded concurrent
+work, preservation of manual edits, bounded Sales/Production home queries, targeted
+Production command context and patching returned results without a full reload.
+Capture fast-path tests additionally cover source-target isolation, revision
+forwarding, denied verification never enqueueing, and bounded file verification.
+
+## Remaining risks and validation gaps
+
+- Authentication still performs token validation followed by profile/business
+  and operational-access reads. Do not replace these with a cross-user or stale
+  permission cache just to improve timings.
+- Some purchase, inventory, accounting and search consumers still depend on a
+  broad shared snapshot. Safely moving each consumer to bounded, screen-specific
+  reads is a separate architectural change; truncating existing data is unsafe.
+- Actual storage transfer, OCR provider time, regional network latency and cold
+  starts remain outside the synthetic benchmark. The model can still take time
+  after cloud saving finishes; those are separate stages.
+- Hosted authenticated p50/p95, representative mobile-network measurements and
+  production database query plans remain unverified. The next real user capture
+  can supply stage logs without creating test records in production.
