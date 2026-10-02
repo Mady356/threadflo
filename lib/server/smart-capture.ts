@@ -4,8 +4,8 @@ import {createHash,randomUUID} from 'node:crypto';
 import sharp from 'sharp';
 import {AuthError} from './auth';
 import {requireOperationalActor,type OperationalActor} from './operational/authz';
-import {allowedEntities,UUID} from './sales-workspace';
-import {canAccessFunction} from '@/lib/function-access';
+import {UUID} from './sales-workspace';
+import {assertCaptureAccess} from './capture-access';
 import {createSupabaseAdminClient} from '@/lib/supabase/admin';
 import {EVIDENCE_BUCKET} from './vision-storage';
 import {sniffedMime} from './invoice-upload';
@@ -14,9 +14,7 @@ export const captureDB=()=>createSupabaseAdminClient();
 export function captureCheck<T>(r:{data:T;error:unknown}):NonNullable<T>{if(r.error)throw new AuthError('Capture storage unavailable. Check migration 030 and retry; the original is not replaced.',503);return r.data as NonNullable<T>;}
 export async function captureActor(request:Request){if(request.method!=='GET'&&request.headers.get('origin')&&request.headers.get('origin')!==new URL(request.url).origin)throw new AuthError('Request not allowed',403);return requireOperationalActor();}
 export async function captureScope(a:OperationalActor,entity:string,mode:string){
- if(!UUID.test(entity)||!(await allowedEntities(a)).includes(entity))throw new AuthError('Branch not available.',403);
- if(mode==='invoice'?!canAccessFunction(a.role,'purchase_entry'):!['owner','admin','manager','purchase','inventory','production'].includes(a.role))throw new AuthError('Capture not permitted for this role.',403);
- const grants=captureCheck(await captureDB().from('entity_access').select('permissions').eq('user_id',a.userId).eq('company_entity_id',entity));if(grants.some(g=>g.permissions?.view===false||mode==='invoice'&&g.permissions?.purchase_entry===false))throw new AuthError('Branch permission revoked.',403);
+ await assertCaptureAccess(captureDB(),a,entity,mode);
 }
 export type CaptureTarget={entity:string;mode:'invoice'|'product';targetType:'draft'|'product';targetId:string;lineId?:string};
 export async function captureTarget(a:OperationalActor,t:CaptureTarget){
