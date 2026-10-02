@@ -1,3 +1,21 @@
+"use client";
 import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { purchaseDraftId } from "@/lib/threadflo/purchase-drafts";
 import { VoucherForm } from "@/components/threadflo/VoucherForm";
-export default function Page() { return <Suspense fallback={null}><VoucherForm formKey="pe" /></Suspense>; }
+function Entry() {
+  const query = useSearchParams();
+  return (
+    <VoucherForm
+      key={purchaseDraftId(query.get("draft")) || "legacy"}
+      formKey="pe"
+    />
+  );
+}
+export default function Page() {
+  return (
+    <Suspense fallback={null}>
+      <Entry />
+    </Suspense>
+  );
+}

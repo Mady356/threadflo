@@ -1,11 +1,10 @@
 import { calculate, number, type VoucherDocument } from "./voucher-config";
 import { invoiceInterstate } from "./purchase-invoice";
-import { purchaseShareText, shareFilename } from "./purchase-entry";
+import { shareFilename } from "./purchase-entry";
 
 export type PurchaseShareBundle = {
   invoice: File;
   photos: File[];
-  text: string;
 };
 export async function preparePurchaseShare(
   doc: VoucherDocument,
@@ -173,7 +172,6 @@ export async function preparePurchaseShare(
       { type: "application/pdf" },
     ),
     photos,
-    text: purchaseShareText(doc).text,
   };
 }
 
@@ -203,9 +201,5 @@ export async function openPurchaseShare(
   await navigator.share({
     files,
     title: "Purchase invoice",
-    text:
-      kind === "photos"
-        ? "Item photos · business codes in filenames"
-        : bundle.text,
   });
 }

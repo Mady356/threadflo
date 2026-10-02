@@ -26,6 +26,7 @@ import { PurchaseInvoiceScreen } from "./PurchaseInvoiceScreen";
 import { PurchaseEntry } from './purchase-entry/PurchaseEntry';
 import { PURCHASE_RETURN_VISIBLE } from '@/lib/threadflo/purchase-entry';
 import { mapPurchaseItems } from '@/lib/threadflo/purchase-matching';
+import { purchaseDraftId } from '@/lib/threadflo/purchase-drafts';
 import { fieldLabel } from "@/lib/threadflo/steps";
 import { locationName } from "@/lib/threadflo/branch";
 import { matchPurchaseLine } from "@/lib/intelligence/match";
@@ -55,13 +56,15 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const latestDraftAt=useRef(0);
  const remoteDraftChecked=useRef(false);
  const saveQueue=useRef<Promise<unknown>>(Promise.resolve());
- const draftKey=`threadflo:draft:v1:${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${s.activeEntityId}:${recordId?`record:${recordId}`:formKey}`;
+ const purchaseId=formKey==='pe'&&!recordId?purchaseDraftId(query.get('draft')):null;
+ const draftKey=`threadflo:draft:v1:${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${s.activeEntityId}:${recordId?`record:${recordId}`:purchaseId?`pe:${purchaseId}`:formKey}`;
  useLayoutEffect(()=>{
   if(mounted.current||recordId||!formKey||!s.operationalHydrated)return;
   mounted.current=true;
   let next=newVoucher(s,formKey);
+  if(purchaseId)next.id=purchaseId;
   if(!s.operationalHydrated){next.h.godown="";next.h.from="";next.h.buyer_gstin="";}
-  try{const chosen=chooseDraft(parseDraft(localStorage.getItem(draftKey)||sessionStorage.getItem(draftKey)),null);if(chosen){next=chosen.doc;localSavedAt.current=chosen.savedAt||0;}}catch{/* A bad local draft must not block the blank form. */}
+  try{const chosen=chooseDraft(parseDraft(localStorage.getItem(draftKey)||sessionStorage.getItem(draftKey)),null);if(chosen&&(!purchaseId||chosen.doc.id===purchaseId)){next=chosen.doc;localSavedAt.current=chosen.savedAt||0;}}catch{/* A bad local draft must not block the blank form. */}
   const party=query.get("party");if(party)next.h.party=party;
   const source=query.get("source");if(source&&!next.sourceUrl){next.source=source;next.h.source_method=source==="photo"?"Take photo":"Add photo";if(formKey!=="pe")setSheet("source");}
   setDoc(next);
@@ -77,6 +80,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    } catch { /* The form is already open. */ }
    setDraftReady(true);
    if(edited.current||!keepDraft.current||!remote?.doc?.lines)return;
+   if(purchaseId&&remote.doc.id!==purchaseId)return;
    const chosen=chooseDraft({savedAt:localSavedAt.current,doc:next},{savedAt:remote.savedAt||0,doc:remote.doc});
    if(chosen&&chosen.savedAt!==localSavedAt.current){localSavedAt.current=chosen.savedAt;setDoc(chosen.doc);}
   })();

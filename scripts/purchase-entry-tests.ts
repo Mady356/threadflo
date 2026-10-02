@@ -6,10 +6,7 @@ import {
   calculate,
   type VoucherDocument,
 } from "../lib/threadflo/voucher-config";
-import {
-  purchaseEntryErrors,
-  purchaseShareText,
-} from "../lib/threadflo/purchase-entry";
+import { purchaseEntryErrors } from "../lib/threadflo/purchase-entry";
 
 async function main() {
   const url = process.env.THREADFLO_PURCHASE_TEST_DATABASE_URL;
@@ -99,8 +96,6 @@ async function main() {
     assert.equal(calculate(rounding, true).net, 1103);
     rounding.h.round_off = 100;
     assert(purchaseEntryErrors(rounding).some((e) => /round/i.test(e)));
-    assert(purchaseShareText(doc).text.includes("NEW SUPPLIER"));
-    assert(purchaseShareText(doc).text.includes("NEW ITEM"));
     const missing = structuredClone(doc);
     missing.lines[0].photo = "";
     assert(purchaseEntryErrors(missing).some((x) => x.includes("saved photo")));

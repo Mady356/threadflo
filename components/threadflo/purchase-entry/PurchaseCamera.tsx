@@ -144,7 +144,7 @@ export function PurchaseCamera({
         {busy ? (
           <p>
             <LoaderCircle className="pe-spin" />
-            Saving original…
+            {line ? "Saving on device…" : "Saving original…"}
           </p>
         ) : !camera ? (
           <p>{message}</p>

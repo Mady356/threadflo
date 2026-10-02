@@ -6,18 +6,21 @@ import { useOSAccess } from "@/components/os/useOSAccess";
 import { useAuth } from "@/lib/auth";
 import { useOSStore } from "@/lib/os-store";
 import "./purchase-entry.css";
+import {
+  newPurchaseHref,
+  savedPurchases,
+} from "@/lib/threadflo/purchase-drafts";
 
 export function PurchaseHome() {
-  const [hasDraft, setHasDraft] = useState(false);
+  const [drafts, setDrafts] = useState<ReturnType<typeof savedPurchases>>([]);
   const auth = useAuth(),
     store = useOSStore();
   useEffect(() => {
     try {
-      setHasDraft(
-        Boolean(
-          localStorage.getItem(
-            `threadflo:draft:v1:${store.businessGroup.id}:${auth.user?.id || store.activeUser.id}:${store.activeEntityId}:pe`,
-          ),
+      setDrafts(
+        savedPurchases(
+          localStorage,
+          `threadflo:draft:v1:${store.businessGroup.id}:${auth.user?.id || store.activeUser.id}:${store.activeEntityId}:pe`,
         ),
       );
     } catch {
@@ -41,14 +44,14 @@ export function PurchaseHome() {
         <button
           className="pe-link"
           disabled={!access.functionAccess.includes("purchase_entry")}
-          onClick={() => router.push("/purchase/purchase-entry?source=pdf")}
+          onClick={() => router.push(newPurchaseHref("pdf"))}
         >
           Upload PDF
         </button>
         <button
           className="pe-link"
           disabled={!access.functionAccess.includes("purchase_entry")}
-          onClick={() => router.push("/purchase/purchase-entry?source=manual")}
+          onClick={() => router.push(newPurchaseHref("manual"))}
         >
           Enter manually
         </button>
@@ -64,19 +67,20 @@ export function PurchaseHome() {
         <button
           className="pe-primary"
           disabled={!access.functionAccess.includes("purchase_entry")}
-          onClick={() => router.push("/purchase/purchase-entry?source=photo")}
+          onClick={() => router.push(newPurchaseHref("photo"))}
         >
           Add photo
         </button>
       </div>
-      {hasDraft ? (
+      {drafts.map((draft) => (
         <button
+          key={draft.key}
           className="pe-link pe-resume"
-          onClick={() => router.push("/purchase/purchase-entry")}
+          onClick={() => router.push(draft.href)}
         >
-          Resume saved purchase
+          Resume · {draft.label}
         </button>
-      ) : null}
+      ))}
     </section>
   );
 }

@@ -9,7 +9,6 @@ import {
 import { invoiceInterstate } from "@/lib/threadflo/purchase-invoice";
 import {
   purchaseEntryErrors,
-  purchaseShareText,
   supplierItemKey,
 } from "@/lib/threadflo/purchase-entry";
 import { mapPurchaseItems } from "@/lib/threadflo/purchase-matching";
@@ -28,6 +27,13 @@ import { money, Sheet } from "../ui";
 import { PurchaseCamera } from "./PurchaseCamera";
 import { useAuth } from "@/lib/auth";
 import "./purchase-entry.css";
+import {
+  purchasePhotos,
+  storePurchasePhoto,
+  removePurchasePhotos,
+  queuePurchasePhoto,
+  type PurchasePhoto,
+} from "@/lib/threadflo/purchase-photo-outbox";
 
 type Props = {
   doc: VoucherDocument;
@@ -88,9 +94,74 @@ export function PurchaseEntry(p: Props) {
     alive = useRef(true),
     latest = useRef(p);
   latest.current = p;
+  const photoScope = `${s.businessGroup.id}:${auth.user?.id || s.activeUser.id}:${doc.h.company_entity_id}:${doc.id}`;
+  const previewUrls = useRef(new Map<string, string>());
+  const preview = (row: PurchasePhoto) => {
+    if (row.asset) return row.asset.url;
+    if (!row.file) return "";
+    let url = previewUrls.current.get(row.id);
+    if (!url) {
+      url = URL.createObjectURL(row.file);
+      previewUrls.current.set(row.id, url);
+    }
+    return url;
+  };
+  const applyPhoto = (row: PurchasePhoto, restoring = false) => {
+    if (!alive.current) return;
+    const url = preview(row);
+    latest.current.update((d) => {
+      const line = d.lines.find((l) => l.id === row.lineId);
+      if (!line || (!restoring && line.photoUploadId !== row.id)) return;
+      Object.assign(line, {
+        photoUploadId: row.id,
+        photo: url,
+        visualUploadStatus: row.asset
+          ? "stored"
+          : row.status === "failed"
+            ? "failed"
+            : "uploading",
+      });
+      if (row.asset) line.visualImageId = row.asset.id;
+      else delete line.visualImageId;
+    });
+  };
+  useEffect(() => {
+    let cancelled = false;
+    if (doc.confirmed) {
+      void removePurchasePhotos(photoScope).catch(() => undefined);
+      return;
+    }
+    void purchasePhotos(photoScope)
+      .then((rows) => {
+        if (cancelled) return;
+        const newest = new Map<string, PurchasePhoto>();
+        rows
+          .sort((a, b) => a.createdAt - b.createdAt)
+          .forEach((row) => newest.set(row.lineId, row));
+        newest.forEach((row) => {
+          if (!latest.current.doc.lines.some((l) => l.id === row.lineId))
+            return;
+          applyPhoto(row, true);
+          if (!row.asset && row.status === "pending") void uploadItem(row);
+        });
+      })
+      .catch(() => {
+        if (!cancelled)
+          setNotice(
+            "Device photos could not be restored. Do not clear browser data; retry opening this draft.",
+          );
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Scope changes remount the purchase; do not restart uploads on each line edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photoScope, doc.confirmed]);
   const enterManually = () => {
     if (pending.current) {
-      setNotice("This photo has not been saved. Retry saving or explicitly discard it before entering manually.");
+      setNotice(
+        "This photo has not been saved. Retry saving or explicitly discard it before entering manually.",
+      );
       return;
     }
     setManual(true);
@@ -112,7 +183,6 @@ export function PurchaseEntry(p: Props) {
     applied = String(doc.h.capture_applied_run || ""),
     posted = Boolean(doc.confirmed);
   const t = calculate(doc, invoiceInterstate(doc)),
-    messages = purchaseShareText(doc),
     errors = posted ? [] : purchaseEntryErrors(doc);
   if (!posted && !["owner", "admin", "manager"].includes(auth.user?.role || ""))
     errors.push(
@@ -208,8 +278,11 @@ export function PurchaseEntry(p: Props) {
   const uncertain = doc.h.purchase_supplier_state === "uncertain";
   useEffect(() => {
     alive.current = true;
+    const urls = previewUrls.current;
     return () => {
       alive.current = false;
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
     };
   }, []);
   useEffect(() => {
@@ -394,6 +467,11 @@ export function PurchaseEntry(p: Props) {
     pending.current = files;
     const item = doc.lines[index];
     try {
+      if (
+        !["image/jpeg", "image/png", "image/webp"].includes(files[0].type) ||
+        files[0].size > 25 * 1024 * 1024
+      )
+        throw Error("Choose a JPEG, PNG or WebP photo up to 25 MB.");
       const target = {
         entity: String(doc.h.company_entity_id || s.activeEntityId),
         mode: "product" as const,
@@ -401,53 +479,21 @@ export function PurchaseEntry(p: Props) {
         targetId: doc.id,
         lineId: item.id,
       };
-      const asset = await saveAcquiredSource(files[0], target);
-      p.update((d) => {
-        const l = d.lines.find((x) => x.id === item.id);
-        if (l)
-          Object.assign(l, {
-            photo: asset.url,
-            visualImageId: asset.id,
-            visualUploadStatus: "stored",
-          });
-      });
+      const row: PurchasePhoto = {
+        id: crypto.randomUUID(),
+        scope: photoScope,
+        lineId: item.id,
+        createdAt: Date.now(),
+        target,
+        file: files[0],
+        status: "pending",
+      };
+      await storePurchasePhoto(row);
+      applyPhoto(row, true);
       pending.current = null;
-      // Analysis is retained on the server as suggestions, never silently accepted facts.
-      void (async () => {
-        const created = await captureJSON("/api/capture/profiles", {
-          ...target,
-          category: "unknown",
-        });
-        const profile = created.profile as ClothingProfile;
-        const attached = await captureJSON(
-          `/api/capture/profiles/${profile.profile_id}`,
-          {
-            action: "attach",
-            revision: profile.revision,
-            assetId: asset.id,
-            role: "overview",
-            componentId: profile.components[0].component_id,
-          },
-        );
-        const saved = attached.profile as ClothingProfile;
-        if (alive.current)
-          p.update((d) => {
-            const l = d.lines.find((x) => x.id === item.id);
-            if (l) l.clothingProfileId = profile.profile_id;
-          });
-        await captureJSON("/api/capture/runs", {
-          assetIds: currentViews(saved).map((x) => x.asset_id),
-          profileId: saved.profile_id,
-        });
-      })().catch(() => {
-        if (alive.current)
-          p.update((d) => {
-            const l = d.lines.find((x) => x.id === item.id);
-            if (l) l.purchaseAnalysisPending = true;
-          });
-      });
       if (camera?.retake || index === doc.lines.length - 1) setCamera(null);
       else setCamera({ index: index + 1 });
+      void uploadItem(row);
     } catch (e) {
       setNotice(
         e instanceof Error
@@ -457,6 +503,75 @@ export function PurchaseEntry(p: Props) {
     } finally {
       lock.current = false;
       if (alive.current) setWorking(false);
+    }
+  }
+  async function uploadItem(row: PurchasePhoto) {
+    if (!row.file || row.asset) return;
+    try {
+      if (alive.current)
+        latest.current.update((d) => {
+          const l = d.lines.find((x) => x.id === row.lineId);
+          if (l?.photoUploadId === row.id) l.visualUploadStatus = "uploading";
+        });
+      await queuePurchasePhoto(row.id, async () => {
+        try {
+          const asset = await saveAcquiredSource(row.file!, row.target);
+          // Completion survives leaving the screen; keep its small record until posting.
+          await storePurchasePhoto({
+            ...row,
+            file: undefined,
+            asset,
+            status: "stored",
+            error: undefined,
+          });
+          void (async () => {
+            const created = await captureJSON("/api/capture/profiles", {
+              ...row.target,
+              category: "unknown",
+            });
+            const profile = created.profile as ClothingProfile;
+            const attached = await captureJSON(
+              `/api/capture/profiles/${profile.profile_id}`,
+              {
+                action: "attach",
+                revision: profile.revision,
+                assetId: asset.id,
+                role: "overview",
+                componentId: profile.components[0].component_id,
+              },
+            );
+            if (alive.current)
+              latest.current.update((d) => {
+                const l = d.lines.find((x) => x.id === row.lineId);
+                if (l?.photoUploadId === row.id)
+                  l.clothingProfileId = profile.profile_id;
+              });
+            await captureJSON("/api/capture/runs", {
+              assetIds: currentViews(attached.profile as ClothingProfile).map(
+                (x) => x.asset_id,
+              ),
+              profileId: profile.profile_id,
+            });
+          })().catch(() => undefined);
+        } catch (e) {
+          await storePurchasePhoto({
+            ...row,
+            status: "failed",
+            error: "Upload failed. The original is saved on this device.",
+          });
+          throw e;
+        }
+      });
+      const saved = (await purchasePhotos(row.scope)).find(
+        (x) => x.id === row.id,
+      );
+      if (saved) applyPhoto(saved);
+    } catch {
+      if (alive.current)
+        latest.current.update((d) => {
+          const l = d.lines.find((x) => x.id === row.lineId);
+          if (l?.photoUploadId === row.id) l.visualUploadStatus = "failed";
+        });
     }
   }
   async function share(kind: "all" | "invoice" | "photos") {
@@ -801,6 +916,34 @@ export function PurchaseEntry(p: Props) {
               </button>
               <div className="pe-item-right">
                 <span className="pe-item-amount">{money(item.taxable)}</span>
+                {item.visualUploadStatus === "uploading" ? (
+                  <small>Saved on device · uploading</small>
+                ) : null}
+                {item.visualUploadStatus === "failed" ? (
+                  <button
+                    className="pe-link"
+                    onClick={() => {
+                      void purchasePhotos(photoScope)
+                        .then((rows) => {
+                          const row = rows.find(
+                            (x) => x.id === item.photoUploadId,
+                          );
+                          if (row) void uploadItem(row);
+                          else
+                            setNotice(
+                              "This photo is unavailable on this device. Please retake it.",
+                            );
+                        })
+                        .catch(() =>
+                          setNotice(
+                            "Device photos unavailable. Retry without clearing browser data.",
+                          ),
+                        );
+                    }}
+                  >
+                    Retry photo upload
+                  </button>
+                ) : null}
                 <span
                   className={`pe-tag ${item.purchaseNewItem ? "" : "matched"}`}
                 >
@@ -897,35 +1040,6 @@ export function PurchaseEntry(p: Props) {
             </div>
           </button>
         </article>
-        <div className="pe-share-preview">
-          <h2>What gets shared</h2>
-          <p>
-            Invoice PDF, {doc.lines.length} individual item photos
-            {messages.masters.length
-              ? ` and ${messages.masters.length} new-master descriptions`
-              : ""}
-          </p>
-          <div className="pe-message-list">
-            <div className="pe-message">
-              <small>PDF + invoice details</small>
-              {messages.summary}
-            </div>
-            <div className="pe-message">
-              <small>Individual photos · codes in filenames</small>
-              {doc.lines
-                .map((l, i) => `${i + 1}. ${l.code || "Code needed"}`)
-                .join("\n")}
-            </div>
-            {messages.masters.map((text, i) => (
-              <div className="pe-message" key={i}>
-                <small>
-                  Text · included with invoice; also available to copy
-                </small>
-                {text}
-              </div>
-            ))}
-          </div>
-        </div>
         {doc.sourceUrl ? (
           <a
             className="pe-link"
@@ -1226,21 +1340,6 @@ export function PurchaseEntry(p: Props) {
                     Share photos
                   </button>
                 </div>
-                <button
-                  className="pe-secondary"
-                  onClick={() =>
-                    void navigator.clipboard
-                      .writeText(messages.text)
-                      .then(() => setShareError("Details copied."))
-                      .catch(() =>
-                        setShareError(
-                          "Copy unavailable. Select the text in What gets shared.",
-                        ),
-                      )
-                  }
-                >
-                  Copy supplier & item details
-                </button>
                 <details>
                   <summary>Download files instead</summary>
                   <button
