@@ -32,7 +32,7 @@ export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,init
   const poll=async()=>{try{
    const r=await captureJSON(`/api/capture/runs/${run}`);if(cancelled)return;
    setStage(String(r.stage));const result=r.result as {stages?:Array<{id:string;status:string;error?:string}>}|undefined;setStages(result?.stages||[]);
-   if(latest.current&&!busyRef.current)await reload(latest.current.profile_id);
+   if(latest.current&&!busyRef.current&&r.current_profile_revision!==latest.current.revision)await reload(latest.current.profile_id);
    if(cancelled)return;
    if(r.status==='completed'){setRun('');setFailed(false);return;}
    if(r.status==='stale'){setRun('');setFailed(false);setError('The photos changed. Previous suggestions remain in history; analyse the current views.');return;}

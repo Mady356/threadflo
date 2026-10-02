@@ -1,11 +1,45 @@
 import { calculate, number, type VoucherDocument } from "./voucher-config";
 import { invoiceInterstate } from "./purchase-invoice";
 import { shareFilename } from "./purchase-entry";
+import {mapConcurrent} from '@/lib/async-work';
 
 export type PurchaseShareBundle = {
   invoice: File;
   photos: File[];
 };
+export async function loadPurchaseSharePhotos(doc: Pick<VoucherDocument, 'lines'>, includeOriginals = true): Promise<File[]> {
+    let totalBytes = 0;
+    let failed = false;
+    return mapConcurrent(doc.lines, 3, async (item, i) => {
+      if(failed)throw Error('Photo sharing preparation stopped. Retry sharing; the purchase is unchanged.');
+      try {
+      const url = String(item.photo || "");
+      if (!/^\/api\/(capture\/assets|visual-decomposition\/photos)\//.test(url))
+        throw Error(`Retake item ${i + 1} to share its saved photo.`);
+      const r = await fetch(includeOriginals ? url : `${url}?view=thumbnail`);
+      if (!r.ok)
+        throw Error(
+          `Could not load item ${i + 1}. Retry sharing; do not post again.`,
+        );
+      const blob = await r.blob();
+      if (!blob.type.startsWith("image/"))
+        throw Error("The item attachment is not an image.");
+      totalBytes += blob.size;
+      if (totalBytes > 50 * 1024 * 1024) {
+        failed = true;
+        throw Error(
+          "These original photos exceed the 50 MB sharing bundle limit. Download the individual photos below. The posted purchase is unchanged.",
+        );
+      }
+      return new File(
+          [blob],
+          `${String(i + 1).padStart(2, "0")}-${shareFilename(item.code)}.${blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg"}`,
+          { type: blob.type },
+        );
+      } catch(error) { failed=true; throw error; }
+    });
+}
+
 export async function preparePurchaseShare(
   doc: VoucherDocument,
   includeOriginals = true,
@@ -24,41 +58,10 @@ export async function preparePurchaseShare(
       );
     return r.arrayBuffer();
   };
-  const loadPhotos = async () => {
-    const photos: File[] = [];
-    let totalBytes = 0;
-    for (let i = 0; i < doc.lines.length; i++) {
-      const item = doc.lines[i],
-        url = String(item.photo || "");
-      if (!/^\/api\/(capture\/assets|visual-decomposition\/photos)\//.test(url))
-        throw Error(`Retake item ${i + 1} to share its saved photo.`);
-      const r = await fetch(includeOriginals ? url : `${url}?view=thumbnail`);
-      if (!r.ok)
-        throw Error(
-          `Could not load item ${i + 1}. Retry sharing; do not post again.`,
-        );
-      const blob = await r.blob();
-      if (!blob.type.startsWith("image/"))
-        throw Error("The item attachment is not an image.");
-      totalBytes += blob.size;
-      if (totalBytes > 50 * 1024 * 1024)
-        throw Error(
-          "These original photos exceed the 50 MB sharing bundle limit. Download the individual photos below. The posted purchase is unchanged.",
-        );
-      photos.push(
-        new File(
-          [blob],
-          `${String(i + 1).padStart(2, "0")}-${shareFilename(item.code)}.${blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg"}`,
-          { type: blob.type },
-        ),
-      );
-    }
-    return photos;
-  };
   const [interBytes, tiroBytes, photos] = await Promise.all([
     load("/fonts/threadflo/Inter-VariableFont.ttf"),
     load("/fonts/threadflo/TiroDevanagariHindi-Regular.ttf"),
-    loadPhotos(),
+    loadPurchaseSharePhotos(doc, includeOriginals),
   ]);
   const inter = await pdf.embedFont(interBytes),
     tiro = await pdf.embedFont(tiroBytes);

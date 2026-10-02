@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from 'next/dynamic';
 import {
   Check,
   ChevronLeft,
@@ -28,8 +29,8 @@ import type {
 } from "@/lib/server/passport-review";
 import vocabulary from "@/lib/smart-capture/contracts/clothing-vocabulary.v1.json";
 import { currentViews } from "@/lib/smart-capture/views";
-import { ClothingEnrichment } from "@/components/vision/ClothingEnrichment";
-import { ManualClothingDetail } from "@/components/vision/ManualClothingDetail";
+const ClothingEnrichment = dynamic(()=>import('@/components/vision/ClothingEnrichment').then(m=>m.ClothingEnrichment));
+const ManualClothingDetail = dynamic(()=>import('@/components/vision/ManualClothingDetail').then(m=>m.ManualClothingDetail));
 import "./passport.css";
 
 type Editor = {

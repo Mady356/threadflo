@@ -1,10 +1,9 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { captureJSON } from "@/lib/smart-capture/client";
+import { useMemo } from "react";
+import {useCatalogueProfiles} from "@/lib/smart-capture/use-catalogue-profiles";
 import {
   selectedSearchText,
   selectedSummary,
-  type CatalogueProfile,
 } from "@/lib/smart-capture/catalogue";
 import { Heart, Ban, ScanLine, SlidersHorizontal } from "lucide-react";
 import type { Store } from "@/lib/threadflo/data";
@@ -80,41 +79,21 @@ export function SalesCatalogue({
 }) {
   const f = visit.filters,
     location = String(visit.document.h.godown);
-  const [profiles, setProfiles] = useState<CatalogueProfile[]>([]);
-  const [profileRevision,setProfileRevision]=useState(0);
-  useEffect(()=>{const changed=()=>setProfileRevision(n=>n+1);window.addEventListener('passport-reviewed',changed);return()=>window.removeEventListener('passport-reviewed',changed);},[]);
-  useEffect(() => {
-    let active = true;
-    setProfiles([]);
-    const load = async () => {
-      let offset: number | null = 0;
-      const rows: CatalogueProfile[] = [];
-      while (active && offset !== null) {
-        const r = await captureJSON(
-          `/api/capture/profiles?entity=${encodeURIComponent(s.activeEntityId)}&offset=${offset}`,
-        );
-        rows.push(...(r.rows as CatalogueProfile[]));
-        offset = r.next as number | null;
-      }
-      if (active) setProfiles(rows);
-    };
-    void load().catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [s.activeEntityId,profileRevision]);
+  const profiles = useCatalogueProfiles(s.activeEntityId,s.products.map(p=>p.id));
+  const profileById = useMemo(()=>new Map(profiles.map(p=>[p.productId,p])),[profiles]);
+  const masterById = useMemo(()=>new Map(s.itemMasters.map(m=>[m.id,m])),[s.itemMasters]);
   const reviewed = useMemo(
     () => new Map(profiles.map((p) => [p.productId, selectedSearchText(p)])),
     [profiles],
   );
   const products = s.products.filter((p) => {
-    const item = s.itemMasters.find((m) => m.id === p.item_master_id),
+    const item = masterById.get(p.item_master_id || ""),
       text = [
         p.title,
         p.business_product_code,
         p.barcode,
         p.category,
-        profiles.some(profile=>profile.productId===p.id)?'':p.color_note,
+        profileById.has(p.id)?'':p.color_note,
         item?.fabric,
         item?.occasion,
         reviewed.get(p.id),

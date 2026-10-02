@@ -17,7 +17,7 @@ export async function readCaptureRun(a:OperationalActor,id:string){
  // Independent ownership checks must all succeed before any result is returned.
  // Bound database pressure while avoiding one network round trip per page in series.
  await mapConcurrent(row.asset_ids as string[],4,assetId=>captureAsset(a,assetId));
- if(row.profile_id)await clothingProfile(a,row.profile_id);
+ if(row.profile_id){const profile=await clothingProfile(a,row.profile_id);row.current_profile_revision=profile.revision;}
  if(row.mode==='invoice'&&row.selection_key){const selected=captureCheck(await captureDB().from('capture_selections').select('revision').eq('business_id',a.businessId).eq('user_id',a.userId).eq('target_key',row.selection_key).maybeSingle());if(!selected||selected.revision!==row.selection_revision)return {...row,status:'stale',stage:'sources_changed',result:null};}
  {
   const job=await garmentForCapture(row.id);

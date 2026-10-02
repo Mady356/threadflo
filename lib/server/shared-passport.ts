@@ -229,8 +229,13 @@ export async function passportStock(
     (l) => !["external_party", "transit"].includes(l.location_type),
   );
   const custody: PassportStock["custody"] = [];
+  const unitsByLocation = new Map<string, StockUnit[]>();
+  for (const unit of units) {
+    const group = unitsByLocation.get(unit.location_id);
+    if (group) group.push(unit); else unitsByLocation.set(unit.location_id, [unit]);
+  }
   for (const location of locations) {
-    for (const u of units.filter(
+    for (const u of (unitsByLocation.get(location.id) || []).filter(
       (u) =>
         u.location_id === location.id &&
         u.quantity > 0 &&
@@ -255,7 +260,7 @@ export async function passportStock(
       id: l.id,
       name: l.name,
       here: l.id === product.current_location_id,
-      ...stockBuckets(units.filter((u) => u.location_id === l.id)),
+      ...stockBuckets(unitsByLocation.get(l.id) || []),
     })),
     custody,
   };

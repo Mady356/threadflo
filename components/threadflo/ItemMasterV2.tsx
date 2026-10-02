@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import {useCatalogueProfiles} from "@/lib/smart-capture/use-catalogue-profiles";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, Plus } from "lucide-react";
@@ -24,11 +25,9 @@ import {
   money,
 } from "./ui";
 import { Disclosure } from "./OperationFlow";
-import { captureJSON } from "@/lib/smart-capture/client";
 import {
   selectedSearchText,
   selectedSummary,
-  type CatalogueProfile,
 } from "@/lib/smart-capture/catalogue";
 import { PassportButton } from '@/components/passport/PassportButton';
 import { ItemCapture } from "./ItemCapture";
@@ -89,34 +88,13 @@ function items(s: Store) {
 export function ItemCatalog() {
   const s = useOSStore(),
     access = useOSAccess();
-  const [q, setQ] = useState(""),
-    [stage, setStage] = useState("All"),
-    [profiles, setProfiles] = useState<CatalogueProfile[]>([]);
-  const [profileRevision,setProfileRevision]=useState(0);
-  useEffect(()=>{const changed=()=>setProfileRevision(n=>n+1);window.addEventListener('passport-reviewed',changed);return()=>window.removeEventListener('passport-reviewed',changed);},[]);
-  useEffect(() => {
-    let active = true;
-    setProfiles([]);
-    void (async () => {
-      let offset: number | null = 0;
-      const found: CatalogueProfile[] = [];
-      while (offset !== null && active) {
-        const r = await captureJSON(
-          `/api/capture/profiles?entity=${encodeURIComponent(s.activeEntityId)}&offset=${offset}`,
-        );
-        found.push(...(r.rows as CatalogueProfile[]));
-        offset = r.next as number | null;
-        if (active) setProfiles([...found]);
-      }
-    })().catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [s.activeEntityId,profileRevision]);
+  const [q, setQ] = useState(""), [stage, setStage] = useState("All");
+  const profiles = useCatalogueProfiles(s.activeEntityId, s.products.map(p=>p.id));
+  const profileById = useMemo(()=>new Map(profiles.map(p=>[p.productId,p])),[profiles]);
   const all = items(s);
   const rows = all.filter(
     (i) =>
-      `${i.name} ${i.code} ${profiles.some(p=>p.productId===i.product?.id)?'':i.item?.colour || ""} ${selectedSearchText(profiles.find((p) => p.productId === i.product?.id))}`
+      `${i.name} ${i.code} ${profileById.has(i.product?.id || '')?'':i.item?.colour || ""} ${selectedSearchText(profileById.get(i.product?.id || ''))}`
         .toLowerCase()
         .includes(q.toLowerCase()) &&
       (stage === "All" || i.stage === stage),
