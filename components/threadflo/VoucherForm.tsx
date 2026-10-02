@@ -23,6 +23,9 @@ import {TRANSPORT_FIELDS,transportProposal,mergeTransport} from '@/lib/smart-cap
 import { ItemCapture } from "./ItemCapture";
 import { OperationFlow } from "./OperationFlow";
 import { PurchaseInvoiceScreen } from "./PurchaseInvoiceScreen";
+import { PurchaseEntry } from './purchase-entry/PurchaseEntry';
+import { PURCHASE_RETURN_VISIBLE } from '@/lib/threadflo/purchase-entry';
+import { mapPurchaseItems } from '@/lib/threadflo/purchase-matching';
 import { fieldLabel } from "@/lib/threadflo/steps";
 import { locationName } from "@/lib/threadflo/branch";
 import { matchPurchaseLine } from "@/lib/intelligence/match";
@@ -60,7 +63,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   if(!s.operationalHydrated){next.h.godown="";next.h.from="";next.h.buyer_gstin="";}
   try{const chosen=chooseDraft(parseDraft(localStorage.getItem(draftKey)||sessionStorage.getItem(draftKey)),null);if(chosen){next=chosen.doc;localSavedAt.current=chosen.savedAt||0;}}catch{/* A bad local draft must not block the blank form. */}
   const party=query.get("party");if(party)next.h.party=party;
-  const source=query.get("source");if(source&&!next.sourceUrl){next.source=source;next.h.source_method=source==="photo"?"Take photo":"Add photo";setSheet("source");}
+  const source=query.get("source");if(source&&!next.sourceUrl){next.source=source;next.h.source_method=source==="photo"?"Take photo":"Add photo";if(formKey!=="pe")setSheet("source");}
   setDoc(next);
   const businessId=s.businessGroup.id;
   void (async()=>{
@@ -155,7 +158,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const allowed=getOperationalForm(FORM_KEYS[doc.form]).allowed_functions.some(k=>access.functionAccess.includes(k));
  if(!allowed)return <Screen title={f.name} back="/" detail><Alert title="This form is not available for your role" tone="watch">Your permissions control the forms and records you can open.</Alert></Screen>;
  const back=doc.form==="pe"||doc.form==="pr"?"/purchase":doc.form==="si"||doc.form==="sr"?"/sales":"/production";
- const update=(fn:(d:VoucherDocument)=>void)=>setDoc(current=>{if(!current||current.confirmed)return current;edited.current=true;const copy=structuredClone(current);fn(copy);return copy});
+ const update=(fn:(d:VoucherDocument)=>void)=>setDoc(current=>{if(!current||current.confirmed||saving.current)return current;edited.current=true;const copy=structuredClone(current);fn(copy);return copy});
  const setH=(key:string,value:string|boolean)=>update(d=>{if(d.conf[key]==="w"&&d.h[key]!==value)d.history.unshift({title:`${FD[key]?.[0]||key}: ${d.h[key]} → ${value}`,detail:`Corrected our read · ${s.activeUser.name}`});d.h[key]=value;if(d.conf[key])d.conf[key]="u";d.reviewHolds=(d.reviewHolds||[]).filter(hold=>hold.field!==key&&!hold.field.endsWith(`.${key}`));if(key==="party"){const p=s.parties.find(p=>p.id===value);d.h.mobile=p?.phone||"";d.h.supplier_gstin=p?.gstin||"";}});
  const setLine=(index:number,key:string,value:string|boolean)=>update(d=>{d.lines[index][key]=value;if(key==="qty"||key==="rate")delete d.lines[index].ocrUnresolved;d.reviewHolds=(d.reviewHolds||[]).filter(hold=>!hold.field.startsWith(`items.${index}`));});
  const blockers=validateVoucher(doc);
@@ -208,6 +211,27 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   }catch(e){setError(e instanceof Error?e.message:"Could not save. Your draft is retained.");}
   finally{saving.current=false;setBusy(false);}
  }
+ async function sharePostInvoice():Promise<VoucherDocument|null>{
+  if(!doc||saving.current)return null;
+  if(doc.confirmed)return doc;
+  saving.current=true;setBusy(true);setError('');
+  try{
+   // Persist the same identity before any business write; unknown outcomes are
+   // reconciled by lifecycle on reopen and by the transactional RPC on retry.
+   const outgoing=stripTransientPhotos(doc,s.businessGroup.id);
+   writeLocalDraft(localStorage,draftKey,{savedAt:Date.now(),doc:outgoing});
+   const response=await fetch('/api/purchase-invoices/share-post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:outgoing})});
+   const result=await readJsonResponse(response);
+   if(!response.ok||!result.document)throw Error(typeof result.error==='string'?result.error:'Could not confirm posting. Your draft is retained.');
+   const posted=result.document as VoucherDocument;
+   setDoc(posted);keepDraft.current=false;await saveQueue.current.catch(()=>undefined);clearDraft();
+   // Keep a local recovery pointer until the user leaves, including after a
+   // share-sheet/browser restart. It is never treated as another new purchase.
+   try{localStorage.setItem(draftKey,JSON.stringify({savedAt:Date.now(),doc:posted}));}catch{/* The server record is already posted; local cache failure must not imply it failed. */}
+   s.retryOperationalLoad();return posted;
+  }catch(e){setError(e instanceof Error?e.message:'Posting response unavailable. Retry with this same purchase; do not start another.');return null;}
+  finally{saving.current=false;setBusy(false);}
+ }
  const addProduct=(pid:string)=>{const p=s.products.find(item=>item.id===pid);if(!p)return;update(d=>{const existing=d.lines.find(l=>l.pid===pid);if(existing)existing.qty=number(existing.qty)+1;else d.lines.push(withMaster(productLine(s,p,d.form),p));});setToast("Item added");};
  async function capture(file:File){
   setBusy(true);setError("");close();
@@ -229,6 +253,17 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    const extractedInvoice=tryParseInvoice(raw.invoice_review);const result=normalizeIndianInvoicePayload(raw);const supplierMatches=result.gstin_supplier?s.parties.filter(p=>["supplier","manufacturer"].includes(p.party_type)&&p.gstin?.trim().toUpperCase()===result.gstin_supplier?.trim().toUpperCase()):[];const matched=supplierMatches.length===1?supplierMatches[0]:undefined;const overallDiscount=reconciledOverallDiscount(result);
    const hasIgst=Number(result.igst_total||0)>0||result.line_items.some(line=>Number(line.igst_amount||0)>0)||Boolean(extractedInvoice?.items.some(line=>Number(line.igst_percent||0)>0));
    update(d=>{d.extractedInvoice=extractedInvoice||undefined;d.h.capture_applied_run=String(raw.document_reference||'');d.h.capture_evidence=JSON.stringify(raw.source_manifest||[]);Object.assign(d.h,{supplier_address:result.supplier_address||"",supplier_phone:result.supplier_phone||"",payment_terms:extractedInvoice?.payment_terms||"",due_date:extractedInvoice?.invoice.due_date||"",party:matched?.id||"",supplier_name:result.supplier_name||matched?.name||"",supplier_guess:matched?"":result.supplier_name||"",bill_no:result.invoice_number||"",date:result.invoice_date||d.h.date,supplier_gstin:result.gstin_supplier||"",buyer_gstin:result.gstin_buyer||d.h.buyer_gstin,transporter:result.transport??d.h.transporter??"",...Object.fromEntries(["lr_no","lr_date","vehicle","eway","parcels","weight"].filter(key=>result[key as keyof typeof result]!=null).map(key=>[key,result[key as keyof typeof result]])),agent:result.agent||"",freight:result.freight_amount||0,packing:Number(raw.packing_amount)||0,other_ch:Number(raw.other_charge_amount)||0,discount_ch:overallDiscount,tax_treatment:hasIgst?"igst":"",reverse:result.reverse_charge||false});d.sourceTotal=result.total??undefined;d.reviewHolds=Array.isArray(raw.review_holds)?raw.review_holds:[];["party","bill_no","date","supplier_gstin","freight","discount_ch","transporter","lr_no","lr_date","vehicle","eway","parcels","weight"].forEach(k=>{if(d.h[k])d.conf[k]=Number(raw.confidence)>=.85?"h":"w"});d.lines=result.line_items.filter(l=>!l.is_freight).map(l=>{const matchedLine=matchPurchaseLine({supplierCode:l.supplier_code,description:l.raw_description},matched?s.products.filter(product=>product.current_entity_id===String(d.h.company_entity_id||s.activeEntityId)&&(product.supplier_id===matched.id||s.itemMasters.find(item=>item.id===product.item_master_id)?.supplier_id===matched.id)):[]);const p=matchedLine.status==="exact"?s.products.find(item=>item.id===matchedLine.product?.id):undefined;const line={...(p?productLine(s,p,"pe"):{id:crypto.randomUUID(),pid:"",code:l.supplier_code||"",name:l.raw_description||"New item",needsSetup:true}),sourcePage:Number((raw.line_items||[])[result.line_items.indexOf(l)]?.page_number)||undefined,supplierCode:l.supplier_code||"",qty:l.quantity??0,unit:l.unit||"pcs",rate:l.rate??0,disc:l.discount_percent||0,hsn:l.hsn_code||"",gst:l.gst_rate||0,ocrUnresolved:l.quantity==null||l.rate==null};if(matchedLine.status==="confirm")line.name=`Confirm: ${l.raw_description||matchedLine.candidates[0]?.title||"possible match"}`;return withMaster(line,p);});});setToast("Invoice read. Check the flagged fields.");
+  update(d=>{
+   d.h.capture_applied_run=String(d.h.capture_run||raw.document_reference||'');
+   if(result.round_off!=null)d.h.round_off=result.round_off;else delete d.h.round_off;
+   const name=String(d.h.supplier_name||'').toLowerCase().replace(new RegExp('[^\\p{L}\\p{N}]','gu'),'');
+   const candidates=!matched&&name?s.parties.filter(p=>['supplier','manufacturer'].includes(p.party_type)).filter(p=>{const n=p.name.toLowerCase().replace(new RegExp('[^\\p{L}\\p{N}]','gu'),'');return n&&(n.includes(name)||name.includes(n));}):[];
+   d.h.purchase_supplier_state=matched?'matched':candidates.length?'uncertain':'new';
+   d.h.purchase_supplier_candidate=candidates.length===1?candidates[0].id:'';
+   d.h.purchase_supplier_candidate_name=candidates.length===1?candidates[0].name:'one of the saved suppliers';
+   // Never reuse old catalogue photos as proof of this new inward line.
+   d.lines.forEach(l=>{delete l.photo;});mapPurchaseItems(d,s);
+  });
   setPendingCapture(null);close();
  }
  async function confirm(){if(!doc||doc.confirmed||saving.current||blockers.length)return;saving.current=true;setBusy(true);setError("");
@@ -242,11 +277,11 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const lineRows=doc.form==="pe"?<div className="tf-list">{totals.lines.map((l,i)=><div key={l.id} className={`tf-row ${l.needsSetup?"tf-watch":""}`}><button type="button" className="tf-row-main" onClick={()=>setSheet(l.needsSetup?{setup:i}:{line:i})}><Photo src={l.photo}/><span className="tf-grow"><span className="tf-name" style={{display:"block"}}>{l.name}</span><span className="tf-meta" style={{display:"block"}}>{lineMeta(l)}</span></span>{l.needsSetup?<Badge tone="watch">Set up</Badge>:<span className="tf-num">{money(l.amount)}</span>}</button>{!l.photo&&!ro?<button type="button" className="tf-back" aria-label={`Photograph ${l.name}`} onClick={()=>{lineTarget.current=i;setSheet({photo:i,step:"camera"})}}><Camera/></button>:null}</div>)}</div>:<div className="tf-list">{totals.lines.map((l,i)=><Row key={l.id} title={l.name} meta={<>{l.code} · HSN {l.hsn||"—"} · {number(l.gst)}%<br/>{lineMeta(l)}</>} photo={<Photo src={l.photo}/>} watch={Boolean(l.needsSetup)} end={l.needsSetup?<Badge tone="watch">Set up</Badge>:<span className="tf-num">{money(l.amount)}</span>} onClick={()=>setSheet(l.needsSetup?{setup:i}:{line:i})}/>)}</div>;
  const summary=<div className="tf-card tf-totals"><div><span>Total qty</span><b>{totals.qty}</b></div><div><span>Taxable value</span><span>{money(totals.taxable)}</span></div>{f.taxed?(inter?<div><span>IGST</span><span>{money(totals.igst)}</span></div>:<><div><span>CGST</span><span>{money(totals.cgst)}</span></div><div><span>SGST</span><span>{money(totals.sgst)}</span></div></>):null}{totals.charges!==0?<div><span>Charges / discount in taxable value</span><span>{money(totals.charges)}</span></div>:null}{totals.tcs?<div><span>TCS</span><span>{money(totals.tcs)}</span></div>:null}{totals.tds?<div><span>TDS</span><span>−{money(totals.tds)}</span></div>:null}<div><span>Round-off</span><span>{money(totals.round)}</span></div><div><span>Net amount</span><span>{money(totals.net)}</span></div></div>;
  const status=ro?(doc.form==="si"&&totals.balance>0?"Balance due":doc.form==="ji"?"Open":doc.form==="pr"&&doc.h.settlement==="Pending supplier confirmation"?"Pending":"Confirmed"):Object.values(doc.conf).includes("w")?"Check":"Draft";
- const nextReturn=doc.form==="pe"?"pr":doc.form==="si"?"sr":doc.form==="ji"?"jr":null;
+ const nextReturn=doc.form==="pe"?(PURCHASE_RETURN_VISIBLE?"pr":null):doc.form==="si"?"sr":doc.form==="ji"?"jr":null;
  const recordUrl=typeof window!=="undefined"?`${window.location.origin}/r/${encodeURIComponent(doc.recordId||doc.id)}`:`/r/${encodeURIComponent(doc.recordId||doc.id)}`;
  const printRoute=({pe:"purchase-entry",pr:"purchase-return",ji:"job-issue",jr:"job-receive",gt:"godown-transfer",si:"sale-invoice",sr:"sales-return"} as const)[doc.form];
  const printUrl=`/print/${printRoute}/${encodeURIComponent(doc.recordId||doc.id)}`;
-return <>{doc.form==="pe"?<PurchaseInvoiceScreen doc={doc} s={s} sessionConfirmed={auth.status==="authenticated"} busy={busy} saveStatus={doc.confirmed?"Saved":saveStatus} error={error} draftError={draftError} onRetryDraft={()=>setSyncAttempt(value=>value+1)} blockers={blockers} update={update} onClose={()=>void closeInvoice()} onSource={()=>setSheet("source")} onAdd={()=>setSheet("products")} onNewParty={()=>setSheet("newParty")} onSetup={i=>setSheet({setup:i})} onPhoto={i=>{lineTarget.current=i;setSheet({photo:i,step:"camera"});}} onLink={(i,id)=>void linkMatchedProduct(i,id)} onReceive={()=>void transitionInvoice("receive")} onPost={()=>void transitionInvoice("post")}/>:<OperationFlow doc={doc} s={s} totals={totals} busy={busy} error={error} blockers={blockers} warnings={warnings} originals={originals} renderField={renderField} update={update} saved={saved} initialSource={query.get("source")} onConfirm={()=>void confirm()} onSaveDraft={saveDraftAndExit} onClose={()=>ro?router.push(back):setSheet("discard")} onSource={()=>setSheet("source")} onAdd={()=>setSheet("products")} onEditLine={i=>setSheet(doc.lines[i].needsSetup?{setup:i}:{line:i})} onNewParty={()=>setSheet("newParty")} onOriginal={id=>{const o=originals.find(x=>x.id===id);if(o){edited.current=true;setDoc(seedOriginal(s,doc,o));}}} onPhoto={i=>{lineTarget.current=i;setSheet({photo:i,step:"camera"});}} onSetup={i=>setSheet({setup:i})} onShare={()=>setSheet("share")}/>}
+return <>{doc.form==="pe"?<PurchaseEntry key={doc.id} doc={doc} store={s} busy={busy} error={error} draftError={draftError} saveStatus={saveStatus} update={update} initialSource={query.get('source')} onRead={applyCapturedInvoice} onPost={sharePostInvoice} onClose={()=>{if(doc.confirmed)clearDraft();void closeInvoice();}} onRetryDraft={()=>setSyncAttempt(value=>value+1)} onSource={()=>setSheet('source')}/>:<OperationFlow doc={doc} s={s} totals={totals} busy={busy} error={error} blockers={blockers} warnings={warnings} originals={originals} renderField={renderField} update={update} saved={saved} initialSource={query.get("source")} onConfirm={()=>void confirm()} onSaveDraft={saveDraftAndExit} onClose={()=>ro?router.push(back):setSheet("discard")} onSource={()=>setSheet("source")} onAdd={()=>setSheet("products")} onEditLine={i=>setSheet(doc.lines[i].needsSetup?{setup:i}:{line:i})} onNewParty={()=>setSheet("newParty")} onOriginal={id=>{const o=originals.find(x=>x.id===id);if(o){edited.current=true;setDoc(seedOriginal(s,doc,o));}}} onPhoto={i=>{lineTarget.current=i;setSheet({photo:i,step:"camera"});}} onSetup={i=>setSheet({setup:i})} onShare={()=>setSheet("share")}/>}
  {localExit?<Sheet title="Draft saved on this device" onClose={()=>setLocalExit(false)}><p>{draftError}</p><p className="tf-sub">You can leave without receiving stock or posting accounts. Reopen this purchase using the same browser, account and branch. Do not clear site data until cloud sync succeeds.</p><Button variant="primary" onClick={leaveWithLocalDraft}>Leave with draft on this device</Button><Button disabled={busy} onClick={()=>void closeInvoice()}>Retry cloud save & leave</Button><Button onClick={()=>setLocalExit(false)}>Keep editing</Button></Sheet>:null}
  <input ref={files} className="tf-file" type="file" accept={doc.h.source_method==="Take photo"?"image/*":"image/*,application/pdf"} capture={doc.h.source_method==="Take photo"||doc.source==="photo"?"environment":undefined} onChange={e=>{const file=e.target.files?.[0];if(file)void capture(file);e.target.value=""}}/>
  {doc.form==="pe"?<PurchaseVisionWatcher lines={doc.lines} onPatch={(index,patch)=>update(d=>Object.assign(d.lines[index],patch))}/>:null}

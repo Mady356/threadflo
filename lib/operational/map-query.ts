@@ -50,7 +50,11 @@ export function preserveSnakeCaseRows(rows: unknown[]): Record<string, unknown>[
 }
 
 export function mapOperationalQueryToLocalData(raw: Record<string, unknown>): TemporaryLocalData {
-  const products = preserveSnakeCaseRows((raw.products as unknown[]) || []);
+  const products = preserveSnakeCaseRows((raw.products as unknown[]) || []).map(row => {
+    const metadata = row.metadata && typeof row.metadata === 'object' ? row.metadata as Record<string, unknown> : {};
+    return {...row, business_product_code: row.business_product_code ?? metadata.business_product_code,
+      supplier_item_code: row.supplier_item_code ?? metadata.supplier_item_code};
+  });
   const inventoryUnits = ((raw.inventoryUnits as unknown[]) || []).map((u) => {
     const row = u as Record<string, unknown>;
     return {

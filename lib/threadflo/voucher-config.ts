@@ -45,7 +45,9 @@ export function calculate(doc: VoucherDocument, interstate: boolean) {
  const effectiveGstRate=goodsTaxable>0?lineTax/goodsTaxable:0;
  const chargeTax=f.taxed&&!h.reverse?charges*effectiveGstRate:0;
  if(interstate)T.igst+=chargeTax;else{T.cgst+=chargeTax/2;T.sgst+=chargeTax/2;}
- const taxable=goodsTaxable+charges,base=taxable+T.cgst+T.sgst+T.igst,tcs=base*number(h.tcs)/100,tds=goodsTaxable*number(h.tds)/100,pre=base+tcs-tds,net=f.taxed?Math.round(pre):pre;
+ const taxable=goodsTaxable+charges,base=taxable+T.cgst+T.sgst+T.igst,tcs=base*number(h.tcs)/100,tds=goodsTaxable*number(h.tds)/100,pre=base+tcs-tds;
+ const explicitRounding=doc.form==='pe'&&h.round_off!==undefined&&h.round_off!==''&&Number.isFinite(Number(h.round_off));
+ const net=explicitRounding?Math.round((pre+number(h.round_off))*100)/100:f.taxed?Math.round(pre):pre;
  const paid=number(h.advance)+number(h.pay_upi)+number(h.pay_cash)+number(h.pay_card);
  return {lines,...T,goodsTaxable,taxable,charges,chargeTax,tcs,tds,net,round:net-pre,paid,balance:net-paid};
 }
@@ -63,5 +65,6 @@ export function validateVoucher(doc: VoucherDocument): string[] {
  for(const l of doc.lines){for(const key of ["qty","received","damaged","rate","disc","gst"]){if(l[key]!==undefined&&l[key]!==""&&!Number.isFinite(Number(l[key])))errors.push(`${l.name}: enter a valid ${key}`);}if(number(l.gst)<0||number(l.gst)>100)errors.push(`${l.name}: tax must be between 0 and 100%`);}
  for(const key of ["freight","packing","other_ch","discount_ch","advance","pay_upi","pay_cash","pay_card","tcs","tds"]){if(doc.h[key]!==undefined&&(!Number.isFinite(Number(doc.h[key]))||number(doc.h[key])<0))errors.push(`${FD[key][0]} must be a positive number or zero`);}
  if(calculate(doc,false).net<0)errors.push("Discounts cannot exceed the document total");
+ if(doc.form==='pe'&&doc.h.round_off!==undefined&&doc.h.round_off!==''&&(!Number.isFinite(Number(doc.h.round_off))||Math.abs(number(doc.h.round_off))>1))errors.push('Round off must be between -1 and 1. Correct item amounts or charges for larger differences.');
  return Array.from(new Set(errors));
 }

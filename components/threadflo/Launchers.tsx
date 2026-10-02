@@ -8,6 +8,7 @@ import { useOSAccess } from "@/components/os/useOSAccess";
 import { getOperationalForm, type OperationalFormKey } from "@/lib/operational-form-registry";
 import { branchName } from "@/lib/threadflo/branch";
 import { recordDocuments } from "@/lib/threadflo/data";
+import { PURCHASE_RETURN_VISIBLE } from '@/lib/threadflo/purchase-entry';
 import { Screen, SearchEntry, Row, Photo, Sheet, Empty } from "./ui";
 export function Welcome() {
   const store=useOSStore(),auth=useAuth();const [switching,setSwitching]=useState(false);const close=useCallback(()=>setSwitching(false),[]);
@@ -31,7 +32,7 @@ const entries = {
   sales:[{title:"New sale",meta:"Customer, then show items",icon:ShoppingBag,href:"/sales/record-sale",key:"sales_invoice",primary:true},{title:"Customer return",meta:"Starts from the original sale",icon:Undo2,href:"/sales/sales-returns",key:"sales_return"}]
 };
 export function Launcher({section}:{section:keyof typeof entries}) {
-  const access=useOSAccess(),store=useOSStore();const rows=entries[section].filter(e=>getOperationalForm(e.key as OperationalFormKey).allowed_functions.some(k=>access.functionAccess.includes(k)));
+  const access=useOSAccess(),store=useOSStore();const rows=entries[section].filter(e=>(e.key!=='purchase_return'||PURCHASE_RETURN_VISIBLE)&&getOperationalForm(e.key as OperationalFormKey).allowed_functions.some(k=>access.functionAccess.includes(k)));
   const pendingPurchases=section==="purchase"?recordDocuments(store).filter(d=>d.form==="pe"&&d.h.purchase_stage==="received"):[];
   const render=(row:typeof rows[number])=><Row key={row.title} title={row.title} meta={row.key==="job_receive"?`${row.meta} · ${store.jobs.filter(j=>!["completed","cancelled"].includes(j.status)).length} open`:row.meta} href={row.href} photo={<Photo icon={<row.icon/>} primary={"primary" in row && row.primary}/>}/>;
   return <Screen title={section[0].toUpperCase()+section.slice(1)} action={<span className="tf-context-chip"><Store/>{branchName(store)}</span>}><Link className="tf-search" href="/search">{section==="purchase"?"Search purchases, suppliers":section==="production"?"Search jobs, job workers":"Search sales, customers"}</Link>{section==="purchase"?<><div className="tf-stack"><div className="tf-eyebrow">New purchase</div><div className="tf-list">{rows.filter(r=>r.key==="purchase_entry").map(render)}</div></div>{pendingPurchases.length>0&&<div className="tf-stack"><div className="tf-eyebrow">Received · accounts pending</div><div className="tf-list">{pendingPurchases.map(d=><Row key={d.id} title={String(d.h.bill_no||d.h.vchr||"Purchase invoice")} meta={d.h.total_deferred?"Total mismatch · owner review needed":"Received · ready for review"} href={`/r/${d.recordId||d.id}`}/>)}</div></div>}{rows.some(r=>r.key==="purchase_return")?<div className="tf-stack"><div className="tf-eyebrow">Other</div><div className="tf-list">{rows.filter(r=>r.key==="purchase_return").map(render)}</div></div>:null}</>:<div className="tf-list">{rows.map(render)}</div>}{!rows.length?<Empty title="No forms available">Your role does not have access to these forms.</Empty>:null}</Screen>;
