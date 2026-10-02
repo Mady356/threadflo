@@ -14,6 +14,8 @@ export function PurchaseCamera({
   onClose,
   onFiles,
   initialUpload = false,
+  pdfOnly = false,
+  onManual,
 }: {
   line?: VoucherLine;
   index?: number;
@@ -24,17 +26,24 @@ export function PurchaseCamera({
   onClose: () => void;
   onFiles: (files: File[]) => void;
   initialUpload?: boolean;
+  pdfOnly?: boolean;
+  onManual?: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null),
     input = useRef<HTMLInputElement>(null);
+  const pdfInput = useRef<HTMLInputElement>(null);
   const [camera, setCamera] = useState(false),
     [message, setMessage] = useState("Opening camera…");
   useEffect(() => {
     let alive = true,
       stream: MediaStream | undefined;
     if (initialUpload) {
-      setMessage("Choose a photo from your phone.");
-      input.current?.click();
+      setMessage(
+        pdfOnly
+          ? "Choose the supplier’s PDF from your files."
+          : "Choose a photo from your phone.",
+      );
+      (pdfOnly ? pdfInput : input).current?.click();
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -59,7 +68,7 @@ export function PurchaseCamera({
       alive = false;
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [initialUpload]);
+  }, [initialUpload, pdfOnly]);
   const take = () => {
     const v = video.current;
     if (!v?.videoWidth || busy) return;
@@ -97,6 +106,16 @@ export function PurchaseCamera({
           </strong>
         </div>
       </header>
+      {!line ? (
+        <div className="pe-entry-options pe-camera-options">
+          <button disabled={busy} onClick={() => pdfInput.current?.click()}>
+            Upload PDF
+          </button>
+          <button disabled={busy} onClick={onManual}>
+            Enter manually
+          </button>
+        </div>
+      ) : null}
       {line ? (
         <>
           <div
@@ -164,6 +183,17 @@ export function PurchaseCamera({
         />
         <span style={{ width: 44 }} />
       </div>
+      <input
+        ref={pdfInput}
+        className="pe-file"
+        aria-label="Invoice PDF file"
+        type="file"
+        accept="application/pdf"
+        onChange={(e) => {
+          if (e.target.files?.length) onFiles(Array.from(e.target.files));
+          e.target.value = "";
+        }}
+      />
       <input
         ref={input}
         className="pe-file"

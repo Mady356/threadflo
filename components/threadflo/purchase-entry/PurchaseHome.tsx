@@ -2,14 +2,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera } from "lucide-react";
-import { Sheet } from "../ui";
 import { useOSAccess } from "@/components/os/useOSAccess";
 import { useAuth } from "@/lib/auth";
 import { useOSStore } from "@/lib/os-store";
 import "./purchase-entry.css";
 
 export function PurchaseHome() {
-  const [open, setOpen] = useState(false);
   const [hasDraft, setHasDraft] = useState(false);
   const auth = useAuth(),
     store = useOSStore();
@@ -39,6 +37,22 @@ export function PurchaseHome() {
         thread<span>flo</span>
       </div>
       <h1>Purchase</h1>
+      <div className="pe-entry-options">
+        <button
+          className="pe-link"
+          disabled={!access.functionAccess.includes("purchase_entry")}
+          onClick={() => router.push("/purchase/purchase-entry?source=pdf")}
+        >
+          Upload PDF
+        </button>
+        <button
+          className="pe-link"
+          disabled={!access.functionAccess.includes("purchase_entry")}
+          onClick={() => router.push("/purchase/purchase-entry?source=manual")}
+        >
+          Enter manually
+        </button>
+      </div>
       <div className="pe-start-card">
         <span className="pe-camera-icon">
           <Camera size={24} />
@@ -50,7 +64,7 @@ export function PurchaseHome() {
         <button
           className="pe-primary"
           disabled={!access.functionAccess.includes("purchase_entry")}
-          onClick={() => setOpen(true)}
+          onClick={() => router.push("/purchase/purchase-entry?source=photo")}
         >
           Add photo
         </button>
@@ -62,27 +76,6 @@ export function PurchaseHome() {
         >
           Resume saved purchase
         </button>
-      ) : null}
-      {open ? (
-        <Sheet title="Supplier invoice" onClose={() => setOpen(false)}>
-          <div className="pe-design pe-source-menu">
-            <button
-              onClick={() =>
-                router.push("/purchase/purchase-entry?source=photo")
-              }
-            >
-              Take photo
-            </button>
-            <button
-              onClick={() =>
-                router.push("/purchase/purchase-entry?source=upload")
-              }
-            >
-              Choose from camera roll
-            </button>
-            <button onClick={() => setOpen(false)}>Cancel</button>
-          </div>
-        </Sheet>
       ) : null}
     </section>
   );

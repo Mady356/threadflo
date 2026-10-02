@@ -41,7 +41,6 @@ type Props = {
   update: (fn: (doc: VoucherDocument) => void) => void;
   onRead: (result: Record<string, unknown>) => void;
   onPost: () => Promise<VoucherDocument | null>;
-  onSource: () => void;
   initialSource?: string | null;
 };
 const transport = [
@@ -61,7 +60,14 @@ export function PurchaseEntry(p: Props) {
     retake?: boolean;
     upload?: boolean;
   } | null>(() =>
-    !doc.lines.length ? { upload: p.initialSource === "upload" } : null,
+    !doc.lines.length &&
+    p.initialSource !== "manual" &&
+    !doc.h.purchase_manual_entry
+      ? { upload: ["upload", "pdf"].includes(p.initialSource || "") }
+      : null,
+  );
+  const [manual, setManual] = useState(
+    p.initialSource === "manual" || Boolean(doc.h.purchase_manual_entry),
   );
   const [working, setWorking] = useState(false),
     [notice, setNotice] = useState(""),
@@ -82,6 +88,26 @@ export function PurchaseEntry(p: Props) {
     alive = useRef(true),
     latest = useRef(p);
   latest.current = p;
+  const enterManually = () => {
+    if (pending.current) {
+      setNotice("This photo has not been saved. Retry saving or explicitly discard it before entering manually.");
+      return;
+    }
+    setManual(true);
+    setCamera(null);
+    setNotice("");
+    p.update((d) => {
+      d.h.purchase_manual_entry = true;
+      if (!d.h.party) d.h.purchase_supplier_state = "new";
+    });
+  };
+  useEffect(() => {
+    if (manual)
+      latest.current.update((d) => {
+        d.h.purchase_manual_entry = true;
+        if (!d.h.party) d.h.purchase_supplier_state = "new";
+      });
+  }, [manual]);
   const run = String(doc.h.capture_run || ""),
     applied = String(doc.h.capture_applied_run || ""),
     posted = Boolean(doc.confirmed);
@@ -196,13 +222,19 @@ export function PurchaseEntry(p: Props) {
     return () => window.removeEventListener("beforeunload", guard);
   }, [working]);
   useEffect(() => {
-    if (!run || run === applied || posted) return;
+    if (!run || run === applied || posted || manual) return;
     let cancelled = false,
       timer: ReturnType<typeof setTimeout>;
+    const started = Date.now();
+    let lastResume = 0;
     setCamera(null);
     const poll = async () => {
       try {
-        const row = await captureJSON(`/api/capture/runs/${run}`);
+        const row = await captureJSON(
+          `/api/capture/runs/${run}`,
+          undefined,
+          15_000,
+        );
         if (cancelled) return;
         setStage(String(row.stage));
         if (row.status === "completed") {
@@ -212,7 +244,7 @@ export function PurchaseEntry(p: Props) {
           setStage("");
           return;
         }
-        if (["failed", "stale"].includes(String(row.status))) {
+        if (["failed", "stale", "cancelled"].includes(String(row.status))) {
           setFailed(true);
           setNotice(
             String(
@@ -221,6 +253,27 @@ export function PurchaseEntry(p: Props) {
             ),
           );
           return;
+        }
+        if (Date.now() - started > 210_000) {
+          setFailed(true);
+          setNotice(
+            "Reading is taking too long. Your original is saved. Retry the saved invoice, enter manually, or save and leave.",
+          );
+          return;
+        }
+        // Explicit resume POST starts/reclaims this invoice only; GET stays read-only.
+        // The SQL lease rejects duplicate dispatches and still-active owners.
+        if (
+          ["queued", "processing"].includes(String(row.status)) &&
+          Date.now() - lastResume > 30_000
+        ) {
+          lastResume = Date.now();
+          await captureJSON(
+            `/api/capture/runs/${run}`,
+            { action: "resume" },
+            15_000,
+          );
+          if (cancelled) return;
         }
         timer = setTimeout(() => void poll(), 1800);
       } catch (e) {
@@ -239,7 +292,7 @@ export function PurchaseEntry(p: Props) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [run, applied, posted, pollKey]);
+  }, [run, applied, posted, pollKey, manual]);
   // File sharing must start in a user gesture; prepare files in advance.
   const bundleKey = JSON.stringify(doc);
   useEffect(() => {
@@ -315,7 +368,9 @@ export function PurchaseEntry(p: Props) {
       p.update((d) => {
         d.h.capture_run = String(job.id);
         d.h.purchase_capture_flow = true;
+        d.h.purchase_manual_entry = false;
       });
+      setManual(false);
       pending.current = null;
       setCamera(null);
       setFailed(false);
@@ -474,6 +529,8 @@ export function PurchaseEntry(p: Props) {
           error={notice}
           retake={camera.retake}
           initialUpload={camera.upload}
+          pdfOnly={p.initialSource === "pdf" && camera.index === undefined}
+          onManual={enterManually}
           onClose={() => {
             if (pending.current) {
               setNotice(
@@ -519,7 +576,7 @@ export function PurchaseEntry(p: Props) {
         ) : null}
       </>
     );
-  if (run && run !== applied && !posted)
+  if (run && run !== applied && !posted && !manual)
     return (
       <section className="pe-screen pe-design">
         <header className="pe-top">
@@ -561,8 +618,8 @@ export function PurchaseEntry(p: Props) {
               Retry saved invoice
             </button>
           ) : null}
-          <button className="pe-link" onClick={p.onSource}>
-            Review source pages / correct manually
+          <button className="pe-link" onClick={enterManually}>
+            Enter manually
           </button>
         </div>
       </section>
@@ -752,6 +809,29 @@ export function PurchaseEntry(p: Props) {
               </div>
             </div>
           ))}
+          {!posted ? (
+            <button
+              className="pe-link"
+              onClick={() =>
+                p.update((d) => {
+                  d.lines.push({
+                    id: crypto.randomUUID(),
+                    pid: "",
+                    name: "New item",
+                    code: "",
+                    supplierCode: "",
+                    qty: 1,
+                    rate: 0,
+                    unit: "pcs",
+                    gst: 5,
+                    purchaseNewItem: true,
+                  });
+                })
+              }
+            >
+              + Add item
+            </button>
+          ) : null}
           <button
             className="pe-edit pe-transport"
             disabled={posted}
@@ -846,9 +926,16 @@ export function PurchaseEntry(p: Props) {
             ))}
           </div>
         </div>
-        <button className="pe-link" onClick={p.onSource}>
-          View original invoice
-        </button>
+        {doc.sourceUrl ? (
+          <a
+            className="pe-link"
+            href={doc.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            View original invoice
+          </a>
+        ) : null}
       </div>
       <footer className="pe-footer">
         <p role="status">

@@ -111,6 +111,29 @@
   display: flex;
   flex-direction: column;
 }
+.pe-entry-options {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 8px 0 16px;
+}
+.pe-entry-options button {
+  font-size: 13px;
+  min-height: 44px;
+}
+.pe-camera-options {
+  padding: 0 16px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.pe-camera-options button {
+  color: white;
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .tf-app:has(.pe-screen) {
   height: 100dvh;
   display: flex;

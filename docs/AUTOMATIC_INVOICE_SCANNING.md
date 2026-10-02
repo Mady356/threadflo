@@ -1,5 +1,15 @@
 # Automatic invoice scanning — implementation and validation
 
+## Vercel invoice dispatch fix (1 October 2026)
+
+Invoice enqueue and authenticated resume/retry POSTs now schedule the **specific invoice job** through Next.js `after()`. They use the existing `claim_capture_job` lease and checkpoint pipeline; GET polling remains read-only. No new migration or queue is introduced. A separately supervised invoice worker may coexist: the database lease still permits only one owner. Garment jobs are not dispatched in Vercel and still require their model worker.
+
+The route allows 240 seconds; invoice execution aborts after 180 seconds (provider timeout remains 90 seconds). Verify the live Vercel project's effective duration supports this setting, preferably using Fluid Compute. `after()` is bounded by the hosting function lifetime, not an independent durable scheduler. If the function is terminated or tenant capacity is occupied, reopening the purchase sends a targeted resume POST; an unexpired lease is not stolen, terminal failures require explicit retry, and queued/expired jobs use the existing retry budget.
+
+The purchase screen polls with a 15-second request timeout and stops its waiting UI after 210 seconds, retaining the source and offering retry, manual entry and Save & leave. Manual entry prevents late extraction from replacing corrections. Add photo opens the camera directly; Upload PDF and Enter manually are available at the top. The intermediate Source invoice sheet is no longer used by purchases.
+
+The historical worker-only rollout instructions and test results below describe the earlier milestone, not hosted validation of this fix. New dispatch policy test: `node --import tsx scripts/invoice-dispatch-tests.ts`. Real lease regression: `scripts/invoice-worker-tests.ts` against an explicitly isolated local test database. Hosted OCR/provider/storage and physical-camera validation must be distinguished from mocked browser checks.
+
 ## Scope and current limits (30 September 2026)
 
 Automatic capture is implemented using a replaceable, offline browser detector (`lib/smart-capture/scanner.ts`). It finds the bright sheet boundary on a contrasting surface; five stable samples trigger capture. It is **not** a general-purpose document model or Apple Notes parity. Low contrast, folds, busy/bright backgrounds and reflective paper may require manual shutter/corners. There is no invented glare diagnosis.

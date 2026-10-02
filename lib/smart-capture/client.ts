@@ -3,7 +3,13 @@ import {readJsonResponse} from '@/lib/threadflo/upload-file';
 import type {CaptureTarget} from '@/lib/server/smart-capture';
 export type SavedCapture={id:string;pageId:string;version:number;url:string};
 const pendingUploads=new WeakMap<File,{target:string;session:Record<string,unknown>;uploaded:boolean}>();
-export async function captureJSON(url:string,body?:unknown){const response=await fetch(url,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const result=await readJsonResponse(response);if(!response.ok)throw Error(typeof result.error==='string'?result.error:'Capture request failed');return result;}
+export async function captureJSON(url:string,body?:unknown,timeoutMs?:number){
+ const controller=timeoutMs?new AbortController():null;
+ const timer=controller?setTimeout(()=>controller.abort(),timeoutMs):null;
+ try{const response=await fetch(url,{...(body===undefined?{cache:'no-store' as const}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),...(controller?{signal:controller.signal}:{})});const result=await readJsonResponse(response);if(!response.ok)throw Error(typeof result.error==='string'?result.error:'Capture request failed');return result;}
+ catch(e){if(controller?.signal.aborted)throw Error('The reading service did not respond in time. Your saved original is retained; retry or continue manually.');throw e;}
+ finally{if(timer)clearTimeout(timer);}
+}
 /** Direct scoped upload avoids Vercel's request-body cap. Never resize this file. */
 export async function saveAcquiredSource(file:File,target:CaptureTarget,page?:{pageId:string;version:number;method?:'upload'|'video_frame'|'camera_still'}):Promise<SavedCapture>{
  const identity=JSON.stringify(target);let pending=pendingUploads.get(file);if(pending?.target!==identity)pending=undefined;
