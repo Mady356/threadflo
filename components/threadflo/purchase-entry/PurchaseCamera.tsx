@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ImagePlus, LoaderCircle } from "lucide-react";
 import type { VoucherLine } from "@/lib/threadflo/voucher-config";
 import { money } from "../ui";
+import { INVOICE_ACCEPT } from "@/lib/smart-capture/invoice-files";
 
 export function PurchaseCamera({
   line,
@@ -14,7 +15,6 @@ export function PurchaseCamera({
   onClose,
   onFiles,
   initialUpload = false,
-  pdfOnly = false,
   onManual,
 }: {
   line?: VoucherLine;
@@ -26,24 +26,17 @@ export function PurchaseCamera({
   onClose: () => void;
   onFiles: (files: File[]) => void;
   initialUpload?: boolean;
-  pdfOnly?: boolean;
   onManual?: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null),
     input = useRef<HTMLInputElement>(null);
-  const pdfInput = useRef<HTMLInputElement>(null);
   const [camera, setCamera] = useState(false),
     [message, setMessage] = useState("Opening camera…");
   useEffect(() => {
     let alive = true,
       stream: MediaStream | undefined;
     if (initialUpload) {
-      setMessage(
-        pdfOnly
-          ? "Choose the supplier’s PDF from your files."
-          : "Choose a photo from your phone.",
-      );
-      (pdfOnly ? pdfInput : input).current?.click();
+      setMessage("Choose a PDF or images of the supplier’s invoice.");
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -68,7 +61,7 @@ export function PurchaseCamera({
       alive = false;
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [initialUpload, pdfOnly]);
+  }, [initialUpload]);
   const take = () => {
     const v = video.current;
     if (!v?.videoWidth || busy) return;
@@ -108,8 +101,8 @@ export function PurchaseCamera({
       </header>
       {!line ? (
         <div className="pe-entry-options pe-camera-options">
-          <button disabled={busy} onClick={() => pdfInput.current?.click()}>
-            Upload PDF
+          <button disabled={busy} onClick={() => input.current?.click()}>
+            Upload document
           </button>
           <button disabled={busy} onClick={onManual}>
             Enter manually
@@ -147,7 +140,25 @@ export function PurchaseCamera({
             {line ? "Saving on device…" : "Saving original…"}
           </p>
         ) : !camera ? (
-          <p>{message}</p>
+          <div
+            style={{
+              textAlign: "center",
+              padding: 24,
+              position: "relative",
+              zIndex: 1,
+            }}
+          >
+            <p>{message}</p>
+            {initialUpload ? (
+              <button
+                className="pe-primary"
+                disabled={busy}
+                onClick={() => input.current?.click()}
+              >
+                Choose document
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
       <p
@@ -160,50 +171,39 @@ export function PurchaseCamera({
       >
         {line
           ? "Lay the piece flat. Whole item in frame."
-          : "Fit the whole page in the frame"}
+          : initialUpload
+            ? "PDF (up to 30 pages), JPG, PNG or WebP · 25 MB per file · one PDF or up to eight images · 50 MB total"
+            : "Fit the whole page in the frame"}
       </p>
       {error ? (
         <div role="alert" className="pe-notice">
           {error}
         </div>
       ) : null}
-      <div className="pe-camera-controls">
-        <button
-          disabled={busy}
-          aria-label={line ? "Choose item photo" : "Choose invoice photo"}
-          onClick={() => input.current?.click()}
-        >
-          <ImagePlus />
-        </button>
-        <button
-          disabled={busy || !camera}
-          className="pe-shutter"
-          aria-label="Take photo"
-          onClick={take}
-        />
-        <span style={{ width: 44 }} />
-      </div>
-      <input
-        ref={pdfInput}
-        className="pe-file"
-        aria-label="Invoice PDF file"
-        type="file"
-        accept="application/pdf"
-        onChange={(e) => {
-          if (e.target.files?.length) onFiles(Array.from(e.target.files));
-          e.target.value = "";
-        }}
-      />
+      {!initialUpload ? (
+        <div className="pe-camera-controls">
+          <button
+            disabled={busy}
+            aria-label={line ? "Choose item photo" : "Choose invoice photo"}
+            onClick={() => input.current?.click()}
+          >
+            <ImagePlus />
+          </button>
+          <button
+            disabled={busy || !camera}
+            className="pe-shutter"
+            aria-label="Take photo"
+            onClick={take}
+          />
+          <span style={{ width: 44 }} />
+        </div>
+      ) : null}
       <input
         ref={input}
         className="pe-file"
-        aria-label={line ? "Item photo file" : "Invoice file"}
+        aria-label={line ? "Item photo file" : "Invoice document file"}
         type="file"
-        accept={
-          line
-            ? "image/jpeg,image/png,image/webp"
-            : "image/jpeg,image/png,image/webp,application/pdf"
-        }
+        accept={line ? "image/jpeg,image/png,image/webp" : INVOICE_ACCEPT}
         multiple={!line}
         onChange={(e) => {
           if (e.target.files?.length) onFiles(Array.from(e.target.files));

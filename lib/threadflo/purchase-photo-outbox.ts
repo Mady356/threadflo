@@ -11,6 +11,9 @@ export type PurchasePhoto = {
   asset?: SavedCapture;
   status: "pending" | "failed" | "stored";
   error?: string;
+  invoiceFiles?: File[];
+  invoicePages?: (SavedCapture & { name: string; mime: string })[];
+  invoiceRun?: { id: string; stage: string };
 };
 let database: Promise<IDBDatabase> | undefined;
 function open() {

@@ -44,9 +44,9 @@ export function PurchaseHome() {
         <button
           className="pe-link"
           disabled={!access.functionAccess.includes("purchase_entry")}
-          onClick={() => router.push(newPurchaseHref("pdf"))}
+          onClick={() => router.push(newPurchaseHref("document"))}
         >
-          Upload PDF
+          Upload document
         </button>
         <button
           className="pe-link"

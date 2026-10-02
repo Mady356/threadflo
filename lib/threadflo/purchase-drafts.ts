@@ -8,7 +8,7 @@ export function purchaseDraftId(value: string | null) {
     ? value
     : null;
 }
-export function newPurchaseHref(source: "photo" | "pdf" | "manual") {
+export function newPurchaseHref(source: "photo" | "pdf" | "document" | "manual") {
   return `/purchase/purchase-entry?source=${source}&draft=${crypto.randomUUID()}`;
 }
 export function savedPurchases(storage: Storage, baseKey: string) {

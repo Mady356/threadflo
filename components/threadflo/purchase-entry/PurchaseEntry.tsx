@@ -13,7 +13,6 @@ import {
 } from "@/lib/threadflo/purchase-entry";
 import { mapPurchaseItems } from "@/lib/threadflo/purchase-matching";
 import { captureJSON, saveAcquiredSource } from "@/lib/smart-capture/client";
-import type { CapturePage } from "@/components/vision/SourceCapture";
 import type { Store } from "@/lib/threadflo/data";
 import type { ClothingProfile } from "@/lib/smart-capture/generated/clothing-profile";
 import { currentViews } from "@/lib/smart-capture/views";
@@ -26,6 +25,8 @@ import {
 import { money, Sheet } from "../ui";
 import { PurchaseCamera } from "./PurchaseCamera";
 import { useAuth } from "@/lib/auth";
+import { invoiceFiles } from "@/lib/smart-capture/invoice-files";
+import { uploadPurchaseInvoice } from "@/lib/threadflo/purchase-invoice-upload";
 import "./purchase-entry.css";
 import {
   purchasePhotos,
@@ -69,7 +70,9 @@ export function PurchaseEntry(p: Props) {
     !doc.lines.length &&
     p.initialSource !== "manual" &&
     !doc.h.purchase_manual_entry
-      ? { upload: ["upload", "pdf"].includes(p.initialSource || "") }
+      ? {
+          upload: ["upload", "pdf", "document"].includes(p.initialSource || ""),
+        }
       : null,
   );
   const [manual, setManual] = useState(
@@ -86,6 +89,9 @@ export function PurchaseEntry(p: Props) {
     [shareBusy, setShareBusy] = useState(false);
   const [opened, setOpened] = useState(false),
     [pollKey, setPollKey] = useState(0);
+  const [invoiceUpload, setInvoiceUpload] = useState<PurchasePhoto | null>(
+    null,
+  );
   const [matchedKey, setMatchedKey] = useState(""),
     [matchError, setMatchError] = useState(""),
     [matchAttempt, setMatchAttempt] = useState(0);
@@ -139,6 +145,12 @@ export function PurchaseEntry(p: Props) {
           .sort((a, b) => a.createdAt - b.createdAt)
           .forEach((row) => newest.set(row.lineId, row));
         newest.forEach((row) => {
+          if (row.target.mode === "invoice") {
+            applyInvoiceUpload(row);
+            if (!row.invoiceRun && row.status === "pending")
+              void sendInvoice(row);
+            return;
+          }
           if (!latest.current.doc.lines.some((l) => l.id === row.lineId))
             return;
           applyPhoto(row, true);
@@ -184,6 +196,14 @@ export function PurchaseEntry(p: Props) {
     posted = Boolean(doc.confirmed);
   const t = calculate(doc, invoiceInterstate(doc)),
     errors = posted ? [] : purchaseEntryErrors(doc);
+  if (
+    !posted &&
+    ((invoiceUpload && !invoiceUpload.invoiceRun) ||
+      (doc.h.purchase_invoice_upload && !run))
+  )
+    errors.push(
+      "Finish uploading the saved invoice before posting. You can save this draft and leave.",
+    );
   if (!posted && !["owner", "admin", "manager"].includes(auth.user?.role || ""))
     errors.push(
       "An owner or manager must post this purchase. Save the draft for review.",
@@ -398,56 +418,45 @@ export function PurchaseEntry(p: Props) {
 
   async function saveInvoice(files: File[]) {
     if (lock.current) return;
+    try {
+      files = invoiceFiles(files);
+    } catch (e) {
+      setNotice(
+        e instanceof Error ? e.message : "Choose a supported invoice document.",
+      );
+      return;
+    }
     lock.current = true;
     setWorking(true);
     setNotice("");
     pending.current = files;
     try {
-      if (
-        files.length > 8 ||
-        (files.some((f) => f.type === "application/pdf") && files.length !== 1)
-      )
-        throw Error("Choose up to eight invoice photos, or one complete PDF.");
       const target = {
         entity: String(doc.h.company_entity_id || s.activeEntityId),
         mode: "invoice" as const,
         targetType: "draft" as const,
         targetId: doc.id,
       };
-      const selection = await captureJSON("/api/capture/selection", {
-        action: "read",
+      const row: PurchasePhoto = {
+        id: crypto.randomUUID(),
+        scope: photoScope,
+        lineId: "__invoice__",
+        createdAt: Date.now(),
         target,
-      });
-      const pages: CapturePage[] = [];
-      for (const file of files) {
-        const asset = await saveAcquiredSource(file, target);
-        pages.push({ ...asset, name: file.name, mime: file.type });
-        p.update((d) => {
-          d.h.capture_pages = JSON.stringify(pages);
-          d.sourceUrl = pages[0].url;
-          d.source = pages[0].mime === "application/pdf" ? "pdf" : "photo";
-        });
-      }
-      const selected = await captureJSON("/api/capture/selection", {
-        target,
-        revision: Number(selection.revision),
-        assetIds: pages.map((x) => x.id),
-      });
-      const job = await captureJSON("/api/capture/runs", {
-        assetIds: pages.map((x) => x.id),
-        selectionRevision: Number(selected.revision),
-        scope: "all",
-      });
+        invoiceFiles: files,
+        status: "pending",
+      };
+      await storePurchasePhoto(row);
       p.update((d) => {
-        d.h.capture_run = String(job.id);
-        d.h.purchase_capture_flow = true;
+        d.h.purchase_invoice_upload = row.id;
         d.h.purchase_manual_entry = false;
       });
       setManual(false);
       pending.current = null;
       setCamera(null);
       setFailed(false);
-      setStage(String(job.stage));
+      setInvoiceUpload(row);
+      void sendInvoice(row);
     } catch (e) {
       setNotice(
         e instanceof Error
@@ -457,6 +466,43 @@ export function PurchaseEntry(p: Props) {
     } finally {
       lock.current = false;
       if (alive.current) setWorking(false);
+    }
+  }
+  function applyInvoiceUpload(row: PurchasePhoto) {
+    if (!alive.current) return;
+    setInvoiceUpload(row);
+    if (!latest.current.doc.lines.length) setCamera(null);
+    if (row.invoiceRun) {
+      latest.current.update((d) => {
+        const pages = row.invoicePages || [];
+        d.h.capture_pages = JSON.stringify(pages);
+        d.h.capture_run = row.invoiceRun!.id;
+        d.h.purchase_capture_flow = true;
+        if (pages[0]) {
+          d.sourceUrl = pages[0].url;
+          d.source = pages[0].mime === "application/pdf" ? "pdf" : "photo";
+        }
+      });
+      setStage(row.invoiceRun.stage);
+    }
+  }
+  async function sendInvoice(row: PurchasePhoto) {
+    if (alive.current)
+      setInvoiceUpload({ ...row, status: "pending", error: undefined });
+    try {
+      applyInvoiceUpload(await uploadPurchaseInvoice(row));
+    } catch {
+      const saved = (await purchasePhotos(row.scope).catch(() => [])).find(
+        (x) => x.id === row.id,
+      );
+      if (alive.current)
+        setInvoiceUpload(
+          saved || {
+            ...row,
+            status: "failed",
+            error: "Upload paused. The original is saved on this device.",
+          },
+        );
     }
   }
   async function saveItem(files: File[], index: number) {
@@ -630,6 +676,43 @@ export function PurchaseEntry(p: Props) {
       />
     </label>
   );
+  if (invoiceUpload && !invoiceUpload.invoiceRun && !manual && !posted)
+    return (
+      <section className="pe-screen pe-design">
+        <header className="pe-top">
+          <button onClick={p.onClose}>
+            <ChevronLeft />
+            Save & leave
+          </button>
+        </header>
+        <div className="pe-reading">
+          <h1>Invoice saved on this device</h1>
+          <p role="status">
+            {invoiceUpload.status === "failed"
+              ? "Upload paused"
+              : "Uploading in the background. Reading will start automatically."}
+          </p>
+          <p>
+            You can leave and resume this draft. Keep this browser’s data until
+            cloud saving finishes.
+          </p>
+          {invoiceUpload.error ? (
+            <p role="alert">{invoiceUpload.error}</p>
+          ) : null}
+          {invoiceUpload.status === "failed" ? (
+            <button
+              className="pe-primary"
+              onClick={() => void sendInvoice(invoiceUpload)}
+            >
+              Retry upload
+            </button>
+          ) : null}
+          <button className="pe-link" onClick={enterManually}>
+            Enter manually
+          </button>
+        </div>
+      </section>
+    );
   if (camera)
     return (
       <>
@@ -644,7 +727,6 @@ export function PurchaseEntry(p: Props) {
           error={notice}
           retake={camera.retake}
           initialUpload={camera.upload}
-          pdfOnly={p.initialSource === "pdf" && camera.index === undefined}
           onManual={enterManually}
           onClose={() => {
             if (pending.current) {
@@ -893,7 +975,10 @@ export function PurchaseEntry(p: Props) {
               >
                 {item.photo ? (
                   <img
-                    src={`${item.photo}${item.photo.startsWith("/api/capture/assets/") ? "?view=thumbnail" : ""}`}
+                    src={
+                      previewUrls.current.get(String(item.photoUploadId)) ||
+                      `${item.photo}${item.photo.startsWith("/api/capture/assets/") ? "?view=thumbnail" : ""}`
+                    }
                     alt={item.name}
                     loading="lazy"
                   />

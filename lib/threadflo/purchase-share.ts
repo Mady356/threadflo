@@ -17,7 +17,7 @@ export async function preparePurchaseShare(
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const load = async (url: string) => {
-    const r = await fetch(url, { cache: "no-store" });
+    const r = await fetch(url, { cache: "force-cache" });
     if (!r.ok)
       throw Error(
         "A saved photo or font could not be loaded. Your purchase is unchanged.",
