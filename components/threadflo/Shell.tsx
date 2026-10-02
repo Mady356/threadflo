@@ -54,7 +54,7 @@ export function ThreadfloShell({children}:{children:React.ReactNode}) {
   // No operational page may fall back to the previous app shell.
   const printDocument = /^\/print\/[^/]+\/[^/]+$/.test(pathname);
   const content = printDocument ? <RoleRouteGuard pathname={pathname}>{children}</RoleRouteGuard>
-    : migrated || publicPage ? children
+    : migrated || publicPage || /^\/products\/[^/]+\/passport$/.test(pathname) ? children
     : <Screen title="Page not found" back="/" detail><Empty title="This page is unavailable"/><Link className="tf-button tf-primary" href="/">Go to home</Link></Screen>;
   return <div className={`tf-app ${(pathname === "/more/vision-lab" || pathname === "/sales/record-sale") ? "tf-app-wide" : ""}`}>{publicPage || auth.status==="authenticated" ? <><StagingMark/>{content}{showTabs?<nav className="tf-tabbar" aria-label="Main navigation">{tabs.map(({href,label,icon:Icon})=><Link key={href} href={href} prefetch={true} className="tf-tab" aria-current={pathname===href?"page":undefined}><Icon/>{label}</Link>)}</nav>:null}<PWAClient/></>:<div className="tf-loading" role="status">Opening threadflo…</div>}</div>;
 }

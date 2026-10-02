@@ -1,4 +1,5 @@
 "use client";
+import { PassportButton } from '@/components/passport/PassportButton';
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -893,6 +894,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                   <Photo src={productPhoto(s, product.id)} />
                 </div>
                 <h2>{product.title}</h2>
+                <PassportButton productId={product.id}/>
                 <p>{product.business_product_code}</p>
                 <strong>
                   {money(Number(retailLine(s, product, loc).rate))} incl. GST

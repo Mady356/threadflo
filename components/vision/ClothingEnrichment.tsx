@@ -10,9 +10,9 @@ import {currentViews} from '@/lib/smart-capture/views';
 import vocabulary from '@/lib/smart-capture/contracts/clothing-vocabulary.v1.json';
 import {visionButton,visionInput} from './DocumentCapture';
 
-export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto}:{target:CaptureTarget;name:string;profileId?:string;onProfile:(id:string)=>void;onPhoto:(url:string)=>void}){
+export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,initialRole='overview'}:{target:CaptureTarget;name:string;profileId?:string;onProfile:(id:string)=>void;onPhoto:(url:string)=>void;initialRole?:string}){
  const [profile,setProfile]=useState<ClothingProfile|null>(null),[category,setCategory]=useState(/kurta/i.test(name)?'kurta':/saree|sari/i.test(name)?'saree':'unknown');
- const [role,setRole]=useState('overview'),[componentId,setComponentId]=useState('main'),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [role,setRole]=useState(initialRole),[componentId,setComponentId]=useState('main'),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [run,setRun]=useState(''),[lastRun,setLastRun]=useState(''),[stage,setStage]=useState(''),[failed,setFailed]=useState(false),[stages,setStages]=useState<Array<{id:string;status:string;error?:string}>>([]);
  const [pollKey,setPollKey]=useState(0);
  const latest=useRef(profile);latest.current=profile;const busyRef=useRef(busy);busyRef.current=busy;

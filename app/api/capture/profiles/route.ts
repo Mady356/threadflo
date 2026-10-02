@@ -17,5 +17,6 @@ export async function GET(request:Request){try{
  const offset=Math.floor(Math.max(0,Math.min(100000,Number(url.searchParams.get('offset'))||0)));
  const products=captureCheck(await captureDB().from('products').select('id').eq('business_group_id',a.businessGroupId).eq('current_entity_id',entity).order('id').range(offset,offset+99));
  const profiles=products.length?captureCheck(await captureDB().from('clothing_profiles').select('id,target_id,document').eq('business_id',a.businessId).eq('entity_id',entity).eq('target_type','product').in('target_id',products.map(p=>p.id))):[];
- return NextResponse.json({rows:profiles.map(p=>({productId:p.target_id,profileId:p.id,selected:catalogueSelections(validateProfile(p.document))})),next:products.length===100&&offset<100000?offset+100:null},{headers:{'Cache-Control':'no-store'}});
+ const rows=Array.from(new Set(profiles.map(p=>p.target_id))).map(productId=>{const scoped=profiles.filter(p=>p.target_id===productId&&['design','variant'].includes(p.document.subject.scope));const p=scoped.length===1?scoped[0]:null;return {productId,profileId:p?.id||'',selected:p?catalogueSelections(validateProfile(p.document)):[]};});
+ return NextResponse.json({rows,next:products.length===100&&offset<100000?offset+100:null},{headers:{'Cache-Control':'no-store'}});
  }catch(e){return captureError(e);}}

@@ -1,4 +1,5 @@
 "use client";
+import { PassportButton } from '@/components/passport/PassportButton';
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, ChevronLeft, LoaderCircle } from "lucide-react";
 import {
@@ -1014,6 +1015,7 @@ export function PurchaseEntry(p: Props) {
                 </small>
               </button>
               <div className="pe-item-right">
+                {item.pid ? <PassportButton productId={String(item.pid)}/> : null}
                 <span className="pe-item-amount">{money(item.taxable)}</span>
                 {item.visualUploadStatus === "uploading" ? (
                   <small>Saved on device · uploading</small>

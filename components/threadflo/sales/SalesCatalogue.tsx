@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { captureJSON } from "@/lib/smart-capture/client";
 import {
   selectedSearchText,
+  selectedSummary,
   type CatalogueProfile,
 } from "@/lib/smart-capture/catalogue";
 import { Heart, Ban, ScanLine, SlidersHorizontal } from "lucide-react";
@@ -80,6 +81,8 @@ export function SalesCatalogue({
   const f = visit.filters,
     location = String(visit.document.h.godown);
   const [profiles, setProfiles] = useState<CatalogueProfile[]>([]);
+  const [profileRevision,setProfileRevision]=useState(0);
+  useEffect(()=>{const changed=()=>setProfileRevision(n=>n+1);window.addEventListener('passport-reviewed',changed);return()=>window.removeEventListener('passport-reviewed',changed);},[]);
   useEffect(() => {
     let active = true;
     setProfiles([]);
@@ -99,7 +102,7 @@ export function SalesCatalogue({
     return () => {
       active = false;
     };
-  }, [s.activeEntityId]);
+  }, [s.activeEntityId,profileRevision]);
   const reviewed = useMemo(
     () => new Map(profiles.map((p) => [p.productId, selectedSearchText(p)])),
     [profiles],
@@ -111,7 +114,7 @@ export function SalesCatalogue({
         p.business_product_code,
         p.barcode,
         p.category,
-        p.color_note,
+        profiles.some(profile=>profile.productId===p.id)?'':p.color_note,
         item?.fabric,
         item?.occasion,
         reviewed.get(p.id),
@@ -240,6 +243,7 @@ export function SalesCatalogue({
                     {p.business_product_code || p.barcode || "Code not set"}
                   </small>
                   <strong>
+                    {selectedSummary(profiles.find(profile=>profile.productId===p.id))?<small style={{display:'block'}}>{selectedSummary(profiles.find(profile=>profile.productId===p.id))}</small>:null}
                     {money(Number(line.rate))} <small>incl. GST</small>
                   </strong>
                   <small>{stock.label}</small>

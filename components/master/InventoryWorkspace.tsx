@@ -1,4 +1,5 @@
 "use client";
+import { PassportButton } from '@/components/passport/PassportButton';
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -151,7 +152,7 @@ export function InventoryWorkspace({ view = "passport" }: { view?: LegacyInvento
           {filteredStock.map(({ product, quantity, version, location, holder, itemMaster, job }) => {
             const codes = getProductLabelCodes(product);
             return <tr key={product.id} className="border-t border-border/60 hover:bg-surface/20">
-              <td className="px-3 py-3"><div className="flex items-start gap-2">{selectionMode && <PassportSelectButton selected={selectedIds.includes(product.id)} onToggle={() => toggleSelection(product.id)} />}<div><Link href={`/products/${product.id}?tab=inventory&source=inventory`} className="font-semibold text-ink hover:text-sageDark">{product.title}</Link><p className="mt-0.5 text-xs text-muted">{codes.productCode}</p></div></div></td>
+              <td className="px-3 py-3"><div className="flex items-start gap-2">{selectionMode && <PassportSelectButton selected={selectedIds.includes(product.id)} onToggle={() => toggleSelection(product.id)} />}<div><PassportButton productId={product.id}>{product.title}</PassportButton><p className="mt-0.5 text-xs text-muted">{codes.productCode}</p></div></div></td>
               <td className="px-3 py-3 text-sm text-ink">{itemMaster ? <Link href={`/inventory/items/${itemMaster.id}`} className="font-medium text-sageDark">{itemMaster.supplier_item_code || itemMaster.item_name}</Link> : <span className="text-muted">Not linked</span>}</td>
               <td className="px-3 py-3 text-sm font-medium text-ink">{quantity} {version?.unit || "pcs"}</td>
               <td className="px-3 py-3 text-sm text-ink">{location?.name || "Location pending"}</td>

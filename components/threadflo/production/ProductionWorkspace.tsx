@@ -1,4 +1,5 @@
 "use client";
+import { PassportButton } from '@/components/passport/PassportButton';
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -927,6 +928,7 @@ export function ProductionWorkspace({
                 {worker(job.worker)} · {job.process}
               </b>
               <small>{job.inputs.map((l) => l.name).join(" · ")}</small>
+              {job.inputs.map(l=><PassportButton key={l.id} productId={l.productId}>{l.name} · Product detail</PassportButton>)}
             </div>
             <span className={held.length ? "pr-badge amber" : "pr-badge"}>
               {job.status === "completed"

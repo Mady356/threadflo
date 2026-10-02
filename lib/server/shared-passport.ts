@@ -1,0 +1,262 @@
+import { AuthError } from "./auth";
+import { captureCheck } from "./smart-capture";
+import { passportDatabase as captureDB } from "./passport-database";
+import type { OperationalActor } from "./operational/authz";
+import { canAccessFunction } from "@/lib/function-access";
+import { validateProfile } from "@/lib/smart-capture/validation";
+import {
+  stockBuckets,
+  type PassportData,
+  type PassportStock,
+  type StockUnit,
+} from "@/lib/passport/shared";
+import { applyPassportReview, type PassportReview } from "./passport-review";
+import { UUID } from "./sales-workspace";
+
+export async function passportAccess(actor: OperationalActor, id: string) {
+  if (!UUID.test(id) || !canAccessFunction(actor.role, "view_product_passport"))
+    throw new AuthError("Product passport not available.", 403);
+  const db = captureDB();
+  const product = captureCheck(
+    await db
+      .from("products")
+      .select(
+        "id,title,internal_code,barcode,category,current_entity_id,current_location_id,metadata",
+      )
+      .eq("id", id)
+      .eq("business_group_id", actor.businessGroupId)
+      .maybeSingle(),
+  );
+  if (!product) throw new AuthError("Product not found.", 404);
+  const grants = captureCheck(
+    await db
+      .from("entity_access")
+      .select("permissions")
+      .eq("user_id", actor.userId)
+      .eq("company_entity_id", product.current_entity_id),
+  );
+  const admin = ["owner", "admin", "manager"].includes(actor.role);
+  if (
+    (!admin && !grants.some((g) => g.permissions?.view === true)) ||
+    grants.some(
+      (g) =>
+        g.permissions?.view === false ||
+        g.permissions?.view_product_passport === false,
+    )
+  )
+    throw new AuthError("Branch passport access denied.", 403);
+  return {
+    product,
+    canEdit:
+      canAccessFunction(actor.role, "item_master_edit") &&
+      !grants.some((g) => g.permissions?.item_master_edit === false),
+  };
+}
+export async function passportProfile(
+  actor: OperationalActor,
+  productId: string,
+  profileId: string,
+) {
+  const access = await passportAccess(actor, productId);
+  const row = captureCheck(
+    await captureDB()
+      .from("clothing_profiles")
+      .select("*")
+      .eq("id", profileId)
+      .eq("business_id", actor.businessId)
+      .eq("target_type", "product")
+      .eq("target_id", productId)
+      .eq("entity_id", access.product.current_entity_id)
+      .maybeSingle(),
+  );
+  if (!row)
+    throw new AuthError(
+      "This profile does not belong to the selected product.",
+      404,
+    );
+  return { ...access, row, profile: validateProfile(row.document) };
+}
+export async function sharedPassport(
+  actor: OperationalActor,
+  id: string,
+  profileId?: string,
+): Promise<PassportData> {
+  const { product: p, canEdit } = await passportAccess(actor, id);
+  const result: PassportData = {
+    product: {
+      id: p.id,
+      title: p.title,
+      code:
+        (typeof p.metadata?.business_product_code === "string"
+          ? p.metadata.business_product_code
+          : null) ||
+        p.internal_code ||
+        p.barcode ||
+        p.id,
+      category: p.category,
+      entity: p.current_entity_id,
+      location: p.current_location_id,
+      legacyColour:
+        typeof p.metadata?.color_note === "string"
+          ? p.metadata.color_note
+          : null,
+    },
+    canEdit,
+    profiles: [],
+    profile: null,
+  };
+  try {
+    const rows = captureCheck(
+      await captureDB()
+        .from("clothing_profiles")
+        .select("id,line_id,document")
+        .eq("business_id", actor.businessId)
+        .eq("entity_id", p.current_entity_id)
+        .eq("target_type", "product")
+        .eq("target_id", id)
+        .order("id")
+        .limit(101),
+    );
+    if (rows.length > 100)
+      throw new AuthError(
+        "Too many scoped profiles; open an exact profile link.",
+        409,
+      );
+    result.profiles = rows.map((r) => ({
+      id: r.id,
+      scope: r.document.subject.scope,
+      variant: r.document.subject.variant_id,
+      lot: r.document.subject.lot_id,
+      piece: r.document.subject.piece_id,
+    }));
+    const chosen = profileId
+      ? rows.find((r) => r.id === profileId)
+      : rows.length === 1
+        ? rows[0]
+        : null;
+    if (profileId && !chosen)
+      throw new AuthError("Profile is not part of this product.", 404);
+    if (chosen) {
+      result.profileLineId = chosen.line_id;
+      const profile = structuredClone(validateProfile(chosen.document));
+      // Supplier documents/notes and record fields never cross into the shared
+      // presentation. Dedicated invoice permissions remain on their own routes.
+      profile.assets = profile.assets.filter((a) => a.kind === "image");
+      const images = new Set(profile.assets.map((a) => a.asset_id));
+      profile.evidence = profile.evidence.filter(
+        (e) => e.kind === "image_region" && images.has(e.asset_id),
+      );
+      const evidenceIds = new Set(profile.evidence.map((e) => e.evidence_id));
+      profile.observations = profile.observations.map((o) => ({
+        ...o,
+        raw_text: null,
+        evidence_ids: o.evidence_ids.filter((e) => evidenceIds.has(e)),
+      }));
+      profile.analysis_runs = [];
+      result.profile = profile;
+    }
+  } catch (e) {
+    if (e instanceof AuthError && e.status === 404) throw e;
+    result.profileError =
+      e instanceof Error ? e.message : "Profile unavailable.";
+  }
+  return result;
+}
+export async function reviewSharedPassport(
+  actor: OperationalActor,
+  id: string,
+  profileId: string,
+  body: PassportReview,
+) {
+  const { row, profile, canEdit } = await passportProfile(actor, id, profileId);
+  if (!canEdit) throw new AuthError("Catalogue review is not permitted.", 403);
+  const next = applyPassportReview(
+    profile,
+    body,
+    actor.userId,
+    new Date().toISOString(),
+  );
+  if (!next.replay) {
+    const ok = captureCheck(
+      await captureDB().rpc("save_clothing_profile", {
+        p_business: actor.businessId,
+        p_id: row.id,
+        p_revision: row.revision,
+        p_document: next.document,
+      }),
+    );
+    if (!ok) {
+      const latest = await passportProfile(actor, id, profileId);
+      const reconciled = applyPassportReview(
+        latest.profile,
+        body,
+        actor.userId,
+        new Date().toISOString(),
+      );
+      if (!reconciled.replay)
+        throw new AuthError("Profile changed; review current values.", 409);
+    }
+  }
+  return sharedPassport(actor, id, profileId);
+}
+export async function passportStock(
+  actor: OperationalActor,
+  id: string,
+): Promise<PassportStock> {
+  const { product } = await passportAccess(actor, id),
+    db = captureDB();
+  // The selected current branch is the explicit scope; do not leak other branches.
+  const [locationsResult, stockResult] = await Promise.all([
+    db
+      .from("inventory_locations")
+      .select("id,name,location_type")
+      .eq("company_entity_id", product.current_entity_id),
+    db
+      .from("inventory_units")
+      .select("location_id,quantity,status,metadata")
+      .eq("product_id", id)
+      .eq("company_entity_id", product.current_entity_id)
+      .limit(10001),
+  ]);
+  const locations = captureCheck(locationsResult),
+    units = captureCheck(stockResult) as StockUnit[];
+  if (units.length > 10000)
+    throw new AuthError(
+      "Stock summary is too large; use the inventory ledger.",
+      503,
+    );
+  const stores = locations.filter(
+    (l) => !["external_party", "transit"].includes(l.location_type),
+  );
+  const custody: PassportStock["custody"] = [];
+  for (const location of locations) {
+    for (const u of units.filter(
+      (u) =>
+        u.location_id === location.id &&
+        u.quantity > 0 &&
+        (u.status === "in_production" ||
+          (location.location_type === "external_party" &&
+            ["in_stock", "reserved"].includes(u.status))),
+    )) {
+      custody.push({
+        location: location.name,
+        quantity: u.quantity,
+        unit: String(u.metadata?.unit || "pcs"),
+        jobId:
+          typeof u.metadata?.productionJob === "string"
+            ? u.metadata.productionJob
+            : null,
+      });
+    }
+  }
+  return {
+    at: new Date().toISOString(),
+    locations: stores.map((l) => ({
+      id: l.id,
+      name: l.name,
+      here: l.id === product.current_location_id,
+      ...stockBuckets(units.filter((u) => u.location_id === l.id)),
+    })),
+    custody,
+  };
+}

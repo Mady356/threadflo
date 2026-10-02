@@ -5,11 +5,13 @@ import {captureActor,captureAsset,clothingProfile,saveProfile,captureDB,captureC
 import {captureBody,captureError} from '@/lib/server/capture-http';
 import {reviewCandidate,catalogueSelections,appendManual,extendStructure} from '@/lib/smart-capture/profile';
 import type {ClothingProfile} from '@/lib/smart-capture/validation';
+import {passportAccess} from '@/lib/server/shared-passport';
 export const runtime='nodejs';
 type Context={params:Promise<{id:string}>};
 export async function GET(request:Request,{params}:Context){try{const a=await captureActor(request),row=await clothingProfile(a,(await params).id);const runs=captureCheck(await captureDB().from('capture_runs').select('id,status').eq('profile_id',row.id).eq('business_id',a.businessId).eq('user_id',a.userId).order('created_at',{ascending:false}).limit(1));return NextResponse.json({id:row.id,profile:row.document,run:runs[0]||null,selected:catalogueSelections(row.document)},{headers:{'Cache-Control':'no-store'}});}catch(e){return captureError(e);}}
 export async function POST(request:Request,{params}:Context){try{
  const a=await captureActor(request),row=await clothingProfile(a,(await params).id),body=await captureBody(request);
+ if(row.target_type==='product'&&!(await passportAccess(a,row.target_id)).canEdit)throw new AuthError('Catalogue editing is not permitted.',403);
  if(body.revision!==row.revision)throw new AuthError('Profile changed; reload before reviewing.',409);
  let document:ClothingProfile;
  if(body.action==='attach'){

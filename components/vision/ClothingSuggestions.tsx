@@ -12,7 +12,8 @@ export function currentSuggestions(profile:ClothingProfile){
  for(const o of profile.observations){
   const evidence=o.evidence_ids.map(id=>profile.evidence.find(e=>e.evidence_id===id));
   const oldPhoto=evidence.some(e=>e&&'asset_id'in e&&e.asset_id&&!live.has(e.asset_id));
-  if(!rejected.has(o.observation_id)&&!oldPhoto)latest.set(key(o)+stableJSON(o.value),o);
+  const previouslyCleared=profile.review_events.some(e=>e.action==='clear'&&JSON.stringify([e.target,e.attribute_key])===key(o)&&e.at>=o.created_at);
+  if(!rejected.has(o.observation_id)&&!oldPhoto&&!previouslyCleared)latest.set(key(o)+stableJSON(o.value),o);
  }
  for(const o of profile.observations)if(selected.get(key(o))===o.observation_id)latest.set(key(o)+stableJSON(o.value),o);
  return {rows:Array.from(latest.values()).sort((a,b)=>Number(selected.get(key(b))===b.observation_id)-Number(selected.get(key(a))===a.observation_id)),selected:new Set(selected.values())};

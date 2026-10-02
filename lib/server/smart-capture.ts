@@ -34,6 +34,11 @@ async function validateCaptureTarget(a:OperationalActor,t:CaptureTarget){
 export async function captureAsset(a:OperationalActor,id:string){
  if(!UUID.test(id))throw new AuthError('Invalid asset.',400);
  const row=captureCheck(await captureDB().from('capture_assets').select('*').eq('id',id).eq('business_id',a.businessId).maybeSingle());if(!row)throw new AuthError('Asset not found.',404);
+ if(row.target_type==='draft'&&row.mode==='product'){
+  // Migration 038 binds a provisional profile without rewriting source identity.
+  const linked=await captureDB().from('product_profile_bindings').select('profile_id,product_id,entity_id').eq('business_id',a.businessId).eq('draft_id',row.target_id).eq('line_id',row.line_id).maybeSingle();
+  if(linked.data){const profile=captureCheck(await captureDB().from('clothing_profiles').select('document').eq('id',linked.data.profile_id).eq('business_id',a.businessId).maybeSingle());if(profile?.document.assets.some((v:{asset_id:string})=>v.asset_id===row.id)){await captureTarget(a,{entity:linked.data.entity_id,mode:'product',targetType:'product',targetId:linked.data.product_id,lineId:row.line_id});return {...row,target_type:'product',target_id:linked.data.product_id};}}
+ }
  await captureTarget(a,{entity:row.entity_id,mode:row.mode,targetType:row.target_type,targetId:row.target_id,lineId:row.line_id});
  if(row.target_type==='draft'&&row.user_id!==a.userId)throw new AuthError('Draft capture is private.',403);return row;
 }
