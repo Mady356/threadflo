@@ -486,19 +486,32 @@
   gap: 20px;
 }
 .pe-scan-photo {
-  height: 300px;
+  height: clamp(300px, 58dvh, 680px);
   position: relative;
   overflow: hidden;
   border-radius: 12px;
   background: #e2e7ef;
 }
-.pe-scan-photo img {
+.pe-scan-photo img,
+.pe-scan-photo canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  border: 0;
 }
+.pe-pdf-original {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 6px 10px;
+  background: #fff;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.pe-scan-paused:after { display: none; }
 .pe-scan-photo:after {
   content: "";
+  pointer-events: none;
   position: absolute;
   left: 0;
   right: 0;

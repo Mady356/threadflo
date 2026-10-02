@@ -25,6 +25,7 @@ import {
 } from "@/lib/threadflo/purchase-share";
 import { money, Sheet } from "../ui";
 import { PurchaseCamera } from "./PurchaseCamera";
+import { InvoiceScanPreview } from "./InvoiceScanPreview";
 import { useAuth } from "@/lib/auth";
 import { invoiceFiles } from "@/lib/smart-capture/invoice-files";
 import { uploadPurchaseInvoice } from "@/lib/threadflo/purchase-invoice-upload";
@@ -693,24 +694,20 @@ export function PurchaseEntry(p: Props) {
           </button>
         </header>
         <div className="pe-reading">
-          <h1>Preparing invoice</h1>
-          {preview(invoiceUpload) ? (
-            <div className="pe-scan-photo">
-              <img src={preview(invoiceUpload)} alt="Invoice being uploaded" />
-            </div>
-          ) : (
-            <p>Invoice document</p>
-          )}
-          <p role="status">
+          <h1>Scanning invoice</h1>
+          <InvoiceScanPreview
+            file={invoiceUpload.invoiceFiles?.[0]}
+            url={invoiceUpload.invoicePages?.[0]?.url}
+            pdf={(invoiceUpload.invoiceFiles?.[0]?.type || invoiceUpload.invoicePages?.[0]?.mime) === "application/pdf"}
+            paused={invoiceUpload.status === "failed"}
+          />
+          <p role="status" className="pe-reading-status">
+            {invoiceUpload.status !== "failed" ? <LoaderCircle className="pe-spin" size={18} /> : null}
             {invoiceUpload.status === "failed"
               ? "Upload paused"
               : uploadProgress}
           </p>
-          <p>
-            {invoiceUpload.status === "failed"
-              ? "Your original is safe on this device. Retry to continue."
-              : "Your original is protected. You can leave and resume this draft."}
-          </p>
+          {invoiceUpload.status === "failed" ? <p>Your original is safe on this device. Retry to continue.</p> : null}
           {invoiceUpload.error ? (
             <p role="alert">{invoiceUpload.error}</p>
           ) : null}
@@ -798,15 +795,14 @@ export function PurchaseEntry(p: Props) {
           </button>
         </header>
         <div className="pe-reading">
-          <h1>Reading invoice</h1>
-          <div className="pe-scan-photo">
-            {doc.source !== "pdf" ? (
-              <img src={doc.sourceUrl} alt="Saved supplier invoice" />
-            ) : (
-              <p>Original PDF saved</p>
-            )}
-          </div>
-          <p className="pe-reading-status">
+          <h1>Scanning invoice</h1>
+          <InvoiceScanPreview
+            file={invoiceUpload?.invoiceFiles?.[0]}
+            url={doc.sourceUrl}
+            pdf={doc.source === "pdf"}
+            paused={failed}
+          />
+          <p className="pe-reading-status" role="status">
             {failed ? null : <LoaderCircle className="pe-spin" size={18} />}{" "}
             {failed
               ? "Reading paused"
