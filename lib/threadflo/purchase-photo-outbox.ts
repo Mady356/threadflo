@@ -13,6 +13,8 @@ export type PurchasePhoto = {
   error?: string;
   invoiceFiles?: File[];
   invoicePages?: (SavedCapture & { name: string; mime: string })[];
+  /** Original file positions, including completed pages after an upload gap. */
+  invoicePageSlots?: Record<number, SavedCapture & { name: string; mime: string }>;
   invoiceRun?: { id: string; stage: string };
 };
 let database: Promise<IDBDatabase> | undefined;

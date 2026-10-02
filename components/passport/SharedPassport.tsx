@@ -91,6 +91,7 @@ export default function SharedPassport({
     [saveError, setSaveError] = useState(""),
     [conflict, setConflict] = useState(false),
     [uncertain, setUncertain] = useState<PassportReview | null>(null);
+  const [failedPhotoLinks,setFailedPhotoLinks]=useState<Set<string>>(()=>new Set());
   const root = useRef<HTMLElement>(null),
     generation = useRef(0);
   const endpoint = `/api/products/${encodeURIComponent(productId)}/passport`;
@@ -217,8 +218,20 @@ export default function SharedPassport({
     regions.find((r) => r.kind === "body" || r.kind === "front") || regions[0];
   const photos = p ? currentViews(p).filter((a) => a.kind === "image") : [];
   const selectedPhoto = photos.find((a) => a.asset_id === imageId) || photos[0];
-  const photoUrl = (id: string, thumb = false) =>
-    `${endpoint}/photo/${encodeURIComponent(id)}?profile=${encodeURIComponent(p?.profile_id || "")}${thumb ? "&view=thumbnail" : ""}`;
+  const photoUrl = (id: string, thumb = false) => {
+    const signed=data?.photoLinks;
+    if(signed&&signed.expiresAt>Date.now()&&signed.urls[id]) {
+      const url=thumb?signed.urls[id].thumbnail:signed.urls[id].original;
+      if(!failedPhotoLinks.has(url))return url;
+    }
+    return `${endpoint}/photo/${encodeURIComponent(id)}?profile=${encodeURIComponent(p?.profile_id || "")}${thumb ? "&view=thumbnail" : ""}`;
+  };
+  const photoFailed=(event:React.SyntheticEvent<HTMLImageElement>)=>{
+    const url=event.currentTarget.src;
+    setFailedPhotoLinks(old=>old.has(url)?old:new Set(old).add(url));
+    const entry=Object.entries(data?.photoLinks?.urls||{}).find(([,links])=>links.original===url||links.thumbnail===url);
+    if(entry)setZoom(old=>old===url?`${endpoint}/photo/${encodeURIComponent(entry[0])}?profile=${encodeURIComponent(p?.profile_id||'')}`:old);
+  };
   const image = selectedPhoto ? photoUrl(selectedPhoto.asset_id) : null;
   const openCapture = (role = "overview") => {
     setPhotoRole(role);
@@ -429,7 +442,7 @@ export default function SharedPassport({
                   aria-label="View original photo"
                 >
                   {image ? (
-                    <img src={image} alt={data.product.title} />
+                    <img src={image} alt={data.product.title} onError={photoFailed}/>
                   ) : (
                     <span>
                       <ImageIcon />
@@ -452,6 +465,7 @@ export default function SharedPassport({
                         <img
                           src={photoUrl(a.asset_id, true)}
                           alt={label(a.roles)}
+                          onError={photoFailed}
                         />
                         <small>{label(a.roles)}</small>
                       </button>
@@ -1046,7 +1060,7 @@ export default function SharedPassport({
           <button aria-label="Close original" onClick={() => setZoom(null)}>
             <X />
           </button>
-          <img src={zoom} alt="Unchanged source evidence" />
+          <img src={zoom} alt="Unchanged source evidence" onError={photoFailed}/>
           <a href={zoom} target="_blank" rel="noreferrer">
             Open original at full size
           </a>

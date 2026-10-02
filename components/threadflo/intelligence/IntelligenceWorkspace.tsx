@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, Menu, Plus, SquarePen, X, ChevronRight } from "lucide-react";
-import { useOSStore } from "@/lib/os-store";
+import { useWorkspaceBootstrap, type Bootstrap } from "@/lib/workspace-bootstrap";
 import { useAuth } from "@/lib/auth";
 import { Sheet, money } from "../ui";
 import { PROPOSAL_LABELS, type Totals } from "@/lib/intelligence/workspace";
@@ -228,16 +228,19 @@ function ProposalCard({
   );
 }
 export default function IntelligenceWorkspace() {
-  const s = useOSStore(),
+  const bootstrap = useWorkspaceBootstrap(),
     auth = useAuth();
+  if(bootstrap.error)return <section className="in-workspace"><h1>Intelligence</h1><p role="alert">{bootstrap.error}</p><button onClick={bootstrap.retry}>Retry branch loading</button></section>;
+  if(!bootstrap.data)return <section className="in-workspace"><h1>Intelligence</h1><p role="status">Loading your branch…</p></section>;
   return (
     <Workspace
-      key={`${auth.user?.id}|${auth.user?.businessId}|${s.activeEntityId}`}
+      key={`${auth.user?.id}|${auth.user?.businessId}|${bootstrap.data.activeEntityId}`}
+      workspace={bootstrap.data}
     />
   );
 }
-function Workspace() {
-  const s = useOSStore(),
+function Workspace({workspace}:{workspace:Bootstrap}) {
+  const s = {activeEntityId:workspace.activeEntityId,activeUser:workspace.user,locations:workspace.locations,companyEntities:workspace.entities,businessGroup:workspace.business},
     auth = useAuth(),
     entity = s.activeEntityId;
   const [tab, setTab] = useState<"Ask" | "Reports">("Ask"),

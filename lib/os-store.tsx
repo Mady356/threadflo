@@ -962,7 +962,7 @@ function useBuildStore() {
       setOperationalHydrated(true);
       return;
     }
-    const screenSpecific = pathname === "/sales" || pathname === "/production" || /^\/products\/[^/]+\/passport$/.test(pathname);
+    const screenSpecific = pathname === "/sales" || pathname === "/production" || pathname === "/intelligence" || /^\/products\/[^/]+\/passport$/.test(pathname);
     if (screenSpecific && !isDemoClient()) {
       setOperationalHydrated(true);
       return;

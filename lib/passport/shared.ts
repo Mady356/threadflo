@@ -106,6 +106,7 @@ export type PassportData = {
   }[];
   profile: ClothingProfile | null;
   profileLineId?: string;
+  photoLinks?: {expiresAt:number;urls:Record<string,{original:string;thumbnail:string}>};
   profileError?: string;
 };
 export type StockUnit = {

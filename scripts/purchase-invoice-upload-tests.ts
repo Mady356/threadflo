@@ -65,6 +65,34 @@ async function main() {
   assert.equal(saved.invoiceFiles, undefined);
   await uploadPurchaseInvoice(row, io);
   assert.equal(jobs, 1);
+  // Page 2 finishes after page 1 fails: preserve its exact position across retry.
+  const gapRow={...row,id:'gap-invoice'};
+  let gapSaved:PurchasePhoto=gapRow,firstFails=true,active=0,peak=0;
+  const uploads:string[]=[];
+  const gapIO={
+    read:async()=>[gapSaved],
+    store:async(r:PurchasePhoto)=>{gapSaved=r;},
+    upload:async(f:File)=>{
+      uploads.push(f.name);active++;peak=Math.max(peak,active);
+      try {
+        await new Promise(resolve=>setTimeout(resolve,f.name==='1.png'?1:10));
+        if(f.name==='1.png'&&firstFails)throw Error('first page offline');
+        return {id:f.name,url:'/asset/'+f.name,pageId:f.name,version:1};
+      }finally{active--;}
+    },
+    request:async(_url:string,body?:unknown)=>{
+      assert.deepEqual((body as {assetIds:string[]}).assetIds,['1.png','2.png']);
+      return {id:'gap-run',stage:'queued'};
+    },
+  };
+  await assert.rejects(uploadPurchaseInvoice(gapRow,gapIO),/first page offline/);
+  assert.equal(peak,2);assert.equal(gapSaved.status,'failed');
+  assert.equal(gapSaved.invoicePages?.length,0);
+  assert.equal(gapSaved.invoicePageSlots?.[1].id,'2.png');
+  firstFails=false;await uploadPurchaseInvoice(gapSaved,gapIO);
+  assert.deepEqual(uploads,['1.png','2.png','1.png']);
+  assert.equal(gapSaved.invoicePageSlots,undefined);
+  assert.equal(gapSaved.invoiceRun?.id,'gap-run');
   console.log(
     "PASS invoice retry checkpoints, same-tab duplicate suppression, original retention until enqueue, and completed-run recovery without reupload.",
   );

@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 
-type Bootstrap = {
+export type Bootstrap = {
   user: { id: string; role: string };
   business: { id: string; name: string; is_demo?: boolean };
   entities: Array<{ id: string; name: string; entity_type?: string; gstin?: string }>;
@@ -13,6 +13,11 @@ type Value = { data: Bootstrap | null; loading: boolean; error: string; setActiv
 const Context = createContext<Value | null>(null);
 
 export function WorkspaceBootstrapProvider({ children }: { children: React.ReactNode }) {
+  const auth=useAuth();
+  return <AccountBootstrapProvider key={`${auth.user?.id || ''}:${auth.user?.businessId || ''}`}>{children}</AccountBootstrapProvider>;
+}
+
+function AccountBootstrapProvider({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
   const userId = auth.user?.id, businessId = auth.user?.businessId;
   const [data, setData] = useState<Bootstrap | null>(null), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);

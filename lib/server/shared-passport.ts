@@ -1,6 +1,7 @@
 import { AuthError } from "./auth";
 import { captureCheck } from "./smart-capture";
-import { passportDatabase as captureDB } from "./passport-database";
+import { passportDatabase as captureDB, passportLocalDB } from "./passport-database";
+import {signPassportPhotos} from './passport-photos';
 import type { OperationalActor } from "./operational/authz";
 import { canAccessFunction } from "@/lib/function-access";
 import { validateProfile } from "@/lib/smart-capture/validation";
@@ -154,6 +155,17 @@ export async function sharedPassport(
       }));
       profile.analysis_runs = [];
       result.profile = profile;
+      // Media is optional: signing failures must not hide identity/reviewed data.
+      if(!passportLocalDB()) {
+        let timeout:ReturnType<typeof setTimeout>|undefined;
+        try {
+          result.photoLinks=await Promise.race([
+            signPassportPhotos(captureDB(),{business:actor.businessId,product:id,entity:p.current_entity_id,profile:chosen.id,line:chosen.line_id},profile),
+            new Promise<never>((_,reject)=>{timeout=setTimeout(()=>reject(Error('Photo signing timed out')),2500);}),
+          ]);
+        } catch { /* Keep per-photo authorization routes as the fallback. */ }
+        finally {if(timeout)clearTimeout(timeout);}
+      }
     }
   } catch (e) {
     if (e instanceof AuthError && e.status === 404) throw e;
@@ -205,6 +217,11 @@ export async function passportStock(
 ): Promise<PassportStock> {
   const { product } = await passportAccess(actor, id),
     db = captureDB();
+  const summary=await db.rpc('passport_stock_summary',{p_group:actor.businessGroupId,p_product:id,p_entity:product.current_entity_id});
+  if(!summary.error&&summary.data)return summary.data as PassportStock;
+  // Safe rollout: old deployments continue using the existing exact read until
+  // migration 039 is approved/applied. Other database errors remain failures.
+  if(summary.error&&!['42883','PGRST202'].includes(String(summary.error.code)))captureCheck(summary);
   // The selected current branch is the explicit scope; do not leak other branches.
   const [locationsResult, stockResult] = await Promise.all([
     db

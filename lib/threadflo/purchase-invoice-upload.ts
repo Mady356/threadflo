@@ -1,5 +1,6 @@
 import { captureJSON, saveAcquiredSource } from "@/lib/smart-capture/client";
 import type { CaptureTarget } from "@/lib/server/smart-capture";
+import {mapConcurrent} from '@/lib/async-work';
 import {
   purchasePhotos,
   queuePurchasePhoto,
@@ -26,15 +27,31 @@ export async function uploadPurchaseInvoice(
     try {
       current = { ...current, status: "pending", error: undefined };
       await io.store(current);
-      const pages = [...(current.invoicePages || [])];
       const files = current.invoiceFiles || [];
-      for (let i = pages.length; i < files.length; i++) {
-        progress?.(`Uploading page ${i + 1} of ${files.length}`);
-        const asset = await io.upload(files[i], current.target);
-        pages.push({ ...asset, name: files[i].name, mime: files[i].type });
-        current = { ...current, invoicePages: [...pages] };
-        await io.store(current);
-      }
+      const slots:NonNullable<PurchasePhoto['invoicePageSlots']>={...current.invoicePageSlots};
+      (current.invoicePages||[]).forEach((page,index)=>{slots[index] ||= page;});
+      let write=Promise.resolve(),uploadError:unknown;
+      const missing=files.map((_,i)=>i).filter(i=>!slots[i]);
+      // Drain both workers before recording failure: a late successful page
+      // must never overwrite failed state or disappear from recovery metadata.
+      await mapConcurrent(missing,2,async i=>{
+        if(uploadError)return;
+        try {
+          progress?.(`Uploading page ${i + 1} of ${files.length}`);
+          const asset=await io.upload(files[i],current.target);
+          slots[i]={...asset,name:files[i].name,mime:files[i].type};
+          const prefix:NonNullable<PurchasePhoto['invoicePages']>=[];
+          for(let j=0;slots[j];j++)prefix.push(slots[j]);
+          current={...current,invoicePages:prefix,invoicePageSlots:{...slots}};
+          const snapshot=current;
+          write=write.then(()=>io.store(snapshot));
+          await write;
+        } catch(error){uploadError ||= error;}
+      });
+      await write;
+      if(uploadError)throw uploadError;
+      const pages=[...(current.invoicePages||[])];
+      if(files.length&&pages.length!==files.length)throw Error('Some invoice pages are not uploaded yet. Retry the retained originals.');
       if (!pages.length) throw Error("No saved invoice pages.");
       progress?.("Verifying the original and starting invoice reading");
       const job = await io.request(
@@ -48,6 +65,7 @@ export async function uploadPurchaseInvoice(
       await io.store({
         ...current,
         invoiceFiles: undefined,
+        invoicePageSlots: undefined,
         invoiceRun: { id: String(job.id), stage: String(job.stage) },
         status: "stored",
       });
