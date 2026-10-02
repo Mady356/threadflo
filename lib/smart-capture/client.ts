@@ -11,7 +11,7 @@ export async function captureJSON(url:string,body?:unknown,timeoutMs?:number){
  finally{if(timer)clearTimeout(timer);}
 }
 /** Direct scoped upload avoids Vercel's request-body cap. Never resize this file. */
-export async function saveAcquiredSource(file:File,target:CaptureTarget,page?:{pageId:string;version:number;method?:'upload'|'video_frame'|'camera_still'}):Promise<SavedCapture>{
+export async function saveAcquiredSource(file:File,target:CaptureTarget,page?:{pageId:string;version:number;method?:'upload'|'video_frame'|'camera_still'},options?:{deferVerification?:boolean}):Promise<SavedCapture>{
  const identity=JSON.stringify(target);let pending=pendingUploads.get(file);if(pending?.target!==identity)pending=undefined;
  if(!pending){const session=await captureJSON('/api/capture/assets',{...target,size:file.size,mime:file.type,method:page?.method||'upload',pageId:page?.pageId,version:page?.version});pending={target:identity,session,uploaded:false};pendingUploads.set(file,pending);}
  const session=pending.session;let verified=false;
@@ -19,7 +19,7 @@ export async function saveAcquiredSource(file:File,target:CaptureTarget,page?:{p
   // A lost upload response may still mean the original reached private storage.
   try{await captureJSON(`/api/capture/assets/${session.id}`,{},20000);pending.uploaded=true;verified=true;}catch{pending.session=await captureJSON('/api/capture/assets',{...target,resumeId:session.id,size:file.size,mime:file.type,method:page?.method||'upload'});throw Error('Original upload failed. Keep this screen open and retry the retained capture.');}
  }else pending.uploaded=true;}
- if(!verified)await captureJSON(`/api/capture/assets/${session.id}`,{},20000);
+ if(!verified&&!options?.deferVerification)await captureJSON(`/api/capture/assets/${session.id}`,{},20000);
  pendingUploads.delete(file);
  return {id:String(session.id),pageId:String(session.pageId),version:Number(session.version),url:`/api/capture/assets/${session.id}`};
 }

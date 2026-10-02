@@ -1,4 +1,5 @@
 import { captureJSON, saveAcquiredSource } from "@/lib/smart-capture/client";
+import type { CaptureTarget } from "@/lib/server/smart-capture";
 import {
   purchasePhotos,
   queuePurchasePhoto,
@@ -12,9 +13,11 @@ export async function uploadPurchaseInvoice(
   io = {
     read: purchasePhotos,
     store: storePurchasePhoto,
-    upload: saveAcquiredSource,
+    upload: (file: File, target: CaptureTarget) =>
+      saveAcquiredSource(file, target, undefined, { deferVerification: true }),
     request: captureJSON,
   },
+  progress?: (message: string) => void,
 ) {
   await queuePurchasePhoto(row.id, async () => {
     let current =
@@ -26,34 +29,21 @@ export async function uploadPurchaseInvoice(
       const pages = [...(current.invoicePages || [])];
       const files = current.invoiceFiles || [];
       for (let i = pages.length; i < files.length; i++) {
+        progress?.(`Uploading page ${i + 1} of ${files.length}`);
         const asset = await io.upload(files[i], current.target);
         pages.push({ ...asset, name: files[i].name, mime: files[i].type });
         current = { ...current, invoicePages: [...pages] };
         await io.store(current);
       }
       if (!pages.length) throw Error("No saved invoice pages.");
-      const selection = await io.request(
-        "/api/capture/selection",
-        { action: "read", target: current.target },
-        20000,
-      );
-      const selected = await io.request(
-        "/api/capture/selection",
+      progress?.("Verifying the original and starting invoice reading");
+      const job = await io.request(
+        "/api/capture/invoices/start",
         {
           target: current.target,
-          revision: Number(selection.revision),
           assetIds: pages.map((x) => x.id),
         },
-        20000,
-      );
-      const job = await io.request(
-        "/api/capture/runs",
-        {
-          assetIds: pages.map((x) => x.id),
-          selectionRevision: Number(selected.revision),
-          scope: "all",
-        },
-        20000,
+        60000,
       );
       await io.store({
         ...current,

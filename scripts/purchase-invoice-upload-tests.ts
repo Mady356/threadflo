@@ -43,7 +43,8 @@ async function main() {
       };
     },
     request: async (url: string) => {
-      if (url.endsWith("/runs")) jobs++;
+      assert.equal(url, "/api/capture/invoices/start");
+      jobs++;
       return { id: "run-1", stage: "queued", revision: 1 };
     },
   };

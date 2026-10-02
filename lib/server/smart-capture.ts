@@ -1,4 +1,5 @@
 import {inspectCapturePDF} from './capture-pdf';
+import {captureRequestCheck} from './capture-request';
 import {createHash,randomUUID} from 'node:crypto';
 import sharp from 'sharp';
 import {AuthError} from './auth';
@@ -19,6 +20,9 @@ export async function captureScope(a:OperationalActor,entity:string,mode:string)
 }
 export type CaptureTarget={entity:string;mode:'invoice'|'product';targetType:'draft'|'product';targetId:string;lineId?:string};
 export async function captureTarget(a:OperationalActor,t:CaptureTarget){
+ return captureRequestCheck(a,JSON.stringify([t.entity,t.mode,t.targetType,t.targetId,t.lineId||null]),()=>validateCaptureTarget(a,t));
+}
+async function validateCaptureTarget(a:OperationalActor,t:CaptureTarget){
  if(!['invoice','product'].includes(t.mode)||!['draft','product'].includes(t.targetType)||typeof t.targetId!=='string'||!t.targetId||t.targetId.length>160||String(t.lineId||'').length>160)throw new AuthError('Invalid capture target.',400);
  await captureScope(a,t.entity,t.mode);
  if(t.targetType==='product'){

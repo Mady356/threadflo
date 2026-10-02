@@ -92,6 +92,7 @@ export function PurchaseEntry(p: Props) {
   const [invoiceUpload, setInvoiceUpload] = useState<PurchasePhoto | null>(
     null,
   );
+  const [uploadProgress, setUploadProgress] = useState("Preparing upload");
   const [matchedKey, setMatchedKey] = useState(""),
     [matchError, setMatchError] = useState(""),
     [matchAttempt, setMatchAttempt] = useState(0);
@@ -104,10 +105,11 @@ export function PurchaseEntry(p: Props) {
   const previewUrls = useRef(new Map<string, string>());
   const preview = (row: PurchasePhoto) => {
     if (row.asset) return row.asset.url;
-    if (!row.file) return "";
+    const file = row.file || row.invoiceFiles?.[0];
+    if (!file || file.type === "application/pdf") return "";
     let url = previewUrls.current.get(row.id);
     if (!url) {
-      url = URL.createObjectURL(row.file);
+      url = URL.createObjectURL(file);
       previewUrls.current.set(row.id, url);
     }
     return url;
@@ -490,7 +492,11 @@ export function PurchaseEntry(p: Props) {
     if (alive.current)
       setInvoiceUpload({ ...row, status: "pending", error: undefined });
     try {
-      applyInvoiceUpload(await uploadPurchaseInvoice(row));
+      applyInvoiceUpload(
+        await uploadPurchaseInvoice(row, undefined, (message) => {
+          if (alive.current) setUploadProgress(message);
+        }),
+      );
     } catch {
       const saved = (await purchasePhotos(row.scope).catch(() => [])).find(
         (x) => x.id === row.id,
@@ -686,15 +692,23 @@ export function PurchaseEntry(p: Props) {
           </button>
         </header>
         <div className="pe-reading">
-          <h1>Invoice saved on this device</h1>
+          <h1>Preparing invoice</h1>
+          {preview(invoiceUpload) ? (
+            <div className="pe-scan-photo">
+              <img src={preview(invoiceUpload)} alt="Invoice being uploaded" />
+            </div>
+          ) : (
+            <p>Invoice document</p>
+          )}
           <p role="status">
             {invoiceUpload.status === "failed"
               ? "Upload paused"
-              : "Uploading in the background. Reading will start automatically."}
+              : uploadProgress}
           </p>
           <p>
-            You can leave and resume this draft. Keep this browser’s data until
-            cloud saving finishes.
+            {invoiceUpload.status === "failed"
+              ? "Your original is safe on this device. Retry to continue."
+              : "Your original is protected. You can leave and resume this draft."}
           </p>
           {invoiceUpload.error ? (
             <p role="alert">{invoiceUpload.error}</p>

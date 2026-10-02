@@ -8,9 +8,9 @@ export async function perfSpan<T>(name:string,work:()=>PromiseLike<T>|T):Promise
  const timings=context.getStore();if(!timings)return await work();const start=performance.now();
  try{return await work();}finally{if(timings.length<64)timings.push({name,ms:performance.now()-start});}
 }
-export function instrumentRoute<A extends unknown[],R extends Response>(name:string,handler:(...args:A)=>Promise<R>){
+export function instrumentRoute<A extends unknown[],R extends Response>(name:string,handler:(...args:A)=>Promise<R>,options?:{always?:boolean}){
  return async(...args:A):Promise<R>=>{
-  if(!performanceEnabled())return handler(...args);
+  if(!options?.always&&!performanceEnabled())return handler(...args);
   const timings:Timing[]=[],start=performance.now();
   return context.run(timings,async()=>{
    try{const response=await handler(...args);timings.push({name:'total',ms:performance.now()-start});
