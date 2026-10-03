@@ -18,9 +18,16 @@ export function DiscardDraft({
 }) {
   const [eligible, setEligible] = useState(false),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  useConfirmationFocus("discard-title", onClose, busy);
-  const done = useRef(onDone); done.current = onDone;
+    [busy, setBusy] = useState(false),
+    [deletePhotos, setDeletePhotos] = useState(false),
+    [cleanup, setCleanup] = useState<{
+      status: string;
+      photos?: number;
+      error?: string;
+    } | null>(null);
+  useConfirmationFocus("discard-title", cleanup ? onDone : onClose, busy);
+  const done = useRef(onDone);
+  done.current = onDone;
   useEffect(() => {
     let active = true;
     void captureJSON("/api/purchase-invoices/discard", {
@@ -44,14 +51,27 @@ export function DiscardDraft({
   async function discard() {
     setBusy(true);
     try {
-      await captureJSON("/api/purchase-invoices/discard", {
+      const result = await captureJSON("/api/purchase-invoices/discard", {
         key: draftKey,
         id,
+        deletePhotos,
       });
-      window.dispatchEvent(new CustomEvent('purchase-draft-discarded',{detail:{key:draftKey}}));
-      localStorage.removeItem(draftKey);
-      sessionStorage.removeItem(draftKey);
-      onDone();
+      window.dispatchEvent(
+        new CustomEvent("purchase-draft-discarded", {
+          detail: { key: draftKey },
+        }),
+      );
+      try {
+        localStorage.removeItem(draftKey);
+        sessionStorage.removeItem(draftKey);
+      } catch {
+        /* Server discard is authoritative; browser storage failure must not report a failed deletion. */
+      }
+      if (result.cleanup)
+        setCleanup(
+          result.cleanup as { status: string; photos?: number; error?: string },
+        );
+      else onDone();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Draft was not discarded.");
     } finally {
@@ -69,9 +89,18 @@ export function DiscardDraft({
         <span className="pe-danger-icon">
           <Trash2 />
         </span>
-        <h2 id="discard-title">Delete this purchase draft?</h2>
+        <h2 id="discard-title">
+          {cleanup ? "Draft deleted" : "Delete this purchase draft?"}
+        </h2>
         <strong>{label}</strong>
-        {eligible ? (
+        {cleanup ? (
+          <p role="status">
+            {cleanup.error ||
+              (cleanup.status === "completed"
+                ? `${cleanup.photos || 0} draft-only photo(s) permanently deleted. Shared photos and the invoice are retained.`
+                : "Draft-only photo cleanup is running separately. You can leave; check again if cleanup needs retrying.")}
+          </p>
+        ) : eligible ? (
           <p>
             This removes this draft from active purchases. No stock or
             accounting entries have been posted. Existing products and shared
@@ -81,21 +110,37 @@ export function DiscardDraft({
           <p role="status">{error || "Checking current purchase state…"}</p>
         )}
         {eligible && error ? <p role="alert">{error}</p> : null}
+        {eligible && !cleanup ? (
+          <label>
+            <input
+              type="checkbox"
+              checked={deletePhotos}
+              disabled={busy}
+              onChange={(e) => setDeletePhotos(e.target.checked)}
+            />{" "}
+            Permanently delete unshared item photos from this draft. Keep the
+            invoice and shared product photos.
+          </label>
+        ) : null}
         <div className="pe-actions">
           <button
             autoFocus
             className="pe-secondary"
             disabled={busy}
-            onClick={onClose}
+            onClick={cleanup ? onDone : onClose}
           >
-            Cancel
+            {cleanup ? "Done" : "Cancel"}
           </button>
           <button
             className="pe-danger"
-            disabled={!eligible || busy}
+            disabled={!eligible || busy || cleanup?.status === "completed"}
             onClick={() => void discard()}
           >
-            {busy ? "Deleting…" : "Delete draft"}
+            {busy
+              ? "Working…"
+              : cleanup
+                ? "Check / retry photo cleanup"
+                : "Delete draft"}
           </button>
         </div>
       </section>

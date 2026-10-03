@@ -32,6 +32,7 @@ async function validateCaptureTarget(a:OperationalActor,t:CaptureTarget){
 export async function captureAsset(a:OperationalActor,id:string){
  if(!UUID.test(id))throw new AuthError('Invalid asset.',400);
  const row=captureCheck(await captureDB().from('capture_assets').select('*').eq('id',id).eq('business_id',a.businessId).maybeSingle());if(!row)throw new AuthError('Asset not found.',404);
+ if(row.removal_requested_at)throw new AuthError('This draft-only photo was selected for permanent deletion.',410);
  if(row.target_type==='draft'&&row.mode==='product'){
   // Migration 038 binds a provisional profile without rewriting source identity.
   const linked=await captureDB().from('product_profile_bindings').select('profile_id,product_id,entity_id').eq('business_id',a.businessId).eq('draft_id',row.target_id).eq('line_id',row.line_id).maybeSingle();

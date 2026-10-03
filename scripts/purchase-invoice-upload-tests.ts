@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { uploadPurchaseInvoice } from "../lib/threadflo/purchase-invoice-upload";
 import type { PurchasePhoto } from "../lib/threadflo/purchase-photo-outbox";
+import type { saveAcquiredSource } from "../lib/smart-capture/client";
 async function main() {
   const row: PurchasePhoto = {
     id: "test-invoice",
@@ -93,6 +94,30 @@ async function main() {
   assert.deepEqual(uploads,['1.png','2.png','1.png']);
   assert.equal(gapSaved.invoicePageSlots,undefined);
   assert.equal(gapSaved.invoiceRun?.id,'gap-run');
+  // An interrupted camera upload must reuse its reservation after IDB reload
+  // (the recovered File is a new object, so a WeakMap alone cannot recover it).
+  let cameraSaved:PurchasePhoto={...row,id:'camera-recovery',invoiceFiles:[new File(['jpeg'],'invoice.jpg',{type:'image/jpeg'})]};
+  let interrupted=true;
+  const cameraIO={
+    read:async()=>[structuredClone(cameraSaved)],
+    store:async(value:PurchasePhoto)=>{cameraSaved=structuredClone(value);},
+    upload:async(_file:File,_target:unknown,options?:Parameters<typeof saveAcquiredSource>[3])=>{
+      if(interrupted){
+        await options?.onCheckpoint?.({target:JSON.stringify(row.target),session:{id:'same-camera-asset'},uploaded:false,uploadUrl:'https://storage.example/resume'});
+        throw Error('connection interrupted');
+      }
+      assert.equal(options?.checkpoint?.session.id,'same-camera-asset');
+      assert.equal(options?.checkpoint?.uploadUrl,'https://storage.example/resume');
+      return {id:'same-camera-asset',pageId:'page',version:1,url:'/asset/camera'};
+    },
+    request:async()=>({id:'camera-run',stage:'queued'}),
+  };
+  await assert.rejects(uploadPurchaseInvoice(cameraSaved,cameraIO),/connection interrupted/);
+  assert.equal(cameraSaved.invoiceUploadCheckpoints?.[0].session.id,'same-camera-asset');
+  interrupted=false;
+  await uploadPurchaseInvoice(cameraSaved,cameraIO);
+  assert.equal(cameraSaved.invoiceUploadCheckpoints,undefined);
+  assert.equal(cameraSaved.invoiceRun?.id,'camera-run');
   console.log(
     "PASS invoice retry checkpoints, same-tab duplicate suppression, original retention until enqueue, and completed-run recovery without reupload.",
   );

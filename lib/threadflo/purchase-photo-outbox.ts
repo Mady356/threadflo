@@ -13,6 +13,8 @@ export type PurchasePhoto = {
   status: "pending" | "failed" | "stored";
   error?: string;
   invoiceFiles?: File[];
+  invoiceDiagnostics?: import('@/lib/smart-capture/upload-diagnostics').UploadDiagnostic[];
+  invoiceUploadCheckpoints?: Record<number, import('@/lib/smart-capture/client').UploadCheckpoint>;
   invoicePages?: (SavedCapture & { name: string; mime: string })[];
   /** Original file positions, including completed pages after an upload gap. */
   invoicePageSlots?: Record<number, SavedCapture & { name: string; mime: string }>;

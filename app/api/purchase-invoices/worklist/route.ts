@@ -6,7 +6,7 @@ import {
 import { allowedEntities, UUID } from "@/lib/server/sales-workspace";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
-import { captureScope } from "@/lib/server/smart-capture";
+import { assertCaptureAccess } from "@/lib/server/capture-access";
 export async function GET(request: Request) {
   try {
     const actor = await requireOperationalActor();
@@ -14,8 +14,8 @@ export async function GET(request: Request) {
     const entity = new URL(request.url).searchParams.get("entity") || "";
     if (!UUID.test(entity) || !(await allowedEntities(actor)).includes(entity))
       throw new AuthError("Branch unavailable.", 403);
-    await captureScope(actor, entity, "invoice");
     const db = createSupabaseAdminClient();
+    await assertCaptureAccess(db,actor,entity,'invoice');
     const results = await Promise.all([
       db
         .from("voucher_drafts")
@@ -35,11 +35,12 @@ export async function GET(request: Request) {
         .limit(200),
       db
         .from("purchase_draft_discards")
-        .select("draft_id")
+        .select("draft_id,draft_key")
         .eq("business_id", actor.businessId)
         .eq("user_id", actor.userId),
+      db.from('purchase_photo_cleanup').select('draft_id,status,error').eq('business_id',actor.businessId).eq('user_id',actor.userId).neq('status','completed').limit(50),
     ]);
-    if (results.some((r) => r.error))
+    if (results.slice(0,3).some((r) => r.error))
       throw new AuthError(
         "Purchase records unavailable. Verify migration 042 and retry. Device drafts are retained.",
         503,
@@ -49,6 +50,7 @@ export async function GET(request: Request) {
         drafts: results[0].data,
         receipts: results[1].data,
         discarded: results[2].data?.map((r) => r.draft_id),
+        cleanup:(results[3].data||[]).map(r=>({...r,key:results[2].data?.find(d=>d.draft_id===r.draft_id)?.draft_key})),
       },
       { headers: { "Cache-Control": "no-store" } },
     );

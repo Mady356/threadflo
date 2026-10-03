@@ -39,6 +39,7 @@ async function main() {
     for (const m of [
       "042_purchase_draft_discard",
       "043_product_catalog_lifecycle",
+      "044_removal_preview_performance",
     ])
       await db.exec(await readFile(`supabase/migrations/${m}.sql`, "utf8"));
     await db.exec(
@@ -271,6 +272,20 @@ async function main() {
         "PASS independent PostgreSQL connections: discard serializes a racing save and rejects its stale write.",
       );
     }
+    await db.exec(`alter table capture_assets add column mode text default 'product',add column status text default 'stored',add column original_path text,add column metadata jsonb;
+      create table product_profile_bindings(business_id uuid,draft_id text,line_id text);
+      create table media_assets(id uuid,storage_url text);create table product_versions(id uuid,photo_url text);`);
+    await db.exec(await readFile('supabase/migrations/045_draft_photo_cleanup.sql','utf8'));
+    await db.query('insert into voucher_drafts values($1,$2,$3,1,$4)',[id(1),id(3),'key-18',doc(18)]);
+    for(const n of [80,81])await db.query("insert into capture_assets(business_id,user_id,target_type,target_id,line_id,id,original_path,metadata) values($1,$2,'draft',$3,'a',$4,$5,'{}')",[id(1),id(3),id(18),id(n),`business/${id(1)}/capture/${id(n)}/original`]);
+    await db.query("insert into clothing_profiles values($1,$2,$3,'product',$4,'main',$5)",[id(90),id(1),id(3),id(41),{assets:[{asset_id:id(81)}]}]);
+    await discard(18);
+    const cleanup=await db.query<any>('select prepare_discard_photo_cleanup($1,$2,$3) r',[id(1),id(3),id(18)]);
+    assert.equal(cleanup.rows[0].r.photos,1,'Shared photo is retained');
+    assert.equal((await db.query<any>('select removal_requested_at from capture_assets where id=$1',[id(81)])).rows[0].removal_requested_at,null);
+    await assert.rejects(db.query("insert into clothing_profiles values($1,$2,$3,'product',$4,'main',$5)",[id(91),id(1),id(3),id(41),{assets:[{asset_id:id(80)}]}]),/photo_removal_requested/);
+    await assert.rejects(db.query('select prepare_discard_photo_cleanup($1,$2,$3)',[id(1),id(4),id(18)]),/discard_required/);
+    assert.equal((await db.query<any>('select prepare_discard_photo_cleanup($1,$2,$3) r',[id(1),id(3),id(18)])).rows[0].r.photos,1);
     console.log(
       "PASS isolated PGlite: discard/replay, stale-save/receipt/capture fencing, removed-line fencing, role denial, unused/history/active-stock catalogue eligibility, returned stock visibility; canonical record deduplication.",
     );

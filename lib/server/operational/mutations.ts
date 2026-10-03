@@ -86,11 +86,15 @@ async function callCommit(
   if (error) {
     const message = error.message || "commit_failed";
     if (error.code === "PGRST202" || /could not find the function/i.test(message) || /schema cache/i.test(message)) {
-      throw new AuthError("Apply migration 019 before posting this operation.", 503);
+      throw new AuthError(fn==='commit_safe_purchase_return'?"Apply migration 046 before reversing a purchase.":"Apply migration 019 before posting this operation.", 503);
     }
     if (error.code === "23505" || /duplicate/i.test(message)) {
       throw new AuthError("Duplicate document already posted.", 409);
     }
+    if (/return_credit_review_required/.test(message))throw new AuthError('The return amount differs from the saved invoice credit. Discounts or charges require a reviewed debit note; nothing was reversed.',409);
+    if (/return_exceeds_remaining/.test(message))throw new AuthError('Return quantity exceeds the remaining quantity on this purchase.',409);
+    if (/return_active_obligations/.test(message))throw new AuthError('Resolve customer allocations or open production work before returning this product.',409);
+    if (/return_identity_mismatch|return_location_mismatch/.test(message))throw new AuthError('The supplier, branch or location no longer matches this purchase. Reload before confirming.',409);
     if (/return_exceeds_sale/i.test(message)) {
       throw new AuthError("Return quantity exceeds the original sale.", 409);
     }
@@ -458,7 +462,7 @@ async function mutatePurchaseReturn(
   await assertEntityOwnedByActor(admin, actor, companyEntityId);
   await assertProductsOwnedByActor(admin, actor, [productId]);
 
-  return callCommit(admin, "commit_purchase_return", {
+  return callCommit(admin, "commit_safe_purchase_return", {
     p_business_group_id: actor.businessGroupId,
     p_actor: actor.userId,
     p_product_id: productId,

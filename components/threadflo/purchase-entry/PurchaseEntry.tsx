@@ -18,6 +18,7 @@ import {
 } from "@/lib/threadflo/purchase-entry";
 import { mapPurchaseItems } from "@/lib/threadflo/purchase-matching";
 import { captureJSON } from "@/lib/smart-capture/client";
+import {formatUploadDiagnostics} from '@/lib/smart-capture/upload-diagnostics';
 import {uploadProductPhoto} from '@/lib/passport/photo-upload';
 import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
 import type { Store } from "@/lib/threadflo/data";
@@ -104,6 +105,7 @@ export function PurchaseEntry(p: Props) {
     null,
   );
   const [uploadProgress, setUploadProgress] = useState("Preparing upload");
+  const [diagnosticCopyStatus,setDiagnosticCopyStatus]=useState('');
   const [matchedKey, setMatchedKey] = useState(""),
     [matchError, setMatchError] = useState(""),
     [matchAttempt, setMatchAttempt] = useState(0);
@@ -680,6 +682,18 @@ export function PurchaseEntry(p: Props) {
           {invoiceUpload.status === "failed" ? <p>Your original is safe on this device. Retry to continue.</p> : null}
           {invoiceUpload.error ? (
             <p role="alert">{invoiceUpload.error}</p>
+          ) : null}
+          {invoiceUpload.status === "failed" ? (
+            <details>
+              <summary>Upload diagnostics</summary>
+              <p>No invoice contents, filenames or credentials are included.</p>
+              <button type="button" className="pe-secondary" onClick={async()=>{
+                try{await navigator.clipboard.writeText(formatUploadDiagnostics(invoiceUpload));setDiagnosticCopyStatus('Diagnostics copied. Paste them into our chat.');}
+                catch{setDiagnosticCopyStatus('Copy is blocked by this browser. Select and copy the text below.');}
+              }}>Copy diagnostics</button>
+              <p role="status">{diagnosticCopyStatus}</p>
+              <textarea aria-label="Upload diagnostic report" readOnly value={formatUploadDiagnostics(invoiceUpload)} rows={9} style={{width:'100%',boxSizing:'border-box',fontSize:16}} onFocus={event=>event.currentTarget.select()} />
+            </details>
           ) : null}
           {invoiceUpload.status === "failed" ? (
             <button
@@ -1335,7 +1349,7 @@ export function PurchaseEntry(p: Props) {
           </div>
         </Sheet>
       ) : null}
-      {actions?<Sheet title="Invoice actions" onClose={()=>setActions(false)}><div className="pe-action-menu pe-design">{!posted&&doc.h.purchase_stage!=='received'?<><button onClick={()=>{setActions(false);setEditor('invoice');}}>Edit invoice details</button><button onClick={()=>{setActions(false);setCamera({upload:true,retake:true});}}>Replace uploaded invoice</button><button onClick={()=>{setActions(false);void (async()=>{try{const pages=JSON.parse(String(doc.h.capture_pages||'[]'));if(!pages.length)throw Error('No saved invoice source to read.');const requestId=String(doc.h.invoice_reread_request||crypto.randomUUID());p.update(d=>{d.h.invoice_reread_request=requestId;});const run=await captureJSON('/api/capture/invoices/start',{target:{entity:String(doc.h.company_entity_id||s.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},assetIds:pages.map((x:{id:string})=>x.id),requestId});p.update(d=>{d.h.capture_run=String(run.id);delete d.h.invoice_reread_request;});setManual(false);}catch(e){setNotice(e instanceof Error?e.message:'Could not read invoice.');}})();}}>Read invoice again</button></>:<p>This purchase has received or posted effects. Use an authorized return or correction.</p>}{doc.sourceUrl?<a href={doc.sourceUrl} target="_blank" rel="noreferrer" download>Download invoice</a>:null}{!posted&&doc.h.purchase_stage!=='received'?<button className="pe-destructive" onClick={()=>{setActions(false);void p.ensureDraftSaved().then(()=>setDiscard(true)).catch(e=>setNotice(e.message));}}>Delete draft</button>:null}</div></Sheet>:null}
+      {actions?<Sheet title="Invoice actions" onClose={()=>setActions(false)}><div className="pe-action-menu pe-design">{!posted&&doc.h.purchase_stage!=='received'?<><button onClick={()=>{setActions(false);setEditor('invoice');}}>Edit invoice details</button><button onClick={()=>{setActions(false);setCamera({upload:true,retake:true});}}>Replace uploaded invoice</button><button onClick={()=>{setActions(false);void (async()=>{try{const pages=JSON.parse(String(doc.h.capture_pages||'[]'));if(!pages.length)throw Error('No saved invoice source to read.');const requestId=String(doc.h.invoice_reread_request||crypto.randomUUID());p.update(d=>{d.h.invoice_reread_request=requestId;});const run=await captureJSON('/api/capture/invoices/start',{target:{entity:String(doc.h.company_entity_id||s.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},assetIds:pages.map((x:{id:string})=>x.id),requestId});p.update(d=>{d.h.capture_run=String(run.id);delete d.h.invoice_reread_request;});setManual(false);}catch(e){setNotice(e instanceof Error?e.message:'Could not read invoice.');}})();}}>Read invoice again</button></>:<><p>This purchase has received or posted effects. A reversal retains the original invoice and records a supplier credit; payments require reconciliation.</p><a href={`/purchase/reverse?against=${encodeURIComponent(String(doc.recordId||doc.h.purchase_id||doc.id))}`}>Return / reverse purchase</a></>}{doc.sourceUrl?<a href={doc.sourceUrl} target="_blank" rel="noreferrer" download>Download invoice</a>:null}{!posted&&doc.h.purchase_stage!=='received'?<button className="pe-destructive" onClick={()=>{setActions(false);void p.ensureDraftSaved().then(()=>setDiscard(true)).catch(e=>setNotice(e.message));}}>Delete draft</button>:null}</div></Sheet>:null}
       {discard?<DiscardDraft draftKey={draftKey} id={doc.id} label={String(doc.h.bill_no||'Unnumbered invoice')} onClose={()=>setDiscard(false)} onDone={()=>{window.location.assign('/purchase');}}/>:null}
       {removeLine?<div className="pe-modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="remove-line-title" className="pe-confirm"><span className="pe-danger-icon"><Trash2/></span><h2 id="remove-line-title">Delete this item?</h2><strong>{doc.lines.find(l=>l.id===removeLine)?.name}</strong><p>This removes the line from this purchase draft, not from Item Master. The invoice total and original evidence are retained.</p><div className="pe-actions"><button autoFocus className="pe-secondary" onClick={()=>setRemoveLine(null)}>Cancel</button><button className="pe-danger" onClick={()=>{p.update(d=>{d.lines=d.lines.filter(l=>l.id!==removeLine);d.history.unshift({title:'Draft item removed',detail:'Source invoice and expected total retained.'});});setRemoveLine(null);setEditor(null);}}>Delete item</button></div></section></div>:null}
       {sharing ? (

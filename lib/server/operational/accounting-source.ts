@@ -129,7 +129,7 @@ export async function deriveAccountingSnapshot(
       lines: [{
         itemId: data.product_id,
         quantity: Number(data.quantity || 0),
-        rate: Number(data.total_amount || 0),
+        rate: Number(data.quantity)>0?Number(data.total_amount || 0)/Number(data.quantity):0,
       }],
     };
   }
