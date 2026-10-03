@@ -12,6 +12,9 @@ import json
 import resource
 import time
 import traceback
+import os
+from vision_device import selected_device
+from model_manifest import DINO_SOURCE_SHA256, source_digest
 from pathlib import Path
 
 import numpy as np
@@ -99,7 +102,7 @@ def iou_runs(width: int, height: int, left: list[list[int]], right: np.ndarray) 
 
 
 def run_sam(image: Image.Image, prompts: list[dict], classical_runs: list[list[int]] | None) -> dict:
-    requested = "mps" if torch.backends.mps.is_available() else "cpu"
+    requested = selected_device(torch)
     started = time.perf_counter()
     checksum = sha256_file(CHECKPOINT) if CHECKPOINT.exists() else None
     if checksum != CHECKPOINT_SHA256:
@@ -206,11 +209,20 @@ def run_sam(image: Image.Image, prompts: list[dict], classical_runs: list[list[i
 
 
 def run_dino(image: Image.Image, prompts: list[dict]) -> dict:
-    requested = "mps" if torch.backends.mps.is_available() else "cpu"
+    requested = selected_device(torch)
     started = time.perf_counter()
     fallback = None
     device = requested
-    model = torch.hub.load("facebookresearch/dinov2", "dinov2_vits14", trust_repo=True)
+    source = Path(os.environ.get('THREADFLO_DINO_SOURCE', str(Path(torch.hub.get_dir()) / 'facebookresearch_dinov2_main')))
+    weights = Path(os.environ.get('THREADFLO_DINO_CHECKPOINT', str(Path(torch.hub.get_dir()) / 'checkpoints' / 'dinov2_vits14_pretrain.pth')))
+    if not source.is_dir() or not weights.is_file():
+        raise RuntimeError('DINO source/checkpoint missing; provision offline before starting the worker')
+    if sha256_file(weights) != 'b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9':
+        raise RuntimeError('DINO checkpoint checksum mismatch')
+    if source_digest(source) != DINO_SOURCE_SHA256:
+        raise RuntimeError('DINO source checksum mismatch; use the approved offline source tree')
+    model = torch.hub.load(str(source), 'dinov2_vits14', source='local', pretrained=False)
+    model.load_state_dict(torch.load(weights, map_location='cpu', weights_only=True))
     try:
         model = model.to(device).eval()
     except Exception as error:
@@ -284,16 +296,16 @@ def main() -> None:
     prompts = request.get("prompts") or []
     result = {"image": {"width": image.width, "height": image.height}, "sam": None, "dino": None}
     try:
-        result["sam"] = run_sam(image, prompts, request.get("classicalGarmentRuns"))
+        result["sam"] = {"ok": True, "masks": [], "skipped": True} if request.get('skipSam') else run_sam(image, prompts, request.get("classicalGarmentRuns"))
     except Exception:
-        result["sam"] = {"ok": False, "error": traceback.format_exc(), "masks": [], "device": None, "requestedDevice": "mps" if torch.backends.mps.is_available() else "cpu", "fallbackReason": None}
+        result["sam"] = {"ok": False, "error": traceback.format_exc(), "masks": [], "device": None, "requestedDevice": os.environ.get('THREADFLO_VISION_DEVICE', 'auto'), "fallbackReason": None}
     if request.get("skipDino"):
         result["dino"] = {"ok": True, "embeddings": [], "skipped": True}
     else:
         try:
             result["dino"] = run_dino(image, prompts)
         except Exception:
-            result["dino"] = {"ok": False, "error": traceback.format_exc(), "embeddings": [], "device": None, "requestedDevice": "mps" if torch.backends.mps.is_available() else "cpu", "fallbackReason": None}
+            result["dino"] = {"ok": False, "error": traceback.format_exc(), "embeddings": [], "device": None, "requestedDevice": os.environ.get('THREADFLO_VISION_DEVICE', 'auto'), "fallbackReason": None}
     Path(args.output).write_text(json.dumps(result))
     print(json.dumps({
         "samDevice": (result["sam"] or {}).get("device"),

@@ -1,11 +1,24 @@
 // No Next request lifetime; run this as a supervised service beside the app.
 import {workOneGarment} from '../lib/server/garment-worker';
 import {closeGarmentDB} from '../lib/server/garment-queue';
+import {createSupabaseAdminClient} from '../lib/supabase/admin';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {randomUUID} from 'node:crypto';
 let stopped=false;process.on('SIGTERM',()=>{stopped=true;});process.on('SIGINT',()=>{stopped=true;});
 async function main(){
+ const workerId=randomUUID();
+ let stopHeartbeat:ReturnType<typeof setInterval>|undefined;
+ if(!process.env.THREADFLO_GARMENT_DATABASE_URL){
+  const expected=process.env.THREADFLO_EXPECTED_SUPABASE_REF,url=process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL;
+  if(!expected||!url||new URL(url).hostname!==`${expected}.supabase.co`)throw Error('Explicit worker project binding required; refusing to claim jobs.');
+  const capabilities=JSON.parse((await promisify(execFile)(process.env.THREADFLO_VISION_PYTHON||'.venv-vision/bin/python',['scripts/garment-readiness.py'],{timeout:30000,maxBuffer:100000})).stdout);
+  let publishing=false;
+  const heartbeat=async()=>{if(publishing)return;publishing=true;try{const r=await createSupabaseAdminClient().from('product_worker_heartbeats').upsert({worker_id:workerId,version:'product-photo-integration-v1',capabilities,last_seen:new Date().toISOString()});if(r.error)console.error('[worker-readiness]',{status:'unavailable'});}finally{publishing=false;}};
+  await heartbeat();stopHeartbeat=setInterval(()=>void heartbeat().catch(()=>undefined),30000);
+ }
  const leaseSeconds=Number(process.env.THREADFLO_GARMENT_LEASE_SECONDS||60),heartbeatMs=Number(process.env.THREADFLO_GARMENT_HEARTBEAT_MS||10000);
  const kind=process.env.THREADFLO_WORKER_KIND||'garment';if(kind!=='garment'&&kind!=='invoice')throw Error('THREADFLO_WORKER_KIND must be invoice or garment');
- do{const worked=await workOneGarment(undefined,{leaseSeconds,heartbeatMs},process.env.THREADFLO_GARMENT_JOB_ID||null,kind);if(process.argv.includes('--once'))break;if(!worked)await new Promise(r=>setTimeout(r,1000));}while(!stopped);
- await closeGarmentDB();
+ try{do{const worked=await workOneGarment(workerId,{leaseSeconds,heartbeatMs},process.env.THREADFLO_GARMENT_JOB_ID||null,kind);if(process.argv.includes('--once'))break;if(!worked)await new Promise(r=>setTimeout(r,1000));}while(!stopped);}finally{if(stopHeartbeat)clearInterval(stopHeartbeat);await closeGarmentDB();}
 }
 main().catch(e=>{console.error(e instanceof Error?e.message:'Worker unavailable');process.exitCode=1;});

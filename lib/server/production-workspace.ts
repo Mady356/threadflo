@@ -391,7 +391,7 @@ export async function productionJobDetail(
     productionCustodyRows(context.groupEntities, id),
     stockIds.length ? productionLimitedRows("inventory_units", { id: stockIds }, { limit: Math.min(stockIds.length, 250) }) : [],
     productIds.length ? productionLimitedRows("products", { id: productIds, business_group_id: a.businessGroupId }, {
-      columns: "id,title,business_product_code,piece_serial,metadata", limit: Math.min(productIds.length, 250),
+      columns: "id,title,metadata", limit: Math.min(productIds.length, 250),
     }) : [],
     job.worker ? productionLimitedRows("external_parties", { id: job.worker, business_group_id: a.businessGroupId }, {
       columns: "id,name,phone,party_type,metadata", limit: 1,
@@ -412,7 +412,7 @@ export async function productionJobDetail(
     job,
     jobs: [job],
     stocks: Array.from(stocksById.values()),
-    products,
+    products:products.map((p:{id:string;title:string;metadata?:Record<string,unknown>})=>({...p,business_product_code:p.metadata?.business_product_code||null,piece_serial:p.metadata?.piece_serial||null})),
     workers,
     locations,
     entities,
@@ -580,7 +580,7 @@ export async function getProductionCommandContext(
   const [products, workers] = await Promise.all([
     productIds.length ? productionLimitedRows("products", {
       id: productIds, business_group_id: a.businessGroupId,
-    }, { columns: "id,title,business_product_code,piece_serial,metadata", limit: Math.min(productIds.length, 250) }) : [],
+    }, { columns: "id,title,metadata", limit: Math.min(productIds.length, 250) }) : [],
     workerIds.length ? productionLimitedRows("external_parties", {
       id: workerIds, business_group_id: a.businessGroupId,
     }, { columns: "id,party_type", limit: Math.min(workerIds.length, 250) }) : [],
@@ -589,7 +589,7 @@ export async function getProductionCommandContext(
     current,
     parentAuthorised: !c.document?.parentId || parentRows.length === 1,
     stocks: Array.from(stocks.values()) as Stock[],
-    products,
+    products:products.map((p:{id:string;title:string;metadata?:Record<string,unknown>})=>({...p,business_product_code:typeof p.metadata?.business_product_code==='string'?p.metadata.business_product_code:undefined,piece_serial:typeof p.metadata?.piece_serial==='string'?p.metadata.piece_serial:null})),
     locations,
     workers,
   };
@@ -748,14 +748,16 @@ export async function productionCommand(
           ),
         )
       ).rows[0].result;
-      return { ...committed, stockChanges: effect.stocks, receipt: effect.receipt, issue: effect.issue, operation: effect.event };
+      // A concurrent replay may have generated different provisional IDs. Only
+      // the database's committed snapshot is authoritative for either caller.
+      return committed;
     }
     const { data: result, error } = await createSupabaseAdminClient().rpc(
       "commit_production_workspace",
       args,
     );
     if (error) throw error;
-    return { ...result, stockChanges: effect.stocks, receipt: effect.receipt, issue: effect.issue, operation: effect.event };
+    return result;
   } catch (e) {
     const err = e as { code?: string; message?: string };
     throw new AuthError(

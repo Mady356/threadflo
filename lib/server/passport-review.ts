@@ -4,12 +4,15 @@ import {
   validateProfile,
   targetKey,
   acceptedProjection,
+  validateTarget,
+  registry,
 } from "@/lib/smart-capture/validation";
 import type {
   ClothingProfile,
   Target,
 } from "@/lib/smart-capture/generated/clothing-profile";
 import { AuthError } from "./auth";
+import { stableJSON } from "@/lib/smart-capture/views";
 export type PassportEdit = {
   action: "set" | "accept" | "reject" | "clear";
   target: Target;
@@ -17,6 +20,10 @@ export type PassportEdit = {
   observationId?: string;
   value?: unknown;
   note?: string;
+  availability?: "value" | "unknown" | "not_visible" | "not_applicable";
+  evidenceIds?: string[];
+  basis?: import("@/lib/smart-capture/generated/clothing-profile").Observation["basis"];
+  method?: "tape" | "ruler" | "scale" | "other";
 };
 export type PassportReview = {
   operationId: string;
@@ -38,9 +45,7 @@ export function applyPassportReview(
   )
     throw new AuthError("Invalid review operation.", 400);
   const hash = createHash("sha256")
-    .update(
-      JSON.stringify({ actor, revision: body.revision, edits: body.edits }),
-    )
+    .update(stableJSON({ actor, revision: body.revision, edits: body.edits }))
     .digest("hex");
   const prefix = `passport:${body.operationId}:`,
     key = `${prefix}${hash}`;
@@ -63,6 +68,14 @@ export function applyPassportReview(
   let document = profile;
   const touched = new Set<string>();
   for (const [i, edit] of Array.from(body.edits.entries())) {
+    if (!registry.attributes.some((a) => a.key === edit.attribute))
+      throw new AuthError("Unknown attribute.", 400);
+    validateTarget(
+      document,
+      edit.target,
+      edit.attribute,
+      edit.availability !== "not_applicable",
+    );
     const field = targetKey(edit.target, edit.attribute);
     if (touched.has(field))
       throw new AuthError("Choose one change per region and attribute.", 400);
@@ -78,28 +91,17 @@ export function applyPassportReview(
     )
       throw new AuthError("Observation belongs to another field.", 400);
     if (edit.action === "set") {
-      if (
-        ![
-          "colour.primary",
-          "colour.shade_label",
-          "pattern.family",
-          "motif.family",
-          "work.appearance",
-        ].includes(edit.attribute)
-      )
-        throw new AuthError(
-          "Use the existing detail editor for this attribute.",
-          400,
-        );
       const id = `${key}:observation:${i}`;
       document = appendManual(
         document,
         {
           target: edit.target,
           attribute_key: edit.attribute,
-          availability: "value",
+          availability: edit.availability || "value",
           value: edit.value,
-          basis: "staff_observed",
+          basis: edit.basis || "staff_observed",
+          method: edit.method,
+          evidenceIds: edit.evidenceIds,
           note:
             edit.note ||
             "User-supplied catalogue label; photograph unchanged. Not a physical calibration.",

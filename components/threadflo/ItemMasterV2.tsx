@@ -176,7 +176,7 @@ export function ItemCatalog() {
                 key={i.id}
               >
                 <div className="tf-catalog-image">
-                  <Photo src={i.photo} />
+                  <Photo src={profileById.get(i.product?.id||'')?.photoUrl || i.photo} />
                   {i.stage !== "Finished goods" ? (
                     <Badge>{i.stage === "Raw material" ? "Raw" : "WIP"}</Badge>
                   ) : null}
@@ -229,6 +229,7 @@ export function ItemDetail({ id }: { id: string }) {
   const s = useOSStore(),
     access = useOSAccess();
   const item = items(s).find((i) => i.id === id || i.itemId === id);
+  const profile=useCatalogueProfiles(s.activeEntityId,item?.product?[item.product.id]:[])[0];
   if (!canReadMaster(access, "products"))
     return (
       <Screen title="Item" back="/more" detail>
@@ -252,8 +253,8 @@ export function ItemDetail({ id }: { id: string }) {
   );
   return (
     <Screen title="Item" back="/more/products" detail>
-      {item.photo ? (
-        <img className="tf-full-photo" src={item.photo} alt={item.name} />
+      {profile?.photoUrl || item.photo ? (
+        <img className="tf-full-photo" src={profile?.photoUrl || item.photo} alt={item.name} />
       ) : (
         <div className="tf-photo-slot">
           <Camera />

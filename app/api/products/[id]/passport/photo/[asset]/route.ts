@@ -17,7 +17,7 @@ export async function GET(request:Request,{params}:{params:Promise<{id:string;as
  }
  if(!stored||!bound||stored.entity_id!==row.entity_id||stored.line_id!==row.line_id)throw new AuthError('Photo not bound to this product.',403);
  const meta=stored.metadata as CaptureAsset;if(!meta?.original.mime_type.startsWith('image/'))throw new AuthError('Image unavailable.',404);
- const derivative=url.searchParams.get('view')==='thumbnail'?meta.derivatives.find(d=>d.purpose==='thumbnail'):null;
+ const derivative=url.searchParams.get('view')==='thumbnail'?meta.derivatives.find(d=>d.purpose==='thumbnail'):url.searchParams.get('view')==='display'?meta.derivatives.find(d=>d.purpose==='analysis'):null;
  const signed=await captureDB().storage.from(EVIDENCE_BUCKET).createSignedUrl(derivative?.file.storage_key||stored.original_path,60);
  if(signed.error||!signed.data)throw new AuthError('Photo temporarily unavailable.',503);
  return NextResponse.redirect(signed.data.signedUrl,{headers:{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}});

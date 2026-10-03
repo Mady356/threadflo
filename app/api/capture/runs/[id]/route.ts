@@ -11,7 +11,8 @@ export async function GET(request: Request, { params }: Context) {
   try {
     const a = await captureActor(request),
       row = await readCaptureRun(a, (await params).id);
-    return NextResponse.json(row, { headers: { "Cache-Control": "no-store" } });
+    const result=row.mode==='product'?{id:row.id,status:row.status,stage:row.stage,current_profile_revision:row.current_profile_revision,attempts:row.attempts,error:row.error,result:{stages:row.result?.stages?.map((s:{id:string;status:string})=>({id:s.id,status:s.status}))}}:row;
+    return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return captureError(e);
   }
@@ -22,7 +23,7 @@ export async function POST(request: Request, { params }: Context) {
       id = (await params).id,
       body = await captureBody(request);
     if (body.action === "cancel") {
-      await readCaptureRun(a, id);
+      const owned=await readCaptureRun(a, id);if(owned.user_id!==a.userId)throw Error('Only the originating operator may cancel analysis.');
       {
         const job = await garmentForCapture(id);
         if (job)

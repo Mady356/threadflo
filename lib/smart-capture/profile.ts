@@ -10,13 +10,14 @@ export function extendStructure(profile:ClothingProfile,input:{action:'component
  }
  p.revision++;return validateProfile(p);
 }
-export function appendManual(profile:ClothingProfile,input:{target:Observation['target'];attribute_key:string;availability:Observation['availability'];value:unknown;basis:Observation['basis'];note:string;method?:'tape'|'ruler'|'scale'|'other'},actor:string,id:string,at:string){
+export function appendManual(profile:ClothingProfile,input:{target:Observation['target'];attribute_key:string;availability:Observation['availability'];value:unknown;basis:Observation['basis'];note:string;evidenceIds?:string[];method?:'tape'|'ruler'|'scale'|'other'},actor:string,id:string,at:string){
  check(!['visual_inference','legacy_imported'].includes(input.basis),'A manual entry cannot claim a model or historical import');
  check(typeof input.note==='string'&&input.note.trim().length>0&&input.note.length<=3000,'Record the declaration, source or inspection note');
  const p=structuredClone(profile),evidenceId=`${id}:source`;
  if(input.basis==='measured'){check(['tape','ruler','scale','other'].includes(input.method||''),'Choose the actual measurement method');p.evidence.push({evidence_id:evidenceId,kind:'measurement',actor_user_id:actor,method:input.method!,asset_id:null,note:input.note,at});}
  else p.evidence.push({evidence_id:evidenceId,kind:'staff_note',actor_user_id:actor,note:input.note,at});
- p.observations.push({observation_id:id,target:input.target,attribute_key:input.attribute_key,availability:input.availability,value:input.availability==='value'?input.value:null,basis:input.availability==='value'?input.basis:'unestablished',evidence_ids:[evidenceId],confidence_band:null,producer:{kind:'user',actor_id:actor},run_id:null,created_at:at,raw_text:input.note,supersedes_observation_id:null} as Observation);
+ const inspected=(input.evidenceIds||[]).filter(id=>p.evidence.some(e=>e.evidence_id===id&&e.kind==='image_region'));check(inspected.length===(input.evidenceIds||[]).length,'Choose evidence from this profile');
+ p.observations.push({observation_id:id,target:input.target,attribute_key:input.attribute_key,availability:input.availability,value:input.availability==='value'?input.value:null,basis:input.availability==='value'?input.basis:'unestablished',evidence_ids:[evidenceId,...inspected],confidence_band:null,producer:{kind:'user',actor_id:actor},run_id:null,created_at:at,raw_text:input.note,supersedes_observation_id:null} as Observation);
  p.revision++;return validateProfile(p);
 }
 export function appendVisual(profile:ClothingProfile,proposal:VisualProposal,run:{id:string;model:string;assetIds:string[];at:string;trustedGeometry?:boolean;mappingVersion?:string}){

@@ -212,7 +212,7 @@ export function SalesCatalogue({
                   onClick={() => details(p)}
                   aria-label={`View ${p.title}`}
                 >
-                  <Photo src={productPhoto(s, p.id)} />
+                  <Photo src={profileById.get(p.id)?.photoUrl || productPhoto(s, p.id)} />
                 </button>
                 <div className="sv-product-body">
                   <button className="sv-name-button" onClick={() => details(p)}>

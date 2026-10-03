@@ -9,6 +9,7 @@ export type PurchasePhoto = {
   target: CaptureTarget;
   file?: File;
   asset?: SavedCapture;
+  uploadCheckpoint?: import('@/lib/smart-capture/client').UploadCheckpoint;
   status: "pending" | "failed" | "stored";
   error?: string;
   invoiceFiles?: File[];
@@ -16,6 +17,7 @@ export type PurchasePhoto = {
   /** Original file positions, including completed pages after an upload gap. */
   invoicePageSlots?: Record<number, SavedCapture & { name: string; mime: string }>;
   invoiceRun?: { id: string; stage: string };
+  productPhoto?: {profileId?:string;category:string;role:string;componentId?:string;replaceId?:string;makeMain:boolean;attached?:boolean;runId?:string};
 };
 let database: Promise<IDBDatabase> | undefined;
 function open() {
@@ -65,12 +67,12 @@ export async function purchasePhotos(scope: string): Promise<PurchasePhoto[]> {
       reject(Error("Saved device photos could not be loaded."));
   });
 }
-export async function removePurchasePhotos(scope: string) {
+export async function removePurchasePhotos(scope: string, completedOnly = false) {
   const rows = await purchasePhotos(scope),
     db = await open();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction("photos", "readwrite");
-    rows.forEach((row) => tx.objectStore("photos").delete(row.id));
+    rows.filter(row => !completedOnly || row.status === 'stored').forEach((row) => tx.objectStore("photos").delete(row.id));
     tx.oncomplete = () => resolve();
     tx.onerror = tx.onabort = () => reject(tx.error);
   });

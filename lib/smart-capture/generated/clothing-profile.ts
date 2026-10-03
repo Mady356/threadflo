@@ -262,6 +262,13 @@ export interface ClothingProfile {
    */
   components: [Component, ...Component[]];
   /**
+   * Explicit gallery selection. Omitted for legacy role-based selection. Originals and their evidence are never removed.
+   */
+  photo_selection?: {
+    active_ids: Id[];
+    main_id: Id | null;
+  };
+  /**
    * @minItems 0
    */
   assets: Asset[];

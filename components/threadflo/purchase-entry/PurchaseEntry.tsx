@@ -13,10 +13,10 @@ import {
   supplierItemKey,
 } from "@/lib/threadflo/purchase-entry";
 import { mapPurchaseItems } from "@/lib/threadflo/purchase-matching";
-import { captureJSON, saveAcquiredSource } from "@/lib/smart-capture/client";
+import { captureJSON } from "@/lib/smart-capture/client";
+import {uploadProductPhoto} from '@/lib/passport/photo-upload';
+import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
 import type { Store } from "@/lib/threadflo/data";
-import type { ClothingProfile } from "@/lib/smart-capture/generated/clothing-profile";
-import { currentViews } from "@/lib/smart-capture/views";
 import {
   preparePurchaseShare,
   openPurchaseShare,
@@ -34,7 +34,6 @@ import {
   purchasePhotos,
   storePurchasePhoto,
   removePurchasePhotos,
-  queuePurchasePhoto,
   type PurchasePhoto,
 } from "@/lib/threadflo/purchase-photo-outbox";
 
@@ -47,6 +46,7 @@ type Props = {
   draftError: string;
   onClose: () => void;
   onRetryDraft: () => void;
+  ensureDraftSaved: () => Promise<void>;
   update: (fn: (doc: VoucherDocument) => void) => void;
   onRead: (result: Record<string, unknown>) => void;
   onPost: () => Promise<VoucherDocument | null>;
@@ -64,6 +64,8 @@ const transport = [
 export function PurchaseEntry(p: Props) {
   const { doc, store: s } = p;
   const auth = useAuth();
+  const catalogPhotos=useCatalogueProfiles(String(doc.h.company_entity_id||s.activeEntityId),doc.lines.map(l=>String(l.pid||'')).filter(Boolean));
+  const photoFor=(line:VoucherDocument['lines'][number])=>line.photoUploadId?line.photo:catalogPhotos.find(p=>p.productId===line.pid)?.photoUrl||line.photo;
   const [camera, setCamera] = useState<{
     index?: number;
     retake?: boolean;
@@ -125,7 +127,7 @@ export function PurchaseEntry(p: Props) {
       Object.assign(line, {
         photoUploadId: row.id,
         photo: url,
-        visualUploadStatus: row.asset
+        visualUploadStatus: row.productPhoto?.attached
           ? "stored"
           : row.status === "failed"
             ? "failed"
@@ -133,13 +135,13 @@ export function PurchaseEntry(p: Props) {
       });
       if (row.asset) line.visualImageId = row.asset.id;
       else delete line.visualImageId;
+      if(row.productPhoto?.profileId)line.clothingProfileId=row.productPhoto.profileId;
     });
   };
   useEffect(() => {
     let cancelled = false;
     if (doc.confirmed) {
-      void removePurchasePhotos(photoScope).catch(() => undefined);
-      return;
+      void removePurchasePhotos(photoScope, true).catch(() => undefined);
     }
     void purchasePhotos(photoScope)
       .then((rows) => {
@@ -158,8 +160,10 @@ export function PurchaseEntry(p: Props) {
           if (!latest.current.doc.lines.some((l) => l.id === row.lineId))
             return;
           applyPhoto(row, true);
-          if (!row.asset && row.status === "pending") void uploadItem(row);
         });
+        // Every pending gallery addition must finish, not just the newest thumbnail.
+        rows.filter(row => row.target.mode === "product" && !row.productPhoto?.attached && row.status === "pending" && latest.current.doc.lines.some(l => l.id === row.lineId))
+          .forEach(row => void uploadItem(row));
       })
       .catch(() => {
         if (!cancelled)
@@ -560,67 +564,21 @@ export function PurchaseEntry(p: Props) {
     }
   }
   async function uploadItem(row: PurchasePhoto) {
-    if (!row.file || row.asset) return;
+    if (row.productPhoto?.attached) return;
     try {
+      await latest.current.ensureDraftSaved();
       if (alive.current)
         latest.current.update((d) => {
           const l = d.lines.find((x) => x.id === row.lineId);
           if (l?.photoUploadId === row.id) l.visualUploadStatus = "uploading";
         });
-      await queuePurchasePhoto(row.id, async () => {
-        try {
-          const asset = await saveAcquiredSource(row.file!, row.target);
-          // Completion survives leaving the screen; keep its small record until posting.
-          await storePurchasePhoto({
-            ...row,
-            file: undefined,
-            asset,
-            status: "stored",
-            error: undefined,
-          });
-          void (async () => {
-            const created = await captureJSON("/api/capture/profiles", {
-              ...row.target,
-              category: "unknown",
-            });
-            const profile = created.profile as ClothingProfile;
-            const attached = await captureJSON(
-              `/api/capture/profiles/${profile.profile_id}`,
-              {
-                action: "attach",
-                revision: profile.revision,
-                assetId: asset.id,
-                role: "overview",
-                componentId: profile.components[0].component_id,
-              },
-            );
-            if (alive.current)
-              latest.current.update((d) => {
-                const l = d.lines.find((x) => x.id === row.lineId);
-                if (l?.photoUploadId === row.id)
-                  l.clothingProfileId = profile.profile_id;
-              });
-            await captureJSON("/api/capture/runs", {
-              assetIds: currentViews(attached.profile as ClothingProfile).map(
-                (x) => x.asset_id,
-              ),
-              profileId: profile.profile_id,
-            });
-          })().catch(() => undefined);
-        } catch (e) {
-          await storePurchasePhoto({
-            ...row,
-            status: "failed",
-            error: "Upload failed. The original is saved on this device.",
-          });
-          throw e;
-        }
-      });
+      await uploadProductPhoto({...row,productPhoto:row.productPhoto||{category:'unknown',role:'overview',makeMain:false}});
       const saved = (await purchasePhotos(row.scope)).find(
         (x) => x.id === row.id,
       );
       if (saved) applyPhoto(saved);
-    } catch {
+    } catch (e) {
+      if(alive.current)setNotice(e instanceof Error?e.message:'Photo attachment not confirmed. Retry the saved photo.');
       if (alive.current)
         latest.current.update((d) => {
           const l = d.lines.find((x) => x.id === row.lineId);
@@ -984,11 +942,11 @@ export function PurchaseEntry(p: Props) {
                 disabled={posted}
                 onClick={() => setCamera({ index, retake: true })}
               >
-                {item.photo ? (
+                {photoFor(item) ? (
                   <img
                     src={
                       previewUrls.current.get(String(item.photoUploadId)) ||
-                      `${item.photo}${item.photo.startsWith("/api/capture/assets/") ? "?view=thumbnail" : ""}`
+                      `${photoFor(item)}${String(photoFor(item)).startsWith("/api/capture/assets/") ? "?view=thumbnail" : ""}`
                     }
                     alt={item.name}
                     loading="lazy"
@@ -1011,7 +969,7 @@ export function PurchaseEntry(p: Props) {
                 </small>
               </button>
               <div className="pe-item-right">
-                {item.pid ? <PassportButton productId={String(item.pid)}/> : null}
+                {item.pid ? <PassportButton productId={String(item.pid)} returnLabel="Back to invoice"/> : null}
                 <span className="pe-item-amount">{money(item.taxable)}</span>
                 {item.visualUploadStatus === "uploading" ? (
                   <small>Saved on device · uploading</small>

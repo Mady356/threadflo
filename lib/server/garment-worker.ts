@@ -31,7 +31,7 @@ export async function runOwnedGarment(job:GarmentJob,work:(ctx:WorkerContext)=>P
    // SQL rechecks token/expiry even in the error path. Never fail a replacement.
    await publishGarment(job,`failure:${job.claim_token}`,{status:'failed',stages:latest?.stages||[],error:code}).catch(()=>undefined);
   }
-  if(!(e instanceof LostGarmentLease))console.error('[garment-worker]',{job:job.id,attempt:job.attempts,error:controller.signal.aborted?'deadline_or_ownership':e instanceof Error?e.message:'failed'});
+  if(!(e instanceof LostGarmentLease))console.error('[garment-worker]',{job:job.id,attempt:job.attempts,error:controller.signal.aborted?'deadline_or_ownership':'worker_failed'});
  }finally{clearInterval(timer);clearTimeout(watchdog);controller.abort();}
 }
 
@@ -41,11 +41,11 @@ export async function analyseGarmentBytes(bytes:Buffer,file:{name:string;type:st
  let result=previous||await decomposeImage(bytes,{name:file.name,mime:file.type,runId:job.id});
  ctx.signal.throwIfAborted();await onPreview?.(result);
  // Stages have their own 180s subprocess timeout. Heartbeats do not extend it.
- if(!result.runtime){
-  for(const stage of result.pipelineRun.stages)if(['pretrained_segmentation','learned_embeddings'].includes(stage.id))Object.assign(stage,{status:'processing',startedAt:new Date().toISOString(),error:null});
+ if(!result.runtime?.sam2||!result.runtime?.dinov2||result.runtime.sam2.error||result.runtime.dinov2.error){
+  for(const stage of result.pipelineRun.stages)if((stage.id==='pretrained_segmentation'&&(!result.runtime?.sam2||result.runtime.sam2.error))||(stage.id==='learned_embeddings'&&(!result.runtime?.dinov2||result.runtime.dinov2.error)))Object.assign(stage,{status:'processing',startedAt:new Date().toISOString(),error:null});
   await onPreview?.(result);result=await attachPretrainedModels(result,bytes,extension,ctx.signal);ctx.signal.throwIfAborted();await onPreview?.(result);
  }
- if(!result.semantic){
+ if(result.semantic?.status!=='ready'){
   result.pipelineRun.stages=result.pipelineRun.stages.filter(s=>s.id!=='semantic_attributes');
   const stage={id:'semantic_attributes',status:'processing' as const,startedAt:new Date().toISOString(),completedAt:null,error:null};result.pipelineRun.stages.push(stage);await onPreview?.(result);
   result={...result,semantic:await readSemanticAttributes(bytes,extension,ctx.signal)};ctx.signal.throwIfAborted();

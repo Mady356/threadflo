@@ -29,9 +29,9 @@ const entity = "00000000-0000-4000-8000-000000000004";
 async function main() {
   const db = productionLocalDB();
   assert(db, "Explicit isolated loopback database required");
-  assert.equal(
+  assert.match(
     (await db.query("select current_database() name")).rows[0].name,
-    "threadflo_production_20260930",
+    /^threadflo_production_(20260930|isolated_[a-z0-9_]+)$/,
     "Never run fixture writes in another database",
   );
   await db.query(

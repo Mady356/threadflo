@@ -214,6 +214,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         setUncertain(false);
         setStatus("Saved");
         patchResult(result);
+        await load(result.job?.id).catch((e)=>setError(`Saved, but current stock could not refresh: ${e.message}`));
         return result;
       } catch (e) {
         if (version === generation.current) {
@@ -229,7 +230,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         if (version === generation.current) setBusy(false);
       }
     },
-    [cache, patchResult],
+    [cache, patchResult,load],
   );
   async function command(c: Command) {
     if (pending.current) {
@@ -262,6 +263,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         setStatus("Saved");
         setError("");
         patchResult(body.result);
+        await load(body.result?.job?.id).catch((e)=>setError(`Saved, but current stock could not refresh: ${e.message}`));
       } else
         setError(
           "No committed result yet. This does not prove failure. Check again or retry the identical operation.",

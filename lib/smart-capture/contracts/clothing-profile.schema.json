@@ -3676,6 +3676,16 @@
       },
       "minItems": 1
     },
+    "photo_selection": {
+      "description": "Explicit gallery selection. Omitted for legacy role-based selection. Originals and their evidence are never removed.",
+      "type": "object",
+      "properties": {
+        "active_ids": {"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},
+        "main_id": {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]}
+      },
+      "required": ["active_ids","main_id"],
+      "additionalProperties": false
+    },
     "assets": {
       "type": "array",
       "items": {

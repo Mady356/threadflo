@@ -12,7 +12,7 @@ export function garmentProposals(result:Decomposition,profile:ClothingProfile,as
   const definition=registry.attributes.find(a=>a.key===key);
   if(!definition||!definition.categories.includes(component.category)||observations.some(o=>o.attribute_key===key))return;
   const logical=definition.region_kinds?component.region_slots.filter(r=>(definition.region_kinds as string[]).includes(r.kind)):[];
-  if(definition.region_kinds&&logical.length!==1)return;
+  if(definition.region_kinds?.length&&logical.length!==1)return;
   const values='values'in definition?definition.values:[];
   if((Array.isArray(value)?value:[value]).some(v=>!values?.includes(v as never)))return;
   const region=result.regions.find(r=>r.id===result.summary.garmentRegionId);
@@ -21,7 +21,7 @@ export function garmentProposals(result:Decomposition,profile:ClothingProfile,as
   evidence.push({evidence_id:id,kind:'image_region',asset_id:assetId,page_number:null,bbox:box,description:`${wording}. ${box?'Garment candidate mask; not a verified garment part':'Whole photo; precise localisation unavailable'}. Raw run ${result.pipelineRun.id}; region ${localized?region?.id:'unlocalised'}; SHA256 ${result.image.sha256}; adapter ${GARMENT_MAPPING_VERSION}.`});
   observations.push({target:{component_id:component.component_id,region_id:logical[0]?.region_id||null},attribute_key:key as VisualProposal['observations'][number]['attribute_key'],availability:'value',value,evidence_ids:[id],confidence_band:'low',raw_text:wording} as VisualProposal['observations'][number]);
  };
- const colours:Record<string,string>={'Olive green':'green',Green:'green',Blue:'blue',Red:'red',Gold:'gold_tone',Ivory:'ivory',Black:'black',White:'white',Brown:'brown',Grey:'grey'};
+ const colours:Record<string,string>={'Olive green':'green',Green:'green',Blue:'blue',Red:'red',Gold:'gold_tone',Ivory:'ivory',Black:'black',White:'white',Brown:'brown',Grey:'grey',Maroon:'maroon',Pink:'pink',Beige:'beige',Yellow:'yellow',Orange:'orange',Purple:'purple',Navy:'navy',Teal:'teal',Silver:'silver_tone'};
  // Use semantics first when available; unknowns are not manufactured as absence.
  for(const p of result.semantic?.proposals||[]){if(!p.value)continue;
   if(p.attribute==='dominant_color'&&colours[p.value])add('colour.primary',colours[p.value],p.value);
@@ -31,8 +31,8 @@ export function garmentProposals(result:Decomposition,profile:ClothingProfile,as
    if(collar[p.value])add('collar.type',collar[p.value],p.value);
    else add('neckline.shape',({'V-neck':'v_neck','Round neck':'round','Boat neck':'boat'} as Record<string,string>)[p.value],p.value);
   }
-  if(p.attribute==='sleeve_length')add('sleeve.length',({Full:'long','Three-quarter':'three_quarter',Short:'short',Sleeveless:'sleeveless'} as Record<string,string>)[p.value],p.value);
-  if(p.attribute==='sleeve_type')add('sleeve.style',({Raglan:'raglan'} as Record<string,string>)[p.value],p.value);
+  if(p.attribute==='sleeve_length')add('sleeve.length',({Full:'long','Three-quarter':'three_quarter',Half:'elbow',Short:'short',Sleeveless:'sleeveless'} as Record<string,string>)[p.value],p.value);
+  if(p.attribute==='sleeve_type')add('sleeve.style',({Raglan:'raglan','Set-in':'regular'} as Record<string,string>)[p.value],p.value);
   if(p.attribute==='motif_category')add('motif.family',[({Floral:'floral',Geometric:'geometric',Paisley:'paisley'} as Record<string,string>)[p.value]],p.value);
   if(p.attribute==='decorative_style')add('work.appearance',[({Embroidered:'embroidery_like',Printed:'print_like','Woven pattern':'woven_pattern_like'} as Record<string,string>)[p.value]],p.value);
  }

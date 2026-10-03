@@ -1,4 +1,6 @@
 import sharp from 'sharp';
+import {createHash} from 'node:crypto';
+import {stableJSON} from '@/lib/smart-capture/views';
 import {captureDB,captureCheck,captureAsset,clothingProfile,sourceBytes} from './smart-capture';
 import type {OperationalActor} from './operational/authz';
 import {enqueueGarment,type GarmentJob} from './garment-queue';
@@ -49,7 +51,7 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
    stages.splice(0,stages.length,...quickStages,...Object.entries(output.views).flatMap(([asset,r])=>(r as any).pipelineRun.stages.map((s:any)=>({...s,assetId:asset}))));
    await publish(`raw:${sequence++}`);
    const proposal=garmentProposals(raw,original.document,file.assetId);
-   if(proposal.observations.length)await importProposal(proposal,`${job.id}:${file.assetId}:${raw.semantic?'semantic':'basic'}`,true);
+   if(proposal.observations.length)await importProposal(proposal,`${job.id}:${file.assetId}:${createHash('sha256').update(stableJSON(proposal)).digest('hex').slice(0,20)}`,true);
   });
   output.views[file.assetId]=result;
  }

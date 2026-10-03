@@ -32,6 +32,7 @@ export function validateProfile(value:unknown):ClothingProfile{
  const category=p.components.find(c=>c.role==='primary')!.category;check(['outfit_set','unknown'].includes(p.catalogue_kind)||category===({kurta_set:'kurta',lehenga_set:'lehenga'} as Record<string,string>)[p.catalogue_kind]||category===p.catalogue_kind,'Catalogue category conflict');
  const regions=new Set<string>();for(const c of p.components)for(const r of c.region_slots){check(!regions.has(r.region_id),'Duplicate region');regions.add(r.region_id);check((registry.category_regions[c.category] as string[]).includes(r.kind),'Region incompatible with category');}
  for(const a of p.assets)check(a.component_ids.every(id=>components.has(id)),'Unknown asset component');
+ if(p.photo_selection){check(p.photo_selection.active_ids.every(id=>assets.get(id)?.kind==='image'),'Unknown gallery photo');check(p.photo_selection.main_id===null||p.photo_selection.active_ids.includes(p.photo_selection.main_id),'Main photo must be active');}
  for(const e of p.evidence){if('asset_id'in e&&e.asset_id)check(assets.has(e.asset_id),'Unknown evidence asset');if(e.kind==='image_region'||e.kind==='document_text'){box(e.bbox);check(assets.get(e.asset_id)!.kind==='document'?e.page_number!==null:e.page_number===null,'Incorrect evidence page');}}
  for(const r of p.analysis_runs)check(r.asset_ids.every(id=>assets.has(id)),'Unknown run asset');
  for(const o of p.observations){

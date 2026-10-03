@@ -436,6 +436,7 @@ export async function send(
     runId: string;
     question: string;
     snapshotId?: string;
+    productId?: string;
   },
 ) {
   const chat = await thread(actor, body.threadId);
@@ -448,6 +449,7 @@ export async function send(
   const requestHash = hashPayload({
     question,
     snapshotId: body.snapshotId || null,
+    productId:body.productId||null,
     recordId: chat.record_id,
   });
   const existing = checked(
@@ -492,6 +494,7 @@ export async function send(
       request_hash: requestHash,
       context: {
         snapshotId: body.snapshotId || null,
+        productId:body.productId||null,
         recordId: chat.record_id,
       },
     });
@@ -500,6 +503,14 @@ export async function send(
   let answer: Record<string, unknown>,
     status = "completed";
   try {
+    if(body.productId){
+      const {sharedPassport}=await import('./shared-passport');
+      const {productFactsText}=await import('@/lib/passport/resolved');
+      const product=await sharedPassport(actor,uuid(body.productId));
+      if(product.product.entity!==chat.entity_id)throw new AuthError('Product belongs to another branch.',403);
+      if(product.profileError||!product.knowledge)throw new AuthError('Product knowledge is unavailable; no fact was inferred.',503);
+      answer={text:productFactsText(product.product.title,product.knowledge),productFacts:product.knowledge,productId:product.product.id};
+    }else{
     const current =
       chat.record_id && chat.domain === "purchase"
         ? await purchase(actor, chat.record_id, chat.entity_id)
@@ -666,6 +677,7 @@ export async function send(
       answer = {
         text: "This operation is not available here. Attach a received purchase to review or prepare a delivery-charge correction, or open a sales report. Posting, payments, stock moves and messaging must use their existing workflows; chat cannot approve them.",
       };
+    }
   } catch (e) {
     status = "failed";
     answer = {

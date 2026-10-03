@@ -1,5 +1,6 @@
 "use client";
 import { PassportButton } from '@/components/passport/PassportButton';
+import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -125,6 +126,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     [lineDraft, setLineDraft] = useState<VoucherLine | null>(null),
     [followPayments, setFollowPayments] = useState<SalesVisit["payments"]>([]);
   const sheetHistory = useRef(false);
+  const productProfiles=useCatalogueProfiles(s.activeEntityId,product?[product.id]:[]);
   const close = useCallback(() => setSheet(null), []),
     root = useRef<HTMLElement>(null),
     catalogue = useRef<HTMLDivElement>(null),
@@ -891,10 +893,10 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
             {sheet === "product" && product && (
               <>
                 <div className="sv-detail-photo">
-                  <Photo src={productPhoto(s, product.id)} />
+                  <Photo src={productProfiles[0]?.photoUrl || productPhoto(s, product.id)} />
                 </div>
                 <h2>{product.title}</h2>
-                <PassportButton productId={product.id}/>
+                <PassportButton productId={product.id} returnLabel="Choose variant and quantity"/>
                 <p>{product.business_product_code}</p>
                 <strong>
                   {money(Number(retailLine(s, product, loc).rate))} incl. GST

@@ -13,6 +13,10 @@ import {
 } from "@/lib/passport/shared";
 import { applyPassportReview, type PassportReview } from "./passport-review";
 import { UUID } from "./sales-workspace";
+import {resolveProductKnowledge,validateProductKnowledge} from '@/lib/passport/resolved';
+import {captureMedia,validateProductMedia} from '@/lib/passport/media';
+import {validatePassportData} from '@/lib/passport/contract';
+import {compactPassportProfile} from '@/lib/passport/compact';
 
 export async function passportAccess(actor: OperationalActor, id: string) {
   if (!UUID.test(id) || !canAccessFunction(actor.role, "view_product_passport"))
@@ -81,6 +85,7 @@ export async function sharedPassport(
   actor: OperationalActor,
   id: string,
   profileId?: string,
+  history=false,
 ): Promise<PassportData> {
   const { product: p, canEdit } = await passportAccess(actor, id);
   const result: PassportData = {
@@ -154,13 +159,13 @@ export async function sharedPassport(
         evidence_ids: o.evidence_ids.filter((e) => evidenceIds.has(e)),
       }));
       profile.analysis_runs = [];
-      result.profile = profile;
+      result.profile = history?profile:compactPassportProfile(profile);
       // Media is optional: signing failures must not hide identity/reviewed data.
       if(!passportLocalDB()) {
         let timeout:ReturnType<typeof setTimeout>|undefined;
         try {
           result.photoLinks=await Promise.race([
-            signPassportPhotos(captureDB(),{business:actor.businessId,product:id,entity:p.current_entity_id,profile:chosen.id,line:chosen.line_id},profile),
+            signPassportPhotos(captureDB(),{business:actor.businessId,product:id,entity:p.current_entity_id,profile:chosen.id,line:chosen.line_id},result.profile),
             new Promise<never>((_,reject)=>{timeout=setTimeout(()=>reject(Error('Photo signing timed out')),2500);}),
           ]);
         } catch { /* Keep per-photo authorization routes as the fallback. */ }
@@ -172,7 +177,23 @@ export async function sharedPassport(
     result.profileError =
       e instanceof Error ? e.message : "Profile unavailable.";
   }
-  return result;
+  let legacy:import('@/lib/passport/resolved').ProductKnowledge['legacy']={status:'available',claims:[]};
+  if(!passportLocalDB()){
+   const r=await captureDB().from('product_knowledge_claims').select('id,product_id,variant_id,scope,scope_key,attribute,value,source_kind,verification_status,source_record_id,source_image_id,created_at,verified_at').eq('business_id',actor.businessId).eq('product_id',id).limit(101);
+   legacy=r.error||r.data?.length===101?{status:'unavailable',claims:[]}:{status:'available',claims:(r.data||[]).filter(c=>
+    (!c.variant_id||c.variant_id===result.profile?.subject.variant_id)&&
+    (c.scope==='product'||c.scope==='supplier_spec'||(c.scope==='variant'&&c.variant_id===result.profile?.subject.variant_id)||(c.scope==='batch'&&Boolean(result.profile?.subject.lot_id)&&c.scope_key===result.profile?.subject.lot_id)))};
+  }
+  result.knowledge=validateProductKnowledge(resolveProductKnowledge(result.profile,legacy));
+  result.gallery=validateProductMedia(result.profile?captureMedia(id,result.profile):[]);
+  if(result.profile&&!passportLocalDB()){
+   const run=await captureDB().from('capture_runs').select('id,status').eq('business_id',actor.businessId).eq('profile_id',result.profile.profile_id).order('created_at',{ascending:false}).limit(1);
+   result.analysis=run.error?null:run.data?.[0]?{...run.data[0],revision:result.profile.revision}:null;
+  }
+  if(!result.gallery.length&&!result.profiles.length&&!passportLocalDB()){
+   try{result.gallery=validateProductMedia(await (await import('./product-media')).legacyProductMedia(actor,id));}catch{result.profileError=result.profileError||'Legacy media unavailable.';}
+  }
+  return validatePassportData(result);
 }
 export async function reviewSharedPassport(
   actor: OperationalActor,

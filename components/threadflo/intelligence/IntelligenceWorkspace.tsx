@@ -11,6 +11,7 @@ import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { api, IntelligenceError } from "./client";
 import { Reports, ReportView } from "./Reports";
 import "./intelligence.css";
+import {captureJSON} from '@/lib/smart-capture/client';
 type Chat = {
   context?: { recordLabel?: string };
   id: string;
@@ -270,6 +271,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
   const [answerSave, setAnswerSave] = useState<ReportResult | null>(null),
     [reportName, setReportName] = useState("");
   const [unresolved, setUnresolved] = useState<string[]>([]);
+  useEffect(()=>{const productId=new URLSearchParams(window.location.search).get('product');if(!productId)return;let active=true;void captureJSON(`/api/products/${encodeURIComponent(productId)}/passport`).then(r=>{const product=r.product as {id:string;title:string;code:string;entity:string};if(active){if(product.entity!==entity){setError('Select the product’s branch before asking about it.');return;}setQuestion(old=>old||`About product ${product.title} (${product.code}), exact product ID ${product.id}: `);}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[entity]);
   const recoveryKey = `threadflo:intelligence:pending:${auth.user?.id}:${auth.user?.businessId}:${entity}`;
   useEffect(() => {
     try {
@@ -295,6 +297,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
       runId: string;
       question: string;
       snapshotId?: string;
+      productId?: string;
     } | null>(null),
     newId = useRef(crypto.randomUUID()),
     bottom = useRef<HTMLDivElement>(null);
@@ -432,6 +435,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
       runId: crypto.randomUUID(),
       question: question.trim(),
       snapshotId: reportContext?.id,
+      productId:new URLSearchParams(window.location.search).get('product')||undefined,
     };
     pending.current = operation;
     try {

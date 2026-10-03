@@ -1,4 +1,4 @@
-import {currentViews,sameIds} from '@/lib/smart-capture/views';
+import {currentViews} from '@/lib/smart-capture/views';
 import {createHash,randomUUID} from 'node:crypto';
 import {AuthError} from './auth';
 import type {OperationalActor} from './operational/authz';
@@ -8,19 +8,24 @@ import type {CaptureAsset} from '@/lib/smart-capture/validation';
 import {enqueueInvoice} from './invoice-worker';
 import {setSelection,selectionKey,sourceManifest} from './capture-selection';
 import {enqueueCaptureGarment} from './garment-capture';
-import {garmentForCapture,retryGarment} from './garment-queue';
+import {garmentForCapture,garmentStatusForCapture,retryGarment} from './garment-queue';
 import {mapConcurrent} from '@/lib/async-work';
 
 export async function readCaptureRun(a:OperationalActor,id:string){
- const row=captureCheck(await captureDB().from('capture_runs').select('*').eq('id',id).eq('business_id',a.businessId).eq('user_id',a.userId).maybeSingle());
+ const row=captureCheck(await captureDB().from('capture_runs').select('*').eq('id',id).eq('business_id',a.businessId).maybeSingle());
  if(!row)throw new AuthError('Capture run not found.',404);
+ if(row.user_id!==a.userId){
+  const p=row.mode==='product'&&row.profile_id?captureCheck(await captureDB().from('clothing_profiles').select('target_type,target_id').eq('id',row.profile_id).eq('business_id',a.businessId).maybeSingle()):null;
+  if(!p||p.target_type!=='product')throw new AuthError('Capture run is private.',403);
+  const {passportProfile}=await import('./shared-passport');await passportProfile(a,p.target_id,row.profile_id);
+ }
  // Independent ownership checks must all succeed before any result is returned.
  // Bound database pressure while avoiding one network round trip per page in series.
- await mapConcurrent(row.asset_ids as string[],4,assetId=>captureAsset(a,assetId));
- if(row.profile_id){const profile=await clothingProfile(a,row.profile_id);row.current_profile_revision=profile.revision;}
+ if(row.user_id===a.userId)await mapConcurrent(row.asset_ids as string[],4,assetId=>captureAsset(a,assetId));
+ if(row.profile_id){const profile=row.user_id===a.userId?await clothingProfile(a,row.profile_id):captureCheck(await captureDB().from('clothing_profiles').select('revision').eq('id',row.profile_id).eq('business_id',a.businessId).single());row.current_profile_revision=profile.revision;}
  if(row.mode==='invoice'&&row.selection_key){const selected=captureCheck(await captureDB().from('capture_selections').select('revision').eq('business_id',a.businessId).eq('user_id',a.userId).eq('target_key',row.selection_key).maybeSingle());if(!selected||selected.revision!==row.selection_revision)return {...row,status:'stale',stage:'sources_changed',result:null};}
  {
-  const job=await garmentForCapture(row.id);
+  const job=await (row.mode==='product'?garmentStatusForCapture(row.id):garmentForCapture(row.id));
   if(job)return {...row,status:job.error==='sources_changed'?'stale':job.status==='needs_review'?'completed':job.status,stage:job.status==='queued'?'waiting_for_worker':job.status==='needs_review'?'review_required':job.stages?.at(-1)?.id||'analysing_details',started_at:job.started_at,attempts:job.attempts,error:job.error,result:{...(row.mode==='invoice'&&job.status==='needs_review'?job.output?.result:row.result),garmentJobId:job.id,stages:job.stages}};
  }
  return row;
@@ -39,8 +44,8 @@ export async function queueCapture(a:OperationalActor,body:{assetIds:string[];pr
  const scope=body.scope||'all';if(!['all','transport'].includes(scope)||first.mode==='product'&&scope!=='all')throw new AuthError('Unsupported re-read section.',400);
  const target={entity:first.entity_id,mode:first.mode,targetType:first.target_type,targetId:first.target_id,lineId:first.line_id||undefined};
  const selection=first.mode==='invoice'?await setSelection(a,target,body.assetIds,body.selectionRevision??0):null;
- if(profile&&!sameIds(body.assetIds,currentViews(profile.document).map(x=>x.asset_id)))throw new AuthError('Views changed; reload the current selection.',409);
- const profileShape=profile?{category:profile.document.catalogue_kind,components:profile.document.components,views:currentViews(profile.document)}:null;
+ if(profile&&body.assetIds.some(id=>!currentViews(profile.document).some(x=>x.asset_id===id)))throw new AuthError('Views changed; reload the current selection.',409);
+ const profileShape=profile?{category:profile.document.catalogue_kind,components:profile.document.components,views:body.assetIds.map(id=>currentViews(profile.document).find(a=>a.asset_id===id)!)}:null;
  if(body.requestId&&!/^[a-zA-Z0-9-]{1,64}$/.test(body.requestId))throw new AuthError('Invalid re-read identity.',400);
  const inputKey=createHash('sha256').update(JSON.stringify({business:a.businessId,user:a.userId,entity:first.entity_id,target:[first.target_type,first.target_id,first.line_id],assets:assets.map(x=>[x.id,x.page_id,x.version,(x.metadata as CaptureAsset).original.sha256]),category:profile?.document.catalogue_kind,profile:profile?.id,model:visionModel(),manifest,profileShape,scope,requestId:scope==='transport'?body.requestId:null,selectionRevision:selection?.revision,pipeline:'capture-v3-durable-invoice',schema:'1.0.0',vocabulary:'1.0.0'})).digest('hex');
  const existing=captureCheck(await captureDB().from('capture_runs').select('id').eq('business_id',a.businessId).eq('user_id',a.userId).eq('input_key',inputKey).maybeSingle());if(existing){const row=await readCaptureRun(a,existing.id);if(row.mode==='product')await enqueueCaptureGarment(a,row);else await enqueueInvoice(a,row);return readCaptureRun(a,existing.id);}
@@ -51,9 +56,10 @@ export async function queueCapture(a:OperationalActor,body:{assetIds:string[];pr
 }
 export async function retryCapture(a:OperationalActor,id:string){
  const row=await readCaptureRun(a,id),job=await garmentForCapture(id);
- if(job){if(job.status==='failed'&&job.attempts>=3)throw new AuthError('Three attempts used. Saved originals remain available for manual review.',429);
+ if(row.user_id!==a.userId)throw new AuthError('Only the originating operator may retry this analysis.',403);
+ if(job){if(['failed','needs_review'].includes(job.status)&&job.attempts>=3)throw new AuthError('Three attempts used. Saved originals remain available for manual review.',429);
  if(job.error==='sources_changed')throw new AuthError('Sources changed; read the current saved selection.',409);
- await retryGarment(a.businessId,job.id);
+ if(!await retryGarment(a.businessId,job.id)&&!['queued','processing'].includes(job.status))throw new AuthError('Analysis is not retryable. Partial-stage retries require migration 041; saved results remain available.',409);
  }else if(row.mode==='product')await enqueueCaptureGarment(a,row);else await enqueueInvoice(a,row);
  return readCaptureRun(a,id);
 }

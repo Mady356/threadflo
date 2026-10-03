@@ -63,6 +63,7 @@ export function passportDetails(profile: ClothingProfile) {
     const key = detailKey(o.target, o.attribute_key);
     if (
       rejected.has(o.observation_id) ||
+      profile.review_events.some(e=>e.observation_id===o.observation_id) ||
       selected.get(key)?.observation_id === o.observation_id
     )
       continue;
@@ -108,6 +109,9 @@ export type PassportData = {
   profileLineId?: string;
   photoLinks?: {expiresAt:number;urls:Record<string,{original:string;thumbnail:string}>};
   profileError?: string;
+  knowledge?: import('./resolved').ProductKnowledge;
+  gallery?: import('./media').ProductMedia[];
+  analysis?: {id:string;status:string;revision:number}|null;
 };
 export type StockUnit = {
   quantity: number;

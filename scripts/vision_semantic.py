@@ -3,6 +3,7 @@
 import json
 import sys
 import time
+from vision_device import selected_device
 from pathlib import Path
 
 MODEL_ID = "Qwen/Qwen2-VL-2B-Instruct"
@@ -43,11 +44,15 @@ def main():
     except Exception as exc:
         unavailable(f"Semantic runtime is not installed: {exc.__class__.__name__}")
         return 0
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
+    try:
+        device = selected_device(torch)
+    except RuntimeError as exc:
+        unavailable(str(exc))
+        return 0
     started = time.perf_counter()
     try:
         processor = AutoProcessor.from_pretrained(LOCAL, local_files_only=True, min_pixels=256 * 28 * 28, max_pixels=512 * 28 * 28)
-        model = Qwen2VLForConditionalGeneration.from_pretrained(LOCAL, local_files_only=True, torch_dtype=torch.float16 if device == "mps" else torch.float32)
+        model = Qwen2VLForConditionalGeneration.from_pretrained(LOCAL, local_files_only=True, torch_dtype=torch.float16 if device in ('mps','cuda') else torch.float32)
         model.to(device)
         model.eval()
     except Exception as exc:

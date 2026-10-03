@@ -131,11 +131,14 @@ export async function attachPretrainedModels(result: Decomposition, image: Buffe
   try {
     await writeFile(imagePath, image);
     const garment = result.regions.find(region => region.kind === "garment");
-    await writeFile(requestPath, JSON.stringify({ image: imagePath, prompts: pretrainedPrompts(result), classicalGarmentRuns: garment?.mask?.runs || [] }));
+    const skipSam=Boolean(result.runtime?.sam2&&!result.runtime.sam2.error),skipDino=Boolean(result.runtime?.dinov2&&!result.runtime.dinov2.error);
+    await writeFile(requestPath, JSON.stringify({ image: imagePath, skipSam,skipDino,prompts: pretrainedPrompts(result), classicalGarmentRuns: garment?.mask?.runs || [] }));
     const { code, stderr } = await runWorker(requestPath, outputPath, signal);
     if (code !== 0) return applyPretrainedPayload(result, null, stderr || `Vision worker exited ${code}`);
     const payload = JSON.parse(await readFile(outputPath, "utf8")) as WorkerPayload;
-    return applyPretrainedPayload(result, payload);
+    const next=applyPretrainedPayload(result, payload);
+    for(const [skip,key,stageId] of [[skipSam,'sam2','pretrained_segmentation'],[skipDino,'dinov2','learned_embeddings']] as const)if(skip){next.runtime![key]=result.runtime![key];const prior=result.pipelineRun.stages.find(s=>s.id===stageId);if(prior)next.pipelineRun.stages=next.pipelineRun.stages.map(s=>s.id===stageId?prior:s);}
+    return next;
   } catch (error) {
     return applyPretrainedPayload(result, null, error instanceof Error ? error.message : "Pretrained worker failed");
   } finally {
