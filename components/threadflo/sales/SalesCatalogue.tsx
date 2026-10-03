@@ -87,6 +87,7 @@ export function SalesCatalogue({
     [profiles],
   );
   const products = s.products.filter((p) => {
+    if(p.status==='archived')return false;
     const item = masterById.get(p.item_master_id || ""),
       text = [
         p.title,

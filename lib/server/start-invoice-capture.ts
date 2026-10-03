@@ -8,7 +8,7 @@ import { mapConcurrent } from "@/lib/async-work";
 
 export async function startInvoiceCapture(
   actor: OperationalActor,
-  body: { target: CaptureTarget; assetIds: string[] },
+  body: { target: CaptureTarget; assetIds: string[];requestId?:string },
   io = { finish: finishCapture, selection: readSelection, queue: queueCapture },
 ) {
   if (
@@ -46,6 +46,7 @@ export async function startInvoiceCapture(
       assetIds: body.assetIds,
       selectionRevision: selection.revision,
       scope: "all",
+      requestId:body.requestId,
     }),
   );
 }

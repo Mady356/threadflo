@@ -12,7 +12,7 @@ export function newPurchaseHref(source: "photo" | "pdf" | "document" | "manual")
   return `/purchase/purchase-entry?source=${source}&draft=${crypto.randomUUID()}`;
 }
 export function savedPurchases(storage: Storage, baseKey: string) {
-  const found: { key: string; label: string; savedAt: number; href: string }[] =
+  const found: { key: string; label: string; savedAt: number; href: string; doc: NonNullable<ReturnType<typeof parseDraft>>['doc'] }[] =
     [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
@@ -23,6 +23,7 @@ export function savedPurchases(storage: Storage, baseKey: string) {
       key === baseKey ? null : purchaseDraftId(key.slice(baseKey.length + 1));
     if (key !== baseKey && !id) continue;
     found.push({
+      doc:draft.doc,
       key,
       label: String(
         draft.doc.h.bill_no ||

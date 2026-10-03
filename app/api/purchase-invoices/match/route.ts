@@ -120,6 +120,7 @@ export async function POST(request: Request) {
         503,
       );
     const seen = new Set<string>();
+    if(mappings?.length){const archived=await db.from('products').select('id').in('id',mappings.map((m:{product_id:string})=>m.product_id)).eq('status','archived');if(archived.error)throw new AuthError('Catalogue state unavailable.',503);if(archived.data?.length)throw new AuthError('A supplier code belongs to an archived product. Ask a manager to review that catalogue entry before making a new purchase.',409);}
     for (const m of mappings || []) {
       if (seen.has(m.supplier_item_code))
         throw new AuthError(

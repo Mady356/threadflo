@@ -31,6 +31,8 @@ import {
 } from "@/lib/smart-capture/catalogue";
 import { PassportButton } from '@/components/passport/PassportButton';
 import { ItemCapture } from "./ItemCapture";
+import dynamic from 'next/dynamic';
+const SharedPassport=dynamic(()=>import('@/components/passport/SharedPassport'),{loading:()=> <p role="status">Loading product…</p>});
 function extra(notes?: string | null): {
   photo?: string;
   inventoryStage?: string;
@@ -94,6 +96,7 @@ export function ItemCatalog() {
   const all = items(s);
   const rows = all.filter(
     (i) =>
+      i.product?.status!=='archived' &&
       `${i.name} ${i.code} ${profileById.has(i.product?.id || '')?'':i.item?.colour || ""} ${selectedSearchText(profileById.get(i.product?.id || ''))}`
         .toLowerCase()
         .includes(q.toLowerCase()) &&
@@ -226,6 +229,7 @@ export function ItemCatalog() {
   );
 }
 export function ItemDetail({ id }: { id: string }) {
+  const router=useRouter();
   const s = useOSStore(),
     access = useOSAccess();
   const item = items(s).find((i) => i.id === id || i.itemId === id);
@@ -251,6 +255,7 @@ export function ItemDetail({ id }: { id: string }) {
       (l) => l.pid === item.product?.id || l.itemMasterId === item.itemId,
     ),
   );
+  if(item.product)return <SharedPassport productId={item.product.id} returnLabel="Back to Item Master" onClose={()=>router.push('/more/products')}/>;
   return (
     <Screen title="Item" back="/more/products" detail>
       {profile?.photoUrl || item.photo ? (
@@ -263,7 +268,6 @@ export function ItemDetail({ id }: { id: string }) {
       )}
       <div>
         <h1>{item.name}</h1>
-        {item.product ? <PassportButton productId={item.product.id}/> : null}
         <p className="tf-sub">{item.code}</p>
       </div>
       <Badge>{item.stage}</Badge>
@@ -298,9 +302,9 @@ export function ItemDetail({ id }: { id: string }) {
           </div>
         ))}
       </Disclosure>
-      <Disclosure title="Legacy item fields · current reviews in Product detail">
+      <Disclosure title="Item details">
         {Object.entries({
-          Category: item.item?.category || item.product?.category,
+          Category: item.item?.category,
           Colour: item.item?.colour,
           Material: item.item?.fabric,
           Pattern: item.item?.print_design_type,
@@ -340,11 +344,6 @@ export function ItemDetail({ id }: { id: string }) {
       </Disclosure>
       {item.stage !== "Raw material" ? (
         <Disclosure title="Material lineage">
-          {s.getProductVersions(item.product?.id || "").map((v) => (
-            <div className="tf-lineage-node" key={v.id}>
-              {v.stage} · {v.quantity} {v.unit}
-            </div>
-          ))}
           {!item.product ? (
             <p className="tf-cap">
               Production history appears after the first job.

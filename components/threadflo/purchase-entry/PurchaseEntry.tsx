@@ -1,7 +1,11 @@
 "use client";
 import { PassportButton } from '@/components/passport/PassportButton';
 import { useEffect, useRef, useState } from "react";
-import { Camera, Check, ChevronLeft, LoaderCircle } from "lucide-react";
+import { Camera, Check, ChevronLeft, LoaderCircle,MoreVertical,Trash2 } from "lucide-react";
+import {InvoiceSource} from './InvoiceSource';
+import {DiscardDraft} from './DiscardDraft';
+import {ClothingEnrichment} from '@/components/vision/ClothingEnrichment';
+import {PhotoAnalysisState} from './PhotoAnalysisState';
 import {
   calculate,
   number,
@@ -64,6 +68,8 @@ const transport = [
 export function PurchaseEntry(p: Props) {
   const { doc, store: s } = p;
   const auth = useAuth();
+  const [view,setView]=useState<'items'|'invoice'>(doc.sourceUrl?'invoice':'items'),[actions,setActions]=useState(false),[discard,setDiscard]=useState(false),[removeLine,setRemoveLine]=useState<string|null>(null);
+  const draftKey=`threadflo:draft:v1:${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${s.activeEntityId}:${doc.recordId?`record:${doc.recordId}`:`pe:${doc.id}`}`;
   const catalogPhotos=useCatalogueProfiles(String(doc.h.company_entity_id||s.activeEntityId),doc.lines.map(l=>String(l.pid||'')).filter(Boolean));
   const photoFor=(line:VoucherDocument['lines'][number])=>line.photoUploadId?line.photo:catalogPhotos.find(p=>p.productId===line.pid)?.photoUrl||line.photo;
   const [camera, setCamera] = useState<{
@@ -72,6 +78,7 @@ export function PurchaseEntry(p: Props) {
     upload?: boolean;
   } | null>(() =>
     !doc.lines.length &&
+    Boolean(p.initialSource) &&
     p.initialSource !== "manual" &&
     !doc.h.purchase_manual_entry
       ? {
@@ -202,6 +209,7 @@ export function PurchaseEntry(p: Props) {
   const run = String(doc.h.capture_run || ""),
     applied = String(doc.h.capture_applied_run || ""),
     posted = Boolean(doc.confirmed);
+  const locked = posted || doc.h.purchase_stage === 'received';
   const t = calculate(doc, invoiceInterstate(doc)),
     errors = posted ? [] : purchaseEntryErrors(doc);
   if (
@@ -341,7 +349,7 @@ export function PurchaseEntry(p: Props) {
         if (row.status === "completed") {
           setFailed(false);
           latest.current.onRead(row.result as Record<string, unknown>);
-          setCamera({ index: 0 });
+          setCamera(null);setView('invoice');
           setStage("");
           return;
         }
@@ -483,6 +491,10 @@ export function PurchaseEntry(p: Props) {
     if (row.invoiceRun) {
       latest.current.update((d) => {
         const pages = row.invoicePages || [];
+        if(d.h.capture_pages&&d.h.capture_pages!==JSON.stringify(pages)){
+          let history:unknown[]=[];try{history=JSON.parse(String(d.h.invoice_source_history||'[]'));}catch{}
+          d.h.invoice_source_history=JSON.stringify([...history,{pages:d.h.capture_pages,run:d.h.capture_run,at:new Date().toISOString()}]);
+        }
         d.h.capture_pages = JSON.stringify(pages);
         d.h.capture_run = row.invoiceRun!.id;
         d.h.purchase_capture_flow = true;
@@ -801,13 +813,15 @@ export function PurchaseEntry(p: Props) {
           <ChevronLeft size={20} />
         </button>
         <div>
-          <strong>Check invoice</strong>
+          <strong>Purchase</strong>
           <small>
-            {posted ? "Posted · ready to share again" : "Tap a photo to retake"}
+            {String(doc.h.supplier_name||'Supplier not identified')} · {String(doc.h.bill_no||'Invoice number not read')}
           </small>
         </div>
         <small role="status">{posted ? "Posted" : p.saveStatus}</small>
+        <button aria-label="Invoice actions" onClick={()=>setActions(true)}><MoreVertical size={20}/></button>
       </header>
+      <div className="pe-tabs" role="tablist" aria-label="Purchase view"><button role="tab" aria-selected={view==='items'} onClick={()=>setView('items')}>Items ({doc.lines.length})</button><button role="tab" aria-selected={view==='invoice'} onClick={()=>setView('invoice')}>Invoice</button></div>
       {p.error || notice ? (
         <div className="pe-notice" role="alert">
           {p.error || notice}
@@ -832,20 +846,21 @@ export function PurchaseEntry(p: Props) {
           </button>
         </div>
       ) : null}
-      <div className="pe-review">
+      <div className={`pe-review pe-workflow-${view}`}>
+        {view==='invoice'?<div className="pe-invoice-preview"><InvoiceSource doc={doc}/><div className="pe-analysis-note">{applied?'OCR completed · review extracted details below':'Invoice details · review before posting'}</div></div>:null}
         <article className="pe-paper">
           <div className="pe-paper-head">
             <div className="pe-wordmark">
               thread<span>flo</span>
             </div>
-            <h2>Purchase invoice</h2>
+            <h2>Extracted information</h2>
           </div>
           <div className="pe-invoice-meta">
             <div>
               <span className="pe-sublabel">SUPPLIER</span>
               <button
                 className="pe-edit"
-                disabled={posted}
+                disabled={locked}
                 onClick={() => setEditor("supplier")}
               >
                 <strong>
@@ -866,7 +881,7 @@ export function PurchaseEntry(p: Props) {
             </div>
             <button
               className="pe-edit pe-invoice-fields"
-              disabled={posted}
+              disabled={locked}
               onClick={() => setEditor("invoice")}
             >
               <small>Invoice</small>
@@ -939,7 +954,7 @@ export function PurchaseEntry(p: Props) {
               <button
                 className="pe-item-photo"
                 aria-label={`${item.photo ? "Retake" : "Add"} photo for ${item.name}`}
-                disabled={posted}
+                disabled={locked}
                 onClick={() => setCamera({ index, retake: true })}
               >
                 {photoFor(item) ? (
@@ -956,7 +971,7 @@ export function PurchaseEntry(p: Props) {
               </button>
               <button
                 className="pe-edit pe-item-info"
-                disabled={posted}
+                disabled={locked}
                 onClick={() => setEditor(`line:${index}`)}
               >
                 <div className="pe-item-code">
@@ -969,8 +984,9 @@ export function PurchaseEntry(p: Props) {
                 </small>
               </button>
               <div className="pe-item-right">
-                {item.pid ? <PassportButton productId={String(item.pid)} returnLabel="Back to invoice"/> : null}
+                {item.pid ? <PassportButton productId={String(item.pid)} returnLabel="Back to invoice">View item</PassportButton> : null}
                 <span className="pe-item-amount">{money(item.taxable)}</span>
+                <PhotoAnalysisState profileId={String(item.clothingProfileId||catalogPhotos.find(p=>p.productId===item.pid)?.profileId||'')} photo={photoFor(item)} upload={String(item.visualUploadStatus||'')}/>
                 {item.visualUploadStatus === "uploading" ? (
                   <small>Saved on device · uploading</small>
                 ) : null}
@@ -999,15 +1015,11 @@ export function PurchaseEntry(p: Props) {
                     Retry photo upload
                   </button>
                 ) : null}
-                <span
-                  className={`pe-tag ${item.purchaseNewItem ? "" : "matched"}`}
-                >
-                  {item.purchaseNewItem ? "New item" : "Existing"}
-                </span>
+                {!posted&&doc.h.purchase_stage!=='received'?<button className="pe-link pe-destructive" aria-label={`Remove ${item.name} from draft`} onClick={()=>setRemoveLine(item.id)}><Trash2 size={16}/></button>:null}
               </div>
             </div>
           ))}
-          {!posted ? (
+          {!locked ? (
             <button
               className="pe-link"
               onClick={() =>
@@ -1032,7 +1044,7 @@ export function PurchaseEntry(p: Props) {
           ) : null}
           <button
             className="pe-edit pe-transport"
-            disabled={posted}
+            disabled={locked}
             onClick={() => setEditor("transport")}
           >
             <strong>Transport and delivery</strong>
@@ -1047,7 +1059,7 @@ export function PurchaseEntry(p: Props) {
           </button>
           <button
             className="pe-edit"
-            disabled={posted}
+            disabled={locked}
             onClick={() => setEditor("totals")}
           >
             <div className="pe-totals">
@@ -1107,6 +1119,8 @@ export function PurchaseEntry(p: Props) {
         ) : null}
       </div>
       <footer className="pe-footer">
+        {view==='invoice'?<button className="pe-primary" onClick={()=>setView('items')}>Continue to items</button>:null}
+        {view==='items'?<>
         <p role="status">
           {posted
             ? opened
@@ -1147,6 +1161,7 @@ export function PurchaseEntry(p: Props) {
             </button>
           </>
         )}
+        </>:null}
       </footer>
       {editor ? (
         <Sheet
@@ -1273,6 +1288,8 @@ export function PurchaseEntry(p: Props) {
                     l = doc.lines[i];
                   return l ? (
                     <>
+                      {photoFor(l)?<img className="pe-detail-photo" src={photoFor(l)} alt={l.name}/>:null}
+                      <ClothingEnrichment beforeUpload={p.ensureDraftSaved} name={l.name} target={{entity:String(doc.h.company_entity_id||s.activeEntityId),mode:'product',targetType:l.pid?'product':'draft',targetId:String(l.pid||doc.id),lineId:l.pid?'main':l.id}} profileId={String(l.clothingProfileId||'')} onProfile={id=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.clothingProfileId=id;})} onPhoto={url=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.photo=url;})}/>
                       {[
                         ["name", "Item name"],
                         ["supplierCode", "Supplier code"],
@@ -1318,6 +1335,9 @@ export function PurchaseEntry(p: Props) {
           </div>
         </Sheet>
       ) : null}
+      {actions?<Sheet title="Invoice actions" onClose={()=>setActions(false)}><div className="pe-action-menu pe-design">{!posted&&doc.h.purchase_stage!=='received'?<><button onClick={()=>{setActions(false);setEditor('invoice');}}>Edit invoice details</button><button onClick={()=>{setActions(false);setCamera({upload:true,retake:true});}}>Replace uploaded invoice</button><button onClick={()=>{setActions(false);void (async()=>{try{const pages=JSON.parse(String(doc.h.capture_pages||'[]'));if(!pages.length)throw Error('No saved invoice source to read.');const requestId=String(doc.h.invoice_reread_request||crypto.randomUUID());p.update(d=>{d.h.invoice_reread_request=requestId;});const run=await captureJSON('/api/capture/invoices/start',{target:{entity:String(doc.h.company_entity_id||s.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},assetIds:pages.map((x:{id:string})=>x.id),requestId});p.update(d=>{d.h.capture_run=String(run.id);delete d.h.invoice_reread_request;});setManual(false);}catch(e){setNotice(e instanceof Error?e.message:'Could not read invoice.');}})();}}>Read invoice again</button></>:<p>This purchase has received or posted effects. Use an authorized return or correction.</p>}{doc.sourceUrl?<a href={doc.sourceUrl} target="_blank" rel="noreferrer" download>Download invoice</a>:null}{!posted&&doc.h.purchase_stage!=='received'?<button className="pe-destructive" onClick={()=>{setActions(false);void p.ensureDraftSaved().then(()=>setDiscard(true)).catch(e=>setNotice(e.message));}}>Delete draft</button>:null}</div></Sheet>:null}
+      {discard?<DiscardDraft draftKey={draftKey} id={doc.id} label={String(doc.h.bill_no||'Unnumbered invoice')} onClose={()=>setDiscard(false)} onDone={()=>{window.location.assign('/purchase');}}/>:null}
+      {removeLine?<div className="pe-modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="remove-line-title" className="pe-confirm"><span className="pe-danger-icon"><Trash2/></span><h2 id="remove-line-title">Delete this item?</h2><strong>{doc.lines.find(l=>l.id===removeLine)?.name}</strong><p>This removes the line from this purchase draft, not from Item Master. The invoice total and original evidence are retained.</p><div className="pe-actions"><button autoFocus className="pe-secondary" onClick={()=>setRemoveLine(null)}>Cancel</button><button className="pe-danger" onClick={()=>{p.update(d=>{d.lines=d.lines.filter(l=>l.id!==removeLine);d.history.unshift({title:'Draft item removed',detail:'Source invoice and expected total retained.'});});setRemoveLine(null);setEditor(null);}}>Delete item</button></div></section></div>:null}
       {sharing ? (
         <Sheet
           title="Posted · share purchase"

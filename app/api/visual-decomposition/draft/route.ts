@@ -16,6 +16,9 @@ export async function GET(request: Request) {
   try {
     const access = await draftAccess(new URL(request.url).searchParams.get("key"));
     if (access.db) {
+      const tombstone=await access.db.from('purchase_draft_discards').select('draft_id').eq('business_id',access.businessId).eq('user_id',access.userId).eq('draft_key',access.key).maybeSingle();
+      if(tombstone.error)throw draftStorageError(tombstone.error);
+      if(tombstone.data)return NextResponse.json({discarded:true,doc:null},{headers});
       const { data, error } = await access.db.from("voucher_drafts").select("saved_at,document")
         .eq("business_id", access.businessId).eq("user_id", access.userId).eq("draft_key", access.key).maybeSingle();
       if (error) throw draftStorageError(error);
@@ -37,7 +40,7 @@ export async function PUT(request: Request) {
         p_business_id: access.businessId, p_user_id: access.userId, p_key: access.key,
         p_saved_at: payload.savedAt, p_document: payload.doc,
       });
-      if (error) throw draftStorageError(error);
+      if (error) {if(error.message.includes('purchase_draft_discarded'))throw new AuthError('This purchase draft was discarded. It cannot be saved again.',410);if(error.message.includes('purchase_line_removed'))throw new AuthError('An item was removed in another saved revision. Reload this draft before continuing.',409);throw draftStorageError(error);}
       if (!data) throw new AuthError("A newer cloud draft exists. Your changes are kept on this device; review the other tab before retrying.", 409);
     } else {
       const existing = await readDraft(access.businessId, access.key);
@@ -52,6 +55,11 @@ export async function DELETE(request: Request) {
   try {
     const access = await draftAccess(new URL(request.url).searchParams.get("key"));
     if (access.db) {
+      const current=await access.db.from('voucher_drafts').select('document').eq('business_id',access.businessId).eq('user_id',access.userId).eq('draft_key',access.key).maybeSingle();
+      if(current.error)throw draftStorageError(current.error);
+      // Completed purchase cleanup only removes the browser copy. Preserve the
+      // source row for late attachment; deliberate discard uses its own RPC.
+      if(current.data?.document?.form==='pe')return NextResponse.json({ok:true,retained:true},{headers});
       const { error } = await access.db.from("voucher_drafts").delete()
         .eq("business_id", access.businessId).eq("user_id", access.userId).eq("draft_key", access.key);
       if (error) throw draftStorageError(error);

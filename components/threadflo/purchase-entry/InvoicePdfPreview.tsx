@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 export default function InvoicePdfPreview({ src }: { src: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState("Loading invoice preview…");
+  const [pageNumber,setPageNumber]=useState(1),[pageCount,setPageCount]=useState(1);
   useEffect(() => {
     let cancelled = false;
     let dispose: (() => void) | undefined;
@@ -33,7 +34,8 @@ export default function InvoicePdfPreview({ src }: { src: string }) {
       };
       try {
         const pdf = await task.promise;
-        const page = await pdf.getPage(1);
+        setPageCount(pdf.numPages);
+        const page = await pdf.getPage(Math.min(pageNumber,pdf.numPages));
         if (cancelled || !canvas.current) return;
         const original = page.getViewport({ scale: 1 });
         const viewport = page.getViewport({
@@ -55,15 +57,17 @@ export default function InvoicePdfPreview({ src }: { src: string }) {
       cancelled = true;
       dispose?.();
     };
-  }, [src]);
+  }, [src,pageNumber]);
   return (
     <>
       <canvas
         ref={canvas}
-        aria-label="Invoice PDF first page"
+        aria-label={`Invoice PDF page ${pageNumber}`}
         hidden={Boolean(status)}
+        style={status ? {display:'none'} : undefined}
       />
       {status ? <p role="status">{status}</p> : null}
+      {pageCount>1?<div className="pe-page-controls"><button disabled={pageNumber<=1} onClick={()=>{setStatus('Loading page…');setPageNumber(n=>n-1);}}>Previous page</button><span>{pageNumber} / {pageCount}</span><button disabled={pageNumber>=pageCount} onClick={()=>{setStatus('Loading page…');setPageNumber(n=>n+1);}}>Next page</button></div>:null}
       <a
         className="pe-pdf-original"
         href={src}

@@ -26,6 +26,7 @@ export function mapPurchaseItems(doc: VoucherDocument, s: Store) {
       supplier && key
         ? s.products.filter(
             (p) =>
+              p.status!=='archived' &&
               p.supplier_id === supplier.id &&
               (supplierItemKey(p.supplier_item_code) === key ||
                 items.some((i) => p.item_master_id === i.id)),

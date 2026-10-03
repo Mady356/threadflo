@@ -6,7 +6,7 @@ import {getGarmentJob,claimGarment,closeGarmentDB,type GarmentJob} from '../lib/
 async function main(){
  if(!process.env.THREADFLO_GARMENT_DATABASE_URL||!process.env.THREADFLO_VISUAL_DATA?.startsWith('/private/tmp/'))throw Error('Isolated local DB and /private/tmp source store required');
  const bytes=await readFile('fixtures/visual-decomposition/kurta_front.png');
- const queued=await createVisualJob(bytes,{name:'kurta_front.png',type:'image/png'},{businessId:'kurta-local-proof'});assert.ok(queued);
+ const queued=await createVisualJob(bytes,{name:'kurta_front.png',type:'image/png'},{businessId:process.env.THREADFLO_KURTA_TEST_BUSINESS||'kurta-local-proof'});assert.ok(queued);if(process.env.THREADFLO_KURTA_TEST_BUSINESS)assert.equal(queued.reused,false,'Fresh-run proof cannot use a cached job');
  const started=performance.now();const worker=spawn(process.execPath,['--import','tsx','scripts/garment-worker.ts','--once'],{env:{...process.env,THREADFLO_GARMENT_JOB_ID:queued.id},stdio:['ignore','inherit','inherit']});
  const done=new Promise<void>((resolve,reject)=>worker.on('exit',c=>c===0?resolve():reject(Error(`worker ${c}`))));
  // Separate OS process runs inference. This process polls and attempts recovery.

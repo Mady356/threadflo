@@ -175,7 +175,7 @@ export function ProductPhotoCapture({
       if(partial)setError('Your photo is saved. Some analysis could not finish.');
     }else if(['failed','stale','cancelled'].includes(r.status)){
       setStage('Analysis unavailable · photo retained');setError('Your photo is saved. Retry analysis when ready.');
-    }else setStage(r.status==='queued'?'Photo saved · Analysis waiting':'Photo saved · Finding details');
+    }else setStage(r.status==='queued'?(r.workerAvailable===false?'Photo saved · Analysis unavailable':'Photo saved · Analysis waiting'):'Photo saved · Finding details');
   },e=>{setStage('Photo saved · Status unavailable');setError(e.message);},pollKey);
   async function save() {
     if (!file || busy) return;

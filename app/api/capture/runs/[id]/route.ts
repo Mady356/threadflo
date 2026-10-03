@@ -1,6 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { scheduleInvoiceRun } from "@/lib/server/invoice-dispatch";
-import { captureActor } from "@/lib/server/smart-capture";
+import { captureActor,captureDB } from "@/lib/server/smart-capture";
 import { captureError, captureBody } from "@/lib/server/capture-http";
 import { garmentForCapture, garmentRPC } from "@/lib/server/garment-queue";
 import { readCaptureRun, retryCapture } from "@/lib/server/capture-runs";
@@ -12,6 +12,10 @@ export async function GET(request: Request, { params }: Context) {
     const a = await captureActor(request),
       row = await readCaptureRun(a, (await params).id);
     const result=row.mode==='product'?{id:row.id,status:row.status,stage:row.stage,current_profile_revision:row.current_profile_revision,attempts:row.attempts,error:row.error,result:{stages:row.result?.stages?.map((s:{id:string;status:string})=>({id:s.id,status:s.status}))}}:row;
+    if(row.mode==='product'&&row.status==='queued'){
+      const worker=await captureDB().from('product_worker_heartbeats').select('last_seen').order('last_seen',{ascending:false}).limit(1);
+      Object.assign(result,{workerAvailable:!worker.error&&Boolean(worker.data?.[0]&&Date.now()-Date.parse(worker.data[0].last_seen)<90000)});
+    }
     return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return captureError(e);

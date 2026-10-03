@@ -6,6 +6,24 @@
   background: #fafaf8;
   font-variant-numeric: tabular-nums;
 }
+.pe-review.pe-workflow-items,.pe-review.pe-workflow-invoice{background:#fafaf8}
+.pe-workflow-items .pe-paper button.pe-transport,.pe-workflow-items .pe-totals,.pe-workflow-items .pe-review-original{display:none}
+.pe-workflow-items .pe-item-photo{width:72px;height:84px;flex:0 0 72px}
+.pe-workflow-items .pe-item{gap:12px;padding:10px}.pe-workflow-items .pe-item-right{max-width:86px;gap:6px}.pe-workflow-items .pe-item-right .pe-link{min-height:30px;padding:3px}.pe-workflow-items .pe-item-info strong{font-size:14px}
+.pe-workflow-invoice .pe-invoice-preview{padding:0}.pe-workflow-invoice .pe-paper{border:0;box-shadow:none;padding:12px 0;background:transparent}.pe-workflow-invoice .pe-paper-head{border:0}.pe-workflow-invoice .pe-paper-head .pe-wordmark{display:none}.pe-workflow-invoice .pe-paper-head h2{font:600 14px/1.4 Inter,sans-serif}.pe-workflow-invoice .pe-invoice-meta{background:white;border:1px solid #e6e5df;border-radius:10px;padding:12px}
+.pe-top strong{font-family:'Tiro Devanagari Hindi',serif;font-weight:400}
+.pe-record-menu{top:auto!important;bottom:48px;z-index:60!important}
+.pe-list-title{margin:24px 0 12px!important;font-size:18px!important}
+.pe-tabs{display:flex;border-bottom:1px solid #e6e5df;margin:12px 0;gap:8px}
+.pe-tabs button{flex:1;min-height:44px;border:0;background:none;color:#5c6f95;font-size:13px;font-weight:600;border-bottom:2px solid transparent}
+.pe-tabs button[aria-selected=true]{border-bottom-color:#5c6f95}
+.pe-records{display:grid;gap:10px}.pe-record{position:relative;display:flex;align-items:center;gap:10px;padding:12px 10px;border:1px solid #e6e5df;border-radius:12px;background:white}
+.pe-document-thumb{width:48px;height:64px;flex-shrink:0;background:#eeedf0;border:0;border-radius:6px;overflow:hidden;color:#5c6f95;display:grid;place-items:center}.pe-document-thumb img{width:100%;height:100%;object-fit:contain}
+.pe-record-main{display:grid;gap:3px;flex:1;min-width:0;text-align:left;background:none;border:0;font-size:13px;color:#45495e}.pe-record-main strong{font:400 17px/1.3 'Tiro Devanagari Hindi',serif;color:#1a1a2e}.pe-record-main small{font-size:11px;overflow-wrap:anywhere}
+.pe-record-menu{position:absolute;right:8px;top:52px;z-index:10;padding:8px;background:white;box-shadow:0 8px 30px #1a1a2e20;border:1px solid #e6e5df;border-radius:12px;max-width:260px;display:grid}.pe-record-menu button,.pe-record-menu a,.pe-action-menu button,.pe-action-menu a{padding:12px;text-align:left;background:none;border:0;color:#1a1a2e;min-height:44px;font-size:14px}.pe-action-menu{display:grid}
+.pe-modal-backdrop{position:fixed;inset:0;background:#1a1a2e66;display:grid;place-items:center;z-index:1000;padding:20px}.pe-confirm{background:white;border:1px solid #e6e5df;border-radius:16px;padding:24px 18px;max-width:370px;width:100%;text-align:center;display:grid;gap:18px;max-height:90dvh;overflow:auto}.pe-confirm p{font-size:14px;line-height:1.5}.pe-danger-icon{display:grid;place-items:center;margin:auto;background:#fae8eb;color:#be2435;border-radius:50%;width:54px;height:54px}.pe-danger{background:#bd2535;color:white;border:0;border-radius:9px;padding:12px;min-height:44px;font-weight:600}.pe-danger:disabled{opacity:.45}.pe-destructive{color:#b91c2c!important}
+.pe-invoice-preview{padding:0 14px}.pe-source{overflow:auto}.pe-source-frame{transform-origin:center;transition:transform .15s}.pe-source-frame img,.pe-source-frame canvas{display:block;width:100%;height:auto;max-height:450px;object-fit:contain}.pe-source-zoom .pe-source-frame{min-width:180%}.pe-source-tools,.pe-page-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}.pe-source-tools button,.pe-source-tools a,.pe-page-controls button{display:flex;align-items:center;gap:5px;font-size:12px;border:0;background:white;color:#45495e;padding:8px;min-height:40px;border-radius:6px}.pe-source small{font-size:11px;color:#6b6f84}.pe-analysis-note{padding:12px;margin:12px 0;background:#e8f2ec;border:1px solid #cee5d7;border-radius:8px;font-size:13px;color:#286144}
+.pe-workflow-items .pe-paper-head,.pe-workflow-items .pe-invoice-meta,.pe-workflow-items .pe-table-head,.pe-workflow-items .pe-transport{display:none}.pe-workflow-items .pe-paper{background:transparent;border:0;padding:0;box-shadow:none}.pe-workflow-items .pe-item{background:white;border:1px solid #e6e5df;border-radius:12px;margin-bottom:12px;padding:12px;align-items:center}.pe-workflow-invoice .pe-item,.pe-workflow-invoice .pe-table-head{display:none}.pe-detail-photo{width:100%;max-height:320px;object-fit:contain;border-radius:10px}.pe-top>div{min-width:0;flex:1}.pe-top small{overflow-wrap:anywhere}.pe-home>h1{margin-bottom:8px}.pe-home>p{font-size:13px}
 .pe-design * {
   box-sizing: border-box;
 }
@@ -647,3 +665,5 @@
     animation: none;
   }
 }
+.pp .pe-confirm button.pe-danger{background:#bd2535;color:white;border-radius:9px;padding:12px}
+.pp .pe-confirm button.pe-secondary{background:#f0f1f7;color:#1a1a2e;border:1px solid #e6e5df;border-radius:9px;padding:12px}

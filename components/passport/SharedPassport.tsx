@@ -36,6 +36,7 @@ const ManualClothingDetail = dynamic(()=>import('@/components/vision/ManualCloth
 import "./passport.css";
 import {ProductImageViewer} from './ProductImageViewer';
 import {PhotoShadePicker} from './PhotoShadePicker';
+import {CatalogRemoval} from './CatalogRemoval';
 
 type Editor = {
   profile: ClothingProfile;
@@ -69,6 +70,7 @@ export default function SharedPassport({
   onClose?: () => void;
   returnLabel?: string;
 }) {
+  const [removing,setRemoving]=useState(false);
   const [data, setData] = useState<PassportData | null>(null),
     [error, setError] = useState(""),
     [profileId, setProfileId] = useState(""),
@@ -407,6 +409,8 @@ export default function SharedPassport({
           </button>
         )}
       </header>
+      {view==='detail'&&data?.canEdit?<button className="pp-link" onClick={()=>setRemoving(true)}>Manage catalogue entry</button>:null}
+      {removing&&data?<CatalogRemoval id={productId} name={data.product.title} onClose={()=>setRemoving(false)}/>:null}
       {error ? (
         <div role="alert" className="pp-message">
           {error}
