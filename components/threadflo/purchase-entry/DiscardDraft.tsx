@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { captureJSON } from "@/lib/smart-capture/client";
 import { useConfirmationFocus } from "./useConfirmationFocus";
@@ -9,15 +9,16 @@ export function DiscardDraft({
   label,
   onClose,
   onDone,
+  onPendingChange,
 }: {
   draftKey: string;
   id: string;
   label: string;
   onClose: () => void;
   onDone: () => void;
+  onPendingChange?: (pending:boolean)=>void;
 }) {
-  const [eligible, setEligible] = useState(false),
-    [error, setError] = useState(""),
+  const [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [deletePhotos, setDeletePhotos] = useState(false),
     [cleanup, setCleanup] = useState<{
@@ -26,36 +27,20 @@ export function DiscardDraft({
       error?: string;
     } | null>(null);
   useConfirmationFocus("discard-title", cleanup ? onDone : onClose, busy);
-  const done = useRef(onDone);
-  done.current = onDone;
-  useEffect(() => {
-    let active = true;
-    void captureJSON("/api/purchase-invoices/discard", {
-      key: draftKey,
-      id,
-      check: true,
-    })
-      .then((r) => {
-        if (active) {
-          if (r.discarded) done.current();
-          else setEligible(r.eligible === true);
-        }
-      })
-      .catch((e) => {
-        if (active) setError(e.message);
-      });
-    return () => {
-      active = false;
-    };
-  }, [draftKey, id]);
+  const submitting=useRef(false);
   async function discard() {
+    if(submitting.current)return;
+    submitting.current=true;
     setBusy(true);
+    setError('');
+    onPendingChange?.(true);
     try {
       const result = await captureJSON("/api/purchase-invoices/discard", {
         key: draftKey,
         id,
         deletePhotos,
-      });
+      },30000);
+      if(result.discarded!==true)throw Error('Deletion was not confirmed. Your draft is retained.');
       window.dispatchEvent(
         new CustomEvent("purchase-draft-discarded", {
           detail: { key: draftKey },
@@ -76,8 +61,11 @@ export function DiscardDraft({
       setError(e instanceof Error ? e.message : "Draft was not discarded.");
     } finally {
       setBusy(false);
+      submitting.current=false;
+      onPendingChange?.(false);
     }
   }
+  if(busy&&onPendingChange)return null;
   return (
     <div className="pe-modal-backdrop">
       <section
@@ -100,17 +88,15 @@ export function DiscardDraft({
                 ? `${cleanup.photos || 0} draft-only photo(s) permanently deleted. Shared photos and the invoice are retained.`
                 : "Draft-only photo cleanup is running separately. You can leave; check again if cleanup needs retrying.")}
           </p>
-        ) : eligible ? (
+        ) : (
           <p>
-            This removes this draft from active purchases. No stock or
-            accounting entries have been posted. Existing products and shared
+            This removes an unposted draft from active purchases. If it has
+            already been received or posted, deletion will be blocked. Existing products and shared
             photos will not be deleted.
           </p>
-        ) : (
-          <p role="status">{error || "Checking current purchase state…"}</p>
         )}
-        {eligible && error ? <p role="alert">{error}</p> : null}
-        {eligible && !cleanup ? (
+        {error ? <p role="alert">{error}</p> : null}
+        {!cleanup ? (
           <label>
             <input
               type="checkbox"
@@ -133,7 +119,7 @@ export function DiscardDraft({
           </button>
           <button
             className="pe-danger"
-            disabled={!eligible || busy || cleanup?.status === "completed"}
+            disabled={busy || cleanup?.status === "completed"}
             onClick={() => void discard()}
           >
             {busy

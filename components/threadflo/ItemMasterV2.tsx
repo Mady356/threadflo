@@ -31,6 +31,7 @@ import {
 } from "@/lib/smart-capture/catalogue";
 import { PassportButton } from '@/components/passport/PassportButton';
 import { ItemCapture } from "./ItemCapture";
+import { RetainedItemPhoto } from './RetainedItemPhoto';
 import dynamic from 'next/dynamic';
 const SharedPassport=dynamic(()=>import('@/components/passport/SharedPassport'),{loading:()=> <p role="status">Loading product…</p>});
 function extra(notes?: string | null): {
@@ -258,9 +259,10 @@ export function ItemDetail({ id }: { id: string }) {
   if(item.product)return <SharedPassport productId={item.product.id} returnLabel="Back to Item Master" onClose={()=>router.push('/more/products')}/>;
   return (
     <Screen title="Item" back="/more/products" detail>
+      {item.itemId?<RetainedItemPhoto itemId={item.itemId} notes={item.item?.notes}/>:null}
       {profile?.photoUrl || item.photo ? (
         <img className="tf-full-photo" src={profile?.photoUrl || item.photo} alt={item.name} />
-      ) : (
+      ) : item.item?.notes?.includes('photoUploadId') ? null : (
         <div className="tf-photo-slot">
           <Camera />
           <p>No photo yet</p>

@@ -7,21 +7,27 @@ export type PurchaseShareBundle = {
   invoice: File;
   photos: File[];
 };
-export async function loadPurchaseSharePhotos(doc: Pick<VoucherDocument, 'lines'>, includeOriginals = true): Promise<File[]> {
+export type LocalSharePhotos = ReadonlyMap<string, Blob | string>;
+export async function loadPurchaseSharePhotos(doc: Pick<VoucherDocument, 'lines'>, includeOriginals = true, localPhotos:LocalSharePhotos=new Map()): Promise<File[]> {
     let totalBytes = 0;
     let failed = false;
-    return mapConcurrent(doc.lines, 3, async (item, i) => {
+    return mapConcurrent(doc.lines.map((item,i)=>({item,i})).filter(({item})=>localPhotos.has(item.id)||Boolean(item.photo)||Boolean(item.photoUploadId)), 3, async ({item,i}) => {
       if(failed)throw Error('Photo sharing preparation stopped. Retry sharing; the purchase is unchanged.');
       try {
-      const url = String(item.photo || "");
+      const local=localPhotos.get(item.id);
+      let blob:Blob;
+      if(local instanceof Blob)blob=local;
+      else {
+      const url = typeof local==='string'?local:String(item.photo || "");
       if (!/^\/api\/(capture\/assets|visual-decomposition\/photos)\//.test(url))
-        throw Error(`Retake item ${i + 1} to share its saved photo.`);
+        throw Error(`Item ${i + 1}'s photo is still on the capturing device. Share from that device or retry its upload; do not post again.`);
       const r = await fetch(includeOriginals ? url : `${url}?view=thumbnail`);
       if (!r.ok)
         throw Error(
           `Could not load item ${i + 1}. Retry sharing; do not post again.`,
         );
-      const blob = await r.blob();
+      blob = await r.blob();
+      }
       if (!blob.type.startsWith("image/"))
         throw Error("The item attachment is not an image.");
       totalBytes += blob.size;
@@ -43,6 +49,7 @@ export async function loadPurchaseSharePhotos(doc: Pick<VoucherDocument, 'lines'
 export async function preparePurchaseShare(
   doc: VoucherDocument,
   includeOriginals = true,
+  localPhotos:LocalSharePhotos=new Map(),
 ): Promise<PurchaseShareBundle> {
   const [{ PDFDocument, rgb }, { default: fontkit }] = await Promise.all([
     import("pdf-lib"),
@@ -61,7 +68,7 @@ export async function preparePurchaseShare(
   const [interBytes, tiroBytes, photos] = await Promise.all([
     load("/fonts/threadflo/Inter-VariableFont.ttf"),
     load("/fonts/threadflo/TiroDevanagariHindi-Regular.ttf"),
-    loadPurchaseSharePhotos(doc, includeOriginals),
+    loadPurchaseSharePhotos(doc, includeOriginals, localPhotos),
   ]);
   const inter = await pdf.embedFont(interBytes),
     tiro = await pdf.embedFont(tiroBytes);

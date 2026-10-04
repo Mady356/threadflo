@@ -5,6 +5,8 @@ import {retainProductPhoto,uploadProductPhoto} from '@/lib/passport/photo-upload
 import {useAuth} from '@/lib/auth';
 import {purchasePhotos} from '@/lib/threadflo/purchase-photo-outbox';
 import {useAnalysisStatus} from '@/lib/passport/use-analysis-status';
+import type {AnalysisStatus} from '@/lib/passport/use-analysis-status';
+import {photoProgress} from '@/lib/passport/photo-progress';
 import type {CaptureTarget} from '@/lib/server/smart-capture';
 import type {ClothingProfile} from '@/lib/smart-capture/generated/clothing-profile';
 import {ClothingStructure} from './ClothingStructure';
@@ -21,12 +23,13 @@ export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,befo
  const [run,setRun]=useState(''),[lastRun,setLastRun]=useState(''),[stage,setStage]=useState(''),[failed,setFailed]=useState(false),[stages,setStages]=useState<Array<{id:string;status:string;error?:string}>>([]);
  const [pollKey,setPollKey]=useState(0);
  const [retained,setRetained]=useState(false);
+ const [analysisState,setAnalysisState]=useState<AnalysisStatus|null>(null);
  const latest=useRef(profile);latest.current=profile;const busyRef=useRef(busy);busyRef.current=busy;
  function received(p:ClothingProfile){setProfile(old=>old?.profile_id===p.profile_id&&old.revision>p.revision?old:p);}
- const reload=useCallback(async(id:string,resume=false)=>{const r=await captureJSON(`/api/capture/profiles/${id}`);received(r.profile as ClothingProfile);if(resume&&r.run){const job=r.run as {id:string;status:string};setLastRun(job.id);if(['queued','processing','failed'].includes(job.status)){setRun(job.id);setFailed(job.status==='failed');}}},[]);
+ const reload=useCallback(async(id:string,resume=false)=>{const r=await captureJSON(`/api/capture/profiles/${id}`);received(r.profile as ClothingProfile);if(resume&&r.run){const job=r.run as AnalysisStatus;setAnalysisState(job);setLastRun(job.id);setStage(job.stage||'');if(['queued','processing','failed'].includes(job.status)){setRun(job.id);setFailed(job.status==='failed');}}},[]);
  useEffect(()=>{if(profileId)void reload(profileId,true).catch(e=>setError(e.message));},[profileId,reload]);
  async function begin(){const r=await captureJSON('/api/capture/profiles',{...target,category});const p=r.profile as ClothingProfile;received(p);onProfile(p.profile_id);return p;}
- async function suggest(p:ClothingProfile,retry=false){const r=await captureJSON(retry?`/api/capture/runs/${run}`:'/api/capture/runs',retry?{}:{assetIds:analysisViews(p).map(a=>a.asset_id),profileId:p.profile_id});setRun(String(r.id));setLastRun(String(r.id));setStage(String(r.stage));setFailed(false);setPollKey(n=>n+1);}
+ async function suggest(p:ClothingProfile,retry=false){const r=await captureJSON(retry?`/api/capture/runs/${run}`:'/api/capture/runs',retry?{}:{assetIds:analysisViews(p).map(a=>a.asset_id),profileId:p.profile_id});setAnalysisState(r as AnalysisStatus);setRun(String(r.id));setLastRun(String(r.id));setStage(String(r.stage));setFailed(false);setPollKey(n=>n+1);}
  async function upload(file:File){setBusy(true);setError('');try{
   const component=profile?.components.find(c=>c.component_id===componentId)||profile?.components.find(c=>c.role==='primary');
   const row=await retainProductPhoto(file,target,{category,role,componentId:component?.component_id,makeMain:false},photoScope);
@@ -57,6 +60,7 @@ export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,befo
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[photoScope,reload]);
  useAnalysisStatus(run,r=>{
+  setAnalysisState(r);
   setStage(r.stage);setStages(r.result?.stages||[]);
   if(latest.current&&!busyRef.current&&r.current_profile_revision!==latest.current.revision)void reload(latest.current.profile_id).catch(e=>setError(e.message));
   const partial=r.result?.stages?.some(s=>s.status==='failed');
@@ -73,8 +77,8 @@ export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,befo
   {retained?<button type="button" className={visionButton} disabled={busy} onClick={()=>void retryPhotos()}>Retry retained photos</button>:null}
   {!profile?<label>Item category<select className={visionInput} value={category} onChange={e=>setCategory(e.target.value)}>{Object.keys(vocabulary.category_regions).map(c=><option key={c} value={c}>{c.replaceAll('_',' ')}</option>)}</select></label>:null}
   <label className={visionButton}>{busy?'Saving…':profile?.assets.length?'Add or replace photo':'Add item photo'}<input aria-label="Add garment view" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} className="sr-only" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);e.target.value='';}}/></label>
-  {caption?<p role="status" className="text-sm">{caption}</p>:null}
-  {run&&!failed?<button type="button" className={visionButton} disabled={busy} onClick={()=>{setBusy(true);void captureJSON(`/api/capture/runs/${run}`,{action:'cancel'}).then(()=>{setRun('');setStage('photo_saved');}).catch(e=>setError(e.message)).finally(()=>setBusy(false));}}>Stop analysis · keep photo</button>:null}
+  {analysisState?<div role="status" className="rounded-xl border bg-slate-50 p-3 text-sm"><strong>{photoProgress(analysisState).title}</strong><p>{photoProgress(analysisState).detail}</p>{stages.length?<ol className="mt-2 space-y-1">{stages.map((s,i)=><li key={`${s.id}-${i}`}>{s.status==='completed'?'✓ ':s.status==='processing'?'◌ ':''}{s.id.replaceAll('_',' ')} · {s.status.replaceAll('_',' ')}</li>)}</ol>:null}</div>:caption?<p role="status" className="text-sm">{caption}</p>:null}
+  {run&&!failed?<button type="button" className={visionButton} disabled={busy} onClick={()=>{setBusy(true);void captureJSON(`/api/capture/runs/${run}`,{action:'cancel'}).then(()=>{setRun('');setAnalysisState({id:run,status:'cancelled',stage:'photo_saved'});setStage('photo_saved');}).catch(e=>setError(e.message)).finally(()=>setBusy(false));}}>Stop analysis · keep photo</button>:null}
   {profile?<>
    <div className="flex flex-wrap gap-2">{currentViews(profile).map(a=><a className="w-20 text-xs" key={a.asset_id} href={`/api/capture/assets/${a.asset_id}`} target="_blank" rel="noreferrer"><img className="aspect-square w-20 rounded object-contain bg-gray-50" src={`/api/capture/assets/${a.asset_id}?view=thumbnail`} alt={a.roles.join(', ')}/>{a.roles.join(', ')}</a>)}</div>
    {!run||failed?<button type="button" className={visionButton} disabled={busy||!profile.assets.length} onClick={()=>{setBusy(true);void suggest(profile,failed&&Boolean(run)).catch(e=>setError(e.message)).finally(()=>setBusy(false));}}>{failed?'Retry saved views':'Suggest visible details'}</button>:null}

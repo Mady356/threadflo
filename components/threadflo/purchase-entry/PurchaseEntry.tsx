@@ -6,6 +6,7 @@ import {InvoiceSource} from './InvoiceSource';
 import {DiscardDraft} from './DiscardDraft';
 import {ClothingEnrichment} from '@/components/vision/ClothingEnrichment';
 import {PhotoAnalysisState} from './PhotoAnalysisState';
+import {localSharePhotos} from '@/lib/threadflo/local-share-photos';
 import {
   calculate,
   number,
@@ -39,7 +40,6 @@ import "./purchase-entry.css";
 import {
   purchasePhotos,
   storePurchasePhoto,
-  removePurchasePhotos,
   type PurchasePhoto,
 } from "@/lib/threadflo/purchase-photo-outbox";
 
@@ -56,6 +56,7 @@ type Props = {
   update: (fn: (doc: VoucherDocument) => void) => void;
   onRead: (result: Record<string, unknown>) => void;
   onPost: () => Promise<VoucherDocument | null>;
+  onPhotoAttached: (row:PurchasePhoto) => void;
   initialSource?: string | null;
 };
 const transport = [
@@ -132,6 +133,7 @@ export function PurchaseEntry(p: Props) {
   };
   const applyPhoto = (row: PurchasePhoto, restoring = false) => {
     if (!alive.current) return;
+    if(row.productPhoto?.attached&&row.asset)latest.current.onPhotoAttached(row);
     const url = preview(row);
     latest.current.update((d) => {
       const line = d.lines.find((l) => l.id === row.lineId);
@@ -152,9 +154,7 @@ export function PurchaseEntry(p: Props) {
   };
   useEffect(() => {
     let cancelled = false;
-    if (doc.confirmed) {
-      void removePurchasePhotos(photoScope, true).catch(() => undefined);
-    }
+    // Keep scoped originals/attachment references for sharing and reconnects.
     void purchasePhotos(photoScope)
       .then((rows) => {
         if (cancelled) return;
@@ -424,13 +424,12 @@ export function PurchaseEntry(p: Props) {
     setShareError("");
     if (
       !posted ||
-      !doc.lines.length ||
-      doc.lines.some((l) => !l.photo || String(l.photo).startsWith("blob:"))
+      !doc.lines.length
     )
       return;
     let cancelled = false;
     const timer = setTimeout(() => {
-      void preparePurchaseShare(doc)
+      void prepareShare(doc)
         .then((b) => {
           if (!cancelled) setBundle(b);
         })
@@ -446,6 +445,10 @@ export function PurchaseEntry(p: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bundleKey]);
 
+  async function prepareShare(document:VoucherDocument,originals=true){
+    const photos=localSharePhotos(document,await purchasePhotos(photoScope));
+    return preparePurchaseShare(document,originals,photos);
+  }
   async function saveInvoice(files: File[]) {
     if (lock.current) return;
     try {
@@ -1021,7 +1024,7 @@ export function PurchaseEntry(p: Props) {
               <div className="pe-item-right">
                 {item.pid ? <PassportButton productId={String(item.pid)} returnLabel="Back to invoice">View item</PassportButton> : null}
                 <span className="pe-item-amount">{money(item.taxable)}</span>
-                <PhotoAnalysisState profileId={String(item.clothingProfileId||catalogPhotos.find(p=>p.productId===item.pid)?.profileId||'')} photo={photoFor(item)} upload={String(item.visualUploadStatus||'')}/>
+                <PhotoAnalysisState compact profileId={String(item.clothingProfileId||catalogPhotos.find(p=>p.productId===item.pid)?.profileId||'')} photo={photoFor(item)} upload={String(item.visualUploadStatus||'')}/>
                 {item.visualUploadStatus === "uploading" ? (
                   <small>Saved on device · uploading</small>
                 ) : null}
@@ -1192,7 +1195,7 @@ export function PurchaseEntry(p: Props) {
               {p.busy ? "Posting…" : `Share & Post · ${money(t.net)}`}
             </button>
             <button className="pe-link" disabled={p.busy} onClick={p.onClose}>
-              Save draft & leave
+              Save draft & leave · no upload wait
             </button>
           </>
         )}
@@ -1394,7 +1397,7 @@ export function PurchaseEntry(p: Props) {
                 <button
                   className="pe-link"
                   onClick={() =>
-                    void preparePurchaseShare(doc, false)
+                    void prepareShare(doc, false)
                       .then((b) => downloadShareFile(b.invoice))
                       .catch((e) => setShareError(e.message))
                   }
@@ -1418,7 +1421,7 @@ export function PurchaseEntry(p: Props) {
                 className="pe-secondary"
                 onClick={() => {
                   setShareError("");
-                  void preparePurchaseShare(doc)
+                  void prepareShare(doc)
                     .then(setBundle)
                     .catch((e) => setShareError(e.message));
                 }}

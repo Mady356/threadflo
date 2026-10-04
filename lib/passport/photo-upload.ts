@@ -34,7 +34,10 @@ export async function retainProductPhoto(
 }
 export async function uploadProductPhoto(row: PurchasePhoto, io = defaults) {
   await io.queue(row.id, async () => {
-    let saved = row;
+    // A retry may hold an old React snapshot. Keep the persisted reservation
+    // and attachment identity rather than uploading the same original again.
+    let saved = (await io.read(row.scope)).find(r => r.id === row.id) || row;
+    saved = {...saved, productPhoto: saved.productPhoto || row.productPhoto};
     const persist = async (patch: Partial<PurchasePhoto>) => {
       saved = { ...saved, ...patch };
       await io.store(saved);

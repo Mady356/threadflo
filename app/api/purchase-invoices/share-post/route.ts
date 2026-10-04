@@ -41,6 +41,7 @@ export async function POST(request: Request) {
     // Only durable, authorised application assets may become shared item evidence.
     const db = createSupabaseAdminClient();
     const photoIds = document.lines.map((line) => {
+      if (!line.photo) return null; // Pending device photos are not cloud evidence.
       const id = String(line.photo).match(
         /^\/api\/capture\/assets\/([0-9a-f-]{36})$/i,
       )?.[1];
@@ -51,15 +52,17 @@ export async function POST(request: Request) {
         );
       return id;
     });
-    const { data: assets, error: assetError } = await db
+    const ids=photoIds.filter((id):id is string=>Boolean(id));
+    const { data: assets, error: assetError } = ids.length ? await db
       .from("capture_assets")
       .select("id,business_id,entity_id,target_id,target_type,line_id,status")
-      .in("id", Array.from(new Set(photoIds)))
-      .eq("business_id", actor.businessId);
+      .in("id", Array.from(new Set(ids)))
+      .eq("business_id", actor.businessId) : {data:[],error:null};
     const byId = new Map((assets || []).map((asset) => [asset.id, asset]));
     for (let index = 0; index < document.lines.length; index++) {
       const line = document.lines[index];
-      const data = byId.get(photoIds[index]);
+      const photoId=photoIds[index];if(!photoId)continue;
+      const data = byId.get(photoId);
       if (
         assetError ||
         !data ||
@@ -86,7 +89,9 @@ export async function POST(request: Request) {
     if (error)
       throw new AuthError(
         /function|schema cache|does not exist/.test(error.message)
-          ? "Apply migration 037 before Share & Post. Your draft is saved."
+          ? "Apply migration 047 before Share & Post. Your draft is saved."
+          : /code_and_photo_required/.test(error.message)
+            ? "Apply migration 047 to post while photos upload. Your draft is saved."
           : /permission|outside_business|mismatch/.test(error.message)
             ? "Check branch, supplier and item permissions before posting."
             : /supplier_identity_changed/.test(error.message)

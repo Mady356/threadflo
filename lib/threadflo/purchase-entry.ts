@@ -20,12 +20,6 @@ export function purchaseEntryErrors(doc: VoucherDocument): string[] {
   if (candidate.h.purchase_supplier_state === "uncertain")
     errors.push("Confirm whether this is the same supplier or a new supplier.");
   candidate.lines.forEach((line, index) => {
-    if (
-      !line.photo ||
-      line.photo.startsWith("blob:") ||
-      ["failed", "uploading"].includes(String(line.visualUploadStatus))
-    )
-      errors.push(`Add a saved photo for item ${index + 1}.`);
     if (!String(line.code || "").trim())
       errors.push(`Enter a business code for item ${index + 1}.`);
     if (!line.pid && !supplierItemKey(line.supplierCode))

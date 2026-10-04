@@ -34,6 +34,7 @@ async function main() {
     await db.exec(
       `create schema auth;create table auth.users(id uuid primary key);create table businesses(id uuid primary key);create table company_entities(id uuid primary key);create table user_profiles(user_id uuid,business_id uuid,role text);create schema storage;create table storage.buckets(id text,public boolean,file_size_limit integer);create table products(id uuid primary key,business_group_id uuid);create table purchase_invoice_receipts(business_id uuid,business_group_id uuid,document jsonb,stage text,received_by uuid);create table visual_product_images(id uuid primary key,business_id uuid);create table visual_pipeline_runs(id uuid primary key,business_id uuid,image_id uuid not null,pipeline_version text,status text,stages jsonb default '[]',error text,started_at timestamptz,completed_at timestamptz,created_at timestamptz default now());`,
     );
+    await db.exec('create table purchase_item_code_map(business_id uuid,supplier_id uuid,supplier_item_code text,business_code text,product_id uuid);');
     for (const file of [
       "028_voucher_drafts",
       "030_smart_capture_v2",
@@ -41,6 +42,7 @@ async function main() {
       "038_shared_product_passport",
       "040_product_photo_finalization",
       "041_product_worker_readiness",
+      "047_nonblocking_purchase_photos",
     ])
       await db.exec(await readFile(`supabase/migrations/${file}.sql`, "utf8"));
     await db.query("insert into businesses values($1)", [id(1)]);
@@ -61,7 +63,7 @@ async function main() {
     const doc = (draft: string, pid = "") => ({
       id: draft,
       h: { company_entity_id: id(4) },
-      lines: [{ id: "line", pid, itemMasterId: "master" }],
+      lines: [{ id: "line", pid, itemMasterId: "master",photoUploadId:draft==='before'?id(12):draft==='after'?id(22):undefined }],
     });
     const source = async (n: number, draft: string) => {
       await db.query("insert into voucher_drafts values($1,$2,$3,1,$4,now())", [
@@ -150,6 +152,12 @@ async function main() {
       [id(1), id(6), doc("after", id(7)), id(3)],
     );
     await call(args(20, "after"));
+    for(const [draft,asset] of [['before',id(10)],['after',id(20)]]){
+      const saved=(await db.query<any>("select document from purchase_invoice_receipts where document->>'id'=$1",[draft])).rows[0].document;
+      assert.equal(saved.lines[0].photo,`/api/capture/assets/${asset}`);
+      assert.equal(saved.lines[0].visualUploadStatus,'stored');
+      assert.equal(saved.lines[0].itemMasterId,'master');
+    }
     assert.equal(
       (
         await db.query<any>(

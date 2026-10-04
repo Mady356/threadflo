@@ -98,7 +98,9 @@ async function main() {
     assert(purchaseEntryErrors(rounding).some((e) => /round/i.test(e)));
     const missing = structuredClone(doc);
     missing.lines[0].photo = "";
-    assert(purchaseEntryErrors(missing).some((x) => x.includes("saved photo")));
+    assert.deepEqual(purchaseEntryErrors(missing),[]);
+    missing.lines[0].photoUploadId='retained-photo';
+    assert.deepEqual(purchaseEntryErrors(missing),[]);
     missing.h.purchase_supplier_state = "uncertain";
     assert(
       purchaseEntryErrors(missing).some((x) => x.includes("Confirm whether")),

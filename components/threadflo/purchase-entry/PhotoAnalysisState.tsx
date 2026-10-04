@@ -5,44 +5,39 @@ import {
   useAnalysisStatus,
   type AnalysisStatus,
 } from "@/lib/passport/use-analysis-status";
-import { resolveProductKnowledge } from "@/lib/passport/resolved";
-import type { ClothingProfile } from "@/lib/smart-capture/generated/clothing-profile";
-function usefulSuggestions(profile: unknown) {
-  return resolveProductKnowledge(profile as ClothingProfile).fields.reduce(
-    (n, f) =>
-      n + f.suggestions.filter((o) => o.availability === "value").length,
-    0,
-  );
-}
+import { photoProgress } from "@/lib/passport/photo-progress";
+
 export function PhotoAnalysisState({
   profileId,
   photo,
   upload,
+  compact = false,
 }: {
   profileId?: string;
   photo?: string;
   upload?: string;
+  compact?: boolean;
 }) {
   const [run, setRun] = useState(""),
     [state, setState] = useState<AnalysisStatus | null>(null),
-    [count, setCount] = useState(0),
     [error, setError] = useState("");
   useEffect(() => {
     let active = true;
     setRun("");
     setState(null);
-    setCount(0);
     setError("");
     if (profileId)
       void captureJSON(`/api/capture/profiles/${profileId}`)
         .then((r) => {
           if (!active) return;
-          setCount(usefulSuggestions(r.profile));
-          setRun(String((r.run as { id?: string })?.id || ""));
+          const job = r.run as AnalysisStatus | undefined;
+          if (job) {
+            setRun(job.id);
+            setState(job);
+          } else setError("Photo saved · no analysis queued");
         })
         .catch(() => {
-          if (active)
-            setError("Photo details unavailable · retry opening item");
+          if (active) setError("Photo saved · analysis status unavailable");
         });
     return () => {
       active = false;
@@ -51,45 +46,25 @@ export function PhotoAnalysisState({
   useAnalysisStatus(
     run,
     (r) => {
+      setError("");
       setState(r);
-      if (r.status === "completed" && profileId)
-        void captureJSON(`/api/capture/profiles/${profileId}`)
-          .then((r) => {
-            setCount(usefulSuggestions(r.profile));
-          })
-          .catch(() => setError("Saved details unavailable."));
     },
-    () => setError("Analysis status unavailable"),
+    () => setError("Analysis status unavailable · reopen the item to retry"),
   );
-  const partial = state?.result?.stages?.some((s) => s.status === "failed");
-  const message =
-    upload === "uploading"
-      ? "Photo waiting to upload"
-      : upload === "failed"
-        ? "Photo upload needs retry"
-        : error ||
-          (!photo
-            ? "Add photo"
-            : state?.status === "queued"
-              ? state.workerAvailable === false
-                ? "Photo saved · Analysis unavailable"
-                : "Waiting for analysis"
-              : state?.status === "processing"
-                ? "Finding details"
-                : state?.status === "failed" || partial
-                  ? "Photo saved · Retry analysis"
-                  : state?.status === "stale"
-                    ? "Photo changed · Analyze again"
-                    : state?.status === "completed"
-                      ? count
-                        ? "Suggestions ready"
-                        : "No reliable details found"
-                      : count
-                        ? "Saved analysis available"
-                        : "Photo saved");
+  const progress =
+    !profileId && !upload
+      ? {
+          title: "Photo saved",
+          detail:
+            "No analysis is linked yet. Open the item to start or review its analysis.",
+        }
+      : photoProgress(state, upload);
   return (
     <small className="pe-photo-state" role="status">
-      {message}
+      {!photo && !upload ? "Add photo" : error || progress.title}
+      {(photo || upload) && !error && !compact ? (
+        <span className="block text-xs mt-1">{progress.detail}</span>
+      ) : null}
     </small>
   );
 }

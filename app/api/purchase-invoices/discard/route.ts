@@ -5,6 +5,7 @@ import { boundedBody } from "@/lib/server/vision-storage";
 import { assertCaptureAccess } from "@/lib/server/capture-access";
 import { instrumentRoute, perfSpan } from "@/lib/server/performance";
 import { cleanDiscardedDraftPhotos } from "@/lib/server/draft-photo-cleanup";
+import {discardBranch} from '@/lib/threadflo/discard-branch';
 export const maxDuration = 60;
 async function handlePOST(request: Request) {
   try {
@@ -29,10 +30,14 @@ async function handlePOST(request: Request) {
       .maybeSingle();
     if (current.error || !current.data)
       throw new AuthError("Draft unavailable.", 404);
-    await assertCaptureAccess(
+    const entity=discardBranch(current.data.entity,access.key);
+    // Owner/admin can discard their own malformed, branchless draft. The RPC
+    // still locks it and rejects all posted/received/downstream effects.
+    if(!entity&&!['owner','admin'].includes(access.actor.role))throw new AuthError('An owner or administrator must remove this branchless draft.',403);
+    if(entity)await assertCaptureAccess(
       access.db,
       access.actor,
-      String(current.data.entity || ""),
+      entity,
       "invoice",
     );
     const { data, error } = await perfSpan("discard_rpc", () =>

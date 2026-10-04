@@ -57,6 +57,7 @@ async function main() {
       };
     },
   };
+  const staleCaller = structuredClone(row);
   await assert.rejects(uploadProductPhoto(row, io), /Response lost/);
   assert.equal(row.status, "failed");
   assert(row.file);
@@ -64,7 +65,7 @@ async function main() {
   assert.equal(uploads, 1);
   assert.equal(attachments, 1);
   fail = false;
-  await uploadProductPhoto(row, io);
+  await uploadProductPhoto(staleCaller, io);
   assert.equal(row.status, "stored");
   assert.equal(row.file, undefined);
   assert.equal(row.productPhoto?.runId, "run");
