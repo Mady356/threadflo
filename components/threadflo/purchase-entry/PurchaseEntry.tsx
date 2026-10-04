@@ -18,6 +18,7 @@ import {
 } from "@/lib/threadflo/purchase-entry";
 import { mapPurchaseItems } from "@/lib/threadflo/purchase-matching";
 import { captureJSON } from "@/lib/smart-capture/client";
+import {nextPurchasePhotoIndex} from '@/lib/threadflo/purchase-photo-sequence';
 import {formatUploadDiagnostics} from '@/lib/smart-capture/upload-diagnostics';
 import {uploadProductPhoto} from '@/lib/passport/photo-upload';
 import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
@@ -77,6 +78,7 @@ export function PurchaseEntry(p: Props) {
     index?: number;
     retake?: boolean;
     upload?: boolean;
+    guided?: boolean;
   } | null>(() =>
     !doc.lines.length &&
     Boolean(p.initialSource) &&
@@ -105,6 +107,7 @@ export function PurchaseEntry(p: Props) {
     null,
   );
   const [uploadProgress, setUploadProgress] = useState("Preparing upload");
+  const [photoRun,setPhotoRun]=useState('');
   const [diagnosticCopyStatus,setDiagnosticCopyStatus]=useState('');
   const [matchedKey, setMatchedKey] = useState(""),
     [matchError, setMatchError] = useState(""),
@@ -212,6 +215,14 @@ export function PurchaseEntry(p: Props) {
     applied = String(doc.h.capture_applied_run || ""),
     posted = Boolean(doc.confirmed);
   const locked = posted || doc.h.purchase_stage === 'received';
+  useEffect(()=>{
+    if(!photoRun||applied!==photoRun)return;
+    setPhotoRun('');
+    if(locked||manual||doc.h.pending_invoice_reading)return;
+    const index=nextPurchasePhotoIndex(doc.lines);
+    setView('items');
+    if(index>=0)setCamera({index,guided:true});
+  },[photoRun,applied,locked,manual,doc.lines,doc.h.pending_invoice_reading]);
   const t = calculate(doc, invoiceInterstate(doc)),
     errors = posted ? [] : purchaseEntryErrors(doc);
   if (
@@ -350,6 +361,7 @@ export function PurchaseEntry(p: Props) {
         setStage(String(row.stage));
         if (row.status === "completed") {
           setFailed(false);
+          if(!applied)setPhotoRun(run);
           latest.current.onRead(row.result as Record<string, unknown>);
           setCamera(null);setView('invoice');
           setStage("");
@@ -563,7 +575,11 @@ export function PurchaseEntry(p: Props) {
       await storePurchasePhoto(row);
       applyPhoto(row, true);
       pending.current = null;
-      if (camera?.retake || index === doc.lines.length - 1) setCamera(null);
+      if(camera?.guided){
+        const next=nextPurchasePhotoIndex(latest.current.doc.lines,index);
+        setCamera(next<0?null:{index:next,guided:true});
+      }
+      else if (camera?.retake || index === doc.lines.length - 1) setCamera(null);
       else setCamera({ index: index + 1 });
       void uploadItem(row);
     } catch (e) {
@@ -723,6 +739,11 @@ export function PurchaseEntry(p: Props) {
           error={notice}
           retake={camera.retake}
           initialUpload={camera.upload}
+          onSkip={camera.guided?()=>{
+            if(pending.current){setNotice('Save or discard the current photo before skipping.');return;}
+            const next=nextPurchasePhotoIndex(doc.lines,camera.index);
+            setCamera(next<0?null:{index:next,guided:true});
+          }:undefined}
           onManual={enterManually}
           onClose={() => {
             if (pending.current) {
@@ -732,7 +753,7 @@ export function PurchaseEntry(p: Props) {
               return;
             }
             if (!doc.lines.length) p.onClose();
-            else if (!camera.retake && (camera.index ?? 0) > 0)
+            else if (!camera.guided && !camera.retake && (camera.index ?? 0) > 0)
               setCamera({ index: camera.index! - 1 });
             else setCamera(null);
           }}

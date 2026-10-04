@@ -16,6 +16,7 @@ export function PurchaseCamera({
   onFiles,
   initialUpload = false,
   onManual,
+  onSkip,
 }: {
   line?: VoucherLine;
   index?: number;
@@ -27,6 +28,7 @@ export function PurchaseCamera({
   onFiles: (files: File[]) => void;
   initialUpload?: boolean;
   onManual?: () => void;
+  onSkip?: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null),
     input = useRef<HTMLInputElement>(null);
@@ -87,7 +89,7 @@ export function PurchaseCamera({
       <header className="pe-top">
         <button disabled={busy} onClick={onClose}>
           <ChevronLeft size={18} />
-          {retake ? "Cancel" : line && index > 0 ? `Item ${index}` : "Close"}
+            {retake ? "Cancel" : !onSkip && line && index > 0 ? `Item ${index}` : "Close"}
         </button>
         <div>
           <strong>
@@ -98,6 +100,7 @@ export function PurchaseCamera({
               : "Supplier invoice"}
           </strong>
         </div>
+        {line&&onSkip?<button disabled={busy} onClick={onSkip}>Skip item</button>:null}
       </header>
       {!line ? (
         <div className="pe-entry-options pe-camera-options">
