@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {compactInvoice,parseCompactInvoice} from '../lib/vision/compact-invoice';
+import {reviewInvoice,type Invoice} from '../lib/vision/contracts';
+import {invoiceToPurchaseFields} from '../lib/intelligence/ocr-contract';
+import {normalizeIndianInvoicePayload} from '../lib/invoice-ocr';
+import {calculate,type VoucherDocument} from '../lib/threadflo/voucher-config';
+import {invoiceInterstate,invoiceTaxSummary} from '../lib/threadflo/purchase-invoice';
+// Financial figures transcribed from the supplied invoice; no customer contact/bank data.
+const invoice:Invoice={document_type:'purchase_invoice',supplier:{name:'Fixture supplier',gstin:null,phone:null,address:null,state:'Gujarat'},buyer:{gstin:'19AAAAA0000A1Z1',state:'West Bengal'},tax_summary:{cgst:0,sgst:0,igst:5821.5},invoice:{invoice_number:'REF-1',invoice_date:'2026-06-26',due_date:null,currency:'INR'},items:[[11,9900,'RTS10'],[1,12500,'RTS13']].map(([qty,rate,code])=>({description:null,supplier_item_code:String(code),hsn_sac:'500790',quantity:Number(qty),rate:Number(rate),unit:'pcs',discount_percent:0,discount_amount:0,gst_percent:5,cgst_percent:null,sgst_percent:null,igst_percent:null,tax_amount:Number(qty)*Number(rate)*.05,line_amount:Number(qty)*Number(rate)*1.05,page_number:1,confidence:.99})),charges:[{description:'Freight & Packing Expense',kind:'freight',amount:1100,gst_percent:5,tax_amount:55,page_number:1}],totals:{subtotal:121400,discount:6070,tax:5821.5,rounding:.5,grand_total:122252},payment_terms:'15 Days',confidence:{overall:.99,supplier:.99,invoice_number:.99,invoice_date:.99,items:.99,totals:.99},quality_issues:[]};
+const decoded=parseCompactInvoice(compactInvoice(invoice));
+assert.deepEqual(reviewInvoice(decoded),[]);
+const fields=invoiceToPurchaseFields(decoded,'fixture'),normalized=normalizeIndianInvoicePayload(fields);
+assert.equal(normalized.freight_amount,1100);assert.equal(fields.packing_amount,0);assert.equal(fields.freight_gst,5);assert.equal(normalized.gstin_buyer,invoice.buyer!.gstin);assert.equal(normalized.igst_total,5821.5);
+const doc:VoucherDocument={id:'reference',form:'pe',h:{freight:normalized.freight_amount!,freight_gst:fields.freight_gst!,discount_ch:6070,round_off:.5,tax_treatment:'igst'},lines:normalized.line_items.filter(l=>!l.is_freight).map((l,i)=>({id:String(i),pid:'',code:l.supplier_code!,name:l.supplier_code!,qty:l.quantity!,rate:l.rate!,gst:l.gst_rate!})),conf:{},history:[],extractedInvoice:decoded};
+const totals=calculate(doc,invoiceInterstate(doc));assert.equal(totals.taxable,116430);assert.equal(totals.igst,5821.5);assert.equal(totals.cgst,0);assert.equal(totals.sgst,0);assert.equal(totals.net,122252);
+assert.deepEqual(invoiceTaxSummary(doc).map(r=>[r.taxable,r.tax]),[[115330,5766.5],[1100,55]]);
+const local={...doc,h:{...doc.h,tax_treatment:'cgst_sgst'}};const split=calculate(local,invoiceInterstate(local));assert.equal(split.igst,0);assert.equal(split.cgst,2910.75);assert.equal(split.sgst,2910.75);
+assert.equal(invoiceInterstate({...doc,h:{}}),true,'Printed IGST survives missing buyer GSTIN');
+const changed=calculate({...doc,h:{...doc.h,freight_gst:12}},true);assert.equal(changed.igst,5898.5,'Charge rate is independent of goods rate');
+assert.ok(reviewInvoice({...decoded,charges:[{...decoded.charges![0],amount:100}]}).some(i=>i.field==='totals.grand_total'));
+assert.ok(!reviewInvoice(decoded).some(i=>/description/i.test(i.message)),'Item name is not required when its supplier code is present');
+console.log('PASS reference: code-only extraction, buyer/GST mapping, freight once, IGST and CGST/SGST routing, separate charge rate, HSN totals, incorrect freight held for review.');

@@ -1,4 +1,5 @@
 import {firstBy,groupBy} from '@/lib/index-rows';
+import {invoiceInterstate} from './purchase-invoice';
 import type { useOSStore } from "@/lib/os-store";
 import type { Product } from "@/lib/os-types";
 import { F, type VoucherDocument, type VoucherKey, type VoucherLine, number } from "./voucher-config";
@@ -20,7 +21,7 @@ export function newVoucher(s:Store,form:VoucherKey):VoucherDocument{
 }
 export function businessState(s:Store){return s.companyEntities.find(e=>e.id===s.activeEntityId)?.gstin?.slice(0,2)||"";}
 export function partyState(s:Store,doc:VoucherDocument){const p=s.parties.find(p=>p.id===doc.h.party);return p?.gstin?.slice(0,2)||String(p?.metadata?.state_code||businessState(s));}
-export function isInterstate(s:Store,doc:VoucherDocument){if(doc.h.tax_treatment==="igst")return true;return Boolean(businessState(s)&&partyState(s,doc)&&businessState(s)!==partyState(s,doc));}
+export function isInterstate(s:Store,doc:VoucherDocument){if(doc.form==='pe')return invoiceInterstate(doc);if(doc.h.tax_treatment==="igst")return true;if(doc.h.tax_treatment==='cgst_sgst')return false;return Boolean(businessState(s)&&partyState(s,doc)&&businessState(s)!==partyState(s,doc));}
 export function recordDocuments(s:Store):VoucherDocument[]{
  const docs=new Map<string,VoucherDocument>();
  const products=firstBy(s.products,p=>p.id),purchaseLines=groupBy(s.purchaseLines,l=>l.purchase_entry_id),saleLines=groupBy(s.saleLines,l=>l.sale_entry_id);

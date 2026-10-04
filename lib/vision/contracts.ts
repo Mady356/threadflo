@@ -1,6 +1,6 @@
 /** Shared, provider-independent vision contracts. No credentials or server imports. */
 export const SCHEMA_VERSION = "purchase_invoice_v1";
-export const PROMPT_VERSION = "vision_review_v2";
+export const PROMPT_VERSION = "vision_review_v3_tax_charges";
 export const MAX_FILES = 8;
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_TOTAL_BYTES = 24 * 1024 * 1024;
@@ -14,6 +14,8 @@ export type InvoiceLine = {
 export type Invoice = {
   document_type: "purchase_invoice";
   supplier: { name: string | null; gstin: string | null; phone: string | null; address: string | null; state: string | null };
+  buyer?: {gstin:string|null;state:string|null};
+  tax_summary?: {cgst:number|null;sgst:number|null;igst:number|null};
   invoice: { invoice_number: string | null; invoice_date: string | null; due_date: string | null; currency: string | null };
   items: InvoiceLine[];
   transport?: { transporter:string|null; lr_no:string|null; lr_date:string|null; vehicle:string|null; eway:string|null; parcels:number|null; weight:number|null };
@@ -51,6 +53,8 @@ invoiceSchema.properties!.charges={type:'array',maxItems:20,items:object({descri
 
 export const emptyInvoiceTransport = {transporter:null,lr_no:null,lr_date:null,vehicle:null,eway:null,parcels:null,weight:null};
 invoiceSchema.properties!.transport=object({...fields(['transporter','lr_no','lr_date','vehicle','eway'],string),parcels:{...number,type:['integer','null']},weight:number});
+invoiceSchema.properties!.buyer=object(fields(['gstin','state'],string));
+invoiceSchema.properties!.tax_summary=object(fields(['cgst','sgst','igst'],number));
 
 /** Validate again server-side: strict model output is a protocol, not a trust boundary. */
 export function validateSchema(value: unknown, schema: Schema, path = "result"): void {
@@ -92,7 +96,7 @@ export function reviewInvoice(invoice: Invoice): ReviewIssue[] {
   if (!invoice.items.length) add("items", "No invoice items detected");
   invoice.items.forEach((line, index) => {
     const key = `items.${index}`;
-    if (!line.description || !line.unit || line.quantity === null || line.quantity <= 0 || line.rate === null) add(key, "Description, quantity, unit and rate are required");
+    if ((!line.description && !line.supplier_item_code) || !line.unit || line.quantity === null || line.quantity <= 0 || line.rate === null) add(key, "Item code, quantity, unit and rate are required");
     if (line.confidence < .85) add(key, "Quantity and rate need review");
     if (!line.hsn_sac) add(`${key}.hsn_sac`, "HSN needs review");
     if ([line.gst_percent, line.cgst_percent, line.sgst_percent, line.igst_percent].every(value => value === null)) add(`${key}.gst_percent`, "GST rate is missing; confirm the rate, including zero for exempt items");
@@ -120,6 +124,12 @@ export function reviewInvoice(invoice: Invoice): ReviewIssue[] {
   if (invoice.totals.subtotal === null || mismatch(subtotal, invoice.totals.subtotal)) add("totals.subtotal", "Subtotal differs from the item values");
   if(discount<lineDiscount||discount>subtotal)add('totals.discount','Document discount is inconsistent with goods and line discounts');
   if (invoice.totals.tax === null || mismatch(tax, invoice.totals.tax)) add("totals.tax", "Tax total needs review");
+  if(invoice.tax_summary){
+    const {cgst,sgst,igst}=invoice.tax_summary;
+    if((igst??0)>0&&((cgst??0)>0||(sgst??0)>0))add('tax_summary','IGST and CGST/SGST both present; confirm tax treatment');
+    if(cgst!==null&&sgst!==null&&mismatch(cgst,sgst))add('tax_summary','CGST and SGST amounts differ');
+    if([cgst,sgst,igst].some(v=>v!==null)&&invoice.totals.tax!==null&&mismatch((cgst??0)+(sgst??0)+(igst??0),invoice.totals.tax))add('tax_summary','Printed GST components do not reconcile to total tax');
+  }
   const calculated = money(subtotal - discount + chargeBase + tax + (invoice.totals.rounding ?? 0));
   if (invoice.totals.grand_total === null || mismatch(calculated, invoice.totals.grand_total)) add("totals.grand_total", `Calculated total ₹${calculated.toFixed(2)} differs from invoice total`);
   if (invoice.confidence.overall < .85) add("confidence", "Review the extracted invoice before confirming");

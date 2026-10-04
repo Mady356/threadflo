@@ -5,8 +5,14 @@ export function purchaseStage(doc: VoucherDocument): PurchaseStage {
   return doc.h.purchase_stage === 'received' ? 'received' : doc.confirmed ? 'posted' : 'draft';
 }
 export function invoiceInterstate(doc: VoucherDocument) {
+  if(doc.h.tax_treatment==='igst')return true;
+  if(doc.h.tax_treatment==='cgst_sgst')return false;
+  const printed=doc.extractedInvoice?.tax_summary;
+  if((printed?.igst??0)>0&&!((printed?.cgst??0)>0||(printed?.sgst??0)>0))return true;
+  if(((printed?.cgst??0)>0||(printed?.sgst??0)>0)&&!(printed?.igst??0))return false;
+  if(doc.extractedInvoice?.items.some(line=>(line.igst_percent??0)>0)&&!doc.extractedInvoice.items.some(line=>(line.cgst_percent??0)>0||(line.sgst_percent??0)>0))return true;
   const supplier = String(doc.h.supplier_gstin || '').trim();
-  const buyer = String(doc.h.buyer_gstin || '').trim();
+  const buyer = String(doc.h.buyer_gstin || doc.extractedInvoice?.buyer?.gstin || '').trim();
   return Boolean(supplier && buyer && supplier.slice(0, 2) !== buyer.slice(0, 2));
 }
 export function invoiceTaxSummary(doc: VoucherDocument) {
@@ -15,8 +21,14 @@ export function invoiceTaxSummary(doc: VoucherDocument) {
   for (const line of totals.lines) {
     const rate = doc.h.reverse ? 0 : number(line.gst), hsn = String(line.hsn || '—');
     const key = `${hsn}:${rate}`, current = groups.get(key) || { hsn, rate, taxable: 0, tax: 0 };
-    const taxable = line.taxable + (totals.goodsTaxable > 0 ? totals.charges * line.taxable / totals.goodsTaxable : 0);
+    const taxable = line.taxable - (totals.goodsTaxable > 0 ? number(doc.h.discount_ch) * line.taxable / totals.goodsTaxable : 0);
     current.taxable += taxable; current.tax += taxable * rate / 100; groups.set(key, current);
+  }
+  const goodsTax=totals.lines.reduce((sum,line)=>sum+line.tax,0),defaultRate=totals.goodsTaxable>0?goodsTax/totals.goodsTaxable*100:0;
+  for(const [field,label] of [['freight','FREIGHT'],['packing','PACKING'],['other_ch','OTHER CHARGES']]){
+    const taxable=number(doc.h[field]);if(!taxable)continue;
+    const raw=doc.h[`${field}_gst`],rate=doc.h.reverse?0:raw!==undefined&&raw!==''?number(raw):defaultRate;
+    groups.set(`charge:${field}`,{hsn:label,rate,taxable,tax:taxable*rate/100});
   }
   return Array.from(groups.values());
 }

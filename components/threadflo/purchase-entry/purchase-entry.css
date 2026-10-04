@@ -27,6 +27,23 @@
 .pe-design * {
   box-sizing: border-box;
 }
+.pe-check-heading{display:flex;align-items:center;gap:8px;padding:8px 16px;flex-shrink:0;font-size:13px}
+.pe-check-heading>span{margin-left:auto;color:#45495e;font-size:12px}
+.pe-check-heading .pe-link{font-size:12px;padding:4px;min-height:36px}
+.pe-workflow-review .pe-paper-head h2{font-size:26px;line-height:1.2;margin:0}
+.pe-workflow-review .pe-item{align-items:center;gap:10px}
+.pe-workflow-review .pe-item-right{min-width:62px;max-width:85px}
+.pe-workflow-review .pe-item-photo{background:repeating-linear-gradient(45deg,#e2e7ef,#e2e7ef 6px,#e9edf3 6px,#e9edf3 12px)}
+.pe-workflow-review .pe-item-info strong{line-height:1.4}
+.pe-workflow-review .pe-item-code{letter-spacing:.04em;line-height:1.4}
+.pe-workflow-review .pe-tag{margin-top:5px}
+.pe-workflow-review .pe-paper button.pe-transport{border-bottom:0;padding-bottom:4px}
+.pe-workflow-review .pe-transport dl{display:grid;grid-template-columns:1fr;gap:6px}
+.pe-workflow-review .pe-transport dl>div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px}
+.pe-workflow-review .pe-transport dt{font-size:12px}
+.pe-workflow-review .pe-transport dd{font-size:12px;font-weight:600}
+.pe-workflow-review .pe-invoice-fields span{font-weight:600}
+@media(max-width:360px){.pe-workflow-review .pe-paper{padding:12px}.pe-workflow-review .pe-item{gap:7px}.pe-workflow-review .pe-item-photo{width:40px;height:44px}.pe-workflow-review .pe-item-code{font-size:10px}.pe-workflow-review .pe-item-info small{font-size:11px}.pe-workflow-review .pe-item-amount{font-size:12px}}
 .pe-design button {
   font-family: Inter, sans-serif;
 }

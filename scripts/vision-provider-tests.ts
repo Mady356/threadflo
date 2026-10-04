@@ -8,6 +8,7 @@ process.env.OPENAI_API_KEY = "test-only-never-transmitted";
 let count = 0;
 async function test(name: string, run: () => Promise<void>) { await run(); count++; console.log(`✓ ${name}`); }
 const photo = { mime: "image/jpeg", name: "product.jpg", bytes: Buffer.from([255,216,255]) };
+const expectedInvoice = { ...invoiceFixture, buyer: { gstin: null, state: null }, tax_summary: { cgst: null, sgst: null, igst: null } };
 const complete = (value: unknown) => new Response(JSON.stringify({ status: "completed", output: [{ content: [{ type: "output_text", text: JSON.stringify(value) }] }] }));
 async function main() {
   try {
@@ -29,7 +30,7 @@ async function main() {
         assert.equal(request.text.format.schema.properties.items.items.properties.qty.description,"quantity");
         return complete(compactInvoice(invoiceFixture));
       };
-      assert.deepEqual(await documentExtractionService.extract([photo]),invoiceFixture);
+      assert.deepEqual(await documentExtractionService.extract([photo]),expectedInvoice);
     });
     await test("Fast mode is opt-in for OCR requests", async () => {
       process.env.OPENAI_OCR_SERVICE_TIER = "fast";
@@ -38,11 +39,11 @@ async function main() {
         assert.equal(request.service_tier,"fast");
         return complete(compactInvoice(invoiceFixture));
       };
-      assert.deepEqual(await documentExtractionService.extract([photo]),invoiceFixture);
+      assert.deepEqual(await documentExtractionService.extract([photo]),expectedInvoice);
       delete process.env.OPENAI_OCR_SERVICE_TIER;
     });
     await test("PDF uses file input and invoice pipeline", async () => {
-      globalThis.fetch = async (_url, init) => { const body = JSON.parse(String(init?.body)); assert.equal(body.input[0].content[0].type, "input_file"); assert.equal(body.text.format.name, "purchase_invoice_compact_v1"); return complete({ invalid: true }); };
+      globalThis.fetch = async (_url, init) => { const body = JSON.parse(String(init?.body)); assert.equal(body.input[0].content[0].type, "input_file"); assert.equal(body.text.format.name, "purchase_invoice_compact_v2"); return complete({ invalid: true }); };
       await assert.rejects(() => documentExtractionService.extract([{ ...photo, mime: "application/pdf", name: "bill.pdf" }]));
     });
     await test("rejects prose rather than parsing arbitrary JSON fragments", async () => {

@@ -43,7 +43,11 @@ export function calculate(doc: VoucherDocument, interstate: boolean) {
  // the effective GST rate of the goods (exact for a single-rate invoice and a
  // proportional allocation for mixed-rate invoices).
  const effectiveGstRate=goodsTaxable>0?lineTax/goodsTaxable:0;
- const chargeTax=f.taxed&&!h.reverse?charges*effectiveGstRate:0;
+ const purchaseChargeTax=['freight','packing','other_ch'].reduce((sum,key)=>{
+   const supplied=h[`${key}_gst`],rate=supplied!==undefined&&supplied!==''?number(supplied)/100:effectiveGstRate;
+   return sum+number(h[key])*rate;
+ },0)-number(h.discount_ch)*effectiveGstRate;
+ const chargeTax=f.taxed&&!h.reverse?(doc.form==='pe'?purchaseChargeTax:charges*effectiveGstRate):0;
  if(interstate)T.igst+=chargeTax;else{T.cgst+=chargeTax/2;T.sgst+=chargeTax/2;}
  const taxable=goodsTaxable+charges,base=taxable+T.cgst+T.sgst+T.igst,tcs=base*number(h.tcs)/100,tds=goodsTaxable*number(h.tds)/100,pre=base+tcs-tds;
  const explicitRounding=doc.form==='pe'&&h.round_off!==undefined&&h.round_off!==''&&Number.isFinite(Number(h.round_off));
@@ -66,5 +70,6 @@ export function validateVoucher(doc: VoucherDocument): string[] {
  for(const key of ["freight","packing","other_ch","discount_ch","advance","pay_upi","pay_cash","pay_card","tcs","tds"]){if(doc.h[key]!==undefined&&(!Number.isFinite(Number(doc.h[key]))||number(doc.h[key])<0))errors.push(`${FD[key][0]} must be a positive number or zero`);}
  if(calculate(doc,false).net<0)errors.push("Discounts cannot exceed the document total");
  if(doc.form==='pe'&&doc.h.round_off!==undefined&&doc.h.round_off!==''&&(!Number.isFinite(Number(doc.h.round_off))||Math.abs(number(doc.h.round_off))>1))errors.push('Round off must be between -1 and 1. Correct item amounts or charges for larger differences.');
+ if(doc.form==='pe')for(const key of ['freight_gst','packing_gst','other_ch_gst'])if(doc.h[key]!==undefined&&doc.h[key]!==''&&(!Number.isFinite(Number(doc.h[key]))||number(doc.h[key])<0||number(doc.h[key])>100))errors.push('Charge GST must be between 0 and 100%.');
  return Array.from(new Set(errors));
 }

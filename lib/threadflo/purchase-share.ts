@@ -145,9 +145,9 @@ export async function preparePurchaseShare(
       height: fitted.height,
     });
     }
-    line(`${index + 1}. ${item.code} — ${item.name}`, 11, false, 90);
+    line(`${index + 1}. ${item.code || "Business code needed"}`, 11, false, 90);
     line(
-      `${item.supplierCode || ""} · ${number(item.qty)} ${item.unit || "pcs"} × ₹${number(item.rate).toFixed(2)} · Amount ₹${item.taxable.toFixed(2)}`,
+      `${number(item.qty)} ${item.unit || "pcs"} × ₹${number(item.rate).toFixed(2)} · Amount ₹${item.taxable.toFixed(2)}`,
       10,
       false,
       90,

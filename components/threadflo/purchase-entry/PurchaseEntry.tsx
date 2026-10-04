@@ -68,10 +68,22 @@ const transport = [
   ["parcels", "Packages"],
   ["weight", "Weight (kg)"],
 ];
+const reviewAmount = new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2});
+function transportDate(value: unknown) {
+  const text=String(value||'');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(text))return text;
+  const date=new Date(`${text}T12:00:00`);
+  return Number.isNaN(date.getTime())?text:date.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+}
 export function PurchaseEntry(p: Props) {
   const { doc, store: s } = p;
   const auth = useAuth();
-  const [view,setView]=useState<'items'|'invoice'>(doc.sourceUrl?'invoice':'items'),[actions,setActions]=useState(false),[discard,setDiscard]=useState(false),[removeLine,setRemoveLine]=useState<string|null>(null);
+  const [view,setView]=useState<'items'|'invoice'|'review'>(doc.h.purchase_photo_review?'review':doc.sourceUrl?'invoice':'items'),[actions,setActions]=useState(false),[discard,setDiscard]=useState(false),[removeLine,setRemoveLine]=useState<string|null>(null);
+  const finishPhotos = () => {
+    setCamera(null);
+    setView('review');
+    p.update(d => {d.h.purchase_photo_review = true;});
+  };
   const draftKey=`threadflo:draft:v1:${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${s.activeEntityId}:${doc.recordId?`record:${doc.recordId}`:`pe:${doc.id}`}`;
   const catalogPhotos=useCatalogueProfiles(String(doc.h.company_entity_id||s.activeEntityId),doc.lines.map(l=>String(l.pid||'')).filter(Boolean));
   const photoFor=(line:VoucherDocument['lines'][number])=>line.photoUploadId?line.photo:catalogPhotos.find(p=>p.productId===line.pid)?.photoUrl||line.photo;
@@ -93,6 +105,7 @@ export function PurchaseEntry(p: Props) {
   const [manual, setManual] = useState(
     p.initialSource === "manual" || Boolean(doc.h.purchase_manual_entry),
   );
+  useEffect(() => {if(doc.h.purchase_photo_review)setView('review');}, [doc.h.purchase_photo_review]);
   const [working, setWorking] = useState(false),
     [notice, setNotice] = useState(""),
     [stage, setStage] = useState(""),
@@ -220,11 +233,12 @@ export function PurchaseEntry(p: Props) {
     setPhotoRun('');
     if(locked||manual||doc.h.pending_invoice_reading)return;
     const index=nextPurchasePhotoIndex(doc.lines);
-    setView('items');
+    setView(index>=0?'items':'review');
     if(index>=0)setCamera({index,guided:true});
   },[photoRun,applied,locked,manual,doc.lines,doc.h.pending_invoice_reading]);
   const t = calculate(doc, invoiceInterstate(doc)),
     errors = posted ? [] : purchaseEntryErrors(doc);
+  const amount = (value:number) => view==='review'?reviewAmount.format(value):money(value);
   if (
     !posted &&
     ((invoiceUpload && !invoiceUpload.invoiceRun) ||
@@ -577,9 +591,9 @@ export function PurchaseEntry(p: Props) {
       pending.current = null;
       if(camera?.guided){
         const next=nextPurchasePhotoIndex(latest.current.doc.lines,index);
-        setCamera(next<0?null:{index:next,guided:true});
+        if(next<0)finishPhotos();else setCamera({index:next,guided:true});
       }
-      else if (camera?.retake || index === doc.lines.length - 1) setCamera(null);
+      else if (camera?.retake || index === doc.lines.length - 1) finishPhotos();
       else setCamera({ index: index + 1 });
       void uploadItem(row);
     } catch (e) {
@@ -742,7 +756,7 @@ export function PurchaseEntry(p: Props) {
           onSkip={camera.guided?()=>{
             if(pending.current){setNotice('Save or discard the current photo before skipping.');return;}
             const next=nextPurchasePhotoIndex(doc.lines,camera.index);
-            setCamera(next<0?null:{index:next,guided:true});
+            if(next<0)finishPhotos();else setCamera({index:next,guided:true});
           }:undefined}
           onManual={enterManually}
           onClose={() => {
@@ -856,7 +870,7 @@ export function PurchaseEntry(p: Props) {
         <small role="status">{posted ? "Posted" : p.saveStatus}</small>
         <button aria-label="Invoice actions" onClick={()=>setActions(true)}><MoreVertical size={20}/></button>
       </header>
-      <div className="pe-tabs" role="tablist" aria-label="Purchase view"><button role="tab" aria-selected={view==='items'} onClick={()=>setView('items')}>Items ({doc.lines.length})</button><button role="tab" aria-selected={view==='invoice'} onClick={()=>setView('invoice')}>Invoice</button></div>
+      {view==='review'?<div className="pe-check-heading"><strong>Check invoice</strong><span>Tap a photo to retake</span><button className="pe-link" onClick={()=>setView('items')}>Items</button></div>:<div className="pe-tabs" role="tablist" aria-label="Purchase view"><button role="tab" aria-selected={view==='items'} onClick={()=>setView('items')}>Items ({doc.lines.length})</button><button role="tab" aria-selected={view==='invoice'} onClick={()=>setView('invoice')}>Invoice</button><button role="tab" aria-selected={false} onClick={()=>setView('review')}>Check invoice</button></div>}
       {p.error || notice ? (
         <div className="pe-notice" role="alert">
           {p.error || notice}
@@ -888,7 +902,7 @@ export function PurchaseEntry(p: Props) {
             <div className="pe-wordmark">
               thread<span>flo</span>
             </div>
-            <h2>Extracted information</h2>
+            <h2>{view==='review'?'Purchase invoice':'Extracted information'}</h2>
           </div>
           <div className="pe-invoice-meta">
             <div>
@@ -1009,16 +1023,17 @@ export function PurchaseEntry(p: Props) {
                 disabled={locked}
                 onClick={() => setEditor(`line:${index}`)}
               >
-                <div className="pe-item-code">
+                <strong className="pe-item-code">
                   {item.code || "Business code needed"}
-                </div>
-                <strong>{item.name}</strong>
+                </strong>
+
                 <small>
-                  {String(item.supplierCode || "—")} · {number(item.qty)}{" "}
+                  {number(item.qty)}{" "}
                   {String(item.unit || "pcs")} × {money(number(item.rate))}
                 </small>
               </button>
               <div className="pe-item-right">
+                {view==='review'?<><span className="pe-item-amount">{money(item.taxable)}</span><span className={`pe-tag ${item.pid&&!item.purchaseNewItem?'matched':''}`}>{item.pid&&!item.purchaseNewItem?'Existing':'New item'}</span></>:<>
                 {item.pid ? <PassportButton productId={String(item.pid)} returnLabel="Back to invoice">View item</PassportButton> : null}
                 <span className="pe-item-amount">{money(item.taxable)}</span>
                 <PhotoAnalysisState compact profileId={String(item.clothingProfileId||catalogPhotos.find(p=>p.productId===item.pid)?.profileId||'')} photo={photoFor(item)} upload={String(item.visualUploadStatus||'')}/>
@@ -1051,10 +1066,11 @@ export function PurchaseEntry(p: Props) {
                   </button>
                 ) : null}
                 {!posted&&doc.h.purchase_stage!=='received'?<button className="pe-link pe-destructive" aria-label={`Remove ${item.name} from draft`} onClick={()=>setRemoveLine(item.id)}><Trash2 size={16}/></button>:null}
+                </>}
               </div>
             </div>
           ))}
-          {!locked ? (
+          {!locked && view!=='review' ? (
             <button
               className="pe-link"
               onClick={() =>
@@ -1084,7 +1100,11 @@ export function PurchaseEntry(p: Props) {
           >
             <strong>Transport and delivery</strong>
             <dl>
-              {transport.map(([key, label]) => (
+              {view==='review'?<>
+                <div><dt>Transporter</dt><dd>{[doc.h.transporter,doc.h.lr_no&&`LR ${doc.h.lr_no}`,transportDate(doc.h.lr_date)].filter(Boolean).join(' · ')||'—'}</dd></div>
+                <div><dt>Vehicle</dt><dd>{[doc.h.vehicle,doc.h.parcels&&`${doc.h.parcels} packages`,doc.h.weight&&`${doc.h.weight} kg`].filter(Boolean).join(' · ')||'—'}</dd></div>
+                {doc.h.eway?<div><dt>E-way bill</dt><dd>{String(doc.h.eway)}</dd></div>:null}
+              </>:transport.map(([key, label]) => (
                 <div key={key}>
                   <dt>{label}</dt>
                   <dd>{String(doc.h[key] || "—")}</dd>
@@ -1100,7 +1120,7 @@ export function PurchaseEntry(p: Props) {
             <div className="pe-totals">
               <div className="pe-total-row">
                 <span>Items amount</span>
-                <span>{money(t.goodsTaxable)}</span>
+                <span>{amount(t.goodsTaxable)}</span>
               </div>
               {[
                 ["Freight", number(doc.h.freight)],
@@ -1111,13 +1131,13 @@ export function PurchaseEntry(p: Props) {
                 value || label === "Freight" ? (
                   <div className="pe-total-row" key={label}>
                     <span>{label}</span>
-                    <span>{money(Number(value))}</span>
+                    <span>{amount(Number(value))}</span>
                   </div>
                 ) : null,
               )}
               <div className="pe-total-row taxable">
                 <span>Taxable value</span>
-                <span>{money(t.taxable)}</span>
+                <span>{amount(t.taxable)}</span>
               </div>
               {(invoiceInterstate(doc)
                 ? [["IGST", t.igst]]
@@ -1128,12 +1148,12 @@ export function PurchaseEntry(p: Props) {
               ).map(([label, value]) => (
                 <div className="pe-total-row" key={label}>
                   <span>{label}</span>
-                  <span>{money(Number(value))}</span>
+                  <span>{amount(Number(value))}</span>
                 </div>
               ))}
               <div className="pe-total-row">
                 <span>Round off</span>
-                <span>{money(t.round)}</span>
+                <span>{amount(t.round)}</span>
               </div>
               <div className="pe-total-row pe-net">
                 <span>Net amount</span>
@@ -1155,7 +1175,7 @@ export function PurchaseEntry(p: Props) {
       </div>
       <footer className="pe-footer">
         {view==='invoice'?<button className="pe-primary" onClick={()=>setView('items')}>Continue to items</button>:null}
-        {view==='items'?<>
+        {view!=='invoice'?<>
         <p role="status">
           {posted
             ? opened
@@ -1290,11 +1310,16 @@ export function PurchaseEntry(p: Props) {
               <>
                 {[
                   ["freight", "Freight"],
+                  ["freight_gst", "Freight GST % (blank uses goods rate)"],
                   ["packing", "Packing"],
+                  ["packing_gst", "Packing GST % (blank uses goods rate)"],
                   ["other_ch", "Other charges"],
+                  ["other_ch_gst", "Other charges GST % (blank uses goods rate)"],
                   ["discount_ch", "Overall discount"],
                   ["round_off", "Round off (optional, -1 to 1)"],
                 ].map(([key, label]) => field(key, label, "number"))}
+                <label>GST treatment<select value={String(doc.h.tax_treatment||'')} onChange={e=>p.update(d=>{d.h.tax_treatment=e.target.value;})}><option value="">Use invoice evidence / GSTINs</option><option value="igst">IGST</option><option value="cgst_sgst">CGST + SGST</option></select></label>
+                {field('buyer_gstin','Buyer GSTIN')}
                 <label>
                   Supplier invoice total
                   <input
@@ -1324,9 +1349,9 @@ export function PurchaseEntry(p: Props) {
                   return l ? (
                     <>
                       {photoFor(l)?<img className="pe-detail-photo" src={photoFor(l)} alt={l.name}/>:null}
-                      <ClothingEnrichment beforeUpload={p.ensureDraftSaved} name={l.name} target={{entity:String(doc.h.company_entity_id||s.activeEntityId),mode:'product',targetType:l.pid?'product':'draft',targetId:String(l.pid||doc.id),lineId:l.pid?'main':l.id}} profileId={String(l.clothingProfileId||'')} onProfile={id=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.clothingProfileId=id;})} onPhoto={url=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.photo=url;})}/>
+                      <ClothingEnrichment beforeUpload={p.ensureDraftSaved} name={l.code} target={{entity:String(doc.h.company_entity_id||s.activeEntityId),mode:'product',targetType:l.pid?'product':'draft',targetId:String(l.pid||doc.id),lineId:l.pid?'main':l.id}} profileId={String(l.clothingProfileId||'')} onProfile={id=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.clothingProfileId=id;})} onPhoto={url=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.photo=url;})}/>
                       {[
-                        ["name", "Item name"],
+
                         ["supplierCode", "Supplier code"],
                         ["code", "Business code"],
                         ["qty", "Quantity"],

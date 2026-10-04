@@ -20,6 +20,10 @@ export function tryParseInvoice(payload: unknown): Invoice | null {
 export function invoiceToPurchaseFields(invoice: Invoice, documentReference: string) {
   const issues = reviewInvoice(invoice);
   const holds = financialHolds(issues);
+  const chargeRate=(kind:'freight'|'packing'|'other')=>{
+    const rows=(invoice.charges||[]).filter(c=>c.kind===kind),base=rows.reduce((n,c)=>n+(c.amount??0),0);
+    return rows.length&&base>0&&rows.every(c=>c.amount!==null&&c.gst_percent!==null)?rows.reduce((n,c)=>n+c.amount!*c.gst_percent!,0)/base:null;
+  };
   return {
     contract: "purchase_invoice_v1" as const,
     document_reference: documentReference,
@@ -30,6 +34,9 @@ export function invoiceToPurchaseFields(invoice: Invoice, documentReference: str
     supplier_state: invoice.supplier.state,
     discount_total: invoice.totals.discount,
     freight_amount: invoice.charges?.filter(c=>c.kind==='freight').reduce((sum,c)=>sum+(c.amount||0),0)??null,
+    freight_gst: chargeRate('freight'),
+    packing_gst: chargeRate('packing'),
+    other_ch_gst: chargeRate('other'),
     packing_amount: invoice.charges?.filter(c=>c.kind==='packing').reduce((sum,c)=>sum+(c.amount||0),0)??null,
     other_charge_amount: invoice.charges?.filter(c=>c.kind==='other').reduce((sum,c)=>sum+(c.amount||0),0)??null,
     document_type: invoice.document_type,
@@ -44,6 +51,10 @@ export function invoiceToPurchaseFields(invoice: Invoice, documentReference: str
     invoice_date: invoice.invoice.invoice_date,
     supplier_name: invoice.supplier.name,
     gstin_supplier: invoice.supplier.gstin,
+    gstin_buyer: invoice.buyer?.gstin ?? null,
+    cgst_total: invoice.tax_summary?.cgst ?? null,
+    sgst_total: invoice.tax_summary?.sgst ?? null,
+    igst_total: invoice.tax_summary?.igst ?? null,
     supplier_address: invoice.supplier.address,
     supplier_phone: invoice.supplier.phone,
     subtotal: invoice.totals.subtotal,
