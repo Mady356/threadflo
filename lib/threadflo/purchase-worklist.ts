@@ -7,6 +7,7 @@ export type PurchaseRecord = {
   savedAt: number;
   href: string;
   local?: boolean;
+  itemCount?: number;
 };
 export function mergePurchaseRecords(
   local: PurchaseRecord[],

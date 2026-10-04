@@ -1,5 +1,11 @@
 # Garment execution repair and purchase review
 
+## Optional resident models — October 4
+
+`THREADFLO_PERSISTENT_MODELS=1` enables serial Python model processes in the supervised worker. It is **opt-in**, not enabled by default or suitable for assuming durable residency in a Vercel request. Each process accepts at most eight queued calls, has a 180-second per-call timeout, and is killed on abort, crash or protocol failure. Subsequent work starts a fresh process. Only model weights are cached; SAM predictors are created per image. Restart workers when changing model checkpoints/configuration. Budget host memory for both resident model processes before enabling.
+
+Local protocol tests cover ordered responses, cancellation, crash/restart and already-aborted jobs. A local MPS run of the kurta fixture returned eight proposals twice: first load 27.8 seconds, second load effectively zero. Inference took 26.7 and 109.6 seconds respectively, so **no overall speedup is claimed**. The sandbox CPU run timed out. Hosted worker capacity and full SAM/DINO warm-process validation remain unverified. Set the flag to `0` or omit it to retain one-shot processes.
+
 ## Scope and safety — 30 September 2026
 
 Implemented and tested locally. **No remote database, upload, provider call or deployment was performed.** Invoice supplier/transport and other pre-existing changes were preserved. The worker proof was completed before adding the purchase-review integration.

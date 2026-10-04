@@ -1,5 +1,20 @@
 # First-open performance and invoice review
 
+## October 4 performance implementation
+
+- Purchase home uses 25-record SQL summary pages instead of the full operational snapshot and hundreds of full invoice documents. Local drafts remain visible; posted/deleted local IDs are reconciled independently of pagination.
+- **Apply migration 049 before deploying the new Purchase home.** Its RPC is service-role-only and the API rechecks branch access. Missing migration produces an explicit error without erasing device drafts. No remote migrations were applied during development.
+- **Migration 048** returns actual committed stock rows in Production's idempotent response. New responses patch the client immediately; old responses retain the safe detail-refresh fallback.
+- Intelligence GET requests reuse entity/grant reads only within that request, with bounded concurrent thread checks. Later requests and mutations reauthorize independently.
+- Catalogue cards render in batches of 40. Stock, image and version lookups use indexes tied to immutable arrays. Initial store mappings run once per mount. Voucher item capture is lazy-loaded.
+- Private thumbnails resize to 480 pixels when no derivative exists. Authorization precedes every browser revalidation. Originals are unchanged. UI fonts use full-character-set WOFF2; PDF generation retains TTF files.
+- Share preparation no longer waits 600 ms and reuses public font bytes. Sparse photos are keyed to invoice lines. Locally retained originals can be shared before cloud upload finishes.
+- OCR prepares two pages concurrently while preserving order and validation.
+
+Validation: production build, TypeScript checks, latency and Intelligence regression suites, isolated PGlite migration tests, and mocked mobile browser tests for 25+5 purchase pagination and Share & Post during a stalled upload. This does not establish hosted latency or production query plans.
+
+Remaining architecture: legacy operational screens still use the broad snapshot and legacy mutations await its refresh. Removing these waits requires targeted canonical responses and stale-state safeguards per operation. Catalogue rendering is bounded, but catalogue data/profile search still loads the client dataset; it is not yet server-paginated search.
+
 ## Local first-open delay
 
 The workspace was running `next dev` on port 3002. Development compiles a route on its first visit; later visits reuse that compiled route. Prefetching cannot eliminate the development compiler's first-use cost.

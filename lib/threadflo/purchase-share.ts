@@ -8,10 +8,26 @@ export type PurchaseShareBundle = {
   photos: File[];
 };
 export type LocalSharePhotos = ReadonlyMap<string, Blob | string>;
+export function sharePhotoLines(doc: Pick<VoucherDocument, 'lines'>, localPhotos: LocalSharePhotos = new Map()) {
+  return doc.lines.map((item, i) => ({item, i})).filter(({item}) => localPhotos.has(item.id) || Boolean(item.photo) || Boolean(item.photoUploadId));
+}
+// Public immutable font bytes only. Never cache a tenant's invoice or photos globally.
+const fontBytes = new Map<string, Promise<ArrayBuffer>>();
+function loadFont(url: string) {
+  let pending = fontBytes.get(url);
+  if (!pending) {
+    pending = fetch(url, {cache: 'force-cache'}).then(r => {
+      if (!r.ok) throw Error('Invoice font could not be loaded. Retry sharing.');
+      return r.arrayBuffer();
+    }).catch(error => { fontBytes.delete(url); throw error; });
+    fontBytes.set(url, pending);
+  }
+  return pending;
+}
 export async function loadPurchaseSharePhotos(doc: Pick<VoucherDocument, 'lines'>, includeOriginals = true, localPhotos:LocalSharePhotos=new Map()): Promise<File[]> {
     let totalBytes = 0;
     let failed = false;
-    return mapConcurrent(doc.lines.map((item,i)=>({item,i})).filter(({item})=>localPhotos.has(item.id)||Boolean(item.photo)||Boolean(item.photoUploadId)), 3, async ({item,i}) => {
+    return mapConcurrent(sharePhotoLines(doc, localPhotos), 3, async ({item,i}) => {
       if(failed)throw Error('Photo sharing preparation stopped. Retry sharing; the purchase is unchanged.');
       try {
       const local=localPhotos.get(item.id);
@@ -57,21 +73,14 @@ export async function preparePurchaseShare(
   ]);
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
-  const load = async (url: string) => {
-    const r = await fetch(url, { cache: "force-cache" });
-    if (!r.ok)
-      throw Error(
-        "A saved photo or font could not be loaded. Your purchase is unchanged.",
-      );
-    return r.arrayBuffer();
-  };
   const [interBytes, tiroBytes, photos] = await Promise.all([
-    load("/fonts/threadflo/Inter-VariableFont.ttf"),
-    load("/fonts/threadflo/TiroDevanagariHindi-Regular.ttf"),
+    loadFont("/fonts/threadflo/Inter-VariableFont.ttf"),
+    loadFont("/fonts/threadflo/TiroDevanagariHindi-Regular.ttf"),
     loadPurchaseSharePhotos(doc, includeOriginals, localPhotos),
   ]);
   const inter = await pdf.embedFont(interBytes),
     tiro = await pdf.embedFont(tiroBytes);
+  const photoByLine = new Map(sharePhotoLines(doc, localPhotos).map(({item}, i) => [item.id, photos[i]]));
   let page = pdf.addPage([595, 842]),
     y = 790;
   const ink = rgb(26 / 255, 26 / 255, 46 / 255),
@@ -116,7 +125,9 @@ export async function preparePurchaseShare(
       y = 790;
     }
     const top = y;
-    const bitmap = await createImageBitmap(photos[index]);
+    const photo = photoByLine.get(item.id);
+    if (photo) {
+    const bitmap = await createImageBitmap(photo);
     const canvas = document.createElement("canvas");
     const scale = Math.min(200 / bitmap.width, 200 / bitmap.height, 1);
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
@@ -133,6 +144,7 @@ export async function preparePurchaseShare(
       width: fitted.width,
       height: fitted.height,
     });
+    }
     line(`${index + 1}. ${item.code} — ${item.name}`, 11, false, 90);
     line(
       `${item.supplierCode || ""} · ${number(item.qty)} ${item.unit || "pcs"} × ₹${number(item.rate).toFixed(2)} · Amount ₹${item.taxable.toFixed(2)}`,

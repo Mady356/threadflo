@@ -3,6 +3,7 @@ import {captureActor,captureAsset,captureDB,finishCapture} from '@/lib/server/sm
 import {captureError} from '@/lib/server/capture-http';
 import {EVIDENCE_BUCKET} from '@/lib/server/vision-storage';
 import type {CaptureAsset} from '@/lib/smart-capture/validation';
+import sharp from 'sharp';
 export const runtime='nodejs';
 type Context={params:Promise<{id:string}>};
 export async function POST(request:Request,{params}:Context){try{const row=await finishCapture(await captureActor(request),(await params).id);return NextResponse.json({id:row.id,pageId:row.page_id,version:row.version,status:row.status,metadata:row.metadata});}catch(e){return captureError(e);}}
@@ -16,6 +17,16 @@ export async function GET(request:Request,{params}:Context){try{
  if(derivativeId&&!derivative)throw Error('Source derivative not found');
  const key=derivative?.file.storage_key||row.original_path;
  if(row.status!=='stored'||!meta)throw Error('Original is not verified yet');
+ // Re-authorize every cache revalidation; never share private images between users.
+ if(purpose==='thumbnail'&&meta.original.mime_type.startsWith('image/')){
+  const etag=`"thumb-v1-${derivative?.file.sha256||meta.original.sha256}"`;
+  const headers={'Cache-Control':'private, no-cache','ETag':etag,'Vary':'Cookie, Authorization','Content-Type':derivative?.file.mime_type||'image/jpeg','X-Content-Type-Options':'nosniff'};
+  if(request.headers.get('if-none-match')===etag)return new Response(null,{status:304,headers});
+  const stored=await captureDB().storage.from(EVIDENCE_BUCKET).download(key);if(stored.error||!stored.data)throw Error('Not stored');
+  const bytes=Buffer.from(await stored.data.arrayBuffer());
+  const thumbnail=derivative?bytes:await sharp(bytes,{limitInputPixels:60_000_000}).rotate().resize({width:480,height:480,fit:'inside',withoutEnlargement:true}).jpeg({quality:85}).toBuffer();
+  return new Response(new Uint8Array(thumbnail),{headers});
+ }
  // Large originals must not be proxied through a serverless response-body cap.
  // Authorization still occurs here; the private object token lasts one minute.
  if((derivative?.file.byte_size||meta.original.byte_size)>4*1024*1024){

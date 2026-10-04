@@ -5,6 +5,17 @@ import sys
 import time
 from vision_device import selected_device
 from pathlib import Path
+from functools import lru_cache
+
+@lru_cache(maxsize=1)
+def load_model(device):
+    import torch
+    from transformers import AutoProcessor, Qwen2VLForConditionalGeneration
+    processor = AutoProcessor.from_pretrained(LOCAL, local_files_only=True, min_pixels=256 * 28 * 28, max_pixels=512 * 28 * 28)
+    model = Qwen2VLForConditionalGeneration.from_pretrained(LOCAL, local_files_only=True, torch_dtype=torch.float16 if device in ('mps','cuda') else torch.float32)
+    model.to(device)
+    model.eval()
+    return processor, model
 
 MODEL_ID = "Qwen/Qwen2-VL-2B-Instruct"
 MODEL_VERSION = "qwen2-vl-2b-instruct"
@@ -51,10 +62,7 @@ def main():
         return 0
     started = time.perf_counter()
     try:
-        processor = AutoProcessor.from_pretrained(LOCAL, local_files_only=True, min_pixels=256 * 28 * 28, max_pixels=512 * 28 * 28)
-        model = Qwen2VLForConditionalGeneration.from_pretrained(LOCAL, local_files_only=True, torch_dtype=torch.float16 if device in ('mps','cuda') else torch.float32)
-        model.to(device)
-        model.eval()
+        processor, model = load_model(device)
     except Exception as exc:
         unavailable(str(exc)[:400])
         return 0

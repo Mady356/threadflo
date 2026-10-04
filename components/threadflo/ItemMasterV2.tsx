@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {useCatalogueProfiles} from "@/lib/smart-capture/use-catalogue-profiles";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -46,9 +46,10 @@ function extra(notes?: string | null): {
 }
 function items(s: Store) {
   const linked = new Set(s.products.map((p) => p.item_master_id));
+  const masters = new Map(s.itemMasters.map(item => [item.id, item]));
   return [
     ...s.products.map((p) => {
-      const item = s.itemMasters.find((i) => i.id === p.item_master_id);
+      const item = masters.get(p.item_master_id || '');
       return {
         id: p.id,
         itemId: item?.id,
@@ -92,9 +93,16 @@ export function ItemCatalog() {
   const s = useOSStore(),
     access = useOSAccess();
   const [q, setQ] = useState(""), [stage, setStage] = useState("All");
+  const [visible, setVisible] = useState(40);
+  useEffect(() => setVisible(40), [q, stage, s.activeEntityId]);
   const profiles = useCatalogueProfiles(s.activeEntityId, s.products.map(p=>p.id));
   const profileById = useMemo(()=>new Map(profiles.map(p=>[p.productId,p])),[profiles]);
-  const all = items(s);
+  const all = useMemo(() => items(s), [s.products, s.itemMasters, s.media, s.productVersions]);
+  const quantities = useMemo(() => {
+    const result = new Map<string, number>();
+    for (const unit of s.inventoryUnits) if (unit.company_entity_id === s.activeEntityId && unit.status === 'in_stock') result.set(unit.product_id, (result.get(unit.product_id) || 0) + unit.quantity);
+    return result;
+  }, [s.inventoryUnits, s.activeEntityId]);
   const rows = all.filter(
     (i) =>
       i.product?.status!=='archived' &&
@@ -164,15 +172,8 @@ export function ItemCatalog() {
         </>
       ) : (
         <div className="tf-photo-grid">
-          {rows.map((i) => {
-            const qty = s.inventoryUnits
-              .filter(
-                (u) =>
-                  u.product_id === i.product?.id &&
-                  u.company_entity_id === s.activeEntityId &&
-                  u.status === "in_stock",
-              )
-              .reduce((n, u) => n + u.quantity, 0);
+          {rows.slice(0, visible).map((i) => {
+            const qty = quantities.get(i.product?.id || '') || 0;
             return (
               <Link
                 className="tf-photo-card"
@@ -188,7 +189,7 @@ export function ItemCatalog() {
                 <div className="tf-photo-card-body">
                   <b>{i.name}</b>
                   <p className="tf-meta">{i.code}</p>
-                  {selectedSummary(profiles.find(p=>p.productId===i.product?.id))?<p className="tf-meta">{selectedSummary(profiles.find(p=>p.productId===i.product?.id))}</p>:null}
+                  {selectedSummary(profileById.get(i.product?.id || ''))?<p className="tf-meta">{selectedSummary(profileById.get(i.product?.id || ''))}</p>:null}
                   {q &&
                   profiles
                     .find((p) => p.productId === i.product?.id)
@@ -224,6 +225,7 @@ export function ItemCatalog() {
               </Link>
             );
           })}
+          {rows.length > visible ? <Button onClick={() => setVisible(n => n + 40)}>Show more items</Button> : null}
         </div>
       )}
     </Screen>

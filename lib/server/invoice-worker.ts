@@ -9,6 +9,7 @@ import {inspectCapturePDF} from './capture-pdf';
 import {invoiceToPurchaseFields} from '@/lib/intelligence/ocr-contract';
 import {EVIDENCE_BUCKET} from './vision-storage';
 import type {Invoice} from '@/lib/vision/contracts';
+import {mapConcurrent} from '@/lib/async-work';
 
 export async function enqueueInvoice(a:OperationalActor,row:any){return enqueueGarment({businessId:a.businessId,captureRunId:row.id,key:`${row.input_key}:invoice-worker-v1`,payload:{kind:'invoice',businessId:a.businessId,userId:a.userId,captureId:row.id,manifest:row.asset_manifest,scope:row.reread_scope||'all'}});}
 export type InvoiceCheckpoint={invoice?:Invoice;usage?:VisionUsage|null;result?:Record<string,unknown>};
@@ -30,15 +31,14 @@ export async function executeInvoice(job:GarmentJob,ctx:WorkerContext,load:()=>P
 export async function runInvoice(job:GarmentJob,ctx:WorkerContext){
  await executeInvoice(job,ctx,async()=>{
   const actor=await workerActor(job);const row=captureCheck(await captureDB().from('capture_runs').select('*').eq('id',job.capture_run_id).eq('business_id',actor.businessId).single());
-  const files:VisionFile[]=[];
-  for(const m of row.asset_manifest){ctx.signal.throwIfAborted();const asset=await captureAsset(actor,m.id);
+  return mapConcurrent(row.asset_manifest as {id:string;scan?:string}[],2,async(m,index):Promise<VisionFile>=>{ctx.signal.throwIfAborted();const asset=await captureAsset(actor,m.id);
    const derivative=m.scan?asset.metadata.derivatives.find((d:any)=>d.derivative_id===m.scan):null;
    if(m.scan&&!derivative)throw Error('sources_changed');let bytes:Buffer;
    if(derivative){const stored=await captureDB().storage.from(EVIDENCE_BUCKET).download(derivative.file.storage_key);if(stored.error||!stored.data)throw Error('source_download_failed');bytes=Buffer.from(await stored.data.arrayBuffer());}
    else bytes=await sourceBytes(actor,asset);
    const pdf=asset.expected_mime==='application/pdf';if(pdf)await inspectCapturePDF(bytes);
    else bytes=await sharp(bytes,{limitInputPixels:60_000_000}).rotate().resize({width:2800,height:2800,fit:'inside',withoutEnlargement:true}).jpeg({quality:97}).toBuffer();
-   files.push({name:`page-${files.length+1}.${pdf?'pdf':'jpg'}`,mime:pdf?'application/pdf':'image/jpeg',bytes});
-  }return files;
+   return {name:`page-${index+1}.${pdf?'pdf':'jpg'}`,mime:pdf?'application/pdf':'image/jpeg',bytes};
+  });
  });
 }

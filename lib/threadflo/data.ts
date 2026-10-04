@@ -3,7 +3,13 @@ import type { useOSStore } from "@/lib/os-store";
 import type { Product } from "@/lib/os-types";
 import { F, type VoucherDocument, type VoucherKey, type VoucherLine, number } from "./voucher-config";
 export type Store = ReturnType<typeof useOSStore>;
-export function productPhoto(s:Store,pid:string){return s.media.find(m=>m.product_id===pid&&m.media_type==="image"&&["product_photo","catalog","inward_photo"].includes(m.purpose))?.media_url||s.getCurrentProductVersion(pid)?.photo_url||undefined;}
+// Array identity changes on store updates. Weak keys release old account/snapshot data.
+const photoIndexes = new WeakMap<Store['media'], Map<string,string>>();
+export function productPhoto(s:Store,pid:string){
+ let photos=photoIndexes.get(s.media);
+ if(!photos){photos=new Map();for(const m of s.media)if(m.product_id&&m.media_type==='image'&&['product_photo','catalog','inward_photo'].includes(m.purpose)&&!photos.has(m.product_id))photos.set(m.product_id,m.media_url);photoIndexes.set(s.media,photos);}
+ return photos.get(pid)||s.getCurrentProductVersion(pid)?.photo_url||undefined;
+}
 export function productLine(s:Store,p:Product,form:VoucherKey):VoucherLine {
  const item=s.itemMasters.find(i=>i.id===p.item_master_id),v=s.getCurrentProductVersion(p.id),unit=s.inventoryUnits.find(u=>u.product_id===p.id);
  return {id:crypto.randomUUID(),pid:p.id,name:p.title,code:p.business_product_code||p.barcode_value||p.barcode||p.id,photo:productPhoto(s,p.id),itemMasterId:item?.id,category:p.category,qty:1,unit:item?.default_unit||v?.unit||"pcs",rate:form==="si"?(unit?.selling_price||item?.sale_rate||item?.retail_rate||0):(item?.last_purchase_rate||unit?.cost_price||item?.default_rate||0),disc:0,hsn:item?.hsn_sac||"",gst:s.purchaseLines.find(l=>l.product_id===p.id&&l.gst_rate!=null)?.gst_rate??s.saleLines.find(l=>l.product_id===p.id&&l.gst_rate!=null)?.gst_rate??0,note:"",sourceVersionId:v?.id};

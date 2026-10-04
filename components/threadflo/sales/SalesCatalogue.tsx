@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {useCatalogueProfiles} from "@/lib/smart-capture/use-catalogue-profiles";
 import {
   selectedSearchText,
@@ -79,6 +79,17 @@ export function SalesCatalogue({
 }) {
   const f = visit.filters,
     location = String(visit.document.h.godown);
+  const [visible, setVisible] = useState(40);
+  const filterKey = JSON.stringify(f);
+  useEffect(() => setVisible(40), [filterKey, location]);
+  const stockByProduct = useMemo(() => {
+    const map = new Map<string, Store['inventoryUnits']>();
+    for (const unit of s.inventoryUnits) {
+      const rows = map.get(unit.product_id) || [];
+      rows.push(unit); map.set(unit.product_id, rows);
+    }
+    return map;
+  }, [s.inventoryUnits]);
   const profiles = useCatalogueProfiles(s.activeEntityId,s.products.map(p=>p.id));
   const profileById = useMemo(()=>new Map(profiles.map(p=>[p.productId,p])),[profiles]);
   const masterById = useMemo(()=>new Map(s.itemMasters.map(m=>[m.id,m])),[s.itemMasters]);
@@ -203,9 +214,9 @@ export function SalesCatalogue({
         </Empty>
       ) : (
         <div className="sv-products">
-          {products.map((p) => {
+          {products.slice(0, visible).map((p) => {
             const line = retailLine(s, p, location),
-              stock = availability(s, p.id, location);
+              stock = availability({...s, inventoryUnits: stockByProduct.get(p.id) || []}, p.id, location);
             return (
               <article key={p.id} className="sv-product">
                 <button
@@ -285,6 +296,7 @@ export function SalesCatalogue({
               </article>
             );
           })}
+          {products.length > visible ? <Button onClick={() => setVisible(n => n + 40)}>Show more items</Button> : null}
         </div>
       )}
     </section>

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Decomposition, Embedding, PretrainedRuntime, Region } from "./contracts";
 import {runtimeFailure} from './runtime-error';
+import {runPersistentModel} from '@/lib/server/model-process';
 
 const PYTHON = process.env.THREADFLO_VISION_PYTHON || path.join(process.cwd(), ".venv-vision", "bin", "python");
 const WORKER = path.join(process.cwd(), "scripts", "vision_pretrained.py");
@@ -166,6 +167,7 @@ export async function refineMask(image: Buffer, extension: string, box: Region["
 }
 
 function runWorker(requestPath: string, outputPath: string, signal?: AbortSignal) {
+  if(process.env.THREADFLO_PERSISTENT_MODELS==='1')return runPersistentModel('pretrained',['--request',requestPath,'--output',outputPath],signal).then(()=>({code:0,stderr:''}));
   return new Promise<{ code: number; stderr: string }>((resolve, reject) => {
     signal?.throwIfAborted();
     const child = spawn(PYTHON, [WORKER, "--request", requestPath, "--output", outputPath], { cwd: process.cwd(), env: process.env, signal, killSignal:'SIGKILL' });

@@ -20,7 +20,8 @@ import { Alert, Badge, Button, Empty, Field, Photo, Row, Screen, SearchInput, Sh
 import { ClothingEnrichment } from "@/components/vision/ClothingEnrichment";
 import { SourceCapture, type CapturePage } from "@/components/vision/SourceCapture";
 import {TRANSPORT_FIELDS,transportProposal,mergeTransport} from '@/lib/smart-capture/invoice-review';
-import { ItemCapture } from "./ItemCapture";
+import dynamic from 'next/dynamic';
+const ItemCapture = dynamic(() => import('./ItemCapture').then(m => m.ItemCapture), {loading: () => <p role="status">Opening item…</p>});
 import { OperationFlow } from "./OperationFlow";
 import { PurchaseInvoiceScreen } from "./PurchaseInvoiceScreen";
 import { PurchaseEntry } from './purchase-entry/PurchaseEntry';

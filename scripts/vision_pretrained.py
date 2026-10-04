@@ -13,6 +13,7 @@ import resource
 import time
 import traceback
 import os
+from functools import lru_cache
 from vision_device import selected_device
 from model_manifest import DINO_SOURCE_SHA256, source_digest
 from pathlib import Path
@@ -101,6 +102,13 @@ def iou_runs(width: int, height: int, left: list[list[int]], right: np.ndarray) 
     return float(np.logical_and(classical, right).sum() / union)
 
 
+@lru_cache(maxsize=2)
+def sam_model(device: str):
+    from sam2.build_sam import build_sam2
+    from sam2.sam2_image_predictor import SAM2ImagePredictor
+    return build_sam2(SAM_CONFIG, str(CHECKPOINT), device=device)
+
+
 def run_sam(image: Image.Image, prompts: list[dict], classical_runs: list[list[int]] | None) -> dict:
     requested = selected_device(torch)
     started = time.perf_counter()
@@ -121,8 +129,7 @@ def run_sam(image: Image.Image, prompts: list[dict], classical_runs: list[list[i
     from sam2.sam2_image_predictor import SAM2ImagePredictor
 
     def load(device: str):
-        model = build_sam2(SAM_CONFIG, str(CHECKPOINT), device=device)
-        return SAM2ImagePredictor(model)
+        return SAM2ImagePredictor(sam_model(device))
 
     fallback = None
     device = requested
@@ -208,11 +215,9 @@ def run_sam(image: Image.Image, prompts: list[dict], classical_runs: list[list[i
     }
 
 
-def run_dino(image: Image.Image, prompts: list[dict]) -> dict:
-    requested = selected_device(torch)
-    started = time.perf_counter()
-    fallback = None
-    device = requested
+@lru_cache(maxsize=1)
+def dino_model(requested):
+    device, fallback = requested, None
     source = Path(os.environ.get('THREADFLO_DINO_SOURCE', str(Path(torch.hub.get_dir()) / 'facebookresearch_dinov2_main')))
     weights = Path(os.environ.get('THREADFLO_DINO_CHECKPOINT', str(Path(torch.hub.get_dir()) / 'checkpoints' / 'dinov2_vits14_pretrain.pth')))
     if not source.is_dir() or not weights.is_file():
@@ -229,6 +234,13 @@ def run_dino(image: Image.Image, prompts: list[dict]) -> dict:
         fallback = f"Could not move DINOv2 to {device}: {error}"
         device = "cpu"
         model = model.to(device).eval()
+    return model, device, fallback
+
+
+def run_dino(image: Image.Image, prompts: list[dict]) -> dict:
+    requested = selected_device(torch)
+    started = time.perf_counter()
+    model, device, fallback = dino_model(requested)
     init_ms = round((time.perf_counter() - started) * 1000, 1)
     mean = torch.tensor(DINO_PREPROCESS["mean"]).view(3, 1, 1)
     std = torch.tensor(DINO_PREPROCESS["std"]).view(3, 1, 1)

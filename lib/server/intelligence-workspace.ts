@@ -19,23 +19,34 @@ import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { intelligencePlan } from "./vision-provider";
 import { executeReport, reportSnapshot, allRows } from "./intelligence-reports";
 import { hashPayload } from "./operational/authz";
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+// Read-request lifetime only: role/branch revocations are rechecked on the next request.
+const permissionReads = new AsyncLocalStorage<Map<string, Promise<any>>>();
+export function withIntelligenceReadCache<T>(work: () => Promise<T>) {
+  return permissionReads.run(new Map(), work);
+}
+function permissionRead<T>(key: string, work: () => Promise<T>): Promise<T> {
+  const cache = permissionReads.getStore();
+  if (!cache) return work();
+  if (!cache.has(key)) cache.set(key, work());
+  return cache.get(key)!;
+}
+async function permissionRows(actor: OperationalActor) {
+  return permissionRead(JSON.stringify([actor.userId, actor.businessId, actor.businessGroupId, actor.role]), async () => {
+    const [entities, grants] = await Promise.all([
+      db().from('company_entities').select('id').eq('business_group_id', actor.businessGroupId),
+      db().from('entity_access').select('company_entity_id,permissions').eq('user_id', actor.userId),
+    ]);
+    return {entities: checked(entities), grants: checked(grants)};
+  });
+}
 
 export const db = intelligenceDB;
 export async function allowedEntities(
   actor: OperationalActor,
 ): Promise<string[]> {
-  const entities = checked(
-    await db()
-      .from("company_entities")
-      .select("id")
-      .eq("business_group_id", actor.businessGroupId),
-  );
-  const grants = checked(
-    await db()
-      .from("entity_access")
-      .select("company_entity_id,permissions")
-      .eq("user_id", actor.userId),
-  );
+  const {entities, grants} = await permissionRows(actor);
   return entities
     .filter(
       (e) =>
@@ -112,13 +123,7 @@ export async function scope(
       403,
     );
   // Explicit branch-level denial wins over a role preset.
-  const grants = checked(
-    await db()
-      .from("entity_access")
-      .select("permissions")
-      .eq("user_id", actor.userId)
-      .eq("company_entity_id", entity),
-  );
+  const grants = (await permissionRows(actor)).grants.filter(g => g.company_entity_id === entity);
   if (
     grants?.some(
       (g) =>

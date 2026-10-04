@@ -5,6 +5,8 @@ import {createSupabaseAdminClient} from '../lib/supabase/admin';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {randomUUID} from 'node:crypto';
+import {stopModelProcesses} from '../lib/server/model-process';
+// Opt in after validating resident model memory on the worker host.
 let stopped=false;process.on('SIGTERM',()=>{stopped=true;});process.on('SIGINT',()=>{stopped=true;});
 async function main(){
  const workerId=randomUUID();
@@ -19,6 +21,6 @@ async function main(){
  }
  const leaseSeconds=Number(process.env.THREADFLO_GARMENT_LEASE_SECONDS||60),heartbeatMs=Number(process.env.THREADFLO_GARMENT_HEARTBEAT_MS||10000);
  const kind=process.env.THREADFLO_WORKER_KIND||'garment';if(kind!=='garment'&&kind!=='invoice')throw Error('THREADFLO_WORKER_KIND must be invoice or garment');
- try{do{const worked=await workOneGarment(workerId,{leaseSeconds,heartbeatMs},process.env.THREADFLO_GARMENT_JOB_ID||null,kind);if(process.argv.includes('--once'))break;if(!worked)await new Promise(r=>setTimeout(r,1000));}while(!stopped);}finally{if(stopHeartbeat)clearInterval(stopHeartbeat);await closeGarmentDB();}
+ try{do{const worked=await workOneGarment(workerId,{leaseSeconds,heartbeatMs},process.env.THREADFLO_GARMENT_JOB_ID||null,kind);if(process.argv.includes('--once'))break;if(!worked)await new Promise(r=>setTimeout(r,1000));}while(!stopped);}finally{stopModelProcesses();if(stopHeartbeat)clearInterval(stopHeartbeat);await closeGarmentDB();}
 }
 main().catch(e=>{console.error(e instanceof Error?e.message:'Worker unavailable');process.exitCode=1;});

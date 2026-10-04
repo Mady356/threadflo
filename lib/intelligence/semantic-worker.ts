@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { validateSemanticPayload, type SemanticReading } from "@/lib/intelligence/semantic";
 import {runtimeFailure} from '@/lib/visual-decomposition/runtime-error';
+import {runPersistentModel} from '@/lib/server/model-process';
 
 const PYTHON = process.env.THREADFLO_VISION_PYTHON || path.join(process.cwd(), ".venv-vision", "bin", "python");
 const WORKER = path.join(process.cwd(), "scripts", "vision_semantic.py");
@@ -13,7 +14,7 @@ export async function readSemanticAttributes(image: Buffer, extension = "png", s
   const file = path.join(dir, `garment.${extension.replace(/^\./, "")}`);
   try {
     await writeFile(file, image);
-    const stdout = await new Promise<string>((resolve, reject) => {
+    const stdout = process.env.THREADFLO_PERSISTENT_MODELS==='1' ? await runPersistentModel('semantic',[file],signal) : await new Promise<string>((resolve, reject) => {
       signal?.throwIfAborted();
       const child = spawn(PYTHON, [WORKER, file], { stdio: ["ignore", "pipe", "pipe"], signal, killSignal:'SIGKILL' });
       let out = "";

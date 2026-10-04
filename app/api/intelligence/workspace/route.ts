@@ -1,4 +1,6 @@
 import { instrumentRoute } from "@/lib/server/performance";
+import {mapConcurrent} from '@/lib/async-work';
+import {withIntelligenceReadCache} from '@/lib/server/intelligence-workspace';
 import { NextResponse } from "next/server";
 import { AuthError } from "@/lib/server/auth";
 import { adminRole } from "@/lib/server/sales-workspace";
@@ -144,17 +146,17 @@ async function handleGET(request: Request) {
             }),
           )
         : checked(await query);
-      const visible = [];
-      for (const row of rows) {
+      const visible = await mapConcurrent(rows, 4, async (row: any) => {
         try {
           await thread(actor, row.id);
-          visible.push(row);
+          return row;
         } catch (e) {
           if (!(e instanceof AuthError) || ![403, 404].includes(e.status))
             throw e;
         }
-      }
-      return json({ threads: visible, hasMore: rows.length === 40 });
+        return null;
+      });
+      return json({ threads: visible.filter(Boolean), hasMore: rows.length === 40 });
     }
     if (view === "reports") {
       await scope(actor, entity, "business");
@@ -544,6 +546,6 @@ async function handlePOST(request: Request) {
   }
 }
 
-export const GET = instrumentRoute("intelligence-read", handleGET);
+export const GET = instrumentRoute("intelligence-read", (request: Request) => withIntelligenceReadCache(() => handleGET(request)));
 
 export const POST = instrumentRoute("intelligence-write", handlePOST);

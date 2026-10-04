@@ -147,7 +147,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         jobs,
         workers,
         stocks: Array.from(stocks.values()),
-        events: result.operation ? [...current.events, { id: result.operation.id, event_type: result.operation.action, event_data: result.operation, created_at: result.operation.at }] : current.events,
+        events: result.operation ? [...current.events.filter(event => event.id !== result.operationId), { id: result.operationId, event_type: result.operation.action, event_data: result.operation, created_at: result.recordedAt }] : current.events,
         receipts: result.receipt ? [...current.receipts, result.receipt] : current.receipts,
         issues: result.issue ? [...current.issues, result.issue] : current.issues,
         moves: result.action === "move" ? [result, ...(current.moves || [])].slice(0, 20) : current.moves,
@@ -214,7 +214,11 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         setUncertain(false);
         setStatus("Saved");
         patchResult(result);
-        await load(result.job?.id).catch((e)=>setError(`Saved, but current stock could not refresh: ${e.message}`));
+        // New RPC responses include authoritative stock effects. Older databases
+        // still refresh for correctness; deploy migration 048 to remove this wait.
+        if (!Array.isArray(result.stockChanges)) {
+          await load(result.job?.id || undefined).catch((e)=>setError(`Saved, but current stock could not refresh: ${e.message}`));
+        }
         return result;
       } catch (e) {
         if (version === generation.current) {

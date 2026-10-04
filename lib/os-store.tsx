@@ -610,10 +610,11 @@ function useBuildStore() {
       ? (initialData?.analyticsAsOf || "2026-09-22T12:00:00.000Z")
       : null,
   );
-  const initialProductsBase = initialData?.products ? migrateProductsForBusinessCodes(initialData.products) : seed.products;
   const initialPurchases = initialData?.purchases ?? seed.purchases;
   const initialPurchaseLines = initialData?.purchaseLines ?? seed.purchaseLines;
   const initialInventoryUnits = initialData?.inventoryUnits ?? seed.inventoryUnits;
+  const [initialRecords] = useState(() => {
+  const initialProductsBase = initialData?.products ? migrateProductsForBusinessCodes(initialData.products) : seed.products;
   const initialItemMasters = isSyntheticDemo && initialData?.itemMasters?.length
     ? initialData.itemMasters
     : buildItemMastersFromRecords({
@@ -631,6 +632,9 @@ function useBuildStore() {
   const linkedInitialPurchaseLines = isSyntheticDemo
     ? initialPurchaseLines
     : linkPurchaseLinesToItemMasters(initialPurchaseLines, initialPurchases, initialProducts, initialItemMasters);
+  return {initialProducts, initialItemMasters, linkedInitialPurchaseLines};
+  });
+  const {initialProducts, initialItemMasters, linkedInitialPurchaseLines} = initialRecords;
   const [products, setProducts] = useState<T.Product[]>(initialProducts);
   const [itemMasters, setItemMasters] = useState<T.ItemMaster[]>(initialItemMasters);
   const knownItemMasterIds = useRef(new Set(initialItemMasters.map((item) => item.id)));
@@ -728,8 +732,17 @@ function useBuildStore() {
   const personForUser = (userId?: string | null) => userId ? personProfiles.find((profile) => profile.linked_user_id === userId) || null : null;
   const personForParty = (partyId?: string | null) => partyId ? personProfiles.find((profile) => profile.linked_external_party_id === partyId) || null : null;
   const personIdForActor = (actorUserId?: string | null) => personForUser(actorUserId)?.id || null;
-  const getProductVersions = (productId: string) => productVersions.filter((version) => version.product_passport_id === productId).sort((a, b) => a.version_number - b.version_number);
-  const getCurrentProductVersion = (productId: string) => getProductVersions(productId).at(-1) || null;
+  const versionsByProduct = useMemo(() => {
+    const groups = new Map<string, typeof productVersions>();
+    for (const version of productVersions) {
+      const rows = groups.get(version.product_passport_id) || [];
+      rows.push(version); groups.set(version.product_passport_id, rows);
+    }
+    groups.forEach(rows => rows.sort((a, b) => a.version_number - b.version_number));
+    return groups;
+  }, [productVersions]);
+  const getProductVersions = (productId: string) => [...(versionsByProduct.get(productId) || [])];
+  const getCurrentProductVersion = (productId: string) => versionsByProduct.get(productId)?.at(-1) || null;
   const stageForInwardItem = (itemType: CreateInwardProductInput["item_type"], category: string): T.ProductVersionStage => {
     if (itemType === "sample") return "ready_for_sale";
     if (itemType === "finished_good") return "finished_good";
@@ -962,7 +975,7 @@ function useBuildStore() {
       setOperationalHydrated(true);
       return;
     }
-    const screenSpecific = pathname === "/sales" || pathname === "/production" || pathname === "/intelligence" || /^\/products\/[^/]+\/passport$/.test(pathname);
+    const screenSpecific = pathname === "/purchase" || pathname === "/sales" || pathname === "/production" || pathname === "/intelligence" || /^\/products\/[^/]+\/passport$/.test(pathname);
     if (screenSpecific && !isDemoClient()) {
       setOperationalHydrated(true);
       return;

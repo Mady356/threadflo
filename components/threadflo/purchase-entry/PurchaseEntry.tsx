@@ -428,7 +428,6 @@ export function PurchaseEntry(p: Props) {
     )
       return;
     let cancelled = false;
-    const timer = setTimeout(() => {
       void prepareShare(doc)
         .then((b) => {
           if (!cancelled) setBundle(b);
@@ -436,10 +435,8 @@ export function PurchaseEntry(p: Props) {
         .catch((e) => {
           if (!cancelled) setShareError(e.message);
         });
-    }, 600);
     return () => {
       cancelled = true;
-      clearTimeout(timer);
     };
     // The signature includes every field appearing in the exported invoice.
     // eslint-disable-next-line react-hooks/exhaustive-deps

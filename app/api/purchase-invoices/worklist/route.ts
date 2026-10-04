@@ -7,6 +7,21 @@ import { allowedEntities, UUID } from "@/lib/server/sales-workspace";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { assertCaptureAccess } from "@/lib/server/capture-access";
+import {boundedBody} from '@/lib/server/vision-storage';
+/** Read-only paginated worklist. POST keeps local IDs out of URL/logs. */
+export async function POST(request: Request) {
+  try {
+    const actor = await requireOperationalActor();
+    assertOperationRole(actor.role, 'purchase_inward');
+    const {entity, stage, offset = 0, localIds = []} = await (await boundedBody(request, 65536)).json();
+    if (typeof entity !== 'string' || !UUID.test(entity) || !['draft','received','posted'].includes(stage) || !Number.isInteger(offset) || offset < 0 || offset > 100000 || !Array.isArray(localIds) || localIds.length > 500 || localIds.some(id => typeof id !== 'string' || id.length > 100)) throw new AuthError('Invalid worklist page.', 400);
+    const db = createSupabaseAdminClient();
+    await assertCaptureAccess(db, actor, entity, 'invoice');
+    const result = await db.rpc('purchase_worklist_page', {p_business: actor.businessId, p_actor: actor.userId, p_entity: entity, p_stage: stage, p_offset: offset, p_local_ids: localIds});
+    if (result.error) throw new AuthError('Purchase summaries unavailable. Apply migration 049 and retry. Device drafts are retained.', 503);
+    return NextResponse.json(result.data, {headers: {'Cache-Control': 'private, no-store'}});
+  } catch (error) { return authErrorResponse(error); }
+}
 export async function GET(request: Request) {
   try {
     const actor = await requireOperationalActor();
