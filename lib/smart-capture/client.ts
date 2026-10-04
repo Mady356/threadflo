@@ -18,6 +18,21 @@ export async function saveAcquiredSource(file:File,target:CaptureTarget,page?:{p
  const report=(stage:UploadDiagnostic['stage'],error?:unknown,id?:unknown)=>options?.onDiagnostic?.(uploadDiagnostic(stage,error,id));
  const request=async(stage:UploadDiagnostic['stage'],url:string,body:unknown,timeout?:number)=>{try{const result=await captureJSON(url,body,timeout);report(stage,undefined,result.id);return result;}catch(error){report(stage,error);throw error;}};
  const identity=JSON.stringify(target);let pending=options?.checkpoint||pendingUploads.get(file);if(pending?.target!==identity)pending=undefined;
+ // Materialize small originals before reserving/uploading. Sending a File makes
+ // storage-js construct FormData; the affected phone sent that multipart body
+ // with Content-Length: 0. An ArrayBuffer uses the SDK's raw-body path instead.
+ // Keep the existing chunked path for large files to bound memory use.
+ let body:ArrayBuffer|undefined;
+ if(!pending?.uploaded&&file.size<=6*1024*1024){
+  try{
+   body=await file.arrayBuffer();
+   if(!body.byteLength||body.byteLength!==file.size)throw Error('incomplete_bytes');
+   report('read-bytes');
+  }catch{
+   const error=Object.assign(Error('The original photo or document could not be read completely on this device. Keep this draft and try selecting the original again.'),{name:'OriginalReadError'});
+   report('read-bytes',error);throw error;
+  }
+ }
  if(!pending){const session=await request('reserve','/api/capture/assets',{...target,size:file.size,mime:file.type,method:page?.method||'upload',pageId:page?.pageId,version:page?.version});pending={target:identity,session,uploaded:false};pendingUploads.set(file,pending);}
  await options?.onCheckpoint?.(pending);
  let verified=false;
@@ -26,7 +41,7 @@ export async function saveAcquiredSource(file:File,target:CaptureTarget,page?:{p
   let error:unknown;
   try{
    if(file.size>6*1024*1024)await import('./resumable-upload').then(m=>m.resumableCapture(file,pending!,options?.onCheckpoint));
-   else ({error}=await createSupabaseBrowserClient().storage.from(String(session.bucket)).uploadToSignedUrl(String(session.path),String(session.token),file,{contentType:file.type,upsert:false}));
+   else ({error}=await createSupabaseBrowserClient().storage.from(String(session.bucket)).uploadToSignedUrl(String(session.path),String(session.token),body!,{contentType:file.type,upsert:false}));
   }catch(cause){error=cause;}
   report('upload',error,session.id);
   if(!error){pending.uploaded=true;break;}

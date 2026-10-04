@@ -9,6 +9,7 @@ async function main(){
  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
  const originalFetch=globalThis.fetch;
  let scenario='retry',uploads=0,reservations=0,verifications=0;
+ let expectedBytes=new TextEncoder().encode('original bytes'),expectedMime='image/jpeg';
  const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
  globalThis.fetch=async(input,init)=>{
   const url=String(input);
@@ -24,6 +25,11 @@ async function main(){
   }
   if(url.startsWith('http://127.0.0.1:54321/storage/v1/object/upload/sign/')){
    uploads++;
+   assert.ok(init?.body instanceof ArrayBuffer,'Original must be a raw byte body, never multipart FormData');
+   assert.deepEqual(new Uint8Array(init.body),expectedBytes);
+   assert.equal(new Headers(init.headers).get('content-type'),expectedMime);
+   assert.equal(new Headers(init.headers).get('x-upsert'),'false');
+   if(scenario==='success')return json({Key:'private/original'});
    if(scenario==='retry'&&uploads===2)return json({Key:'private/original'});
    return json({statusCode:'503',error:'Unavailable',message:'secret signed URL must never appear'},503);
   }
@@ -58,6 +64,27 @@ async function main(){
   assert.equal(uploadDiagnostic('upload',{status:403,statusCode:'AccessDenied'}).status,403);
   assert.equal(uploadDiagnostic('upload',{status:403,statusCode:'AccessDenied'}).code,'AccessDenied');
   assert.equal(uploadDiagnostic('verify',{name:'TimeoutError'}).kind,'timeout');
+  // Both image and PDF bytes retain their exact original content and MIME.
+  for(const mime of ['image/jpeg','image/png','image/webp','application/pdf']){
+   scenario='success';uploads=reservations=verifications=0;expectedMime=mime;
+   expectedBytes=new Uint8Array([0,255,13,10,128,42]);
+   await saveAcquiredSource(new File([expectedBytes], 'original',{type:mime}),target,undefined,{deferVerification:true});
+   assert.equal(uploads,1);assert.equal(reservations,1);
+  }
+  // A browser file may advertise a size even when its backing bytes cannot
+  // be read. Fail locally, retaining the original, without reserving an asset.
+  for(const kind of ['empty','truncated','unreadable']){
+   uploads=reservations=verifications=0;
+   const file=new File(['original bytes'],'camera.jpg',{type:'image/jpeg'});
+   Object.defineProperty(file,'arrayBuffer',{value:async()=>{
+    if(kind==='unreadable')throw Error('private internal detail');
+    return new ArrayBuffer(kind==='empty'?0:2);
+   }});
+   const events:UploadDiagnostic[]=[];
+   await assert.rejects(saveAcquiredSource(file,target,undefined,{onDiagnostic:event=>events.push(event)}),/could not be read completely/);
+   assert.equal(uploads,0);assert.equal(reservations,0);
+   assert.equal(events[0].stage,'read-bytes');assert.equal(events[0].outcome,'error');
+  }
   console.log('PASS bounded signed-upload retry, lost-response verification, same-asset renewal, persisted checkpoints and safe diagnostics; no network requests.');
  }finally{globalThis.fetch=originalFetch;}
 }

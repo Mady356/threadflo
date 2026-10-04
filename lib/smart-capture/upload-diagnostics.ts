@@ -1,6 +1,6 @@
 export type UploadDiagnostic = {
   at: string;
-  stage: 'reserve' | 'upload' | 'verify' | 'renew' | 'start-reading';
+  stage: 'read-bytes' | 'reserve' | 'upload' | 'verify' | 'renew' | 'start-reading';
   outcome: 'ok' | 'error';
   status: number | null;
   kind: 'http' | 'timeout' | 'network-or-client' | 'ok';
