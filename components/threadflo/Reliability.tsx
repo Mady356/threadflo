@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, Empty, Field, Screen } from "./ui";
 import { SEMANTIC_VOCABULARY, type SemanticAttribute } from "@/lib/intelligence/semantic";
+import {SpecialistReliability} from './SpecialistReliability';
 
 type Report = {
   invoice: { realLabeled: number; syntheticLabeled: number; benchmarkComplete: boolean; fieldAccuracy: number | null; lineAccuracy: number | null; note: string; failures: Array<{ title: string; field: string; expected: string; predicted: string; reason: string | null }> };
@@ -80,6 +81,7 @@ export function Reliability() {
 
   const failures = [...(report?.invoice.failures || []), ...(report?.garment.failures || [])];
   return <Screen title="Measure reliability" back="/intelligence" detail>
+    <SpecialistReliability />
     {ready === false ? <Alert title="Evaluation is not on this database yet" tone="watch">{reason}</Alert> : null}
     {ready ? <>
       <Alert title="Measured from labeled examples only" tone="neutral">{report?.invoice.note} {report?.garment.note}</Alert>

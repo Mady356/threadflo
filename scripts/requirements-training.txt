@@ -1,0 +1,3 @@
+# Isolated offline classifier environment. Not needed until verified-data gates pass.
+numpy==2.2.6
+scikit-learn==1.7.2

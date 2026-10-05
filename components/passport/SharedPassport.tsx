@@ -1,19 +1,11 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from 'next/dynamic';
-import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  X,
-  Image as ImageIcon,
-} from "lucide-react";
+import dynamic from "next/dynamic";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { captureJSON } from "@/lib/smart-capture/client";
-import {validatePassportData} from '@/lib/passport/contract';
-import {useAnalysisStatus} from '@/lib/passport/use-analysis-status';
-import {knowledgeDetails} from '@/lib/passport/resolved';
-import {CategorySuggestion} from './CategorySuggestion';
+import { validatePassportData } from "@/lib/passport/contract";
+import { useAnalysisStatus } from "@/lib/passport/use-analysis-status";
+import { knowledgeDetails } from "@/lib/passport/resolved";
 import {
   passportDetails,
   passportHistory,
@@ -33,12 +25,19 @@ import type {
 } from "@/lib/server/passport-review";
 import vocabulary from "@/lib/smart-capture/contracts/clothing-vocabulary.v1.json";
 import { currentViews, mainPhoto } from "@/lib/smart-capture/views";
-const ProductPhotoCapture = dynamic(()=>import('./ProductPhotoCapture').then(m=>m.ProductPhotoCapture));
-const ManualClothingDetail = dynamic(()=>import('@/components/vision/ManualClothingDetail').then(m=>m.ManualClothingDetail));
+const ProductPhotoCapture = dynamic(() =>
+  import("./ProductPhotoCapture").then((m) => m.ProductPhotoCapture),
+);
+const ManualClothingDetail = dynamic(() =>
+  import("@/components/vision/ManualClothingDetail").then(
+    (m) => m.ManualClothingDetail,
+  ),
+);
 import "./passport.css";
-import {ProductImageViewer} from './ProductImageViewer';
-import {PhotoShadePicker} from './PhotoShadePicker';
-import {CatalogRemoval} from './CatalogRemoval';
+import { ProductImageViewer } from "./ProductImageViewer";
+import { PhotoShadePicker } from "./PhotoShadePicker";
+import { CatalogRemoval } from "./CatalogRemoval";
+import { PassportOverview } from "./PassportOverview";
 
 type Editor = {
   profile: ClothingProfile;
@@ -61,18 +60,26 @@ const swatches: Record<string, string> = {
   white: "#f7f6ee",
   grey: "#9e9da2",
   beige: "#d5c2a2",
-  ivory:'#fffff0',peach:'#ffcba4',mustard:'#c5a12e',teal:'#287d79',navy:'#24385c',lavender:'#b49ad6',silver_tone:'#b8bcc3',copper_tone:'#b87333',multicolour:'conic-gradient(#af3937,#ddbd54,#677e55,#567ba5,#af3937)',
+  ivory: "#fffff0",
+  peach: "#ffcba4",
+  mustard: "#c5a12e",
+  teal: "#287d79",
+  navy: "#24385c",
+  lavender: "#b49ad6",
+  silver_tone: "#b8bcc3",
+  copper_tone: "#b87333",
+  multicolour: "conic-gradient(#af3937,#ddbd54,#677e55,#567ba5,#af3937)",
 };
 export default function SharedPassport({
   productId,
   onClose,
-  returnLabel = "Back to task",
 }: {
   productId: string;
   onClose?: () => void;
   returnLabel?: string;
 }) {
-  const [removing,setRemoving]=useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [manualAttribute, setManualAttribute] = useState("colour.primary");
   const [data, setData] = useState<PassportData | null>(null),
     [error, setError] = useState(""),
     [profileId, setProfileId] = useState(""),
@@ -102,11 +109,20 @@ export default function SharedPassport({
     [saveError, setSaveError] = useState(""),
     [conflict, setConflict] = useState(false),
     [uncertain, setUncertain] = useState<PassportReview | null>(null);
-  const [shadeDraft,setShadeDraft]=useState<Record<string,string>>({});
-  const [colourNote,setColourNote]=useState('');
-  const [failedPhotoLinks,setFailedPhotoLinks]=useState<Set<string>>(()=>new Set());
-  const [viewerOpen,setViewerOpen]=useState(false),[replaceId,setReplaceId]=useState<string|undefined>(),[captureOpen,setCaptureOpen]=useState(false);
-  const [historyProfile,setHistoryProfile]=useState<ClothingProfile|null>(null);
+  const [shadeDraft, setShadeDraft] = useState<Record<string, string>>({});
+  const [colourNote, setColourNote] = useState("");
+  const [failedPhotoLinks, setFailedPhotoLinks] = useState<Set<string>>(
+    () => new Set(),
+  );
+  const [viewerOpen, setViewerOpen] = useState(false),
+    [replaceId, setReplaceId] = useState<string | undefined>(),
+    [captureOpen, setCaptureOpen] = useState(false);
+  const [historyProfile, setHistoryProfile] = useState<ClothingProfile | null>(
+    null,
+  );
+  const reviewQueue = useRef<
+    { target: Target; attribute: string; title: string }[]
+  >([]);
   const root = useRef<HTMLElement>(null),
     generation = useRef(0);
   const endpoint = `/api/products/${encodeURIComponent(productId)}/passport`;
@@ -116,20 +132,42 @@ export default function SharedPassport({
     );
     return validatePassportData(r);
   }, [endpoint, profileId]);
-  useEffect(()=>{
+  useEffect(() => {
     setHistoryProfile(null);
-    if(view!=='history')return;
-    let active=true;
-    void captureJSON(`${endpoint}?view=history${profileId?`&profile=${encodeURIComponent(profileId)}`:''}`).then(r=>{if(active)setHistoryProfile(validatePassportData(r).profile);}).catch(e=>{if(active)setError(e.message);});
-    return()=>{active=false;};
-  },[view,endpoint,profileId]);
-  const readOnlyRevision=useRef<number>();
-  useAnalysisStatus(data?.canEdit?undefined:data?.analysis?.id,status=>{
-    if(status.current_profile_revision!==undefined&&status.current_profile_revision!==readOnlyRevision.current){
-      readOnlyRevision.current=status.current_profile_revision;
-      const current=generation.current;void load().then(next=>{if(generation.current===current)setData(next);}).catch(e=>setError(e.message));
-    }
-  },e=>setError(e.message));
+    if (view !== "history") return;
+    let active = true;
+    void captureJSON(
+      `${endpoint}?view=history${profileId ? `&profile=${encodeURIComponent(profileId)}` : ""}`,
+    )
+      .then((r) => {
+        if (active) setHistoryProfile(validatePassportData(r).profile);
+      })
+      .catch((e) => {
+        if (active) setError(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [view, endpoint, profileId]);
+  const readOnlyRevision = useRef<number>();
+  useAnalysisStatus(
+    data?.canEdit ? undefined : data?.analysis?.id,
+    (status) => {
+      if (
+        status.current_profile_revision !== undefined &&
+        status.current_profile_revision !== readOnlyRevision.current
+      ) {
+        readOnlyRevision.current = status.current_profile_revision;
+        const current = generation.current;
+        void load()
+          .then((next) => {
+            if (generation.current === current) setData(next);
+          })
+          .catch((e) => setError(e.message));
+      }
+    },
+    (e) => setError(e.message),
+  );
   useEffect(() => {
     const n = ++generation.current;
     let active = true;
@@ -161,7 +199,10 @@ export default function SharedPassport({
       active = false;
     };
   }, [endpoint]);
-  const dirty = Object.keys(colourDraft).length > 0 || Object.keys(shadeDraft).length > 0 || Boolean(editor);
+  const dirty =
+    Object.keys(colourDraft).length > 0 ||
+    Object.keys(shadeDraft).length > 0 ||
+    Boolean(editor);
   const back = () => {
     if (saving) return;
     if (
@@ -174,7 +215,7 @@ export default function SharedPassport({
     if (dirty && !window.confirm("Discard unsaved choices?")) return;
     setColourDraft({});
     setShadeDraft({});
-    setColourNote('');
+    setColourNote("");
     setEditor(null);
     setUncertain(null);
     setSaveError("");
@@ -213,7 +254,10 @@ export default function SharedPassport({
         e.stopPropagation();
         if (zoom) setZoom(null);
         else if (stockOpen) setStockOpen(false);
-        else if (!saving && !uncertain) setEditor(null);
+        else if (!saving && !uncertain) {
+          reviewQueue.current = [];
+          setEditor(null);
+        }
       }
       if (e.key === "Tab") {
         const els = controls(),
@@ -237,7 +281,11 @@ export default function SharedPassport({
   const p = data?.profile,
     component = p?.components.find((c) => c.role === "primary"),
     regions = component?.region_slots || [];
-  const fields = data?.knowledge?knowledgeDetails(data.knowledge):p ? passportDetails(p) : null;
+  const fields = data?.knowledge
+    ? knowledgeDetails(data.knowledge)
+    : p
+      ? passportDetails(p)
+      : null;
   const field = (region: string, attribute: string) =>
     component
       ? detailKey(
@@ -247,24 +295,43 @@ export default function SharedPassport({
       : "";
   const body =
     regions.find((r) => r.kind === "body" || r.kind === "front") || regions[0];
-  const photos: {asset_id:string;roles:string[]}[] = data?.gallery?.length?data.gallery.map(a=>({asset_id:a.id,roles:[a.role]})):p ? currentViews(p).filter((a) => a.kind === "image") : [];
-  const selectedPhoto = photos.find((a) => a.asset_id === imageId) || photos.find(a=>data?.gallery?.find(m=>m.id===a.asset_id)?.main) || (p ? mainPhoto(p) : photos[0]);
+  const photos: { asset_id: string; roles: string[] }[] = data?.gallery?.length
+    ? data.gallery.map((a) => ({ asset_id: a.id, roles: [a.role] }))
+    : p
+      ? currentViews(p).filter((a) => a.kind === "image")
+      : [];
+  const selectedPhoto =
+    photos.find((a) => a.asset_id === imageId) ||
+    photos.find((a) => data?.gallery?.find((m) => m.id === a.asset_id)?.main) ||
+    (p ? mainPhoto(p) : photos[0]);
   const photoUrl = (id: string, thumb = false) => {
-    const media=data?.gallery?.find(a=>a.id===id);if(media?.source==='legacy')return thumb?media.thumbnail:media.original;
-    const signed=data?.photoLinks;
-    if(signed&&signed.expiresAt>Date.now()&&signed.urls[id]) {
-      const url=thumb?signed.urls[id].thumbnail:signed.urls[id].original;
-      if(!failedPhotoLinks.has(url))return url;
+    const media = data?.gallery?.find((a) => a.id === id);
+    if (media?.source === "legacy")
+      return thumb ? media.thumbnail : media.original;
+    const signed = data?.photoLinks;
+    if (signed && signed.expiresAt > Date.now() && signed.urls[id]) {
+      const url = thumb ? signed.urls[id].thumbnail : signed.urls[id].original;
+      if (!failedPhotoLinks.has(url)) return url;
     }
     return `${endpoint}/photo/${encodeURIComponent(id)}?profile=${encodeURIComponent(p?.profile_id || "")}${thumb ? "&view=thumbnail" : ""}`;
   };
-  const photoFailed=(event:React.SyntheticEvent<HTMLImageElement>)=>{
-    const url=event.currentTarget.src;
-    setFailedPhotoLinks(old=>old.has(url)?old:new Set(old).add(url));
-    const entry=Object.entries(data?.photoLinks?.urls||{}).find(([,links])=>links.original===url||links.thumbnail===url);
-    if(entry)setZoom(old=>old===url?`${endpoint}/photo/${encodeURIComponent(entry[0])}?profile=${encodeURIComponent(p?.profile_id||'')}`:old);
+  const photoFailed = (event: React.SyntheticEvent<HTMLImageElement>) => {
+    const url = event.currentTarget.src;
+    setFailedPhotoLinks((old) => (old.has(url) ? old : new Set(old).add(url)));
+    const entry = Object.entries(data?.photoLinks?.urls || {}).find(
+      ([, links]) => links.original === url || links.thumbnail === url,
+    );
+    if (entry)
+      setZoom((old) =>
+        old === url
+          ? `${endpoint}/photo/${encodeURIComponent(entry[0])}?profile=${encodeURIComponent(p?.profile_id || "")}`
+          : old,
+      );
   };
-  const image = selectedPhoto ? data?.gallery?.find(a=>a.id===selectedPhoto.asset_id)?.display||photoUrl(selectedPhoto.asset_id, true) : null;
+  const image = selectedPhoto
+    ? data?.gallery?.find((a) => a.id === selectedPhoto.asset_id)?.display ||
+      photoUrl(selectedPhoto.asset_id, true)
+    : null;
   const openCapture = (role = "overview") => {
     setReplaceId(undefined);
     setPhotoRole(role);
@@ -301,12 +368,18 @@ export default function SharedPassport({
         },
         20000,
       );
-      setData(validatePassportData(r));
+      const next = validatePassportData(r);
+      setData(next);
       setUncertain(null);
       setColourDraft({});
       setShadeDraft({});
-      setColourNote('');
-      setEditor(null);
+      setColourNote("");
+      const following = reviewQueue.current.shift();
+      setEditor(
+        following && next.profile
+          ? { ...following, profile: next.profile }
+          : null,
+      );
       setView("detail");
       window.dispatchEvent(
         new CustomEvent("passport-reviewed", {
@@ -328,15 +401,29 @@ export default function SharedPassport({
       setSaving(false);
     }
   };
-  const colourEdits = (): PassportEdit[] =>
-    [...Object.entries(colourDraft).filter(([region,value])=>value!==null||fields?.selected.has(field(region,'colour.primary'))).map(([region, value]):PassportEdit => ({
-      action: value === null ? "clear" : "set",
+  const colourEdits = (): PassportEdit[] => [
+    ...Object.entries(colourDraft)
+      .filter(
+        ([region, value]) =>
+          value !== null ||
+          fields?.selected.has(field(region, "colour.primary")),
+      )
+      .map(([region, value]): PassportEdit => ({
+        action: value === null ? "clear" : "set",
+        target: { component_id: component!.component_id, region_id: region },
+        attribute: "colour.primary",
+        value: value === "unknown" ? undefined : value,
+        availability: value === "unknown" ? "unknown" : "value",
+        note: colourNote || undefined,
+      })),
+    ...Object.entries(shadeDraft).map(([region, value]): PassportEdit => ({
+      action: "set",
       target: { component_id: component!.component_id, region_id: region },
-      attribute: "colour.primary",
-      value:value==='unknown'?undefined:value,
-      availability:value==='unknown'?'unknown':'value',
-      note:colourNote||undefined,
-    })),...Object.entries(shadeDraft).map(([region,value]):PassportEdit=>({action:'set',target:{component_id:component!.component_id,region_id:region},attribute:'colour.shade_label',value,note:'Display shade sampled by staff from a chosen image area. Not a physical calibration.'}))];
+      attribute: "colour.shade_label",
+      value,
+      note: "Display shade sampled by staff from a chosen image area. Not a physical calibration.",
+    })),
+  ];
   const openEditor = (target: Target, attribute: string, title: string) => {
     if (p) {
       setSaveError("");
@@ -344,9 +431,16 @@ export default function SharedPassport({
       setEditor({ profile: p, target, attribute, title });
     }
   };
-  const detailRow = (region: string | null, attribute: string, title: string) => {
+  const detailRow = (
+    region: string | null,
+    attribute: string,
+    title: string,
+  ) => {
     if (!p || !component || !fields) return null;
-    const key = detailKey({component_id:component.component_id,region_id:region}, attribute),
+    const key = detailKey(
+        { component_id: component.component_id, region_id: region },
+        attribute,
+      ),
       accepted = fields.selected.get(key),
       suggestion = fields.suggestions.get(key),
       o = accepted || suggestion;
@@ -389,31 +483,47 @@ export default function SharedPassport({
     );
   };
   return (
-    <section className="pp" ref={root} aria-label="Shared product passport">
-      <header className="pp-header">
-        <button type="button" aria-label="Back to previous view" onClick={back}>
-          <ChevronLeft />
-        </button>
-        <h1>
-          {view === "colour"
-            ? "Colour"
-            : view === "details"
-              ? "More details"
-              : view === "history"
-                ? "Product history"
-                : view === "capture"
-                  ? "Add photo"
-                  : "Product detail"}
-        </h1>
-        {!onClose ? <span aria-hidden="true" /> : (
-          <button type="button" aria-label="Close passport" onClick={back}>
-            <X size={19} />
+    <section
+      className={view === "detail" ? "pp pp-redesigned" : "pp"}
+      ref={root}
+      aria-label="Shared product passport"
+    >
+      {view !== "detail" ? (
+        <header className="pp-header">
+          <button
+            type="button"
+            aria-label="Back to previous view"
+            onClick={back}
+          >
+            <ChevronLeft />
           </button>
-        )}
-      </header>
-      {data?.canInspect?<a className="pp-link" href={`/more/product-analysis?product=${encodeURIComponent(productId)}${p?`&profile=${p.profile_id}`:''}${selectedPhoto&&!selectedPhoto.asset_id.startsWith('legacy:')?`&asset=${selectedPhoto.asset_id}`:''}${data.analysis?`&run=${data.analysis.id}`:''}`}>Inspect analysis</a>:null}
-      {view==='detail'&&data?.canEdit?<button className="pp-link" onClick={()=>setRemoving(true)}>Manage catalogue entry</button>:null}
-      {removing&&data?<CatalogRemoval id={productId} name={data.product.title} onClose={()=>setRemoving(false)}/>:null}
+          <h1>
+            {view === "colour"
+              ? "Colour"
+              : view === "details"
+                ? "More details"
+                : view === "history"
+                  ? "Product history"
+                  : view === "capture"
+                    ? "Add photo"
+                    : "Product detail"}
+          </h1>
+          {!onClose ? (
+            <span aria-hidden="true" />
+          ) : (
+            <button type="button" aria-label="Close passport" onClick={back}>
+              <X size={19} />
+            </button>
+          )}
+        </header>
+      ) : null}
+      {removing && data ? (
+        <CatalogRemoval
+          id={productId}
+          name={data.product.title}
+          onClose={() => setRemoving(false)}
+        />
+      ) : null}
       {error ? (
         <div role="alert" className="pp-message">
           {error}
@@ -446,7 +556,7 @@ export default function SharedPassport({
                     setProfileId(e.target.value);
                     setColourDraft({});
                     setShadeDraft({});
-                    setColourNote('');
+                    setColourNote("");
                     setEditor(null);
                   }}
                   disabled={saving || dirty}
@@ -472,167 +582,63 @@ export default function SharedPassport({
               </p>
             ) : null}
             {view === "detail" ? (
-              <>
-                <button
-                  className="pp-hero"
-                  type="button"
-                  disabled={!image}
-                  onClick={() => setViewerOpen(true)}
-                  aria-label="View original photo"
-                >
-                  {image ? (
-                    <img src={image} alt={data.product.title} onError={photoFailed}/>
-                  ) : (
-                    <span>
-                      <ImageIcon />
-                      <span>No photo yet</span>
-                    </span>
-                  )}
-                  {selectedPhoto ? <span className="pp-photo-label">{label(selectedPhoto.roles[0])}{p&&mainPhoto(p)?.asset_id===selectedPhoto.asset_id?' · Main':''}</span> : null}
-                  {selectedPhoto ? <span className="pp-photo-count">{photos.indexOf(selectedPhoto)+1} / {photos.length}</span> : null}
-                </button>
-                {(
-                  <div className="pp-thumbnails">
-                    {photos.map((a) => (
-                      <button
-                        key={a.asset_id}
-                        onClick={() => setImageId(a.asset_id)}
-                        aria-pressed={selectedPhoto?.asset_id === a.asset_id}
-                      >
-                        <img
-                          src={photoUrl(a.asset_id, true)}
-                          alt={label(a.roles)}
-                          onError={photoFailed}
-                        />
-                        <small>{label(a.roles)}</small>
-                      </button>
-                    ))}
-                    {data.canEdit && (!data.profiles.length || p) ? (
-                      <button onClick={() => openCapture()}>
-                        <span>
-                          <Plus />
-                        </span>
-                        <small>Add photo</small>
-                      </button>
-                    ) : null}
-                  </div>
-                )}
-              </>
-            ) : null}
-            {view === "detail" ? (
-              <>
-                <h2 className="pp-name">{data.product.title}</h2>
-                <p className="pp-caption">
-                  {data.product.code}
-                  {data.product.legacyColour
-                    ? ` · ${data.product.legacyColour} (legacy label)`
-                    : ""}
-                </p>
-                <button
-                  type="button"
-                  className="pp-availability"
-                  onClick={openStock}
-                >
-                  <span>
-                    {stock
-                      ? `${stock.locations.find((l) => l.here)?.available ?? stock.locations.reduce((n, l) => n + l.available, 0)} available ${stock.locations.some((l) => l.here) ? "here" : "in this branch"}`
-                      : stockError
-                        ? "Stock unavailable"
-                        : "Checking availability…"}
-                  </span>
-                  <small>
-                    {stock?.custody.length ? `${stock.custody.reduce((n,c)=>n+Number(c.quantity),0)} with karigar` : stock?.locations.find((l) => l.here)?.name || "Current branch"}
-                  </small>
-                  <ChevronRight size={18} />
-                </button>
-                {p && component ? (
-                  <>
-                    <button
-                      type="button"
-                      className="pp-row"
-                      disabled={!data.canEdit}
-                      onClick={() => {
-                        setRegionId(body?.region_id || "");
-                        setColourDraft({});
-                        setShadeDraft({});
-                        setColourNote('');
-                        setView("colour");
-                      }}
-                    >
-                      <span>
-                        <small>COLOUR</small>
-                        <span>
-                          {regions
-                            .map((r) =>
-                              fields?.selected.get(
-                                field(r.region_id, "colour.primary"),
-                              ),
-                            )
-                            .filter(Boolean)
-                            .map((o) => label(o!.value))
-                            .join(" · ") || "Not set"}
-                        </span>
-                        <em>
-                          {regions
-                            .filter((r) =>
-                              fields?.selected.has(
-                                field(r.region_id, "colour.primary"),
-                              ),
-                            )
-                            .map((r) => r.label)
-                            .join(" · ") || "Choose a region to review"}
-                        </em>
-                      </span>
-                      <ChevronRight size={18} />
-                    </button>
-                    {body
-                      ? detailRow(
-                          body.region_id,
-                          "pattern.family",
-                          `${body.label} pattern`,
-                        )
-                      : null}
-                    {Array.from(new Set(Array.from(fields?.selected.values()||[]).concat(Array.from(fields?.suggestions.values()||[])).filter(o=>o.target.component_id===component.component_id&&o.target.region_id===null&&!o.attribute_key.startsWith('materials.')&&!(o.attribute_key==='sleeve.length'&&['kurta','blouse','dress','jacket'].includes(component.category))).map(o=>o.attribute_key))).map(attribute=>detailRow(null,attribute,vocabulary.attributes.find(a=>a.key===attribute)?.label||label(attribute)))}
-                    {['kurta','blouse','dress','jacket'].includes(component.category) ? <>
-                      {regions.find(r=>r.kind==='neckline') ? detailRow(regions.find(r=>r.kind==='neckline')!.region_id,'neckline.shape','Neckline') : null}
-                      {regions.find(r=>r.kind==='collar') ? detailRow(regions.find(r=>r.kind==='collar')!.region_id,'collar.type','Collar') : null}
-                      {detailRow(null,'sleeve.length','Sleeves')}
-                    </> : null}
-                  </>
-                ) : null}
-                <p className="pp-category">
-                  Category: {label(p?.catalogue_kind || data.product.category)}
-                </p>
-                {p&&data.canEdit?<CategorySuggestion profile={p} onChanged={()=>void load().then(setData).catch(e=>setError(e.message))}/>:null}
-                <p className="pp-caption">Material: {p?.observations.some(o=>o.attribute_key.startsWith('materials.')&&fields?.selected.get(detailKey(o.target,o.attribute_key)))?'See declared details':'Not identified'}</p>
-                {p ? (
-                  <button
-                    className="pp-row pp-link"
-                    onClick={() => setView("details")}
-                  >
-                    More details
-                    <ChevronRight size={18} />
-                  </button>
-                ) : (
-                  <p className="pp-caption">
-                    {data.profiles.length
-                      ? "Choose a scope to view its details."
-                      : "No clothing profile yet. Existing product records are unchanged."}
-                  </p>
-                )}
-                {p ? (
-                  <button
-                    className="pp-link pp-history-link"
-                    onClick={() => setView("history")}
-                  >
-                    Product history
-                  </button>
-                ) : null}
-              </>
+              <PassportOverview
+                data={data}
+                stock={stock}
+                stockError={stockError}
+                image={image}
+                photos={photos}
+                selected={selectedPhoto?.asset_id}
+                photoUrl={photoUrl}
+                onPhoto={setImageId}
+                onImageError={photoFailed}
+                onViewer={() => setViewerOpen(true)}
+                onCapture={() => openCapture()}
+                onBack={back}
+                onManage={() => setRemoving(true)}
+                onEdit={(target, attribute, title) => {
+                  reviewQueue.current = [];
+                  openEditor(target, attribute, title);
+                }}
+                onReviewAll={(items) => {
+                  const [first, ...rest] = items;
+                  reviewQueue.current = rest;
+                  if (first)
+                    openEditor(first.target, first.attribute, first.title);
+                }}
+                onManual={(attribute = "colour.primary") => {
+                  setManualAttribute(attribute);
+                  setView("manual");
+                }}
+                onRefresh={() =>
+                  void load()
+                    .then(setData)
+                    .catch((e) => setError(e.message))
+                }
+                onStock={openStock}
+                onHistory={() => setView("history")}
+              />
             ) : null}
             {view === "colour" && p && component ? (
               <>
-                {selectedPhoto ? <PhotoShadePicker key={`${selectedPhoto.asset_id}:${regionId}`} src={`${endpoint}/photo/${encodeURIComponent(selectedPhoto.asset_id)}?profile=${encodeURIComponent(p.profile_id)}&view=thumbnail`} value={shadeDraft[regionId]||String(fields?.selected.get(field(regionId,'colour.shade_label'))?.value||'')} onChange={hex=>setShadeDraft(d=>({...d,[regionId]:hex}))} disabled={!data.canEdit||saving||Boolean(uncertain)}/> : null}
+                {selectedPhoto ? (
+                  <PhotoShadePicker
+                    key={`${selectedPhoto.asset_id}:${regionId}`}
+                    src={`${endpoint}/photo/${encodeURIComponent(selectedPhoto.asset_id)}?profile=${encodeURIComponent(p.profile_id)}&view=thumbnail`}
+                    value={
+                      shadeDraft[regionId] ||
+                      String(
+                        fields?.selected.get(
+                          field(regionId, "colour.shade_label"),
+                        )?.value || "",
+                      )
+                    }
+                    onChange={(hex) =>
+                      setShadeDraft((d) => ({ ...d, [regionId]: hex }))
+                    }
+                    disabled={!data.canEdit || saving || Boolean(uncertain)}
+                  />
+                ) : null}
                 <div className="pp-tabs">
                   {regions.map((r) => (
                     <button
@@ -714,9 +720,28 @@ export default function SharedPassport({
                 >
                   {moreColours ? "Fewer colours" : "More colours"}
                 </button>
-                <button className="pp-link" disabled={!data.canEdit||saving} onClick={()=>setColourDraft(d=>({...d,[regionId]:'unknown'}))}>Unknown</button>
-                <details><summary className="pp-link">Add note</summary><label className="pp-field">Colour note<input value={colourNote} maxLength={3000} onChange={e=>setColourNote(e.target.value)}/></label></details>
-                {data.canEdit && fields?.selected.has(field(regionId, "colour.primary")) ? (
+                <button
+                  className="pp-link"
+                  disabled={!data.canEdit || saving}
+                  onClick={() =>
+                    setColourDraft((d) => ({ ...d, [regionId]: "unknown" }))
+                  }
+                >
+                  Unknown
+                </button>
+                <details>
+                  <summary className="pp-link">Add note</summary>
+                  <label className="pp-field">
+                    Colour note
+                    <input
+                      value={colourNote}
+                      maxLength={3000}
+                      onChange={(e) => setColourNote(e.target.value)}
+                    />
+                  </label>
+                </details>
+                {data.canEdit &&
+                fields?.selected.has(field(regionId, "colour.primary")) ? (
                   <button
                     className="pp-muted-link"
                     disabled={
@@ -724,13 +749,20 @@ export default function SharedPassport({
                       Boolean(uncertain) ||
                       !fields?.selected.has(field(regionId, "colour.primary"))
                     }
-                    onClick={() => {if(window.confirm('Clear the saved colour family?'))setColourDraft((d) => ({ ...d, [regionId]: null }));}}
+                    onClick={() => {
+                      if (window.confirm("Clear the saved colour family?"))
+                        setColourDraft((d) => ({ ...d, [regionId]: null }));
+                    }}
                   >
                     Clear selected colour
                   </button>
                 ) : !data.canEdit ? (
                   <p className="pp-caption">Read-only catalogue access</p>
-                ) : <p className="pp-caption">Unknown is fine. Cancel to leave this colour unset.</p>}
+                ) : (
+                  <p className="pp-caption">
+                    Unknown is fine. Cancel to leave this colour unset.
+                  </p>
+                )}
               </>
             ) : null}
             {view === "details" && p && component ? (
@@ -840,7 +872,9 @@ export default function SharedPassport({
             ) : null}
             {view === "history" && p ? (
               <>
-                {!historyProfile?<p role="status">Loading full history…</p>:historyProfile.review_events.length ? (
+                {!historyProfile ? (
+                  <p role="status">Loading full history…</p>
+                ) : historyProfile.review_events.length ? (
                   passportHistory(historyProfile).map(
                     ({ event: e, observation: o, before, after }) => {
                       const evidence = historyProfile.evidence.find(
@@ -867,9 +901,10 @@ export default function SharedPassport({
                           {evidence && "asset_id" in evidence ? (
                             <button
                               className="pp-link"
-                            onClick={() => {
-                              if (evidence.asset_id) setZoom(photoUrl(evidence.asset_id));
-                            }}
+                              onClick={() => {
+                                if (evidence.asset_id)
+                                  setZoom(photoUrl(evidence.asset_id));
+                              }}
                             >
                               View evidence
                             </button>
@@ -897,9 +932,7 @@ export default function SharedPassport({
               <ManualClothingDetail
                 profile={p || null}
                 initialKey={
-                  view === "measurement"
-                    ? "dimensions.length"
-                    : "colour.primary"
+                  view === "measurement" ? "dimensions.length" : manualAttribute
                 }
                 defaultOpen
                 onSaved={() => {
@@ -912,7 +945,7 @@ export default function SharedPassport({
               <ProductPhotoCapture
                 initialRunId={data.analysis?.id}
                 open={captureOpen}
-                onClose={()=>setCaptureOpen(false)}
+                onClose={() => setCaptureOpen(false)}
                 target={{
                   entity: data.product.entity,
                   mode: "product",
@@ -923,11 +956,30 @@ export default function SharedPassport({
                 profile={p || null}
                 role={photoRole}
                 replaceId={replaceId}
-                onChanged={() => {const n=generation.current;void load().then(next=>{if(n!==generation.current)return;setData(old=>old?.profile&&next.profile&&old.profile.profile_id===next.profile.profile_id&&old.profile.revision>next.profile.revision?old:next);window.dispatchEvent(new CustomEvent('passport-reviewed',{detail:{productId}}));}).catch(e=>setError(e.message));}}
+                onChanged={() => {
+                  const n = generation.current;
+                  void load()
+                    .then((next) => {
+                      if (n !== generation.current) return;
+                      setData((old) =>
+                        old?.profile &&
+                        next.profile &&
+                        old.profile.profile_id === next.profile.profile_id &&
+                        old.profile.revision > next.profile.revision
+                          ? old
+                          : next,
+                      );
+                      window.dispatchEvent(
+                        new CustomEvent("passport-reviewed", {
+                          detail: { productId },
+                        }),
+                      );
+                    })
+                    .catch((e) => setError(e.message));
+                }}
               />
             ) : null}
           </div>
-          {view === 'detail' ? <footer className="pp-footer pp-capture-actions">{onClose?<button className="pp-primary" onClick={back}>{returnLabel}</button>:null}<a className="pp-link" href={`/intelligence?product=${encodeURIComponent(productId)}`} target="_blank" rel="noreferrer">Ask Threadflo</a></footer> : null}
           {view === "colour" && p ? (
             <footer className="pp-footer">
               <p>
@@ -955,9 +1007,7 @@ export default function SharedPassport({
               ) : null}
               <button
                 className="pp-primary"
-                disabled={
-                  !data.canEdit || saving || !colourEdits().length
-                }
+                disabled={!data.canEdit || saving || !colourEdits().length}
                 onClick={() =>
                   void save(colourEdits(), p.revision, Boolean(uncertain))
                 }
@@ -970,7 +1020,17 @@ export default function SharedPassport({
                       ? "Save against current values"
                       : "Save colour"}
               </button>
-              <button className="pp-link" onClick={()=>{setColourDraft({});setShadeDraft({});setView('detail');}} disabled={saving}>Cancel</button>
+              <button
+                className="pp-link"
+                onClick={() => {
+                  setColourDraft({});
+                  setShadeDraft({});
+                  setView("detail");
+                }}
+                disabled={saving}
+              >
+                Cancel
+              </button>
             </footer>
           ) : null}
         </>
@@ -994,6 +1054,7 @@ export default function SharedPassport({
               (!uncertain ||
                 window.confirm("Save not confirmed. Close and check again?"))
             ) {
+              reviewQueue.current = [];
               setEditor(null);
               setUncertain(null);
             }
@@ -1103,13 +1164,67 @@ export default function SharedPassport({
           </section>
         </div>
       ) : null}
-      {viewerOpen&&selectedPhoto ? <ProductImageViewer photos={photos.map(a=>({id:a.asset_id,url:photoUrl(a.asset_id,true),original:photoUrl(a.asset_id),role:label(a.roles)}))} selected={selectedPhoto.asset_id} main={data?.gallery?.find(a=>a.main)?.id||(p?mainPhoto(p)?.asset_id:undefined)} onSelect={setImageId} onClose={()=>setViewerOpen(false)} busy={saving} onMain={p&&data?.canEdit?()=>{setSaving(true);void captureJSON(`/api/capture/profiles/${p.profile_id}`,{action:'main_photo',revision:p.revision,assetId:selectedPhoto.asset_id}).then(()=>load()).then(next=>{setData(next);window.dispatchEvent(new CustomEvent('passport-reviewed',{detail:{productId,profileId:p.profile_id}}));}).catch(e=>setError(e.message)).finally(()=>setSaving(false));}:undefined} onReplace={p&&data?.canEdit?()=>{setReplaceId(selectedPhoto.asset_id);setPhotoRole(selectedPhoto.roles[0]);setViewerOpen(false);setCaptureOpen(true);}:undefined}/>:null}
+      {viewerOpen && selectedPhoto ? (
+        <ProductImageViewer
+          photos={photos.map((a) => ({
+            id: a.asset_id,
+            url: photoUrl(a.asset_id, true),
+            original: photoUrl(a.asset_id),
+            role: label(a.roles),
+          }))}
+          selected={selectedPhoto.asset_id}
+          main={
+            data?.gallery?.find((a) => a.main)?.id ||
+            (p ? mainPhoto(p)?.asset_id : undefined)
+          }
+          onSelect={setImageId}
+          onClose={() => setViewerOpen(false)}
+          busy={saving}
+          onMain={
+            p && data?.canEdit
+              ? () => {
+                  setSaving(true);
+                  void captureJSON(`/api/capture/profiles/${p.profile_id}`, {
+                    action: "main_photo",
+                    revision: p.revision,
+                    assetId: selectedPhoto.asset_id,
+                  })
+                    .then(() => load())
+                    .then((next) => {
+                      setData(next);
+                      window.dispatchEvent(
+                        new CustomEvent("passport-reviewed", {
+                          detail: { productId, profileId: p.profile_id },
+                        }),
+                      );
+                    })
+                    .catch((e) => setError(e.message))
+                    .finally(() => setSaving(false));
+                }
+              : undefined
+          }
+          onReplace={
+            p && data?.canEdit
+              ? () => {
+                  setReplaceId(selectedPhoto.asset_id);
+                  setPhotoRole(selectedPhoto.roles[0]);
+                  setViewerOpen(false);
+                  setCaptureOpen(true);
+                }
+              : undefined
+          }
+        />
+      ) : null}
       {zoom ? (
         <div className="pp-zoom" role="dialog" aria-label="Original evidence">
           <button aria-label="Close original" onClick={() => setZoom(null)}>
             <X />
           </button>
-          <img src={zoom} alt="Unchanged source evidence" onError={photoFailed}/>
+          <img
+            src={zoom}
+            alt="Unchanged source evidence"
+            onError={photoFailed}
+          />
           <a href={zoom} target="_blank" rel="noreferrer">
             Open original at full size
           </a>
@@ -1133,7 +1248,7 @@ function AttributeEditor({
 }: {
   editor: Editor;
   data: PassportData;
-  photoUrl: (id:string,thumb?:boolean) => string;
+  photoUrl: (id: string, thumb?: boolean) => string;
   onEvidence: (o: Observation) => void;
   onClose: () => void;
   onSave: (edits: PassportEdit[]) => Promise<boolean>;
@@ -1151,12 +1266,16 @@ function AttributeEditor({
     ),
     options = definition && "values" in definition ? definition.values : [];
   const [choice, setChoice] = useState<unknown>(
-      suggestion?.value ?? accepted?.value ?? null,
+      accepted?.value ?? suggestion?.value ?? null,
     ),
     [wording, setWording] = useState(""),
     [more, setMore] = useState(false);
   const list = definition?.value_type === "enum_list";
-  const evidence = editor.profile.evidence.find(e=>e.kind==='image_region'&&(suggestion||accepted)?.evidence_ids.includes(e.evidence_id));
+  const evidence = editor.profile.evidence.find(
+    (e) =>
+      e.kind === "image_region" &&
+      (suggestion || accepted)?.evidence_ids.includes(e.evidence_id),
+  );
   const values = Array.isArray(choice) ? choice : [choice];
   const edit = (
     action: PassportEdit["action"],
@@ -1171,7 +1290,12 @@ function AttributeEditor({
   });
   return (
     <div className="pp-shade">
-      <section className="pp-sheet" role="dialog" aria-label={editor.title}>
+      <section
+        className="pp-sheet po-review-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={editor.title}
+      >
         <header>
           <h2>{editor.title}</h2>
           <button aria-label="Close detail review" onClick={onClose}>
@@ -1179,12 +1303,40 @@ function AttributeEditor({
           </button>
         </header>
         <p className="pp-caption">
-          {data.product.code} · {accepted ? `Saved: ${label(accepted.value)}` : `No ${editor.title.toLowerCase()} saved yet`}
+          {data.product.code} ·{" "}
+          {accepted
+            ? `Saved: ${label(accepted.value)}`
+            : `No ${editor.title.toLowerCase()} saved yet`}
         </p>
         <div className="pp-sheet-scroll">
           {suggestion ? (
             <div className="pp-candidate">
-              {evidence?.kind==='image_region' ? <div className="pp-review-photo"><div><img src={photoUrl(evidence.asset_id,true)} alt="Photo that produced this suggestion" />{evidence.bbox ? <span className="pp-evidence-box" style={{left:`${evidence.bbox.x*100}%`,top:`${evidence.bbox.y*100}%`,width:`${evidence.bbox.width*100}%`,height:`${evidence.bbox.height*100}%`}}/> : null}</div><small>{evidence.bbox?'Saved evidence region':'Whole source photo · exact area not identified'}</small></div> : null}
+              {evidence?.kind === "image_region" ? (
+                <div className="pp-review-photo">
+                  <div>
+                    <img
+                      src={photoUrl(evidence.asset_id, true)}
+                      alt="Photo that produced this suggestion"
+                    />
+                    {evidence.bbox ? (
+                      <span
+                        className="pp-evidence-box"
+                        style={{
+                          left: `${evidence.bbox.x * 100}%`,
+                          top: `${evidence.bbox.y * 100}%`,
+                          width: `${evidence.bbox.width * 100}%`,
+                          height: `${evidence.bbox.height * 100}%`,
+                        }}
+                      />
+                    ) : null}
+                  </div>
+                  <small>
+                    {evidence.bbox
+                      ? "Saved evidence region"
+                      : "Whole source photo · exact area not identified"}
+                  </small>
+                </div>
+              ) : null}
               <span>
                 {label(suggestion.value)}
                 <small className="pp-suggested">Suggested</small>
@@ -1201,7 +1353,7 @@ function AttributeEditor({
               )}
             </div>
           ) : null}
-          {(options || []).slice(0, more ? 200 : 6).map((v) => (
+          {(options || []).slice(0, more ? 200 : 8).map((v) => (
             <button
               className="pp-option"
               key={v}
@@ -1209,7 +1361,16 @@ function AttributeEditor({
               disabled={!data.canEdit || busy || uncertain}
               onClick={() => setChoice(list ? [v] : v)}
             >
-              {label(v)}
+              <span
+                className={
+                  editor.attribute === "pattern.family"
+                    ? `po-pattern po-pattern-${v}`
+                    : "po-option-icon"
+                }
+                style={editor.attribute.startsWith("colour.")?{background:swatches[v]||"#f0efea"}:undefined}
+                aria-hidden="true"
+              />
+              {v === "solid" ? "Plain" : label(v)}
               {values.includes(v) ? <Check size={18} /> : null}
             </button>
           ))}
@@ -1226,35 +1387,6 @@ function AttributeEditor({
               />
             </label>
           ) : null}
-          {data.canEdit ? (
-            <div className="pp-review-actions">
-              {suggestion ? (
-                <button
-                  disabled={busy || uncertain}
-                  onClick={() =>
-                    void onSave([edit("reject", suggestion.observation_id)])
-                  }
-                >
-                  Reject suggestion
-                </button>
-              ) : null}
-              <button onClick={onClose}>Close without changes</button>
-              <button disabled={busy||uncertain} onClick={()=>void onSave([{...edit('set'),value:null,availability:'unknown'}])}>Mark unknown</button>
-              {evidence?.kind==='image_region'?<button disabled={busy||uncertain} onClick={()=>void onSave([{...edit('set'),value:null,availability:'not_visible',evidenceIds:[evidence.evidence_id]}])}>Not visible in this photo</button>:null}
-              {accepted ? (
-                <button
-                  disabled={busy || uncertain}
-                  onClick={() =>
-                    window.confirm(`Clear the saved ${editor.title.toLowerCase()}?`) && void onSave([edit("clear", accepted.observation_id)])
-                  }
-                >
-                  Clear selected value
-                </button>
-              ) : null}
-            </div>
-          ) : (
-            <p className="pp-caption">Read-only catalogue access</p>
-          )}
         </div>
         <footer className="pp-footer">
           <p>This selection becomes the reviewed catalogue value.</p>
@@ -1290,8 +1422,66 @@ function AttributeEditor({
               ? "Saving…"
               : uncertain
                 ? "Retry same save"
-                : `Use ${label(choice)}`}
+                : `Save ${label(choice)}`}
           </button>
+          {data.canEdit ? (
+            <>
+              <div className="po-sheet-decisions">
+                {suggestion ? (
+                  <button
+                    disabled={busy || uncertain}
+                    onClick={() =>
+                      void onSave([edit("reject", suggestion.observation_id)])
+                    }
+                  >
+                    Reject
+                  </button>
+                ) : null}
+                {evidence?.kind === "image_region" ? (
+                  <button
+                    disabled={busy || uncertain}
+                    onClick={() =>
+                      void onSave([
+                        {
+                          ...edit("set"),
+                          value: null,
+                          availability: "not_visible",
+                          evidenceIds: [evidence.evidence_id],
+                        },
+                      ])
+                    }
+                  >
+                    Not visible
+                  </button>
+                ) : null}
+              </div>
+              <details className="po-review-more">
+                <summary>More review options</summary>
+                <button
+                  disabled={busy || uncertain}
+                  onClick={() =>
+                    void onSave([
+                      { ...edit("set"), value: null, availability: "unknown" },
+                    ])
+                  }
+                >
+                  Mark unknown
+                </button>
+                {accepted ? (
+                  <button
+                    disabled={busy || uncertain}
+                    onClick={() =>
+                      window.confirm(
+                        `Clear the saved ${editor.title.toLowerCase()}?`,
+                      ) && void onSave([edit("clear", accepted.observation_id)])
+                    }
+                  >
+                    Clear selected value
+                  </button>
+                ) : null}
+              </details>
+            </>
+          ) : null}
         </footer>
       </section>
     </div>
