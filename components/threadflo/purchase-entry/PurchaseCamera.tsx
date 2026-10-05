@@ -127,7 +127,7 @@ export function PurchaseCamera({
           </div>
           <div className="pe-camera-card">
             <small>ON THE INVOICE</small>
-            <h2>{line.code || "Business code needed"}</h2>
+            <h2>{line.name || String(line.supplierCode || "Item name not read")}</h2>
             <p>
               {line.qty} ×{" "}
               {money(Number(line.rate))}

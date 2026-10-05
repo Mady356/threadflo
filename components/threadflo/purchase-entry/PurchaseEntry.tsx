@@ -1078,7 +1078,7 @@ export function PurchaseEntry(p: Props) {
                 onClick={() => setEditor(`line:${index}`)}
               >
                 <strong className="pe-item-code">
-                  {item.code || "Business code needed"}
+                  {posted ? String(item.supplierCode || "Supplier code not provided") : (item.name || String(item.supplierCode || "Item name not read"))}
                 </strong>
 
                 <small>

@@ -70,6 +70,6 @@ export function ReversePurchaseDialog({purchaseId,onClose,onDone}:{purchaseId:st
       <strong>Supplier credit: {money(plan.lines.reduce((sum,line)=>sum+line.credit,0))}</strong><p>Reserved, sold or in-production stock can block a reversal. Items are reversed individually; progress is retained if one is blocked.</p></>:null}
     {error?<p role="alert">{error}</p>:null}
     {complete?<p role="status">No remaining items to reverse. The original stays in your purchase history.</p>:null}
-    <div className="pe-actions"><button autoFocus className="pe-secondary" disabled={busy} onClick={onClose}>{complete?'Done':'Close'}</button>{!plan&&error?<button onClick={()=>setAttempt(n=>n+1)}>Retry loading</button>:!complete?<button className="pe-danger" disabled={busy||!plan||!location} onClick={()=>void reverse()}>{busy?'Reversing…':error?'Retry reversal':'Confirm reversal'}</button>:null}</div>
+    <div className="pe-actions"><button autoFocus className="pe-secondary" disabled={busy} onClick={complete?onDone:onClose}>{complete?'Done':'Close'}</button>{!plan&&error?<button onClick={()=>setAttempt(n=>n+1)}>Retry loading</button>:!complete?<button className="pe-danger" disabled={busy||!plan||!location} onClick={()=>void reverse()}>{busy?'Reversing…':error?'Retry reversal':'Confirm reversal'}</button>:null}</div>
   </section></div>;
 }

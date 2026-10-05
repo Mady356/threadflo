@@ -12,6 +12,7 @@ import { purchaseEntryErrors } from "@/lib/threadflo/purchase-entry";
 import { deriveAccountingSnapshot } from "@/lib/server/operational/accounting-source";
 import { AccountingService } from "@/lib/integrations/accounting";
 import {assertDurableInvoiceSource} from '@/lib/server/invoice-source-guard';
+import {purchaseDuplicates} from '@/lib/server/purchase-duplicates';
 
 export async function POST(request: Request) {
   try {
@@ -88,6 +89,8 @@ export async function POST(request: Request) {
       p_financial: { ...totals, tax: totals.igst + totals.cgst + totals.sgst },
       p_demo: actor.isDemo,
     });
+    if(error && /duplicate_supplier_invoice/.test(error.message))
+      return NextResponse.json({error:'This supplier invoice is already recorded.',duplicates:await purchaseDuplicates(actor,document)}, {status:409,headers:{'Cache-Control':'no-store'}});
     if (error)
       throw new AuthError(
         /function|schema cache|does not exist/.test(error.message)

@@ -145,7 +145,7 @@ export async function preparePurchaseShare(
       height: fitted.height,
     });
     }
-    line(`${index + 1}. ${item.code || "Business code needed"}`, 11, false, 90);
+    line(`${index + 1}. ${item.supplierCode || "Supplier code not provided"}`, 11, false, 90);
     line(
       `${number(item.qty)} ${item.unit || "pcs"} × ₹${number(item.rate).toFixed(2)} · Amount ₹${item.taxable.toFixed(2)}`,
       10,

@@ -31,7 +31,7 @@ export function PurchaseInvoiceDocument({ doc, supplier, buyer, location, select
     <div className="pi-items">
       <div className="pi-table-row pi-table-head">{['#','Item','HSN','Qty','Rate','Taxable','GST','Amount'].map(x => <span key={x}>{x}</span>)}</div>
       {t.lines.map((line,i) => region(`line:${line.id}`, `item ${i + 1}`, <div className="pi-table-row" key={line.id}>
-        <span>{i+1}</span><div className="pi-item-name">{line.photo ? <img src={line.photo} alt=""/> : <span className="pi-photo-empty">Photo</span>}<div><strong>{line.name || 'Name this item'}</strong><small>{line.code || 'New item'} · {String(line.supplierCode || '—')}</small><small data-noprint>{[line.visualColorName,line.visualFabric,line.visualDecoration].filter(Boolean).join(' · ')}</small></div></div>
+        <span>{i+1}</span><div className="pi-item-name">{line.photo ? <img src={line.photo} alt=""/> : <span className="pi-photo-empty">Photo</span>}<div><strong>{String(line.supplierCode || 'Supplier code not provided')}</strong><small data-noprint>{[line.visualColorName,line.visualFabric,line.visualDecoration].filter(Boolean).join(' · ')}</small></div></div>
         <span>{line.hsn || '—'}</span><span>{number(line.qty)}<small>{line.unit || 'pcs'}</small></span><span>{number(line.rate).toLocaleString('en-IN')}</span><span>{line.taxable.toFixed(2)}</span><span>{number(line.gst)}%</span><b>{line.amount.toFixed(2)}</b>
       </div>))}
       {!doc.lines.length && <p className="pi-no-items">Add items or read a supplier invoice to begin.</p>}
