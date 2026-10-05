@@ -17,6 +17,7 @@
 .pe-tabs{display:flex;border-bottom:1px solid #e6e5df;margin:12px 0;gap:8px}
 .pe-tabs button{flex:1;min-height:44px;border:0;background:none;color:#5c6f95;font-size:13px;font-weight:600;border-bottom:2px solid transparent}
 .pe-tabs button[aria-selected=true]{border-bottom-color:#5c6f95}
+.pe-bulk-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.pe-select-draft{flex:0 0 24px;width:24px;height:24px;accent-color:#6076a0}.pe-reversal-lines{text-align:left;padding-left:18px;font-size:13px;overflow-wrap:anywhere}.pe-confirm select{display:block;width:100%;min-height:44px;margin-top:8px;background:white;border:1px solid #d5d5de;border-radius:8px;padding:8px;color:#1a1a2e}
 .pe-records{display:grid;gap:10px}.pe-record{position:relative;display:flex;align-items:center;gap:10px;padding:12px 10px;border:1px solid #e6e5df;border-radius:12px;background:white}
 .pe-document-thumb{width:48px;height:64px;flex-shrink:0;background:#eeedf0;border:0;border-radius:6px;overflow:hidden;color:#5c6f95;display:grid;place-items:center}.pe-document-thumb img{width:100%;height:100%;object-fit:contain}
 .pe-record-main{display:grid;gap:3px;flex:1;min-width:0;text-align:left;background:none;border:0;font-size:13px;color:#45495e}.pe-record-main strong{font:400 17px/1.3 'Tiro Devanagari Hindi',serif;color:#1a1a2e}.pe-record-main small{font-size:11px;overflow-wrap:anywhere}

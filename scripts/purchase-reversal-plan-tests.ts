@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {purchaseReversalLines} from '../lib/threadflo/purchase-reversal';
+const lines=[{product_id:'a',quantity:2,line_total:100},{product_id:'a',quantity:3,line_total:150},{product_id:'b',quantity:1,line_total:250}];
+const plan=purchaseReversalLines(550,lines,[{product_id:'a',quantity:2}],{a:'A-1',b:'B-1'});
+assert.deepEqual(plan,[{productId:'a',code:'A-1',quantity:3,returned:2,credit:165},{productId:'b',code:'B-1',quantity:1,returned:0,credit:275}]);
+assert.deepEqual(purchaseReversalLines(550,lines,[{product_id:'a',quantity:5},{product_id:'b',quantity:1}],{}),[]);
+assert.throws(()=>purchaseReversalLines(550,[{product_id:'a',quantity:1,line_total:0}],[],{}));
+assert.throws(()=>purchaseReversalLines(NaN,lines,[],{}));
+assert.throws(()=>purchaseReversalLines(550,[{product_id:'a',quantity:0,line_total:100}],[],{}));
+console.log('PASS saved invoice credit allocation, repeated product grouping, prior returns, fully reversed invoice and invalid amounts.');
