@@ -38,14 +38,16 @@ export async function boundedBody(request: Request, limit: number) {
   return new Response(Buffer.concat(chunks), { headers: { "Content-Type": request.headers.get("content-type") || "application/json" } });
 }
 export type StoredFile = { path: string; name: string; mime: string; size: number; hash: string };
-export type StoredDocument = { id: string; kind: "purchase_invoice" | "product_photo" | "job_receive"; files: StoredFile[]; page_count: number | null };
+export type StoredDocument = { id: string; kind: "purchase_invoice" | "product_photo" | "job_receive"; files: StoredFile[]; page_count: number | null;persistence_status?:string;document_hash?:string };
 export function visionError(error: unknown) {
   return NextResponse.json({ error: error instanceof VisionError ? error.message : "We couldn’t complete this request. Please try again or enter manually." }, { status: error instanceof VisionError ? error.status : 503, headers: { "Cache-Control": "no-store" } });
 }
 export async function documentFor(ctx: VisionContext, id: string): Promise<StoredDocument> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw new VisionError("Document not found", 404);
-  const { data, error } = await ctx.db.from("vision_documents").select("id,kind,files,page_count").eq("id", id).eq("business_id", ctx.businessId).single();
+  const { data, error } = await ctx.db.from("vision_documents").select("*").eq("id", id).eq("business_id", ctx.businessId).single();
   if (error || !data) throw new VisionError("Document not found", 404);
+  if(data.document_hash?.startsWith('ingestion:')&&data.uploaded_by!==ctx.userId)throw new VisionError('Document not found',404);
+  if(data.persistence_status&&data.persistence_status!=='ready')throw new VisionError('Finishing secure upload. The original is not durable yet.',409);
   return data as StoredDocument;
 }
 export async function downloadFiles(ctx: VisionContext, doc: StoredDocument, preferProcessed = false): Promise<VisionFile[]> {

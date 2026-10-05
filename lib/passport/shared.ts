@@ -98,6 +98,7 @@ export type PassportData = {
     legacyColour: string | null;
   };
   canEdit: boolean;
+  canInspect?:boolean;
   profiles: {
     id: string;
     scope: string;

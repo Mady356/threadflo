@@ -12,6 +12,8 @@ import {
 import { captureJSON } from "@/lib/smart-capture/client";
 import {validatePassportData} from '@/lib/passport/contract';
 import {useAnalysisStatus} from '@/lib/passport/use-analysis-status';
+import {knowledgeDetails} from '@/lib/passport/resolved';
+import {CategorySuggestion} from './CategorySuggestion';
 import {
   passportDetails,
   passportHistory,
@@ -235,7 +237,7 @@ export default function SharedPassport({
   const p = data?.profile,
     component = p?.components.find((c) => c.role === "primary"),
     regions = component?.region_slots || [];
-  const fields = p ? passportDetails(p) : null;
+  const fields = data?.knowledge?knowledgeDetails(data.knowledge):p ? passportDetails(p) : null;
   const field = (region: string, attribute: string) =>
     component
       ? detailKey(
@@ -409,6 +411,7 @@ export default function SharedPassport({
           </button>
         )}
       </header>
+      {data?.canInspect?<a className="pp-link" href={`/more/product-analysis?product=${encodeURIComponent(productId)}${p?`&profile=${p.profile_id}`:''}${selectedPhoto&&!selectedPhoto.asset_id.startsWith('legacy:')?`&asset=${selectedPhoto.asset_id}`:''}${data.analysis?`&run=${data.analysis.id}`:''}`}>Inspect analysis</a>:null}
       {view==='detail'&&data?.canEdit?<button className="pp-link" onClick={()=>setRemoving(true)}>Manage catalogue entry</button>:null}
       {removing&&data?<CatalogRemoval id={productId} name={data.product.title} onClose={()=>setRemoving(false)}/>:null}
       {error ? (
@@ -589,8 +592,8 @@ export default function SharedPassport({
                           `${body.label} pattern`,
                         )
                       : null}
+                    {Array.from(new Set(Array.from(fields?.selected.values()||[]).concat(Array.from(fields?.suggestions.values()||[])).filter(o=>o.target.component_id===component.component_id&&o.target.region_id===null&&!o.attribute_key.startsWith('materials.')&&!(o.attribute_key==='sleeve.length'&&['kurta','blouse','dress','jacket'].includes(component.category))).map(o=>o.attribute_key))).map(attribute=>detailRow(null,attribute,vocabulary.attributes.find(a=>a.key===attribute)?.label||label(attribute)))}
                     {['kurta','blouse','dress','jacket'].includes(component.category) ? <>
-                      {(fields?.selected.has(detailKey({component_id:component.component_id,region_id:null},'colour.primary'))||fields?.suggestions.has(detailKey({component_id:component.component_id,region_id:null},'colour.primary'))) ? detailRow(null,'colour.primary','Whole garment colour') : null}
                       {regions.find(r=>r.kind==='neckline') ? detailRow(regions.find(r=>r.kind==='neckline')!.region_id,'neckline.shape','Neckline') : null}
                       {regions.find(r=>r.kind==='collar') ? detailRow(regions.find(r=>r.kind==='collar')!.region_id,'collar.type','Collar') : null}
                       {detailRow(null,'sleeve.length','Sleeves')}
@@ -600,6 +603,7 @@ export default function SharedPassport({
                 <p className="pp-category">
                   Category: {label(p?.catalogue_kind || data.product.category)}
                 </p>
+                {p&&data.canEdit?<CategorySuggestion profile={p} onChanged={()=>void load().then(setData).catch(e=>setError(e.message))}/>:null}
                 <p className="pp-caption">Material: {p?.observations.some(o=>o.attribute_key.startsWith('materials.')&&fields?.selected.get(detailKey(o.target,o.attribute_key)))?'See declared details':'Not identified'}</p>
                 {p ? (
                   <button

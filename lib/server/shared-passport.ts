@@ -108,6 +108,7 @@ export async function sharedPassport(
           : null,
     },
     canEdit,
+    canInspect:['owner','admin'].includes(actor.role),
     profiles: [],
     profile: null,
   };

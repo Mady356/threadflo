@@ -15,38 +15,38 @@ export function photoProgress(state: AnalysisStatus | null, upload?: string) {
         "The retained photo has not finished syncing. Analysis has not started.",
     };
   if (!state)
-    return { title: "Photo saved", detail: "Checking analysis status…" };
+    return { title: "Photo saved · Analysis not started", detail: "No analysis run is linked to this photo." };
   if (state.status === "queued")
     return state.workerAvailable === false
       ? {
-          title: "Analysis waiting · worker offline",
+          title: "Photo saved · Analysis service unavailable",
           detail:
             "Your photo is saved. No analysis worker is available right now; the model is not running. You can continue manually.",
         }
       : {
-          title: "Analysis queued",
+          title: "Waiting for analysis",
           detail:
             "Your photo is saved. Waiting for a worker to start; you can keep editing.",
         };
   if (state.status === "processing")
     return {
-      title: "Analysing photo",
-      detail: `Current step: ${state.stage.replaceAll("_", " ")}. Suggested details will appear for review.`,
+      title: "Finding details",
+      detail: "Analysis is running. Available suggestions can be reviewed while remaining steps finish.",
     };
   if (
-    state.status === "failed" ||
-    state.result?.stages?.some((s) => s.status === "failed")
+    !['stale','cancelled'].includes(state.status) && state.result?.stages?.some((s) => ['failed','unavailable'].includes(s.status)) && (state.suggestionCount||0)>0
   )
     return {
-      title: "Analysis needs attention",
+      title: "Some suggestions available",
       detail:
         "Your photo is saved. Some details could not be analysed. Review available results or retry analysis.",
     };
+  if (state.status === 'failed')return {title:'Photo saved · Analysis failed',detail:'Review retained details or retry the saved photo.'};
   if (state.status === "completed")
     return {
-      title: "Analysis finished",
+      title: (state.suggestionCount||0)>0?'Suggestions ready':(state.reviewedCount||0)>0?'Reviewed details saved':'No reliable details found',
       detail:
-        "Review the suggested details below. Unidentified features remain unknown.",
+        (state.suggestionCount||0)>0?"Review the suggested details below. Unidentified features remain unknown.":(state.reviewedCount||0)>0?"Your reviewed values remain unchanged.":"Your photo is saved. Add another view or enter details manually.",
     };
   if (state.status === "cancelled")
     return {

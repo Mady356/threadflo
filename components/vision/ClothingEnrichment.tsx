@@ -15,6 +15,7 @@ import {ClothingSuggestions} from './ClothingSuggestions';
 import {currentViews,analysisViews} from '@/lib/smart-capture/views';
 import vocabulary from '@/lib/smart-capture/contracts/clothing-vocabulary.v1.json';
 import {visionButton,visionInput} from './DocumentCapture';
+import {CategorySuggestion} from '@/components/passport/CategorySuggestion';
 
 export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,beforeUpload,initialRole='overview'}:{target:CaptureTarget;name:string;profileId?:string;onProfile:(id:string)=>void;onPhoto:(url:string)=>void;beforeUpload?:()=>Promise<void>;initialRole?:string}){
  const auth=useAuth(),photoScope=`clothing-photo:${auth.user?.id}:${auth.user?.businessId}:${target.entity}:${target.targetId}:${target.lineId}`;
@@ -77,19 +78,20 @@ export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,befo
   {retained?<button type="button" className={visionButton} disabled={busy} onClick={()=>void retryPhotos()}>Retry retained photos</button>:null}
   {!profile?<label>Item category<select className={visionInput} value={category} onChange={e=>setCategory(e.target.value)}>{Object.keys(vocabulary.category_regions).map(c=><option key={c} value={c}>{c.replaceAll('_',' ')}</option>)}</select></label>:null}
   <label className={visionButton}>{busy?'Saving…':profile?.assets.length?'Add or replace photo':'Add item photo'}<input aria-label="Add garment view" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} className="sr-only" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);e.target.value='';}}/></label>
-  {analysisState?<div role="status" className="rounded-xl border bg-slate-50 p-3 text-sm"><strong>{photoProgress(analysisState).title}</strong><p>{photoProgress(analysisState).detail}</p>{stages.length?<ol className="mt-2 space-y-1">{stages.map((s,i)=><li key={`${s.id}-${i}`}>{s.status==='completed'?'✓ ':s.status==='processing'?'◌ ':''}{s.id.replaceAll('_',' ')} · {s.status.replaceAll('_',' ')}</li>)}</ol>:null}</div>:caption?<p role="status" className="text-sm">{caption}</p>:null}
+  {analysisState?<div role="status" className="rounded-xl border bg-slate-50 p-3 text-sm"><strong>{photoProgress(analysisState).title}</strong><p>{photoProgress(analysisState).detail}</p>{stages.length&&['owner','admin'].includes(auth.user?.role||'')?<ol className="mt-2 space-y-1">{stages.map((s,i)=><li key={`${s.id}-${i}`}>{s.status==='completed'?'✓ ':s.status==='processing'?'◌ ':''}{s.id.replaceAll('_',' ')} · {s.status.replaceAll('_',' ')}</li>)}</ol>:null}</div>:caption?<p role="status" className="text-sm">{caption}</p>:null}
   {run&&!failed?<button type="button" className={visionButton} disabled={busy} onClick={()=>{setBusy(true);void captureJSON(`/api/capture/runs/${run}`,{action:'cancel'}).then(()=>{setRun('');setAnalysisState({id:run,status:'cancelled',stage:'photo_saved'});setStage('photo_saved');}).catch(e=>setError(e.message)).finally(()=>setBusy(false));}}>Stop analysis · keep photo</button>:null}
   {profile?<>
+   <CategorySuggestion profile={profile} onChanged={()=>void reload(profile.profile_id)}/>
    <div className="flex flex-wrap gap-2">{currentViews(profile).map(a=><a className="w-20 text-xs" key={a.asset_id} href={`/api/capture/assets/${a.asset_id}`} target="_blank" rel="noreferrer"><img className="aspect-square w-20 rounded object-contain bg-gray-50" src={`/api/capture/assets/${a.asset_id}?view=thumbnail`} alt={a.roles.join(', ')}/>{a.roles.join(', ')}</a>)}</div>
    {!run||failed?<button type="button" className={visionButton} disabled={busy||!profile.assets.length} onClick={()=>{setBusy(true);void suggest(profile,failed&&Boolean(run)).catch(e=>setError(e.message)).finally(()=>setBusy(false));}}>{failed?'Retry saved views':'Suggest visible details'}</button>:null}
    {profile.observations.length?<ClothingSuggestions profile={profile} busy={busy} review={review}/>:<p className="text-sm">{run?'Suggestions will appear here as they become available.':'Add a photo to prefill reviewable details, or enter them manually.'} Missing details are not treated as absent.</p>}
    <ManualClothingDetail profile={profile} onSaved={received}/>
-   <details className="min-w-0 rounded-xl border p-3"><summary className="min-h-11 text-sm font-semibold">Inspect breakdown & photo options</summary>
-    <p className="text-xs">Raw masks and model scores are evidence, not accepted catalogue facts. Keep photos of different colourways separate.</p>
+   <details className="min-w-0 rounded-xl border p-3"><summary className="min-h-11 text-sm font-semibold">Photo options</summary>
+    <p className="text-xs">Choose the photo role and keep different colourways separate.</p>
     <label>Component<select className={visionInput} value={component?.component_id} onChange={e=>{setComponentId(e.target.value);setRole('overview');}}>{profile.components.map(c=><option key={c.component_id} value={c.component_id}>{c.label}</option>)}</select></label>
     <label>Photo role<select className={visionInput} value={role} onChange={e=>setRole(e.target.value)}>{roles.map(r=><option key={r}>{r}</option>)}</select></label>
-    {stages.map((s,i)=><p className="text-xs" key={`${s.id}-${i}`}>{s.id.replaceAll('_',' ')}: {s.status.replaceAll('_',' ')}{s.error?' · needs attention':''}</p>)}
-    {lastRun?<a className="text-sm underline" href={`/api/capture/runs/${lastRun}/breakdown`} target="_blank" rel="noreferrer">Open raw evidence and provenance</a>:null}
+    {['owner','admin'].includes(auth.user?.role||'')?stages.map((s,i)=><p className="text-xs" key={`${s.id}-${i}`}>{s.id.replaceAll('_',' ')}: {s.status.replaceAll('_',' ')}{s.error?' · needs attention':''}</p>):null}
+    {lastRun&&['owner','admin'].includes(auth.user?.role||'')?<a className="text-sm underline" href={`/api/capture/runs/${lastRun}/breakdown`} target="_blank" rel="noreferrer">Open raw evidence and provenance</a>:null}
     <ClothingStructure profile={profile} onSaved={p=>{received(p);setRun('');setFailed(false);setStage('');}}/>
    </details>
   </>:<button type="button" className={visionButton} disabled={busy} onClick={()=>{setBusy(true);void begin().catch(e=>setError(e.message)).finally(()=>setBusy(false));}}>Enter details without a photo</button>}

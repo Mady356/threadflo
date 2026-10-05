@@ -34,7 +34,7 @@ export function PhotoAnalysisState({
           if (job) {
             setRun(job.id);
             setState(job);
-          } else setError("Photo saved · no analysis queued");
+          } else setError("Photo saved · Analysis not started");
         })
         .catch(() => {
           if (active) setError("Photo saved · analysis status unavailable");
@@ -54,7 +54,7 @@ export function PhotoAnalysisState({
   const progress =
     !profileId && !upload
       ? {
-          title: "Photo saved",
+          title: "Photo saved · Analysis not started",
           detail:
             "No analysis is linked yet. Open the item to start or review its analysis.",
         }

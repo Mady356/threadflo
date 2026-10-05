@@ -19,6 +19,7 @@ export type PurchasePhoto = {
   /** Original file positions, including completed pages after an upload gap. */
   invoicePageSlots?: Record<number, SavedCapture & { name: string; mime: string }>;
   invoiceRun?: { id: string; stage: string };
+  invoiceIngestion?: string;
   productPhoto?: {profileId?:string;category:string;role:string;componentId?:string;replaceId?:string;makeMain:boolean;attached?:boolean;runId?:string};
 };
 let database: Promise<IDBDatabase> | undefined;

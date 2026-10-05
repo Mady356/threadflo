@@ -31,7 +31,7 @@ export async function garmentForCapture(id:string):Promise<GarmentJob|null>{
 }
 /** Polling never loads vectors, decomposition output, job inputs or lease tokens. */
 export async function garmentStatusForCapture(id:string){
- const columns='id,status,stages,started_at,attempts,error',db=localGarmentDB();
+ const columns='id,status,stages,started_at,attempts,error,lease_until',db=localGarmentDB();
  if(db)return (await db.query(`select ${columns} from visual_pipeline_runs where capture_run_id=$1 and lease_protocol=1 order by created_at desc limit 1`,[id])).rows[0]||null;
  const {data,error}=await createSupabaseAdminClient().from('visual_pipeline_runs').select(columns).eq('capture_run_id',id).eq('lease_protocol',1).order('created_at',{ascending:false}).limit(1);
  if(error)throw Error('Analysis status unavailable.');return data?.[0]||null;

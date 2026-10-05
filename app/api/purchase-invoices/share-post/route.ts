@@ -11,6 +11,7 @@ import { invoiceInterstate } from "@/lib/threadflo/purchase-invoice";
 import { purchaseEntryErrors } from "@/lib/threadflo/purchase-entry";
 import { deriveAccountingSnapshot } from "@/lib/server/operational/accounting-source";
 import { AccountingService } from "@/lib/integrations/accounting";
+import {assertDurableInvoiceSource} from '@/lib/server/invoice-source-guard';
 
 export async function POST(request: Request) {
   try {
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
     )
       throw new AuthError("Invalid purchase", 400);
     const errors = purchaseEntryErrors(document);
+    await assertDurableInvoiceSource(actor,{draftId:document.id,ingestionId:document.h.invoice_ingestion?String(document.h.invoice_ingestion):undefined});
     if (errors.length) throw new AuthError(errors.join(" "), 400);
     // Only durable, authorised application assets may become shared item evidence.
     const db = createSupabaseAdminClient();

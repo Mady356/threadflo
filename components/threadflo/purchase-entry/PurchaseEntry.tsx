@@ -125,6 +125,27 @@ export function PurchaseEntry(p: Props) {
     null,
   );
   const [uploadProgress, setUploadProgress] = useState("Preparing upload");
+  const [ingestionId,setIngestionId]=useState(String(doc.h.invoice_ingestion||''));
+  useEffect(()=>{
+    if(!ingestionId||doc.h.capture_run===ingestionId)return;
+    let stopped=false;let timer:ReturnType<typeof setTimeout>;
+    const poll=async()=>{
+      try{
+        const state=await captureJSON(`/api/vision/ingestions/${ingestionId}`);
+        if(stopped)return;
+        if(state.uploadStatus==='ready'&&state.extractionStatus!=='waiting_for_source'){
+          const rows=await purchasePhotos(photoScope),row=rows.find(r=>r.id===ingestionId);
+          if(stopped)return;
+          if(row){const recovered:PurchasePhoto={...row,status:'stored',invoiceFiles:undefined,invoicePages:state.pages as PurchasePhoto['invoicePages'],invoiceRun:{id:ingestionId,stage:String(state.stage)}};await storePurchasePhoto(recovered);applyInvoiceUpload(recovered);}
+          return;
+        }
+      }catch{/* Retained originals and the explicit retry control remain available. */}
+      if(!stopped)timer=setTimeout(()=>void poll(),1800);
+    };
+    void poll();return()=>{stopped=true;clearTimeout(timer);};
+    // The outbox identity is stable; do not restart polling on every field edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[ingestionId,doc.h.capture_run]);
   const [photoRun,setPhotoRun]=useState('');
   const [diagnosticCopyStatus,setDiagnosticCopyStatus]=useState('');
   const [matchedKey, setMatchedKey] = useState(""),
@@ -367,6 +388,8 @@ export function PurchaseEntry(p: Props) {
       timer: ReturnType<typeof setTimeout>;
     const started = Date.now();
     let lastResume = 0;
+    let reportedProviderStart=false;
+    const reportTiming=(event:string)=>{void purchasePhotos(photoScope).then(rows=>{const source=rows.find(r=>r.invoiceRun?.id===run||r.invoiceIngestion===run);if(source)console.info('[invoice-ingestion-client]',{id:run,event,elapsedMs:Date.now()-source.createdAt});}).catch(()=>{});};
     setCamera(null);
     const poll = async () => {
       try {
@@ -377,7 +400,9 @@ export function PurchaseEntry(p: Props) {
         );
         if (cancelled) return;
         setStage(String(row.stage));
+        if(!reportedProviderStart&&row.stage==='extracting'){reportedProviderStart=true;reportTiming('extraction_start_observed');}
         if (row.status === "completed") {
+          reportTiming('review_ready');
           setFailed(false);
           if(!applied)setPhotoRun(run);
           latest.current.onRead(row.result as Record<string, unknown>);
@@ -433,7 +458,7 @@ export function PurchaseEntry(p: Props) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [run, applied, posted, pollKey, manual]);
+  }, [run, applied, posted, pollKey, manual, photoScope]);
   // File sharing must start in a user gesture; prepare files in advance.
   const bundleKey = JSON.stringify(doc);
   useEffect(() => {
@@ -519,6 +544,7 @@ export function PurchaseEntry(p: Props) {
   function applyInvoiceUpload(row: PurchasePhoto) {
     if (!alive.current) return;
     setInvoiceUpload(row);
+    if(row.invoiceIngestion)setIngestionId(row.invoiceIngestion);
     if (!latest.current.doc.lines.length) setCamera(null);
     if (row.invoiceRun) {
       latest.current.update((d) => {
@@ -546,7 +572,7 @@ export function PurchaseEntry(p: Props) {
       applyInvoiceUpload(
         await uploadPurchaseInvoice(row, undefined, (message) => {
           if (alive.current) setUploadProgress(message);
-        }),
+        },id=>{if(alive.current){setIngestionId(id);latest.current.update(d=>{d.h.invoice_ingestion=id;});}}),
       );
     } catch {
       const saved = (await purchasePhotos(row.scope).catch(() => [])).find(
@@ -723,7 +749,7 @@ export function PurchaseEntry(p: Props) {
           </button>
         </header>
         <div className="pe-reading">
-          <h1>Scanning invoice</h1>
+          <h1>Reading invoice…</h1>
           <InvoiceScanPreview
             file={invoiceUpload.invoiceFiles?.[0]}
             url={invoiceUpload.invoicePages?.[0]?.url}
@@ -734,8 +760,9 @@ export function PurchaseEntry(p: Props) {
             {invoiceUpload.status !== "failed" ? <LoaderCircle className="pe-spin" size={18} /> : null}
             {invoiceUpload.status === "failed"
               ? "Upload paused"
-              : uploadProgress}
+              : 'Checking supplier, items and totals.'}
           </p>
+          {invoiceUpload.status!=='failed'?<small>Saving securely… {uploadProgress}</small>:null}
           {invoiceUpload.status === "failed" ? <p>Your original is safe on this device. Retry to continue.</p> : null}
           {invoiceUpload.error ? (
             <p role="alert">{invoiceUpload.error}</p>
@@ -841,7 +868,7 @@ export function PurchaseEntry(p: Props) {
           </button>
         </header>
         <div className="pe-reading">
-          <h1>Scanning invoice</h1>
+          <h1>Reading invoice…</h1>
           <InvoiceScanPreview
             file={invoiceUpload?.invoiceFiles?.[0]}
             url={doc.sourceUrl}

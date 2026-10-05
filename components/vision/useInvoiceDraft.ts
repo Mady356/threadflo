@@ -17,7 +17,7 @@ export function useInvoiceDraft() {
     if (key) {
       try {
         const stored = JSON.parse(sessionStorage.getItem(key) || "null");
-        if (stored && ((typeof stored.extractionId === "string" && /^[0-9a-f-]{36}$/i.test(stored.extractionId)) || (typeof stored.draftId === "string" && /^[0-9a-f-]{36}$/i.test(stored.draftId)))) next = stored;
+        if (stored && ((typeof stored.ingestionId === "string" && /^[0-9a-f-]{36}$/i.test(stored.ingestionId)) || (typeof stored.extractionId === "string" && /^[0-9a-f-]{36}$/i.test(stored.extractionId)) || (typeof stored.draftId === "string" && /^[0-9a-f-]{36}$/i.test(stored.draftId)))) next = stored;
       } catch { /* No recovery reference; retain manual entry availability. */ }
     }
     setDraft({ ...next, restoring: Boolean(next.draftId) }); setLoadedKey(key);
@@ -31,8 +31,8 @@ export function useInvoiceDraft() {
   useEffect(() => {
     if (!key || key !== loadedKey) return;
     try {
-      if (draft.savedId || (!draft.extractionId && !draft.draftId)) sessionStorage.removeItem(key);
-      else sessionStorage.setItem(key, JSON.stringify(draft.draftId ? { draftId: draft.draftId } : { extractionId: draft.extractionId, document: draft.document, source: draft.source }));
+      if (draft.savedId || (!draft.ingestionId&&!draft.extractionId && !draft.draftId)) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, JSON.stringify(draft.draftId ? { draftId: draft.draftId } : { ingestionId:draft.ingestionId,ingestionScope:draft.ingestionScope,uploadStatus:draft.uploadStatus,extractionId: draft.extractionId, document: draft.document, source: draft.source }));
     } catch { /* Storage-disabled browsers still support the current in-memory flow. */ }
   }, [key, loadedKey, draft]);
   return [draft, setDraft] as const;

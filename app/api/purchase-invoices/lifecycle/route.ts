@@ -8,6 +8,7 @@ import { calculate, type VoucherDocument } from '@/lib/threadflo/voucher-config'
 import { invoiceInterstate, validatePurchaseAction } from '@/lib/threadflo/purchase-invoice';
 import { deriveAccountingSnapshot } from '@/lib/server/operational/accounting-source';
 import { AccountingService } from '@/lib/integrations/accounting';
+import {assertDurableInvoiceSource} from '@/lib/server/invoice-source-guard';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
 async function handleGET(request:Request){
@@ -28,6 +29,7 @@ async function handlePOST(request:Request){
     if(action==='post'&&!['owner','admin','manager'].includes(actor.role))throw new AuthError('An owner or manager must approve posting.',403);
     try{validatePurchaseAction(doc,action);}catch(e){throw new AuthError(e instanceof Error?e.message:'Invalid invoice',400);}
     const id=String(doc.h.purchase_draft_id||doc.id);
+    await assertDurableInvoiceSource(actor,{draftId:id,ingestionId:doc.h.invoice_ingestion?String(doc.h.invoice_ingestion):undefined});
     if(!UUID.test(id)||!UUID.test(String(doc.h.company_entity_id))||!UUID.test(String(doc.h.party))||!UUID.test(String(doc.h.godown)))throw new AuthError('Choose saved supplier and location records before receiving.',400);
     const totals=calculate(doc,invoiceInterstate(doc));
     const {data,error}=await createSupabaseAdminClient().rpc('transition_purchase_invoice',{

@@ -5,6 +5,8 @@ export type AnalysisStatus = {
   status: string;
   stage: string;
   workerAvailable?:boolean;
+  suggestionCount?:number;
+  reviewedCount?:number;
   current_profile_revision?: number;
   result?: { stages?: { id: string; status: string; error?: string }[] };
 };

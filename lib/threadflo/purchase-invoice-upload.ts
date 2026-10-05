@@ -9,17 +9,22 @@ import {
   type PurchasePhoto,
 } from "./purchase-photo-outbox";
 
+type IngestionReservation={id:string;sessions:Record<string,unknown>[]};
+type InvoiceUploadIO={read:typeof purchasePhotos;store:typeof storePurchasePhoto;upload:(file:File,target:CaptureTarget,options?:Parameters<typeof saveAcquiredSource>[3])=>ReturnType<typeof saveAcquiredSource>;request:typeof captureJSON;reserve?:(row:PurchasePhoto)=>Promise<IngestionReservation>};
+
 /** Persist every completed page so reopening/retrying never reuploads that page. */
 export async function uploadPurchaseInvoice(
   row: PurchasePhoto,
-  io = {
+  io:InvoiceUploadIO = {
     read: purchasePhotos,
     store: storePurchasePhoto,
     upload: (file: File, target: CaptureTarget, options?: Parameters<typeof saveAcquiredSource>[3]) =>
       saveAcquiredSource(file, target, undefined, { ...options, deferVerification: true }),
     request: captureJSON,
+    reserve:async row=>await captureJSON('/api/vision/documents/reserve',{id:row.id,target:row.target,files:row.invoiceFiles?.map(f=>({name:f.name.slice(0,160),mime:f.type,size:f.size}))}) as unknown as IngestionReservation,
   },
   progress?: (message: string) => void,
+  onReserved?: (id:string)=>void,
 ) {
   await queuePurchasePhoto(row.id, async () => {
     let current =
@@ -31,6 +36,16 @@ export async function uploadPurchaseInvoice(
       current = { ...current, status: "pending", error: undefined };
       await io.store(current);
       const files = current.invoiceFiles || [];
+      const metric=(event:string)=>console.info('[invoice-ingestion-client]',{id:current.id,event,elapsedMs:Date.now()-current.createdAt});
+      // Existing pre-cutover checkpoints finish through the original durable path.
+      // New reservations establish the extraction identity before any file transfer.
+      if(io.reserve && (current.invoiceIngestion || (!current.invoicePages?.length && !Object.keys(current.invoicePageSlots||{}).length && !Object.keys(current.invoiceUploadCheckpoints||{}).length))){
+        const reservation=await io.reserve(current);
+        const checkpoints={...current.invoiceUploadCheckpoints};
+        reservation.sessions.forEach((session,i)=>{checkpoints[i]=session.uploaded?{target:JSON.stringify(current.target),session,uploaded:true}:checkpoints[i]?{...checkpoints[i],session}: {target:JSON.stringify(current.target),session,uploaded:false};});
+        current={...current,invoiceIngestion:reservation.id,invoiceUploadCheckpoints:checkpoints};
+        await io.store(current);metric('reserved');onReserved?.(reservation.id);
+      }
       const slots:NonNullable<PurchasePhoto['invoicePageSlots']>={...current.invoicePageSlots};
       (current.invoicePages||[]).forEach((page,index)=>{slots[index] ||= page;});
       let write=Promise.resolve(),uploadError:unknown;
@@ -41,6 +56,7 @@ export async function uploadPurchaseInvoice(
         if(uploadError)return;
         try {
           progress?.(`Uploading page ${i + 1} of ${files.length}`);
+          metric('upload_start');
           const asset=await io.upload(files[i],current.target,{
             onDiagnostic:report,
             checkpoint:current.invoiceUploadCheckpoints?.[i],
@@ -53,6 +69,7 @@ export async function uploadPurchaseInvoice(
             },
           });
           slots[i]={...asset,name:files[i].name,mime:files[i].type};
+          metric('upload_complete');
           const prefix:NonNullable<PurchasePhoto['invoicePages']>=[];
           for(let j=0;slots[j];j++)prefix.push(slots[j]);
           current={...current,invoicePages:prefix,invoicePageSlots:{...slots}};
@@ -69,7 +86,7 @@ export async function uploadPurchaseInvoice(
       progress?.("Verifying the original and starting invoice reading");
       startingReading=true;
       const job = await io.request(
-        "/api/capture/invoices/start",
+        current.invoiceIngestion ? `/api/vision/ingestions/${current.invoiceIngestion}` : "/api/capture/invoices/start",
         {
           target: current.target,
           assetIds: pages.map((x) => x.id),
@@ -77,6 +94,7 @@ export async function uploadPurchaseInvoice(
         60000,
       );
       report(uploadDiagnostic('start-reading'));
+      metric('extraction_queued');
       startingReading=false;
       await io.store({
         ...current,

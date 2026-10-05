@@ -6,6 +6,12 @@ import { documentFor, downloadFiles, VisionError, type VisionContext } from "./v
 export async function queueExtraction(ctx: VisionContext, documentId: string) {
   const doc = await documentFor(ctx, documentId);
   if (doc.kind !== "purchase_invoice") throw new VisionError("This file is not a purchase invoice.");
+  if(doc.document_hash?.startsWith('ingestion:')){
+    const {data,error}=await ctx.db.from('document_extractions').select('*').eq('id',documentId).eq('business_id',ctx.businessId).single();
+    if(error||!data)throw new VisionError('Ingestion extraction unavailable',409);
+    // Existing ingestion owns the only OCR identity. Do not create a legacy job.
+    return data;
+  }
   if (!process.env.OPENAI_API_KEY) throw new VisionError("Invoice reading is not configured yet. You can enter this purchase manually.", 503);
   const { data: assets, error: assetError } = await ctx.db.from("vision_document_assets").select("page_index,object_path")
     .eq("business_id", ctx.businessId).eq("document_id", documentId).eq("variant", "processed").order("page_index");
@@ -19,6 +25,8 @@ export async function queueExtraction(ctx: VisionContext, documentId: string) {
   return data;
 }
 export async function runExtraction(ctx: VisionContext, id: string) {
+  const ingestion=await ctx.db.from('invoice_ingestions').select('id').eq('id',id).eq('business_id',ctx.businessId).maybeSingle();
+  if(ingestion.data)return; // Executed exclusively through the fenced invoice worker.
   // Atomic claim protects against repeated taps and concurrent requests.
   const { data: pending } = await ctx.db.from("document_extractions").select("attempts").eq("id", id).eq("business_id", ctx.businessId).eq("status", "queued").maybeSingle();
   if (!pending || pending.attempts >= 3) return;

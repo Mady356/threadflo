@@ -10,6 +10,7 @@ import {
 import { uploadProductPhoto } from "@/lib/passport/photo-upload";
 import { captureJSON } from "@/lib/smart-capture/client";
 import {useAnalysisStatus} from '@/lib/passport/use-analysis-status';
+import {photoProgress} from '@/lib/passport/photo-progress';
 import type { CaptureTarget } from "@/lib/server/smart-capture";
 import type { ClothingProfile } from "@/lib/smart-capture/generated/clothing-profile";
 export function ProductPhotoCapture({
@@ -166,16 +167,16 @@ export function ProductPhotoCapture({
   }, [scope, send]);
   const observedRun=useRef<{id:string;revision:number}>();
   useAnalysisStatus(initialRunId||row?.productPhoto?.runId,r=>{
+    setStage(photoProgress(r).title);
     if(typeof r.current_profile_revision==='number'&&(observedRun.current?.id!==r.id||observedRun.current?.revision!==r.current_profile_revision)){
       observedRun.current={id:r.id,revision:r.current_profile_revision};changed.current();
     }
     if(r.status==='completed'){
       const partial=r.result?.stages?.some(s=>s.status==='failed');
-      setStage(partial?'Some suggestions available · analysis incomplete':'Suggestions available');
       if(partial)setError('Your photo is saved. Some analysis could not finish.');
     }else if(['failed','stale','cancelled'].includes(r.status)){
-      setStage('Analysis unavailable · photo retained');setError('Your photo is saved. Retry analysis when ready.');
-    }else setStage(r.status==='queued'?(r.workerAvailable===false?'Photo saved · Analysis unavailable':'Photo saved · Analysis waiting'):'Photo saved · Finding details');
+      setError('Your photo is saved. Retry analysis when ready.');
+    }
   },e=>{setStage('Photo saved · Status unavailable');setError(e.message);},pollKey);
   async function save() {
     if (!file || busy) return;

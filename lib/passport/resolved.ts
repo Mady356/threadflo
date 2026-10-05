@@ -23,6 +23,12 @@ export type ProductKnowledge = {
     claims: Record<string, unknown>[];
   };
 };
+/** Shared renderer/debugger projection: reviewed wins; newest pending stays a suggestion. */
+export function productUIProjection(knowledge:ProductKnowledge){return knowledge.fields.map(f=>{
+ const observation=f.selected||f.suggestions.at(-1)||null;
+ return {key:f.key,target:f.target,attribute:f.attribute,value:observation?.value??null,availability:observation?.availability||'unknown',status:f.selected?'reviewed':observation?'suggested':'unknown',observationId:observation?.observation_id||null};
+});}
+export function knowledgeDetails(knowledge:ProductKnowledge){return {selected:new Map(knowledge.fields.filter(f=>f.selected).map(f=>[f.key,f.selected!])),suggestions:new Map(knowledge.fields.filter(f=>f.suggestions.length).map(f=>[f.key,f.suggestions.at(-1)!]))};}
 /** Canonical human selection is authoritative at its exact scope. Legacy claims
  * remain attributable, never copied into every region or promoted by recency. */
 export function resolveProductKnowledge(

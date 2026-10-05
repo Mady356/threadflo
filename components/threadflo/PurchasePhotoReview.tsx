@@ -1,5 +1,9 @@
 "use client";
 
+// LEGACY COMPATIBILITY: VoucherForm only. New PurchaseEntry/Product Detail use
+// clothing_profiles and the durable capture worker. Local remembered values are
+// historical candidates, never shared catalogue selections or canonical truth.
+
 import { useEffect, useRef, useState } from "react";
 import { Camera, ChevronLeft, ImagePlus, Minus, Plus, Redo2, Undo2 } from "lucide-react";
 import type { DecompositionJob, Region } from "@/lib/visual-decomposition/contracts";
@@ -32,7 +36,7 @@ export function PurchaseVisionWatcher({ lines, onPatch }: { lines: VoucherLine[]
   const patchRef = useRef(onPatch), linesRef = useRef(lines);
   patchRef.current = onPatch; linesRef.current = lines;
   useEffect(() => {
-    const pending = lines.filter(line => line.visualJobId && line.visualStatus === "processing");
+    const pending = lines.filter(line => !line.clothingProfileId && line.visualJobId && line.visualStatus === "processing");
     if (!pending.length) return;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
@@ -45,7 +49,7 @@ export function PurchaseVisionWatcher({ lines, onPatch }: { lines: VoucherLine[]
         if (controller.signal.aborted) return;
         const index = linesRef.current.findIndex(line => line.id === original.id && line.visualJobId === original.visualJobId);
         const line = linesRef.current[index];
-        if (!line || line.visualStatus !== "processing") return;
+        if (!line || line.clothingProfileId || line.visualStatus !== "processing") return;
         if (response.status === 404) { patchRef.current(index, { visualStatus: "failed" }); return; }
         if (!response.ok) return;
         if (!job || controller.signal.aborted) return;
@@ -71,7 +75,7 @@ export function PurchaseVisionWatcher({ lines, onPatch }: { lines: VoucherLine[]
 export function applySuggestions(line: VoucherLine, suggestions: OwnerSuggestions): Partial<VoucherLine> {
   // Legacy jobs can publish candidates, never catalogue selections. Explicit
   // corrections are still made by the contextual review control.
-  if (line.visualReview === "edited") return {};
+  if (line.clothingProfileId || line.visualReview === "edited") return {};
   return Object.fromEntries(Object.entries(suggestions).map(([key,value])=>[key+"Original",value]));
 }
 

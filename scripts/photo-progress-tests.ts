@@ -7,27 +7,30 @@ assert.match(
 );
 assert.match(
   photoProgress({ ...run, workerAvailable: false }).title,
-  /worker offline/,
+  /service unavailable/,
 );
-assert.match(photoProgress(run).title, /queued/);
+assert.match(photoProgress(run).title, /Waiting/);
 assert.equal(
   photoProgress({ ...run, status: "processing", stage: "region_detection" })
     .title,
-  "Analysing photo",
+  "Finding details",
 );
 assert.match(
   photoProgress({ ...run, status: "processing", stage: "region_detection" })
     .detail,
-  /region detection/,
+  /Analysis is running/,
 );
-assert.match(photoProgress({ ...run, status: "completed" }).title, /finished/);
+assert.match(photoProgress({ ...run, status: "completed" }).title, /No reliable details/);
+assert.match(photoProgress({ ...run, status: "completed",suggestionCount:1 }).title, /Suggestions ready/);
+assert.match(photoProgress({ ...run, status: "completed",reviewedCount:1 }).title, /Reviewed/);
 assert.match(
   photoProgress({
     ...run,
     status: "completed",
+    suggestionCount: 1,
     result: { stages: [{ id: "colour", status: "failed" }] },
   }).title,
-  /attention/,
+  /Some suggestions/,
 );
 assert.match(photoProgress({ ...run, status: "cancelled" }).title, /stopped/);
 assert.match(photoProgress({ ...run, status: "stale" }).title, /changed/);

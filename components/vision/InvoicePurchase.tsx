@@ -1,17 +1,20 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, Upload, Keyboard, CheckCircle2, AlertTriangle } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
 import { lineAmounts, reviewInvoice, type Invoice, type InvoiceLine } from "@/lib/vision/contracts";
 import { duplicatePurchases, matchItem, matchSupplier } from "@/lib/vision/matching";
-import { uploadEvidence, visionRequest, type UploadedDocument } from "@/lib/vision/client";
+import { visionRequest, type UploadedDocument } from "@/lib/vision/client";
+import {startInvoiceIngestion} from '@/lib/vision/ingestion-client';
+import {useAuth} from '@/lib/auth';
 import { DocumentCapture, visionButton, visionInput } from "./DocumentCapture";
 import { DocumentCleanup, type PageTransform } from "./DocumentCleanup";
 import { draftPostingKey } from "@/lib/vision/draft-review";
 
-export type InvoiceDraft = { invoice?: Invoice; document?: UploadedDocument; extractionId?: string; supplierId?: string; links?: Record<number, string>; source?: "invoice_capture" | "invoice_upload"; savedId?: string; draftId?: string; revision?: number; restoring?: boolean };
+export type InvoiceDraft = { ingestionId?:string;ingestionScope?:string;uploadStatus?:string;invoice?: Invoice; document?: UploadedDocument; extractionId?: string; supplierId?: string; links?: Record<number, string>; source?: "invoice_capture" | "invoice_upload"; savedId?: string; draftId?: string; revision?: number; restoring?: boolean };
 export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDraft; onDraft: (draft: InvoiceDraft) => void; onManual: () => void }) {
   const s = useOSStore();
+  const auth=useAuth();
   const [capture, setCapture] = useState<"camera" | "upload" | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -29,7 +32,7 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
   const latest = useRef(draft); latest.current = draft;
   const supplierId = draft.supplierId || "";
   const invoice = draft.invoice;
-  const patch = (next: Partial<InvoiceDraft>) => { latest.current = { ...latest.current, ...next }; onDraft(latest.current); };
+  const patch = useCallback((next: Partial<InvoiceDraft>) => { latest.current = { ...latest.current, ...next }; onDraft(latest.current); },[onDraft]);
   const edit = (next: Invoice) => { patch({ invoice: next }); setReviewed(false); setDuplicateOverride(false); };
   const issues = invoice ? reviewInvoice(invoice) : [];
   const blocking = issues.filter(issue => issue.field !== "confidence" && !issue.field.endsWith(".hsn_sac") && issue.message !== "Quantity and rate need review");
@@ -41,13 +44,15 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
     let timer: ReturnType<typeof setTimeout>;
     async function poll() {
       try {
-        const result = await visionRequest<{ status: string; normalized_extraction_json: Invoice | null; error?: string }>(`/api/vision/extractions/${draft.extractionId}`);
+        const result = await visionRequest<{ status: string;extractionStatus?:string;uploadStatus?:string;document?:UploadedDocument; normalized_extraction_json: Invoice | null; error?: string }>(draft.ingestionId?`/api/vision/ingestions/${draft.ingestionId}`:`/api/vision/extractions/${draft.extractionId}`);
         if (cancelled) return;
+        if(draft.ingestionId){result.status=result.extractionStatus==='completed'?'needs_review':result.extractionStatus||'waiting_for_source';if(result.uploadStatus!==latest.current.uploadStatus)patch({uploadStatus:result.uploadStatus,document:result.document});}
         if (result.status === "failed") { setFailed(true); setError(result.error || "Please upload a clearer invoice."); return; }
         if (result.normalized_extraction_json && ["ready", "needs_review"].includes(result.status)) {
           const next = result.normalized_extraction_json;
           setError("");
           onDraft({ ...latest.current, invoice: next, supplierId: matchSupplier(next.supplier, s.parties).exact?.id || "" });
+          console.info('[invoice-ingestion-ui]',{event:'review_ready',id:draft.extractionId,at:new Date().toISOString()});
           return;
         }
         timer = setTimeout(poll, 1800);
@@ -55,7 +60,7 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
     }
     void poll();
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [draft.extractionId, draft.invoice, draft.savedId, s.parties, onDraft, retryCount]);
+  }, [draft.extractionId, draft.ingestionId, draft.invoice, draft.savedId, s.parties, onDraft, patch, retryCount]);
   const [needsCleanup, setNeedsCleanup] = useState(false);
   async function loadDrafts() {
     try { const result = await visionRequest<{ drafts: typeof drafts }>("/api/invoices/drafts"); setDrafts(result.drafts); setNotice(result.drafts.length ? "Choose a saved draft below." : "No saved drafts."); }
@@ -101,13 +106,14 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
     if (busyRef.current) return;
     busyRef.current = true; setBusy(true); setError(""); setFailed(false);
     try {
-      const document = await uploadEvidence(files, "purchase_invoice");
-      onDraft({ document, source: capture === "camera" ? "invoice_capture" : "invoice_upload" });
-      const job = await visionRequest<{id:string}>("/api/vision/documents/extract",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({document_id:document.id,document_type:"purchase_invoice"})});
-      onDraft({document,source:capture === "camera" ? "invoice_capture" : "invoice_upload",extractionId:job.id});
+      const id=latest.current.ingestionId||crypto.randomUUID();
+      const scope=latest.current.ingestionScope||`${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${s.activeEntityId}:legacy-invoice`;
+      patch({ingestionId:id,ingestionScope:scope,uploadStatus:'uploading',source:capture==='camera'?'invoice_capture':'invoice_upload'});
+      await startInvoiceIngestion(files,{entity:s.activeEntityId,mode:'invoice',targetType:'draft',targetId:id},scope,reserved=>patch({extractionId:reserved}),id);
+      patch({uploadStatus:'ready'});
       setNeedsCleanup(false);
       setCapture(null);
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Upload failed. Please retry."); }
+    } catch (reason) { patch({uploadStatus:'failed'});setError(reason instanceof Error ? reason.message : "Upload failed. Please retry."); }
     finally { busyRef.current = false; setBusy(false); }
   }
   async function applyCleanupAndExtract(transforms: PageTransform[] | null) {
@@ -124,6 +130,7 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
     finally { busyRef.current = false; setBusy(false); }
   }
   async function save() {
+    if(draft.ingestionId&&draft.uploadStatus!=='ready'){setError('Finishing secure upload. You can review and save a draft meanwhile.');return;}
     if (busyRef.current || !invoice || !supplierId || blocking.length || !reviewed || (duplicates.length && !duplicateOverride)) return;
     if (invoice.items.some((_, index) => !linked(index))) { setError("Link or create all items first."); return; }
     busyRef.current = true; setBusy(true); setError("");
@@ -157,6 +164,8 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {drafts.map(row => <button key={row.id} className={visionButton} disabled={busy} onClick={() => openDraft(row.id)}>Resume {row.invoice_json?.invoice?.invoice_number || "Untitled invoice"} · {row.invoice_json?.supplier?.name || "Supplier not selected"}</button>)}
     {error && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm">{error}</p>}
+    {draft.ingestionId&&<p role="status" className="text-sm text-muted">{draft.uploadStatus==='ready'?'Saved securely':draft.uploadStatus==='failed'?'Secure upload needs retry; the original is retained on this device.':'Saving securely…'}</p>}
+    {draft.ingestionId&&draft.uploadStatus!=='ready'&&!busy&&<button className={visionButton} onClick={()=>void read([])}>Resume secure upload</button>}
     {!invoice && !draft.extractionId && !capture && <><p className="text-sm text-muted">How do you want to add this purchase?</p>{([ ["camera", Camera, "Scan Invoice", "Take a photo or scan multiple pages"], ["upload", Upload, "Upload Invoice", "Choose a PDF or invoice images"] ] as const).map(([key, Icon, title, detail]) => <button key={key} className={`${visionButton} flex items-center gap-3 text-left`} onClick={() => setCapture(key)}><Icon size={22} /><span>{title}<span className="block text-xs font-normal text-muted">{detail}</span></span></button>)}<button className={`${visionButton} flex items-center gap-3`} onClick={onManual}><Keyboard size={22} />Enter Manually</button></>}
     {capture && !draft.extractionId && <><DocumentCapture initialCamera={capture === "camera"} busy={busy} onContinue={read} /><button className={visionButton} disabled={busy} onClick={onManual}>Enter Manually</button></>}
     {needsCleanup && draft.document && !draft.extractionId && (
@@ -201,7 +210,7 @@ export function InvoicePurchase({ draft, onDraft, onManual }: { draft: InvoiceDr
       {duplicates.length > 0 && <section className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm"><h4 className="font-semibold">Possible duplicate invoice</h4>{duplicates.map(p => <p key={p.id}>{p.invoice_number} · {p.invoice_date} · ₹{p.total}</p>)}<label className="mt-2 flex gap-2"><input type="checkbox" checked={duplicateOverride} onChange={e => setDuplicateOverride(e.target.checked)} />I reviewed the existing purchase and want to continue anyway</label></section>}
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)} />I have reviewed the supplier, item links and any uncertain quantities, rates or missing HSN values.</label>
       <div className="flex flex-wrap gap-2">
-        <button className={`${visionButton} !bg-sage !text-white`} disabled={busy || !reviewed || !!blocking.length || !supplierId || invoice.items.some((_, i) => !linked(i)) || (!!duplicates.length && !duplicateOverride)} onClick={save}>{busy ? "Saving…" : "Save Purchase"}</button>
+        <button className={`${visionButton} !bg-sage !text-white`} disabled={busy || Boolean(draft.ingestionId&&draft.uploadStatus!=='ready') || !reviewed || !!blocking.length || !supplierId || invoice.items.some((_, i) => !linked(i)) || (!!duplicates.length && !duplicateOverride)} onClick={save}>{draft.ingestionId&&draft.uploadStatus!=='ready'?'Finishing secure upload…':busy ? "Saving…" : "Save Purchase"}</button>
         <button className={visionButton} disabled={busy} onClick={() => saveDraft()}>Save as Draft</button>
         <button className={visionButton} disabled={busy} onClick={() => saveDraft(true)}>Save draft & Home</button>
       </div>

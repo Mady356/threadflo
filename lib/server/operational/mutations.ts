@@ -299,6 +299,8 @@ async function mutatePurchaseInward(
   actor: OperationalActor,
   payload: Record<string, unknown>,
 ) {
+  const source=payload.ocr_payload as {document_id?:string}|undefined;
+  if(source?.document_id){const {assertDurableInvoiceSource}=await import('../invoice-source-guard');await assertDurableInvoiceSource(actor,{documentId:source.document_id});}
   const companyEntityId = String(payload.company_entity_id || "");
   const supplierId = String(payload.supplier_id || "");
   const invoiceNumber = String(payload.invoice_number || "");

@@ -11,7 +11,7 @@ export async function GET(request: Request, { params }: Context) {
   try {
     const a = await captureActor(request),
       row = await readCaptureRun(a, (await params).id);
-    const result=row.mode==='product'?{id:row.id,status:row.status,stage:row.stage,current_profile_revision:row.current_profile_revision,attempts:row.attempts,error:row.error,result:{stages:row.result?.stages?.map((s:{id:string;status:string})=>({id:s.id,status:s.status}))}}:row;
+    const result=row.mode==='product'?{id:row.id,status:row.status,stage:row.stage,current_profile_revision:row.current_profile_revision,suggestionCount:row.suggestionCount,reviewedCount:row.reviewedCount,attempts:row.attempts,error:row.error,result:{stages:row.result?.stages?.map((s:{id:string;status:string})=>({id:s.id,status:s.status}))}}:row;
     if(row.mode==='product'&&row.status==='queued'){
       const worker=await captureDB().from('product_worker_heartbeats').select('last_seen').order('last_seen',{ascending:false}).limit(1);
       Object.assign(result,{workerAvailable:!worker.error&&Boolean(worker.data?.[0]&&Date.now()-Date.parse(worker.data[0].last_seen)<90000)});
