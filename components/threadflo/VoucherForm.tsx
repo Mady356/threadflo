@@ -34,6 +34,7 @@ import { matchPurchaseLine } from "@/lib/intelligence/match";
 import { prepareUploadFile, readJsonResponse } from "@/lib/threadflo/upload-file";
 import { draftSyncMessage, syncDraft, writeLocalDraft } from "@/lib/threadflo/draft-sync";
 import { purchasePhotos } from '@/lib/threadflo/purchase-photo-outbox';
+import { validPurchaseBranch } from '@/lib/threadflo/purchase-branch';
 
 type SheetState = "products" | "scan" | "source" | "share" | "discard" | "newParty" | "editBlocked" | {line:number} | {setup:number} | {photo:number;step:"camera"|"analyzing"|"review"} | null;
 function reconciledOverallDiscount(result:ReturnType<typeof normalizeIndianInvoicePayload>){
@@ -75,6 +76,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const draftKey=`threadflo:draft:v1:${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${s.activeEntityId}:${recordId?`record:${recordId}`:purchaseId?`pe:${purchaseId}`:formKey}`;
  useLayoutEffect(()=>{
   if(mounted.current||recordId||!formKey||!s.operationalHydrated)return;
+  if(formKey==='pe'&&!s.isSyntheticDemo&&(!validPurchaseBranch(s.activeEntityId)||!s.companyEntities.some(e=>e.id===s.activeEntityId)))return;
   mounted.current=true;
   let next=newVoucher(s,formKey);
   if(purchaseId)next.id=purchaseId;
@@ -173,6 +175,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const salesVisit=s.saleEntries.find(entry=>entry.id===recordId)?.sales_visit_id;
  if(salesVisit)return <Screen title="Sale" back="/sales" detail><p>This sale uses the saved Sales workspace.</p><Link className="tf-button tf-primary" href={`/sales/record-sale?visit=${salesVisit}`}>Open sale, payments and handover</Link></Screen>;
  if(!doc&&s.operationalLoadError)return <Screen title="Records unavailable" back="/" detail><Empty title="Could not load records">{s.operationalLoadError}</Empty><Button onClick={s.retryOperationalLoad}>Retry loading</Button></Screen>;
+ if(!doc&&formKey==='pe'&&s.operationalHydrated&&!s.isSyntheticDemo&&(!validPurchaseBranch(s.activeEntityId)||!s.companyEntities.some(e=>e.id===s.activeEntityId)))return <Screen title="Select purchase branch" back="/purchase" detail><p>Choose a branch before starting this purchase.</p><select aria-label="Purchase branch" value="" onChange={e=>s.setActiveEntityId(e.target.value)}><option value="">Choose branch</option>{s.companyEntities.filter(e=>validPurchaseBranch(e.id)).map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select><Button onClick={s.retryOperationalLoad}>Reload branches</Button></Screen>;
  if(!doc)return <Screen title={recordId?"Record":"Loading…"} back="/" detail><Empty title={recordId?(s.operationalHydrated?"Record not found":"Finding record…"):"Opening form…"}>{recordId&&s.operationalHydrated?"This record is unavailable in the current branch. Check the link or switch branches.":null}</Empty></Screen>;
  const f=F[doc.form],ro=Boolean(doc.confirmed),tabName=f.tabs[tab],inter=isInterstate(s,doc),totals=calculate(doc,inter),party=s.parties.find(p=>p.id===doc.h.party);
  const allowed=getOperationalForm(FORM_KEYS[doc.form]).allowed_functions.some(k=>access.functionAccess.includes(k));

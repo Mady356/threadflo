@@ -1,5 +1,6 @@
 "use client";
 import { PassportButton } from '@/components/passport/PassportButton';
+import { validPurchaseBranch, repairPurchasePhotoBranch } from '@/lib/threadflo/purchase-branch';
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, ChevronLeft, LoaderCircle,MoreVertical,Trash2 } from "lucide-react";
 import {InvoiceSource} from './InvoiceSource';
@@ -40,6 +41,7 @@ import "./purchase-entry.css";
 import {
   purchasePhotos,
   storePurchasePhoto,
+  storePurchasePhotos,
   type PurchasePhoto,
 } from "@/lib/threadflo/purchase-photo-outbox";
 
@@ -78,6 +80,8 @@ function transportDate(value: unknown) {
 export function PurchaseEntry(p: Props) {
   const { doc, store: s } = p;
   const auth = useAuth();
+  const [repairBranch, setRepairBranch] = useState('');
+  const invalidBranch = !s.isSyntheticDemo && !validPurchaseBranch(doc.h.company_entity_id);
   const [view,setView]=useState<'items'|'invoice'|'review'>(doc.h.purchase_photo_review?'review':doc.sourceUrl?'invoice':'items'),[actions,setActions]=useState(false),[discard,setDiscard]=useState(false),[removeLine,setRemoveLine]=useState<string|null>(null);
   const finishPhotos = () => {
     setCamera(null);
@@ -187,7 +191,7 @@ export function PurchaseEntry(p: Props) {
           applyPhoto(row, true);
         });
         // Every pending gallery addition must finish, not just the newest thumbnail.
-        rows.filter(row => row.target.mode === "product" && !row.productPhoto?.attached && row.status === "pending" && latest.current.doc.lines.some(l => l.id === row.lineId))
+        rows.filter(row => (s.isSyntheticDemo || validPurchaseBranch(row.target.entity)) && row.target.mode === "product" && !row.productPhoto?.attached && row.status === "pending" && latest.current.doc.lines.some(l => l.id === row.lineId))
           .forEach(row => void uploadItem(row));
       })
       .catch(() => {
@@ -535,6 +539,7 @@ export function PurchaseEntry(p: Props) {
     }
   }
   async function sendInvoice(row: PurchasePhoto) {
+    if (!s.isSyntheticDemo && !validPurchaseBranch(row.target.entity)) return;
     if (alive.current)
       setInvoiceUpload({ ...row, status: "pending", error: undefined });
     try {
@@ -686,6 +691,28 @@ export function PurchaseEntry(p: Props) {
       />
     </label>
   );
+  if (invalidBranch && !posted) return <section className="pe-screen pe-design">
+    <h1>Select this purchase’s branch</h1>
+    <p>This draft was saved without a valid branch. Your invoice and photos remain on this device.</p>
+    <label>Purchase branch<select value={repairBranch} onChange={e=>setRepairBranch(e.target.value)}>
+      <option value="">Choose branch</option>
+      {s.companyEntities.filter(e=>validPurchaseBranch(e.id)).map(e=><option key={e.id} value={e.id}>{e.name}</option>)}
+    </select></label>
+    {notice?<p role="alert">{notice}</p>:null}
+    <button disabled={working||!repairBranch} onClick={()=>void (async()=>{
+      setWorking(true);setNotice('');
+      try {
+        if(!s.companyEntities.some(e=>e.id===repairBranch))throw Error('Choose an available branch.');
+        const rows=await purchasePhotos(photoScope);
+        const scope=`${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${repairBranch}:${doc.id}`;
+        const repaired=rows.map(row=>repairPurchasePhotoBranch(row,repairBranch,scope));
+        await storePurchasePhotos(repaired);
+        p.update(d=>{d.h.company_entity_id=repairBranch;d.h.godown='';d.h.from='';});
+      } catch(e){setNotice(e instanceof Error?e.message:'Could not restore the branch. Your originals are retained.');}
+      finally{setWorking(false);}
+    })()}>{working?'Restoring…':'Use branch & resume upload'}</button>
+    <button onClick={p.onClose}>Save & leave</button>
+  </section>;
   if (invoiceUpload && !invoiceUpload.invoiceRun && !manual && !posted)
     return (
       <section className="pe-screen pe-design">

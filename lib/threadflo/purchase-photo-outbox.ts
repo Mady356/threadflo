@@ -43,10 +43,14 @@ function open() {
   return database;
 }
 export async function storePurchasePhoto(photo: PurchasePhoto) {
+  return storePurchasePhotos([photo]);
+}
+/** Move recovery rows atomically so a storage failure cannot split their scope. */
+export async function storePurchasePhotos(photos: PurchasePhoto[]) {
   const db = await open();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction("photos", "readwrite");
-    tx.objectStore("photos").put(photo);
+    photos.forEach(photo=>tx.objectStore("photos").put(photo));
     tx.oncomplete = () => resolve();
     tx.onerror = tx.onabort = () =>
       reject(
