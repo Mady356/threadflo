@@ -7,7 +7,7 @@
 export const AUTH_CALLBACK_PATH = "/auth/callback";
 export const PASSWORD_RESET_PATH = "/auth/reset-password";
 export const ORGANIZATION_RECOVERY_PATH = "/auth/recovery";
-export const PRODUCTION_SITE_URL = "https://www.threadflo.in";
+export const PRODUCTION_SITE_URL = "https://app.threadflo.in";
 
 export const VERIFICATION_PENDING_MESSAGE =
   "Check your email to verify your address and finish creating your organization.";

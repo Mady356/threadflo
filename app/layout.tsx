@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { AuthProvider } from "@/lib/auth";
@@ -7,8 +8,9 @@ import { OSStoreProvider } from "@/lib/os-store";
 import { WorkspaceBootstrapProvider } from "@/lib/workspace-bootstrap";
 import { PhaseProvider } from "@/lib/phase-context";
 import { PerformanceDiagnostics,PerformanceBoundary } from '@/components/PerformanceDiagnostics';
+import { isMarketingHost } from "@/lib/marketing";
 
-export const metadata: Metadata = {
+const appMetadata: Metadata = {
   title: BRAND.documentTitle,
   description: BRAND.tagline,
   manifest: "/manifest.json",
@@ -37,6 +39,24 @@ export const metadata: Metadata = {
   },
 };
 
+const marketingMetadata: Metadata = {
+  title: "Threadflo — Fashion operations, from your phone",
+  description: "Mobile-first, photo-first operations for fashion firms.",
+  openGraph: {
+    title: "Threadflo",
+    description: "Mobile-first, photo-first operations for fashion firms.",
+    siteName: "Threadflo",
+    type: "website",
+  },
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const requestHeaders = await headers();
+  const marketing = requestHeaders.get("x-threadflo-surface") === "marketing"
+    || isMarketingHost(requestHeaders.get("host"));
+  return marketing ? marketingMetadata : appMetadata;
+}
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -44,20 +64,25 @@ export const viewport: Viewport = {
   themeColor: "#FAFAF8",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const requestHeaders = await headers();
+  const marketing = requestHeaders.get("x-threadflo-surface") === "marketing"
+    || isMarketingHost(requestHeaders.get("host"));
   return (
     <html lang="en">
       <body>
-        <PerformanceDiagnostics/>
-        <AuthProvider>
-          <WorkspaceBootstrapProvider>
-            <PhaseProvider>
-              <OSStoreProvider>
-                <PerformanceBoundary><AppShell>{children}</AppShell></PerformanceBoundary>
-              </OSStoreProvider>
-            </PhaseProvider>
-          </WorkspaceBootstrapProvider>
-        </AuthProvider>
+        {marketing ? children : <>
+          <PerformanceDiagnostics/>
+          <AuthProvider>
+            <WorkspaceBootstrapProvider>
+              <PhaseProvider>
+                <OSStoreProvider>
+                  <PerformanceBoundary><AppShell>{children}</AppShell></PerformanceBoundary>
+                </OSStoreProvider>
+              </PhaseProvider>
+            </WorkspaceBootstrapProvider>
+          </AuthProvider>
+        </>}
       </body>
     </html>
   );

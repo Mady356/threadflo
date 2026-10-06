@@ -3,6 +3,7 @@ import { appEntryBlock, isPublicAuthPath } from "@/lib/auth/onboarding";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
+import { appUrl, isMarketingHost } from "@/lib/marketing";
 
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 
@@ -15,6 +16,7 @@ const PUBLIC_ASSETS = new Set([
 
 function isPublicAsset(pathname: string) {
   return pathname.startsWith("/fonts/")
+    || pathname.startsWith("/marketing/")
     || pathname.startsWith("/_next/")
     || pathname.startsWith("/icons/")
     || pathname === "/favicon.ico"
@@ -36,6 +38,22 @@ function isDevelopmentFallback(request: NextRequest) {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const marketingHost = isMarketingHost(request.headers.get("host"));
+  const marketingPreview = pathname === "/marketing-preview";
+
+  if (marketingHost || marketingPreview) {
+    const marketingAsset = pathname.startsWith("/_next/")
+      || pathname.startsWith("/fonts/")
+      || pathname.startsWith("/marketing/")
+      || pathname === "/icon.svg"
+      || pathname === "/favicon.ico";
+    if (marketingHost && pathname !== "/" && !marketingAsset) {
+      return NextResponse.redirect(appUrl(`${pathname}${request.nextUrl.search}`));
+    }
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-threadflo-surface", "marketing");
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
   if (legacyRouteDestination(pathname)) {
     return NextResponse.redirect(new URL(canonicalAppHref(`${pathname}${request.nextUrl.search}`), request.url));
   }

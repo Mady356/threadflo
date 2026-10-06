@@ -8,9 +8,9 @@ Configure this in the Supabase dashboard for project `hedaspnaeqwekzdeuukd`. Do 
 
 - Custom SMTP: enabled, provider Resend
 - Confirm email: enabled
-- Site URL: `https://www.threadflo.in`
+- Site URL: `https://app.threadflo.in`
 - Redirect URLs:
-  - `https://www.threadflo.in/auth/callback`
+  - `https://app.threadflo.in/auth/callback`
   - `http://localhost:3000/auth/callback` (local development against a non-production project only)
   - `https://threadflo-staging.vercel.app/auth/callback` (staging project only)
 

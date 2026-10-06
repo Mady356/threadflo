@@ -1,0 +1,29 @@
+# Local build outputs and dependency caches. Vercel installs and builds afresh.
+.next/
+.next-*/
+node_modules/
+.playwright-browsers/
+.playwright-mcp/
+test-results/
+playwright-report/
+
+# Local-only model, experiment, and durable-data directories.
+models/
+external/
+.venv-vision/
+.data/
+.pytest_cache/
+.satvaseekr/
+
+# Local credentials, generated bundles, and screenshots.
+.env*.local
+env.local.staging
+scripts/.*.bundle.*
+*.tsbuildinfo
+*.log
+satvaseekr-*.png
+
+# Repository metadata is not part of the deployment source bundle.
+.git/
+.github/
+.claude/
