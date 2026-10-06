@@ -2,4 +2,5 @@
 @media(max-width:760px){.landing{padding:0 20px}.topbar{height:68px}.wordmark{font-size:28px}.heroGrid{display:flex;flex-direction:column;gap:28px;padding:16px 0 40px}.heroGrid>h1{font-size:40px;line-height:1.08;order:1}.walkthrough{width:240px;align-self:center;order:2}.contactCard{order:3;padding:20px}.loginPopover{position:fixed;left:20px;right:20px;top:76px;width:auto}.phone{border-radius:28px}.wordmarkCompact{font-size:20px}}
 @media(min-width:761px) and (max-height:760px){.heroGrid{padding-top:10px}.heroGrid>h1{font-size:52px}.walkthrough{width:246px}.contactCard{padding:20px}.contactCard input,.contactCard form button{height:46px}}
 @media(prefers-reduced-motion:reduce){.phoneScene{transition:none}.invoicePaper,.productGrid{transition:none}}
-
+/* Keep the homepage single-column while the product demo is paused. */
+.landing .heroGrid{grid-template-columns:minmax(0,1fr);max-width:680px}

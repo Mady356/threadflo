@@ -2,7 +2,6 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { appUrl } from "@/lib/marketing";
-import { AppWalkthrough, Wordmark } from "./AppWalkthrough";
 import styles from "./LandingPage.module.css";
 
 export function LandingPage() {
@@ -29,7 +28,7 @@ export function LandingPage() {
   return (
     <main className={styles.landing}>
       <header className={styles.topbar}>
-        <Wordmark />
+        <div className={styles.wordmark}>thread<span>flo</span></div>
         <div className={styles.loginWrap} ref={loginRef}>
           <button className={styles.loginButton} type="button" aria-expanded={loginOpen} onClick={() => setLoginOpen((open) => !open)}>Log in</button>
           {loginOpen ? (
@@ -44,7 +43,6 @@ export function LandingPage() {
 
       <div className={styles.heroGrid}>
         <h1>Mobile-first, photo-first <span>operations for fashion firms.</span></h1>
-        <div className={styles.walkthrough}><AppWalkthrough /></div>
         <section className={styles.contactCard}>
           <h2>Get in touch</h2>
           {sent ? (
@@ -66,4 +64,3 @@ export function LandingPage() {
     </main>
   );
 }
-
