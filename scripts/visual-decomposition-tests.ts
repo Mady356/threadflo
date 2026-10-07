@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { annotationExport } from "@/lib/visual-decomposition/export";
-import { cosineSimilarity, decomposeImage, labToHex, srgbToLab } from "@/lib/visual-decomposition/engine";
+// Historical adapter remains reproducible; surface-first behavior has its own suite.
+import { cosineSimilarity, decomposeLegacyImage as decomposeImage, labToHex, srgbToLab } from "@/lib/visual-decomposition/engine";
 import { applyPretrainedPayload } from "@/lib/visual-decomposition/pretrained";
 import { ATTRIBUTE_DEFINITIONS, registerAttribute, validateAttributeRegistry } from "@/lib/visual-decomposition/registry";
 import { colourName, ownerSuggestions } from "@/lib/threadflo/photo-review";

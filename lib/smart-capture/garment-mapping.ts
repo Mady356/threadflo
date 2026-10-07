@@ -1,12 +1,14 @@
 import type {Decomposition} from '@/lib/visual-decomposition/contracts';
 import {validateVisual,registry,type ClothingProfile,type VisualProposal} from './validation';
-export const GARMENT_MAPPING_VERSION='garment-evidence-v2';
+import {surfaceMapping} from './surface-mapping';
+export const GARMENT_MAPPING_VERSION='surface-v1';
 export type MappingReason='MAPPED'|'CATEGORY_SUGGESTION'|'SKIPPED_UNKNOWN_VALUE'|'SKIPPED_CATEGORY'|'SKIPPED_REGION'|'SKIPPED_CONTRADICTION'|'SKIPPED_UNSUPPORTED_MAPPING'|'SKIPPED_EVIDENCE';
 export type MappingDiagnostic={attribute:string;value:unknown;reason:MappingReason;detail:string;canonicalAttribute?:string;canonicalValue?:unknown;target?:VisualProposal['observations'][number]['target'];evidenceIds?:string[]};
 
 /** Conservative adapter: masks support observed colour, never garment-part truth.
  * Semantic labels remain proposals. DINO stays retrieval-only. No material claims. */
 export function garmentMapping(result:Decomposition,profile:ClothingProfile,assetId:string){
+ if(result.surfaceAnalysis)return surfaceMapping(result,profile,assetId);
  const view=profile.assets.find(a=>a.asset_id===assetId);if(!view)throw Error('Unknown source asset');
  const component=profile.components.find(c=>c.component_id===view.component_ids[0]);if(!component)throw Error('Unknown component');
  const evidence:VisualProposal['evidence']=[],observations:VisualProposal['observations']=[];

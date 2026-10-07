@@ -20,7 +20,7 @@ export function appendManual(profile:ClothingProfile,input:{target:Observation['
  p.observations.push({observation_id:id,target:input.target,attribute_key:input.attribute_key,availability:input.availability,value:input.availability==='value'?input.value:null,basis:input.availability==='value'?input.basis:'unestablished',evidence_ids:[evidenceId,...inspected],confidence_band:null,producer:{kind:'user',actor_id:actor},run_id:null,created_at:at,raw_text:input.note,supersedes_observation_id:null} as Observation);
  p.revision++;return validateProfile(p);
 }
-export function appendVisual(profile:ClothingProfile,proposal:VisualProposal,run:{id:string;model:string;assetIds:string[];at:string;trustedGeometry?:boolean;mappingVersion?:string}){
+export function appendVisual(profile:ClothingProfile,proposal:VisualProposal,run:{id:string;model:string;assetIds:string[];at:string;trustedGeometry?:boolean;mappingVersion?:string;visualEvidence?:NonNullable<ClothingProfile['visual_evidence']>[number]}){
  validateVisual(proposal,run.assetIds,profile);const p=structuredClone(profile);if(p.analysis_runs.some(r=>r.run_id===run.id))return p;
  const ids=new Map(proposal.evidence.map((e,i)=>[e.evidence_id,`${run.id}:e${i}`]));
  // The current provider cannot reliably localise. Keep actual full-image references.
@@ -28,6 +28,7 @@ export function appendVisual(profile:ClothingProfile,proposal:VisualProposal,run
  check(run.assetIds.length>0,'Analysis requires a saved source');
  p.analysis_runs.push({run_id:run.id,asset_ids:run.assetIds as [string,...string[]],model_version:run.model,prompt_version:run.mappingVersion||'clothing-v1',pipeline_version:run.mappingVersion||'capture-v2.1',status:'completed',created_at:run.at});
  p.observations.push(...proposal.observations.map((o,i)=>({...o,observation_id:`${run.id}:o${i}`,basis:o.availability==='value'?'visual_inference' as const:'unestablished' as const,evidence_ids:o.evidence_ids.map(id=>ids.get(id)!),producer:{kind:'model' as const,actor_id:run.model},run_id:run.id,created_at:run.at,supersedes_observation_id:null})));
+ if(run.visualEvidence){p.visual_evidence||=[];if(!p.visual_evidence.some(e=>e.run_id===run.visualEvidence!.run_id&&e.asset_id===run.visualEvidence!.asset_id))p.visual_evidence.push(run.visualEvidence);}
  p.revision++;return validateProfile(p);
 }
 export function reviewCandidate(profile:ClothingProfile,request:{revision:number;action:'accept'|'reject'|'clear';observationId:string},actor:string,id:string,at:string){

@@ -9,7 +9,7 @@ const PIPELINE_VERSION = "threadflo-visual-cpu-1.0.0";
 const CV_MODEL: ModelRef = { id: "threadflo.classical-vision", version: "1.0.0", kind: "classical_cv", parameters: { colorSpace: "CIELAB-D65", clustering: "deterministic-kmeans", foreground: "border-distance-plus-center-cluster" } };
 const HEURISTIC_MODEL: ModelRef = { id: "threadflo.garment-layout-heuristics", version: "1.0.0", kind: "classical_cv", parameters: { coordinateFrame: "garment-bbox", semantics: "review-required" } };
 type Lab = [number, number, number];
-type PixelData = { width: number; height: number; rgb: Uint8Array; lab: Float32Array; gray: Float32Array };
+export type PixelData = { width: number; height: number; rgb: Uint8Array; lab: Float32Array; gray: Float32Array };
 
 const clamp = (v: number, min = 0, max = 1) => Math.max(min, Math.min(max, v));
 const round = (v: number, digits = 5) => Number(v.toFixed(digits));
@@ -39,12 +39,13 @@ export function labToHex([l, a, b]: Lab) {
   return `#${channels.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, "0")).join("")}`;
 }
 
-async function pixelsFrom(buffer: Buffer): Promise<{ pixels: PixelData; metadata: sharp.Metadata; scale: number }> {
+export async function pixelsFrom(buffer: Buffer): Promise<{ pixels: PixelData; metadata: sharp.Metadata; scale: number }> {
   const source = sharp(buffer, { failOn: "error" });
   const metadata = await source.metadata();
   if (!metadata.width || !metadata.height) throw new Error("Image dimensions are unavailable");
-  const scale = Math.min(1, 420 / Math.max(metadata.width, metadata.height));
-  const pipeline = source.clone().flatten({ background: "white" }).rotate().resize({ width: Math.round(metadata.width * scale), height: Math.round(metadata.height * scale), fit: "fill" }).removeAlpha().toColourspace("srgb");
+  const w=metadata.autoOrient?.width||metadata.width,h=metadata.autoOrient?.height||metadata.height;
+  const scale = Math.min(1, 420 / Math.max(w, h));
+  const pipeline = source.clone().flatten({ background: "white" }).rotate().resize({ width: Math.round(w * scale), height: Math.round(h * scale), fit: "fill" }).removeAlpha().toColourspace("srgb");
   const { data, info } = await pipeline.raw().toBuffer({ resolveWithObject: true });
   const count = info.width * info.height, lab = new Float32Array(count * 3), gray = new Float32Array(count);
   for (let i = 0; i < count; i++) {
@@ -56,7 +57,7 @@ async function pixelsFrom(buffer: Buffer): Promise<{ pixels: PixelData; metadata
 
 const labAt = (data: PixelData, i: number): Lab => [data.lab[i * 3], data.lab[i * 3 + 1], data.lab[i * 3 + 2]];
 
-function kmeans(data: PixelData, indexes: number[], k: number, iterations = 12) {
+export function kmeans(data: PixelData, indexes: number[], k: number, iterations = 12) {
   if (!indexes.length) return { centers: [] as Lab[], labels: new Int16Array(data.width * data.height).fill(-1) };
   const sampled = indexes.filter((_, i) => i % Math.max(1, Math.floor(indexes.length / 12000)) === 0);
   const centers: Lab[] = [labAt(data, sampled[Math.floor(sampled.length / 2)])];
@@ -86,7 +87,7 @@ function kmeans(data: PixelData, indexes: number[], k: number, iterations = 12) 
   return { centers, labels };
 }
 
-function quantile(values: number[], q: number) {
+export function quantile(values: number[], q: number) {
   if (!values.length) return 0;
   const sorted = [...values].sort((a, b) => a - b), pos = (sorted.length - 1) * q, low = Math.floor(pos), high = Math.ceil(pos);
   return sorted[low] + (sorted[high] - sorted[low]) * (pos - low);
@@ -113,7 +114,7 @@ function rowRunMask(mask: Uint8Array, width: number, height: number, originalSca
   return runs;
 }
 
-function observedQuality(data: PixelData) {
+export function observedQuality(data: PixelData) {
   const laplacian: number[] = [], { width, height, gray } = data;
   for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
     const i = indexOf(x, y, width); laplacian.push(-4 * gray[i] + gray[i - 1] + gray[i + 1] + gray[i - width] + gray[i + width]);
@@ -147,7 +148,7 @@ function foregroundMask(data: PixelData) {
   return { mask, baseLab: base.center, labels: clustered.labels, clusterCenters: clustered.centers, confidence: round(clamp(base.score * 6, .25, .82), 3) };
 }
 
-function labDistribution(data: PixelData, indexes: number[]): LabDistribution {
+export function labDistribution(data: PixelData, indexes: number[]): LabDistribution {
   const capped = indexes.filter((_, i) => i % Math.max(1, Math.floor(indexes.length / 25000)) === 0), channels = [0, 1, 2].map(c => capped.map(i => data.lab[i * 3 + c]));
   const mean = channels.map(values => values.reduce((a, v) => a + v, 0) / Math.max(1, values.length)) as Lab;
   const cov = [0, 1, 2].map(a => [0, 1, 2].map(b => capped.reduce((sum, i) => sum + (data.lab[i * 3 + a] - mean[a]) * (data.lab[i * 3 + b] - mean[b]), 0) / Math.max(1, capped.length - 1))) as LabDistribution["covariance"];
@@ -155,7 +156,7 @@ function labDistribution(data: PixelData, indexes: number[]): LabDistribution {
   return { count: indexes.length, mean: mean.map(v => round(v, 3)) as Lab, covariance: cov.map(row => row.map(v => round(v, 3))) as LabDistribution["covariance"], quantiles: { p10: q(.1).map(v => round(v, 3)) as Lab, p50: q(.5).map(v => round(v, 3)) as Lab, p90: q(.9).map(v => round(v, 3)) as Lab }, displayHexRange: [labToHex(q(.1)), labToHex(q(.5)), labToHex(q(.9))] };
 }
 
-function texture(data: PixelData, indexes: number[], bbox: Box) {
+export function texture(data: PixelData, indexes: number[], bbox: Box) {
   const hist = Array(8).fill(0), lums = indexes.map(i => data.gray[i]); let energy = 0;
   const selected = new Set(indexes);
   for (const i of indexes) {
@@ -177,7 +178,7 @@ function texture(data: PixelData, indexes: number[], bbox: Box) {
   return { orientation: normalized, contrast: round(contrast, 3), repeatPeriod: bestLag ? round(bestLag / bbox.width) : null };
 }
 
-function connectedComponents(mask: Uint8Array, width: number, height: number) {
+export function connectedComponents(mask: Uint8Array, width: number, height: number) {
   const seen = new Uint8Array(mask.length), components: { indexes: number[]; bbox: Box; centroid: Point }[] = [], queue: number[] = [];
   for (let start = 0; start < mask.length; start++) {
     if (!mask[start] || seen[start]) continue;
@@ -189,12 +190,13 @@ function connectedComponents(mask: Uint8Array, width: number, height: number) {
       }
     }
     const xs = indexes.map(i => i % width), ys = indexes.map(i => Math.floor(i / width));
-    components.push({ indexes, bbox: box(Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs) + 1, Math.max(...ys) - Math.min(...ys) + 1), centroid: { x: xs.reduce((a, v) => a + v, 0) / xs.length, y: ys.reduce((a, v) => a + v, 0) / ys.length } });
+    const xmin=xs.reduce((a,v)=>Math.min(a,v),width),xmax=xs.reduce((a,v)=>Math.max(a,v),0),ymin=ys.reduce((a,v)=>Math.min(a,v),height),ymax=ys.reduce((a,v)=>Math.max(a,v),0);
+    components.push({ indexes, bbox: box(xmin, ymin, xmax-xmin+1, ymax-ymin+1), centroid: { x: xs.reduce((a, v) => a + v, 0) / xs.length, y: ys.reduce((a, v) => a + v, 0) / ys.length } });
   }
   return components;
 }
 
-function featureEmbedding(data: PixelData, indexes: number[], bbox: Box): number[] {
+export function featureEmbedding(data: PixelData, indexes: number[], bbox: Box): number[] {
   const color = Array(24).fill(0), spatial = Array(32).fill(0), counts = Array(16).fill(0), tex = texture(data, indexes, bbox);
   for (const i of indexes) {
     const [l, a, b] = labAt(data, i), bins = [Math.floor(clamp(l / 100) * 7.999), Math.floor(clamp((a + 128) / 256) * 7.999), Math.floor(clamp((b + 128) / 256) * 7.999)];
@@ -245,7 +247,8 @@ function nearestNeighbor(centroids: Point[], scale: number) {
   return centroids.map((point, i) => Math.min(...centroids.filter((_, j) => j !== i).map(other => Math.hypot(point.x - other.x, point.y - other.y) / scale))).filter(Number.isFinite);
 }
 
-export async function decomposeImage(buffer: Buffer, input: { name: string; mime: string; sourceUrl?: string; runId?: string }): Promise<Decomposition> {
+/** Retained only for reproducible legacy comparisons. Never used for new uploads. */
+export async function decomposeLegacyImage(buffer: Buffer, input: { name: string; mime: string; sourceUrl?: string; runId?: string }): Promise<Decomposition> {
   const started = new Date(), runId = input.runId || randomUUID(), sha256 = createHash("sha256").update(buffer).digest("hex");
   const { pixels, metadata, scale } = await pixelsFrom(buffer), originalWidth = metadata.autoOrient?.width || metadata.width!, originalHeight = metadata.autoOrient?.height || metadata.height!, toOriginal = 1 / scale;
   const quality = observedQuality(pixels), segmentation = foregroundMask(pixels), garmentBox = boundsFromMask(segmentation.mask, pixels.width, pixels.height);
@@ -366,3 +369,5 @@ export function cosineSimilarity(a: number[], b: number[]) {
   if (a.length !== b.length || !a.length) throw new Error("Embedding dimensions must match");
   return a.reduce((sum, value, i) => sum + value * b[i], 0) / ((Math.hypot(...a) || 1) * (Math.hypot(...b) || 1));
 }
+
+export {decomposeImage} from './surface-engine';

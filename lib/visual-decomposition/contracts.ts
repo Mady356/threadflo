@@ -1,4 +1,5 @@
 import type { SemanticReading } from "@/lib/intelligence/semantic";
+import type {SurfaceAnalysis, DecorativeType, VisualProvenance} from './surface-contract';
 export type CapabilityState = "implemented" | "experimental" | "unavailable" | "insufficient_input" | "pending";
 export type ObservabilityState = "observed" | "estimated" | "unknown" | "not_applicable";
 export type VerificationState = "automated" | "needs_review" | "human_verified" | "rejected";
@@ -57,7 +58,8 @@ export type TransformRecord = {
 export type Region = {
   id: string;
   parentId: string | null;
-  kind: "garment" | "component" | "decorative_region" | "border_band" | "motif";
+  kind: "garment" | "component" | "decorative_region" | "border_band" | "motif" | "surface" | "surface_patch";
+  neutralType?: DecorativeType;
   label: string | null;
   semanticStatus: "detected" | "heuristic" | "human_corrected" | "unclassified";
   bboxOriginal: Box;
@@ -121,13 +123,14 @@ export type Observation = {
   uncertainty: number | null;
   verification: VerificationState;
   createdAt: string;
+  provenance?: VisualProvenance;
 };
 
 export type Embedding = {
   id: string;
   subjectType: "image" | "region";
   subjectId: string;
-  level: "whole" | "component" | "decorative" | "motif" | "texture_patch";
+  level: "whole" | "component" | "decorative" | "motif" | "texture_patch" | "surface";
   modelId: string;
   modelVersion: string;
   dimension: number;
@@ -135,13 +138,14 @@ export type Embedding = {
   normalization: "l2";
   vector: number[];
   sourceBox: Box;
+  provenance?: VisualProvenance;
 };
 
 export type SpatialRelationship = {
   id: string;
   sourceRegionId: string;
   targetRegionId: string;
-  type: "CONTAINS" | "PART_OF" | "ADJACENT_TO" | "ABOVE" | "BELOW" | "LEFT_OF" | "RIGHT_OF" | "ALIGNED_WITH" | "REPEATS_WITH" | "APPROXIMATELY_SYMMETRIC_TO";
+  type: "CONTAINS" | "PART_OF" | "ADJACENT_TO" | "ABOVE" | "BELOW" | "LEFT_OF" | "RIGHT_OF" | "ALIGNED_WITH" | "REPEATS_WITH" | "APPROXIMATELY_SYMMETRIC_TO" | "INSIDE" | "ALONG_BOUNDARY" | "SURROUNDS" | "OVERLAPS_IN_PHOTO" | "REPEATED_ACROSS" | "CONCENTRATED_NEAR_EDGE" | "TRANSITION_TO" | "VISUALLY_SIMILAR_TO" | "CONTRASTS_WITH";
   properties: { normalizedDistance?: number; relativeAngleDegrees?: number; overlapRatio?: number };
   confidence: number;
   method: string;
@@ -172,6 +176,7 @@ export type PretrainedRuntime = {
 
 export type Decomposition = {
   schemaVersion: "visual-decomposition-v1";
+  surfaceAnalysis?: SurfaceAnalysis;
   semantic?: SemanticReading;
   runtime?: { sam2?: PretrainedRuntime; dinov2?: PretrainedRuntime };
   pipelineRun: {

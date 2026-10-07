@@ -1,0 +1,74 @@
+import {createHash,randomUUID} from 'node:crypto';
+import {pixelsFrom,kmeans,labDistribution,labToHex,texture,featureEmbedding,observedQuality,connectedComponents,quantile} from './engine';
+import {ATTRIBUTE_DEFINITIONS} from './registry';
+import type {Box,Decomposition,Region,Embedding,Observation,SpatialRelationship} from './contracts';
+import {SURFACE_VERSION,type TextileSurface,type VisualProvenance} from './surface-contract';
+
+const MODEL={id:'threadflo.surface-cv',version:SURFACE_VERSION,kind:'classical_cv' as const,parameters:{grouping:'chroma-texture-continuity',semantics:'candidate-only'}};
+const clamp=(v:number)=>Math.max(0,Math.min(1,v));
+const median=(v:number[])=>v.length?quantile(v,.5):null;
+export function colorFamily(hex:string){
+ const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+ if(max<.19)return 'black';if(min>.87)return 'white';if(d<.1)return max>.7?'silver_tone':'grey';
+ let h=(max===r?(g-b)/d+(g<b?6:0):max===g?(b-r)/d+2:(r-g)/d+4)*60;
+ if(h<18||h>=345)return r>.6&&b>.3?'pink':'red';if(h<48)return max<.6?'brown':min>.45?'beige':'orange';if(h<62)return 'yellow';if(h<165)return 'green';if(h<195)return 'teal';if(h<260)return max<.45?'navy':'blue';if(h<290)return 'purple';return 'pink';
+}
+/** Category, titles, filenames, OCR and business context never enter measurements. */
+export async function decomposeImage(buffer:Buffer,input:{name:string;mime:string;sourceUrl?:string;runId?:string;sourceAssetId?:string}):Promise<Decomposition>{
+ const sha=createHash('sha256').update(buffer).digest('hex'),imageId=`image:${sha.slice(0,12)}`,run=input.runId||randomUUID(),at=new Date().toISOString();
+ const {pixels:p,metadata}=await pixelsFrom(buffer),w=metadata.autoOrient?.width||metadata.width!,h=metadata.autoOrient?.height||metadata.height!,sx=w/p.width,sy=h/p.height;
+ const all=Array.from({length:p.width*p.height},(_,i)=>i),quality=observedQuality(p);quality.usableResolution=w*h>=160000;
+ const clusters=kmeans(p,all,9,8),regions:Region[]=[],observations:Observation[]=[],embeddings:Embedding[]=[],relationships:SpatialRelationship[]=[],surfaces:TextileSurface[]=[];
+ const provenance=(region:string|null):VisualProvenance=>({pipelineVersion:SURFACE_VERSION,runId:run,modelId:MODEL.id,modelVersion:MODEL.version,sourceAssetId:input.sourceAssetId||imageId,sourceRegionId:region,createdAt:at,mode:'VISUAL_ONLY',evidenceChannel:'pixels'});
+ const counts=clusters.centers.map((center,c)=>{const indexes=all.filter(i=>clusters.labels[i]===c);let boundary=0;for(const i of indexes){const x=i%p.width,y=Math.floor(i/p.width);if(x<3||y<3||x>=p.width-3||y>=p.height-3)boundary++;}return {center,indexes,boundary};});
+ // Border-connected near-neutral fields are background candidates, never proof of textile.
+ const span=(inds:number[])=>{let minX=p.width,maxX=0,minY=p.height,maxY=0;for(const i of inds){minX=Math.min(minX,i%p.width);maxX=Math.max(maxX,i%p.width);minY=Math.min(minY,Math.floor(i/p.width));maxY=Math.max(maxY,Math.floor(i/p.width));}return {width:maxX-minX+1,height:maxY-minY+1};};
+ const candidates=counts.filter(c=>{const b=span(c.indexes),band=Math.max(b.width/b.height,b.height/b.width)>5&&c.indexes.length<all.length*.16;return !band&&c.indexes.length>all.length*.035&&!(Math.hypot(c.center[1],c.center[2])<10&&c.boundary>p.width*.55);});
+ const groups:typeof candidates[]=[];
+ const roughTexture=(inds:number[])=>inds.reduce((sum,i)=>sum+(i%p.width+1<p.width?Math.abs(p.gray[i]-p.gray[i+1]):0),0)/Math.max(1,inds.length);
+ // Complete-link compatibility avoids a chain of intermediate shades merging
+ // distinctly coloured backgrounds and textile ground into one surface.
+ for(const candidate of candidates){const match=groups.find(g=>g.every(a=>Math.hypot(a.center[1]-candidate.center[1],a.center[2]-candidate.center[2])<14&&Math.abs(a.center[0]-candidate.center[0])<35&&Math.abs(roughTexture(a.indexes)-roughTexture(candidate.indexes))<24));if(match)match.push(candidate);else groups.push([candidate]);}
+ const bounds=(inds:number[]):Box=>{let x0=p.width,y0=p.height,x1=0,y1=0;for(const i of inds){const x=i%p.width,y=Math.floor(i/p.width);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}return {x:x0,y:y0,width:x1-x0+1,height:y1-y0+1};};
+ const maskFor=(inds:number[])=>{const mask=new Uint8Array(all.length);for(const i of inds)mask[i]=1;return mask;};
+ const addRegion=(id:string,inds:number[],kind:Region['kind'],parentId:string|null,label:string,neutralType?:Region['neutralType'])=>{
+  const b=bounds(inds),original={x:b.x*sx,y:b.y*sy,width:b.width*sx,height:b.height*sy},mask=maskFor(inds),runs:number[][]=[];
+  for(let y=0;y<p.height;y++){let start=-1;for(let x=0;x<=p.width;x++){const active=x<p.width&&mask[y*p.width+x];if(active&&start<0)start=x;if(!active&&start>=0){for(let yy=Math.round(y*sy);yy<Math.min(h,Math.round((y+1)*sy));yy++)runs.push([yy,Math.round(start*sx),Math.min(w-1,Math.round(x*sx)-1)]);start=-1;}}}
+  regions.push({id,parentId,kind,label,neutralType,semanticStatus:'unclassified',bboxOriginal:original,bboxNormalized:{x:original.x/w,y:original.y/h,width:original.width/w,height:original.height/h},polygonOriginal:[{x:original.x,y:original.y},{x:original.x+original.width,y:original.y},{x:original.x+original.width,y:original.y+original.height},{x:original.x,y:original.y+original.height}],mask:{encoding:'row_runs',width:w,height:h,runs},visibility:'unknown',confidence:.55,model:MODEL});return b;
+ };
+ const embed=(id:string,inds:number[],b:Box,level:Embedding['level'])=>{const e:Embedding={id:`${id}:explicit`,subjectType:id===imageId?'image':'region',subjectId:id,level,modelId:'threadflo.explicit-visual-64',modelVersion:SURFACE_VERSION,dimension:64,preprocessing:{color:'CIELAB-D65',mask:true},normalization:'l2',vector:featureEmbedding(p,inds,b),sourceBox:{x:b.x*sx,y:b.y*sy,width:b.width*sx,height:b.height*sy},provenance:provenance(id===imageId?null:id)};embeddings.push(e);return e.id;};
+ const observe=(id:string,key:string,value:unknown,valueType:Observation['valueType']='distribution')=>observations.push({id:`${id}:${key}`,subjectType:'region',subjectId:id,attributeId:key,attributeVersion:1,valueType,value,unit:null,coordinateSpace:'normalized_image',sourceImageId:imageId,sourceRegionId:id,method:'surface_mask_pixels',model:MODEL,pipelineRunId:run,observability:'observed',confidence:.55,uncertainty:.45,verification:'needs_review',createdAt:at,provenance:provenance(id)});
+ const edge=(a:string,b:string,type:SpatialRelationship['type'],confidence=.5)=>relationships.push({id:`${a}:${type}:${b}`,sourceRegionId:a,targetRegionId:b,type,properties:{},confidence,method:'visible_mask_geometry_not_construction'});
+ for(const [s,group] of Array.from(groups.slice(0,6).entries())){
+  const id=`region:surface:${s}:${sha.slice(0,8)}`,ground=group.flatMap(c=>c.indexes),base=group.reduce((a,c)=>c.indexes.length>a.indexes.length?c:a).center;
+  const owner=maskFor(ground),decoration:number[]=[],groundBounds=bounds(ground);
+  const otherGround=new Set(candidates.filter(c=>!group.includes(c)).flatMap(c=>c.indexes));
+  // Fill small interior contrast islands only when ground surrounds them. Disconnected
+  // compatible ground remains ONE surface; neither patches nor folds create a SKU.
+  for(const i of all){if(owner[i]||otherGround.has(i))continue;const x=i%p.width,y=Math.floor(i/p.width);let hits=0;for(const [dx,dy] of [[-5,0],[5,0],[0,-5],[0,5]])if(x+dx>=0&&x+dx<p.width&&y+dy>=0&&y+dy<p.height&&owner[(y+dy)*p.width+x+dx])hits++;if(hits>=3)decoration.push(i);}
+  for(const c of counts.filter(c=>!candidates.includes(c)&&c.indexes.length<ground.length*.3)){
+   for(const part of connectedComponents(maskFor(c.indexes),p.width,p.height)){
+    const b=part.bbox,elongated=Math.max(b.width/b.height,b.height/b.width)>5;
+    if(elongated&&b.x>=groundBounds.x&&b.y>=groundBounds.y&&b.x+b.width<=groundBounds.x+groundBounds.width&&b.y+b.height<=groundBounds.y+groundBounds.height)decoration.push(...part.indexes);
+   }
+  }
+  const uniqueDecoration=Array.from(new Set(decoration));decoration.length=0;for(const i of uniqueDecoration)decoration.push(i);
+  const inds=[...ground,...decoration],b=addRegion(id,inds,'surface',null,`Surface ${s+1}`),dist=labDistribution(p,ground),representative=labToHex(base),tex=texture(p,ground,b),patches=connectedComponents(owner,p.width,p.height).filter(c=>c.indexes.length>ground.length*.015).slice(0,12),patchIds:string[]=[];
+  for(const [n,patch] of Array.from(patches.entries())){const pid=`${id}:patch:${n}`;addRegion(pid,patch.indexes,'surface_patch',id,`Visible patch ${n+1}`);patchIds.push(pid);edge(pid,id,'INSIDE');}
+  const motifs=connectedComponents(maskFor(decoration),p.width,p.height).filter(c=>c.indexes.length>=5&&c.indexes.length<inds.length*.3).sort((a,b)=>b.indexes.length-a.indexes.length).slice(0,36),decorIds:string[]=[];
+  for(const [n,m] of Array.from(motifs.entries())){const rid=`${id}:motif:${n}`,nearEdge=Math.min(m.bbox.x-b.x,m.bbox.y-b.y,b.x+b.width-m.bbox.x-m.bbox.width,b.y+b.height-m.bbox.y-m.bbox.height)<Math.min(b.width,b.height)*.1;
+   const elongated=Math.max(m.bbox.width/m.bbox.height,m.bbox.height/m.bbox.width)>4,type=elongated?(nearEdge?'edge_band':'panel'):'motif_cluster';
+   addRegion(rid,m.indexes,elongated?'decorative_region':'motif',id,elongated?'Decorative band candidate':'Motif candidate',type);decorIds.push(rid);edge(rid,id,nearEdge?'CONCENTRATED_NEAR_EDGE':'INSIDE');if(nearEdge&&elongated)edge(rid,id,'ALONG_BOUNDARY');if(n<6)embed(rid,m.indexes,m.bbox,elongated?'decorative':'motif');
+  }
+  const widths=motifs.map(m=>m.bbox.width),medianWidth=median(widths),spacing=motifs.map((m,i)=>Math.min(...motifs.filter((_,j)=>i!==j).map(o=>Math.hypot(m.centroid.x-o.centroid.x,m.centroid.y-o.centroid.y)/Math.max(1,medianWidth||1)))).filter(Number.isFinite),mid=median(spacing),variation=mid?quantile(spacing,.75)/mid-quantile(spacing,.25)/mid:null,coverage=decoration.length/inds.length;
+  const pattern:TextileSurface['pattern']={motifFamily:'unknown',arrangement:motifs.length>=3?'scattered':'unknown',density:motifs.length?coverage<.1?'sparse':coverage<.3?'medium':'dense':'unknown',relativeScale:medianWidth?medianWidth/b.width<.06?'small':medianWidth/b.width<.2?'medium':'large':'unknown',measurements:{motifCountVisible:motifs.length>=3?motifs.length:null,medianRelativeMotifSize:medianWidth?medianWidth/b.width:null,medianNeighborSpacing:mid,spacingVariation:variation,orientationConsistency:null,repeatRegularity:variation===null?null:1-clamp(variation),coverageRatioVisibleRegion:coverage},confidence:quality.blurAssessment==='soft'?.2:.45,limitations:['Contrast candidates can include folds or writing; counts are not verified motifs.','Perspective and occlusion are unresolved.']};
+  if(motifs.length>=3)edge(decorIds[0],id,'REPEATED_ACROSS',.4);
+  const accents=decoration.length?labDistribution(p,decoration).displayHexRange:[];
+  surfaces.push({id,regionId:id,visibleRegionIds:patchIds,coverage:inds.length/all.length,visibility:'partial',occlusion:'unknown',observedPhotoColor:{groundDistribution:dist,dominantVisualFamily:colorFamily(representative),representativeColor:representative,accentColors:accents,localColorRegions:decorIds},estimatedCorrectedColor:null,humanCatalogColor:null,texture:{...tex,description:tex.contrast>25?'high_frequency_detail':'low_frequency_detail'},embeddingIds:[embed(id,ground,b,'surface')],decorativeRegionIds:decorIds,pattern,quality:quality.blurAssessment==='soft'?.25:.6,roleHypothesisIds:[],grouping:{method:'compatible_chroma_and_luminance; disconnected patches retained',confidence:.5,uncertainty:'Similar colours can be separate textiles; lighting can split one textile. Grouping is provisional.'},provenance:provenance(id)});
+  observe(id,'vision.color.observed_lab_distribution',dist);observe(id,'vision.texture.gradient_orientation',tex.orientation,'histogram');observe(id,'vision.pattern.surface_measurements',pattern.measurements);
+ }
+ for(let i=0;i<surfaces.length;i++)for(let j=i+1;j<surfaces.length;j++){const a=surfaces[i],b=surfaces[j];edge(a.id,b.id,a.observedPhotoColor.dominantVisualFamily===b.observedPhotoColor.dominantVisualFamily?'VISUALLY_SIMILAR_TO':'CONTRASTS_WITH');const ra=regions.find(r=>r.id===a.id)!.bboxNormalized,rb=regions.find(r=>r.id===b.id)!.bboxNormalized;const gap=Math.max(ra.x-rb.x-rb.width,rb.x-ra.x-ra.width,ra.y-rb.y-rb.height,rb.y-ra.y-ra.height);if(gap<.03)edge(a.id,b.id,'ADJACENT_TO',.35);}
+ embed(imageId,all,{x:0,y:0,width:p.width,height:p.height},'whole');
+ const completed=new Date().toISOString();
+ return {schemaVersion:'visual-decomposition-v1',surfaceAnalysis:{version:SURFACE_VERSION,mode:'VISUAL_ONLY',textPolicy:'excluded_as_evidence',surfaces,hypotheses:[],exclusions:[],limitations:['Surface candidates are not products, components, or confirmed textiles.','No OCR. Visible writing is forbidden semantic evidence; no automatic text detector is claimed.','Occlusion order, skin/mannequins, neutral textiles and complex backgrounds may be unresolved.']},pipelineRun:{id:run,version:SURFACE_VERSION,createdAt:at,inputSha256:sha,status:'needs_review',stages:[...['ingestion','quality','segmentation','geometry','color_texture','explicit_embeddings','relationship_graph'].map(id=>({id,status:'ready' as const,startedAt:at,completedAt:completed,error:null})),...['pretrained_segmentation','learned_embeddings'].map(id=>({id,status:'queued' as const,startedAt:null,completedAt:null,error:null}))]},image:{id:imageId,name:'Product photo',mime:input.mime,sha256:sha,width:w,height:h,channels:3,colorProfile:metadata.space||null,exif:{orientation:metadata.orientation||1},sourceUrl:input.sourceUrl},quality,transforms:[{id:`${run}:upright`,operation:'auto-orient-resize-srgb',inputImageId:imageId,outputWidth:p.width,outputHeight:p.height,scaleX:1/sx,scaleY:1/sy,parameters:{maxDimension:420}}],capabilities:[{id:'segmentation',label:'Surface discovery',state:'experimental',detail:'Category-independent colour groups and visible patches; textile identity requires review.'},{id:'color',label:'Observed surface colours',state:'implemented',detail:'Masked photo colours; no gray-world correction or physical colour claim.'},{id:'pretrained_segmentation',label:'SAM region proposals',state:'pending',detail:'Mask refinement carries no semantic authority.'},{id:'learned_embedding',label:'DINO multi-level retrieval',state:'pending',detail:'Photo, surfaces and bounded decorative crops.'}],attributeDefinitions:ATTRIBUTE_DEFINITIONS,regions,landmarks:[],observations,embeddings,relationships,summary:{garmentRegionId:null,motifCount:regions.filter(r=>r.kind==='motif').length,borderBandCount:regions.filter(r=>r.neutralType==='edge_band').length,reviewRequired:['Review surface grouping and visual interpretations.','No calibrated colour, physical composition, dimensions, technique or product identity is inferred.']}};
+}

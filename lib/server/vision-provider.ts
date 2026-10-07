@@ -1,8 +1,6 @@
 import { compactInvoiceSchema, parseCompactInvoice } from "@/lib/vision/compact-invoice";
 import { type Invoice, type Schema, validateSchema, object } from "@/lib/vision/contracts";
-import {readFile} from 'node:fs/promises';
-import path from 'node:path';
-import {registry,validateVisual,type ClothingProfile} from '@/lib/smart-capture/validation';
+import {validateVisual,type ClothingProfile} from '@/lib/smart-capture/validation';
 
 export type VisionFile = { mime: string; name: string; bytes: Buffer };
 export type VisionUsage={model:string;input_tokens:number|null;output_tokens:number|null;total_tokens:number|null};
@@ -12,15 +10,17 @@ export type ImageSuggestions = { attributes: Array<{ key: string; value: string 
 export interface ProductImageAnalysisService { analyze(file: VisionFile, taxonomy: Taxonomy): Promise<ImageSuggestions> }
 export const visionModel = () => process.env.OPENAI_VISION_MODEL?.trim() || process.env.OPENAI_OCR_MODEL?.trim() || "gpt-4.1-mini";
 
-export async function clothingProposals(files:(VisionFile&{assetId:string})[],profile:ClothingProfile,onUsage?:(usage:VisionUsage)=>void){
- const text:Schema={type:'string',maxLength:3000},nullableText:Schema={type:['string','null'],maxLength:3000};
- const target=object({component_id:text,region_id:nullableText});
- // Explicit transport DTO: the canonical schema's conditional branches are validated
- // after decoding value_json; provider subsets do not replace canonical validation.
- const schema=object({observations:{type:'array',maxItems:40,items:object({target,attribute_key:{type:'string',enum:registry.attributes.filter(a=>a.allowed_basis.includes('visual_inference')).map(a=>a.key)},availability:{type:'string',enum:['value','unknown','not_visible','not_applicable']},value_json:text,asset_ids:{type:'array',maxItems:8,items:{type:'string',enum:files.map(f=>f.assetId)}},confidence_band:{type:['string','null'],enum:['low','medium','high',null]},raw_text:nullableText})},requested_views:{type:'array',maxItems:8,items:object({target,role:{type:'string',enum:['overview','body_detail','border_detail','pallu','front','back','neckline_detail','sleeve_detail','hem_detail','blouse_piece','label','material_detail']},reason:text})}});
- const prompt=await readFile(path.join(process.cwd(),'lib/smart-capture/contracts/VISION_ANALYSIS_PROMPT.md'),'utf8');
- const result=await structured(files,`${prompt}\nTransport adaptation: use value_json to encode each typed JSON value (including null), and asset_ids for full-image evidence. No boxes are supported. Image order/IDs: ${JSON.stringify(files.map(f=>f.assetId))}. Allowed targets: ${JSON.stringify(profile.components)}. User-assigned view roles/components (not proof of package inclusion): ${JSON.stringify(profile.assets.filter(a=>files.some(f=>f.assetId===a.asset_id)))}. Registry: ${JSON.stringify(registry.attributes.filter(a=>a.allowed_basis.includes('visual_inference')))}. Return only observations and requested_views in the supplied transport schema.`,schema,'clothing_proposals_v1',undefined,onUsage) as {observations:{target:{component_id:string;region_id:string|null};attribute_key:string;availability:string;value_json:string;asset_ids:string[];confidence_band:string|null;raw_text:string|null}[];requested_views:unknown[]};
- return validateVisual({schema_version:'1.0.0',category_suggestion:null,evidence:files.map(f=>({evidence_id:f.assetId,kind:'image_region',asset_id:f.assetId,page_number:null,bbox:null,description:'Full supplied upright source; precise localisation is unavailable.'})),observations:result.observations.map(({value_json,asset_ids,...o})=>({...o,value:JSON.parse(value_json),evidence_ids:asset_ids})),requested_views:result.requested_views},files.map(f=>f.assetId),profile);
+export async function clothingProposals(files:(VisionFile&{assetId:string})[],profile:ClothingProfile,_onUsage?:(usage:VisionUsage)=>void){
+ const {decomposeImage}=await import('@/lib/visual-decomposition/engine');
+ const {garmentMapping}=await import('@/lib/smart-capture/garment-mapping');
+ // Compatibility adapter: metadata is used only AFTER visual measurements.
+ const results=await Promise.all(files.map(async f=>garmentMapping(await decomposeImage(f.bytes,{name:'Product photo',mime:f.mime,sourceAssetId:f.assetId}),profile,f.assetId).proposal));
+ const evidence=results.flatMap((r,i)=>r.evidence.map(e=>({...e,evidence_id:`${i}:${e.evidence_id}`})));
+ const observations=results.flatMap((r,i)=>r.observations.map(o=>({...o,evidence_ids:o.evidence_ids.map(id=>`${i}:${id}`)})));
+ // Conflicting views are retained in their raw runs, not flattened into one value.
+ const keys=new Map<string,typeof observations>();for(const o of observations){const k=JSON.stringify([o.target,o.attribute_key]);keys.set(k,[...(keys.get(k)||[]),o]);}
+ const merged=Array.from(keys.values()).filter(rows=>new Set(rows.map(o=>JSON.stringify(o.value))).size===1).map(rows=>({...rows[0],evidence_ids:rows.flatMap(o=>o.evidence_ids)}));
+ return validateVisual({schema_version:'1.0.0',category_suggestion:null,evidence,observations:merged,requested_views:[]},files.map(f=>f.assetId),profile);
 }
 
 async function structured(files: VisionFile[], instruction: string, schema: Schema, name: string, userText?: string,onUsage?:(usage:VisionUsage)=>void,signal?:AbortSignal) {
@@ -68,13 +68,10 @@ export const documentExtractionService: DocumentExtractionService = {
   },
 };
 export const productImageAnalysisService: ProductImageAnalysisService = {
-  async analyze(file, taxonomy) {
-    const schema = object({ attributes: { type: "array", maxItems: 12, items: object({
-      key: { type: "string", enum: Object.keys(taxonomy) },
-      value: { type: ["string", "null"], maxLength: 100 }, confidence: { type: "number", minimum: 0, maximum: 1 },
-    }) } });
-    const result = await structured([file], `Suggest only visible product attributes using this allowed taxonomy: ${JSON.stringify(taxonomy)}. Material/fabric is subjective: never claim certainty from appearance. For anything absent from taxonomy return null. This is a product photo, not a document.`, schema, "product_photo_v1") as ImageSuggestions;
-    result.attributes = result.attributes.filter(attribute => attribute.value !== null && taxonomy[attribute.key]?.includes(attribute.value));
-    return result;
-  },
+ async analyze(file,taxonomy){
+  const {decomposeImage}=await import('@/lib/visual-decomposition/engine');
+  const result=await decomposeImage(file.bytes,{name:'Product photo',mime:file.mime});
+  const colors=Array.from(new Set(result.surfaceAnalysis!.surfaces.map(s=>s.observedPhotoColor.dominantVisualFamily)));
+  return {attributes:colors.length===1?Object.keys(taxonomy).filter(k=>['color','colour','colour.primary'].includes(k)&&taxonomy[k].includes(colors[0])).map(key=>({key,value:colors[0],confidence:.5})):[]};
+ }
 };

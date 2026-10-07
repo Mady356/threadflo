@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKPOINT = ROOT / "models" / "sam2" / "sam2.1_hiera_tiny.pt"
@@ -304,7 +304,7 @@ def main() -> None:
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     request = json.loads(Path(args.request).read_text())
-    image = Image.open(request["image"]).convert("RGB")
+    image = ImageOps.exif_transpose(Image.open(request["image"])).convert("RGB")
     prompts = request.get("prompts") or []
     result = {"image": {"width": image.width, "height": image.height}, "sam": None, "dino": None}
     try:

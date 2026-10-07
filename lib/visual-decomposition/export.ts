@@ -4,7 +4,11 @@ export function annotationExport(result: Decomposition) {
   const categories = Array.from(new Set(result.regions.map(region => region.label || region.kind))).map((name, index) => ({ id: index + 1, name }));
   const categoryId = new Map(categories.map(category => [category.name, category.id]));
   return {
-    format: "threadflo-visual-annotations-v1",
+    format: result.surfaceAnalysis?"threadflo-surface-annotations-v1":"threadflo-visual-annotations-v1",
+    purpose:'unreviewed_annotation_proposals',
+    surfaceAnnotations:result.surfaceAnalysis?.surfaces.map(s=>({surfaceId:s.id,groundColor:{state:'UNLABELED',suggestion:s.observedPhotoColor},motifFamily:{state:'UNLABELED',suggestion:s.pattern.motifFamily},arrangement:{state:'UNLABELED',suggestion:s.pattern.arrangement},visibility:s.visibility,provenance:s.provenance}))||[],
+    semanticLabels:{garmentCategory:{state:'UNLABELED',value:null}},
+    semanticHypotheses:result.surfaceAnalysis?.hypotheses||[],
     generatedAt: new Date().toISOString(),
     splitKey: result.image.sha256,
     images: [{ id: result.image.id, fileName: result.image.name, width: result.image.width, height: result.image.height, sha256: result.image.sha256 }],

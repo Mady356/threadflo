@@ -1,0 +1,20 @@
+{
+  "version": "benchmark-v0",
+  "pattern": {
+    "floral/plant pattern": "floral_like",
+    "geometric pattern": "geometric",
+    "striped pattern": "striped",
+    "checkered pattern": "checked",
+    "plaid pattern": "plaid",
+    "dots pattern": "dotted"
+  },
+  "category": {
+    "saree": "saree", "blouse": "blouse", "dupattas": "dupatta",
+    "kurta_men": "kurta", "women_kurta": "kurta", "lehenga": "lehenga",
+    "nehru_jackets": "jacket", "dhoti_pants": "unsupported",
+    "gowns": "unsupported", "leggings_and_salwars": "unsupported",
+    "mojaris_men": "unsupported", "mojaris_women": "unsupported",
+    "palazzos": "unsupported", "petticoats": "unsupported", "sherwanis": "unsupported"
+  },
+  "notes": "Kurta gender labels collapse to the existing kurta category; Nehru jackets map to jacket. Other unavailable/compound classes are excluded, not guessed. Original labels remain intact."
+}

@@ -3680,10 +3680,28 @@
       "description": "Explicit gallery selection. Omitted for legacy role-based selection. Originals and their evidence are never removed.",
       "type": "object",
       "properties": {
-        "active_ids": {"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},
-        "main_id": {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]}
+        "active_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "main_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
       },
-      "required": ["active_ids","main_id"],
+      "required": [
+        "active_ids",
+        "main_id"
+      ],
       "additionalProperties": false
     },
     "assets": {
@@ -3720,6 +3738,106 @@
         "$ref": "#/$defs/decision"
       },
       "minItems": 0
+    },
+    "visual_evidence": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "run_id": {
+            "type": "string"
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "pipeline_version": {
+            "type": "string",
+            "const": "surface-v1"
+          },
+          "source_image_id": {
+            "type": "string"
+          },
+          "surface_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "run_id",
+          "asset_id",
+          "pipeline_version",
+          "source_image_id",
+          "surface_ids"
+        ]
+      }
+    },
+    "visual_label_reviews": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "observation_id": {
+            "type": "string"
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "region_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "KNOWN",
+              "UNKNOWN",
+              "NOT_VISIBLE",
+              "NOT_APPLICABLE",
+              "UNLABELED"
+            ]
+          },
+          "label_source": {
+            "type": "string",
+            "enum": [
+              "human_visual_review",
+              "product_metadata",
+              "image_text"
+            ]
+          },
+          "actor_id": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "observation_id",
+          "asset_id",
+          "region_id",
+          "run_id",
+          "state",
+          "label_source",
+          "actor_id",
+          "at"
+        ]
+      }
     }
   },
   "required": [

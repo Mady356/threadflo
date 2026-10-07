@@ -31,6 +31,8 @@ export type SemanticRejection = {
 };
 
 export type SemanticReading = {
+  mode?: 'VISUAL_ONLY';
+  surfaceProposals?: import('@/lib/visual-decomposition/visual-only').SurfaceSemanticProposal[];
   status: "ready" | "unavailable" | "invalid";
   modelId: string;
   modelVersion: string;

@@ -1,0 +1,12 @@
+import {PGlite} from '@electric-sql/pglite';
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const db=new PGlite();
+await db.exec('create table clothing_profiles(id int primary key,document jsonb);create table visual_pipeline_runs(id int primary key,job_key text,pipeline_version text);');
+const migration=await readFile('supabase/migrations/054_surface_visual_evidence.sql','utf8');await db.exec(migration);await db.exec(migration);
+await db.query('insert into clothing_profiles values(1,$1)',[{visual_evidence:[{run_id:'old'}],visual_label_reviews:[{id:'review'}]}]);
+await assert.rejects(db.query('update clothing_profiles set document=$1 where id=1',[{}]),/append-only/);
+await db.query('update clothing_profiles set document=$1 where id=1',[{visual_evidence:[{run_id:'old'},{run_id:'new'}],visual_label_reviews:[{id:'review'}]}]);
+await db.query("insert into visual_pipeline_runs values(1,'old-key','garment-worker-v1'),(2,'image:surface-v1','garment-worker-v1')");
+assert.deepEqual((await db.query('select pipeline_version from visual_pipeline_runs order by id')).rows.map(r=>r.pipeline_version),['garment-worker-v1','surface-v1']);
+await db.close();console.log('Surface migration: replay, append-only history, legacy version preservation passed.');

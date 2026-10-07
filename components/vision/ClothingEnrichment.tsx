@@ -16,10 +16,11 @@ import {currentViews,analysisViews} from '@/lib/smart-capture/views';
 import vocabulary from '@/lib/smart-capture/contracts/clothing-vocabulary.v1.json';
 import {visionButton,visionInput} from './DocumentCapture';
 import {CategorySuggestion} from '@/components/passport/CategorySuggestion';
+import {VisualEvidenceReview} from './VisualEvidenceReview';
 
 export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,beforeUpload,initialRole='overview'}:{target:CaptureTarget;name:string;profileId?:string;onProfile:(id:string)=>void;onPhoto:(url:string)=>void;beforeUpload?:()=>Promise<void>;initialRole?:string}){
  const auth=useAuth(),photoScope=`clothing-photo:${auth.user?.id}:${auth.user?.businessId}:${target.entity}:${target.targetId}:${target.lineId}`;
- const [profile,setProfile]=useState<ClothingProfile|null>(null),[category,setCategory]=useState(/kurta/i.test(name)?'kurta':/saree|sari/i.test(name)?'saree':'unknown');
+ const [profile,setProfile]=useState<ClothingProfile|null>(null),[category,setCategory]=useState('unknown');
  const [role,setRole]=useState(initialRole),[componentId,setComponentId]=useState('main'),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [run,setRun]=useState(''),[lastRun,setLastRun]=useState(''),[stage,setStage]=useState(''),[failed,setFailed]=useState(false),[stages,setStages]=useState<Array<{id:string;status:string;error?:string}>>([]);
  const [pollKey,setPollKey]=useState(0);
@@ -86,6 +87,7 @@ export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,befo
    {!run||failed?<button type="button" className={visionButton} disabled={busy||!profile.assets.length} onClick={()=>{setBusy(true);void suggest(profile,failed&&Boolean(run)).catch(e=>setError(e.message)).finally(()=>setBusy(false));}}>{failed?'Retry saved views':'Suggest visible details'}</button>:null}
    {profile.observations.length?<ClothingSuggestions profile={profile} busy={busy} review={review}/>:<p className="text-sm">{run?'Suggestions will appear here as they become available.':'Add a photo to prefill reviewable details, or enter them manually.'} Missing details are not treated as absent.</p>}
    <ManualClothingDetail profile={profile} onSaved={received}/>
+   {['owner','admin'].includes(auth.user?.role||'')&&profile.visual_evidence?.length?<VisualEvidenceReview profile={profile} onSaved={received}/>:null}
    <details className="min-w-0 rounded-xl border p-3"><summary className="min-h-11 text-sm font-semibold">Photo options</summary>
     <p className="text-xs">Choose the photo role and keep different colourways separate.</p>
     <label>Component<select className={visionInput} value={component?.component_id} onChange={e=>{setComponentId(e.target.value);setRole('overview');}}>{profile.components.map(c=><option key={c.component_id} value={c.component_id}>{c.label}</option>)}</select></label>

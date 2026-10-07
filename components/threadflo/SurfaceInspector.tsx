@@ -1,0 +1,11 @@
+import type {Decomposition} from '@/lib/visual-decomposition/contracts';
+export function SurfaceInspector({result,onSelect,mappings,reviewedValues}:{result:Decomposition;onSelect:(id:string)=>void;mappings?:unknown;reviewedValues?:unknown}){
+ const analysis=result.surfaceAnalysis;
+ if(!analysis)return <section className="vl-panel"><h2>Legacy analysis</h2><p>This saved result predates surface-v1. Its original provenance is retained.</p></section>;
+ return <section className="vl-data-grid">
+ <article className="vl-panel"><h2>Surfaces · Observed candidates</h2><p>Visible areas are not products or confirmed components. Colours refer to this photograph.</p>{analysis.surfaces.map(s=><button className="vl-observation" key={s.id} onClick={()=>onSelect(s.regionId)}><span style={{background:s.observedPhotoColor.representativeColor,width:28,height:28,display:'inline-block'}}/><div><strong>{s.observedPhotoColor.dominantVisualFamily.replaceAll('_',' ')} · {Math.round(s.coverage*100)}% visible area</strong><p>{s.visibleRegionIds.length} visible patches · {s.decorativeRegionIds.length} decorative candidates</p><p>{s.pattern.relativeScale} candidates · {s.pattern.arrangement} · {s.texture.description.replaceAll('_',' ')}</p></div></button>)}</article>
+ <article className="vl-panel"><h2>Semantic hypotheses · Inferred</h2>{analysis.hypotheses.length?analysis.hypotheses.map(h=><div className="vl-observation" key={h.id}><strong>{h.role.replaceAll('_',' ')}</strong><p>Suggested · {h.confidenceClass} confidence</p><button onClick={()=>onSelect(h.targetId)}>Show source region</button><code>{h.evidence.join(', ')}</code></div>):<p>No supported role hypothesis. Unknown category is a valid result.</p>}</article>
+ <article className="vl-panel"><h2>Canonical mappings · Suggested</h2><pre className="max-h-72 overflow-auto whitespace-pre-wrap text-xs">{mappings?JSON.stringify(mappings,null,2):'No product profile is attached to this analysis.'}</pre></article>
+ <article className="vl-panel"><h2>Reviewed values</h2><pre className="max-h-72 overflow-auto whitespace-pre-wrap text-xs">{reviewedValues?JSON.stringify(reviewedValues,null,2):'No reviewed catalogue values attached. Model observations do not establish facts.'}</pre></article>
+ </section>;
+}

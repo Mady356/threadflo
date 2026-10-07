@@ -48,7 +48,7 @@ export async function productAnalysisTrace(actor:OperationalActor,input:{product
   if(!selectedAsset||!views[selectedAsset]||!run?.asset_ids.includes(selectedAsset))throw new AuthError('No stored decomposition for this exact source. No inference was started.',404);
   const result=diagnosticSafe(views[selectedAsset]);
   if(JSON.stringify(result).length>15*1024*1024)throw new AuthError('Stored result is too large for browser inspection.',413);
-  return {productId:id,profileId:row.id,runId:run.id,assetId:selectedAsset,status:job?.status,result,imageUrl:`/api/products/${id}/passport/photo/${selectedAsset}?profile=${row.id}`,inferenceTriggered:false};
+  return {productId:id,profileId:row.id,runId:run.id,assetId:selectedAsset,status:job?.status,result,mappings:job?.output?.mappings?.[selectedAsset]||null,reviewedValues:traceAnalysis(profile,views,job?.id||'').projection.filter(v=>v.status==='reviewed'),imageUrl:`/api/products/${id}/passport/photo/${selectedAsset}?profile=${row.id}&view=oriented_source`,inferenceTriggered:false};
  }
  const worker=await db.from('product_worker_heartbeats').select('last_seen,capabilities,version').order('last_seen',{ascending:false}).limit(1);
  const recent=!worker.error&&worker.data?.[0]&&Date.now()-Date.parse(worker.data[0].last_seen)<90000;

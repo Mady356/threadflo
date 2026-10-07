@@ -5,7 +5,7 @@ import {analysisViews} from './views';
 import type {Decomposition} from '@/lib/visual-decomposition/contracts';
 
 /** Unknown → explicitly reviewed category only. Slots express applicability, not visibility. */
-export function confirmCategory(profile:ClothingProfile,category:string,views:Record<string,Decomposition>,jobId:string,actor:string,operation:string,at:string){
+export function confirmCategory(profile:ClothingProfile,category:string,views:Record<string,Decomposition>,jobId:string,actor:string,operation:string,at:string,manual=false){
  const key=`category-review:${operation}:${category}`;
  if(profile.evidence.some(e=>e.evidence_id===key))return profile;
  check(!profile.evidence.some(e=>e.evidence_id.startsWith(`category-review:${operation}:`)),'Operation already used');
@@ -13,7 +13,7 @@ export function confirmCategory(profile:ClothingProfile,category:string,views:Re
  check(category!=='unknown'&&Object.hasOwn(registry.category_regions,category),'Unsupported category');
  const active=new Set(analysisViews(profile).map(a=>a.asset_id));
  const sources=Object.entries(views).filter(([id])=>active.has(id));
- check(sources.some(([id,r])=>garmentMapping(r,profile,id).proposal.category_suggestion?.category===category),'Category is not a saved suggestion for these photos');
+ check(manual||sources.some(([id,r])=>garmentMapping(r,profile,id).proposal.category_suggestion?.category===category),'Category is not a saved suggestion for these photos');
  let p=structuredClone(profile);const c=p.components[0];
  c.category=category as typeof c.category;p.catalogue_kind=category as typeof p.catalogue_kind;
  // Preserve existing whole-component evidence/observations. No visible-region claim is created.

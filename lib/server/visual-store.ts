@@ -8,7 +8,7 @@ import { ownerInputs } from "@/lib/threadflo/photo-review";
 import { hasSupabaseAdminClient } from "@/lib/supabase/admin";
 import { downloadHostedBytes, hostedCatalog, hostedResult, hostedSchema, loadHostedImage, mirrorVisualImage, mirrorCorrection } from "@/lib/server/visual-supabase-mirror";
 
-export const VISUAL_PIPELINE_VERSION = "garment-worker-v1";
+export const VISUAL_PIPELINE_VERSION = "surface-v1";
 
 export type VisualProcessor = (image: Buffer, file: { name: string; type: string }, jobId: string, publish?: (result: Decomposition) => Promise<void>) => Promise<Decomposition>;
 
@@ -358,4 +358,4 @@ export function resetVisualRuntimeForTests() {
 
 }
 
-function queueStoredJob(j:GarmentJob):StoredJob {return {id:j.id,businessId:j.job_input.businessId||j.business_id,imageId:j.image_id||'',sha256:j.job_input.sha256||'',pipelineVersion:VISUAL_PIPELINE_VERSION,status:j.status as StoredJob['status'],attempt:j.attempts,error:j.error,stages:j.stages,createdAt:j.created_at,updatedAt:j.completed_at||j.started_at||j.created_at,startedAt:j.started_at,completedAt:j.completed_at,productId:j.job_input.productId||null,draftLineId:j.job_input.draftLineId||null,inputs:j.output?ownerInputs(j.output):null,queueOutput:j.output||null};}
+function queueStoredJob(j:GarmentJob):StoredJob {return {id:j.id,businessId:j.job_input.businessId||j.business_id,imageId:j.image_id||'',sha256:j.job_input.sha256||'',pipelineVersion:j.output?.pipelineRun?.version||(j.job_key.includes("surface-v1")?"surface-v1":"garment-worker-v1"),status:j.status as StoredJob['status'],attempt:j.attempts,error:j.error,stages:j.stages,createdAt:j.created_at,updatedAt:j.completed_at||j.started_at||j.created_at,startedAt:j.started_at,completedAt:j.completed_at,productId:j.job_input.productId||null,draftLineId:j.job_input.draftLineId||null,inputs:j.output?ownerInputs(j.output):null,queueOutput:j.output||null};}

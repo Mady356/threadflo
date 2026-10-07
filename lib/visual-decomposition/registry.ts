@@ -1,6 +1,7 @@
 import type { AttributeDefinition, AttributeValueType } from "./contracts";
 
 const definitions = [
+  ["vision.pattern.surface_measurements", "measurement", "Surface motif measurements", "Normalised contrast-candidate measurements; visibility and perspective limit confidence.", "distribution", null],
   ["vision.quality.blur_variance", "measurement", "Blur variance", "Variance of a discrete luminance Laplacian.", "scalar", "variance"],
   ["vision.color.observed_lab_distribution", "primitive", "Observed Lab distribution", "Observed CIELAB distribution without claiming physical calibration.", "distribution", null],
   ["vision.color.white_balance_gains", "measurement", "Estimated white-balance gains", "Gray-world channel gains used for the standardized estimate.", "vector", null],

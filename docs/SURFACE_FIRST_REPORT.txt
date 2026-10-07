@@ -1,0 +1,226 @@
+Threadflo surface-v1 implementation report
+2026-10-07
+
+STATUS
+Core surface-first implementation is local and experimental. It is not a claim
+that every requirement is production-complete. No live migration, deployment,
+product mutation, training run or accuracy improvement is claimed.
+
+1. PREVIOUS ARCHITECTURE
+Product capture used garment-shaped classical proposals, garment/component
+geometry and attributes, SAM refinement, DINO descriptors, Qwen garment attributes,
+and canonical profile mapping. A contextual quick-analysis route could supply
+category/profile context. Invoice/document extraction was a separate path.
+
+2. NEW ARCHITECTURE
+Photo pixels -> neutral surface/patch/decorative candidates -> per-surface color,
+texture, pattern measurements and relationships -> bounded SAM/DINO stages ->
+optional Qwen hypotheses -> existing canonical profile suggestions -> human review.
+Unknown category does not block surface analysis. Surface identity is provisional;
+it is not SKU identity, package membership or a construction claim. Existing
+visual_pipeline_runs and clothing_profiles remain the storage/truth systems.
+
+3. FILES CHANGED (paths relative to the repository)
+New core files:
+  lib/visual-decomposition/surface-contract.ts
+  lib/visual-decomposition/surface-engine.ts
+  lib/visual-decomposition/visual-only.ts
+  lib/visual-decomposition/training-evidence.ts
+  lib/visual-decomposition/evaluation.ts
+  lib/smart-capture/surface-mapping.ts
+New review/debugger files:
+  app/api/capture/profiles/[id]/visual-labels/route.ts
+  components/vision/VisualEvidenceReview.tsx
+  components/vision/EvidenceCrop.tsx
+  components/threadflo/SurfaceInspector.tsx
+New tests/migration:
+  scripts/surface-first-tests.ts
+  scripts/surface-migration-tests.mjs
+  scripts/surface-model-trace.ts
+  supabase/migrations/054_surface_visual_evidence.sql
+Updated existing integration:
+  app/api/capture/profiles/[id]/category/route.ts
+  components/passport/CategorySuggestion.tsx
+  components/threadflo/VisualDecompositionLab.tsx
+  components/vision/ClothingEnrichment.tsx
+  lib/intelligence/improvement/collect.ts
+  lib/intelligence/improvement/dataset.ts
+  lib/intelligence/knowledge.ts
+  lib/intelligence/semantic-worker.ts
+  lib/intelligence/semantic.ts
+  lib/intelligence/training.ts
+  lib/server/capture-runs.ts
+  lib/server/garment-capture.ts
+  lib/server/garment-worker.ts
+  lib/server/ocr-service.ts
+  lib/server/product-analysis-trace.ts
+  lib/server/vision-provider.ts
+  lib/server/visual-decomposition-jobs.ts
+  lib/server/visual-store.ts
+  lib/smart-capture/category-review.ts
+  lib/smart-capture/contracts/VISION_ANALYSIS_PROMPT.md
+  lib/smart-capture/contracts/clothing-profile.schema.json
+  lib/smart-capture/garment-mapping.ts
+  lib/smart-capture/generated/clothing-profile.ts
+  lib/smart-capture/profile.ts
+  lib/smart-capture/validation.ts
+  lib/visual-decomposition/contracts.ts
+  lib/visual-decomposition/engine.ts
+  lib/visual-decomposition/export.ts
+  lib/visual-decomposition/pretrained.ts
+  lib/visual-decomposition/registry.ts
+  scripts/intelligence-tests.ts
+  scripts/process-visual-fixtures.ts
+  scripts/run-hybrid-benchmark.ts
+  scripts/vision_pretrained.py
+  scripts/vision_semantic.py
+  scripts/visual-decomposition-tests.ts
+  package.json
+  docs/SURFACE_FIRST_REPORT.txt
+
+4. SCHEMA
+Backward-compatible optional surfaceAnalysis on decompositions; surface/patch
+region types; expanded relationships; per-surface photo color, texture, motifs,
+normalized pattern measures, grouping uncertainty and provenance. Corrected and
+human catalogue color stay null rather than being manufactured. Optional profile
+visual_evidence references and append-only visual_label_reviews link asset/run/
+region/state/reviewer/time. Generated TypeScript matches the JSON schema.
+
+5. MIGRATION
+054 adds append-only evidence/review protection and surface-v1 job-version
+classification. It does not rewrite historical runs or introduce another truth
+table. Isolated PGlite replay and preservation tests pass. The migration has NOT
+been applied to the live database. Connected persistence/lease integration remains
+unverified without the approved isolated database configuration.
+
+6. CLASSICAL PIPELINE
+Bounded 420-pixel processing; Lab clustering; compatible color/texture grouping;
+disconnected visible patches; conservative contrast/decorative candidates; masked
+ground color and separate accents; normalized spacing/scale/coverage measurements.
+No fixed collar/sleeve/hem boxes or gray-world whitening in surface-v1.
+Original upright coordinate geometry is retained. Count/shape/texture outputs are
+candidates, not verified textile facts. Legacy engine remains explicitly callable.
+
+7. SAM
+Prompts use neutral surface/detail boxes with no semantic labels. Refined masks
+remain proposals and never establish collars, sleeves, borders or composition.
+Inputs are EXIF-oriented consistently. Real local SAM inference succeeded on CPU
+and MPS. Mask quality is not established by a high model score.
+
+8. DINO
+Bounded whole-photo, surface and detail embeddings; model/version/region linkage;
+nonzero-vector validation; within-image similarity hypotheses. DINO does not
+confirm products or construction. Crop context may include background. Real
+384-dimensional inference succeeded on CPU and MPS. Training collection selects
+the reviewed region's descriptor, never silently substitutes a whole-image vector.
+
+9. QWEN
+VISUAL_ONLY pixels plus neutral geometry and controlled vocabulary. Optional
+category, neutral-region, role, motif/arrangement and photographic-relationship
+hypotheses. Free text and legacy raw output are discarded. Inputs are bounded to
+12 targets, short neutral aliases, rounded boxes, image pixel limits of
+128*28*28 through 256*28*28, and 256 output tokens. The first
+CPU and MPS runs timed out at 180 seconds; those runs preserved classical/SAM/DINO
+results and left category unconfirmed. After bounding the prompt, a subsequent
+MPS run completed (full pipeline 177753 ms), returning no accepted semantic
+proposals. This verifies execution/fallback, not useful semantic accuracy or
+acceptable interactive latency. Do not regard semantic output as verified.
+
+10. TEXT-EVIDENCE BOUNDARY
+No product-photo OCR execution; product_photo is explicitly routed to local visual
+measurements. No title, filename semantics, category hint, invoice, supplier facts,
+OCR transcript or profile fields enter the model request. The retired contextual
+prompt is marked historical. Controlled-value validators reject image_text basis,
+unsupported material claims and unknown targets. No decoded model prose is stored.
+Training requires an explicit human appearance-only review of a visible region.
+Invoice/document OCR remains separate and unchanged in purpose.
+IMPORTANT: prompts and enums cannot prove a vision-language model ignored writing.
+Writing can contaminate visual contrast candidates, and no automatic text detector
+or guaranteed text-independent semantic inference is claimed. Caption-obscuring
+tests use known synthetic geometry, never OCR-derived expected labels.
+
+11. PRODUCT PASSPORT MAPPING
+Existing profile observations, evidence, review events, precedence and CAS remain
+authoritative. Color/pattern candidates can map with category unknown. Multisurface
+color assignment is explicitly unconfirmed. Category is an optional suggestion;
+manual category selection and Keep unknown are supported. Applicable localized
+decoration maps only as a suggestion. Later runs do not overwrite human selections.
+
+12. REVIEW UI AND DEBUGGER
+Vision Lab separates observed candidates, inferred hypotheses, canonical mappings
+and reviewed values, with surface/patch overlays and existing detailed inspection.
+Only reviewed projection entries are labelled reviewed. Optional evidence review
+shows the source, region overlay and original-pixel crop, with separate visibility
+states and appearance-only attestation. Selection changes reset that attestation.
+Desktop 1440x1000 and phone 390x844 debugger navigation/selection checks passed with
+fixture-backed API responses, no page errors, framework overlay or horizontal
+overflow. This does not prove a connected production review/save flow.
+
+13. DATASET EXPORT
+KNOWN, UNKNOWN, NOT_VISIBLE, NOT_APPLICABLE and UNLABELED remain distinct.
+Production positive labels require human visual review, exact asset/region linkage,
+matching attribute/value, consent, access and existing identity/split safeguards.
+Model, metadata-only and image-text labels are ineligible. Raw annotation exports
+are explicitly unreviewed/UNLABELED proposals. A known product fact invisible in a
+photo cannot make that photo a positive training example. Full surface-level human
+annotation/editing and separate production surface-task datasets remain future work.
+
+14. TESTS AND VERIFICATION
+Added ten fixtures/scenarios: real kurta, flat textile, folded unknown, overlapping
+pink/teal textiles, correct caption, wrong caption, watermark, neckline-like crop,
+border close-up and an invisible product fact. Most are synthetic, not accuracy
+benchmarks. Tests cover filename/title invariance, prompt sanitization, forbidden
+claims, unknown-category mapping, human precedence, label states, nonvisual-label
+rejection, SAM/DINO attachment, exports and localization-dependent task failures.
+Added caption-obscured derivative equality checks preserving original images.
+Surface tests, migration replay, capture-v2 tests, generated-type check, intelligence
+tests, legacy visual-decomposition tests, TypeScript and production build passed.
+Build reports existing warnings plus native evidence-image optimization warnings.
+The invoice suite passed its first 35 checks then failed on buyer/tax_summary null
+field fixture expectations; the invoice schema/parser files were not modified.
+Connected persistence tests require THREADFLO_GARMENT_DATABASE_URL and were not run.
+
+15. PERFORMANCE
+Representative same-run classical timings (not a statistical benchmark):
+  real kurta: legacy 841 ms; surface-v1 1110 ms
+  overlapping synthetic textile: legacy 627 ms; surface-v1 430 ms
+Other local repetitions varied materially. No blanket speedup is claimed.
+Real CPU SAM init/inference: about 1989/1707 ms; DINO about 525/479 ms.
+The original full trace took about 182 seconds because Qwen timed out. The bounded
+prompt trace completed in about 178 seconds with no accepted Qwen proposals.
+Cold models,
+device choice, concurrent work and memory pressure materially affect latency.
+
+16. BACKWARD COMPATIBILITY
+Old outputs remain readable and retain original versions. Existing profile fields,
+invoice declarations, review events and public fixture exports are not rewritten.
+surface-v1 keys invalidate old product-analysis cache reuse. Legacy tests call the
+legacy engine explicitly. Legacy catalogue facts remain valid business facts but
+are intentionally withheld from visual training until region visibility is reviewed.
+
+17. KNOWN LIMITATIONS / REMAINING WORK
+This is an experimental architecture milestone, not completion of all 39 sections.
+Robust foreground/background/skin separation, occlusion reasoning and textile
+identity grouping are unresolved. Simple clustering can retain background surfaces
+or split/merge fabric incorrectly. Pattern counts can include folds or writing;
+orientation measures can be unknown. Qwen latency/reliability and real caption-
+sensitivity testing need validation. Fine-grained surface annotation, calibrated
+quality thresholds and a human-labelled real multi-surface benchmark remain open.
+No material composition, calibrated physical color, weave technique, package
+membership, dimensions or statistical accuracy improvement is claimed.
+Production migration, connected review flow and a live product end-to-end trace
+are pending. No live target was assumed or silently modified.
+
+18. REAL-PHOTO TRACE
+Source: fixtures/visual-decomposition/kurta_front.png (a real garment photograph).
+Executed actual classical analysis, SAM, DINO and Qwen; mapped
+results into an isolated unknown-category canonical profile. No human review was
+fabricated. The current classical result includes green #7a804f (~22% coverage),
+brown (~48%), beige (~21%) and black (~6%) candidate groups. Several represent
+background/shadows, exposing why these cannot be asserted as product colors.
+Mappings are suggestions; the final Qwen run had no accepted proposals, so category
+stays unknown and reviewed values remain empty. This is a local photo-to-mapping trace, NOT a live product
+capture/storage/acceptance trace. Reproduce with npm run vision:surface-trace;
+the script prints a temporary directory containing trace.json and overlay.svg.
+Verified trace from this session:
+/var/folders/r4/5m4wkpz95td3ntz26wdz07lc0000gn/T/threadflo-surface-trace-hGM1i8/trace.json

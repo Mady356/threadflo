@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Threadflo benchmark-only coarse textile surfaces v0",
+  "type": "object",
+  "required": ["image_id", "image_sha256", "width", "height", "coordinate_system", "rights_status", "production_training_allowed", "surfaces"],
+  "properties": {
+    "image_id": {"type": "string"},
+    "image_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "width": {"type": "integer", "minimum": 1},
+    "height": {"type": "integer", "minimum": 1},
+    "coordinate_system": {"const": "normalized_xy"},
+    "rights_status": {"type": "string"},
+    "production_training_allowed": {"const": false},
+    "annotation_complete": {"type": "boolean"},
+    "review_timestamp": {"type": ["string", "null"]},
+    "review_version": {"type": ["integer", "null"], "minimum": 1},
+    "ignore_regions": {"type": "array", "items": {"$ref": "#/properties/surfaces/items"}},
+    "decorative_regions": {"type": "array", "items": {"$ref": "#/properties/surfaces/items"}},
+    "surfaces": {"type": "array", "maxItems": 50, "items": {
+      "type": "object", "required": ["surface_id", "segmentation", "reviewer", "review_status"],
+      "properties": {
+        "surface_id": {"type": "string"},
+        "region_kind": {"enum": ["textile", "ignore", "decoration"]},
+        "region_label": {"type": ["string", "null"]},
+        "notes": {"type": ["string", "null"]},
+        "review_timestamp": {"type": ["string", "null"]},
+        "review_version": {"type": ["integer", "null"], "minimum": 1},
+        "segmentation": {"type": "array", "minItems": 3, "maxItems": 500, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0, "maximum": 1}}},
+        "surface_group_id": {"type": ["string", "null"]},
+        "ground_color_label": {"type": ["string", "null"]},
+        "visibility": {"enum": ["full", "partial"]},
+        "relationship": {"type": "string", "default": "unknown"},
+        "reviewer": {"type": "string"},
+        "review_status": {"enum": ["human_verified", "assistant_draft"]}
+      }
+    }}
+  }
+}

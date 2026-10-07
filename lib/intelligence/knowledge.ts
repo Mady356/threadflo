@@ -11,6 +11,8 @@ export type KnowledgeScope = (typeof SCOPES)[number];
 export type VerificationStatus = "unreviewed" | "human_verified" | "rejected";
 
 export type KnowledgeClaim = {
+  visualLabel?: import('@/lib/visual-decomposition/surface-contract').VisualLabel;
+  validVisualRegionIds?: string[];
   id: string;
   businessId: string;
   productId: string;

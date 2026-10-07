@@ -10,7 +10,7 @@ const fixtures = [
 ];
 
 function overlay(result: Decomposition) {
-  const colors: Record<string, string> = { garment: "#5C6F95", component: "#F59E0B", decorative_region: "#EC4899", border_band: "#22C55E", motif: "#A855F7" };
+  const colors: Record<string, string> = { surface: "#0891b2", surface_patch: "#d97706", garment: "#5C6F95", component: "#F59E0B", decorative_region: "#EC4899", border_band: "#22C55E", motif: "#A855F7" };
   const regions = result.regions.map(region => {
     const color = colors[region.kind];
     if (region.mask?.runs.length) {

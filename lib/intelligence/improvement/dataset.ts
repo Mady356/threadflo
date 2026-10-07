@@ -1,11 +1,14 @@
 import {createHash} from 'node:crypto';
 import vocabulary from '@/lib/smart-capture/contracts/clothing-vocabulary.v1.json';
+import {visualLabelEligible} from '@/lib/visual-decomposition/training-evidence';
+import type {VisualLabel} from '@/lib/visual-decomposition/surface-contract';
 
 export const SPLIT_VERSION='design-sha256-v1';
 export const SPLIT_SEED='threadflo-garment-1';
 export const GATES:Record<string,number>={category:500,'neckline.shape':300,'collar.type':300,'sleeve.length':300,'sleeve.style':300,'pattern.family':500,'work.appearance':500};
 export type Split='train'|'validation'|'holdout';
 export type Label={
+ visualLabel?:VisualLabel; validVisualRegionIds?:string[];
  id:string; businessId:string; productId:string; designId:string; assetId:string; imageHash:string;
  componentId:string; regionId:string|null; category:string; attribute:string; value:string;
  reviewed:boolean; reviewer:string|null; reviewedAt:string|null; decision:'accepted'|'corrected'|'declared';
@@ -36,6 +39,8 @@ export function buildDataset(labels:Label[],version:string,purpose:'production'|
  for(const row of labels){
   let reason='';
   if(!row.reviewed||!row.reviewer||!row.reviewedAt)reason='unreviewed';
+  else if(!visualLabelEligible(row.visualLabel,row.assetId,row.validVisualRegionIds||[]))reason='not_visually_grounded';
+  else if(row.visualLabel?.attribute!==row.attribute||JSON.stringify(row.visualLabel.labelValue)!==JSON.stringify(row.value))reason='label_evidence_mismatch';
   else if(row.synthetic)reason='synthetic';
   else if(!row.businessId||!row.productId||!row.designId||!row.assetId||!row.imageHash||!row.relationshipValid)reason='ambiguous_identity';
   else if(row.deleted||!row.accessible)reason='invalid_source';

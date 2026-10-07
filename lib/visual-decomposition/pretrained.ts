@@ -44,6 +44,12 @@ function leavesPrompt(mask: { runs: number[][]; insideClassicalGarment?: number 
 }
 
 export function pretrainedPrompts(result: Decomposition): Prompt[] {
+  if(result.surfaceAnalysis){
+    const photo:Prompt={id:result.image.id,label:null,level:'whole',box:{x:0,y:0,width:result.image.width,height:result.image.height},sam:false,dino:true};
+    const surfaces=result.regions.filter(r=>r.kind==='surface'&&!r.model.id.includes('sam2')).slice(0,6);
+    const details=result.regions.filter(r=>(r.kind==='decorative_region'||r.kind==='motif')&&!r.model.id.includes('sam2')).slice(0,12);
+    return [photo,...[...surfaces,...details].map(r=>({id:r.id,label:null,level:(r.kind==='surface'?'surface':r.kind==='motif'?'motif':'decorative') as Embedding['level'],box:r.bboxOriginal,sam:r.kind!=='motif',dino:true}))];
+  }
   const wanted = /collar|neckline|sleeve|hem|border|decorative area/i;
   const selected = result.regions.filter(region => region.kind === "garment" || ((region.kind === "component" || region.kind === "decorative_region" || region.kind === "border_band") && wanted.test(region.label || "")));
   const border = selected.find(region => region.kind === "border_band");
@@ -103,7 +109,7 @@ export function applyPretrainedPayload(result: Decomposition, payload: WorkerPay
       if (next.regions.some(region => region.id === id)) continue;
       const width = result.image.width, height = result.image.height;
       next.regions.push({
-        id, parentId: source?.id || null, kind: source?.kind || "component", label: `SAM2.1 mask · ${source?.label || mask.label || "region"}${leavesPrompt(mask, source) ? " · leaves the prompted area" : ""}`,
+        id, parentId: source?.id || null, kind: result.surfaceAnalysis?'surface_patch':source?.kind || "component", label: `SAM2.1 mask · ${source?.label || "region"}${leavesPrompt(mask, source) ? " · leaves the prompted area" : ""}`,
         semanticStatus: "detected", bboxOriginal: mask.bbox,
         bboxNormalized: { x: mask.bbox.x / width, y: mask.bbox.y / height, width: mask.bbox.width / width, height: mask.bbox.height / height },
         polygonOriginal: [{ x: mask.bbox.x, y: mask.bbox.y }, { x: mask.bbox.x + mask.bbox.width, y: mask.bbox.y }, { x: mask.bbox.x + mask.bbox.width, y: mask.bbox.y + mask.bbox.height }, { x: mask.bbox.x, y: mask.bbox.y + mask.bbox.height }],
@@ -114,15 +120,25 @@ export function applyPretrainedPayload(result: Decomposition, payload: WorkerPay
   }
   if (!dinoFailed) {
     for (const embedding of dino?.embeddings || []) {
-      if (embedding.vector.length !== 384 || embedding.vector.some(value => !Number.isFinite(value))) continue;
+      if (embedding.vector.length !== 384 || embedding.vector.some(value => !Number.isFinite(value))||!Math.hypot(...embedding.vector)) continue;
+      if(result.surfaceAnalysis&&embedding.id!==result.image.id&&!result.regions.some(r=>r.id===embedding.id))continue;
+      if(next.embeddings.some(e=>e.subjectId===embedding.id&&e.modelId===DINO_MODEL&&e.modelVersion===DINO_VERSION))continue;
       next.embeddings.push({
-        id: randomUUID(), subjectType: "region", subjectId: embedding.id, level: embedding.level, modelId: DINO_MODEL, modelVersion: DINO_VERSION,
-        dimension: 384, preprocessing: { ...(dino?.preprocessing || {}), device: dino?.device }, normalization: "l2", vector: embedding.vector, sourceBox: embedding.box,
+        id: `${embedding.id}:dino:${result.pipelineRun.version}`, subjectType: embedding.id===result.image.id?'image':"region", subjectId: embedding.id, level: embedding.level, modelId: DINO_MODEL, modelVersion: DINO_VERSION,
+        dimension: 384, preprocessing: { ...(dino?.preprocessing || {}), device: dino?.device, pipelineVersion:result.pipelineRun.version,regionCropIncludesContext:true }, normalization: "l2", vector: embedding.vector, sourceBox: embedding.box,
+        provenance:result.surfaceAnalysis?{pipelineVersion:result.pipelineRun.version,runId:result.pipelineRun.id,modelId:DINO_MODEL,modelVersion:DINO_VERSION,sourceAssetId:result.surfaceAnalysis.surfaces[0]?.provenance.sourceAssetId||result.image.id,sourceRegionId:embedding.id===result.image.id?null:embedding.id,createdAt:stamp,mode:'VISUAL_ONLY',evidenceChannel:'pixels'}:undefined,
       });
     }
   }
-  if (!next.summary.reviewRequired.some(item => item.includes("SAM2.1"))) next.summary.reviewRequired.push("SAM2.1 and DINOv2 outputs are pretrained predictions, not verified garment labels.");
-  if (next.regions.some(region => region.model.parameters.promptCheck === "extends_outside_garment")) next.summary.reviewRequired.push("At least one SAM mask extends outside the garment. A model score does not mean the collar or component label is correct.");
+  for(const surface of next.surfaceAnalysis?.surfaces||[])surface.embeddingIds=next.embeddings.filter(e=>e.subjectId===surface.id).map(e=>e.id);
+  const surfaces=next.surfaceAnalysis?.surfaces||[];
+  for(let i=0;i<surfaces.length;i++)for(let j=i+1;j<surfaces.length;j++){
+    const a=next.embeddings.find(e=>e.subjectId===surfaces[i].id&&e.modelId===DINO_MODEL),b=next.embeddings.find(e=>e.subjectId===surfaces[j].id&&e.modelId===DINO_MODEL);
+    if(!a||!b)continue;const cosine=a.vector.reduce((n,v,k)=>n+v*b.vector[k],0)/(Math.hypot(...a.vector)*Math.hypot(...b.vector));
+    if(cosine>.85)next.relationships.push({id:`dino:${surfaces[i].id}:${surfaces[j].id}`,sourceRegionId:surfaces[i].id,targetRegionId:surfaces[j].id,type:'VISUALLY_SIMILAR_TO',properties:{},confidence:.5,method:'DINO-compatible-crops; possible grouping only, not identity or attachment'});
+  }
+  if (!next.summary.reviewRequired.some(item => item.includes("SAM2.1"))) next.summary.reviewRequired.push("SAM2.1 and DINOv2 outputs are pretrained predictions, not verified textile labels.");
+  if (next.regions.some(region => region.model.parameters.promptCheck === "extends_outside_garment")) next.summary.reviewRequired.push("At least one SAM mask extends outside its proposal. A model score does not verify a textile boundary or semantic role.");
   return next;
 }
 

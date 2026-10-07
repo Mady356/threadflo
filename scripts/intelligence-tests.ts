@@ -119,7 +119,10 @@ async function main() {
   assert.equal(answerFromRecords({ question: "How many were sold?", role: "inventory", actorBusinessId: business, ledger, knowledge: resolved, previousProductId: "kurta-1" }).text.includes("cannot see sales"), true);
   assert.match(answerFromRecords({ question: "What is the neckline?", role: "owner", actorBusinessId: business, requestedBusinessId: other, ledger, knowledge: resolved }).text, /another business/);
 
-  const example = trainingExampleFromClaim(correction);
+  assert.equal(trainingExampleFromClaim(correction),null,'A business correction is not automatically a visual label');
+  const visualCorrection={...correction,validVisualRegionIds:['visible-neck'],visualLabel:{attribute:correction.attribute,state:'KNOWN' as const,labelValue:correction.value,labelSource:'human_visual_review' as const,visualEvidenceAssetId:correction.sourceImageId,visualEvidenceRegionId:'visible-neck',visibilityState:'KNOWN' as const,reviewStatus:'human_verified' as const,reviewer:'owner',reviewedAt:'2026-10-07T00:00:00Z'}};
+  const example = trainingExampleFromClaim(visualCorrection);
+  assert.equal(trainingExampleFromClaim({...visualCorrection,visualLabel:{...visualCorrection.visualLabel,visibilityState:'NOT_VISIBLE'}}),null);
   assert.ok(example);
   assert.equal(trainingExampleFromClaim(prediction), null);
   assert.equal(trainingExampleFromClaim(correction, "withheld"), null);
@@ -173,13 +176,13 @@ async function main() {
   assert.equal(report.invoice.benchmarkComplete, false);
   assert.equal(report.garment.accuracy, null);
 
-  const exported = exportVerifiedCorrections([correction, prediction], "business_improvement", "2026-09-27.1");
+  const exported = exportVerifiedCorrections([visualCorrection, correction, prediction], "business_improvement", "2026-09-27.1");
   assert.equal(exported.exported, true);
   assert.equal(exported.train.length + exported.eval.length + exported.holdout.length, 1);
   const held = exportVerifiedCorrections([correction], "withheld", "2026-09-27.1");
   assert.equal(held.exported, false);
   assert.equal(held.train.length, 0);
-  const reserved = exportVerifiedCorrections([correction], "business_improvement", "2026-09-27.2", ["kurta-1"]);
+  const reserved = exportVerifiedCorrections([visualCorrection], "business_improvement", "2026-09-27.2", ["kurta-1"]);
   assert.equal(reserved.train.length, 0);
   assert.equal(reserved.eval.length, 0);
   assert.equal(reserved.holdout.length, 1);

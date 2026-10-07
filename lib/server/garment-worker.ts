@@ -6,6 +6,8 @@ import {attachPretrainedModels} from '@/lib/visual-decomposition/pretrained';
 import {readSemanticAttributes} from '@/lib/intelligence/semantic-worker';
 import type {Decomposition} from '@/lib/visual-decomposition/contracts';
 import {runtimeFailure} from '@/lib/visual-decomposition/runtime-error';
+import {SURFACE_VERSION} from '@/lib/visual-decomposition/surface-contract';
+import {attachVisualInterpretations} from '@/lib/visual-decomposition/visual-only';
 
 export class LostGarmentLease extends Error{constructor(){super('Worker ownership lost');}}
 export type WorkerContext={signal:AbortSignal;publish:(op:string,values:Parameters<typeof publishGarment>[2])=>Promise<void>};
@@ -35,10 +37,10 @@ export async function runOwnedGarment(job:GarmentJob,work:(ctx:WorkerContext)=>P
  }finally{clearInterval(timer);clearTimeout(watchdog);controller.abort();}
 }
 
-export async function analyseGarmentBytes(bytes:Buffer,file:{name:string;type:string},job:GarmentJob,ctx:WorkerContext,previous?:Decomposition,onPreview?:(r:Decomposition)=>Promise<void>){
+export async function analyseGarmentBytes(bytes:Buffer,file:{name:string;type:string;assetId?:string},job:GarmentJob,ctx:WorkerContext,previous?:Decomposition,onPreview?:(r:Decomposition)=>Promise<void>){
  ctx.signal.throwIfAborted();
  const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
- let result=previous||await decomposeImage(bytes,{name:file.name,mime:file.type,runId:job.id});
+ let result=previous?.pipelineRun.version===SURFACE_VERSION?previous:await decomposeImage(bytes,{name:'Product photo',mime:file.type,runId:job.id,sourceAssetId:file.assetId});
  ctx.signal.throwIfAborted();await onPreview?.(result);
  // Stages have their own 180s subprocess timeout. Heartbeats do not extend it.
  if(!result.runtime?.sam2||!result.runtime?.dinov2||result.runtime.sam2.error||result.runtime.dinov2.error){
@@ -48,7 +50,7 @@ export async function analyseGarmentBytes(bytes:Buffer,file:{name:string;type:st
  if(result.semantic?.status!=='ready'){
   result.pipelineRun.stages=result.pipelineRun.stages.filter(s=>s.id!=='semantic_attributes');
   const stage={id:'semantic_attributes',status:'processing' as const,startedAt:new Date().toISOString(),completedAt:null,error:null};result.pipelineRun.stages.push(stage);await onPreview?.(result);
-  result={...result,semantic:await readSemanticAttributes(bytes,extension,ctx.signal)};ctx.signal.throwIfAborted();
+  result=attachVisualInterpretations({...result,semantic:await readSemanticAttributes(bytes,extension,ctx.signal,result)});ctx.signal.throwIfAborted();
   Object.assign(stage,{status:result.semantic?.status==='ready'?'ready':'failed',completedAt:new Date().toISOString(),error:result.semantic?.status==='ready'?null:result.semantic?.status==='invalid'?'invalid_model_output':runtimeFailure(result.semantic?.error||'Semantic unavailable').code});
   await onPreview?.(result);
  }

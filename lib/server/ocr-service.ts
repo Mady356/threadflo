@@ -179,12 +179,7 @@ function promptFor(kind: OCRKind) {
     ].join(" ");
   }
   if (kind === "product_photo") {
-    return [
-      "You are threadflo's product photo OCR/tagging service.",
-      "Describe visible garment facts only. Return JSON with product_attributes and confidence.",
-      "product_attributes may include item_type, category, color, fabric, work_type, motif, condition, visible_text, suggested_notes.",
-      "Never invent. Human review is always required.",
-    ].join(" ");
+    throw new Error('Product photos use VISUAL_ONLY surface analysis, never OCR.');
   }
   return [
     "You are threadflo's document OCR service.",
@@ -421,6 +416,14 @@ async function runOpenAI(kind: OCRKind, source: OCRSource) {
 
 export async function runOCR(kind: OCRKind, source: OCRSource): Promise<UniversalOCRResult> {
   const requestId = randomUUID();
+  if(kind==='product_photo'){
+    try{
+      const resolved=await resolveMediaSource(source);
+      const {decomposeImage}=await import('@/lib/visual-decomposition/engine');
+      const result=await decomposeImage(dataUrlBytes(resolved.mediaUrl),{name:'Product photo',mime:resolved.mimeType});
+      return {request_id:requestId,media_id:source.mediaId,provider:'none',model:'surface-v1',status:'extracted',kind,confidence:0,review_required:true,product_attributes:{surface_colors:result.surfaceAnalysis!.surfaces.map(s=>s.observedPhotoColor.dominantVisualFamily)},notes:'Visual surface colour candidates require review.'};
+    }catch{return invalidOCRResult(kind,'Photo analysis unavailable. Original photo is retained.');}
+  }
   const providerStatus = getOCRProviderStatus();
 
   if (!providerStatus.configured) {
@@ -480,9 +483,7 @@ export async function runOCR(kind: OCRKind, source: OCRSource): Promise<Universa
       return result;
     }
     const { model, parsed, confidence } = await runOpenAI(kind, resolved);
-    const normalized = kind === "product_photo"
-      ? { product_attributes: typeof parsed.product_attributes === "object" && parsed.product_attributes ? parsed.product_attributes as Record<string, unknown> : parsed }
-      : {
+    const normalized = {
         document_type: String(parsed.document_type || "") || null,
         extracted_text: String(parsed.extracted_text || "") || null,
         fields: typeof parsed.fields === "object" && parsed.fields ? parsed.fields as Record<string, unknown> : parsed,
@@ -537,7 +538,7 @@ const extractionCache = new ResultCache<UniversalOCRResult>();
 export async function runCachedOCR(kind: OCRKind, source: OCRSource, verifiedScope: string | null) {
   if (!verifiedScope || !source.mediaUrl.startsWith("data:")) return runOCR(kind, source);
   const digest = createHash("sha256").update(source.mimeType).update(dataUrlBytes(source.mediaUrl)).digest("hex");
-  const key = JSON.stringify(["invoice-review-v2", verifiedScope, kind, process.env.OPENAI_VISION_MODEL, process.env.OPENAI_OCR_MODEL, process.env.OPENAI_OCR_SERVICE_TIER, digest]);
+  const key = JSON.stringify([kind==='product_photo'?'surface-v1':"invoice-review-v2", verifiedScope, kind, process.env.OPENAI_VISION_MODEL, process.env.OPENAI_OCR_MODEL, process.env.OPENAI_OCR_SERVICE_TIER, digest]);
   const result = await extractionCache.get(key, () => runOCR(kind, source), value => value.status === "extracted");
   return {...structuredClone(result), request_id: randomUUID(), media_id: source.mediaId, ...(result.document_reference ? {document_reference:source.mediaId} : {})};
 }

@@ -288,6 +288,30 @@ export interface ClothingProfile {
    * @minItems 0
    */
   review_events: Decision[];
+  /**
+   * @maxItems 1000
+   */
+  visual_evidence?: {
+    run_id: string;
+    asset_id: string;
+    pipeline_version: "surface-v1";
+    source_image_id: string;
+    surface_ids: string[];
+  }[];
+  /**
+   * @maxItems 10000
+   */
+  visual_label_reviews?: {
+    id: string;
+    observation_id: string;
+    asset_id: string;
+    region_id: string | null;
+    run_id: string;
+    state: "KNOWN" | "UNKNOWN" | "NOT_VISIBLE" | "NOT_APPLICABLE" | "UNLABELED";
+    label_source: "human_visual_review" | "product_metadata" | "image_text";
+    actor_id: string;
+    at: string;
+  }[];
 }
 /**
  * This interface was referenced by `ClothingProfile`'s JSON-Schema

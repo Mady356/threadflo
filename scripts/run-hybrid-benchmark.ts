@@ -33,7 +33,7 @@ async function synthetic() {
   const hybrid = await attachPretrainedModels(classical, buffer, "png");
   const dino = whole(hybrid, "threadflo.dinov2-vits14-384");
   const sam = hybrid.regions.find(region => region.model.id.includes("sam2"));
-  if (!classical.regions.some(region => region.kind === "garment")) throw new Error("Synthetic image produced no classical garment candidate");
+  if (!classical.regions.some(region => region.kind === "surface")) throw new Error("Synthetic image produced no surface candidate");
   if (!dino || dino.vector.length !== 384) throw new Error("Synthetic image did not receive a real 384D embedding");
   return { regions: hybrid.regions.length, dinoDevice: hybrid.runtime?.dinov2?.device, samDevice: hybrid.runtime?.sam2?.device, sam: Boolean(sam), samError: hybrid.runtime?.sam2?.error };
 }

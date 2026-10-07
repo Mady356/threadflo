@@ -1,5 +1,6 @@
 import type { KnowledgeClaim } from "@/lib/intelligence/knowledge";
 import { SEMANTIC_VOCABULARY, type SemanticAttribute } from "@/lib/intelligence/semantic";
+import {visualLabelEligible} from '@/lib/visual-decomposition/training-evidence';
 
 export type TrainingExample = {
   id: string;
@@ -32,6 +33,8 @@ function splitFor(productId: string): TrainingExample["split"] {
 export function trainingExampleFromClaim(claim: KnowledgeClaim, dataUse: "business_improvement" | "withheld" = "business_improvement"): TrainingExample | null {
   if (dataUse !== "business_improvement") return null;
   if (claim.sourceKind !== "verified_fact" || claim.verificationStatus !== "human_verified") return null;
+  if(!claim.sourceImageId||!visualLabelEligible(claim.visualLabel,claim.sourceImageId,claim.validVisualRegionIds||[]))return null;
+  if(claim.visualLabel?.attribute!==claim.attribute||claim.visualLabel.labelValue!==claim.value)return null;
   if (!TRAINABLE.has(claim.attribute) || !claim.value) return null;
   return {
     id: `train-${claim.id}`,

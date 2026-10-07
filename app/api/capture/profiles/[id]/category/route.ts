@@ -27,10 +27,10 @@ export async function GET(request:Request,{params}:Context){try{
 export async function POST(request:Request,{params}:Context){try{
  const {actor,row,job,views}=await context(request,(await params).id),body=await captureBody(request);
  if(row.target_type==='product'&&!(await passportAccess(actor,row.target_id)).canEdit)throw new AuthError('Catalogue editing is not permitted.',403);
- if(!UUID.test(body.operationId||'')||!job)throw new AuthError('Saved suggestion and operation identity required.',400);
+ if(!UUID.test(body.operationId||'')||(!job&&body.manual!==true))throw new AuthError('Saved suggestion and operation identity required.',400);
  const replay=row.document.evidence.some((e:{evidence_id:string})=>e.evidence_id===`category-review:${body.operationId}:${body.category}`);
  if(!replay&&body.revision!==row.revision)throw new AuthError('Profile changed; reload before confirming category.',409);
- const next=confirmCategory(row.document,body.category,views,job.id,actor.userId,body.operationId,new Date().toISOString());
+ const next=confirmCategory(row.document,body.category,views,job?.id||'manual-category',actor.userId,body.operationId,new Date().toISOString(),body.manual===true);
  const saved=replay?row:await saveProfile(actor,row,next);
  return NextResponse.json({profile:saved.document},{headers:{'Cache-Control':'private, no-store'}});
 }catch(e){return captureError(e);}}

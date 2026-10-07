@@ -1,4 +1,12 @@
-# Starting instruction for the visual-analysis adapter
+# Retired contextual adapter — historical reference only
+
+Do not use this prompt for product-photo inference. surface-v1 uses
+`lib/visual-decomposition/visual-only.ts` and `scripts/vision_semantic.py`:
+pixels, neutral region geometry and controlled vocabulary only, with written
+text excluded as evidence. Category and business context enter only the
+downstream canonical mapper. Invoice/document OCR is a separate workflow.
+
+## Historical instruction
 
 You analyse the visible appearance of clothing for Threadflo. Return one JSON object satisfying the supplied visual-proposal.schema.json. This is an untrusted proposal, not a catalogue write.
 

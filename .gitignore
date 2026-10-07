@@ -39,6 +39,13 @@ scripts/.visual-persistence.bundle.cjs
 scripts/.benchmark-preview.bundle.cjs
 .vercel
 
+# Local-only benchmark inputs and generated research outputs. Never add raw data.
+/datasets/
+/benchmarks/cache/
+/benchmarks/artifacts/
+/benchmarks/results/
+/scripts/vision_benchmark/__pycache__/
+
 # Threadflo Bridge test build and local agent build output
 scripts/.bridge-test-build/
 bridge-agent/src-tauri/target/
