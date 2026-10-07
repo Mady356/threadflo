@@ -5,6 +5,7 @@
   "scripts": {
     "test:performance-fixes": "node --import tsx scripts/model-process-tests.ts && node --import tsx scripts/production-response-tests.ts && node --import tsx scripts/purchase-worklist-summary-tests.ts && node --import tsx scripts/local-purchase-share-tests.ts && node --import tsx scripts/performance-followup-tests.ts",
     "dev": "next dev",
+    "dev:test": "node scripts/dev-test.mjs",
     "start": "next start",
     "preview": "NEXT_DIST_DIR=.next-preview next build && NEXT_DIST_DIR=.next-preview next start",
     "dev:keepalive": "node scripts/dev-keepalive.mjs",
