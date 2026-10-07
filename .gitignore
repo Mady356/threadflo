@@ -38,3 +38,8 @@ scripts/.latency-test.bundle.cjs
 scripts/.visual-persistence.bundle.cjs
 scripts/.benchmark-preview.bundle.cjs
 .vercel
+
+# Threadflo Bridge test build and local agent build output
+scripts/.bridge-test-build/
+bridge-agent/src-tauri/target/
+bridge-agent/src-tauri/gen/

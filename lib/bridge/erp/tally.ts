@@ -1,0 +1,408 @@
+/**
+ * TallyPrime connector.
+ *
+ * TallyPrime exposes an XML-over-HTTP server on the computer it runs on
+ * (default port 9000, enabled under F1 > Settings > Connectivity). The Bridge
+ * agent on that computer posts the envelopes built here to localhost and hands
+ * back Tally's reply; this module parses it. Nothing here runs on the agent.
+ */
+
+import type { AgentInstructionResult } from "../types";
+import {
+  BaseConnector,
+  type ConnectorPlan,
+  type ErpCapabilities,
+  type ErpOperation,
+  type ErpReturn,
+  type ErpVoucher,
+  type InterpretedResult,
+} from "./connector";
+
+export const TALLY_DEFAULT_PORT = 9000;
+
+export function xmlEscape(value: string | number | null | undefined): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;")
+    // Tally rejects control characters other than tab/newline.
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+}
+
+const amount = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
+const tallyDate = (iso: string) => iso.slice(0, 10).replace(/-/g, "");
+const tag = (name: string, value: string | number | null | undefined) => `<${name}>${xmlEscape(value)}</${name}>`;
+
+function exportCollection(id: string, type: string, fetch: string[], company?: string | null, filter?: string) {
+  const company_ = company ? tag("SVCURRENTCOMPANY", company) : "";
+  const filterXml = filter ? `<FILTERS>BridgeFilter</FILTERS>` : "";
+  const systemXml = filter ? `<SYSTEM TYPE="Formulae" NAME="BridgeFilter">${xmlEscape(filter)}</SYSTEM>` : "";
+  return [
+    "<ENVELOPE>",
+    "<HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE>",
+    `<ID>${xmlEscape(id)}</ID></HEADER>`,
+    "<BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>",
+    company_,
+    "</STATICVARIABLES><TDL><TDLMESSAGE>",
+    `<COLLECTION NAME="${xmlEscape(id)}" ISMODIFY="No"><TYPE>${xmlEscape(type)}</TYPE>`,
+    `<FETCH>${fetch.map(xmlEscape).join(",")}</FETCH>${filterXml}</COLLECTION>`,
+    systemXml,
+    "</TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>",
+  ].join("");
+}
+
+export const tallyRequests = {
+  companies: () => exportCollection("Threadflo Companies", "Company", ["NAME", "STARTINGFROM"]),
+  ledgers: (company?: string | null) => exportCollection("Threadflo Ledgers", "Ledger", ["NAME", "PARENT"], company),
+  parties: (company: string | null | undefined, group: "Sundry Debtors" | "Sundry Creditors") =>
+    exportCollection(`Threadflo ${group}`, "Ledger", ["NAME", "PARENT", "PARTYGSTIN"], company, `$Parent = "${group}"`),
+  stockItems: (company?: string | null) =>
+    exportCollection("Threadflo Stock Items", "StockItem", ["NAME", "BASEUNITS", "CLOSINGBALANCE"], company),
+};
+
+type VoucherKind = "Sales" | "Purchase" | "Credit Note" | "Debit Note";
+
+/**
+ * Builds an inventory voucher import. Tally signs: debits are negative amounts
+ * with ISDEEMEDPOSITIVE=Yes; credits are positive with ISDEEMEDPOSITIVE=No.
+ *
+ * REMOTEID is set from the Threadflo record id so the voucher carries a stable
+ * identity in Tally and a retried post can be recognised.
+ */
+export function buildVoucherXml(
+  kind: VoucherKind,
+  voucher: ErpVoucher,
+  opts: {
+    company?: string | null;
+    itemLedger: string;
+    partyLedger: string;
+    taxLedgers: { cgst: string; sgst: string; igst: string };
+    roundOffLedger?: string;
+    godown?: string | null;
+  },
+): string {
+  // Sales and purchase-returns (debit notes) credit stock; purchases and sales-returns debit it.
+  const partyIsDebit = kind === "Sales" || kind === "Debit Note";
+  const sign = (debit: boolean, n: number) => (debit ? -Math.abs(n) : Math.abs(n));
+  const deemed = (debit: boolean) => (debit ? "Yes" : "No");
+  const itemDebit = !partyIsDebit;
+
+  const inventory = voucher.lines.map((line) => {
+    const qty = `${line.quantity} ${line.unit || "pcs"}`;
+    const godown = line.godown || opts.godown;
+    return [
+      "<ALLINVENTORYENTRIES.LIST>",
+      tag("STOCKITEMNAME", line.itemName),
+      tag("ISDEEMEDPOSITIVE", deemed(itemDebit)),
+      tag("RATE", `${amount(line.rate)}/${line.unit || "pcs"}`),
+      line.discountPercent ? tag("DISCOUNT", line.discountPercent) : "",
+      tag("AMOUNT", amount(sign(itemDebit, line.taxable))),
+      tag("ACTUALQTY", qty),
+      tag("BILLEDQTY", qty),
+      godown
+        ? `<BATCHALLOCATIONS.LIST>${tag("GODOWNNAME", godown)}${tag("BATCHNAME", "Primary Batch")}${tag("AMOUNT", amount(sign(itemDebit, line.taxable)))}${tag("ACTUALQTY", qty)}${tag("BILLEDQTY", qty)}</BATCHALLOCATIONS.LIST>`
+        : "",
+      "<ACCOUNTINGALLOCATIONS.LIST>",
+      tag("LEDGERNAME", opts.itemLedger),
+      tag("ISDEEMEDPOSITIVE", deemed(itemDebit)),
+      tag("AMOUNT", amount(sign(itemDebit, line.taxable))),
+      "</ACCOUNTINGALLOCATIONS.LIST>",
+      "</ALLINVENTORYENTRIES.LIST>",
+    ].join("");
+  });
+
+  const ledger = (name: string, debit: boolean, value: number, party = false) =>
+    value === 0 && !party
+      ? ""
+      : [
+          "<LEDGERENTRIES.LIST>",
+          tag("LEDGERNAME", name),
+          tag("ISDEEMEDPOSITIVE", deemed(debit)),
+          party ? tag("ISPARTYLEDGER", "Yes") : "",
+          tag("AMOUNT", amount(sign(debit, value))),
+          "</LEDGERENTRIES.LIST>",
+        ].join("");
+
+  const taxDebit = itemDebit;
+  const roundOffDebit = voucher.roundOff < 0 ? !taxDebit : taxDebit;
+  const remoteId = `threadflo-${voucher.localId}`;
+  const company = opts.company ? tag("SVCURRENTCOMPANY", opts.company) : "";
+
+  return [
+    "<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA>",
+    `<REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME><STATICVARIABLES>${company}</STATICVARIABLES></REQUESTDESC>`,
+    '<REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">',
+    `<VOUCHER REMOTEID="${xmlEscape(remoteId)}" VCHTYPE="${kind}" ACTION="Create" OBJVIEW="Invoice Voucher View">`,
+    tag("DATE", tallyDate(voucher.date)),
+    tag("VOUCHERTYPENAME", kind),
+    tag("VOUCHERNUMBER", voucher.number),
+    voucher.reference ? tag("REFERENCE", voucher.reference) : "",
+    voucher.againstNumber ? tag("REFERENCE", voucher.againstNumber) : "",
+    tag("PARTYLEDGERNAME", opts.partyLedger),
+    voucher.party.gstin ? tag("PARTYGSTIN", voucher.party.gstin) : "",
+    tag("PERSISTEDVIEW", "Invoice Voucher View"),
+    tag("ISINVOICE", "Yes"),
+    tag("NARRATION", voucher.narration || `Posted from Threadflo (${voucher.number})`),
+    ledger(opts.partyLedger, partyIsDebit, voucher.total, true),
+    ...inventory,
+    ledger(opts.taxLedgers.cgst, taxDebit, voucher.cgst),
+    ledger(opts.taxLedgers.sgst, taxDebit, voucher.sgst),
+    ledger(opts.taxLedgers.igst, taxDebit, voucher.igst),
+    voucher.roundOff ? ledger(opts.roundOffLedger || "Round Off", roundOffDebit, Math.abs(voucher.roundOff)) : "",
+    "</VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>",
+  ].join("");
+}
+
+// ---------------------------------------------------------------------------
+// Response parsing (Tally replies are small; a tolerant regex reader is enough
+// and avoids shipping an XML parser to the edge).
+// ---------------------------------------------------------------------------
+
+function decode(s: string) {
+  return s
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)))
+    .replace(/&amp;/g, "&")
+    .trim();
+}
+
+export function readTag(xml: string, name: string): string | null {
+  const match = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, "i").exec(xml);
+  return match ? decode(match[1]) : null;
+}
+
+export function readAll(xml: string, name: string): string[] {
+  const out: string[] = [];
+  const re = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, "gi");
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(xml))) out.push(m[1]);
+  return out;
+}
+
+/** Objects in an export collection, e.g. <LEDGER NAME="Sales"> blocks. */
+export function readObjects(xml: string, objectTag: string): { name: string; fields: Record<string, string> }[] {
+  const re = new RegExp(`<${objectTag}\\s+NAME="([^"]*)"[^>]*>([\\s\\S]*?)</${objectTag}>`, "gi");
+  const out: { name: string; fields: Record<string, string> }[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(xml))) {
+    const fields: Record<string, string> = {};
+    const fieldRe = /<([A-Z.]+)(?:\s[^>]*)?>([^<]*)<\/\1>/g;
+    let f: RegExpExecArray | null;
+    while ((f = fieldRe.exec(m[2]))) fields[f[1]] = decode(f[2]);
+    out.push({ name: decode(m[1]), fields });
+  }
+  return out;
+}
+
+export type TallyImportResult = {
+  created: number;
+  altered: number;
+  errors: number;
+  exceptions: number;
+  lastVoucherId: string | null;
+  lineErrors: string[];
+};
+
+export function parseImportResponse(xml: string): TallyImportResult {
+  const num = (name: string) => Number(readTag(xml, name) ?? 0) || 0;
+  return {
+    created: num("CREATED"),
+    altered: num("ALTERED"),
+    errors: num("ERRORS"),
+    exceptions: num("EXCEPTIONS"),
+    lastVoucherId: readTag(xml, "LASTVCHID"),
+    lineErrors: readAll(xml, "LINEERROR").map(decode),
+  };
+}
+
+/** Maps Tally's own error sentences to stable codes for messages.ts. */
+export function classifyTallyError(text: string): string {
+  const t = text.toLowerCase();
+  if (/ledger .*does not exist|could not find ledger/.test(t)) return "tally_missing_ledger";
+  if (/stock item .*does not exist|could not find stock item/.test(t)) return "tally_missing_item";
+  if (/no (company|accessible company)|company .*not (open|loaded)/.test(t)) return "tally_no_company";
+  if (/voucher date .*(outside|before)|period/.test(t)) return "tally_period_closed";
+  if (/already exists|duplicate/.test(t)) return "tally_duplicate";
+  return "tally_rejected";
+}
+
+// ---------------------------------------------------------------------------
+// Connector
+// ---------------------------------------------------------------------------
+
+export class TallyConnector extends BaseConnector {
+  readonly provider = "tally";
+  readonly capabilities: ErpCapabilities = {
+    supportsSales: true,
+    supportsPurchases: true,
+    supportsReturns: true,
+    supportsInventory: true,
+    supportsMasters: true,
+    supportsPayments: false,
+    supportsWebhooks: false,
+    requiresBridge: true,
+  };
+
+  private get port() {
+    const port = Number(this.settings.config.port);
+    return Number.isInteger(port) && port > 0 && port < 65536 ? port : TALLY_DEFAULT_PORT;
+  }
+
+  private get host() {
+    const host = String(this.settings.config.host || "127.0.0.1");
+    return host;
+  }
+
+  private get company(): string | null {
+    const c = this.settings.config.company;
+    return typeof c === "string" && c.trim() ? c.trim() : null;
+  }
+
+  private post(body: string, timeoutMs = 15000) {
+    return { transport: "local_http" as const, host: this.host, port: this.port, method: "POST" as const, path: "/", contentType: "text/xml; charset=utf-8", body, timeoutMs };
+  }
+
+  private map(kind: "sales_ledger" | "purchase_ledger" | "customer_account" | "supplier_account" | "inventory_location", key: string, fallback: string) {
+    return this.settings.mappings[kind]?.[key] || this.settings.mappings[kind]?.default || fallback;
+  }
+
+  private taxLedgers(direction: "output" | "input") {
+    const gst = this.settings.mappings.gst_ledger ?? {};
+    const label = direction === "output" ? "Output" : "Input";
+    return {
+      cgst: gst[`${direction}_cgst`] || `${label} CGST`,
+      sgst: gst[`${direction}_sgst`] || `${label} SGST`,
+      igst: gst[`${direction}_igst`] || `${label} IGST`,
+    };
+  }
+
+  healthCheck(): ConnectorPlan<{ company?: string }> {
+    return { operation: "health_check", category: "erp", direction: "check", idempotent: true, title: "Check TallyPrime", instruction: this.post(tallyRequests.companies(), 8000) };
+  }
+
+  getLedgers(): ConnectorPlan<{ ledgers: { name: string; parent?: string }[] }> {
+    return { operation: "get_ledgers", category: "erp", direction: "pull", idempotent: true, title: "Ledgers ← Tally", instruction: this.post(tallyRequests.ledgers(this.company), 30000) };
+  }
+
+  getCustomers(): ConnectorPlan<{ parties: string[] }> {
+    return { operation: "get_customers", category: "erp", direction: "pull", idempotent: true, title: "Customers ← Tally", instruction: this.post(tallyRequests.parties(this.company, "Sundry Debtors"), 30000) };
+  }
+
+  getSuppliers(): ConnectorPlan<{ parties: string[] }> {
+    return { operation: "get_suppliers", category: "erp", direction: "pull", idempotent: true, title: "Suppliers ← Tally", instruction: this.post(tallyRequests.parties(this.company, "Sundry Creditors"), 30000) };
+  }
+
+  getItems(): ConnectorPlan<{ items: { name: string; unit?: string }[] }> {
+    return { operation: "get_items", category: "erp", direction: "pull", idempotent: true, title: "Items ← Tally", instruction: this.post(tallyRequests.stockItems(this.company), 60000) };
+  }
+
+  getInventory(): ConnectorPlan<{ items: { name: string; closing?: string }[] }> {
+    return { ...this.getItems(), operation: "get_inventory", title: "Inventory ← Tally" };
+  }
+
+  createSale(sale: ErpVoucher): ConnectorPlan<{ remoteId?: string }> {
+    const xml = buildVoucherXml("Sales", sale, {
+      company: this.company,
+      itemLedger: this.map("sales_ledger", "default", "Sales"),
+      partyLedger: sale.party.ledgerName || this.map("customer_account", sale.party.name, sale.party.name),
+      taxLedgers: this.taxLedgers("output"),
+      godown: this.map("inventory_location", "default", ""),
+    });
+    return { operation: "create_sale", category: "erp", direction: "push", idempotent: false, title: `Sales ${sale.number} → Tally`, instruction: this.post(xml) };
+  }
+
+  createPurchase(purchase: ErpVoucher): ConnectorPlan<{ remoteId?: string }> {
+    const xml = buildVoucherXml("Purchase", purchase, {
+      company: this.company,
+      itemLedger: this.map("purchase_ledger", "default", "Purchase"),
+      partyLedger: purchase.party.ledgerName || this.map("supplier_account", purchase.party.name, purchase.party.name),
+      taxLedgers: this.taxLedgers("input"),
+      godown: this.map("inventory_location", "default", ""),
+    });
+    return { operation: "create_purchase", category: "erp", direction: "push", idempotent: false, title: `Purchase ${purchase.number} → Tally`, instruction: this.post(xml) };
+  }
+
+  createReturn(ret: ErpReturn): ConnectorPlan<{ remoteId?: string }> {
+    const sales = ret.kind === "sales_return";
+    const xml = buildVoucherXml(sales ? "Credit Note" : "Debit Note", ret, {
+      company: this.company,
+      itemLedger: sales ? this.map("sales_ledger", "default", "Sales") : this.map("purchase_ledger", "default", "Purchase"),
+      partyLedger: ret.party.ledgerName || (sales ? this.map("customer_account", ret.party.name, ret.party.name) : this.map("supplier_account", ret.party.name, ret.party.name)),
+      taxLedgers: this.taxLedgers(sales ? "output" : "input"),
+      godown: this.map("inventory_location", "default", ""),
+    });
+    return { operation: "create_return", category: "erp", direction: "push", idempotent: false, title: `${sales ? "Sales return" : "Purchase return"} ${ret.number} → Tally`, instruction: this.post(xml) };
+  }
+
+  sync(): ConnectorPlan[] {
+    return [this.healthCheck(), this.getLedgers()];
+  }
+
+  interpret(operation: ErpOperation, result: AgentInstructionResult): InterpretedResult {
+    const failed = this.transportFailure(result);
+    if (failed) {
+      return { ...failed, code: result.code === "connect_refused" ? "tally_not_running" : failed.code };
+    }
+    const body = result.body ?? "";
+    if (/<LINEERROR>/i.test(body)) {
+      const lineErrors = readAll(body, "LINEERROR").map(decode);
+      return { ok: false, summary: "Tally rejected the request", code: classifyTallyError(lineErrors[0] || ""), detail: lineErrors.join("\n") };
+    }
+
+    switch (operation) {
+      case "health_check":
+      case "connect": {
+        const companies = readObjects(body, "COMPANY").map((c) => c.name).filter(Boolean);
+        const names = companies.length ? companies : readAll(body, "NAME").map(decode).filter(Boolean);
+        if (!names.length) {
+          if (/TallyPrime Server is Running|<RESPONSE>/i.test(body)) {
+            return { ok: false, summary: "TallyPrime is running but no company is open", code: "tally_no_company" };
+          }
+          return { ok: false, summary: "TallyPrime replied in an unexpected format", code: "tally_unexpected", detail: body.slice(0, 2000) };
+        }
+        const wanted = this.company;
+        if (wanted && !names.some((n) => n.toLowerCase() === wanted.toLowerCase())) {
+          return { ok: false, summary: `${wanted} is not open in TallyPrime`, code: "tally_company_closed", detail: `Open companies: ${names.join(", ")}` };
+        }
+        const company = wanted || names[0];
+        return { ok: true, summary: `Connected to ${company}`, data: { companies: names }, connectionFacts: { company } };
+      }
+      case "get_ledgers": {
+        const ledgers = readObjects(body, "LEDGER").map((l) => ({ name: l.name, parent: l.fields.PARENT }));
+        return { ok: true, summary: `${ledgers.length} ledgers read`, data: { ledgers } };
+      }
+      case "get_customers":
+      case "get_suppliers": {
+        const parties = readObjects(body, "LEDGER").map((l) => l.name);
+        return { ok: true, summary: `${parties.length} ${operation === "get_customers" ? "customers" : "suppliers"} read`, data: { parties } };
+      }
+      case "get_items":
+      case "get_inventory": {
+        const items = readObjects(body, "STOCKITEM").map((s) => ({ name: s.name, unit: s.fields.BASEUNITS, closing: s.fields.CLOSINGBALANCE }));
+        return { ok: true, summary: `${items.length} items read`, data: { items } };
+      }
+      case "create_sale":
+      case "create_purchase":
+      case "create_return": {
+        const parsed = parseImportResponse(body);
+        if (parsed.created + parsed.altered < 1) {
+          const first = parsed.lineErrors[0] || "";
+          return { ok: false, summary: "Tally did not create the voucher", code: first ? classifyTallyError(first) : "tally_rejected", detail: body.slice(0, 2000) };
+        }
+        return {
+          ok: true,
+          summary: parsed.lastVoucherId ? `Voucher ${parsed.lastVoucherId} created` : "Voucher created",
+          data: { remoteId: parsed.lastVoucherId },
+          connectionFacts: parsed.lastVoucherId ? { lastVoucher: parsed.lastVoucherId } : undefined,
+        };
+      }
+      default:
+        return { ok: true, summary: "Done" };
+    }
+  }
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Threadflo Bridge</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="app" aria-live="polite">
+    <header class="top">
+      <span class="wordmark">thread<span>flo</span></span>
+      <span class="eyebrow">Bridge</span>
+    </header>
+
+    <!-- Not paired -->
+    <section id="pair" hidden>
+      <h1>Connect this computer</h1>
+      <p class="sub">In Threadflo Bridge, open <b>Devices</b> and press <b>Pair device</b>. Type the code you see there.</p>
+      <div id="revoked" class="callout watch" hidden>This computer was removed from Bridge. Pair it again to keep printing.</div>
+      <form id="pair-form" class="form" autocomplete="off">
+        <label class="field"><span>Pairing code</span>
+          <input id="code" class="input code" placeholder="TF-___-___" maxlength="10" spellcheck="false" required />
+        </label>
+        <label class="field"><span>Name for this computer</span>
+          <input id="name" class="input" placeholder="Warehouse PC" maxlength="60" required />
+        </label>
+        <div id="pair-error" class="callout urgent" hidden></div>
+        <button id="pair-btn" class="btn primary" type="submit">Pair computer</button>
+      </form>
+    </section>
+
+    <!-- Paired -->
+    <section id="status" hidden>
+      <div class="status-head">
+        <div>
+          <h1 id="device-name">This computer</h1>
+          <p class="sub" id="org"></p>
+        </div>
+        <span id="pill" class="pill"><span class="dot"></span><span id="pill-text">Connecting…</span></span>
+      </div>
+      <p class="sub" id="status-line"></p>
+
+      <div id="folders" class="card" hidden>
+        <strong>Allow Bridge to use these folders?</strong>
+        <p class="sub">Threadflo wants to exchange files with your ERP here. Bridge won't touch anything else on this computer.</p>
+        <ul id="folder-list" class="mono"></ul>
+        <button id="allow-folders" class="btn primary sm">Allow</button>
+      </div>
+
+      <div class="card">
+        <div class="row-head"><strong>Printers on this computer</strong><button id="refresh" class="link">Refresh</button></div>
+        <ul id="printers" class="list"></ul>
+      </div>
+
+      <div class="card subtle" id="queue"></div>
+
+      <div class="actions">
+        <button id="open-web" class="btn">Open Threadflo Bridge</button>
+        <button id="unpair" class="btn ghost danger">Remove this computer</button>
+      </div>
+      <p class="foot" id="version"></p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

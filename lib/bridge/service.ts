@@ -1,0 +1,1698 @@
+/**
+ * Threadflo Bridge service: every rule about devices, printers, print jobs,
+ * ERP connections and sync jobs lives here. Route handlers authenticate and
+ * then call into this module with an explicit context, which keeps it free of
+ * Next.js request APIs and testable in isolation.
+ */
+
+import { catalogEntry, MODE_LABEL } from "./erp/catalog";
+import type { ConnectorPlan, ErpMappings, ErpReturn, ErpVoucher } from "./erp/connector";
+import { capabilitiesFor, createConnector, ErpCapabilityError } from "./erp/registry";
+import { describeTemplate, LABEL_FIELDS, sanitizeLayout, STARTER_TEMPLATES, type LabelLayout } from "./labels";
+import { friendlyError } from "./messages";
+import {
+  generateDeviceSecret,
+  generatePairingCode,
+  hashDeviceSecret,
+  hashPairingCode,
+  isPrivateHost,
+  issueAccessToken,
+  MAX_PAIRING_ATTEMPTS,
+  normalizePairingCode,
+  openConnectorSecret,
+  PAIRING_TTL_MS,
+  safeEqualHex,
+  sealConnectorSecret,
+  verifyAccessToken,
+} from "./security";
+import { mergeSettings } from "./settings";
+import { getBridgeStore, type BridgeStore } from "./store";
+import type {
+  ActivityView,
+  AgentInstructionResult,
+  BridgeContext,
+  BridgeDeviceRow,
+  BridgeEventRow,
+  BridgeSettings,
+  BridgeSettingsRow,
+  ConnectorLogRow,
+  DeviceView,
+  DiscoveredPrinter,
+  DisplayStatus,
+  ErpConnectionMode,
+  ErpConnectionRow,
+  ErpConnectionView,
+  ErpMappingKind,
+  ErpMappingRow,
+  JobView,
+  LabelRow,
+  LabelTemplateRow,
+  LocationRow,
+  OnboardingSelection,
+  OverviewView,
+  PairingCodeRow,
+  PrinterPurpose,
+  PrinterRow,
+  PrinterStatus,
+  PrinterView,
+  PrintJobAttemptRow,
+  PrintJobRow,
+  PrintRequestView,
+  RequestedFrom,
+  SyncAttemptRow,
+  SyncJobRow,
+  TemplateView,
+  Tone,
+} from "./types";
+
+export const ONLINE_WINDOW_MS = 90_000;
+const PRINT_LEASE_SECONDS = 120;
+const SYNC_LEASE_SECONDS = 180;
+
+export class BridgeError extends Error {
+  constructor(message: string, readonly status = 400, readonly code = "bad_request") {
+    super(message);
+  }
+}
+
+const store = (): BridgeStore => getBridgeStore();
+const nowIso = () => new Date().toISOString();
+
+export function isOnline(device: Pick<BridgeDeviceRow, "last_seen_at" | "revoked_at">, now = Date.now()) {
+  return !device.revoked_at && !!device.last_seen_at && now - new Date(device.last_seen_at).getTime() < ONLINE_WINDOW_MS;
+}
+
+function requireManage(ctx: BridgeContext) {
+  if (!ctx.canManage) throw new BridgeError("Only owners and admins can change Bridge setup.", 403, "forbidden");
+}
+
+function requireOperate(ctx: BridgeContext) {
+  if (!ctx.canOperate) throw new BridgeError("You don't have permission to do that.", 403, "forbidden");
+}
+
+const str = (v: unknown, max = 120) => (typeof v === "string" ? v.trim().replace(/[\u0000-\u001f]/g, "").slice(0, max) : "");
+
+async function recordEvent(businessId: string, event: Partial<BridgeEventRow> & { kind: string; title: string }) {
+  await store().insert("bridge_events", { business_id: businessId, ...event });
+}
+
+async function log(businessId: string, entry: Partial<ConnectorLogRow> & { event: string; message: string }) {
+  await store().insert("connector_logs", { business_id: businessId, ...entry });
+}
+
+/** Start of "today" in India, where Threadflo's businesses operate. */
+function startOfTodayIST(now = new Date()) {
+  const ist = new Date(now.getTime() + 330 * 60_000);
+  ist.setUTCHours(0, 0, 0, 0);
+  return new Date(ist.getTime() - 330 * 60_000).toISOString();
+}
+
+// ---------------------------------------------------------------------------
+// Organisation bootstrap
+// ---------------------------------------------------------------------------
+
+export async function ensureOrganisation(ctx: Pick<BridgeContext, "businessId" | "userId">): Promise<BridgeSettingsRow> {
+  const s = store();
+  const existing = await s.select<BridgeSettingsRow>("bridge_settings", { business_id: ctx.businessId }, { limit: 1 });
+  if (existing[0]) return existing[0];
+  const created = await s.upsert<BridgeSettingsRow>("bridge_settings", { business_id: ctx.businessId, settings: {} }, ["business_id"]);
+  const templates = await s.count("label_templates", { business_id: ctx.businessId });
+  if (templates === 0) {
+    await s.insert("label_templates", STARTER_TEMPLATES.map((t) => ({
+      business_id: ctx.businessId,
+      name: t.name,
+      kind: t.kind,
+      width_mm: t.layout.widthMm,
+      height_mm: t.layout.heightMm,
+      gap_mm: t.layout.gapMm,
+      elements: t.layout.elements,
+      created_by: ctx.userId || null,
+    })));
+  }
+  return created;
+}
+
+export async function getSettings(businessId: string): Promise<BridgeSettings> {
+  const rows = await store().select<BridgeSettingsRow>("bridge_settings", { business_id: businessId }, { limit: 1 });
+  return mergeSettings(rows[0]?.settings);
+}
+
+// ---------------------------------------------------------------------------
+// World: the small set of rows most views need, loaded once per request.
+// ---------------------------------------------------------------------------
+
+type World = {
+  devices: BridgeDeviceRow[];
+  printers: PrinterRow[];
+  connections: ErpConnectionRow[];
+  locations: LocationRow[];
+  settings: BridgeSettings;
+  deviceById: Map<string, BridgeDeviceRow>;
+  printerById: Map<string, PrinterRow>;
+  locationName: (id: string | null) => string | null;
+};
+
+async function loadWorld(businessId: string): Promise<World> {
+  const s = store();
+  const [devices, printers, connections, locations, settings] = await Promise.all([
+    s.select<BridgeDeviceRow>("bridge_devices", { business_id: businessId, revoked_at: null }, { order: [{ column: "paired_at" }] }),
+    s.select<PrinterRow>("printers", { business_id: businessId, archived_at: null }, { order: [{ column: "created_at" }] }),
+    s.select<ErpConnectionRow>("erp_connections", { business_id: businessId, disconnected_at: null }, { order: [{ column: "is_primary", ascending: false }, { column: "created_at" }] }),
+    s.listLocations(businessId),
+    getSettings(businessId),
+  ]);
+  const locMap = new Map(locations.map((l) => [l.id, l.name]));
+  return {
+    devices,
+    printers,
+    connections,
+    locations,
+    settings,
+    deviceById: new Map(devices.map((d) => [d.id, d])),
+    printerById: new Map(printers.map((p) => [p.id, p])),
+    locationName: (id) => (id ? locMap.get(id) ?? null : null),
+  };
+}
+
+const OS_LABEL: Record<BridgeDeviceRow["os"], string> = { windows: "Windows", macos: "macOS", linux: "Linux" };
+export const PURPOSE_LABEL: Record<PrinterPurpose, string> = {
+  labels: "Barcode / label printer",
+  documents: "Invoice / document printer",
+  receipts: "Receipt printer",
+  shipping: "Shipping label printer",
+  other: "Printer",
+};
+
+function deviceView(d: BridgeDeviceRow, w: World): DeviceView {
+  const printers = w.printers.filter((p) => p.device_id === d.id);
+  const tools = new Set<string>();
+  if (printers.some((p) => p.purpose === "labels" || p.purpose === "shipping")) tools.add("Barcode printing");
+  if (printers.some((p) => p.purpose !== "labels" && p.purpose !== "shipping")) tools.add("Printing");
+  for (const c of w.connections) if (c.device_id === d.id) tools.add(c.display_name);
+  const version = d.os_version ? `${OS_LABEL[d.os]} ${d.os_version.replace(/^(Windows|macOS)\s*/i, "")}` : OS_LABEL[d.os];
+  return {
+    id: d.id,
+    name: d.name,
+    locationId: d.location_id,
+    locationName: w.locationName(d.location_id),
+    os: d.os,
+    osLabel: version.trim(),
+    bridgeVersion: d.bridge_version,
+    online: isOnline(d),
+    lastSeenAt: d.last_seen_at,
+    tools: Array.from(tools),
+    printerCount: printers.length,
+    queuePending: d.health?.queue?.pending ?? 0,
+    discoveredPrinters: d.discovered_printers ?? [],
+    discoveredAt: d.discovered_at,
+    discoveryRequestedAt: d.discovery_requested_at,
+    autostart: typeof d.health?.autostart === "boolean" ? d.health.autostart : null,
+  };
+}
+
+function modelLabel(p: PrinterRow) {
+  return p.language === "zpl" ? "ZPL" : p.language === "tspl" ? "TSPL" : p.language === "escpos" ? "ESC/POS" : "System driver";
+}
+
+function printerView(p: PrinterRow, w: World): PrinterView {
+  const device = w.deviceById.get(p.device_id);
+  const deviceOnline = device ? isOnline(device) : false;
+  const online = deviceOnline && p.status !== "offline" && p.status !== "error";
+  const statusLabel = !device ? "Computer removed" : !deviceOnline ? "Offline" : p.status === "error" ? "Needs attention" : p.status === "offline" ? "Offline" : "Online";
+  return {
+    id: p.id,
+    name: p.display_name,
+    systemName: p.system_name,
+    purpose: p.purpose,
+    purposeLabel: PURPOSE_LABEL[p.purpose],
+    language: p.language,
+    modelLabel: modelLabel(p),
+    locationId: p.location_id,
+    locationName: w.locationName(p.location_id),
+    deviceId: p.device_id,
+    deviceName: device?.name ?? "Removed computer",
+    online,
+    statusLabel,
+    statusDetail: !deviceOnline && device ? `${device.name} is offline` : p.status_detail,
+  };
+}
+
+export function templateView(t: LabelTemplateRow): TemplateView {
+  return {
+    id: t.id,
+    name: t.name,
+    kind: t.kind,
+    widthMm: Number(t.width_mm),
+    heightMm: Number(t.height_mm),
+    gapMm: Number(t.gap_mm),
+    summary: describeTemplate(t.elements),
+    elements: t.elements,
+    updatedAt: t.updated_at,
+  };
+}
+
+const PRINT_DISPLAY: Record<PrintJobRow["status"], DisplayStatus> = {
+  held: "Paused", queued: "Queued", claimed: "Running", printing: "Running", completed: "Completed", failed: "Failed", cancelled: "Cancelled",
+};
+const SYNC_DISPLAY: Record<SyncJobRow["status"], DisplayStatus> = {
+  queued: "Queued", running: "Running", completed: "Completed", failed: "Failed", paused: "Paused", cancelled: "Cancelled",
+};
+
+function printTitle(job: PrintJobRow) {
+  if (job.kind === "test") return "Test print";
+  if (job.kind === "document") return "Print document";
+  if (job.kind === "receipt") return "Print receipt";
+  const name = job.template_snapshot?.name?.toLowerCase().replace(/\btemplate\b/, "").trim();
+  if (!name) return "Print labels";
+  return `Print ${name.endsWith("label") || name.endsWith("tag") ? `${name}s` : `${name} labels`}`;
+}
+
+function printJobView(job: PrintJobRow, w: World): JobView {
+  const printer = w.printerById.get(job.printer_id);
+  const device = printer ? w.deviceById.get(printer.device_id) : undefined;
+  const remaining = job.status === "failed" && job.error_code === "interrupted" ? job.quantity - job.labels_printed : null;
+  const error = job.status === "failed" ? friendlyError(job.error_code, { printer: printer?.display_name, device: device?.name, remaining }) : null;
+  return {
+    id: job.id,
+    source: "print",
+    title: printTitle(job),
+    subtitle: job.kind === "test" ? printer?.display_name ?? null : job.title,
+    typeLabel: "Printing",
+    status: PRINT_DISPLAY[job.status],
+    rawStatus: job.status,
+    startedAt: job.started_at ?? job.created_at,
+    completedAt: job.completed_at,
+    error,
+    technical: job.error_message,
+    progress: { done: job.labels_printed, total: job.quantity },
+    canRetry: job.status === "failed" || job.status === "cancelled",
+    canPause: job.status === "queued",
+    canResume: job.status === "held",
+    canCancel: ["queued", "held", "failed"].includes(job.status),
+    remaining,
+    connectionName: null,
+    deviceName: device?.name ?? null,
+    printerName: printer?.display_name ?? null,
+  };
+}
+
+const CATEGORY_LABEL: Record<SyncJobRow["category"], JobView["typeLabel"]> = { erp: "ERP", import: "Import", export: "Export" };
+
+function syncJobView(job: SyncJobRow, w: World, connections: Map<string, ErpConnectionRow>): JobView {
+  const connection = job.connection_id ? connections.get(job.connection_id) : undefined;
+  const device = job.device_id ? w.deviceById.get(job.device_id) : undefined;
+  return {
+    id: job.id,
+    source: "sync",
+    title: job.title,
+    subtitle: job.entity_id && !job.title.includes(job.entity_id) ? job.entity_id : null,
+    typeLabel: CATEGORY_LABEL[job.category],
+    status: SYNC_DISPLAY[job.status],
+    rawStatus: job.status,
+    startedAt: job.started_at ?? job.created_at,
+    completedAt: job.completed_at,
+    error: job.status === "failed" ? friendlyError(job.error_code, { system: connection?.display_name, device: device?.name }) : null,
+    technical: [job.error_message, job.error_detail].filter(Boolean).join("\n\n") || null,
+    progress: null,
+    canRetry: job.status === "failed" || job.status === "cancelled",
+    canPause: job.status === "queued",
+    canResume: job.status === "paused",
+    canCancel: ["queued", "paused", "failed"].includes(job.status),
+    remaining: null,
+    connectionName: connection?.display_name ?? null,
+    deviceName: device?.name ?? null,
+    printerName: null,
+  };
+}
+
+const ERP_STATUS: Record<ErpConnectionRow["status"], { label: string; tone: Tone }> = {
+  pending_setup: { label: "Setup needed", tone: "watch" },
+  checking: { label: "Checking", tone: "neutral" },
+  connected: { label: "Connected", tone: "healthy" },
+  needs_attention: { label: "Needs attention", tone: "urgent" },
+  disconnected: { label: "Disconnected", tone: "neutral" },
+};
+
+function erpView(c: ErpConnectionRow, w: World, vouchersToday = 0): ErpConnectionView {
+  const device = c.device_id ? w.deviceById.get(c.device_id) : undefined;
+  const cfg = c.config ?? {};
+  const facts: { label: string; value: string }[] = [];
+  const add = (label: string, value: unknown) => { if (value != null && value !== "") facts.push({ label, value: String(value) }); };
+  if (c.provider === "tally") {
+    add("Company", cfg.company || "Not chosen yet");
+    add("Last voucher", cfg.lastVoucher);
+    add("Port", cfg.port || 9000);
+  } else if (c.connection_mode === "bridge_files") {
+    add("Export folder", w.settings.folders.erpExport);
+    add("Import folder", w.settings.folders.erpImport);
+  } else if (c.provider === "zoho_books") {
+    add("Managed in", "Threadflo settings");
+  } else {
+    add("Server", cfg.server);
+    add("Database", cfg.database || cfg.dsn);
+  }
+  add("Connection type", MODE_LABEL[c.connection_mode]);
+  if (device) add("Computer", device.name);
+  const status = ERP_STATUS[c.status];
+  const settings = { mode: c.connection_mode, config: cfg, mappings: {} };
+  return {
+    id: c.id,
+    provider: c.provider,
+    name: c.display_name,
+    isPrimary: c.is_primary,
+    status: c.status,
+    statusLabel: status.label,
+    tone: status.tone,
+    mode: c.connection_mode,
+    modeLabel: MODE_LABEL[c.connection_mode],
+    deviceId: c.device_id,
+    deviceName: device?.name ?? null,
+    deviceOnline: device ? isOnline(device) : false,
+    config: Object.fromEntries(Object.entries(cfg).filter(([k]) => !/password|secret|token/i.test(k))),
+    hasSecret: !!c.secret_ciphertext,
+    facts,
+    lastSyncAt: c.last_sync_at,
+    lastHealthAt: c.last_health_at,
+    error: c.status === "needs_attention" ? friendlyError(c.last_error_code, { system: c.display_name, device: device?.name }) : null,
+    capabilities: capabilitiesFor(c.provider, settings) as unknown as Record<string, boolean>,
+    vouchersToday,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Read models
+// ---------------------------------------------------------------------------
+
+export async function getShellState(ctx: BridgeContext) {
+  const row = await ensureOrganisation(ctx);
+  return { onboardingComplete: !!row.onboarding_completed_at, selection: row.onboarding_selection ?? [] };
+}
+
+/** Failed jobs in the last 7 days, for the navigation badge. */
+export async function countRecentFailures(ctx: BridgeContext) {
+  const since = new Date(Date.now() - 7 * 86400_000).toISOString();
+  const [p, s] = await Promise.all([
+    store().count("print_jobs", { business_id: ctx.businessId, status: "failed", created_at: { gte: since } }),
+    store().count("sync_jobs", { business_id: ctx.businessId, status: "failed", created_at: { gte: since } }),
+  ]);
+  return p + s;
+}
+
+async function vouchersToday(businessId: string, connectionId?: string) {
+  return store().count("sync_jobs", {
+    business_id: businessId,
+    ...(connectionId ? { connection_id: connectionId } : {}),
+    status: "completed",
+    operation: ["create_sale", "create_purchase", "create_return"],
+    completed_at: { gte: startOfTodayIST() },
+  });
+}
+
+export async function getOverview(ctx: BridgeContext): Promise<OverviewView> {
+  const s = store();
+  const w = await loadWorld(ctx.businessId);
+  const weekAgo = new Date(Date.now() - 7 * 86400_000).toISOString();
+  const [activeJobs, failedPrint, failedSync, events, incomingRows, running, runningSync] = await Promise.all([
+    s.count("print_jobs", { business_id: ctx.businessId, status: ["queued", "claimed", "printing", "held"] }).then(async (n) => n + await s.count("sync_jobs", { business_id: ctx.businessId, status: ["queued", "running", "paused"] })),
+    s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, status: "failed", created_at: { gte: weekAgo } }, { order: [{ column: "created_at", ascending: false }], limit: 5 }),
+    s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, status: "failed", created_at: { gte: weekAgo } }, { order: [{ column: "created_at", ascending: false }], limit: 5 }),
+    s.select<BridgeEventRow>("bridge_events", { business_id: ctx.businessId, audit: false }, { order: [{ column: "created_at", ascending: false }], limit: 6 }),
+    s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, status: "held" }, { order: [{ column: "created_at", ascending: false }], limit: 3 }),
+    s.count("print_jobs", { business_id: ctx.businessId, status: ["claimed", "printing"] }),
+    s.count("sync_jobs", { business_id: ctx.businessId, status: "running" }),
+  ]);
+  const connMap = new Map(w.connections.map((c) => [c.id, c]));
+  const failures = [...failedPrint.map((j) => printJobView(j, w)), ...failedSync.map((j) => syncJobView(j, w, connMap))]
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+    .slice(0, 3);
+  const printers = w.printers.map((p) => printerView(p, w));
+  const erpViews = w.connections.map((c) => erpView(c, w));
+  const connected = erpViews.filter((c) => c.status === "connected").length;
+  const needing = erpViews.filter((c) => c.status === "needs_attention").length;
+  const devicesOnline = w.devices.filter((d) => isOnline(d)).length;
+  const templates = await s.select<LabelTemplateRow>("label_templates", { business_id: ctx.businessId, archived_at: null });
+  const incoming = incomingRows.map((j) => printRequestView(j, w, templates));
+  const attention = failures.length + needing + incoming.length;
+  const headline = w.devices.length === 0
+    ? "Pair a computer to get started."
+    : attention > 0
+      ? `${attention} ${attention === 1 ? "thing needs" : "things need"} your attention.`
+      : devicesOnline === 0
+        ? "Your Bridge computers are offline."
+        : "Your local connections are running.";
+  const primary = erpViews.find((c) => c.isPrimary) ?? erpViews[0] ?? null;
+  return {
+    bridgeOnline: devicesOnline > 0,
+    headline,
+    attention,
+    printers: { total: printers.length, online: printers.filter((p) => p.online).length },
+    erp: {
+      total: erpViews.length,
+      connected,
+      summary: erpViews.length === 0 ? "None yet" : needing ? `${needing} need${needing === 1 ? "s" : ""} attention` : connected === erpViews.length ? "All connected" : `${connected} connected`,
+    },
+    jobs: { pending: activeJobs, running: running + runningSync, failed: failures.length },
+    devices: { total: w.devices.length, online: devicesOnline },
+    incoming,
+    failures,
+    activity: events.map((e): ActivityView => ({ id: e.id, title: e.title, tone: e.tone, at: e.created_at })),
+    primaryErp: primary ? { ...primary, vouchersToday: await vouchersToday(ctx.businessId, primary.id) } : null,
+  };
+}
+
+export async function listDevices(ctx: BridgeContext) {
+  const w = await loadWorld(ctx.businessId);
+  return { devices: w.devices.map((d) => deviceView(d, w)), locations: w.locations };
+}
+
+export async function listPrinters(ctx: BridgeContext) {
+  const w = await loadWorld(ctx.businessId);
+  const templates = await store().select<LabelTemplateRow>("label_templates", { business_id: ctx.businessId, archived_at: null }, { order: [{ column: "created_at" }] });
+  const held = await store().select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, status: "held" }, { order: [{ column: "created_at", ascending: false }], limit: 3 });
+  return {
+    printers: w.printers.map((p) => printerView(p, w)),
+    templates: templates.map(templateView),
+    devices: w.devices.map((d) => deviceView(d, w)),
+    locations: w.locations,
+    incoming: held.map((j) => printRequestView(j, w, templates)),
+  };
+}
+
+export async function getTemplate(ctx: BridgeContext, id: string): Promise<TemplateView | null> {
+  const rows = await store().select<LabelTemplateRow>("label_templates", { business_id: ctx.businessId, id, archived_at: null }, { limit: 1 });
+  return rows[0] ? templateView(rows[0]) : null;
+}
+
+const REQUESTED_FROM_LABEL: Record<RequestedFrom, string> = {
+  threadflo_web: "Threadflo", threadflo_mobile: "Threadflo Mobile", bridge_web: "Threadflo Bridge", api: "API", system: "Threadflo",
+};
+
+function printRequestView(job: PrintJobRow, w: World, templates: LabelTemplateRow[]): PrintRequestView {
+  const printer = w.printerById.get(job.printer_id);
+  const template = job.template_snapshot;
+  const size = template ? `${Number(template.width_mm)} × ${Number(template.height_mm)}mm` : null;
+  const liveTemplate = job.template_id ? templates.find((t) => t.id === job.template_id) : undefined;
+  const previewTemplate: TemplateView | null = template
+    ? { ...(liveTemplate ? templateView(liveTemplate) : { id: "snapshot", kind: "custom" as const, updatedAt: job.created_at, summary: "" }), name: template.name, widthMm: Number(template.width_mm), heightMm: Number(template.height_mm), gapMm: Number(template.gap_mm), elements: template.elements }
+    : null;
+  return {
+    id: job.id,
+    title: job.title,
+    quantity: job.quantity,
+    templateLabel: template ? `${template.name} – ${size}` : "Default layout",
+    printerLabel: printer ? `${w.locationName(printer.location_id) ? `${w.locationName(printer.location_id)} – ` : ""}${printer.display_name}` : "Printer removed",
+    requestedBy: job.requested_by_name || "Someone",
+    requestedFrom: REQUESTED_FROM_LABEL[job.requested_from],
+    status: PRINT_DISPLAY[job.status],
+    rawStatus: job.status,
+    heldReason: job.held_reason,
+    createdAt: job.created_at,
+    preview: { template: previewTemplate, fields: job.payload[0]?.fields ?? {} },
+  };
+}
+
+export async function getPrintRequest(ctx: BridgeContext, id: string) {
+  const rows = await store().select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, id }, { limit: 1 });
+  if (!rows[0]) return null;
+  const w = await loadWorld(ctx.businessId);
+  const templates = await store().select<LabelTemplateRow>("label_templates", { business_id: ctx.businessId });
+  return { request: printRequestView(rows[0], w, templates), job: printJobView(rows[0], w) };
+}
+
+export type JobTab = "all" | "printing" | "erp" | "import" | "export";
+
+export async function listJobs(ctx: BridgeContext, tab: JobTab = "all", limit = 60): Promise<JobView[]> {
+  const s = store();
+  const w = await loadWorld(ctx.businessId);
+  const connMap = new Map((await s.select<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId })).map((c) => [c.id, c]));
+  const wantPrint = tab === "all" || tab === "printing";
+  const syncCategory = tab === "erp" || tab === "import" || tab === "export" ? tab : null;
+  const [prints, syncs] = await Promise.all([
+    wantPrint ? s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId }, { order: [{ column: "created_at", ascending: false }], limit }) : Promise.resolve([]),
+    tab === "printing" ? Promise.resolve([]) : s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, ...(syncCategory ? { category: syncCategory } : {}) }, { order: [{ column: "created_at", ascending: false }], limit }),
+  ]);
+  return [...prints.map((j) => printJobView(j, w)), ...syncs.map((j) => syncJobView(j, w, connMap))]
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+    .slice(0, limit);
+}
+
+export async function getJobDetail(ctx: BridgeContext, source: "print" | "sync", id: string) {
+  const s = store();
+  const w = await loadWorld(ctx.businessId);
+  if (source === "print") {
+    const job = (await s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, id }, { limit: 1 }))[0];
+    if (!job) return null;
+    const attempts = await s.select<PrintJobAttemptRow>("print_job_attempts", { business_id: ctx.businessId, job_id: id }, { order: [{ column: "attempt_no" }] });
+    return { job: printJobView(job, w), attempts: attempts.map((a) => ({ no: a.attempt_no, status: a.status, startedAt: a.started_at, finishedAt: a.finished_at, detail: a.error_detail || (a.labels_printed ? `${a.labels_printed} labels printed` : null), device: a.device_id ? w.deviceById.get(a.device_id)?.name ?? null : null })) };
+  }
+  const job = (await s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, id }, { limit: 1 }))[0];
+  if (!job) return null;
+  const connMap = new Map((await s.select<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId })).map((c) => [c.id, c]));
+  const attempts = await s.select<SyncAttemptRow>("sync_attempts", { business_id: ctx.businessId, job_id: id }, { order: [{ column: "attempt_no" }] });
+  return { job: syncJobView(job, w, connMap), attempts: attempts.map((a) => ({ no: a.attempt_no, status: a.status, startedAt: a.started_at, finishedAt: a.finished_at, detail: a.error_detail, device: a.device_id ? w.deviceById.get(a.device_id)?.name ?? null : null })), result: job.result };
+}
+
+export async function listErpConnections(ctx: BridgeContext) {
+  const w = await loadWorld(ctx.businessId);
+  const views = await Promise.all(w.connections.map(async (c) => erpView(c, w, await vouchersToday(ctx.businessId, c.id))));
+  return { connections: views, devices: w.devices.map((d) => deviceView(d, w)) };
+}
+
+export async function getErpConnection(ctx: BridgeContext, id: string) {
+  const s = store();
+  const w = await loadWorld(ctx.businessId);
+  const row = w.connections.find((c) => c.id === id);
+  if (!row) return null;
+  const [mappings, jobs, logs] = await Promise.all([
+    s.select<ErpMappingRow>("erp_mappings", { business_id: ctx.businessId, connection_id: id }),
+    s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, connection_id: id }, { order: [{ column: "created_at", ascending: false }], limit: 8 }),
+    s.select<ConnectorLogRow>("connector_logs", { business_id: ctx.businessId, connection_id: id }, { order: [{ column: "created_at", ascending: false }], limit: 50 }),
+  ]);
+  // Remote ledger names from the most recent successful ledger read, for mapping dropdowns.
+  const ledgerJob = (await s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, connection_id: id, operation: "get_ledgers", status: "completed" }, { order: [{ column: "completed_at", ascending: false }], limit: 1 }))[0];
+  const ledgers = ((ledgerJob?.result?.data as { ledgers?: { name: string; parent?: string }[] } | undefined)?.ledgers ?? []).slice(0, 2000);
+  const connMap = new Map(w.connections.map((c) => [c.id, c]));
+  return {
+    connection: erpView(row, w, await vouchersToday(ctx.businessId, id)),
+    mappings: mappings.map((m) => ({ kind: m.kind, localKey: m.local_key, remoteValue: m.remote_value })),
+    jobs: jobs.map((j) => syncJobView(j, w, connMap)),
+    logs: logs.map((l) => ({ id: l.id, level: l.level, message: l.message, event: l.event, at: l.created_at, detail: l.detail })),
+    ledgers,
+    devices: w.devices.map((d) => deviceView(d, w)),
+    locations: w.locations,
+  };
+}
+
+export async function getSettingsPage(ctx: BridgeContext) {
+  const w = await loadWorld(ctx.businessId);
+  return { settings: w.settings, printers: w.printers.map((p) => printerView(p, w)), devices: w.devices.map((d) => deviceView(d, w)) };
+}
+
+export async function listLocations(ctx: BridgeContext) {
+  return store().listLocations(ctx.businessId);
+}
+
+// ---------------------------------------------------------------------------
+// Onboarding and settings
+// ---------------------------------------------------------------------------
+
+const SELECTIONS = new Set<OnboardingSelection>(["label_printer", "document_printer", "erp", "files"]);
+
+export async function saveOnboarding(ctx: BridgeContext, input: { selection?: unknown; complete?: boolean }) {
+  requireManage(ctx);
+  await ensureOrganisation(ctx);
+  const selection = Array.isArray(input.selection) ? input.selection.filter((v): v is OnboardingSelection => SELECTIONS.has(v as OnboardingSelection)) : undefined;
+  const patch: Record<string, unknown> = { updated_by: ctx.userId || null };
+  if (selection) patch.onboarding_selection = selection;
+  if (input.complete) patch.onboarding_completed_at = nowIso();
+  await store().update("bridge_settings", { business_id: ctx.businessId }, patch);
+  if (input.complete) await recordEvent(ctx.businessId, { kind: "onboarding_completed", title: "Bridge setup finished", tone: "healthy", actor_user_id: ctx.userId || null, audit: true });
+}
+
+export async function saveSettings(ctx: BridgeContext, patch: unknown) {
+  requireManage(ctx);
+  const row = await ensureOrganisation(ctx);
+  const merged = mergeSettings(row.settings, patch);
+  const printerIds = new Set((await store().select<PrinterRow>("printers", { business_id: ctx.businessId, archived_at: null })).map((p) => p.id));
+  for (const key of Object.keys(merged.defaultPrinters) as (keyof BridgeSettings["defaultPrinters"])[]) {
+    if (merged.defaultPrinters[key] && !printerIds.has(merged.defaultPrinters[key]!)) merged.defaultPrinters[key] = null;
+  }
+  await store().update("bridge_settings", { business_id: ctx.businessId }, { settings: merged, updated_by: ctx.userId || null });
+  await recordEvent(ctx.businessId, { kind: "settings_changed", title: "Bridge settings changed", actor_user_id: ctx.userId || null, audit: true, detail: { patch: patch as Record<string, unknown> } });
+  return merged;
+}
+
+// ---------------------------------------------------------------------------
+// Devices and pairing
+// ---------------------------------------------------------------------------
+
+export async function createPairingCode(ctx: BridgeContext, input: { locationId?: string | null }) {
+  requireManage(ctx);
+  await ensureOrganisation(ctx);
+  const locations = await store().listLocations(ctx.businessId);
+  const locationId = input.locationId && locations.some((l) => l.id === input.locationId) ? input.locationId : null;
+  // Retire earlier unused codes from this business so only one is ever live.
+  await store().update("bridge_pairing_codes", { business_id: ctx.businessId, redeemed_at: null, expires_at: { gte: nowIso() } }, { expires_at: new Date(Date.now() - 1000).toISOString() });
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = generatePairingCode();
+    const expiresAt = new Date(Date.now() + PAIRING_TTL_MS).toISOString();
+    try {
+      await store().insert("bridge_pairing_codes", { business_id: ctx.businessId, location_id: locationId, code_hash: hashPairingCode(code), created_by: ctx.userId || null, expires_at: expiresAt });
+      await recordEvent(ctx.businessId, { kind: "pairing_code_created", title: "Pairing code created", actor_user_id: ctx.userId || null, audit: true });
+      return { code, expiresAt };
+    } catch (error) {
+      if ((error as { code?: string }).code !== "23505") throw error;
+    }
+  }
+  throw new BridgeError("Could not create a pairing code. Try again.", 500);
+}
+
+export async function updateDevice(ctx: BridgeContext, id: string, input: { name?: unknown; locationId?: unknown }) {
+  requireManage(ctx);
+  const patch: Record<string, unknown> = {};
+  const name = str(input.name, 60);
+  if (name) patch.name = name;
+  if (input.locationId !== undefined) {
+    const locations = await store().listLocations(ctx.businessId);
+    patch.location_id = typeof input.locationId === "string" && locations.some((l) => l.id === input.locationId) ? input.locationId : null;
+  }
+  const rows = await store().update<BridgeDeviceRow>("bridge_devices", { business_id: ctx.businessId, id, revoked_at: null }, patch);
+  if (!rows[0]) throw new BridgeError("That computer wasn't found.", 404, "not_found");
+}
+
+export async function revokeDevice(ctx: BridgeContext, id: string) {
+  requireManage(ctx);
+  const rows = await store().update<BridgeDeviceRow>("bridge_devices", { business_id: ctx.businessId, id, revoked_at: null }, { revoked_at: nowIso(), revoked_by: ctx.userId || null });
+  const device = rows[0];
+  if (!device) throw new BridgeError("That computer wasn't found.", 404, "not_found");
+  // Bump token_version as well so any in-flight access token is dead even if
+  // a future code path forgets the revoked_at check.
+  await store().update("bridge_devices", { business_id: ctx.businessId, id }, { token_version: device.token_version + 1 });
+  await store().update("printers", { business_id: ctx.businessId, device_id: id, archived_at: null }, { archived_at: nowIso() });
+  await store().update("print_jobs", { business_id: ctx.businessId, claimed_by_device_id: id, status: ["claimed", "printing"] }, { status: "failed", error_code: "device_revoked", error_message: "The computer was removed while printing.", lease_expires_at: null });
+  await store().update("sync_jobs", { business_id: ctx.businessId, device_id: id, status: ["queued", "running", "paused"] }, { status: "cancelled", lease_expires_at: null });
+  await store().update("erp_connections", { business_id: ctx.businessId, device_id: id, disconnected_at: null }, { device_id: null, status: "pending_setup" });
+  await recordEvent(ctx.businessId, { kind: "device_revoked", title: `${device.name} removed from Bridge`, tone: "watch", actor_user_id: ctx.userId || null, device_id: id, audit: true });
+}
+
+export async function requestDiscovery(ctx: BridgeContext, deviceId: string) {
+  requireOperate(ctx);
+  const rows = await store().update("bridge_devices", { business_id: ctx.businessId, id: deviceId, revoked_at: null }, { discovery_requested_at: nowIso() });
+  if (!rows[0]) throw new BridgeError("That computer wasn't found.", 404, "not_found");
+}
+
+// ---------------------------------------------------------------------------
+// Printers
+// ---------------------------------------------------------------------------
+
+const PURPOSES = new Set<PrinterPurpose>(["labels", "documents", "receipts", "shipping", "other"]);
+
+/** Picks a printer language from the OS name/driver, defaulting by purpose. */
+export function detectPrinterProfile(systemName: string, driver: string | null | undefined, purpose: PrinterPurpose) {
+  const text = `${systemName} ${driver ?? ""}`.toLowerCase();
+  if (/zebra|zdesigner|\bzd\d|\bgk4|\bgx4|\bzt\d/.test(text)) return { profileId: "zebra-zpl-203", language: "zpl" as const, dpi: /300/.test(text) ? 300 : 203 };
+  if (/\btsc\b|te2\d\d|ttp-|tvs lp|honeywell|\btspl/.test(text)) return { profileId: "tsc-tspl-203", language: "tspl" as const, dpi: 203 };
+  if (/epson tm|tm-t\d|pos-?80|pos-?58|receipt|rugtek|thermal/.test(text)) return { profileId: "escpos-80", language: "escpos" as const, dpi: 203 };
+  if (purpose === "labels" || purpose === "shipping") return { profileId: "tsc-tspl-203", language: "tspl" as const, dpi: 203 };
+  if (purpose === "receipts") return { profileId: "escpos-80", language: "escpos" as const, dpi: 203 };
+  return { profileId: "driver-document", language: "driver" as const, dpi: 600 };
+}
+
+export async function addPrinter(ctx: BridgeContext, input: { deviceId?: unknown; systemName?: unknown; displayName?: unknown; purpose?: unknown; locationId?: unknown }) {
+  requireManage(ctx);
+  const deviceId = str(input.deviceId, 64);
+  const systemName = str(input.systemName, 200);
+  const purpose = PURPOSES.has(input.purpose as PrinterPurpose) ? (input.purpose as PrinterPurpose) : null;
+  if (!deviceId || !systemName || !purpose) throw new BridgeError("Choose a printer and what it's used for.");
+  const device = (await store().select<BridgeDeviceRow>("bridge_devices", { business_id: ctx.businessId, id: deviceId, revoked_at: null }, { limit: 1 }))[0];
+  if (!device) throw new BridgeError("That computer wasn't found.", 404, "not_found");
+  const discovered = (device.discovered_printers ?? []).find((p) => p.systemName === systemName);
+  if (!discovered) throw new BridgeError("That printer isn't on this computer's list anymore. Refresh and try again.", 409, "printer_not_found");
+  const locations = await store().listLocations(ctx.businessId);
+  const locationId = typeof input.locationId === "string" && locations.some((l) => l.id === input.locationId) ? input.locationId : device.location_id;
+  const profile = detectPrinterProfile(systemName, discovered.driver, purpose);
+  try {
+    const [printer] = await store().insert<PrinterRow>("printers", {
+      business_id: ctx.businessId,
+      device_id: device.id,
+      location_id: locationId,
+      system_name: systemName,
+      display_name: str(input.displayName, 60) || systemName.replace(/^ZDesigner\s+/i, "Zebra ").slice(0, 60),
+      purpose,
+      profile_id: profile.profileId,
+      language: profile.language,
+      dpi: profile.dpi,
+      status: discovered.status ?? "unknown",
+      last_status_at: device.discovered_at,
+      created_by: ctx.userId || null,
+    });
+    // First printer of a kind becomes the default for that kind.
+    const settings = await getSettings(ctx.businessId);
+    const defaults = { ...settings.defaultPrinters };
+    if (purpose === "labels" && !defaults.productLabels) defaults.productLabels = printer.id;
+    if (purpose === "labels" && !defaults.cartonLabels) defaults.cartonLabels = printer.id;
+    if (purpose === "documents" && !defaults.documents) defaults.documents = printer.id;
+    if (purpose === "receipts" && !defaults.receipts) defaults.receipts = printer.id;
+    await store().update("bridge_settings", { business_id: ctx.businessId }, { settings: { ...settings, defaultPrinters: defaults } });
+    await recordEvent(ctx.businessId, { kind: "printer_added", title: `${printer.display_name} added`, tone: "healthy", actor_user_id: ctx.userId || null, device_id: device.id, ref_type: "printer", ref_id: printer.id });
+    return printer;
+  } catch (error) {
+    if ((error as { code?: string }).code === "23505") throw new BridgeError("That printer is already added.", 409, "duplicate");
+    throw error;
+  }
+}
+
+export async function updatePrinter(ctx: BridgeContext, id: string, input: { displayName?: unknown; purpose?: unknown; locationId?: unknown }) {
+  requireManage(ctx);
+  const patch: Record<string, unknown> = {};
+  const name = str(input.displayName, 60);
+  if (name) patch.display_name = name;
+  if (PURPOSES.has(input.purpose as PrinterPurpose)) patch.purpose = input.purpose;
+  if (input.locationId !== undefined) {
+    const locations = await store().listLocations(ctx.businessId);
+    patch.location_id = typeof input.locationId === "string" && locations.some((l) => l.id === input.locationId) ? input.locationId : null;
+  }
+  const rows = await store().update("printers", { business_id: ctx.businessId, id, archived_at: null }, patch);
+  if (!rows[0]) throw new BridgeError("That printer wasn't found.", 404, "not_found");
+}
+
+export async function removePrinter(ctx: BridgeContext, id: string) {
+  requireManage(ctx);
+  const rows = await store().update<PrinterRow>("printers", { business_id: ctx.businessId, id, archived_at: null }, { archived_at: nowIso() });
+  if (!rows[0]) throw new BridgeError("That printer wasn't found.", 404, "not_found");
+  await store().update("print_jobs", { business_id: ctx.businessId, printer_id: id, status: ["queued", "held"] }, { status: "cancelled", error_message: "Printer removed" });
+  await recordEvent(ctx.businessId, { kind: "printer_removed", title: `${rows[0].display_name} removed`, actor_user_id: ctx.userId || null, audit: true });
+}
+
+// ---------------------------------------------------------------------------
+// Label templates
+// ---------------------------------------------------------------------------
+
+const KINDS = new Set(["product", "carton", "price", "custom"]);
+
+export async function saveTemplate(ctx: BridgeContext, id: string | null, input: { name?: unknown; kind?: unknown; layout?: unknown }) {
+  requireManage(ctx);
+  const name = str(input.name, 60) || "Untitled template";
+  const kind = KINDS.has(input.kind as string) ? (input.kind as LabelTemplateRow["kind"]) : "custom";
+  const layout = sanitizeLayout(input.layout);
+  const row = { name, kind, width_mm: layout.widthMm, height_mm: layout.heightMm, gap_mm: layout.gapMm, elements: layout.elements };
+  if (id) {
+    const current = (await store().select<LabelTemplateRow>("label_templates", { business_id: ctx.businessId, id, archived_at: null }, { limit: 1 }))[0];
+    if (!current) throw new BridgeError("That template wasn't found.", 404, "not_found");
+    const [updated] = await store().update<LabelTemplateRow>("label_templates", { business_id: ctx.businessId, id }, { ...row, version: current.version + 1 });
+    return templateView(updated);
+  }
+  const [created] = await store().insert<LabelTemplateRow>("label_templates", { business_id: ctx.businessId, ...row, created_by: ctx.userId || null });
+  return templateView(created);
+}
+
+export async function duplicateTemplate(ctx: BridgeContext, id: string) {
+  const t = await getTemplate(ctx, id);
+  if (!t) throw new BridgeError("That template wasn't found.", 404, "not_found");
+  return saveTemplate(ctx, null, { name: `${t.name} copy`.slice(0, 60), kind: t.kind === "custom" ? "custom" : t.kind, layout: { widthMm: t.widthMm, heightMm: t.heightMm, gapMm: t.gapMm, elements: t.elements } });
+}
+
+export async function archiveTemplate(ctx: BridgeContext, id: string) {
+  requireManage(ctx);
+  const rows = await store().update("label_templates", { business_id: ctx.businessId, id, archived_at: null }, { archived_at: nowIso() });
+  if (!rows[0]) throw new BridgeError("That template wasn't found.", 404, "not_found");
+}
+
+// ---------------------------------------------------------------------------
+// Print jobs
+// ---------------------------------------------------------------------------
+
+const FIELD_KEYS = new Set(LABEL_FIELDS.map((f) => f.key));
+
+export type CreatePrintJobInput = {
+  kind?: "labels" | "document" | "receipt";
+  title?: string;
+  printerId?: string;
+  /** Used when printerId is absent: which default printer to use. */
+  purpose?: keyof BridgeSettings["defaultPrinters"];
+  templateId?: string;
+  templateKind?: "product" | "carton" | "price" | "custom";
+  labels: LabelRow[];
+  entityType?: string;
+  entityId?: string;
+  idempotencyKey?: string;
+  requestedFrom?: RequestedFrom;
+  locationId?: string;
+};
+
+const REQUESTED_FROM = new Set<RequestedFrom>(["threadflo_web", "threadflo_mobile", "bridge_web", "api", "system"]);
+
+function cleanLabels(input: unknown): LabelRow[] {
+  if (!Array.isArray(input) || input.length === 0) throw new BridgeError("Add at least one label.");
+  if (input.length > 2000) throw new BridgeError("Too many different labels in one request (max 2,000).");
+  return input.map((raw) => {
+    const r = (raw ?? {}) as { copies?: unknown; fields?: Record<string, unknown> };
+    const copies = Math.round(Number(r.copies ?? 1));
+    if (!Number.isFinite(copies) || copies < 1 || copies > 10000) throw new BridgeError("Each label needs between 1 and 10,000 copies.");
+    const fields: Record<string, string> = {};
+    for (const [k, v] of Object.entries(r.fields ?? {})) {
+      if (FIELD_KEYS.has(k as never) && (typeof v === "string" || typeof v === "number")) fields[k] = String(v).replace(/[\u0000-\u001f]/g, "").slice(0, 120);
+    }
+    return { copies, fields };
+  });
+}
+
+export async function createPrintJob(ctx: BridgeContext, input: CreatePrintJobInput) {
+  requireOperate(ctx);
+  // Print requests can arrive from Threadflo before anyone has opened Bridge.
+  await ensureOrganisation(ctx);
+  const s = store();
+  if (input.idempotencyKey) {
+    const key = str(input.idempotencyKey, 120);
+    const existing = (await s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, idempotency_key: key }, { limit: 1 }))[0];
+    if (existing) return { job: existing, duplicate: true };
+  }
+  const labels = cleanLabels(input.labels);
+  const quantity = labels.reduce((n, l) => n + l.copies, 0);
+  if (quantity > 20000) throw new BridgeError("That's more than 20,000 labels. Split it into smaller requests.");
+  const settings = await getSettings(ctx.businessId);
+  const printers = await s.select<PrinterRow>("printers", { business_id: ctx.businessId, archived_at: null });
+  const kind = input.kind ?? "labels";
+  const purposeKey = input.purpose ?? (kind === "document" ? "documents" : kind === "receipt" ? "receipts" : input.templateKind === "carton" ? "cartonLabels" : "productLabels");
+  const printer =
+    (input.printerId && printers.find((p) => p.id === input.printerId)) ||
+    printers.find((p) => p.id === settings.defaultPrinters[purposeKey]) ||
+    printers.find((p) => p.purpose === (kind === "labels" ? "labels" : kind === "document" ? "documents" : "receipts") && (!input.locationId || p.location_id === input.locationId)) ||
+    null;
+  if (input.printerId && printer?.id !== input.printerId) throw new BridgeError("That printer wasn't found.", 404, "printer_not_found");
+  if (!printer) throw new BridgeError("No printer is set up for this yet. Add one in Threadflo Bridge.", 409, "no_printer");
+
+  let template: LabelTemplateRow | undefined;
+  if (kind === "labels") {
+    const templates = await s.select<LabelTemplateRow>("label_templates", { business_id: ctx.businessId, archived_at: null }, { order: [{ column: "created_at" }] });
+    template = input.templateId ? templates.find((t) => t.id === input.templateId) : templates.find((t) => t.kind === (input.templateKind ?? "product")) ?? templates[0];
+    if (!template) throw new BridgeError("That label template wasn't found.", 404, "template_not_found");
+  }
+
+  const hold = settings.holdLabelsAbove > 0 && kind === "labels" && quantity > settings.holdLabelsAbove;
+  const requestedFrom = REQUESTED_FROM.has(input.requestedFrom as RequestedFrom) ? input.requestedFrom! : "threadflo_web";
+  const first = labels[0].fields;
+  const title = str(input.title, 120) || [first.item_name, first.size ? `(${first.size})` : ""].filter(Boolean).join(" ") || "Labels";
+  try {
+    const [job] = await s.insert<PrintJobRow>("print_jobs", {
+      business_id: ctx.businessId,
+      location_id: printer.location_id,
+      kind,
+      title,
+      requested_by: ctx.userId || null,
+      requested_by_name: ctx.userName,
+      requested_from: requestedFrom,
+      printer_id: printer.id,
+      template_id: template?.id ?? null,
+      template_snapshot: template ? { name: template.name, width_mm: template.width_mm, height_mm: template.height_mm, gap_mm: template.gap_mm, elements: template.elements } : null,
+      entity_type: str(input.entityType, 40) || null,
+      entity_id: str(input.entityId, 80) || null,
+      payload: labels,
+      quantity,
+      status: hold ? "held" : "queued",
+      held_reason: hold ? `More than ${settings.holdLabelsAbove} labels — waiting for someone to press Print.` : null,
+      idempotency_key: input.idempotencyKey ? str(input.idempotencyKey, 120) : null,
+    });
+    return { job, duplicate: false };
+  } catch (error) {
+    if ((error as { code?: string }).code === "23505" && input.idempotencyKey) {
+      const existing = (await s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, idempotency_key: str(input.idempotencyKey, 120) }, { limit: 1 }))[0];
+      if (existing) return { job: existing, duplicate: true };
+    }
+    throw error;
+  }
+}
+
+function testLayout(width = 50, height = 30): LabelLayout {
+  return sanitizeLayout({
+    widthMm: width, heightMm: height, gapMm: 3,
+    elements: [
+      { id: "t1", type: "text", x: 2.5, y: 2, w: width - 5, fontSize: 2.6, bold: true, align: "left", field: "business_name", text: "" },
+      { id: "t2", type: "text", x: 2.5, y: 5.8, w: width - 5, fontSize: 2, bold: false, align: "left", field: "text", text: "Threadflo Bridge test print" },
+      { id: "b1", type: "barcode", x: 2.5, y: 9.5, w: width - 5, h: Math.max(6, height - 16), field: "barcode", symbology: "code128", showText: true },
+    ],
+  });
+}
+
+export async function testPrint(ctx: BridgeContext, printerId: string, templateId?: string) {
+  requireOperate(ctx);
+  const printer = (await store().select<PrinterRow>("printers", { business_id: ctx.businessId, id: printerId, archived_at: null }, { limit: 1 }))[0];
+  if (!printer) throw new BridgeError("That printer wasn't found.", 404, "not_found");
+  let snapshot: PrintJobRow["template_snapshot"] = null;
+  let fields: Record<string, string> = { business_name: ctx.businessName, barcode: "TF-TEST-0001", text: "" };
+  if (templateId) {
+    const t = await getTemplate(ctx, templateId);
+    if (!t) throw new BridgeError("That template wasn't found.", 404, "not_found");
+    snapshot = { name: t.name, width_mm: t.widthMm, height_mm: t.heightMm, gap_mm: t.gapMm, elements: t.elements };
+    fields = { ...Object.fromEntries(LABEL_FIELDS.map((f) => [f.key, f.sample])), business_name: ctx.businessName };
+  } else if (printer.language === "zpl" || printer.language === "tspl") {
+    const l = testLayout();
+    snapshot = { name: "Test label", width_mm: l.widthMm, height_mm: l.heightMm, gap_mm: l.gapMm, elements: l.elements };
+  }
+  const [job] = await store().insert<PrintJobRow>("print_jobs", {
+    business_id: ctx.businessId,
+    location_id: printer.location_id,
+    kind: "test",
+    title: templateId && snapshot ? `Test: ${snapshot.name}` : "Test print",
+    requested_by: ctx.userId || null,
+    requested_by_name: ctx.userName,
+    requested_from: "bridge_web",
+    printer_id: printer.id,
+    template_id: templateId ?? null,
+    template_snapshot: snapshot,
+    payload: [{ copies: 1, fields }],
+    quantity: 1,
+  });
+  return job;
+}
+
+export async function printJobAction(ctx: BridgeContext, id: string, action: string, mode?: string) {
+  requireOperate(ctx);
+  const s = store();
+  const job = (await s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, id }, { limit: 1 }))[0];
+  if (!job) throw new BridgeError("That print job wasn't found.", 404, "not_found");
+  const set = async (from: PrintJobRow["status"][], patch: Record<string, unknown>) => {
+    const rows = await s.update<PrintJobRow>("print_jobs", { business_id: ctx.businessId, id, status: from }, patch);
+    if (!rows[0]) throw new BridgeError("This job changed while you were looking at it. Refresh and try again.", 409, "conflict");
+    return rows[0];
+  };
+  switch (action) {
+    case "release":
+      return set(["held"], { status: "queued", held_reason: null });
+    case "hold":
+      return set(["queued"], { status: "held", held_reason: `Held by ${ctx.userName}` });
+    case "cancel":
+      return set(["queued", "held", "failed"], { status: "cancelled", lease_expires_at: null });
+    case "retry": {
+      // Explicit choice when labels may already have printed: never guess.
+      const partial = job.labels_printed > 0 && job.labels_printed < job.quantity;
+      if (partial && mode !== "remaining" && mode !== "all") throw new BridgeError("Choose whether to print the remaining labels or all of them again.", 409, "choose_mode");
+      const restart = !partial || mode === "all";
+      return set(["failed", "cancelled"], { status: "queued", labels_printed: restart ? 0 : job.labels_printed, claimed_by_device_id: null, lease_expires_at: null, error_code: null, error_message: null, completed_at: null });
+    }
+    default:
+      throw new BridgeError("Unknown action.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// ERP connections
+// ---------------------------------------------------------------------------
+
+const MAPPING_KINDS = new Set<ErpMappingKind>(["sales_ledger", "purchase_ledger", "gst_ledger", "customer_account", "supplier_account", "inventory_location"]);
+
+function cleanConfig(provider: string, mode: ErpConnectionMode, raw: Record<string, unknown>) {
+  const config: Record<string, string | number | boolean | null> = {};
+  const port = Math.round(Number(raw.port));
+  if (provider === "tally") {
+    config.port = Number.isInteger(port) && port > 0 && port < 65536 ? port : 9000;
+    config.host = "127.0.0.1";
+    const company = str(raw.company, 120);
+    if (company) config.company = company;
+    return config;
+  }
+  if (mode === "bridge_local_http" || mode === "bridge_odbc") {
+    const server = str(raw.server, 120);
+    if (server && !isPrivateHost(server)) throw new BridgeError("Use the computer name or local network address of the server (for example 192.168.1.50).");
+    if (server) config.server = server;
+    if (Number.isInteger(port) && port > 0 && port < 65536) config.port = port;
+    const database = str(raw.database, 120);
+    if (database) config.database = database;
+    const dsn = str(raw.dsn, 120);
+    if (dsn) config.dsn = dsn;
+    const healthPath = str(raw.healthPath, 120);
+    if (healthPath.startsWith("/")) config.healthPath = healthPath;
+  }
+  if (mode === "vendor_api" || mode === "custom") {
+    const baseUrl = str(raw.baseUrl, 200);
+    if (baseUrl && /^https:\/\//.test(baseUrl)) config.baseUrl = baseUrl;
+    const notes = str(raw.notes, 300);
+    if (notes) config.notes = notes;
+  }
+  return config;
+}
+
+function cleanSecret(raw: unknown): Record<string, string> | null {
+  if (!raw || typeof raw !== "object") return null;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (/^[a-zA-Z_]{1,40}$/.test(k) && typeof v === "string" && v) out[k] = v.slice(0, 500);
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+async function connectorFor(connection: ErpConnectionRow) {
+  const mappings = await store().select<ErpMappingRow>("erp_mappings", { business_id: connection.business_id, connection_id: connection.id });
+  const grouped: ErpMappings = {};
+  for (const m of mappings) (grouped[m.kind] ??= {})[m.local_key] = m.remote_value;
+  return createConnector(connection.provider, {
+    mode: connection.connection_mode,
+    config: connection.config,
+    mappings: grouped,
+    secret: openConnectorSecret(connection.secret_ciphertext),
+  });
+}
+
+export async function createErpConnection(ctx: BridgeContext, input: { provider?: unknown; mode?: unknown; deviceId?: unknown; config?: unknown; secret?: unknown; makePrimary?: unknown }) {
+  requireManage(ctx);
+  const entry = catalogEntry(String(input.provider ?? ""));
+  if (!entry || entry.availability === "none") throw new BridgeError("Choose the software you use.");
+  const mode = (entry.modes.includes(input.mode as ErpConnectionMode) ? input.mode : entry.defaultMode) as ErpConnectionMode;
+  const s = store();
+  let deviceId: string | null = null;
+  if (mode.startsWith("bridge_") && input.deviceId) {
+    const device = (await s.select<BridgeDeviceRow>("bridge_devices", { business_id: ctx.businessId, id: String(input.deviceId), revoked_at: null }, { limit: 1 }))[0];
+    if (!device) throw new BridgeError("That computer wasn't found.", 404, "not_found");
+    deviceId = device.id;
+  }
+  const config = cleanConfig(entry.id, mode, (input.config ?? {}) as Record<string, unknown>);
+  const secret = cleanSecret(input.secret);
+  const active = await s.select<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId, disconnected_at: null });
+  if (active.some((c) => c.provider === entry.id)) throw new BridgeError(`${entry.name} is already connected.`, 409, "duplicate");
+  const makePrimary = input.makePrimary === true || active.length === 0;
+  if (makePrimary) await s.update("erp_connections", { business_id: ctx.businessId, is_primary: true }, { is_primary: false });
+  const [connection] = await s.insert<ErpConnectionRow>("erp_connections", {
+    business_id: ctx.businessId,
+    provider: entry.id,
+    display_name: entry.name,
+    is_primary: makePrimary,
+    status: deviceId ? "checking" : "pending_setup",
+    connection_mode: mode,
+    device_id: deviceId,
+    config,
+    secret_ciphertext: secret ? sealConnectorSecret(secret) : null,
+    created_by: ctx.userId || null,
+  });
+  const caps = capabilitiesFor(entry.id, { mode, config, mappings: {} });
+  await s.insert("erp_capabilities", Object.entries(caps).map(([capability, supported]) => ({ connection_id: connection.id, business_id: ctx.businessId, capability, supported })));
+  await recordEvent(ctx.businessId, { kind: "erp_added", title: `${entry.name} added${makePrimary ? " as your primary system" : ""}`, tone: "neutral", actor_user_id: ctx.userId || null, ref_type: "erp_connection", ref_id: connection.id, audit: true });
+  if (deviceId) await testErpConnection(ctx, connection.id).catch(() => undefined);
+  return connection;
+}
+
+export async function updateErpConnection(ctx: BridgeContext, id: string, input: { config?: unknown; deviceId?: unknown; mode?: unknown; secret?: unknown }) {
+  requireManage(ctx);
+  const s = store();
+  const current = (await s.select<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId, id, disconnected_at: null }, { limit: 1 }))[0];
+  if (!current) throw new BridgeError("That connection wasn't found.", 404, "not_found");
+  const entry = catalogEntry(current.provider);
+  const mode = (entry?.modes.includes(input.mode as ErpConnectionMode) ? input.mode : current.connection_mode) as ErpConnectionMode;
+  const patch: Record<string, unknown> = { connection_mode: mode };
+  if (input.config) {
+    // Keep facts learned from the ERP (company, last voucher) unless replaced.
+    const learned = Object.fromEntries(Object.entries(current.config).filter(([k]) => k === "lastVoucher"));
+    patch.config = { ...learned, ...cleanConfig(current.provider, mode, input.config as Record<string, unknown>) };
+  }
+  if (input.deviceId !== undefined) {
+    if (input.deviceId) {
+      const device = (await s.select<BridgeDeviceRow>("bridge_devices", { business_id: ctx.businessId, id: String(input.deviceId), revoked_at: null }, { limit: 1 }))[0];
+      if (!device) throw new BridgeError("That computer wasn't found.", 404, "not_found");
+      patch.device_id = device.id;
+    } else patch.device_id = null;
+  }
+  const secret = cleanSecret(input.secret);
+  if (secret) patch.secret_ciphertext = sealConnectorSecret(secret);
+  const [updated] = await s.update<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId, id }, patch);
+  await recordEvent(ctx.businessId, { kind: "erp_updated", title: `${current.display_name} settings changed`, actor_user_id: ctx.userId || null, ref_type: "erp_connection", ref_id: id, audit: true });
+  if (updated.device_id) await testErpConnection(ctx, id).catch(() => undefined);
+  return updated;
+}
+
+export async function saveMappings(ctx: BridgeContext, id: string, input: unknown) {
+  requireManage(ctx);
+  const s = store();
+  const connection = (await s.select<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId, id, disconnected_at: null }, { limit: 1 }))[0];
+  if (!connection) throw new BridgeError("That connection wasn't found.", 404, "not_found");
+  const list = Array.isArray(input) ? input.slice(0, 200) : [];
+  for (const raw of list) {
+    const m = (raw ?? {}) as { kind?: string; localKey?: string; remoteValue?: string };
+    if (!MAPPING_KINDS.has(m.kind as ErpMappingKind)) continue;
+    const localKey = str(m.localKey, 80) || "default";
+    const remote = str(m.remoteValue, 160);
+    if (!remote) {
+      await s.remove("erp_mappings", { business_id: ctx.businessId, connection_id: id, kind: m.kind!, local_key: localKey });
+      continue;
+    }
+    await s.upsert("erp_mappings", { business_id: ctx.businessId, connection_id: id, kind: m.kind, local_key: localKey, remote_value: remote, updated_at: nowIso() }, ["connection_id", "kind", "local_key"]);
+  }
+  await recordEvent(ctx.businessId, { kind: "erp_mappings_changed", title: `${connection.display_name} mapping changed`, actor_user_id: ctx.userId || null, ref_type: "erp_connection", ref_id: id, audit: true });
+}
+
+export async function makePrimary(ctx: BridgeContext, id: string) {
+  requireManage(ctx);
+  const s = store();
+  const target = (await s.select<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId, id, disconnected_at: null }, { limit: 1 }))[0];
+  if (!target) throw new BridgeError("That connection wasn't found.", 404, "not_found");
+  await s.update("erp_connections", { business_id: ctx.businessId, is_primary: true }, { is_primary: false });
+  await s.update("erp_connections", { business_id: ctx.businessId, id }, { is_primary: true });
+  await recordEvent(ctx.businessId, { kind: "erp_primary", title: `${target.display_name} is now your primary system`, actor_user_id: ctx.userId || null, audit: true });
+}
+
+export async function disconnectErp(ctx: BridgeContext, id: string) {
+  requireManage(ctx);
+  const s = store();
+  const [row] = await s.update<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId, id, disconnected_at: null }, { disconnected_at: nowIso(), status: "disconnected", is_primary: false });
+  if (!row) throw new BridgeError("That connection wasn't found.", 404, "not_found");
+  (await connectorFor(row))?.disconnect();
+  await s.update("sync_jobs", { business_id: ctx.businessId, connection_id: id, status: ["queued", "paused"] }, { status: "cancelled" });
+  // Keep exactly one primary while any connection remains.
+  const remaining = await s.select<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId, disconnected_at: null }, { order: [{ column: "created_at" }] });
+  if (remaining.length && !remaining.some((c) => c.is_primary)) await s.update("erp_connections", { business_id: ctx.businessId, id: remaining[0].id }, { is_primary: true });
+  await recordEvent(ctx.businessId, { kind: "erp_disconnected", title: `${row.display_name} disconnected`, tone: "watch", actor_user_id: ctx.userId || null, audit: true });
+}
+
+async function enqueuePlan(
+  businessId: string,
+  connection: ErpConnectionRow,
+  plan: ConnectorPlan,
+  opts: { requestedBy?: string | null; entityType?: string; entityId?: string; idempotencyKey?: string; maxAttempts?: number } = {},
+) {
+  const s = store();
+  if (plan.instruction.transport === "local_http" && !isPrivateHost(plan.instruction.host)) {
+    throw new BridgeError("Bridge only connects to computers on your own network.", 400, "not_permitted");
+  }
+  if (opts.idempotencyKey) {
+    const existing = (await s.select<SyncJobRow>("sync_jobs", { business_id: businessId, idempotency_key: opts.idempotencyKey }, { limit: 1 }))[0];
+    if (existing) return existing;
+  }
+  const unsupported = plan.instruction.transport === "unsupported";
+  if (!unsupported && !connection.device_id) {
+    throw new BridgeError(`Choose which computer runs ${connection.display_name} first.`, 409, "no_device");
+  }
+  const settings = await getSettings(businessId);
+  const [job] = await s.insert<SyncJobRow>("sync_jobs", {
+    business_id: businessId,
+    connection_id: connection.id,
+    device_id: connection.device_id,
+    category: plan.category,
+    operation: plan.operation,
+    direction: plan.direction,
+    title: plan.title,
+    entity_type: opts.entityType ?? null,
+    entity_id: opts.entityId ?? null,
+    request: plan.instruction,
+    is_idempotent: plan.idempotent,
+    status: unsupported ? "failed" : "queued",
+    error_code: unsupported ? "not_supported" : null,
+    error_message: unsupported ? (plan.instruction as { reason: string }).reason : null,
+    completed_at: unsupported ? nowIso() : null,
+    max_attempts: opts.maxAttempts ?? (plan.direction === "check" ? 1 : settings.retryFailedJobs + 1),
+    idempotency_key: opts.idempotencyKey ?? null,
+    requested_by: opts.requestedBy ?? null,
+  });
+  return job;
+}
+
+async function activeConnection(businessId: string, id: string) {
+  const c = (await store().select<ErpConnectionRow>("erp_connections", { business_id: businessId, id, disconnected_at: null }, { limit: 1 }))[0];
+  if (!c) throw new BridgeError("That connection wasn't found.", 404, "not_found");
+  return c;
+}
+
+export async function testErpConnection(ctx: BridgeContext, id: string) {
+  requireOperate(ctx);
+  const connection = await activeConnection(ctx.businessId, id);
+  const connector = await connectorFor(connection);
+  if (!connector) throw new BridgeError(`${connection.display_name} is managed in Threadflo settings.`, 409, "not_bridge");
+  const job = await enqueuePlan(ctx.businessId, connection, connector.healthCheck(), { requestedBy: ctx.userId || null });
+  if (job.status === "queued") await store().update("erp_connections", { business_id: ctx.businessId, id }, { status: connection.status === "connected" ? "connected" : "checking" });
+  return job;
+}
+
+export async function syncErpNow(ctx: BridgeContext, id: string) {
+  requireOperate(ctx);
+  const connection = await activeConnection(ctx.businessId, id);
+  const connector = await connectorFor(connection);
+  if (!connector) throw new BridgeError(`${connection.display_name} is managed in Threadflo settings.`, 409, "not_bridge");
+  const jobs: SyncJobRow[] = [];
+  for (const plan of connector.sync()) jobs.push(await enqueuePlan(ctx.businessId, connection, plan, { requestedBy: ctx.userId || null }));
+  // Anything waiting for a retry goes now.
+  await store().update("sync_jobs", { business_id: ctx.businessId, connection_id: id, status: "queued", next_attempt_at: { gte: nowIso() } }, { next_attempt_at: nowIso() });
+  return jobs;
+}
+
+export async function syncAllNow(ctx: BridgeContext) {
+  requireOperate(ctx);
+  const connections = await store().select<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId, disconnected_at: null });
+  let queued = 0;
+  for (const c of connections) {
+    if (!c.device_id) continue;
+    try {
+      queued += (await syncErpNow(ctx, c.id)).length;
+    } catch {
+      // A connection without a connector or computer is skipped, not fatal.
+    }
+  }
+  return { queued };
+}
+
+export async function syncJobAction(ctx: BridgeContext, id: string, action: string) {
+  requireOperate(ctx);
+  const s = store();
+  const set = async (from: SyncJobRow["status"][], patch: Record<string, unknown>) => {
+    const rows = await s.update<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, id, status: from }, patch);
+    if (!rows[0]) throw new BridgeError("This job changed while you were looking at it. Refresh and try again.", 409, "conflict");
+    return rows[0];
+  };
+  switch (action) {
+    case "retry": {
+      const job = (await s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, id }, { limit: 1 }))[0];
+      if (!job) throw new BridgeError("That job wasn't found.", 404, "not_found");
+      const settings = await getSettings(ctx.businessId);
+      // A manual retry gets a fresh automatic-retry budget on top of attempts so far.
+      const budget = job.direction === "check" ? 1 : settings.retryFailedJobs + 1;
+      return set(["failed", "cancelled"], { status: "queued", next_attempt_at: nowIso(), error_code: null, error_message: null, error_detail: null, completed_at: null, max_attempts: job.attempt_count + budget });
+    }
+    case "pause":
+      return set(["queued"], { status: "paused" });
+    case "resume":
+      return set(["paused"], { status: "queued", next_attempt_at: nowIso() });
+    case "cancel":
+      return set(["queued", "paused", "failed"], { status: "cancelled" });
+    default:
+      throw new BridgeError("Unknown action.");
+  }
+}
+
+/**
+ * Entry point for the rest of Threadflo: post an accounting voucher to the
+ * business's primary system (or a named connection). Returns immediately with
+ * the queued job; the result lands on the job when Bridge finishes.
+ */
+export async function postVoucher(
+  ctx: BridgeContext,
+  kind: "sale" | "purchase" | "sales_return" | "purchase_return",
+  voucher: ErpVoucher,
+  opts: { connectionId?: string } = {},
+) {
+  requireOperate(ctx);
+  const connections = await store().select<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId, disconnected_at: null });
+  const connection = opts.connectionId ? connections.find((c) => c.id === opts.connectionId) : connections.find((c) => c.is_primary);
+  if (!connection) throw new BridgeError("No accounting system is connected yet.", 409, "no_connection");
+  const connector = await connectorFor(connection);
+  if (!connector) throw new BridgeError(`${connection.display_name} isn't connected through Bridge.`, 409, "not_bridge");
+  if (!voucher?.localId || !voucher.number || !Array.isArray(voucher.lines) || voucher.lines.length === 0) throw new BridgeError("The voucher is incomplete.");
+  let plan: ConnectorPlan;
+  try {
+    plan = kind === "sale" ? connector.createSale(voucher)
+      : kind === "purchase" ? connector.createPurchase(voucher)
+      : connector.createReturn({ ...voucher, kind } as ErpReturn);
+  } catch (error) {
+    if (error instanceof ErpCapabilityError) throw new BridgeError(`${connection.display_name} can't receive this through Bridge yet.`, 409, "not_supported");
+    throw error;
+  }
+  return enqueuePlan(ctx.businessId, connection, plan, { requestedBy: ctx.userId || null, entityType: kind, entityId: voucher.number, idempotencyKey: `${kind}:${voucher.localId}:${connection.id}` });
+}
+
+// ---------------------------------------------------------------------------
+// Diagnostics
+// ---------------------------------------------------------------------------
+
+export async function exportDiagnostics(ctx: BridgeContext) {
+  requireOperate(ctx);
+  const s = store();
+  const w = await loadWorld(ctx.businessId);
+  const [printJobs, syncJobs, logs, events] = await Promise.all([
+    s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId }, { order: [{ column: "created_at", ascending: false }], limit: 100 }),
+    s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId }, { order: [{ column: "created_at", ascending: false }], limit: 100 }),
+    s.select<ConnectorLogRow>("connector_logs", { business_id: ctx.businessId }, { order: [{ column: "created_at", ascending: false }], limit: 300 }),
+    s.select<BridgeEventRow>("bridge_events", { business_id: ctx.businessId }, { order: [{ column: "created_at", ascending: false }], limit: 200 }),
+  ]);
+  return {
+    generatedAt: nowIso(),
+    organisation: ctx.businessName,
+    settings: w.settings,
+    devices: w.devices.map(({ secret_hash: _s, ...d }) => ({ ...d, online: isOnline(d) })),
+    printers: w.printers,
+    connections: w.connections.map(({ secret_ciphertext, ...c }) => ({ ...c, hasCredentials: !!secret_ciphertext })),
+    printJobs: printJobs.map(({ payload, ...j }) => ({ ...j, labelRows: payload.length })),
+    syncJobs: syncJobs.map(({ request, ...j }) => ({ ...j, transport: (request as { transport?: string }).transport ?? null })),
+    connectorLogs: logs,
+    events,
+  };
+}
+
+// ===========================================================================
+// Agent side
+// ===========================================================================
+
+export type AgentDevice = BridgeDeviceRow;
+
+const pairFailures = new Map<string, { count: number; until: number }>();
+
+function throttle(key: string) {
+  const entry = pairFailures.get(key);
+  if (entry && entry.until > Date.now() && entry.count >= 10) throw new BridgeError("Too many attempts. Wait a few minutes and try again.", 429, "rate_limited");
+}
+function noteFailure(key: string) {
+  const entry = pairFailures.get(key);
+  const fresh = !entry || entry.until < Date.now();
+  pairFailures.set(key, { count: fresh ? 1 : entry!.count + 1, until: fresh ? Date.now() + 10 * 60_000 : entry!.until });
+}
+
+const OSES = new Set(["windows", "macos", "linux"]);
+
+export async function pairDevice(input: { code?: unknown; name?: unknown; os?: unknown; osVersion?: unknown; bridgeVersion?: unknown; capabilities?: unknown }, ip: string | null) {
+  const throttleKey = ip || "unknown";
+  throttle(throttleKey);
+  const code = normalizePairingCode(String(input.code ?? ""));
+  if (!code) {
+    noteFailure(throttleKey);
+    throw new BridgeError("That code doesn't look right. It looks like TF-829-441.", 400, "invalid_code");
+  }
+  const s = store();
+  const pairing = (await s.select<PairingCodeRow>("bridge_pairing_codes", { code_hash: hashPairingCode(code) }, { limit: 1, unscoped: "pairing code redemption" }))[0];
+  if (!pairing || pairing.redeemed_at || new Date(pairing.expires_at).getTime() <= Date.now() || pairing.failed_attempts >= MAX_PAIRING_ATTEMPTS) {
+    noteFailure(throttleKey);
+    throw new BridgeError("That code has expired or was already used. Create a new one in Threadflo Bridge.", 400, "expired_code");
+  }
+  const secret = generateDeviceSecret();
+  const name = str(input.name, 60) || "Bridge computer";
+  const os = OSES.has(String(input.os)) ? String(input.os) : "windows";
+  // Redeem first (conditional on still unredeemed) so a code can't pair twice.
+  const redeemed = await s.update<PairingCodeRow>("bridge_pairing_codes", { business_id: pairing.business_id, id: pairing.id, redeemed_at: null }, { redeemed_at: nowIso() });
+  if (!redeemed[0]) throw new BridgeError("That code was already used.", 400, "expired_code");
+  const [device] = await s.insert<BridgeDeviceRow>("bridge_devices", {
+    business_id: pairing.business_id,
+    location_id: pairing.location_id,
+    name,
+    os,
+    os_version: str(input.osVersion, 60) || null,
+    bridge_version: str(input.bridgeVersion, 30) || null,
+    secret_hash: hashDeviceSecret(secret),
+    paired_by: pairing.created_by,
+    last_seen_at: nowIso(),
+    last_ip: ip,
+  });
+  await s.update("bridge_pairing_codes", { business_id: pairing.business_id, id: pairing.id }, { device_id: device.id });
+  await upsertCapabilities(device, input.capabilities);
+  await s.insert("bridge_connections", { business_id: device.business_id, device_id: device.id, ip, bridge_version: device.bridge_version });
+  await recordEvent(device.business_id, { kind: "device_paired", title: `${device.name} connected`, tone: "healthy", device_id: device.id, actor_user_id: pairing.created_by, audit: true });
+  const token = issueAccessToken(device);
+  return { deviceId: device.id, deviceSecret: secret, accessToken: token.token, accessTokenExpiresAt: token.expiresAt, deviceName: device.name };
+}
+
+export async function issueDeviceToken(input: { deviceId?: unknown; deviceSecret?: unknown }) {
+  const deviceId = str(input.deviceId, 64);
+  const secret = String(input.deviceSecret ?? "");
+  if (!deviceId || !secret.startsWith("tfd_")) throw new BridgeError("Not signed in.", 401, "unauthorized");
+  const device = (await store().select<BridgeDeviceRow>("bridge_devices", { id: deviceId }, { limit: 1, unscoped: "device token exchange" }))[0];
+  if (!device || !safeEqualHex(device.secret_hash, hashDeviceSecret(secret))) throw new BridgeError("Not signed in.", 401, "unauthorized");
+  if (device.revoked_at) throw new BridgeError("This computer was removed from Bridge.", 401, "device_revoked");
+  const token = issueAccessToken(device);
+  return { accessToken: token.token, accessTokenExpiresAt: token.expiresAt };
+}
+
+export async function authenticateDevice(authorization: string | null): Promise<AgentDevice> {
+  const token = authorization?.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  const claims = token ? verifyAccessToken(token) : null;
+  if (!claims) throw new BridgeError("Not signed in.", 401, "unauthorized");
+  const device = (await store().select<BridgeDeviceRow>("bridge_devices", { business_id: claims.biz, id: claims.sub }, { limit: 1 }))[0];
+  if (!device || device.token_version !== claims.tv) throw new BridgeError("Not signed in.", 401, "unauthorized");
+  if (device.revoked_at) throw new BridgeError("This computer was removed from Bridge.", 401, "device_revoked");
+  return device;
+}
+
+const CAPABILITIES = new Set(["printing", "barcode_printing", "erp_local_http", "erp_odbc", "folders"]);
+
+async function upsertCapabilities(device: BridgeDeviceRow, raw: unknown) {
+  if (!Array.isArray(raw)) return;
+  for (const cap of raw) {
+    if (typeof cap !== "string" || !CAPABILITIES.has(cap)) continue;
+    await store().upsert("bridge_capabilities", { business_id: device.business_id, device_id: device.id, capability: cap, status: "available", updated_at: nowIso() }, ["device_id", "capability"]);
+  }
+}
+
+const PRINTER_STATUSES = new Set<PrinterStatus>(["online", "offline", "error", "unknown"]);
+
+function cleanDiscovered(raw: unknown): DiscoveredPrinter[] | null {
+  if (!Array.isArray(raw)) return null;
+  return raw.slice(0, 64).flatMap((p) => {
+    const r = (p ?? {}) as Record<string, unknown>;
+    const systemName = str(r.systemName, 200);
+    if (!systemName) return [];
+    return [{
+      systemName,
+      driver: str(r.driver, 120) || null,
+      port: str(r.port, 120) || null,
+      isDefault: r.isDefault === true,
+      status: PRINTER_STATUSES.has(r.status as PrinterStatus) ? (r.status as PrinterStatus) : "unknown",
+    }];
+  });
+}
+
+export function agentConfig(device: BridgeDeviceRow, settings: BridgeSettings, connections: ErpConnectionRow[], businessName?: string) {
+  return {
+    deviceName: device.name,
+    businessName: businessName ?? null,
+    heartbeatSeconds: 30,
+    pollWaitSeconds: 20,
+    launchOnStartup: settings.launchOnStartup,
+    autoReconnect: settings.autoReconnect,
+    allowOfflineQueue: settings.allowOfflineQueue,
+    localQueueLimit: settings.localQueueLimit,
+    folders: { import: settings.folders.erpImport, export: settings.folders.erpExport },
+    // Hosts this device may contact for ERP work. The agent still refuses anything
+    // outside loopback / private networks.
+    erpTargets: connections
+      .filter((c) => c.device_id === device.id && c.connection_mode === "bridge_local_http")
+      .map((c) => ({ connectionId: c.id, host: String(c.config.host || c.config.server || "127.0.0.1"), port: Number(c.config.port) || (c.provider === "tally" ? 9000 : 80) })),
+  };
+}
+
+export async function heartbeat(device: AgentDevice, payload: Record<string, unknown>, ip: string | null) {
+  const s = store();
+  const now = nowIso();
+  const wasOnline = isOnline(device);
+  const discovered = cleanDiscovered(payload.printers);
+  const statuses = (payload.printerStatuses ?? {}) as Record<string, unknown>;
+  const queue = (payload.queue ?? {}) as Record<string, unknown>;
+  const health = {
+    queue: { pending: Math.max(0, Number(queue.pending) || 0), offlineHeld: Math.max(0, Number(queue.offlineHeld) || 0) },
+    uptimeSeconds: Number(payload.uptimeSeconds) || 0,
+    cloudLatencyMs: Number(payload.cloudLatencyMs) || undefined,
+    autostart: typeof payload.autostart === "boolean" ? payload.autostart : undefined,
+    folders: typeof payload.folders === "object" && payload.folders ? payload.folders as Record<string, unknown> : undefined,
+    connections: typeof payload.connections === "object" && payload.connections ? payload.connections as Record<string, unknown> : undefined,
+  };
+  const patch: Record<string, unknown> = {
+    last_seen_at: now,
+    last_ip: ip,
+    health,
+    bridge_version: str(payload.bridgeVersion, 30) || device.bridge_version,
+    os_version: str(payload.osVersion, 60) || device.os_version,
+  };
+  if (discovered) {
+    patch.discovered_printers = discovered;
+    patch.discovered_at = now;
+  }
+  await s.update("bridge_devices", { business_id: device.business_id, id: device.id }, patch);
+  await upsertCapabilities(device, payload.capabilities);
+
+  // Printer status: what the OS reports, and "offline" for printers that vanished.
+  const printers = await s.select<PrinterRow>("printers", { business_id: device.business_id, device_id: device.id, archived_at: null });
+  const known = new Set((discovered ?? device.discovered_printers ?? []).map((p) => p.systemName));
+  for (const p of printers) {
+    const reported = statuses[p.system_name];
+    const status: PrinterStatus = PRINTER_STATUSES.has(reported as PrinterStatus) ? (reported as PrinterStatus) : discovered && !known.has(p.system_name) ? "offline" : p.status;
+    const detail = discovered && !known.has(p.system_name) ? "printer_not_found" : null;
+    if (status !== p.status || detail !== p.status_detail) await s.update("printers", { business_id: device.business_id, id: p.id }, { status, status_detail: detail, last_status_at: now });
+  }
+
+  if (!wasOnline) {
+    await s.insert("bridge_connections", { business_id: device.business_id, device_id: device.id, ip, bridge_version: patch.bridge_version });
+    await recordEvent(device.business_id, { kind: "device_connected", title: `${device.name} connected`, tone: "healthy", device_id: device.id });
+  } else {
+    const session = (await s.select<{ id: string }>("bridge_connections", { business_id: device.business_id, device_id: device.id }, { order: [{ column: "connected_at", ascending: false }], limit: 1 }))[0];
+    if (session) await s.update("bridge_connections", { business_id: device.business_id, id: session.id }, { last_seen_at: now });
+  }
+
+  const [settings, connections] = await Promise.all([
+    getSettings(device.business_id),
+    s.select<ErpConnectionRow>("erp_connections", { business_id: device.business_id, disconnected_at: null }),
+  ]);
+  return { serverTime: now, config: agentConfig(device, settings, connections) };
+}
+
+export type AgentPrintJob = {
+  id: string;
+  attempt: number;
+  kind: PrintJobRow["kind"];
+  title: string;
+  printer: { systemName: string; language: PrinterRow["language"]; dpi: number };
+  template: { widthMm: number; heightMm: number; gapMm: number; elements: LabelTemplateRow["elements"] } | null;
+  labels: LabelRow[];
+  quantity: number;
+  /** Labels already printed in earlier attempts; the agent skips this many. */
+  startAt: number;
+};
+
+export type AgentSyncJob = { id: string; attempt: number; operation: string; instruction: SyncJobRow["request"] };
+
+export async function poll(device: AgentDevice, opts: { waitSeconds?: number; maxJobs?: number } = {}) {
+  const s = store();
+  const deadline = Date.now() + Math.min(20, Math.max(0, opts.waitSeconds ?? 0)) * 1000;
+  const limit = Math.min(10, Math.max(1, opts.maxJobs ?? 5));
+  for (;;) {
+    const [prints, syncs] = await Promise.all([
+      s.claimPrintJobs(device.business_id, device.id, limit, PRINT_LEASE_SECONDS),
+      s.claimSyncJobs(device.business_id, device.id, limit, SYNC_LEASE_SECONDS),
+    ]);
+    const fresh = (await s.select<BridgeDeviceRow>("bridge_devices", { business_id: device.business_id, id: device.id }, { limit: 1 }))[0];
+    if (!fresh || fresh.revoked_at) throw new BridgeError("This computer was removed from Bridge.", 401, "device_revoked");
+    const discoverPrinters = !!fresh.discovery_requested_at && (!fresh.discovered_at || fresh.discovered_at < fresh.discovery_requested_at);
+    if (prints.length || syncs.length || discoverPrinters || Date.now() >= deadline) {
+      const printers = prints.length ? await s.select<PrinterRow>("printers", { business_id: device.business_id, device_id: device.id }) : [];
+      const byId = new Map(printers.map((p) => [p.id, p]));
+      await s.update("bridge_devices", { business_id: device.business_id, id: device.id }, { last_seen_at: nowIso() });
+      return {
+        printJobs: prints.flatMap((j): AgentPrintJob[] => {
+          const p = byId.get(j.printer_id);
+          if (!p) return [];
+          const t = j.template_snapshot;
+          return [{
+            id: j.id,
+            attempt: j.attempt_count,
+            kind: j.kind,
+            title: j.title,
+            printer: { systemName: p.system_name, language: p.language, dpi: p.dpi },
+            template: t ? { widthMm: Number(t.width_mm), heightMm: Number(t.height_mm), gapMm: Number(t.gap_mm), elements: t.elements } : null,
+            labels: j.payload,
+            quantity: j.quantity,
+            startAt: j.labels_printed,
+          }];
+        }),
+        syncJobs: syncs.map((j): AgentSyncJob => ({ id: j.id, attempt: j.attempt_count, operation: j.operation, instruction: j.request })),
+        discoverPrinters,
+      };
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+}
+
+function labelsTitle(job: PrintJobRow) {
+  if (job.kind === "test") return "Test print completed";
+  const name = job.template_snapshot?.name?.toLowerCase() ?? "label";
+  const noun = name.includes("label") || name.includes("tag") ? name.replace(/s$/, "") : `${name} label`;
+  return `${job.quantity.toLocaleString("en-IN")} ${noun}${job.quantity === 1 ? "" : "s"} printed`;
+}
+
+/**
+ * Progress and completion from the agent. `attempt` is the fencing token from
+ * the claim: a report for an older attempt is rejected so a slow or replayed
+ * report can never overwrite newer state. A late report for the current
+ * attempt is accepted even after the lease lapsed (e.g. the agent printed while
+ * offline), because only this device's printer could have printed the job.
+ */
+export async function reportPrintJob(device: AgentDevice, jobId: string, input: { attempt?: unknown; status?: unknown; labelsPrinted?: unknown; errorCode?: unknown; errorDetail?: unknown }) {
+  const s = store();
+  const attempt = Number(input.attempt);
+  const status = String(input.status);
+  if (!["printing", "completed", "failed"].includes(status) || !Number.isInteger(attempt)) throw new BridgeError("Bad report.");
+  const job = (await s.select<PrintJobRow>("print_jobs", { business_id: device.business_id, id: jobId }, { limit: 1 }))[0];
+  if (!job) throw new BridgeError("Job not found.", 404, "not_found");
+  const ownsClaim = job.claimed_by_device_id === device.id || (job.claimed_by_device_id === null && job.status === "queued");
+  const live = ["claimed", "printing"].includes(job.status) || (job.status === "queued" && status !== "printing") || (job.status === "failed" && job.error_code === "interrupted");
+  if (job.attempt_count !== attempt || !ownsClaim || !live) {
+    return { accepted: false, stop: true, status: job.status };
+  }
+  const printed = Math.min(job.quantity, Math.max(job.labels_printed, Math.round(Number(input.labelsPrinted) || 0)));
+  const now = nowIso();
+  const guard = { business_id: device.business_id, id: jobId, attempt_count: attempt };
+  if (status === "printing") {
+    const rows = await s.update<PrintJobRow>("print_jobs", { ...guard, status: ["claimed", "printing"] }, {
+      status: "printing", labels_printed: printed, started_at: job.started_at ?? now,
+      lease_expires_at: new Date(Date.now() + PRINT_LEASE_SECONDS * 1000).toISOString(),
+    });
+    await s.update("print_job_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "printing", labels_printed: printed - (job.labels_printed || 0) });
+    return { accepted: !!rows[0], stop: !rows[0] };
+  }
+  if (status === "completed") {
+    await s.update("print_jobs", guard, { status: "completed", labels_printed: job.quantity, completed_at: now, lease_expires_at: null, started_at: job.started_at ?? now, error_code: null, error_message: null, claimed_by_device_id: device.id });
+    await s.update("print_job_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "completed", finished_at: now, labels_printed: job.quantity });
+    await recordEvent(device.business_id, { kind: "print_completed", title: labelsTitle(job), tone: "healthy", device_id: device.id, ref_type: "print_job", ref_id: job.id });
+    return { accepted: true, stop: false };
+  }
+  const code = str(input.errorCode, 40) || "unknown";
+  const detail = str(input.errorDetail, 2000) || null;
+  await s.update("print_jobs", guard, { status: "failed", labels_printed: printed, error_code: printed > 0 && printed < job.quantity && code === "unknown" ? "interrupted" : code, error_message: detail, lease_expires_at: null });
+  await s.update("print_job_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "failed", finished_at: now, error_code: code, error_detail: detail });
+  const printer = (await s.select<PrinterRow>("printers", { business_id: device.business_id, id: job.printer_id }, { limit: 1 }))[0];
+  await recordEvent(device.business_id, { kind: "print_failed", title: `${printTitle(job)} failed${printer ? ` on ${printer.display_name}` : ""}`, tone: "urgent", device_id: device.id, ref_type: "print_job", ref_id: job.id });
+  return { accepted: true, stop: false };
+}
+
+const BACKOFF_SECONDS = [30, 120, 600, 1800];
+
+export async function reportSyncJob(device: AgentDevice, jobId: string, input: { attempt?: unknown; result?: unknown; released?: unknown }) {
+  const s = store();
+  const attempt = Number(input.attempt);
+  const job = (await s.select<SyncJobRow>("sync_jobs", { business_id: device.business_id, id: jobId }, { limit: 1 }))[0];
+  if (!job) throw new BridgeError("Job not found.", 404, "not_found");
+  const live = job.status === "running" || (job.status === "failed" && job.error_code === "interrupted") || (job.status === "queued" && job.is_idempotent);
+  if (job.attempt_count !== attempt || job.claimed_by_device_id !== device.id || !live) return { accepted: false, status: job.status };
+
+  // The agent held this job while offline and never ran it: hand it back
+  // untouched (the attempt doesn't count) instead of reporting "interrupted".
+  if (input.released === true) {
+    await s.update("sync_jobs", { business_id: device.business_id, id: jobId, attempt_count: attempt }, {
+      status: "queued", attempt_count: Math.max(0, attempt - 1), claimed_by_device_id: null, lease_expires_at: null,
+      next_attempt_at: nowIso(), error_code: null, error_message: null, error_detail: null, completed_at: null,
+    });
+    await s.update("sync_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "abandoned", finished_at: nowIso(), error_detail: "Not started (computer was offline)" });
+    return { accepted: true, released: true };
+  }
+
+  const raw = (input.result ?? {}) as AgentInstructionResult;
+  const result: AgentInstructionResult = {
+    ok: raw.ok === true,
+    code: str(raw.code, 40) || undefined,
+    retryable: raw.retryable === true,
+    status: Number(raw.status) || undefined,
+    body: typeof raw.body === "string" ? raw.body.slice(0, 2_000_000) : undefined,
+    files: Array.isArray(raw.files) ? raw.files.slice(0, 500) : undefined,
+    detail: str(raw.detail, 2000) || undefined,
+  };
+  const connection = job.connection_id ? (await s.select<ErpConnectionRow>("erp_connections", { business_id: device.business_id, id: job.connection_id }, { limit: 1 }))[0] : undefined;
+  const connector = connection ? await connectorFor(connection) : null;
+  const outcome = connector
+    ? connector.interpret(job.operation as never, result)
+    : { ok: result.ok, summary: result.ok ? "Done" : "Failed", code: result.code, detail: result.detail, retryable: result.retryable };
+  const now = nowIso();
+  const guard = { business_id: device.business_id, id: jobId, attempt_count: attempt };
+
+  await log(device.business_id, {
+    connection_id: job.connection_id,
+    device_id: device.id,
+    level: outcome.ok ? "info" : "error",
+    event: job.operation,
+    message: outcome.summary,
+    detail: { code: outcome.code ?? null, detail: outcome.detail ?? null, status: result.status ?? null, attempt },
+  });
+
+  if (outcome.ok) {
+    await s.update("sync_jobs", guard, { status: "completed", completed_at: now, lease_expires_at: null, result: { summary: outcome.summary, data: outcome.data ?? null }, error_code: null, error_message: null, error_detail: null });
+    await s.update("sync_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "completed", finished_at: now });
+    if (connection) {
+      const patch: Record<string, unknown> = { status: "connected", last_error_code: null, last_error_message: null };
+      if (job.direction === "check") patch.last_health_at = now;
+      else patch.last_sync_at = now;
+      if (outcome.connectionFacts) patch.config = { ...connection.config, ...outcome.connectionFacts };
+      await s.update("erp_connections", { business_id: device.business_id, id: connection.id }, patch);
+      if (connection.status !== "connected") {
+        await recordEvent(device.business_id, { kind: "erp_connected", title: `${connection.display_name} connected`, tone: "healthy", device_id: device.id, ref_type: "erp_connection", ref_id: connection.id });
+      }
+    }
+    if (job.direction !== "check") {
+      await recordEvent(device.business_id, { kind: "sync_completed", title: job.entity_id ? `${job.title.replace(/\s*→.*$/, "")} synced to ${connection?.display_name ?? "ERP"}` : job.title, tone: "healthy", device_id: device.id, ref_type: "sync_job", ref_id: job.id });
+    }
+    return { accepted: true };
+  }
+
+  const retry = outcome.retryable === true && job.attempt_count < job.max_attempts;
+  await s.update("sync_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "failed", finished_at: now, error_code: outcome.code ?? null, error_detail: outcome.detail ?? null });
+  if (retry) {
+    const delay = BACKOFF_SECONDS[Math.min(job.attempt_count - 1, BACKOFF_SECONDS.length - 1)];
+    await s.update("sync_jobs", guard, { status: "queued", lease_expires_at: null, next_attempt_at: new Date(Date.now() + delay * 1000).toISOString(), error_code: outcome.code ?? null, error_message: outcome.summary, error_detail: outcome.detail ?? null });
+  } else {
+    await s.update("sync_jobs", guard, { status: "failed", completed_at: now, lease_expires_at: null, error_code: outcome.code ?? "unknown", error_message: outcome.summary, error_detail: outcome.detail ?? null });
+    await recordEvent(device.business_id, { kind: "sync_failed", title: `${job.title} failed`, tone: "urgent", device_id: device.id, ref_type: "sync_job", ref_id: job.id });
+  }
+  if (connection && (job.direction === "check" || !retry)) {
+    await s.update("erp_connections", { business_id: device.business_id, id: connection.id }, { status: "needs_attention", last_error_code: outcome.code ?? "unknown", last_error_message: outcome.summary, ...(job.direction === "check" ? { last_health_at: now } : {}) });
+  }
+  return { accepted: true };
+}
+
+export async function writeAgentLogs(device: AgentDevice, entries: unknown) {
+  if (!Array.isArray(entries)) return { written: 0 };
+  const rows = entries.slice(0, 100).flatMap((e) => {
+    const r = (e ?? {}) as Record<string, unknown>;
+    const message = str(r.message, 500);
+    if (!message) return [];
+    const level = ["debug", "info", "warn", "error"].includes(String(r.level)) ? String(r.level) : "info";
+    return [{ business_id: device.business_id, device_id: device.id, level, event: str(r.event, 60) || "agent", message, detail: typeof r.detail === "object" ? r.detail : null }];
+  });
+  if (rows.length) await store().insert("connector_logs", rows);
+  return { written: rows.length };
+}

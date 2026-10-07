@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { ProductPassportPrintLabel } from "@/components/os/ProductPassportLabel";
 import { useOSStore } from "@/lib/os-store";
+import { PrintLabelsButton } from "@/components/bridge/PrintLabelsButton";
 
 export default function PrintBarcodeLabelsPage() {
   const { id } = useParams<{ id: string }>();
@@ -38,6 +39,28 @@ export default function PrintBarcodeLabelsPage() {
         <div className="flex items-center gap-2">
           <label className="text-sm font-black">Labels<input type="number" min={1} max={60} value={count} onChange={(event) => setCount(Math.max(1, Math.min(60, Number(event.target.value) || 1)))} className="ml-2 w-20 rounded-md border border-black px-2 py-1 text-right" /></label>
           <button onClick={printLabels} className="rounded-md bg-black px-4 py-2 text-sm font-black text-white">Print</button>
+          {/* Threadflo Bridge: print on the shop's label printer instead of this browser. */}
+          <PrintLabelsButton
+            label="Send to label printer"
+            className="rounded-md border border-black px-4 py-2 text-sm font-black"
+            request={() => product ? {
+              idempotencyKey: `product-labels:${product.id}:${count}:${Date.now()}`,
+              title: currentVersion?.name || product.title,
+              entityType: "product",
+              entityId: product.id,
+              templateKind: "product",
+              labels: [{
+                copies: count,
+                fields: {
+                  barcode: product.barcode_value || product.barcode || product.business_product_code || product.id,
+                  sku: product.business_product_code || product.palki_sku || "",
+                  item_name: currentVersion?.name || product.title,
+                  product_id: product.id,
+                  business_name: s.businessGroup.name,
+                },
+              }],
+            } : null}
+          />
         </div>
       </div>
       {product ? (

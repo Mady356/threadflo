@@ -1,6 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { assertSupabaseConfigured } from "@/lib/supabase/config";
+import { assertSupabaseConfigured, getAuthCookieOptions } from "@/lib/supabase/config";
 
 export async function updateSupabaseSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -12,6 +12,7 @@ export async function updateSupabaseSession(request: NextRequest) {
     // deployment variable must send the user to login, not crash every route.
     const { url, anonKey } = assertSupabaseConfigured();
     const supabase = createServerClient(url, anonKey, {
+      cookieOptions: getAuthCookieOptions(),
       cookies: {
         getAll() {
           return request.cookies.getAll();

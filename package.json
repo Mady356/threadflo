@@ -57,7 +57,8 @@
     "test:latency": "esbuild scripts/latency-regression-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.latency-test.bundle.cjs && node scripts/.latency-test.bundle.cjs",
     "test:screen-performance": "node --import tsx scripts/screen-specific-performance-tests.ts",
     "benchmark:screen-reads": "node --import tsx scripts/screen-read-benchmark.ts",
-    "test:workspace": "esbuild scripts/workspace-functionality-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.workspace-test.bundle.cjs && node scripts/.workspace-test.bundle.cjs"
+    "test:workspace": "esbuild scripts/workspace-functionality-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.workspace-test.bundle.cjs && node scripts/.workspace-test.bundle.cjs",
+    "test:bridge": "tsc -p scripts/tsconfig.bridge-tests.json && node scripts/bridge-test-runner.cjs && node scripts/bridge-migration-tests.mjs"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

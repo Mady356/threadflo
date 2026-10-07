@@ -1,6 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies, headers } from "next/headers";
-import { assertSupabaseConfigured } from "@/lib/supabase/config";
+import { assertSupabaseConfigured, getAuthCookieOptions } from "@/lib/supabase/config";
 
 export async function createSupabaseServerClient() {
   const { url, anonKey } = assertSupabaseConfigured();
@@ -9,6 +9,7 @@ export async function createSupabaseServerClient() {
   const authorization = headerStore.get("authorization") || undefined;
 
   return createServerClient(url, anonKey, {
+    cookieOptions: getAuthCookieOptions(),
     cookies: {
       getAll() {
         return cookieStore.getAll();

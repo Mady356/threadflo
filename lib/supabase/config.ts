@@ -31,3 +31,13 @@ export function assertSupabaseConfigured(options: { requireServiceKey?: boolean 
   assertDatabaseKeysMatchDeployment(options);
   return { url, anonKey };
 }
+
+/**
+ * Optional parent domain for the Supabase session cookie (e.g. ".threadflo.in")
+ * so one sign-in works on app.threadflo.in and print.threadflo.in. Unset keeps
+ * the default host-only cookie.
+ */
+export function getAuthCookieOptions(): { domain: string } | undefined {
+  const domain = process.env.NEXT_PUBLIC_THREADFLO_AUTH_COOKIE_DOMAIN?.trim();
+  return domain && /^\.?[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain) ? { domain } : undefined;
+}

@@ -27,3 +27,7 @@ satvaseekr-*.png
 .git/
 .github/
 .claude/
+
+# Threadflo Bridge local agent is built separately (not part of the Vercel web deployment).
+bridge-agent/
+scripts/.bridge-test-build/

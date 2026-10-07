@@ -4,6 +4,7 @@ import { updateSupabaseSession } from "@/lib/supabase/middleware";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
 import { appUrl, isMarketingHost } from "@/lib/marketing";
+import { bridgeUrl, isBridgeHost, isBridgePassthroughPath } from "@/lib/bridge/host";
 
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 
@@ -30,6 +31,24 @@ function loginRedirect(request: NextRequest) {
   return NextResponse.redirect(login);
 }
 
+/**
+ * print.threadflo.in (Threadflo Bridge) is served by this deployment. Its pages
+ * live under app/bridge and are reached only through a rewrite from the Bridge
+ * host, carrying x-threadflo-surface=bridge so the root layout skips the
+ * mobile app shell. Sign-in pages and /api are shared with the main app.
+ */
+function bridgeRewrite(request: NextRequest, base?: NextResponse) {
+  const url = request.nextUrl.clone();
+  url.pathname = `/bridge${request.nextUrl.pathname === "/" ? "" : request.nextUrl.pathname}`;
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-threadflo-surface", "bridge");
+  requestHeaders.set("x-bridge-path", request.nextUrl.pathname);
+  const response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+  // Keep any refreshed Supabase session cookies.
+  base?.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
+  return response;
+}
+
 function isDevelopmentFallback(request: NextRequest) {
   return process.env.NODE_ENV !== "production"
     && !isSupabaseConfigured()
@@ -54,7 +73,16 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set("x-threadflo-surface", "marketing");
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
-  if (legacyRouteDestination(pathname)) {
+  const bridgeHost = isBridgeHost(request.headers.get("host"));
+  if (!bridgeHost && (pathname === "/bridge" || pathname.startsWith("/bridge/"))) {
+    return NextResponse.redirect(bridgeUrl(`${pathname.slice("/bridge".length) || "/"}${request.nextUrl.search}`));
+  }
+  // Bridge agents authenticate every call with a short-lived device token.
+  if (pathname.startsWith("/api/bridge/agent/")) return NextResponse.next();
+  const bridgePage = bridgeHost && !isBridgePassthroughPath(pathname) && !isPublicAuthPath(pathname);
+  const pass = (response?: NextResponse) => (bridgePage ? bridgeRewrite(request, response) : response ?? NextResponse.next());
+
+  if (!bridgeHost && legacyRouteDestination(pathname)) {
     return NextResponse.redirect(new URL(canonicalAppHref(`${pathname}${request.nextUrl.search}`), request.url));
   }
   if (PUBLIC_ASSETS.has(pathname) || isPublicAuthPath(pathname) || isPublicAsset(pathname)) {
@@ -79,11 +107,11 @@ export async function middleware(request: NextRequest) {
       const pending = block === "confirmation_disabled" ? "disabled" : "1";
       return NextResponse.redirect(new URL(`/signup?pending=${pending}`, request.url));
     }
-    if (user) return response;
+    if (user) return pass(response);
 
     // Unreachable Supabase in local/dev: fall back to demo cookie auth.
     if (unreachable && process.env.NODE_ENV !== "production" && request.cookies.get(DEV_AUTH_COOKIE)?.value === "1") {
-      return NextResponse.next();
+      return pass();
     }
 
     if (pathname.startsWith("/api/")) {
@@ -103,7 +131,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isDevelopmentFallback(request)) return NextResponse.next();
+  if (isDevelopmentFallback(request)) return pass();
+  // Local development without Supabase: Bridge runs on a seeded demo organisation.
+  if (bridgePage || (bridgeHost && pathname.startsWith("/api/bridge/"))) return pass();
 
   if (pathname.startsWith("/api/")) {
     return NextResponse.json({ error: "Authentication required" }, { status: 401 });

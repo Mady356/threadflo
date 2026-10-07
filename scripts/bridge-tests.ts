@@ -1,0 +1,466 @@
+/**
+ * Threadflo Bridge service tests (memory store). Run: npm run test:bridge
+ * Covers pairing/auth, tenant scoping, print queue claiming and fencing,
+ * duplicate-label protection, ERP connector flow and friendly errors.
+ */
+import assert from "node:assert/strict";
+import { MemoryBridgeStore, setBridgeStore, TenantScopeError } from "@/lib/bridge/store";
+import * as svc from "@/lib/bridge/service";
+import { buildVoucherXml, parseImportResponse, TallyConnector, classifyTallyError } from "@/lib/bridge/erp/tally";
+import { SuccessConnector } from "@/lib/bridge/erp/success";
+import { ErpCapabilityError } from "@/lib/bridge/erp/connector";
+import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields } from "@/lib/bridge/labels";
+import { isPrivateHost, normalizePairingCode, verifyAccessToken, issueAccessToken } from "@/lib/bridge/security";
+import { mergeSettings } from "@/lib/bridge/settings";
+import { friendlyError } from "@/lib/bridge/messages";
+import type { BridgeContext, PrintJobRow, SyncJobRow, ErpConnectionRow, BridgeDeviceRow } from "@/lib/bridge/types";
+
+const tests: [string, () => Promise<void> | void][] = [];
+const test = (name: string, fn: () => Promise<void> | void) => tests.push([name, fn]);
+
+let store: MemoryBridgeStore;
+const ctxA: BridgeContext = { userId: "u-a", userName: "Meera", businessId: "biz-a", businessName: "Palki", role: "owner", canManage: true, canOperate: true };
+const ctxB: BridgeContext = { ...ctxA, userId: "u-b", businessId: "biz-b", businessName: "Other" };
+const staff: BridgeContext = { ...ctxA, userId: "u-s", role: "sales", canManage: false };
+const viewer: BridgeContext = { ...ctxA, userId: "u-v", role: "viewer", canManage: false, canOperate: false };
+
+function fresh() {
+  store = new MemoryBridgeStore();
+  store.locations.set("biz-a", [{ id: "loc-w", name: "Warehouse" }, { id: "loc-f", name: "Front Store" }]);
+  setBridgeStore(store);
+}
+
+async function pair(ctx: BridgeContext, name = "Warehouse PC") {
+  const { code } = await svc.createPairingCode(ctx, { locationId: "loc-w" });
+  const paired = await svc.pairDevice({ code, name, os: "windows", osVersion: "11", bridgeVersion: "0.1.0", capabilities: ["printing", "erp_local_http"] }, "10.0.0.5");
+  const device = await svc.authenticateDevice(`Bearer ${paired.accessToken}`);
+  return { paired, device };
+}
+
+async function withPrinter(ctx: BridgeContext, device: BridgeDeviceRow, systemName = "ZDesigner ZD421-203dpi ZPL") {
+  await svc.heartbeat(device, { printers: [{ systemName, driver: systemName, status: "online" }] }, null);
+  return svc.addPrinter(ctx, { deviceId: device.id, systemName, purpose: "labels", locationId: "loc-w" });
+}
+
+const label = (copies: number) => [{ copies, fields: { item_name: "Cotton Kurta", size: "M", sku: "KUR-M", barcode: "8901234567890", mrp: "₹999" } }];
+
+// ---------------------------------------------------------------------------
+
+test("pairing code is single use and normalises input", async () => {
+  fresh();
+  const { code } = await svc.createPairingCode(ctxA, {});
+  assert.match(code, /^TF-[2-9A-HJKMNP-Z]{3}-[2-9A-HJKMNP-Z]{3}$/);
+  const typed = code.toLowerCase().replace(/-/g, " ");
+  const paired = await svc.pairDevice({ code: typed, name: "Billing PC" }, "1.1.1.1");
+  assert.ok(paired.deviceSecret.startsWith("tfd_"));
+  await assert.rejects(svc.pairDevice({ code, name: "Again" }, "1.1.1.2"), /expired or was already used/);
+  const devices = await store.select<BridgeDeviceRow>("bridge_devices", { business_id: "biz-a" });
+  assert.equal(devices.length, 1);
+  assert.notEqual(devices[0].secret_hash, paired.deviceSecret, "secret must be stored hashed");
+});
+
+test("expired pairing codes are rejected; a new code retires the old one", async () => {
+  fresh();
+  const first = await svc.createPairingCode(ctxA, {});
+  const second = await svc.createPairingCode(ctxA, {});
+  await assert.rejects(svc.pairDevice({ code: first.code }, null), /expired/);
+  await store.update("bridge_pairing_codes", { business_id: "biz-a" }, { expires_at: new Date(Date.now() - 1000).toISOString() });
+  await assert.rejects(svc.pairDevice({ code: second.code }, null), /expired/);
+});
+
+test("only owners/admins can create pairing codes", async () => {
+  fresh();
+  await assert.rejects(svc.createPairingCode(staff, {}), /owners and admins/);
+});
+
+test("device tokens: exchange, expiry, revocation", async () => {
+  fresh();
+  const { paired, device } = await pair(ctxA);
+  const token = await svc.issueDeviceToken({ deviceId: device.id, deviceSecret: paired.deviceSecret });
+  assert.ok(verifyAccessToken(token.accessToken));
+  await assert.rejects(svc.issueDeviceToken({ deviceId: device.id, deviceSecret: "tfd_wrong" }), /Not signed in/);
+  const expired = issueAccessToken(device, Date.now() - 60 * 60 * 1000).token;
+  await assert.rejects(svc.authenticateDevice(`Bearer ${expired}`), /Not signed in/);
+  // Flip a character in the middle of the signature (the last base64 character can carry unused bits).
+  const sigStart = token.accessToken.lastIndexOf(".") + 10;
+  const flipped = token.accessToken[sigStart] === "A" ? "B" : "A";
+  const tampered = token.accessToken.slice(0, sigStart) + flipped + token.accessToken.slice(sigStart + 1);
+  await assert.rejects(svc.authenticateDevice(`Bearer ${tampered}`), /Not signed in/);
+  await svc.revokeDevice(ctxA, device.id);
+  await assert.rejects(svc.authenticateDevice(`Bearer ${token.accessToken}`), /Not signed in|removed/);
+  await assert.rejects(svc.issueDeviceToken({ deviceId: device.id, deviceSecret: paired.deviceSecret }), /removed/);
+});
+
+test("store refuses unscoped queries on tenant tables", async () => {
+  fresh();
+  await assert.rejects(store.select("print_jobs", {}), TenantScopeError);
+  await assert.rejects(store.update("printers", { id: "x" }, { display_name: "y" }), TenantScopeError);
+  await assert.rejects(store.insert("bridge_events", { kind: "x", title: "y" }), TenantScopeError);
+});
+
+test("tenant isolation: another business can't see or touch rows", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const printer = await withPrinter(ctxA, device);
+  await svc.ensureOrganisation(ctxB);
+  await assert.rejects(svc.updatePrinter(ctxB, printer.id, { displayName: "Hacked" }), /wasn't found/);
+  await assert.rejects(svc.createPrintJob(ctxB, { printerId: printer.id, labels: label(1) }), /wasn't found|No printer/);
+  assert.equal((await svc.listPrinters(ctxB)).printers.length, 0);
+  const { device: deviceB } = await pair(ctxB, "Other PC");
+  await svc.createPrintJob(ctxA, { printerId: printer.id, labels: label(2) });
+  const work = await svc.poll(deviceB, { waitSeconds: 0 });
+  assert.equal(work.printJobs.length, 0);
+});
+
+test("printer is detected from the OS name and becomes the default", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const zebra = await withPrinter(ctxA, device);
+  assert.equal(zebra.language, "zpl");
+  assert.equal(zebra.display_name, "Zebra ZD421-203dpi ZPL");
+  assert.equal(svc.detectPrinterProfile("TSC TE244", null, "labels").language, "tspl");
+  assert.equal(svc.detectPrinterProfile("HP LaserJet M404", null, "documents").language, "driver");
+  const settings = await svc.getSettings("biz-a");
+  assert.equal(settings.defaultPrinters.productLabels, zebra.id);
+  await assert.rejects(svc.addPrinter(ctxA, { deviceId: device.id, systemName: "Not There", purpose: "labels" }), /Refresh/);
+});
+
+test("print job: default printer, idempotency, hold threshold, permissions", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const printer = await withPrinter(ctxA, device);
+  const a = await svc.createPrintJob(staff, { labels: label(100), idempotencyKey: "po-1034-labels", requestedFrom: "threadflo_mobile", entityType: "purchase", entityId: "PO-1034" });
+  assert.equal(a.job.printer_id, printer.id);
+  assert.equal(a.job.quantity, 100);
+  assert.equal(a.job.title, "Cotton Kurta (M)");
+  assert.equal(a.job.template_snapshot?.name, "Product Label");
+  const again = await svc.createPrintJob(staff, { labels: label(100), idempotencyKey: "po-1034-labels" });
+  assert.equal(again.duplicate, true);
+  assert.equal(again.job.id, a.job.id);
+  await svc.saveSettings(ctxA, { holdLabelsAbove: 50 });
+  const held = await svc.createPrintJob(staff, { labels: label(60) });
+  assert.equal(held.job.status, "held");
+  await assert.rejects(svc.createPrintJob(viewer, { labels: label(1) }), /permission/);
+  await assert.rejects(svc.createPrintJob(staff, { labels: [{ copies: 0, fields: {} }] }), /between 1 and 10,000/);
+  await assert.rejects(svc.createPrintJob(staff, { labels: label(20001) }), /10,000|20,000/);
+});
+
+test("agent claims, fencing tokens and completion", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  await withPrinter(ctxA, device);
+  const { job } = await svc.createPrintJob(ctxA, { labels: label(10) });
+  const work = await svc.poll(device, { waitSeconds: 0 });
+  assert.equal(work.printJobs.length, 1);
+  const claimed = work.printJobs[0];
+  assert.equal(claimed.attempt, 1);
+  assert.equal(claimed.startAt, 0);
+  assert.equal(claimed.printer.language, "zpl");
+  assert.ok(claimed.template && claimed.template.elements.length > 0);
+  // Second poll gets nothing.
+  assert.equal((await svc.poll(device, { waitSeconds: 0 })).printJobs.length, 0);
+  // A stale attempt number is rejected.
+  const stale = await svc.reportPrintJob(device, job.id, { attempt: 0, status: "completed", labelsPrinted: 10 });
+  assert.equal(stale.accepted, false);
+  await svc.reportPrintJob(device, job.id, { attempt: 1, status: "printing", labelsPrinted: 4 });
+  const done = await svc.reportPrintJob(device, job.id, { attempt: 1, status: "completed", labelsPrinted: 10 });
+  assert.equal(done.accepted, true);
+  const row = (await store.select<PrintJobRow>("print_jobs", { business_id: "biz-a", id: job.id }))[0];
+  assert.equal(row.status, "completed");
+  assert.equal(row.labels_printed, 10);
+  const overview = await svc.getOverview(ctxA);
+  assert.equal(overview.activity[0].title, "10 product labels printed");
+});
+
+test("cancel during printing tells the agent to stop", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  await withPrinter(ctxA, device);
+  const { job } = await svc.createPrintJob(ctxA, { labels: label(50) });
+  await svc.poll(device, { waitSeconds: 0 });
+  // Simulate someone cancelling: the agent's next progress report must be told to stop.
+  await store.update("print_jobs", { business_id: "biz-a", id: job.id }, { status: "cancelled" });
+  const progress = await svc.reportPrintJob(device, job.id, { attempt: 1, status: "printing", labelsPrinted: 10 });
+  assert.equal(progress.stop, true);
+});
+
+test("interrupted print: explicit choice between remaining and all", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  await withPrinter(ctxA, device);
+  const { job } = await svc.createPrintJob(ctxA, { labels: label(10) });
+  await svc.poll(device, { waitSeconds: 0 });
+  await svc.reportPrintJob(device, job.id, { attempt: 1, status: "printing", labelsPrinted: 6 });
+  // Lease lapses (agent crashed mid-print) and another poll releases it.
+  await store.update("print_jobs", { business_id: "biz-a", id: job.id }, { lease_expires_at: new Date(Date.now() - 1000).toISOString() });
+  await svc.poll(device, { waitSeconds: 0 });
+  let row = (await store.select<PrintJobRow>("print_jobs", { business_id: "biz-a", id: job.id }))[0];
+  assert.equal(row.status, "failed");
+  assert.equal(row.error_code, "interrupted");
+  const view = (await svc.listJobs(ctxA, "printing")).find((j) => j.id === job.id)!;
+  assert.equal(view.remaining, 4);
+  assert.equal(view.error?.action, "Print remaining");
+  await assert.rejects(svc.printJobAction(ctxA, job.id, "retry"), /remaining labels or all/);
+  await svc.printJobAction(ctxA, job.id, "retry", "remaining");
+  const work = await svc.poll(device, { waitSeconds: 0 });
+  assert.equal(work.printJobs[0].startAt, 6);
+  assert.equal(work.printJobs[0].attempt, 2);
+  row = (await store.select<PrintJobRow>("print_jobs", { business_id: "biz-a", id: job.id }))[0];
+  assert.equal(row.labels_printed, 6);
+});
+
+test("late completion after an offline print is accepted for the same attempt", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  await withPrinter(ctxA, device);
+  const { job } = await svc.createPrintJob(ctxA, { labels: label(3) });
+  await svc.poll(device, { waitSeconds: 0 });
+  await store.update("print_jobs", { business_id: "biz-a", id: job.id }, { lease_expires_at: new Date(Date.now() - 1000).toISOString() });
+  // Another device in the business polls and releases the expired lease (job was claimed, 0 printed -> queued).
+  const { device: other } = await pair(ctxA, "Billing PC");
+  await svc.poll(other, { waitSeconds: 0 });
+  assert.equal((await store.select<PrintJobRow>("print_jobs", { business_id: "biz-a", id: job.id }))[0].status, "queued");
+  const late = await svc.reportPrintJob(device, job.id, { attempt: 1, status: "completed", labelsPrinted: 3 });
+  assert.equal(late.accepted, true);
+  assert.equal((await store.select<PrintJobRow>("print_jobs", { business_id: "biz-a", id: job.id }))[0].status, "completed");
+});
+
+test("heartbeat marks vanished printers offline and records reconnects", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const printer = await withPrinter(ctxA, device);
+  await svc.heartbeat(device, { printers: [] }, null);
+  const view = (await svc.listPrinters(ctxA)).printers.find((p) => p.id === printer.id)!;
+  assert.equal(view.online, false);
+  assert.equal(view.statusDetail, "printer_not_found");
+  await store.update("bridge_devices", { business_id: "biz-a", id: device.id }, { last_seen_at: new Date(Date.now() - 10 * 60_000).toISOString() });
+  const stale = (await store.select<BridgeDeviceRow>("bridge_devices", { business_id: "biz-a", id: device.id }))[0];
+  const res = await svc.heartbeat(stale, { printers: [{ systemName: printer.system_name, status: "online" }] }, null);
+  assert.equal(res.config.heartbeatSeconds, 30);
+  const sessions = await store.count("bridge_connections", { business_id: "biz-a", device_id: device.id });
+  assert.equal(sessions, 2);
+});
+
+test("ERP: Tally connect, health check, voucher posting and friendly failure", async () => {
+  fresh();
+  const { device } = await pair(ctxA, "Billing Counter PC");
+  const conn = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { port: 9000, company: "Palki Textiles" } });
+  assert.equal(conn.is_primary, true);
+  assert.equal(conn.status, "checking");
+  // Health check was queued automatically.
+  let work = await svc.poll(device, { waitSeconds: 0 });
+  assert.equal(work.syncJobs.length, 1);
+  const check = work.syncJobs[0];
+  assert.equal(check.operation, "health_check");
+  assert.equal((check.instruction as { transport: string }).transport, "local_http");
+  await svc.reportSyncJob(device, check.id, { attempt: check.attempt, result: { ok: true, status: 200, body: `<ENVELOPE><COMPANY NAME="Palki Textiles"><NAME>Palki Textiles</NAME></COMPANY></ENVELOPE>` } });
+  let row = (await store.select<ErpConnectionRow>("erp_connections", { business_id: "biz-a", id: conn.id }))[0];
+  assert.equal(row.status, "connected");
+
+  // Post a sale through the ERP service.
+  const voucher = { localId: "sale-1", number: "SI/0001/26-27", date: "2026-10-06", party: { name: "Walk-in Customer" }, lines: [{ itemName: "Cotton Kurta", quantity: 2, unit: "pcs", rate: 500, taxable: 1000, gstPercent: 5 }], cgst: 25, sgst: 25, igst: 0, roundOff: 0, total: 1050 };
+  const job = await svc.postVoucher(ctxA, "sale", voucher);
+  const dup = await svc.postVoucher(ctxA, "sale", voucher);
+  assert.equal(dup.id, job.id, "same voucher must not be queued twice");
+  work = await svc.poll(device, { waitSeconds: 0 });
+  const post = work.syncJobs.find((j) => j.id === job.id)!;
+  assert.match((post.instruction as { body: string }).body, /VCHTYPE="Sales"/);
+  await svc.reportSyncJob(device, post.id, { attempt: post.attempt, result: { ok: true, status: 200, body: "<RESPONSE><CREATED>0</CREATED><ERRORS>1</ERRORS><LINEERROR>Ledger 'Walk-in Customer' does not exist!</LINEERROR></RESPONSE>" } });
+  const failed = (await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: job.id }))[0];
+  assert.equal(failed.status, "failed");
+  assert.equal(failed.error_code, "tally_missing_ledger");
+  const view = (await svc.listJobs(ctxA, "erp")).find((j) => j.id === job.id)!;
+  assert.equal(view.error?.title, "A ledger is missing in Tally.");
+  assert.ok(view.technical?.includes("does not exist"), "technical detail is kept for diagnostics");
+  row = (await store.select<ErpConnectionRow>("erp_connections", { business_id: "biz-a", id: conn.id }))[0];
+  assert.equal(row.status, "needs_attention");
+
+  // Retry succeeds and records the voucher id.
+  await svc.syncJobAction(ctxA, job.id, "retry");
+  work = await svc.poll(device, { waitSeconds: 0 });
+  const retry = work.syncJobs.find((j) => j.id === job.id)!;
+  await svc.reportSyncJob(device, retry.id, { attempt: retry.attempt, result: { ok: true, status: 200, body: "<RESPONSE><CREATED>1</CREATED><ERRORS>0</ERRORS><LASTVCHID>23983</LASTVCHID></RESPONSE>" } });
+  row = (await store.select<ErpConnectionRow>("erp_connections", { business_id: "biz-a", id: conn.id }))[0];
+  assert.equal(row.status, "connected");
+  assert.equal(row.config.lastVoucher, "23983");
+  const list = await svc.listErpConnections(ctxA);
+  assert.equal(list.connections[0].vouchersToday, 1);
+});
+
+test("ERP: unreachable Tally retries with backoff, then fails", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  await svc.saveSettings(ctxA, { retryFailedJobs: 1 });
+  const conn = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: {} });
+  await svc.poll(device, { waitSeconds: 0 }).then((w) => Promise.all(w.syncJobs.map((j) => svc.reportSyncJob(device, j.id, { attempt: j.attempt, result: { ok: true, body: "<COMPANY NAME=\"X\"><NAME>X</NAME></COMPANY>" } }))));
+  const job = await svc.postVoucher(ctxA, "purchase", { localId: "p-1", number: "PE/1", date: "2026-10-06", party: { name: "Jaipur Prints" }, lines: [{ itemName: "Fabric", quantity: 1, unit: "m", rate: 100, taxable: 100, gstPercent: 5 }], cgst: 2.5, sgst: 2.5, igst: 0, roundOff: 0, total: 105 });
+  let w = await svc.poll(device, { waitSeconds: 0 });
+  await svc.reportSyncJob(device, job.id, { attempt: w.syncJobs[0].attempt, result: { ok: false, code: "connect_refused", retryable: true, detail: "ECONNREFUSED" } });
+  let row = (await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: job.id }))[0];
+  assert.equal(row.status, "queued");
+  assert.ok(new Date(row.next_attempt_at).getTime() > Date.now() + 20_000, "backoff applied");
+  // Not claimable until the backoff passes.
+  assert.equal((await svc.poll(device, { waitSeconds: 0 })).syncJobs.length, 0);
+  await store.update("sync_jobs", { business_id: "biz-a", id: job.id }, { next_attempt_at: new Date().toISOString() });
+  w = await svc.poll(device, { waitSeconds: 0 });
+  await svc.reportSyncJob(device, job.id, { attempt: w.syncJobs[0].attempt, result: { ok: false, code: "connect_refused", retryable: true } });
+  row = (await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: job.id }))[0];
+  assert.equal(row.status, "failed");
+  assert.equal(row.error_code, "tally_not_running");
+  const e = friendlyError(row.error_code, { device: "Billing Counter PC" });
+  assert.equal(e.title, "Could not reach TallyPrime.");
+  assert.ok(!/ECONNREFUSED/.test(e.body));
+  assert.ok(conn);
+});
+
+test("ERP: a job held offline and never run is released, not marked interrupted", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: {} });
+  await svc.poll(device, { waitSeconds: 0 }).then((w) => Promise.all(w.syncJobs.map((j) => svc.reportSyncJob(device, j.id, { attempt: j.attempt, result: { ok: true, body: "<COMPANY NAME=\"X\"><NAME>X</NAME></COMPANY>" } }))));
+  const job = await svc.postVoucher(ctxA, "sale", { localId: "s-9", number: "SI/9", date: "2026-10-06", party: { name: "A" }, lines: [{ itemName: "K", quantity: 1, unit: "pcs", rate: 1, taxable: 1, gstPercent: 0 }], cgst: 0, sgst: 0, igst: 0, roundOff: 0, total: 1 });
+  const w = await svc.poll(device, { waitSeconds: 0 });
+  // Lease lapses while the agent is offline; the server marks the write interrupted…
+  await store.update("sync_jobs", { business_id: "biz-a", id: job.id }, { lease_expires_at: new Date(Date.now() - 1000).toISOString() });
+  await store.claimSyncJobs("biz-a", device.id, 0, 60);
+  assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: job.id }))[0].error_code, "interrupted");
+  // …then the agent reconnects and says it never started it.
+  const res = await svc.reportSyncJob(device, job.id, { attempt: w.syncJobs[0].attempt, released: true });
+  assert.equal(res.accepted, true);
+  const row = (await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: job.id }))[0];
+  assert.equal(row.status, "queued");
+  assert.equal(row.error_code, null);
+  assert.equal(row.attempt_count, 0);
+});
+
+test("ERP: one primary; disconnect promotes the next; duplicates refused", async () => {
+  fresh();
+  const tally = await svc.createErpConnection(ctxA, { provider: "tally", config: {} });
+  const success = await svc.createErpConnection(ctxA, { provider: "success", mode: "bridge_local_http", config: { server: "192.168.1.50", database: "SUCCESSDB" } });
+  assert.equal(tally.is_primary, true);
+  assert.equal(success.is_primary, false);
+  assert.equal(success.status, "pending_setup");
+  await assert.rejects(svc.createErpConnection(ctxA, { provider: "tally" }), /already connected/);
+  await assert.rejects(svc.createErpConnection(ctxA, { provider: "success", mode: "bridge_local_http", config: { server: "evil.example.com" } }), /local network/);
+  await svc.makePrimary(ctxA, success.id);
+  await svc.disconnectErp(ctxA, success.id);
+  const { connections } = await svc.listErpConnections(ctxA);
+  assert.equal(connections.length, 1);
+  assert.equal(connections[0].isPrimary, true);
+  await assert.rejects(svc.testErpConnection(ctxA, tally.id), /Choose which computer/);
+});
+
+test("Success connector is honest: only a reachability check", () => {
+  const c = new SuccessConnector({ mode: "bridge_odbc", config: { dsn: "SUCCESSDB" }, mappings: {} });
+  assert.equal(c.capabilities.supportsSales, false);
+  assert.equal(c.healthCheck().instruction.transport, "odbc_query");
+  assert.throws(() => c.createSale({} as never), ErpCapabilityError);
+  assert.throws(() => c.getItems(), ErpCapabilityError);
+  const vendor = new SuccessConnector({ mode: "vendor_api", config: {}, mappings: {} });
+  assert.equal(vendor.healthCheck().instruction.transport, "unsupported");
+});
+
+test("Tally XML: balanced signs, escaping, and response parsing", () => {
+  const xml = buildVoucherXml("Sales", {
+    localId: "s1", number: "SI/1", date: "2026-10-06", party: { name: "A & B <Traders>" },
+    lines: [{ itemName: "Kurta", quantity: 2, unit: "pcs", rate: 500, taxable: 1000, gstPercent: 5 }],
+    cgst: 25, sgst: 25, igst: 0, roundOff: 0.4, total: 1050.4,
+  }, { itemLedger: "Sales", partyLedger: "A & B <Traders>", taxLedgers: { cgst: "Output CGST", sgst: "Output SGST", igst: "Output IGST" } });
+  assert.ok(xml.includes("A &amp; B &lt;Traders&gt;"));
+  assert.ok(!xml.includes("Output IGST"), "zero tax ledgers are omitted");
+  const amounts = Array.from(xml.matchAll(/<LEDGERENTRIES\.LIST>[\s\S]*?<AMOUNT>(-?[\d.]+)<\/AMOUNT>/g)).map((m) => Number(m[1]));
+  const inventory = Array.from(xml.matchAll(/<ACCOUNTINGALLOCATIONS\.LIST>[\s\S]*?<AMOUNT>(-?[\d.]+)<\/AMOUNT>/g)).map((m) => Number(m[1]));
+  const sum = [...amounts, ...inventory].reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(sum) < 0.001, `voucher must balance, got ${sum}`);
+  assert.equal(amounts[0], -1050.4, "party is debited on a sale");
+  const r = parseImportResponse("<RESPONSE><CREATED>1</CREATED><ERRORS>0</ERRORS><LASTVCHID>42</LASTVCHID></RESPONSE>");
+  assert.deepEqual([r.created, r.lastVoucherId], [1, "42"]);
+  assert.equal(classifyTallyError("Stock Item 'X' does not exist"), "tally_missing_item");
+  const t = new TallyConnector({ mode: "bridge_local_http", config: { company: "Palki" }, mappings: {} });
+  const res = t.interpret("health_check", { ok: true, body: `<COMPANY NAME="Other Co"><NAME>Other Co</NAME></COMPANY>` });
+  assert.equal(res.code, "tally_company_closed");
+  assert.equal(t.interpret("health_check", { ok: false, code: "connect_refused", retryable: true }).code, "tally_not_running");
+});
+
+test("labels: sanitising clamps elements inside the label", () => {
+  const layout = sanitizeLayout({ widthMm: 50, heightMm: 30, elements: [
+    { id: "a", type: "barcode", x: 45, y: 25, w: 80, h: 30, field: "barcode" },
+    { id: "a", type: "text", x: -5, y: 2, fontSize: 99, field: "nope", text: "hi\u0007" },
+    { type: "script", x: 1 },
+  ] });
+  assert.equal(layout.elements.length, 2);
+  const [bar, text] = layout.elements as unknown as [{ w: number; h: number; x: number }, { id: string; fontSize: number; field: string; text: string; x: number }];
+  assert.ok(bar.x + bar.w <= 50 && bar.h <= 30);
+  assert.notEqual(text.id, "a", "duplicate ids are replaced");
+  assert.equal(text.fontSize, 20);
+  assert.equal(text.field, "text");
+  assert.equal(text.text, "hi");
+  assert.equal(text.x, 0);
+  for (const t of STARTER_TEMPLATES) assert.deepEqual(sanitizeLayout(t.layout), t.layout, `${t.name} survives sanitising unchanged`);
+  assert.deepEqual(templateFields(STARTER_TEMPLATES[0].layout.elements).sort(), ["barcode", "item_name", "mrp", "size", "sku"]);
+  assert.equal(ean13Modules("8901234567890")?.length, 95);
+  assert.equal(ean13Modules("8901234567891"), null, "bad check digit");
+});
+
+test("security helpers", () => {
+  assert.equal(normalizePairingCode("tf 829 4a1"), null, "contains a non-alphabet 1");
+  assert.equal(normalizePairingCode("TF-829-4A2"), "TF-829-4A2");
+  assert.equal(normalizePairingCode("8294A2"), "TF-829-4A2");
+  for (const ok of ["127.0.0.1", "localhost", "192.168.1.50", "10.2.3.4", "172.20.1.1", "WAREHOUSE-PC"]) assert.ok(isPrivateHost(ok), ok);
+  for (const bad of ["8.8.8.8", "evil.example.com", "172.32.0.1", "192.169.0.1", "999.1.1.1"]) assert.ok(!isPrivateHost(bad), bad);
+});
+
+test("settings: merge validates values and folders", () => {
+  const s = mergeSettings({}, { syncIntervalMinutes: 0, retryFailedJobs: 99, folders: { erpImport: "..\\..\\Windows", erpExport: "D:\\Exports" }, launchOnStartup: "yes" });
+  assert.equal(s.syncIntervalMinutes, 1);
+  assert.equal(s.retryFailedJobs, 10);
+  assert.equal(s.folders.erpImport, "C:\\Threadflo\\Import");
+  assert.equal(s.folders.erpExport, "D:\\Exports");
+  assert.equal(s.launchOnStartup, true);
+});
+
+test("overview headline reflects attention", async () => {
+  fresh();
+  await svc.ensureOrganisation(ctxA);
+  assert.equal((await svc.getOverview(ctxA)).headline, "Pair a computer to get started.");
+  const { device } = await pair(ctxA);
+  await withPrinter(ctxA, device);
+  assert.equal((await svc.getOverview(ctxA)).headline, "Your local connections are running.");
+  await svc.saveSettings(ctxA, { holdLabelsAbove: 5 });
+  await svc.createPrintJob(ctxA, { labels: label(10) });
+  const o = await svc.getOverview(ctxA);
+  assert.equal(o.incoming.length, 1);
+  assert.equal(o.headline, "1 thing needs your attention.");
+});
+
+test("revoking a device archives its printers and stops its work", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  await withPrinter(ctxA, device);
+  const conn = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: {} });
+  await svc.revokeDevice(ctxA, device.id);
+  assert.equal((await svc.listPrinters(ctxA)).printers.length, 0);
+  const c = (await store.select<ErpConnectionRow>("erp_connections", { business_id: "biz-a", id: conn.id }))[0];
+  assert.equal(c.device_id, null);
+  const queued = await store.count("sync_jobs", { business_id: "biz-a", status: "queued" });
+  assert.equal(queued, 0);
+  const events = await store.select<{ kind: string; audit: boolean }>("bridge_events", { business_id: "biz-a", kind: "device_revoked" });
+  assert.equal(events[0].audit, true);
+});
+
+// ---------------------------------------------------------------------------
+
+(async () => {
+  let failed = 0;
+  for (const [name, fn] of tests) {
+    try {
+      await fn();
+      console.log(`  ✓ ${name}`);
+    } catch (error) {
+      failed++;
+      console.error(`  ✗ ${name}\n    ${(error as Error).stack?.split("\n").slice(0, 4).join("\n    ")}`);
+    }
+  }
+  console.log(`\n${tests.length - failed}/${tests.length} bridge tests passed`);
+  if (failed) process.exit(1);
+})();

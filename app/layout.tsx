@@ -50,8 +50,16 @@ const marketingMetadata: Metadata = {
   },
 };
 
+const bridgeMetadata: Metadata = {
+  title: "Threadflo Bridge",
+  description: "Local printing, barcoding and ERP connections for Threadflo.",
+  icons: appMetadata.icons,
+  robots: { index: false, follow: false },
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
+  if (requestHeaders.get("x-threadflo-surface") === "bridge") return bridgeMetadata;
   const marketing = requestHeaders.get("x-threadflo-surface") === "marketing"
     || isMarketingHost(requestHeaders.get("host"));
   return marketing ? marketingMetadata : appMetadata;
@@ -68,10 +76,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const requestHeaders = await headers();
   const marketing = requestHeaders.get("x-threadflo-surface") === "marketing"
     || isMarketingHost(requestHeaders.get("host"));
+  // print.threadflo.in: same Threadflo account, its own desktop shell (app/bridge/layout.tsx).
+  const bridge = requestHeaders.get("x-threadflo-surface") === "bridge";
   return (
     <html lang="en">
       <body>
-        {marketing ? children : <>
+        {marketing ? children : bridge ? <AuthProvider>{children}</AuthProvider> : <>
           <PerformanceDiagnostics/>
           <AuthProvider>
             <WorkspaceBootstrapProvider>

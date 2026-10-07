@@ -8,3 +8,7 @@ external
 .venv-vision
 
 design_handoff_threadflo_mobile
+
+# Threadflo Bridge local agent (Rust/Tauri) and its build output
+bridge-agent
+scripts/.bridge-test-build

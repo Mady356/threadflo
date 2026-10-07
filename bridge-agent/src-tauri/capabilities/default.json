@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The Bridge window can call Bridge's own commands and listen for status events. No filesystem, shell or HTTP access from the web view.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
