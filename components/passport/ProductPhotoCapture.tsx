@@ -312,7 +312,7 @@ export function ProductPhotoCapture({
               <h2>{replaceId ? "Replace photo" : "Add photo"}</h2>
               <button
                 aria-label="Cancel photo"
-                onClick={onClose}
+                onClick={() => { if (guided) setGuided(false); else onClose(); }}
                 disabled={busy}
               >
                 <X />
@@ -321,14 +321,14 @@ export function ProductPhotoCapture({
             <div className="pp-sheet-scroll">
               {guided ? (
                 <GuidedProductCamera
-                  initialPurpose={role.endsWith("detail") ? "detail" : "overview"}
-                  allowDetail={!replaceId && !role.endsWith("detail")}
+                  initialPurpose={role.includes("detail") || role === "pallu" ? "detail" : "overview"}
+                  allowDetail={!replaceId && role === "overview"}
                   onUse={retainGuidedPhoto}
                   onFinish={() => { setGuided(false); onClose(); }}
                   onClose={() => setGuided(false)}
                 />
               ) : null}
-              <div style={{display: guided ? "none" : "block"}}>
+              <div hidden={guided}>
               <input
                 ref={photo}
                 type="file"
