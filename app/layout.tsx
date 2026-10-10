@@ -9,6 +9,8 @@ import { WorkspaceBootstrapProvider } from "@/lib/workspace-bootstrap";
 import { PhaseProvider } from "@/lib/phase-context";
 import { PerformanceDiagnostics,PerformanceBoundary } from '@/components/PerformanceDiagnostics';
 import { isMarketingHost } from "@/lib/marketing";
+import { isBridgeHost } from "@/lib/bridge/host";
+import { BridgeSurface } from "@/components/bridge/BridgeSurface";
 
 const appMetadata: Metadata = {
   title: BRAND.documentTitle,
@@ -59,7 +61,7 @@ const bridgeMetadata: Metadata = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
-  if (requestHeaders.get("x-threadflo-surface") === "bridge") return bridgeMetadata;
+  if (isBridgeHost(requestHeaders.get("host")) || requestHeaders.get("x-threadflo-surface") === "bridge") return bridgeMetadata;
   const marketing = requestHeaders.get("x-threadflo-surface") === "marketing"
     || isMarketingHost(requestHeaders.get("host"));
   return marketing ? marketingMetadata : appMetadata;
@@ -76,12 +78,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const requestHeaders = await headers();
   const marketing = requestHeaders.get("x-threadflo-surface") === "marketing"
     || isMarketingHost(requestHeaders.get("host"));
-  // print.threadflo.in: same Threadflo account, its own desktop shell (app/bridge/layout.tsx).
-  const bridge = requestHeaders.get("x-threadflo-surface") === "bridge";
+  // Shared auth routes are not rewritten. Select by host as well so login and
+  // Bridge pages share the same root layout across client-side navigation.
+  const bridge = isBridgeHost(requestHeaders.get("host"))
+    || requestHeaders.get("x-threadflo-surface") === "bridge";
   return (
     <html lang="en">
       <body>
-        {marketing ? children : bridge ? <AuthProvider>{children}</AuthProvider> : <>
+        {marketing ? children : bridge ? <AuthProvider><BridgeSurface>{children}</BridgeSurface></AuthProvider> : <>
           <PerformanceDiagnostics/>
           <AuthProvider>
             <WorkspaceBootstrapProvider>

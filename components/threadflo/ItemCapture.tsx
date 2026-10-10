@@ -24,6 +24,9 @@ import {
 } from "@/lib/threadflo/purchase-photo-outbox";
 import { useAuth } from "@/lib/auth";
 import { PhotoAnalysisState } from "./purchase-entry/PhotoAnalysisState";
+import {GuidedProductCamera} from '@/components/vision/GuidedProductCamera';
+import {captureRole,isDesignDetail} from '@/lib/smart-capture/photo-purpose';
+import type {CapturePurpose,PhotoQuality} from '@/lib/smart-capture/photo-quality';
 
 /** Shared photo-first editor, used in-place over a purchase and standalone. */
 export function ItemCapture({
@@ -46,6 +49,7 @@ export function ItemCapture({
   const auth = useAuth();
   const [pendingPhoto, setPendingPhoto] = useState<PurchasePhoto>();
   const [uploading, setUploading] = useState(false);
+  const [captureOpen,setCaptureOpen]=useState(false),[hasDetail,setHasDetail]=useState(false),[detailRetry,setDetailRetry]=useState(false);
   const savedMaster = useRef(""),
     selectedPhoto = useRef<PurchasePhoto>(),
     previewUrl = useRef("");
@@ -141,8 +145,11 @@ export function ItemCapture({
     let active = true;
     void purchasePhotos(photoScope)
       .then(async (rows) => {
+        const details=rows.filter(r=>r.lineId===lineId&&isDesignDetail(r));
+        if(active){setHasDetail(details.length>0);setDetailRetry(details.some(r=>r.status==='failed'));}
+        for(const detail of details.filter(r=>r.status==='pending'))void sendDetail(detail);
         let latest = rows
-          .filter((r) => r.target.mode === "product" && r.lineId === lineId)
+          .filter((r) => r.target.mode === "product" && r.lineId === lineId&&!isDesignDetail(r))
           .sort((a, b) => b.createdAt - a.createdAt)[0];
         if (!latest || !active) return;
         showRetained(latest);
@@ -182,6 +189,16 @@ export function ItemCapture({
     // The durable identity, not parent callback identity, controls recovery.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [photoScope]);
+  async function sendDetail(row:PurchasePhoto){
+    try{await beforeUpload?.();await uploadProductPhoto(row);setDetailRetry(false);}
+    catch{setDetailRetry(true);setError('Overview retained. The design detail is saved on device and needs upload retry.');}
+  }
+  async function retainGuided(file:File,purpose:CapturePurpose,quality:PhotoQuality){
+    const row=await retainProductPhoto(file,target,{category:category||'unknown',role:captureRole(purpose),makeMain:false,capturePurpose:purpose,captureQuality:quality,replaceId:purpose==='overview'&&imageId?imageId:undefined},photoScope);
+    if(purpose==='design_detail'){setHasDetail(true);void sendDetail(row);return;}
+    showRetained(row);setUploading(true);
+    void (async()=>{try{await beforeUpload?.();attached(await uploadProductPhoto(row));}catch(e){setError(e instanceof Error?e.message:'Saved on device. Upload needs retry.');}finally{setUploading(false);}})();
+  }
   async function upload(file?: File) {
     if (uploading) return;
     setBusy(true);
@@ -310,11 +327,13 @@ export function ItemCapture({
   }
   return (
     <div className="tf-stack tf-item-capture">
+      {captureOpen?<GuidedProductCamera context={name||'Item photo'} offerDetail={!hasDetail} onClose={()=>setCaptureOpen(false)} onDone={()=>setCaptureOpen(false)} onRetain={retainGuided}/>:null}
+      {detailRetry?<button type="button" onClick={()=>void purchasePhotos(photoScope).then(rows=>Promise.all(rows.filter(r=>r.lineId===lineId&&isDesignDetail(r)&&r.status!=='stored').map(sendDetail)))}>Retry retained design detail</button>:null}
       {error ? <Alert title={error} tone="urgent" /> : null}
       {photo ? (
         <div className="tf-capture-photo">
           <img src={photo} alt={name || "Item photo"} />
-          <button className="tf-button" disabled={uploading} onClick={() => files.current?.click()}>
+          <button className="tf-button" disabled={uploading} onClick={() => setCaptureOpen(true)}>
             Change photo
           </button>
         </div>
@@ -328,10 +347,7 @@ export function ItemCapture({
           <Button
             variant="primary"
             onClick={() => {
-              if (files.current) {
-                files.current.setAttribute("capture", "environment");
-                files.current.click();
-              }
+              setCaptureOpen(true);
             }}
           >
             <Camera />
@@ -340,8 +356,7 @@ export function ItemCapture({
           <button
             className="tf-link"
             onClick={() => {
-              files.current?.removeAttribute("capture");
-              files.current?.click();
+              setCaptureOpen(true);
             }}
           >
             <ImagePlus />

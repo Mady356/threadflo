@@ -36,6 +36,9 @@ import {
 } from "@/lib/threadflo/purchase-share";
 import { money, Sheet } from "../ui";
 import { PurchaseCamera } from "./PurchaseCamera";
+import {GuidedProductCamera} from '@/components/vision/GuidedProductCamera';
+import {captureRole,isDesignDetail} from '@/lib/smart-capture/photo-purpose';
+import type {CapturePurpose,PhotoQuality} from '@/lib/smart-capture/photo-quality';
 import { InvoiceScanPreview } from "./InvoiceScanPreview";
 import { useAuth } from "@/lib/auth";
 import { invoiceFiles } from "@/lib/smart-capture/invoice-files";
@@ -117,6 +120,8 @@ export function PurchaseEntry(p: Props) {
     [notice, setNotice] = useState(""),
     [stage, setStage] = useState(""),
     [failed, setFailed] = useState(false);
+  const [detailLines,setDetailLines]=useState<string[]>([]);
+  const [detailNeedsRetry,setDetailNeedsRetry]=useState(false);
   const [editor, setEditor] = useState<string | null>(null),
     [sharing, setSharing] = useState(false),
     [bundle, setBundle] = useState<PurchaseShareBundle | null>(null),
@@ -174,6 +179,7 @@ export function PurchaseEntry(p: Props) {
   };
   const applyPhoto = (row: PurchasePhoto, restoring = false) => {
     if (!alive.current) return;
+    if(isDesignDetail(row))return;
     if(row.productPhoto?.attached&&row.asset)latest.current.onPhotoAttached(row);
     const url = preview(row);
     latest.current.update((d) => {
@@ -199,8 +205,11 @@ export function PurchaseEntry(p: Props) {
     void purchasePhotos(photoScope)
       .then((rows) => {
         if (cancelled) return;
+        setDetailLines(rows.filter(isDesignDetail).map(row=>row.lineId));
+        setDetailNeedsRetry(rows.some(row=>isDesignDetail(row)&&row.status==='failed'));
         const newest = new Map<string, PurchasePhoto>();
         rows
+          .filter(row=>!isDesignDetail(row))
           .sort((a, b) => a.createdAt - b.createdAt)
           .forEach((row) => newest.set(row.lineId, row));
         newest.forEach((row) => {
@@ -591,7 +600,11 @@ export function PurchaseEntry(p: Props) {
         );
     }
   }
-  async function saveItem(files: File[], index: number) {
+  function advancePhoto(index:number){
+    if(camera?.guided){const next=nextPurchasePhotoIndex(latest.current.doc.lines,index);if(next<0)finishPhotos();else setCamera({index:next,guided:true});}
+    else if(camera?.retake||index===doc.lines.length-1)finishPhotos();else setCamera({index:index+1});
+  }
+  async function saveItem(files: File[], index: number, purpose:CapturePurpose='overview', quality?:PhotoQuality, guided=false) {
     if (lock.current || !files[0]) return;
     lock.current = true;
     setWorking(true);
@@ -619,16 +632,13 @@ export function PurchaseEntry(p: Props) {
         target,
         file: files[0],
         status: "pending",
+        productPhoto:{category:'unknown',role:captureRole(purpose),makeMain:false,capturePurpose:purpose,captureQuality:quality,replaceId:purpose==='overview'&&camera?.retake?String(item.visualImageId||'')||undefined:undefined},
       };
       await storePurchasePhoto(row);
       applyPhoto(row, true);
+      if(purpose==='design_detail')setDetailLines(ids=>ids.includes(item.id)?ids:[...ids,item.id]);
       pending.current = null;
-      if(camera?.guided){
-        const next=nextPurchasePhotoIndex(latest.current.doc.lines,index);
-        if(next<0)finishPhotos();else setCamera({index:next,guided:true});
-      }
-      else if (camera?.retake || index === doc.lines.length - 1) finishPhotos();
-      else setCamera({ index: index + 1 });
+      if(!guided)advancePhoto(index);
       void uploadItem(row);
     } catch (e) {
       setNotice(
@@ -636,6 +646,7 @@ export function PurchaseEntry(p: Props) {
           ? e.message
           : "Photo not saved. Keep this screen open and retry.",
       );
+      if(guided)throw e;
     } finally {
       lock.current = false;
       if (alive.current) setWorking(false);
@@ -656,6 +667,7 @@ export function PurchaseEntry(p: Props) {
       );
       if (saved) applyPhoto(saved);
     } catch (e) {
+      if(isDesignDetail(row)&&alive.current)setDetailNeedsRetry(true);
       if(alive.current)setNotice(e instanceof Error?e.message:'Photo attachment not confirmed. Retry the saved photo.');
       if (alive.current)
         latest.current.update((d) => {
@@ -799,7 +811,11 @@ export function PurchaseEntry(p: Props) {
   if (camera)
     return (
       <>
-        <PurchaseCamera
+        {camera.index!==undefined?<GuidedProductCamera key={doc.lines[camera.index].id} context={`Item ${camera.index+1} of ${doc.lines.length} · ${doc.lines[camera.index].name||'Product'}`} offerDetail={(!camera.retake||!doc.lines[camera.index].photo)&&!detailLines.includes(doc.lines[camera.index].id)}
+          onClose={()=>{pending.current=null;if(!camera.guided&&!camera.retake&&camera.index!>0)setCamera({index:camera.index!-1});else setCamera(null);}}
+          onSkip={camera.guided?()=>advancePhoto(camera.index!):undefined}
+          onDone={()=>advancePhoto(camera.index!)}
+          onRetain={(file,purpose,quality)=>saveItem([file],camera.index!,purpose,quality,true)}/>:<PurchaseCamera
           key={`${camera.index ?? "invoice"}:${camera.upload}`}
           line={
             camera.index === undefined ? undefined : doc.lines[camera.index]
@@ -833,8 +849,8 @@ export function PurchaseEntry(p: Props) {
               ? saveInvoice(files)
               : saveItem(files, camera.index))
           }
-        />
-        {pending.current && !working ? (
+        />}
+        {camera.index===undefined&&pending.current && !working ? (
           <div className="pe-design pe-footer">
             <button
               className="pe-primary"
@@ -936,6 +952,7 @@ export function PurchaseEntry(p: Props) {
           {p.error || notice}
         </div>
       ) : null}
+      {detailNeedsRetry?<button type="button" className="pe-link" onClick={()=>void purchasePhotos(photoScope).then(async rows=>{await Promise.all(rows.filter(row=>isDesignDetail(row)&&row.status!=='stored'&&doc.lines.some(l=>l.id===row.lineId)).map(uploadItem));const remaining=await purchasePhotos(photoScope);setDetailNeedsRetry(remaining.some(row=>isDesignDetail(row)&&row.status!=='stored'));}).catch(()=>setNotice('Retained details unavailable. Keep browser data and retry.'))}>Retry retained design details · overview kept</button>:null}
       {matchError ? (
         <div className="pe-notice" role="alert">
           {matchError}
