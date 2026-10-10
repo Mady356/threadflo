@@ -20,7 +20,7 @@ export type PurchasePhoto = {
   invoicePageSlots?: Record<number, SavedCapture & { name: string; mime: string }>;
   invoiceRun?: { id: string; stage: string };
   invoiceIngestion?: string;
-  productPhoto?: {profileId?:string;category:string;role:string;componentId?:string;replaceId?:string;makeMain:boolean;attached?:boolean;runId?:string};
+  productPhoto?: {profileId?:string;category:string;role:string;componentId?:string;replaceId?:string;makeMain:boolean;attached?:boolean;runId?:string;capturePurpose?:import('@/lib/smart-capture/photo-quality').CapturePurpose;captureQuality?:import('@/lib/smart-capture/photo-quality').PhotoQuality};
 };
 let database: Promise<IDBDatabase> | undefined;
 function open() {

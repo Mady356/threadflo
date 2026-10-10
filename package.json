@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:smart-capture:browser": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers node scripts/smart-capture-browser-tests.cjs",
+    "test:smart-capture": "node --import tsx scripts/smart-capture-tests.ts && node --import tsx scripts/product-photo-recovery-tests.ts && node --import tsx scripts/product-photo-experience-tests.ts && node --import tsx scripts/purchase-photo-sequence-tests.ts && node --import tsx scripts/photo-progress-tests.ts",
     "vision:benchmark": ".venv-vision/bin/python -m scripts.vision_benchmark",
     "test:vision-benchmark": "PYTHONDONTWRITEBYTECODE=1 .venv-vision/bin/python -m unittest scripts.vision_benchmark.tests scripts.vision_benchmark.pdf_tests scripts.vision_benchmark.bakeoff_tests",
     "test:surface": "node --import tsx scripts/surface-first-tests.ts && node scripts/surface-migration-tests.mjs",
