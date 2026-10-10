@@ -1,0 +1,25 @@
+import { handleCloudWebhookGet, handleCloudWebhookPost } from "@/lib/communications/webhook";
+import { scheduleCommsWork } from "@/lib/communications/worker";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+/** Meta subscription challenge. */
+export async function GET(request: Request) {
+  const r = handleCloudWebhookGet(new URL(request.url).searchParams);
+  return new Response(r.body, { status: r.status, headers: { "content-type": "text/plain", "cache-control": "no-store" } });
+}
+
+/** Signed Cloud API events: verified on raw bytes, stored, acknowledged; processed by the worker. */
+export async function POST(request: Request) {
+  const raw = new Uint8Array(await request.arrayBuffer());
+  try {
+    const r = await handleCloudWebhookPost(raw, request.headers.get("x-hub-signature-256"));
+    if (r.status === 200) scheduleCommsWork();
+    return new Response(r.body, { status: r.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  } catch (e) {
+    // Not stored: let Meta retry.
+    console.error("[communications] webhook storage failed", (e as Error)?.message);
+    return new Response("Temporarily unavailable", { status: 503 });
+  }
+}

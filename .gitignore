@@ -50,3 +50,6 @@ scripts/.benchmark-preview.bundle.cjs
 scripts/.bridge-test-build/
 bridge-agent/src-tauri/target/
 bridge-agent/src-tauri/gen/
+
+# Private local Postgres for Communications tests and dev (scripts/comms-local-db.mjs)
+.threadflo-local/

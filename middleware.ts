@@ -73,6 +73,9 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set("x-threadflo-surface", "marketing");
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
+  // WhatsApp Cloud API webhooks authenticate with their signature, not a session.
+  if (pathname.startsWith("/api/communications/webhooks/")) return NextResponse.next();
+  if (pathname === "/api/dev/local-session" && process.env.NODE_ENV !== "production") return NextResponse.next();
   const bridgeHost = isBridgeHost(request.headers.get("host"));
   if (!bridgeHost && (pathname === "/bridge" || pathname.startsWith("/bridge/"))) {
     return NextResponse.redirect(bridgeUrl(`${pathname.slice("/bridge".length) || "/"}${request.nextUrl.search}`));

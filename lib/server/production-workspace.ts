@@ -245,7 +245,9 @@ export async function productionActor(request: Request) {
   if (productionLocalDB()) {
     // Test-only: a random secret injected by the isolated browser harness, never a role supplied by the browser.
     const expected = process.env.THREADFLO_PRODUCTION_TEST_TOKEN || "",
-      actual = request.headers.get("x-production-test-token") || "";
+      cookie = /(?:^|;\s*)threadflo_production_test_token=([^;]+)/.exec(request.headers.get("cookie") || "")?.[1],
+      // Header for the browser harness; cookie for a person using the isolated server (set by /api/dev/local-session).
+      actual = request.headers.get("x-production-test-token") || (cookie ? decodeURIComponent(cookie) : "");
     if (
       !expected ||
       actual.length !== expected.length ||
@@ -382,11 +384,11 @@ export async function productionJobDetail(
   }, { columns: "id,workspace", limit: 1 });
   const job = rows[0]?.workspace as Job | undefined;
   if (!job) throw new AuthError("Job not found", 404);
-  const stockIds = Array.from(new Set(job.inputs.map((line) => line.stockId).filter(UUID.test)));
+  const stockIds = Array.from(new Set(job.inputs.map((line) => line.stockId).filter((id) => UUID.test(id))));
   const productIds = Array.from(new Set([
     ...job.inputs.map((line) => line.productId),
     ...job.outputs.map((line) => line.productId),
-  ].filter(UUID.test)));
+  ].filter((id) => UUID.test(id))));
   const [custody, inputStocks, products, workers, locations, entities, eventsDesc, issuesDesc, receiptsDesc] = await Promise.all([
     productionCustodyRows(context.groupEntities, id),
     stockIds.length ? productionLimitedRows("inventory_units", { id: stockIds }, { limit: Math.min(stockIds.length, 250) }) : [],
@@ -738,9 +740,10 @@ export async function productionCommand(
     p_effect: effect,
   };
   const local = productionLocalDB();
+  let committed: any;
   try {
     if (local) {
-      const committed = (
+      committed = (
         await local.query(
           "select commit_production_workspace($1,$2,$3,$4,$5,$6,$7,$8,$9) result",
           Object.values(args).map((v) =>
@@ -750,14 +753,14 @@ export async function productionCommand(
       ).rows[0].result;
       // A concurrent replay may have generated different provisional IDs. Only
       // the database's committed snapshot is authoritative for either caller.
-      return committed;
+    } else {
+      const { data: result, error } = await createSupabaseAdminClient().rpc(
+        "commit_production_workspace",
+        args,
+      );
+      if (error) throw error;
+      committed = result;
     }
-    const { data: result, error } = await createSupabaseAdminClient().rpc(
-      "commit_production_workspace",
-      args,
-    );
-    if (error) throw error;
-    return result;
   } catch (e) {
     const err = e as { code?: string; message?: string };
     throw new AuthError(
@@ -766,5 +769,32 @@ export async function productionCommand(
         : err.message || "Could not commit Production event",
       err.code === "40001" ? 409 : 503,
     );
+  }
+  await notifyCommunications(a, c, committed);
+  return committed;
+}
+
+/**
+ * Hands a committed issue/receipt to Communications (WhatsApp). Never affects
+ * the Production result: failures are logged and the Communications sweep
+ * re-projects the event from production_job_events later.
+ */
+async function notifyCommunications(a: OperationalActor, c: Command, committed: any) {
+  if ((c.action !== "issue" && c.action !== "receive") || !committed?.job) return;
+  try {
+    const { onProductionCommitted } = await import("@/lib/communications/hooks");
+    await onProductionCommitted({
+      group: a.businessGroupId,
+      eventId: c.operationId,
+      action: c.action,
+      job: committed.job,
+      payload: c.payload || {},
+      at: committed.recordedAt || new Date().toISOString(),
+    });
+  } catch (e) {
+    console.error("[production] communications hand-off deferred to sweep", {
+      operation: c.operationId,
+      error: e instanceof Error ? e.message : "unknown",
+    });
   }
 }

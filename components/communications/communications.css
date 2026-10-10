@@ -1,0 +1,73 @@
+/* Communications — built on the Threadflo kit (threadflo.css); only what the kit lacks. */
+.cm-context{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cm-context b{color:var(--tf-ink)}
+.cm-inline-link{color:var(--tf-link)!important;font-weight:600}
+.cm-inline-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cm-inline-actions .tf-button{min-height:40px}
+.cm-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cm-badges .tf-badge{min-width:0}
+
+.cm-inbox{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--tf-border);border-radius:16px;overflow:hidden}
+.cm-inbox-row{border-bottom:1px solid #EFEEE8;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.cm-inbox-row:last-child{border-bottom:0}
+.cm-inbox-open{display:flex;flex-direction:column;gap:2px;color:inherit!important;text-decoration:none;position:relative;padding-right:14px;min-width:0}
+.cm-inbox-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cm-inbox-head .tf-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-time{flex:none}
+.cm-action-text{font-size:14px;font-weight:600;color:#0E0E1C;margin-top:4px}
+.cm-preview{font-size:13px;color:var(--tf-muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cm-unread .cm-inbox-head .tf-name{color:#0E0E1C}
+.cm-dot{position:absolute;right:0;top:6px;width:9px;height:9px;border-radius:999px;background:var(--tf-link)}
+.cm-row-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cm-row-actions .tf-button{min-height:38px;flex:1;min-width:110px}
+.cm-row-actions.cm-vertical{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+.cm-row-actions.cm-vertical .tf-button{flex:none;min-width:0}
+.cm-contact-row{align-items:flex-start}
+
+.cm-contact{display:flex;flex-direction:column;gap:2px;margin-top:-8px}
+.cm-records{display:flex;gap:8px;flex-wrap:wrap}
+.cm-declaration{display:flex;flex-direction:column;gap:6px;border-color:#C7D0E0}
+.cm-declaration.cm-new{box-shadow:inset 3px 0 0 var(--tf-link)}
+.cm-declaration .tf-button{margin-top:6px}
+
+.cm-thread{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.cm-bubble{max-width:86%;padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45;border:1px solid var(--tf-border);overflow-wrap:anywhere}
+.cm-inbound{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.cm-outbound{align-self:flex-end;background:#E2E7EF;border-color:#C7D0E0;border-bottom-right-radius:4px}
+.cm-suppressed{background:#F4F3EE;border-style:dashed;color:var(--tf-muted)}
+.cm-body{white-space:pre-wrap}
+.cm-tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tf-link)}
+.cm-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.cm-buttons span{font-size:12px;font-weight:600;background:#fff;border:1px solid #C7D0E0;border-radius:8px;padding:4px 8px;color:var(--tf-link)}
+.cm-meta{font-size:11px;color:var(--tf-subtle)}
+.cm-status{font-weight:600}
+.cm-status.cm-healthy{color:#28543C}.cm-status.cm-urgent{color:#7A2D2D}.cm-status.cm-watch{color:#5C4A0F}
+
+.cm-composer{display:flex;flex-direction:column;gap:8px}
+.cm-reply{min-height:56px;resize:vertical}
+.cm-sim summary{font-size:13px}
+.cm-check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}
+.cm-check input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--tf-brand)}
+
+.cm-rule{display:flex;flex-direction:column;gap:8px}
+.cm-rule-head{display:flex;align-items:flex-start;gap:12px}
+.cm-rule .tf-field{border:1px solid var(--tf-border);border-radius:10px;padding:0 12px}
+.cm-rule .tf-toggle:disabled{opacity:.45}
+.cm-blockers{font-size:12px;color:#5C4A0F;background:#F4E6A8;border-radius:8px;padding:6px 10px}
+.cm-history{display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px solid #EFEEE8}
+.cm-pre{white-space:pre-wrap;font-size:12px;background:#F4F3EE;border-radius:8px;padding:10px;margin:0}
+.cm-env{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.cm-env code,.tf-cap code{font-size:11px;overflow-wrap:anywhere}
+
+/* Production job panel */
+.cm-job{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--pr-border,#d7d1c4);border-radius:14px;padding:12px 14px;margin:12px 0}
+.cm-job-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cm-job-head h3{margin:0!important}
+.cm-job-line{font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.cm-job-line small{color:#6B6F84}
+.cm-job .tf-button{min-height:38px}
+.cm-ready{font-weight:600;color:#253348}
+.cm-row-ready{display:block;font-size:12px;font-weight:600;color:#5C6F95;margin-top:2px}
+.cm-pr-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#5C6F95!important;border:1px solid #C7D0E0;background:#F1F4F9;border-radius:999px;padding:4px 10px;text-decoration:none}
+.cm-sections{display:flex;gap:16px;flex-wrap:wrap;margin:-8px 0}
+.cm-sections .tf-link{min-height:36px}
