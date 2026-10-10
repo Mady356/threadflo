@@ -1,0 +1,26 @@
+/* Universal Share — on top of the Threadflo kit (tf-sheet, tf-button, tf-radio). */
+.sh-button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--tf-border,#E6E5DF);background:#fff;color:var(--tf-ink,#1A1A2E);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer;flex:none}
+.sh-button svg{color:var(--tf-link,#5C6F95)}
+.sh-button.sh-icon{width:40px;padding:0;justify-content:center}
+.sh-button.sh-icon span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sh-subtitle{display:flex;flex-direction:column;gap:2px;margin-top:-8px;font-size:13px;color:var(--tf-muted,#45495E)}
+.sh-subtitle span:first-child{font-weight:600;color:#0E0E1C}
+.sh-options{display:flex;flex-direction:column;background:#fff;border:1px solid var(--tf-border,#E6E5DF);border-radius:14px;overflow:hidden}
+.sh-option{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid #EFEEE8;background:#fff;color:inherit;font:inherit;min-height:56px}
+.sh-option:last-child{border-bottom:0}
+.sh-option[aria-checked=true] .tf-radio{border:6px solid #8B9EC4}
+.sh-option:disabled{opacity:.55}
+.sh-assets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sh-asset{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid var(--tf-border,#E6E5DF);background:#F4F3EE;overflow:hidden;padding:0;font-size:11px;color:var(--tf-muted)}
+.sh-asset img{width:100%;height:100%;object-fit:cover;display:block}
+.sh-asset[aria-pressed=true]{outline:2px solid #5C6F95;outline-offset:1px}
+.sh-check{position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:999px;background:#5C6F95;color:#fff;display:grid;place-items:center}
+.sh-message{display:flex;flex-direction:column;gap:4px}
+.sh-message .tf-textarea{min-height:56px;resize:vertical}
+.sh-status{font-size:12px;color:var(--tf-subtle,#6B6F84);margin:0;min-height:16px}
+.sh-note{border-radius:8px;margin:0}
+.sh-secondary{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center}
+.sh-secondary .tf-link{gap:6px;min-height:40px}
+
+/* Keep the sheet title consistent when opened inside module-scoped styles (e.g. the passport). */
+.tf-sheet .tf-sheet-head h2{font:400 20px/1.2 'Tiro Devanagari Hindi',serif;letter-spacing:normal;text-transform:none;color:#1A1A2E;margin:0}

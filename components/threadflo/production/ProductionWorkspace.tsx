@@ -3,7 +3,8 @@ import { PassportButton } from '@/components/passport/PassportButton';
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { JobMessages, ProductionCommsChip, useProductionComms } from "@/components/communications/ProductionComms";
+import { ShareButton } from "@/components/share/ShareSheet";
+import { jobSlipUrl, productionShareAdapter } from "@/lib/share/adapters/production";
 import { ChevronLeft, Plus, Search, ScanLine } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
 import { useAuth } from "@/lib/auth";
@@ -105,8 +106,6 @@ export function ProductionWorkspace({
       setSheet(null);
     }
   }, [api.recovered]);
-  // WhatsApp readiness reports for job rows; refreshed when returning to the overview.
-  const comms = useProductionComms(!job, job);
   const worker = (id: string) =>
     data?.workers.find((w) => w.id === id)?.name || "Choose worker";
   const location = (id: string) =>
@@ -567,8 +566,8 @@ export function ProductionWorkspace({
                 : api.status || "Draft"
               : data.entities.find((e) => e.id === entity)?.name}
           </small>
-          {!job ? <ProductionCommsChip summary={comms} /> : null}
         </div>
+        {job && !draft ? <ShareButton className="sh-icon" label="Share job" adapter={() => productionShareAdapter(job, worker(job.worker))} /> : null}
         {job ? (
           <button aria-label="Job options" onClick={() => openSheet("options")}>
             ···
@@ -702,9 +701,6 @@ export function ProductionWorkspace({
                         ? `${overdue(j) ? "Overdue · " : ""}Due ${j.due}`
                         : "No date set"}
                     </small>
-                    {comms?.jobs[j.id] ? (
-                      <span className="cm-row-ready">{comms.jobs[j.id].text}</span>
-                    ) : null}
                   </span>
                 </button>
                 {j.status !== "completed" ? (
@@ -1063,7 +1059,16 @@ export function ProductionWorkspace({
               </Button>
             </div>
           ) : null}
-          <JobMessages jobId={job.id} />
+          <div className="pr-summary pr-slip">
+            <span>
+              <small>Job slip · revision {job.revision}</small>
+              For the job worker: work, quantities, instructions and rate
+            </span>
+            <span className="pr-slip-actions">
+              <a className="tf-button" href={jobSlipUrl(job)} target="_blank" rel="noreferrer">Print</a>
+              <ShareButton adapter={() => productionShareAdapter(job, worker(job.worker))} />
+            </span>
+          </div>
           <button className="pr-summary" onClick={() => openSheet("rate")}>
             <span>
               <small>Rate and charges</small>

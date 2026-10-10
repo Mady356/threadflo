@@ -13,6 +13,10 @@ import {
   Check,
 } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
+import { useAuth } from "@/lib/auth";
+import { ShareButton } from "@/components/share/ShareSheet";
+import { productShareAdapter } from "@/lib/share/adapters/product";
+import { canShareAny } from "@/lib/share/policy";
 import {
   detailKey,
   label,
@@ -85,7 +89,8 @@ const colours: Record<string, string> = {
 export function PassportOverview(props: Props) {
   const { data, stock, image, photos, selected } = props,
     p = data.profile,
-    s = useOSStore();
+    s = useOSStore(),
+    auth = useAuth();
   const [tab, setTab] = useState<(typeof tabs)[number]>("Attributes"),
     [menu, setMenu] = useState(false),
     [copied, setCopied] = useState(false),
@@ -233,6 +238,26 @@ export function PassportOverview(props: Props) {
         <button aria-label="Back to previous view" onClick={props.onBack}>
           <ChevronLeft size={20} />
         </button>
+        {canShareAny((auth.user?.role ?? null) as never, "product") ? (
+          <ShareButton
+            className="sh-icon"
+            label="Share product"
+            adapter={() =>
+              productShareAdapter({
+                data,
+                photos,
+                stock: stock ?? null,
+                price: null,
+                photoUrl: (id, view) =>
+                  view === "thumbnail"
+                    ? props.photoUrl(id, true)
+                    : view === "display"
+                      ? `/api/products/${encodeURIComponent(data.product.id)}/passport/photo/${encodeURIComponent(id)}?profile=${encodeURIComponent(data.profile?.profile_id || "")}&view=display`
+                      : props.photoUrl(id, false),
+              })
+            }
+          />
+        ) : null}
         <button
           aria-label="Product actions"
           aria-expanded={menu}

@@ -1,4 +1,7 @@
 "use client";
+import { ShareButton } from "@/components/share/ShareSheet";
+import { purchaseShareAdapter } from "@/lib/share/adapters/purchase";
+import { canShareAny } from "@/lib/share/policy";
 import { PassportButton } from '@/components/passport/PassportButton';
 import { validPurchaseBranch, repairPurchasePhotoBranch } from '@/lib/threadflo/purchase-branch';
 import { useEffect, useRef, useState } from "react";
@@ -922,6 +925,9 @@ export function PurchaseEntry(p: Props) {
           </small>
         </div>
         <small role="status">{posted ? "Posted" : p.saveStatus}</small>
+        {(posted || doc.recordId) && canShareAny((auth.user?.role ?? null) as never, "purchase") ? (
+          <ShareButton className="sh-icon" label="Share purchase" adapter={() => purchaseShareAdapter(doc, String(doc.h.supplier_name || supplier?.name || ""))} />
+        ) : null}
         <button aria-label="Invoice actions" onClick={()=>setActions(true)}><MoreVertical size={20}/></button>
       </header>
       {view==='review'?<div className="pe-check-heading"><strong>Check invoice</strong><span>Tap a photo to retake</span><button className="pe-link" onClick={()=>setView('items')}>Items</button></div>:<div className="pe-tabs" role="tablist" aria-label="Purchase view"><button role="tab" aria-selected={view==='items'} onClick={()=>setView('items')}>Items ({doc.lines.length})</button><button role="tab" aria-selected={view==='invoice'} onClick={()=>setView('invoice')}>Invoice</button><button role="tab" aria-selected={false} onClick={()=>setView('review')}>Check invoice</button></div>}

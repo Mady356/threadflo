@@ -13,7 +13,7 @@ export function sharePhotoLines(doc: Pick<VoucherDocument, 'lines'>, localPhotos
 }
 // Public immutable font bytes only. Never cache a tenant's invoice or photos globally.
 const fontBytes = new Map<string, Promise<ArrayBuffer>>();
-function loadFont(url: string) {
+export function loadFont(url: string) {
   let pending = fontBytes.get(url);
   if (!pending) {
     pending = fetch(url, {cache: 'force-cache'}).then(r => {
@@ -106,7 +106,9 @@ export async function preparePurchaseShare(
   };
   page.drawRectangle({ x: 40, y: 813, width: 515, height: 5, color: blue });
   line("threadflo", 14, true);
-  line("Purchase invoice", 25, true);
+  // Threadflo's record of the purchase — never presented as the supplier's original invoice.
+  line("Purchase record", 25, true);
+  line(`${doc.confirmed && doc.h.purchase_stage !== "received" ? "Posted" : doc.h.purchase_stage === "received" ? "Received, not posted" : "Draft, not posted"} · Prepared in Threadflo from the supplier invoice; not the supplier's original`, 8);
   y -= 8;
   line(String(doc.h.supplier_name || "Supplier"), 13);
   line(
@@ -190,7 +192,7 @@ export async function preparePurchaseShare(
   return {
     invoice: new File(
       [new Uint8Array(bytes)],
-      `Purchase-${shareFilename(doc.h.bill_no)}.pdf`,
+      `Threadflo-purchase-${shareFilename(doc.h.bill_no)}.pdf`,
       { type: "application/pdf" },
     ),
     photos,

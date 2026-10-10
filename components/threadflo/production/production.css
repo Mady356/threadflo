@@ -454,3 +454,7 @@
     break-inside: avoid;
   }
 }
+
+.pr-slip{align-items:center;gap:10px}
+.pr-slip-actions{display:flex;gap:8px;flex:none}
+.pr-slip-actions .tf-button{min-height:40px}
