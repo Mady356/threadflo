@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X, Camera, Upload } from "lucide-react";
+import { GuidedProductCamera } from "@/components/smart-capture/GuidedProductCamera";
+import { retainProductPhoto } from "@/lib/passport/photo-upload";
 import { useAuth } from "@/lib/auth";
 import {
   purchasePhotos,
@@ -42,7 +44,8 @@ export function ProductPhotoCapture({
     [row, setRow] = useState<PurchasePhoto>(),
     [busy, setBusy] = useState(false),
     [stage, setStage] = useState(""),
-    [details, setDetails] = useState(false);
+    [details, setDetails] = useState(false),
+    [guided, setGuided] = useState(false);
   const [pollKey, setPollKey] = useState(0);
   const photo = useRef<HTMLInputElement>(null),
     upload = useRef<HTMLInputElement>(null),
@@ -103,6 +106,7 @@ export function ProductPhotoCapture({
       setRole(initialRole);
       setMain(!currentProfile.current?.assets.length);
       setFile(undefined);
+      setGuided(false);
       setError("");
     }
   }, [open, initialRole, profile?.profile_id]);
@@ -178,6 +182,18 @@ export function ProductPhotoCapture({
       setError('Your photo is saved. Retry analysis when ready.');
     }
   },e=>{setStage('Photo saved · Status unavailable');setError(e.message);},pollKey);
+  async function retainGuidedPhoto(original: File, purpose: "overview" | "detail") {
+    const saved = await retainProductPhoto(original, target, {
+      profileId: currentProfile.current?.profile_id,
+      category: currentProfile.current?.catalogue_kind || "unknown",
+      role: purpose === "detail" ? "body_detail" : role,
+      replaceId: purpose === "overview" ? replaceId : undefined,
+      makeMain: purpose === "overview" ? main : false,
+    }, scope);
+    setRow(saved);
+    setStage("Photo saved on device · uploading");
+    void send(saved);
+  }
   async function save() {
     if (!file || busy) return;
     setBusy(true);
@@ -303,6 +319,16 @@ export function ProductPhotoCapture({
               </button>
             </header>
             <div className="pp-sheet-scroll">
+              {guided ? (
+                <GuidedProductCamera
+                  initialPurpose={role.endsWith("detail") ? "detail" : "overview"}
+                  allowDetail={!replaceId && !role.endsWith("detail")}
+                  onUse={retainGuidedPhoto}
+                  onFinish={() => { setGuided(false); onClose(); }}
+                  onClose={() => setGuided(false)}
+                />
+              ) : null}
+              <div style={{display: guided ? "none" : "block"}}>
               <input
                 ref={photo}
                 type="file"
@@ -328,9 +354,9 @@ export function ProductPhotoCapture({
               <div className="pp-capture-actions">
                 <button
                   className="pp-primary"
-                  onClick={() => photo.current?.click()}
+                  onClick={() => setGuided(true)}
                 >
-                  <Camera size={18} /> Take photo
+                  <Camera size={18} /> Guided camera
                 </button>
                 <button
                   className="pp-option"
@@ -386,8 +412,9 @@ export function ProductPhotoCapture({
                 Use as main photo
               </label>
               {error ? <p role="alert">{error}</p> : null}
+              </div>
             </div>
-            <footer className="pp-footer pp-capture-actions">
+            {!guided ? <footer className="pp-footer pp-capture-actions">
               <button onClick={onClose} disabled={busy}>
                 Cancel
               </button>
@@ -398,7 +425,7 @@ export function ProductPhotoCapture({
               >
                 {busy ? "Saving photo…" : "Save photo"}
               </button>
-            </footer>
+            </footer> : null}
           </section>
         </div>
       ) : null}
