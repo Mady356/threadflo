@@ -29,8 +29,8 @@ import { PurchaseInvoiceScreen } from "./PurchaseInvoiceScreen";
 import { PurchaseEntry } from './purchase-entry/PurchaseEntry';
 import {DuplicatePurchase,type DuplicateInvoice} from './purchase-entry/DuplicatePurchase';
 import { PURCHASE_RETURN_VISIBLE } from '@/lib/threadflo/purchase-entry';
-import { mapPurchaseItems } from '@/lib/threadflo/purchase-matching';
 import { purchaseDraftId } from '@/lib/threadflo/purchase-drafts';
+import { storePurchaseSource, normalizeSupplierName } from '@/lib/threadflo/purchase-source';
 import { fieldLabel } from "@/lib/threadflo/steps";
 import { locationName } from "@/lib/threadflo/branch";
 import { matchPurchaseLine } from "@/lib/intelligence/match";
@@ -51,6 +51,8 @@ function reconciledOverallDiscount(result:ReturnType<typeof normalizeIndianInvoi
 }
 export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:string}) {
  const s=useOSStore(),auth=useAuth(),access=useOSAccess(),router=useRouter(),query=useSearchParams();
+ // Purchase Entry reads business data only through this source.
+ const src=useMemo(()=>storePurchaseSource(s),[s]);
  const documents=useMemo(()=>recordDocuments(s),[s]);
  const [doc,setDoc]=useState<VoucherDocument|null>(null),[saved,setSaved]=useState(false),[tab,setTab]=useState(0),[sheet,setSheet]=useState<SheetState>(null),[search,setSearch]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState(""),[newName,setNewName]=useState(""),[masters,setMasters]=useState<Record<string,DurableMaster>>({});
  const [pendingCapture,setPendingCapture]=useState<Record<string,unknown>|null>(null);
@@ -69,27 +71,27 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    const current=photoDraft.current;
    if(!current)throw Error('Purchase draft is unavailable. The photo is retained on this device.');
    if(current.confirmed)return;
-   const payload={savedAt:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(current,s.businessGroup.id)};
+   const payload={savedAt:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(current,src.businessId)};
    localSavedAt.current=payload.savedAt;latestDraftAt.current=payload.savedAt;
    writeLocalDraft(localStorage,draftKey,payload);
-   await syncDraft(draftKey,s.businessGroup.id,payload);
+   await syncDraft(draftKey,src.businessId,payload);
   });
   saveQueue.current=save;await save;
  }
  const purchaseId=formKey==='pe'&&!recordId?purchaseDraftId(query.get('draft')):null;
- const draftKey=`threadflo:draft:v1:${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${s.activeEntityId}:${recordId?`record:${recordId}`:purchaseId?`pe:${purchaseId}`:formKey}`;
+ const draftKey=`threadflo:draft:v1:${src.businessId}:${auth.user?.id||src.userId}:${src.activeEntityId}:${recordId?`record:${recordId}`:purchaseId?`pe:${purchaseId}`:formKey}`;
  useLayoutEffect(()=>{
-  if(mounted.current||recordId||!formKey||!s.operationalHydrated)return;
-  if(formKey==='pe'&&!s.isSyntheticDemo&&(!validPurchaseBranch(s.activeEntityId)||!s.companyEntities.some(e=>e.id===s.activeEntityId)))return;
+  if(mounted.current||recordId||!formKey||!src.ready)return;
+  if(formKey==='pe'&&!src.isSyntheticDemo&&(!validPurchaseBranch(src.activeEntityId)||!src.entities.some(e=>e.id===src.activeEntityId)))return;
   mounted.current=true;
-  let next=newVoucher(s,formKey);
+  let next=newVoucher({companyEntities:src.entities,locations:src.locations,activeEntityId:src.activeEntityId,activeUser:{id:src.userId}},formKey);
   if(purchaseId)next.id=purchaseId;
-  if(!s.operationalHydrated){next.h.godown="";next.h.from="";next.h.buyer_gstin="";}
+  if(!src.ready){next.h.godown="";next.h.from="";next.h.buyer_gstin="";}
   try{const chosen=chooseDraft(parseDraft(localStorage.getItem(draftKey)||sessionStorage.getItem(draftKey)),null);if(chosen&&(!purchaseId||chosen.doc.id===purchaseId)){next=chosen.doc;localSavedAt.current=chosen.savedAt||0;}}catch{/* A bad local draft must not block the blank form. */}
   const party=query.get("party");if(party)next.h.party=party;
   const source=query.get("source");if(source&&!next.sourceUrl){next.source=source;next.h.source_method=source==="photo"?"Take photo":"Add photo";if(formKey!=="pe")setSheet("source");}
   setDoc(next);
-  const businessId=s.businessGroup.id;
+  const businessId=src.businessId;
   void (async()=>{
    let remote: { savedAt?: number; doc?: VoucherDocument } | null = null;
    try {
@@ -105,7 +107,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    const chosen=chooseDraft({savedAt:localSavedAt.current,doc:next},{savedAt:remote.savedAt||0,doc:remote.doc});
    if(chosen&&chosen.savedAt!==localSavedAt.current){localSavedAt.current=chosen.savedAt;setDoc(chosen.doc);}
   })();
- },[formKey,recordId,draftKey,query,s]);
+ },[formKey,recordId,draftKey,query,src]);
  useEffect(()=>{
   if(!recordId||!s.operationalHydrated||mounted.current)return;
   const found=documents.find(d=>d.recordId===recordId||d.id===recordId);
@@ -121,15 +123,15 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   else setDraftReady(true);
  },[recordId,s,documents,draftKey]);
  useEffect(()=>{
-  if(recordId||!s.operationalHydrated)return;
-  const location=s.locations.find(l=>l.company_entity_id===s.activeEntityId);
-  const entity=s.companyEntities.find(e=>e.id===s.activeEntityId);
+  if(recordId||!src.ready)return;
+  const location=src.locations.find(l=>l.company_entity_id===src.activeEntityId);
+  const entity=src.entities.find(e=>e.id===src.activeEntityId);
   if(!location&&!entity)return;
   setDoc(current=>{
    if(!current||current.confirmed||current.h.godown)return current;
    return {...current,h:{...current.h,godown:location?.id||"",from:current.h.from||location?.id||"",buyer_gstin:current.h.buyer_gstin||entity?.gstin||""}};
   });
- },[recordId,s.operationalHydrated,s.activeEntityId,s.locations,s.companyEntities]);
+ },[recordId,src.ready,src.activeEntityId,src.locations,src.entities]);
  useEffect(()=>{
   if(recordId||!s.operationalHydrated)return;
   const orig=query.get("against");if(!orig)return;
@@ -140,26 +142,26 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   if(!doc||doc.confirmed||!keepDraft.current||(!draftReady&&!edited.current))return;
   if(!remoteDraftChecked.current&&!edited.current&&syncAttempt===0){setSaveStatus(localSavedAt.current?"On device":"Not saved");setDraftError("Could not check cloud drafts. Your existing local copy is unchanged. Retry cloud save when available.");return;}
   let cancelled=false;setSaveStatus("Saving…");
-  const payload={savedAt:!edited.current&&localSavedAt.current>0?localSavedAt.current:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(doc,s.businessGroup.id)};
+  const payload={savedAt:!edited.current&&localSavedAt.current>0?localSavedAt.current:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(doc,src.businessId)};
   localSavedAt.current=payload.savedAt;latestDraftAt.current=payload.savedAt;
   let local=false;try{local=writeLocalDraft(localStorage,draftKey,payload);}catch{/* Browser storage can be disabled. */}
   if(!draftReady){setSaveStatus(local?"On device":"Saving…");return;}
   const timer=setTimeout(()=>{
    saveQueue.current=saveQueue.current.catch(()=>undefined).then(async()=>{
     if(cancelled||!keepDraft.current||latestDraftAt.current!==payload.savedAt)return;
-    try{await syncDraft(draftKey,s.businessGroup.id,payload);if(!cancelled){setSaveStatus("Saved");setDraftError("");}}
+    try{await syncDraft(draftKey,src.businessId,payload);if(!cancelled){setSaveStatus("Saved");setDraftError("");}}
     catch(e){if(!cancelled){setSaveStatus(local?"On device":"Save failed");setDraftError(`${local?"Saved on this device only. ":"Not saved yet. "}${draftSyncMessage(e)}`);}}
    });
   },400);
   return()=>{cancelled=true;clearTimeout(timer)};
- },[doc,draftKey,s.businessGroup.id,draftReady,syncAttempt]);
+ },[doc,draftKey,src.businessId,draftReady,syncAttempt]);
  useEffect(()=>{
   const retry=()=>setSyncAttempt(value=>value+1);
   window.addEventListener("online",retry);
   return()=>window.removeEventListener("online",retry);
  },[]);
  useEffect(()=>{
-  if(!doc||doc.form!=="pe"||!s.operationalHydrated)return;
+  if(!doc||doc.form!=="pe"||!src.ready)return;
   let cancelled=false;
   void fetch(`/api/purchase-invoices/lifecycle?id=${encodeURIComponent(String(doc.h.purchase_draft_id||doc.id))}`).then(r=>r.ok?r.json():null).then(result=>{
     if(cancelled||!result?.document)return;
@@ -171,7 +173,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
     });
   }).catch(()=>undefined);
   return()=>{cancelled=true};
- },[doc?.id,s.operationalHydrated]);
+ },[doc?.id,src.ready]);
  useEffect(()=>{const discarded=(e:Event)=>{if((e as CustomEvent).detail?.key===draftKey)keepDraft.current=false;};window.addEventListener('purchase-draft-discarded',discarded);return()=>window.removeEventListener('purchase-draft-discarded',discarded);},[draftKey]);
  useEffect(()=>{if(!doc||doc.confirmed||!doc.lines.length)return;const guard=(e:BeforeUnloadEvent)=>{if(keepDraft.current)e.preventDefault();};window.addEventListener("beforeunload",guard);return()=>window.removeEventListener("beforeunload",guard)},[doc]);
  useEffect(()=>{if(!doc||doc.confirmed)return;const actions=doc.lines.flatMap((line,index)=>{const action=legacyPhotoAction(typeof line.photo==="string"?line.photo:undefined);return action?[{index,action,productId:line.pid||"",draftLineId:line.id}]:[];});if(!actions.length)return;let cancel=false;void(async()=>{for(const item of actions){const response=await fetch("/api/visual-decomposition/photos/reconcile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...item.action,productId:item.productId,draftLineId:item.draftLineId})});const saved=await response.json().catch(()=>null);if(cancel||!response.ok||!saved?.url)continue;setDoc(current=>{if(!current?.lines[item.index])return current;const lines=current.lines.slice();const line=lines[item.index];lines[item.index]={...line,photo:saved.url,visualImageId:saved.imageId,visualSha:saved.sha256,visualUploadStatus:"stored",visualJobId:saved.jobId||line.visualJobId,visualReused:saved.jobId?true:line.visualReused};return {...current,lines};});}})();return()=>{cancel=true;};},[doc?.id]);
@@ -179,7 +181,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const salesVisit=s.saleEntries.find(entry=>entry.id===recordId)?.sales_visit_id;
  if(salesVisit)return <Screen title="Sale" back="/sales" detail><p>This sale uses the saved Sales workspace.</p><Link className="tf-button tf-primary" href={`/sales/record-sale?visit=${salesVisit}`}>Open sale, payments and handover</Link></Screen>;
  if(!doc&&s.operationalLoadError)return <Screen title="Records unavailable" back="/" detail><Empty title="Could not load records">{s.operationalLoadError}</Empty><Button onClick={s.retryOperationalLoad}>Retry loading</Button></Screen>;
- if(!doc&&formKey==='pe'&&s.operationalHydrated&&s.purchaseBranchesLoaded&&!s.isSyntheticDemo&&(!validPurchaseBranch(s.activeEntityId)||!s.companyEntities.some(e=>e.id===s.activeEntityId)))return <Screen title="Select purchase branch" back="/purchase" detail><p>Choose a branch before starting this purchase.</p><select aria-label="Purchase branch" value="" onChange={e=>s.setActiveEntityId(e.target.value)}><option value="">Choose branch</option>{s.companyEntities.filter(e=>validPurchaseBranch(e.id)).map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select><Button onClick={s.retryOperationalLoad}>Reload branches</Button></Screen>;
+ if(!doc&&formKey==='pe'&&src.ready&&src.branchesLoaded&&!src.isSyntheticDemo&&(!validPurchaseBranch(src.activeEntityId)||!src.entities.some(e=>e.id===src.activeEntityId)))return <Screen title="Select purchase branch" back="/purchase" detail><p>Choose a branch before starting this purchase.</p><select aria-label="Purchase branch" value="" onChange={e=>src.setActiveEntityId(e.target.value)}><option value="">Choose branch</option>{src.entities.filter(e=>validPurchaseBranch(e.id)).map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select><Button onClick={src.retry}>Reload branches</Button></Screen>;
  if(!doc)return <Screen title={recordId?"Record":"Loading…"} back="/" detail><Empty title={recordId?(s.operationalHydrated?"Record not found":"Finding record…"):"Opening form…"}>{recordId&&s.operationalHydrated?"This record is unavailable in the current branch. Check the link or switch branches.":null}</Empty></Screen>;
  const f=F[doc.form],ro=Boolean(doc.confirmed),tabName=f.tabs[tab],inter=isInterstate(s,doc),totals=calculate(doc,inter),party=s.parties.find(p=>p.id===doc.h.party);
  const allowed=getOperationalForm(FORM_KEYS[doc.form]).allowed_functions.some(k=>access.functionAccess.includes(k));
@@ -206,36 +208,36 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const renderField=(key:string)=>{const def=FD[key];if(!def)return null;const [baseLabel,type,source]=def;const label=fieldLabel(doc.form,key,baseLabel);let value=doc.h[key];if(key==="party_ro")value=party?.name||"Choose original record";if(key==="pos")value=party?.location?`${party.location} · ${inter?"IGST":"CGST + SGST"}`:(inter?"IGST":"CGST + SGST");if(key==="balance")value=money(totals.balance);if(ro&&type==="select")value=options(source).find(o=>o.value===String(value))?.label||value;
  return <Field key={key} label={label} value={value} type={type==="num"?"number":type} readOnly={ro||type==="ro"} confidence={doc.conf[key]} options={!ro&&type==="select"?options(source):undefined} onChange={v=>{if(key==="orig"){const orig=originals.find(o=>o.id===v);if(orig)setDoc(seedOriginal(s,doc,orig));}else setH(key,v)}}/>;};
  const photoOf=(pid:string)=>masters[pid]?.url||productPhoto(s,pid);
- const withMaster=(line:VoucherLine,product?:{id:string;category?:string|null})=>{if(!product)return line;const master=masters[product.id];if(master)return Object.assign(line,masterPatch(master,product.category,s.itemMasters.find(item=>item.id===line.itemMasterId)?.fabric));if(line.photo)Object.assign(line,rememberedVisual(product.id,String(line.photo))||{visualOrigin:"master"});return line;};
+ const withMaster=(line:VoucherLine,product?:{id:string;category?:string|null})=>{if(!product)return line;const master=masters[product.id];if(master)return Object.assign(line,masterPatch(master,product.category,src.itemMasterFabric(line.itemMasterId)));if(line.photo)Object.assign(line,rememberedVisual(product.id,String(line.photo))||{visualOrigin:"master"});return line;};
  const clearDraft=()=>{keepDraft.current=false;try{localStorage.removeItem(draftKey);sessionStorage.removeItem(draftKey);}catch{/* A completed transaction must not be reported as failed when storage is unavailable. */}
   // Retain the private source relationship until outstanding photo attachment
   // finishes. Never delete originals or pending device files on transaction post.
-  const scope=`${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${doc.h.company_entity_id}:${doc.id}`;
+  const scope=`${src.businessId}:${auth.user?.id||src.userId}:${doc.h.company_entity_id}:${doc.id}`;
   void purchasePhotos(scope).then(rows=>{if(!rows.some(row=>row.status!=='stored'))return fetch(`/api/visual-decomposition/draft?key=${encodeURIComponent(draftKey)}`,{method:'DELETE'});}).catch(()=>undefined);
  };
- const saveDraftAndExit=(step:number)=>{const draft={...doc,h:{...doc.h,workflow_step:step}};const payload={savedAt:Date.now(),doc:stripTransientPhotos(draft,s.businessGroup.id)};try{localStorage.setItem(draftKey,JSON.stringify(payload));sessionStorage.removeItem(draftKey);}catch{setError("Could not save this draft on this device. Stay on this screen and try again.");return;}localSavedAt.current=payload.savedAt;void fetch("/api/visual-decomposition/draft",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:draftKey,businessId:s.businessGroup.id,...payload})}).catch(()=>undefined);router.push("/");};
+ const saveDraftAndExit=(step:number)=>{const draft={...doc,h:{...doc.h,workflow_step:step}};const payload={savedAt:Date.now(),doc:stripTransientPhotos(draft,src.businessId)};try{localStorage.setItem(draftKey,JSON.stringify(payload));sessionStorage.removeItem(draftKey);}catch{setError("Could not save this draft on this device. Stay on this screen and try again.");return;}localSavedAt.current=payload.savedAt;void fetch("/api/visual-decomposition/draft",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:draftKey,businessId:src.businessId,...payload})}).catch(()=>undefined);router.push("/");};
  async function closeInvoice(){
   if(!doc||saving.current)return;
   if(doc.confirmed){router.push("/purchase");return;}
   if(!edited.current&&!localSavedAt.current&&!remoteDraftChecked.current){keepDraft.current=false;router.push("/purchase");return;}
-  const payload={savedAt:!edited.current&&localSavedAt.current>0?localSavedAt.current:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(doc,s.businessGroup.id)};
+  const payload={savedAt:!edited.current&&localSavedAt.current>0?localSavedAt.current:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(doc,src.businessId)};
   localSavedAt.current=payload.savedAt;latestDraftAt.current=payload.savedAt;
   let local=false;try{local=writeLocalDraft(localStorage,draftKey,payload);}catch{/* Still try the cloud when device storage is full. */}
   if(local){
    // The device draft and photo outbox are durable. Navigation must not wait
    // for cloud latency; failed sync leaves this local draft available to resume.
    keepDraft.current=false;
-   void saveQueue.current.catch(()=>undefined).then(()=>syncDraft(draftKey,s.businessGroup.id,payload)).catch(()=>undefined);
+   void saveQueue.current.catch(()=>undefined).then(()=>syncDraft(draftKey,src.businessId,payload)).catch(()=>undefined);
    router.push("/purchase");return;
   }
   saving.current=true;setBusy(true);setLocalExit(false);keepDraft.current=false;
-  try{await syncDraft(draftKey,s.businessGroup.id,payload);setDraftError("");router.push("/purchase");}
+  try{await syncDraft(draftKey,src.businessId,payload);setDraftError("");router.push("/purchase");}
   catch(e){keepDraft.current=true;setSaveStatus(local?"On device":"Save failed");setDraftError(`${local?"Saved on this device only. ":"Neither device nor cloud save succeeded. Keep this screen open. "}${draftSyncMessage(e)}`);setLocalExit(local);}
   finally{saving.current=false;setBusy(false);}
  }
  function leaveWithLocalDraft(){
   // Re-save the current document; never exit based only on an earlier successful write.
-  const payload={savedAt:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(doc!,s.businessGroup.id)};
+  const payload={savedAt:Math.max(Date.now(),localSavedAt.current+1),doc:stripTransientPhotos(doc!,src.businessId)};
   let stored=false;try{stored=writeLocalDraft(localStorage,draftKey,payload);}catch{/* Do not discard unsaved changes. */}
   if(!stored){setLocalExit(false);setDraftError("Could not keep the current draft on this device. Stay here and retry cloud save.");return;}
   keepDraft.current=false;router.push("/purchase");
@@ -243,10 +245,10 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  async function transitionInvoice(action:"receive"|"post"){
   if(!doc||saving.current)return;saving.current=true;setBusy(true);setError("");
   try{
-    const response=await fetch("/api/purchase-invoices/lifecycle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,document:{...stripTransientPhotos(doc,s.businessGroup.id),h:{...doc.h,company_entity_id:doc.h.company_entity_id||s.activeEntityId,prepared_by:doc.h.prepared_by||s.activeUser.name}}})});
+    const response=await fetch("/api/purchase-invoices/lifecycle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,document:{...stripTransientPhotos(doc,src.businessId),h:{...doc.h,company_entity_id:doc.h.company_entity_id||src.activeEntityId,prepared_by:doc.h.prepared_by||src.userName}}})});
     const result=await response.json();if(!response.ok||!result.document)throw Error(result.error||"Could not save invoice");
     setDoc(result.document);if(result.stage==="posted"){keepDraft.current=false;await saveQueue.current.catch(()=>undefined);clearDraft();}
-    s.retryOperationalLoad();setToast(result.stage==="posted"?"Posted to accounts":"Stock received · accounts pending");
+    src.afterCommit();setToast(result.stage==="posted"?"Posted to accounts":"Stock received · accounts pending");
   }catch(e){setError(e instanceof Error?e.message:"Could not save. Your draft is retained.");}
   finally{saving.current=false;setBusy(false);}
  }
@@ -257,7 +259,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   try{
    // Persist the same identity before any business write; unknown outcomes are
    // reconciled by lifecycle on reopen and by the transactional RPC on retry.
-   const outgoing=stripTransientPhotos(doc,s.businessGroup.id);
+   const outgoing=stripTransientPhotos(doc,src.businessId);
    writeLocalDraft(localStorage,draftKey,{savedAt:Date.now(),doc:outgoing});
    const response=await fetch('/api/purchase-invoices/share-post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:outgoing})});
    const result=await readJsonResponse(response);
@@ -268,7 +270,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    // Keep a local recovery pointer until the user leaves, including after a
    // share-sheet/browser restart. It is never treated as another new purchase.
    try{localStorage.setItem(draftKey,JSON.stringify({savedAt:Date.now(),doc:posted}));}catch{/* The server record is already posted; local cache failure must not imply it failed. */}
-   s.retryOperationalLoad();return posted;
+   src.afterCommit();return posted;
   }catch(e){setError(e instanceof Error?e.message:'Posting response unavailable. Retry with this same purchase; do not start another.');return null;}
   finally{saving.current=false;setBusy(false);}
  }
@@ -281,7 +283,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    applyCapturedInvoice(raw);
   }catch(e){setError(e instanceof Error?e.message:"Invoice reading failed")}finally{setBusy(false)}
  }
- function applyCapturedInvoice(raw:Record<string,any>){
+ async function applyCapturedInvoice(raw:Record<string,any>){
   if(!doc||doc.confirmed||doc.h.purchase_stage==="received")return;
   if(raw.document_reference&&doc.h.capture_applied_run===raw.document_reference&&!raw.accept_replacement){setPendingCapture(null);setToast('This reading has already been applied. Your edits were kept.');return;}
   if(doc.h.capture_applied_run&&raw.reread_scope!=='transport'&&!raw.accept_replacement){setPendingCapture(raw);update(d=>{d.h.pending_invoice_reading=JSON.stringify(raw);d.h.capture_applied_run=String(d.h.capture_run||raw.document_reference||'');});setToast('New reading saved. Your current items and corrections have been kept.');return;}
@@ -291,19 +293,22 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    update(d=>{const current=mergeTransport(d.h,baseline,transportProposal(raw),TRANSPORT_FIELDS.filter(k=>d.conf[k]==='u'));Object.assign(d.h,current.patch);d.h.capture_applied_run=String(raw.document_reference||'');Object.keys(current.patch).forEach(k=>{d.conf[k]='w';});});
    setPendingCapture(null);setToast(merged.conflicts.length?`Transport suggestions applied; ${merged.conflicts.length} manually changed fields kept.`:'Transport suggestions applied for review.');return;
   }
-   const extractedInvoice=tryParseInvoice(raw.invoice_review);const result=normalizeIndianInvoicePayload(raw);const supplierMatches=result.gstin_supplier?s.parties.filter(p=>["supplier","manufacturer"].includes(p.party_type)&&p.gstin?.trim().toUpperCase()===result.gstin_supplier?.trim().toUpperCase()):[];const matched=supplierMatches.length===1?supplierMatches[0]:undefined;const overallDiscount=extractedInvoice?Math.max(0,number(extractedInvoice.totals.discount)-extractedInvoice.items.reduce((sum,l)=>sum+(l.discount_amount??number(l.quantity)*number(l.rate)*number(l.discount_percent)/100),0)):reconciledOverallDiscount(result);
+   const extractedInvoice=tryParseInvoice(raw.invoice_review);const result=normalizeIndianInvoicePayload(raw);const supplierMatches=result.gstin_supplier?await src.suppliersByGstin(result.gstin_supplier):[];const matched=supplierMatches.length===1?supplierMatches[0]:undefined;
+   // Load matching data before the edits below, which must stay synchronous.
+   if(matched)await src.prepareSupplier(matched.id,String(doc.h.company_entity_id||src.activeEntityId));
+   const supplierName=normalizeSupplierName(String(result.supplier_name||matched?.name||''));
+   const nameCandidates=!matched&&supplierName?await src.suppliersByName(supplierName):[];const overallDiscount=extractedInvoice?Math.max(0,number(extractedInvoice.totals.discount)-extractedInvoice.items.reduce((sum,l)=>sum+(l.discount_amount??number(l.quantity)*number(l.rate)*number(l.discount_percent)/100),0)):reconciledOverallDiscount(result);
    const hasIgst=Number(result.igst_total||0)>0||result.line_items.some(line=>Number(line.igst_amount||0)>0)||Boolean(extractedInvoice?.items.some(line=>Number(line.igst_percent||0)>0));
-   update(d=>{d.extractedInvoice=extractedInvoice||undefined;d.h.capture_applied_run=String(raw.document_reference||'');d.h.capture_evidence=JSON.stringify(raw.source_manifest||[]);Object.assign(d.h,{supplier_address:result.supplier_address||"",supplier_phone:result.supplier_phone||"",payment_terms:extractedInvoice?.payment_terms||"",due_date:extractedInvoice?.invoice.due_date||"",party:matched?.id||"",supplier_name:result.supplier_name||matched?.name||"",supplier_guess:matched?"":result.supplier_name||"",bill_no:result.invoice_number||"",date:result.invoice_date||d.h.date,supplier_gstin:result.gstin_supplier||"",buyer_gstin:result.gstin_buyer||d.h.buyer_gstin,transporter:result.transport??d.h.transporter??"",...Object.fromEntries(["lr_no","lr_date","vehicle","eway","parcels","weight"].filter(key=>result[key as keyof typeof result]!=null).map(key=>[key,result[key as keyof typeof result]])),agent:result.agent||"",round_off:result.round_off??"",freight_gst:raw.freight_gst??"",packing_gst:raw.packing_gst??"",other_ch_gst:raw.other_ch_gst??"",freight:result.freight_amount||0,packing:Number(raw.packing_amount)||0,other_ch:Number(raw.other_charge_amount)||0,discount_ch:overallDiscount,tax_treatment:hasIgst?"igst":Number(result.cgst_total||0)>0||Number(result.sgst_total||0)>0?"cgst_sgst":"",reverse:result.reverse_charge||false});d.sourceTotal=result.total??undefined;d.reviewHolds=Array.isArray(raw.review_holds)?raw.review_holds:[];["party","bill_no","date","supplier_gstin","freight","discount_ch","transporter","lr_no","lr_date","vehicle","eway","parcels","weight"].forEach(k=>{if(d.h[k])d.conf[k]=Number(raw.confidence)>=.85?"h":"w"});d.lines=result.line_items.filter(l=>!l.is_freight).map(l=>{const matchedLine=matchPurchaseLine({supplierCode:l.supplier_code,description:l.raw_description},matched?s.products.filter(product=>product.current_entity_id===String(d.h.company_entity_id||s.activeEntityId)&&(product.supplier_id===matched.id||s.itemMasters.find(item=>item.id===product.item_master_id)?.supplier_id===matched.id)):[]);const p=matchedLine.status==="exact"?s.products.find(item=>item.id===matchedLine.product?.id):undefined;const line={...(p?productLine(s,p,"pe"):{id:crypto.randomUUID(),pid:"",code:l.supplier_code||"",name:l.supplier_code||l.raw_description||"New item",needsSetup:true}),sourcePage:Number((raw.line_items||[])[result.line_items.indexOf(l)]?.page_number)||undefined,supplierCode:l.supplier_code||"",qty:l.quantity??0,unit:l.unit||"pcs",rate:l.rate??0,disc:l.discount_percent||0,hsn:l.hsn_code||"",gst:l.gst_rate||0,ocrUnresolved:l.quantity==null||l.rate==null};if(matchedLine.status==="confirm")line.name=`Confirm: ${l.raw_description||matchedLine.candidates[0]?.title||"possible match"}`;return withMaster(line,p);});});setToast("Invoice read. Check the flagged fields.");
+   update(d=>{d.extractedInvoice=extractedInvoice||undefined;d.h.capture_applied_run=String(raw.document_reference||'');d.h.capture_evidence=JSON.stringify(raw.source_manifest||[]);Object.assign(d.h,{supplier_address:result.supplier_address||"",supplier_phone:result.supplier_phone||"",payment_terms:extractedInvoice?.payment_terms||"",due_date:extractedInvoice?.invoice.due_date||"",party:matched?.id||"",supplier_name:result.supplier_name||matched?.name||"",supplier_guess:matched?"":result.supplier_name||"",bill_no:result.invoice_number||"",date:result.invoice_date||d.h.date,supplier_gstin:result.gstin_supplier||"",buyer_gstin:result.gstin_buyer||d.h.buyer_gstin,transporter:result.transport??d.h.transporter??"",...Object.fromEntries(["lr_no","lr_date","vehicle","eway","parcels","weight"].filter(key=>result[key as keyof typeof result]!=null).map(key=>[key,result[key as keyof typeof result]])),agent:result.agent||"",round_off:result.round_off??"",freight_gst:raw.freight_gst??"",packing_gst:raw.packing_gst??"",other_ch_gst:raw.other_ch_gst??"",freight:result.freight_amount||0,packing:Number(raw.packing_amount)||0,other_ch:Number(raw.other_charge_amount)||0,discount_ch:overallDiscount,tax_treatment:hasIgst?"igst":Number(result.cgst_total||0)>0||Number(result.sgst_total||0)>0?"cgst_sgst":"",reverse:result.reverse_charge||false});d.sourceTotal=result.total??undefined;d.reviewHolds=Array.isArray(raw.review_holds)?raw.review_holds:[];["party","bill_no","date","supplier_gstin","freight","discount_ch","transporter","lr_no","lr_date","vehicle","eway","parcels","weight"].forEach(k=>{if(d.h[k])d.conf[k]=Number(raw.confidence)>=.85?"h":"w"});d.lines=result.line_items.filter(l=>!l.is_freight).map(l=>{const supplierProducts=matched?src.supplierProducts(matched.id,String(d.h.company_entity_id||src.activeEntityId)):[];const matchedLine=matchPurchaseLine({supplierCode:l.supplier_code,description:l.raw_description},supplierProducts);const p=matchedLine.status==="exact"?supplierProducts.find(item=>item.id===matchedLine.product?.id):undefined;const line={...(p?src.purchaseLine(p):{id:crypto.randomUUID(),pid:"",code:l.supplier_code||"",name:l.supplier_code||l.raw_description||"New item",needsSetup:true}),sourcePage:Number((raw.line_items||[])[result.line_items.indexOf(l)]?.page_number)||undefined,supplierCode:l.supplier_code||"",qty:l.quantity??0,unit:l.unit||"pcs",rate:l.rate??0,disc:l.discount_percent||0,hsn:l.hsn_code||"",gst:l.gst_rate||0,ocrUnresolved:l.quantity==null||l.rate==null};if(matchedLine.status==="confirm")line.name=`Confirm: ${l.raw_description||matchedLine.candidates[0]?.title||"possible match"}`;return withMaster(line,p);});});setToast("Invoice read. Check the flagged fields.");
   update(d=>{
    d.h.capture_applied_run=String(d.h.capture_run||raw.document_reference||'');
    if(result.round_off!=null)d.h.round_off=result.round_off;else delete d.h.round_off;
-   const name=String(d.h.supplier_name||'').toLowerCase().replace(new RegExp('[^\\p{L}\\p{N}]','gu'),'');
-   const candidates=!matched&&name?s.parties.filter(p=>['supplier','manufacturer'].includes(p.party_type)).filter(p=>{const n=p.name.toLowerCase().replace(new RegExp('[^\\p{L}\\p{N}]','gu'),'');return n&&(n.includes(name)||name.includes(n));}):[];
+   const candidates=nameCandidates;
    d.h.purchase_supplier_state=matched?'matched':candidates.length?'uncertain':'new';
    d.h.purchase_supplier_candidate=candidates.length===1?candidates[0].id:'';
    d.h.purchase_supplier_candidate_name=candidates.length===1?candidates[0].name:'one of the saved suppliers';
    // Never reuse old catalogue photos as proof of this new inward line.
-   d.lines.forEach(l=>{delete l.photo;});mapPurchaseItems(d,s);
+   d.lines.forEach(l=>{delete l.photo;});src.mapItems(d);
   });
   setPendingCapture(null);close();
  }
@@ -326,7 +331,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  const saleEntry=doc.form==="si"?s.saleEntries.find(x=>x.id===(doc.recordId||doc.id)&&!x.sales_visit_id):undefined;
  const saleEntity=saleEntry?s.companyEntities.find(e=>e.id===saleEntry.company_entity_id):undefined;
  const saleForShare=saleEntry?{sale:saleEntry,lines:s.saleLines.filter(l=>l.sale_entry_id===saleEntry.id),productTitle:(id:string)=>s.products.find(p=>p.id===id)?.title||"Item",shop:{name:saleEntity?.legal_name||s.businessGroup.name,gstin:saleEntity?.gstin||null}}:null;
-return <>{duplicateInvoices.length?<DuplicatePurchase invoices={duplicateInvoices} onClose={()=>setDuplicateInvoices([])} onChoose={(mode,ids)=>{update(d=>{d.h.duplicate_resolution=mode;d.h.duplicate_purchase_ids=JSON.stringify(ids);});setDuplicateInvoices([]);setError("");setToast("Choice saved. Review and Share & Post to confirm.");}}/>:null}{doc.form==="pe"?<PurchaseEntry key={doc.id} doc={doc} store={s} busy={busy} error={error} draftError={draftError} saveStatus={saveStatus} ensureDraftSaved={ensurePhotoDraftSaved} update={update} initialSource={query.get('source')} onRead={applyCapturedInvoice} onPost={sharePostInvoice} onPhotoAttached={row=>setDoc(current=>{if(!current)return current;const i=current.lines.findIndex(l=>l.id===row.lineId&&l.photoUploadId===row.id);if(i<0||!row.asset||!row.productPhoto?.attached)return current;const copy=structuredClone(current);Object.assign(copy.lines[i],{photo:row.asset.url,visualImageId:row.asset.id,clothingProfileId:row.productPhoto.profileId,visualUploadStatus:'stored'});return copy;})} onClose={()=>{if(doc.confirmed)clearDraft();void closeInvoice();}} onRetryDraft={()=>setSyncAttempt(value=>value+1)}/>:<OperationFlow doc={doc} s={s} totals={totals} busy={busy} error={error} blockers={blockers} warnings={warnings} originals={originals} renderField={renderField} update={update} saved={saved} initialSource={query.get("source")} onConfirm={()=>void confirm()} onSaveDraft={saveDraftAndExit} onClose={()=>ro?router.push(back):setSheet("discard")} onSource={()=>setSheet("source")} onAdd={()=>setSheet("products")} onEditLine={i=>setSheet(doc.lines[i].needsSetup?{setup:i}:{line:i})} onNewParty={()=>setSheet("newParty")} onOriginal={id=>{const o=originals.find(x=>x.id===id);if(o){edited.current=true;setDoc(seedOriginal(s,doc,o));}}} onPhoto={i=>{lineTarget.current=i;setSheet({photo:i,step:"camera"});}} onSetup={i=>setSheet({setup:i})} onShare={()=>setSheet("share")}/>}
+return <>{duplicateInvoices.length?<DuplicatePurchase invoices={duplicateInvoices} onClose={()=>setDuplicateInvoices([])} onChoose={(mode,ids)=>{update(d=>{d.h.duplicate_resolution=mode;d.h.duplicate_purchase_ids=JSON.stringify(ids);});setDuplicateInvoices([]);setError("");setToast("Choice saved. Review and Share & Post to confirm.");}}/>:null}{doc.form==="pe"?<PurchaseEntry key={doc.id} doc={doc} source={src} busy={busy} error={error} draftError={draftError} saveStatus={saveStatus} ensureDraftSaved={ensurePhotoDraftSaved} update={update} initialSource={query.get('source')} onRead={applyCapturedInvoice} onPost={sharePostInvoice} onPhotoAttached={row=>setDoc(current=>{if(!current)return current;const i=current.lines.findIndex(l=>l.id===row.lineId&&l.photoUploadId===row.id);if(i<0||!row.asset||!row.productPhoto?.attached)return current;const copy=structuredClone(current);Object.assign(copy.lines[i],{photo:row.asset.url,visualImageId:row.asset.id,clothingProfileId:row.productPhoto.profileId,visualUploadStatus:'stored'});return copy;})} onClose={()=>{if(doc.confirmed)clearDraft();void closeInvoice();}} onRetryDraft={()=>setSyncAttempt(value=>value+1)}/>:<OperationFlow doc={doc} s={s} totals={totals} busy={busy} error={error} blockers={blockers} warnings={warnings} originals={originals} renderField={renderField} update={update} saved={saved} initialSource={query.get("source")} onConfirm={()=>void confirm()} onSaveDraft={saveDraftAndExit} onClose={()=>ro?router.push(back):setSheet("discard")} onSource={()=>setSheet("source")} onAdd={()=>setSheet("products")} onEditLine={i=>setSheet(doc.lines[i].needsSetup?{setup:i}:{line:i})} onNewParty={()=>setSheet("newParty")} onOriginal={id=>{const o=originals.find(x=>x.id===id);if(o){edited.current=true;setDoc(seedOriginal(s,doc,o));}}} onPhoto={i=>{lineTarget.current=i;setSheet({photo:i,step:"camera"});}} onSetup={i=>setSheet({setup:i})} onShare={()=>setSheet("share")}/>}
  {localExit?<Sheet title="Draft saved on this device" onClose={()=>setLocalExit(false)}><p>{draftError}</p><p className="tf-sub">You can leave without receiving stock or posting accounts. Reopen this purchase using the same browser, account and branch. Do not clear site data until cloud sync succeeds.</p><Button variant="primary" onClick={leaveWithLocalDraft}>Leave with draft on this device</Button><Button disabled={busy} onClick={()=>void closeInvoice()}>Retry cloud save & leave</Button><Button onClick={()=>setLocalExit(false)}>Keep editing</Button></Sheet>:null}
  <input ref={files} className="tf-file" type="file" accept={doc.h.source_method==="Take photo"?"image/*":"image/*,application/pdf"} capture={doc.h.source_method==="Take photo"||doc.source==="photo"?"environment":undefined} onChange={e=>{const file=e.target.files?.[0];if(file)void capture(file);e.target.value=""}}/>
  {doc.form==='pe'&&doc.h.pending_invoice_reading?<Sheet title="Review the new invoice reading" onClose={()=>{setPendingCapture(null);update(d=>{delete d.h.pending_invoice_reading;});}}><p>Your current supplier, items, photos and corrections have not changed. Applying this reading replaces the editable invoice fields and item lines; the previous draft and photo references stay in history.</p><details><summary>Compare new extraction</summary><pre style={{whiteSpace:'pre-wrap',maxHeight:260,overflow:'auto'}}>{JSON.stringify((()=>{try{const raw=JSON.parse(String(doc.h.pending_invoice_reading));return {supplier:raw.supplier_name,invoice:raw.invoice_number,total:raw.total,items:raw.line_items};}catch{return {};}})(),null,2)}</pre></details><Button onClick={()=>update(d=>{delete d.h.pending_invoice_reading;})}>Keep current invoice</Button><Button variant="primary" onClick={()=>{let raw:Record<string,unknown>;try{raw=JSON.parse(String(doc.h.pending_invoice_reading));}catch{return;}update(d=>{let previous:unknown[]=[];try{previous=JSON.parse(String(d.h.invoice_review_history||'[]'));}catch{}d.h.invoice_review_history=JSON.stringify([...previous,{h:{...d.h,pending_invoice_reading:undefined,invoice_review_history:undefined},lines:d.lines,sourceTotal:d.sourceTotal,at:new Date().toISOString()}]);delete d.h.pending_invoice_reading;});setPendingCapture(null);applyCapturedInvoice({...raw,accept_replacement:true});}}>Apply new reading</Button></Sheet>:null}

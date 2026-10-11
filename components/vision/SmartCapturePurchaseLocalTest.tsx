@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useOSStore } from "@/lib/os-store";
 import { PurchaseEntry } from "@/components/threadflo/purchase-entry/PurchaseEntry";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
+import { storePurchaseSource } from "@/lib/threadflo/purchase-source";
 /** Real PurchaseEntry + local React draft. Background persistence deliberately fails before any cloud call. */
 export function SmartCapturePurchaseLocalTest() {
   const store = useOSStore();
@@ -59,7 +60,7 @@ export function SmartCapturePurchaseLocalTest() {
       </output>
       <PurchaseEntry
         doc={doc}
-        store={{ ...store, isSyntheticDemo: true }}
+        source={{ ...storePurchaseSource(store), isSyntheticDemo: true }}
         busy={false}
         error=""
         saveStatus="Local fixture only"

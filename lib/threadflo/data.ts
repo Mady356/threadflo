@@ -15,7 +15,9 @@ export function productLine(s:Store,p:Product,form:VoucherKey):VoucherLine {
  const item=s.itemMasters.find(i=>i.id===p.item_master_id),v=s.getCurrentProductVersion(p.id),unit=s.inventoryUnits.find(u=>u.product_id===p.id);
  return {id:crypto.randomUUID(),pid:p.id,name:p.title,code:p.business_product_code||p.barcode_value||p.barcode||p.id,photo:productPhoto(s,p.id),itemMasterId:item?.id,category:p.category,qty:1,unit:item?.default_unit||v?.unit||"pcs",rate:form==="si"?(unit?.selling_price||item?.sale_rate||item?.retail_rate||0):(item?.last_purchase_rate||unit?.cost_price||item?.default_rate||0),disc:0,hsn:item?.hsn_sac||"",gst:s.purchaseLines.find(l=>l.product_id===p.id&&l.gst_rate!=null)?.gst_rate??s.saleLines.find(l=>l.product_id===p.id&&l.gst_rate!=null)?.gst_rate??0,note:"",sourceVersionId:v?.id};
 }
-export function newVoucher(s:Store,form:VoucherKey):VoucherDocument{
+/** Branch, locations and the operator are all a new voucher needs. */
+export type VoucherDefaults={companyEntities:Pick<Store['companyEntities'][number],'id'|'gstin'>[];locations:Pick<Store['locations'][number],'id'|'company_entity_id'>[];activeEntityId:string;activeUser:{id:string}};
+export function newVoucher(s:VoucherDefaults,form:VoucherKey):VoucherDocument{
  const date=new Date(),localDate=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10),entity=s.companyEntities.find(e=>e.id===s.activeEntityId),location=s.locations.find(l=>l.company_entity_id===s.activeEntityId);
  return {id:crypto.randomUUID(),form,h:{series:"MAIN",vchr:"Auto on confirmation",date:localDate,acc_date:localDate,company_entity_id:s.activeEntityId,godown:location?.id||"",from:location?.id||"",to:"",inv_ac:"Purchase A/C",sales_ac:"Sales A/C",job_ac:"Job work A/C",buyer_gstin:entity?.gstin||"",party:"",sale_type:"Retail",salesperson:s.activeUser.id,stage:"Embroidery",settlement:"Pending supplier confirmation",reason:"Damaged",outcome:"Refund",rate_status:"Accepted",reverse:false},lines:[],conf:{},history:[]};
 }

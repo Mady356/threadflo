@@ -22,13 +22,12 @@ import {
   purchaseEntryErrors,
   supplierItemKey,
 } from "@/lib/threadflo/purchase-entry";
-import { mapPurchaseItems } from "@/lib/threadflo/purchase-matching";
 import { captureJSON } from "@/lib/smart-capture/client";
 import {nextPurchasePhotoIndex} from '@/lib/threadflo/purchase-photo-sequence';
 import {formatUploadDiagnostics} from '@/lib/smart-capture/upload-diagnostics';
 import {uploadProductPhoto} from '@/lib/passport/photo-upload';
 import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
-import type { Store } from "@/lib/threadflo/data";
+import type { PurchaseSource } from "@/lib/threadflo/purchase-source";
 import {
   preparePurchaseShare,
   openPurchaseShare,
@@ -54,7 +53,7 @@ import {
 
 type Props = {
   doc: VoucherDocument;
-  store: Store;
+  source: PurchaseSource;
   busy: boolean;
   error: string;
   saveStatus: string;
@@ -85,18 +84,18 @@ function transportDate(value: unknown) {
   return Number.isNaN(date.getTime())?text:date.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 }
 export function PurchaseEntry(p: Props) {
-  const { doc, store: s } = p;
+  const { doc, source: src } = p;
   const auth = useAuth();
   const [repairBranch, setRepairBranch] = useState('');
-  const invalidBranch = !s.isSyntheticDemo && !validPurchaseBranch(doc.h.company_entity_id);
+  const invalidBranch = !src.isSyntheticDemo && !validPurchaseBranch(doc.h.company_entity_id);
   const [view,setView]=useState<'items'|'invoice'|'review'>(doc.h.purchase_photo_review?'review':doc.sourceUrl?'invoice':'items'),[actions,setActions]=useState(false),[discard,setDiscard]=useState(false),[removeLine,setRemoveLine]=useState<string|null>(null);
   const finishPhotos = () => {
     setCamera(null);
     setView('review');
     p.update(d => {d.h.purchase_photo_review = true;});
   };
-  const draftKey=`threadflo:draft:v1:${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${s.activeEntityId}:${doc.recordId?`record:${doc.recordId}`:`pe:${doc.id}`}`;
-  const catalogPhotos=useCatalogueProfiles(String(doc.h.company_entity_id||s.activeEntityId),doc.lines.map(l=>String(l.pid||'')).filter(Boolean));
+  const draftKey=`threadflo:draft:v1:${src.businessId}:${auth.user?.id||src.userId}:${src.activeEntityId}:${doc.recordId?`record:${doc.recordId}`:`pe:${doc.id}`}`;
+  const catalogPhotos=useCatalogueProfiles(String(doc.h.company_entity_id||src.activeEntityId),doc.lines.map(l=>String(l.pid||'')).filter(Boolean));
   const photoFor=(line:VoucherDocument['lines'][number])=>line.photoUploadId?line.photo:catalogPhotos.find(p=>p.productId===line.pid)?.photoUrl||line.photo;
   const [camera, setCamera] = useState<{
     index?: number;
@@ -165,7 +164,7 @@ export function PurchaseEntry(p: Props) {
     alive = useRef(true),
     latest = useRef(p);
   latest.current = p;
-  const photoScope = `${s.businessGroup.id}:${auth.user?.id || s.activeUser.id}:${doc.h.company_entity_id}:${doc.id}`;
+  const photoScope = `${src.businessId}:${auth.user?.id || src.userId}:${doc.h.company_entity_id}:${doc.id}`;
   const previewUrls = useRef(new Map<string, string>());
   const preview = (row: PurchasePhoto) => {
     if (row.asset) return row.asset.url;
@@ -225,7 +224,7 @@ export function PurchaseEntry(p: Props) {
           applyPhoto(row, true);
         });
         // Every pending gallery addition must finish, not just the newest thumbnail.
-        rows.filter(row => (s.isSyntheticDemo || validPurchaseBranch(row.target.entity)) && row.target.mode === "product" && !row.productPhoto?.attached && row.status === "pending" && latest.current.doc.lines.some(l => l.id === row.lineId))
+        rows.filter(row => (src.isSyntheticDemo || validPurchaseBranch(row.target.entity)) && row.target.mode === "product" && !row.productPhoto?.attached && row.status === "pending" && latest.current.doc.lines.some(l => l.id === row.lineId))
           .forEach(row => void uploadItem(row));
       })
       .catch(() => {
@@ -289,7 +288,7 @@ export function PurchaseEntry(p: Props) {
     errors.push(
       "An owner or manager must post this purchase. Save the draft for review.",
     );
-  const supplier = s.parties.find((x) => x.id === doc.h.party);
+  const supplier = src.supplier(String(doc.h.party || ""));
   const matchKey =
     (doc.h.party || doc.h.supplier_gstin) &&
     !posted &&
@@ -374,8 +373,16 @@ export function PurchaseEntry(p: Props) {
     )
       return;
     priorSupplier.current = supplierIdentity;
-    p.update((d) => mapPurchaseItems(d, s));
-  }, [supplierIdentity, posted, doc.h.purchase_stage, p, s]);
+    // Load this supplier's catalogue, then map lines by exact supplier code,
+    // unless the supplier changed again or the screen closed meanwhile.
+    const identity = supplierIdentity;
+    void src.prepareSupplier(String(doc.h.party || ""), String(doc.h.company_entity_id || src.activeEntityId))
+      .then(() => {
+        if (alive.current && priorSupplier.current === identity)
+          latest.current.update((d) => latest.current.source.mapItems(d));
+      })
+      .catch(() => undefined);
+  }, [supplierIdentity, posted, doc.h.purchase_stage, doc.h.party, doc.h.company_entity_id, src]);
   const uncertain = doc.h.purchase_supplier_state === "uncertain";
   useEffect(() => {
     alive.current = true;
@@ -518,7 +525,7 @@ export function PurchaseEntry(p: Props) {
     pending.current = files;
     try {
       const target = {
-        entity: String(doc.h.company_entity_id || s.activeEntityId),
+        entity: String(doc.h.company_entity_id || src.activeEntityId),
         mode: "invoice" as const,
         targetType: "draft" as const,
         targetId: doc.id,
@@ -578,7 +585,7 @@ export function PurchaseEntry(p: Props) {
     }
   }
   async function sendInvoice(row: PurchasePhoto) {
-    if (!s.isSyntheticDemo && !validPurchaseBranch(row.target.entity)) return;
+    if (!src.isSyntheticDemo && !validPurchaseBranch(row.target.entity)) return;
     if (alive.current)
       setInvoiceUpload({ ...row, status: "pending", error: undefined });
     try {
@@ -619,7 +626,7 @@ export function PurchaseEntry(p: Props) {
       )
         throw Error("Choose a JPEG, PNG or WebP photo up to 25 MB.");
       const target = {
-        entity: String(doc.h.company_entity_id || s.activeEntityId),
+        entity: String(doc.h.company_entity_id || src.activeEntityId),
         mode: "product" as const,
         targetType: "draft" as const,
         targetId: doc.id,
@@ -738,15 +745,15 @@ export function PurchaseEntry(p: Props) {
     <p>This draft was saved without a valid branch. Your invoice and photos remain on this device.</p>
     <label>Purchase branch<select value={repairBranch} onChange={e=>setRepairBranch(e.target.value)}>
       <option value="">Choose branch</option>
-      {s.companyEntities.filter(e=>validPurchaseBranch(e.id)).map(e=><option key={e.id} value={e.id}>{e.name}</option>)}
+      {src.entities.filter(e=>validPurchaseBranch(e.id)).map(e=><option key={e.id} value={e.id}>{e.name}</option>)}
     </select></label>
     {notice?<p role="alert">{notice}</p>:null}
     <button disabled={working||!repairBranch} onClick={()=>void (async()=>{
       setWorking(true);setNotice('');
       try {
-        if(!s.companyEntities.some(e=>e.id===repairBranch))throw Error('Choose an available branch.');
+        if(!src.entities.some(e=>e.id===repairBranch))throw Error('Choose an available branch.');
         const rows=await purchasePhotos(photoScope);
-        const scope=`${s.businessGroup.id}:${auth.user?.id||s.activeUser.id}:${repairBranch}:${doc.id}`;
+        const scope=`${src.businessId}:${auth.user?.id||src.userId}:${repairBranch}:${doc.id}`;
         const repaired=rows.map(row=>repairPurchasePhotoBranch(row,repairBranch,scope));
         await storePurchasePhotos(repaired);
         p.update(d=>{d.h.company_entity_id=repairBranch;d.h.godown='';d.h.from='';});
@@ -1046,9 +1053,7 @@ export function PurchaseEntry(p: Props) {
                           d.h.purchase_supplier_candidate || "",
                         );
                         d.h.purchase_supplier_state = "matched";
-                        const chosen = s.parties.find(
-                          (x) => x.id === d.h.party,
-                        );
+                        const chosen = src.supplier(String(d.h.party || ""));
                         if (chosen) {
                           d.h.supplier_name = chosen.name;
                           d.h.supplier_gstin =
@@ -1325,9 +1330,7 @@ export function PurchaseEntry(p: Props) {
                     value={String(doc.h.party || "")}
                     onChange={(e) =>
                       p.update((d) => {
-                        const chosen = s.parties.find(
-                          (x) => x.id === e.target.value,
-                        );
+                        const chosen = src.supplier(e.target.value);
                         d.h.party = chosen?.id || "";
                         d.h.purchase_supplier_state = chosen
                           ? "matched"
@@ -1342,10 +1345,7 @@ export function PurchaseEntry(p: Props) {
                     }
                   >
                     <option value="">New supplier</option>
-                    {s.parties
-                      .filter((x) =>
-                        ["supplier", "manufacturer"].includes(x.party_type),
-                      )
+                    {src.supplierOptions()
                       .map((x) => (
                         <option key={x.id} value={x.id}>
                           {x.name}
@@ -1367,7 +1367,7 @@ export function PurchaseEntry(p: Props) {
                     value={String(doc.h.godown || "")}
                     onChange={(e) => setH("godown", e.target.value)}
                   >
-                    {s.locations
+                    {src.locations
                       .filter(
                         (x) => x.company_entity_id === doc.h.company_entity_id,
                       )
@@ -1428,7 +1428,7 @@ export function PurchaseEntry(p: Props) {
                   return l ? (
                     <>
                       {photoFor(l)?<img className="pe-detail-photo" src={photoFor(l)} alt={l.name}/>:null}
-                      <ClothingEnrichment beforeUpload={p.ensureDraftSaved} name={l.code} target={{entity:String(doc.h.company_entity_id||s.activeEntityId),mode:'product',targetType:l.pid?'product':'draft',targetId:String(l.pid||doc.id),lineId:l.pid?'main':l.id}} profileId={String(l.clothingProfileId||'')} onProfile={id=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.clothingProfileId=id;})} onPhoto={url=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.photo=url;})}/>
+                      <ClothingEnrichment beforeUpload={p.ensureDraftSaved} name={l.code} target={{entity:String(doc.h.company_entity_id||src.activeEntityId),mode:'product',targetType:l.pid?'product':'draft',targetId:String(l.pid||doc.id),lineId:l.pid?'main':l.id}} profileId={String(l.clothingProfileId||'')} onProfile={id=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.clothingProfileId=id;})} onPhoto={url=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.photo=url;})}/>
                       {[
 
                         ["supplierCode", "Supplier code"],
@@ -1455,7 +1455,7 @@ export function PurchaseEntry(p: Props) {
                                 d.lines[i][key] = e.target.value;
                                 if (key === "supplierCode") {
                                   const one = { ...d, lines: [d.lines[i]] };
-                                  mapPurchaseItems(one, s);
+                                  src.mapItems(one);
                                 }
                                 if (["qty", "rate"].includes(key))
                                   delete d.lines[i].ocrUnresolved;
@@ -1474,7 +1474,7 @@ export function PurchaseEntry(p: Props) {
           </div>
         </Sheet>
       ) : null}
-      {actions?<Sheet title="Invoice actions" onClose={()=>setActions(false)}><div className="pe-action-menu pe-design">{!posted&&doc.h.purchase_stage!=='received'?<><button onClick={()=>{setActions(false);setEditor('invoice');}}>Edit invoice details</button><button onClick={()=>{setActions(false);setCamera({upload:true,retake:true});}}>Replace uploaded invoice</button><button onClick={()=>{setActions(false);void (async()=>{try{const pages=JSON.parse(String(doc.h.capture_pages||'[]'));if(!pages.length)throw Error('No saved invoice source to read.');const requestId=String(doc.h.invoice_reread_request||crypto.randomUUID());p.update(d=>{d.h.invoice_reread_request=requestId;});const run=await captureJSON('/api/capture/invoices/start',{target:{entity:String(doc.h.company_entity_id||s.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},assetIds:pages.map((x:{id:string})=>x.id),requestId});p.update(d=>{d.h.capture_run=String(run.id);delete d.h.invoice_reread_request;});setManual(false);}catch(e){setNotice(e instanceof Error?e.message:'Could not read invoice.');}})();}}>Read invoice again</button></>:<><p>This purchase has received or posted effects. A reversal retains the original invoice and records a supplier credit; payments require reconciliation.</p><a href={`/purchase/reverse?against=${encodeURIComponent(String(doc.recordId||doc.h.purchase_id||doc.id))}`}>Return / reverse purchase</a></>}{doc.sourceUrl?<a href={doc.sourceUrl} target="_blank" rel="noreferrer" download>Download invoice</a>:null}{!posted&&doc.h.purchase_stage!=='received'?<button className="pe-destructive" onClick={()=>{setActions(false);void p.ensureDraftSaved().then(()=>setDiscard(true)).catch(e=>setNotice(e.message));}}>Delete draft</button>:null}</div></Sheet>:null}
+      {actions?<Sheet title="Invoice actions" onClose={()=>setActions(false)}><div className="pe-action-menu pe-design">{!posted&&doc.h.purchase_stage!=='received'?<><button onClick={()=>{setActions(false);setEditor('invoice');}}>Edit invoice details</button><button onClick={()=>{setActions(false);setCamera({upload:true,retake:true});}}>Replace uploaded invoice</button><button onClick={()=>{setActions(false);void (async()=>{try{const pages=JSON.parse(String(doc.h.capture_pages||'[]'));if(!pages.length)throw Error('No saved invoice source to read.');const requestId=String(doc.h.invoice_reread_request||crypto.randomUUID());p.update(d=>{d.h.invoice_reread_request=requestId;});const run=await captureJSON('/api/capture/invoices/start',{target:{entity:String(doc.h.company_entity_id||src.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},assetIds:pages.map((x:{id:string})=>x.id),requestId});p.update(d=>{d.h.capture_run=String(run.id);delete d.h.invoice_reread_request;});setManual(false);}catch(e){setNotice(e instanceof Error?e.message:'Could not read invoice.');}})();}}>Read invoice again</button></>:<><p>This purchase has received or posted effects. A reversal retains the original invoice and records a supplier credit; payments require reconciliation.</p><a href={`/purchase/reverse?against=${encodeURIComponent(String(doc.recordId||doc.h.purchase_id||doc.id))}`}>Return / reverse purchase</a></>}{doc.sourceUrl?<a href={doc.sourceUrl} target="_blank" rel="noreferrer" download>Download invoice</a>:null}{!posted&&doc.h.purchase_stage!=='received'?<button className="pe-destructive" onClick={()=>{setActions(false);void p.ensureDraftSaved().then(()=>setDiscard(true)).catch(e=>setNotice(e.message));}}>Delete draft</button>:null}</div></Sheet>:null}
       {discard?<DiscardDraft draftKey={draftKey} id={doc.id} label={String(doc.h.bill_no||'Unnumbered invoice')} onClose={()=>setDiscard(false)} onDone={()=>{window.location.assign('/purchase');}}/>:null}
       {removeLine?<div className="pe-modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="remove-line-title" className="pe-confirm"><span className="pe-danger-icon"><Trash2/></span><h2 id="remove-line-title">Delete this item?</h2><strong>{doc.lines.find(l=>l.id===removeLine)?.name}</strong><p>This removes the line from this purchase draft, not from Item Master. The invoice total and original evidence are retained.</p><div className="pe-actions"><button autoFocus className="pe-secondary" onClick={()=>setRemoveLine(null)}>Cancel</button><button className="pe-danger" onClick={()=>{p.update(d=>{d.lines=d.lines.filter(l=>l.id!==removeLine);d.history.unshift({title:'Draft item removed',detail:'Source invoice and expected total retained.'});});setRemoveLine(null);setEditor(null);}}>Delete item</button></div></section></div>:null}
       {sharing ? (
