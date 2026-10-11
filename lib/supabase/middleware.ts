@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { assertSupabaseConfigured, getAuthCookieOptions } from "@/lib/supabase/config";
+import { isTemporaryAuthError } from "@/lib/auth/session-policy";
 
 export async function updateSupabaseSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -28,10 +29,11 @@ export async function updateSupabaseSession(request: NextRequest) {
       global: authorization ? { headers: { Authorization: authorization } } : undefined,
     });
 
-    const { data: { user } } = bearer
+    const { data: { user }, error } = bearer
       ? await supabase.auth.getUser(bearer)
       : await supabase.auth.getUser();
-    return { response, user, unreachable: false as const };
+    const unreachable = isTemporaryAuthError(error);
+    return { response, user, unreachable };
   } catch {
     // Host/DNS/network failures must not crash every request.
     return { response: NextResponse.next({ request }), user: null, unreachable: true as const };

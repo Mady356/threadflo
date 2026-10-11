@@ -9,6 +9,7 @@ import {
 } from "@/lib/auth/onboarding";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { sessionResponseKind } from "@/lib/auth/session-policy";
 
 type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "session_expired";
 
@@ -128,21 +129,24 @@ async function resendExistingSignup(email: string): Promise<AuthResult> {
 }
 
 async function fetchSessionUser(): Promise<SessionPayload> {
-  const response = await fetch("/api/auth/me", { credentials: "include" });
+  const response = await fetch("/api/auth/me", { credentials: "include", cache: "no-store" });
   const payload = await response.json().catch(() => ({})) as {
     user?: AuthSessionUser | null;
     needsRecovery?: boolean;
     code?: string;
   };
-  if (response.status === 401) return { user: null, needsRecovery: false };
-  if (response.status === 403) {
+  const kind = sessionResponseKind(response.status);
+  if (kind === "expired") return { user: null, needsRecovery: false };
+  if (kind === "blocked") {
     return {
       user: null,
       needsRecovery: false,
       blocked: payload.code === "confirmation_disabled" ? "confirmation_disabled" : "unverified",
     };
   }
-  if (!response.ok) return { user: null, needsRecovery: false };
+  // An unavailable backend is not evidence that the user's session expired.
+  if (kind === "unavailable") throw new Error("Session verification temporarily unavailable");
+  if (!("user" in payload)) throw new Error("Invalid session verification response");
   const user = payload.user ?? null;
   return {
     user,
@@ -188,7 +192,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       applyUser(readDevelopmentUser());
     } catch {
-      applyUser(null);
+      // Keep the last verified UI identity on transport/server failures.
+      // All data APIs continue to authorize each request independently.
     }
   }, [applyUser, hasAuthBackend]);
 
@@ -226,7 +231,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               applyUser(null, event === "TOKEN_REFRESHED" ? "session_expired" : "unauthenticated");
               return;
             }
-            const sessionUser = await fetchSessionUser().catch((): SessionPayload => ({ user: null, needsRecovery: false }));
+            const sessionUser = await fetchSessionUser().catch(() => null);
+            if (!sessionUser) return;
             if (!mounted) return;
             if (sessionUser.blocked) {
               await supabase.auth.signOut().catch(() => undefined);

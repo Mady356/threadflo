@@ -2,6 +2,7 @@ import {perfSpan} from '@/lib/server/performance';
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { isAppRole } from "@/lib/auth-access";
+import { isTemporaryAuthError } from "@/lib/auth/session-policy";
 import { provisioningBlock, readPendingOrganization } from "@/lib/auth/onboarding";
 import {
   ensureDefaultWorkspace,
@@ -60,6 +61,7 @@ export async function getCurrentUser(): Promise<AuthSessionUser | null> {
   const { data: { user }, error } = bearer
     ? await perfSpan("auth_token",()=>supabase.auth.getUser(bearer))
     : await perfSpan("auth_token",()=>supabase.auth.getUser());
+  if (isTemporaryAuthError(error)) throw new AuthError("Authentication temporarily unavailable", 503);
   if (error || !user?.email) return null;
 
   const { profile, business } = await perfSpan("auth_profile_business",()=>loadProfileForUser(user.id));

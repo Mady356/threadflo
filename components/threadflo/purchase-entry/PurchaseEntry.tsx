@@ -1,5 +1,6 @@
 "use client";
 import { ShareButton } from "@/components/share/ShareSheet";
+import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
 import { purchaseShareAdapter } from "@/lib/share/adapters/purchase";
 import { canShareAny } from "@/lib/share/policy";
 import { PassportButton } from '@/components/passport/PassportButton';
@@ -947,6 +948,7 @@ export function PurchaseEntry(p: Props) {
         <button aria-label="Invoice actions" onClick={()=>setActions(true)}><MoreVertical size={20}/></button>
       </header>
       {view==='review'?<div className="pe-check-heading"><strong>Check invoice</strong><span>Tap a photo to retake</span><button className="pe-link" onClick={()=>setView('items')}>Items</button></div>:<div className="pe-tabs" role="tablist" aria-label="Purchase view"><button role="tab" aria-selected={view==='items'} onClick={()=>setView('items')}>Items ({doc.lines.length})</button><button role="tab" aria-selected={view==='invoice'} onClick={()=>setView('invoice')}>Invoice</button><button role="tab" aria-selected={false} onClick={()=>setView('review')}>Check invoice</button></div>}
+      {doc.recordId && (posted || doc.h.purchase_stage === 'received') ? <AskThreadfloLink id={doc.recordId} kind="purchase"/> : null}
       {p.error || notice ? (
         <div className="pe-notice" role="alert">
           {p.error || notice}

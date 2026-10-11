@@ -8,7 +8,7 @@ export function intelligenceLocalDB() {
   if (
     process.env.NODE_ENV === "production" ||
     !["127.0.0.1", "localhost"].includes(p.hostname) ||
-    p.pathname !== "/threadflo_intelligence_20261001"
+    !["/threadflo_intelligence_20261001", "/threadflo_intelligence_redesign_test"].includes(p.pathname)
   )
     throw Error("Intelligence fixtures require the isolated loopback database");
   return (pool ||= new Pool({
@@ -27,6 +27,7 @@ export async function closeIntelligenceDB() {
   pool = undefined;
 }
 const allowed = new Set([
+  "products",
   "intelligence_threads",
   "intelligence_runs",
   "intelligence_proposals",

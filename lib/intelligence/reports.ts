@@ -1,5 +1,6 @@
 export const REPORT_VERSION = "recorded-v2";
 export const REPORTS = [
+  {kind:"unsold",title:"Unsold inventory",description:"Available stock with no recorded sales",domain:"inventory"},
   {
     kind: "sales",
     title: "Sales summary",
@@ -38,7 +39,7 @@ export const REPORTS = [
   },
 ] as const;
 export type ReportKind = (typeof REPORTS)[number]["kind"];
-export type Period = "last7" | "last30" | "month" | "lastMonth" | "fixed";
+export type Period = "last7" | "last30" | "last60" | "month" | "lastMonth" | "fixed";
 export type Definition = {
   version: typeof REPORT_VERSION;
   kind: ReportKind;
@@ -117,7 +118,7 @@ export function reportDefinition(value: unknown): Definition {
     throw Error(
       "This report supports current records only, not historical snapshots.",
     );
-  if (!["last7", "last30", "month", "lastMonth", "fixed"].includes(period))
+  if (!["last7", "last30", "last60", "month", "lastMonth", "fixed"].includes(period))
     throw Error("Invalid period");
   const valid = (s?: string) =>
     !!s &&
@@ -140,7 +141,7 @@ export function reportDefinition(value: unknown): Definition {
   if (!groups.includes(group))
     throw Error("Grouping is not supported for this report");
   const measure =
-    kind === "stock"
+    kind === "stock" || kind === "unsold"
       ? "quantity"
       : kind === "jobs"
         ? "jobs"
@@ -194,7 +195,7 @@ export function resolvePeriod(
         ? today.slice(0, 8) + "01"
         : spec.period === "lastMonth"
           ? to.slice(0, 8) + "01"
-          : dateAdd(to, spec.period === "last7" ? -6 : -29);
+          : dateAdd(to, spec.period === "last7" ? -6 : spec.period === "last60" ? -59 : -29);
   const days = Math.round((Date.parse(to) - Date.parse(from)) / day) + 1;
   if (days > 366 || days < 1)
     throw Error("Choose a period of at most 366 days");

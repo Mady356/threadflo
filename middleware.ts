@@ -117,6 +117,15 @@ export async function middleware(request: NextRequest) {
       return pass();
     }
 
+    // Fail closed without turning a temporary auth outage into a login redirect.
+    // No protected content is served and the existing session cookies are kept.
+    if (unreachable) {
+      return new NextResponse("Authentication is temporarily unavailable. Please retry shortly.", {
+        status: 503,
+        headers: { "Retry-After": "5", "Cache-Control": "no-store" },
+      });
+    }
+
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }

@@ -8,7 +8,7 @@ test("Intelligence Ask + Reports: real local persistence and mobile flow", async
     !process.env.THREADFLO_INTELLIGENCE_TEST_TOKEN,
     "Requires isolated Intelligence server",
   );
-  expect(new URL(baseURL!).hostname).toBe("127.0.0.1");
+  expect(["127.0.0.1", "localhost"]).toContain(new URL(baseURL!).hostname);
   await context.setExtraHTTPHeaders({
     "x-intelligence-test-token": process.env.THREADFLO_INTELLIGENCE_TEST_TOKEN!,
   });
@@ -35,7 +35,7 @@ test("Intelligence Ask + Reports: real local persistence and mobile flow", async
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
     await page.goto("/intelligence");
     await expect(
-      page.getByRole("heading", { name: "What would you like to know?" }),
+      page.getByRole("heading", { name: "Ask Threadflo" }),
     ).toBeVisible({ timeout: 45000 });
     await expect(
       page.getByLabel("Intelligence sections").getByRole("button"),
@@ -179,7 +179,7 @@ test("Intelligence Ask + Reports: real local persistence and mobile flow", async
   await page
     .getByRole("button", { name: "Sales summary", exact: false })
     .click();
-  await expect(page.locator(".in-total")).toBeVisible();
+  await expect(page.locator(".in-metrics")).toBeVisible();
   await page
     .getByRole("button", { name: "Report settings", exact: true })
     .click();
@@ -191,8 +191,8 @@ test("Intelligence Ask + Reports: real local persistence and mobile flow", async
     animations: "disabled",
   });
   await page.getByRole("button", { name: "Show results", exact: true }).click();
-  await expect(page.locator(".in-total")).toHaveText("₹12,48,600");
-  await expect(page.getByText("412 invoices", { exact: false })).toBeVisible();
+  await expect(page.locator(".in-metrics strong").first()).toHaveText("₹12,48,600");
+  await expect(page.locator(".in-metrics strong").nth(1)).toHaveText("412");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -230,7 +230,7 @@ test("Intelligence Ask + Reports: real local persistence and mobile flow", async
   await expect(composer).toHaveValue("Explain this report");
   await composer.fill('Sales sarees 2026-07-01 to 2026-07-31 by type');
   await page.getByRole('button',{name:'Send question'}).click();
-  await expect(page.locator('.in-report').last().locator('.in-total')).toHaveText('₹3,84,200');
+  await expect(page.locator('.in-report').last().locator('.in-metrics strong').first()).toHaveText('₹3,84,200');
   await expect(page.locator('.in-report').last().getByText('Banarasi',{exact:true})).toBeVisible();
   await page.screenshot({path:'/private/tmp/intelligence-numerical-answer-390.png',fullPage:true,animations:'disabled'});
   await page.locator('.in-report').last().getByRole('button',{name:'Save as report',exact:true}).click();
@@ -239,11 +239,35 @@ test("Intelligence Ask + Reports: real local persistence and mobile flow", async
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await composer.fill('Keep this unsent question');
   await page.route('**/api/intelligence/workspace?view=records*',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Deliberate local attachment failure'})}));
-  await page.getByRole('button',{name:'Attach existing purchase',exact:true}).click();
+  await page.getByRole('button',{name:'Attach to this conversation',exact:true}).click();
+  await expect(page.getByRole('dialog').getByRole('button')).toHaveCount(6);
+  await page.screenshot({path:'/private/tmp/intelligence-attachments-390.png',animations:'disabled'});
+  await page.getByRole('button',{name:'Purchase or invoice',exact:false}).click();
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Attachment failed');
   await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
   await expect(composer).toHaveValue('Keep this unsent question');
   await page.unroute('**/api/intelligence/workspace?view=records*');
+  await composer.fill('');
+  await page.getByRole('button',{name:'New chat',exact:true}).first().click();
+  await page.getByRole('button',{name:'Attach to this conversation',exact:true}).click();
+  await page.getByRole('button',{name:'Sales record',exact:false}).click();
+  await expect(page.getByRole('dialog').locator('.in-row').first()).toBeVisible();
+  await page.getByRole('dialog').locator('.in-row').first().click();
+  await expect(page.locator('.in-context')).toContainText('Record attached');
+  await page.getByRole('button',{name:'Send question'}).click();
+  await expect(page.getByText('Current attached record.',{exact:false})).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.in-context')).toContainText('Record attached');
+  await expect(page.locator('.in-answer a.in-row')).toBeVisible();
+  await page.getByRole('button',{name:'Remove record attachment'}).click();
+  await expect(page.locator('.in-context')).toHaveCount(0);
+  await page.setViewportSize({width:1440,height:1000});
+  await page.getByRole('button',{name:'Chat history',exact:true}).click();
+  await expect(page.getByRole('complementary',{name:'Threadflo'})).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('Loading conversations…')).toHaveCount(0);
+  await page.screenshot({path:'/private/tmp/intelligence-sidebar-1440.png',animations:'disabled'});
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('complementary',{name:'Threadflo'})).toHaveCount(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

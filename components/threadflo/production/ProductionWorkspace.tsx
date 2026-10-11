@@ -1,5 +1,6 @@
 "use client";
 import { PassportButton } from '@/components/passport/PassportButton';
+import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -568,6 +569,7 @@ export function ProductionWorkspace({
           </small>
         </div>
         {job && !draft ? <ShareButton className="sh-icon" label="Share job" adapter={() => productionShareAdapter(job, worker(job.worker))} /> : null}
+        {job && !draft ? <AskThreadfloLink id={job.id} kind="job"/> : null}
         {job ? (
           <button aria-label="Job options" onClick={() => openSheet("options")}>
             ···

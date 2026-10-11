@@ -8,6 +8,22 @@ import { productionActor, productionLocalDB, productionRows } from "@/lib/server
 
 async function handleGET(request: Request) {
   try {
+    // Same token-gated, non-production loopback fixture used by Intelligence APIs.
+    if (process.env.THREADFLO_INTELLIGENCE_TEST_DATABASE_URL) {
+      const {intelligenceLocalDB,intelligenceDB}=await import("@/lib/server/intelligence-database");
+      const {intelligenceActor,allowedEntities}=await import("@/lib/server/intelligence-workspace");
+      intelligenceLocalDB(); // Fail closed if not the explicit loopback/non-production fixture.
+      const actor = await intelligenceActor();
+      const ids = await allowedEntities(actor);
+      const db = intelligenceDB();
+      const [entities, locations, group] = await Promise.all([
+        db.from("company_entities").select("id,name,entity_type,gstin").in("id", ids),
+        db.from("inventory_locations").select("id,name,company_entity_id,location_type").in("company_entity_id", ids),
+        db.from("business_groups").select("id,name,is_demo").eq("id", actor.businessGroupId).maybeSingle(),
+      ]);
+      if (!ids.length || entities.error || locations.error || group.error) throw new AuthError("Workspace configuration unavailable", 503);
+      return NextResponse.json({user:{id:actor.userId,role:actor.role},business:group.data,entities:entities.data,locations:locations.data,activeEntityId:ids[0]}, {headers:{"Cache-Control":"private, no-store"}});
+    }
     const salesLocal = salesLocalDB();
     const productionLocal = productionLocalDB();
     const actor = salesLocal

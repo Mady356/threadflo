@@ -220,6 +220,26 @@ export async function executeReport(
       warnings.push(
         "On-time and quality rates are unavailable: validated promise dates, inspection outcomes and denominator rules are not established. Recorded purchase value is shown; no supplier score is inferred.",
       );
+  } else if (definition.kind === "unsold") {
+    await scope(actor,entity,"sales");
+    const [{sales,lines},{rows:stock}]=await Promise.all([source('sales'),source('stock')]);
+    if(!sales.length)throw new AuthError('Sales coverage cannot be established for this period. No products were labelled unsold.',422);
+    const byVisit=new Map<string,typeof lines>();
+    for(const line of lines){const group=byVisit.get(line.visit_id)||[];group.push(line);byVisit.set(line.visit_id,group);}
+    if(sales.some(s=>{const group=byVisit.get(s.sales_visit_id)||[];return !s.sales_visit_id||!group.length||group.some(l=>!l.product_id)||group.reduce((n,l)=>n+cents(l.total),0)!==cents(s.total);}))throw new AuthError('Product-level sales coverage is incomplete. No products were labelled unsold.',422);
+    const visitIds=new Set(sales.map(s=>s.sales_visit_id));
+    const sold=new Set(lines.filter(l=>visitIds.has(l.visit_id)).map(l=>l.product_id));
+    const available=stock.filter(s=>s.status==='in_stock'&&Number(s.quantity)>0&&!s.metadata?.reservation&&!s.metadata?.condition&&(!definition.location||s.location_id===definition.location)&&!sold.has(s.product_id));
+    const ids=Array.from(new Set(available.map(s=>s.product_id)));
+    if(ids.length>1000)throw new AuthError('Too many products; narrow the location scope.',422);
+    const products=ids.length?checked(await db.from('products').select('id,title,category,internal_code,barcode,metadata').eq('business_group_id',actor.businessGroupId).in('id',ids)):[];
+    for(const p of products){
+      if(definition.category&&!String(p.category||'').toLowerCase().includes(definition.category.toLowerCase()))continue;
+      const quantities=new Map<string,number>();for(const s of available.filter(s=>s.product_id===p.id)){const unit=s.metadata?.unit||'unit not recorded';quantities.set(unit,(quantities.get(unit)||0)+Number(s.quantity));}
+      for(const [unit,quantity] of Array.from(quantities))rows.push({id:p.id,label:p.title,href:`/more/products/${p.id}`,quantity,unit,group:p.category||'Unclassified',detail:`${p.metadata?.business_product_code||p.internal_code||p.barcode||'Code pending'} · 0 recorded sales`});
+    }
+    base.currency=null;base.total=null;base.measure='Available stock with zero recorded gross sales';
+    base.how='Current positive in-stock rows, excluding reservations and condition holds. Zero recorded gross sales in the selected period; returned sales are not treated as never sold. Product-level sales links are required. Units remain separate. This describes recorded activity, not completeness of offline trading records.';
   } else if (definition.kind === "stock") {
     const {rows:stock}=await source('stock');
     rows = stock
@@ -387,6 +407,7 @@ export async function reportSnapshot(
     row.entity_id,
     REPORTS.find((r) => r.kind === row.definition.kind)!.domain,
   );
+  if(row.definition.kind==='unsold')await scope(actor,row.entity_id,'sales');
   if (row.definition.kind === "payments" && row.definition.side !== "suppliers")
     await scope(actor, row.entity_id, "sales");
   const r = row.result as ReportResult;

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { ArrowLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowUp, ChevronRight, SlidersHorizontal, Plus } from "lucide-react";
 import { Sheet, money } from "../ui";
 import {
   REPORTS,
@@ -10,6 +10,8 @@ import {
   type ReportResult,
 } from "@/lib/intelligence/reports";
 import { api, IntelligenceError } from "./client";
+import { ProductResults } from "./ProductResults";
+import { ReportChart } from "./ReportChart";
 type Saved = { id: string; title: string; definition: Definition };
 export function ReportView({
   result: r,
@@ -78,17 +80,22 @@ export function ReportView({
         · {r.timezone}
       </p>
       <p>{r.measure}</p>
-      <strong className="in-total">
+      {r.definition.kind === "sales" && r.total !== null && <div className="in-metrics">
+        <div><strong>{money(r.total)}</strong><span>Recorded sales</span></div>
+        <div><strong>{r.count}</strong><span>Bills</span></div>
+        <div><strong>{r.count ? money(r.total / r.count) : "—"}</strong><span>Avg. bill value</span></div>
+      </div>}
+      {r.definition.kind !== "sales" && <strong className="in-total">
         {r.total === null
-          ? r.definition.kind === "stock"
+          ? ["stock", "unsold"].includes(r.definition.kind)
             ? "Quantities by unit"
             : "Not available"
           : r.currency
             ? money(r.total)
             : r.total}
-      </strong>
+      </strong>}
       <p>
-        {r.count} {r.definition.kind === "sales" ? "invoices" : "records"}
+        {r.definition.kind !== "sales" && `${r.count} records`}
         {r.change !== null
           ? ` · ${r.change > 0 ? "+" : ""}${r.change}% vs previous period`
           : ""}
@@ -117,7 +124,7 @@ export function ReportView({
       {r.partial && (
         <p className="in-alert">Partial coverage · see limitations below.</p>
       )}
-      {chart && r.groups.length ? (
+      {r.definition.kind === "unsold" ? <ProductResults result={r}/> : chart && r.groups.length && ["day","week"].includes(r.definition.group) ? <ReportChart result={r}/> : chart && r.groups.length ? (
         <div
           className={`in-bars ${["day", "week"].includes(r.definition.group) ? "in-time-bars" : ""}`}
           aria-label="Report chart"
@@ -195,7 +202,6 @@ export function ReportView({
           {w}
         </p>
       ))}
-      <div className="in-reserved">Report intelligence · not defined yet</div>
       <button className="in-row" onClick={() => setSources(!sources)}>
         <span>
           View {r.sourceCount} contributing{" "}
@@ -269,7 +275,7 @@ export function Reports({
   entity: string;
   locations: { id: string; name: string }[];
   initial?: ReportResult | null;
-  onAsk: (r: ReportResult) => void;
+  onAsk: (r: ReportResult, question?: string) => void;
 }) {
   const [report, setReport] = useState<ReportResult | null>(initial || null),
     [saved, setSaved] = useState<Saved[]>([]),
@@ -281,6 +287,9 @@ export function Reports({
     [save, setSave] = useState(false),
     [name, setName] = useState("");
   const [search, setSearch] = useState("");
+  const [followup, setFollowup] = useState("");
+  const [category, setCategory] = useState("All");
+  const matchesCategory = (kind: string) => category === "All" || ({sales:"Sales",payments:"Sales",stock:"Stock",unsold:"Stock",purchases:"Purchases",suppliers:"Purchases",jobs:"Production"} as Record<string,string>)[kind] === category;
   const list = useCallback(async () => {
     try {
       const v = await api<{ reports: Saved[] }>({ view: "reports", entity });
@@ -343,6 +352,7 @@ export function Reports({
       {busy && <p role="status">Loading authorised records…</p>}
       {report ? (
         <>
+          <div className="in-report-body">
           <header className="in-report-heading">
             <button
               aria-label="Report library"
@@ -353,6 +363,7 @@ export function Reports({
             >
               <ArrowLeft size={20} />
             </button>
+            <h1>{selected?.title || report.title}</h1>
             <button
               aria-label="Report settings"
               onClick={() => setEditing({ ...report.definition })}
@@ -360,7 +371,6 @@ export function Reports({
               <SlidersHorizontal size={20} />
             </button>
           </header>
-          <h1>{selected?.title || report.title}</h1>
           <button
             className="in-pill"
             onClick={() => setEditing({ ...report.definition })}
@@ -372,6 +382,7 @@ export function Reports({
                 : {
                     last7: "Last 7 days",
                     last30: "Last 30 days",
+                    last60: "Last 60 days",
                     month: "This month",
                     lastMonth: "Last month",
                   }[report.definition.period]}{" "}
@@ -394,11 +405,16 @@ export function Reports({
           <button disabled={busy} onClick={() => void run(report.definition)}>
             Refresh current data
           </button>
+          </div>
+          <form className="in-composer-wrap" onSubmit={e=>{e.preventDefault();if(followup.trim()){onAsk(report,followup.trim());setFollowup("");}}}>
+            <div className="in-composer"><textarea aria-label="Ask about this report" placeholder="Ask about this report…" rows={1} value={followup} onChange={e=>setFollowup(e.target.value)}/><button type="submit" disabled={!followup.trim()} aria-label="Continue in chat"><ArrowUp size={18}/></button></div>
+          </form>
         </>
       ) : (
         <>
-          <h1>Reports</h1>
-          <p className="in-muted">Your business, in numbers.</p>
+          <div className="in-report-library-header"><h1>Reports</h1><button className="in-primary" onClick={() => setEditing(reportDefinition({kind:"sales",period:"month"}))}><Plus size={16}/> New report</button></div>
+          <p className="in-muted">Saved reports and common analyses.</p>
+          <div className="in-categories">{["All","Sales","Stock","Purchases","Production"].map(c => <button key={c} aria-pressed={c === category} onClick={() => setCategory(c)}>{c}</button>)}</div>
           <input
             className="in-search"
             aria-label="Search reports"
@@ -414,7 +430,7 @@ export function Reports({
           ) : (
             saved
               .filter((s) =>
-                s.title.toLowerCase().includes(search.toLowerCase()),
+                s.title.toLowerCase().includes(search.toLowerCase()) && matchesCategory(s.definition.kind),
               )
               .map((s) => (
                 <button
@@ -438,7 +454,7 @@ export function Reports({
           )}
           <h2 className="in-eyebrow">All reports</h2>
           {REPORTS.filter((r) =>
-            r.title.toLowerCase().includes(search.toLowerCase()),
+            r.title.toLowerCase().includes(search.toLowerCase()) && matchesCategory(r.kind),
           ).map((r) => (
             <button
               key={r.kind}
@@ -466,6 +482,7 @@ export function Reports({
             </p>
           )}
           <div className="in-settings">
+            <label>Report type<select aria-label="Report type" value={editing.kind} onChange={e => setEditing(reportDefinition({kind:e.target.value}))}>{REPORTS.map(r => <option key={r.kind} value={r.kind}>{r.title}</option>)}</select></label>
             {!["stock", "jobs", "payments"].includes(editing.kind) && (
               <label>
                 Period
@@ -482,6 +499,7 @@ export function Reports({
                   {[
                     ["last7", "Last 7 days"],
                     ["last30", "Last 30 days"],
+                    ["last60", "Last 60 days"],
                     ["month", "This month"],
                     ["lastMonth", "Last month"],
                     ["fixed", "Custom dates"],

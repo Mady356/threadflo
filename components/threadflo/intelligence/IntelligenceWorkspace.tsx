@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUp, Menu, Plus, SquarePen, X, ChevronRight } from "lucide-react";
+import { ArrowUp, ArrowRight, Menu, Plus, SquarePen, X, ChevronRight, MoreHorizontal, Store, FileText, Package, Scissors, ShoppingBag, Upload } from "lucide-react";
 import { useWorkspaceBootstrap, type Bootstrap } from "@/lib/workspace-bootstrap";
 import { useAuth } from "@/lib/auth";
 import { Sheet, money } from "../ui";
@@ -10,10 +10,10 @@ import type { ReportResult } from "@/lib/intelligence/reports";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { api, IntelligenceError } from "./client";
 import { Reports, ReportView } from "./Reports";
+import { HistoryDrawer } from "./HistoryDrawer";
 import "./intelligence.css";
-import {captureJSON} from '@/lib/smart-capture/client';
 type Chat = {
-  context?: { recordLabel?: string };
+  context?: { recordLabel?: string; attachment?: {id:string;kind:string;label:string} };
   id: string;
   title: string;
   domain: string;
@@ -23,6 +23,7 @@ type Chat = {
   updated_at: string;
 };
 type Candidate = {
+  kind?: "purchase" | "product" | "sale" | "job" | "file";
   id: string;
   label: string;
   party: string;
@@ -55,6 +56,7 @@ type Run = {
     candidates?: Candidate[];
     hasMore?: boolean;
     choices?: { label: string; question: string }[];
+    records?: {id:string;kind:string;label:string;href:string;detail:string;amount?:number}[];
   };
 };
 type Detail = {
@@ -106,7 +108,7 @@ function ProposalCard({
       <div className="in-eyebrow">
         {p.status === "applied" ? "Recorded" : "This will record"}
       </div>
-      <h3>Update delivery charge</h3>
+      <h3>Proposed purchase update</h3>
       <p>
         {String(p.after_document.h.vchr || p.purchase_id)} · received, accounts
         pending
@@ -241,6 +243,7 @@ export default function IntelligenceWorkspace() {
   );
 }
 function Workspace({workspace}:{workspace:Bootstrap}) {
+  const workspaceControl = useWorkspaceBootstrap();
   const s = {activeEntityId:workspace.activeEntityId,activeUser:workspace.user,locations:workspace.locations,companyEntities:workspace.entities,businessGroup:workspace.business},
     auth = useAuth(),
     entity = s.activeEntityId;
@@ -256,9 +259,11 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     [archived, setArchived] = useState(false),
     [more, setMore] = useState(false),
     [attach, setAttach] = useState(false),
+    [attachmentMenu, setAttachmentMenu] = useState(false),
     [records, setRecords] = useState<Candidate[]>([]),
     [moreRecords, setMoreRecords] = useState(false),
     [recordSearch, setRecordSearch] = useState(""),
+    [recordKind, setRecordKind] = useState<"purchase" | "product" | "sale" | "job">("purchase"),
     [attached, setAttached] = useState<Candidate | null>(null),
     [manage, setManage] = useState(false),
     [title, setTitle] = useState(""),
@@ -271,7 +276,16 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
   const [answerSave, setAnswerSave] = useState<ReportResult | null>(null),
     [reportName, setReportName] = useState("");
   const [unresolved, setUnresolved] = useState<string[]>([]);
-  useEffect(()=>{const productId=new URLSearchParams(window.location.search).get('product');if(!productId)return;let active=true;void captureJSON(`/api/products/${encodeURIComponent(productId)}/passport`).then(r=>{const product=r.product as {id:string;title:string;code:string;entity:string};if(active){if(product.entity!==entity){setError('Select the product’s branch before asking about it.');return;}setQuestion(old=>old||`About product ${product.title} (${product.code}), exact product ID ${product.id}: `);}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[entity]);
+  useEffect(()=>{
+    const query=new URLSearchParams(window.location.search);
+    const id=query.get('product')||query.get('record'),kind=query.has('product')?'product':query.get('kind');
+    if(!id||!kind)return;
+    let active=true;
+    void api<{record:Candidate}>({view:'record',entity,kind,id}).then(({record})=>{
+      if(active){setAttached(record);setQuestion(old=>old||`Review this ${kind}`);}
+    }).catch(e=>{if(active)setError(e.message);});
+    return()=>{active=false;};
+  },[entity]);
   const recoveryKey = `threadflo:intelligence:pending:${auth.user?.id}:${auth.user?.businessId}:${entity}`;
   useEffect(() => {
     try {
@@ -301,6 +315,14 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     } | null>(null),
     newId = useRef(crypto.randomUUID()),
     bottom = useRef<HTMLDivElement>(null);
+  const uploadInput = useRef<HTMLInputElement>(null);
+  const [keyboard, setKeyboard] = useState(false);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const resize = () => setKeyboard(Boolean(viewport && window.innerHeight - viewport.height > 150));
+    viewport?.addEventListener("resize", resize);
+    return () => viewport?.removeEventListener("resize", resize);
+  }, []);
   const canApprove = ["owner", "admin", "manager"].includes(
     auth.user?.role || s.activeUser.role,
   );
@@ -316,6 +338,23 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "nearest" });
   }, [detail?.runs.length, busy]);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("chat");
+    if (!id) return;
+    // Each effect owns its read. StrictMode's cancelled first mount must not
+    // retain the command lock or prevent the second mount from restoring.
+    const controller = new AbortController();
+    lock.current = true;
+    setBusy(true);
+    void api<Detail>({view:"thread",id},undefined,controller.signal).then(v=>{
+      if(controller.signal.aborted)return;
+      setDetail(v);
+      setReportContext(v.runs.slice().reverse().find(r=>r.answer?.report?.id)?.answer?.report||null);
+    }).catch(e=>{if(!controller.signal.aborted)setError(e.message);}).finally(()=>{
+      if(!controller.signal.aborted){lock.current=false;setBusy(false);}
+    });
+    return ()=>{controller.abort();lock.current=false;};
+  }, []);
   async function work(fn: () => Promise<void>) {
     if (lock.current) return;
     lock.current = true;
@@ -343,8 +382,12 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
       if (live.current) setBusy(false);
     }
   }
+  const historyRequest = useRef(0);
+  const [historyError, setHistoryError] = useState("");
   const list = useCallback(
     async (offset = 0) => {
+      const request = ++historyRequest.current;
+      setHistoryError("");
       const v = await api<{ threads: Chat[]; hasMore: boolean }>(
         {
           view: "threads",
@@ -356,7 +399,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
         undefined,
         abort.current.signal,
       );
-      if (live.current) {
+      if (live.current && request === historyRequest.current) {
         setThreads((old) => (offset ? [...old, ...v.threads] : v.threads));
         setMore(v.hasMore);
         setHistoryLoaded(true);
@@ -368,10 +411,15 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     if (!history) return;
     setHistoryLoaded(false);
     const timer = setTimeout(
-      () => void list().catch((e) => live.current && setError(e.message)),
+      () => void list().catch((e) => live.current && setHistoryError(e.message)),
       250,
     );
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      // This ref is a request generation, not a DOM node; invalidate late responses.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      historyRequest.current++;
+    };
   }, [history, list]);
   async function open(id: string) {
     const v = await api<Detail>(
@@ -381,6 +429,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     );
     if (!live.current) return;
     setDetail(v);
+    window.history.replaceState(null, "", `/intelligence?chat=${encodeURIComponent(id)}`);
     setHistory(false);
     setTab("Ask");
     setAttached(null);
@@ -401,6 +450,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     )
       return;
     setDetail(null);
+    window.history.replaceState(null, "", "/intelligence");
     setAttached(null);
     setQuestion("");
     setReportContext(null);
@@ -421,21 +471,22 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           action: "create",
           id: newId.current,
           entity,
-          domain: attached ? "purchase" : "business",
-          recordId: attached?.id,
+          domain: attached && (!attached.kind || attached.kind === "purchase") ? "purchase" : "business",
+          recordId: attached && (!attached.kind || attached.kind === "purchase") ? attached.id : undefined,
           title: question.trim().slice(0, 100),
         },
         abort.current.signal,
       );
       if (!live.current) return;
+      if(attached?.kind && attached.kind !== "purchase") chat=await api<Detail>({}, {action:"attach",id:chat.chat.id,recordId:attached.id,kind:attached.kind});
       setDetail(chat);
+      window.history.replaceState(null, "", `/intelligence?chat=${encodeURIComponent(chat.chat.id)}`);
     }
     const operation = pending.current || {
       threadId: chat.chat.id,
       runId: crypto.randomUUID(),
       question: question.trim(),
       snapshotId: reportContext?.id,
-      productId:new URLSearchParams(window.location.search).get('product')||undefined,
     };
     pending.current = operation;
     try {
@@ -459,23 +510,24 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     if (detail) {
       const v = await api<Detail>(
         {},
-        { action: "attach", id: detail.chat.id, recordId: r.id },
+        { action: "attach", id: detail.chat.id, recordId: r.id, kind: r.kind || "purchase" },
       );
       if (live.current) setDetail(v);
     }
     if (live.current) {
       setAttached(r);
       setAttach(false);
-      if (!question) setQuestion("Review this purchase");
+      if (!question) setQuestion(`Review this ${r.kind || "purchase"}`);
     }
   }
-  async function loadRecords(offset = 0) {
+  async function loadRecords(offset = 0, kind = recordKind) {
     setAttach(true);
     const v = await api<{ records: Candidate[]; hasMore: boolean }>({
       view: "records",
       entity,
       search: recordSearch,
       offset: String(offset),
+      kind,
     });
     if (live.current) {
       setRecords((old) => (offset ? [...old, ...v.records] : v.records));
@@ -553,47 +605,36 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     } else setDetail(v);
     setManage(false);
   }
-  function askReport(r: ReportResult) {
+  function askReport(r: ReportResult, followup?: string) {
     setReportContext(r);
     setInitialReport(r);
     setTab("Ask");
-    setQuestion((q) => q || "Explain this report");
+    setQuestion((q) => followup ? (q ? `${q}\n${followup}` : followup) : q || "Explain this report");
   }
   return (
-    <main className="in-workspace">
+    <main className={`in-workspace ${keyboard ? "in-keyboard" : ""}`}>
+      <input ref={uploadInput} hidden type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => {
+        const file=e.target.files?.[0]; e.target.value=""; if(!file)return;
+        void work(async()=>{
+          if(file.size>4*1024*1024)throw Error("Chat uploads currently support files up to 4 MB. Use Purchase capture for larger source documents.");
+          const form=new FormData();form.set("kind",file.type==='application/pdf'?'purchase_invoice':'product_photo');form.append("files",file);
+          const response=await fetch('/api/vision/documents',{method:'POST',body:form});
+          const data=await response.json();if(!response.ok)throw Error(data.error||'Upload failed; the file was not attached.');
+          await choose({id:data.id,kind:'file',label:file.name,party:'Stored source',stage:'Not analysed'});
+        });
+      }}/>
       <header className="in-header">
         <button aria-label="Chat history" onClick={() => setHistory(true)}>
           <Menu size={21} />
         </button>
-        <button
-          className="in-chat-title"
-          disabled={!detail}
-          onClick={() => {
-            setTitle(detail?.chat.title || "");
-            setManage(true);
-          }}
-        >
-          {detail?.chat.title || "Intelligence"}
-          {detail ? "⌄" : ""}
-        </button>
+        <nav className="in-tabs" aria-label="Intelligence sections">
+          {(["Ask", "Reports"] as const).map(t => <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)}>{t}</button>)}
+        </nav>
         <button aria-label="New chat" disabled={busy} onClick={newChat}>
           <SquarePen size={21} />
         </button>
       </header>
-      <nav className="in-tabs" aria-label="Intelligence sections">
-        <button
-          aria-current={tab === "Ask" ? "page" : undefined}
-          onClick={() => setTab("Ask")}
-        >
-          Ask
-        </button>
-        <button
-          aria-current={tab === "Reports" ? "page" : undefined}
-          onClick={() => setTab("Reports")}
-        >
-          Reports
-        </button>
-      </nav>
+      {detail && tab === "Ask" && <button className="in-thread-menu" aria-label="Conversation options" onClick={() => { setTitle(detail.chat.title); setManage(true); }}><span>{detail.chat.title}</span><MoreHorizontal size={18}/></button>}
       {error && (
         <div className="in-alert" role="alert">
           {error}
@@ -616,12 +657,12 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           <div className="in-conversation">
             {!detail?.runs.length ? (
               <div className="in-welcome">
-                <h1>What would you like to know?</h1>
+                <h1>Ask Threadflo</h1>
                 <p>
-                  {s.companyEntities.find((e) => e.id === entity)?.name ||
+                  {s.businessGroup.name ||
                     "Your business"}
                   <br />
-                  We’ll work it out together.
+                  Your business, at your fingertips.
                 </p>
               </div>
             ) : (
@@ -712,6 +753,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                           ))}
                         </dl>
                       )}
+                      {run.answer?.records?.map(r => <Link className="in-row" key={r.id} href={r.href}><span>{r.label}<small>{r.detail}</small></span>{r.amount !== undefined && <strong>{money(r.amount)}</strong>}<ChevronRight size={18}/></Link>)}
                       {run.answer?.report && (
                         <ReportView
                           result={run.answer.report}
@@ -772,8 +814,10 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           <div className="in-composer-wrap">
             {!detail?.runs.length && (
               <div className="in-suggestions">
+                <span className="in-muted">Try asking</span>
                 {[
                   "How are sales this month?",
+                  "Which items haven't sold in the last 60 days?",
                   "What payments are due?",
                   "Show jobs in progress",
                 ].map((q) => (
@@ -783,19 +827,20 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                       setQuestion((old) => (old.trim() ? old + "\n" + q : q))
                     }
                   >
-                    {q}
+                    {q}<ArrowRight size={15}/>
                   </button>
                 ))}
               </div>
             )}
-            {(attached || detail?.chat.record_id) && (
+            {(attached || detail?.chat.record_id || detail?.chat.context?.attachment) && (
               <p className="in-context">
-                Purchase attached ·{" "}
+                Record attached ·{" "}
                 {attached?.label ||
                   detail?.chat.context?.recordLabel ||
+                  detail?.chat.context?.attachment?.label ||
                   detail?.chat.record_id}
                 <button
-                  aria-label="Remove purchase attachment"
+                  aria-label="Remove record attachment"
                   disabled={busy || uncertain}
                   onClick={() =>
                     void work(async () => {
@@ -844,9 +889,9 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
               >
                 <button
                   type="button"
-                  aria-label="Attach existing purchase"
+                  aria-label="Attach to this conversation"
                   disabled={busy}
-                  onClick={() => void work(loadRecords)}
+                  onClick={() => setAttachmentMenu(true)}
                 >
                   <Plus size={21} />
                 </button>
@@ -878,23 +923,20 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                 </button>
               </form>
             )}
-            <small className="in-disclaimer">
-              Check important details. Nothing changes without your approval.
-            </small>
           </div>
         </>
       )}
       {history && (
-        <Sheet title="Your chats" onClose={() => setHistory(false)}>
+        <HistoryDrawer onClose={() => setHistory(false)}>
           <div className="in-drawer">
             <input
               aria-label="Search chats"
-              placeholder="Search chats"
+              placeholder="Search conversations…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
             <button className="in-row" onClick={newChat}>
-              ＋ New chat
+              <Plus size={18}/> New chat
             </button>
             <button
               className="in-row"
@@ -932,28 +974,26 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                 Shared proposals for approval
               </button>
             )}
-            {!historyLoaded ? (
+            {historyError ? <p role="alert">{historyError} <button onClick={()=>void list().catch(e=>setHistoryError(e.message))}>Retry conversations</button></p> : !historyLoaded ? (
               <p role="status">Loading conversations…</p>
             ) : (
               !threads.length && <p>No conversations here yet.</p>
             )}
-            {threads.map((t, i) => (
+            {historyLoaded && threads.map((t, i) => (
               <div key={t.id}>
-                {(i === 0 ||
-                  threads[i - 1].updated_at.slice(0, 10) !==
-                    t.updated_at.slice(0, 10)) && (
+                {(i === 0 || threads[i - 1].pinned !== t.pinned) && (
                   <h3 className="in-eyebrow">
-                    {new Date(t.updated_at).toLocaleDateString()}
+                    {t.pinned ? "Pinned" : "Recent"}
                   </h3>
                 )}
-                <button
+                <div className="in-history-row"><button
                   className="in-row"
+                  aria-current={detail?.chat.id===t.id?"page":undefined}
                   onClick={() => void work(() => open(t.id))}
                 >
-                  {t.pinned ? "• " : ""}
                   {t.title}
                   <ChevronRight size={16} />
-                </button>
+                </button><button aria-label={`Options for ${t.title}`} disabled={busy} onClick={()=>void work(async()=>{await open(t.id);setTitle(t.title);setManage(true);})}><MoreHorizontal size={18}/></button></div>
               </div>
             ))}
             {more && (
@@ -962,15 +1002,15 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
               </button>
             )}
             <footer>
-              <strong>{s.businessGroup.name}</strong>
+              <Store size={20}/><strong>{s.businessGroup.name}</strong>
               <p>{s.companyEntities.find((e) => e.id === entity)?.name}</p>
-              <Link href="/">Switch branch</Link>
+              <label>Branch<select aria-label="Intelligence branch" value={entity} disabled={busy||uncertain} onChange={e=>{if(!question.trim()||window.confirm('Switch branch and clear the unsent message?')){window.history.replaceState(null,'','/intelligence');workspaceControl.setActiveEntityId(e.target.value);}}}>{s.companyEntities.map(branch=><option key={branch.id} value={branch.id}>{branch.name}</option>)}</select></label>
               <p className="in-muted">
                 Conversations are private to your account and business.
               </p>
             </footer>
           </div>
-        </Sheet>
+        </HistoryDrawer>
       )}
       {approvals && (
         <Sheet title="Shared proposals" onClose={() => setApprovals(null)}>
@@ -996,8 +1036,12 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           ))}
         </Sheet>
       )}
+      {attachmentMenu && <Sheet title="Attach to this conversation" onClose={() => setAttachmentMenu(false)}>
+        {([{kind:"purchase",label:"Purchase or invoice",description:"Attach a purchase record",Icon:FileText},{kind:"product",label:"Product",description:"Attach an item from your catalogue",Icon:Package},{kind:"sale",label:"Sales record",description:"Attach a recorded sale",Icon:ShoppingBag},{kind:"job",label:"Production job",description:"Attach a job or work order",Icon:Scissors}] as const).map(({kind,label,description,Icon}) => <button key={kind} className="in-row" onClick={() => {setRecordKind(kind);setRecords([]);setAttachmentMenu(false);void work(()=>loadRecords(0,kind));}}><Icon size={22}/><span>{label}<small>{description}</small></span><ChevronRight size={18}/></button>)}
+        <button className="in-row" onClick={()=>{setAttachmentMenu(false);uploadInput.current?.click();}}><Upload size={22}/><span>Upload a file or photo<small>Add from your device · stored source, not automatic analysis</small></span></button>
+      </Sheet>}
       {attach && (
-        <Sheet title="Attach a purchase" onClose={() => setAttach(false)}>
+        <Sheet title={`Attach ${recordKind === "job" ? "production job" : recordKind}`} onClose={() => setAttach(false)}>
           {error && (
             <p role="alert" className="in-alert">
               Attachment failed: {error}
@@ -1005,8 +1049,8 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           )}
           <div className="in-settings">
             <input
-              aria-label="Search purchases"
-              placeholder="Reference or supplier"
+              aria-label="Search records"
+              placeholder="Name or reference"
               value={recordSearch}
               onChange={(e) => setRecordSearch(e.target.value)}
             />
@@ -1014,11 +1058,10 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
               disabled={busy}
               onClick={() => void work(() => loadRecords())}
             >
-              Search purchases
+              Search records
             </button>
             <p>
-              Attach an existing authorised purchase. This does not scan, create
-              or post an invoice.
+              Attach an existing authorised record. This does not change it.
             </p>
             {records
               .filter((r) =>
@@ -1030,7 +1073,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                 <button
                   key={r.id}
                   className="in-row"
-                  onClick={() => void work(() => choose(r))}
+                  onClick={() => void work(() => choose({...r,kind:recordKind}))}
                 >
                   <span>
                     {r.label}
@@ -1041,13 +1084,13 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                   <ChevronRight size={18} />
                 </button>
               ))}
-            {!records.length && <p>No received purchase records available.</p>}
+            {!busy && !records.length && <p>No matching authorised records.</p>}
             {moreRecords && (
               <button
                 disabled={busy}
                 onClick={() => void work(() => loadRecords(records.length))}
               >
-                More purchases
+                More records
               </button>
             )}
           </div>

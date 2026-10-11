@@ -31,6 +31,7 @@ import {
 } from "@/lib/server/intelligence-workspace";
 import { validateReport, purchaseTotals } from "@/lib/intelligence/workspace";
 import { boundedBody } from "@/lib/server/vision-storage";
+import { intelligenceRecord, intelligenceRecords, type RecordKind } from "@/lib/server/intelligence-records";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -82,6 +83,7 @@ async function handleGET(request: Request) {
     const entities = await allowedEntities(actor);
     if (!entities.includes(entity))
       throw new AuthError("Choose an authorised branch.", 403);
+    if (view === "record") return json({record: await intelligenceRecord(actor,entity,q.get("kind") as RecordKind,uuid(q.get("id")))});
     if (view === "approvals") {
       await scope(actor, entity, "purchase");
       if (!adminRole(actor.role))
@@ -104,6 +106,7 @@ async function handleGET(request: Request) {
     }
     if (view === "approvers")
       return json({ approvers: await eligibleApprovers(actor, entity) });
+    if (view === "records" && q.get("kind") && q.get("kind") !== "purchase") return json(await intelligenceRecords(actor,entity,q.get("kind") as RecordKind,q.get("search")||"",Number(q.get("offset")||0)));
     if (view === "threads") {
       if (!/^\d{1,6}$/.test(q.get("offset") || "0"))
         throw new AuthError("Invalid history offset.", 400);
@@ -354,6 +357,11 @@ async function handlePOST(request: Request) {
     if (action === "attach") {
       const chat = await thread(actor, uuid(body.id));
       if (chat.archived) throw new AuthError("Unarchive this chat first", 409);
+      if(body.recordId && body.kind && body.kind !== "purchase") {
+        const attachment=await intelligenceRecord(actor,chat.entity_id,body.kind,uuid(body.recordId));
+        checked(await db().from("intelligence_threads").update({record_id:null,domain:"business",context:{...chat.context,attachment,recordLabel:null}}).eq("id",chat.id));
+        return json(await chatDetails(actor,chat.id));
+      }
       const record = body.recordId
         ? await purchase(actor, uuid(body.recordId), chat.entity_id)
         : null;
@@ -365,6 +373,7 @@ async function handlePOST(request: Request) {
             domain: record ? "purchase" : "business",
             context: {
               ...chat.context,
+              attachment: null,
               recordLabel: record
                 ? String(
                     record.document.h.vchr ||
@@ -414,6 +423,7 @@ async function handlePOST(request: Request) {
           runId: body.runId,
           question: body.question,
           snapshotId: body.snapshotId,
+          productId: body.productId,
         }),
       );
     if (

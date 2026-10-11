@@ -148,6 +148,7 @@ export async function thread(actor: OperationalActor, id: string) {
   await scope(actor, row.entity_id, row.domain);
   if (row.record_id && row.domain === "purchase")
     await purchase(actor, row.record_id, row.entity_id);
+  if(row.context?.attachment){const {intelligenceRecord}=await import('./intelligence-records');await intelligenceRecord(actor,row.entity_id,row.context.attachment.kind,row.context.attachment.id);}
   return row;
 }
 export async function purchase(
@@ -407,6 +408,8 @@ export async function chatDetails(
   );
   // A generic business thread is not a permanent grant to historical domain data.
   for (const run of runs) {
+    if(run.answer?.records){const {intelligenceRecord}=await import('./intelligence-records');for(const r of run.answer.records)await intelligenceRecord(actor,chat.entity_id,r.kind,r.id);}
+    if(run.answer?.productId){const {intelligenceRecord}=await import('./intelligence-records');await intelligenceRecord(actor,chat.entity_id,'product',run.answer.productId);}
     if (run.answer?.report) {
       const kind = run.answer.report.definition?.kind;
       await scope(
@@ -414,7 +417,7 @@ export async function chatDetails(
         chat.entity_id,
         kind === "sales"
           ? "sales"
-          : kind === "stock"
+          : kind === "stock" || kind === "unsold"
             ? "inventory"
             : kind === "jobs"
               ? "production"
@@ -422,6 +425,7 @@ export async function chatDetails(
                 ? "sales"
                 : "purchase",
       );
+      if(kind==='unsold')await scope(actor,chat.entity_id,'sales');
     }
     if (run.answer?.candidates || run.answer?.totals || run.answer?.proposalId)
       await scope(actor, chat.entity_id, "purchase");
@@ -456,6 +460,7 @@ export async function send(
     snapshotId: body.snapshotId || null,
     productId:body.productId||null,
     recordId: chat.record_id,
+    attachment: chat.context?.attachment || null,
   });
   const existing = checked(
     await db()
@@ -508,13 +513,16 @@ export async function send(
   let answer: Record<string, unknown>,
     status = "completed";
   try {
-    if(body.productId){
+    if(chat.context?.attachment && chat.context.attachment.kind !== 'product'){
+      const {intelligenceRecord}=await import('./intelligence-records');
+      const record=await intelligenceRecord(actor,chat.entity_id,chat.context.attachment.kind,chat.context.attachment.id);
+      answer={text:"Current attached record. This is a verified record summary, not an inferred explanation or a business change.",records:[record]};
+    }else if(body.productId || chat.context?.attachment?.kind === 'product'){
       const {sharedPassport}=await import('./shared-passport');
       const {productFactsText}=await import('@/lib/passport/resolved');
-      const product=await sharedPassport(actor,uuid(body.productId));
+      const product=await sharedPassport(actor,uuid(body.productId || chat.context.attachment.id));
       if(product.product.entity!==chat.entity_id)throw new AuthError('Product belongs to another branch.',403);
-      if(product.profileError||!product.knowledge)throw new AuthError('Product knowledge is unavailable; no fact was inferred.',503);
-      answer={text:productFactsText(product.product.title,product.knowledge),productFacts:product.knowledge,productId:product.product.id};
+      answer={text:product.profileError||!product.knowledge ? `${product.product.title}: reviewed product knowledge is unavailable. No material, technique or reason for sales performance was inferred.` : productFactsText(product.product.title,product.knowledge),productFacts:product.knowledge,productId:product.product.id,records:[{id:product.product.id,kind:'product',label:product.product.title,href:`/more/products/${product.product.id}`,detail:product.product.code||'Code pending'}]};
     }else{
     const current =
       chat.record_id && chat.domain === "purchase"
