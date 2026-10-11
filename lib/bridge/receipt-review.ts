@@ -1,0 +1,49 @@
+import { createHash } from "node:crypto";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getBridgeStore } from "./store";
+import type { BridgeContext, ErpConnectionRow } from "./types";
+import type { TallyReceipt } from "./erp/tally-receipts";
+import { BridgeError } from "./service";
+
+export type ReceiptEvidence = {
+  id: string; business_id: string; connection_id: string; company: string;
+  source_id: string; source_version: string; evidence: TallyReceipt;
+  evidence_hash: string; status: "pending" | "applied" | "conflict" | "excluded";
+  visit_id: string | null;
+};
+
+export async function stageReceipts(connection: ErpConnectionRow, receipts: TallyReceipt[]) {
+  const s = getBridgeStore();
+  const company = String(connection.config.company ?? "");
+  if (!company) throw new BridgeError("Choose a Tally company before reading receipts.", 409);
+  for (const receipt of receipts) {
+    const identity = { business_id: connection.business_id, connection_id: connection.id, company, source_id: receipt.sourceId, source_version: receipt.sourceVersion };
+    const hash = createHash("sha256").update(JSON.stringify(receipt)).digest("hex");
+    const prior = (await s.select<ReceiptEvidence>("bridge_receipt_evidence", identity))[0];
+    if (prior) {
+      if (prior.evidence_hash !== hash) throw new BridgeError("Tally returned different data for the same receipt version. Review the source.", 409);
+      continue;
+    }
+    try {
+      await s.insert("bridge_receipt_evidence", { ...identity, voucher_id: receipt.voucherId, evidence: receipt, evidence_hash: hash, status: "pending" });
+    } catch (e) {
+      // Concurrent reports may stage the same immutable evidence. Never upsert
+      // over a human review or a previously applied allocation.
+      const concurrent = (await s.select<ReceiptEvidence>("bridge_receipt_evidence", identity))[0];
+      if (!concurrent || concurrent.evidence_hash !== hash) throw e;
+    }
+  }
+}
+
+export async function listReceiptEvidence(ctx: BridgeContext, connectionId: string) {
+  return getBridgeStore().select<ReceiptEvidence>("bridge_receipt_evidence", { business_id: ctx.businessId, connection_id: connectionId }, { order: [{ column: "created_at", ascending: false }], limit: 100 });
+}
+
+export async function applyReviewedReceipt(ctx: BridgeContext, evidenceId: string, body: Record<string, unknown>) {
+  if (!ctx.canManage) throw new BridgeError("An owner or admin must verify the sale allocation.", 403);
+  if (body.confirmIdentity !== true || !["Cash", "UPI", "Card"].includes(String(body.mode)) || !Number.isInteger(body.revision) || typeof body.visitId !== "string") throw new BridgeError("Verify the exact sale, its current revision, party, branch and payment mode.");
+  if (getBridgeStore().kind !== "supabase") throw new BridgeError("Receipt application requires the canonical Sales database. Demo mode cannot post money.", 409);
+  const { data, error } = await createSupabaseAdminClient().rpc("bridge_apply_receipt", { p_business: ctx.businessId, p_evidence: evidenceId, p_visit: body.visitId, p_revision: body.revision, p_actor: ctx.userId, p_mode: body.mode });
+  if (error) throw new BridgeError("Receipt was not applied. Check the linked sale, balance, revision and migration 057.", 409);
+  return data;
+}

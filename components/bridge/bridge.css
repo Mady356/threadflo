@@ -43,6 +43,10 @@
   font: 500 14px/1.55 var(--br-sans);
   -webkit-font-smoothing: antialiased;
 }
+.br-entry-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.br-entry-cards .br-stat { min-height: 180px; align-items: flex-start; padding: 24px; }
+.br-entry-cards .br-stat-label { font: 400 23px/1.35 var(--br-serif); color: var(--br-ink); }
+@media (max-width: 650px) { .br-entry-cards { grid-template-columns: 1fr; } }
 body:has(.br-root) { background: #FAFAF8; color: #1A1A2E; }
 /* Resets use :where() so component classes always win. */
 :where(.br-root) *, :where(.br-root) *::before, :where(.br-root) *::after { box-sizing: border-box; }
@@ -504,7 +508,7 @@ button.br-row { width: 100%; text-align: left; border-left: 0; border-right: 0; 
   .br-mobile-only { display: initial; }
   .br-desktop-note { display: flex; }
   .br-mobile-tabbar {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
     height: calc(64px + env(safe-area-inset-bottom)); padding: 8px 4px env(safe-area-inset-bottom);
     background: #fff; border-top: 1px solid var(--br-border);

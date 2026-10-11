@@ -3,18 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { Activity, ArrowUpRight, BookOpenText, ChevronDown, Home, LogOut, Monitor, Printer, Settings } from "lucide-react";
+import { ArrowUpRight, BookOpenText, ChevronDown, Home, LogOut, Monitor, Printer, Settings } from "lucide-react";
 import { initials } from "@/lib/bridge/format";
 import type { BridgeContext } from "@/lib/bridge/types";
 import { ToastProvider } from "./ui";
 
 const NAV = [
   { href: "/", label: "Home", short: "Home", icon: Home },
-  { href: "/printers", label: "Printers & Barcodes", short: "Printers", icon: Printer },
+  { href: "/printers", label: "Printers & Queue", short: "Printers & Queue", icon: Printer },
   { href: "/erp", label: "ERP & Accounting", short: "ERP", icon: BookOpenText },
-  { href: "/activity", label: "Sync Activity", short: "Activity", icon: Activity },
-  { href: "/devices", label: "Devices", short: "Devices", icon: Monitor },
-  { href: "/settings", label: "Settings", short: "Settings", icon: Settings },
 ];
 
 export function Wordmark() {
@@ -41,10 +38,10 @@ export function BridgeShell({ ctx, appOrigin, failed, children }: { ctx: BridgeC
               {NAV.map(({ href, label, icon: Icon }) => (
                 <Link key={href} href={href} aria-current={isActive(path, href) ? "page" : undefined}>
                   <Icon />{label}
-                  {href === "/activity" && failed > 0 ? <span className="br-nav-count" aria-label={`${failed} failed`}>{failed}</span> : null}
                 </Link>
               ))}
             </nav>
+            <Link className="br-side-link" style={{ marginTop: "auto" }} href="/settings"><Settings />Settings</Link>
             <hr className="br-side-rule" />
             <a className="br-side-link" href={openThreadflo} target="_blank" rel="noreferrer">Open Threadflo <ArrowUpRight /></a>
           </aside>
@@ -59,20 +56,21 @@ export function BridgeShell({ ctx, appOrigin, failed, children }: { ctx: BridgeC
                 <div className="br-popover">
                   <div className="br-popover-head"><strong>{ctx.businessName}</strong><span>{ctx.userName} · {ctx.role}</span></div>
                   <Link href="/settings"><Settings />Bridge settings</Link>
+                  <Link href="/devices"><Monitor />Paired computers</Link>
+                  <Link href="/activity">History{failed > 0 ? ` · ${failed} need attention` : ""}</Link>
                   <a href={openThreadflo} target="_blank" rel="noreferrer"><ArrowUpRight />Open Threadflo</a>
                   <a href="/logout"><LogOut />Sign out</a>
                 </div>
               </details>
             </div>
-            <main className="br-content">{children}</main>
+            <main className="br-content">{!ctx.userId ? <div className="br-callout">Local demonstration · fictional records and simulated devices · no real printing or ERP transactions</div> : null}{children}</main>
           </div>
         </div>
 
         <nav className="br-mobile-tabbar" aria-label="Bridge navigation">
-          {NAV.slice(0, 5).map(({ href, short, icon: Icon }) => (
+          {NAV.map(({ href, short, icon: Icon }) => (
             <Link key={href} href={href} aria-current={isActive(path, href) ? "page" : undefined}>
               <Icon />{short}
-              {href === "/activity" && failed > 0 ? <span className="br-nav-count">{failed}</span> : null}
             </Link>
           ))}
         </nav>

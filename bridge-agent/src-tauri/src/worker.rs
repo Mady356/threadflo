@@ -7,8 +7,8 @@
 //!  outbox     results that couldn't be sent yet, flushed when back online
 //!
 //! Every claimed job is written to the encrypted local queue before any work
-//! starts, and print progress is saved after each batch, so a crash or restart
-//! resumes exactly where it stopped instead of reprinting labels.
+//! starts. Submission intent is persisted before each batch; a crash with an
+//! unresolved intent stops for review instead of guessing whether it printed.
 
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -373,7 +373,7 @@ impl Agent {
                     }
                     for job in work.print_jobs {
                         let printed = job.start_at;
-                        if let Err(e) = self.queue.put_job(&job.id, &QueuedJob::Print { job: job.clone(), printed }) {
+                        if let Err(e) = self.queue.put_job(&job.id, &QueuedJob::Print { job: job.clone(), printed, submission_pending: false }) {
                             tracing::error!("can't queue print job locally: {e}");
                             let _ = self
                                 .cloud
@@ -474,7 +474,9 @@ impl Agent {
                 }
                 false
             }
-            Err(_) => false, // progress while offline: keep printing
+            // Do not submit while the cloud cannot fence this attempt. In
+            // particular, a first batch must not run under an expired claim.
+            Err(_) => true,
         }
     }
 
@@ -491,7 +493,11 @@ impl Agent {
     }
 
     async fn print_job(self: &Arc<Self>, id: &str) -> anyhow::Result<()> {
-        let Some(QueuedJob::Print { job, printed }) = self.queue.job(id) else { return Ok(()) };
+        let Some(QueuedJob::Print { job, printed, submission_pending }) = self.queue.job(id) else { return Ok(()) };
+        if submission_pending {
+            self.report_print(&job, "failed", printed, Some("submission_uncertain"), Some("The OS may have accepted a batch before Bridge stopped. Check the printer and queue before authorising any reprint.")).await;
+            return Ok(());
+        }
         let cfg = self.cfg();
         let business = cfg.business_name.clone().unwrap_or_else(|| "Threadflo".into());
         self.update(|s| s.printing = Some(format!("{} on {}", job.title, job.printer.system_name)));
@@ -523,12 +529,14 @@ impl Agent {
                 }
             };
             let (n, d) = (name.clone(), doc.clone());
+            self.queue.put_job(&job.id, &QueuedJob::Print { job: job.clone(), printed, submission_pending: true })
+                .map_err(|e| anyhow::anyhow!("Cannot persist print intent: {e:?}"))?;
             match spawn_blocking(move || printers::print(&n, &d, &bytes, dtype)).await? {
                 Ok(()) => {
                     self.report_print(&job, "completed", job.quantity, None, None).await;
                 }
                 Err(e) => {
-                    self.report_print(&job, "failed", 0, Some(e.code), Some(&e.detail)).await;
+                    self.report_print(&job, "failed", 0, Some("submission_uncertain"), Some(&e.detail)).await;
                 }
             }
             return Ok(());
@@ -544,11 +552,15 @@ impl Agent {
         let mut done = printed;
         for batch in batches {
             let (n, d, bytes) = (name.clone(), doc.clone(), batch.bytes);
+            // Write-ahead intent MUST reach durable storage before handing bytes to the OS.
+            // A crash in this interval is ambiguous, not permission to submit again.
+            self.queue.put_job(&job.id, &QueuedJob::Print { job: job.clone(), printed: done, submission_pending: true })
+                .map_err(|e| anyhow::anyhow!("Cannot persist print intent: {e:?}"))?;
             match spawn_blocking(move || printers::print(&n, &d, &bytes, DataType::Raw)).await? {
                 Ok(()) => {
                     done += batch.labels;
-                    // Save progress before anything else, so a crash never reprints these labels.
-                    let _ = self.queue.put_job(&job.id, &QueuedJob::Print { job: job.clone(), printed: done });
+                    self.queue.put_job(&job.id, &QueuedJob::Print { job: job.clone(), printed: done, submission_pending: false })
+                        .map_err(|e| anyhow::anyhow!("Cannot persist OS acknowledgement: {e:?}"))?;
                     if done < job.quantity && self.report_print(&job, "printing", done, None, None).await {
                         tracing::info!("job {} stopped by Threadflo after {done} labels", job.id);
                         self.queue.remove_job(&job.id);
@@ -556,7 +568,7 @@ impl Agent {
                     }
                 }
                 Err(e) => {
-                    self.report_print(&job, "failed", done, Some(e.code), Some(&e.detail)).await;
+                    self.report_print(&job, "failed", done, Some("submission_uncertain"), Some(&e.detail)).await;
                     return Ok(());
                 }
             }
@@ -586,7 +598,10 @@ impl Agent {
     }
 
     async fn run_sync(&self, job: SyncJob) {
-        let _ = self.queue.put_job(&job.id, &QueuedJob::Sync { job: job.clone(), started: true });
+        if self.queue.put_job(&job.id, &QueuedJob::Sync { job: job.clone(), started: true }).is_err() {
+            tracing::error!("Cannot persist ERP execution intent; instruction not executed");
+            return;
+        }
         let result = erp::execute(&job.instruction, &self.cfg()).await;
         if !result.ok {
             tracing::warn!("{} failed: {:?} {:?}", job.operation, result.code, result.detail);

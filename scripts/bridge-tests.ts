@@ -13,10 +13,49 @@ import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields } from 
 import { isPrivateHost, normalizePairingCode, verifyAccessToken, issueAccessToken } from "@/lib/bridge/security";
 import { mergeSettings } from "@/lib/bridge/settings";
 import { friendlyError } from "@/lib/bridge/messages";
+import { parseTallyReceipts } from "@/lib/bridge/erp/tally-receipts";
+import { stageReceipts, listReceiptEvidence } from "@/lib/bridge/receipt-review";
+import { validateSourceRecords } from "@/lib/bridge/identity-review";
+import { connectionScope } from "@/lib/bridge/connection-scope";
+import { tallyCollectionObjects } from "@/lib/bridge/erp/xml";
 import type { BridgeContext, PrintJobRow, SyncJobRow, ErpConnectionRow, BridgeDeviceRow } from "@/lib/bridge/types";
 
 const tests: [string, () => Promise<void> | void][] = [];
 const test = (name: string, fn: () => Promise<void> | void) => tests.push([name, fn]);
+
+test("Tally receipt evidence uses GUID/version and exact bill allocations", () => {
+  const xml = '<ENVELOPE><VOUCHER><GUID>stable-guid</GUID><ALTERID>12</ALTERID><DATE>20261010</DATE><VOUCHERTYPENAME>Receipt</VOUCHERTYPENAME><ALLLEDGERENTRIES.LIST><LEDGERNAME>Customer &amp; Co</LEDGERNAME><BILLALLOCATIONS.LIST><NAME>SALE/10</NAME><BILLTYPE>Agst Ref</BILLTYPE><AMOUNT>4000.00</AMOUNT></BILLALLOCATIONS.LIST></ALLLEDGERENTRIES.LIST></VOUCHER></ENVELOPE>';
+  const [receipt] = parseTallyReceipts(xml);
+  assert.equal(receipt.amount, 4000); assert.equal(receipt.party, "Customer & Co"); assert.equal(receipt.sourceVersion, "12");
+  assert.equal(receipt.sourceId, parseTallyReceipts(xml.replace("4000.00", "5000.00"))[0].sourceId);
+  assert.throws(() => parseTallyReceipts(xml.replace("4000.00", "-4000.00")), /Unsupported/);
+  assert.throws(() => parseTallyReceipts(xml.replace("<GUID>stable-guid</GUID>", "")), /stable/);
+  assert.throws(() => parseTallyReceipts('<!DOCTYPE x>' + xml), /Unsafe/);
+  assert.throws(() => parseTallyReceipts(xml.slice(0,-11)), /Incomplete/);
+});
+
+test("receipt staging is immutable, tenant scoped and does not apply money", async () => {
+  fresh();
+  const conn = (await store.insert<ErpConnectionRow>("erp_connections", { business_id: ctxA.businessId, provider: "tally", display_name: "Tally", config: { company: "Fixture" } }))[0];
+  const receipt = { sourceId: "id:allocation", voucherId: "id", sourceVersion: "1", amount: 4000, party: "Customer", billReference: "SALE/10", date: "2026-10-10", cancelled: false };
+  await stageReceipts(conn, [receipt]); await stageReceipts(conn, [receipt]);
+  const rows = await listReceiptEvidence(ctxA, conn.id);
+  assert.equal(rows.length, 1); assert.equal(rows[0].status, "pending");
+  assert.equal((await listReceiptEvidence(ctxB, conn.id)).length, 0);
+  await assert.rejects(stageReceipts(conn, [{ ...receipt, amount: 5000 }]), /different data/);
+});
+
+test("uncertain zero-progress print requires explicit audited reprint with unchanged identity", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const printer = await withPrinter(ctxA, device);
+  const { job } = await svc.createPrintJob(ctxA, { title: "Uncertain fixture", printerId: printer.id, labels: label(2) });
+  await store.update("print_jobs", { business_id: ctxA.businessId, id: job.id }, { status: "failed", error_code: "submission_uncertain", labels_printed: 0 });
+  await assert.rejects(svc.printJobAction(ctxA, job.id, "retry"), /Check the printer/);
+  const retried = await svc.printJobAction(ctxA, job.id, "retry", "all");
+  assert.deepEqual(retried.payload, job.payload);
+  assert.equal(await store.count("bridge_events", { business_id: ctxA.businessId, kind: "print_reprint_authorised", ref_id: job.id, audit: true }), 1);
+});
 
 let store: MemoryBridgeStore;
 const ctxA: BridgeContext = { userId: "u-a", userName: "Meera", businessId: "biz-a", businessName: "Palki", role: "owner", canManage: true, canOperate: true };
@@ -169,7 +208,7 @@ test("agent claims, fencing tokens and completion", async () => {
   assert.equal(row.status, "completed");
   assert.equal(row.labels_printed, 10);
   const overview = await svc.getOverview(ctxA);
-  assert.equal(overview.activity[0].title, "10 product labels printed");
+  assert.equal(overview.activity[0].title, "10 product labels sent to OS print queue");
 });
 
 test("cancel during printing tells the agent to stop", async () => {
@@ -200,7 +239,7 @@ test("interrupted print: explicit choice between remaining and all", async () =>
   const view = (await svc.listJobs(ctxA, "printing")).find((j) => j.id === job.id)!;
   assert.equal(view.remaining, 4);
   assert.equal(view.error?.action, "Print remaining");
-  await assert.rejects(svc.printJobAction(ctxA, job.id, "retry"), /remaining labels or all/);
+  await assert.rejects(svc.printJobAction(ctxA, job.id, "retry"), /unacknowledged labels or all/);
   await svc.printJobAction(ctxA, job.id, "retry", "remaining");
   const work = await svc.poll(device, { waitSeconds: 0 });
   assert.equal(work.printJobs[0].startAt, 6);
@@ -291,7 +330,7 @@ test("ERP: unreachable Tally retries with backoff, then fails", async () => {
   fresh();
   const { device } = await pair(ctxA);
   await svc.saveSettings(ctxA, { retryFailedJobs: 1 });
-  const conn = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: {} });
+  const conn = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "X" } });
   await svc.poll(device, { waitSeconds: 0 }).then((w) => Promise.all(w.syncJobs.map((j) => svc.reportSyncJob(device, j.id, { attempt: j.attempt, result: { ok: true, body: "<COMPANY NAME=\"X\"><NAME>X</NAME></COMPANY>" } }))));
   const job = await svc.postVoucher(ctxA, "purchase", { localId: "p-1", number: "PE/1", date: "2026-10-06", party: { name: "Jaipur Prints" }, lines: [{ itemName: "Fabric", quantity: 1, unit: "m", rate: 100, taxable: 100, gstPercent: 5 }], cgst: 2.5, sgst: 2.5, igst: 0, roundOff: 0, total: 105 });
   let w = await svc.poll(device, { waitSeconds: 0 });
@@ -316,7 +355,7 @@ test("ERP: unreachable Tally retries with backoff, then fails", async () => {
 test("ERP: a job held offline and never run is released, not marked interrupted", async () => {
   fresh();
   const { device } = await pair(ctxA);
-  await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: {} });
+  await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "X" } });
   await svc.poll(device, { waitSeconds: 0 }).then((w) => Promise.all(w.syncJobs.map((j) => svc.reportSyncJob(device, j.id, { attempt: j.attempt, result: { ok: true, body: "<COMPANY NAME=\"X\"><NAME>X</NAME></COMPANY>" } }))));
   const job = await svc.postVoucher(ctxA, "sale", { localId: "s-9", number: "SI/9", date: "2026-10-06", party: { name: "A" }, lines: [{ itemName: "K", quantity: 1, unit: "pcs", rate: 1, taxable: 1, gstPercent: 0 }], cgst: 0, sgst: 0, igst: 0, roundOff: 0, total: 1 });
   const w = await svc.poll(device, { waitSeconds: 0 });
@@ -448,7 +487,62 @@ test("revoking a device archives its printers and stops its work", async () => {
   assert.equal(events[0].audit, true);
 });
 
-// ---------------------------------------------------------------------------
+test("source identity collections reject missing GUIDs and duplicate identities", () => {
+  const record = { sourceId: "guid-a", sourceVersion: "12", name: "Supplier" };
+  assert.deepEqual(validateSourceRecords([record]), [record]);
+  assert.throws(() => validateSourceRecords([{ ...record, sourceId: "" }]), /stable/);
+  assert.throws(() => validateSourceRecords([record, record]), /Duplicate/);
+  assert.throws(() => validateSourceRecords([{ ...record, sourceVersion: "not-a-version" }]), /stable/);
+});
+
+test("Tally collection requires complete structural XML, never a status page", () => {
+  const wrap = (body: string) => `<ENVELOPE><HEADER><STATUS>1</STATUS></HEADER><BODY><DATA><COLLECTION>${body}</COLLECTION></DATA></BODY></ENVELOPE>`;
+  const records = tallyCollectionObjects(wrap("<LEDGER NAME='A &amp; B'><GUID>00123</GUID><ALTERID>001</ALTERID></LEDGER>"),"LEDGER");
+  assert.equal(records[0].name,"A & B"); assert.equal(records[0].fields.GUID,"00123");
+  assert.deepEqual(tallyCollectionObjects(wrap(""),"LEDGER"),[]);
+  assert.throws(()=>tallyCollectionObjects(wrap("<LEDGER NAME='A'>"),"LEDGER"),/malformed/);
+  assert.throws(()=>tallyCollectionObjects("<ENVELOPE><RESPONSE>Server is running</RESPONSE></ENVELOPE>","LEDGER"),/complete Tally collection/);
+  assert.throws(()=>tallyCollectionObjects(wrap("<STOCKITEM NAME='A'/>"),"LEDGER"),/Unexpected objects/);
+  assert.throws(()=>tallyCollectionObjects("<!DOCTYPE x>"+wrap(""),"LEDGER"),/Unsafe/);
+});
+
+test("company discovery never silently selects the first company", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const c = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: {} });
+  const { syncJobs: [job] } = await svc.poll(device, { waitSeconds: 0 });
+  await svc.reportSyncJob(device, job.id, { attempt: job.attempt, result: { ok: true, body: '<ENVELOPE><COMPANY NAME="First"><GUID>company-a</GUID></COMPANY><COMPANY NAME="Second"><GUID>company-b</GUID></COMPANY></ENVELOPE>' } });
+  const [row] = await store.select<ErpConnectionRow>("erp_connections", { business_id: ctxA.businessId, id: c.id });
+  assert.equal(row.status, "pending_setup");
+  assert.ok(!row.config.company);
+  await assert.rejects(svc.postVoucher(ctxA, "sale", {} as never), /Select a Tally company/);
+  await assert.rejects(svc.readTallyMasterSnapshot(ctxA, c.id), /stable GUID/);
+});
+
+test("in-flight response cannot cross a changed company scope", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const c = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Original" } });
+  const { syncJobs: [job] } = await svc.poll(device, { waitSeconds: 0 });
+  await store.update("erp_connections", { business_id: ctxA.businessId, id: c.id }, { config: { ...c.config, company: "Other" } });
+  const result = await svc.reportSyncJob(device, job.id, { attempt: job.attempt, result: { ok: true, body: '<ENVELOPE><COMPANY NAME="Other"><GUID>wrong-guid</GUID></COMPANY></ENVELOPE>' } });
+  assert.equal(result.accepted, false);
+  const [saved] = await store.select<ErpConnectionRow>("erp_connections", { business_id: ctxA.businessId, id: c.id });
+  assert.ok(!saved.config.companyGuid);
+  assert.notEqual(connectionScope(c), connectionScope(saved));
+  assert.equal(await store.count("bridge_source_records", { business_id: ctxA.businessId }), 0);
+});
+
+test("saved ERP jobs are not dispatched after changing company", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const c = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Original" } });
+  await store.update("erp_connections", { business_id: ctxA.businessId, id: c.id }, { config: { ...c.config, company: "Other" } });
+  const work = await svc.poll(device, { waitSeconds: 0 });
+  assert.equal(work.syncJobs.length, 0);
+  const [job] = await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, connection_id: c.id });
+  assert.equal(job.error_code, "connection_scope_changed");
+});
 
 (async () => {
   let failed = 0;

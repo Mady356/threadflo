@@ -88,3 +88,40 @@ impl Queue {
         (j.with_prefix("job:").len(), j.with_prefix("report:").len())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::PrintJob;
+
+    fn print_job() -> PrintJob {
+        serde_json::from_value(serde_json::json!({"id":"fixture","attempt":1,"kind":"labels","title":"Mock spool only","printer":{"systemName":"NOT_A_REAL_PRINTER","language":"zpl","dpi":203},"template":null,"labels":[],"quantity":25,"startAt":0})).unwrap()
+    }
+
+    #[test]
+    fn unresolved_submission_survives_restart_and_blocks_resubmission() {
+        let dir = std::env::temp_dir().join(format!("threadflo-submission-{}-{}", std::process::id(), rand::random::<u64>()));
+        let key = [7; 32];
+        let job = print_job();
+        let mut submissions = 0;
+        {
+            let queue = Queue::open(&dir, &key, 50).unwrap();
+            queue.put_job(&job.id, &QueuedJob::Print { job: job.clone(), printed: 0, submission_pending: true }).unwrap();
+            submissions += 1; // mock OS accepts bytes, process crashes before acknowledgement
+        }
+        let queue = Queue::open(&dir, &key, 50).unwrap();
+        match queue.job("fixture").unwrap() {
+            QueuedJob::Print { submission_pending: true, printed: 0, .. } => {},
+            _ => { submissions += 1; },
+        }
+        assert_eq!(submissions, 1);
+        drop(queue);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn legacy_print_journal_is_uncertain_not_safe_to_resume() {
+        let old = serde_json::json!({"kind":"print","job":print_job(),"printed":0});
+        assert!(matches!(serde_json::from_value::<QueuedJob>(old).unwrap(), QueuedJob::Print { submission_pending: true, .. }));
+    }
+}

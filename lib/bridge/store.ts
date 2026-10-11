@@ -18,6 +18,11 @@ export type Filter = Record<string, Primitive | null | Primitive[] | Cond>;
 export type SelectOptions = { order?: { column: string; ascending?: boolean }[]; limit?: number; unscoped?: string };
 
 export type BridgeTable =
+  | "bridge_source_records"
+  | "bridge_current_source_records"
+  | "bridge_source_snapshots"
+  | "bridge_reconciliation_baselines"
+  | "bridge_receipt_evidence"
   | "bridge_settings"
   | "bridge_devices"
   | "bridge_capabilities"

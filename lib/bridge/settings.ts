@@ -1,6 +1,7 @@
 import type { BridgeSettings } from "./types";
 
 export const DEFAULT_SETTINGS: BridgeSettings = {
+  productLabelPaper: "50x30",
   launchOnStartup: true,
   autoReconnect: true,
   allowOfflineQueue: true,
@@ -30,6 +31,7 @@ export function mergeSettings(stored: Partial<BridgeSettings> | null | undefined
   const baseDp = { ...DEFAULT_SETTINGS.defaultPrinters, ...(base.defaultPrinters ?? {}) };
   const baseFp = { ...DEFAULT_SETTINGS.folders, ...(base.folders ?? {}) };
   return {
+    productLabelPaper: ["50x25", "50x30", "100x50"].includes(String(p.productLabelPaper ?? base.productLabelPaper)) ? (p.productLabelPaper ?? base.productLabelPaper) as BridgeSettings["productLabelPaper"] : "50x30",
     launchOnStartup: bool(p.launchOnStartup, base.launchOnStartup),
     autoReconnect: bool(p.autoReconnect, base.autoReconnect),
     allowOfflineQueue: bool(p.allowOfflineQueue, base.allowOfflineQueue),

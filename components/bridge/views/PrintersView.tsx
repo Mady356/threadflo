@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Barcode, Copy, FileText, Info, Pencil, Plus, Printer, Receipt, Tag, Trash2, Truck } from "lucide-react";
 import { sampleFields } from "@/lib/bridge/labels";
-import type { BridgeContext, DeviceView, LocationRow, PrinterPurpose, PrinterView, PrintRequestView, TemplateView } from "@/lib/bridge/types";
-import { PrintRequestCard } from "../jobs";
+import type { BridgeContext, BridgeSettings, DeviceView, JobView, LocationRow, PrinterPurpose, PrinterView, PrintRequestView, TemplateView } from "@/lib/bridge/types";
+import { JobDrawer, PrintRequestCard } from "../jobs";
 import { LabelPreview } from "../LabelPreview";
 import { AutoRefresh, Confirm, Dot, Empty, Menu, Modal, PageHeader, Section, useAction } from "../ui";
 
@@ -121,18 +121,23 @@ function TemplateRow({ template, ctx, labelPrinters, businessName }: { template:
   );
 }
 
-export function PrintersView({ ctx, printers, templates, devices, locations, incoming }: { ctx: BridgeContext; printers: PrinterView[]; templates: TemplateView[]; devices: DeviceView[]; locations: LocationRow[]; incoming: PrintRequestView[] }) {
+export function PrintersView({ ctx, printers, templates, devices, locations, incoming, jobs, defaultPrinterId, paper }: { ctx: BridgeContext; printers: PrinterView[]; templates: TemplateView[]; devices: DeviceView[]; locations: LocationRow[]; incoming: PrintRequestView[]; jobs: JobView[]; defaultPrinterId: string | null; paper: BridgeSettings["productLabelPaper"] }) {
   const labelPrinters = printers.filter((p) => p.purpose === "labels" || p.purpose === "shipping");
+  const { run, pending } = useAction();
+  const [openJob, setOpenJob] = useState<JobView | null>(null);
   return (
     <>
       <AutoRefresh ms={15_000} />
       <PageHeader
-        title="Printers & Barcodes"
-        subtitle="Manage local printers and label templates."
+        title="Printers & Queue"
+        subtitle="Pair once. Authorise in Threadflo. The helper sends jobs automatically."
         actions={ctx.canManage ? <Link className="br-btn" href={devices.length ? "/printers/add" : "/devices?pair=1"}><Plus />Add printer</Link> : null}
       />
 
       {incoming.map((r) => <PrintRequestCard key={r.id} request={r} canOperate={ctx.canOperate} />)}
+      <div className="br-card pad"><label className="br-field"><span>Threadflo product label v1 · paper size</span><select className="br-select" disabled={!ctx.canManage || !!pending} value={paper} onChange={e => run("/api/bridge/settings", { productLabelPaper: e.target.value }, { method: "PUT", success: "Paper size saved for new jobs" })}><option value="50x25">50 × 25 mm</option><option value="50x30">50 × 30 mm</option><option value="100x50">100 × 50 mm</option></select></label><p className="br-subtle">New standard product-label jobs use this paper. Queued jobs and their barcodes stay unchanged. Use Test print to check alignment.</p></div>
+
+      {labelPrinters.length ? <div className="br-card pad"><label className="br-field"><span>Default product-label printer</span><select className="br-select" disabled={!ctx.canManage || !!pending} value={defaultPrinterId ?? ""} onChange={e => run("/api/bridge/settings", { defaultPrinters: { productLabels: e.target.value || null } }, { method: "PUT", success: "Default printer saved" })}><option value="">Choose a printer</option>{labelPrinters.map(p => <option key={p.id} value={p.id}>{p.name} · {p.deviceName}</option>)}</select></label></div> : null}
 
       {printers.length ? (
         <div className="br-cards">{printers.map((p) => <PrinterCard key={p.id} printer={p} ctx={ctx} locations={locations} />)}</div>
@@ -144,7 +149,11 @@ export function PrintersView({ ctx, printers, templates, devices, locations, inc
         </div>
       )}
 
-      <Section title="Label Templates" action={ctx.canManage ? <Link className="br-btn sm" href="/printers/templates/new"><Plus />New template</Link> : null}>
+      <Section title="Print queue" action={<Link className="br-link" href="/activity?tab=printing">Full history</Link>}><div className="br-card br-list">{jobs.length ? jobs.map(job => <button type="button" key={job.id} className="br-row" style={{ width: "100%", textAlign: "left", background: "transparent", border: 0 }} onClick={() => setOpenJob(job)}><span className="br-row-main"><strong>{job.title}</strong><span className="br-row-meta">{job.subtitle}</span></span><span>{job.rawStatus === "completed" ? "Sent to print queue" : job.status}</span></button>) : <Empty title="No jobs yet">Phone-authorised requests will appear here automatically.</Empty>}</div></Section>
+      {openJob ? <JobDrawer job={openJob} onClose={() => setOpenJob(null)} /> : null}
+      <div className="br-callout"><Info /><div><strong>Sent to print queue is not confirmation of physical printing.</strong><p>Check the printer before reprinting an interrupted batch. A reprint keeps the original barcode identity.</p></div></div>
+      <details className="br-card pad"><summary>Advanced label layouts</summary>
+      <Section title="Saved label layouts">
         <div className="br-card br-list">
           {templates.length
             ? templates.map((t) => <TemplateRow key={t.id} template={t} ctx={ctx} labelPrinters={labelPrinters} businessName={ctx.businessName} />)
@@ -155,6 +164,7 @@ export function PrintersView({ ctx, printers, templates, devices, locations, inc
           <div>Threadflo decides what goes on each label — SKU, barcode and price come from your items in Threadflo. Templates only set the layout, and Bridge prints exactly what Threadflo sends.</div>
         </div>
       </Section>
+      </details>
     </>
   );
 }

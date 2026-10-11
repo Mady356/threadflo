@@ -326,6 +326,10 @@ pub enum Report {
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum QueuedJob {
-    Print { job: PrintJob, printed: u32 },
+    Print { job: PrintJob, printed: u32, #[serde(default = "legacy_submission_unknown")] submission_pending: bool },
     Sync { job: SyncJob, started: bool },
 }
+
+// Old helper versions did not persist submission intent. On upgrade an old
+// queued record is uncertain, even if its saved acknowledgement count is zero.
+fn legacy_submission_unknown() -> bool { true }

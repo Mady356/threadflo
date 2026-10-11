@@ -6,9 +6,11 @@
  */
 
 import { catalogEntry, MODE_LABEL } from "./erp/catalog";
+import { connectionScope } from "./connection-scope";
+import { stageSourceRecords } from "./identity-review";
 import type { ConnectorPlan, ErpMappings, ErpReturn, ErpVoucher } from "./erp/connector";
 import { capabilitiesFor, createConnector, ErpCapabilityError } from "./erp/registry";
-import { describeTemplate, LABEL_FIELDS, sanitizeLayout, STARTER_TEMPLATES, type LabelLayout } from "./labels";
+import { describeTemplate, LABEL_FIELDS, productLabelV1, sanitizeLayout, STARTER_TEMPLATES, type LabelLayout } from "./labels";
 import { friendlyError } from "./messages";
 import {
   generateDeviceSecret,
@@ -26,6 +28,8 @@ import {
   verifyAccessToken,
 } from "./security";
 import { mergeSettings } from "./settings";
+import { stageReceipts } from "./receipt-review";
+import type { TallyReceipt } from "./erp/tally-receipts";
 import { getBridgeStore, type BridgeStore } from "./store";
 import type {
   ActivityView,
@@ -270,7 +274,7 @@ function printTitle(job: PrintJobRow) {
 function printJobView(job: PrintJobRow, w: World): JobView {
   const printer = w.printerById.get(job.printer_id);
   const device = printer ? w.deviceById.get(printer.device_id) : undefined;
-  const remaining = job.status === "failed" && job.error_code === "interrupted" ? job.quantity - job.labels_printed : null;
+  const remaining = job.status === "failed" && ["interrupted", "submission_uncertain"].includes(job.error_code ?? "") ? job.quantity - job.labels_printed : null;
   const error = job.status === "failed" ? friendlyError(job.error_code, { printer: printer?.display_name, device: device?.name, remaining }) : null;
   return {
     id: job.id,
@@ -571,6 +575,8 @@ export async function getErpConnection(ctx: BridgeContext, id: string) {
   // Remote ledger names from the most recent successful ledger read, for mapping dropdowns.
   const ledgerJob = (await s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, connection_id: id, operation: "get_ledgers", status: "completed" }, { order: [{ column: "completed_at", ascending: false }], limit: 1 }))[0];
   const ledgers = ((ledgerJob?.result?.data as { ledgers?: { name: string; parent?: string }[] } | undefined)?.ledgers ?? []).slice(0, 2000);
+  const discovery = (await s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, connection_id: id, operation: "health_check", status: "completed" }, { order: [{ column: "completed_at", ascending: false }], limit: 1 }))[0];
+  const companies = ((discovery?.result?.data as { companies?: string[] } | undefined)?.companies ?? []).filter(v => typeof v === "string").slice(0, 100);
   const connMap = new Map(w.connections.map((c) => [c.id, c]));
   return {
     connection: erpView(row, w, await vouchersToday(ctx.businessId, id)),
@@ -578,6 +584,7 @@ export async function getErpConnection(ctx: BridgeContext, id: string) {
     jobs: jobs.map((j) => syncJobView(j, w, connMap)),
     logs: logs.map((l) => ({ id: l.id, level: l.level, message: l.message, event: l.event, at: l.created_at, detail: l.detail })),
     ledgers,
+    companies,
     devices: w.devices.map((d) => deviceView(d, w)),
     locations: w.locations,
   };
@@ -870,6 +877,7 @@ export async function createPrintJob(ctx: BridgeContext, input: CreatePrintJobIn
   }
 
   const hold = settings.holdLabelsAbove > 0 && kind === "labels" && quantity > settings.holdLabelsAbove;
+  const standard = kind === "labels" && !input.templateId && (!input.templateKind || input.templateKind === "product") ? productLabelV1(settings.productLabelPaper) : null;
   const requestedFrom = REQUESTED_FROM.has(input.requestedFrom as RequestedFrom) ? input.requestedFrom! : "threadflo_web";
   const first = labels[0].fields;
   const title = str(input.title, 120) || [first.item_name, first.size ? `(${first.size})` : ""].filter(Boolean).join(" ") || "Labels";
@@ -884,7 +892,7 @@ export async function createPrintJob(ctx: BridgeContext, input: CreatePrintJobIn
       requested_from: requestedFrom,
       printer_id: printer.id,
       template_id: template?.id ?? null,
-      template_snapshot: template ? { name: template.name, width_mm: template.width_mm, height_mm: template.height_mm, gap_mm: template.gap_mm, elements: template.elements } : null,
+      template_snapshot: standard ? { name: "Product Label", version: 1, width_mm: standard.widthMm, height_mm: standard.heightMm, gap_mm: standard.gapMm, elements: standard.elements } : template ? { name: template.name, version: template.version, width_mm: template.width_mm, height_mm: template.height_mm, gap_mm: template.gap_mm, elements: template.elements } : null,
       entity_type: str(input.entityType, 40) || null,
       entity_id: str(input.entityId, 80) || null,
       payload: labels,
@@ -926,7 +934,9 @@ export async function testPrint(ctx: BridgeContext, printerId: string, templateI
     snapshot = { name: t.name, width_mm: t.widthMm, height_mm: t.heightMm, gap_mm: t.gapMm, elements: t.elements };
     fields = { ...Object.fromEntries(LABEL_FIELDS.map((f) => [f.key, f.sample])), business_name: ctx.businessName };
   } else if (printer.language === "zpl" || printer.language === "tspl") {
-    const l = testLayout();
+    const settings = await getSettings(ctx.businessId);
+    const [width, height] = settings.productLabelPaper.split("x").map(Number);
+    const l = testLayout(width, height);
     snapshot = { name: "Test label", width_mm: l.widthMm, height_mm: l.heightMm, gap_mm: l.gapMm, elements: l.elements };
   }
   const [job] = await store().insert<PrintJobRow>("print_jobs", {
@@ -966,9 +976,12 @@ export async function printJobAction(ctx: BridgeContext, id: string, action: str
     case "retry": {
       // Explicit choice when labels may already have printed: never guess.
       const partial = job.labels_printed > 0 && job.labels_printed < job.quantity;
-      if (partial && mode !== "remaining" && mode !== "all") throw new BridgeError("Choose whether to print the remaining labels or all of them again.", 409, "choose_mode");
+      const uncertain = job.error_code === "submission_uncertain" || job.error_code === "interrupted";
+      if ((partial || uncertain) && mode !== "remaining" && mode !== "all") throw new BridgeError("Check the printer, then choose whether to reprint the unacknowledged labels or all labels. They may already have printed.", 409, "choose_mode");
       const restart = !partial || mode === "all";
-      return set(["failed", "cancelled"], { status: "queued", labels_printed: restart ? 0 : job.labels_printed, claimed_by_device_id: null, lease_expires_at: null, error_code: null, error_message: null, completed_at: null });
+      const retried = await set(["failed", "cancelled"], { status: "queued", labels_printed: restart ? 0 : job.labels_printed, claimed_by_device_id: null, lease_expires_at: null, error_code: null, error_message: null, completed_at: null });
+      await recordEvent(ctx.businessId, { kind: "print_reprint_authorised", title: `Reprint authorised: ${job.title}`, actor_user_id: ctx.userId, audit: true, ref_type: "print_job", ref_id: job.id, detail: { mode: mode ?? "all", previousAttempt: job.attempt_count, acknowledged: job.labels_printed, uncertain } });
+      return retried;
     }
     default:
       throw new BridgeError("Unknown action.");
@@ -1080,7 +1093,7 @@ export async function updateErpConnection(ctx: BridgeContext, id: string, input:
   const patch: Record<string, unknown> = { connection_mode: mode };
   if (input.config) {
     // Keep facts learned from the ERP (company, last voucher) unless replaced.
-    const learned = Object.fromEntries(Object.entries(current.config).filter(([k]) => k === "lastVoucher"));
+    const learned = Object.fromEntries(Object.entries(current.config).filter(([k]) => k === "lastVoucher" || (k === "companyGuid" && (input.config as Record<string, unknown>).company === current.config.company)));
     patch.config = { ...learned, ...cleanConfig(current.provider, mode, input.config as Record<string, unknown>) };
   }
   if (input.deviceId !== undefined) {
@@ -1171,6 +1184,7 @@ async function enqueuePlan(
     entity_type: opts.entityType ?? null,
     entity_id: opts.entityId ?? null,
     request: plan.instruction,
+    connection_scope: connectionScope(connection),
     is_idempotent: plan.idempotent,
     status: unsupported ? "failed" : "queued",
     error_code: unsupported ? "not_supported" : null,
@@ -1238,6 +1252,9 @@ export async function syncJobAction(ctx: BridgeContext, id: string, action: stri
     case "retry": {
       const job = (await s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, id }, { limit: 1 }))[0];
       if (!job) throw new BridgeError("That job wasn't found.", 404, "not_found");
+      if (!job.is_idempotent && ["timeout", "interrupted", "http_error", "response_incomplete", "response_too_large"].includes(job.error_code ?? "")) {
+        throw new BridgeError("The ERP may already have accepted this write. Reconcile its stable voucher identity before retrying; blind resend is blocked.", 409, "reconciliation_required");
+      }
       const settings = await getSettings(ctx.businessId);
       // A manual retry gets a fresh automatic-retry budget on top of attempts so far.
       const budget = job.direction === "check" ? 1 : settings.retryFailedJobs + 1;
@@ -1269,6 +1286,7 @@ export async function postVoucher(
   const connections = await store().select<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId, disconnected_at: null });
   const connection = opts.connectionId ? connections.find((c) => c.id === opts.connectionId) : connections.find((c) => c.is_primary);
   if (!connection) throw new BridgeError("No accounting system is connected yet.", 409, "no_connection");
+  if (connection.provider === "tally" && !connection.config.company) throw new BridgeError("Select a Tally company before sending vouchers.", 409, "company_required");
   const connector = await connectorFor(connection);
   if (!connector) throw new BridgeError(`${connection.display_name} isn't connected through Bridge.`, 409, "not_bridge");
   if (!voucher?.localId || !voucher.number || !Array.isArray(voucher.lines) || voucher.lines.length === 0) throw new BridgeError("The voucher is incomplete.");
@@ -1514,12 +1532,20 @@ export async function poll(device: AgentDevice, opts: { waitSeconds?: number; ma
   const deadline = Date.now() + Math.min(20, Math.max(0, opts.waitSeconds ?? 0)) * 1000;
   const limit = Math.min(10, Math.max(1, opts.maxJobs ?? 5));
   for (;;) {
-    const [prints, syncs] = await Promise.all([
+    const [prints, claimedSyncs] = await Promise.all([
       s.claimPrintJobs(device.business_id, device.id, limit, PRINT_LEASE_SECONDS),
       s.claimSyncJobs(device.business_id, device.id, limit, SYNC_LEASE_SECONDS),
     ]);
     const fresh = (await s.select<BridgeDeviceRow>("bridge_devices", { business_id: device.business_id, id: device.id }, { limit: 1 }))[0];
     if (!fresh || fresh.revoked_at) throw new BridgeError("This computer was removed from Bridge.", 401, "device_revoked");
+    const connections = claimedSyncs.length ? await s.select<ErpConnectionRow>("erp_connections", { business_id: device.business_id, disconnected_at: null }) : [];
+    const syncs: SyncJobRow[] = [];
+    for (const job of claimedSyncs) {
+      const connection = connections.find(c => c.id === job.connection_id);
+      if (job.connection_id && (!connection || connection.device_id !== device.id || !job.connection_scope || job.connection_scope !== connectionScope(connection))) {
+        await s.update("sync_jobs", { business_id: device.business_id, id: job.id, attempt_count: job.attempt_count }, { status: "failed", error_code: "connection_scope_changed", error_message: "Company or computer changed. This saved operation was not dispatched.", lease_expires_at: null });
+      } else syncs.push(job);
+    }
     const discoverPrinters = !!fresh.discovery_requested_at && (!fresh.discovered_at || fresh.discovered_at < fresh.discovery_requested_at);
     if (prints.length || syncs.length || discoverPrinters || Date.now() >= deadline) {
       const printers = prints.length ? await s.select<PrinterRow>("printers", { business_id: device.business_id, device_id: device.id }) : [];
@@ -1550,11 +1576,35 @@ export async function poll(device: AgentDevice, opts: { waitSeconds?: number; ma
   }
 }
 
+/** Read-only collection; never applies money or enables outbound writes. */
+export async function readTallyReceipts(ctx: BridgeContext, id: string) {
+  requireManage(ctx);
+  const connection = (await store().select<ErpConnectionRow>("erp_connections", { business_id: ctx.businessId, id, disconnected_at: null }))[0];
+  if (!connection || connection.provider !== "tally" || !connection.config.company) throw new BridgeError("Select and verify a Tally company first.", 409);
+  const connector = await connectorFor(connection);
+  if (!connector) throw new BridgeError("No supported connector.", 409);
+  return enqueuePlan(ctx.businessId, connection, connector.getPayments(), { requestedBy: ctx.userId || null });
+}
+
+/** Initial read-only snapshot. This neither imports money/stock nor enables writes. */
+export async function readTallyMasterSnapshot(ctx: BridgeContext, id: string) {
+  requireManage(ctx);
+  const c = await activeConnection(ctx.businessId, id);
+  if (c.provider !== "tally" || !c.config.company || !c.config.companyGuid) throw new BridgeError("Select a company and verify its stable GUID first.", 409);
+  const connector = await connectorFor(c);
+  if (!connector) throw new BridgeError("No supported connector.", 409);
+  const jobs = [];
+  for (const plan of [connector.getCustomers(), connector.getSuppliers(), connector.getItems()]) {
+    jobs.push(await enqueuePlan(ctx.businessId, c, plan, { requestedBy: ctx.userId || null }));
+  }
+  return { jobIds: jobs.map(j => j.id) };
+}
+
 function labelsTitle(job: PrintJobRow) {
-  if (job.kind === "test") return "Test print completed";
+  if (job.kind === "test") return "Test sent to OS print queue (physical output unverified)";
   const name = job.template_snapshot?.name?.toLowerCase() ?? "label";
   const noun = name.includes("label") || name.includes("tag") ? name.replace(/s$/, "") : `${name} label`;
-  return `${job.quantity.toLocaleString("en-IN")} ${noun}${job.quantity === 1 ? "" : "s"} printed`;
+  return `${job.quantity.toLocaleString("en-IN")} ${noun}${job.quantity === 1 ? "" : "s"} sent to OS print queue`;
 }
 
 /**
@@ -1571,7 +1621,8 @@ export async function reportPrintJob(device: AgentDevice, jobId: string, input: 
   if (!["printing", "completed", "failed"].includes(status) || !Number.isInteger(attempt)) throw new BridgeError("Bad report.");
   const job = (await s.select<PrintJobRow>("print_jobs", { business_id: device.business_id, id: jobId }, { limit: 1 }))[0];
   if (!job) throw new BridgeError("Job not found.", 404, "not_found");
-  const ownsClaim = job.claimed_by_device_id === device.id || (job.claimed_by_device_id === null && job.status === "queued");
+  const printer = (await s.select<PrinterRow>("printers", { business_id: device.business_id, id: job.printer_id }, { limit: 1 }))[0];
+  const ownsClaim = printer?.device_id === device.id && (job.claimed_by_device_id === device.id || (job.claimed_by_device_id === null && job.status === "queued"));
   const live = ["claimed", "printing"].includes(job.status) || (job.status === "queued" && status !== "printing") || (job.status === "failed" && job.error_code === "interrupted");
   if (job.attempt_count !== attempt || !ownsClaim || !live) {
     return { accepted: false, stop: true, status: job.status };
@@ -1597,7 +1648,6 @@ export async function reportPrintJob(device: AgentDevice, jobId: string, input: 
   const detail = str(input.errorDetail, 2000) || null;
   await s.update("print_jobs", guard, { status: "failed", labels_printed: printed, error_code: printed > 0 && printed < job.quantity && code === "unknown" ? "interrupted" : code, error_message: detail, lease_expires_at: null });
   await s.update("print_job_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "failed", finished_at: now, error_code: code, error_detail: detail });
-  const printer = (await s.select<PrinterRow>("printers", { business_id: device.business_id, id: job.printer_id }, { limit: 1 }))[0];
   await recordEvent(device.business_id, { kind: "print_failed", title: `${printTitle(job)} failed${printer ? ` on ${printer.display_name}` : ""}`, tone: "urgent", device_id: device.id, ref_type: "print_job", ref_id: job.id });
   return { accepted: true, stop: false };
 }
@@ -1634,6 +1684,10 @@ export async function reportSyncJob(device: AgentDevice, jobId: string, input: {
     detail: str(raw.detail, 2000) || undefined,
   };
   const connection = job.connection_id ? (await s.select<ErpConnectionRow>("erp_connections", { business_id: device.business_id, id: job.connection_id }, { limit: 1 }))[0] : undefined;
+  if (connection && (connection.disconnected_at || connection.device_id !== device.id || !job.connection_scope || job.connection_scope !== connectionScope(connection))) {
+    await s.update("sync_jobs", { business_id: device.business_id, id: job.id, attempt_count: attempt }, { status: "failed", error_code: "connection_scope_changed", error_message: "Company or computer changed. Original operation requires reconciliation.", lease_expires_at: null });
+    return { accepted: false, status: "failed" };
+  }
   const connector = connection ? await connectorFor(connection) : null;
   const outcome = connector
     ? connector.interpret(job.operation as never, result)
@@ -1651,10 +1705,14 @@ export async function reportSyncJob(device: AgentDevice, jobId: string, input: {
   });
 
   if (outcome.ok) {
+    if (connection && outcome.data) await stageSourceRecords(connection, job, outcome.data);
+    if (job.operation === "get_payments" && connection && Array.isArray(outcome.data?.receipts)) {
+      await stageReceipts(connection, outcome.data.receipts as TallyReceipt[]);
+    }
     await s.update("sync_jobs", guard, { status: "completed", completed_at: now, lease_expires_at: null, result: { summary: outcome.summary, data: outcome.data ?? null }, error_code: null, error_message: null, error_detail: null });
     await s.update("sync_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "completed", finished_at: now });
     if (connection) {
-      const patch: Record<string, unknown> = { status: "connected", last_error_code: null, last_error_message: null };
+      const patch: Record<string, unknown> = { status: connection.provider === "tally" && !connection.config.company && !outcome.connectionFacts?.company ? "pending_setup" : "connected", last_error_code: null, last_error_message: null };
       if (job.direction === "check") patch.last_health_at = now;
       else patch.last_sync_at = now;
       if (outcome.connectionFacts) patch.config = { ...connection.config, ...outcome.connectionFacts };

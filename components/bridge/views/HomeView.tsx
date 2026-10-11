@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, BookOpenText, ListChecks, Monitor, Printer, RefreshCw } from "lucide-react";
+import { ArrowUpRight, BookOpenText, Monitor, Printer } from "lucide-react";
 import type { BridgeContext, OverviewView, PrinterView } from "@/lib/bridge/types";
-import { PrintRequestCard, ProblemCard } from "../jobs";
+import { ProblemCard } from "../jobs";
 import { AutoRefresh, Dot, Empty, Modal, OptionCard, PageHeader, Section, TimeAgo, useAction } from "../ui";
 
 function Stat({ href, icon, label, value, meta, tone }: { href: string; icon: React.ReactNode; label: string; value: number; meta: string; tone?: "healthy" | "urgent" | "neutral" }) {
@@ -50,7 +50,6 @@ export function TestPrintButton({ printers, primary = true }: { printers: Printe
 }
 
 export function HomeView({ ctx, overview, printers, appOrigin }: { ctx: BridgeContext; overview: OverviewView; printers: PrinterView[]; appOrigin: string }) {
-  const { run, pending } = useAction();
   const o = overview;
   return (
     <>
@@ -66,14 +65,6 @@ export function HomeView({ ctx, overview, printers, appOrigin }: { ctx: BridgeCo
         }
       />
 
-      {o.incoming.map((r) => <PrintRequestCard key={r.id} request={r} canOperate={ctx.canOperate} />)}
-
-      {o.failures.length ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {o.failures.map((j) => <ProblemCard key={`${j.source}-${j.id}`} job={j} />)}
-        </div>
-      ) : null}
-
       {o.devices.total === 0 ? (
         <div className="br-card">
           <Empty icon={<Monitor />} title="Connect your first computer" action={<Link className="br-btn primary" href="/devices?pair=1">Pair a computer</Link>}>
@@ -82,16 +73,16 @@ export function HomeView({ ctx, overview, printers, appOrigin }: { ctx: BridgeCo
         </div>
       ) : null}
 
-      <div className="br-stats">
-        <Stat href="/printers" icon={<Printer />} label="Printers" value={o.printers.total} meta={o.printers.total ? `${o.printers.online} online` : "None yet"} tone={o.printers.total ? (o.printers.online === o.printers.total ? "healthy" : "neutral") : undefined} />
-        <Stat href="/erp" icon={<BookOpenText />} label="ERP connections" value={o.erp.total} meta={o.erp.summary} tone={o.erp.total ? (o.erp.connected === o.erp.total ? "healthy" : "urgent") : undefined} />
-        <Stat href="/activity" icon={<ListChecks />} label="Pending jobs" value={o.jobs.pending} meta={o.jobs.running ? `${o.jobs.running} currently running` : "Nothing running"} />
-        <Stat href="/devices" icon={<Monitor />} label="Devices" value={o.devices.total} meta={`${o.devices.online} online`} tone={o.devices.total ? (o.devices.online ? "healthy" : "neutral") : undefined} />
+      <div className="br-entry-cards">
+        <Stat href="/printers" icon={<Printer />} label="Printers & Queue" value={o.printers.total} meta={o.printers.total ? `${o.printers.online} online · pair once, print automatically` : "Pair a computer and choose its installed printer"} tone={o.printers.total ? (o.printers.online === o.printers.total ? "healthy" : "neutral") : undefined} />
+        <Stat href="/erp" icon={<BookOpenText />} label="ERP & Accounting" value={o.erp.total} meta={o.erp.summary} tone={o.erp.total ? (o.erp.connected === o.erp.total ? "healthy" : "urgent") : undefined} />
       </div>
+      {o.incoming.length ? <div className="br-callout watch"><Printer /><div>{o.incoming.length} requests are paused by an existing print policy. <Link className="br-link" href="/printers">Review queue</Link></div></div> : null}
+      {o.failures.length ? <details className="br-card pad"><summary>{o.failures.length} jobs need attention</summary><div style={{ display: "grid", gap: 10, marginTop: 12 }}>{o.failures.map(j => <ProblemCard key={`${j.source}-${j.id}`} job={j} />)}</div></details> : null}
+      <div className="br-callout"><Monitor /><div><strong>{o.jobs.pending} jobs waiting · {o.jobs.running} running</strong><p>Keep the paired helper running. Closing this browser does not stop its queue. <Link className="br-link" href="/devices">Manage computers</Link></p></div></div>
 
       <div className="br-actions">
         <TestPrintButton printers={printers} />
-        <button type="button" className="br-btn" disabled={!!pending || !o.erp.total} onClick={() => run("/api/bridge/sync", {}, { success: "Sync started" })}><RefreshCw />Sync now</button>
         <a className="br-btn" href={appOrigin} target="_blank" rel="noreferrer"><ArrowUpRight />Open Threadflo</a>
       </div>
 

@@ -19,8 +19,8 @@ print.threadflo.in ⇄ Threadflo Cloud (Next.js API + Supabase) ⇄ this agent �
 | Labels | Renders Threadflo label templates to printer commands (`src/engine/label.rs`). Values (SKU, barcode, MRP…) come from Threadflo; Bridge never invents them. |
 | ERP | Executes connector instructions built in the cloud: HTTP to TallyPrime on `localhost:9000` (or another LAN ERP), file drops into approved folders. Loopback/private addresses only, and only those Threadflo lists for this computer. |
 | Durable queue | Claimed jobs, per-batch print progress and unsent results are kept in an AES-256-GCM encrypted, fsync'd journal (`src/engine/journal.rs` + `src/store.rs`). |
-| Offline | Jobs already received keep printing; results are sent when the connection returns. ERP work received just before an outage waits and is handed back unstarted on reconnect (never reported as "may have arrived"). |
-| Duplicate safety | Server claims are atomic and fenced by attempt number. Progress is saved after every batch of 25 labels, so a crash resumes instead of reprinting. Interrupted jobs ask a person: *print remaining* or *reprint all*. |
+| Offline | New print batches stop when a cloud progress/claim check cannot be acknowledged. Already-submitted OS work may finish; results are durably retained. ERP work received just before an outage waits and is handed back unstarted on reconnect. |
+| Duplicate safety | Server claims are fenced by attempt number and printer device. A durable write-ahead marker precedes OS submission; a crash with that marker requires explicit review, never automatic batch resubmission. Saved progress counts OS acknowledgements, not physical labels. Interrupted jobs ask a person to verify the queue and explicitly authorise reprinting. |
 | Folders | Bridge asks on this computer before reading/writing the import/export folders, and only touches plain file names inside them. |
 | Updates | Signed auto-updates (Tauri updater), installed only when no job is in progress. |
 | Logs | Rolling local log (7 days) in the app data folder; warnings/errors are sent to the connection log in Threadflo. |

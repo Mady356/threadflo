@@ -174,7 +174,7 @@ export type PrintJobRow = {
   requested_from: RequestedFrom;
   printer_id: string;
   template_id: string | null;
-  template_snapshot: Pick<LabelTemplateRow, "name" | "width_mm" | "height_mm" | "gap_mm" | "elements"> | null;
+  template_snapshot: (Pick<LabelTemplateRow, "name" | "width_mm" | "height_mm" | "gap_mm" | "elements"> & { version?: number }) | null;
   entity_type: string | null;
   entity_id: string | null;
   payload: LabelRow[];
@@ -245,6 +245,7 @@ export type ErpMappingRow = {
 };
 
 export type SyncJobRow = {
+  connection_scope?: string | null;
   id: string;
   business_id: string;
   connection_id: string | null;
@@ -360,6 +361,7 @@ export type AgentInstructionResult = {
 // ---------------------------------------------------------------------------
 
 export type BridgeSettings = {
+  productLabelPaper: "50x25" | "50x30" | "100x50";
   launchOnStartup: boolean;
   autoReconnect: boolean;
   allowOfflineQueue: boolean;

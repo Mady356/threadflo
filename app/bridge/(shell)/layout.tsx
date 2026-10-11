@@ -1,14 +1,12 @@
-import { redirect } from "next/navigation";
 import { BridgeShell } from "@/components/bridge/Shell";
 import { requireBridgeContext } from "@/lib/bridge/context";
 import { threadfloAppOrigin } from "@/lib/bridge/host";
-import { countRecentFailures, getShellState } from "@/lib/bridge/service";
+import { countRecentFailures } from "@/lib/bridge/service";
 
 export default async function BridgeShellLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireBridgeContext();
-  const shell = await getShellState(ctx);
-  // First visit: owners/admins run the short setup before anything else.
-  if (!shell.onboardingComplete && ctx.canManage) redirect("/setup");
+  // The home screen is useful before setup. Hardware setup is contextual;
+  // rendering the shell must never wait for printer discovery or a local ERP.
   const failed = await countRecentFailures(ctx);
   return (
     <BridgeShell ctx={ctx} appOrigin={threadfloAppOrigin()} failed={failed}>

@@ -23,8 +23,8 @@ for (const width of [1440, 390]) {
     await expect(page.locator(".br-root")).toBeVisible();
     await expect(page.locator(".tf-app")).toHaveCount(0);
     const printerLink = width > 600
-      ? page.locator(".br-side").getByRole("link", { name: "Printers & Barcodes", exact: true })
-      : page.locator(".br-mobile-tabbar").getByRole("link", { name: "Printers", exact: true });
+      ? page.locator(".br-side").getByRole("link", { name: "Printers & Queue", exact: true })
+      : page.locator(".br-mobile-tabbar").getByRole("link", { name: "Printers & Queue", exact: true });
     await printerLink.click();
     await expect(page).toHaveURL(/\/printers$/);
     await expect(page.locator(".br-root")).toBeVisible();
@@ -32,6 +32,16 @@ for (const width of [1440, 390]) {
     await page.reload();
     await expect(page.locator(".br-root")).toBeVisible();
     await expect(page).toHaveTitle("Threadflo Bridge");
+    await page.goto("/erp", { waitUntil: "networkidle" });
+    await page.getByRole("link", { name: "Manage", exact: true }).first().click();
+    await page.getByRole("link", { name: "Preview existing records" }).click();
+    await expect(page.getByRole("heading", { name: "Preview your existing records" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Approve identity baseline" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Read existing records" })).toBeDisabled();
+    await expect(page.getByText("Read first", { exact: true })).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+    await page.getByRole("link", { name: "Connection", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Preview existing records" })).toBeVisible();
     expect(errors).toEqual([]);
     expect(workspaceRequests).toEqual([]);
   });

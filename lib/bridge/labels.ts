@@ -253,6 +253,20 @@ export const STARTER_TEMPLATES: Starter[] = [
   },
 ];
 
+/** Versioned product design; choosing paper does not create another identity
+ * or mutate a saved job/template. Explicit advanced layouts remain separate. */
+export function productLabelV1(paper: "50x25" | "50x30" | "100x50"): LabelLayout {
+  const [widthMm, heightMm] = paper.split("x").map(Number);
+  const base = STARTER_TEMPLATES[0].layout;
+  const sx = widthMm / base.widthMm, sy = heightMm / base.heightMm;
+  return sanitizeLayout({ widthMm, heightMm, gapMm: base.gapMm, elements: base.elements.map(e => ({
+    ...e, x: e.x * sx, y: e.y * sy,
+    ...("w" in e ? { w: e.w * sx } : {}),
+    ...("h" in e ? { h: e.h * sy } : {}),
+    ...("fontSize" in e ? { fontSize: e.fontSize * Math.min(sx, sy) } : {}),
+  })) });
+}
+
 // ---------------------------------------------------------------------------
 // EAN-13 (Code 128 and QR reuse lib/scannable-codes.ts)
 // ---------------------------------------------------------------------------

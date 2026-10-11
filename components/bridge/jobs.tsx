@@ -72,8 +72,8 @@ export function JobDrawer({ job, onClose }: { job: JobView; onClose: () => void 
         </div>
       ) : null}
 
-      {j.progress && j.status !== "Completed" ? (
-        <p className="br-muted">{j.progress.done.toLocaleString("en-IN")} of {j.progress.total.toLocaleString("en-IN")} labels printed</p>
+      {j.progress ? (
+        <p className="br-muted">{j.progress.done.toLocaleString("en-IN")} of {j.progress.total.toLocaleString("en-IN")} labels acknowledged by the OS queue. Physical printing is unverified.</p>
       ) : null}
       {detail?.result?.summary ? <p className="br-muted">{detail.result.summary}</p> : null}
 

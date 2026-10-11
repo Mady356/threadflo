@@ -85,13 +85,14 @@ function Logs({ logs, onClose }: { logs: Log[]; onClose: () => void }) {
   );
 }
 
-export function ErpDetailView({ ctx, connection, mappings, jobs, logs, ledgers, devices, folders }: {
+export function ErpDetailView({ ctx, connection, mappings, jobs, logs, ledgers, companies, devices, folders }: {
   ctx: BridgeContext;
   connection: ErpConnectionView;
   mappings: Mapping[];
   jobs: JobView[];
   logs: Log[];
   ledgers: { name: string; parent?: string }[];
+  companies: string[];
   devices: DeviceView[];
   locations: LocationRow[];
   folders: BridgeSettings["folders"];
@@ -131,7 +132,7 @@ export function ErpDetailView({ ctx, connection, mappings, jobs, logs, ledgers, 
       {c.error ? <div className="br-callout urgent" role="alert"><AlertTriangle /><div><strong>{c.error.title}</strong>{c.error.body}</div></div> : null}
 
       <div className="br-tiles">
-        {isTally ? <Tile icon={<Building2 />} label="Company name">{company ?? "Whichever is open"}</Tile>
+        {isTally ? <Tile icon={<Building2 />} label="Company name">{company ?? "Selection required"}</Tile>
           : <Tile icon={<Building2 />} label={c.mode === "bridge_files" ? "Export folder" : "Server"}>{c.facts[0]?.value ?? "—"}</Tile>}
         <Tile icon={<Clock3 />} label="Last sync">{c.lastSyncAt ? <DayTime iso={c.lastSyncAt} /> : c.lastHealthAt ? <>Checked <DayTime iso={c.lastHealthAt} /></> : "Not yet"}{c.status === "connected" ? <> <Dot tone="healthy" /></> : null}</Tile>
         <Tile icon={<FileText />} label="Vouchers posted today">{c.vouchersToday}</Tile>
@@ -150,6 +151,9 @@ export function ErpDetailView({ ctx, connection, mappings, jobs, logs, ledgers, 
         <div className="br-callout"><PlugZap /><div><strong>Connection check only, for now</strong>Bridge confirms it can reach {c.name}. Sales and purchases will be sent once {c.name}&apos;s integration details are confirmed.</div></div>
       ) : null}
 
+      {isTally && !company ? <div className="br-card pad br-form"><h2 className="br-h3">Choose the company open in Tally</h2>{companies.length ? companies.map(name => <button key={name} className="br-btn" disabled={!ctx.canManage || !!pending} onClick={() => run(`/api/bridge/erp/${c.id}`, { action: "update", deviceId: c.deviceId, config: { ...c.config, company: name } }, { success: "Company selected; checking connection" })}>{name}</button>) : <p>No company list received yet. Run the connection check with Tally open on the paired computer.</p>}</div> : null}
+      {isTally ? <div className="br-card pad"><h2 className="br-h3">Existing records and identity matching</h2><p className="br-muted">Stage original source GUIDs, link existing masters and approve a read-only baseline before enabling automatic writes.</p><Link className="br-btn" href={`/erp/${c.id}/identities`}>Preview existing records</Link></div> : null}
+      {isTally ? <div className="br-card pad"><h2 className="br-h3">Tally → Threadflo receipts</h2><p className="br-muted">Collect receipt allocations without changing either system. Verify the exact existing sale before applying money.</p><Link className="br-btn" href={`/erp/${c.id}/receipts`}>Review incoming receipts</Link></div> : null}
       <Section title="Recent sync activity" action={<Link className="br-link" href="/activity?tab=erp">View all</Link>}>
         <div className="br-card br-list br-activity">
           {jobs.length ? jobs.map((j) => (

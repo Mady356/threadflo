@@ -89,7 +89,7 @@ export async function seedDemoOrganisation(store: MemoryBridgeStore, businessId:
   await event("Warehouse PC connected", 62, "neutral");
   await event("Inventory imported from Success ERP", 13);
   await event("Purchase PO-1032 synced to Tally", 8);
-  await event("100 product labels printed", 2);
+  await event("100 product labels sent to OS print queue (simulated)", 2);
 }
 
 const CANNED: Record<string, (c: ErpConnectionRow) => string> = {

@@ -12,6 +12,8 @@ export function friendlyError(code: string | null | undefined, ctx: Ctx = {}): F
   const device = ctx.device ? `the ${ctx.device}` : "the Bridge computer";
   const printer = ctx.printer || "the printer";
   switch (code) {
+    case "submission_uncertain":
+      return { title: "Check the printer before reprinting.", body: "The OS may have accepted a batch. Its physical output is unknown. Inspect the queue and labels, then explicitly authorise a reprint using the same barcodes.", action: "Review reprint" };
     case "tally_not_running":
       return { title: "Could not reach TallyPrime.", body: `Make sure TallyPrime is open on ${device} and its connectivity port is turned on.`, action: "Try again" };
     case "tally_no_company":

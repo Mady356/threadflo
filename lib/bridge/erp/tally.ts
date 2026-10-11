@@ -8,6 +8,8 @@
  */
 
 import type { AgentInstructionResult } from "../types";
+import { parseTallyReceipts } from "./tally-receipts";
+import { tallyCollectionObjects } from "./xml";
 import {
   BaseConnector,
   type ConnectorPlan,
@@ -54,12 +56,13 @@ function exportCollection(id: string, type: string, fetch: string[], company?: s
 }
 
 export const tallyRequests = {
-  companies: () => exportCollection("Threadflo Companies", "Company", ["NAME", "STARTINGFROM"]),
-  ledgers: (company?: string | null) => exportCollection("Threadflo Ledgers", "Ledger", ["NAME", "PARENT"], company),
+  companies: () => exportCollection("Threadflo Companies", "Company", ["NAME", "GUID", "STARTINGFROM"]),
+  ledgers: (company?: string | null) => exportCollection("Threadflo Ledgers", "Ledger", ["NAME", "PARENT", "GUID", "ALTERID"], company),
   parties: (company: string | null | undefined, group: "Sundry Debtors" | "Sundry Creditors") =>
-    exportCollection(`Threadflo ${group}`, "Ledger", ["NAME", "PARENT", "PARTYGSTIN"], company, `$Parent = "${group}"`),
+    exportCollection(`Threadflo ${group}`, "Ledger", ["NAME", "PARENT", "PARTYGSTIN", "GUID", "ALTERID"], company, `$Parent = "${group}"`),
   stockItems: (company?: string | null) =>
-    exportCollection("Threadflo Stock Items", "StockItem", ["NAME", "BASEUNITS", "CLOSINGBALANCE"], company),
+    exportCollection("Threadflo Stock Items", "StockItem", ["NAME", "BASEUNITS", "CLOSINGBALANCE", "GUID", "ALTERID"], company),
+  receipts: (company: string) => exportCollection("Threadflo Receipts", "Voucher", ["GUID", "ALTERID", "DATE", "VOUCHERTYPENAME", "ISCANCELLED", "ALLLEDGERENTRIES.*"], company, '$VoucherTypeName = "Receipt"'),
 };
 
 type VoucherKind = "Sales" | "Purchase" | "Credit Note" | "Debit Note";
@@ -122,6 +125,7 @@ export function buildVoucherXml(
           tag("ISDEEMEDPOSITIVE", deemed(debit)),
           party ? tag("ISPARTYLEDGER", "Yes") : "",
           tag("AMOUNT", amount(sign(debit, value))),
+          party ? `<BILLALLOCATIONS.LIST>${tag("NAME", voucher.number)}<BILLTYPE>New Ref</BILLTYPE>${tag("AMOUNT", amount(sign(debit, value)))}</BILLALLOCATIONS.LIST>` : "",
           "</LEDGERENTRIES.LIST>",
         ].join("");
 
@@ -305,6 +309,11 @@ export class TallyConnector extends BaseConnector {
     return { ...this.getItems(), operation: "get_inventory", title: "Inventory ← Tally" };
   }
 
+  getPayments(): ConnectorPlan {
+    if (!this.company) return this.unsupported("get_payments");
+    return { operation: "get_payments", category: "erp", direction: "pull", idempotent: true, title: "Receipt allocations ← Tally", instruction: this.post(tallyRequests.receipts(this.company), 60000) };
+  }
+
   createSale(sale: ErpVoucher): ConnectorPlan<{ remoteId?: string }> {
     const xml = buildVoucherXml("Sales", sale, {
       company: this.company,
@@ -354,7 +363,21 @@ export class TallyConnector extends BaseConnector {
       return { ok: false, summary: "Tally rejected the request", code: classifyTallyError(lineErrors[0] || ""), detail: lineErrors.join("\n") };
     }
 
+    let collectionObjects: ReturnType<typeof tallyCollectionObjects> | null = null;
+    if (["get_items", "get_inventory", "get_customers", "get_suppliers", "get_ledgers"].includes(operation)) {
+      try { collectionObjects = tallyCollectionObjects(body, operation === "get_items" || operation === "get_inventory" ? "STOCKITEM" : "LEDGER"); }
+      catch (error) { return { ok: false, code: "tally_unexpected", summary: "Source collection was not accepted", detail: error instanceof Error ? error.message : "Invalid collection" }; }
+    }
+
     switch (operation) {
+      case "get_payments": {
+        try {
+          const receipts = parseTallyReceipts(body);
+          return { ok: true, summary: `${receipts.length} receipt allocations staged for review`, data: { receipts } };
+        } catch (e) {
+          return { ok: false, code: "tally_unexpected", summary: "Receipt collection was not accepted", detail: e instanceof Error ? e.message : "Invalid collection" };
+        }
+      }
       case "health_check":
       case "connect": {
         const companies = readObjects(body, "COMPANY").map((c) => c.name).filter(Boolean);
@@ -369,21 +392,23 @@ export class TallyConnector extends BaseConnector {
         if (wanted && !names.some((n) => n.toLowerCase() === wanted.toLowerCase())) {
           return { ok: false, summary: `${wanted} is not open in TallyPrime`, code: "tally_company_closed", detail: `Open companies: ${names.join(", ")}` };
         }
-        const company = wanted || names[0];
-        return { ok: true, summary: `Connected to ${company}`, data: { companies: names }, connectionFacts: { company } };
+        return wanted
+          ? { ok: true, summary: `Connected to ${wanted}`, data: { companies: names }, connectionFacts: { company: wanted, companyGuid: readObjects(body, "COMPANY").find(c => c.name === wanted)?.fields.GUID ?? "" } }
+          : { ok: true, summary: `${names.length} open companies discovered; choose one before exchanging records`, data: { companies: names } };
       }
       case "get_ledgers": {
-        const ledgers = readObjects(body, "LEDGER").map((l) => ({ name: l.name, parent: l.fields.PARENT }));
+        const ledgers = collectionObjects!.map((l) => ({ name: l.name, parent: l.fields.PARENT, sourceId: l.fields.GUID, sourceVersion: l.fields.ALTERID }));
         return { ok: true, summary: `${ledgers.length} ledgers read`, data: { ledgers } };
       }
       case "get_customers":
       case "get_suppliers": {
-        const parties = readObjects(body, "LEDGER").map((l) => l.name);
-        return { ok: true, summary: `${parties.length} ${operation === "get_customers" ? "customers" : "suppliers"} read`, data: { parties } };
+        const parties = collectionObjects!.map((l) => l.name);
+        const identities = collectionObjects!.map((l) => ({ name: l.name, sourceId: l.fields.GUID, sourceVersion: l.fields.ALTERID, gstin: l.fields.PARTYGSTIN }));
+        return { ok: true, summary: `${parties.length} ${operation === "get_customers" ? "customers" : "suppliers"} read`, data: { parties, identities } };
       }
       case "get_items":
       case "get_inventory": {
-        const items = readObjects(body, "STOCKITEM").map((s) => ({ name: s.name, unit: s.fields.BASEUNITS, closing: s.fields.CLOSINGBALANCE }));
+        const items = collectionObjects!.map((s) => ({ name: s.name, unit: s.fields.BASEUNITS, closing: s.fields.CLOSINGBALANCE, sourceId: s.fields.GUID, sourceVersion: s.fields.ALTERID }));
         return { ok: true, summary: `${items.length} items read`, data: { items } };
       }
       case "create_sale":

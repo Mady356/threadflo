@@ -88,6 +88,7 @@ async fn local_http(
         .connect_timeout(Duration::from_secs(5))
         .timeout(Duration::from_millis(timeout_ms.clamp(1_000, 120_000)))
         .no_proxy() // local systems are never reached through a proxy
+        .redirect(reqwest::redirect::Policy::none()) // redirects cannot escape the approved target
         .build()
     {
         Ok(c) => c,
@@ -104,12 +105,22 @@ async fn local_http(
         req = req.body(b.to_string());
     }
     match req.send().await {
-        Ok(res) => {
+        Ok(mut res) => {
             let status = res.status().as_u16();
-            let text = res.text().await.unwrap_or_default();
+            const MAX_RESPONSE: usize = 2 * 1024 * 1024;
+            let mut bytes = Vec::new();
+            loop {
+                match res.chunk().await {
+                    Ok(Some(chunk)) if bytes.len() + chunk.len() <= MAX_RESPONSE => bytes.extend_from_slice(&chunk),
+                    Ok(Some(_)) => return InstructionResult::fail("response_too_large", false, "ERP response exceeds 2 MB; narrow the collection"),
+                    Ok(None) => break,
+                    Err(_) => return InstructionResult::fail("response_incomplete", false, "ERP response interrupted; reconcile before retrying a write"),
+                }
+            }
+            let text = String::from_utf8_lossy(&bytes).into_owned();
             InstructionResult {
-                ok: status < 400,
-                code: (status >= 400).then(|| "http_error".to_string()),
+                ok: (200..300).contains(&status),
+                code: (!(200..300).contains(&status)).then(|| "http_error".to_string()),
                 status: Some(status),
                 body: Some(text),
                 ..Default::default()
