@@ -978,15 +978,13 @@ function useBuildStore() {
       return;
     }
     const screenSpecific = pathname === "/purchase" || pathname === "/sales" || pathname === "/production" || pathname === "/intelligence" || /^\/products\/[^/]+\/passport$/.test(pathname);
-    if (screenSpecific && !isDemoClient()) {
-      setOperationalHydrated(true);
-      return;
-    }
+    if (screenSpecific && !isDemoClient()) setOperationalHydrated(true);
     if(authSession.status!=="authenticated"||!authSession.user?.businessId)return;
     setOperationalLoadError("");
     let cancelled = false;
     const apply = async () => {
-      if (lastHydratedAt.current && Date.now() - lastHydratedAt.current < 15000) return;
+      // Commits refresh explicitly; focus/navigation only re-download the full snapshot occasionally.
+      if (lastHydratedAt.current && Date.now() - lastHydratedAt.current < 60000) return;
       try {
         const result = await hydrateOperationalFromServer(hydrationScope);
         if (cancelled) return;
@@ -1002,11 +1000,19 @@ function useBuildStore() {
         lastHydratedAt.current = 0;
       }
     };
-    void apply();
+    // Screen-specific homes load their own bounded data first. Warm the snapshot once
+    // they are idle so the forms opened from them do not wait for it.
+    const browser = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const deferred = screenSpecific && !isDemoClient();
+    const idleId = deferred ? browser.requestIdleCallback?.(() => void apply(), { timeout: 3000 }) : undefined;
+    const timerId = deferred && idleId === undefined ? window.setTimeout(() => void apply(), 1500) : undefined;
+    if (!deferred) void apply();
     const onFocus = () => { void apply(); };
     window.addEventListener("focus", onFocus);
     return () => {
       cancelled = true;
+      if (idleId !== undefined) browser.cancelIdleCallback?.(idleId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
       window.removeEventListener("focus", onFocus);
     };
   }, [hydrationAttempt,authSession.status,hydrationScope,authSession.user?.businessId,pathname]);

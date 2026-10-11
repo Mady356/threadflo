@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Plus, ScanLine } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { readCache, writeCache } from "@/lib/client-cache";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
   visitLabel,
@@ -41,7 +42,8 @@ export function SalesHome() {
   const [data, setData] = useState<Home | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0),
+  const typedQuery = useRef(""),
+    [attempt, setAttempt] = useState(0),
     [scan, setScan] = useState(false);
   const current = data?.scope === scope ? data : null;
   const [localDrafts, setLocalDrafts] = useState<{
@@ -84,8 +86,15 @@ export function SalesHome() {
   useEffect(() => {
     if (!entity || !auth.user) return;
     const controller = new AbortController();
-    setLoading(true);
+    const cacheKey = `sales-home:${scope}:${filter}:${query}:${page}`;
+    const cached = readCache<Omit<Home, "scope">>(cacheKey);
+    // Show the last result for this exact view immediately, then refresh it.
+    if (cached) setData({ ...cached, scope });
+    setLoading(!cached);
     setError("");
+    // Debounce typing only; opening the screen, filters and paging load at once.
+    const typing = typedQuery.current !== query;
+    typedQuery.current = query;
     const timer = setTimeout(() => {
       const params = new URLSearchParams({
         entity,
@@ -99,8 +108,13 @@ export function SalesHome() {
       })
         .then(async (r) => {
           const body = await r.json();
-          if (!r.ok) throw Error(body.error || "Sales unavailable");
-          if (!controller.signal.aborted) setData({ ...body, scope });
+          if (!r.ok) {
+            if (r.status === 401 || r.status === 403) setData(null);
+            throw Error(body.error || "Sales unavailable");
+          }
+          if (controller.signal.aborted) return;
+          writeCache(cacheKey, body);
+          setData({ ...body, scope });
         })
         .catch((e) => {
           if (!controller.signal.aborted) setError(e.message);
@@ -108,7 +122,7 @@ export function SalesHome() {
         .finally(() => {
           if (!controller.signal.aborted) setLoading(false);
         });
-    }, 200);
+    }, typing ? 200 : 0);
     return () => {
       clearTimeout(timer);
       controller.abort();

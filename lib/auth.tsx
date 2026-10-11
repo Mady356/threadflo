@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { AuthSessionUser } from "@/lib/auth-types";
 import {
   VERIFICATION_PENDING_MESSAGE,
@@ -11,6 +11,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isTemporaryAuthError, sessionResponseKind } from "@/lib/auth/session-policy";
 import { createSessionCheck } from "@/lib/auth/session-check";
+import { clearClientCache, readCache, writeCache } from "@/lib/client-cache";
 
 type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "session_expired";
 
@@ -42,6 +43,8 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 const DEV_USER_KEY = "satvaseekr-dev-auth-user";
+// Last server-verified identity, reused only while the local session belongs to the same user.
+const VERIFIED_USER_CACHE = "auth:last-verified-user";
 
 const isBrowser = () => typeof window !== "undefined";
 const isDevRuntime = () => process.env.NODE_ENV !== "production";
@@ -72,6 +75,7 @@ export function clearAccountWorkspace() {
       if (key.startsWith("threadflo:draft:") || key.startsWith("threadflo:setup:") || key.startsWith("threadflo:branch:") || key.startsWith("satvaseekr_os_local_data")) storage.removeItem(key);
     }
   }
+  clearClientCache();
   clearPwaCaches();
 }
 
@@ -161,6 +165,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [needsRecovery, setNeedsRecovery] = useState(false);
   const hasAuthBackend = backendConfigured;
   const isDevelopmentFallback = !hasAuthBackend && isDevRuntime();
+  const verifiedUserId = useRef<string | null>(null);
 
   const applyUser = useCallback((nextUser: AuthSessionUser | null, nextStatus: AuthStatus = nextUser ? "authenticated" : "unauthenticated", recovery = false) => {
     if (nextUser?.email && isBrowser()) {
@@ -169,7 +174,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (previous && previous !== email) clearAccountWorkspace();
       window.localStorage.setItem("threadflo:last-account", email);
     }
-    setUser(nextUser);
+    if (!nextUser) clearClientCache();
+    else if (nextStatus === "authenticated" && !recovery && nextUser.businessId && nextUser.source === "supabase") writeCache(VERIFIED_USER_CACHE, nextUser);
+    verifiedUserId.current = nextStatus === "authenticated" ? nextUser?.id ?? null : null;
+    // Keep the same object when nothing changed so screens keyed on the user do not reload.
+    setUser((current) => current && nextUser && JSON.stringify(current) === JSON.stringify(nextUser) ? current : nextUser);
     setNeedsRecovery(Boolean(recovery && nextUser));
     setStatus(nextStatus);
     if (!hasAuthBackend && isDevRuntime()) {
@@ -212,6 +221,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const { data, error } = await supabase.auth.getSession();
             if (isTemporaryAuthError(error)) throw error;
             if (error || !data.session) return { user: null, needsRecovery: false };
+            // Open the workspace immediately for the same account; the server check below
+            // still runs and replaces or revokes this identity.
+            const cached = readCache<AuthSessionUser>(VERIFIED_USER_CACHE);
+            if (mounted && cached?.id === data.session.user.id) applyUser(cached);
             return fetchSessionUser();
           }, async sessionUser => {
             if (!mounted) return;
@@ -225,8 +238,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             clearTimeout(retry);
             retry = setTimeout(() => check.schedule(), 5000);
           });
-          const listener = supabase.auth.onAuthStateChange((event) => {
+          const listener = supabase.auth.onAuthStateChange((event, session) => {
             if (!mounted) return;
+            // The SDK re-emits SIGNED_IN/TOKEN_REFRESHED whenever the tab becomes visible.
+            // The same verified account needs no new server check; data APIs still authorize.
+            if (event !== "SIGNED_OUT" && event !== "USER_UPDATED" && session?.user?.id && session.user.id === verifiedUserId.current) return;
             clearTimeout(retry);
             check.invalidate();
             if (event === "SIGNED_OUT") {
@@ -415,6 +431,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     writeDevelopmentUser(null);
     setDevAuthCookie(false);
+    clearClientCache();
     clearPwaCaches();
     applyUser(null);
   }, [applyUser, hasAuthBackend]);

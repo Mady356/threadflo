@@ -9,7 +9,7 @@
     "test:vision-benchmark": "PYTHONDONTWRITEBYTECODE=1 .venv-vision/bin/python -m unittest scripts.vision_benchmark.tests scripts.vision_benchmark.pdf_tests scripts.vision_benchmark.bakeoff_tests",
     "test:surface": "node --import tsx scripts/surface-first-tests.ts && node scripts/surface-migration-tests.mjs",
     "vision:surface-trace": "node --import tsx scripts/surface-model-trace.ts",
-    "test:performance-fixes": "node --import tsx scripts/model-process-tests.ts && node --import tsx scripts/production-response-tests.ts && node --import tsx scripts/purchase-worklist-summary-tests.ts && node --import tsx scripts/local-purchase-share-tests.ts && node --import tsx scripts/performance-followup-tests.ts",
+    "test:performance-fixes": "node --import tsx scripts/model-process-tests.ts && node --import tsx scripts/production-response-tests.ts && node --import tsx scripts/purchase-worklist-summary-tests.ts && node --import tsx scripts/local-purchase-share-tests.ts && node --import tsx scripts/performance-followup-tests.ts && node --import tsx scripts/client-cache-tests.ts",
     "dev": "next dev",
     "dev:test": "node scripts/dev-test.mjs",
     "start": "next start",

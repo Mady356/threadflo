@@ -31,23 +31,20 @@ async function loadProfileForUser(userId: string): Promise<{ profile: UserProfil
   if (!isSupabaseConfigured()) return { profile: null, business: null };
 
   const supabase = await createSupabaseServerClient();
-  const { data: profile, error: profileError } = await supabase
+  // One round trip: the business is embedded through user_profiles.business_id.
+  const { data: row, error: profileError } = await supabase
     .from("user_profiles")
-    .select("*")
+    .select("*, business:businesses(*)")
     .eq("user_id", userId)
     .maybeSingle();
 
-  if (profileError || !profile) return { profile: null, business: null };
+  if (profileError || !row) return { profile: null, business: null };
 
-  const typedProfile = profile as UserProfileRecord;
-  const { data: business, error: businessError } = await supabase
-    .from("businesses")
-    .select("*")
-    .eq("id", typedProfile.business_id)
-    .maybeSingle();
-
-  if (businessError) return { profile: typedProfile, business: null };
-  return { profile: typedProfile, business: business as BusinessRecord | null };
+  const { business, ...profile } = row as UserProfileRecord & { business: BusinessRecord | BusinessRecord[] | null };
+  return {
+    profile: profile as UserProfileRecord,
+    business: (Array.isArray(business) ? business[0] : business) ?? null,
+  };
 }
 
 export async function getCurrentUser(): Promise<AuthSessionUser | null> {

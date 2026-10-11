@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { readCache, writeCache } from "@/lib/client-cache";
 
 export type Bootstrap = {
   user: { id: string; role: string };
@@ -20,7 +21,17 @@ export function WorkspaceBootstrapProvider({ children }: { children: React.React
 function AccountBootstrapProvider({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
   const userId = auth.user?.id, businessId = auth.user?.businessId;
-  const [data, setData] = useState<Bootstrap | null>(null), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
+  const cacheKey = userId && businessId ? `bootstrap:${userId}:${businessId}` : "";
+  // Render the last known workspace for this account at once; the request below refreshes it.
+  const [data, setData] = useState<Bootstrap | null>(() => {
+    const cached = readCache<Bootstrap>(cacheKey);
+    if (!cached) return null;
+    try {
+      const remembered = sessionStorage.getItem(`threadflo:active-entity:${userId}:${businessId}`);
+      if (remembered && cached.entities.some((entity) => entity.id === remembered)) return { ...cached, activeEntityId: remembered };
+    } catch {}
+    return cached;
+  }), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (auth.status !== "authenticated" || !userId || !businessId) return;
     let live = true;
@@ -28,21 +39,32 @@ function AccountBootstrapProvider({ children }: { children: React.ReactNode }) {
     void fetch("/api/workspace/bootstrap", { cache: "no-store", credentials: "include" })
       .then(async (response) => {
         const body = await response.json();
-        if (!response.ok) throw Error(body.error || "Workspace unavailable");
+        if (!response.ok) {
+          // Revoked access must not leave a cached workspace on screen.
+          if (live && (response.status === 401 || response.status === 403)) setData(null);
+          throw Error(body.error || "Workspace unavailable");
+        }
         if (!live) return;
+        writeCache(cacheKey, body);
         const key = `threadflo:active-entity:${userId}:${businessId}`;
-        const remembered = sessionStorage.getItem(key);
-        body.activeEntityId = body.entities.some((entity: { id: string }) => entity.id === remembered)
-          ? remembered : body.activeEntityId;
-        setData(body);
+        setData((current) => {
+          let remembered: string | null = null;
+          try { remembered = sessionStorage.getItem(key); } catch {}
+          // Keep a branch chosen while the refresh was in flight, if it still exists.
+          const wanted = current?.activeEntityId || remembered;
+          const activeEntityId = body.entities.some((entity: { id: string }) => entity.id === wanted) ? wanted : body.activeEntityId;
+          if (current && current.activeEntityId === activeEntityId && JSON.stringify(current) === JSON.stringify({ ...body, activeEntityId })) return current;
+          return { ...body, activeEntityId };
+        });
       })
       .catch((reason) => { if (live) setError(reason instanceof Error ? reason.message : "Workspace unavailable"); });
     return () => { live = false; };
-  }, [auth.status, userId, businessId, attempt]);
+  }, [auth.status, userId, businessId, attempt, cacheKey]);
   const value = useMemo<Value>(() => ({
     data,
     loading: auth.status === "authenticated" && !data && !error,
-    error,
+    // A failed background refresh keeps the cached workspace usable.
+    error: data ? "" : error,
     setActiveEntityId: (id) => setData((current) => {
       if (!current || !current.entities.some((entity) => entity.id === id)) return current;
       try { sessionStorage.setItem(`threadflo:active-entity:${userId}:${businessId}`, id); } catch {}

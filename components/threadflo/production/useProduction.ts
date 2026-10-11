@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Job, Command, Stock } from "@/lib/production/workspace";
+import { readCache, writeCache } from "@/lib/client-cache";
 export type ProductionData = {
   jobs: Job[];
   legacy: { id: string; stage: string; status: string; product_id?: string }[];
@@ -18,6 +19,9 @@ export type ProductionData = {
   nextCursor?: string | null;
 };
 type HomeQuery = { query: string; filter: string; page: number };
+/** First page of a home view, cached per user, branch, filter and search. */
+const homeCacheKey = (user: string, entity: string, page: HomeQuery) =>
+  user && entity && page.page <= 1 ? `production-home:${user}:${entity}:${page.filter}:${page.query}` : "";
 export function useProduction(entity: string, user: string, home: HomeQuery) {
   const [data, setData] = useState<ProductionData | null>(null),
     [dataScope, setDataScope] = useState(""),
@@ -45,6 +49,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         ),
         body = await r.json();
       if (!r.ok) throw Error(body.error || "Production unavailable");
+      if (!id) writeCache(homeCacheKey(user, entity, page), body);
       if (version === generation.current) {
         setData((current) => {
           if (!id) {
@@ -86,7 +91,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
       }
       return body as ProductionData;
     },
-    [entity, cache],
+    [entity, cache, user],
   );
   useEffect(() => {
     if (!entity || !user) {
@@ -107,6 +112,13 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
     setUncertain(Boolean(pending.current));
     const initial = homeRef.current;
     lastHome.current = JSON.stringify(initial);
+    const cached = readCache<ProductionData>(homeCacheKey(user, entity, initial));
+    if (cached) {
+      // Usable immediately; the request below replaces it with current data.
+      setData(cached);
+      setDataScope(cache);
+      setStatus("");
+    }
     void load(undefined, initial)
       .then(() => {
         if (version === generation.current) setStatus("");

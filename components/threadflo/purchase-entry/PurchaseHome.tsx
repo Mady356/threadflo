@@ -12,6 +12,7 @@ import {invoiceProgressLabel,purchaseMatches,type InvoiceProgress} from '@/lib/t
 import {DiscardDraft} from './DiscardDraft';
 import {PurchaseItemSearch} from './PurchaseItemSearch';
 import {captureJSON} from '@/lib/smart-capture/client';
+import {readCache,writeCache} from '@/lib/client-cache';
 import {money} from '../ui';
 import './purchase-entry.css';
 import './purchase-home.css';
@@ -42,16 +43,23 @@ function PurchaseHomeContent(){
  const removeRecord=useCallback((id:string)=>{removed.current.add(id);setRecords(rows=>rows.filter(r=>r.id!==id));setSelected(ids=>ids.filter(value=>value!==id));setCounts(values=>({...values,draft:undefined}));},[]);
  useEffect(()=>{if(!ready)return;let active=true;const controller=new AbortController();setLoading(true);setError('');let local:PurchaseRecord[]=[];
   try{local=savedPurchases(localStorage,base).map(d=>({id:d.doc.id,key:d.key,doc:d.doc,stage:'draft' as const,savedAt:d.savedAt,href:d.href,local:true})).filter(r=>!removed.current.has(r.id));if(!offset)setRecords(local.filter(r=>!search||purchaseMatches(r.doc.h,r.id,search)));}catch{setError('Device drafts unavailable.');}
-  void fetch('/api/purchase-invoices/worklist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entity,stage:filter,offset,localIds:local.map(r=>r.id),search}),cache:'no-store',signal:controller.signal}).then(async response=>{const b=await response.json();if(!response.ok)throw Error(b.error||'Couldn’t load purchases.');if(!active)return;
+  // First page without a search: show the last result for this branch at once, then refresh.
+  const cacheKey=!offset&&!search?`purchase-home:${scope}:${filter}`:'';
+  const applyBody=(b:any)=>{
    const remote:PurchaseRecord[]=[...b.drafts.map((d:any)=>({id:d.document.id,key:d.draft_key,doc:d.document,stage:'draft',savedAt:Number(d.saved_at),itemCount:d.item_count,href:`/purchase/purchase-entry?draft=${encodeURIComponent(d.document.id)}`})),...b.receipts.map((r:any)=>({id:r.draft_id,doc:r.document,stage:r.stage,savedAt:Date.parse(r.received_at),itemCount:r.item_count,href:`/r/${r.purchase_id}`}))];
    const hidden=[...Array.from(removed.current),...b.discarded,...(b.resolved||[]).filter((id:string)=>!remote.some(r=>r.id===id))];
    const locals=local.filter(r=>!search||purchaseMatches(r.doc.h,r.id,search));
    setRecords(previous=>mergePurchaseRecords(offset?previous:locals,remote,hidden));setNext(b.next??null);setCleanup(b.cleanup||[]);
    if(!search&&!offset)setCounts(values=>({...values,[filter]:b.next==null?mergePurchaseRecords(locals,remote,hidden).filter(r=>r.stage===filter).length:undefined}));
+  };
+  const cached=readCache<any>(cacheKey);
+  if(cached){applyBody(cached);setLoading(false);}
+  void fetch('/api/purchase-invoices/worklist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entity,stage:filter,offset,localIds:local.map(r=>r.id),search}),cache:'no-store',signal:controller.signal}).then(async response=>{const b=await response.json();if(!response.ok){if(active&&(response.status===401||response.status===403))setRecords([]);throw Error(b.error||'Couldn’t load purchases.');}if(!active)return;
+   writeCache(cacheKey,b);applyBody(b);
    for(const row of local)if(b.discarded.includes(row.id)&&row.key)localStorage.removeItem(row.key);
   }).catch(e=>{if(active){setError(e.message);setCounts(values=>({...values,[filter]:undefined}));}}).finally(()=>{if(active)setLoading(false);});
   return()=>{active=false;controller.abort();};
- },[base,entity,refresh,offset,filter,ready,search]);
+ },[base,entity,refresh,offset,filter,ready,search,scope]);
  useEffect(()=>{if(loading||!restoreScroll.current)return;restoreScroll.current=false;const pane=container.current?.closest('.tf-main') as HTMLElement|null;if(pane)pane.scrollTop=scroll.current;else window.scrollTo(0,scroll.current);},[loading]);
  const runIds=records.filter(r=>r.stage===filter&&r.doc.h.capture_run&&r.doc.h.capture_run!==r.doc.h.capture_applied_run).map(r=>String(r.doc.h.capture_run)).sort().join(',');
  useEffect(()=>{if(!runIds)return;let active=true;const controller=new AbortController(),states:Record<string,InvoiceProgress>={};let timer:ReturnType<typeof setTimeout>;
