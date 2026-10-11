@@ -111,6 +111,32 @@ Client/shared:
 
 Logout posts `CLEAR_PRIVATE_CACHE` to the service worker and clears browser caches.
 
+## Persistent sessions (multi-day login)
+
+The browser and server use the same SDK cookie defaults: path `/`, SameSite Lax,
+400-day Max-Age in the installed SSR SDK, and the optional configured parent
+domain. The SDK renews the cookie when it refreshes the session. Cookie retention
+does not override server-side session limits. Access tokens remain short-lived; do not
+extend a JWT to 30 days. Browser auth and legacy DB helpers share ONE SSR client,
+not separate cookie/localStorage sessions on the same broadcast channel.
+
+Auth event callbacks defer verification outside the callback and discard stale
+responses. Temporary bootstrap outages retry without clearing credentials.
+Explicit logout and revoked sessions still require sign-in. A deployment on the
+same hostname/project/cookie domain does not itself invalidate the session.
+
+Hosted configuration must also permit multi-day sessions: inspect Supabase Auth
+Sessions for time-box and inactivity limits (unset, or at least 30 days for this
+policy), keep JWT expiry at the recommended one hour, and leave single-session
+enforcement off if simultaneous phone/desktop sessions are required. No hosted
+setting has been changed or verified by this code change. Browser cookie deletion,
+private browsing, password/security changes and revocation can end a session sooner.
+See https://supabase.com/docs/guides/auth/sessions.
+
+Regression checks (mock Auth transport, no production account or writes):
+`node --import tsx scripts/auth-persistence-tests.ts` and
+`node --import tsx scripts/auth-session-policy-tests.ts`.
+
 ## Local development without Supabase
 
 Leave Supabase env vars blank and run `npm run dev`. A development-only session is available with no password storage. This path is disabled in production builds.

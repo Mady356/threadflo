@@ -15,7 +15,7 @@ async function handleGET(request: Request) {
     const actor = await productionActor(request);
     const url = new URL(request.url);
     const entity = url.searchParams.get("entity") || "";
-    const filter = ["Active", "Overdue", "Completed"].includes(url.searchParams.get("filter") || "")
+    const filter = ["Active", "Overdue", "Completed", "All"].includes(url.searchParams.get("filter") || "")
       ? String(url.searchParams.get("filter")) : "Active";
     const query = (url.searchParams.get("q") || "").trim().slice(0, 120);
     const rawCursor = Number(url.searchParams.get("cursor") || 0);

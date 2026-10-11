@@ -4,7 +4,7 @@ import type { OperationalActor } from "./operational/authz";
 
 export type SalesHomeQuery = {
   entity: string;
-  filter: "All" | "To fulfil" | "Payment due";
+  filter: "All" | "In progress" | "Completed" | "To fulfil" | "Payment due";
   query: string;
   offset: number;
   limit: number;
@@ -29,11 +29,11 @@ export async function salesHomePage(actor: OperationalActor, input: SalesHomeQue
       );
       return result.rows[0].result;
     } catch {
-      throw new AuthError("Sales home migration 036 is required", 503);
+      throw new AuthError("Sales home migration 059 is required", 503);
     }
   }
   const { data, error } = await salesDatabase().rpc("sales_home_page", args);
   if (error || !data)
-    throw new AuthError("Sales home is unavailable. Apply migration 036.", 503);
+    throw new AuthError("Sales home is unavailable. Apply migration 059.", 503);
   return data;
 }

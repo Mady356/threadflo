@@ -10,6 +10,7 @@ import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import { visitLabel } from "@/lib/threadflo/sales-visit";
 import { Screen, SearchInput, Row, Photo, Button, Empty, money } from "../ui";
 import "./sales.css";
+import "../workflows.css";
 export function SalesReturns() {
   const router = useRouter(),
     replacementId = useRef(crypto.randomUUID());

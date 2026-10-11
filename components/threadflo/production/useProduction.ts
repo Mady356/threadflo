@@ -57,7 +57,11 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
             }
             const workers = new Map(current.workers.map((worker) => [worker.id, worker]));
             for (const worker of body.workers || []) workers.set(worker.id, worker);
-            return { ...current, ...body, jobs, workers: Array.from(workers.values()) };
+            const products = new Map(current.products.map((row) => [row.id, row]));
+            for (const row of body.products || []) products.set(row.id, row);
+            const stocks = new Map(current.stocks.map((row) => [row.id, row]));
+            for (const row of body.stocks || []) stocks.set(row.id, row);
+            return { ...current, ...body, jobs, workers: Array.from(workers.values()), products: Array.from(products.values()), stocks: Array.from(stocks.values()) };
           }
           if (!current) return body;
           const jobs = [...current.jobs];
@@ -158,10 +162,12 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
     kind: "stock" | "workers" | "products",
     params: Record<string, string> = {},
   ) => {
+    const version=generation.current;
     const query = new URLSearchParams({ entity, ...params });
     const response = await fetch(`/api/production/${kind}/search?${query}`, { cache: "no-store" });
     const body = await response.json();
     if (!response.ok) throw Error(body.error || "Search unavailable");
+    if(version!==generation.current)return body;
     setData((current) => {
       if (!current) return current;
       const merge = (left: any[], right: any[]) => {
@@ -218,6 +224,9 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         // still refresh for correctness; deploy migration 048 to remove this wait.
         if (!Array.isArray(result.stockChanges)) {
           await load(result.job?.id || undefined).catch((e)=>setError(`Saved, but current stock could not refresh: ${e.message}`));
+          // A newly created worker is not in the paginated home projection until
+          // a job references it. Retain the authoritative command result.
+          if (result.worker) patchResult(result);
         }
         return result;
       } catch (e) {

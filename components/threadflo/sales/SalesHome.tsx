@@ -1,8 +1,7 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
-import { useOSStore } from "@/lib/os-store";
+import { Plus, ScanLine } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
@@ -12,287 +11,248 @@ import {
   type SalesVisit,
   type VisitRecord,
 } from "@/lib/threadflo/sales-visit";
-import { Screen, SearchInput, Button, Empty, Sheet, money } from "../ui";
+import { ProductCodeScannerDialog } from "@/components/os/ProductCodeScannerDialog";
+import { Screen, SearchInput, Button, Empty, Photo, money } from "../ui";
+import { WorkflowBrand } from "../WorkflowBrand";
 import "./sales.css";
+import "../workflows.css";
+
+type Home = {
+  scope: string;
+  visits: VisitRecord[];
+  legacy: {
+    id: string;
+    invoice_number?: string;
+    customer_name?: string;
+    total: number;
+  }[];
+  counts: Record<string, number>;
+  total: number;
+  photos: Record<string, string | null>;
+};
 export function SalesHome() {
-  const s = useOSStore(),
-    auth = useAuth(),
-    workspace = useWorkspaceBootstrap(),
-    [query, setQuery] = useState(""),
-    [filter, setFilter] = useState("All"),
-    [page, setPage] = useState(1),
-    [draftsOpen, setDraftsOpen] = useState(false),
-    [data, setData] = useState<{
-      scope: string;
-      visits: VisitRecord[];
-      drafts: VisitRecord[];
-      legacy: Array<{ id: string; invoice_number?: string; customer_name?: string; total: number }>;
-      counts: Record<string, number>;
-      total: number;
-    } | null>(null),
+  const auth = useAuth(),
+    workspace = useWorkspaceBootstrap();
+  const entity = workspace.data?.activeEntityId || "";
+  const scope = [auth.user?.businessId, auth.user?.id, entity].join(":");
+  const [query, setQuery] = useState(""),
+    [filter, setFilter] = useState("In progress"),
+    [page, setPage] = useState(1);
+  const [data, setData] = useState<Home | null>(null),
     [loading, setLoading] = useState(true),
-    [error, setError] = useState(""),
-    [attempt, setAttempt] = useState(0);
-  const activeEntity = workspace.data?.activeEntityId || (workspace.loading ? "" : s.activeEntityId),
-    scope = auth.user?.businessId + ":" + auth.user?.id + ":" + activeEntity,
-    current = data?.scope === scope ? data : null;
-  const restoredScope = useRef("");
-  useEffect(() => {
-    if (!auth.user) return;
-    try {
-      const previous = JSON.parse(
-        sessionStorage.getItem(`threadflo:sales:home:${scope}`) || "null",
-      );
-      setQuery(previous?.query || "");
-      setFilter(previous?.filter || "All");
-      setPage(previous?.page || 1);
-    } catch {
-      /* Browsing remains available without session storage. */
-    }
-    restoredScope.current = scope;
-  }, [scope, auth.user]);
-  useEffect(() => {
-    if (restoredScope.current !== scope) return;
-    try {
-      sessionStorage.setItem(
-        `threadflo:sales:home:${scope}`,
-        JSON.stringify({ query, filter, page }),
-      );
-    } catch {}
-  }, [scope, query, filter, page]);
-  const [cachedDrafts, setCachedDrafts] = useState<{
+    [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0),
+    [scan, setScan] = useState(false);
+  const current = data?.scope === scope ? data : null;
+  const [localDrafts, setLocalDrafts] = useState<{
     scope: string;
-    rows: VisitRecord[];
+    rows: SalesVisit[];
   }>({ scope: "", rows: [] });
   useEffect(() => {
-    if (!auth.user) return;
-    const prefix = `threadflo:sales:v3:${auth.user.businessId}:${auth.user.id}:`,
-      rows: VisitRecord[] = [];
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i)!;
-        if (!key.startsWith(prefix) || key.endsWith(":operation")) continue;
-        const v: SalesVisit = JSON.parse(localStorage.getItem(key) || "null");
-        if (
-          v?.status === "active" &&
-          v.document.h.company_entity_id === activeEntity &&
-          meaningfulVisit(v)
-        )
-          rows.push({
-            id: v.id,
-            document: v,
-            updated_at: v.updatedAt,
-            status: v.status,
-          } as VisitRecord);
+    const rows: SalesVisit[] = [];
+    if (auth.user) {
+      const prefix = `threadflo:sales:v3:${auth.user.businessId}:${auth.user.id}:`;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i)!;
+          if (!key.startsWith(prefix) || key.endsWith(":operation")) continue;
+          try {
+            const v = JSON.parse(
+              localStorage.getItem(key) || "null",
+            ) as SalesVisit;
+            if (
+              v?.status === "active" &&
+              v.document?.h.company_entity_id === entity &&
+              meaningfulVisit(v)
+            )
+              rows.push(v);
+          } catch {
+            /* One damaged cache entry must not hide other recoverable drafts. */
+          }
+        }
+      } catch {
+        /* Server records remain available when browser storage is unavailable. */
       }
-    } catch {
-      /* Keep server records available when local cache is inaccessible. */
     }
-    setCachedDrafts({ scope, rows });
-  }, [scope, auth.user, activeEntity]);
+    setLocalDrafts({ scope, rows });
+  }, [auth.user, entity, scope]);
   useEffect(() => {
-    if (!auth.user || !activeEntity) return;
-    let live = true;
+    setData(null);
+    setPage(1);
+    setQuery("");
+  }, [scope]);
+  useEffect(() => {
+    if (!entity || !auth.user) return;
+    const controller = new AbortController();
     setLoading(true);
     setError("");
     const timer = setTimeout(() => {
-      void fetch(
-        "/api/sales/home?entity=" +
-          encodeURIComponent(activeEntity) +
-          "&q=" +
-          encodeURIComponent(query) +
-          "&filter=" +
-          encodeURIComponent(filter) +
-          "&cursor=" +
-          (page - 1) * 20,
-      )
+      const params = new URLSearchParams({
+        entity,
+        q: query,
+        filter,
+        cursor: String((page - 1) * 20),
+      });
+      void fetch("/api/sales/home?" + params, {
+        signal: controller.signal,
+        cache: "no-store",
+      })
         .then(async (r) => {
-          const b = await r.json();
-          if (!r.ok) throw Error(b.error);
-          if (live) setData({ ...b, scope });
+          const body = await r.json();
+          if (!r.ok) throw Error(body.error || "Sales unavailable");
+          if (!controller.signal.aborted) setData({ ...body, scope });
         })
         .catch((e) => {
-          if (live) setError(e.message);
+          if (!controller.signal.aborted) setError(e.message);
         })
         .finally(() => {
-          if (live) setLoading(false);
+          if (!controller.signal.aborted) setLoading(false);
         });
     }, 200);
     return () => {
-      live = false;
       clearTimeout(timer);
+      controller.abort();
     };
-  }, [
-    activeEntity,
-    auth.user,
-    scope,
-    query,
-    filter,
-    page,
-    attempt,
-  ]);
-  const drafts = [
-      ...(current?.drafts || []),
-      ...(cachedDrafts.scope === scope ? cachedDrafts.rows : []).filter(
-        (r) =>
-          !current?.drafts.some((v) => v.id === r.id) &&
-          !current?.visits.some((v) => v.id === r.id),
-      ),
-    ],
-    first = drafts[0];
-  const draftRow = (r: VisitRecord) => (
-    <div className="sv-draft-row" key={r.id}>
-      <div>
-        <strong>{visitLabel(r.document)}</strong>
-        <p>
-          {r.document.document.lines.length
-            ? r.document.document.lines.length +
-              " lines · " +
-              money(visitTotals(r.document).net) +
-              " in bill"
-            : "No items yet · " +
-              Object.values(r.document.reactions).filter((v) => v === "like")
-                .length +
-              " liked"}
-        </p>
-        <small>
-          {new Date(r.updated_at).toLocaleString()} · {r.document.operator}
-        </small>
-      </div>
-      <Link className="tf-button" href={"/sales/record-sale?visit=" + r.id}>
-        Resume
-      </Link>
-    </div>
-  );
+  }, [entity, auth.user, scope, query, filter, page, attempt]);
+
   return (
     <div className="sv-home sv-reference">
-      <Screen title="Sales">
-        <SearchInput
-          value={query}
-          onChange={(v) => {
-            setQuery(v);
-            setPage(1);
-          }}
-          placeholder="Customer, mobile or bill number"
-        />
-        <div className="sv-home-actions">
-          <Link className="sv-home-new" href="/sales/record-sale">
-            <Plus />
+      <WorkflowBrand />
+      <Screen
+        title="Sales"
+        action={
+          <Link className="tf-button tf-primary" href="/sales/record-sale">
+            <Plus size={16} />
             New sale
           </Link>
-          <Link className="sv-home-return" href="/sales/sales-returns">
-            Return
-          </Link>
+        }
+      >
+        <div className="wf-search">
+          <SearchInput
+            value={query}
+            onChange={(v) => {
+              setQuery(v);
+              setPage(1);
+            }}
+            placeholder="Customer, mobile or bill number"
+          />
+          <Button
+            aria-label="Scan invoice reference"
+            onClick={() => setScan(true)}
+          >
+            <ScanLine />
+          </Button>
+        </div>
+        <div className="sv-filters" aria-label="Sale status">
+          {["In progress", "Completed"].map((f) => (
+            <button
+              key={f}
+              aria-pressed={filter === f}
+              onClick={() => {
+                setFilter(f);
+                setPage(1);
+              }}
+            >
+              {f}
+              {current ? " " + (current.counts[f] || 0) : ""}
+            </button>
+          ))}
         </div>
         {error ? (
-          <div className="sv-notice" role="alert">
+          <div role="alert" className="sv-notice">
             {error}
-            <Button onClick={() => setAttempt((a) => a + 1)}>Retry</Button>
-          </div>
-        ) : null}
-        {first ? (
-          <>
-            <div className="sv-draft-strip">{draftRow(first)}</div>
-            {drafts.length > 1 ? (
-              <button
-                className="sv-text-link"
-                onClick={() => setDraftsOpen(true)}
-              >
-                +{drafts.length - 1} more unfinished visits
-              </button>
-            ) : null}
-          </>
-        ) : null}
-        {current && Object.values(current.counts).some(Boolean) ? (
-          <div className="sv-filters">
-            {["All", "To fulfil", "Payment due"].map((f) => (
-              <button
-                key={f}
-                aria-pressed={filter === f}
-                onClick={() => {
-                  setFilter(f);
-                  setPage(1);
-                }}
-              >
-                {f}
-                {f !== "All" ? " · " + (current.counts[f] || 0) : ""}
-              </button>
-            ))}
+            <Button onClick={() => setAttempt((n) => n + 1)}>Retry</Button>
           </div>
         ) : null}
         {loading ? <p role="status">Loading sales…</p> : null}
-        {!loading &&
-          !error &&
-          filter === "All" &&
-          current?.legacy
-            .map((sale) => (
-              <article key={sale.id} className="sv-sale-row">
-                <Link href={`/r/${sale.id}`}>
-                  <strong>{sale.customer_name || "Earlier sale"}</strong>
-                  <p>
-                    {sale.invoice_number || sale.id} · {money(sale.total)}
-                  </p>
-                  <small>Earlier record · open original</small>
-                </Link>
-              </article>
+        {filter !== "Completed" &&
+        localDrafts.scope === scope &&
+        localDrafts.rows.length ? (
+          <details>
+            <summary>Recover a draft saved on this device</summary>
+            {localDrafts.rows.map((v) => (
+              <Link
+                className="sv-sale-row"
+                href={"/sales/record-sale?visit=" + encodeURIComponent(v.id)}
+                key={v.id}
+              >
+                {visitLabel(v)} · Resume / check saved status
+              </Link>
             ))}
+          </details>
+        ) : null}
+        {filter === "All" ? (
+          <p role="status">Searching both In progress and Completed sales.</p>
+        ) : null}
         {!loading &&
           !error &&
           current?.visits.map((r) => {
-            const due = Math.max(0, r.total - r.returned - r.paid);
+            const visit = r.document,
+              lines = visit.document.lines,
+              total = r.status === "active" ? visitTotals(visit).net : r.total;
+            const due = Math.max(0, r.total - r.returned - r.paid),
+              href = "/sales/record-sale?visit=" + encodeURIComponent(r.id);
+            const completed = r.lifecycle === "Completed",
+              draft = r.status === "active";
+            const action = draft
+              ? "Continue"
+              : completed
+                ? "View sale"
+                : !r.fulfilled
+                  ? "Record collection"
+                  : due > 0
+                    ? "Record payment"
+                    : "View sale";
+            const actionHref =
+              href +
+              (action === "Record collection"
+                ? "&action=collection"
+                : action === "Record payment"
+                  ? "&action=payment"
+                  : "");
             return (
-              <article className="sv-sale-row" key={r.id}>
-                <Link href={"/sales/record-sale?visit=" + r.id}>
-                  <div className="sv-line-heading">
-                    <strong>{visitLabel(r.document)}</strong>
-                    <b>{money(r.total)}</b>
-                  </div>
+              <article className="wf-sale-card" key={r.id}>
+                <Link href={href}>
+                  <strong>{visitLabel(visit)}</strong>
                   <small>
-                    {(r as VisitRecord & { invoice_number?: string })
-                      .invoice_number ||
-                      "SAL-" + r.id.slice(0, 8).toUpperCase()}
+                    {r.invoice_number ||
+                      "SAL-" + r.id.slice(0, 8).toUpperCase()}{" "}
+                    ·{" "}
+                    <span className="wf-status">
+                      {draft ? "Draft" : r.lifecycle}
+                    </span>
                   </small>
-                  <p>
-                    {r.document.document.lines.map((l) => l.name).join(" · ")}
-                  </p>
-                  <div className="sv-filters">
-                    {!r.fulfilled ? (
-                      <span className="sv-commitment">Items to fulfil</span>
-                    ) : (
-                      <span>All items collected</span>
-                    )}
-                    {due > 0 ? (
-                      <span className="sv-commitment">
-                        {money(due)} remaining
-                      </span>
-                    ) : (
-                      <span>Paid</span>
-                    )}
+                  <div className="wf-cart">
+                    {lines.slice(0, 3).map((l) => (
+                      <Photo
+                        key={l.id}
+                        src={current.photos?.[l.pid || ""] || l.photo || null}
+                      />
+                    ))}
+                    {lines.length > 3 ? <span>+{lines.length - 3}</span> : null}
+                    <div className="wf-cart-summary">
+                      {lines
+                        .slice(0, 2)
+                        .map((l) => l.qty + " " + l.name)
+                        .join(" · ")}
+                      {!lines.length ? "Items not selected yet" : null}
+                    </div>
+                    <b>{money(total)}</b>
                   </div>
                 </Link>
-                <div className="sv-actions">
-                  {!r.fulfilled ? (
-                    <Link
-                      className="tf-button"
-                      href={
-                        "/sales/record-sale?visit=" +
-                        r.id +
-                        "&action=collection"
-                      }
-                    >
-                      Record collection
-                    </Link>
-                  ) : null}
-                  {due > 0 ? (
-                    <Link
-                      className="tf-button"
-                      href={
-                        "/sales/record-sale?visit=" + r.id + "&action=payment"
-                      }
-                    >
-                      Record payment
-                    </Link>
-                  ) : null}
+                <div className="wf-card-footer">
+                  <span>
+                    {draft
+                      ? "Unconfirmed bill"
+                      : !r.fulfilled
+                        ? "Collection / work pending"
+                        : due > 0
+                          ? money(due) + " on account"
+                          : "All items collected · Paid"}
+                  </span>
+                  <Link className="tf-button tf-primary" href={actionHref}>
+                    {action}
+                  </Link>
                 </div>
               </article>
             );
@@ -300,10 +260,10 @@ export function SalesHome() {
         {!loading && !error && !current?.visits.length ? (
           <Empty
             title={
-              query || filter !== "All"
+              query
                 ? "No matching sales"
-                : drafts.length
-                  ? "No confirmed sales yet"
+                : filter === "Completed"
+                  ? "No completed sales yet"
                   : "No sales recorded here yet."
             }
           >
@@ -316,25 +276,59 @@ export function SalesHome() {
         ) : null}
         {current && current.total > 20 ? (
           <div className="sv-actions">
-            <Button disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+            <Button
+              disabled={page === 1 || loading}
+              onClick={() => setPage((p) => p - 1)}
+            >
               Previous
             </Button>
             <span>
               Page {page} of {Math.ceil(current.total / 20)}
             </span>
             <Button
-              disabled={page * 20 >= current.total}
+              disabled={page * 20 >= current.total || loading}
               onClick={() => setPage((p) => p + 1)}
             >
               Next
             </Button>
           </div>
         ) : null}
-        {draftsOpen ? (
-          <Sheet title="Unfinished visits" onClose={() => setDraftsOpen(false)}>
-            <p>Drafts and visits not yet closed</p>
-            {drafts.map(draftRow)}
-          </Sheet>
+        {current?.legacy.length ? (
+          <details>
+            <summary>Earlier sale records</summary>
+            {current.legacy.map((s) => (
+              <Link className="sv-sale-row" key={s.id} href={"/r/" + s.id}>
+                {s.customer_name || "Walk-in"} · {s.invoice_number || s.id} ·{" "}
+                {money(s.total)}
+              </Link>
+            ))}
+          </details>
+        ) : null}
+        {scan ? (
+          <ProductCodeScannerDialog
+            open
+            title="Scan invoice reference"
+            manualPlaceholder="Enter invoice reference or sale link"
+            onClose={() => setScan(false)}
+            onScanValue={async (value) => {
+              // Home scans invoices, never adds a product to an unrelated bill.
+              let term = value.trim();
+              try {
+                const url = new URL(term);
+                if (
+                  url.pathname === "/sales/record-sale" &&
+                  url.searchParams.get("visit")
+                )
+                  term = url.searchParams.get("visit")!;
+              } catch {}
+              setQuery(term.replace(/^THREADFLO (?:SALE|INVOICE) /i, ""));
+              setFilter("All");
+              setPage(1);
+              setScan(false);
+              return true;
+            }}
+            onResolved={() => setScan(false)}
+          />
         ) : null}
       </Screen>
     </div>

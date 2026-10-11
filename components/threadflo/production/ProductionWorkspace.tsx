@@ -36,6 +36,9 @@ import {
   AdditionalIssueEditor,
 } from "./ProductionEditors";
 import "./production.css";
+import "../workflows.css";
+import { WorkflowBrand } from "../WorkflowBrand";
+import { jobNextAction, jobScanQuery } from "@/lib/production/presentation";
 type SheetName =
   | "worker"
   | "items"
@@ -129,8 +132,15 @@ export function ProductionWorkspace({
     setJob(structuredClone(j));
     saved.current = JSON.stringify(j);
     setDirty(false);
-    openSheet(next);
-    if (fetchDetail) void api.load(j.id);
+    window.history.replaceState(window.history.state, "", `/production?job=${encodeURIComponent(j.id)}&entity=${encodeURIComponent(j.entity)}`);
+    openSheet(fetchDetail ? null : next);
+    if (fetchDetail) void api.load(j.id).then((detail: any) => {
+      if (latest.current?.id === j.id && detail.job && latest.current.revision <= detail.job.revision && JSON.stringify(latest.current) === saved.current) {
+        setJob(detail.job);
+        saved.current = JSON.stringify(detail.job);
+        openSheet(next);
+      }
+    }).catch(e => setNotice(e.message));
   }
   function newJob(parent?: Job) {
     const next = parent
@@ -171,6 +181,7 @@ export function ProductionWorkspace({
       }
     }
     setJob(next);
+    window.history.replaceState(window.history.state, "", `/production?job=${encodeURIComponent(next.id)}&entity=${encodeURIComponent(entity)}`);
     saved.current = JSON.stringify(next);
     setDirty(Boolean(parent) || meaningful(next));
     setSheet(null);
@@ -371,6 +382,7 @@ export function ProductionWorkspace({
     if (api.uncertain) return;
     setJob(null);
     setDirty(false);
+    window.history.replaceState(window.history.state, "", "/production");
     void api.load();
   }
   useEffect(() => {
@@ -427,7 +439,7 @@ export function ProductionWorkspace({
   if (!data)
     return (
       <section className="pr-workspace">
-        <h1>Production</h1>
+        <header className="pr-header"><h1>Production</h1><Button variant="primary" onClick={() => newJob()}><Plus/>New job</Button></header>
         <div className="pr-search-row">
           <SearchInput
             value={query}
@@ -550,6 +562,7 @@ export function ProductionWorkspace({
   };
   return (
     <section className="pr-workspace" ref={root}>
+      <WorkflowBrand entity={entity} disabled={locked||dirty} onChange={value=>router.push(`/production?entity=${encodeURIComponent(value)}`)}/>
       <header className="pr-header">
         {job ? (
           <button aria-label="Back to Production" onClick={() => void back()}>
@@ -568,6 +581,7 @@ export function ProductionWorkspace({
               : data.entities.find((e) => e.id === entity)?.name}
           </small>
         </div>
+        {!job ? <Button variant="primary" onClick={() => newJob()}><Plus/>New job</Button> : null}
         {job && !draft ? <ShareButton className="sh-icon" label="Share job" adapter={() => productionShareAdapter(job, worker(job.worker))} /> : null}
         {job && !draft ? <AskThreadfloLink id={job.id} kind="job"/> : null}
         {job ? (
@@ -613,19 +627,11 @@ export function ProductionWorkspace({
               placeholder="Search job no., worker or item"
             />
             <Button
-              aria-label="Scan item to find jobs"
+              aria-label="Scan job slip or item code"
               onClick={() => setScan(true)}
             >
               <ScanLine />
             </Button>
-          </div>
-          <div className="pr-actions">
-            <Button variant="primary" onClick={() => newJob()}>
-              <Plus />
-              New job
-            </Button>
-            <Button onClick={() => openSheet("receivePicker")}>Receive</Button>
-            <Button onClick={() => openSheet("move")}>Move stock</Button>
           </div>
           {drafts.length ? (
             <div className="pr-drafts">
@@ -698,6 +704,7 @@ export function ProductionWorkspace({
                         ? "Production complete"
                         : summary(j)}
                     </b>
+                    <small>{grouped(j.inputs)} sent · {grouped(j.outputs.map(o => ({ ...o, quantity: o.returned })))} received</small>
                     <small>
                       {j.due
                         ? `${overdue(j) ? "Overdue · " : ""}Due ${j.due}`
@@ -705,29 +712,21 @@ export function ProductionWorkspace({
                     </small>
                   </span>
                 </button>
-                {j.status !== "completed" ? (
                   <Button
+                    variant="primary"
                     onClick={() =>
-                      selectJob(
-                        j,
-                        outstanding(j).some((o) => o.quantity > 0)
-                          ? "receive"
-                          : null,
-                      )
+                      selectJob(j, jobNextAction(j, data.stocks).sheet)
                     }
                   >
-                    {outstanding(j).some((o) => o.quantity > 0)
-                      ? "Receive"
-                      : "Open"}
+                    {jobNextAction(j, data.stocks).label}
                   </Button>
-                ) : null}
               </article>
             ))
           )}
           {data.nextCursor ? (
             <Button onClick={() => setPage((p) => p + 1)}>Load more</Button>
           ) : null}
-          {data.moves?.length ? (
+          {entry === "move" && data.moves?.length ? (
             <details>
               <summary>Recent stock moves</summary>
               {data.moves.slice(0, 20).map((m) => (
@@ -1711,10 +1710,23 @@ export function ProductionWorkspace({
       {scan ? (
         <ProductCodeScannerDialog
           open
+          title={!job && !sheet ? "Scan job slip" : "Scan item label"}
+          manualPlaceholder={!job && !sheet ? "Enter job reference or item code" : undefined}
           onClose={() => setScan(false)}
           onScanValue={async (value) => {
             if (!job && !sheet) {
-              setQuery(value);
+              const code = jobScanQuery(value);
+              if (code.id) {
+                try { const detail: any = await api.load(code.id); if (detail.job) selectJob(detail.job, null, false); else setNotice("Job not found. Search manually."); }
+                catch { setNotice("Job not found. Search manually."); }
+              } else if (code.reference) {
+                const response = await fetch(`/api/production/home?entity=${encodeURIComponent(entity)}&q=${encodeURIComponent(code.reference)}&filter=All`);
+                const found = await response.json();
+                const matches = (found.jobs || []).filter((j: Job) => j.reference.toLowerCase() === code.reference!.toLowerCase());
+                if (response.ok && matches.length === 1) selectJob(matches[0]);
+                else { setQuery(code.reference); setNotice(matches.length > 1 ? "Several jobs match. Choose the exact job." : "Job not found. Search manually."); }
+              } else { setQuery(code.search || ""); setPage(1); }
+              setScan(false);
               return true;
             }
             setSearch(value);

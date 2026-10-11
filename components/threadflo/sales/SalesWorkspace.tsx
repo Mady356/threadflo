@@ -35,6 +35,7 @@ import { VisitContextEditor } from "./VisitContextEditor";
 import { SalesCollection } from "./SalesCollection";
 import { useSalesVisit } from "./useSalesVisit";
 import "./sales.css";
+import "../workflows.css";
 
 export function SalesWorkspace() {
   const s = useOSStore(),

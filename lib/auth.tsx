@@ -9,7 +9,8 @@ import {
 } from "@/lib/auth/onboarding";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { sessionResponseKind } from "@/lib/auth/session-policy";
+import { isTemporaryAuthError, sessionResponseKind } from "@/lib/auth/session-policy";
+import { createSessionCheck } from "@/lib/auth/session-check";
 
 type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "session_expired";
 
@@ -200,63 +201,58 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
     let unsubscribe: (() => void) | undefined;
+    let retry: ReturnType<typeof setTimeout> | undefined;
 
-    async function boot() {
+    function boot() {
       try {
         if (hasAuthBackend) {
           const supabase = createSupabaseBrowserClient();
-          const { data } = await supabase.auth.getSession();
-          if (!mounted) return;
-
-          if (data.session) {
-            const sessionUser = await fetchSessionUser();
+          const check = createSessionCheck(async (): Promise<SessionPayload> => {
+            // Let the SDK refresh expired credentials before server verification.
+            const { data, error } = await supabase.auth.getSession();
+            if (isTemporaryAuthError(error)) throw error;
+            if (error || !data.session) return { user: null, needsRecovery: false };
+            return fetchSessionUser();
+          }, async sessionUser => {
             if (!mounted) return;
             if (sessionUser.blocked) {
               await supabase.auth.signOut().catch(() => undefined);
-              applyUser(null);
-            } else {
-              applyUser(sessionUser.user, sessionUser.user ? "authenticated" : "unauthenticated", sessionUser.needsRecovery);
+              if (mounted) applyUser(null);
+              return;
             }
-          } else {
-            applyUser(null);
-          }
-
-          const listener = supabase.auth.onAuthStateChange(async (event, session) => {
-            if (!mounted || (event === "INITIAL_SESSION" && session?.user.id === data.session?.user.id)) return;
+            applyUser(sessionUser.user, sessionUser.user ? "authenticated" : "unauthenticated", sessionUser.needsRecovery);
+          }, () => {
+            clearTimeout(retry);
+            retry = setTimeout(() => check.schedule(), 5000);
+          });
+          const listener = supabase.auth.onAuthStateChange((event) => {
+            if (!mounted) return;
+            clearTimeout(retry);
+            check.invalidate();
             if (event === "SIGNED_OUT") {
               applyUser(null);
               return;
             }
-            if (!session) {
-              applyUser(null, event === "TOKEN_REFRESHED" ? "session_expired" : "unauthenticated");
-              return;
-            }
-            const sessionUser = await fetchSessionUser().catch(() => null);
-            if (!sessionUser) return;
-            if (!mounted) return;
-            if (sessionUser.blocked) {
-              await supabase.auth.signOut().catch(() => undefined);
-              applyUser(null);
-              return;
-            }
-            applyUser(sessionUser.user, sessionUser.user ? "authenticated" : "unauthenticated", sessionUser.needsRecovery);
+            check.schedule();
           });
-          unsubscribe = () => listener.data.subscription.unsubscribe();
+          unsubscribe = () => { check.dispose(); listener.data.subscription.unsubscribe(); };
+          check.schedule();
           return;
         }
 
         if (!mounted) return;
         applyUser(readDevelopmentUser());
       } catch {
-        // Configuration or session lookup failures must never leave public auth
-        // screens permanently disabled in the loading state.
-        if (mounted) applyUser(null);
+        // A cold deploy or temporary network failure is not a revoked session.
+        // Retry without throwing away a previously verified identity/cookies.
+        if (mounted) retry = setTimeout(() => void boot(), 5000);
       }
     }
 
     boot();
     return () => {
       mounted = false;
+      clearTimeout(retry);
       unsubscribe?.();
     };
   }, [applyUser, hasAuthBackend]);

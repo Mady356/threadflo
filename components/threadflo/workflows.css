@@ -1,0 +1,241 @@
+.wf-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  color: #171c37;
+  font:
+    20px Georgia,
+    serif;
+}
+.wf-brand > span > span {
+  color: #637da7;
+}
+.wf-brand select {
+  max-width: 145px;
+  background: #fff;
+  border: 1px solid #e4e5e7;
+  border-radius: 7px;
+  padding: 6px 8px;
+  font:
+    600 12px Inter,
+    sans-serif;
+  min-height: 36px;
+  color: #24273f;
+}
+.pr-workspace,
+.sv-home {
+  background: #fafaf8;
+  color: #171c37;
+  max-width: 540px;
+  margin: auto;
+}
+.pr-workspace {
+  --pr-ink: #171c37;
+  --pr-border: #dfe1e6;
+  padding: 24px 18px 100px;
+}
+.pr-workspace h1,
+.sv-home h1 {
+  font:
+    400 30px/1.2 "Tiro Devanagari Hindi",
+    Georgia,
+    serif;
+}
+.pr-workspace .tf-search,
+.pr-sheet-content .tf-search {
+  background: #fff;
+  border-color: #dfe1e6;
+}
+.pr-workspace .tf-button.tf-primary,
+.pr-sheet-content .tf-button.tf-primary,
+.sv-home .tf-primary,
+.sv-workspace .tf-button.tf-primary:not(:disabled) {
+  background: #637fae;
+  border-color: #637fae;
+  color: white;
+}
+.pr-tabs button[aria-pressed="true"],
+.sv-filters button[aria-pressed="true"] {
+  background: #e9eef7;
+  color: #234879;
+  border-color: #637fae;
+}
+.pr-job-row {
+  border: 1px solid #dfe1e6 !important;
+  background: #fff !important;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pr-job-open {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.pr-job-open strong {
+  font-size: 14px;
+}
+.pr-job-open span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pr-job-row > .tf-button {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+.pr-workspace .pr-card,
+.pr-workspace .pr-summary,
+.pr-sheet-content .pr-card {
+  background: #fff;
+  border-color: #dfe1e6;
+}
+.pr-workspace .pr-header > .tf-button {
+  min-width: 0;
+  min-height: 38px;
+  font-size: 13px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.pr-header > h1 {
+  flex: 1;
+}
+.sv-home .tf-top > .tf-button {
+  min-height: 38px;
+  font-size: 13px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.sv-home .tf-body {
+  gap: 12px;
+}
+.sv-home .wf-brand {
+  padding: 24px 18px 0;
+  margin-bottom: 0;
+}
+.sv-home .tf-safe-top {
+  height: 12px;
+}
+.wf-search {
+  display: flex;
+  gap: 6px;
+}
+.wf-search > .tf-search {
+  flex: 1;
+  min-width: 0;
+}
+.wf-search > .tf-button {
+  padding: 8px;
+  min-width: 42px;
+}
+.wf-sale-card {
+  padding: 12px;
+  border: 1px solid #dfe1e6;
+  border-radius: 10px;
+  background: #fff;
+  margin: 10px 0;
+}
+.wf-sale-card > a {
+  display: block;
+}
+.wf-sale-card strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.wf-sale-card small {
+  display: block;
+  color: #69748b;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.wf-cart {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.wf-cart .tf-photo {
+  width: 46px;
+  height: 56px;
+  flex: 0 0 46px;
+  border-radius: 6px;
+}
+.wf-cart-summary {
+  min-width: 0;
+  flex: 1;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.wf-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.wf-card-footer .tf-button {
+  min-height: 36px;
+  font-size: 12px;
+  padding: 7px 12px;
+}
+.wf-status {
+  font-size: 11px;
+  color: #496590;
+}
+.wf-stock {
+  max-width: 540px;
+  margin: auto;
+  padding: 24px 18px 100px;
+  background: #fafaf8;
+}
+.wf-stock fieldset {
+  min-width: 0;
+}
+.sv-workspace {
+  --tf-accent: #637fae;
+}
+.sv-workspace .tf-sheet h2 {
+  font-family: Georgia, serif;
+}
+@media (max-width: 380px) {
+  .pr-workspace,
+  .wf-stock {
+    padding-inline: 12px;
+  }
+  .wf-card-footer {
+    flex-wrap: wrap;
+  }
+  .pr-header {
+    gap: 6px;
+  }
+}
+.pr-workspace .tf-sheet,
+.pr-workspace .tf-sheet-head,
+.pr-workspace .pr-sheet-content,
+.pr-workspace .pr-sheet-footer,
+.wf-stock .pr-sheet-footer {
+  background: #fafaf8;
+  color: #171c37;
+}
+.pr-workspace input,
+.pr-workspace select,
+.pr-workspace textarea,
+.wf-stock input,
+.wf-stock select,
+.wf-stock textarea {
+  background: #fff;
+  border-color: #dfe1e6;
+}
+.pr-workspace .pr-tabs {
+  border-color: #dfe1e6;
+}
+.sv-return .tf-button.tf-primary {
+  background: #637fae;
+  border-color: #637fae;
+  color: #fff;
+}

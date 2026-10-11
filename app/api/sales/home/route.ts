@@ -12,10 +12,10 @@ async function handleGET(request: Request) {
     const entities = await allowedEntities(actor);
     if (!UUID.test(entity) || !entities.includes(entity))
       throw new AuthError("Location not authorised", 403);
-    const rawFilter = url.searchParams.get("filter") || "All";
-    const filter = ["All", "To fulfil", "Payment due"].includes(rawFilter)
-      ? (rawFilter as "All" | "To fulfil" | "Payment due")
-      : "All";
+    const rawFilter = url.searchParams.get("filter") || "In progress";
+    const filter = ["All", "In progress", "Completed"].includes(rawFilter)
+      ? (rawFilter as "All" | "In progress" | "Completed")
+      : "In progress";
     const query = (url.searchParams.get("q") || "").trim().slice(0, 120);
     const cursor = Number(url.searchParams.get("cursor") || 0);
     const offset = Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : 0;

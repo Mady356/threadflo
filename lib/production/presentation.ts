@@ -1,0 +1,54 @@
+import {
+  heldStock,
+  materialRemaining,
+  outstanding,
+  type Job,
+  type Stock,
+} from "./workspace";
+
+export function jobNextAction(job: Job, stocks: Stock[]) {
+  if (job.status === "completed")
+    return { label: "View job", sheet: null } as const;
+  if (outstanding(job).some((line) => line.quantity > 0))
+    return { label: "Receive items", sheet: "receive" } as const;
+  if (
+    stocks.some(
+      (s) =>
+        s.metadata.productionJob === job.id &&
+        s.metadata.rework &&
+        s.status === "in_production" &&
+        s.quantity > 0,
+    )
+  )
+    return { label: "Receive rework", sheet: "holds" } as const;
+  if (heldStock(job, stocks).length)
+    return { label: "Review held item", sheet: "holds" } as const;
+  if (
+    job.mode === "different" &&
+    job.inputs.some((m) => materialRemaining(m) > 0)
+  )
+    return { label: "Reconcile materials", sheet: "reconcile" } as const;
+  return { label: "View job", sheet: null } as const;
+}
+
+/** A slip contains a reference, not permission to read a job. */
+export function jobScanQuery(raw: string): {
+  id?: string;
+  reference?: string;
+  search?: string;
+} {
+  const value = raw.trim().slice(0, 300);
+  const slip = value.match(/^THREADFLO JOB (.+)$/i);
+  if (slip) return { reference: slip[1].trim() };
+  try {
+    const url = new URL(value, "https://threadflo.invalid");
+    if (
+      url.pathname === "/production" &&
+      /^[0-9a-f-]{36}$/i.test(url.searchParams.get("job") || "")
+    )
+      return { id: url.searchParams.get("job")! };
+  } catch {
+    /* A barcode need not be a URL. */
+  }
+  return { search: value };
+}

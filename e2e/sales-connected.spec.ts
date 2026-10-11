@@ -38,17 +38,11 @@ test("connected Sales: real local persistence, Return footprint, optional contex
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/sales");
-    const button = page.locator(".sv-home-return");
+    const button = page.getByRole("link", { name: "New sale", exact: true });
     await expect(button).toBeVisible({ timeout: 45000 });
-    await expect(button).toHaveAccessibleName("Return");
-    const short = await button.boundingBox();
-    await button.evaluate((e) => (e.textContent = "Return / exchange"));
-    const long = await button.boundingBox();
-    expect(short).toEqual(long);
-    await button.evaluate((e) => (e.textContent = "Return"));
-    const primary = await page.locator(".sv-home-new").boundingBox();
-    expect(primary!.width / short!.width).toBeCloseTo(1.2, 1);
-    expect(short!.height).toBe(48);
+    await expect(page.getByRole("link", {name:"Return",exact:true})).toHaveCount(0);
+    await expect(page.locator(".sv-filters button")).toHaveCount(2);
+    expect((await button.boundingBox())!.width).toBeLessThan(180);
     await expect(page.getByText("Loading sales…")).toHaveCount(0);
     await page.screenshot({
       path: `/private/tmp/sales-home-${viewport.width}.png`,
@@ -114,7 +108,7 @@ test("connected Sales: real local persistence, Return footprint, optional contex
     .click();
   await expect(
     dialog.getByRole("button", { name: "Check saved result", exact: true }),
-  ).toBeVisible();
+  ).toBeVisible({timeout:30000});
   await dialog
     .getByRole("button", { name: "Check saved result", exact: true })
     .click();

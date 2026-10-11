@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, Photo, SearchInput } from "../ui";
 import {
@@ -131,7 +131,7 @@ export function ReceiptEditor({
             )
           }
         >
-          Fill all remaining ({grouped(outputs)})
+          Receive all remaining ({grouped(outputs)})
         </button>
       </div>
       {outputs.map((o) => {
@@ -139,12 +139,13 @@ export function ReceiptEditor({
         return (
           <div className="pr-card" key={o.id}>
             <div className="pr-line">
-              <Photo />
+              <Photo src={data.products.find(p => p.id === o.productId)?.metadata?.thumbnail_url} />
               <div>
                 <b>{o.name}</b>
                 <small>
                   {o.code} · {o.quantity} {o.unit} still out
                 </small>
+                <small>{job.outputs.find(output => output.id === o.id)?.quantity} expected · {o.returned} received · {o.quantity} outstanding</small>
               </div>
               <label className="pr-field">
                 Back today
@@ -179,6 +180,7 @@ export function ReceiptEditor({
                   >
                     <option>Needs repair</option>
                     <option>Inspection</option>
+                    <option>Damaged</option>
                     <option>Other</option>
                   </select>
                 </label>
@@ -749,20 +751,30 @@ export function MoveEditor({
   disabled,
   cancel,
   record,
+  initialStockIds = [],
+  initialLocation = "",
+  onSearch,
 }: {
   data: ProductionData;
   disabled: boolean;
   cancel: () => void;
   record: (p: any) => Promise<boolean>;
+  initialStockIds?: string[];
+  initialLocation?: string;
+  onSearch?: (query: string, location: string) => void;
 }) {
-  const [from, setFrom] = useState(""),
+  const [from, setFrom] = useState(initialLocation),
     [to, setTo] = useState(""),
     [query, setQuery] = useState(""),
-    [lines, setLines] = useState<{ stockId: string; quantity: string }[]>([]),
+    [lines, setLines] = useState<{ stockId: string; quantity: string }[]>(initialStockIds.map(stockId => ({ stockId, quantity: "" }))),
     [note, setNote] = useState(""),
     [carrier, setCarrier] = useState(""),
     [packages, setPackages] = useState(""),
     [reference, setReference] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => onSearch?.(query, from), 200);
+    return () => clearTimeout(timer);
+  }, [query, from, onSearch]);
   const available = data.stocks.filter(
     (s) =>
       s.location_id === from &&
@@ -824,6 +836,7 @@ export function MoveEditor({
         .map((s) => (
           <button
             key={s.id}
+            data-stock-id={s.id}
             className="pr-summary"
             onClick={() =>
               setLines((rows) => [...rows, { stockId: s.id, quantity: "" }])

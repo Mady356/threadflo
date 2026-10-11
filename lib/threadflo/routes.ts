@@ -22,7 +22,7 @@ export const LEGACY_ROUTES: Record<string, string> = {
   "/purchases": "/search", "/purchase/purchases": "/search",
   "/inward": "/purchase/purchase-entry", "/issue": "/production/job-issue",
   "/jobwork": "/production/job-issue", "/receive": "/production/job-receive",
-  "/transfer": "/production/godown-transfer", "/work": "/production",
+  "/transfer": "/more/products/stock-move", "/production/godown-transfer": "/more/products/stock-move", "/work": "/production",
   "/sell": "/sales/record-sale", "/catalogue": "/sales/record-sale",
   "/retail": "/sales/record-sale", "/sales/catalogue": "/sales/record-sale",
   "/scan": "/search", "/discover": "/search", "/add": "/purchase",

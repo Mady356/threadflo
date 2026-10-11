@@ -11,6 +11,7 @@ satvaseekr-*.png
 
 .playwright-browsers/
 test-results/
+test-results-*-workflows/
 playwright-report/
 
 # Staging / test esbuild bundles

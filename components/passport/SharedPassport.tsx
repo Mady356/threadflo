@@ -1223,6 +1223,7 @@ export default function SharedPassport({
               ) : null}
             </div>
             <footer className="pp-footer">
+              <a className="pp-primary" href={`/more/products/stock-move?product=${encodeURIComponent(productId)}&entity=${encodeURIComponent(data?.product.entity || "")}`}>Move stock</a>
               <button
                 className="pp-primary"
                 onClick={() => setStockOpen(false)}

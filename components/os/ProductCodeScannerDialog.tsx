@@ -29,12 +29,14 @@ export function ProductCodeScannerDialog({
   onResolved,
   onScanValue,
   title = "Scan product label",
+  manualPlaceholder = "Type product, barcode, or supplier item code",
 }: {
   open: boolean;
   onClose: () => void;
   onResolved?: (result: MasterSearchResult) => void;
   onScanValue?: (value: string) => Promise<boolean>;
   title?: string;
+  manualPlaceholder?: string;
 }) {
   const router = useRouter();
   const store = useOSStore();
@@ -279,7 +281,7 @@ export function ProductCodeScannerDialog({
               onKeyDown={(event) => {
                 if (event.key === "Enter") void openScannedValue(manualCode);
               }}
-              placeholder="Type product, barcode, or supplier item code"
+              placeholder={manualPlaceholder}
               className="w-full bg-transparent text-sm font-medium text-ink outline-none placeholder:text-muted/70"
             />
           </label>

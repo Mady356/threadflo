@@ -60,6 +60,8 @@ export type SalesVisit = {
   };
 };
 export type VisitRecord = {
+  lifecycle?: "In progress" | "Completed";
+  invoice_number?: string;
   id: string;
   revision: number;
   status: SalesVisit["status"];
