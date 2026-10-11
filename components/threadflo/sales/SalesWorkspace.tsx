@@ -12,9 +12,9 @@ import {
   ScanLine,
   Heart,
 } from "lucide-react";
-import { useOSStore } from "@/lib/os-store";
+import dynamic from "next/dynamic";
 import { useAuth } from "@/lib/auth";
-import { newVoucher, productPhoto } from "@/lib/threadflo/data";
+import type { Bootstrap } from "@/lib/workspace-bootstrap";
 import { number, type VoucherLine } from "@/lib/threadflo/voucher-config";
 import {
   VISIT_OPTIONS,
@@ -24,11 +24,10 @@ import {
   visitLabel,
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
-import type { Product } from "@/lib/os-types";
-import { ProductCodeScannerDialog } from "@/components/os/ProductCodeScannerDialog";
+import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { Button, Sheet, Photo, Empty, money } from "../ui";
-import { VoucherForm } from "../VoucherForm";
-import { SalesCatalogue, retailLine, availability } from "./SalesCatalogue";
+import { SalesCatalogue } from "./SalesCatalogue";
+import { catalogueLine, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
 import { SalesBill } from "./SalesBill";
 import { SalesCustomer } from "./SalesCustomer";
 import { VisitContextEditor } from "./VisitContextEditor";
@@ -37,8 +36,30 @@ import { useSalesVisit } from "./useSalesVisit";
 import "./sales.css";
 import "../workflows.css";
 
+// Both depend on the operational store; Record Sale itself does not.
+const VoucherForm = dynamic(() => import("../VoucherForm").then((m) => m.VoucherForm));
+const ProductCodeScannerDialog = dynamic(() =>
+  import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
+);
+
+/** A new sale document for the active branch, built from the workspace bootstrap. */
+function newSaleDocument(workspace: Bootstrap, userId: string): VoucherDocument {
+  const date = new Date(),
+    localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+    entity = workspace.entities.find((e) => e.id === workspace.activeEntityId),
+    location = workspace.locations.find((l) => l.company_entity_id === workspace.activeEntityId);
+  return {
+    id: crypto.randomUUID(),
+    form: "si",
+    h: { series: "MAIN", vchr: "Auto on confirmation", date: localDate, acc_date: localDate, company_entity_id: workspace.activeEntityId, godown: location?.id || "", from: location?.id || "", to: "", inv_ac: "Purchase A/C", sales_ac: "Sales A/C", job_ac: "Job work A/C", buyer_gstin: entity?.gstin || "", party: "", sale_type: "Retail", salesperson: userId, stage: "Embroidery", settlement: "Pending supplier confirmation", reason: "Damaged", outcome: "Refund", rate_status: "Accepted", reverse: false },
+    lines: [],
+    conf: {},
+    history: [],
+  };
+}
+
 export function SalesWorkspace() {
-  const s = useOSStore(),
+  const workspace = useSalesWorkspace(),
     auth = useAuth(),
     query = useSearchParams(),
     [initial, setInitial] = useState<SalesVisit | null>(null);
@@ -47,11 +68,12 @@ export function SalesWorkspace() {
     newId = useRef<string>();
   if (!newId.current) newId.current = crypto.randomUUID();
   useEffect(() => {
-    if (!s.operationalHydrated || !auth.user || query.get("legacy") === "1")
+    if (!workspace.data || !auth.user || query.get("legacy") === "1")
       return;
+    const data = workspace.data, userId = auth.user.id;
     setInitial((old) => {
       if (old && (!wanted || old.id === wanted)) return old;
-      const document = newVoucher(s, "si");
+      const document = newSaleDocument(data, userId);
       document.id = wanted || newId.current!;
       document.h.tax_inclusive = true;
       if (exchange) document.h.return_source_visit_id = exchange;
@@ -61,7 +83,7 @@ export function SalesWorkspace() {
         status: "active",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        operator: auth.user?.name || s.activeUser.name,
+        operator: auth.user?.name || auth.user?.email || "Staff",
         document,
         context: { buyingFor: "", age: "", occasion: "", budget: "" },
         reactions: {},
@@ -80,7 +102,7 @@ export function SalesWorkspace() {
       };
       return visit;
     });
-  }, [s.operationalHydrated, wanted, auth.user, s, exchange, query]);
+  }, [workspace.data, wanted, auth.user, exchange, query]);
   useEffect(() => {
     if (initial && !wanted)
       window.history.replaceState(
@@ -90,11 +112,11 @@ export function SalesWorkspace() {
       );
   }, [initial, wanted]);
   if (query.get("legacy") === "1") return <VoucherForm formKey="si" />;
-  if (s.operationalLoadError)
+  if (workspace.error)
     return (
       <Empty title="Could not load Sales">
-        <p>{s.operationalLoadError}</p>
-        <Button onClick={s.retryOperationalLoad}>Retry</Button>
+        <p>{workspace.error}</p>
+        <Button onClick={workspace.retry}>Retry</Button>
       </Empty>
     );
   if (!initial || !auth.user)
@@ -112,7 +134,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     openedAction = useRef(false),
     returnToCollection = useRef(false);
   const [collection, setCollection] = useState<Record<string, number>>({});
-  const s = useOSStore(),
+  const workspace = useSalesWorkspace(),
     auth = useAuth(),
     router = useRouter(),
     state = useSalesVisit(initial, scope),
@@ -120,14 +142,15 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   const [productQty, setProductQty] = useState(1);
   const [sheet, setSheet] = useState<string | null>(null),
     [scan, setScan] = useState(false),
-    [product, setProduct] = useState<Product | null>(null),
+    [product, setProduct] = useState<CatalogueItem | null>(null),
+    [variants, setVariants] = useState<{ master: string; items: CatalogueItem[] }>({ master: "", items: [] }),
     [message, setMessage] = useState(""),
     [request, setRequest] = useState(""),
     [split, setSplit] = useState(false),
     [lineDraft, setLineDraft] = useState<VoucherLine | null>(null),
     [followPayments, setFollowPayments] = useState<SalesVisit["payments"]>([]);
   const sheetHistory = useRef(false);
-  const productProfiles=useCatalogueProfiles(s.activeEntityId,product?[product.id]:[]);
+  const productProfiles=useCatalogueProfiles(String(visit.document.h.company_entity_id),product?[product.product.id]:[]);
   const close = useCallback(() => setSheet(null), []),
     root = useRef<HTMLElement>(null),
     catalogue = useRef<HTMLDivElement>(null),
@@ -140,11 +163,26 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     readOnly = visit.status !== "active",
     loc = String(visit.document.h.godown),
     canOverride = ["owner", "admin", "manager"].includes(auth.user?.role || "");
+  const catalogueData = useSalesCatalogue(scope, String(visit.document.h.company_entity_id), loc, visit);
   const editLine = sheet?.startsWith("line:")
     ? lineDraft?.id === sheet.slice(5)
       ? lineDraft
       : null
     : null;
+  // Variants share an Item Master; load them only when a sheet needs them.
+  const lookupVariants = catalogueData.lookup;
+  const variantMaster = String(
+    (sheet === "product" ? product?.line.itemMasterId : editLine?.itemMasterId) || "",
+  );
+  useEffect(() => {
+    if (!variantMaster || variants.master === variantMaster) return;
+    let live = true;
+    void lookupVariants({ master: variantMaster })
+      .then((items) => { if (live) setVariants({ master: variantMaster, items }); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [variantMaster, variants.master, lookupVariants]);
+  const variantItems = variants.master === variantMaster ? variants.items : [];
   useEffect(() => {
     setLineDraft(
       sheet?.startsWith("line:")
@@ -275,15 +313,22 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       live = false;
     };
   }, [visit.document.h.party, visit.document.h.company_entity_id, visit.id]);
-  function add(p: Product, quantity = 1) {
+  function add(item: CatalogueItem, quantity = 1) {
+    // The visit is still loading from the server; that load would replace this edit.
+    if (!state.ready) {
+      setMessage("Opening this visit… try again in a moment.");
+      return;
+    }
     try {
       const draft = structuredClone(visit);
-      const line = retailLine(s, p, loc),
-        stock = availability(s, p.id, loc);
+      const p = item.product,
+        line = catalogueLine(item),
+        stock = item.stock,
+        unique = Boolean(p.piece_serial || p.metadata?.piece_serial);
       if (
         !Number.isFinite(quantity) ||
         quantity <= 0 ||
-        (Boolean(p.piece_serial) && quantity > 1)
+        (unique && quantity > 1)
       )
         throw Error("Enter a valid quantity for this item.");
       if (
@@ -294,7 +339,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         stock.here
       )
         throw Error("No more available stock at this location.");
-      addSaleLine(draft, line, Boolean(p.piece_serial));
+      addSaleLine(draft, line, unique);
       const added = draft.document.lines.find(
         (l) => l.pid === p.id && l.unit === line.unit,
       )!;
@@ -344,7 +389,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         kind === "payment" && returnToCollection.current ? "handover" : null,
       );
       returnToCollection.current = false;
-      s.retryOperationalLoad();
+      // Stock changed; refresh availability on the items shown.
+      catalogueData.retry();
     }
   }
   useEffect(() => {
@@ -475,11 +521,11 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         <button className="sv-location" onClick={() => setSheet("location")}>
           <span>
             {
-              s.companyEntities.find(
+              workspace.data?.entities.find(
                 (e) => e.id === visit.document.h.company_entity_id,
               )?.name
             }{" "}
-            · {s.locations.find((l) => l.id === loc)?.name || "Choose location"}
+            · {workspace.data?.locations.find((l) => l.id === loc)?.name || "Choose location"}
           </span>
           <ChevronDown />
         </button>
@@ -570,7 +616,10 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
             }}
           >
             <SalesCatalogue
-              s={s}
+              catalogue={catalogueData}
+              ready={state.ready}
+              entity={String(visit.document.h.company_entity_id)}
+              locationName={workspace.data?.locations.find((l) => l.id === loc)?.name || ""}
               visit={visit}
               update={update}
               add={add}
@@ -813,7 +862,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                       );
                     }}
                   >
-                    {s.locations
+                    {(workspace.data?.locations || [])
                       .filter(
                         (l) =>
                           l.company_entity_id ===
@@ -870,11 +919,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     }
                   >
                     <option value="">All categories</option>
-                    {Array.from(new Set(s.products.map((p) => p.category))).map(
-                      (c) => (
-                        <option key={c}>{c}</option>
-                      ),
-                    )}
+                    {catalogueData.categories.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
                   </select>
                 </label>
                 {field(
@@ -894,15 +941,15 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
             {sheet === "product" && product && (
               <>
                 <div className="sv-detail-photo">
-                  <Photo src={productProfiles[0]?.photoUrl || productPhoto(s, product.id)} />
+                  <Photo src={productProfiles[0]?.photoUrl || product.line.photo} />
                 </div>
-                <h2>{product.title}</h2>
-                <PassportButton productId={product.id} returnLabel="Choose variant and quantity"/>
-                <p>{product.business_product_code}</p>
+                <h2>{product.product.title}</h2>
+                <PassportButton productId={product.product.id} returnLabel="Choose variant and quantity"/>
+                <p>{product.product.business_product_code}</p>
                 <strong>
-                  {money(Number(retailLine(s, product, loc).rate))} incl. GST
+                  {money(Number(product.line.rate))} incl. GST
                 </strong>
-                <p>{availability(s, product.id, loc).label}</p>
+                <p>{product.stock.label}</p>
                 {field(
                   "Quantity",
                   productQty,
@@ -912,29 +959,24 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                 <label>
                   Variant
                   <select
-                    value={product.id}
+                    value={product.product.id}
                     onChange={(e) => {
-                      const p = s.products.find((p) => p.id === e.target.value);
-                      if (p) {
-                        setProduct(p);
+                      const next = variantItems.find((item) => item.product.id === e.target.value);
+                      if (next) {
+                        setProduct(next);
                         setProductQty(1);
                       }
                     }}
                   >
-                    <option value={product.id}>
-                      {product.title} ·{" "}
-                      {product.color_note || "Current variant"}
+                    <option value={product.product.id}>
+                      {product.product.title} ·{" "}
+                      {product.product.color_note || "Current variant"}
                     </option>
-                    {s.products
-                      .filter(
-                        (p) =>
-                          p.id !== product.id &&
-                          p.item_master_id &&
-                          p.item_master_id === product.item_master_id,
-                      )
-                      .map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.title} · {p.color_note}
+                    {variantItems
+                      .filter((item) => item.product.id !== product.product.id)
+                      .map((item) => (
+                        <option key={item.product.id} value={item.product.id}>
+                          {item.product.title} · {item.product.color_note}
                         </option>
                       ))}
                   </select>
@@ -943,7 +985,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                   <Button
                     onClick={() =>
                       update((v) => {
-                        v.reactions[product.id] = "like";
+                        v.reactions[product.product.id] = "like";
                       })
                     }
                   >
@@ -952,7 +994,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                   </Button>
                   <Button
                     variant="primary"
-                    disabled={!availability(s, product.id, loc).here}
+                    disabled={!product.stock.here}
                     onClick={() => {
                       if (add(product, productQty)) close();
                     }}
@@ -1020,13 +1062,13 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     <select
                       value={editLine.pid}
                       onChange={(e) => {
-                        const p = s.products.find(
-                          (p) => p.id === e.target.value,
+                        const next = variantItems.find(
+                          (item) => item.product.id === e.target.value,
                         );
-                        if (p)
+                        if (next)
                           lineUpdate((l) => {
                             const originalId = l.id;
-                            Object.assign(l, retailLine(s, p, loc), {
+                            Object.assign(l, catalogueLine(next), {
                               id: originalId,
                             });
                           });
@@ -1036,16 +1078,11 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                         {editLine.name} ·{" "}
                         {String(editLine.variant || "Current variant")}
                       </option>
-                      {s.products
-                        .filter(
-                          (p) =>
-                            p.id !== editLine.pid &&
-                            p.item_master_id &&
-                            p.item_master_id === editLine.itemMasterId,
-                        )
-                        .map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.title} · {p.color_note}
+                      {variantItems
+                        .filter((item) => item.product.id !== editLine.pid)
+                        .map((item) => (
+                          <option key={item.product.id} value={item.product.id}>
+                            {item.product.title} · {item.product.color_note}
                           </option>
                         ))}
                     </select>
@@ -1723,21 +1760,33 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
           </div>
         </Sheet>
       )}
-      <ProductCodeScannerDialog
-        open={scan}
-        onClose={() => setScan(false)}
-        title="Scan item or enter code"
-        onResolved={(result) => {
-          const p = s.products.find((p) => p.id === result.id);
-          if (p) add(p);
-          else {
-            update((v) => {
-              v.filters.query = result.title || result.id;
-            });
-            setMessage("Choose the matching variant before adding.");
-          }
-        }}
-      />
+      {scan ? (
+        <ProductCodeScannerDialog
+          open
+          onClose={() => setScan(false)}
+          title="Scan item or enter code"
+          onScanValue={async (value) => {
+            // Exact product code at this location: add it straight to the bill.
+            const [match] = await catalogueData.lookup({ code: value });
+            if (!match) return false;
+            add(match);
+            return true;
+          }}
+          onResolved={(result) => {
+            void catalogueData.lookup({ ids: [result.id] })
+              .then(([match]) => {
+                if (match) add(match);
+                else {
+                  update((v) => {
+                    v.filters.query = result.title || result.id;
+                  });
+                  setMessage("Choose the matching variant before adding.");
+                }
+              })
+              .catch(() => setMessage("Could not look up that item. Try again."));
+          }}
+        />
+      ) : null}
     </section>
   );
 }

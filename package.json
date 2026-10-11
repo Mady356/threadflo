@@ -34,6 +34,7 @@
     "test:ops-security": "esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs",
     "test:production": "node --import tsx scripts/production-workspace-tests.ts",
     "test:sales:connected": "node --import tsx scripts/sales-connected-tests.ts",
+    "test:sales:catalogue": "node --import tsx scripts/sales-catalogue-tests.ts",
     "test:sales:legacy": "node --import tsx scripts/sales-workspace-tests.ts",
     "test:sales:e2e": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test e2e/sales-connected.spec.ts --project=chromium",
     "test:production:e2e": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test e2e/production-workspace.spec.ts --project=chromium",

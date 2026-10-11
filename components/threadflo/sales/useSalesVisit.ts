@@ -18,7 +18,9 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     queue = useRef<Promise<unknown>>(Promise.resolve()),
     saved = useRef(""),
     lock = useRef(false),
-    pending = useRef<Record<string, unknown> | null>(null);
+    pending = useRef<Record<string, unknown> | null>(null),
+    // An autosave request is on the wire (not a command or an unresolved failure).
+    autosaving = useRef(false);
   const cache = useCallback(
     (v: SalesVisit) => {
       try {
@@ -109,9 +111,12 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
   }, [initial.id, key, cache]);
   const update = useCallback(
     (fn: (v: SalesVisit) => void) => {
+      // Edits continue while an autosave is in flight: its acknowledgement keeps
+      // the newer local visit, which is then saved again. Commands and
+      // unresolved saves still block edits until reconciled.
       if (
         lock.current ||
-        pending.current ||
+        (pending.current && !autosaving.current) ||
         current.current.status !== "active"
       )
         return;
@@ -151,12 +156,18 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
             `${key}:operation`,
             JSON.stringify(pending.current),
           );
-          const response = await fetch("/api/sales/visits", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(pending.current),
-          });
-          const body = await response.json();
+          autosaving.current = true;
+          let response: Response, body: any;
+          try {
+            response = await fetch("/api/sales/visits", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(pending.current),
+            });
+            body = await response.json();
+          } finally {
+            autosaving.current = false;
+          }
           if (!response.ok) {
             if (response.status >= 400 && response.status < 500) {
               pending.current = null;

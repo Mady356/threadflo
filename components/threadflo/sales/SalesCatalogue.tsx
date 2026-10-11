@@ -1,65 +1,16 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import {useCatalogueProfiles} from "@/lib/smart-capture/use-catalogue-profiles";
-import {
-  selectedSearchText,
-  selectedSummary,
-} from "@/lib/smart-capture/catalogue";
+import { selectedSummary } from "@/lib/smart-capture/catalogue";
 import { Heart, Ban, ScanLine, SlidersHorizontal } from "lucide-react";
-import type { Store } from "@/lib/threadflo/data";
-import { productLine, productPhoto } from "@/lib/threadflo/data";
-import type { Product } from "@/lib/os-types";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
-import type { VoucherLine } from "@/lib/threadflo/voucher-config";
+import type { CatalogueItem, useSalesCatalogue } from "./useSalesCatalogue";
 import { Photo, Button, Empty, SearchInput, money } from "../ui";
-export function retailLine(
-  s: Store,
-  p: Product,
-  location: string,
-): VoucherLine {
-  const l = productLine(s, p, "si"),
-    master = s.itemMasters.find((m) => m.id === p.item_master_id),
-    stock = s.inventoryUnits.find(
-      (u) =>
-        u.product_id === p.id &&
-        u.location_id === location &&
-        u.status === "in_stock",
-    );
-  return {
-    ...l,
-    rate: master?.gst_inclusive_retail_rate ?? stock?.selling_price ?? l.rate,
-    variant: [master?.colour, master?.size].filter(Boolean).join(" · "),
-    priceOrigin: master?.gst_inclusive_retail_rate
-      ? "Item Master retail price · GST included"
-      : "Standard retail price · GST included",
-  };
-}
-export function availability(s: Store, pid: string, location: string) {
-  const stock = s.inventoryUnits.filter((u) => u.product_id === pid),
-    here = stock
-      .filter((u) => u.location_id === location && u.status === "in_stock")
-      .reduce((n, u) => n + u.quantity, 0),
-    elsewhere = stock
-      .filter((u) => u.location_id !== location && u.status === "in_stock")
-      .reduce((n, u) => n + u.quantity, 0),
-    reserved = stock
-      .filter((u) => u.status === "reserved")
-      .reduce((n, u) => n + u.quantity, 0);
-  return {
-    here,
-    elsewhere,
-    reserved,
-    label: here
-      ? `${here} available here`
-      : elsewhere
-        ? `${elsewhere} available elsewhere`
-        : reserved
-          ? "Reserved"
-          : "Unavailable",
-  };
-}
 export function SalesCatalogue({
-  s,
+  catalogue,
+  ready,
+  entity,
+  locationName,
   visit,
   update,
   add,
@@ -68,59 +19,23 @@ export function SalesCatalogue({
   filters,
   request,
 }: {
-  s: Store;
+  catalogue: ReturnType<typeof useSalesCatalogue>;
+  /** False while the visit loads; adding then would be overwritten. */
+  ready: boolean;
+  entity: string;
+  locationName: string;
   visit: SalesVisit;
   update: (fn: (v: SalesVisit) => void) => void;
-  add: (p: Product) => void;
-  details: (p: Product) => void;
+  add: (item: CatalogueItem) => void;
+  details: (item: CatalogueItem) => void;
   scan: () => void;
   filters: () => void;
   request: () => void;
 }) {
-  const f = visit.filters,
-    location = String(visit.document.h.godown);
-  const [visible, setVisible] = useState(40);
-  const filterKey = JSON.stringify(f);
-  useEffect(() => setVisible(40), [filterKey, location]);
-  const stockByProduct = useMemo(() => {
-    const map = new Map<string, Store['inventoryUnits']>();
-    for (const unit of s.inventoryUnits) {
-      const rows = map.get(unit.product_id) || [];
-      rows.push(unit); map.set(unit.product_id, rows);
-    }
-    return map;
-  }, [s.inventoryUnits]);
-  const profiles = useCatalogueProfiles(s.activeEntityId,s.products.map(p=>p.id));
-  const profileById = useMemo(()=>new Map(profiles.map(p=>[p.productId,p])),[profiles]);
-  const masterById = useMemo(()=>new Map(s.itemMasters.map(m=>[m.id,m])),[s.itemMasters]);
-  const reviewed = useMemo(
-    () => new Map(profiles.map((p) => [p.productId, selectedSearchText(p)])),
-    [profiles],
-  );
-  const products = s.products.filter((p) => {
-    if(p.status==='archived')return false;
-    const item = masterById.get(p.item_master_id || ""),
-      text = [
-        p.title,
-        p.business_product_code,
-        p.barcode,
-        p.category,
-        profileById.has(p.id)?'':p.color_note,
-        item?.fabric,
-        item?.occasion,
-        reviewed.get(p.id),
-      ]
-        .join(" ")
-        .toLowerCase();
-    return (
-      (!f.query || text.includes(f.query.toLowerCase())) &&
-      (!f.category || p.category === f.category) &&
-      (!f.occasion || text.includes(f.occasion.toLowerCase())) &&
-      (!f.liked || visit.reactions[p.id] === "like") &&
-      (!f.maxPrice ||
-        Number(retailLine(s, p, location).rate) <= Number(f.maxPrice))
-    );
-  });
+  const f = visit.filters;
+  // Reviewed photos and summaries for the products on screen only.
+  const profiles = useCatalogueProfiles(entity, catalogue.items.map((item) => item.product.id));
+  const profileById = useMemo(() => new Map(profiles.map((p) => [p.productId, p])), [profiles]);
   return (
     <section className="sv-catalogue" aria-label="Show items">
       <div className="sv-search-row">
@@ -177,22 +92,21 @@ export function SalesCatalogue({
       </div>
       <div className="sv-catalog-caption">
         <span>
-          {s.locations.find((l) => l.id === location)?.name ||
-            "Choose location"}
+          {locationName || "Choose location"}
         </span>
-        <span>{products.length} items</span>
+        <span>{catalogue.total} items</span>
       </div>
-      {s.operationalLoadError ? (
+      {catalogue.error && !catalogue.items.length ? (
         <Empty title="Could not load items">
-          <p>{s.operationalLoadError}</p>
-          <Button onClick={s.retryOperationalLoad}>Retry</Button>
+          <p>{catalogue.error}</p>
+          <Button onClick={catalogue.retry}>Retry</Button>
         </Empty>
-      ) : !s.operationalHydrated ? (
+      ) : catalogue.loading ? (
         <Empty title="Loading catalogue…" />
-      ) : !products.length ? (
+      ) : !catalogue.items.length ? (
         <Empty
           title={
-            s.products.length ? "No matching items" : "No stock available here"
+            catalogue.catalogueSize ? "No matching items" : "No stock available here"
           }
         >
           <Button onClick={request}>Save customer request</Button>
@@ -214,27 +128,26 @@ export function SalesCatalogue({
         </Empty>
       ) : (
         <div className="sv-products">
-          {products.slice(0, visible).map((p) => {
-            const line = retailLine(s, p, location),
-              stock = availability({...s, inventoryUnits: stockByProduct.get(p.id) || []}, p.id, location);
+          {catalogue.items.map((item) => {
+            const p = item.product, line = item.line, stock = item.stock;
             return (
               <article key={p.id} className="sv-product">
                 <button
                   className="sv-product-image"
-                  onClick={() => details(p)}
+                  onClick={() => details(item)}
                   aria-label={`View ${p.title}`}
                 >
-                  <Photo src={profileById.get(p.id)?.photoUrl || productPhoto(s, p.id)} />
+                  <Photo src={profileById.get(p.id)?.photoUrl || line.photo} />
                 </button>
                 <div className="sv-product-body">
-                  <button className="sv-name-button" onClick={() => details(p)}>
+                  <button className="sv-name-button" onClick={() => details(item)}>
                     {p.title}
                   </button>
                   <small>
                     {p.business_product_code || p.barcode || "Code not set"}
                   </small>
                   <strong>
-                    {selectedSummary(profiles.find(profile=>profile.productId===p.id))?<small style={{display:'block'}}>{selectedSummary(profiles.find(profile=>profile.productId===p.id))}</small>:null}
+                    {selectedSummary(profileById.get(p.id))?<small style={{display:'block'}}>{selectedSummary(profileById.get(p.id))}</small>:null}
                     {money(Number(line.rate))} <small>incl. GST</small>
                   </strong>
                   <small>{stock.label}</small>
@@ -267,8 +180,8 @@ export function SalesCatalogue({
                     </button>
                     <Button
                       variant="primary"
-                      disabled={!stock.here}
-                      onClick={() => add(p)}
+                      disabled={!stock.here || !ready}
+                      onClick={() => add(item)}
                     >
                       {visit.document.lines.some((l) => l.pid === p.id)
                         ? "In bill"
@@ -296,7 +209,7 @@ export function SalesCatalogue({
               </article>
             );
           })}
-          {products.length > visible ? <Button onClick={() => setVisible(n => n + 40)}>Show more items</Button> : null}
+          {catalogue.hasMore ? <Button disabled={catalogue.loadingMore} onClick={() => void catalogue.loadMore()}>{catalogue.loadingMore ? "Loading…" : "Show more items"}</Button> : null}
         </div>
       )}
     </section>

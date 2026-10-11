@@ -980,7 +980,7 @@ function useBuildStore() {
       setOperationalHydrated(true);
       return;
     }
-    const screenSpecific = pathname === "/purchase" || pathname === "/sales" || pathname === "/production" || pathname === "/intelligence" || /^\/products\/[^/]+\/passport$/.test(pathname);
+    const screenSpecific = pathname === "/purchase" || pathname === "/sales" || pathname === "/sales/record-sale" || pathname === "/production" || pathname === "/intelligence" || /^\/products\/[^/]+\/passport$/.test(pathname);
     if (screenSpecific && !isDemoClient()) setOperationalHydrated(true);
     if(authSession.status!=="authenticated"||!authSession.user?.businessId)return;
     setOperationalLoadError("");

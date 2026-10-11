@@ -1,0 +1,49 @@
+import { NextResponse } from "next/server";
+import { AuthError, authErrorResponse } from "@/lib/server/auth";
+import { instrumentRoute } from "@/lib/server/performance";
+import { allowedEntities, salesActor, UUID } from "@/lib/server/sales-workspace";
+import { salesCatalogueLookup, salesCataloguePage } from "@/lib/server/sales-catalogue";
+
+const text = (url: URL, name: string, max = 120) => (url.searchParams.get(name) || "").trim().slice(0, max);
+
+async function handleGET(request: Request) {
+  try {
+    const actor = await salesActor();
+    const url = new URL(request.url);
+    const entity = text(url, "entity", 36), location = text(url, "location", 36);
+    if (!UUID.test(entity) || !(await allowedEntities(actor)).includes(entity))
+      throw new AuthError("Location not authorised", 403);
+    if (!UUID.test(location)) throw new AuthError("Choose an authorised selling location", 400);
+    const headers = { "Cache-Control": "private, no-store" };
+
+    const master = text(url, "master", 64), code = text(url, "code", 200);
+    const ids = url.searchParams.has("ids") ? text(url, "ids", 4000).split(",").filter(Boolean) : null;
+    if (master || code || ids) {
+      if (ids && (ids.length > 40 || ids.some((id) => id.length > 64)))
+        throw new AuthError("Choose up to 40 products", 400);
+      return NextResponse.json(
+        await salesCatalogueLookup(actor, { entity, location, master: master || undefined, code: code || undefined, ids: ids || undefined }),
+        { headers },
+      );
+    }
+
+    const liked = url.searchParams.has("liked") ? text(url, "liked", 8000).split(",").filter(Boolean).slice(0, 200) : null;
+    const rawPrice = url.searchParams.get("maxPrice");
+    const maxPrice = rawPrice && Number.isFinite(Number(rawPrice)) && Number(rawPrice) >= 0 ? Number(rawPrice) : null;
+    const cursor = Number(url.searchParams.get("cursor") || 0);
+    const offset = Number.isSafeInteger(cursor) && cursor >= 0 && cursor <= 100000 ? cursor : 0;
+    const result = await salesCataloguePage(actor, {
+      entity,
+      location,
+      offset,
+      filters: { query: text(url, "q"), category: text(url, "category"), occasion: text(url, "occasion"), liked, maxPrice },
+    });
+    return NextResponse.json(result, { headers });
+  } catch (error) {
+    return error instanceof AuthError
+      ? authErrorResponse(error)
+      : NextResponse.json({ error: "Could not load the catalogue" }, { status: 503 });
+  }
+}
+
+export const GET = instrumentRoute("sales-catalogue", handleGET);
