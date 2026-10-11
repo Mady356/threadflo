@@ -2,6 +2,7 @@
 import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { OSStoreContext, requestStoreLoad, storeReady } from "@/lib/os-store-provider";
 import { readLargeCache, writeLargeCache } from "@/lib/client-cache";
+import { catalogueStep, deriveCatalogue } from "@/lib/operational/derive-catalogue";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import * as seed from "@/lib/os-data";
@@ -910,28 +911,18 @@ function useBuildStore() {
     const nextUnits = data.inventoryUnits;
     const nextParties = data.parties;
     if (nextProducts) {
-      const masters = data.itemMasters?.length
-        ? data.itemMasters
-        : buildItemMastersFromRecords({
-            businessId: data.businessGroup?.id || businessGroup.id,
-            existing: [],
-            products: nextProducts,
-            purchases: nextPurchases || [],
-            purchaseLines: nextPurchaseLines || [],
-            inventoryUnits: nextUnits || [],
-            parties: nextParties || [],
-          });
-      const linkedProducts = linkProductsToItemMasters(nextProducts, masters);
-      setItemMasters(masters);
-      setProducts(linkedProducts);
-      if (nextPurchaseLines) {
-        setPurchaseLines(linkPurchaseLinesToItemMasters(
-          nextPurchaseLines,
-          nextPurchases || [],
-          linkedProducts,
-          masters,
-        ));
-      }
+      const catalogue = deriveCatalogue({
+        businessId: data.businessGroup?.id || businessGroup.id,
+        products: nextProducts,
+        itemMasters: data.itemMasters,
+        purchases: nextPurchases,
+        purchaseLines: nextPurchaseLines,
+        inventoryUnits: nextUnits,
+        parties: nextParties,
+      });
+      setItemMasters(catalogue.itemMasters);
+      setProducts(catalogue.products);
+      if (catalogue.purchaseLines) setPurchaseLines(catalogue.purchaseLines);
     } else if (data.itemMasters) {
       setItemMasters(data.itemMasters);
     }
@@ -1150,17 +1141,16 @@ function useBuildStore() {
   };
 
   useEffect(() => {
-    const rebuilt = buildItemMastersFromRecords({
+    const step = catalogueStep({
       businessId: businessGroup.id,
-      existing: itemMasters,
+      itemMasters,
       products,
       purchases,
       purchaseLines,
       inventoryUnits,
       parties,
     });
-    const linkedProducts = linkProductsToItemMasters(products, rebuilt);
-    const linkedLines = linkPurchaseLinesToItemMasters(purchaseLines, purchases, linkedProducts, rebuilt);
+    const rebuilt = step.itemMasters, linkedProducts = step.products, linkedLines = step.purchaseLines;
     const linkedMovements = linkMovementsToItemMasters(movements, linkedProducts);
 
     if (JSON.stringify(rebuilt) !== JSON.stringify(itemMasters)) setItemMasters(rebuilt);

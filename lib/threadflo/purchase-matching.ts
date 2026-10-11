@@ -4,10 +4,16 @@ import type { ItemMaster } from "@/lib/os-types";
 import { suggestItemBusinessCode } from "@/lib/worker-item-details";
 import { supplierItemKey } from "./purchase-entry";
 
-/** Exact supplier+code only. Never use garment attributes or description similarity. */
-export function mapPurchaseItems(doc: VoucherDocument, s: Store) {
+export type MatchingCatalogue = Pick<Store, "parties" | "products" | "itemMasters">;
+
+/**
+ * Exact supplier+code only. Never use garment attributes or description similarity.
+ * `existingCodes` lists every business code in use when `s` holds only part of the
+ * catalogue (new-code suggestions must stay unique across the whole business).
+ */
+export function mapPurchaseItems(doc: VoucherDocument, s: MatchingCatalogue, existingCodes?: (string | null | undefined)[]) {
   const supplier = s.parties.find((p) => p.id === doc.h.party);
-  const codes = [
+  const codes = existingCodes ? [...existingCodes] : [
     ...s.products.map((p) => p.business_product_code),
     ...s.itemMasters.map((i) => i.business_item_code),
   ];

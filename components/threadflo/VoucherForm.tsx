@@ -31,6 +31,7 @@ import {DuplicatePurchase,type DuplicateInvoice} from './purchase-entry/Duplicat
 import { PURCHASE_RETURN_VISIBLE } from '@/lib/threadflo/purchase-entry';
 import { purchaseDraftId } from '@/lib/threadflo/purchase-drafts';
 import { storePurchaseSource, normalizeSupplierName } from '@/lib/threadflo/purchase-source';
+import { serverPurchaseSourceEnabled, useServerPurchaseSource } from '@/lib/threadflo/purchase-source-server';
 import { fieldLabel } from "@/lib/threadflo/steps";
 import { locationName } from "@/lib/threadflo/branch";
 import { matchPurchaseLine } from "@/lib/intelligence/match";
@@ -51,8 +52,11 @@ function reconciledOverallDiscount(result:ReturnType<typeof normalizeIndianInvoi
 }
 export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:string}) {
  const s=useOSStore(),auth=useAuth(),access=useOSAccess(),router=useRouter(),query=useSearchParams();
- // Purchase Entry reads business data only through this source.
- const src=useMemo(()=>storePurchaseSource(s),[s]);
+ // Purchase Entry reads business data only through this source. New and draft
+ // purchases can use the bounded server source (per-device switch); records keep the store.
+ const [serverSource]=useState(()=>formKey==='pe'&&!recordId&&serverPurchaseSourceEnabled());
+ const storeSrc=useMemo(()=>storePurchaseSource(s),[s]),serverSrc=useServerPurchaseSource(serverSource);
+ const src=serverSource?serverSrc:storeSrc;
  const documents=useMemo(()=>recordDocuments(s),[s]);
  const [doc,setDoc]=useState<VoucherDocument|null>(null),[saved,setSaved]=useState(false),[tab,setTab]=useState(0),[sheet,setSheet]=useState<SheetState>(null),[search,setSearch]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState(""),[newName,setNewName]=useState(""),[masters,setMasters]=useState<Record<string,DurableMaster>>({});
  const [pendingCapture,setPendingCapture]=useState<Record<string,unknown>|null>(null);

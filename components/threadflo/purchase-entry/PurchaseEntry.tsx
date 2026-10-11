@@ -383,6 +383,11 @@ export function PurchaseEntry(p: Props) {
       })
       .catch(() => undefined);
   }, [supplierIdentity, posted, doc.h.purchase_stage, doc.h.party, doc.h.company_entity_id, src]);
+  // Load the saved supplier's catalogue when a draft opens, so edits map at once.
+  useEffect(() => {
+    if (!doc.h.party || posted) return;
+    void src.prepareSupplier(String(doc.h.party), String(doc.h.company_entity_id || src.activeEntityId)).catch(() => undefined);
+  }, [doc.h.party, doc.h.company_entity_id, posted, src]);
   const uncertain = doc.h.purchase_supplier_state === "uncertain";
   useEffect(() => {
     alive.current = true;
@@ -1456,6 +1461,14 @@ export function PurchaseEntry(p: Props) {
                                 if (key === "supplierCode") {
                                   const one = { ...d, lines: [d.lines[i]] };
                                   src.mapItems(one);
+                                  // Re-map once the supplier's catalogue is loaded (no-op if it was).
+                                  const lineId = d.lines[i].id;
+                                  void src.prepareSupplier(String(d.h.party || ""), String(d.h.company_entity_id || src.activeEntityId))
+                                    .then(() => latest.current.update((next) => {
+                                      const line = next.lines.find((l) => l.id === lineId);
+                                      if (line) latest.current.source.mapItems({ ...next, lines: [line] });
+                                    }))
+                                    .catch(() => undefined);
                                 }
                                 if (["qty", "rate"].includes(key))
                                   delete d.lines[i].ocrUnresolved;
