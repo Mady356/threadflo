@@ -12,7 +12,7 @@
 .wf-brand > span > span {
   color: #637da7;
 }
-.wf-brand select {
+.tf-app .wf-brand select {
   max-width: 145px;
   background: #fff;
   border: 1px solid #e4e5e7;
@@ -31,24 +31,30 @@
   max-width: 540px;
   margin: auto;
 }
-.pr-workspace {
-  --pr-ink: #171c37;
-  --pr-border: #dfe1e6;
-  padding: 24px 18px 100px;
+.tf-app .pr-workspace {
+  --pr-ink: var(--tf-ink);
+  --pr-border: var(--tf-border);
+  background: var(--tf-page);
+  color: var(--tf-ink);
+  max-width: 540px;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  padding: 24px 16px 100px;
 }
-.pr-workspace h1,
+.tf-app .pr-workspace h1:not(.pr-reference),
 .sv-home h1 {
   font:
     400 30px/1.2 "Tiro Devanagari Hindi",
     Georgia,
     serif;
 }
-.pr-workspace .tf-search,
+.tf-app .pr-workspace .tf-search,
 .pr-sheet-content .tf-search {
   background: #fff;
   border-color: #dfe1e6;
 }
-.pr-workspace .tf-button.tf-primary,
+.tf-app .pr-workspace .tf-button.tf-primary,
 .pr-sheet-content .tf-button.tf-primary,
 .sv-home .tf-primary,
 .sv-workspace .tf-button.tf-primary:not(:disabled) {
@@ -56,13 +62,46 @@
   border-color: #637fae;
   color: white;
 }
-.pr-tabs button[aria-pressed="true"],
-.sv-filters button[aria-pressed="true"] {
-  background: #e9eef7;
-  color: #234879;
-  border-color: #637fae;
+/* Purchase home is the source of truth for all workflow status navigation.
+   Scope beats legacy module CSS regardless of Next's stylesheet load order. */
+.tf-app :is(.pr-workspace .pr-tabs, .sv-home .sv-filters) {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  margin: 5px 0 8px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #e6e5df;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
 }
-.pr-job-row {
+.tf-app :is(.pr-workspace .pr-tabs, .sv-home .sv-filters) > :is(button, span) {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #7a8299;
+  font: 500 12px/1.55 Inter, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.tf-app :is(.pr-workspace .pr-tabs, .sv-home .sv-filters) > button[aria-pressed="true"] {
+  color: #5c78ad;
+  border-bottom-color: #617bb0;
+  background: transparent;
+  font-weight: 600;
+}
+.tf-app :is(.pr-workspace .pr-tabs, .sv-home .sv-filters) > button:focus-visible {
+  outline: 2px solid #617bb0;
+  outline-offset: -2px;
+}
+.tf-app .pr-job-row {
   border: 1px solid #dfe1e6 !important;
   background: #fff !important;
   border-radius: 10px;
@@ -72,7 +111,7 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.pr-job-open {
+.tf-app .pr-job-open {
   flex: 1 1 100%;
   min-width: 0;
 }
@@ -83,19 +122,19 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.pr-job-row > .tf-button {
+.tf-app .pr-job-row > .tf-button {
   margin-left: auto;
   min-height: 36px;
   padding: 7px 12px;
   font-size: 12px;
 }
-.pr-workspace .pr-card,
-.pr-workspace .pr-summary,
+.tf-app .pr-workspace .pr-card,
+.tf-app .pr-workspace .pr-summary,
 .pr-sheet-content .pr-card {
   background: #fff;
   border-color: #dfe1e6;
 }
-.pr-workspace .pr-header > .tf-button {
+.tf-app .pr-workspace .pr-header > .tf-button {
   min-width: 0;
   min-height: 38px;
   font-size: 13px;
@@ -214,17 +253,17 @@
     gap: 6px;
   }
 }
-.pr-workspace .tf-sheet,
-.pr-workspace .tf-sheet-head,
-.pr-workspace .pr-sheet-content,
-.pr-workspace .pr-sheet-footer,
+.tf-app .pr-workspace .tf-sheet,
+.tf-app .pr-workspace .tf-sheet-head,
+.tf-app .pr-workspace .pr-sheet-content,
+.tf-app .pr-workspace .pr-sheet-footer,
 .wf-stock .pr-sheet-footer {
   background: #fafaf8;
   color: #171c37;
 }
-.pr-workspace input,
-.pr-workspace select,
-.pr-workspace textarea,
+.tf-app .pr-workspace input,
+.tf-app .pr-workspace select,
+.tf-app .pr-workspace textarea,
 .wf-stock input,
 .wf-stock select,
 .wf-stock textarea {
