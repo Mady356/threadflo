@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 export function HistoryDrawer({
@@ -10,20 +10,12 @@ export function HistoryDrawer({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [desktop, setDesktop] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 1100px)");
-    const update = () => setDesktop(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
-    if (!desktop) document.body.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
     const controls = () =>
       Array.from(
         ref.current?.querySelectorAll<HTMLElement>(
@@ -33,7 +25,7 @@ export function HistoryDrawer({
     controls()[0]?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") close.current();
-      if (e.key === "Tab" && !desktop) {
+      if (e.key === "Tab") {
         const items = controls(),
           first = items[0],
           last = items.at(-1);
@@ -52,19 +44,19 @@ export function HistoryDrawer({
       document.removeEventListener("keydown", key);
       previous?.focus();
     };
-  }, [desktop]);
+  }, []);
   return (
     <div
-      className={`in-history-overlay ${desktop ? "in-history-desktop" : ""}`}
+      className="in-history-overlay"
       onMouseDown={(e) => {
-        if (!desktop && e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         ref={ref}
         className="in-history-panel"
-        role={desktop ? "complementary" : "dialog"}
-        aria-modal={desktop ? undefined : true}
+        role="dialog"
+        aria-modal={true}
         aria-labelledby="in-history-title"
       >
         <header>

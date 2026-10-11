@@ -139,11 +139,8 @@
 .in-keyboard .in-composer-wrap { bottom: 0; }
 .tf-app:has(.in-keyboard) .tf-tabbar { display: none; }
 @media (min-width: 900px) {
-  .tf-app:has(.in-workspace) { max-width: 960px; }
-  .tf-app:has(.in-workspace) .tf-tabbar { max-width: 960px; }
-  .in-workspace { padding-inline: max(24px, calc((100% - 680px) / 2)); }
-  .in-history-overlay { background: #1a1a2e22; }
-  .in-history-panel { margin-left: max(0px, calc((100vw - 960px) / 2)); border-right: 1px solid #e4e6ed; }
+  /* Use the shared app width; the history drawer must not widen the tab. */
+  .in-history-panel { margin-left: max(0px, calc((100vw - 390px) / 2)); border-right: 1px solid #e4e6ed; }
 }
 .in-composer {
   display: flex;
@@ -264,12 +261,6 @@ td small {
 .in-history-row { display:flex; align-items:center; }
 .in-history-row .in-row { min-width:0; }
 .in-history-row [aria-current="page"] { background:#eaf0f7; }
-@media (min-width:1100px) {
-  .in-workspace:has(.in-history-desktop) { padding-left:350px; padding-right:24px; }
-  .in-history-desktop { pointer-events:none; background:transparent; }
-  .in-history-desktop .in-history-panel { pointer-events:auto; }
-  .tf-app:has(.in-history-desktop) .tf-tabbar { margin-left:330px; width:630px; }
-}
 .in-actions {
   display: flex;
   gap: 8px;
