@@ -11,6 +11,13 @@
 .ms-surface .tf-screen {
   background: #fafaf8;
 }
+.ms-surface.ms-more .tf-body { gap: 18px; padding-top: 8px; }
+.ms-more .tf-eyebrow { margin-top: 12px; font-size: 11px; }
+.ms-more .tf-row { padding: 12px; gap: 12px; min-height: 72px; }
+.ms-more .tf-photo { width: 48px; height: 48px; }
+.ms-more .tf-photo.tf-primary { background: #8b9ec4; color: white; }
+.ms-more .tf-name { font-size: 14px; }
+.ms-more .tf-meta { font-size: 12px; }
 .ms-surface .tf-top {
   gap: 12px;
   align-items: center;
@@ -376,70 +383,7 @@
 .ms-surface .tf-empty .tf-button {
   margin-top: 18px;
 }
-@media (min-width: 850px) {
-  .tf-app:has(.ms-surface) .tf-tabbar {
-    max-width: 1050px;
-  }
-  .tf-app:has(.ms-surface) {
-    max-width: 1050px;
-  }
-  .ms-surface .tf-top {
-    padding: 24px 32px;
-  }
-  .ms-surface .tf-body {
-    padding: 24px 32px 110px;
-  }
-  .ms-surface .tf-top h1 {
-    font-size: 28px;
-  }
-  .ms-identity {
-    padding: 16px 0 20px;
-  }
-  .ms-identity h2 {
-    font-size: 36px;
-  }
-  .ms-avatar {
-    flex-basis: 100px;
-    height: 110px;
-  }
-  .ms-summary {
-    gap: 14px;
-  }
-  .ms-summary > div {
-    padding: 18px;
-  }
-  .ms-summary strong {
-    font-size: 20px;
-  }
-  .ms-summary span {
-    font-size: 12px;
-  }
-  .ms-tabs {
-    margin-left: -32px;
-    margin-right: -32px;
-    padding: 0 32px;
-  }
-  .ms-columns {
-    grid-template-columns: 1.3fr 1fr;
-  }
-  .ms-directory .tf-row {
-    padding: 18px 22px;
-  }
-  .ms-surface .tf-footer {
-    max-width: 1050px;
-    margin: auto;
-    padding: 16px 32px;
-  }
-  .ms-footer-actions {
-    max-width: 560px;
-  }
-  .ms-surface .tf-sheet {
-    max-width: 540px;
-  }
-  .ms-surface .tf-body > .tf-search {
-    max-width: 680px;
-  }
-}
+/* Keep the same phone layout as the main tabs, including on wide screens. */
 @media (prefers-reduced-motion: reduce) {
   .ms-surface * {
     scroll-behavior: auto;

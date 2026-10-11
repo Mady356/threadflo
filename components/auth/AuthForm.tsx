@@ -7,11 +7,13 @@ import { useAuth } from "@/lib/auth";
 import { VERIFICATION_PENDING_MESSAGE, passwordResetRedirectUrl } from "@/lib/auth/onboarding";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Screen, Alert } from "@/components/threadflo/ui";
+import { signInDestination } from "@/lib/threadflo/routes";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const auth = useAuth();
   const router = useRouter();
   const params = useSearchParams();
+  const destination = signInDestination(params.get("next"));
   const [name, setName] = useState("");
   const [organization, setOrganization] = useState("");
   const [email, setEmail] = useState("");
@@ -28,8 +30,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       router.replace("/auth/recovery");
       return;
     }
-    if (auth.status === "authenticated" && auth.user?.businessId) router.replace("/");
-  }, [auth.needsRecovery, auth.status, auth.user, router]);
+    if (auth.status === "authenticated" && auth.user?.businessId) router.replace(destination);
+  }, [auth.needsRecovery, auth.status, auth.user, destination, router]);
 
   useEffect(() => {
     if (params.get("error") === "verification_failed") {
@@ -71,7 +73,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         setResendIn(60);
         return;
       }
-      if (result.user) router.replace("/");
+      if (result.user) router.replace(destination);
     } catch {
       setError("Authentication is temporarily unavailable. Please try again.");
     } finally {
