@@ -1,15 +1,18 @@
 "use client";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BarChart3, Menu, Package, Scissors, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { PWAClient } from "@/components/pwa/PWAClient";
-import { RoleRouteGuard } from "@/components/RoleRouteGuard";
 import { isPublicAuthPath } from "@/lib/auth/onboarding";
 import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
 import { Screen, Empty } from "./ui";
 import "./threadflo.css";
+
+// The guard reads the operational store, which loads separately from the shell.
+const RoleRouteGuard = dynamic(() => import("@/components/RoleRouteGuard").then((m) => m.RoleRouteGuard));
 
 const declaredEnv = process.env.NEXT_PUBLIC_SATVASEEKR_APP_ENV;
 const databaseRef = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").match(/https:\/\/([a-z0-9]+)\.supabase\.co/i)?.[1] || "";
@@ -56,5 +59,5 @@ export function ThreadfloShell({children}:{children:React.ReactNode}) {
   const content = printDocument ? <RoleRouteGuard pathname={pathname}>{children}</RoleRouteGuard>
     : migrated || publicPage || /^\/products\/[^/]+\/passport$/.test(pathname) ? children
     : <Screen title="Page not found" back="/" detail><Empty title="This page is unavailable"/><Link className="tf-button tf-primary" href="/">Go to home</Link></Screen>;
-  return <div className={`tf-app ${(pathname === "/more/vision-lab" || pathname === "/sales/record-sale") ? "tf-app-wide" : ""}`}>{publicPage || auth.status==="authenticated" ? <><StagingMark/>{content}{showTabs?<nav className="tf-tabbar" aria-label="Main navigation">{tabs.map(({href,label,icon:Icon})=><Link key={href} href={href} prefetch={true} className="tf-tab" aria-current={pathname===href?"page":undefined}><Icon/>{label}</Link>)}</nav>:null}<PWAClient/></>:<div className="tf-loading" role="status">Opening threadflo…</div>}</div>;
+  return <div className="tf-app">{publicPage || auth.status==="authenticated" ? <><StagingMark/><Suspense fallback={<div className="tf-loading" role="status">Opening screen…</div>}>{content}</Suspense>{showTabs?<nav className="tf-tabbar" aria-label="Main navigation">{tabs.map(({href,label,icon:Icon})=><Link key={href} href={href} prefetch={true} className="tf-tab" aria-current={pathname===href?"page":undefined}><Icon/>{label}</Link>)}</nav>:null}<PWAClient/></>:<div className="tf-loading" role="status">Opening threadflo…</div>}</div>;
 }

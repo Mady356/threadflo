@@ -55,11 +55,16 @@ export async function getCurrentUser(): Promise<AuthSessionUser | null> {
   const bearer = authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length).trim() : "";
 
   const supabase = await createSupabaseServerClient();
-  const { data: { user }, error } = bearer
-    ? await perfSpan("auth_token",()=>supabase.auth.getUser(bearer))
-    : await perfSpan("auth_token",()=>supabase.auth.getUser());
+  // Verify the access token's signature locally with the project's ES256 key (JWKS is
+  // cached per process). An expired token is refreshed first by the SDK. Revocation
+  // takes effect when the short-lived access token expires.
+  const { data: verified, error } = bearer
+    ? await perfSpan("auth_token",()=>supabase.auth.getClaims(bearer))
+    : await perfSpan("auth_token",()=>supabase.auth.getClaims());
   if (isTemporaryAuthError(error)) throw new AuthError("Authentication temporarily unavailable", 503);
-  if (error || !user?.email) return null;
+  const claims = verified?.claims;
+  if (error || !claims?.sub || typeof claims.email !== "string" || !claims.email) return null;
+  const user = { id: claims.sub, email: claims.email, user_metadata: (claims.user_metadata ?? {}) as Record<string, unknown> };
 
   const { profile, business } = await perfSpan("auth_profile_business",()=>loadProfileForUser(user.id));
   const role = profile?.role && isAppRole(profile.role) ? profile.role : null;
@@ -350,9 +355,13 @@ async function provisionVerifiedUser(
   }
 }
 
+// Businesses whose default branch/location this process has already confirmed.
+const ensuredWorkspaces = new Set<string>();
+
 export async function ensureWorkspaceForBusiness(businessId: string, businessName: string) {
-  if (!hasSupabaseAdminClient()) return;
+  if (!hasSupabaseAdminClient() || ensuredWorkspaces.has(businessId)) return;
   await ensureDefaultWorkspace(organizationRepository(createSupabaseAdminClient()), businessId, businessName);
+  ensuredWorkspaces.add(businessId);
 }
 
 export function authErrorResponse(error: unknown) {

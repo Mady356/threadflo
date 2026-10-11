@@ -7,7 +7,6 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { ShareButton } from "@/components/share/ShareSheet";
 import { jobSlipUrl, productionShareAdapter } from "@/lib/share/adapters/production";
 import { ChevronLeft, Plus, Search, ScanLine } from "lucide-react";
-import { useOSStore } from "@/lib/os-store";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
@@ -26,7 +25,6 @@ import {
 } from "@/lib/production/workspace";
 import { SRC } from "@/lib/threadflo/voucher-config";
 import { Button, Sheet, Photo, SearchInput, money } from "../ui";
-import { ProductCodeScannerDialog } from "@/components/os/ProductCodeScannerDialog";
 import { useProduction } from "./useProduction";
 import {
   ReceiptEditor,
@@ -39,6 +37,11 @@ import "./production.css";
 import "../workflows.css";
 import { WorkflowBrand } from "../WorkflowBrand";
 import { jobNextAction, jobScanQuery } from "@/lib/production/presentation";
+import dynamic from "next/dynamic";
+// Loaded when scanning starts; the dialog depends on the operational store.
+const ProductCodeScannerDialog = dynamic(() =>
+  import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
+);
 type SheetName =
   | "worker"
   | "items"
@@ -62,12 +65,11 @@ export function ProductionWorkspace({
 }: {
   entry?: "overview" | "new" | "receive" | "move";
 }) {
-  const store = useOSStore(),
-    router = useRouter(),
+  const router = useRouter(),
     auth = useAuth(),
     workspace = useWorkspaceBootstrap(),
     params = useSearchParams(),
-    entity = params.get("entity") || workspace.data?.activeEntityId || (workspace.loading ? "" : store.activeEntityId);
+    entity = params.get("entity") || workspace.data?.activeEntityId || "";
   const [transfer, setTransfer] = useState<any>(null);
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("Active"),

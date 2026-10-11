@@ -405,17 +405,7 @@
   font-size: 12px;
   color: #586579;
 }
-@media (min-width: 800px) {
-  .pr-workspace {
-    margin: 20px auto;
-    border: 1px solid #e3dfd6;
-    border-radius: 18px;
-    padding: 24px 28px 80px;
-  }
-  .pr-job-row {
-    padding: 18px;
-  }
-}
+
 @media (max-width: 375px) {
   .pr-workspace {
     padding-inline: 12px;

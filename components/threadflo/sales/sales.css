@@ -738,49 +738,7 @@
   padding: 12px;
   border-radius: 10px;
 }
-@media (min-width: 900px) {
-  .sv-workspace {
-    max-width: 1200px;
-    margin: auto;
-  }
-  .sv-context {
-    max-width: 650px;
-  }
-  .sv-tabs {
-    max-width: 610px;
-  }
-  .sv-columns .sv-catalog-scroll,
-  .sv-columns:not(.sv-issued) .sv-bill-scroll {
-    display: block !important;
-  }
-  .sv-catalog-scroll {
-    flex: 1.4;
-  }
-  .sv-bill-scroll {
-    flex: 1;
-    border-left: 1px solid var(--tf-border);
-  }
-  .sv-products {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .sv-footer {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-  }
-  .sv-footer > div {
-    flex: 1;
-    margin: 0;
-  }
-  .sv-footer > .tf-button {
-    width: 300px;
-  }
-  .sv-issued .sv-bill-scroll {
-    max-width: 800px;
-    margin: auto;
-    border: 0;
-  }
-}
+
 @media (max-width: 359px) {
   .sv-context,
   .sv-catalog-scroll,

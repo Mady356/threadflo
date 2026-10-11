@@ -12,11 +12,15 @@ import {
   type SalesVisit,
   type VisitRecord,
 } from "@/lib/threadflo/sales-visit";
-import { ProductCodeScannerDialog } from "@/components/os/ProductCodeScannerDialog";
 import { Screen, SearchInput, Button, Empty, Photo, money } from "../ui";
 import { WorkflowBrand } from "../WorkflowBrand";
 import "./sales.css";
 import "../workflows.css";
+import dynamic from "next/dynamic";
+// Loaded when scanning starts; the dialog depends on the operational store.
+const ProductCodeScannerDialog = dynamic(() =>
+  import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
+);
 
 type Home = {
   scope: string;

@@ -1,5 +1,7 @@
 "use client";
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { OSStoreContext, requestStoreLoad, storeReady } from "@/lib/os-store-provider";
+import { readLargeCache, writeLargeCache } from "@/lib/client-cache";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import * as seed from "@/lib/os-data";
@@ -490,7 +492,6 @@ type AlterationEntryInput = {
   media?: WorkflowMediaInput | null;
 };
 type Store = ReturnType<typeof useBuildStore>;
-const Ctx = createContext<Store | null>(null);
 const id = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 const generatedEvidenceImage = (purpose: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="675" viewBox="0 0 900 675">
@@ -968,10 +969,12 @@ function useBuildStore() {
     }
     setOperationalSnapshotComplete(result.complete !== false);
     applyOperationalSnapshot(result.data);
+    void writeLargeCache(`snapshot:${hydrationScope}`, { data: result.data, complete: result.complete !== false });
     return result;
   };
 
   const lastHydratedAt = useRef(0);
+  const snapshotCacheApplied = useRef(false);
   useEffect(() => {
     if (!isServerBackedClient()) {
       setOperationalHydrated(true);
@@ -982,6 +985,17 @@ function useBuildStore() {
     if(authSession.status!=="authenticated"||!authSession.user?.businessId)return;
     setOperationalLoadError("");
     let cancelled = false;
+    const snapshotCacheKey = `snapshot:${hydrationScope}`;
+    // Open forms from this account's last snapshot on the device while the fresh one loads.
+    if (!lastHydratedAt.current && !snapshotCacheApplied.current) {
+      void readLargeCache<{ data: TemporaryLocalData; complete: boolean }>(snapshotCacheKey).then((cached) => {
+        if (cancelled || !cached?.data || lastHydratedAt.current || snapshotCacheApplied.current) return;
+        snapshotCacheApplied.current = true;
+        setOperationalSnapshotComplete(cached.complete);
+        applyOperationalSnapshot(cached.data);
+        setOperationalHydrated(true);
+      });
+    }
     const apply = async () => {
       // Commits refresh explicitly; focus/navigation only re-download the full snapshot occasionally.
       if (lastHydratedAt.current && Date.now() - lastHydratedAt.current < 60000) return;
@@ -994,6 +1008,7 @@ function useBuildStore() {
         setOperationalSnapshotComplete(result.complete !== false);
         applyOperationalSnapshot(result.data);
         setOperationalHydrated(true);
+        void writeLargeCache(snapshotCacheKey, { data: result.data, complete: result.complete !== false });
       } catch {
         if (cancelled) return;
         setOperationalLoadError("Your records could not be loaded. Check your connection and retry.");
@@ -5778,6 +5793,18 @@ function useBuildStore() {
   return { businessGroup, isSyntheticDemo, purchaseBranchesLoaded, operationalHydrated, operationalLoadError, retryOperationalLoad: () => { lastHydratedAt.current = 0; setHydrationAttempt(current => current + 1); }, analyticsAsOf, activeUser, activeUserId, activeEntityId, setActiveEntityId, switchActiveUser, companyEntities, users, entityAccess, parties, locations, products, itemMasters, productVersions, getProductVersions, getCurrentProductVersion, components, visualFingerprints, visualAttributes, visualComponents, visualEmbeddings, visualSuggestions, media, purchases, purchaseLines, purchaseLineAllocations, supplierDocuments, inventoryUnits, movements, designs, khakas, jobs, qcRecords, saleEntries, saleLines, salesReturns, interactions, customerPassports, customerPreferences, customerAuthIdentities, customerCarts, customerCartItems, discountRequests, orders, orderItems, boards, boardMessages, accounting, legacy, rawEvents, activity, operationalEvents, fieldProvenance, jobIssueSlips, jobIssueLineItems, jobReceives, jobReceiveLines, productionOutputs, productionOutputInputs, jobReceiveRecords, finishedGoodsTags, printQueue, generatedReports, alterationRequests, workItems, purchaseReturns, debitCreditNotes, personProfiles, personDocuments, personCapabilities, personAssignments, personPerformanceSnapshots, personForUser, personForParty, personIdForActor, logEvent, emitOperationalEvent, submitOperationalForm, trackFieldProvenance, addPhotoEvidence, upsertVisualAttribute, approveVisualAttribute, addVisualComponent, updateVisualComponent, approveVisualComponent, addDesignEvidence, updateProductMedia, approveProductMedia, rejectProductMedia, approveDesignDna, acceptVisualSuggestion, rejectVisualSuggestion, createExternalParty, updateExternalParty, createUserProfile, updatePersonAccess, createPurchaseDraft, createInwardProduct, createItemMaster, updateItemMaster, generateItemInternalCode, generateItemBarcode, markItemLabelPrinted, createItemReorderRequest, createProductPassportFromItem, createPurchaseEntryFromInvoice, createMappedPurchaseInvoice, confirmPurchase, applyInvoiceOCR, getSupplierDocumentsForVersion, addPurchaseInvoiceToVersion, linkExistingInvoiceToVersion, addPurchaseReturnToVersion, moveInventory, updateJob, logQC, createJobIssueSlip, createJobIssueEntry, receiveJob, createJobReceiveEntry, createGodownTransferEntry, createFinishedGoodsTagging, tagProductVersionFinished, createPurchaseReturn, createPurchaseReturnEntry, createDebitCreditNote, createDebitNoteEntry, createAlterationRequest, createAlterationEntry, createCustomer, getCustomerPassport, getOrCreateCustomerPassport, updateCustomerPassport, addCustomerPreference, recordCustomerInteraction, getActiveCustomerCart, addProductToCustomerCartForPassport, addProductToCustomerCart, removeProductFromCustomerCart, recordPassportSale, createDiscountRequest, decideDiscountRequest, createPassportAlteration, createPassportSalesReturn, startCustomerOtpLogin, verifyCustomerOtp, createSaleEntry, updateDiscountApproval, createSalesReturnEntry, prepareTaxReturn, addInteraction, addBoardMessage, updateOrder, linkLegacy };
 }
 
-function AccountStore({children}:{children:React.ReactNode}){return <Ctx.Provider value={useBuildStore()}>{children}</Ctx.Provider>;}
-export function OSStoreProvider({ children }: { children: React.ReactNode }) { const auth=useAuth();return <AccountStore key={auth.user?.id||auth.status}>{children}</AccountStore>; }
-export function useOSStore() { const v = useContext(Ctx); if (!v) throw new Error("useOSStore must be used inside OSStoreProvider"); return v; }
+/** Mounted by OSStoreProvider once this chunk loads; publishes the store to its context. */
+// Memoized: publishing a value re-renders the provider, which must not re-render this.
+export const OSStoreRuntime = React.memo(function OSStoreRuntime({ onValue }: { onValue: (value: Store) => void }) {
+  const store = useBuildStore();
+  useLayoutEffect(() => { onValue(store); });
+  return null;
+});
+export function useOSStore(): Store {
+  const v = useContext(OSStoreContext) as Store | null;
+  if (v) return v;
+  // Screens render only after sign-in in the browser; suspend until the store chunk is ready.
+  if (typeof window === "undefined") throw new Error("useOSStore is client-only");
+  requestStoreLoad();
+  throw storeReady;
+}
