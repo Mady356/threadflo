@@ -1,2 +1,9 @@
 import { MasterList } from "@/components/threadflo/Masters";
-export default function Page() { return <MasterList kind="products"/>; }
+import { Suspense } from "react";
+export default function Page() {
+  return (
+    <Suspense fallback={<p>Loading Item Master…</p>}>
+      <MasterList kind="products" />
+    </Suspense>
+  );
+}

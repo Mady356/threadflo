@@ -80,6 +80,8 @@ export default function SharedPassport({
 }) {
   const [removing, setRemoving] = useState(false);
   const [manualAttribute, setManualAttribute] = useState("colour.primary");
+  const [initialCategory, setInitialCategory] = useState("unknown");
+  const [startingProfile, setStartingProfile] = useState(false);
   const [data, setData] = useState<PassportData | null>(null),
     [error, setError] = useState(""),
     [profileId, setProfileId] = useState(""),
@@ -598,7 +600,10 @@ export default function SharedPassport({
                 onManage={() => setRemoving(true)}
                 onEdit={(target, attribute, title) => {
                   reviewQueue.current = [];
-                  openEditor(target, attribute, title);
+                  if (attribute === "colour.primary") {
+                    setRegionId(target.region_id || body?.region_id || "");
+                    setView("colour");
+                  } else openEditor(target, attribute, title);
                 }}
                 onReviewAll={(items) => {
                   const [first, ...rest] = items;
@@ -616,8 +621,72 @@ export default function SharedPassport({
                     .catch((e) => setError(e.message))
                 }
                 onStock={openStock}
+                onDetails={() => setView("details")}
                 onHistory={() => setView("history")}
               />
+            ) : null}
+            {(view === "details" || view === "manual") && !p ? (
+              <section className="pp-section">
+                <h2>Optional garment details</h2>
+                <p>
+                  No unambiguous profile is selected. Basic identity, photos and
+                  stock remain usable.
+                </p>
+                {data.profiles.length ? (
+                  <p>Select the exact profile above before editing.</p>
+                ) : data.canEdit ? (
+                  <>
+                    <label className="pp-field">
+                      Category for region-specific details
+                      <select
+                        value={initialCategory}
+                        onChange={(e) => setInitialCategory(e.target.value)}
+                      >
+                        {vocabulary.component_categories.map((c) => (
+                          <option key={c} value={c}>
+                            {label(c)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      disabled={startingProfile}
+                      onClick={async () => {
+                        setStartingProfile(true);
+                        setError("");
+                        try {
+                          await captureJSON("/api/capture/profiles", {
+                            entity: data.product.entity,
+                            mode: "product",
+                            targetType: "product",
+                            targetId: productId,
+                            lineId: "main",
+                            category: initialCategory,
+                          });
+                          setData(await load());
+                          setView("details");
+                        } catch (e) {
+                          setError(
+                            e instanceof Error
+                              ? e.message
+                              : "Details could not be started.",
+                          );
+                        } finally {
+                          setStartingProfile(false);
+                        }
+                      }}
+                    >
+                      {startingProfile
+                        ? "Preparing details…"
+                        : "Start optional details"}
+                    </button>
+                    <p>
+                      This uses the existing clothing profile. It does not
+                      analyse a photo or accept a model prediction.
+                    </p>
+                  </>
+                ) : null}
+              </section>
             ) : null}
             {view === "colour" && p && component ? (
               <>
@@ -1367,7 +1436,11 @@ function AttributeEditor({
                     ? `po-pattern po-pattern-${v}`
                     : "po-option-icon"
                 }
-                style={editor.attribute.startsWith("colour.")?{background:swatches[v]||"#f0efea"}:undefined}
+                style={
+                  editor.attribute.startsWith("colour.")
+                    ? { background: swatches[v] || "#f0efea" }
+                    : undefined
+                }
                 aria-hidden="true"
               />
               {v === "solid" ? "Plain" : label(v)}

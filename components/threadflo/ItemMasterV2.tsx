@@ -1,380 +1,436 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import {useCatalogueProfiles} from "@/lib/smart-capture/use-catalogue-profiles";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Camera, Plus } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
+import { Plus, ScanLine, Shirt, ChevronRight } from "lucide-react";
 import { useOSStore } from "@/lib/os-store";
 import { useOSAccess } from "@/components/os/useOSAccess";
-import {
-  productPhoto,
-  recordDocuments,
-  type Store,
-} from "@/lib/threadflo/data";
-import { locationName } from "@/lib/threadflo/branch";
 import { canReadMaster } from "@/lib/threadflo/access";
-import {
-  Screen,
-  SearchInput,
-  Photo,
-  Empty,
-  Button,
-  Badge,
-  Alert,
-  Row,
-  money,
-} from "./ui";
-import { Disclosure } from "./OperationFlow";
-import {
-  selectedSearchText,
-  selectedSummary,
-} from "@/lib/smart-capture/catalogue";
-import { PassportButton } from '@/components/passport/PassportButton';
-import { ItemCapture } from "./ItemCapture";
-import { RetainedItemPhoto } from './RetainedItemPhoto';
-import dynamic from 'next/dynamic';
-const SharedPassport=dynamic(()=>import('@/components/passport/SharedPassport'),{loading:()=> <p role="status">Loading product…</p>});
-function extra(notes?: string | null): {
-  photo?: string;
-  inventoryStage?: string;
-} {
-  try {
-    return JSON.parse(notes || "{}");
-  } catch {
-    return {};
-  }
-}
-function items(s: Store) {
-  const linked = new Set(s.products.map((p) => p.item_master_id));
-  const masters = new Map(s.itemMasters.map(item => [item.id, item]));
-  return [
-    ...s.products.map((p) => {
-      const item = masters.get(p.item_master_id || '');
-      return {
-        id: p.id,
-        itemId: item?.id,
-        name: p.title,
-        code: p.business_product_code || item?.business_item_code || "",
-        photo: productPhoto(s, p.id) || extra(item?.notes).photo,
-        stage:
-          item?.inventory_class === "raw"
-            ? "Raw material"
-            : item?.inventory_class === "semi_finished"
-              ? "Work in progress"
-              : "Finished goods",
-        rate: item?.sale_rate || item?.default_rate || 0,
-        unit: item?.default_unit || "pcs",
-        item,
-        product: p,
-      };
-    }),
-    ...s.itemMasters
-      .filter((i) => !linked.has(i.id))
-      .map((item) => ({
-        id: item.id,
-        itemId: item.id,
-        name: item.item_name,
-        code: item.business_item_code || "",
-        photo: extra(item.notes).photo,
-        stage:
-          item.inventory_class === "raw"
-            ? "Raw material"
-            : item.inventory_class === "semi_finished"
-              ? "Work in progress"
-              : "Finished goods",
-        rate: item.sale_rate || item.default_rate || 0,
-        unit: item.default_unit || "pcs",
-        item,
-        product: undefined,
-      })),
-  ];
-}
+import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
+import { captureJSON } from "@/lib/smart-capture/client";
+import { Screen, SearchInput, Empty, Button, Alert } from "./ui";
+import type { CatalogueDirectory } from "@/lib/item-master-contract";
+import vocabulary from "@/lib/smart-capture/contracts/clothing-vocabulary.v1.json";
+import { label } from "@/lib/passport/shared";
+import "@/components/passport/item-master.css";
+const SharedPassport = dynamic(
+  () => import("@/components/passport/SharedPassport"),
+  { loading: () => <p role="status">Loading product…</p> },
+);
+const Scanner = dynamic(() =>
+  import("@/components/os/ProductCodeScannerDialog").then(
+    (m) => m.ProductCodeScannerDialog,
+  ),
+);
+
 export function ItemCatalog() {
   const s = useOSStore(),
-    access = useOSAccess();
-  const [q, setQ] = useState(""), [stage, setStage] = useState("All");
-  const [visible, setVisible] = useState(40);
-  useEffect(() => setVisible(40), [q, stage, s.activeEntityId]);
-  const profiles = useCatalogueProfiles(s.activeEntityId, s.products.map(p=>p.id));
-  const profileById = useMemo(()=>new Map(profiles.map(p=>[p.productId,p])),[profiles]);
-  const all = useMemo(() => items(s), [s.products, s.itemMasters, s.media, s.productVersions]);
-  const quantities = useMemo(() => {
-    const result = new Map<string, number>();
-    for (const unit of s.inventoryUnits) if (unit.company_entity_id === s.activeEntityId && unit.status === 'in_stock') result.set(unit.product_id, (result.get(unit.product_id) || 0) + unit.quantity);
-    return result;
-  }, [s.inventoryUnits, s.activeEntityId]);
-  const rows = all.filter(
-    (i) =>
-      i.product?.status!=='archived' &&
-      `${i.name} ${i.code} ${profileById.has(i.product?.id || '')?'':i.item?.colour || ""} ${selectedSearchText(profileById.get(i.product?.id || ''))}`
-        .toLowerCase()
-        .includes(q.toLowerCase()) &&
-      (stage === "All" || i.stage === stage),
-  );
-  if (!canReadMaster(access, "products"))
+    access = useOSAccess(),
+    params = useSearchParams();
+  const q = params.get("q") || "",
+    category = params.get("category") || "",
+    selected = params.get("product") || "";
+  const [data, setData] = useState<CatalogueDirectory | null>(null),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [offset, setOffset] = useState(0),
+    [version, setVersion] = useState(0),
+    [scan, setScan] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null),
+    scope = useRef("");
+  const ids = useMemo(() => data?.rows.map((r) => r.id) || [], [data]);
+  const profiles = useCatalogueProfiles(s.activeEntityId, ids),
+    photos = new Map(profiles.map((p) => [p.productId, p.photoUrl]));
+  const permitted = canReadMaster(access, "products");
+  useEffect(() => {
+    const refresh = () => setVersion((v) => v + 1);
+    window.addEventListener("catalogue-changed", refresh);
+    return () => window.removeEventListener("catalogue-changed", refresh);
+  }, []);
+  useEffect(() => {
+    if (!s.activeEntityId || !permitted) return;
+    const key = JSON.stringify([s.activeEntityId, q, category, version]);
+    const changed = scope.current !== key;
+    scope.current = key;
+    if (changed) {
+      setData(null);
+      if (offset) {
+        setOffset(0);
+        return;
+      }
+    }
+    const controller = new AbortController();
+    setBusy(true);
+    setError("");
+    const timer = setTimeout(
+      () =>
+        void fetch(
+          `/api/item-master?${new URLSearchParams({ entity: s.activeEntityId, q, category, offset: String(offset) })}`,
+          { cache: "no-store", signal: controller.signal },
+        )
+          .then(async (r) => {
+            const b = await r.json();
+            if (!r.ok) throw Error(b.error || "Item Master unavailable");
+            return b as CatalogueDirectory;
+          })
+          .then((next) => {
+            if (controller.signal.aborted) return;
+            setData((old) => ({
+              ...next,
+              rows:
+                offset && old
+                  ? [
+                      ...old.rows,
+                      ...next.rows.filter(
+                        (r) => !old.rows.some((x) => x.id === r.id),
+                      ),
+                    ]
+                  : next.rows,
+            }));
+          })
+          .catch((e) => {
+            if (!controller.signal.aborted) setError(e.message);
+          })
+          .finally(() => {
+            if (!controller.signal.aborted) setBusy(false);
+          }),
+      180,
+    );
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [s.activeEntityId, q, category, offset, version, permitted]);
+  useEffect(() => {
+    if (selected) dialog.current?.showModal();
+    else dialog.current?.close();
+  }, [selected]);
+  const setParam = (key: string, value: string) => {
+    const next = new URLSearchParams(window.location.search);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    // These are local view/filter states, not server route changes. Updating
+    // history synchronously prevents a fast open/close from losing a search.
+    window.history.replaceState(null, "", `/more/products?${next}`);
+  };
+  if (!permitted)
     return (
       <Screen title="Item Master" back="/more" detail>
         <Alert title="These records are hidden for your role" />
       </Screen>
     );
   return (
-    <Screen
-      title="Item Master"
-      back="/more"
-      detail
-      action={
-        access.functionAccess.includes("item_master_create") ? (
-          <Link className="tf-button tf-primary" href="/more/products/new">
-            <Plus />
-            Add item
-          </Link>
-        ) : null
-      }
-    >
-      <SearchInput
-        value={q}
-        onChange={setQ}
-        placeholder="Search name, code, colour"
-      />
-      <div className="tf-chips">
-        {["All", "Raw material", "Work in progress", "Finished goods"].map(
-          (v) => (
-            <button
-              key={v}
-              className="tf-chip"
-              aria-pressed={stage === v}
-              onClick={() => setStage(v)}
+    <div className="im-directory">
+      <Screen
+        title="Item Master"
+        back="/more"
+        detail
+        action={
+          data?.canCreate ? (
+            <Link
+              className="tf-button tf-primary"
+              href="/more/products/new"
+              aria-label="Add item"
             >
-              {v}
-            </button>
-          ),
-        )}
-      </div>
-      {all.length && !rows.length ? (
-        <Empty title="No matching items">
-          Try another search or clear the stage filter.
-        </Empty>
-      ) : null}
-      {!all.length ? (
-        <>
-          <Empty title="No items yet">
-            Add your first item, or start with a purchase photo.
-          </Empty>
-          <Link className="tf-button tf-primary" href="/more/products/new">
-            Add item
-          </Link>
-          <Link
-            className="tf-button"
-            href="/purchase/purchase-entry?source=photo"
-          >
-            New purchase from photo
-          </Link>
-        </>
-      ) : (
-        <div className="tf-photo-grid">
-          {rows.slice(0, visible).map((i) => {
-            const qty = quantities.get(i.product?.id || '') || 0;
-            return (
-              <Link
-                className="tf-photo-card"
-                href={`/more/products/${i.id}`}
-                key={i.id}
-              >
-                <div className="tf-catalog-image">
-                  <Photo src={profileById.get(i.product?.id||'')?.photoUrl || i.photo} />
-                  {i.stage !== "Finished goods" ? (
-                    <Badge>{i.stage === "Raw material" ? "Raw" : "WIP"}</Badge>
-                  ) : null}
-                </div>
-                <div className="tf-photo-card-body">
-                  <b>{i.name}</b>
-                  <p className="tf-meta">{i.code}</p>
-                  {selectedSummary(profileById.get(i.product?.id || ''))?<p className="tf-meta">{selectedSummary(profileById.get(i.product?.id || ''))}</p>:null}
-                  {q &&
-                  profiles
-                    .find((p) => p.productId === i.product?.id)
-                    ?.selected.some(
-                      (v) =>
-                        v.availability === "value" &&
-                        JSON.stringify(v.value)
-                          .toLowerCase()
-                          .includes(q.toLowerCase()),
-                    ) ? (
-                    <p className="tf-cap">
-                      Matched selected detail ·{" "}
-                      {profiles
-                        .find((p) => p.productId === i.product?.id)
-                        ?.selected.filter(
-                          (v) =>
-                            v.availability === "value" &&
-                            JSON.stringify(v.value)
-                              .toLowerCase()
-                              .includes(q.toLowerCase()),
-                        )
-                        .map((v) => v.basis.replaceAll("_", " "))
-                        .join(", ")}
-                    </p>
-                  ) : null}
-                  <div className="tf-doc-kv tf-meta">
-                    <span>
-                      {qty} {i.unit}
-                    </span>
-                    <b>{money(i.rate)}</b>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-          {rows.length > visible ? <Button onClick={() => setVisible(n => n + 40)}>Show more items</Button> : null}
+              <Plus size={19} />
+            </Link>
+          ) : null
+        }
+      >
+        <div className="im-search">
+          <SearchInput
+            value={q}
+            onChange={(v) => setParam("q", v)}
+            placeholder="Search by name, code or category"
+          />
+          <button aria-label="Scan item barcode" onClick={() => setScan(true)}>
+            <ScanLine size={19} />
+          </button>
         </div>
-      )}
-    </Screen>
+        <div className="tf-chips">
+          {[
+            "",
+            ...vocabulary.catalogue_kinds.filter((c) => c !== "unknown"),
+          ].map((c) => (
+            <button
+              className="tf-chip"
+              key={c}
+              aria-pressed={category === c}
+              onClick={() => setParam("category", c)}
+            >
+              {c ? label(c) : "All"}
+            </button>
+          ))}
+        </div>
+        {error ? (
+          <Alert title="Item Master could not be loaded">
+            <p>{error}</p>
+            <Button onClick={() => setVersion((v) => v + 1)}>Retry</Button>
+          </Alert>
+        ) : null}
+        {busy && !data ? <p role="status">Loading items…</p> : null}
+        {data ? (
+          <>
+            <p className="im-filter-note">
+              {data.branch} · available stock · as of{" "}
+              {new Date(data.at).toLocaleTimeString()}
+            </p>
+            {data.rows.length ? (
+              <div className="im-directory-list">
+                {data.rows.map((row) => (
+                  <button
+                    key={row.id}
+                    className="im-directory-row"
+                    onClick={() => setParam("product", row.id)}
+                  >
+                    <span className="im-directory-photo">
+                      {photos.get(row.id) ? (
+                        <img src={photos.get(row.id)!} alt="" loading="lazy" />
+                      ) : (
+                        <Shirt size={25} />
+                      )}
+                    </span>
+                    <span>
+                      <b>{row.title}</b>
+                      <small>{row.code || "Code pending"}</small>
+                      <small>
+                        {label(row.category)} ·{" "}
+                        {row.available == null
+                          ? "Availability unknown"
+                          : `${row.available}${row.unit ? ` ${row.unit}` : ""} available`}
+                      </small>
+                    </span>
+                    <ChevronRight size={17} />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <Empty
+                title={q || category ? "No matching items" : "No items yet"}
+              >
+                {q || category
+                  ? "Try a different name, code or category."
+                  : "Create a basic product or let a Purchase generate it."}
+                {data.canCreate ? (
+                  <Link
+                    className="tf-button tf-primary"
+                    href="/more/products/new"
+                  >
+                    Add item
+                  </Link>
+                ) : null}
+              </Empty>
+            )}
+            {data.next !== null ? (
+              <Button disabled={busy} onClick={() => setOffset(data.next!)}>
+                {busy ? "Loading…" : "Show more items"}
+              </Button>
+            ) : null}
+            <p className="im-filter-note">
+              Products created or matched in Purchase appear here automatically.
+              Codes and labels live inside each product.
+            </p>
+          </>
+        ) : null}
+        {selected ? (
+          <dialog
+            ref={dialog}
+            className="pp-dialog"
+            onCancel={(e) => {
+              e.preventDefault();
+              dialog.current?.dispatchEvent(new Event("passport-close"));
+            }}
+          >
+            <SharedPassport
+              key={`${s.activeEntityId}:${selected}`}
+              productId={selected}
+              onClose={() => setParam("product", "")}
+            />
+          </dialog>
+        ) : null}
+        {scan ? (
+          <Scanner
+            open
+            onClose={() => setScan(false)}
+            onScanValue={async (value) => {
+              // Resolve a printed product link locally; never navigate to a
+              // scanned origin. The passport still authorises the exact UUID.
+              let product = "";
+              try {
+                const path = new URL(value, window.location.origin).pathname;
+                product =
+                  path.match(
+                    /^\/(?:more\/)?products\/([0-9a-f-]{36})(?:\/passport)?\/?$/i,
+                  )?.[1] || "";
+              } catch {
+                /* Plain barcode text uses directory search. */
+              }
+              setParam(product ? "product" : "q", product || value);
+              return true;
+            }}
+          />
+        ) : null}
+      </Screen>
+    </div>
   );
 }
 export function ItemDetail({ id }: { id: string }) {
-  const router=useRouter();
   const s = useOSStore(),
-    access = useOSAccess();
-  const item = items(s).find((i) => i.id === id || i.itemId === id);
-  const profile=useCatalogueProfiles(s.activeEntityId,item?.product?[item.product.id]:[])[0];
-  if (!canReadMaster(access, "products"))
+    router = useRouter();
+  // A direct product URL resolves on the server, not from an incomplete store.
+  if (/^[0-9a-f-]{36}$/i.test(id))
     return (
-      <Screen title="Item" back="/more" detail>
-        <Alert title="This item is hidden for your role" />
-      </Screen>
+      <SharedPassport
+        key={id}
+        productId={id}
+        onClose={() =>
+          window.history.length > 1
+            ? router.back()
+            : router.push("/more/products")
+        }
+      />
     );
-  if (!item)
-    return (
-      <Screen title="Item" back="/more/products" detail>
-        <Empty title="Item not found" />
-      </Screen>
-    );
-  const units = s.inventoryUnits.filter(
-    (u) => u.product_id === item.product?.id && u.status === "in_stock",
-  );
-  const qty = units.reduce((n, u) => n + u.quantity, 0);
-  const docs = recordDocuments(s).filter((d) =>
-    d.lines.some(
-      (l) => l.pid === item.product?.id || l.itemMasterId === item.itemId,
-    ),
-  );
-  if(item.product)return <SharedPassport productId={item.product.id} returnLabel="Back to Item Master" onClose={()=>router.push('/more/products')}/>;
+  const linked = s.products.filter((p) => p.item_master_id === id);
   return (
-    <Screen title="Item" back="/more/products" detail>
-      {item.itemId?<RetainedItemPhoto itemId={item.itemId} notes={item.item?.notes}/>:null}
-      {profile?.photoUrl || item.photo ? (
-        <img className="tf-full-photo" src={profile?.photoUrl || item.photo} alt={item.name} />
-      ) : item.item?.notes?.includes('photoUploadId') ? null : (
-        <div className="tf-photo-slot">
-          <Camera />
-          <p>No photo yet</p>
-        </div>
-      )}
-      <div>
-        <h1>{item.name}</h1>
-        <p className="tf-sub">{item.code}</p>
-      </div>
-      <Badge>{item.stage}</Badge>
-      <div className="tf-grid">
-        <div className="tf-card">
-          <p className="tf-cap">Available</p>
-          <strong className="tf-payment-total">{qty}</strong>
-          <span> {item.unit}</span>
-        </div>
-        <div className="tf-card">
-          <p className="tf-cap">Current rate</p>
-          <strong className="tf-payment-total">{money(item.rate)}</strong>
-        </div>
-      </div>
-      <Disclosure title="Stock by branch and location">
-        {s.companyEntities.map((b) => (
-          <div key={b.id}>
-            <b className="tf-name">{b.name}</b>
-            {s.locations
-              .filter((l) => l.company_entity_id === b.id)
-              .map((l) => (
-                <div className="tf-doc-kv tf-meta" key={l.id}>
-                  <span>{l.name}</span>
-                  <b>
-                    {units
-                      .filter((u) => u.location_id === l.id)
-                      .reduce((n, u) => n + u.quantity, 0)}{" "}
-                    {item.unit}
-                  </b>
-                </div>
-              ))}
-          </div>
-        ))}
-      </Disclosure>
-      <Disclosure title="Item details">
-        {Object.entries({
-          Category: item.item?.category,
-          Colour: item.item?.colour,
-          Material: item.item?.fabric,
-          Pattern: item.item?.print_design_type,
-        }).map(([k, v]) => (
-          <div className="tf-doc-kv" key={k}>
-            <span>{k}</span>
-            <b>{v || "Not identified"}</b>
-          </div>
-        ))}
-      </Disclosure>
-      <Disclosure title="Source">
-        {docs
-          .filter((d) => ["pe", "jr"].includes(d.form))
-          .map((d) => (
-            <Row
-              key={d.id}
-              title={String(d.h.vchr)}
-              meta={String(d.h.date)}
-              href={`/r/${d.id}`}
-            />
+    <Screen title="Item Master" back="/more/products" detail>
+      {linked.length ? (
+        <>
+          {linked.map((p) => (
+            <Link
+              className="tf-button"
+              key={p.id}
+              href={`/more/products/${p.id}`}
+            >
+              {p.title} · {p.business_product_code || "Code pending"}
+            </Link>
           ))}
-        {!docs.length ? (
-          <p className="tf-cap">
-            Added to Item Master · No stock received yet.
-          </p>
-        ) : null}
-      </Disclosure>
-      <Disclosure title="Activity and history">
-        {docs.map((d) => (
-          <Row
-            key={d.id}
-            title={String(d.h.vchr)}
-            meta={String(d.h.date)}
-            href={`/r/${d.id}`}
-          />
-        ))}
-      </Disclosure>
-      {item.stage !== "Raw material" ? (
-        <Disclosure title="Material lineage">
-          {!item.product ? (
-            <p className="tf-cap">
-              Production history appears after the first job.
-            </p>
-          ) : null}
-        </Disclosure>
-      ) : null}
-      {item.itemId && access.functionAccess.includes("item_master_edit") ? (
-        <Link className="tf-button" href={`/more/items/${item.itemId}/edit`}>
-          Edit item
-        </Link>
-      ) : null}
+        </>
+      ) : (
+        <Empty title="Local catalogue draft">
+          This older local item has no persisted product identity yet. Keep the
+          draft; finish matching it through Purchase. No stock or code has been
+          created here.
+        </Empty>
+      )}
     </Screen>
   );
 }
 export function AddItem() {
-  const router = useRouter(),
-    access = useOSAccess();
+  const s = useOSStore(),
+    access = useOSAccess(),
+    router = useRouter(),
+    params = useSearchParams();
+  const [name, setName] = useState(""),
+    [category, setCategory] = useState(""),
+    [unit, setUnit] = useState("pcs"),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const pending = useRef<Record<string, unknown> | null>(null),
+    parent = params.get("parent");
+  async function save() {
+    setBusy(true);
+    setError("");
+    try {
+      pending.current ||= {
+        action: "create",
+        entity: s.activeEntityId,
+        title: name,
+        category,
+        unit,
+        parent,
+        operationId: crypto.randomUUID(),
+      };
+      const result = await captureJSON("/api/item-master", pending.current);
+      pending.current = null;
+      window.dispatchEvent(new Event("catalogue-changed"));
+      router.replace(`/more/products/${result.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not create item");
+      if ([400, 403, 404, 409].includes((e as { status?: number }).status || 0))
+        pending.current = null;
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <Screen title="Add item" back="/more/products" detail>
-      {access.functionAccess.includes("item_master_create") ? (
-        <ItemCapture
-          onSaved={(l) => router.push(`/more/items/${l.itemMasterId}`)}
-        />
-      ) : (
-        <Alert title="Your role cannot add items" />
-      )}
-    </Screen>
+    <div className="im-directory">
+      <Screen
+        title={parent ? "Add variant" : "New item"}
+        back="/more/products"
+        detail
+      >
+        {!access.functionAccess.includes("item_master_create") ? (
+          <Alert title="Your role cannot add items" />
+        ) : (
+          <form
+            className="im-panel im-create"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void save();
+            }}
+          >
+            <div className="im-panel-body">
+              <h2>Basic product</h2>
+              <p className="im-muted">
+                Only the essential catalogue identity is needed here.
+              </p>
+              <label className="im-field">
+                Product name
+                <input
+                  required
+                  maxLength={240}
+                  value={name}
+                  disabled={busy || Boolean(pending.current)}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+              <label className="im-field">
+                Category
+                <select
+                  value={category}
+                  disabled={busy || Boolean(pending.current)}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  <option value="">Not set</option>
+                  {vocabulary.catalogue_kinds.map((c) => (
+                    <option key={c} value={c}>
+                      {label(c)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="im-field">
+                Stock unit
+                <input
+                  required
+                  maxLength={20}
+                  value={unit}
+                  disabled={busy || Boolean(pending.current)}
+                  onChange={(e) => setUnit(e.target.value)}
+                />
+              </label>
+              <p className="im-notice">
+                Creates a product with Code pending. No receipt or stock is
+                created. Supplier aliases are linked with their supplier through
+                Purchase.
+              </p>
+              {error ? <p role="alert">{error}</p> : null}
+              <button
+                type="submit"
+                className="tf-button tf-primary"
+                disabled={busy || !name.trim() || !unit.trim()}
+              >
+                {busy
+                  ? "Saving…"
+                  : pending.current
+                    ? "Retry same creation"
+                    : "Create basic item"}
+              </button>
+            </div>
+          </form>
+        )}
+      </Screen>
+    </div>
   );
 }

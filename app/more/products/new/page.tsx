@@ -1,2 +1,9 @@
 import { ItemEditor } from "@/components/threadflo/Masters";
-export default function Page() { return <ItemEditor />; }
+import { Suspense } from "react";
+export default function Page() {
+  return (
+    <Suspense fallback={<p>Loading new item…</p>}>
+      <ItemEditor />
+    </Suspense>
+  );
+}

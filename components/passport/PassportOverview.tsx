@@ -8,11 +8,17 @@ import {
   MoreHorizontal,
   Plus,
   Maximize,
-  Shirt,
   Camera,
   Check,
+  Shirt,
+  Palette,
+  Grid2X2,
+  Tag,
+  Layers,
+  Image as ImageIcon,
+  PenLine,
+  Package,
 } from "lucide-react";
-import { useOSStore } from "@/lib/os-store";
 import { useAuth } from "@/lib/auth";
 import { ShareButton } from "@/components/share/ShareSheet";
 import { productShareAdapter } from "@/lib/share/adapters/product";
@@ -28,7 +34,15 @@ import {
 import { knowledgeDetails } from "@/lib/passport/resolved";
 import type { Target } from "@/lib/smart-capture/generated/clothing-profile";
 import { CategorySuggestion } from "./CategorySuggestion";
+import {
+  CatalogueCodes,
+  CataloguePricing,
+  CatalogueVariants,
+  catalogueMoney,
+  useCatalogueContext,
+} from "./CataloguePanels";
 import "./passport-overview.css";
+import "./item-master.css";
 
 type Props = {
   data: PassportData;
@@ -52,192 +66,114 @@ type Props = {
     items: { target: Target; attribute: string; title: string }[],
   ) => void;
   onHistory: () => void;
+  onDetails: () => void;
 };
-const tabs = ["Attributes", "Stock", "Pricing", "History", "Details"] as const;
-const money = (n: number | null | undefined) =>
-  n == null
-    ? "Not set"
-    : new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 2,
-      }).format(n);
-const colours: Record<string, string> = {
-  navy: "#202953",
-  blue: "#527ba4",
-  red: "#a73537",
-  green: "#506e48",
-  black: "#222",
-  white: "#f6f5ee",
-  gold_tone: "#b99a42",
-  pink: "#d591ad",
-  beige: "#d4bea0",
-  maroon: "#80384d",
-  orange: "#bd562e",
-  yellow: "#ddbd54",
-  purple: "#81658e",
-  brown: "#795743",
-  ivory: "#fffff0",
-  peach: "#ffcba4",
-  mustard: "#c5a12e",
-  teal: "#287d79",
-  lavender: "#b49ad6",
-  silver_tone: "#b8bcc3",
-  copper_tone: "#b87333",
-  grey: "#97979b",
-};
+const tabs = ["Overview", "Stock", "Pricing", "History"] as const;
+type Section =
+  (typeof tabs)[number] | "Photos & Documents" | "Codes & labels" | "Variants";
 export function PassportOverview(props: Props) {
   const { data, stock, image, photos, selected } = props,
     p = data.profile,
-    s = useOSStore(),
     auth = useAuth();
-  const [tab, setTab] = useState<(typeof tabs)[number]>("Attributes"),
+  const [tab, setTab] = useState<Section>("Overview"),
     [menu, setMenu] = useState(false),
-    [copied, setCopied] = useState(false),
-    [filter, setFilter] = useState("All");
-  const product = s.products.find((x) => x.id === data.product.id),
-    item = s.itemMasters.find((x) => x.id === product?.item_master_id);
-  const component = p?.components.find((x) => x.role === "primary"),
+    [copied, setCopied] = useState(false);
+  const catalogue = useCatalogueContext(data.product.id),
+    context = catalogue.data;
+  const component = p?.components.find((c) => c.role === "primary"),
     regions = component?.region_slots || [],
     body =
-      regions.find((x) => ["body", "front"].includes(x.kind)) || regions[0];
+      regions.find((r) => ["body", "front"].includes(r.kind)) || regions[0];
   const fields = data.knowledge
     ? knowledgeDetails(data.knowledge)
     : p
       ? passportDetails(p)
       : null;
-  const here = stock?.locations.find((x) => x.here),
-    available = here?.available,
-    unit = item?.default_unit || "pcs",
-    rate = item?.sale_rate ?? item?.default_rate;
-  const target = (kind?: string): Target => ({
+  const target: Target = {
     component_id: component?.component_id || "",
-    region_id:
-      kind === "component"
-        ? null
-        : regions.find((x) => x.kind === kind)?.region_id ||
-          body?.region_id ||
-          null,
-  });
+    region_id: body?.region_id || null,
+  };
+  const garment = ["kurta", "blouse", "dress", "jacket"].includes(
+    component?.category || "",
+  );
   const cards = [
-    { title: "Colour", key: "colour.primary", target: target("body") },
-    { title: "Pattern", key: "pattern.family", target: target("body") },
-    ...(["kurta", "blouse", "dress", "jacket"].includes(
-      component?.category || "",
-    )
-      ? [
-          {
-            title: "Neckline",
-            key: regions.some((x) => x.kind === "collar")
-              ? "collar.type"
-              : "neckline.shape",
-            target: target(
-              regions.some((x) => x.kind === "collar") ? "collar" : "neckline",
-            ),
-          },
-          {
-            title: "Sleeve",
-            key: "sleeve.length",
-            target: target("component"),
-          },
-        ]
-      : []),
-    ...(regions.find((x) => ["hem", "border", "pallu"].includes(x.kind))
-      ? [
-          {
-            title: regions.find((x) =>
-              ["hem", "border", "pallu"].includes(x.kind),
-            )!.label,
-            key: "pattern.family",
-            target: target(
-              regions.find((x) => ["hem", "border", "pallu"].includes(x.kind))!
-                .kind,
-            ),
-          },
-        ]
-      : []),
+    { title: "Colour", key: "colour.primary", target, icon: Palette },
+    { title: "Pattern", key: "pattern.family", target, icon: Grid2X2 },
     {
-      title: "Material",
+      title: "Fabric",
       key: "materials.fabric_name",
-      target: target("component"),
+      target: { ...target, region_id: null },
+      icon: Layers,
     },
-    { title: "Work", key: "work.appearance", target: target("body") },
-  ].map((c) => {
-    const k = detailKey(c.target, c.key);
-    return {
-      ...c,
-      accepted: fields?.selected.get(k),
-      suggestion: fields?.suggestions.get(k),
-    };
-  });
-  const pending = cards.filter((c) => !c.accepted && c.suggestion);
-  const changeTab = (next: typeof tab) => {
-    setTab(next);
+    garment
+      ? {
+          title: "Sleeve",
+          key: "sleeve.length",
+          target: { ...target, region_id: null },
+          icon: Shirt,
+        }
+      : {
+          title: "Work appearance",
+          key: "work.appearance",
+          target,
+          icon: PenLine,
+        },
+  ].map((c) => ({
+    ...c,
+    accepted: fields?.selected.get(detailKey(c.target, c.key)),
+    suggestion: fields?.suggestions.get(detailKey(c.target, c.key)),
+  }));
+  const pending = cards.filter((c) => !c.accepted && c.suggestion),
+    available = stock?.locations.reduce((n, l) => n + l.available, 0),
+    unit = context?.unit;
+  const change = (section: Section) => {
+    setTab(section);
     setMenu(false);
   };
-  const row = (name: string, value: React.ReactNode) => (
-    <div className="po-row" key={name}>
-      <span>{name}</span>
-      <span>{value ?? "Not set"}</span>
+  const photoButtons = (rail = false) => (
+    <div className={rail ? "im-photo-rail" : "im-photo-strip"}>
+      {photos.map((a) => (
+        <button
+          key={a.asset_id}
+          aria-label={`View ${label(a.roles)} photo`}
+          aria-pressed={a.asset_id === selected}
+          onClick={() => {
+            props.onPhoto(a.asset_id);
+            if (!rail) props.onViewer();
+          }}
+        >
+          <img
+            src={props.photoUrl(a.asset_id, true)}
+            alt={label(a.roles)}
+            loading="lazy"
+            onError={props.onImageError}
+          />
+        </button>
+      ))}
+      {data.canEdit ? (
+        <button
+          aria-label="Add photo"
+          className="im-add-photo"
+          onClick={props.onCapture}
+        >
+          <Plus size={20} />
+          <small>Add photo</small>
+        </button>
+      ) : null}
     </div>
   );
-  const editLink = item && data.canEdit ? `/more/items/${item.id}/edit` : null;
-  const purchases = s.purchaseLines
-    .filter((l) => l.product_id === data.product.id)
-    .map((line) => ({
-      line,
-      invoice: s.purchases.find((p) => p.id === line.purchase_entry_id),
-    }))
-    .filter((x) => x.invoice?.status === "confirmed");
-  const lastPurchase = [...purchases].sort((a, b) =>
-    (b.invoice?.created_at || "").localeCompare(a.invoice?.created_at || ""),
-  )[0];
-  const history = [
-    ...purchases.map(({ line, invoice }) => ({
-      id: line.id,
-      kind: "Stock",
-      at: invoice!.created_at,
-      title: `Purchased ${line.quantity} ${line.unit}`,
-      detail: invoice!.invoice_number || "Purchase invoice",
-    })),
-    ...s.movements
-      .filter((m) => m.product_id === data.product.id)
-      .map((m) => ({
-        id: m.id,
-        kind: "Stock",
-        at: m.created_at,
-        title: label(m.movement_type),
-        detail: `${m.quantity} ${m.unit || unit}`,
-      })),
-    ...s.jobs
-      .filter((j) => j.product_id === data.product.id)
-      .map((j) => ({
-        id: j.id,
-        kind: "Production",
-        at: j.created_at,
-        title: label(j.stage),
-        detail: label(j.status),
-      })),
-    ...s.saleLines
-      .filter((l) => l.product_id === data.product.id)
-      .map((l) => ({
-        id: l.id,
-        kind: "Sales",
-        at:
-          s.saleEntries.find((sale) => sale.id === l.sale_entry_id)
-            ?.created_at || "",
-        title: `Sale · ${l.quantity} ${l.unit || unit}`,
-        detail: money(l.selling_price),
-      })),
-  ]
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .filter((e) => filter === "All" || filter === e.kind);
   return (
-    <div className={`po po-${tab.toLowerCase()}`}>
-      <div className="po-toolbar">
-        <button aria-label="Back to previous view" onClick={props.onBack}>
+    <div className="po im-product">
+      <header className="im-toolbar">
+        <button
+          aria-label="Back to previous view"
+          onClick={tab === "Overview" ? props.onBack : () => change("Overview")}
+        >
           <ChevronLeft size={20} />
         </button>
+        <span>
+          {tabs.includes(tab as (typeof tabs)[number]) ? "Item Master" : tab}
+        </span>
         {canShareAny((auth.user?.role ?? null) as never, "product") ? (
           <ShareButton
             className="sh-icon"
@@ -246,14 +182,10 @@ export function PassportOverview(props: Props) {
               productShareAdapter({
                 data,
                 photos,
-                stock: stock ?? null,
+                stock,
                 price: null,
                 photoUrl: (id, view) =>
-                  view === "thumbnail"
-                    ? props.photoUrl(id, true)
-                    : view === "display"
-                      ? `/api/products/${encodeURIComponent(data.product.id)}/passport/photo/${encodeURIComponent(id)}?profile=${encodeURIComponent(data.profile?.profile_id || "")}&view=display`
-                      : props.photoUrl(id, false),
+                  props.photoUrl(id, view === "thumbnail"),
               })
             }
           />
@@ -267,137 +199,127 @@ export function PassportOverview(props: Props) {
         </button>
         {menu ? (
           <div className="po-menu">
-            <button onClick={props.onManage}>Manage catalogue entry</button>
+            <button onClick={props.onManage} disabled={!data.canEdit}>
+              Manage catalogue entry
+            </button>
+            <button onClick={props.onHistory}>Full review history</button>
             {data.canInspect ? (
               <Link href={`/more/product-analysis?product=${data.product.id}`}>
                 Inspect analysis
               </Link>
             ) : null}
-            <button onClick={props.onHistory}>Full review history</button>
           </div>
         ) : null}
-      </div>
-      {tab === "Attributes" ? (
-        <>
-          <button
-            className="po-hero"
-            onClick={props.onViewer}
-            disabled={!image}
-            aria-label="View original photo"
-          >
-            {image ? (
-              <img
-                src={image}
-                alt={data.product.title}
-                onError={props.onImageError}
-              />
-            ) : (
-              <span>
-                <Camera />
-                No photo yet
-              </span>
-            )}
-            <span className="po-expand">
-              <Maximize size={17} />
-            </span>
-          </button>
-          <div className="po-thumbs">
-            {photos.map((a) => (
-              <button
-                key={a.asset_id}
-                aria-label={`View ${label(a.roles)} photo`}
-                aria-pressed={a.asset_id === selected}
-                onClick={() => props.onPhoto(a.asset_id)}
-              >
+      </header>
+      {tab === "Overview" ? (
+        <div className="im-product-top">
+          <div className="im-photo-layout">
+            <button
+              className="im-hero"
+              aria-label={image ? "View original photo" : "Add first photo"}
+              onClick={image ? props.onViewer : props.onCapture}
+              disabled={!image && !data.canEdit}
+            >
+              {image ? (
                 <img
-                  src={props.photoUrl(a.asset_id, true)}
-                  alt={label(a.roles)}
+                  src={image}
+                  alt={data.product.title}
                   onError={props.onImageError}
                 />
-              </button>
-            ))}
-            {data.canEdit ? (
-              <button aria-label="Add photo" onClick={props.onCapture}>
-                <Plus size={20} />
-              </button>
-            ) : null}
-          </div>
-          <div className="po-identity">
-            <h1>{data.product.title}</h1>
-            <p>
-              {data.product.code}
-              <button
-                aria-label="Copy product code"
-                onClick={() =>
-                  void navigator.clipboard
-                    .writeText(data.product.code)
-                    .then(() => setCopied(true))
-                    .catch(() => setCopied(false))
-                }
-              >
-                {copied ? <Check size={13} /> : <Copy size={13} />}
-              </button>
-            </p>
-          </div>
-          <div className="po-summary">
-            <button onClick={() => changeTab("Stock")}>
-              <strong>
-                {available ?? "—"} <small>{unit}</small>
-              </strong>
-              <span>
-                {props.stockError ? "Stock unavailable" : "in this branch"}
-              </span>
+              ) : (
+                <span>
+                  <Camera size={30} />
+                  No photos yet{data.canEdit ? <small>Add photo</small> : null}
+                </span>
+              )}
+              {image ? (
+                <span className="im-expand">
+                  <Maximize size={16} />
+                </span>
+              ) : null}
             </button>
-            <button onClick={() => changeTab("Pricing")}>
-              <strong>{money(rate)}</strong>
-              <span>current rate</span>
-            </button>
+            {photoButtons(true)}
           </div>
-        </>
-      ) : (
-        <div className="po-compact">
-          {image ? (
-            <img src={image} alt="" onError={props.onImageError} />
-          ) : null}
-          <div>
+          <div className="im-product-info">
             <h1>{data.product.title}</h1>
-            <p>{data.product.code}</p>
+            <div className="im-code">
+              {data.product.code || "Code pending"}
+              {data.product.code ? (
+                <button
+                  aria-label="Copy product code"
+                  onClick={() =>
+                    void navigator.clipboard
+                      .writeText(data.product.code)
+                      .then(() => setCopied(true))
+                      .catch(() => setCopied(false))
+                  }
+                >
+                  {copied ? <Check size={14} /> : <Copy size={14} />}
+                </button>
+              ) : null}
+            </div>
+            <div className="im-summary">
+              <button onClick={() => change("Stock")}>
+                <Package size={16} />
+                <strong>
+                  {props.stockError ? "—" : (available ?? "…")}
+                  {unit ? <small> {unit}</small> : null}
+                </strong>
+                <span>
+                  {props.stockError
+                    ? "Stock unavailable"
+                    : context?.branch || "Branch stock"}
+                </span>
+              </button>
+              <button onClick={() => change("Pricing")}>
+                <Tag size={16} />
+                <strong>
+                  {context ? catalogueMoney(context.price.amount) : "—"}
+                </strong>
+                <span>selling rate</span>
+              </button>
+              <button onClick={props.onManage} disabled={!data.canEdit}>
+                <span className="im-tag">
+                  {context ? label(context.status) : "Status unavailable"}
+                </span>
+                <span>in catalogue</span>
+              </button>
+            </div>
           </div>
         </div>
+      ) : (
+        <div className="im-compact">
+          <h1>{data.product.title}</h1>
+          <p className="im-muted">{data.product.code || "Code pending"}</p>
+        </div>
       )}
-      <nav className="po-tabs" aria-label="Product sections">
-        {tabs.map((t) => (
-          <button
-            key={t}
-            aria-current={t === tab ? "page" : undefined}
-            onClick={() => changeTab(t)}
-          >
-            {t}
-          </button>
-        ))}
-      </nav>
-      <div className="po-panel">
-        {tab === "Attributes" ? (
+      {tabs.includes(tab as (typeof tabs)[number]) ? (
+        <nav className="im-tabs" aria-label="Product sections">
+          {tabs.map((t) => (
+            <button
+              key={t}
+              aria-current={t === tab ? "page" : undefined}
+              onClick={() => change(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </nav>
+      ) : null}
+      <div className="im-body">
+        {tab === "Overview" ? (
           <>
-            <div className="po-legend">
-              <span>
-                {cards.length + 1} FOR A{" "}
-                {label(
-                  component?.category || data.product.category,
-                ).toUpperCase()}
-              </span>
-              <span>
-                <i /> Suggested <i className="reviewed" /> Reviewed
-              </span>
-            </div>
-            <div className="po-grid">
-              <button className="po-card" disabled>
-                <span className="po-art">
-                  <Shirt size={42} strokeWidth={1.4} />
-                </span>
-                <small>CATEGORY</small>
+            <section className="im-panel">
+              <header>
+                <h2>Attributes</h2>
+                <small>5 attributes</small>
+              </header>
+              <button className="im-attribute" onClick={props.onDetails}>
+                <Shirt size={18} />
+                <span>Category</span>
                 <b>{label(component?.category || data.product.category)}</b>
-                <em>{"Catalogue"}</em>
+                <em>Catalogue</em>
+                <ChevronRight size={14} />
               </button>
               {cards.map((c) => {
                 const o = c.accepted || c.suggestion,
@@ -406,314 +328,292 @@ export function PassportOverview(props: Props) {
                       ? label(o.value)
                       : o
                         ? label(o.availability)
-                        : "Add",
-                  photo =
-                    ["Pattern", "Hem border", "Border", "Pallu"].includes(
-                      c.title,
-                    ) &&
-                    o &&
-                    image;
+                        : "Not set";
                 return (
                   <button
-                    className="po-card"
-                    key={`${c.title}:${c.key}`}
-                    disabled={!data.canEdit || !component}
+                    className="im-attribute"
+                    key={c.key}
+                    disabled={!data.canEdit}
                     onClick={() =>
-                      c.title === "Material"
-                        ? props.onManual("materials.fabric_name")
+                      !component || c.title === "Fabric"
+                        ? props.onManual(c.key)
                         : props.onEdit(c.target, c.key, c.title)
                     }
                   >
-                    <span className={`po-art ${!o ? "po-empty" : ""}`}>
-                      {!o ? (
-                        <Plus size={21} />
-                      ) : c.title === "Colour" ? (
-                        <span
-                          className="po-colour"
-                          style={{
-                            background: colours[String(o.value)] || "#b7b8bb",
-                          }}
-                        />
-                      ) : photo ? (
-                        <img
-                          src={image!}
-                          alt={`${c.title} source photo`}
-                          onError={props.onImageError}
-                        />
-                      ) : (
-                        <AttributeIcon title={c.title} />
-                      )}
-                    </span>
-                    <small>{c.title.toUpperCase()}</small>
+                    <c.icon size={18} />
+                    <span>{c.title}</span>
                     <b>{value}</b>
-                    {o ? (
-                      <em className={c.accepted ? "reviewed" : ""}>
-                        {c.accepted ? "Reviewed" : "Suggested"}
-                      </em>
-                    ) : null}
+                    <em
+                      className={
+                        c.accepted
+                          ? "reviewed"
+                          : c.suggestion
+                            ? "suggested"
+                            : ""
+                      }
+                    >
+                      {c.accepted
+                        ? "Reviewed"
+                        : c.suggestion
+                          ? "Suggested"
+                          : "Add"}
+                    </em>
+                    <ChevronRight size={14} />
                   </button>
                 );
               })}
-            </div>
+            </section>
             {p && data.canEdit ? (
               <CategorySuggestion profile={p} onChanged={props.onRefresh} />
             ) : null}
             {pending.length ? (
-              <div className="po-review">
-                <span>
-                  {pending.length} found from the photo
-                  <small>Nothing is saved until you review</small>
-                </span>
-                <button
-                  onClick={() =>
-                    props.onReviewAll(
-                      pending.map((c) => ({
-                        target: c.target,
-                        attribute: c.key,
-                        title: c.title,
-                      })),
-                    )
-                  }
-                >
-                  Review all
-                </button>
-              </div>
+              <button
+                className="im-notice im-review-all"
+                onClick={() =>
+                  props.onReviewAll(
+                    pending.map((c) => ({
+                      target: c.target,
+                      attribute: c.key,
+                      title: c.title,
+                    })),
+                  )
+                }
+              >
+                {pending.length} suggestions to review{" "}
+                <ChevronRight size={16} />
+              </button>
             ) : null}
+            <section className="im-panel">
+              <header>
+                <button onClick={() => change("Photos & Documents")}>
+                  <h2>Photos & Documents</h2>
+                  <ChevronRight size={16} />
+                </button>
+              </header>
+              {photoButtons()}
+            </section>
+            <section className="im-panel">
+              {[
+                {
+                  name: "Codes & labels",
+                  detail: "Stable identity · Print or reprint",
+                  icon: Tag,
+                  click: () => change("Codes & labels"),
+                },
+                {
+                  name: "Variants",
+                  detail: "Exact identities and colourways",
+                  icon: Grid2X2,
+                  click: () => change("Variants"),
+                },
+                {
+                  name: "More details",
+                  detail: "Region-specific attributes and evidence",
+                  icon: PenLine,
+                  click: props.onDetails,
+                },
+              ].map((r) => (
+                <button className="im-link-row" key={r.name} onClick={r.click}>
+                  <r.icon size={18} />
+                  <span>
+                    <b>{r.name}</b>
+                    <small>{r.detail}</small>
+                  </span>
+                  <ChevronRight size={16} />
+                </button>
+              ))}
+            </section>
           </>
         ) : null}
         {tab === "Stock" ? (
           <>
-            <div className="po-big">
-              <strong>{available ?? "—"}</strong>
-              <p>
-                {props.stockError
-                  ? "Stock unavailable"
-                  : `${unit} ready to sell in this branch`}
-              </p>
-            </div>
-            <h2>BY STATUS</h2>
-            {row("Available", available)}
-            {row("Reserved", here?.reserved)}
-            {row(
-              "With karigars",
-              stock
-                ? stock.custody.reduce((n, c) => n + c.quantity, 0)
-                : undefined,
-            )}
-            {row("Held or damaged", here?.held)}
-            <h2>WHERE</h2>
-            <button className="po-row" onClick={props.onStock}>
-              <span>
-                This branch<small>{here?.name || "Current branch"}</small>
-              </span>
-              <b>{here?.onHand ?? "—"}</b>
-              <ChevronRight size={17} />
-            </button>
-            <button className="po-row" onClick={props.onStock}>
-              Other locations in this branch
-              <ChevronRight size={17} />
+            <section className="im-panel">
+              <header>
+                <h2>Stock and worker custody</h2>
+              </header>
+              <div className="im-panel-body">
+                {props.stockError ? (
+                  <p role="alert">{props.stockError}</p>
+                ) : !stock ? (
+                  <p role="status">Loading stock…</p>
+                ) : (
+                  <>
+                    <p className="im-muted">
+                      As of {new Date(stock.at).toLocaleString()} ·{" "}
+                      {context?.branch || "Authorised branch"}
+                    </p>
+                    {stock.locations.map((l) => (
+                      <div key={l.id} className="im-location">
+                        <b>{l.name}</b>
+                        <small>
+                          {l.onHand} on hand{unit ? ` · ${unit}` : ""}
+                        </small>
+                        <div className="im-balances">
+                          <div>
+                            <strong>{l.available}</strong>Available
+                          </div>
+                          <div>
+                            <strong>{l.reserved}</strong>Reserved
+                          </div>
+                          <div>
+                            <strong>{l.held}</strong>Held
+                          </div>
+                        </div>
+                        {l.overlap > 0 ? (
+                          <p className="im-muted">
+                            {l.overlap} both reserved and held, counted once in
+                            availability.
+                          </p>
+                        ) : null}
+                      </div>
+                    ))}
+                    {stock.custody.map((c, i) => (
+                      <div className="im-data-row" key={`${c.location}:${i}`}>
+                        <span>
+                          {c.location}
+                          <small>Current worker custody</small>
+                        </span>
+                        {c.jobId ? (
+                          <Link
+                            href={`/production?job=${encodeURIComponent(c.jobId)}`}
+                          >
+                            {c.quantity} {c.unit} · Open job
+                          </Link>
+                        ) : (
+                          <b>
+                            {c.quantity} {c.unit}
+                          </b>
+                        )}
+                      </div>
+                    ))}
+                    {!stock.custody.length ? (
+                      <p className="im-muted">
+                        No current worker custody recorded.
+                      </p>
+                    ) : null}
+                  </>
+                )}
+              </div>
+            </section>
+            <p className="im-notice">
+              Read-only stock projection. Reservations and holds can overlap;
+              worker-held goods are not available store stock.
+            </p>
+            <button className="im-link-row" onClick={props.onStock}>
+              How is availability calculated?
+              <ChevronRight size={16} />
             </button>
           </>
         ) : null}
-        {tab === "Pricing" ? (
+        {["Pricing", "Codes & labels", "Variants"].includes(tab) && !context ? (
+          <p role={catalogue.error ? "alert" : "status"}>
+            {catalogue.error || "Loading catalogue…"}
+            {catalogue.error ? (
+              <button onClick={catalogue.reload}>Retry</button>
+            ) : null}
+          </p>
+        ) : null}
+        {tab === "Pricing" && context ? (
+          <CataloguePricing data={context} onSaved={catalogue.reload} />
+        ) : null}
+        {tab === "Codes & labels" && context ? (
+          <CatalogueCodes data={context} title={data.product.title} />
+        ) : null}
+        {tab === "Variants" && context ? (
+          <CatalogueVariants data={context} canCreate={data.canEdit} />
+        ) : null}
+        {tab === "Photos & Documents" ? (
           <>
-            <div className="po-big">
-              <strong>{money(rate)}</strong>
-              <p>current rate · Item Master</p>
-              {editLink ? <Link href={editLink}>Edit</Link> : null}
-            </div>
-            {row(
-              "Last purchase rate",
-              money(item?.last_purchase_rate ?? lastPurchase?.line.rate),
-            )}
-            {row("MRP", money(item?.retail_rate))}
-            {row("Average cost", "Not available")}
-            <p className="po-muted">Shown once costs are fully allocated</p>
-            <h2>RATE HISTORY</h2>
-            <div className="po-timeline">
-              <b>{money(rate)}</b>
-              <p>Current</p>
-            </div>
-            <p className="po-muted">
-              Historical rate changes are not available in this view.
+            <p className="im-muted">
+              Originals are preserved. Requested roles are hints, not proof of
+              visible content. Private supplier documents stay in their source
+              module.
             </p>
+            <div className="im-gallery">
+              {photos.map((a) => (
+                <button
+                  key={a.asset_id}
+                  onClick={() => {
+                    props.onPhoto(a.asset_id);
+                    props.onViewer();
+                  }}
+                >
+                  <img
+                    src={props.photoUrl(a.asset_id, true)}
+                    alt={label(a.roles)}
+                    loading="lazy"
+                    onError={props.onImageError}
+                  />
+                  <b>{label(a.roles)}</b>
+                  <small>View source</small>
+                </button>
+              ))}
+              {data.canEdit ? (
+                <button onClick={props.onCapture}>
+                  <ImageIcon />
+                  <b>Add photograph</b>
+                </button>
+              ) : null}
+            </div>
           </>
         ) : null}
         {tab === "History" ? (
           <>
-            <div className="po-filters">
-              {["All", "Stock", "Production", "Sales", "Photos"].map((f) => (
-                <button
-                  key={f}
-                  aria-pressed={filter === f}
-                  onClick={() => setFilter(f)}
-                >
-                  {f}
-                </button>
-              ))}
-            </div>
-            {["All", "Photos"].includes(filter) ? (
-              <>
-                {photos.map((a) => (
-                  <div className="po-timeline" key={a.asset_id}>
-                    <Camera size={18} />
-                    <b>{label(a.roles)} photo saved</b>
-                    <p>Product photo</p>
+            <section className="im-panel">
+              <header>
+                <h2>Product and review history</h2>
+              </header>
+              <div className="im-panel-body">
+                {context?.history.map((e) => (
+                  <div className="im-timeline" key={e.id}>
+                    <b>
+                      {e.action === "price"
+                        ? `Selling price: ${catalogueMoney(e.after as number)}`
+                        : "Catalogue identity created"}
+                    </b>
+                    <small>
+                      {new Date(e.at).toLocaleString()} · {e.actor}
+                    </small>
                   </div>
                 ))}
-                {data.analysis ? (
-                  <div className="po-timeline">
-                    <b>Photo analysis</b>
-                    <p>{label(data.analysis.status)}</p>
-                  </div>
-                ) : null}
-              </>
-            ) : null}
-            {filter === "All" && p
-              ? passportHistory(p).map(({ event, observation }) => (
-                  <div className="po-timeline" key={event.decision_id}>
-                    <small>{new Date(event.at).toLocaleDateString()}</small>
-                    <b>
-                      {label(event.action)} · {label(event.attribute_key)}
-                    </b>
-                    <p>{label(observation?.value)}</p>
-                  </div>
-                ))
-              : null}
-            {history.map((e) => (
-              <div className="po-timeline" key={e.id}>
-                <small>{e.at ? new Date(e.at).toLocaleDateString() : ""}</small>
-                <b>{e.title}</b>
-                <p>{e.detail}</p>
+                {p
+                  ? passportHistory(p)
+                      .slice(0, 20)
+                      .map(({ event, observation }) => (
+                        <div className="im-timeline" key={event.decision_id}>
+                          <b>
+                            {label(event.action)} · {label(event.attribute_key)}
+                          </b>
+                          <p>{label(observation?.value)}</p>
+                          <small>{new Date(event.at).toLocaleString()}</small>
+                        </div>
+                      ))
+                  : null}
+                <button className="im-link-row" onClick={props.onHistory}>
+                  Full review history and evidence
+                  <ChevronRight size={16} />
+                </button>
+                <p className="im-muted">
+                  Showing available catalogue events, not the stock or
+                  accounting ledger.
+                </p>
               </div>
-            ))}
-            {!["All", "Photos"].includes(filter) && !history.length ? (
-              <p className="po-muted">
-                No {filter.toLowerCase()} records loaded for this product.
-              </p>
-            ) : null}
-            <button className="po-row" onClick={props.onHistory}>
-              Full review history
-              <ChevronRight size={17} />
-            </button>
-          </>
-        ) : null}
-        {tab === "Details" ? (
-          <>
-            <h2>IDENTITY</h2>
-            {row("Code", data.product.code)}
-            {row("Barcode", item?.barcode || product?.barcode)}
-            {row("Unit", unit)}
-            <h2>TAX</h2>
-            {row("HSN / SAC", item?.hsn_sac ?? lastPurchase?.line.hsn_code)}
-            {row(
-              "GST",
-              lastPurchase?.line.gst_rate != null
-                ? `${lastPurchase.line.gst_rate}% · last purchase`
-                : "Not set",
-            )}
-            <h2>SUPPLIER</h2>
-            {row("Supplier", item?.supplier_name)}
-            {row("Their design ref", item?.supplier_item_code)}
-            <button
-              className="po-row"
-              onClick={() => {
-                setFilter("Stock");
-                changeTab("History");
-              }}
-            >
-              Source & first purchase
-              <ChevronRight size={17} />
-            </button>
-            <h2>MANAGE</h2>
-            <button
-              className="po-row"
-              onClick={props.onViewer}
-              disabled={!photos.length}
-            >
-              Photos<span>{photos.length}</span>
-            </button>
-            {editLink ? (
-              <Link className="po-row" href={editLink}>
-                Edit catalogue details
-                <ChevronRight size={17} />
-              </Link>
-            ) : null}
-            <Link className="po-row" href={`/print/barcode/${data.product.id}`}>
-              Print barcode
-              <ChevronRight size={17} />
-            </Link>
-            <button
-              className="po-row"
-              onClick={props.onManage}
-              disabled={!data.canEdit}
-            >
-              Archive
-              <ChevronRight size={17} />
-            </button>
+            </section>
+            <p className="im-notice">
+              Current catalogue corrections never rewrite historical invoices,
+              stock events or completed jobs.
+            </p>
           </>
         ) : null}
       </div>
-      {tab === "Attributes" ? (
-        <footer className="po-footer">
-          <Link href="/more/products">Item Master</Link>
-          <Link href={`/intelligence?product=${data.product.id}`}>Ask Threadflo</Link>
-        </footer>
-      ) : null}
-      {tab === "Stock" ? (
-        <footer className="po-footer po-stock-actions">
-          {data.canEdit ? (
-            <>
-              <Link href="/production/godown-transfer">Move stock</Link>
-              <Link href="/production/job-issue">Start job</Link>
-            </>
-          ) : null}
-          <button
-            onClick={() => {
-              setFilter("Stock");
-              changeTab("History");
-            }}
-          >
-            Ledger
-          </button>
-        </footer>
-      ) : null}
+      <footer className="im-footer">
+        <Link href="/more/products">Item Master</Link>
+        <Link
+          href={`/intelligence?product=${encodeURIComponent(data.product.id)}`}
+        >
+          Ask Threadflo
+        </Link>
+      </footer>
     </div>
   );
-}
-
-function AttributeIcon({ title }: { title: string }) {
-  if (title === "Neckline")
-    return (
-      <svg
-        width="48"
-        height="48"
-        viewBox="0 0 48 48"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M10 17l9-3V9q5-3 10 0v5l9 3M19 14q5-2 10 0M24 16v23M21 21l6 3-6 3 6 3-6 3" />
-      </svg>
-    );
-  if (title === "Sleeve")
-    return (
-      <svg
-        width="48"
-        height="48"
-        viewBox="0 0 48 48"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M18 8l-8 4-3 29h7l4-22v23h13V19l4 22h7l-4-29-8-4q-6 4-12 0Z" />
-      </svg>
-    );
-  return <Shirt size={42} strokeWidth={1.4} />;
 }

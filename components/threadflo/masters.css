@@ -1,0 +1,448 @@
+.ms-surface {
+  --ms-ink: #1a1a2e;
+  --ms-muted: #6b7795;
+  --ms-border: #e6e5df;
+  --ms-accent: #5c6f95;
+  background: #fafaf8;
+  color: var(--ms-ink);
+  min-height: 100dvh;
+  font-size: 14px;
+}
+.ms-surface .tf-screen {
+  background: #fafaf8;
+}
+.ms-surface .tf-top {
+  gap: 12px;
+  align-items: center;
+}
+.ms-surface .tf-top h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ms-surface .tf-body {
+  gap: 18px;
+  padding: 18px 18px 100px;
+}
+.ms-surface .tf-top .tf-button {
+  font-size: 12px;
+  padding: 0 14px;
+  flex-shrink: 0;
+}
+.ms-add {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ms-accent);
+  color: white;
+}
+.ms-surface button,
+.ms-surface input,
+.ms-surface select {
+  font-family: inherit;
+}
+.ms-surface button:focus-visible,
+.ms-surface a:focus-visible {
+  outline: 2px solid var(--ms-accent);
+  outline-offset: 3px;
+}
+.ms-surface .tf-search {
+  background: white;
+  border: 1px solid var(--ms-border);
+  border-radius: 12px;
+  min-height: 48px;
+  box-shadow: none;
+}
+.ms-surface .tf-search input {
+  font-size: 14px;
+  min-width: 0;
+}
+.ms-filters {
+  display: flex;
+  gap: 8px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 2px 1px 5px;
+}
+.ms-filters button {
+  flex-shrink: 0;
+  background: white;
+  border: 1px solid var(--ms-border);
+  border-radius: 20px;
+  min-height: 36px;
+  padding: 7px 14px;
+  font-size: 12px;
+  color: var(--ms-accent);
+}
+.ms-filters button[aria-pressed="true"] {
+  background: var(--ms-accent);
+  border-color: var(--ms-accent);
+  color: white;
+}
+.ms-muted {
+  font-size: 12px;
+  color: var(--ms-muted);
+  line-height: 1.6;
+}
+.ms-result-count {
+  margin: 0;
+}
+.ms-directory {
+  border: 1px solid var(--ms-border);
+  border-radius: 14px;
+  background: white;
+  overflow: hidden;
+}
+.ms-directory .tf-row {
+  padding: 16px;
+  min-height: 92px;
+  gap: 14px;
+}
+.ms-directory .tf-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ms-directory .tf-meta {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ms-muted);
+}
+.ms-row-type {
+  display: block;
+  color: var(--ms-accent);
+}
+.ms-row-icon {
+  width: 54px;
+  height: 58px;
+  flex: 0 0 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #e8ebf1;
+  color: var(--ms-accent);
+}
+.ms-identity {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 8px 0 10px;
+}
+.ms-identity > div {
+  min-width: 0;
+}
+.ms-identity h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 400;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.ms-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 82px;
+  height: 92px;
+  background: #e8ebf1;
+  color: var(--ms-accent);
+  border: 1px solid #dfe3eb;
+  border-radius: 14px;
+}
+.ms-avatar svg {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.5;
+}
+.ms-type {
+  font-size: 12px;
+  background: #eff2f7;
+  color: var(--ms-accent);
+  padding: 4px 9px;
+  border-radius: 16px;
+  display: inline-block;
+}
+.ms-location {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ms-muted);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.ms-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ms-summary > div {
+  border: 1px solid var(--ms-border);
+  border-radius: 11px;
+  background: white;
+  padding: 13px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ms-summary strong {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ms-summary span {
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--ms-muted);
+}
+.ms-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--ms-border);
+  margin: 4px -18px 0;
+  padding: 0 18px;
+}
+.ms-tabs button {
+  flex: 1;
+  padding: 15px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-size: 12px;
+  color: var(--ms-muted);
+  min-height: 48px;
+}
+.ms-tabs button[aria-current="page"] {
+  color: var(--ms-ink);
+  font-weight: 600;
+  border-bottom-color: var(--ms-ink);
+}
+.ms-panel {
+  background: white;
+  border: 1px solid var(--ms-border);
+  border-radius: 14px;
+  min-width: 0;
+  overflow: hidden;
+}
+.ms-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--ms-border);
+}
+.ms-panel h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 400;
+  margin: 0;
+}
+.ms-panel-content {
+  padding: 0 16px;
+}
+.ms-panel-content > .ms-muted {
+  padding: 12px 0;
+}
+.ms-panel .tf-list {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ms-panel .tf-row {
+  padding-left: 0;
+  padding-right: 0;
+}
+.ms-columns {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.ms-facts {
+  margin: 0;
+}
+.ms-facts > div {
+  display: grid;
+  grid-template-columns: minmax(85px, 0.9fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid #f0efe9;
+}
+.ms-facts > div:last-child {
+  border-bottom: 0;
+}
+.ms-facts dt {
+  font-size: 12px;
+  color: var(--ms-muted);
+}
+.ms-facts dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ms-note {
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 14px 0;
+  color: #45495e;
+}
+.ms-allowed {
+  color: #38674e;
+}
+.ms-footer-actions {
+  display: flex;
+  gap: 10px;
+}
+.ms-footer-actions > * {
+  flex: 1;
+  min-width: 0;
+}
+.ms-surface .tf-footer {
+  width: 100%;
+  background: #fafaf8;
+  border-top: 1px solid var(--ms-border);
+  padding: 14px 18px;
+}
+.ms-surface .tf-button {
+  border-radius: 10px;
+}
+.ms-surface .tf-primary {
+  background: var(--ms-ink);
+  color: white;
+  border-color: var(--ms-ink);
+}
+.ms-surface .tf-overlay {
+  background: #171a2c55;
+}
+.ms-surface .tf-sheet {
+  background: #fafaf8;
+  max-height: 90dvh;
+  overflow-y: auto;
+  border: 1px solid var(--ms-border);
+}
+.ms-surface .tf-sheet h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 25px;
+}
+.ms-editor {
+  display: grid;
+  gap: 18px;
+}
+.ms-editor .tf-fields {
+  border: 1px solid var(--ms-border);
+  border-radius: 12px;
+  background: white;
+  overflow: hidden;
+}
+.ms-editor .tf-field {
+  padding: 16px;
+}
+.ms-editor .tf-field input {
+  font-size: 16px;
+  min-width: 0;
+}
+.ms-editor-actions {
+  display: flex;
+  gap: 10px;
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: #fafaf8;
+}
+.ms-editor-actions > * {
+  flex: 1;
+}
+.ms-surface .tf-empty {
+  padding: 36px 20px;
+  border: 1px dashed var(--ms-border);
+  border-radius: 14px;
+}
+.ms-surface .tf-empty h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+.ms-surface .tf-empty .tf-button {
+  margin-top: 18px;
+}
+@media (min-width: 850px) {
+  .tf-app:has(.ms-surface) .tf-tabbar {
+    max-width: 1050px;
+  }
+  .tf-app:has(.ms-surface) {
+    max-width: 1050px;
+  }
+  .ms-surface .tf-top {
+    padding: 24px 32px;
+  }
+  .ms-surface .tf-body {
+    padding: 24px 32px 110px;
+  }
+  .ms-surface .tf-top h1 {
+    font-size: 28px;
+  }
+  .ms-identity {
+    padding: 16px 0 20px;
+  }
+  .ms-identity h2 {
+    font-size: 36px;
+  }
+  .ms-avatar {
+    flex-basis: 100px;
+    height: 110px;
+  }
+  .ms-summary {
+    gap: 14px;
+  }
+  .ms-summary > div {
+    padding: 18px;
+  }
+  .ms-summary strong {
+    font-size: 20px;
+  }
+  .ms-summary span {
+    font-size: 12px;
+  }
+  .ms-tabs {
+    margin-left: -32px;
+    margin-right: -32px;
+    padding: 0 32px;
+  }
+  .ms-columns {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .ms-directory .tf-row {
+    padding: 18px 22px;
+  }
+  .ms-surface .tf-footer {
+    max-width: 1050px;
+    margin: auto;
+    padding: 16px 32px;
+  }
+  .ms-footer-actions {
+    max-width: 560px;
+  }
+  .ms-surface .tf-sheet {
+    max-width: 540px;
+  }
+  .ms-surface .tf-body > .tf-search {
+    max-width: 680px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-surface * {
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+}

@@ -20,7 +20,7 @@ export async function passportActor(request:Request):Promise<OperationalActor>{
 export function passportDatabase():ReturnType<typeof captureDB>{
  const local=passportLocalDB();if(!local)return captureDB();
  const identifier=(s:string)=>{if(!/^[a-z_]+$/.test(s))throw Error('Invalid SQL identifier');return `"${s}"`;};
- const tables=new Set(['products','entity_access','clothing_profiles','inventory_locations','inventory_units','capture_assets']);
+ const tables=new Set(['products','company_entities','entity_access','clothing_profiles','inventory_locations','inventory_units','capture_assets']);
  return {
   from(table:string){if(!tables.has(table))throw Error('Unsupported passport table');let columns='*',one=false,limit=10001,order='';const filters:string[]=[],values:unknown[]=[];
    const q:any={select(s='*'){columns=s==='*'?'*':s.split(',').map(identifier).join(',');return q;},eq(k:string,v:unknown){values.push(v);filters.push(`${identifier(k)}=$${values.length}`);return q;},limit(n:number){limit=Math.min(10001,Math.max(1,n));return q;},order(k:string){order=` order by ${identifier(k)}`;return q;},maybeSingle(){one=true;return q;},async then(resolve:(r:unknown)=>unknown,reject:(e:unknown)=>unknown){try{const r=await local.query(`select ${columns} from ${identifier(table)}${filters.length?' where '+filters.join(' and '):''}${order} limit ${limit}`,values);return resolve({data:one?r.rows[0]||null:r.rows,error:null});}catch(e){return resolve({data:null,error:e});}}};return q;

@@ -98,7 +98,7 @@ export async function sharedPassport(
           : null) ||
         p.internal_code ||
         p.barcode ||
-        p.id,
+        '',
       category: p.category,
       entity: p.current_entity_id,
       location: p.current_location_id,
