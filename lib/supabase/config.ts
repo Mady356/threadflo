@@ -37,7 +37,12 @@ export function assertSupabaseConfigured(options: { requireServiceKey?: boolean 
  * so one sign-in works on app.threadflo.in and print.threadflo.in. Unset keeps
  * the default host-only cookie.
  */
-export function getAuthCookieOptions(): { domain: string } | undefined {
+export function getAuthCookieOptions(): { domain?: string; maxAge: number; path: string; sameSite: "lax" } {
   const domain = process.env.NEXT_PUBLIC_THREADFLO_AUTH_COOKIE_DOMAIN?.trim();
-  return domain && /^\.?[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain) ? { domain } : undefined;
+  return {
+    ...(domain && /^\.?[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain) ? { domain } : {}),
+    maxAge: 30 * 24 * 60 * 60,
+    path: "/",
+    sameSite: "lax",
+  };
 }

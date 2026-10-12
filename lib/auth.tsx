@@ -11,6 +11,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isTemporaryAuthError, sessionResponseKind } from "@/lib/auth/session-policy";
 import { createSessionCheck } from "@/lib/auth/session-check";
+import { verifyBrowserSession } from "@/lib/auth/verify-browser-session";
 import { clearClientCache, readCache, writeCache } from "@/lib/client-cache";
 
 type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "session_expired";
@@ -134,7 +135,14 @@ async function resendExistingSignup(email: string): Promise<AuthResult> {
 }
 
 async function fetchSessionUser(): Promise<SessionPayload> {
-  const response = await fetch("/api/auth/me", { credentials: "include", cache: "no-store" });
+  const response = await verifyBrowserSession(createSupabaseBrowserClient().auth, token =>
+    fetch("/api/auth/me", {
+      credentials: "include", cache: "no-store",
+      // Verify the SDK's current token, not an older cookie from a concurrent request.
+      headers: { Authorization: `Bearer ${token}` },
+    }),
+  );
+  if (!response) return { user: null, needsRecovery: false };
   const payload = await response.json().catch(() => ({})) as {
     user?: AuthSessionUser | null;
     needsRecovery?: boolean;
