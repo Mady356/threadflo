@@ -321,7 +321,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           };
         }
         if (!sessionUser.user) {
-          return { ok: false, error: "The account signed in, but the organization could not be loaded. Try again." };
+          return { ok: false, error: "Your password was accepted, but the sign-in session could not be restored. Reload this page and try again." };
         }
         applyUser(sessionUser.user, "authenticated", sessionUser.needsRecovery);
         return { ok: true, user: sessionUser.user, needsRecovery: sessionUser.needsRecovery };
