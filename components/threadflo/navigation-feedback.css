@@ -1,0 +1,9 @@
+.tf-route-content{display:contents}
+.tf-route-content[hidden]{display:none}
+.tf-tab{border-radius:10px;transition:background-color 120ms ease-out}
+.tf-tab:active{background:#c7d0e0}
+.tf-tab[aria-current=page]{background:#e2e7ef}
+.tf-nav-pending{padding:24px 16px;min-height:calc(100dvh - 84px);background:#fafaf8}
+.tf-nav-pending p{margin:16px 0;color:#45495e}
+.tf-nav-pending>div{height:76px;border-radius:16px;background:#e2e7ef;margin-top:12px}
+@media(prefers-reduced-motion:reduce){.tf-tab{transition:none}}

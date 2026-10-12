@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ImagePlus, LoaderCircle } from "lucide-react";
+import { ChevronLeft, ImagePlus, LoaderCircle, MoreVertical } from "lucide-react";
+import { inspectPhoto, qualityHint, type PhotoIssue } from '@/lib/smart-capture/photo-quality';
 import type { VoucherLine } from "@/lib/threadflo/voucher-config";
 import { money } from "../ui";
 import { INVOICE_ACCEPT } from "@/lib/smart-capture/invoice-files";
@@ -34,6 +35,24 @@ export function PurchaseCamera({
     input = useRef<HTMLInputElement>(null);
   const [camera, setCamera] = useState(false),
     [message, setMessage] = useState("Opening camera…");
+  const [checking,setChecking]=useState(false),[menu,setMenu]=useState(false);
+  const [candidate,setCandidate]=useState<File|null>(null),[issue,setIssue]=useState<PhotoIssue>(null),[preview,setPreview]=useState('');
+  const captureLock=useRef(false);
+  const waiting=busy||checking;
+  useEffect(()=>{if(!candidate){setPreview('');return;}const url=URL.createObjectURL(candidate);setPreview(url);return()=>URL.revokeObjectURL(url);},[candidate]);
+  async function choose(files:File[]){
+    if(captureLock.current||busy)return;
+    captureLock.current=true;setChecking(true);
+    try{
+      if(files.length===1&&['image/jpeg','image/png','image/webp'].includes(files[0].type)){
+        const quality=await inspectPhoto(files[0],'overview');
+        // White paper is not evidence of glare. Do not apply the fabric heuristic to invoices.
+        if(quality.issue&&quality.issue!=='glare'){setCandidate(files[0]);setIssue(quality.issue);return;}
+      }
+      onFiles(files);
+    }catch(e){setMessage(e instanceof Error?e.message:'Could not open photo.');setCamera(false);}
+    finally{captureLock.current=false;setChecking(false);}
+  }
   useEffect(() => {
     let alive = true,
       stream: MediaStream | undefined;
@@ -54,10 +73,9 @@ export function PurchaseCamera({
         }
         stream = s;
         if (video.current) video.current.srcObject = s;
-        setCamera(true);
       })
       .catch(() =>
-        setMessage("Camera unavailable. Choose a photo from your phone."),
+        setMessage("Camera access is blocked or unavailable. Allow camera access in your browser’s site settings, or upload an invoice."),
       );
     return () => {
       alive = false;
@@ -66,19 +84,22 @@ export function PurchaseCamera({
   }, [initialUpload]);
   const take = () => {
     const v = video.current;
-    if (!v?.videoWidth || busy) return;
+    if (!v?.videoWidth || waiting || captureLock.current) return;
+    setChecking(true);captureLock.current=true;
     const c = document.createElement("canvas");
     c.width = v.videoWidth;
     c.height = v.videoHeight;
     c.getContext("2d")?.drawImage(v, 0, 0);
     c.toBlob(
       (blob) => {
+        captureLock.current=false;setChecking(false);
         if (blob)
-          onFiles([
+          void choose([
             new File([blob], line ? "item.jpg" : "invoice.jpg", {
               type: "image/jpeg",
             }),
           ]);
+        else setMessage('Capture interrupted. Try again or upload an invoice.');
       },
       "image/jpeg",
       0.95,
@@ -87,7 +108,7 @@ export function PurchaseCamera({
   return (
     <section className="pe-camera pe-design">
       <header className="pe-top">
-        <button disabled={busy} onClick={onClose}>
+        <button disabled={waiting} onClick={onClose}>
           <ChevronLeft size={18} />
             {retake ? "Cancel" : !onSkip && line && index > 0 ? `Item ${index}` : "Close"}
         </button>
@@ -97,17 +118,15 @@ export function PurchaseCamera({
               ? retake
                 ? "Retake"
                 : `Item ${index + 1} of ${total}`
-              : "Supplier invoice"}
+              : "Purchase · Scan invoice"}
           </strong>
         </div>
         {line&&onSkip?<button disabled={busy} onClick={onSkip}>Skip item</button>:null}
+        {!line?<button disabled={waiting} aria-label="Capture options" aria-expanded={menu} onClick={()=>setMenu(value=>!value)}><MoreVertical size={20}/></button>:null}
       </header>
-      {!line ? (
+      {!line && menu ? (
         <div className="pe-entry-options pe-camera-options">
-          <button disabled={busy} onClick={() => input.current?.click()}>
-            Upload document
-          </button>
-          <button disabled={busy} onClick={onManual}>
+          <button disabled={waiting} onClick={onManual}>
             Enter manually
           </button>
         </div>
@@ -136,11 +155,12 @@ export function PurchaseCamera({
         </>
       ) : null}
       <div className="pe-viewfinder">
-        <video ref={video} autoPlay playsInline muted />
-        {busy ? (
-          <p>
+        <video ref={video} autoPlay playsInline muted onLoadedData={()=>setCamera(true)} hidden={Boolean(candidate)}/>
+        {preview?<img src={preview} alt="Invoice photo to check"/>:null}
+        {waiting ? (
+          <p role="status">
             <LoaderCircle className="pe-spin" />
-            {line ? "Saving on device…" : "Saving original…"}
+            {checking?'Checking photo…':line ? "Saving on device…" : "Saving original…"}
           </p>
         ) : !camera ? (
           <div
@@ -183,17 +203,18 @@ export function PurchaseCamera({
           {error}
         </div>
       ) : null}
-      {!initialUpload ? (
+      {candidate?<div className="pe-camera-quality"><p role="alert">{qualityHint(issue,true)}</p><div className="pe-actions"><button disabled={waiting} onClick={()=>{setCandidate(null);setIssue(null);}}>Retake</button><button disabled={waiting} onClick={()=>onFiles([candidate])}>Use anyway</button></div></div>:!initialUpload ? (
         <div className="pe-camera-controls">
           <button
-            disabled={busy}
+            disabled={waiting}
             aria-label={line ? "Choose item photo" : "Choose invoice photo"}
             onClick={() => input.current?.click()}
           >
             <ImagePlus />
+            Upload
           </button>
           <button
-            disabled={busy || !camera}
+            disabled={waiting || !camera}
             className="pe-shutter"
             aria-label="Take photo"
             onClick={take}
@@ -209,7 +230,7 @@ export function PurchaseCamera({
         accept={line ? "image/jpeg,image/png,image/webp" : INVOICE_ACCEPT}
         multiple={!line}
         onChange={(e) => {
-          if (e.target.files?.length) onFiles(Array.from(e.target.files));
+          if (e.target.files?.length) void choose(Array.from(e.target.files));
           e.target.value = "";
         }}
       />

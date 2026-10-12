@@ -25,6 +25,9 @@ type Props = {
     quality: PhotoQuality,
   ) => Promise<void>;
   reviewOptions?: ReactNode;
+  purchase?: boolean;
+  photoRail?: ReactNode;
+  feedback?: string;
 };
 type StillCapture = { takePhoto: () => Promise<Blob> };
 export function GuidedProductCamera({
@@ -36,6 +39,9 @@ export function GuidedProductCamera({
   onSkip,
   onRetain,
   reviewOptions,
+  purchase = false,
+  photoRail,
+  feedback,
 }: Props) {
   const [purpose, setPurpose] = useState(initialPurpose),
     [step, setStep] = useState<"camera" | "review" | "detail">("camera");
@@ -59,6 +65,7 @@ export function GuidedProductCamera({
     root = useRef<HTMLElement>(null);
   const callbacks = useRef({ onClose, onDone });
   callbacks.current = { onClose, onDone };
+  useEffect(()=>{if(purchase)root.current?.querySelector('[aria-current="step"]')?.scrollIntoView({block:'nearest',inline:'center'});},[purchase,context]);
   useEffect(() => {
     alive.current = true;
     const prior = document.activeElement as HTMLElement | null;
@@ -203,6 +210,10 @@ export function GuidedProductCamera({
         setQuality(q);
         setFile(f);
         setStep("review");
+        if (purchase && !q.issue) {
+          await onRetain(f, purpose, q);
+          if (alive.current) callbacks.current.onDone();
+        }
       }
     } catch (e) {
       if (alive.current)
@@ -289,7 +300,7 @@ export function GuidedProductCamera({
   }
   return (
     <section
-      className="gpc"
+      className={`gpc${purchase ? ' pe-product-camera' : ''}`}
       ref={root}
       tabIndex={-1}
       role="dialog"
@@ -328,7 +339,7 @@ export function GuidedProductCamera({
         </button>
         <div>
           <strong>
-            {purpose === "design_detail" ? "Design detail" : "Capture product"}
+            {purchase ? 'Purchase · Item photos' : purpose === "design_detail" ? "Design detail" : "Capture product"}
           </strong>
           {context ? <small>{context}</small> : null}
         </div>
@@ -391,21 +402,23 @@ export function GuidedProductCamera({
             )}
           </div>
           <div className="gpc-bottom">
+            {feedback ? <p className="pe-photo-feedback" role="status">{feedback}</p> : null}
+            {photoRail ? <fieldset disabled={busy} className="pe-photo-rail-wrap">{photoRail}</fieldset> : null}
             <p className="gpc-hint" role="status">
-              {step === "review"
+              {busy ? 'Saving photo on this device…' : step === "review"
                 ? qualityHint(quality?.issue ?? null, true)
                 : hint
                   ? qualityHint(hint)
                   : purpose === "design_detail"
                     ? "Get closer to a motif and include some of the surrounding pattern."
-                    : qualityHint(null)}
+                    : purchase ? 'Keep the whole item in frame.' : qualityHint(null)}
             </p>
             {step === "review" ? (
               <>
-                <small>
+                {!purchase ? <small>
                   {quality?.width} × {quality?.height} native pixels · no
                   completeness or motif guarantee
-                </small>
+                </small> : null}
                 {purpose === "overview" ? reviewOptions : null}
                 <div className="gpc-actions">
                   <button
@@ -441,7 +454,7 @@ export function GuidedProductCamera({
                     disabled={busy}
                     onClick={() => gallery.current?.click()}
                   >
-                    Choose photo
+                    {purchase ? 'Upload' : 'Choose photo'}
                   </button>
                   <button
                     type="button"
@@ -450,18 +463,19 @@ export function GuidedProductCamera({
                     disabled={!camera || busy}
                     onClick={() => void take()}
                   />
-                  <button
+                  {purchase ? (onSkip ? <button disabled={busy} onClick={onSkip}>Skip</button> : <span />) : <button
                     type="button"
                     disabled={busy}
                     onClick={() => native.current?.click()}
                   >
                     Device camera
-                  </button>
+                  </button>}
                 </div>
-                <small>
+                {!purchase ? <small>
                   Device camera may capture more detail than the live preview.
-                </small>
-                {onSkip ? (
+                </small> : null}
+                {purchase&&!camera&&message.startsWith('Camera unavailable')?<button disabled={busy} onClick={()=>native.current?.click()}>Use device camera</button>:null}
+                {onSkip && !purchase ? (
                   <button type="button" disabled={busy} onClick={onSkip}>
                     Skip item
                   </button>

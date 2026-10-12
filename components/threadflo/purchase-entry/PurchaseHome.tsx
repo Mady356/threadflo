@@ -16,13 +16,14 @@ import {readCache,writeCache} from '@/lib/client-cache';
 import {money} from '../ui';
 import './purchase-entry.css';
 import './purchase-home.css';
+import './purchase-journey.css';
 const BulkDiscardDrafts=dynamic(()=>import('./PurchaseListActions').then(m=>m.BulkDiscardDrafts));
 const ReversePurchaseDialog=dynamic(()=>import('./PurchaseListActions').then(m=>m.ReversePurchaseDialog));
 type Stage='draft'|'received'|'posted';
 export function PurchaseHome(){
  const auth=useAuth(),bootstrap=useWorkspaceBootstrap();
  if(bootstrap.error)return <p role="alert">{bootstrap.error}<button onClick={bootstrap.retry}>Retry</button></p>;
- if(auth.status!=='authenticated'||!bootstrap.data?.activeEntityId)return <p role="status">Opening purchases…</p>;
+ if(auth.status!=='authenticated'||!bootstrap.data?.activeEntityId)return <section className="tf-nav-pending" role="status"><h1>Purchase</h1><p>Opening purchases…</p><div/><div/><div/></section>;
  return <PurchaseHomeContent key={`${bootstrap.data.business.id}:${bootstrap.data.user.id}:${bootstrap.data.activeEntityId}`}/>;
 }
 function PurchaseHomeContent(){
@@ -35,10 +36,12 @@ function PurchaseHomeContent(){
  const [selecting,setSelecting]=useState(false),[selected,setSelected]=useState<string[]>([]),[bulk,setBulk]=useState<PurchaseRecord[]|null>(null),[reversing,setReversing]=useState<string|null>(null),[notice,setNotice]=useState(''),[runs,setRuns]=useState<Record<string,InvoiceProgress>>({});
  const removed=useRef(new Set<string>()),navigating=useRef(false),scroll=useRef(0),restoreScroll=useRef(false),container=useRef<HTMLElement>(null);
  const canWrite=getFunctionsForUser(auth.user?.role).includes('purchase_entry');
+ const [opening,setOpening]=useState('');
  useEffect(()=>{try{const state=JSON.parse(sessionStorage.getItem(uiKey)||'null');if(state){if(['draft','received','posted'].includes(state.filter))setFilter(state.filter);setQuery(state.query||'');setSearch(state.query||'');setSearchOpen(Boolean(state.query));scroll.current=Number(state.scroll)||0;restoreScroll.current=true;}}catch{/* An invalid view preference must not block purchases. */}setReady(true);},[uiKey]);
  useEffect(()=>{const timer=setTimeout(()=>{setOffset(0);setSearch(query.trim());},250);return()=>clearTimeout(timer);},[query]);
  useEffect(()=>{if(!ready)return;try{sessionStorage.setItem(uiKey,JSON.stringify({filter,query,scroll:scroll.current}));}catch{/* Preferences are optional. */}},[uiKey,filter,query,ready]);
- function navigate(href:string){if(navigating.current)return;navigating.current=true;const pane=container.current?.closest('.tf-main') as HTMLElement|null;try{sessionStorage.setItem(uiKey,JSON.stringify({filter,query,scroll:pane?.scrollTop||window.scrollY}));}catch{}router.push(href);}
+ function navigate(href:string){if(navigating.current)return;navigating.current=true;setOpening(href.includes('source=photo')?'Opening camera…':href.includes('source=document')?'Opening upload…':'Opening purchase…');const pane=container.current?.closest('.tf-main') as HTMLElement|null;try{sessionStorage.setItem(uiKey,JSON.stringify({filter,query,scroll:pane?.scrollTop||window.scrollY}));}catch{}router.push(href);}
+ useEffect(()=>{if(!opening)return;const timer=setTimeout(()=>{navigating.current=false;setOpening('');setNotice('Still on Purchase. Tap again to retry opening.');},12000);return()=>clearTimeout(timer);},[opening]);
  useEffect(()=>{const resume=()=>{navigating.current=false;if(document.visibilityState==='visible')setRefresh(n=>n+1);};window.addEventListener('focus',resume);window.addEventListener('pageshow',resume);return()=>{window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);};},[]);
  const removeRecord=useCallback((id:string)=>{removed.current.add(id);setRecords(rows=>rows.filter(r=>r.id!==id));setSelected(ids=>ids.filter(value=>value!==id));setCounts(values=>({...values,draft:undefined}));},[]);
  useEffect(()=>{if(!ready)return;let active=true;const controller=new AbortController();setLoading(true);setError('');let local:PurchaseRecord[]=[];
@@ -75,7 +78,7 @@ function PurchaseHomeContent(){
   <header className="ph-brand"><div className="pe-wordmark">thread<span>flo</span></div><select aria-label="Current business location" value={entity} onChange={e=>bootstrap.setActiveEntityId(e.target.value)}>{workspace.entities.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></header>
   <h1>Purchase</h1>
   <PurchaseItemSearch entity={entity}/>
-  <div className="ph-start-actions"><button className="ph-start-primary" disabled={!canWrite} onClick={()=>navigate(newPurchaseHref('photo'))}><Camera/><span>Scan<br/>invoice</span></button><button disabled={!canWrite} onClick={()=>navigate(newPurchaseHref('document'))}><FileText/><span>Upload<br/>document</span></button><button disabled={!canWrite} onClick={()=>navigate(newPurchaseHref('manual'))}><Pencil/><span>Enter<br/>manually</span></button></div>
+  {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}
   <div className="ph-list-heading"><h2>Purchases</h2><button aria-label="Search purchases" aria-expanded={searchOpen} onClick={()=>setSearchOpen(value=>!value)}><Search size={19}/></button>{canWrite&&filter==='draft'?<button aria-label="Select drafts" aria-pressed={selecting} onClick={()=>{setSelecting(value=>!value);setSelected([]);setMenu(null);}}><ListChecks size={19}/></button>:null}</div>
   {searchOpen?<div className="ph-search-bar ph-purchase-search"><Search size={17}/><input aria-label="Search purchases" placeholder="Supplier or invoice reference" maxLength={100} autoFocus value={query} onChange={e=>setQuery(e.target.value)}/><button aria-label="Close purchase search" onClick={()=>{setSearchOpen(false);setQuery('');}}><X size={16}/></button></div>:null}
   <div className="pe-tabs" role="tablist" aria-label="Purchase state">{(['draft','received','posted'] as const).map(f=><button key={f} role="tab" aria-selected={filter===f} onClick={()=>{setFilter(f);setOffset(0);setMenu(null);setSelected([]);setSelecting(false);}}>{f==='draft'?'Drafts':f==='received'?'Received':'Posted'}{counts[f]!==undefined?` ${counts[f]}`:''}</button>)}</div>
@@ -95,6 +98,7 @@ function PurchaseHomeContent(){
    {menu===r.id&&!deletePending?<div className="pe-record-menu"><button onClick={()=>navigate(r.href)}>Open purchase</button>{r.doc.sourceUrl?<a href={r.doc.sourceUrl} target="_blank" rel="noreferrer">View invoice</a>:null}{r.stage==='draft'&&r.key&&canWrite?<button className="pe-destructive" onClick={()=>setDiscard(r)}>Delete draft</button>:r.stage!=='draft'&&canWrite?<button className="pe-destructive" onClick={()=>{setReversing(String(r.doc.recordId||h.purchase_id||r.href.split('/').pop()||r.id));setMenu(null);}}>Cancel / reverse invoice</button>:null}</div>:null}
   </article>;})}</div>
   {next!==null?<button className="pe-link" disabled={loading} onClick={()=>setOffset(next)}>Load more purchases</button>:null}
+  <div className="ph-start-actions"><button className="ph-start-primary" disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('photo'))}><Camera/><span>Scan invoice</span></button><button disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('document'))}><FileText/><span>Upload</span></button><button disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('manual'))}><Pencil/><span>Enter manually</span></button></div>
   {discard?.key?<DiscardDraft draftKey={discard.key} id={discard.id} label={String(discard.doc.h.bill_no||'Unnumbered invoice')} onClose={()=>setDiscard(null)} onDone={done} onPendingChange={setDeletePending}/>:null}
   {bulk?<BulkDiscardDrafts records={bulk} onRemoved={removeRecord} onClose={()=>{setBulk(null);setRefresh(n=>n+1);}}/>:null}
   {reversing?<ReversePurchaseDialog purchaseId={reversing} onClose={()=>setReversing(null)} onDone={()=>setNotice('Invoice reversed. Original invoice and payments remain in purchase history.')}/>:null}

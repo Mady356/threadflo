@@ -1,16 +1,15 @@
 "use client";
-import { ShareButton } from "@/components/share/ShareSheet";
 import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
-import { purchaseShareAdapter } from "@/lib/share/adapters/purchase";
 import { canShareAny } from "@/lib/share/policy";
-import { PassportButton } from '@/components/passport/PassportButton';
 import { validPurchaseBranch, repairPurchasePhotoBranch } from '@/lib/threadflo/purchase-branch';
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, ChevronLeft, LoaderCircle,MoreVertical,Trash2 } from "lucide-react";
 import {InvoiceSource} from './InvoiceSource';
+import {PurchaseReview} from './PurchaseReview';
+import {ReadingProgress} from './ReadingProgress';
+import {newPurchaseHref} from '@/lib/threadflo/purchase-drafts';
+import {photoReturnIndex} from '@/lib/threadflo/purchase-journey';
 import {DiscardDraft} from './DiscardDraft';
-import {ClothingEnrichment} from '@/components/vision/ClothingEnrichment';
-import {PhotoAnalysisState} from './PhotoAnalysisState';
 import {localSharePhotos} from '@/lib/threadflo/local-share-photos';
 import {
   calculate,
@@ -44,6 +43,7 @@ import { useAuth } from "@/lib/auth";
 import { invoiceFiles } from "@/lib/smart-capture/invoice-files";
 import { uploadPurchaseInvoice } from "@/lib/threadflo/purchase-invoice-upload";
 import "./purchase-entry.css";
+import "./purchase-journey.css";
 import {
   purchasePhotos,
   storePurchasePhoto,
@@ -76,22 +76,20 @@ const transport = [
   ["parcels", "Packages"],
   ["weight", "Weight (kg)"],
 ];
-const reviewAmount = new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2});
-function transportDate(value: unknown) {
-  const text=String(value||'');
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(text))return text;
-  const date=new Date(`${text}T12:00:00`);
-  return Number.isNaN(date.getTime())?text:date.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-}
 export function PurchaseEntry(p: Props) {
   const { doc, source: src } = p;
   const auth = useAuth();
   const [repairBranch, setRepairBranch] = useState('');
+  const [showSource,setShowSource]=useState(false),[showPostedDetails,setShowPostedDetails]=useState(false);
+  const [photoFeedback,setPhotoFeedback]=useState('');
+  const [offline,setOffline]=useState(false);
+  const uploads=useRef(new Set<string>());
+  const activeInvoiceUpload=useRef(String(doc.h.purchase_invoice_upload||''));
+  useEffect(()=>{if(!photoFeedback)return;const timer=setTimeout(()=>setPhotoFeedback(''),2500);return()=>clearTimeout(timer);},[photoFeedback]);
   const invalidBranch = !src.isSyntheticDemo && !validPurchaseBranch(doc.h.company_entity_id);
-  const [view,setView]=useState<'items'|'invoice'|'review'>(doc.h.purchase_photo_review?'review':doc.sourceUrl?'invoice':'items'),[actions,setActions]=useState(false),[discard,setDiscard]=useState(false),[removeLine,setRemoveLine]=useState<string|null>(null);
+  const [actions,setActions]=useState(false),[discard,setDiscard]=useState(false),[removeLine,setRemoveLine]=useState<string|null>(null);
   const finishPhotos = () => {
     setCamera(null);
-    setView('review');
     p.update(d => {d.h.purchase_photo_review = true;});
   };
   const draftKey=`threadflo:draft:v1:${src.businessId}:${auth.user?.id||src.userId}:${src.activeEntityId}:${doc.recordId?`record:${doc.recordId}`:`pe:${doc.id}`}`;
@@ -102,6 +100,7 @@ export function PurchaseEntry(p: Props) {
     retake?: boolean;
     upload?: boolean;
     guided?: boolean;
+    returnIndex?: number;
   } | null>(() =>
     !doc.lines.length &&
     Boolean(p.initialSource) &&
@@ -115,12 +114,10 @@ export function PurchaseEntry(p: Props) {
   const [manual, setManual] = useState(
     p.initialSource === "manual" || Boolean(doc.h.purchase_manual_entry),
   );
-  useEffect(() => {if(doc.h.purchase_photo_review)setView('review');}, [doc.h.purchase_photo_review]);
   const [working, setWorking] = useState(false),
     [notice, setNotice] = useState(""),
     [stage, setStage] = useState(""),
     [failed, setFailed] = useState(false);
-  const [detailLines,setDetailLines]=useState<string[]>([]);
   const [detailNeedsRetry,setDetailNeedsRetry]=useState(false);
   const [editor, setEditor] = useState<string | null>(null),
     [sharing, setSharing] = useState(false),
@@ -132,7 +129,6 @@ export function PurchaseEntry(p: Props) {
   const [invoiceUpload, setInvoiceUpload] = useState<PurchasePhoto | null>(
     null,
   );
-  const [uploadProgress, setUploadProgress] = useState("Preparing upload");
   const [ingestionId,setIngestionId]=useState(String(doc.h.invoice_ingestion||''));
   useEffect(()=>{
     if(!ingestionId||doc.h.capture_run===ingestionId)return;
@@ -205,7 +201,6 @@ export function PurchaseEntry(p: Props) {
     void purchasePhotos(photoScope)
       .then((rows) => {
         if (cancelled) return;
-        setDetailLines(rows.filter(isDesignDetail).map(row=>row.lineId));
         setDetailNeedsRetry(rows.some(row=>isDesignDetail(row)&&row.status==='failed'));
         const newest = new Map<string, PurchasePhoto>();
         rows
@@ -214,6 +209,7 @@ export function PurchaseEntry(p: Props) {
           .forEach((row) => newest.set(row.lineId, row));
         newest.forEach((row) => {
           if (row.target.mode === "invoice") {
+            activeInvoiceUpload.current=row.id;
             applyInvoiceUpload(row);
             if (!row.invoiceRun && row.status === "pending")
               void sendInvoice(row);
@@ -254,13 +250,6 @@ export function PurchaseEntry(p: Props) {
       if (!d.h.party) d.h.purchase_supplier_state = "new";
     });
   };
-  useEffect(() => {
-    if (manual)
-      latest.current.update((d) => {
-        d.h.purchase_manual_entry = true;
-        if (!d.h.party) d.h.purchase_supplier_state = "new";
-      });
-  }, [manual]);
   const run = String(doc.h.capture_run || ""),
     applied = String(doc.h.capture_applied_run || ""),
     posted = Boolean(doc.confirmed);
@@ -270,12 +259,11 @@ export function PurchaseEntry(p: Props) {
     setPhotoRun('');
     if(locked||manual||doc.h.pending_invoice_reading)return;
     const index=nextPurchasePhotoIndex(doc.lines);
-    setView(index>=0?'items':'review');
     if(index>=0)setCamera({index,guided:true});
   },[photoRun,applied,locked,manual,doc.lines,doc.h.pending_invoice_reading]);
   const t = calculate(doc, invoiceInterstate(doc)),
     errors = posted ? [] : purchaseEntryErrors(doc);
-  const amount = (value:number) => view==='review'?reviewAmount.format(value):money(value);
+  if(offline&&!posted)errors.push('Reconnect before posting. Your draft stays on this device.');
   if (
     !posted &&
     ((invoiceUpload && !invoiceUpload.invoiceRun) ||
@@ -388,7 +376,7 @@ export function PurchaseEntry(p: Props) {
     if (!doc.h.party || posted) return;
     void src.prepareSupplier(String(doc.h.party), String(doc.h.company_entity_id || src.activeEntityId)).catch(() => undefined);
   }, [doc.h.party, doc.h.company_entity_id, posted, src]);
-  const uncertain = doc.h.purchase_supplier_state === "uncertain";
+  const capturingInvoice=Boolean(camera&&camera.index===undefined);
   useEffect(() => {
     alive.current = true;
     const urls = previewUrls.current;
@@ -398,6 +386,25 @@ export function PurchaseEntry(p: Props) {
       urls.clear();
     };
   }, []);
+  useEffect(()=>{
+    const lost=()=>setOffline(true);
+    const resume=()=>{
+      setOffline(false);setPollKey(value=>value+1);
+      void purchasePhotos(photoScope).then(rows=>{
+        const newest=new Map<string,PurchasePhoto>();
+        rows.sort((a,b)=>a.createdAt-b.createdAt).forEach(row=>newest.set(row.lineId,row));
+        newest.forEach(row=>{
+          if(row.target.mode==='invoice'&&!row.invoiceRun)void sendInvoice(row);
+          else if(row.target.mode==='product'&&!row.productPhoto?.attached&&latest.current.doc.lines.some(line=>line.id===row.lineId&&line.photoUploadId===row.id))void uploadItem(row);
+        });
+      }).catch(()=>setNotice('Could not reopen device photos. Keep browser data and retry.'));
+    };
+    setOffline(!navigator.onLine);
+    window.addEventListener('offline',lost);window.addEventListener('online',resume);
+    return()=>{window.removeEventListener('offline',lost);window.removeEventListener('online',resume);};
+    // Reconnect only retries uploads/reading, never posting.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[photoScope]);
   useEffect(() => {
     if (!working) return;
     const guard = (event: BeforeUnloadEvent) => {
@@ -408,7 +415,7 @@ export function PurchaseEntry(p: Props) {
     return () => window.removeEventListener("beforeunload", guard);
   }, [working]);
   useEffect(() => {
-    if (!run || run === applied || posted || manual) return;
+    if (!run || run === applied || posted || manual || capturingInvoice) return;
     let cancelled = false,
       timer: ReturnType<typeof setTimeout>;
     const started = Date.now();
@@ -431,7 +438,7 @@ export function PurchaseEntry(p: Props) {
           setFailed(false);
           if(!applied)setPhotoRun(run);
           latest.current.onRead(row.result as Record<string, unknown>);
-          setCamera(null);setView('invoice');
+          setCamera(null);
           setStage("");
           return;
         }
@@ -483,7 +490,7 @@ export function PurchaseEntry(p: Props) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [run, applied, posted, pollKey, manual, photoScope]);
+  }, [run, applied, posted, pollKey, manual, photoScope, capturingInvoice]);
   // File sharing must start in a user gesture; prepare files in advance.
   const bundleKey = JSON.stringify(doc);
   useEffect(() => {
@@ -545,10 +552,14 @@ export function PurchaseEntry(p: Props) {
         status: "pending",
       };
       await storePurchasePhoto(row);
+      activeInvoiceUpload.current=row.id;
       p.update((d) => {
         d.h.purchase_invoice_upload = row.id;
         d.h.purchase_manual_entry = false;
+        delete d.h.capture_run;
+        delete d.h.invoice_ingestion;
       });
+      setIngestionId('');
       setManual(false);
       pending.current = null;
       setCamera(null);
@@ -568,6 +579,7 @@ export function PurchaseEntry(p: Props) {
   }
   function applyInvoiceUpload(row: PurchasePhoto) {
     if (!alive.current) return;
+    if(activeInvoiceUpload.current&&activeInvoiceUpload.current!==row.id)return;
     setInvoiceUpload(row);
     if(row.invoiceIngestion)setIngestionId(row.invoiceIngestion);
     if (!latest.current.doc.lines.length) setCamera(null);
@@ -591,19 +603,19 @@ export function PurchaseEntry(p: Props) {
   }
   async function sendInvoice(row: PurchasePhoto) {
     if (!src.isSyntheticDemo && !validPurchaseBranch(row.target.entity)) return;
-    if (alive.current)
+    if(uploads.current.has(row.id))return;
+    uploads.current.add(row.id);
+    if (alive.current && (!activeInvoiceUpload.current||activeInvoiceUpload.current===row.id))
       setInvoiceUpload({ ...row, status: "pending", error: undefined });
     try {
       applyInvoiceUpload(
-        await uploadPurchaseInvoice(row, undefined, (message) => {
-          if (alive.current) setUploadProgress(message);
-        },id=>{if(alive.current){setIngestionId(id);latest.current.update(d=>{d.h.invoice_ingestion=id;});}}),
+        await uploadPurchaseInvoice(row, undefined, undefined,id=>{if(alive.current&&activeInvoiceUpload.current===row.id){setIngestionId(id);latest.current.update(d=>{d.h.invoice_ingestion=id;});}}),
       );
     } catch {
       const saved = (await purchasePhotos(row.scope).catch(() => [])).find(
         (x) => x.id === row.id,
       );
-      if (alive.current)
+      if (alive.current && activeInvoiceUpload.current===row.id)
         setInvoiceUpload(
           saved || {
             ...row,
@@ -611,9 +623,10 @@ export function PurchaseEntry(p: Props) {
             error: "Upload paused. The original is saved on this device.",
           },
         );
-    }
+    } finally {uploads.current.delete(row.id);}
   }
   function advancePhoto(index:number){
+    if(camera?.returnIndex!==undefined){setCamera({index:camera.returnIndex,guided:true});return;}
     if(camera?.guided){const next=nextPurchasePhotoIndex(latest.current.doc.lines,index);if(next<0)finishPhotos();else setCamera({index:next,guided:true});}
     else if(camera?.retake||index===doc.lines.length-1)finishPhotos();else setCamera({index:index+1});
   }
@@ -649,7 +662,7 @@ export function PurchaseEntry(p: Props) {
       };
       await storePurchasePhoto(row);
       applyPhoto(row, true);
-      if(purpose==='design_detail')setDetailLines(ids=>ids.includes(item.id)?ids:[...ids,item.id]);
+      setPhotoFeedback(`Photo ${index+1} ${camera?.retake?'replaced':'added'}`);
       pending.current = null;
       if(!guided)advancePhoto(index);
       void uploadItem(row);
@@ -667,6 +680,8 @@ export function PurchaseEntry(p: Props) {
   }
   async function uploadItem(row: PurchasePhoto) {
     if (row.productPhoto?.attached) return;
+    if(uploads.current.has(row.id))return;
+    uploads.current.add(row.id);
     try {
       await latest.current.ensureDraftSaved();
       if (alive.current)
@@ -687,7 +702,7 @@ export function PurchaseEntry(p: Props) {
           const l = d.lines.find((x) => x.id === row.lineId);
           if (l?.photoUploadId === row.id) l.visualUploadStatus = "failed";
         });
-    }
+    } finally {uploads.current.delete(row.id);}
   }
   async function share(kind: "all" | "invoice" | "photos") {
     if (!bundle || shareBusy) return;
@@ -711,16 +726,14 @@ export function PurchaseEntry(p: Props) {
       setShareBusy(false);
     }
   }
-  async function postAndShare() {
+  async function postPurchase() {
     if (lock.current || p.busy || errors.length) return;
     lock.current = true;
     setNotice("");
     try {
       const result = posted ? doc : await p.onPost();
       if (!result) return;
-      setSharing(
-        true,
-      ); /* Explicit second tap when posting has consumed browser user activation. */
+      setShowPostedDetails(false);
     } finally {
       lock.current = false;
     }
@@ -728,6 +741,7 @@ export function PurchaseEntry(p: Props) {
   const setH = (key: string, value: string) =>
     p.update((d) => {
       d.h[key] = value;
+      d.h.purchase_user_edited = true;
       d.conf[key] = "u";
     });
   const field = (key: string, label: string, type = "text") => (
@@ -767,7 +781,7 @@ export function PurchaseEntry(p: Props) {
     })()}>{working?'Restoring…':'Use branch & resume upload'}</button>
     <button onClick={p.onClose}>Save & leave</button>
   </section>;
-  if (invoiceUpload && !invoiceUpload.invoiceRun && !manual && !posted)
+  if (invoiceUpload && !invoiceUpload.invoiceRun && !manual && !posted && !camera)
     return (
       <section className="pe-screen pe-design">
         <header className="pe-top">
@@ -777,7 +791,8 @@ export function PurchaseEntry(p: Props) {
           </button>
         </header>
         <div className="pe-reading">
-          <h1>Reading invoice…</h1>
+          <h1>{offline?'Invoice saved on device':invoiceUpload.status==='failed'?'Reading paused':'Reading invoice…'}</h1>
+          {offline?<p className="pe-offline" role="status">Offline. Upload will retry when you reconnect. Keep browser data.</p>:null}
           <InvoiceScanPreview
             file={invoiceUpload.invoiceFiles?.[0]}
             url={invoiceUpload.invoicePages?.[0]?.url}
@@ -790,7 +805,8 @@ export function PurchaseEntry(p: Props) {
               ? "Upload paused"
               : 'Checking supplier, items and totals.'}
           </p>
-          {invoiceUpload.status!=='failed'?<small>Saving securely… {uploadProgress}</small>:null}
+          <ReadingProgress paused={offline||invoiceUpload.status==='failed'}/>
+          <button className="pe-link" onClick={()=>setCamera({retake:true})}>Replace invoice</button>
           {invoiceUpload.status === "failed" ? <p>Your original is safe on this device. Retry to continue.</p> : null}
           {invoiceUpload.error ? (
             <p role="alert">{invoiceUpload.error}</p>
@@ -824,8 +840,9 @@ export function PurchaseEntry(p: Props) {
   if (camera)
     return (
       <>
-        {camera.index!==undefined?<GuidedProductCamera key={doc.lines[camera.index].id} context={`Item ${camera.index+1} of ${doc.lines.length} · ${doc.lines[camera.index].name||'Product'}`} offerDetail={(!camera.retake||!doc.lines[camera.index].photo)&&!detailLines.includes(doc.lines[camera.index].id)}
-          onClose={()=>{pending.current=null;if(!camera.guided&&!camera.retake&&camera.index!>0)setCamera({index:camera.index!-1});else setCamera(null);}}
+        {camera.index!==undefined?<GuidedProductCamera purchase key={doc.lines[camera.index].id} context={`Item ${camera.index+1} of ${doc.lines.length} · ${doc.lines[camera.index].name||'Product'} · ${doc.lines[camera.index].qty} ${doc.lines[camera.index].unit||'pcs'} × ${money(number(doc.lines[camera.index].rate))}`} offerDetail={false} feedback={photoFeedback}
+          photoRail={<div className="pe-photo-rail" aria-label="Invoice item photos">{doc.lines.map((line,index)=><button key={line.id} type="button" aria-current={index===camera.index?'step':undefined} aria-label={`Item ${index+1}: ${line.name}. ${index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}`} onClick={()=>{if(index===camera.index)return;setCamera({index,retake:true,guided:camera.guided,returnIndex:camera.guided?photoReturnIndex(camera.index!,camera.returnIndex):undefined});}}>{photoFor(line)?<img src={photoFor(line)} alt=""/>:<Camera size={20}/>}<strong>{index+1}</strong><small>{index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}</small></button>)}</div>}
+          onClose={()=>{pending.current=null;if(camera.returnIndex!==undefined)setCamera({index:camera.returnIndex,guided:true});else finishPhotos();}}
           onSkip={camera.guided?()=>advancePhoto(camera.index!):undefined}
           onDone={()=>advancePhoto(camera.index!)}
           onRetain={(file,purpose,quality)=>saveItem([file],camera.index!,purpose,quality,true)}/>:<PurchaseCamera
@@ -852,7 +869,8 @@ export function PurchaseEntry(p: Props) {
               );
               return;
             }
-            if (!doc.lines.length) p.onClose();
+            if(camera.retake)setCamera(null);
+            else if (!doc.lines.length) p.onClose();
             else if (!camera.guided && !camera.retake && (camera.index ?? 0) > 0)
               setCamera({ index: camera.index! - 1 });
             else setCamera(null);
@@ -900,7 +918,8 @@ export function PurchaseEntry(p: Props) {
           </button>
         </header>
         <div className="pe-reading">
-          <h1>Reading invoice…</h1>
+          <h1>{failed?'Reading paused':'Reading invoice…'}</h1>
+          {offline?<p className="pe-offline" role="status">Offline. Checking will resume when you reconnect.</p>:null}
           <InvoiceScanPreview
             file={invoiceUpload?.invoiceFiles?.[0]}
             url={doc.sourceUrl}
@@ -912,9 +931,12 @@ export function PurchaseEntry(p: Props) {
             {failed
               ? "Reading paused"
               : stage === "waiting_for_worker"
-                ? "Queued for reading"
+                ? "Getting ready to read"
                 : "Reading supplier, items, totals and transport"}
           </p>
+          <ReadingProgress uploaded stage={stage} paused={failed||offline}/>
+          <p>You can leave and reopen this purchase to continue.</p>
+          <button className="pe-link" onClick={()=>setCamera({retake:true})}>Replace invoice</button>
           {notice ? <p role="alert">{notice}</p> : null}
           {failed ? (
             <button
@@ -939,6 +961,7 @@ export function PurchaseEntry(p: Props) {
     );
   return (
     <section className="pe-screen pe-design">
+      {offline?<p className="pe-offline" role="status">Offline. Edits and photos stay on this device. Uploads retry on reconnect; posting needs a connection.</p>:null}
       <header className="pe-top">
         <button
           aria-label="Save draft and leave"
@@ -948,18 +971,15 @@ export function PurchaseEntry(p: Props) {
           <ChevronLeft size={20} />
         </button>
         <div>
-          <strong>Purchase</strong>
+          <strong>{posted?'Purchase':'Review purchase'}</strong>
           <small>
             {String(doc.h.supplier_name||'Supplier not identified')} · {String(doc.h.bill_no||'Invoice number not read')}
           </small>
         </div>
         <small role="status">{posted ? "Posted" : p.saveStatus}</small>
-        {(posted || doc.recordId) && canShareAny((auth.user?.role ?? null) as never, "purchase") ? (
-          <ShareButton className="sh-icon" label="Share purchase" adapter={() => purchaseShareAdapter(doc, String(doc.h.supplier_name || supplier?.name || ""))} />
-        ) : null}
+        {doc.sourceUrl?<button className="pe-link" onClick={()=>setShowSource(true)}>Invoice</button>:null}
         <button aria-label="Invoice actions" onClick={()=>setActions(true)}><MoreVertical size={20}/></button>
       </header>
-      {view==='review'?<div className="pe-check-heading"><strong>Check invoice</strong><span>Tap a photo to retake</span><button className="pe-link" onClick={()=>setView('items')}>Items</button></div>:<div className="pe-tabs" role="tablist" aria-label="Purchase view"><button role="tab" aria-selected={view==='items'} onClick={()=>setView('items')}>Items ({doc.lines.length})</button><button role="tab" aria-selected={view==='invoice'} onClick={()=>setView('invoice')}>Invoice</button><button role="tab" aria-selected={false} onClick={()=>setView('review')}>Check invoice</button></div>}
       {doc.recordId && (posted || doc.h.purchase_stage === 'received') ? <AskThreadfloLink id={doc.recordId} kind="purchase"/> : null}
       {p.error || notice ? (
         <div className="pe-notice" role="alert">
@@ -986,327 +1006,27 @@ export function PurchaseEntry(p: Props) {
           </button>
         </div>
       ) : null}
-      <div className={`pe-review pe-workflow-${view}`}>
-        {view==='invoice'?<div className="pe-invoice-preview"><InvoiceSource doc={doc}/><div className="pe-analysis-note">{applied?'OCR completed · review extracted details below':'Invoice details · review before posting'}</div></div>:null}
-        <article className="pe-paper">
-          <div className="pe-paper-head">
-            <div className="pe-wordmark">
-              thread<span>flo</span>
-            </div>
-            <h2>{view==='review'?'Purchase invoice':'Extracted information'}</h2>
-          </div>
-          <div className="pe-invoice-meta">
-            <div>
-              <span className="pe-sublabel">SUPPLIER</span>
-              <button
-                className="pe-edit"
-                disabled={locked}
-                onClick={() => setEditor("supplier")}
-              >
-                <strong>
-                  {String(doc.h.supplier_name || supplier?.name || "Supplier")}
-                </strong>
-                <p>{String(doc.h.supplier_address || "")}</p>
-                <small>GSTIN {String(doc.h.supplier_gstin || "—")}</small>
-              </button>
-              {!uncertain ? (
-                <span
-                  className={`pe-tag ${doc.h.party && doc.h.purchase_supplier_state !== "new" ? "matched" : ""}`}
-                >
-                  {doc.h.party && doc.h.purchase_supplier_state !== "new"
-                    ? "Matched"
-                    : "New supplier"}
-                </span>
-              ) : null}
-            </div>
-            <button
-              className="pe-edit pe-invoice-fields"
-              disabled={locked}
-              onClick={() => setEditor("invoice")}
-            >
-              <small>Invoice</small>
-              <strong>{String(doc.h.bill_no || "Enter invoice no.")}</strong>
-              <small>Date</small>
-              <span>
-                {doc.h.date
-                  ? new Date(`${doc.h.date}T12:00:00`).toLocaleDateString(
-                      "en-GB",
-                      { day: "numeric", month: "short", year: "numeric" },
-                    )
-                  : "—"}
-              </span>
-              <small>Terms</small>
-              <span>{String(doc.h.payment_terms || "—")}</span>
-            </button>
-            {uncertain ? (
-              <div className="pe-uncertain">
-                Is this{" "}
-                {String(
-                  doc.h.purchase_supplier_candidate_name ||
-                    "the existing supplier",
-                )}
-                ?
-                <div>
-                  <button
-                    onClick={() => {
-                      if (!doc.h.purchase_supplier_candidate) {
-                        setEditor("supplier");
-                        return;
-                      }
-                      p.update((d) => {
-                        d.h.party = String(
-                          d.h.purchase_supplier_candidate || "",
-                        );
-                        d.h.purchase_supplier_state = "matched";
-                        const chosen = src.supplier(String(d.h.party || ""));
-                        if (chosen) {
-                          d.h.supplier_name = chosen.name;
-                          d.h.supplier_gstin =
-                            chosen.gstin || d.h.supplier_gstin;
-                        }
-                      });
-                    }}
-                  >
-                    Yes
-                  </button>
-                  <button
-                    onClick={() =>
-                      p.update((d) => {
-                        d.h.party = "";
-                        d.h.purchase_supplier_state = "new";
-                      })
-                    }
-                  >
-                    New
-                  </button>
-                </div>
-              </div>
-            ) : null}
-          </div>
-          <div className="pe-table-head">
-            <span>Item</span>
-            <span>Amount</span>
-          </div>
-          {t.lines.map((item, index) => (
-            <div className="pe-item" key={item.id}>
-              <button
-                className="pe-item-photo"
-                aria-label={`${item.photo ? "Retake" : "Add"} photo for ${item.name}`}
-                disabled={locked}
-                onClick={() => setCamera({ index, retake: true })}
-              >
-                {photoFor(item) ? (
-                  <img
-                    src={
-                      previewUrls.current.get(String(item.photoUploadId)) ||
-                      `${photoFor(item)}${String(photoFor(item)).startsWith("/api/capture/assets/") ? "?view=thumbnail" : ""}`
-                    }
-                    alt={item.name}
-                    loading="lazy"
-                  />
-                ) : null}
-                <Camera size={16} />
-              </button>
-              <button
-                className="pe-edit pe-item-info"
-                disabled={locked}
-                onClick={() => setEditor(`line:${index}`)}
-              >
-                <strong className="pe-item-code">
-                  {posted ? String(item.supplierCode || "Supplier code not provided") : (item.name || String(item.supplierCode || "Item name not read"))}
-                </strong>
-
-                <small>
-                  {number(item.qty)}{" "}
-                  {String(item.unit || "pcs")} × {money(number(item.rate))}
-                </small>
-              </button>
-              <div className="pe-item-right">
-                {view==='review'?<><span className="pe-item-amount">{money(item.taxable)}</span><span className={`pe-tag ${item.pid&&!item.purchaseNewItem?'matched':''}`}>{item.pid&&!item.purchaseNewItem?'Existing':'New item'}</span></>:<>
-                {item.pid ? <PassportButton productId={String(item.pid)} returnLabel="Back to invoice">View item</PassportButton> : null}
-                <span className="pe-item-amount">{money(item.taxable)}</span>
-                <PhotoAnalysisState compact profileId={String(item.clothingProfileId||catalogPhotos.find(p=>p.productId===item.pid)?.profileId||'')} photo={photoFor(item)} upload={String(item.visualUploadStatus||'')}/>
-                {item.visualUploadStatus === "uploading" ? (
-                  <small>Saved on device · uploading</small>
-                ) : null}
-                {item.visualUploadStatus === "failed" ? (
-                  <button
-                    className="pe-link"
-                    onClick={() => {
-                      void purchasePhotos(photoScope)
-                        .then((rows) => {
-                          const row = rows.find(
-                            (x) => x.id === item.photoUploadId,
-                          );
-                          if (row) void uploadItem(row);
-                          else
-                            setNotice(
-                              "This photo is unavailable on this device. Please retake it.",
-                            );
-                        })
-                        .catch(() =>
-                          setNotice(
-                            "Device photos unavailable. Retry without clearing browser data.",
-                          ),
-                        );
-                    }}
-                  >
-                    Retry photo upload
-                  </button>
-                ) : null}
-                {!posted&&doc.h.purchase_stage!=='received'?<button className="pe-link pe-destructive" aria-label={`Remove ${item.name} from draft`} onClick={()=>setRemoveLine(item.id)}><Trash2 size={16}/></button>:null}
-                </>}
-              </div>
-            </div>
-          ))}
-          {!locked && view!=='review' ? (
-            <button
-              className="pe-link"
-              onClick={() =>
-                p.update((d) => {
-                  d.lines.push({
-                    id: crypto.randomUUID(),
-                    pid: "",
-                    name: "New item",
-                    code: "",
-                    supplierCode: "",
-                    qty: 1,
-                    rate: 0,
-                    unit: "pcs",
-                    gst: 5,
-                    purchaseNewItem: true,
-                  });
-                })
-              }
-            >
-              + Add item
-            </button>
-          ) : null}
-          <button
-            className="pe-edit pe-transport"
-            disabled={locked}
-            onClick={() => setEditor("transport")}
-          >
-            <strong>Transport and delivery</strong>
-            <dl>
-              {view==='review'?<>
-                <div><dt>Transporter</dt><dd>{[doc.h.transporter,doc.h.lr_no&&`LR ${doc.h.lr_no}`,transportDate(doc.h.lr_date)].filter(Boolean).join(' · ')||'—'}</dd></div>
-                <div><dt>Vehicle</dt><dd>{[doc.h.vehicle,doc.h.parcels&&`${doc.h.parcels} packages`,doc.h.weight&&`${doc.h.weight} kg`].filter(Boolean).join(' · ')||'—'}</dd></div>
-                {doc.h.eway?<div><dt>E-way bill</dt><dd>{String(doc.h.eway)}</dd></div>:null}
-              </>:transport.map(([key, label]) => (
-                <div key={key}>
-                  <dt>{label}</dt>
-                  <dd>{String(doc.h[key] || "—")}</dd>
-                </div>
-              ))}
-            </dl>
-          </button>
-          <button
-            className="pe-edit"
-            disabled={locked}
-            onClick={() => setEditor("totals")}
-          >
-            <div className="pe-totals">
-              <div className="pe-total-row">
-                <span>Items amount</span>
-                <span>{amount(t.goodsTaxable)}</span>
-              </div>
-              {[
-                ["Freight", number(doc.h.freight)],
-                ["Packing", number(doc.h.packing)],
-                ["Other charges", number(doc.h.other_ch)],
-                ["Overall discount", -number(doc.h.discount_ch)],
-              ].map(([label, value]) =>
-                value || label === "Freight" ? (
-                  <div className="pe-total-row" key={label}>
-                    <span>{label}</span>
-                    <span>{amount(Number(value))}</span>
-                  </div>
-                ) : null,
-              )}
-              <div className="pe-total-row taxable">
-                <span>Taxable value</span>
-                <span>{amount(t.taxable)}</span>
-              </div>
-              {(invoiceInterstate(doc)
-                ? [["IGST", t.igst]]
-                : [
-                    ["CGST", t.cgst],
-                    ["SGST", t.sgst],
-                  ]
-              ).map(([label, value]) => (
-                <div className="pe-total-row" key={label}>
-                  <span>{label}</span>
-                  <span>{amount(Number(value))}</span>
-                </div>
-              ))}
-              <div className="pe-total-row">
-                <span>Round off</span>
-                <span>{amount(t.round)}</span>
-              </div>
-              <div className="pe-total-row pe-net">
-                <span>Net amount</span>
-                <span>{money(t.net)}</span>
-              </div>
-            </div>
-          </button>
-        </article>
-        {doc.sourceUrl ? (
-          <a
-            className="pe-link"
-            href={doc.sourceUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            View original invoice
-          </a>
-        ) : null}
-      </div>
-      <footer className="pe-footer">
-        {view==='invoice'?<button className="pe-primary" onClick={()=>setView('items')}>Continue to items</button>:null}
-        {view!=='invoice'?<>
-        <p role="status">
-          {posted
-            ? opened
-              ? "Posted · sharing opened (delivery not confirmed)"
-              : "Posted · saved in Threadflo"
-            : errors.length
-              ? `${errors.length} to check before posting`
-              : "Everything checked"}
-        </p>
-        {!posted && errors.length ? (
-          <details>
-            <summary>Review required details</summary>
-            {errors.map((e) => (
-              <p key={e}>{e}</p>
-            ))}
-          </details>
-        ) : null}
-        {posted ? (
-          <div className="pe-actions">
-            <button className="pe-secondary" onClick={() => setSharing(true)}>
-              Share again
-            </button>
-            <button className="pe-primary" onClick={p.onClose}>
-              Go home
-            </button>
-          </div>
-        ) : (
-          <>
-            <button
-              className="pe-primary"
-              disabled={p.busy || errors.length > 0}
-              onClick={() => void postAndShare()}
-            >
-              {p.busy ? "Posting…" : `Share & Post · ${money(t.net)}`}
-            </button>
-            <button className="pe-link" disabled={p.busy} onClick={p.onClose}>
-              Save draft & leave · no upload wait
-            </button>
-          </>
-        )}
-        </>:null}
-      </footer>
+      {posted ? <section className="pe-posted">
+        <span className="pe-success-icon"><Check size={32}/></span><h1>Purchase posted</h1>
+        <p>{String(doc.h.supplier_name || supplier?.name || 'Supplier')} · {String(doc.h.bill_no || '')}</p>
+        <strong>{money(t.net)}</strong><p>Saved in Threadflo. Sharing is optional.</p>
+        <button className="pe-primary" onClick={p.onClose}>Done</button>
+        {canShareAny((auth.user?.role ?? null) as never, 'purchase')?<><button className="pe-secondary" disabled={shareBusy} onClick={()=>{if(bundle)void share('all');else setSharing(true);}}>{shareBusy?'Opening share…':'Share invoice & photos'}</button>
+        <button className="pe-link" onClick={()=>setSharing(true)}>Share options</button></>:null}
+        <a className="pe-link" href={newPurchaseHref('photo')}>Scan another invoice</a>
+        <button className="pe-link" onClick={()=>setShowPostedDetails(value=>!value)}>{showPostedDetails?'Hide details':'View purchase details'}</button>
+        {shareError ? <p role="alert">{shareError}</p> : null}
+        {opened ? <p role="status">Sharing opened. Delivery is not confirmed.</p> : null}
+      </section> : null}
+      {!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
+        photoFor={photoFor} update={p.update} onEdit={setEditor}
+        onPhoto={index=>setCamera({index,retake:true})} onRemove={setRemoveLine}
+        onRetryPhoto={index=>void purchasePhotos(photoScope).then(rows=>{
+          const row=rows.find(row=>row.id===doc.lines[index].photoUploadId);
+          if(row)void uploadItem(row);else setNotice('Photo unavailable on this device. Please retake it.');
+        }).catch(()=>setNotice('Device photos unavailable. Retry without clearing browser data.'))}
+        onPost={()=>void postPurchase()} onClose={p.onClose}/> : null}
+      {showSource ? <Sheet title="Supplier invoice" onClose={()=>setShowSource(false)}><InvoiceSource doc={doc}/></Sheet> : null}
       {editor ? (
         <Sheet
           title={
@@ -1433,7 +1153,6 @@ export function PurchaseEntry(p: Props) {
                   return l ? (
                     <>
                       {photoFor(l)?<img className="pe-detail-photo" src={photoFor(l)} alt={l.name}/>:null}
-                      <ClothingEnrichment beforeUpload={p.ensureDraftSaved} name={l.code} target={{entity:String(doc.h.company_entity_id||src.activeEntityId),mode:'product',targetType:l.pid?'product':'draft',targetId:String(l.pid||doc.id),lineId:l.pid?'main':l.id}} profileId={String(l.clothingProfileId||'')} onProfile={id=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.clothingProfileId=id;})} onPhoto={url=>p.update(d=>{const line=d.lines.find(x=>x.id===l.id);if(line)line.photo=url;})}/>
                       {[
 
                         ["supplierCode", "Supplier code"],
