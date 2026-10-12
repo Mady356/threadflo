@@ -12,7 +12,7 @@
 .ph-home .ph-start-actions button{min-height:44px;flex-direction:row;font-size:14px}
 .ph-home .ph-start-actions .ph-start-primary{grid-column:1/-1;min-height:64px;background:#8b9ec4;border-color:#8b9ec4;color:#1a1a2e;font-size:16px}
 .ph-home .ph-start-primary svg{color:inherit}
-.ph-home .ph-open,.ph-home .ph-row-actions,.ph-home .ph-list-heading>button{min-width:44px;min-height:44px}
+.ph-home .ph-open,.ph-home .ph-row-actions{min-width:44px;min-height:44px}
 .ph-opening{position:fixed;inset:0;max-width:390px;margin:auto;background:#fafaf8ed;z-index:18;display:flex;align-items:center;justify-content:center;gap:12px;font-size:18px;padding-bottom:84px}
 .pe-unified-review{display:flex;flex-direction:column;gap:12px;background:#fafaf8;padding:12px 16px 24px}
 .pe-review-status{font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}

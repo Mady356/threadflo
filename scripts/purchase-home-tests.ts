@@ -17,9 +17,10 @@ async function main(){
  assert(home.includes('/api/purchase-invoices/worklist'));assert(items.includes('/api/purchase-invoices/items'));
  assert(!items.includes('newPurchaseHref'));assert(items.includes('/products/'));
  assert(!home.includes('/api/capture/invoices/start'));assert(!home.includes("action:'retry'"));
- assert(home.includes('No matching purchases.'));assert(home.includes('No received purchases yet.'));assert(home.includes('Couldn’t load purchases.'));
+ assert(!home.includes('No matching purchases.'));assert(!home.includes('Search purchases'));assert(!home.includes('Select drafts'));
+ assert(home.includes('No received purchases yet.'));assert(home.includes('Couldn’t load purchases.'));
  const route=await readFile('app/api/purchase-invoices/items/route.ts','utf8');
  assert(route.includes("eq('business_group_id',actor.businessGroupId)"));assert(route.includes("eq('current_entity_id',entity)"));assert(route.includes('assertCaptureAccess'));assert(route.includes('limit(20)'));
- console.log('PASS Purchase home: compact structure, separate search services, scoped bounded catalogue, no search-created drafts, honest OCR states, no retry/start side effects, distinct empty/error states and navigation tap guard.');
+ console.log('PASS Purchase home: compact structure, item lookup only, purchase list search and bulk select hidden, scoped bounded catalogue, honest OCR states, distinct empty/error states and navigation tap guard.');
 }
 void main();
