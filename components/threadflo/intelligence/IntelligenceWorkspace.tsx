@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUp, ArrowRight, Menu, Plus, SquarePen, X, ChevronRight, MoreHorizontal, Store, FileText, Package, Scissors, ShoppingBag, Upload } from "lucide-react";
+import { ArrowUp, ArrowRight, Menu, Plus, SquarePen, X, ChevronRight, MoreHorizontal, Store, FileText, Package, Scissors, ShoppingBag, Upload, Camera } from "lucide-react";
 import { useWorkspaceBootstrap, type Bootstrap } from "@/lib/workspace-bootstrap";
 import { useAuth } from "@/lib/auth";
 import { Sheet, money } from "../ui";
@@ -11,9 +11,11 @@ import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { api, IntelligenceError } from "./client";
 import { Reports, ReportView } from "./Reports";
 import { HistoryDrawer } from "./HistoryDrawer";
+import { AttentionCards, InsightCard, type Insight } from "./InsightCards";
+import { DocumentAnswer, type DocumentAnswerData } from "./DocumentAnswer";
 import "./intelligence.css";
 type Chat = {
-  context?: { recordLabel?: string; attachment?: {id:string;kind:string;label:string} };
+  context?: { recordLabel?: string; attachment?: {id:string;kind:string;label:string;state?:string;documentKind?:string;status?:string;due?:string|null} };
   id: string;
   title: string;
   domain: string;
@@ -29,19 +31,30 @@ type Candidate = {
   party: string;
   stage: string;
   total?: number;
+  /** Present on record attachments: file processing state or job lifecycle. */
+  state?: string;
+  documentKind?: string;
+  status?: string;
+  due?: string | null;
+  detail?: string;
 };
 type Proposal = {
   basis?: { kind: string; page?: number | null; amount?: number };
   id: string;
+  capability?: "purchase.delivery" | "production.due_date";
   status: string;
   requester: string;
   purchase_id: string;
+  record_id?: string;
+  payload_hash?: string;
   after_document: VoucherDocument;
+  before_document?: { reference?: string; karigar?: string; due?: string | null; pending?: string };
   before_totals: Totals;
   after_totals: Totals;
   expires_at: string;
-  result?: unknown;
+  result?: { status?: string; reason?: string; recovered?: boolean } | null;
 };
+type DueProposal = Omit<Proposal, "before_totals" | "after_totals"> & { before_totals: { due: string | null }; after_totals: { due: string } };
 type Run = {
   id: string;
   question: string;
@@ -55,9 +68,17 @@ type Run = {
     totals?: Totals;
     candidates?: Candidate[];
     hasMore?: boolean;
-    choices?: { label: string; question: string }[];
+    choices?: { label: string; question: string; refine?: { category: string } }[];
     records?: {id:string;kind:string;label:string;href:string;detail:string;amount?:number}[];
-  };
+    sourceRecords?: {id:string;kind:string;label:string;href:string;detail:string;amount?:number}[];
+    insights?: Insight[];
+    coverage?: { title: string; detail: string }[];
+    disabledRules?: { title: string; blocker?: string }[];
+    saveOffer?: { definition: ReportResult["definition"]; title: string };
+    nonAi?: boolean;
+    redacted?: string;
+    unsupported?: string | boolean;
+  } & DocumentAnswerData;
 };
 type Detail = {
   chat: Chat;
@@ -230,6 +251,94 @@ function ProposalCard({
     </article>
   );
 }
+/** Production due-date proposal: exact before/after, explicit non-effects, secure apply. */
+function DueDateCard({
+  proposal: p,
+  busy,
+  uncertain,
+  onCommand,
+  onEdit,
+}: {
+  proposal: DueProposal;
+  busy: boolean;
+  uncertain: boolean;
+  onCommand: (p: Proposal, action: string) => void;
+  onEdit: (p: Proposal) => void;
+}) {
+  const raw = p as unknown as Proposal;
+  const executable = p.status === "ready" && Date.parse(p.expires_at) > Date.now();
+  const job = p.before_document || {};
+  return (
+    <article className="in-proposal">
+      <div className="in-eyebrow">{p.status === "applied" ? "Recorded" : "This will record"}</div>
+      <h3>Change job due date</h3>
+      <p>
+        {job.reference} · {job.karigar} · {job.pending} still to come back
+      </p>
+      <div className="in-table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Before</th>
+              <th>After</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Due date</td>
+              <td>{p.before_totals.due || "Not recorded"}</td>
+              <td>{p.after_totals.due}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="in-muted">
+        Only the due date changes, as a Production revision with its own job event. Not changed: items sent or received,
+        stock, rate, payments, and no message is sent to the karigar.
+      </p>
+      <p role="status">
+        {PROPOSAL_LABELS[p.status] || p.status}
+        {!executable && p.status === "ready" ? " · expired" : ""}
+        {p.result?.reason ? ` · ${p.result.reason}` : ""}
+        {p.result?.recovered ? " · confirmed after a lost response" : ""}
+      </p>
+      {p.record_id && <Link href={`/production?job=${p.record_id}`}>Open job</Link>}
+      <div className="in-actions">
+        {uncertain && (
+          <p role="status">Outcome not yet confirmed. Check status or retry the same approval before editing.</p>
+        )}
+        {executable && (
+          <>
+            <button disabled={busy} className="in-primary" onClick={() => onCommand(raw, "apply")}>
+              {uncertain ? "Retry same approval" : "Apply change"}
+            </button>
+            {!uncertain && (
+              <>
+                <button disabled={busy} onClick={() => onEdit(raw)}>Edit date</button>
+                <button disabled={busy} onClick={() => onCommand(raw, "discard")}>Discard</button>
+              </>
+            )}
+          </>
+        )}
+        <button disabled={busy} onClick={() => onCommand(raw, "status")}>Check status</button>
+      </div>
+    </article>
+  );
+}
+function AnyProposal(props: Parameters<typeof ProposalCard>[0]) {
+  if (props.proposal.capability === "production.due_date")
+    return (
+      <DueDateCard
+        proposal={props.proposal as unknown as DueProposal}
+        busy={props.busy}
+        uncertain={!!props.uncertain}
+        onCommand={props.onCommand}
+        onEdit={props.onEdit}
+      />
+    );
+  return <ProposalCard {...props} />;
+}
 export default function IntelligenceWorkspace() {
   const bootstrap = useWorkspaceBootstrap(),
     auth = useAuth();
@@ -276,6 +385,10 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
   const [answerSave, setAnswerSave] = useState<ReportResult | null>(null),
     [reportName, setReportName] = useState("");
   const [unresolved, setUnresolved] = useState<string[]>([]);
+  const [hiddenInsights, setHiddenInsights] = useState<string[]>([]);
+  const [dueEdit, setDueEdit] = useState<{ jobId: string; label: string; proposalId?: string } | null>(null),
+    [dueDate, setDueDate] = useState(""),
+    [uploadKind, setUploadKind] = useState<"purchase_invoice" | "product_photo">("purchase_invoice");
   useEffect(()=>{
     const query=new URLSearchParams(window.location.search);
     const id=query.get('product')||query.get('record'),kind=query.has('product')?'product':query.get('kind');
@@ -461,27 +574,52 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     setUncertain(false);
     setError("");
   }
-  async function send() {
-    if (!question.trim() && !pending.current) return;
-    let chat = detail;
-    if (!chat) {
-      chat = await api<Detail>(
-        {},
-        {
-          action: "create",
-          id: newId.current,
-          entity,
-          domain: attached && (!attached.kind || attached.kind === "purchase") ? "purchase" : "business",
-          recordId: attached && (!attached.kind || attached.kind === "purchase") ? attached.id : undefined,
-          title: question.trim().slice(0, 100),
-        },
-        abort.current.signal,
-      );
-      if (!live.current) return;
-      if(attached?.kind && attached.kind !== "purchase") chat=await api<Detail>({}, {action:"attach",id:chat.chat.id,recordId:attached.id,kind:attached.kind});
+  async function ensureChat() {
+    if (detail) return detail;
+    let chat = await api<Detail>(
+      {},
+      {
+        action: "create",
+        id: newId.current,
+        entity,
+        domain: attached && (!attached.kind || attached.kind === "purchase") ? "purchase" : "business",
+        recordId: attached && (!attached.kind || attached.kind === "purchase") ? attached.id : undefined,
+        title: (question.trim() || attached?.label || "New chat").slice(0, 100),
+      },
+      abort.current.signal,
+    );
+    if(attached?.kind && attached.kind !== "purchase") chat=await api<Detail>({}, {action:"attach",id:chat.chat.id,recordId:attached.id,kind:attached.kind});
+    if (live.current) {
       setDetail(chat);
       window.history.replaceState(null, "", `/intelligence?chat=${encodeURIComponent(chat.chat.id)}`);
     }
+    return chat;
+  }
+  /** A clarification choice carries structured refinement, so it never depends on re-parsing text. */
+  async function sendChoice(choice: { question: string; refine?: { category: string } }) {
+    if (!choice.refine) {
+      setQuestion(choice.question);
+      return;
+    }
+    const chat = await ensureChat();
+    const operation = { threadId: chat.chat.id, runId: crypto.randomUUID(), question: choice.question, refine: choice.refine };
+    pending.current = operation;
+    try {
+      const v = await api<Detail>({}, { action: "message", ...operation }, abort.current.signal);
+      if (live.current) {
+        setDetail(v);
+        pending.current = null;
+        setUncertain(false);
+      }
+    } catch (e) {
+      if (live.current) setUncertain(true);
+      throw e;
+    }
+  }
+  async function send() {
+    if (!question.trim() && !pending.current) return;
+    const chat = await ensureChat();
+    if (!live.current) return;
     const operation = pending.current || {
       threadId: chat.chat.id,
       runId: crypto.randomUUID(),
@@ -506,7 +644,12 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
       throw e;
     }
   }
-  async function choose(r: Candidate) {
+  async function choose(picked: Candidate) {
+    // Pickers return a short row; the authorised record carries its state (file) or lifecycle (job).
+    const r =
+      picked.kind && picked.kind !== "purchase"
+        ? { ...(await api<{ record: Candidate }>({ view: "record", entity, kind: picked.kind, id: picked.id })).record, kind: picked.kind }
+        : picked;
     if (detail) {
       const v = await api<Detail>(
         {},
@@ -535,6 +678,15 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     }
   }
   async function command(p: Proposal, command: string) {
+    const due = p.capability === "production.due_date";
+    if (
+      due &&
+      command === "apply" &&
+      !window.confirm(
+        `Change the recorded due date to ${(p.after_totals as unknown as { due: string }).due}? Nothing else on the job changes and no message is sent.`,
+      )
+    )
+      return;
     if (command === "request") {
       const { approvers } = await api<{
         approvers: { full_name: string; role: string }[];
@@ -551,6 +703,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
         return;
     }
     if (
+      !due &&
       command === "apply" &&
       !window.confirm(
         "Apply this exact delivery correction? No posting or payment will be made.",
@@ -567,7 +720,8 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
               action: "proposal",
               id: p.id,
               command,
-              expected: p.after_document,
+              // The secure control approves this exact prepared payload, nothing else.
+              expected: due ? p.payload_hash : p.after_document,
             },
           );
     if (live.current) {
@@ -613,11 +767,12 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
   }
   return (
     <main className={`in-workspace ${keyboard ? "in-keyboard" : ""}`}>
-      <input ref={uploadInput} hidden type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => {
+      <input ref={uploadInput} hidden type="file" accept={uploadKind === "purchase_invoice" ? "application/pdf,image/jpeg,image/png,image/webp" : "image/jpeg,image/png,image/webp"} onChange={e => {
         const file=e.target.files?.[0]; e.target.value=""; if(!file)return;
         void work(async()=>{
           if(file.size>4*1024*1024)throw Error("Chat uploads currently support files up to 4 MB. Use Purchase capture for larger source documents.");
-          const form=new FormData();form.set("kind",file.type==='application/pdf'?'purchase_invoice':'product_photo');form.append("files",file);
+          // Uploading stores a private source only. Reading it is a separate, explicit step.
+          const form=new FormData();form.set("kind",uploadKind);form.append("files",file);
           const response=await fetch('/api/vision/documents',{method:'POST',body:form});
           const data=await response.json();if(!response.ok)throw Error(data.error||'Upload failed; the file was not attached.');
           await choose({id:data.id,kind:'file',label:file.name,party:'Stored source',stage:'Not analysed'});
@@ -655,7 +810,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
       ) : (
         <>
           <div className="in-conversation">
-            {!detail?.runs.length ? (
+            {!detail?.runs.length && !detail?.proposals.length ? (
               <div className="in-welcome">
                 <h1>Ask Threadflo</h1>
                 <p>
@@ -664,6 +819,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                   <br />
                   Your business, at your fingertips.
                 </p>
+                {!detail && <AttentionCards entity={entity} onAsk={q => setQuestion(old => (old.trim() ? old + "\n" + q : q))} />}
               </div>
             ) : (
               <>
@@ -710,7 +866,11 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                           key={choice.label}
                           className="in-pill"
                           disabled={busy}
-                          onClick={() => setQuestion(choice.question)}
+                          onClick={() =>
+                            choice.refine
+                              ? void work(() => sendChoice(choice))
+                              : setQuestion(choice.question)
+                          }
                         >
                           {choice.label}
                         </button>
@@ -753,7 +913,56 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                           ))}
                         </dl>
                       )}
+                      {run.answer?.nonAi && <small className="in-muted">Not an AI answer · the assistant was unavailable</small>}
+                      {run.answer?.redacted && <small className="in-muted">{run.answer.redacted}</small>}
                       {run.answer?.records?.map(r => <Link className="in-row" key={r.id} href={r.href}><span>{r.label}<small>{r.detail}</small></span>{r.amount !== undefined && <strong>{money(r.amount)}</strong>}<ChevronRight size={18}/></Link>)}
+                      {(run.answer?.document || run.answer?.fields || run.answer?.comparison) && <DocumentAnswer answer={run.answer} />}
+                      {run.answer?.insights?.filter(i => !hiddenInsights.includes(i.id)).map(i => (
+                        <InsightCard
+                          key={i.id}
+                          insight={i}
+                          busy={busy}
+                          onAsk={q => setQuestion(q)}
+                          onState={(id, next) => void work(async () => {
+                            await api({}, { action: "insight-state", entity, id, state: next, days: 7 });
+                            setHiddenInsights(old => [...old, id]);
+                          })}
+                        />
+                      ))}
+                      {!!run.answer?.coverage?.length && (
+                        <details className="in-evidence">
+                          <summary>Checks that could not run</summary>
+                          {run.answer.coverage.map(c => <p key={c.title}>{c.title}: {c.detail}</p>)}
+                        </details>
+                      )}
+                      {!!run.answer?.disabledRules?.length && (
+                        <details className="in-evidence">
+                          <summary>Checks not available yet</summary>
+                          {run.answer.disabledRules.map(r => <p key={r.title}>{r.title}: {r.blocker}</p>)}
+                        </details>
+                      )}
+                      {run.answer?.sourceRecords && (
+                        <div>
+                          {run.answer.sourceRecords.map((r, i) => (
+                            <Link className="in-row" key={r.id + i} href={r.href}>
+                              <span>{r.label}<small>{r.detail}</small></span>
+                              {r.amount !== undefined && <strong>{money(r.amount)}</strong>}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                      {run.answer?.saveOffer && (
+                        <button
+                          className="in-pill"
+                          disabled={busy}
+                          onClick={() => {
+                            setAnswerSave({ definition: run.answer!.saveOffer!.definition, title: run.answer!.saveOffer!.title } as ReportResult);
+                            setReportName(run.answer!.saveOffer!.title);
+                          }}
+                        >
+                          Save report…
+                        </button>
+                      )}
                       {run.answer?.report && (
                         <ReportView
                           result={run.answer.report}
@@ -771,7 +980,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                       {detail.proposals
                         .filter((p) => p.id === run.answer?.proposalId)
                         .map((p) => (
-                          <ProposalCard
+                          <AnyProposal
                             key={p.id}
                             proposal={p}
                             uncertain={unresolved.includes(p.id)}
@@ -779,6 +988,11 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                             canApprove={canApprove}
                             onCommand={(p, c) => void work(() => command(p, c))}
                             onEdit={(p) => {
+                              if (p.capability === "production.due_date") {
+                                setDueEdit({ jobId: p.record_id!, label: String(p.before_document?.reference || "Job"), proposalId: p.id });
+                                setDueDate((p.after_totals as unknown as { due: string }).due);
+                                return;
+                              }
                               setEditing(p);
                               setAmount(String(p.after_totals.delivery));
                             }}
@@ -793,7 +1007,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                       !detail.runs.some((r) => r.answer?.proposalId === p.id),
                   )
                   .map((p) => (
-                    <ProposalCard
+                    <AnyProposal
                       key={p.id}
                       proposal={p}
                       uncertain={unresolved.includes(p.id)}
@@ -801,6 +1015,11 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                       canApprove={canApprove}
                       onCommand={(p, c) => void work(() => command(p, c))}
                       onEdit={(p) => {
+                        if (p.capability === "production.due_date") {
+                          setDueEdit({ jobId: p.record_id!, label: String(p.before_document?.reference || "Job"), proposalId: p.id });
+                          setDueDate((p.after_totals as unknown as { due: string }).due);
+                          return;
+                        }
                         setEditing(p);
                         setAmount(String(p.after_totals.delivery));
                       }}
@@ -832,13 +1051,51 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                 ))}
               </div>
             )}
-            {(attached || detail?.chat.record_id || detail?.chat.context?.attachment) && (
-              <p className="in-context">
-                Record attached ·{" "}
-                {attached?.label ||
-                  detail?.chat.context?.recordLabel ||
-                  detail?.chat.context?.attachment?.label ||
-                  detail?.chat.record_id}
+            {(attached || detail?.chat.record_id || detail?.chat.context?.attachment) && (() => {
+              const info = (attached || detail?.chat.context?.attachment || null) as Candidate | null;
+              return (
+              <div className="in-context">
+                <span>
+                  Record attached ·{" "}
+                  {attached?.label ||
+                    detail?.chat.context?.recordLabel ||
+                    detail?.chat.context?.attachment?.label ||
+                    detail?.chat.record_id}
+                  {info?.kind === "file" && info.state && <span className={`in-chip in-chip-${info.state}`}>{info.detail?.split(" · ")[0] || info.state}</span>}
+                </span>
+                {info?.kind === "file" && info.state === "uploaded" && info.documentKind === "purchase_invoice" && (
+                  <button
+                    disabled={busy || uncertain}
+                    onClick={() => void work(async () => {
+                      const v = await api<{ record: Candidate }>({}, { action: "analyse-document", entity, id: info.id });
+                      if (live.current) setAttached({ ...v.record, kind: "file" });
+                    })}
+                  >
+                    Read this document
+                  </button>
+                )}
+                {info?.kind === "file" && ["queued", "processing", "uploaded"].includes(info.state || "") && (
+                  <button
+                    disabled={busy}
+                    onClick={() => void work(async () => {
+                      const v = await api<{ record: Candidate }>({ view: "record", entity, kind: "file", id: info.id });
+                      if (live.current) setAttached({ ...v.record, kind: "file" });
+                    })}
+                  >
+                    Check status
+                  </button>
+                )}
+                {info?.kind === "job" && info.status === "active" && (
+                  <button
+                    disabled={busy || uncertain}
+                    onClick={() => {
+                      setDueEdit({ jobId: info.id, label: info.label });
+                      setDueDate(info.due && info.due >= new Date().toISOString().slice(0, 10) ? info.due : "");
+                    }}
+                  >
+                    Change due date
+                  </button>
+                )}
                 <button
                   aria-label="Remove record attachment"
                   disabled={busy || uncertain}
@@ -861,8 +1118,9 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                 >
                   <X size={14} />
                 </button>
-              </p>
-            )}
+              </div>
+              );
+            })()}
             {reportContext && (
               <p className="in-context">
                 {reportContext.title} · snapshot{" "}
@@ -1019,7 +1277,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           </p>
           {!approvals.length && <p>No proposals await approval.</p>}
           {approvals.map((p) => (
-            <ProposalCard
+            <AnyProposal
               key={p.id}
               proposal={p}
               uncertain={unresolved.includes(p.id)}
@@ -1038,7 +1296,8 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
       )}
       {attachmentMenu && <Sheet title="Attach to this conversation" onClose={() => setAttachmentMenu(false)}>
         {([{kind:"purchase",label:"Purchase or invoice",description:"Attach a purchase record",Icon:FileText},{kind:"product",label:"Product",description:"Attach an item from your catalogue",Icon:Package},{kind:"sale",label:"Sales record",description:"Attach a recorded sale",Icon:ShoppingBag},{kind:"job",label:"Production job",description:"Attach a job or work order",Icon:Scissors}] as const).map(({kind,label,description,Icon}) => <button key={kind} className="in-row" onClick={() => {setRecordKind(kind);setRecords([]);setAttachmentMenu(false);void work(()=>loadRecords(0,kind));}}><Icon size={22}/><span>{label}<small>{description}</small></span><ChevronRight size={18}/></button>)}
-        <button className="in-row" onClick={()=>{setAttachmentMenu(false);uploadInput.current?.click();}}><Upload size={22}/><span>Upload a file or photo<small>Add from your device · stored source, not automatic analysis</small></span></button>
+        <button className="in-row" onClick={()=>{setAttachmentMenu(false);setUploadKind("purchase_invoice");setTimeout(()=>uploadInput.current?.click());}}><Upload size={22}/><span>Upload an invoice or bill<small>PDF or photo · stored privately; you choose when to read it</small></span></button>
+        <button className="in-row" onClick={()=>{setAttachmentMenu(false);setUploadKind("product_photo");setTimeout(()=>uploadInput.current?.click());}}><Camera size={22}/><span>Upload a product photo<small>Stored as a source · not analysed automatically</small></span></button>
       </Sheet>}
       {attach && (
         <Sheet title={`Attach ${recordKind === "job" ? "production job" : recordKind}`} onClose={() => setAttach(false)}>
@@ -1073,6 +1332,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                 <button
                   key={r.id}
                   className="in-row"
+                  disabled={busy}
                   onClick={() => void work(() => choose({...r,kind:recordKind}))}
                 >
                   <span>
@@ -1223,6 +1483,38 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
               }
             >
               Review revised proposal
+            </button>
+          </div>
+        </Sheet>
+      )}
+      {dueEdit && (
+        <Sheet title="Change due date" onClose={() => setDueEdit(null)}>
+          {error && (
+            <p role="alert" className="in-alert">
+              {error}
+            </p>
+          )}
+          <div className="in-settings">
+            <p>{dueEdit.label}</p>
+            <label>
+              New due date
+              <input type="date" value={dueDate} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDueDate(e.target.value)} />
+            </label>
+            <p>Prepares a change for you to review. Nothing changes on the job until you apply it.</p>
+            <button
+              className="in-primary"
+              disabled={busy || !dueDate}
+              onClick={() =>
+                void work(async () => {
+                  const chat = await ensureChat();
+                  if (dueEdit.proposalId) await api({}, { action: "refresh", id: dueEdit.proposalId, due: dueDate });
+                  else await api({}, { action: "prepare-due-date", threadId: chat.chat.id, jobId: dueEdit.jobId, due: dueDate });
+                  await open(chat.chat.id);
+                  setDueEdit(null);
+                })
+              }
+            >
+              Review change
             </button>
           </div>
         </Sheet>

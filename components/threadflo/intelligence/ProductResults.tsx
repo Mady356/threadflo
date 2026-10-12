@@ -36,7 +36,9 @@ export function ProductResults({ result }: { result: ReportResult }) {
               <small>{r.detail}</small>
               <small>
                 {r.quantity} {r.unit} available
+                {r.sold !== undefined ? ` · ${r.sold} ${r.unit} sold` : ""}
               </small>
+              {r.ageing === "arrived_during_period" && <span className="in-chip">Newer stock</span>}
             </span>
             <ChevronRight size={18} />
           </Link>

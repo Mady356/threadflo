@@ -240,7 +240,8 @@ test("Intelligence Ask + Reports: real local persistence and mobile flow", async
   await composer.fill('Keep this unsent question');
   await page.route('**/api/intelligence/workspace?view=records*',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Deliberate local attachment failure'})}));
   await page.getByRole('button',{name:'Attach to this conversation',exact:true}).click();
-  await expect(page.getByRole('dialog').getByRole('button')).toHaveCount(6);
+  // Close, four record pickers, and separate invoice and product-photo uploads.
+  await expect(page.getByRole('dialog').getByRole('button')).toHaveCount(7);
   await page.screenshot({path:'/private/tmp/intelligence-attachments-390.png',animations:'disabled'});
   await page.getByRole('button',{name:'Purchase or invoice',exact:false}).click();
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Attachment failed');
@@ -263,11 +264,12 @@ test("Intelligence Ask + Reports: real local persistence and mobile flow", async
   await expect(page.locator('.in-context')).toHaveCount(0);
   await page.setViewportSize({width:1440,height:1000});
   await page.getByRole('button',{name:'Chat history',exact:true}).click();
-  await expect(page.getByRole('complementary',{name:'Threadflo'})).toBeVisible();
-  await expect(page.getByRole('complementary').getByText('Loading conversations…')).toHaveCount(0);
+  // Since ed2493a history uses the same modal sheet on desktop as on mobile.
+  await expect(page.getByRole('dialog',{name:'Threadflo'})).toBeVisible();
+  await expect(page.getByRole('dialog',{name:'Threadflo'}).getByText('Loading conversations…')).toHaveCount(0);
   await page.screenshot({path:'/private/tmp/intelligence-sidebar-1440.png',animations:'disabled'});
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('complementary',{name:'Threadflo'})).toHaveCount(0);
+  await expect(page.getByRole('dialog',{name:'Threadflo'})).toHaveCount(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

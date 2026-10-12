@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowUp, ChevronRight, SlidersHorizontal, Plus } from "lucid
 import { Sheet, money } from "../ui";
 import {
   REPORTS,
+  GROUPS,
+  SLOW_DEFAULTS,
   reportDefinition,
   type Definition,
   type ReportResult,
@@ -87,15 +89,17 @@ export function ReportView({
       </div>}
       {r.definition.kind !== "sales" && <strong className="in-total">
         {r.total === null
-          ? ["stock", "unsold"].includes(r.definition.kind)
+          ? r.definition.kind === "stock"
             ? "Quantities by unit"
-            : "Not available"
+            : ["unsold", "slow"].includes(r.definition.kind)
+              ? `${r.count} product${r.count === 1 ? "" : "s"}`
+              : "Not available"
           : r.currency
             ? money(r.total)
             : r.total}
       </strong>}
       <p>
-        {r.definition.kind !== "sales" && `${r.count} records`}
+        {r.definition.kind !== "sales" && !["unsold", "slow"].includes(r.definition.kind) && `${r.count} record${r.count === 1 ? "" : "s"}`}
         {r.change !== null
           ? ` · ${r.change > 0 ? "+" : ""}${r.change}% vs previous period`
           : ""}
@@ -115,16 +119,36 @@ export function ReportView({
         <details>
           <summary>How we counted</summary>
           <p>{r.how}</p>
-          <p>
-            Comparison: {r.previousFrom} – {r.previousTo}. Metric version:{" "}
-            {r.definition.version}.
-          </p>
+          <dl className="in-provenance">
+            {r.entityName && <><dt>Branch</dt><dd>{r.entityName}</dd></>}
+            <dt>Period</dt>
+            <dd>{["stock", "jobs", "payments"].includes(r.definition.kind) ? `Current records as of ${new Date(r.asOf).toLocaleString()}` : `${r.from} – ${r.to}`}</dd>
+            {r.previous !== null && <><dt>Compared with</dt><dd>{r.previousFrom} – {r.previousTo}{r.comparison ? ` (${r.comparison})` : ""}</dd></>}
+            {!!r.filters?.length && <><dt>Filters</dt><dd>{r.filters.join(" · ")}</dd></>}
+            <dt>Timezone</dt><dd>{r.timezone}</dd>
+            <dt>Rules</dt><dd>{r.definition.version}{r.rules ? ` · ${r.rules}` : ""}</dd>
+            <dt>Snapshot</dt><dd>{r.id.slice(0, 8)} · {r.sourceCount} contributing rows</dd>
+          </dl>
         </details>
       </div>
       {r.partial && (
         <p className="in-alert">Partial coverage · see limitations below.</p>
       )}
-      {r.definition.kind === "unsold" ? <ProductResults result={r}/> : chart && r.groups.length && ["day","week"].includes(r.definition.group) ? <ReportChart result={r}/> : chart && r.groups.length ? (
+      {!!r.findings?.length && (
+        <section className="in-findings" aria-label="What stands out">
+          <h4 className="in-eyebrow">What stands out</h4>
+          <ul>
+            {r.findings.map((f, i) => (
+              <li key={i} data-kind={f.kind}>
+                {f.kind === "limitation" ? "Limitation: " : f.kind === "review" ? "Review: " : ""}
+                {f.text}
+              </li>
+            ))}
+          </ul>
+          <small className="in-muted">Calculated from this snapshot only. Contribution is arithmetic, not a cause.</small>
+        </section>
+      )}
+      {r.definition.kind === "unsold" || r.definition.kind === "slow" ? <ProductResults result={r}/> : chart && r.groups.length && ["day","week"].includes(r.definition.group) ? <ReportChart result={r}/> : chart && r.groups.length ? (
         <div
           className={`in-bars ${["day", "week"].includes(r.definition.group) ? "in-time-bars" : ""}`}
           aria-label="Report chart"
@@ -259,6 +283,11 @@ export function ReportView({
       )}
       {error && <p role="alert">{error}</p>}
       <div className="in-actions">
+        {r.id && (
+          <a className="in-export" href={`/api/intelligence/workspace?view=export&id=${encodeURIComponent(r.id)}`} download>
+            Export CSV
+          </a>
+        )}
         {onSave && <button onClick={onSave}>Save as report</button>}
         {onOpen && <button onClick={onOpen}>Open in Reports</button>}
         <button onClick={onAsk}>Ask about this report</button>
@@ -289,7 +318,7 @@ export function Reports({
   const [search, setSearch] = useState("");
   const [followup, setFollowup] = useState("");
   const [category, setCategory] = useState("All");
-  const matchesCategory = (kind: string) => category === "All" || ({sales:"Sales",payments:"Sales",stock:"Stock",unsold:"Stock",purchases:"Purchases",suppliers:"Purchases",jobs:"Production"} as Record<string,string>)[kind] === category;
+  const matchesCategory = (kind: string) => category === "All" || ({sales:"Sales",payments:"Sales",stock:"Stock",unsold:"Stock",slow:"Stock",purchases:"Purchases",suppliers:"Purchases",jobs:"Production"} as Record<string,string>)[kind] === category;
   const list = useCallback(async () => {
     try {
       const v = await api<{ reports: Saved[] }>({ view: "reports", entity });
@@ -564,31 +593,14 @@ export function Reports({
                   })
                 }
               >
-                {(editing.kind === "sales"
-                  ? [
-                      "day",
-                      "week",
-                      "category",
-                      "type",
-                      "customer",
-                      "product",
-                      "none",
-                    ]
-                  : editing.kind === "purchases"
-                    ? ["day", "week", "supplier", "none"]
-                    : editing.kind === "stock"
-                      ? ["location"]
-                      : editing.kind === "suppliers"
-                        ? ["supplier"]
-                        : ["none"]
-                ).map((g) => (
+                {GROUPS[editing.kind].map((g) => (
                   <option key={g}>{g}</option>
                 ))}
               </select>
             </label>
-            {editing.kind === "sales" && (
+            {["sales", "unsold", "slow"].includes(editing.kind) && (
               <label>
-                Category (exact reviewed label)
+                Category (recorded label)
                 <input
                   value={editing.category}
                   onChange={(e) =>
@@ -615,6 +627,25 @@ export function Reports({
                   <option value="customers">Customers</option>
                   <option value="suppliers">Suppliers</option>
                 </select>
+              </label>
+            )}
+            {editing.kind === "slow" && (
+              <>
+                <label>
+                  At least this many available (one unit)
+                  <input type="number" min={1} step={1} value={editing.minStock ?? SLOW_DEFAULTS.minStock} onChange={(e) => setEditing({ ...editing, minStock: Number(e.target.value) })} />
+                </label>
+                <label>
+                  At most this many sold in the period
+                  <input type="number" min={0} step={1} value={editing.maxSold ?? SLOW_DEFAULTS.maxSold} onChange={(e) => setEditing({ ...editing, maxSold: Number(e.target.value) })} />
+                </label>
+                <p className="in-muted">A review list from recorded history, not a forecast. Only stock held for the whole period and sales in the same unit are compared.</p>
+              </>
+            )}
+            {editing.kind === "payments" && (
+              <label>
+                <input type="checkbox" checked={editing.overdue} onChange={(e) => setEditing({ ...editing, overdue: e.target.checked })} />
+                Only balances past a recorded due date
               </label>
             )}
             {editing.kind === "jobs" && (

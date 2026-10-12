@@ -48,6 +48,11 @@ const allowed = new Set([
   "external_parties",
   "media_assets",
   "user_profiles",
+  "intelligence_insights",
+  "intelligence_insight_states",
+  "intelligence_insight_evaluations",
+  "vision_documents",
+  "document_extractions",
 ]);
 /** Local-only adapter executes real PostgreSQL, not mocked success responses. */
 export function intelligenceDB(): ReturnType<typeof createSupabaseAdminClient> {
@@ -192,6 +197,7 @@ export function intelligenceDB(): ReturnType<typeof createSupabaseAdminClient> {
           "intelligence_search_threads",
           "intelligence_recent_runs",
           "intelligence_report_source",
+          "intelligence_record_outcome",
         ].includes(name)
       )
         throw Error("Unsupported RPC");

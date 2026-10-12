@@ -56,8 +56,32 @@ async function handleGET(request: Request) {
           q.get("before") || undefined,
         ),
       );
-    if (view === "proposal")
-      return json({ proposal: await proposal(actor, uuid(q.get("id"))) });
+    if (view === "proposal") {
+      const p = await proposal(actor, uuid(q.get("id")));
+      if (p.capability === "production.due_date") {
+        const { dueDateStatus } = await import("@/lib/server/intelligence-actions");
+        return json({ proposal: await dueDateStatus(actor, p.id) });
+      }
+      return json({ proposal: p });
+    }
+    if (view === "export") {
+      // Exports the exact saved snapshot after re-authorising every contributing domain.
+      const report = await reportSnapshot(actor, uuid(q.get("id")), 0, true);
+      const { reportCsv } = await import("@/lib/intelligence/csv");
+      const name = `${report.title}-${report.asOf.slice(0, 10)}`.replace(/[^A-Za-z0-9-]+/g, "-").slice(0, 80);
+      return new NextResponse(reportCsv(report, report.entityName || report.entityId), {
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="${name}.csv"`,
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
+    if (view === "capabilities") {
+      const { CAPABILITIES } = await import("@/lib/intelligence/capabilities");
+      return json({ capabilities: CAPABILITIES.map(({ id, title, mode, enabled, domains, effects, blocker }) => ({ id, title, mode, enabled, domains, effects, blocker })) });
+    }
     if (view === "snapshot") {
       const offset = Number(q.get("offset") || 0);
       if (!Number.isInteger(offset) || offset < 0 || offset > 20000)
@@ -84,6 +108,10 @@ async function handleGET(request: Request) {
     if (!entities.includes(entity))
       throw new AuthError("Choose an authorised branch.", 403);
     if (view === "record") return json({record: await intelligenceRecord(actor,entity,q.get("kind") as RecordKind,uuid(q.get("id")))});
+    if (view === "insights") {
+      const { listInsights } = await import("@/lib/server/intelligence-insights");
+      return json(await listInsights(actor, entity, { force: q.get("refresh") === "true" }));
+    }
     if (view === "approvals") {
       await scope(actor, entity, "purchase");
       if (!adminRole(actor.role))
@@ -424,8 +452,26 @@ async function handlePOST(request: Request) {
           question: body.question,
           snapshotId: body.snapshotId,
           productId: body.productId,
+          refine: body.refine,
         }),
       );
+    if (action === "insight-state") {
+      const entities = await allowedEntities(actor);
+      if (!entities.includes(body.entity)) throw new AuthError("Choose an authorised branch.", 403);
+      if (!["dismissed", "snoozed", "clear"].includes(body.state)) throw new AuthError("Unsupported insight state", 400);
+      const { setInsightState } = await import("@/lib/server/intelligence-insights");
+      return json(await setInsightState(actor, body.entity, body.id, body.state, Number(body.days || 7)));
+    }
+    if (action === "prepare-due-date") {
+      const { prepareDueDate } = await import("@/lib/server/intelligence-actions");
+      return json({ proposal: await prepareDueDate(actor, body.threadId, body.jobId, body.due) });
+    }
+    if (action === "analyse-document") {
+      const entities = await allowedEntities(actor);
+      if (!entities.includes(body.entity)) throw new AuthError("Choose an authorised branch.", 403);
+      const { analyseDocument } = await import("@/lib/server/intelligence-documents");
+      return json({ record: await analyseDocument(actor, body.entity, body.id) });
+    }
     if (
       action === "rename" ||
       action === "pin" ||
@@ -469,6 +515,12 @@ async function handlePOST(request: Request) {
       return json(await command(actor, body.id, body.command, body.expected));
     if (action === "refresh") {
       const old = await proposal(actor, body.id);
+      if (old.capability === "production.due_date") {
+        const actions = await import("@/lib/server/intelligence-actions");
+        if (old.status === "applied") throw new AuthError("This change is already applied. Open the job.", 409);
+        if (old.status === "ready") await actions.discardDueDate(actor, old.id);
+        return json({ proposal: await actions.prepareDueDate(actor, old.thread_id, old.record_id, body.due) });
+      }
       if (old.requester !== actor.userId)
         throw new AuthError("Ask the requester to refresh this proposal.", 403);
       if (old.status === "applied")

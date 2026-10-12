@@ -17,7 +17,10 @@ import {
 } from "@/lib/intelligence/workspace";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { intelligencePlan } from "./vision-provider";
-import { executeReport, reportSnapshot, allRows } from "./intelligence-reports";
+import { executeReport, reportSnapshot, allRows, ClarificationNeeded } from "./intelligence-reports";
+import type { IntelligencePlan } from "./vision-provider";
+import type { Definition, ReportResult } from "@/lib/intelligence/reports";
+import { CAPABILITIES, RUN_LIMITS, capabilityFor } from "@/lib/intelligence/capabilities";
 import { hashPayload } from "./operational/authz";
 import { AsyncLocalStorage } from 'node:async_hooks';
 
@@ -218,7 +221,9 @@ export async function proposal(actor: OperationalActor, id: string) {
       .maybeSingle(),
   );
   if (!row) throw new AuthError("Proposal not found.", 404);
-  await scope(actor, row.entity_id, "purchase");
+  await scope(actor, row.entity_id, row.capability === "production.due_date" ? "production" : "purchase");
+  if (row.capability === "production.due_date" && row.requester !== actor.userId)
+    throw new AuthError("This proposal has not been shared with you.", 403);
   if (
     row.requester !== actor.userId &&
     (!adminRole(actor.role) || !row.shared_at)
@@ -320,6 +325,13 @@ export async function command(
   expected: unknown,
 ) {
   const p = await proposal(actor, id);
+  if (p.capability === "production.due_date") {
+    const actions = await import("./intelligence-actions");
+    // Applied by the requester under their own current Production permission; not shared for approval.
+    if (action === "apply") return { result: null, proposal: await actions.applyDueDate(actor, p.id, expected) };
+    if (action === "discard") return { result: null, proposal: await actions.discardDueDate(actor, p.id) };
+    throw new AuthError("This change is applied by someone with Production permission in this branch; it is not shared for approval.", 400);
+  }
   if (
     action === "request" &&
     !(await eligibleApprovers(actor, p.entity_id)).length
@@ -408,6 +420,31 @@ export async function chatDetails(
   );
   // A generic business thread is not a permanent grant to historical domain data.
   for (const run of runs) {
+    if (run.answer?.insights) {
+      // Each insight is re-authorised; hidden rules are removed, never counted.
+      const { INSIGHT_RULES } = await import("@/lib/intelligence/insights");
+      const visible = [];
+      for (const insight of run.answer.insights) {
+        const rule = INSIGHT_RULES.find((r) => r.id === insight.rule);
+        try {
+          for (const domain of rule?.domains || ["(unknown)"]) await scope(actor, chat.entity_id, domain);
+          visible.push(insight);
+        } catch (e) {
+          if (!(e instanceof AuthError) || e.status !== 403) throw e;
+        }
+      }
+      run.answer = { ...run.answer, insights: visible, ...(visible.length < run.answer.insights.length ? { redacted: "Some items are hidden because your access changed." } : {}) };
+    }
+    if (run.answer?.document || run.answer?.comparison) {
+      try {
+        const { intelligenceDocument } = await import("./intelligence-documents");
+        if (run.answer.document?.id) await intelligenceDocument(actor, chat.entity_id, run.answer.document.id);
+        if (run.answer.comparison) await purchase(actor, run.answer.comparison.purchase.id, chat.entity_id);
+      } catch (e) {
+        if (!(e instanceof AuthError) || ![403, 404].includes(e.status)) throw e;
+        run.answer = { text: "This answer used a document or record you can no longer access. Its contents are hidden." };
+      }
+    }
     if(run.answer?.records){const {intelligenceRecord}=await import('./intelligence-records');for(const r of run.answer.records)await intelligenceRecord(actor,chat.entity_id,r.kind,r.id);}
     if(run.answer?.productId){const {intelligenceRecord}=await import('./intelligence-records');await intelligenceRecord(actor,chat.entity_id,'product',run.answer.productId);}
     if (run.answer?.report) {
@@ -417,7 +454,7 @@ export async function chatDetails(
         chat.entity_id,
         kind === "sales"
           ? "sales"
-          : kind === "stock" || kind === "unsold"
+          : kind === "stock" || kind === "unsold" || kind === "slow"
             ? "inventory"
             : kind === "jobs"
               ? "production"
@@ -425,17 +462,87 @@ export async function chatDetails(
                 ? "sales"
                 : "purchase",
       );
-      if(kind==='unsold')await scope(actor,chat.entity_id,'sales');
+      if(kind==='unsold'||kind==='slow')await scope(actor,chat.entity_id,'sales');
     }
-    if (run.answer?.candidates || run.answer?.totals || run.answer?.proposalId)
+    if (run.answer?.candidates?.some((c: { kind?: string }) => c.kind === "job"))
+      await scope(actor, chat.entity_id, "production");
+    else if (run.answer?.candidates || run.answer?.totals)
       await scope(actor, chat.entity_id, "purchase");
   }
-  if (proposals.length) await scope(actor, chat.entity_id, "purchase");
+  for (const domain of Array.from(new Set(proposals.map((p) => p.capability === "production.due_date" ? "production" : "purchase"))))
+    await scope(actor, chat.entity_id, domain);
   return {
     chat,
     runs: runs.reverse(),
     proposals,
     next: runs.length === 40 ? runs[0].created_at : null,
+  };
+}
+type Answer = Record<string, unknown>;
+const KIND_DOMAIN: Record<string, string> = {
+  sales: "sales",
+  stock: "inventory",
+  unsold: "inventory",
+  slow: "inventory",
+  jobs: "production",
+  payments: "sales",
+  purchases: "purchase",
+  suppliers: "purchase",
+};
+/** Deterministic one-line headline for a calculated report. Numbers come from the snapshot only. */
+function reportHeadline(r: ReportResult) {
+  const inr = (n: number) =>
+    new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+  const scopeText = (r.filters || []).filter((f) => !f.startsWith("Dates:")).join(" · ");
+  const prefix = scopeText ? `${scopeText}. ` : "";
+  const fact = r.findings?.find((f) => f.kind === "fact")?.text;
+  if (r.definition.kind === "sales")
+    return `${prefix}Recorded sales ${r.from} – ${r.to}: ${inr(r.total || 0)} across ${r.count} bill${r.count === 1 ? "" : "s"}${r.change !== null ? ` (${r.change > 0 ? "+" : ""}${r.change}% vs ${r.previousFrom} – ${r.previousTo})` : r.previous === 0 ? "; no prior-period sales to compare" : ""}. Gross invoice totals including tax, not cash collected or profit.`;
+  if (r.definition.kind === "jobs")
+    return `${prefix}${r.count} ${r.definition.overdue ? "overdue" : "open"} job${r.count === 1 ? "" : "s"}.${fact ? " " + fact : ""}`;
+  if (r.definition.kind === "unsold" || r.definition.kind === "slow")
+    return `${prefix}${fact || `${r.count} products match.`}`;
+  if (r.definition.kind === "payments")
+    return `${prefix}${r.total === null ? "Customer balances are not available for your role." : `${inr(r.total)} outstanding across ${r.count} sale${r.count === 1 ? "" : "s"}.`} Outstanding is not the same as overdue.`;
+  return `${prefix}${fact || "Calculated from current authorised records."}`;
+}
+const DISABLED_HINTS: [RegExp, string][] = [
+  [/\b(prepare|create|make|start|new)\b.*\bjob\b/i, "production.draft"],
+  [/purchase (draft|order)|order (more|stock)|place an order|buy/i, "purchase.draft"],
+  [/supplier (balance|payable|owe)/i, "supplier.balances"],
+  [/profit|margin/i, "finance.profit"],
+  [/forecast|predict|next season|will sell/i, "forecast.demand"],
+  [/adjust|write off|discount|pay |payment collect|post |delete|whatsapp|message|send/i, "write.generic"],
+];
+function unsupportedAnswer(question: string): Answer {
+  const hit = DISABLED_HINTS.find(([re]) => re.test(question));
+  const capability = hit && CAPABILITIES.find((c) => c.id === hit[1]);
+  return {
+    text: capability
+      ? `${capability.title} isn’t available in Ask. ${capability.blocker} Nothing was changed.`
+      : "I can’t answer that from recorded data here. I can report sales, purchases, stock, unsold or slow-moving stock, open and overdue karigar jobs, customer balances, explain a saved result, read an analysed invoice, or prepare a delivery-charge or job due-date change for your approval.",
+    unsupported: capability ? capability.id : true,
+  };
+}
+async function jobCandidates(actor: OperationalActor, entity: string, search: string) {
+  await scope(actor, entity, "production");
+  let query = db()
+    .from("production_jobs")
+    .select("id,status,workspace")
+    .eq("business_group_id", actor.businessGroupId)
+    .eq("company_entity_id", entity)
+    .eq("status", "active");
+  if (search) query = query.ilike("workspace->>reference", `%${search.replace(/[%_\\]/g, "").slice(0, 100)}%`);
+  const rows = (checked as (r: unknown) => any[])(await query.order("id").limit(21));
+  return {
+    candidates: rows.slice(0, 20).map((r) => ({
+      id: r.id,
+      kind: "job",
+      label: r.workspace?.reference || r.id,
+      party: r.workspace?.due ? `Due ${r.workspace.due}` : "No due date recorded",
+      stage: "Sent",
+    })),
+    hasMore: rows.length > 20,
   };
 }
 export async function send(
@@ -446,14 +553,20 @@ export async function send(
     question: string;
     snapshotId?: string;
     productId?: string;
+    refine?: { category?: string };
   },
 ) {
+  const started = Date.now();
   const chat = await thread(actor, body.threadId);
   if (chat.archived)
     throw new AuthError("Unarchive this conversation to continue.", 409);
   const question = String(body.question || "").trim();
-  if (!question || question.length > 4000)
+  if (!question || question.length > RUN_LIMITS.questionChars)
     throw new AuthError("Write a question of up to 4,000 characters.", 400);
+  const refine =
+    body.refine && typeof body.refine === "object" && typeof body.refine.category === "string"
+      ? { category: body.refine.category.trim().slice(0, 80) }
+      : null;
   const runId = uuid(body.runId);
   const requestHash = hashPayload({
     question,
@@ -461,6 +574,7 @@ export async function send(
     productId:body.productId||null,
     recordId: chat.record_id,
     attachment: chat.context?.attachment || null,
+    ...(refine ? { refine } : {}),
   });
   const existing = checked(
     await db()
@@ -506,58 +620,147 @@ export async function send(
         snapshotId: body.snapshotId || null,
         productId:body.productId||null,
         recordId: chat.record_id,
+        ...(refine ? { refine } : {}),
       },
     });
   if (inserted.error?.code === "23505") return chatDetails(actor, chat.id);
   checked(inserted);
-  let answer: Record<string, unknown>,
+  let answer: Answer,
     status = "completed";
+  // Privacy-safe telemetry: timings, intent, counts, provider usage. Never question or answer text.
+  const metrics: Record<string, unknown> = { provider: "none", steps: 0 };
+  let contextPatch: Record<string, unknown> | null = null;
+  const fixture =
+    !!intelligenceLocalDB() && process.env.INTELLIGENCE_TEST_PROVIDER === "deterministic";
+  const attachment = chat.context?.attachment as { kind: string; id: string; label?: string } | undefined;
   try {
-    if(chat.context?.attachment && chat.context.attachment.kind !== 'product'){
-      const {intelligenceRecord}=await import('./intelligence-records');
-      const record=await intelligenceRecord(actor,chat.entity_id,chat.context.attachment.kind,chat.context.attachment.id);
-      answer={text:"Current attached record. This is a verified record summary, not an inferred explanation or a business change.",records:[record]};
-    }else if(body.productId || chat.context?.attachment?.kind === 'product'){
+    if(body.productId || attachment?.kind === 'product'){
       const {sharedPassport}=await import('./shared-passport');
       const {productFactsText}=await import('@/lib/passport/resolved');
-      const product=await sharedPassport(actor,uuid(body.productId || chat.context.attachment.id));
+      const product=await sharedPassport(actor,uuid(body.productId || attachment!.id));
       if(product.product.entity!==chat.entity_id)throw new AuthError('Product belongs to another branch.',403);
+      metrics.intent = "product_facts";
       answer={text:product.profileError||!product.knowledge ? `${product.product.title}: reviewed product knowledge is unavailable. No material, technique or reason for sales performance was inferred.` : productFactsText(product.product.title,product.knowledge),productFacts:product.knowledge,productId:product.product.id,records:[{id:product.product.id,kind:'product',label:product.product.title,href:`/more/products/${product.product.id}`,detail:product.product.code||'Code pending'}]};
     }else{
     const current =
       chat.record_id && chat.domain === "purchase"
         ? await purchase(actor, chat.record_id, chat.entity_id)
         : null;
-    const previous = checked(
-      await db()
-        .from("intelligence_runs")
-        .select("question,answer")
-        .eq("thread_id", chat.id)
-        .eq("status", "completed")
-        .order("created_at", { ascending: false })
-        .limit(4),
-    );
-    const snapshotId =
-      body.snapshotId ||
-      previous.find((r) => r.answer?.report?.id)?.answer?.report?.id;
+    // Follow-ups resolve from structured, persisted state, not the transcript.
+    const active = chat.context?.activeQuery as { snapshotId?: string; definition?: Definition } | undefined;
+    let snapshotId = body.snapshotId || active?.snapshotId;
+    if (!snapshotId) {
+      // Conversations created before activeQuery existed.
+      const previous = (checked as (r: unknown) => any[])(
+        await db().from("intelligence_runs").select("answer").eq("thread_id", chat.id).eq("status", "completed").order("created_at", { ascending: false }).limit(4),
+      );
+      snapshotId = previous.find((r) => r.answer?.report?.id)?.answer?.report?.id;
+    }
     const snapshot = snapshotId
       ? await reportSnapshot(actor, uuid(snapshotId))
       : null;
     if (snapshot && snapshot.entityId !== chat.entity_id)
       throw new AuthError("Report belongs to another branch", 403);
-    const context = {
-      domain: chat.domain,
-      recordId: chat.record_id,
-      previousQuestions: previous.map((r) => r.question),
-      reportDefinition: snapshot?.definition,
-      now: new Date().toISOString(),
-    };
-    const plan =
-      intelligenceLocalDB() &&
-      process.env.INTELLIGENCE_TEST_PROVIDER === "deterministic"
-        ? (await import("./intelligence-test-planner")).localPlan(question)
-        : await intelligencePlan(question, context);
-    if (plan.intent === "delivery_proposal" && current) {
+    let plan: IntelligencePlan;
+    if (refine) {
+      plan = { intent: "report", amount: null, kind: null, period: null, from: null, to: null, group: null, category: refine.category, recordSearch: "", side: null, overdue: null, dueDate: null, documentQuestion: null };
+      metrics.provider = "structured-choice";
+    } else {
+      const plannerStart = Date.now();
+      // The planner sees only the question and structured context. Record and
+      // document contents are never sent; they cannot steer tools or approvals.
+      const context = {
+        domain: chat.domain,
+        attachment: attachment ? { kind: attachment.kind } : chat.record_id ? { kind: "purchase" } : null,
+        activeQuery: snapshot?.definition || active?.definition || null,
+        now: new Date().toISOString(),
+      };
+      try {
+        plan = fixture
+          ? (await import("./intelligence-test-planner")).localPlan(question)
+          : await intelligencePlan(question, context, (usage) => {
+              metrics.usage = { model: usage.model, input: usage.input_tokens, output: usage.output_tokens };
+            });
+        metrics.provider = fixture ? "fixture" : "model";
+      } catch (e) {
+        metrics.provider = fixture ? "fixture" : "model";
+        metrics.errorClass = "provider";
+        // A non-AI fallback is labelled as such; it is never presented as an interpretation.
+        if (attachment && attachment.kind !== "product") {
+          const {intelligenceRecord}=await import('./intelligence-records');
+          answer = { text: `${(e as Error).message || "The assistant is unavailable."} Here is the attached record without interpretation.`, records: [await intelligenceRecord(actor, chat.entity_id, attachment.kind as any, attachment.id)], nonAi: true };
+          throw new AnsweredWithoutModel(answer);
+        }
+        throw e;
+      }
+      metrics.plannerMs = Date.now() - plannerStart;
+    }
+    metrics.intent = plan.intent;
+    const capability = capabilityFor(plan.intent);
+    metrics.capability = capability?.id || null;
+    if (Date.now() - started > RUN_LIMITS.durationMs)
+      throw new AuthError("This request took too long and was stopped. Nothing was changed.", 504);
+    const dbStart = Date.now();
+    if (!capability && attachment && attachment.kind !== "product" && !DISABLED_HINTS.some(([re]) => re.test(question))) {
+      // An attached record with an unmapped question gets its verified summary, as before.
+      const {intelligenceRecord}=await import('./intelligence-records');
+      answer={text:"Current attached record. This is a verified record summary, not an inferred explanation or a business change.",records:[await intelligenceRecord(actor,chat.entity_id,attachment.kind as any,attachment.id)]};
+    } else if (!capability) answer = unsupportedAnswer(question);
+    else if (plan.intent === "document") {
+      if (attachment?.kind !== "file")
+        answer = { text: "Attach or upload the document first, then ask about it. I only answer from documents that have been read by the existing invoice reader." };
+      else {
+        const { answerDocument } = await import("./intelligence-documents");
+        answer = await answerDocument(actor, chat.entity_id, attachment.id, plan.documentQuestion || "summary", plan.recordSearch);
+      }
+    } else if (plan.intent === "job_due_date" || plan.intent === "job_lookup") {
+      if (plan.intent === "job_due_date" && attachment?.kind === "job") {
+        const { prepareDueDate, explicitDates } = await import("./intelligence-actions");
+        if (!plan.dueDate || !explicitDates(question).has(plan.dueDate))
+          throw new AuthError("Write the new due date explicitly, for example “change the due date to 2026-10-20”. I don’t work out relative dates. Nothing was changed.", 400);
+        const p = await prepareDueDate(actor, chat.id, attachment.id, plan.dueDate, runId);
+        answer = { text: "I prepared a due-date change for your review. Nothing has been applied.", proposalId: p.id };
+      } else {
+        const found = await jobCandidates(actor, chat.entity_id, plan.recordSearch);
+        answer = {
+          text: found.candidates.length
+            ? "Which job do you mean? Select it below. Only sent jobs are listed. Nothing has been changed."
+            : "No matching sent job in this branch. Attach a job using +, or refine the reference.",
+          ...found,
+        };
+      }
+    } else if (plan.intent === "attention") {
+      const { listInsights } = await import("./intelligence-insights");
+      const result = await listInsights(actor, chat.entity_id);
+      metrics.steps = result.evaluation.length;
+      answer = {
+        text: result.insights.length
+          ? `${result.insights.length} thing${result.insights.length === 1 ? "" : "s"} to look at, from fixed rules over your recorded data. Each card shows how it was found.`
+          : "No open conditions from the enabled checks. That covers overdue jobs, long-unsold stock, high-stock slow movers and customer balances — not everything in the shop.",
+        insights: result.insights.slice(0, 10),
+        coverage: result.coverage,
+        disabledRules: result.disabled,
+      };
+    } else if ((plan.intent === "report_explain" || plan.intent === "report_sources" || plan.intent === "save_report") && !snapshot)
+      answer = { text: "There is no report in this conversation yet. Ask a question first, for example “How are sales this month?”." };
+    else if (plan.intent === "report_explain" && snapshot)
+      answer = {
+        text: `This is the saved result as of ${snapshot.asOf}. ${snapshot.how} ${snapshot.warnings.join(" ")}`,
+        report: snapshot,
+      };
+    else if (plan.intent === "report_sources" && snapshot)
+      answer = {
+        text: `These are the records behind this result (${snapshot.sourceCount} contributing row${snapshot.sourceCount === 1 ? "" : "s"}, ${snapshot.count} distinct record${snapshot.count === 1 ? "" : "s"}). The first ${Math.min(RUN_LIMITS.answerRecords, snapshot.sources.length)} are listed; open the report to page through all of them.`,
+        report: snapshot,
+        // Re-authorised with the snapshot on reopen; not individual attachments.
+        sourceRecords: snapshot.sources.slice(0, RUN_LIMITS.answerRecords).map((s) => ({ id: s.id, kind: snapshot.definition.kind, label: s.label, href: s.href, detail: [s.date, s.detail].filter(Boolean).join(" · "), ...(s.amount !== undefined ? { amount: s.amount } : {}) })),
+      };
+    else if (plan.intent === "save_report" && snapshot)
+      answer = {
+        text: "Review the name and save. The same filters and period are saved; rolling dates stay rolling.",
+        saveOffer: { definition: snapshot.definition, title: snapshot.title },
+      };
+    else if (plan.intent === "delivery_proposal" && current) {
       const charges =
         current.document.extractedInvoice?.charges?.filter(
           (c) => c.kind === "freight" && c.amount !== null,
@@ -604,15 +807,11 @@ export async function send(
         totals: previewRead(current.document),
         stage: current.stage,
       };
-    else if (plan.intent === "report_explain" && snapshot)
-      answer = {
-        text: `This is the saved result as of ${snapshot.asOf}. ${snapshot.how} ${snapshot.warnings.join(" ")}`,
-        report: snapshot,
-      };
     else if (
       plan.intent === "report" &&
       plan.kind === "payments" &&
       !plan.side &&
+      !plan.overdue &&
       !snapshot
     )
       answer = {
@@ -627,24 +826,45 @@ export async function send(
           },
         ],
       };
-    else if (plan.intent === "report")
-      answer = {
-        text: "Calculated from current authorised records. Invoice totals are not cash collected or profit.",
-        report: await executeReport(actor, chat.entity_id, {
-          ...(!plan.kind || plan.kind === snapshot?.definition.kind
-            ? snapshot?.definition || {}
-            : {}),
-          kind: plan.kind || snapshot?.definition.kind || "sales",
-          ...(plan.period ? { period: plan.period } : {}),
-          ...(plan.from ? { from: plan.from } : {}),
-          ...(plan.to ? { to: plan.to } : {}),
-          ...(plan.group ? { group: plan.group } : {}),
-          ...(plan.category !== null ? { category: plan.category } : {}),
-          ...(plan.side ? { side: plan.side } : {}),
-          ...(plan.overdue !== null ? { overdue: plan.overdue } : {}),
-        }),
-      };
-    else if (
+    else if (plan.intent === "report") {
+      const pending = chat.context?.pendingQuery as Definition | undefined;
+      const base = refine
+        ? pending || snapshot?.definition || {}
+        : !plan.kind || plan.kind === snapshot?.definition.kind
+          ? snapshot?.definition || {}
+          : {};
+      const definition = {
+        ...base,
+        kind: plan.kind || (base as Definition).kind || "sales",
+        ...(plan.period ? { period: plan.period } : {}),
+        ...(plan.from ? { from: plan.from } : {}),
+        ...(plan.to ? { to: plan.to } : {}),
+        ...(plan.group ? { group: plan.group } : {}),
+        ...(plan.category !== null ? { category: plan.category } : {}),
+        ...(plan.side ? { side: plan.side } : {}),
+        ...(plan.overdue !== null ? { overdue: plan.overdue } : {}),
+      } as Definition;
+      // Switching to a rolling period drops the previous fixed bounds.
+      if (definition.period !== "fixed") {
+        delete definition.from;
+        delete definition.to;
+      }
+      try {
+        const report = await executeReport(actor, chat.entity_id, definition);
+        metrics.steps = 1;
+        metrics.records = report.sourceCount;
+        contextPatch = { activeQuery: { snapshotId: report.id, definition: report.definition, title: report.title }, pendingQuery: null };
+        answer = { text: reportHeadline(report), report };
+      } catch (e) {
+        if (!(e instanceof ClarificationNeeded)) throw e;
+        contextPatch = { pendingQuery: definition };
+        answer = {
+          text: e.message,
+          choices: e.options.map((o) => ({ label: o, question: `Category: ${o}`, refine: { category: o } })),
+          clarification: e.field,
+        };
+      }
+    } else if (
       ["purchase_read", "delivery_proposal"].includes(plan.intent) &&
       !current
     ) {
@@ -686,43 +906,57 @@ export async function send(
         })),
         hasMore: matches.length > 20,
       };
-    } else
-      answer = {
-        text: "This operation is not available here. Attach a received purchase to review or prepare a delivery-charge correction, or open a sales report. Posting, payments, stock moves and messaging must use their existing workflows; chat cannot approve them.",
-      };
+    } else if (attachment && attachment.kind !== "product") {
+      const {intelligenceRecord}=await import('./intelligence-records');
+      answer={text:"Current attached record. This is a verified record summary, not an inferred explanation or a business change.",records:[await intelligenceRecord(actor,chat.entity_id,attachment.kind as any,attachment.id)]};
+    } else answer = unsupportedAnswer(question);
+    metrics.dbMs = Date.now() - dbStart;
     }
   } catch (e) {
-    status = "failed";
-    answer = {
-      text:
-        (e as Error).message ||
-        "The provider could not complete this response. Your question is saved; no change was applied.",
-    };
+    if (e instanceof AnsweredWithoutModel) {
+      answer = e.answer;
+    } else {
+      status = "failed";
+      metrics.errorClass ||= e instanceof AuthError ? `http_${e.status}` : "error";
+      answer = {
+        text:
+          (e as Error).message ||
+          "The provider could not complete this response. Your question is saved; no change was applied.",
+      };
+    }
   }
   await thread(actor, chat.id);
-  if (
-    intelligenceLocalDB() &&
-    process.env.INTELLIGENCE_TEST_PROVIDER === "deterministic"
-  )
+  if (fixture)
     answer = {
       ...answer,
       provider:
         "Explicit local deterministic test planner; not a model validation",
     };
+  metrics.totalMs = Date.now() - started;
+  metrics.outcome = status;
   checked(
     await db()
       .from("intelligence_runs")
-      .update({ status, answer, finished_at: new Date().toISOString() })
+      .update({ status, answer, metrics, finished_at: new Date().toISOString() })
       .eq("id", runId)
       .eq("status", "running"),
   );
   checked(
     await db()
       .from("intelligence_threads")
-      .update({ updated_at: new Date().toISOString() })
+      .update({
+        updated_at: new Date().toISOString(),
+        ...(contextPatch ? { context: { ...(chat.context || {}), ...contextPatch } } : {}),
+      })
       .eq("id", chat.id)
       .is("deleted_at", null),
   );
   return chatDetails(actor, chat.id);
+}
+/** A labelled, non-AI answer produced when the planner is unavailable. Not a run failure. */
+class AnsweredWithoutModel extends Error {
+  constructor(public answer: Answer) {
+    super("answered without model");
+  }
 }
 import { purchaseTotals as previewRead } from "@/lib/intelligence/workspace";

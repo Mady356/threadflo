@@ -10,6 +10,12 @@ export type RecordContext = {
   href: string;
   detail: string;
   amount?: number;
+  /** Files: processing state from the existing extraction pipeline. */
+  state?: string;
+  documentKind?: string;
+  /** Jobs: lifecycle status, so only sent jobs offer a due-date change. */
+  status?: string;
+  due?: string | null;
 };
 const domains = {
   purchase: "purchase",
@@ -28,30 +34,8 @@ export async function intelligenceRecord(
   await scope(actor, entity, domains[kind]);
   uuid(id);
   if (kind === "file") {
-    const { createSupabaseAdminClient } = await import("@/lib/supabase/admin");
-    const { documentFor } = await import("./vision-storage");
-    const admin = createSupabaseAdminClient();
-    const owner = await admin
-      .from("vision_documents")
-      .select("id")
-      .eq("id", id)
-      .eq("business_id", actor.businessId)
-      .eq("uploaded_by", actor.userId)
-      .maybeSingle();
-    if (owner.error) throw new AuthError("File access unavailable", 503);
-    if (!owner.data) throw new AuthError("File not found", 404);
-    const doc = await documentFor(
-      { db: admin, businessId: actor.businessId, userId: actor.userId },
-      id,
-    );
-    return {
-      id,
-      kind,
-      label: doc.files[0]?.name || "Attached document",
-      href: `/api/vision/documents/${id}?page=0`,
-      detail:
-        "Stored source only. Not extracted or analysed; no business record was created.",
-    };
+    const { documentRecord } = await import("./intelligence-documents");
+    return documentRecord(actor, entity, id);
   }
   if (kind === "purchase") {
     const r = await purchase(actor, id, entity);
@@ -103,7 +87,9 @@ export async function intelligenceRecord(
         kind,
         label: r.workspace?.reference || id,
         href: `/production?job=${id}`,
-        detail: `${r.status} · Due ${r.workspace?.due || r.due_date || "not recorded"}`,
+        detail: `${r.status === "active" ? "Sent" : r.status} · Due ${r.workspace?.due || r.due_date || "not recorded"}`,
+        status: r.status,
+        due: r.workspace?.due || null,
       };
 }
 export async function intelligenceRecords(

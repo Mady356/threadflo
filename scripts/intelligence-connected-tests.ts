@@ -70,8 +70,9 @@ async function main() {
     "insert into inventory_locations(id,name,company_entity_id,business_group_id) values($1,'Test shop',$2,$3) on conflict do nothing",
     [location, entity, actor.businessGroupId],
   );
+  // Scoped to this fixture branch so other isolated fixtures in the same database do not suppress the seed.
   const count = Number(
-    (await db.query("select count(*) from sale_entries")).rows[0].count,
+    (await db.query("select count(*) from sale_entries where company_entity_id=$1", [entity])).rows[0].count,
   );
   if (!count) {
     // Fixture D: independently stored dated invoices, not canned report responses.
@@ -243,6 +244,11 @@ async function main() {
     850,
   );
   assert.equal(taxed.after.total, 42893);
+  // Migration 040 requires received purchase lines to reference a real product in the business.
+  await db.query(
+    "insert into products(id,title,status,business_group_id) values($1,'Non-taxed fixture goods','active',$2) on conflict do nothing",
+    [id(8), actor.businessGroupId],
+  );
   const purchaseId = randomUUID(),
     chat = randomUUID();
   doc.id = purchaseId;

@@ -1,4 +1,11 @@
 export const REPORT_VERSION = "recorded-v2";
+/**
+ * Calculation rules applied by the current server. Saved definitions keep the
+ * `recorded-v2` schema; each result records the rules that produced it so a
+ * historical snapshot is never reinterpreted.
+ * v2.1: calendar-aligned month comparisons, unsold ageing, slow movers, karigar grouping.
+ */
+export const REPORT_RULES = "recorded-v2.1";
 export const REPORTS = [
   {kind:"unsold",title:"Unsold inventory",description:"Available stock with no recorded sales",domain:"inventory"},
   {
@@ -37,9 +44,17 @@ export const REPORTS = [
     description: "Recorded purchases by date and supplier",
     domain: "purchase",
   },
+  {
+    kind: "slow",
+    title: "Slow-moving stock",
+    description: "High available stock, few recorded sales",
+    domain: "inventory",
+  },
 ] as const;
 export type ReportKind = (typeof REPORTS)[number]["kind"];
 export type Period = "last7" | "last30" | "last60" | "month" | "lastMonth" | "fixed";
+/** Documented defaults for the slow-mover rule. Owners can change them per report. */
+export const SLOW_DEFAULTS = { minStock: 10, maxSold: 2 } as const;
 export type Definition = {
   version: typeof REPORT_VERSION;
   kind: ReportKind;
@@ -55,6 +70,7 @@ export type Definition = {
     | "product"
     | "location"
     | "supplier"
+    | "karigar"
     | "none";
   measure: "invoice_total" | "outstanding" | "quantity" | "jobs";
   location: string | null;
@@ -62,6 +78,10 @@ export type Definition = {
   compare: boolean;
   side: "both" | "customers" | "suppliers";
   overdue: boolean;
+  /** Slow movers only: minimum available quantity in one unit. */
+  minStock?: number;
+  /** Slow movers only: maximum recorded quantity sold in the lookback period. */
+  maxSold?: number;
 };
 export type SourceRow = {
   id: string;
@@ -73,6 +93,23 @@ export type SourceRow = {
   unit?: string;
   group: string;
   detail?: string;
+  /** Unsold/slow: earliest recorded stock date and how it was established. */
+  since?: string;
+  sinceSource?: "received_date" | "record_created";
+  ageing?: "whole_period" | "arrived_during_period";
+  /** Slow movers: recorded quantity sold in the lookback, same unit. */
+  sold?: number;
+  /** Jobs: structured fields used by insights, tables and exports. */
+  due?: string | null;
+  karigar?: string;
+  pending?: string;
+  overdue?: boolean;
+};
+export type Finding = {
+  /** fact: arithmetic from this snapshot. review: a condition worth checking. limitation: affects interpretation. */
+  kind: "fact" | "review" | "limitation";
+  text: string;
+  values?: Record<string, number | string | null>;
 };
 export type ReportResult = {
   id: string;
@@ -97,10 +134,35 @@ export type ReportResult = {
   entityId: string;
   currency: "INR" | null;
   partial: boolean;
+  /** Optional on snapshots created before recorded-v2.1. */
+  rules?: string;
+  comparison?: string;
+  findings?: Finding[];
+  filters?: string[];
+  entityName?: string;
 };
 const day = 86400000;
 export const dateAdd = (s: string, n: number) =>
   new Date(Date.parse(s + "T12:00:00Z") + n * day).toISOString().slice(0, 10);
+const CURRENT_ONLY = ["stock", "jobs", "payments"];
+export const isCurrentSnapshot = (kind: string) => CURRENT_ONLY.includes(kind);
+export const GROUPS: Record<ReportKind, Definition["group"][]> = {
+  sales: ["day", "week", "category", "type", "customer", "product", "none"],
+  purchases: ["day", "week", "supplier", "none"],
+  suppliers: ["supplier"],
+  stock: ["location"],
+  jobs: ["none", "karigar"],
+  payments: ["none"],
+  unsold: ["none"],
+  slow: ["none"],
+};
+const bounded = (value: unknown, fallback: number, min: number, max: number, label: string) => {
+  if (value === undefined || value === null) return fallback;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < min || n > max)
+    throw Error(`${label} must be a whole number from ${min} to ${max}`);
+  return n;
+};
 export function reportDefinition(value: unknown): Definition {
   const v = value as Partial<Definition> & { view?: string };
   if (!v || !REPORTS.some((r) => r.kind === v.kind))
@@ -110,9 +172,9 @@ export function reportDefinition(value: unknown): Definition {
       "This saved report uses an unsupported metric version. Save a reviewed replacement.",
     );
   const kind = v.kind!,
-    period = v.period || (v.from && v.to ? "fixed" : "last30");
+    period = v.period || (v.from && v.to ? "fixed" : kind === "slow" ? "last60" : "last30");
   if (
-    ["stock", "jobs", "payments"].includes(kind) &&
+    isCurrentSnapshot(kind) &&
     (period !== "last30" || v.from || v.to)
   )
     throw Error(
@@ -127,21 +189,12 @@ export function reportDefinition(value: unknown): Definition {
     new Date(s).toISOString().slice(0, 10) === s;
   if (period === "fixed" && (!valid(v.from) || !valid(v.to) || v.from! > v.to!))
     throw Error("Choose valid dates");
-  const groups =
-    kind === "sales"
-      ? ["day", "week", "category", "type", "customer", "product", "none"]
-      : kind === "purchases"
-        ? ["day", "week", "supplier", "none"]
-        : kind === "suppliers"
-          ? ["supplier"]
-          : kind === "stock"
-            ? ["location"]
-            : ["none"];
+  const groups = GROUPS[kind];
   const group = v.group || groups[0];
   if (!groups.includes(group))
     throw Error("Grouping is not supported for this report");
   const measure =
-    kind === "stock" || kind === "unsold"
+    kind === "stock" || kind === "unsold" || kind === "slow"
       ? "quantity"
       : kind === "jobs"
         ? "jobs"
@@ -169,8 +222,16 @@ export function reportDefinition(value: unknown): Definition {
     compare: ["sales", "purchases"].includes(kind) && v.compare !== false,
     side: v.side || "both",
     overdue: Boolean(v.overdue),
+    // Only slow movers carry thresholds, so existing saved definitions stay byte-identical.
+    ...(kind === "slow"
+      ? {
+          minStock: bounded(v.minStock, SLOW_DEFAULTS.minStock, 1, 100000, "Minimum stock"),
+          maxSold: bounded(v.maxSold, SLOW_DEFAULTS.maxSold, 0, 100000, "Maximum sold"),
+        }
+      : {}),
   };
 }
+const monthEnd = (month: string) => dateAdd(dateAdd(month.slice(0, 8) + "01", 32).slice(0, 8) + "01", -1);
 export function resolvePeriod(
   spec: Definition,
   now = new Date(),
@@ -199,12 +260,34 @@ export function resolvePeriod(
   const days = Math.round((Date.parse(to) - Date.parse(from)) / day) + 1;
   if (days > 366 || days < 1)
     throw Error("Choose a period of at most 366 days");
+  // Calendar periods compare with the matching calendar window, not an
+  // arbitrary equal-length window that splits two months.
+  if (spec.period === "month" || spec.period === "lastMonth") {
+    const previousFrom = dateAdd(from, -1).slice(0, 8) + "01";
+    const previousEnd = monthEnd(previousFrom);
+    const previousTo =
+      spec.period === "lastMonth"
+        ? previousEnd
+        : [dateAdd(previousFrom, days - 1), previousEnd].sort()[0];
+    return {
+      from,
+      to,
+      today,
+      previousFrom,
+      previousTo,
+      comparison:
+        spec.period === "lastMonth"
+          ? "Previous calendar month"
+          : "Same days of the previous month",
+    };
+  }
   return {
     from,
     to,
     today,
     previousFrom: dateAdd(from, -days),
     previousTo: dateAdd(from, -1),
+    comparison: `Previous ${days} days`,
   };
 }
 export const cents = (n: unknown) => {
@@ -214,6 +297,11 @@ export const cents = (n: unknown) => {
     );
   return Math.round(Number(n) * 100);
 };
+/** Integer percent change; null when there is no prior value to compare with. */
+export function percentChange(current: number, prior: number | null) {
+  if (prior === null || !Number.isFinite(prior) || prior === 0) return null;
+  return Math.round(((current - prior) / prior) * 100);
+}
 export function aggregate(
   rows: SourceRow[],
   previous: SourceRow[],
@@ -225,10 +313,7 @@ export function aggregate(
   return {
     total,
     previous: compare ? prior : null,
-    change:
-      compare && prior !== 0
-        ? Math.round(((total - prior) / prior) * 100)
-        : null,
+    change: compare ? percentChange(total, prior) : null,
     groups: Array.from(keys).map((label) => ({
       label,
       total:
@@ -242,4 +327,52 @@ export function aggregate(
         : null,
     })),
   };
+}
+const singular = (s: string) =>
+  s.trim().toLowerCase().replace(/\s+/g, " ").replace(/(es|s)$/, "");
+/**
+ * Resolve an owner's category wording against categories that actually occur in
+ * the scoped records. Only an exact or a unique singular/plural match is used,
+ * and the match is reported; anything else asks instead of guessing.
+ */
+export function resolveCategory(requested: string, available: string[]) {
+  const wanted = requested.trim();
+  const labels = Array.from(new Set(available.filter(Boolean)));
+  if (!wanted) return { status: "any" as const };
+  const exact = labels.filter((l) => l.toLowerCase() === wanted.toLowerCase());
+  if (exact.length === 1) return { status: "exact" as const, label: exact[0] };
+  const near = labels.filter((l) => singular(l) === singular(wanted));
+  if (near.length === 1) return { status: "normalized" as const, label: near[0] };
+  if (near.length > 1) return { status: "ambiguous" as const, options: near };
+  return { status: "none" as const, options: labels.slice(0, 12) };
+}
+/** Remaining (not yet returned) output on an authoritative Production job document. */
+export function jobRemaining(workspace: {
+  outputs?: { quantity: number; returned: number; unit: string }[];
+} | null) {
+  const totals = new Map<string, number>();
+  for (const o of workspace?.outputs || []) {
+    const left = Math.max(0, Number(o.quantity) - Number(o.returned));
+    if (left > 0) totals.set(o.unit, Math.round(((totals.get(o.unit) || 0) + left) * 1000) / 1000);
+  }
+  return Array.from(totals, ([unit, quantity]) => ({ unit, quantity }));
+}
+/**
+ * Overdue Production rule (jobs-overdue-v1): an issued (active) job, a recorded
+ * due date before today in the reporting timezone, and output still to return.
+ * Drafts were never sent; a missing due date is never overdue.
+ */
+export const JOB_OVERDUE_RULE = "jobs-overdue-v1";
+export function jobOverdue(
+  job: { status: string; workspace?: { due?: string; outputs?: { quantity: number; returned: number; unit: string }[] } | null },
+  today: string,
+) {
+  const due = job.workspace?.due || "";
+  return (
+    job.status === "active" &&
+    !!job.workspace &&
+    /^\d{4}-\d{2}-\d{2}$/.test(due) &&
+    due < today &&
+    jobRemaining(job.workspace).length > 0
+  );
 }

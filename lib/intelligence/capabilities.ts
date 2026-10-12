@@ -1,0 +1,211 @@
+/**
+ * Capability registry: every operation Ask can perform, what it needs and what
+ * it may do. The planner can only choose an `intent` listed here; the server
+ * maps it to a capability, rechecks every domain, and enforces the limits.
+ * A model never receives SQL, shell, credentials or a generic write tool, and
+ * never approves its own proposal.
+ */
+export type CapabilityMode = "read" | "propose" | "apply";
+export type Capability = {
+  id: string;
+  title: string;
+  mode: CapabilityMode;
+  enabled: boolean;
+  /** Planner intent(s) that select this capability. */
+  intents: string[];
+  /** All domains are required. "business" means any authorised branch member. */
+  domains: string[];
+  input: string;
+  sources: string[];
+  prerequisites: string[];
+  result: string;
+  evidence: string;
+  effects: string;
+  blocker?: string;
+};
+/** Per-run budget. One model call; deterministic domain reads only. */
+export const RUN_LIMITS = {
+  modelCalls: 1,
+  steps: 4,
+  durationMs: 45000,
+  sourceRows: 20000,
+  answerRecords: 25,
+  questionChars: 4000,
+} as const;
+const report = (kind: string, title: string, domains: string[], sources: string[], extra: Partial<Capability> = {}): Capability => ({
+  id: `report.${kind}`,
+  title,
+  mode: "read",
+  enabled: true,
+  intents: ["report", "report_refine"],
+  domains,
+  input: `Report definition (kind ${kind}, validated by reportDefinition)`,
+  sources,
+  prerequisites: ["Authorised branch", "Reporting timezone (UTC fallback is stated)"],
+  result: "Immutable private snapshot: totals, groups, findings, all contributing rows",
+  evidence: "Contributing records with links, How counted, coverage warnings",
+  effects: "Writes only the user’s private snapshot (intelligence_report_runs)",
+  ...extra,
+});
+export const CAPABILITIES: Capability[] = [
+  report("sales", "Sales summary and comparisons", ["sales"], ["sale_entries", "sales_visits", "sales_visit_lines"]),
+  report("purchases", "Purchase register", ["purchase"], ["purchase_invoice_receipts", "purchase_entries"]),
+  report("suppliers", "Recorded value by supplier", ["purchase"], ["purchase_invoice_receipts", "purchase_entries"]),
+  report("stock", "Stock on hand", ["inventory"], ["inventory_units"]),
+  report("unsold", "Unsold inventory with ageing", ["inventory", "sales"], ["inventory_units", "sales_visit_lines", "products"]),
+  report("slow", "High stock, few recorded sales", ["inventory", "sales"], ["inventory_units", "sales_visit_lines", "products"]),
+  report("jobs", "Open and overdue karigar jobs", ["production"], ["production_jobs", "external_parties"]),
+  report("payments", "Customer balances (suppliers unavailable)", ["sales"], ["sales_visits"]),
+  {
+    id: "report.explain",
+    title: "Explain or list the records behind a snapshot",
+    mode: "read",
+    enabled: true,
+    intents: ["report_explain", "report_sources"],
+    domains: ["(snapshot domains)"],
+    input: "Active snapshot from the conversation context",
+    sources: ["intelligence_report_runs"],
+    prerequisites: ["A snapshot the user owns; domains re-authorised on every read"],
+    result: "The saved answer, its How counted, findings and contributing records",
+    evidence: "The snapshot itself; never recalculated silently",
+    effects: "None",
+  },
+  {
+    id: "report.save",
+    title: "Save the active query as a report",
+    mode: "propose",
+    enabled: true,
+    intents: ["save_report"],
+    domains: ["(snapshot domains)"],
+    input: "Active snapshot definition",
+    sources: ["intelligence_reports"],
+    prerequisites: ["User confirms a name in the Save control"],
+    result: "A private saved definition (rolling dates stay rolling)",
+    evidence: "Definition shown before saving",
+    effects: "Saving is a separate, explicit user write",
+  },
+  {
+    id: "insights.attention",
+    title: "What needs attention",
+    mode: "read",
+    enabled: true,
+    intents: ["attention"],
+    domains: ["(per rule)"],
+    input: "None",
+    sources: ["intelligence_insights", "shared report calculations"],
+    prerequisites: ["Each rule shown only when all its domains are authorised"],
+    result: "Open deterministic insights with rule version, inputs and records",
+    evidence: "Rule condition, calculation inputs, linked records, coverage",
+    effects: "Evaluation refreshes stored insights at most once per TTL",
+  },
+  {
+    id: "record.lookup",
+    title: "Find a purchase or job to attach",
+    mode: "read",
+    enabled: true,
+    intents: ["purchase_read", "job_lookup"],
+    domains: ["purchase | production"],
+    input: "Literal reference or supplier text",
+    sources: ["purchase_invoice_receipts", "production_jobs"],
+    prerequisites: ["Authorised branch"],
+    result: "Candidate list; the user picks the exact record",
+    evidence: "Stable record IDs",
+    effects: "None",
+  },
+  {
+    id: "document.read",
+    title: "Answer from an analysed document",
+    mode: "read",
+    enabled: true,
+    intents: ["document"],
+    domains: ["purchase"],
+    input: "Attached private document + question type (delivery, total, unreadable, summary, compare)",
+    sources: ["vision_documents", "document_extractions", "purchase_invoice_receipts"],
+    prerequisites: ["The user uploaded the document", "A completed extraction from the existing pipeline"],
+    result: "Extracted values with page references when the pipeline recorded them; comparison with one purchase",
+    evidence: "Extraction ID, status, page numbers, review issues",
+    effects: "None. Values are never accepted into a record",
+  },
+  {
+    id: "purchase.delivery",
+    title: "Correct a received purchase’s delivery charge",
+    mode: "apply",
+    enabled: true,
+    intents: ["delivery_proposal"],
+    domains: ["purchase"],
+    input: "Attached received purchase + explicit amount (or one retained freight extraction)",
+    sources: ["purchase_invoice_receipts", "purchase_entries"],
+    prerequisites: ["Received, unposted purchase", "Owner/admin/manager applies; others request approval"],
+    result: "Immutable before/after proposal; transactional apply with audit",
+    evidence: "Retained extraction page when present; original invoice link",
+    effects: "Delivery charge and recalculated totals only",
+  },
+  {
+    id: "production.due_date",
+    title: "Change a sent job’s due date",
+    mode: "apply",
+    enabled: true,
+    intents: ["job_due_date"],
+    domains: ["production"],
+    input: "Attached active job + a date written explicitly by the user",
+    sources: ["production_jobs", "production_job_events"],
+    prerequisites: ["Job is sent (active)", "Date is today or later", "Production revise permission in this branch"],
+    result: "Immutable before/after proposal; apply replays one Production revise command",
+    evidence: "Current due date, karigar, pending quantity, job revision",
+    effects: "Recorded due date only; Production event written; no stock, payment or message",
+  },
+  {
+    id: "production.draft",
+    title: "Prepare a production job draft from selected items",
+    mode: "propose",
+    enabled: false,
+    intents: [],
+    domains: ["production", "inventory"],
+    input: "Selected stock rows, karigar, work step",
+    sources: ["Production save command"],
+    prerequisites: [],
+    result: "",
+    evidence: "",
+    effects: "Would save a Production draft (an explicit write)",
+    blocker: "Next increment. The Production `save` command supports drafts, but item/karigar selection inside Ask and its proposal review are not built yet. Use Production → New job.",
+  },
+  {
+    id: "purchase.draft",
+    title: "Prepare a purchase draft",
+    mode: "propose",
+    enabled: false,
+    intents: [],
+    domains: ["purchase"],
+    input: "",
+    sources: [],
+    prerequisites: [],
+    result: "",
+    evidence: "",
+    effects: "",
+    blocker: "Purchase drafts are created by invoice capture with supplier/product matching; no validated mapping from a chat request exists.",
+  },
+  ...(
+    [
+      ["supplier.balances", "Supplier balances", "No supplier-payment allocation ledger exists."],
+      ["finance.profit", "Profit and margin", "Cost allocation and returns treatment rules are not established."],
+      ["forecast.demand", "Demand forecasts", "Insufficient validated history and no forecasting model."],
+      ["write.generic", "Stock adjustments, payments, posting, deletion, messages, ERP writes", "Outside Intelligence; use the existing domain workflows."],
+    ] as const
+  ).map(([id, title, blocker]): Capability => ({
+    id,
+    title,
+    mode: "read",
+    enabled: false,
+    intents: [],
+    domains: [],
+    input: "",
+    sources: [],
+    prerequisites: [],
+    result: "",
+    evidence: "",
+    effects: "None",
+    blocker,
+  })),
+];
+export const capabilityFor = (intent: string) =>
+  CAPABILITIES.find((c) => c.enabled && c.intents.includes(intent)) || null;

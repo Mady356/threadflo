@@ -316,7 +316,8 @@ td small {
 .in-report-body { flex:1; overflow:auto; min-height:0; padding-bottom:16px; }
 .in-reports > .in-composer-wrap { position:static; margin-top:0; padding-top:12px; }
 .in-reports {
-  padding-bottom: 20px;
+  /* Clear the fixed 84px tab bar so the last library row can scroll into view. */
+  padding-bottom: 96px;
 }
 .in-total {
   font-size: 32px;
@@ -530,3 +531,52 @@ td small {
     font-size: 11px;
   }
 }
+/* Intelligence v4: attention cards, findings, documents, provenance. */
+.in-attention { text-align: left; margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+.in-attention-note { text-align: center; margin-top: 16px; }
+.in-insight { border: 1px solid #e4e6ed; border-left: 3px solid #b8c3d6; border-radius: 12px; padding: 12px; margin: 8px 0; text-align: left; }
+.in-insight-attention { border-left-color: #b4542f; }
+.in-insight-review { border-left-color: #c7962c; }
+.in-insight h3 { font-size: 14px; font-weight: 600; margin: 2px 0 4px; }
+.in-insight p { color: #3c4150; font-size: 13px; line-height: 1.5; margin: 0 0 4px; }
+.in-insight .in-next { color: #315985; }
+.in-insight details { font-size: 12px; margin: 6px 0; }
+.in-insight summary { cursor: pointer; color: #6b7795; min-height: 28px; }
+.in-insight .in-row { padding: 6px 0 !important; }
+.in-insight .in-actions { margin-top: 4px; }
+.in-insight .in-actions button { min-height: 36px; font-size: 12px; }
+.in-findings { border: 1px solid #e4e6ed; border-radius: 12px; padding: 10px 12px; margin: 12px 0; }
+.in-findings ul { margin: 4px 0 6px; padding-left: 18px; }
+.in-findings li { font-size: 13px; margin: 4px 0; }
+.in-findings li[data-kind="limitation"] { color: #6b7795; }
+.in-provenance { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; font-size: 12px; margin: 8px 0 0; }
+.in-provenance dt { color: #6b7795; }
+.in-provenance dd { margin: 0; }
+.in-export { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; }
+.in-doc { margin: 8px 0; }
+.in-doc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.in-chip { display: inline-block; border: 1px solid #e4e6ed; border-radius: 10px; padding: 1px 8px; font-size: 11px; margin-left: 6px; color: #3c4150; background: #f6f7f9; }
+.in-chip-extracted { background: #eef6ef; border-color: #cfe5d2; }
+.in-chip-needs_review { background: #fdf5e6; border-color: #f0dcb0; }
+.in-chip-failed { background: #fbeceb; border-color: #efc9c5; }
+.in-chip-queued, .in-chip-processing { background: #eaf0f7; border-color: #cbd8ea; }
+.in-compare tr[data-status="differs"] td { background: #fdf5e6; }
+.in-workspace td small { display: block; color: #6b7795; font-size: 11px; }
+.in-context { flex-wrap: wrap; }
+.in-context > span { flex: 1; min-width: 0; }
+.in-context > button { font-size: 12px; min-height: 36px; }
+.in-workspace .in-insight h3 { font-family: inherit; }
+.in-insight-compact { padding: 9px 12px; margin: 0; }
+.in-insight-compact h3 { font-size: 13px; margin: 0 0 2px; }
+.in-insight-compact p { font-size: 12px; color: #6b7795; margin: 0; }
+.in-insight-links { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; }
+.in-workspace .in-insight-links button { min-height: 32px; padding: 4px 0; font-size: 12px; color: #315985; }
+.in-attention > .in-pill { align-self: flex-start; }
+/* At full scroll the sticky composer sits 78px above the page end; keep the last content clear of it. */
+.in-conversation::after { content: ""; display: block; height: 72px; }
+.in-keyboard .in-conversation::after { height: 8px; }
+.in-welcome:has(.in-attention) { min-height: 0; padding: 8px 0 0; }
+.in-welcome:has(.in-attention) h1 { margin-top: 8px; }
+.in-workspace .in-compare th, .in-workspace .in-compare td, .in-workspace .in-doc th, .in-workspace .in-doc td { overflow-wrap: normal; word-break: normal; }
+.in-workspace .in-compare td:first-child { min-width: 96px; }
+.in-workspace .in-row > strong, .in-workspace .in-row > span:last-child { white-space: nowrap; }

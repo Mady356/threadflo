@@ -6,6 +6,7 @@ import {
 import { invoiceInterstate } from "@/lib/threadflo/purchase-invoice";
 
 export const INTELLIGENCE_RULES = "purchase-delivery-v1";
+export const DUE_DATE_RULES = "production-due-date-v1";
 export const ACTIONS = {
   "purchase.delivery": {
     label: "Apply delivery charge",
@@ -14,6 +15,14 @@ export const ACTIONS = {
     stages: ["received"],
     effects:
       "Delivery charge and calculated totals only. No stock movement, posting, payment or message.",
+  },
+  "production.due_date": {
+    label: "Change due date",
+    field: "due",
+    permission: "job_issue",
+    stages: ["active"],
+    effects:
+      "The job’s recorded due date only, as a Production revision with its own event. No stock, issue, receipt, rate, payment or message.",
   },
 } as const;
 export type Totals = {
