@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -10,6 +10,7 @@ import { isPublicAuthPath } from "@/lib/auth/onboarding";
 import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
 import { Screen, Empty } from "./ui";
 import "./threadflo.css";
+import "./navigation-feedback.css";
 
 // The guard reads the operational store, which loads separately from the shell.
 const RoleRouteGuard = dynamic(() => import("@/components/RoleRouteGuard").then((m) => m.RoleRouteGuard));
@@ -24,6 +25,9 @@ const tabs = [{href:"/purchase",label:"Purchase",icon:Package},{href:"/productio
 const nextRoutes:Record<string,string>={'/purchase':'/purchase/purchase-entry','/sales':'/sales/record-sale','/production':'/production/job-issue'};
 export function ThreadfloShell({children}:{children:React.ReactNode}) {
   const auth=useAuth(), pathname=usePathname(),router=useRouter();
+  const [pendingTab,setPendingTab]=useState<string|null>(null);
+  useEffect(()=>setPendingTab(null),[pathname]);
+  useEffect(()=>{if(!pendingTab)return;const timer=setTimeout(()=>setPendingTab(null),12000);return()=>clearTimeout(timer);},[pendingTab]);
   const publicPage=isPublicAuthPath(pathname);
   const legacyDestination = legacyRouteDestination(pathname);
   useEffect(() => {
@@ -50,7 +54,7 @@ export function ThreadfloShell({children}:{children:React.ReactNode}) {
       if (timerId !== undefined) window.clearTimeout(timerId);
     };
   }, [auth.status, pathname, router]);
-  const showTabs=["/","/purchase","/production","/sales","/intelligence","/more"].includes(pathname);
+  const showTabs=["/","/purchase","/production","/sales","/intelligence","/more"].includes(pathname)||pathname.startsWith('/purchase/');
   const migrated = showTabs || pathname.startsWith("/more/") || pathname.startsWith("/r/") || pathname.startsWith("/intelligence/") || pathname === "/search" || ["/purchase/purchase-entry","/purchase/purchase-returns","/production/job-issue","/production/job-receive","/production/godown-transfer","/sales/record-sale","/sales/sales-returns"].includes(pathname);
   if (legacyDestination) return <div className="tf-app"><div className="tf-loading" role="status">Opening threadflo…</div></div>;
   // Printable documents retain their document layout and existing access checks.
@@ -59,5 +63,5 @@ export function ThreadfloShell({children}:{children:React.ReactNode}) {
   const content = printDocument ? <RoleRouteGuard pathname={pathname}>{children}</RoleRouteGuard>
     : migrated || publicPage || /^\/products\/[^/]+\/passport$/.test(pathname) ? children
     : <Screen title="Page not found" back="/" detail><Empty title="This page is unavailable"/><Link className="tf-button tf-primary" href="/">Go to home</Link></Screen>;
-  return <div className="tf-app">{publicPage || auth.status==="authenticated" ? <><StagingMark/><Suspense fallback={<div className="tf-loading" role="status">Opening screen…</div>}>{content}</Suspense>{showTabs?<nav className="tf-tabbar" aria-label="Main navigation">{tabs.map(({href,label,icon:Icon})=><Link key={href} href={href} prefetch={true} className="tf-tab" aria-current={pathname===href?"page":undefined}><Icon/>{label}</Link>)}</nav>:null}<PWAClient/></>:<div className="tf-loading" role="status">Opening threadflo…</div>}</div>;
+  return <div className="tf-app">{publicPage || auth.status==="authenticated" ? <><StagingMark/>{pendingTab?<div className="tf-nav-pending" role="status"><h1>{tabs.find(t=>t.href===pendingTab)?.label}</h1><p>Opening…</p><div/><div/><div/></div>:null}<div className="tf-route-content" hidden={Boolean(pendingTab)}><Suspense fallback={<div className="tf-loading" role="status">Opening screen…</div>}>{content}</Suspense></div>{showTabs?<nav className="tf-tabbar" aria-label="Main navigation">{tabs.map(({href,label,icon:Icon})=><Link key={href} href={href} prefetch={true} className="tf-tab" onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0&&pathname!==href)setPendingTab(href);}} aria-current={(pendingTab?pendingTab===href:pathname===href||pathname.startsWith(`${href}/`))?"page":undefined}><Icon/>{label}</Link>)}</nav>:null}<PWAClient/></>:<div className="tf-loading" role="status">Opening threadflo…</div>}</div>;
 }
