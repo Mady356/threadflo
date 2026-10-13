@@ -110,6 +110,8 @@ pub struct PollResponse {
 #[derive(Debug, Deserialize, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct PrintJob {
+    #[serde(default)]
+    pub document: Option<crate::engine::document::Document>,
     pub id: String,
     pub attempt: u32,
     pub kind: String,
@@ -249,6 +251,10 @@ pub struct SyncJob {
 #[serde(tag = "transport", rename_all = "snake_case")]
 pub enum Instruction {
     LocalHttp {
+        #[serde(default, rename = "expectedCompanyGuid")]
+        expected_company_guid: Option<String>,
+        #[serde(default, rename = "expectedCompany")]
+        expected_company: Option<String>,
         host: String,
         port: u16,
         method: String,

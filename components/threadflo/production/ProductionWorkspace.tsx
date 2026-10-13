@@ -1068,7 +1068,8 @@ export function ProductionWorkspace({
               For the job worker: work, quantities, instructions and rate
             </span>
             <span className="pr-slip-actions">
-              <a className="tf-button" href={jobSlipUrl(job)} target="_blank" rel="noreferrer">Print</a>
+              <a className="tf-button" href={jobSlipUrl(job)} target="_blank" rel="noreferrer">View PDF</a>
+              <PrintDocumentButton source="production_job" id={job.id} entity={job.entity} />
               <ShareButton adapter={() => productionShareAdapter(job, worker(job.worker))} />
             </span>
           </div>
@@ -1978,3 +1979,4 @@ function RateEditor({
     </fieldset>
   );
 }
+import { PrintDocumentButton } from "@/components/bridge/PrintDocumentButton";

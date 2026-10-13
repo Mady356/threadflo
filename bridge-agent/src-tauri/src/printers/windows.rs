@@ -5,6 +5,8 @@
 use std::ffi::c_void;
 use std::os::windows::process::CommandExt;
 use std::process::Command;
+use std::io::Write;
+use std::process::Stdio;
 
 use super::{DataType, PrintError};
 use crate::model::DiscoveredPrinter;
@@ -36,6 +38,30 @@ fn wide(s: &str) -> Vec<u16> {
 
 fn last_error() -> String {
     std::io::Error::last_os_error().to_string()
+}
+
+pub fn print_document(name: &str, document: &crate::engine::document::Document) -> Result<(), PrintError> {
+    let run = || -> anyhow::Result<()> {
+        let mut child = Command::new("powershell.exe")
+            .args(["-NoProfile", "-NonInteractive", "-Command", include_str!("document.ps1")])
+            .creation_flags(CREATE_NO_WINDOW).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn()?;
+        let body = serde_json::to_vec(&serde_json::json!({"printer":name,"document":document}))?;
+        let written = child.stdin.take().ok_or_else(|| anyhow::anyhow!("Print channel unavailable"))?.write_all(&body);
+        if written.is_err() { let _ = child.kill(); let _ = child.wait(); anyhow::bail!("Print input failed; inspect spooler before retrying"); }
+        let started = std::time::Instant::now();
+        loop {
+            if let Some(status) = child.try_wait()? {
+                if status.success() { return Ok(()); }
+                anyhow::bail!("Windows document printing failed; check paper size, driver and spooler before retrying");
+            }
+            if started.elapsed() > std::time::Duration::from_secs(90) {
+                let _ = child.kill(); let _ = child.wait();
+                anyhow::bail!("Document submission timed out; inspect spooler before retrying");
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+    };
+    run().map_err(|e| PrintError { code: "submission_uncertain", detail: e.to_string() })
 }
 
 pub fn print(system_name: &str, document: &str, bytes: &[u8], data_type: DataType) -> Result<(), PrintError> {

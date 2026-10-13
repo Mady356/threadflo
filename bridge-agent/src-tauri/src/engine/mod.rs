@@ -10,3 +10,4 @@ pub mod backoff;
 pub mod journal;
 pub mod label;
 pub mod netguard;
+pub mod document;

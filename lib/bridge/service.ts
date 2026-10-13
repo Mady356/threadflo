@@ -29,6 +29,8 @@ import {
 } from "./security";
 import { mergeSettings } from "./settings";
 import { stageReceipts } from "./receipt-review";
+import { validateDocument, type BridgeDocument } from "./document-layout";
+import { automationAllowed } from "./automation";
 import type { TallyReceipt } from "./erp/tally-receipts";
 import { getBridgeStore, type BridgeStore } from "./store";
 import type {
@@ -820,6 +822,7 @@ export type CreatePrintJobInput = {
   templateId?: string;
   templateKind?: "product" | "carton" | "price" | "custom";
   labels: LabelRow[];
+  document?: BridgeDocument;
   entityType?: string;
   entityId?: string;
   idempotencyKey?: string;
@@ -854,7 +857,8 @@ export async function createPrintJob(ctx: BridgeContext, input: CreatePrintJobIn
     const existing = (await s.select<PrintJobRow>("print_jobs", { business_id: ctx.businessId, idempotency_key: key }, { limit: 1 }))[0];
     if (existing) return { job: existing, duplicate: true };
   }
-  const labels = cleanLabels(input.labels);
+  const document = input.kind === "document" ? validateDocument(input.document) : null;
+  const labels = document ? [{ copies: 1, fields: { item_name: document.title } }] : cleanLabels(input.labels);
   const quantity = labels.reduce((n, l) => n + l.copies, 0);
   if (quantity > 20000) throw new BridgeError("That's more than 20,000 labels. Split it into smaller requests.");
   const settings = await getSettings(ctx.businessId);
@@ -868,6 +872,8 @@ export async function createPrintJob(ctx: BridgeContext, input: CreatePrintJobIn
     null;
   if (input.printerId && printer?.id !== input.printerId) throw new BridgeError("That printer wasn't found.", 404, "printer_not_found");
   if (!printer) throw new BridgeError("No printer is set up for this yet. Add one in Threadflo Bridge.", 409, "no_printer");
+  if (document && (printer.purpose !== "documents" || printer.language !== "driver"))
+    throw new BridgeError("Choose an A4/A5 document printer, not a label or receipt printer.", 409);
 
   let template: LabelTemplateRow | undefined;
   if (kind === "labels") {
@@ -896,6 +902,7 @@ export async function createPrintJob(ctx: BridgeContext, input: CreatePrintJobIn
       entity_type: str(input.entityType, 40) || null,
       entity_id: str(input.entityId, 80) || null,
       payload: labels,
+      ...(document ? { document_snapshot: document } : {}),
       quantity,
       status: hold ? "held" : "queued",
       held_reason: hold ? `More than ${settings.holdLabelsAbove} labels — waiting for someone to press Print.` : null,
@@ -1002,6 +1009,8 @@ function cleanConfig(provider: string, mode: ErpConnectionMode, raw: Record<stri
     config.host = "127.0.0.1";
     const company = str(raw.company, 120);
     if (company) config.company = company;
+    const expectedGuid = str(raw.companyGuid, 100);
+    if (expectedGuid && /^[a-z0-9-]{8,100}$/i.test(expectedGuid)) config.expectedCompanyGuid = expectedGuid;
     return config;
   }
   if (mode === "bridge_local_http" || mode === "bridge_odbc") {
@@ -1034,7 +1043,7 @@ function cleanSecret(raw: unknown): Record<string, string> | null {
   return Object.keys(out).length ? out : null;
 }
 
-async function connectorFor(connection: ErpConnectionRow) {
+export async function connectorFor(connection: ErpConnectionRow) {
   const mappings = await store().select<ErpMappingRow>("erp_mappings", { business_id: connection.business_id, connection_id: connection.id });
   const grouped: ErpMappings = {};
   for (const m of mappings) (grouped[m.kind] ??= {})[m.local_key] = m.remote_value;
@@ -1093,7 +1102,7 @@ export async function updateErpConnection(ctx: BridgeContext, id: string, input:
   const patch: Record<string, unknown> = { connection_mode: mode };
   if (input.config) {
     // Keep facts learned from the ERP (company, last voucher) unless replaced.
-    const learned = Object.fromEntries(Object.entries(current.config).filter(([k]) => k === "lastVoucher" || (k === "companyGuid" && (input.config as Record<string, unknown>).company === current.config.company)));
+    const learned = Object.fromEntries(Object.entries(current.config).filter(([k]) => k === "lastVoucher" || (["companyGuid", "expectedCompanyGuid"].includes(k) && (input.config as Record<string, unknown>).company === current.config.company)));
     patch.config = { ...learned, ...cleanConfig(current.provider, mode, input.config as Record<string, unknown>) };
   }
   if (input.deviceId !== undefined) {
@@ -1154,7 +1163,7 @@ export async function disconnectErp(ctx: BridgeContext, id: string) {
   await recordEvent(ctx.businessId, { kind: "erp_disconnected", title: `${row.display_name} disconnected`, tone: "watch", actor_user_id: ctx.userId || null, audit: true });
 }
 
-async function enqueuePlan(
+export async function enqueuePlan(
   businessId: string,
   connection: ErpConnectionRow,
   plan: ConnectorPlan,
@@ -1173,7 +1182,7 @@ async function enqueuePlan(
     throw new BridgeError(`Choose which computer runs ${connection.display_name} first.`, 409, "no_device");
   }
   const settings = await getSettings(businessId);
-  const [job] = await s.insert<SyncJobRow>("sync_jobs", {
+  const jobData = {
     business_id: businessId,
     connection_id: connection.id,
     device_id: connection.device_id,
@@ -1193,8 +1202,15 @@ async function enqueuePlan(
     max_attempts: opts.maxAttempts ?? (plan.direction === "check" ? 1 : settings.retryFailedJobs + 1),
     idempotency_key: opts.idempotencyKey ?? null,
     requested_by: opts.requestedBy ?? null,
-  });
-  return job;
+  };
+  try { return (await s.insert<SyncJobRow>("sync_jobs", jobData))[0]; }
+  catch (error) {
+    if ((error as {code?:string}).code === "23505" && opts.idempotencyKey) {
+      const [existing] = await s.select<SyncJobRow>("sync_jobs", {business_id:businessId,idempotency_key:opts.idempotencyKey});
+      if (existing) return existing;
+    }
+    throw error;
+  }
 }
 
 async function activeConnection(businessId: string, id: string) {
@@ -1520,6 +1536,7 @@ export type AgentPrintJob = {
   printer: { systemName: string; language: PrinterRow["language"]; dpi: number };
   template: { widthMm: number; heightMm: number; gapMm: number; elements: LabelTemplateRow["elements"] } | null;
   labels: LabelRow[];
+  document?: BridgeDocument | null;
   quantity: number;
   /** Labels already printed in earlier attempts; the agent skips this many. */
   startAt: number;
@@ -1544,6 +1561,8 @@ export async function poll(device: AgentDevice, opts: { waitSeconds?: number; ma
       const connection = connections.find(c => c.id === job.connection_id);
       if (job.connection_id && (!connection || connection.device_id !== device.id || !job.connection_scope || job.connection_scope !== connectionScope(connection))) {
         await s.update("sync_jobs", { business_id: device.business_id, id: job.id, attempt_count: job.attempt_count }, { status: "failed", error_code: "connection_scope_changed", error_message: "Company or computer changed. This saved operation was not dispatched.", lease_expires_at: null });
+      } else if (job.entity_type === "automatic_sale" && (!connection || !await automationAllowed(connection))) {
+        await s.update("sync_jobs", { business_id:device.business_id,id:job.id,attempt_count:job.attempt_count }, {status:"paused",error_code:"automation_paused",lease_expires_at:null,error_message:"Automatic sync paused or owner authorisation removed."});
       } else syncs.push(job);
     }
     const discoverPrinters = !!fresh.discovery_requested_at && (!fresh.discovered_at || fresh.discovered_at < fresh.discovery_requested_at);
@@ -1564,6 +1583,7 @@ export async function poll(device: AgentDevice, opts: { waitSeconds?: number; ma
             printer: { systemName: p.system_name, language: p.language, dpi: p.dpi },
             template: t ? { widthMm: Number(t.width_mm), heightMm: Number(t.height_mm), gapMm: Number(t.gap_mm), elements: t.elements } : null,
             labels: j.payload,
+            document: j.document_snapshot ?? null,
             quantity: j.quantity,
             startAt: j.labels_printed,
           }];

@@ -18,10 +18,48 @@ import { stageReceipts, listReceiptEvidence } from "@/lib/bridge/receipt-review"
 import { validateSourceRecords } from "@/lib/bridge/identity-review";
 import { connectionScope } from "@/lib/bridge/connection-scope";
 import { tallyCollectionObjects } from "@/lib/bridge/erp/xml";
+import { canUseBridgePreview } from "@/lib/bridge/preview";
+import { validateDocument } from "@/lib/bridge/document-layout";
+import { saleVoucher } from "@/lib/bridge/sale-voucher";
 import type { BridgeContext, PrintJobRow, SyncJobRow, ErpConnectionRow, BridgeDeviceRow } from "@/lib/bridge/types";
 
 const tests: [string, () => Promise<void> | void][] = [];
 const test = (name: string, fn: () => Promise<void> | void) => tests.push([name, fn]);
+
+test("document payload is bounded and rejects missing paper/text and malformed QR", () => {
+  const d={version:1,paper:"A4",title:"Invoice",lines:["₹10,000 · textile"]};
+  assert.equal(validateDocument(d).lines[0],d.lines[0]);
+  for(const value of [null,{...d,paper:"RAW"},{...d,lines:[]},{...d,lines:["x".repeat(2001)]},{...d,qr:[[true]]}]) assert.throws(()=>validateDocument(value));
+});
+test("document queue requires compatible printer, carries immutable snapshot and deduplicates", async () => {
+  fresh();const {device}=await pair(ctxA);
+  const labelPrinter=await withPrinter(ctxA,device);
+  const document=validateDocument({version:1,paper:"A5",title:"Job slip",lines:["Textile · 12 pcs"]});
+  await assert.rejects(svc.createPrintJob(ctxA,{kind:"document",document,labels:[],printerId:labelPrinter.id}),/document printer/);
+  await svc.heartbeat(device,{printers:[{systemName:"Fixture Laser",driver:"Laser",status:"online"}]},null);
+  const printer=await svc.addPrinter(ctxA,{deviceId:device.id,systemName:"Fixture Laser",purpose:"documents"});
+  const input={kind:"document" as const,document,labels:[],printerId:printer.id,idempotencyKey:"document-request"};
+  const a=await svc.createPrintJob(ctxA,input),b=await svc.createPrintJob(ctxA,input);
+  assert.equal(a.job.id,b.job.id);assert.equal(b.duplicate,true);
+  document.lines[0]="Client edited after enqueue";
+  const work=await svc.poll(device);
+  assert.equal(work.printJobs[0].document?.lines[0],"Textile · 12 pcs");
+  assert.equal(work.printJobs[0].template,null);assert.equal(work.printJobs[0].quantity,1);
+});
+test("automatic vouchers use only exact reviewed identities and preserve inclusive totals", () => {
+  const snapshot={id:"sale",customer_id:"customer",total:1050,document:{document:{form:"si",h:{date:"2026-10-12",tax_inclusive:true},lines:[{pid:"product",name:"Untrusted current name",qty:1,rate:1050,gst:5,unit:"pcs"}]}}} as unknown as Parameters<typeof saleVoucher>[0];
+  const mappings=[{kind:"customer",canonical_id:"customer",decision:"linked",evidence:{name:"Approved debtor"}},{kind:"product",canonical_id:"product",decision:"linked",evidence:{name:"Approved textile",unit:"pcs"}}];
+  const v=saleVoucher(snapshot,"SAL-1",mappings);
+  assert.equal(v.party.ledgerName,"Approved debtor");assert.equal(v.lines[0].itemName,"Approved textile");assert.equal(v.total,1050);assert.equal(v.lines[0].taxable,1000);
+  assert.throws(()=>saleVoucher(snapshot,"SAL-1",[]),/approved/);
+  assert.throws(()=>saleVoucher({...snapshot,total:2000},"SAL-1",mappings),/totals/);
+  assert.throws(()=>saleVoucher(snapshot,"SAL-1",[...mappings,mappings[1]]),/Exactly one/);
+});
+test("Tally mixed-success import is not accepted as completed",()=>{
+  const c=new TallyConnector({mode:"bridge_local_http",config:{company:"Fixture"},mappings:{}});
+  for(const body of ["<RESPONSE><CREATED>1</CREATED><ERRORS>1</ERRORS></RESPONSE>","<RESPONSE><ALTERED>1</ALTERED></RESPONSE>"])
+    assert.equal(c.interpret("create_sale",{ok:true,body}).ok,false);
+});
 
 test("Tally receipt evidence uses GUID/version and exact bill allocations", () => {
   const xml = '<ENVELOPE><VOUCHER><GUID>stable-guid</GUID><ALTERID>12</ALTERID><DATE>20261010</DATE><VOUCHERTYPENAME>Receipt</VOUCHERTYPENAME><ALLLEDGERENTRIES.LIST><LEDGERNAME>Customer &amp; Co</LEDGERNAME><BILLALLOCATIONS.LIST><NAME>SALE/10</NAME><BILLTYPE>Agst Ref</BILLTYPE><AMOUNT>4000.00</AMOUNT></BILLALLOCATIONS.LIST></ALLLEDGERENTRIES.LIST></VOUCHER></ENVELOPE>';
@@ -419,6 +457,29 @@ test("Tally XML: balanced signs, escaping, and response parsing", () => {
   const res = t.interpret("health_check", { ok: true, body: `<COMPANY NAME="Other Co"><NAME>Other Co</NAME></COMPANY>` });
   assert.equal(res.code, "tally_company_closed");
   assert.equal(t.interpret("health_check", { ok: false, code: "connect_refused", retryable: true }).code, "tally_not_running");
+});
+
+test("internal preview requires explicit enablement and a named internal user", () => {
+  const oldEnabled = process.env.THREADFLO_BRIDGE_PREVIEW_ENABLED, oldUsers = process.env.THREADFLO_BRIDGE_PREVIEW_USER_IDS;
+  try {
+    delete process.env.THREADFLO_BRIDGE_PREVIEW_ENABLED;
+    process.env.THREADFLO_BRIDGE_PREVIEW_USER_IDS = "internal-user";
+    assert.equal(canUseBridgePreview("internal-user"), false);
+    process.env.THREADFLO_BRIDGE_PREVIEW_ENABLED = "true";
+    assert.equal(canUseBridgePreview("internal-user"), true);
+    assert.equal(canUseBridgePreview("customer"), false);
+    assert.equal(canUseBridgePreview(""), false);
+  } finally {
+    if (oldEnabled === undefined) delete process.env.THREADFLO_BRIDGE_PREVIEW_ENABLED; else process.env.THREADFLO_BRIDGE_PREVIEW_ENABLED = oldEnabled;
+    if (oldUsers === undefined) delete process.env.THREADFLO_BRIDGE_PREVIEW_USER_IDS; else process.env.THREADFLO_BRIDGE_PREVIEW_USER_IDS = oldUsers;
+  }
+});
+
+test("desktop-selected Tally GUID cannot silently change behind an identical company name", () => {
+  const connector = new TallyConnector({ mode: "bridge_local_http", config: { company: "Fixture", expectedCompanyGuid: "original-guid" }, mappings: {} });
+  const body = (guid: string) => `<ENVELOPE><BODY><DATA><COLLECTION><COMPANY NAME="Fixture"><NAME>Fixture</NAME><GUID>${guid}</GUID></COMPANY></COLLECTION></DATA></BODY></ENVELOPE>`;
+  assert.equal(connector.interpret("health_check", { ok:true, body:body("different-guid") }).code, "tally_company_mismatch");
+  assert.equal(connector.interpret("health_check", { ok:true, body:body("original-guid") }).ok, true);
 });
 
 test("labels: sanitising clamps elements inside the label", () => {

@@ -178,6 +178,7 @@ export type PrintJobRow = {
   entity_type: string | null;
   entity_id: string | null;
   payload: LabelRow[];
+  document_snapshot?: import("./document-layout").BridgeDocument | null;
   quantity: number;
   labels_printed: number;
   status: PrintJobStatus;
@@ -337,6 +338,8 @@ export type AgentInstruction =
       contentType?: string;
       body?: string;
       timeoutMs?: number;
+      expectedCompanyGuid?: string;
+      expectedCompany?: string;
     }
   | { transport: "folder_write"; folder: "import" | "export"; fileName: string; content: string }
   | { transport: "folder_list"; folder: "import" | "export"; pattern?: string }

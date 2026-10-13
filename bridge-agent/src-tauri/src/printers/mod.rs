@@ -39,6 +39,12 @@ pub fn discover() -> Vec<DiscoveredPrinter> {
     platform::discover()
 }
 
+pub fn print_document(name: &str, document: &crate::engine::document::Document) -> Result<(), PrintError> {
+    document.validate().map_err(|detail| PrintError { code: "invalid_document", detail })?;
+    #[cfg(windows)] { platform::print_document(name, document) }
+    #[cfg(not(windows))] { let _ = name; Err(PrintError { code: "not_supported", detail: "Operational document printing requires the Windows desktop helper.".into() }) }
+}
+
 /// Blocking: call from a blocking thread.
 pub fn print(system_name: &str, document: &str, bytes: &[u8], data_type: DataType) -> Result<(), PrintError> {
     if !discover().iter().any(|p| p.system_name == system_name) {

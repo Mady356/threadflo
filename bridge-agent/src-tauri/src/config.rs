@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use crate::model::CloudConfig;
 
-pub const DEFAULT_SERVER: &str = "https://print.threadflo.in";
+pub const DEFAULT_SERVER: &str = "https://app.threadflo.in";
 
 #[derive(Debug, Serialize, Deserialize, Clone, Default)]
 #[serde(default)]

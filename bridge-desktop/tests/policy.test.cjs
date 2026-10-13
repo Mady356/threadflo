@@ -1,0 +1,37 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { validateRequest } = require("../policy.cjs");
+test("IPC only accepts typed narrow actions", () => {
+  assert.deepEqual(validateRequest("status", {}), {});
+  assert.throws(() => validateRequest("exec", { command: "x" }));
+  assert.throws(() =>
+    validateRequest("tallyDiscover", { url: "http://example.com" }),
+  );
+  assert.throws(() =>
+    validateRequest("pair", { code: "x", name: "x", businessId: "foreign" }),
+  );
+  assert.throws(() =>
+    validateRequest("addPrinter", { systemName: "x", purpose: "shell" }),
+  );
+  assert.deepEqual(
+    validateRequest("pair", { code: "ABCDEF", name: "Counter" }),
+    { code: "ABCDEF", name: "Counter" },
+  );
+});
+test("rejects payload and native authority escalation", () => {
+  for (const input of [null, [], "text", { url: "file:///etc/passwd" }])
+    assert.throws(() => validateRequest("workspace", input));
+  assert.throws(() =>
+    validateRequest("pair", { code: "x".repeat(9000), name: "x" }),
+  );
+  assert.throws(() =>
+    validateRequest("printerAction", { id: "x", operation: "reprintAll" }),
+  );
+  assert.throws(() =>
+    validateRequest("disconnectErp", { id: "x", businessId: "foreign" }),
+  );
+  assert.deepEqual(
+    validateRequest("printerAction", { id: "x", operation: "test" }),
+    { id: "x", operation: "test" },
+  );
+});

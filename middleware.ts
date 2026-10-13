@@ -77,6 +77,10 @@ export async function middleware(request: NextRequest) {
   if (pathname.startsWith("/api/communications/webhooks/")) return NextResponse.next();
   if (pathname === "/api/dev/local-session" && process.env.NODE_ENV !== "production") return NextResponse.next();
   const bridgeHost = isBridgeHost(request.headers.get("host"));
+  // Native APIs stay available; the hosted desktop is explicitly internal-only.
+  if (bridgeHost && !pathname.startsWith("/api/bridge/agent/") && process.env.THREADFLO_BRIDGE_PREVIEW_ENABLED !== "true") {
+    return new NextResponse("Not found", { status: 404 });
+  }
   if (!bridgeHost && (pathname === "/bridge" || pathname.startsWith("/bridge/"))) {
     return NextResponse.redirect(bridgeUrl(`${pathname.slice("/bridge".length) || "/"}${request.nextUrl.search}`));
   }

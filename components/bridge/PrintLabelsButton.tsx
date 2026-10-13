@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { bridgeUrl } from "@/lib/bridge/host";
 import { requestBridgePrint, type BridgePrintRequest } from "@/lib/bridge/client";
 
 /**
@@ -22,8 +21,8 @@ export function PrintLabelsButton({ request, label = "Print labels", className =
   return (
     <span style={{ display: "inline-flex", flexDirection: "column", gap: 4 }}>
       <button type="button" className={className} onClick={send} disabled={state.kind === "sending"}>{state.kind === "sending" ? "Sending…" : label}</button>
-      {state.kind === "sent" ? <small role="status">{state.message} <a href={bridgeUrl(`/print-requests/${state.jobId}`)} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Track</a></small> : null}
-      {state.kind === "error" ? <small role="alert">{state.message}{state.code === "no_printer" ? <> <a href={bridgeUrl("/printers")} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Set up a printer</a></> : null}</small> : null}
+      {state.kind === "sent" ? <small role="status">{state.message} Check the queue in the installed Threadflo Bridge app.</small> : null}
+      {state.kind === "error" ? <small role="alert">{state.message}{state.code === "no_printer" ? <> <a href="/settings/bridge" style={{ textDecoration: "underline" }}>Connect a shop computer</a>, then add its printer in Threadflo Bridge.</> : null}</small> : null}
     </span>
   );
 }
