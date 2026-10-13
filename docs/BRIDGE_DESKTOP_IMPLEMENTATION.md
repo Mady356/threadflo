@@ -34,9 +34,11 @@ Native Rust tests: 18 passing. Desktop IPC tests, TypeScript and scoped lint pas
 
 Fetched `origin/codex/purchase-inventory-workflows` (b0bc96f). Its Item Master/colour inventory work is separate from Bridge's direct file edits. Main has migration 060 and that branch has 061–063, so Bridge uses 064. Non-mutating `git merge-tree --write-tree` checks passed for Bridge against both fetched main and the co-founder branch. A text merge check does not replace combined business-workflow testing, especially changed purchase units/product identities.
 
-### Build delivery blocker
+### Windows build delivered
 
-GitHub rejected the branch push because the current OAuth credential lacks `workflow` scope for `.github/workflows/bridge-windows.yml`. No Windows Actions build or installer has been produced from this follow-up. Reauthorize GitHub with permission to update Actions workflows, then push this branch to start the build. Main and production remain unchanged.
+After the user reauthorized GitHub, branch commit `8c06bc147cc6bf108cbb00c2b55021627d7f02b2` was pushed and [Windows Actions run 38332768058](https://github.com/Mady356/threadflo/actions/runs/38332768058) succeeded in 24m51s. Windows passed 38 Bridge tests, migration/automatic-sync database checks, 18 native Rust tests and 2 desktop IPC tests. The x64 helper compiled and NSIS produced `Threadflo Bridge Setup 0.2.0.exe` with a SHA-256 file in artifact `Threadflo-Bridge-Windows-x64-development` (14-day retention).
+
+This is an unsigned development build, not Windows hardware/Tally acceptance or a production release. Main and production remain unchanged; migration 064 still needs an explicitly authorized staging rollout before end-to-end sync/document testing.
 
 ---
 Historical desktop milestone report follows; unfinished items below describe the earlier state.
