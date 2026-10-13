@@ -15,7 +15,7 @@ export function More() {
         <div className="tf-stack">
           <div className="tf-eyebrow">Masters</div>
           <div className="tf-list">
-            <Row title="Item Master" meta="Products, variants and codes" href="/more/products" photo={<Photo icon={<Shirt />} primary />} />
+            <Row title="Item Master" meta="Products, variants and codes" href="/purchase/inventory-master" photo={<Photo icon={<Shirt />} primary />} />
             <Row title="Customers" meta="Customer details and sales history" href="/more/customers" photo={<Photo icon={<User />} />} />
             <Row title="Suppliers" meta="Supplier details and purchase history" href="/more/suppliers" photo={<Photo icon={<Truck />} />} />
             {canReadMaster(access, "staff") ? <Row title="Employees" meta="Staff, access and assigned locations" href="/more/staff" photo={<Photo icon={<Users />} />} /> : null}
@@ -23,6 +23,7 @@ export function More() {
           </div>
         </div>
         <div className="tf-list">
+          <Row title="Naming logic" meta="Item identity, business codes and colour names" href="/more/naming-logic" photo={<Photo icon={<Settings />} />} />
           <Row title="Settings" meta="App preferences and organization" href="/more/settings" photo={<Photo icon={<Settings />} />} />
           <Row title="Log out" meta={auth.user?.email} href="/logout" photo={<Photo icon={<LogOut />} />} />
         </div>

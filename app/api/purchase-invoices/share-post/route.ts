@@ -13,6 +13,7 @@ import { deriveAccountingSnapshot } from "@/lib/server/operational/accounting-so
 import { AccountingService } from "@/lib/integrations/accounting";
 import {assertDurableInvoiceSource} from '@/lib/server/invoice-source-guard';
 import {purchaseDuplicates} from '@/lib/server/purchase-duplicates';
+import {resolvePurchaseColours} from '@/lib/server/purchase-colour-identity';
 
 export async function POST(request: Request) {
   try {
@@ -38,6 +39,15 @@ export async function POST(request: Request) {
       document.lines.length > 150
     )
       throw new AuthError("Invalid purchase", 400);
+    if (Number(document.h.item_identity_version) === 2) {
+      // A replay must return its committed identity even if photo analysis has since completed.
+      const prior = await createSupabaseAdminClient().from('purchase_invoice_receipts').select('document,purchase_id')
+        .eq('business_id',actor.businessId).eq('draft_id',String(document.h.purchase_draft_id || document.id)).eq('stage','posted').maybeSingle();
+      if (prior.error) throw new AuthError('Could not check purchase status. Keep the draft and retry.',503);
+      if (!prior.data) await resolvePurchaseColours(actor,document);
+      // SQL rechecks branch grants and returns the original receipt for posted replays.
+      else Object.assign(document,prior.data.document,{h:{...prior.data.document.h,company_entity_id:document.h.company_entity_id}});
+    }
     const errors = purchaseEntryErrors(document);
     await assertDurableInvoiceSource(actor,{draftId:document.id,ingestionId:document.h.invoice_ingestion?String(document.h.invoice_ingestion):undefined});
     if (errors.length) throw new AuthError(errors.join(" "), 400);

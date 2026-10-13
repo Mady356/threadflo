@@ -1,7 +1,1 @@
-"use client";
-
-import { InventoryWorkspace } from "@/components/master/InventoryWorkspace";
-
-export default function InventoryLandingPage() {
-  return <InventoryWorkspace view="passport" />;
-}
+export {default} from '@/app/purchase/inventory-master/page';

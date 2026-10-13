@@ -48,7 +48,7 @@ export function buildItemMastersFromRecords(input: BuildInput): T.ItemMaster[] {
     const product = input.products.find((entry) => entry.id === (line.product_id || line.mapped_product_passport_id));
     const supplierId = purchase?.supplier_id || product?.supplier_id || null;
     const supplierName = input.parties?.find((party) => party.id === supplierId)?.name || null;
-    const key = getItemMasterMatchKey({ supplierId, supplierItemCode: line.supplier_item_code || product?.supplier_item_code, description: line.supplier_item_description || line.normalized_description || line.raw_description || product?.title });
+    const key = product?.identity_version===2?`v2:${product.canonical_product_id||product.id}`:getItemMasterMatchKey({ supplierId, supplierItemCode: line.supplier_item_code || product?.supplier_item_code, description: line.supplier_item_description || line.normalized_description || line.raw_description || product?.title });
     const group = grouped.get(key) || { lines: [], products: [], supplierId, supplierName };
     group.lines.push(line);
     if (product && !group.products.some((entry) => entry.id === product.id)) group.products.push(product);
@@ -57,7 +57,7 @@ export function buildItemMastersFromRecords(input: BuildInput): T.ItemMaster[] {
 
   input.products.forEach((product) => {
     const supplierName = input.parties?.find((party) => party.id === product.supplier_id)?.name || null;
-    const key = getItemMasterMatchKey({
+    const key = product.identity_version===2?`v2:${product.canonical_product_id||product.id}`:getItemMasterMatchKey({
       supplierId: product.supplier_id,
       supplierItemCode: product.supplier_item_code || product.barcode || product.palki_sku || product.business_product_code,
       description: product.supplier_item_description || product.title,
@@ -69,13 +69,13 @@ export function buildItemMastersFromRecords(input: BuildInput): T.ItemMaster[] {
 
   const generated = Array.from(grouped.entries()).map(([key, group]) => {
     const representativeLine = group.lines[0];
-    const representativeProduct = group.products[0];
-    const derivedId = representativeProduct?.item_master_id || representativeLine?.item_master_id || getItemMasterId({
+    const representativeProduct = group.products.find(p=>`v2:${p.id}`===key) || group.products[0];
+    const derivedId = (representativeProduct?.identity_version===2?`im-v2-${representativeProduct.canonical_product_id||representativeProduct.id}`:undefined) || representativeProduct?.item_master_id || representativeLine?.item_master_id || getItemMasterId({
       supplierId: group.supplierId,
       supplierItemCode: representativeLine?.supplier_item_code || representativeProduct?.supplier_item_code,
       description: representativeLine?.supplier_item_description || representativeLine?.normalized_description || representativeLine?.raw_description || representativeProduct?.title,
     });
-    const previous = byId.get(derivedId) || existing.find((item) => getItemMasterMatchKey({ supplierId: item.supplier_id, supplierItemCode: item.supplier_item_code, description: item.supplier_item_description || item.item_name }) === key);
+    const previous = byId.get(derivedId) || (representativeProduct?.identity_version===2?undefined:existing.find((item) => getItemMasterMatchKey({ supplierId: item.supplier_id, supplierItemCode: item.supplier_item_code, description: item.supplier_item_description || item.item_name }) === key));
     const chronological = [...group.lines].sort((a, b) => {
       const aPurchase = input.purchases.find((entry) => entry.id === a.purchase_entry_id);
       const bPurchase = input.purchases.find((entry) => entry.id === b.purchase_entry_id);
@@ -93,6 +93,7 @@ export function buildItemMastersFromRecords(input: BuildInput): T.ItemMaster[] {
     return {
       id: previous?.id || derivedId,
       business_id: previous?.business_id || input.businessId,
+      ...(representativeProduct?.identity_version===2?{business_item_code:representativeProduct.business_product_code,colour:representativeProduct.colour}:{}),
       item_name: previous?.item_name || representativeLine?.normalized_description || representativeLine?.supplier_item_description || representativeLine?.raw_description || representativeProduct?.title || "Inventory item",
       item_type: previous?.item_type || representativeProduct?.product_type || representativeProduct?.category || "item",
       category: previous?.category || representativeProduct?.category || "Uncategorised",
@@ -119,15 +120,16 @@ export function buildItemMastersFromRecords(input: BuildInput): T.ItemMaster[] {
     } satisfies T.ItemMaster;
   });
 
+  const supersededIds = new Set(input.products.filter(p=>p.identity_version===2&&p.canonical_product_id&&p.canonical_product_id!==p.id).map(p=>`im-v2-${p.id}`));
   const generatedIds = new Set(generated.map((item) => item.id));
-  return [...generated, ...existing.filter((item) => !generatedIds.has(item.id) && !generated.some((generatedItem) => getItemMasterMatchKey({ supplierId: generatedItem.supplier_id, supplierItemCode: generatedItem.supplier_item_code, description: generatedItem.supplier_item_description || generatedItem.item_name }) === getItemMasterMatchKey({ supplierId: item.supplier_id, supplierItemCode: item.supplier_item_code, description: item.supplier_item_description || item.item_name })))]
+  return [...generated, ...existing.filter((item) => !generatedIds.has(item.id) && !supersededIds.has(item.id) && !generated.some((generatedItem) => !generatedItem.id.startsWith("im-v2-") && !item.id.startsWith("im-v2-") && getItemMasterMatchKey({ supplierId: generatedItem.supplier_id, supplierItemCode: generatedItem.supplier_item_code, description: generatedItem.supplier_item_description || generatedItem.item_name }) === getItemMasterMatchKey({ supplierId: item.supplier_id, supplierItemCode: item.supplier_item_code, description: item.supplier_item_description || item.item_name })))]
     .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
 }
 
 export function linkProductsToItemMasters(products: T.Product[], items: T.ItemMaster[]) {
   return products.map((product) => {
-    if (product.item_master_id && items.some((item) => item.id === product.item_master_id)) return product;
-    const match = findItemMasterForReference(items, {
+    if (product.identity_version!==2 && product.item_master_id && items.some((item) => item.id === product.item_master_id)) return product;
+    const match = product.identity_version===2?items.find(i=>i.id===`im-v2-${product.canonical_product_id||product.id}`):findItemMasterForReference(items, {
       supplierId: product.supplier_id,
       supplierItemCode: product.supplier_item_code || product.barcode || product.palki_sku || product.business_product_code,
       description: product.supplier_item_description || product.title,
@@ -139,10 +141,10 @@ export function linkProductsToItemMasters(products: T.Product[], items: T.ItemMa
 export function linkPurchaseLinesToItemMasters(lines: T.PurchaseLineItem[], purchases: T.PurchaseEntry[], products: T.Product[], items: T.ItemMaster[]) {
   return lines.map((line) => {
     if (!isItemMasterProductLine(line)) return line;
-    if (line.item_master_id && items.some((item) => item.id === line.item_master_id)) return line;
     const purchase = purchases.find((entry) => entry.id === line.purchase_entry_id);
     const product = products.find((entry) => entry.id === (line.product_id || line.mapped_product_passport_id));
-    const match = findItemMasterForReference(items, { supplierId: purchase?.supplier_id || product?.supplier_id, supplierItemCode: line.supplier_item_code || product?.supplier_item_code, description: line.supplier_item_description || line.normalized_description || line.raw_description || product?.title });
+    if (product?.identity_version!==2 && line.item_master_id && items.some((item) => item.id === line.item_master_id)) return line;
+    const match = product?.identity_version===2?items.find(i=>i.id===`im-v2-${product.canonical_product_id||product.id}`):findItemMasterForReference(items, { supplierId: purchase?.supplier_id || product?.supplier_id, supplierItemCode: line.supplier_item_code || product?.supplier_item_code, description: line.supplier_item_description || line.normalized_description || line.raw_description || product?.title });
     return match ? { ...line, item_master_id: match.id } : line;
   });
 }

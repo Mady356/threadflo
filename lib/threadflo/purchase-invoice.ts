@@ -21,7 +21,7 @@ export function invoiceTaxSummary(doc: VoucherDocument) {
   for (const line of totals.lines) {
     const rate = doc.h.reverse ? 0 : number(line.gst), hsn = String(line.hsn || '—');
     const key = `${hsn}:${rate}`, current = groups.get(key) || { hsn, rate, taxable: 0, tax: 0 };
-    const taxable = line.taxable - (totals.goodsTaxable > 0 ? number(doc.h.discount_ch) * line.taxable / totals.goodsTaxable : 0);
+    const taxable = line.taxable - (totals.goodsTaxable > 0 ? totals.overallDiscount * line.taxable / totals.goodsTaxable : 0);
     current.taxable += taxable; current.tax += taxable * rate / 100; groups.set(key, current);
   }
   const goodsTax=totals.lines.reduce((sum,line)=>sum+line.tax,0),defaultRate=totals.goodsTaxable>0?goodsTax/totals.goodsTaxable*100:0;
@@ -58,5 +58,7 @@ export function amountInWords(amount: number): string {
     }
     return '';
   }
-  return Number.isFinite(amount) && amount >= 0 ? `Rupees ${words(Math.round(amount))} only` : 'Amount needs review';
+  if(!Number.isFinite(amount)||amount<0)return 'Amount needs review';
+  const paise=Math.round(amount*100),rupees=Math.floor(paise/100),fraction=paise%100;
+  return `Rupees ${words(rupees)}${fraction?` and ${words(fraction)} Paise`:''} only`;
 }
