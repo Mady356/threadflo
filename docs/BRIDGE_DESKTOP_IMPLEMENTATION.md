@@ -32,7 +32,11 @@ Native Rust tests: 18 passing. Desktop IPC tests, TypeScript and scoped lint pas
 
 ### Co-founder branch compatibility
 
-Fetched `origin/codex/purchase-inventory-workflows` (b0bc96f). Its Item Master/colour inventory work is separate from Bridge's direct file edits. Main has migration 060 and that branch has 061–063, so Bridge uses 064. A text merge check does not replace combined business-workflow testing, especially changed purchase units/product identities.
+Fetched `origin/codex/purchase-inventory-workflows` (b0bc96f). Its Item Master/colour inventory work is separate from Bridge's direct file edits. Main has migration 060 and that branch has 061–063, so Bridge uses 064. Non-mutating `git merge-tree --write-tree` checks passed for Bridge against both fetched main and the co-founder branch. A text merge check does not replace combined business-workflow testing, especially changed purchase units/product identities.
+
+### Build delivery blocker
+
+GitHub rejected the branch push because the current OAuth credential lacks `workflow` scope for `.github/workflows/bridge-windows.yml`. No Windows Actions build or installer has been produced from this follow-up. Reauthorize GitHub with permission to update Actions workflows, then push this branch to start the build. Main and production remain unchanged.
 
 ---
 Historical desktop milestone report follows; unfinished items below describe the earlier state.

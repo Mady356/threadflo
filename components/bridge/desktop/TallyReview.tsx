@@ -61,7 +61,7 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
       </details>
       <details><summary>Accounting ledger mappings</summary>
         <p>Use the exact existing Tally ledger names. Bridge never creates these ledgers.</p>
-        <form onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);void run("mappings",{mappings:[...data.entries()].map(([name,value])=>{const [kind,localKey]=name.split(":");return {kind,localKey,remoteValue:String(value)}})});}}>
+        <form onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);void run("mappings",{mappings:Array.from(data.entries()).map(([name,value])=>{const [kind,localKey]=name.split(":");return {kind,localKey,remoteValue:String(value)}})});}}>
           {[["sales_ledger","default","Sales ledger"],["gst_ledger","output_cgst","Output CGST"],["gst_ledger","output_sgst","Output SGST"],["gst_ledger","output_igst","Output IGST"],["gst_ledger","round_off","Round off"]].map(([kind,key,label])=><label key={`${kind}:${key}`}>{label}<input name={`${kind}:${key}`} maxLength={160} defaultValue={state.mappings?.find(m=>m.kind===kind&&m.local_key===key)?.remote_value||""}/></label>)}
           <button className="br-btn" disabled={busy} type="submit">Save exact ledger mappings</button>
         </form>
