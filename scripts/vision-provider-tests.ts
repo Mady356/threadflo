@@ -1,32 +1,35 @@
+import sharp from 'sharp';
+import {emptyInvoiceTransport} from '../lib/vision/contracts';
 import { compactInvoice } from "../lib/vision/compact-invoice";
 import { invoiceFixture } from "./fixtures/invoice";
 import assert from "node:assert/strict";
 import { documentExtractionService, productImageAnalysisService } from "../lib/server/vision-provider";
 const originalFetch = globalThis.fetch;
 const previousKey = process.env.OPENAI_API_KEY;
+const previousTier = process.env.OPENAI_OCR_SERVICE_TIER;
 process.env.OPENAI_API_KEY = "test-only-never-transmitted";
 let count = 0;
 async function test(name: string, run: () => Promise<void>) { await run(); count++; console.log(`✓ ${name}`); }
-const photo = { mime: "image/jpeg", name: "product.jpg", bytes: Buffer.from([255,216,255]) };
-const expectedInvoice = { ...invoiceFixture, buyer: { gstin: null, state: null }, tax_summary: { cgst: null, sgst: null, igst: null } };
+const photo:{mime:string;name:string;bytes:Buffer} = { mime: "image/jpeg", name: "product.jpg", bytes: Buffer.alloc(0) };
+const expectedInvoice = {...invoiceFixture,supplier:{email:null,...invoiceFixture.supplier},invoice:{place_of_supply:null,irn:null,reverse_charge:null,...invoiceFixture.invoice},buyer:{gstin:null,state:null,name:null,address:null,...invoiceFixture.buyer},transport:{...emptyInvoiceTransport,freight_payer:null,...invoiceFixture.transport},remarks:invoiceFixture.remarks??null,charges:invoiceFixture.charges||[],tax_summary:invoiceFixture.tax_summary||{cgst:null,sgst:null,igst:null}};
 const complete = (value: unknown) => new Response(JSON.stringify({ status: "completed", output: [{ content: [{ type: "output_text", text: JSON.stringify(value) }] }] }));
 async function main() {
   try {
-    await test("product pipeline uses structured schema and only allowed taxonomy", async () => {
-      globalThis.fetch = async (_url, init) => {
-        const body = JSON.parse(String(init?.body));
-        assert.equal(body.store, false);
-        assert.equal(body.text.format.strict, true);
-        assert.equal(body.input[0].content[0].type, "input_image");
-        assert(body.instructions.includes("untrusted data"));
-        return complete({ attributes: [{ key: "colour", value: "Blue", confidence: .9 }, { key: "colour", value: "Invented", confidence: .9 }] });
-      };
-      const result = await productImageAnalysisService.analyze(photo, { colour: ["Blue"] });
-      assert.deepEqual(result.attributes.map(a => a.value), ["Blue"]);
+    // Valid synthetic JPEG, generated in memory. No customer photo or external request.
+    photo.bytes=await sharp({create:{width:64,height:64,channels:3,background:'#2266cc'}}).jpeg().toBuffer();
+    await test("product pixels use only the allowed taxonomy without a provider request", async () => {
+      globalThis.fetch=async()=>{throw Error('Unexpected external request');};
+      const result=await productImageAnalysisService.analyze(photo,{colour:['blue']});
+      assert.deepEqual(result.attributes.map(a=>a.value),['blue']);
+      assert.deepEqual((await productImageAnalysisService.analyze(photo,{colour:['red']})).attributes,[]);
+    });
+    await test("invalid product image is rejected",async()=>{
+      await assert.rejects(()=>productImageAnalysisService.analyze({...photo,bytes:Buffer.from([255,216,255])},{colour:['blue']}));
     });
     await test("compact invoice request returns the full validated contract", async () => {
       globalThis.fetch = async (_url,init) => {
         const request=JSON.parse(String(init?.body));
+        assert.equal(request.store,false);assert.equal(request.text.format.strict,true);assert.equal(request.input[0].content[0].type,"input_image");assert.ok(request.instructions.includes("untrusted data"));
         assert.equal(request.text.format.schema.properties.items.items.properties.qty.description,"quantity");
         return complete(compactInvoice(invoiceFixture));
       };
@@ -48,28 +51,29 @@ async function main() {
     });
     await test("rejects prose rather than parsing arbitrary JSON fragments", async () => {
       globalThis.fetch = async () => new Response(JSON.stringify({ status: "completed", output: [{ content: [{ type: "output_text", text: "Here is some advice {\"attributes\":[]}" }] }] }));
-      await assert.rejects(() => productImageAnalysisService.analyze(photo, { colour: ["Blue"] }));
+      await assert.rejects(() => documentExtractionService.extract([photo]));
     });
     await test("rejects refusal", async () => {
       globalThis.fetch = async () => new Response(JSON.stringify({ status: "completed", output: [{ content: [{ type: "refusal", refusal: "No" }] }] }));
-      await assert.rejects(() => productImageAnalysisService.analyze(photo, { colour: ["Blue"] }));
+      await assert.rejects(() => documentExtractionService.extract([photo]));
     });
     await test("rejects truncated/incomplete outputs", async () => {
       globalThis.fetch = async () => new Response(JSON.stringify({ status: "incomplete", output: [] }));
-      await assert.rejects(() => productImageAnalysisService.analyze(photo, { colour: ["Blue"] }));
+      await assert.rejects(() => documentExtractionService.extract([photo]));
     });
     await test("does not expose provider error bodies", async () => {
       globalThis.fetch = async () => new Response("sensitive upstream message", { status: 429 });
-      await assert.rejects(() => productImageAnalysisService.analyze(photo, { colour: ["Blue"] }), { message: "Vision provider unavailable" });
+      await assert.rejects(() => documentExtractionService.extract([photo]), { message: "Vision provider unavailable" });
     });
     await test("missing secret never makes a request", async () => {
       delete process.env.OPENAI_API_KEY;
       globalThis.fetch = async () => { throw new Error("Unexpected network call"); };
-      await assert.rejects(() => productImageAnalysisService.analyze(photo, { colour: ["Blue"] }), { message: "Vision is not configured" });
+      await assert.rejects(() => documentExtractionService.extract([photo]), { message: "Vision is not configured" });
     });
     console.log(`${count} provider tests passed; no network requests made`);
   } finally {
     globalThis.fetch = originalFetch;
+    if(previousTier===undefined)delete process.env.OPENAI_OCR_SERVICE_TIER;else process.env.OPENAI_OCR_SERVICE_TIER=previousTier;
     if (previousKey === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = previousKey;
   }
 }

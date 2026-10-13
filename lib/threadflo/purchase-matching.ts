@@ -3,6 +3,7 @@ import type { VoucherDocument } from "./voucher-config";
 import type { ItemMaster } from "@/lib/os-types";
 import { suggestItemBusinessCode } from "@/lib/worker-item-details";
 import { supplierItemKey } from "./purchase-entry";
+import { purchaseItemCode } from './item-naming';
 
 export type MatchingCatalogue = Pick<Store, "parties" | "products" | "itemMasters">;
 
@@ -12,6 +13,16 @@ export type MatchingCatalogue = Pick<Store, "parties" | "products" | "itemMaster
  * catalogue (new-code suggestions must stay unique across the whole business).
  */
 export function mapPurchaseItems(doc: VoucherDocument, s: MatchingCatalogue, existingCodes?: (string | null | undefined)[]) {
+  if (Number(doc.h.item_identity_version) === 2) {
+    // The authoritative colour identity registry is server-owned. Never fall back
+    // to legacy supplier-only matching, including during initial invoice reading.
+    for (const line of doc.lines) {
+      line.pid = ''; delete line.itemMasterId;
+      line.code = purchaseItemCode(doc,line);
+      line.purchaseNewItem = true; line.needsSetup = false;
+    }
+    return;
+  }
   const supplier = s.parties.find((p) => p.id === doc.h.party);
   const codes = existingCodes ? [...existingCodes] : [
     ...s.products.map((p) => p.business_product_code),

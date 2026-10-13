@@ -1,5 +1,7 @@
 # Interactive purchase invoice
 
+For the newer colour-based purchase/inventory workflow, see the [release handoff for Madhavan](PURCHASE_INVENTORY_SUPABASE_HANDOFF.md). It supersedes this document's review-screen behavior and lists the additional required migrations 061–063. The notes below describe the earlier invoice implementation.
+
 Implements the approved `design_handoff_purchase_invoice` in the existing purchase-entry route. Other voucher forms keep their existing workflow.
 
 ## What changed

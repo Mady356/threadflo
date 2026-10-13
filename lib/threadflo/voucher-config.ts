@@ -34,7 +34,8 @@ export function calculate(doc: VoucherDocument, interstate: boolean) {
  const T={qty:0,gross:0,disc:0,taxable:0,cgst:0,sgst:0,igst:0};
  const lines=doc.lines.map((l): VoucherLine & {taxable:number;tax:number;amount:number}=>{const qty=number(doc.form==="jr"?l.received:l.qty),gross=qty*number(l.rate),discount=gross*number(l.disc)/100,discounted=gross-discount,inclusive=doc.form==="si"&&h.tax_inclusive===true,taxable=inclusive?discounted/(1+number(l.gst)/100):discounted,tax=f.taxed&&!h.reverse?taxable*number(l.gst)/100:0;
  T.qty+=qty;T.gross+=gross;T.disc+=discount;T.taxable+=taxable;if(interstate)T.igst+=tax;else{T.cgst+=tax/2;T.sgst+=tax/2;}return {...l,taxable,tax,amount:taxable+tax};});
- const rawCharges=number(h.freight)+number(h.packing)+number(h.other_ch)-number(h.discount_ch);
+ const overallDiscount=doc.form==='pe'&&h.discount_percent!==undefined&&h.discount_percent!==''?T.taxable*number(h.discount_percent)/100:number(h.discount_ch);
+ const rawCharges=number(h.freight)+number(h.packing)+number(h.other_ch)-overallDiscount;
  const includedRate=T.taxable>0?(T.cgst+T.sgst+T.igst)/T.taxable:0;
  const charges=doc.form==="si"&&h.tax_inclusive===true?rawCharges/(1+includedRate):rawCharges;
  const goodsTaxable=T.taxable,lineTax=T.cgst+T.sgst+T.igst;
@@ -46,17 +47,17 @@ export function calculate(doc: VoucherDocument, interstate: boolean) {
  const purchaseChargeTax=['freight','packing','other_ch'].reduce((sum,key)=>{
    const supplied=h[`${key}_gst`],rate=supplied!==undefined&&supplied!==''?number(supplied)/100:effectiveGstRate;
    return sum+number(h[key])*rate;
- },0)-number(h.discount_ch)*effectiveGstRate;
+ },0)-overallDiscount*effectiveGstRate;
  const chargeTax=f.taxed&&!h.reverse?(doc.form==='pe'?purchaseChargeTax:charges*effectiveGstRate):0;
  if(interstate)T.igst+=chargeTax;else{T.cgst+=chargeTax/2;T.sgst+=chargeTax/2;}
  const taxable=goodsTaxable+charges,base=taxable+T.cgst+T.sgst+T.igst,tcs=base*number(h.tcs)/100,tds=goodsTaxable*number(h.tds)/100,pre=base+tcs-tds;
  const explicitRounding=doc.form==='pe'&&h.round_off!==undefined&&h.round_off!==''&&Number.isFinite(Number(h.round_off));
  const net=explicitRounding?Math.round((pre+number(h.round_off))*100)/100:f.taxed?Math.round(pre):pre;
  const paid=number(h.advance)+number(h.pay_upi)+number(h.pay_cash)+number(h.pay_card);
- return {lines,...T,goodsTaxable,taxable,charges,chargeTax,tcs,tds,net,round:net-pre,paid,balance:net-paid};
+ return {lines,...T,overallDiscount,goodsTaxable,taxable,charges,chargeTax,tcs,tds,net,round:net-pre,paid,balance:net-paid};
 }
 export function validateVoucher(doc: VoucherDocument): string[] {
- const f=F[doc.form], errors:string[]=[];
+ const f=F[doc.form], h=doc.h, errors:string[]=[];
  if(f.pt&&!doc.h.party&&doc.form!=="si")errors.push(`Choose the ${f.pt}`);
  if(f.from&&!doc.h.orig)errors.push("Select the original record");
  if(!doc.lines.some(l=>number(doc.form==="jr"?l.received:l.qty)>0 || (doc.form==="jr"&&number(l.damaged)>0)))errors.push("Add at least one item");
@@ -68,6 +69,7 @@ export function validateVoucher(doc: VoucherDocument): string[] {
  if(!String(doc.h.date||"").match(/^\d{4}-\d{2}-\d{2}$/)||!Number.isFinite(Date.parse(String(doc.h.date))))errors.push("Enter a valid document date");
  for(const l of doc.lines){for(const key of ["qty","received","damaged","rate","disc","gst"]){if(l[key]!==undefined&&l[key]!==""&&!Number.isFinite(Number(l[key])))errors.push(`${l.name}: enter a valid ${key}`);}if(number(l.gst)<0||number(l.gst)>100)errors.push(`${l.name}: tax must be between 0 and 100%`);}
  for(const key of ["freight","packing","other_ch","discount_ch","advance","pay_upi","pay_cash","pay_card","tcs","tds"]){if(doc.h[key]!==undefined&&(!Number.isFinite(Number(doc.h[key]))||number(doc.h[key])<0))errors.push(`${FD[key][0]} must be a positive number or zero`);}
+ if(h.discount_percent!==undefined&&h.discount_percent!==''&&(!Number.isFinite(Number(h.discount_percent))||number(h.discount_percent)<0||number(h.discount_percent)>100))errors.push('Overall discount must be between 0 and 100%.');
  if(calculate(doc,false).net<0)errors.push("Discounts cannot exceed the document total");
  if(doc.form==='pe'&&doc.h.round_off!==undefined&&doc.h.round_off!==''&&(!Number.isFinite(Number(doc.h.round_off))||Math.abs(number(doc.h.round_off))>1))errors.push('Round off must be between -1 and 1. Correct item amounts or charges for larger differences.');
  if(doc.form==='pe')for(const key of ['freight_gst','packing_gst','other_ch_gst'])if(doc.h[key]!==undefined&&doc.h[key]!==''&&(!Number.isFinite(Number(doc.h[key]))||number(doc.h[key])<0||number(doc.h[key])>100))errors.push('Charge GST must be between 0 and 100%.');

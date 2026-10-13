@@ -2,6 +2,8 @@
 
 **A product-passport operating system for textile businesses.**
 
+Purchase/inventory release: [Supabase handoff for Madhavan](docs/PURCHASE_INVENTORY_SUPABASE_HANDOFF.md) — exact SQL files 061–063, application order and release verification. Database changes must be applied separately before releasing this workflow.
+
 threadflo is an internal business workspace for textile stores, workshops, and boutiques that need to track every product from intake to sale. Instead of treating purchase, production, inventory, and sales as disconnected ERP pages, threadflo treats every item as a living **Product Passport**.
 
 <p align="center">

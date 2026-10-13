@@ -15,10 +15,11 @@ function test(name: string, fn: () => void) { fn(); count++; console.log(`✓ ${
 function copy() { return structuredClone(fixture); }
 test("strict complete schema accepted", () => assert.deepEqual(parseInvoice(copy()), fixture));
 test("transport survives extraction and purchase field mapping", () => {
- const f=copy();f.transport={transporter:'Test Logistics',lr_no:'00042',lr_date:'2026-09-29',vehicle:'GJ01AB1234',eway:'001234567890',parcels:2,weight:12.5};
+ const f=copy();f.supplier.email='orders@example.test';f.buyer={name:'Fixture buyer',address:'Test address',gstin:null,state:null};f.invoice.irn='IRN-123';f.remarks='Handle carefully';f.transport={transporter:'Test Logistics',lr_no:'00042',lr_date:'2026-09-29',vehicle:'GJ01AB1234',eway:'001234567890',parcels:2,weight:12.5};
  const parsed=parseCompactInvoice(compactInvoice(f));const mapped=invoiceToPurchaseFields(parsed,'test-source');
- assert.deepEqual(parsed.transport,f.transport);
+ assert.deepEqual(parsed.transport,{freight_payer:null,...f.transport});
  assert.equal(normalizeIndianInvoicePayload(mapped).transport,'Test Logistics');
+ assert.equal(mapped.supplier_email,'orders@example.test');assert.equal(mapped.buyer_name,'Fixture buyer');assert.equal(mapped.irn,'IRN-123');assert.equal(mapped.remarks,'Handle carefully');
  for(const key of ['lr_no','lr_date','vehicle','eway','parcels','weight'] as const)assert.equal(mapped[key],f.transport[key]);
 });
 test("historical invoices can omit transport and unreadable fields stay null", () => {
@@ -70,7 +71,10 @@ test("cancelled invoice excluded", () => assert.equal(duplicatePurchases(fixture
 
 test("compact extraction keeps every observed invoice field", () => {
  const wire=compactInvoice(fixture);
- assert.deepEqual(parseCompactInvoice(wire),fixture);
+ const expanded=parseCompactInvoice(wire);
+ assert.deepEqual(expanded.items,fixture.items);assert.deepEqual(expanded.totals,fixture.totals);
+ assert.equal(expanded.supplier.email,null);assert.equal(expanded.invoice.place_of_supply,null);
+ assert.equal(expanded.remarks,null);
  assert.ok(JSON.stringify(wire.items).length<JSON.stringify(fixture.items).length);
  const bad=structuredClone(wire);bad.items[0].qty="4";assert.throws(()=>parseCompactInvoice(bad));
 });

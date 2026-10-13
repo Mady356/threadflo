@@ -1,6 +1,6 @@
 /** Shared, provider-independent vision contracts. No credentials or server imports. */
 export const SCHEMA_VERSION = "purchase_invoice_v1";
-export const PROMPT_VERSION = "vision_review_v3_tax_charges";
+export const PROMPT_VERSION = "vision_review_v4_purchase_details";
 export const MAX_FILES = 8;
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_TOTAL_BYTES = 24 * 1024 * 1024;
@@ -13,15 +13,16 @@ export type InvoiceLine = {
 };
 export type Invoice = {
   document_type: "purchase_invoice";
-  supplier: { name: string | null; gstin: string | null; phone: string | null; address: string | null; state: string | null };
-  buyer?: {gstin:string|null;state:string|null};
+  supplier: { name: string | null; gstin: string | null; phone: string | null; address: string | null; state: string | null; email?:string|null };
+  buyer?: {gstin:string|null;state:string|null;name?:string|null;address?:string|null};
   tax_summary?: {cgst:number|null;sgst:number|null;igst:number|null};
-  invoice: { invoice_number: string | null; invoice_date: string | null; due_date: string | null; currency: string | null };
+  invoice: { invoice_number: string | null; invoice_date: string | null; due_date: string | null; currency: string | null; place_of_supply?:string|null; irn?:string|null; reverse_charge?:boolean|null };
   items: InvoiceLine[];
-  transport?: { transporter:string|null; lr_no:string|null; lr_date:string|null; vehicle:string|null; eway:string|null; parcels:number|null; weight:number|null };
+  transport?: { transporter:string|null; lr_no:string|null; lr_date:string|null; vehicle:string|null; eway:string|null; parcels:number|null; weight:number|null; freight_payer?:string|null };
   charges?: Array<{description:string|null;kind:'freight'|'packing'|'other';amount:number|null;gst_percent:number|null;tax_amount:number|null;page_number:number|null}>;
   totals: { subtotal: number | null; discount: number | null; tax: number | null; rounding: number | null; grand_total: number | null };
   payment_terms: string | null;
+  remarks?:string|null;
   confidence: { overall: number; supplier: number; invoice_number: number; invoice_date: number; items: number; totals: number };
   quality_issues: string[];
 };
@@ -55,6 +56,13 @@ export const emptyInvoiceTransport = {transporter:null,lr_no:null,lr_date:null,v
 invoiceSchema.properties!.transport=object({...fields(['transporter','lr_no','lr_date','vehicle','eway'],string),parcels:{...number,type:['integer','null']},weight:number});
 invoiceSchema.properties!.buyer=object(fields(['gstin','state'],string));
 invoiceSchema.properties!.tax_summary=object(fields(['cgst','sgst','igst'],number));
+
+// These additions remain optional when reopening earlier extractions.
+Object.assign(invoiceSchema.properties!.supplier.properties!,{email:string});
+Object.assign(invoiceSchema.properties!.buyer.properties!,{name:string,address:string});
+Object.assign(invoiceSchema.properties!.invoice.properties!,{place_of_supply:string,irn:string,reverse_charge:{type:['boolean','null']}});
+Object.assign(invoiceSchema.properties!.transport.properties!,{freight_payer:string});
+invoiceSchema.properties!.remarks=string;
 
 /** Validate again server-side: strict model output is a protocol, not a trust boundary. */
 export function validateSchema(value: unknown, schema: Schema, path = "result"): void {

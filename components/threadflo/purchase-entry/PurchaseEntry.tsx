@@ -1,4 +1,7 @@
 "use client";
+import {ColourCount} from './ColourCount';
+import {splitLineByColours} from '@/lib/threadflo/purchase-colours';
+import {useConfirmationFocus} from './useConfirmationFocus';
 import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
 import { canShareAny } from "@/lib/share/policy";
 import { validPurchaseBranch, repairPurchasePhotoBranch } from '@/lib/threadflo/purchase-branch';
@@ -31,6 +34,7 @@ import {
   preparePurchaseShare,
   openPurchaseShare,
   downloadShareFile,
+  prepareSinglePurchasePhoto,
   type PurchaseShareBundle,
 } from "@/lib/threadflo/purchase-share";
 import { money, Sheet } from "../ui";
@@ -79,6 +83,17 @@ const transport = [
 export function PurchaseEntry(p: Props) {
   const { doc, source: src } = p;
   const auth = useAuth();
+  const colourFlow = Number(doc.h.item_identity_version) === 2;
+  const [colourLineId,setColourLineId] = useState<string|null>(null);
+  const [confirmPost,setConfirmPost] = useState(false);
+  useConfirmationFocus(confirmPost?'post-title':'',()=>setConfirmPost(false),p.busy);
+  function continueColourPhotos(after=-1) {
+    const lines=latest.current.doc.lines;
+    const index=lines.findIndex((line,i)=>i>after&&(!line.colourGroupId||!line.photoUploadId&&!line.photo));
+    if(index<0){finishPhotos();return;}
+    if(!lines[index].colourGroupId){setCamera(null);setColourLineId(lines[index].id);}
+    else setCamera({index,guided:true});
+  }
   const [repairBranch, setRepairBranch] = useState('');
   const [showSource,setShowSource]=useState(false),[showPostedDetails,setShowPostedDetails]=useState(false);
   const [photoFeedback,setPhotoFeedback]=useState('');
@@ -182,6 +197,7 @@ export function PurchaseEntry(p: Props) {
       const line = d.lines.find((l) => l.id === row.lineId);
       if (!line || (!restoring && line.photoUploadId !== row.id)) return;
       Object.assign(line, {
+        ...(Number(d.h.item_identity_version)===2&&line.photoUploadId!==row.id?{colour:'',colourSource:undefined,pid:'',code:''}:{}),
         photoUploadId: row.id,
         photo: url,
         visualUploadStatus: row.productPhoto?.attached
@@ -259,7 +275,7 @@ export function PurchaseEntry(p: Props) {
     setPhotoRun('');
     if(locked||manual||doc.h.pending_invoice_reading)return;
     const index=nextPurchasePhotoIndex(doc.lines);
-    if(index>=0)setCamera({index,guided:true});
+    if(colourFlow)continueColourPhotos();else if(index>=0)setCamera({index,guided:true});
   },[photoRun,applied,locked,manual,doc.lines,doc.h.pending_invoice_reading]);
   const t = calculate(doc, invoiceInterstate(doc)),
     errors = posted ? [] : purchaseEntryErrors(doc);
@@ -278,7 +294,7 @@ export function PurchaseEntry(p: Props) {
     );
   const supplier = src.supplier(String(doc.h.party || ""));
   const matchKey =
-    (doc.h.party || doc.h.supplier_gstin) &&
+    !colourFlow && (doc.h.party || doc.h.supplier_gstin) &&
     !posted &&
     doc.h.purchase_stage !== "received"
       ? JSON.stringify([
@@ -348,6 +364,33 @@ export function PurchaseEntry(p: Props) {
       cancelled = true;
     };
   }, [matchKey, matchAttempt]);
+  const identityInput=colourFlow&&!locked?JSON.stringify([doc.h.company_entity_id,doc.h.party,doc.h.supplier_name,doc.h.supplier_gstin,
+    doc.lines.map(l=>[l.id,l.supplierCode,l.category,l.name,l.photoUploadId,l.visualImageId])]):'';
+  useEffect(()=>{
+    if(!identityInput||offline)return;
+    let cancelled=false,timer:ReturnType<typeof setTimeout>;
+    const refresh=async()=>{
+      try{
+        const current=latest.current.doc;
+        const result=await captureJSON('/api/purchase-invoices/identity',{document:{...current,extractedInvoice:undefined,history:[]}});
+        if(cancelled)return;
+        const resolved=result.document as VoucherDocument;
+        setMatchError('');
+        latest.current.update(d=>{
+          if(d.confirmed)return;
+          for(const key of ['party','supplier_name','purchase_supplier_state','item_naming_rule'])if(resolved.h[key]!==undefined)d.h[key]=resolved.h[key];
+          for(const line of d.lines){const read=resolved.lines.find(l=>l.id===line.id);if(!read)continue;
+            for(const key of ['pid','code','category','colour','colourSource','clothingProfileId','purchaseNewItem','needsSetup'])line[key]=read[key];
+            delete line.itemMasterId;
+          }
+        });
+        if(resolved.lines.some(l=>l.visualImageId&&!l.colour))timer=setTimeout(()=>void refresh(),5000);
+      }catch(e){if(!cancelled){setMatchError(e instanceof Error?e.message:'Item lookup unavailable.');timer=setTimeout(()=>void refresh(),10000);}}
+    };
+    timer=setTimeout(()=>void refresh(),250);
+    return()=>{cancelled=true;clearTimeout(timer);};
+  },[identityInput,offline,matchAttempt]);
+  if(colourFlow&&!posted&&!doc.h.item_naming_rule)errors.push('Loading the business naming rules…');
   const supplierIdentity =
     String(doc.h.party || "") +
     ":" +
@@ -519,7 +562,7 @@ export function PurchaseEntry(p: Props) {
 
   async function prepareShare(document:VoucherDocument,originals=true){
     const photos=localSharePhotos(document,await purchasePhotos(photoScope));
-    return preparePurchaseShare(document,originals,photos);
+    return preparePurchaseShare(document,originals,photos,originals);
   }
   async function saveInvoice(files: File[]) {
     if (lock.current) return;
@@ -627,6 +670,7 @@ export function PurchaseEntry(p: Props) {
   }
   function advancePhoto(index:number){
     if(camera?.returnIndex!==undefined){setCamera({index:camera.returnIndex,guided:true});return;}
+    if(colourFlow&&camera?.guided){continueColourPhotos(index);return;}
     if(camera?.guided){const next=nextPurchasePhotoIndex(latest.current.doc.lines,index);if(next<0)finishPhotos();else setCamera({index:next,guided:true});}
     else if(camera?.retake||index===doc.lines.length-1)finishPhotos();else setCamera({index:index+1});
   }
@@ -837,13 +881,22 @@ export function PurchaseEntry(p: Props) {
         </div>
       </section>
     );
+  const colourLine=doc.lines.find(l=>l.id===colourLineId);
+  if(colourLine&&!locked)return <ColourCount key={colourLine.id} line={colourLine}
+    index={Array.from(new Set(doc.lines.map(l=>String(l.colourGroupId||l.id)))).indexOf(colourLine.id)}
+    total={new Set(doc.lines.map(l=>l.colourGroupId||l.id)).size} remaining={151-doc.lines.length}
+    onBack={p.onClose} onChoose={count=>{
+      const index=doc.lines.findIndex(l=>l.id===colourLine.id),children=splitLineByColours(colourLine,count);
+      p.update(d=>{d.lines.splice(index,1,...children);src.mapItems(d);});
+      setColourLineId(null);setCamera({index,guided:true});
+    }}/>;
   if (camera)
     return (
       <>
-        {camera.index!==undefined?<GuidedProductCamera purchase key={doc.lines[camera.index].id} context={`Item ${camera.index+1} of ${doc.lines.length} · ${doc.lines[camera.index].name||'Product'} · ${doc.lines[camera.index].qty} ${doc.lines[camera.index].unit||'pcs'} × ${money(number(doc.lines[camera.index].rate))}`} offerDetail={false} feedback={photoFeedback}
-          photoRail={<div className="pe-photo-rail" aria-label="Invoice item photos">{doc.lines.map((line,index)=><button key={line.id} type="button" aria-current={index===camera.index?'step':undefined} aria-label={`Item ${index+1}: ${line.name}. ${index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}`} onClick={()=>{if(index===camera.index)return;setCamera({index,retake:true,guided:camera.guided,returnIndex:camera.guided?photoReturnIndex(camera.index!,camera.returnIndex):undefined});}}>{photoFor(line)?<img src={photoFor(line)} alt=""/>:<Camera size={20}/>}<strong>{index+1}</strong><small>{index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}</small></button>)}</div>}
+        {camera.index!==undefined?<GuidedProductCamera purchase key={doc.lines[camera.index].id} context={colourFlow?`${doc.lines[camera.index].supplierCode||'Item'} · colour ${doc.lines[camera.index].colourIndex} of ${doc.lines[camera.index].colourCount}`:`Item ${camera.index+1} of ${doc.lines.length} · ${doc.lines[camera.index].name||'Product'}`} offerDetail={false} feedback={photoFeedback}
+          photoRail={colourFlow?<div className="pe-colour-progress" aria-label="Colour photos">{doc.lines.filter(l=>l.colourGroupId===doc.lines[camera.index!].colourGroupId).map(l=><span key={l.id} aria-current={l.id===doc.lines[camera.index!].id?'step':undefined} className={l.photoUploadId?'done':''}>{String(l.colourIndex)}</span>)}</div>:<div className="pe-photo-rail" aria-label="Invoice item photos">{doc.lines.map((line,index)=><button key={line.id} type="button" aria-current={index===camera.index?'step':undefined} aria-label={`Item ${index+1}: ${line.name}. ${index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}`} onClick={()=>{if(index===camera.index)return;setCamera({index,retake:true,guided:camera.guided,returnIndex:camera.guided?photoReturnIndex(camera.index!,camera.returnIndex):undefined});}}>{photoFor(line)?<img src={photoFor(line)} alt=""/>:<Camera size={20}/>}<strong>{index+1}</strong><small>{index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}</small></button>)}</div>}
           onClose={()=>{pending.current=null;if(camera.returnIndex!==undefined)setCamera({index:camera.returnIndex,guided:true});else finishPhotos();}}
-          onSkip={camera.guided?()=>advancePhoto(camera.index!):undefined}
+          onSkip={!colourFlow&&camera.guided?()=>advancePhoto(camera.index!):undefined}
           onDone={()=>advancePhoto(camera.index!)}
           onRetain={(file,purpose,quality)=>saveItem([file],camera.index!,purpose,quality,true)}/>:<PurchaseCamera
           key={`${camera.index ?? "invoice"}:${camera.upload}`}
@@ -1013,19 +1066,22 @@ export function PurchaseEntry(p: Props) {
         <button className="pe-primary" onClick={p.onClose}>Done</button>
         {canShareAny((auth.user?.role ?? null) as never, 'purchase')?<><button className="pe-secondary" disabled={shareBusy} onClick={()=>{if(bundle)void share('all');else setSharing(true);}}>{shareBusy?'Opening share…':'Share invoice & photos'}</button>
         <button className="pe-link" onClick={()=>setSharing(true)}>Share options</button></>:null}
+        <a className="pe-secondary" href={`/purchase/inventory-master?purchase=${encodeURIComponent(doc.recordId||doc.id)}`}>View in Inventory</a>
         <a className="pe-link" href={newPurchaseHref('photo')}>Scan another invoice</a>
         <button className="pe-link" onClick={()=>setShowPostedDetails(value=>!value)}>{showPostedDetails?'Hide details':'View purchase details'}</button>
         {shareError ? <p role="alert">{shareError}</p> : null}
         {opened ? <p role="status">Sharing opened. Delivery is not confirmed.</p> : null}
       </section> : null}
+      {colourFlow&&!locked&&doc.lines.some(l=>!l.colourGroupId||!l.photo&&!l.photoUploadId)?<button className="pe-secondary" onClick={()=>continueColourPhotos()}>Continue colour photos</button>:null}
       {!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
         photoFor={photoFor} update={p.update} onEdit={setEditor}
-        onPhoto={index=>setCamera({index,retake:true})} onRemove={setRemoveLine}
+        onPhoto={index=>{if(colourFlow&&!doc.lines[index].colourGroupId)setColourLineId(doc.lines[index].id);else setCamera({index,retake:true});}} onRemove={setRemoveLine}
         onRetryPhoto={index=>void purchasePhotos(photoScope).then(rows=>{
           const row=rows.find(row=>row.id===doc.lines[index].photoUploadId);
           if(row)void uploadItem(row);else setNotice('Photo unavailable on this device. Please retake it.');
         }).catch(()=>setNotice('Device photos unavailable. Retry without clearing browser data.'))}
-        onPost={()=>void postPurchase()} onClose={p.onClose}/> : null}
+        onPost={()=>setConfirmPost(true)} onClose={p.onClose}/> : null}
+      {confirmPost?<div className="pe-modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="post-title" className="pe-confirm"><h2 id="post-title">Are you sure you want to post?</h2><p>{String(doc.h.supplier_name||'Supplier')} · {String(doc.h.bill_no||'')}</p><strong>{money(t.net)}</strong><p>{doc.lines.length} item lines will be recorded with the quantities shown in review.</p><div className="pe-actions"><button autoFocus className="pe-secondary" onClick={()=>setConfirmPost(false)}>Go back</button><button className="pe-primary" disabled={p.busy||errors.length>0} onClick={()=>{setConfirmPost(false);void postPurchase();}}>Yes, post purchase</button></div></section></div>:null}
       {showSource ? <Sheet title="Supplier invoice" onClose={()=>setShowSource(false)}><InvoiceSource doc={doc}/></Sheet> : null}
       {editor ? (
         <Sheet
@@ -1166,7 +1222,7 @@ export function PurchaseEntry(p: Props) {
                         <label key={key}>
                           {label}
                           <input
-                            readOnly={key === "code" && Boolean(l.pid)}
+                            readOnly={key === "code" && (colourFlow || Boolean(l.pid))}
                             value={String(l[key] ?? "")}
                             type={
                               ["qty", "rate", "gst"].includes(key)
@@ -1238,14 +1294,13 @@ export function PurchaseEntry(p: Props) {
                   Prepare invoice PDF only
                 </button>
                 {doc.lines.map((l, i) => (
-                  <a
+                  <button
                     className="pe-link"
                     key={l.id}
-                    href={l.photo}
-                    download={`${l.code}.jpg`}
+                    onClick={()=>void purchasePhotos(photoScope).then(rows=>prepareSinglePurchasePhoto(doc,l.id,localSharePhotos(doc,rows))).then(downloadShareFile).catch(e=>setShareError(e.message))}
                   >
                     Download photo {i + 1} · {l.code}
-                  </a>
+                  </button>
                 ))}
               </details>
             ) : null}
