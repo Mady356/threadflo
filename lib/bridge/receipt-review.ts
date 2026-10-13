@@ -4,6 +4,7 @@ import { getBridgeStore } from "./store";
 import type { BridgeContext, ErpConnectionRow } from "./types";
 import type { TallyReceipt } from "./erp/tally-receipts";
 import { BridgeError } from "./service";
+import { connectionScope } from "./connection-scope";
 
 export type ReceiptEvidence = {
   id: string; business_id: string; connection_id: string; company: string;
@@ -25,7 +26,7 @@ export async function stageReceipts(connection: ErpConnectionRow, receipts: Tall
       continue;
     }
     try {
-      await s.insert("bridge_receipt_evidence", { ...identity, voucher_id: receipt.voucherId, evidence: receipt, evidence_hash: hash, status: "pending" });
+      await s.insert("bridge_receipt_evidence", { ...identity, connection_scope: connectionScope(connection), voucher_id: receipt.voucherId, evidence: receipt, evidence_hash: hash, status: "pending" });
     } catch (e) {
       // Concurrent reports may stage the same immutable evidence. Never upsert
       // over a human review or a previously applied allocation.

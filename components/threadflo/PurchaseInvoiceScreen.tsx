@@ -1,4 +1,5 @@
 "use client";
+import { PrintDocumentButton } from "@/components/bridge/PrintDocumentButton";
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Camera } from 'lucide-react';
 import type { Store } from '@/lib/threadflo/data';
@@ -84,6 +85,7 @@ export function PurchaseInvoiceScreen(p: Props) {
   return <section className="pi-screen" ref={screen} style={{height:screenHeight}}>
     <div className="pi-status" data-noprint>{p.sessionConfirmed&&<span>{s.businessGroup.name} · {auth.user?.name}</span>}</div>
     <header className="pi-toolbar" data-noprint><button className="pi-back" disabled={p.busy} onClick={p.onClose}><ChevronLeft size={20}/>Purchase</button><span role="status">{p.busy?'Saving…':p.saveStatus}</span><div><button onClick={()=>{setSelected(null);setZoom(!zoom);}}>{zoom?'Fit':'Zoom'}</button><button disabled={p.busy} onClick={p.onSource}>Invoice</button><button onClick={()=>window.print()}>PDF</button></div></header>
+    {stage==='posted'&&doc.recordId&&<div data-noprint><PrintDocumentButton source="purchase" id={doc.recordId}/></div>}
     {flags.length>0&&!selected&&stage!=='posted'&&<div className="pi-checks" data-noprint><span>{flags.length} things to check</span><button onClick={next}>Next <ChevronRight size={15}/></button></div>}
     {p.error&&<p className="pi-error" role="alert" data-noprint>{p.error}</p>}
     {possibleDuplicates.length>0&&stage==='draft'&&<p className="pi-error" role="status" data-noprint>Possible duplicate: this supplier and invoice reference already appear in {possibleDuplicates.length} purchase record(s) with the same date or total. Check the original purchase before receiving. Draft saving remains available.</p>}

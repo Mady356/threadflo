@@ -151,6 +151,10 @@ impl Cloud {
         self.call("/api/bridge/agent/heartbeat", hb).await
     }
 
+    pub async fn desktop(&self, action: &str, input: &Value) -> Result<Value, CloudError> {
+        self.call("/api/bridge/agent/workspace", &json!({ "action": action, "input": input })).await
+    }
+
     pub async fn poll(&self, wait_seconds: u64) -> Result<PollResponse, CloudError> {
         self.call("/api/bridge/agent/poll", &json!({ "waitSeconds": wait_seconds, "maxJobs": 5 })).await
     }

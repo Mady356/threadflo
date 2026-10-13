@@ -110,6 +110,8 @@ export type ErpVoucher = {
   sgst: number;
   igst: number;
   roundOff: number;
+  /** Signed invoice-level taxable charges/discount, posted to the configured item ledger. */
+  charges?: number;
   total: number;
   reference?: string | null;
   narration?: string | null;

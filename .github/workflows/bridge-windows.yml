@@ -1,0 +1,38 @@
+name: Bridge Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/bridge-desktop-final]
+    paths:
+      - 'bridge-desktop/**'
+      - 'bridge-agent/**'
+      - 'components/bridge/desktop/**'
+      - '.github/workflows/bridge-windows.yml'
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Configure native x64 toolchain
+        run: rustup default stable-x86_64-pc-windows-msvc
+      - name: Build and test development installer (no publishing or signing)
+        shell: pwsh
+        run: ./bridge-desktop/build-windows.ps1
+      - name: Installer checksums
+        shell: pwsh
+        run: Get-ChildItem bridge-desktop/release/*.exe | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content bridge-desktop/release/SHA256.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Threadflo-Bridge-Windows-x64-development
+          path: |
+            bridge-desktop/release/*.exe
+            bridge-desktop/release/SHA256.json
+          if-no-files-found: error
+          retention-days: 14

@@ -151,6 +151,7 @@ export function buildVoucherXml(
     tag("NARRATION", voucher.narration || `Posted from Threadflo (${voucher.number})`),
     ledger(opts.partyLedger, partyIsDebit, voucher.total, true),
     ...inventory,
+    voucher.charges ? ledger(opts.itemLedger, voucher.charges < 0 ? !itemDebit : itemDebit, Math.abs(voucher.charges)) : "",
     ledger(opts.taxLedgers.cgst, taxDebit, voucher.cgst),
     ledger(opts.taxLedgers.sgst, taxDebit, voucher.sgst),
     ledger(opts.taxLedgers.igst, taxDebit, voucher.igst),
@@ -268,7 +269,8 @@ export class TallyConnector extends BaseConnector {
   }
 
   private post(body: string, timeoutMs = 15000) {
-    return { transport: "local_http" as const, host: this.host, port: this.port, method: "POST" as const, path: "/", contentType: "text/xml; charset=utf-8", body, timeoutMs };
+    return { transport: "local_http" as const, host: this.host, port: this.port, method: "POST" as const, path: "/", contentType: "text/xml; charset=utf-8", body, timeoutMs,
+      ...(this.company && this.settings.config.companyGuid ? {expectedCompany:this.company,expectedCompanyGuid:String(this.settings.config.companyGuid)} : {}) };
   }
 
   private map(kind: "sales_ledger" | "purchase_ledger" | "customer_account" | "supplier_account" | "inventory_location", key: string, fallback: string) {
@@ -319,6 +321,7 @@ export class TallyConnector extends BaseConnector {
       company: this.company,
       itemLedger: this.map("sales_ledger", "default", "Sales"),
       partyLedger: sale.party.ledgerName || this.map("customer_account", sale.party.name, sale.party.name),
+      roundOffLedger: this.settings.mappings.gst_ledger?.round_off,
       taxLedgers: this.taxLedgers("output"),
       godown: this.map("inventory_location", "default", ""),
     });
@@ -389,6 +392,11 @@ export class TallyConnector extends BaseConnector {
           return { ok: false, summary: "TallyPrime replied in an unexpected format", code: "tally_unexpected", detail: body.slice(0, 2000) };
         }
         const wanted = this.company;
+        const expectedGuid = this.settings.config.expectedCompanyGuid || this.settings.config.companyGuid;
+        const foundGuid = readObjects(body, "COMPANY").find(c => c.name === wanted)?.fields.GUID;
+        if (wanted && expectedGuid && foundGuid !== expectedGuid) {
+          return { ok: false, summary: "Tally company identity changed. Review this connection before synchronising.", code: "tally_company_mismatch" };
+        }
         if (wanted && !names.some((n) => n.toLowerCase() === wanted.toLowerCase())) {
           return { ok: false, summary: `${wanted} is not open in TallyPrime`, code: "tally_company_closed", detail: `Open companies: ${names.join(", ")}` };
         }
@@ -415,7 +423,7 @@ export class TallyConnector extends BaseConnector {
       case "create_purchase":
       case "create_return": {
         const parsed = parseImportResponse(body);
-        if (parsed.created + parsed.altered < 1) {
+        if (parsed.created !== 1 || parsed.altered !== 0 || parsed.errors || parsed.exceptions || parsed.lineErrors.length) {
           const first = parsed.lineErrors[0] || "";
           return { ok: false, summary: "Tally did not create the voucher", code: first ? classifyTallyError(first) : "tally_rejected", detail: body.slice(0, 2000) };
         }

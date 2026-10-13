@@ -692,6 +692,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
               >
                 View / print invoice
               </Link>
+              <PrintDocumentButton source="sale" id={visit.id} />
               <Link
                 className="tf-button"
                 href={`/sales/sales-returns?visit=${visit.id}`}
@@ -1790,3 +1791,4 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     </section>
   );
 }
+import { PrintDocumentButton } from "@/components/bridge/PrintDocumentButton";

@@ -1,0 +1,81 @@
+import { useEffect, useState } from "react";
+import type { DesktopAdapter } from "./adapter";
+import type { SourceRecord } from "@/lib/bridge/identity-review";
+import type { ReceiptEvidence } from "@/lib/bridge/receipt-review";
+type State = {
+  identity:{rows:SourceRecord[];pending:number;baseline:{id:string}|null};
+  receipts:ReceiptEvidence[];automation:{enabled:boolean;company_entity_id:string}|null;
+  branches:{id:string;name:string}[];
+  outbox:{id:string;visit_id:string;status:string;error:string|null}[];
+  jobs:{id:string;title:string;error_message:string|null}[];
+  mappings:{kind:string;local_key:string;remote_value:string}[];
+};
+type Sale = {id:string;revision:number;customer:string;date:string;total:number;paid:number};
+export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
+  const [state,setState] = useState<State|null>(null), [error,setError] = useState(""), [busy,setBusy] = useState(false);
+  const [record,setRecord] = useState<SourceRecord|null>(null), [query,setQuery] = useState(""), [choices,setChoices] = useState<{id:string;name:string}[]>([]);
+  const [entity,setEntity] = useState("");
+  const [receipt,setReceipt] = useState<ReceiptEvidence|null>(null), [sales,setSales] = useState<Sale[]>([]), [visitId,setVisitId] = useState(""),[mode,setMode] = useState("Cash");
+  const invoke = (operation:string,payload:Record<string,unknown>={}) => {
+    if(!adapter.tallyReview) return Promise.reject(Error("Review requires the updated installed desktop app."));
+    return adapter.tallyReview(id,operation,JSON.stringify(payload));
+  };
+  async function run(operation:string,payload:Record<string,unknown>={}) {
+    if(busy)return;
+    setBusy(true);setError("");
+    try { await invoke(operation,payload); setState(await invoke("read") as State); }
+    catch(e) {setError(e instanceof Error?e.message:"Review failed");}
+    finally {setBusy(false);}
+  }
+  useEffect(()=>{let live=true;void adapter.tallyReview?.(id,"read","{}").then(s=>{if(live)setState(s as State)}).catch(e=>{if(live)setError(e.message)});return()=>{live=false}},[adapter,id]);
+  async function search() {
+    setError("");try {setChoices(await invoke("search",{kind:record?.kind,query}) as typeof choices);}catch(e){setError(String(e));}
+  }
+  async function selectReceipt(r:ReceiptEvidence) {
+    setReceipt(r);setVisitId("");setError("");
+    try {setSales(await invoke("saleSearch") as Sale[]);}catch(e){setError(String(e));}
+  }
+  const confirm = (text:string,operation:string,payload:Record<string,unknown>) => {if(window.confirm(text))void run(operation,{...payload,confirm:true});};
+  return <section className="bd-review" aria-label="Tally reconciliation">
+    <h3>Sync & reconciliation</h3>
+    {error && <p role="alert">{error}</p>}
+    <p>Automation exports newly confirmed sales only. Payments need a reviewed bill/customer/payment-ledger link. Historical sales are not backfilled.</p>
+    <div className="bd-actions">
+      <button className="br-btn" disabled={busy} onClick={()=>void run("read")}>Refresh review</button>
+      <button className="br-btn" disabled={busy} onClick={()=>void run("masters")}>Read Tally masters</button>
+      <button className="br-btn" disabled={busy} onClick={()=>void run("receipts")}>Read receipts</button>
+    </div>
+    {state && <>
+      <p>{state.identity.pending} master identities pending · baseline {state.identity.baseline?"approved":"not approved"} · automatic sync {state.automation?.enabled?"enabled":"disabled"}</p>
+      <button className="br-btn" disabled={busy || state.identity.pending>0} onClick={()=>confirm("Approve the reviewed master baseline? This does not enable financial writes.","identity",{action:"approve_baseline"})}>Approve identity baseline</button>
+      <label>Threadflo branch for this Tally company<select aria-label="Sync branch" disabled={Boolean(state.automation)} value={state.automation?.company_entity_id||entity} onChange={e=>setEntity(e.target.value)}><option value="">Select a branch</option>{state.branches?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+      <button className="br-btn" disabled={busy || !(state.automation?.company_entity_id||entity) || (!state.automation?.enabled && !state.identity.baseline)} onClick={()=>confirm("Change automatic sync? Enabling sends future confirmed sales from this branch to this Tally company and applies receipts only through approved links.","automation",{enabled:!state.automation?.enabled,entityId:state.automation?.company_entity_id||entity})}>{state.automation?.enabled?"Pause automatic sync":"Enable automatic sync"}</button>
+      <details><summary>Master identities</summary>
+        {state.identity.rows.map(r=><div key={r.id}><span>{r.kind}: {r.evidence.name} · {r.decision} </span>{r.decision==="pending" && <>
+          <button className="br-btn" onClick={()=>{setRecord(r);setChoices([]);setQuery(r.evidence.name)}}>Match existing record</button>
+          <button className="br-btn" disabled={busy} onClick={()=>confirm("Exclude this source identity from the baseline?", "identity",{action:"review",recordId:r.id,decision:"excluded"})}>Exclude</button>
+        </>}</div>)}
+        {record && <div><p>Match {record.evidence.name} to an existing Threadflo {record.kind}:</p><input aria-label="Find canonical record" value={query} onChange={e=>setQuery(e.target.value)}/><button className="br-btn" onClick={()=>void search()}>Search</button>
+          {choices.map(c=><button key={c.id} className="br-btn" disabled={busy} onClick={()=>confirm(`Link ${record.evidence.name} to ${c.name}? This identity cannot be reassigned.`,"identity",{action:"review",recordId:record.id,decision:"linked",canonicalId:c.id})}>{c.name}</button>)}
+        </div>}
+      </details>
+      <details><summary>Accounting ledger mappings</summary>
+        <p>Use the exact existing Tally ledger names. Bridge never creates these ledgers.</p>
+        <form onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);void run("mappings",{mappings:[...data.entries()].map(([name,value])=>{const [kind,localKey]=name.split(":");return {kind,localKey,remoteValue:String(value)}})});}}>
+          {[["sales_ledger","default","Sales ledger"],["gst_ledger","output_cgst","Output CGST"],["gst_ledger","output_sgst","Output SGST"],["gst_ledger","output_igst","Output IGST"],["gst_ledger","round_off","Round off"]].map(([kind,key,label])=><label key={`${kind}:${key}`}>{label}<input name={`${kind}:${key}`} maxLength={160} defaultValue={state.mappings?.find(m=>m.kind===kind&&m.local_key===key)?.remote_value||""}/></label>)}
+          <button className="br-btn" disabled={busy} type="submit">Save exact ledger mappings</button>
+        </form>
+      </details>
+      <details><summary>Receipts & conflicts ({state.receipts.filter(r=>r.status!=="applied").length})</summary>
+        {state.receipts.map(r=><div key={r.id}><p>{r.evidence.party} · bill {r.evidence.billReference} · ₹{r.evidence.amount} · {r.status} · {r.evidence.paymentLedger||"ambiguous payment ledger"}</p>{r.status==="pending"&&<button className="br-btn" onClick={()=>void selectReceipt(r)}>Review allocation</button>}</div>)}
+        {receipt && <div><p>Verify the exact bill, customer, date, branch and amount. Never choose by amount alone.</p>
+          <select aria-label="Canonical sale" value={visitId} onChange={e=>setVisitId(e.target.value)}><option value="">Choose exact sale</option>{sales.map(s=><option key={s.id} value={s.id}>{s.id} · {s.customer} · {s.date} · ₹{s.total} / paid ₹{s.paid}</option>)}</select>
+          <select aria-label="Verified payment mode" value={mode} onChange={e=>setMode(e.target.value)}>{["Cash","UPI","Card"].map(m=><option key={m}>{m}</option>)}</select>
+          <button className="br-btn" disabled={busy||!visitId||!receipt.evidence.paymentLedger} onClick={()=>confirm("Approve this reusable bill/customer/payment-ledger mapping for future automatic receipts?", "linkReceipt",{evidenceId:receipt.id,visitId,mode})}>Approve reusable link</button>
+          <button className="br-btn" disabled={busy||!visitId} onClick={()=>confirm("Apply this exact receipt to the selected sale now?", "applyReceipt",{evidenceId:receipt.id,visitId,revision:sales.find(s=>s.id===visitId)?.revision,mode})}>Apply verified receipt</button>
+        </div>}
+      </details>
+      <details><summary>Export queue & failures</summary>{state.outbox.map(o=><p key={o.id}>{o.visit_id} · {o.status} {o.error}</p>)}{state.jobs.map(j=><p key={j.id}>{j.title} · {j.error_message||"Paused / needs reconciliation"}</p>)}<button className="br-btn" disabled={busy} onClick={()=>confirm("Recheck blocked exports after correcting mappings? This will not resend completed or uncertain ERP jobs.","retryBlocked",{})}>Recheck blocked exports</button></details>
+    </>}
+  </section>;
+}

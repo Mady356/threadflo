@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
+import { canUseBridgePreview } from "@/lib/bridge/preview";
 import { getBridgeContext } from "@/lib/bridge/context";
 import "@/components/bridge/bridge.css";
 
@@ -17,5 +18,6 @@ export default async function BridgeRootLayout({ children }: { children: React.R
     const path = (await headers()).get("x-bridge-path") || "/";
     redirect(`/login?next=${encodeURIComponent(path)}`);
   }
+  if (!canUseBridgePreview(ctx.userId)) notFound();
   return children;
 }

@@ -60,6 +60,9 @@ pub struct Hooks {
 }
 
 pub struct Agent {
+    // Advisory OS lock releases automatically after a crash. Both desktop shells
+    // must never mutate the same encrypted journal concurrently.
+    _process_lock: std::fs::File,
     pub dir: PathBuf,
     pub config: RwLock<LocalConfig>,
     pub cloud: Cloud,
@@ -86,6 +89,9 @@ fn now_secs() -> u64 {
 
 impl Agent {
     pub fn new(dir: PathBuf, hooks: Hooks) -> anyhow::Result<Arc<Self>> {
+        std::fs::create_dir_all(&dir)?;
+        let process_lock = std::fs::OpenOptions::new().create(true).truncate(false).read(true).write(true).open(dir.join("engine.lock"))?;
+        process_lock.try_lock().map_err(|_| anyhow::anyhow!("Bridge engine is already running for this profile"))?;
         let config = LocalConfig::load(&dir);
         let key = secrets::queue_key()?;
         let limit = config.cloud.as_ref().map(|c| c.local_queue_limit).filter(|l| *l > 0).unwrap_or(500);
@@ -94,6 +100,7 @@ impl Agent {
         let cloud = Cloud::new(&config.server_url);
         let status = Status { version: env!("CARGO_PKG_VERSION").into(), server: config.server_url.clone(), ..Default::default() };
         Ok(Arc::new(Agent {
+            _process_lock: process_lock,
             dir,
             config: RwLock::new(config),
             cloud,
@@ -510,6 +517,24 @@ impl Agent {
 
         let name = job.printer.system_name.clone();
         let doc = format!("Threadflo – {}", job.title);
+
+        if job.kind == "document" {
+            let Some(document) = job.document.clone() else {
+                self.report_print(&job, "failed", printed, Some("invalid_document"), Some("Missing document snapshot")).await;
+                return Ok(());
+            };
+            if document.validate().is_err() || job.printer.language != "driver" || job.quantity != 1 {
+                self.report_print(&job, "failed", printed, Some("invalid_document"), Some("Invalid document or incompatible printer")).await;
+                return Ok(());
+            }
+            self.queue.put_job(&job.id, &QueuedJob::Print { job: job.clone(), printed, submission_pending: true })
+                .map_err(|e| anyhow::anyhow!("Cannot persist document intent: {e:?}"))?;
+            match spawn_blocking(move || printers::print_document(&name, &document)).await? {
+                Ok(()) => { self.report_print(&job, "completed", 1, None, None).await; }
+                Err(e) => { self.report_print(&job, "failed", printed, Some("submission_uncertain"), Some(&e.detail)).await; }
+            }
+            return Ok(());
+        }
 
         // Test pages for printers without a label template.
         if job.template.is_none() {

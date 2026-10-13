@@ -11,7 +11,7 @@ use crate::model::{FileInfo, Instruction, InstructionResult};
 
 pub async fn execute(instruction: &Instruction, cfg: &LocalConfig) -> InstructionResult {
     match instruction {
-        Instruction::LocalHttp { host, port, method, path, content_type, body, timeout_ms } => {
+        Instruction::LocalHttp { host, port, method, path, content_type, body, timeout_ms, expected_company_guid, expected_company } => {
             let allow: Vec<(String, u16)> =
                 cfg.cloud.as_ref().map(|c| c.erp_targets.iter().map(|t| (t.host.clone(), t.port)).collect()).unwrap_or_default();
             if !netguard::target_allowed(host, *port, &allow) {
@@ -20,6 +20,14 @@ pub async fn execute(instruction: &Instruction, cfg: &LocalConfig) -> Instructio
                     false,
                     format!("{host}:{port} is not an allowed local ERP address for this computer"),
                 );
+            }
+            if let Some(guid) = expected_company_guid {
+                let probe = "<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>Threadflo Companies</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME=\"Threadflo Companies\"><TYPE>Company</TYPE><FETCH>NAME,GUID</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>";
+                let check = local_http(host,*port,"POST","/",Some("text/xml"),Some(probe),8_000).await;
+                if !check.ok { return check; }
+                if !company_matches(check.body.as_deref().unwrap_or(""),expected_company.as_deref().unwrap_or(""),guid) {
+                    return InstructionResult::fail("tally_company_mismatch",false,"Pinned Tally company identity was not verified; operation not sent");
+                }
             }
             local_http(host, *port, method, path, content_type.as_deref(), body.as_deref(), timeout_ms.unwrap_or(15_000)).await
         }
@@ -75,7 +83,50 @@ pub async fn execute(instruction: &Instruction, cfg: &LocalConfig) -> Instructio
     }
 }
 
-async fn local_http(
+fn company_matches(xml: &str, wanted_name: &str, wanted_guid: &str) -> bool {
+    use quick_xml::{Reader, events::Event};
+    if xml.len()>2_000_000 || wanted_name.is_empty() || wanted_guid.is_empty() { return false; }
+    let mut reader = Reader::from_str(xml);
+    let mut name = String::new(); let mut guid = String::new();
+    let mut in_company = false; let mut field = String::new(); let mut matches = 0;
+    loop {
+        match reader.read_event() {
+            Ok(Event::DocType(_)) | Err(_) => return false,
+            Ok(Event::Start(e)) => {
+                if e.name().as_ref()=="COMPANY" {
+                    if in_company { return false; }
+                    in_company=true; name.clear(); guid.clear();
+                    for a in e.attributes() { let Ok(a)=a else {return false}; if a.key.as_ref()=="NAME" { let Ok(v)=a.normalized_value(quick_xml::XmlVersion::Implicit1_0) else {return false}; name=v.into_owned(); } }
+                }
+                field=e.name().as_ref().to_string();
+            }
+            Ok(Event::Text(e)) if in_company => {
+                let Ok(v)=quick_xml::escape::unescape(e.as_ref()) else {return false};
+                if field=="GUID" { guid.push_str(&v); }
+                // NAME attribute is authoritative and handles escaped characters.
+            }
+            Ok(Event::End(e)) => {
+                if e.name().as_ref()=="COMPANY" { if name==wanted_name && guid.trim()==wanted_guid {matches+=1;} in_company=false; }
+                field.clear();
+            }
+            Ok(Event::Eof) => return matches==1 && !in_company,
+            _ => {},
+        }
+    }
+}
+
+#[cfg(test)] mod company_tests {
+    use super::*;
+    #[test] fn fences_company_replacement_and_unsafe_xml() {
+        let xml="<ENVELOPE><COMPANY NAME=\"Shop &amp; Co\"><GUID>abc</GUID></COMPANY></ENVELOPE>";
+        assert!(company_matches(xml,"Shop & Co","abc"));
+        assert!(!company_matches(xml,"Shop & Co","replacement"));
+        assert!(!company_matches("<!DOCTYPE ENVELOPE><ENVELOPE/>","Shop","abc"));
+        assert!(!company_matches("<broken>","Shop","abc"));
+    }
+}
+
+pub(crate) async fn local_http(
     host: &str,
     port: u16,
     method: &str,

@@ -17,6 +17,7 @@ mod printers;
 mod secrets;
 mod store;
 mod worker;
+mod desktop;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -113,6 +114,10 @@ async fn update_loop(app: AppHandle, agent: Arc<Agent>) {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--desktop-engine") {
+        desktop::run();
+        return;
+    }
     let background = std::env::args().any(|a| a == "--background");
     tauri::Builder::default()
         // A second launch (e.g. from the Start menu) just shows the running Bridge.

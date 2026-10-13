@@ -32,10 +32,10 @@ pub fn forget_device(device_id: &str) {
 /// 256-bit key for the local queue, created on first run.
 pub fn queue_key() -> Result<[u8; 32]> {
     let e = entry("queue-key")?;
-    if let Ok(hex) = e.get_password() {
-        if let Some(key) = decode_hex32(&hex) {
-            return Ok(key);
-        }
+    match e.get_password() {
+        Ok(hex) => return decode_hex32(&hex).context("invalid queue key; preserve existing encrypted journal and repair secure storage"),
+        Err(keyring::Error::NoEntry) => {},
+        Err(error) => return Err(error).context("queue key unavailable; refusing to replace it"),
     }
     let mut key = [0u8; 32];
     rand::thread_rng().fill_bytes(&mut key);
