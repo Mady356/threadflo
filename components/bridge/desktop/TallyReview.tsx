@@ -14,6 +14,7 @@ type Sale = {id:string;revision:number;customer:string;date:string;total:number;
 export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
   const [state,setState] = useState<State|null>(null), [error,setError] = useState(""), [busy,setBusy] = useState(false);
   const [record,setRecord] = useState<SourceRecord|null>(null), [query,setQuery] = useState(""), [choices,setChoices] = useState<{id:string;name:string}[]>([]);
+  const [decision,setDecision] = useState<"linked"|"excluded">("linked"), [note,setNote] = useState("");
   const [entity,setEntity] = useState("");
   const [receipt,setReceipt] = useState<ReceiptEvidence|null>(null), [sales,setSales] = useState<Sale[]>([]), [visitId,setVisitId] = useState(""),[mode,setMode] = useState("Cash");
   const invoke = (operation:string,payload:Record<string,unknown>={}) => {
@@ -23,7 +24,11 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
   async function run(operation:string,payload:Record<string,unknown>={}) {
     if(busy)return;
     setBusy(true);setError("");
-    try { await invoke(operation,payload); setState(await invoke("read") as State); }
+    try {
+      await invoke(operation,payload);
+      if(operation === "identity" && payload.action === "review") {setRecord(null);setChoices([]);setNote("");}
+      setState(await invoke("read") as State);
+    }
     catch(e) {setError(e instanceof Error?e.message:"Review failed");}
     finally {setBusy(false);}
   }
@@ -36,6 +41,14 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
     try {setSales(await invoke("saleSearch") as Sale[]);}catch(e){setError(String(e));}
   }
   const confirm = (text:string,operation:string,payload:Record<string,unknown>) => {if(window.confirm(text))void run(operation,{...payload,confirm:true});};
+  function startReview(r:SourceRecord,next:"linked"|"excluded") {
+    setRecord(r);setDecision(next);setChoices([]);setQuery(r.evidence.name);setNote("");setError("");
+  }
+  function saveIdentity(choice?:{id:string;name:string}) {
+    if(!record || note.trim().length<3 || (decision==="linked" && !choice))return;
+    const message=decision==="linked" ? `Link ${record.evidence.name} to ${choice!.name}? This identity cannot be reassigned.` : `Exclude ${record.evidence.name} from the baseline?`;
+    confirm(message,"identity",{action:"review",recordId:record.id,decision,canonicalId:decision==="linked"?choice!.id:null,note:note.trim()});
+  }
   return <section className="bd-review" aria-label="Tally reconciliation">
     <h3>Sync & reconciliation</h3>
     {error && <p role="alert">{error}</p>}
@@ -52,11 +65,19 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
       <button className="br-btn" disabled={busy || !(state.automation?.company_entity_id||entity) || (!state.automation?.enabled && !state.identity.baseline)} onClick={()=>confirm("Change automatic sync? Enabling sends future confirmed sales from this branch to this Tally company and applies receipts only through approved links.","automation",{enabled:!state.automation?.enabled,entityId:state.automation?.company_entity_id||entity})}>{state.automation?.enabled?"Pause automatic sync":"Enable automatic sync"}</button>
       <details><summary>Master identities</summary>
         {state.identity.rows.map(r=><div key={r.id}><span>{r.kind}: {r.evidence.name} · {r.decision} </span>{r.decision==="pending" && <>
-          <button className="br-btn" onClick={()=>{setRecord(r);setChoices([]);setQuery(r.evidence.name)}}>Match existing record</button>
-          <button className="br-btn" disabled={busy} onClick={()=>confirm("Exclude this source identity from the baseline?", "identity",{action:"review",recordId:r.id,decision:"excluded"})}>Exclude</button>
+          <button className="br-btn" disabled={busy} onClick={()=>startReview(r,"linked")}>Match existing record</button>
+          <button className="br-btn" disabled={busy} onClick={()=>startReview(r,"excluded")}>Exclude</button>
         </>}</div>)}
-        {record && <div><p>Match {record.evidence.name} to an existing Threadflo {record.kind}:</p><input aria-label="Find canonical record" value={query} onChange={e=>setQuery(e.target.value)}/><button className="br-btn" onClick={()=>void search()}>Search</button>
-          {choices.map(c=><button key={c.id} className="br-btn" disabled={busy} onClick={()=>confirm(`Link ${record.evidence.name} to ${c.name}? This identity cannot be reassigned.`,"identity",{action:"review",recordId:record.id,decision:"linked",canonicalId:c.id})}>{c.name}</button>)}
+        {record && <div>
+          <p>{decision==="linked"?"Match":"Exclude"} {record.evidence.name}{decision==="linked"?` to an existing Threadflo ${record.kind}`:" from this baseline"}:</p>
+          <p>Source GUID {record.source_id} · version {record.source_version}</p>
+          <label>Verification or exclusion reason<textarea aria-label="Verification or exclusion reason" value={note} maxLength={1000} disabled={busy} onChange={e=>setNote(e.target.value)}/></label>
+          <p>Enter at least 3 characters explaining how you verified the match or why it is excluded.</p>
+          {decision==="linked" ? <>
+            <input aria-label="Find canonical record" value={query} disabled={busy} onChange={e=>setQuery(e.target.value)}/><button className="br-btn" disabled={busy} onClick={()=>void search()}>Search</button>
+            {choices.map(c=><button key={c.id} className="br-btn" disabled={busy || note.trim().length<3} onClick={()=>saveIdentity(c)}>{c.name}</button>)}
+          </> : <button className="br-btn" disabled={busy || note.trim().length<3} onClick={()=>saveIdentity()}>Confirm exclusion</button>}
+          <button className="br-btn" disabled={busy} onClick={()=>{setRecord(null);setChoices([]);setNote("")}}>Cancel review</button>
         </div>}
       </details>
       <details><summary>Accounting ledger mappings</summary>
@@ -83,3 +104,4 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
     </>}
   </section>;
 }
+

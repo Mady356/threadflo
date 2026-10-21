@@ -83,12 +83,31 @@ export async function reviewIdentity(ctx: BridgeContext, connectionId: string, b
   if (body.action === "approve_baseline" && body.confirm === true) {
     response = await createSupabaseAdminClient().rpc("bridge_approve_identity_baseline", { ...common, p_connection: c.id });
   } else if (body.action === "review" && body.confirm === true && typeof body.recordId === "string" && ["linked", "excluded"].includes(String(body.decision))) {
+    const note = typeof body.note === "string" ? body.note.trim() : "";
+    if (note.length < 3 || note.length > 1000) throw new BridgeError("Enter a verification or exclusion reason between 3 and 1000 characters.", 400);
+    if (body.decision === "linked" && (typeof body.canonicalId !== "string" || !body.canonicalId.trim())) throw new BridgeError("Choose the verified existing Threadflo record before linking.", 400);
     // Do not permit a record from a different connection to be reviewed here.
     const [record] = await getBridgeStore().select<SourceRecord>("bridge_source_records", { business_id: ctx.businessId, connection_id: c.id, id: body.recordId });
     if (!record) throw new BridgeError("Source record not found.", 404);
-    response = await createSupabaseAdminClient().rpc("bridge_review_source_record", { ...common, p_record: body.recordId, p_decision: body.decision, p_canonical: body.decision === "linked" ? body.canonicalId : null, p_note: String(body.note ?? "").slice(0,1000) });
+    response = await createSupabaseAdminClient().rpc("bridge_review_source_record", { ...common, p_record: body.recordId, p_decision: body.decision, p_canonical: body.decision === "linked" ? body.canonicalId : null, p_note: note });
   } else throw new BridgeError("An explicit identity decision and confirmation are required.");
-  if (response.error) throw new BridgeError("Review was not saved. Check the canonical ID, source version, tenant and unresolved records; approved identities cannot be reassigned.", 409);
+  if (response.error) {
+    const messages: Record<string, string> = {
+      review_decision_and_reason_required: "Enter a verification or exclusion reason of at least 3 characters.",
+      approved_identity_immutable: "This identity already has an approved decision and cannot be reassigned. Refresh the review to see it.",
+      source_snapshot_superseded: "A newer Tally master snapshot replaced this record. Refresh the review and verify the current record.",
+      source_scope_changed: "The Tally company or connection changed. Read Tally masters again before reviewing identities.",
+      canonical_identity_outside_business: "The selected Threadflo record is unavailable in this business. Search again and verify the correct record.",
+      source_record_not_found: "This source record is no longer available. Refresh the review.",
+      unreviewed_identities: "Review all pending master identities before approving the baseline.",
+      all_master_snapshots_required: "Read all three Tally master collections before approving the baseline.",
+      verified_company_required: "Verify the selected Tally company with Read Tally masters before approving the baseline.",
+      identity_review_not_authorised: "An owner or admin in this business must review identities.",
+      baseline_not_authorised: "An owner or admin in this business must approve the baseline.",
+    };
+    const code = Object.keys(messages).find(key => new RegExp(`\\b${key}\\b`).test(response.error.message ?? ""));
+    throw new BridgeError(code ? messages[code] : "Identity review could not be saved. Refresh the review and try again; no approval was recorded.", 409);
+  }
   return response.data;
 }
 

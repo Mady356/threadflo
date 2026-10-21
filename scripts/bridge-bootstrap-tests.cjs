@@ -91,6 +91,55 @@ const empty = '<ENVELOPE><BODY><DATA><COLLECTION></COLLECTION></DATA></BODY></EN
     assert.deepEqual((await db.query("select source_id from bridge_source_records order by source_id")).rows.map(r=>r.source_id),["customer-guid","item-guid","supplier-guid"]);
     assert.equal((await svc.reportSyncJob(device,health.id,{attempt:health.attempt,result:healthResult})).accepted,false);
     assert.equal((await svc.poll(device,{waitSeconds:0})).syncJobs.length,0);
+    // Exercise desktop review payloads through the service and the real SQL
+    // guard. Keep the database's reason, tenant and immutability checks intact.
+    const {reviewIdentity}=require(path.join(root,"lib/bridge/identity-review.js"));
+    const stageRpc=rpc;
+    const canonical="20000000-0000-4000-8000-000000000001";
+    const other="20000000-0000-4000-8000-000000000002";
+    await db.exec(`create table business_groups(id uuid primary key,auth_business_id uuid);
+      create table external_parties(id uuid primary key,business_group_id uuid,party_type text);
+      create table products(id uuid primary key,business_group_id uuid);
+      create table customers(id uuid primary key,business_group_id uuid);
+      insert into user_profiles values('${user}','${user}','${business}','owner');
+      insert into business_groups values('${business}','${business}');
+      insert into external_parties values('${canonical}','${business}','supplier');`);
+    const sources=(await db.query("select * from bridge_source_records")).rows;
+    for(const row of sources) await store.insert("bridge_source_records",row);
+    const supplier=sources.find(r=>r.kind==="supplier");
+    const product=sources.find(r=>r.kind==="product");
+    const customer=sources.find(r=>r.kind==="customer");
+    let reviewCalls=0;
+    rpc=async(name,args)=>{
+      reviewCalls++;
+      try {
+        const result=name==="bridge_review_source_record"
+          ? await db.query("select bridge_review_source_record($1,$2,$3,$4,$5,$6,$7) as result",[args.p_business,args.p_record,args.p_actor,args.p_decision,args.p_canonical,args.p_note,args.p_scope])
+          : await db.query("select bridge_approve_identity_baseline($1,$2,$3,$4) as result",[args.p_business,args.p_connection,args.p_actor,args.p_scope]);
+        return {data:result.rows[0].result,error:null};
+      } catch(error) {return {error};}
+    };
+    const linked={action:"review",confirm:true,recordId:supplier.id,decision:"linked",canonicalId:canonical};
+    for(const note of [undefined,"", "  "," x ","x".repeat(1001),{reason:"not a string"}]) {
+      await assert.rejects(reviewIdentity(ctx,c.id,{...linked,note}),/reason between 3 and 1000 characters/);
+    }
+    assert.equal(reviewCalls,0,"invalid reasons must fail before the RPC");
+    await assert.rejects(reviewIdentity(ctx,c.id,{...linked,note:"Verified fixture",canonicalId:""}),/Choose the verified existing/);
+    await assert.rejects(reviewIdentity(ctx,c.id,{...linked,note:"Verified fixture",canonicalId:other}),/unavailable in this business/);
+    assert.deepEqual(await reviewIdentity(ctx,c.id,{...linked,note:"  Verified controlled supplier  "}),{status:"linked"});
+    assert.deepEqual(await reviewIdentity(ctx,c.id,{...linked,note:"Verified controlled supplier"}),{status:"already_reviewed"});
+    await assert.rejects(reviewIdentity(ctx,c.id,{...linked,note:"Different supplier",canonicalId:other}),/already has an approved decision/);
+    assert.deepEqual(await reviewIdentity(ctx,c.id,{action:"review",confirm:true,recordId:product.id,decision:"excluded",note:"Not in the reviewed test scope"}),{status:"excluded"});
+    await assert.rejects(reviewIdentity(ctx,c.id,{action:"approve_baseline",confirm:true}),/Review all pending/);
+    await db.query("update bridge_source_snapshots set record_ids='{}' where kind='customer'");
+    await assert.rejects(reviewIdentity(ctx,c.id,{action:"review",confirm:true,recordId:customer.id,decision:"excluded",note:"Superseded fixture"}),/newer Tally master snapshot/);
+    const savedReview=(await db.query("select decision,canonical_id,review_note from bridge_source_records where id=$1",[supplier.id])).rows[0];
+    assert.deepEqual(savedReview,{decision:"linked",canonical_id:canonical,review_note:"Verified controlled supplier"});
+    assert.equal((await db.query("select count(*)::int as count from bridge_events where kind='source_identity_reviewed'")).rows[0].count,2);
+    rpc=async()=>({error:{message:"private database detail"}});
+    await assert.rejects(reviewIdentity(ctx,c.id,{...linked,note:"Verified fixture"}),error=>/Identity review could not be saved/.test(error.message)&&!error.message.includes("private database detail"));
+    rpc=stageRpc;
+    console.log("Identity review service-to-SQL reason, link, exclusion, replay and rejection tests passed");
     // A real RPC rejection must end the job and expose a diagnostic, not leave
     // a successful-looking Running job eligible for lease-expiry rereads.
     failStorage=true;
