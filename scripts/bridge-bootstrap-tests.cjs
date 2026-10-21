@@ -137,7 +137,7 @@ const empty = '<ENVELOPE><BODY><DATA><COLLECTION></COLLECTION></DATA></BODY></EN
     assert.deepEqual(savedReview,{decision:"linked",canonical_id:canonical,review_note:"Verified controlled supplier"});
     assert.equal((await db.query("select count(*)::int as count from bridge_events where kind='source_identity_reviewed'")).rows[0].count,2);
     rpc=async()=>({error:{message:"private database detail"}});
-    await assert.rejects(reviewIdentity(ctx,c.id,{...linked,note:"Verified fixture"}),error=>/Identity review could not be saved/.test(error.message)&&!error.message.includes("private database detail"));
+    await assert.rejects(reviewIdentity(ctx,c.id,{...linked,note:"Verified fixture"}),error=>/Identity review could not be confirmed/.test(error.message)&&!error.message.includes("private database detail"));
     rpc=stageRpc;
     console.log("Identity review service-to-SQL reason, link, exclusion, replay and rejection tests passed");
     // A real RPC rejection must end the job and expose a diagnostic, not leave

@@ -106,7 +106,7 @@ export async function reviewIdentity(ctx: BridgeContext, connectionId: string, b
       baseline_not_authorised: "An owner or admin in this business must approve the baseline.",
     };
     const code = Object.keys(messages).find(key => new RegExp(`\\b${key}\\b`).test(response.error.message ?? ""));
-    throw new BridgeError(code ? messages[code] : "Identity review could not be saved. Refresh the review and try again; no approval was recorded.", 409);
+    throw new BridgeError(code ? messages[code] : "Identity review could not be confirmed. Refresh the review to check its current state before trying again.", 409);
   }
   return response.data;
 }
