@@ -742,6 +742,11 @@ export async function productionCommand(
   const local = productionLocalDB();
   let committed: any;
   try {
+    if (c.action === "finalize") {
+      const version = local ? (await local.query("select production_finalization_version() version")).rows[0].version
+        : await createSupabaseAdminClient().rpc("production_finalization_version").then(({ data, error }) => error ? null : data);
+      if (version !== 1) throw new Error("Finalization requires database migration 066. Received stock remains unavailable.");
+    }
     if (local) {
       committed = (
         await local.query(

@@ -7,6 +7,8 @@ import {
 } from "./workspace";
 
 export function jobNextAction(job: Job, stocks: Stock[]) {
+  if (job.status === "completed" && job.receiptMode === "single" && job.receiptId && !job.finalizedAt)
+    return { label: "Finalize received costs", sheet: "finalize" } as const;
   if (job.status === "completed")
     return { label: "View job", sheet: null } as const;
   if (outstanding(job).some((line) => line.quantity > 0))

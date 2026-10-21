@@ -40,6 +40,7 @@ async function main() {
   await db.query(
     await readFile("supabase/migrations/036_screen_specific_performance.sql", "utf8"),
   );
+  await db.query(await readFile("supabase/migrations/066_production_finalize_valuation.sql", "utf8"));
   await db.query(
     "insert into businesses(id,name) values($1,$2) on conflict do nothing",
     [actor.businessId, "Isolated Production fixture"],
@@ -124,6 +125,35 @@ async function main() {
       })
     ).job as Job;
   }
+  // Single receipt: transformed output remains quarantined until final costs.
+  const cloth = await stock("Single receipt cloth", "m", 3), lining = await stock("Single receipt lining", "m", 2), trim = await stock("Single receipt trim", "pcs", 1);
+  for (const m of [cloth, lining, trim]) await db.query("update inventory_units set cost_price=100 where id=$1", [m.stockId]);
+  const outputProduct = await stock("Finished single output", "pcs", 1);
+  let single = blankJob(randomUUID(), entity, new Date().toISOString());
+  Object.assign(single, { receiptMode: "single", worker, source: location, process: "Stitch", mode: "different", inputs: [cloth, lining, trim], outputs: [{ id: randomUUID(), productId: outputProduct.productId, name: "Finished output", code: "FIN", unit: "pcs", quantity: 1, returned: 0, accepted: 0, lost: 0 }] });
+  single = await execute(single, "save", {}, single);
+  single = await execute(single, "issue");
+  const receiptPayload = { location: destination, lines: [{ outputId: single.outputs[0].id, quantity: 1, held: 0 }], materials: single.inputs.map((m, i) => ({ inputId: m.id, used: i === 0 ? 2.5 : m.quantity, unused: i === 0 ? 0.4 : 0, short: i === 0 ? 0.1 : 0, reason: "Cutting short" })) };
+  single = await execute(single, "receive", receiptPayload);
+  assert.equal(single.status, "completed");
+  assert.equal(single.inputs[0].short, 0.1);
+  assert.equal(charges(single), null);
+  const pendingStock = (await db.query("select * from inventory_units where metadata->>'receiptId'=$1 and metadata->>'condition'='awaiting_details' and quantity>0", [single.receiptId])).rows;
+  assert.equal(pendingStock.length, 1);
+  await assert.rejects(execute(single, "receive", receiptPayload), /single receipt/);
+  const beforeFinalize = (await db.query("select (select count(*) from inventory_units) stocks, (select count(*) from job_receive_records where job_id=$1) receipts, (select count(*) from inventory_movements where related_entity_id=$1) movements", [single.id])).rows[0];
+  const finalizeCommand: Command = { id: single.id, revision: single.revision, operationId: randomUUID(), action: "finalize", payload: { jobWork: 200 } };
+  await assert.rejects(productionCommand(actor, entity, { ...finalizeCommand, operationId: randomUUID(), payload: { jobWork: 200, allocations: [{ stockId: pendingStock[0].id, total: 750 }, { stockId: randomUUID(), total: 0 }] } }), /exactly one allocation/);
+  assert.equal((await db.query("select metadata->>'condition' condition from inventory_units where id=$1", [pendingStock[0].id])).rows[0].condition, "awaiting_details");
+  const finalized = await productionCommand(actor, entity, finalizeCommand);
+  assert.equal(finalized.job.costSummary.total, 750);
+  await productionCommand(actor, entity, finalizeCommand);
+  assert.deepEqual((await db.query("select (select count(*) from inventory_units) stocks, (select count(*) from job_receive_records where job_id=$1) receipts, (select count(*) from inventory_movements where related_entity_id=$1) movements", [single.id])).rows[0], beforeFinalize);
+  const released = (await db.query("select * from inventory_units where id=$1", [pendingStock[0].id])).rows[0];
+  assert.equal(Number(released.cost_price), 750);
+  assert.equal(released.metadata.condition, null);
+  assert.equal((await db.query("select count(*) n from qc_records where description like $1", [`%${single.receiptId}%`])).rows[0].n, "1");
+  console.log("PASS: single transformation receipt, pending availability, shortage retained for review, exact-row cost finalization and replay without duplicate records");
   async function issueSame() {
     let j = blankJob(randomUUID(), entity, "2026-09-30T12:00:00Z");
     Object.assign(j, {

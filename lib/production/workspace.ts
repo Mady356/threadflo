@@ -11,6 +11,7 @@ export type Material = {
   unused: number;
   scrap: number;
   loss: number;
+  short?: number;
 };
 export type Output = {
   id: string;
@@ -55,6 +56,10 @@ export type Job = {
   alterationId?: string;
   salesLineId?: string;
   salesVisitId?: string;
+  receiptMode?: "single";
+  receiptId?: string;
+  finalizedAt?: string;
+  costSummary?: { materials: number; jobWork: number; total: number };
 };
 export type Stock = {
   id: string;
@@ -79,6 +84,7 @@ export type Command = {
     | "discard"
     | "issue"
     | "receive"
+    | "finalize"
     | "accept"
     | "rework"
     | "rework_return"
@@ -177,7 +183,7 @@ export function heldStock(job: Job, stocks: Stock[]) {
 }
 export function materialRemaining(m: Material) {
   return (
-    Math.round((m.quantity - m.used - m.unused - m.scrap - m.loss) * 1000) /
+    Math.round((m.quantity - m.used - m.unused - m.scrap - m.loss - (m.short || 0)) * 1000) /
     1000
   );
 }
@@ -195,6 +201,7 @@ export function isComplete(job: Job, stocks: Stock[]) {
   );
 }
 export function charges(job: Job) {
+  if (job.receiptMode === "single" && !job.finalizedAt) return null;
   if (job.rate.status !== "agreed" || job.rate.rate === null) return null;
   return amount(
     job.rate.basis === "accepted"
@@ -442,7 +449,9 @@ export function applyProduction(
         c.document?.id === c.id && c.document.revision === c.revision,
         "Draft identity changed",
       );
+      const receiptMode = job?.receiptMode;
       job = structuredClone(c.document);
+      if (receiptMode === "single") job.receiptMode = "single";
       demand(job.status === "draft" && job.paid === 0, "Invalid draft state");
       demand(meaningful(job), "Untouched drafts are not saved");
       demand(
@@ -455,6 +464,7 @@ export function applyProduction(
         unused: 0,
         scrap: 0,
         loss: 0,
+        short: 0,
       }));
       job.outputs = job.outputs.map((o) => ({
         ...o,
@@ -464,6 +474,10 @@ export function applyProduction(
       }));
       job.rate.approved = 0;
       job.completedAt = null;
+      // Receipt/finalization facts can only be established by recorded commands.
+      delete job.receiptId;
+      delete job.finalizedAt;
+      delete job.costSummary;
     } else {
       demand(job, "Save the job before recording work");
       if (c.action === "discard") {
@@ -651,6 +665,10 @@ export function applyProduction(
           };
         } else if (c.action === "receive") {
           location(p.location);
+          if (job.receiptMode === "single") {
+            demand(!job.receiptId && job.outputs.every((o) => o.returned === 0), "This job already has its single receipt");
+            demand(Array.isArray(p.lines) && p.lines.length === job.outputs.length && job.outputs.every((o) => p.lines.some((l: any) => l.outputId === o.id && Number(l.quantity) === o.quantity)), "Receive all outputs together; correct the expected output before recording this receipt");
+          }
           demand(
             Array.isArray(p.lines) && p.lines.length,
             "Enter what arrived",
@@ -716,7 +734,7 @@ export function applyProduction(
                 accepted,
                 p.location,
                 "in_stock",
-                { ...metadata, condition: null },
+                { ...metadata, condition: job.receiptMode === "single" ? "awaiting_details" : null },
                 "job_receive",
               );
             if (h)
@@ -758,6 +776,80 @@ export function applyProduction(
             quality_status: held ? "needs_review" : "accepted",
             notes: p.note || null,
           };
+          if (job.receiptMode === "single") {
+            job.receiptId = receiptId;
+            if (job.mode === "different") {
+              demand(Array.isArray(p.materials) && p.materials.length === job.inputs.length, "Account for every issued material in this receipt");
+              const materialIds = new Set<string>();
+              const discrepancies: unknown[] = [];
+              for (const l of p.materials) {
+                demand(!materialIds.has(l.inputId), "Duplicate material line");
+                materialIds.add(l.inputId);
+                const m = job.inputs.find((input) => input.id === l.inputId);
+                demand(m, "Material identity changed");
+                const used = quantity(l.used, m.unit, true), unused = quantity(l.unused, m.unit, true), short = quantity(l.short || 0, m.unit, true);
+                demand(Math.round((used + unused + short) * 1000) === Math.round(m.quantity * 1000), "Used, returned and short must equal the quantity sent");
+                const s = get(m.stockId);
+                demand(s.metadata.productionJob === job.id && s.status === "in_production", "Material custody changed");
+                if (unused) move(s, unused, p.location, "in_stock", { ...s.metadata, productionJob: null, inputId: null, returnedFromJob: job.id }, "job_receive");
+                if (used) move(s, used, s.location_id, "archived", { ...s.metadata, condition: "consumed" }, "adjustment");
+                if (short) {
+                  demand(String(l.reason || "").trim().length >= 3, "Explain each material shortage");
+                  s.metadata = { ...s.metadata, condition: "discrepancy", shortageReason: String(l.reason), receiptId };
+                  save(s); // Retain custody: this is not a stock write-off.
+                  discrepancies.push({ inputId: m.id, stockId: s.id, quantity: short, unit: m.unit, reason: l.reason });
+                }
+                Object.assign(m, { used, unused, short });
+              }
+              if (discrepancies.length) effect.review = {
+                id: uuid(), product_id: job.inputs[0].productId, company_entity_id: job.entity,
+                production_job_id: job.id, issue_type: "material_loss_review", severity: "high",
+                description: JSON.stringify({ receiptId, discrepancies }), detected_by: context.actor, resolution_status: "under_review",
+              };
+              effect.event.payload.materials = structuredClone(p.materials);
+            }
+          }
+        } else if (c.action === "finalize") {
+          demand(manager, "A manager must finalize received costs");
+          demand(job.receiptMode === "single" && job.receiptId && !job.finalizedAt, "Choose a received job awaiting finalization");
+          demand(isComplete(job, working), "Resolve held outputs before finalizing");
+          const jobWork = amount(Number(p.jobWork));
+          demand(Number.isFinite(Number(p.jobWork)) && Number(p.jobWork) >= 0, "Enter the agreed total job-work charge");
+          demand(job.paid === 0 && (charges(job) || 0) === 0, "Already recognized charges require an authorized adjustment");
+          let materials = 0;
+          for (const m of job.inputs) {
+            const s = get(m.stockId);
+            demand(s.cost_price !== null && s.cost_price !== undefined && Number.isFinite(Number(s.cost_price)) && Number(s.cost_price) >= 0, "Set the input material cost before finalizing");
+            materials += Number(s.cost_price) * (job.mode === "same" ? m.quantity : m.used);
+          }
+          materials = amount(materials);
+          const totalCost = amount(materials + jobWork);
+          const outputs = working.filter((s) => s.metadata.receiptId === job!.receiptId && s.quantity > 0 && s.metadata.condition === "awaiting_details");
+          demand(outputs.length > 0, "Received output stock is missing");
+          const units = new Set(outputs.map((s) => s.metadata.unit));
+          const totalQuantity = outputs.reduce((n, s) => n + s.quantity, 0);
+          demand(units.size === 1 || Array.isArray(p.allocations), "Outputs with different units need explicit total cost allocations");
+          if (Array.isArray(p.allocations)) {
+            const ids = p.allocations.map((v: any) => v?.stockId);
+            demand(ids.length === outputs.length && new Set(ids).size === ids.length &&
+              ids.every((id: string) => outputs.some((s) => s.id === id)),
+              "Provide exactly one allocation for each received output");
+          }
+          let allocated = 0;
+          for (let i = 0; i < outputs.length; i++) {
+            const s = outputs[i];
+            const manual = Array.isArray(p.allocations) ? p.allocations.find((v: any) => v.stockId === s.id) : null;
+            if (Array.isArray(p.allocations)) demand(manual && Number.isFinite(Number(manual.total)) && Number(manual.total) >= 0, "Enter a cost allocation for every output");
+            const cost = manual ? amount(Number(manual.total)) : i === outputs.length - 1 ? amount(totalCost - allocated) : amount(totalCost * s.quantity / totalQuantity);
+            allocated = amount(allocated + cost);
+            s.cost_price = cost / s.quantity;
+            s.metadata = { ...s.metadata, condition: null, finalizedAt: now, materialCostTotal: materials, jobWorkCostTotal: jobWork, allocatedCostTotal: cost };
+            save(s); // Same stock identity; no new receipt or movement.
+          }
+          demand(allocated === totalCost, "Output allocations must equal material cost plus job-work charge");
+          job.rate = { ...job.rate, status: "agreed", rate: jobWork, basis: "fixed", version: job.rate.version + 1 };
+          job.costSummary = { materials, jobWork, total: totalCost };
+          job.finalizedAt = now;
         } else if (
           ["accept", "rework", "rework_return", "loss"].includes(c.action)
         ) {
@@ -808,7 +900,7 @@ export function applyProduction(
                 n - h,
                 p.location,
                 "in_stock",
-                { ...s.metadata, condition: null, rework: null, worker: null },
+                { ...s.metadata, condition: job.receiptMode === "single" ? "awaiting_details" : null, rework: null, worker: null },
                 "job_receive",
               );
             if (h)
@@ -832,7 +924,7 @@ export function applyProduction(
                 n,
                 s.location_id,
                 "in_stock",
-                { ...s.metadata, condition: null },
+                { ...s.metadata, condition: job.receiptMode === "single" ? "awaiting_details" : null },
                 "adjustment",
               );
               o.accepted = Math.round((o.accepted + n) * 1000) / 1000;

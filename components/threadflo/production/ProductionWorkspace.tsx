@@ -32,6 +32,7 @@ import {
   ReconciliationEditor,
   MoveEditor,
   AdditionalIssueEditor,
+  FinalizeReceiptEditor,
 } from "./ProductionEditors";
 import "./production.css";
 import "../workflows.css";
@@ -50,6 +51,7 @@ type SheetName =
   | "rate"
   | "receivePicker"
   | "receive"
+  | "finalize"
   | "holds"
   | "reconcile"
   | "move"
@@ -148,6 +150,7 @@ export function ProductionWorkspace({
     const next = parent
       ? repeatJob(parent, crypto.randomUUID(), new Date().toISOString())
       : blankJob(crypto.randomUUID(), entity, new Date().toISOString());
+    next.receiptMode = "single";
     if (!parent && entry === "new" && data) {
       const ids = (params.get("stocks") || "").split(",").filter(Boolean),
         pid = params.get("product");
@@ -552,6 +555,7 @@ export function ProductionWorkspace({
     rate: "Rate and charges",
     receivePicker: "Receive a delivery",
     receive: "Receive items",
+    finalize: "Finalize received costs",
     holds: "Review held item",
     reconcile: "Reconcile materials",
     move: "Move stock",
@@ -597,6 +601,11 @@ export function ProductionWorkspace({
           {notice}
         </p>
       ) : null}
+      {job?.receiptMode === "single" && job.receiptId && !job.finalizedAt ? <section className="pr-card">
+        <h3>Received · awaiting final costs</h3>
+        <p>These outputs cannot be sold or issued to another job yet. Finalization releases the same received stock; it does not create another receipt.</p>
+        <Button disabled={locked} onClick={() => openSheet("finalize")}>Review and finalize costs</Button>
+      </section> : null}
       {api.error || api.uncertain ? (
         <div className="pr-warning" role="alert">
           <p>{api.error}</p>
@@ -1589,6 +1598,7 @@ export function ProductionWorkspace({
                 cancel={closeSheet}
               />
             ) : null}
+            {sheet === "finalize" && job ? <FinalizeReceiptEditor job={job} data={data} disabled={locked} cancel={closeSheet} record={(p) => run("finalize", p)} /> : null}
             {sheet === "holds" && job ? (
               <HoldEditor
                 job={job}

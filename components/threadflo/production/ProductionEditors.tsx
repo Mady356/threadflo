@@ -17,6 +17,22 @@ type Base = {
   disabled: boolean;
   cancel: () => void;
 };
+export function FinalizeReceiptEditor({ job, data, disabled, cancel, record }: Base & { record: (p: any) => Promise<boolean> }) {
+  const [jobWork, setJobWork] = useState("");
+  const outputs = data.stocks.filter((s) => s.metadata.receiptId === job.receiptId && s.quantity > 0 && s.metadata.condition === "awaiting_details");
+  const mixed = new Set(outputs.map((s) => s.metadata.unit)).size > 1;
+  const [allocations, setAllocations] = useState<Record<string, string>>({});
+  return <fieldset disabled={disabled}>
+    <p>Input material cost is taken from the issued stock. Enter the agreed total job-work charge, not a selling price. Single-unit outputs share the total by quantity.</p>
+    <label className="pr-field">Total job-work charge (₹)<input type="number" min="0" step="0.01" value={jobWork} onChange={(e) => setJobWork(e.target.value)} /></label>
+    {outputs.map((s) => <div className="pr-card" key={s.id}>
+      <b>{data.products.find((p) => p.id === s.product_id)?.title || s.sku} · {s.quantity} {s.metadata.unit}</b>
+      {mixed ? <label className="pr-field">Allocated total cost (₹)<input type="number" min="0" step="0.01" value={allocations[s.id] || ""} onChange={(e) => setAllocations((v) => ({ ...v, [s.id]: e.target.value }))} /></label> : null}
+    </div>)}
+    <p>Shortages remain recorded for review and are not written off.</p>
+    <div className="pr-actions"><Button onClick={cancel}>Cancel</Button><Button variant="primary" disabled={jobWork === "" || Number(jobWork) < 0 || (mixed && outputs.some((s) => !allocations[s.id]))} onClick={() => void record({ jobWork: Number(jobWork), ...(mixed ? { allocations: outputs.map((s) => ({ stockId: s.id, total: Number(allocations[s.id]) })) } : {}) })}>Finalize and release stock</Button></div>
+  </fieldset>;
+}
 function Location({
   label,
   value,
@@ -83,7 +99,7 @@ export function ReceiptEditor({
     [lines, setLines] = useState(
       outputs.map((o) => ({
         outputId: o.id,
-        quantity: "",
+        quantity: job.receiptMode === "single" ? String(o.quantity) : "",
         held: "",
         reason: "Needs repair",
         expanded: false,
@@ -93,6 +109,7 @@ export function ReceiptEditor({
       data.locations.some((l) => l.id === job.source) ? job.source : "",
     ),
     [note, setNote] = useState("");
+  const [materials, setMaterials] = useState(job.inputs.map((m) => ({ inputId: m.id, used: "", unused: "0", short: "0", reason: "" })));
   const count = lines.reduce((n, l) => n + Number(l.quantity || 0), 0),
     held = lines.reduce((n, l) => n + Number(l.held || 0), 0),
     totals = outputs.map((o) => ({
@@ -118,7 +135,7 @@ export function ReceiptEditor({
         ))}
       </details>
       <div className="pr-section-title">
-        <h3>What came back today</h3>
+        <h3>{job.receiptMode === "single" ? "Complete job receipt" : "What came back today"}</h3>
         <button
           onClick={() =>
             setLines((rows) =>
@@ -231,6 +248,18 @@ export function ReceiptEditor({
           </Button>
         </div>
       ) : null}
+      {job.receiptMode === "single" ? <p className="pr-warning">Record all outputs together. Received goods stay unavailable until a manager finalizes their costs.</p> : null}
+      {job.receiptMode === "single" && job.mode === "different" ? <section>
+        <h3>Account for materials sent</h3>
+        {materials.map((m, i) => <div className="pr-card" key={m.inputId}>
+          <b>{job.inputs[i].name} · {job.inputs[i].quantity} {job.inputs[i].unit} sent</b>
+          {(["used", "unused", "short"] as const).map((field) => <label className="pr-field" key={field}>
+            {field === "unused" ? "Unused returned" : field === "used" ? "Consumed" : "Short (review required)"}
+            <input type="number" min="0" step="any" value={m[field]} onChange={(e) => setMaterials((rows) => rows.map((row) => row.inputId === m.inputId ? { ...row, [field]: e.target.value } : row))} />
+          </label>)}
+          {Number(m.short) > 0 ? <label className="pr-field">Shortage reason<input value={m.reason} onChange={(e) => setMaterials((rows) => rows.map((row) => row.inputId === m.inputId ? { ...row, reason: e.target.value } : row))} /></label> : null}
+        </div>)}
+      </section> : null}
       <Location
         label="Receive at"
         data={data}
@@ -257,6 +286,7 @@ export function ReceiptEditor({
             void record({
               location,
               note,
+              materials: materials.map((m) => ({ ...m, used: Number(m.used), unused: Number(m.unused), short: Number(m.short) })),
               lines: lines.map((l) => ({
                 ...l,
                 quantity: Number(l.quantity || 0),
