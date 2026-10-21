@@ -1,5 +1,40 @@
 # Complete-app implementation worklog
 
+## Explicitly approved paper-slip provider path — 20 October 2026
+
+User approved sending a selected slip photo/PDF to the existing OpenAI vision
+provider only after tapping **Read slip**. This supersedes the earlier provider
+approval blocker, not the prohibition on real development inference or deployment.
+
+- Added authenticated, job/entity-scoped `/api/production/slip` GET/POST.
+  GET only reads saved results; POST requires explicit consent. Existing private
+  reference storage is reused, with MIME sniffing and a 10 MB limit.
+- Migration **069** adds private cached results and atomic leases. Concurrent
+  reads share one attempt; success is replayed without another provider call;
+  failed reads require another explicit tap, with at most three attempts/source.
+- Production instructions now offer Review paper slip → Read slip, warnings,
+  original reference access, extracted lines and editable instruction copying.
+  Worker and exact stock selection remain manual. Reading never issues stock,
+  creates products or records receipts. Receipt suggestions require manual review
+  in the existing Receive flow. This is not automatic inventory matching.
+- Existing direct OpenAI provider retained as explicitly requested; no new SDK,
+  provider, credentials or external integration introduced.
+
+Verification: isolated PostgreSQL extraction tests passed (concurrency, replay,
+scope, retry limit, malformed output, zero inventory/job/receipt effects); OpenAI
+transport mocked. TypeScript and targeted ESLint passed. Chromium mobile 390px
+consent→read→review→copy test passed with mocked extraction and real private local
+upload; no page runtime errors. Screenshot inspected at
+`/private/tmp/production-slip-390.png`. Used existing Playwright because the Browser
+plugin is not available. Unrelated operational-query fixture returned 503 because
+hosted credentials were deliberately blank; Production fixture APIs succeeded.
+Full production build and live provider accuracy were not rerun for this change.
+
+Migration applied only to the isolated fixture database. Hosted migration 069,
+deployment, configured OpenAI credentials and production acceptance remain pending.
+No hosted data changes, real inference, push or deploy performed. Remaining
+complete-app gaps documented below are not claimed complete by this addition.
+
 ## Continuation authorization — 20 October 2026
 
 User approved completing the remaining work under the proposed revised boundary:

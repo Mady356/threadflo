@@ -1,0 +1,32 @@
+import { test, expect } from "@playwright/test";
+test("slip requires explicit consent and returns reviewable suggestions", async ({ page, context, baseURL }) => {
+  test.skip(!process.env.THREADFLO_PRODUCTION_TEST_TOKEN, "Isolated fixture server required");
+  expect(new URL(baseURL!).hostname).toBe("127.0.0.1");
+  await context.setExtraHTTPHeaders({ "x-production-test-token": process.env.THREADFLO_PRODUCTION_TEST_TOKEN! });
+  await context.addCookies([{ name: "satvaseekr_dev_auth", value: "1", url: baseURL! }]);
+  await context.addInitScript(() => localStorage.setItem("satvaseekr-dev-auth-user", JSON.stringify({ id: "00000000-0000-4000-8000-000000000001", email: "production-fixture@example.invalid", name: "Fixture owner", businessId: "00000000-0000-4000-8000-000000000002", businessName: "Isolated Production fixture", role: "owner", source: "development" })));
+  const errors: string[] = []; page.on("pageerror", e => errors.push(e.message));
+  let reads = 0;
+  await page.route("**/api/production/slip**", async route => {
+    if (route.request().method() === "GET") return route.fulfill({ json: { status: "not_read" } });
+    reads++; expect(route.request().postDataJSON().consent).toBe(true);
+    await route.fulfill({ json: { status: "ready", result: { kind: "job_order", reference: "PAPER-1", worker: "Fixture worker", work: "Stitch", dueDate: null, instructions: "Hem edges", expectedOutput: "Kurta", lines: [{ text: "Blue fabric", code: "FAB-1", quantity: 3, unit: "m", confidence: 0.6 }], warnings: ["Handwriting requires review"] } } });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/production?entity=00000000-0000-4000-8000-000000000004");
+  await page.getByRole("button", { name: "New job", exact: true }).click();
+  await page.getByRole("button").filter({ hasText: /Add instructions/ }).click();
+  await page.getByLabel("Work instructions", { exact: true }).fill("Review fixture slip");
+  await page.getByLabel("Add private reference image / PDF").setInputFiles({ name: "fixture.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXioAAAAASUVORK5CYII=", "base64") });
+  await page.getByRole("button", { name: "Review paper slip", exact: true }).click();
+  await expect(page.getByText("Not read yet", { exact: true })).toBeVisible();
+  expect(reads).toBe(0);
+  await page.getByRole("button", { name: "Read slip", exact: true }).click();
+  await expect(page.getByText("Slip said: Blue fabric", { exact: true })).toBeVisible();
+  expect(reads).toBe(1);
+  await page.getByRole("button", { name: "Copy work instructions to draft", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Work instructions", exact: true })).toHaveValue("Review fixture slip\nStitch\nHem edges");
+  await expect(page.getByRole("button", { name: "Instructions copied to draft", exact: true })).toBeDisabled();
+  await page.screenshot({ path: "/private/tmp/production-slip-390.png", fullPage: true });
+  expect(errors).toEqual([]);
+});

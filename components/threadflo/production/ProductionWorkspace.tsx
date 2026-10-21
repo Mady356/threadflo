@@ -4,6 +4,7 @@ import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { SlipReview } from "./SlipReview";
 import { ShareButton } from "@/components/share/ShareSheet";
 import { jobSlipUrl, productionShareAdapter } from "@/lib/share/adapters/production";
 import { ChevronLeft, Plus, Search, ScanLine } from "lucide-react";
@@ -1515,9 +1516,13 @@ export function ProductionWorkspace({
                   />
                 </label>
                 {job.references.map((url) => (
-                  <a key={url} href={url} target="_blank" rel="noreferrer">
+                  <div key={url}><a href={url} target="_blank" rel="noreferrer">
                     Open saved reference
                   </a>
+                  <SlipReview entity={entity} job={job.id} url={url} canApply={draft && !locked} apply={(result) => {
+                    edit((j) => { j.instructions = [j.instructions, result.work, result.instructions].filter(Boolean).join("\n"); });
+                    setNotice("Copied to editable draft instructions. Select the worker and exact stock separately; nothing has been issued.");
+                  }} /></div>
                 ))}
                 <label className="pr-field">
                   Add private reference image / PDF
