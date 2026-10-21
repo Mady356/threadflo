@@ -77,16 +77,18 @@ const empty = '<ENVELOPE><BODY><DATA><COLLECTION></COLLECTION></DATA></BODY></EN
     assert.equal(reads.length,3);
     for(const job of reads) {
       const body = job.operation === "get_customers"
-        ? '<ENVELOPE><BODY><DATA><COLLECTION><LEDGER NAME="Fixture Customer"><GUID>customer-guid</GUID><ALTERID>1</ALTERID></LEDGER></COLLECTION></DATA></BODY></ENVELOPE>'
-        : empty;
+        ? '<ENVELOPE><BODY><DATA><COLLECTION ISMSTDEPTYPE="Yes"><LEDGER NAME="Fixture Customer" RESERVEDNAME=""><GUID TYPE="String">customer-guid</GUID><ALTERID TYPE="Number"> 1</ALTERID><LANGUAGENAME.LIST><NAME.LIST TYPE="String"><NAME>Fixture Customer</NAME></NAME.LIST></LANGUAGENAME.LIST></LEDGER></COLLECTION></DATA></BODY></ENVELOPE>'
+        : job.operation === "get_suppliers"
+          ? '<ENVELOPE><BODY><DATA><COLLECTION><LEDGER NAME="Fixture Supplier"><GUID TYPE="String">supplier-guid</GUID><ALTERID TYPE="Number"> 2</ALTERID></LEDGER></COLLECTION></DATA></BODY></ENVELOPE>'
+          : '<ENVELOPE><BODY><DATA><COLLECTION><STOCKITEM NAME="Fixture Item"><GUID TYPE="String">item-guid</GUID><ALTERID TYPE="Number"> 3</ALTERID><BASEUNITS TYPE="String">pcs</BASEUNITS></STOCKITEM></COLLECTION></DATA></BODY></ENVELOPE>';
       await svc.reportSyncJob(device,job.id,{attempt:job.attempt,result:{ok:true,body}});
       assert.equal((await store.select("sync_jobs",{business_id:business,id:job.id}))[0].status,"completed");
     }
     assert.equal(stored,3);
     const snapshots=(await db.query("select kind,record_ids from bridge_source_snapshots order by kind")).rows;
     assert.deepEqual(snapshots.map(r=>r.kind),["customer","product","supplier"]);
-    assert.deepEqual(snapshots.map(r=>r.record_ids.length),[1,0,0]);
-    assert.equal((await db.query("select source_id from bridge_source_records")).rows[0].source_id,"customer-guid");
+    assert.deepEqual(snapshots.map(r=>r.record_ids.length),[1,1,1]);
+    assert.deepEqual((await db.query("select source_id from bridge_source_records order by source_id")).rows.map(r=>r.source_id),["customer-guid","item-guid","supplier-guid"]);
     assert.equal((await svc.reportSyncJob(device,health.id,{attempt:health.attempt,result:healthResult})).accepted,false);
     assert.equal((await svc.poll(device,{waitSeconds:0})).syncJobs.length,0);
     // A real RPC rejection must end the job and expose a diagnostic, not leave
