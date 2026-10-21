@@ -1,0 +1,104 @@
+// Real service bootstrap/report lifecycle with the actual snapshot SQL in
+// disposable PostgreSQL. No credentials, network calls, or accounting writes.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const Module = require("node:module");
+const { PGlite } = require("@electric-sql/pglite");
+const root = path.join(__dirname, ".bridge-test-build");
+const resolve = Module._resolveFilename, load = Module._load;
+let rpc;
+Module._resolveFilename = function(request, parent, ...rest) {
+  return resolve.call(this, request.startsWith("@/") ? path.join(root, request.slice(2)) : request, parent, ...rest);
+};
+Module._load = function(request, parent, ...rest) {
+  if (request === "@/lib/supabase/admin") return {
+    hasSupabaseAdminClient: () => false,
+    createSupabaseAdminClient: () => ({ rpc: (...args) => rpc(...args) }),
+  };
+  return load.call(this, request, parent, ...rest);
+};
+const svc = require(path.join(root, "lib/bridge/service.js"));
+const { MemoryBridgeStore, setBridgeStore } = require(path.join(root, "lib/bridge/store.js"));
+const db = new PGlite();
+const store = new MemoryBridgeStore();
+setBridgeStore(store);
+const business = "10000000-0000-4000-8000-000000000001";
+const user = "10000000-0000-4000-8000-000000000002";
+const ctx = { businessId: business, userId: user, userName: "Fixture", businessName: "Fixture", role: "owner", canManage: true, canOperate: true };
+const empty = '<ENVELOPE><BODY><DATA><COLLECTION></COLLECTION></DATA></BODY></ENVELOPE>';
+(async () => {
+  try {
+    await db.exec(`create schema auth; create table auth.users(id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as $$select null::uuid$$;
+      create role authenticated; create role anon; create role service_role;
+      create table businesses(id uuid primary key, name text);
+      create table user_profiles(id uuid primary key, user_id uuid, business_id uuid, role text);
+      create table inventory_locations(id uuid primary key, name text);
+      insert into businesses values('${business}','Fixture'); insert into auth.users values('${user}');`);
+    for (const name of ["053_threadflo_bridge.sql", "058_bridge_identity_baseline.sql"]) {
+      await db.exec(fs.readFileSync(path.join(__dirname, "../supabase/migrations", name), "utf8"));
+    }
+    const {code} = await svc.createPairingCode(ctx, {});
+    const paired = await svc.pairDevice({code, name:"Fixture", os:"windows", capabilities:["erp_local_http"]}, null);
+    const device = await svc.authenticateDevice(`Bearer ${paired.accessToken}`);
+    await db.query("insert into bridge_devices(id,business_id,name,secret_hash) values($1,$2,'Fixture','unused')", [device.id,business]);
+    const c = await svc.createErpConnection(ctx, {provider:"tally",deviceId:device.id,config:{company:"Fixture",companyGuid:"fixture-guid"}});
+    // Reproduce the first-connect allowlist race, without changing the selected GUID.
+    const initial = (await svc.poll(device,{waitSeconds:0})).syncJobs[0];
+    await svc.reportSyncJob(device,initial.id,{attempt:initial.attempt,result:{ok:false,code:"not_permitted"}});
+    let failStorage = false, stored = 0;
+    rpc = async (name, args) => {
+      assert.equal(name,"bridge_stage_source_records");
+      const [connection] = await store.select("erp_connections",{business_id:business,id:c.id});
+      const [job] = await store.select("sync_jobs",{business_id:business,id:args.p_job});
+      // Persist the service's current rows at the RPC boundary. This deliberately
+      // uses the learned config, never a hand-written verified fixture.
+      await db.query(`insert into erp_connections(id,business_id,provider,display_name,device_id,connection_mode,config)
+        values($1,$2,'tally','Fixture',$3,'bridge_local_http',$4)
+        on conflict(id) do update set config=excluded.config`,[c.id,business,device.id,connection.config]);
+      await db.query(`insert into sync_jobs(id,business_id,connection_id,device_id,category,operation,direction,title,status,connection_scope)
+        values($1,$2,$3,$4,'erp',$5,'pull','Fixture','running',$6) on conflict(id) do nothing`,
+        [job.id,business,c.id,device.id,job.operation,job.connection_scope]);
+      if(failStorage) return {error:{message:"fixture storage unavailable"}};
+      try {
+        const result=await db.query("select bridge_stage_source_records($1,$2,$3,$4,$5)",[args.p_business,args.p_job,args.p_scope,args.p_kind,JSON.stringify(args.p_records)]);
+        stored++;
+        return {data:result.rows[0],error:null};
+      } catch(error) { return {error}; }
+    };
+    Object.defineProperty(store,"kind",{value:"supabase"});
+    const {jobIds} = await svc.readTallyMasterSnapshot(ctx,c.id);
+    assert.equal(jobIds.length,1);
+    const health=(await svc.poll(device,{waitSeconds:0})).syncJobs[0];
+    const healthResult={ok:true,body:'<ENVELOPE><COMPANY NAME="Fixture"><GUID>fixture-guid</GUID></COMPANY></ENVELOPE>'};
+    await svc.reportSyncJob(device,health.id,{attempt:health.attempt,result:healthResult});
+    const reads=(await svc.poll(device,{waitSeconds:0})).syncJobs;
+    assert.equal(reads.length,3);
+    for(const job of reads) {
+      const body = job.operation === "get_customers"
+        ? '<ENVELOPE><BODY><DATA><COLLECTION><LEDGER NAME="Fixture Customer"><GUID>customer-guid</GUID><ALTERID>1</ALTERID></LEDGER></COLLECTION></DATA></BODY></ENVELOPE>'
+        : empty;
+      await svc.reportSyncJob(device,job.id,{attempt:job.attempt,result:{ok:true,body}});
+      assert.equal((await store.select("sync_jobs",{business_id:business,id:job.id}))[0].status,"completed");
+    }
+    assert.equal(stored,3);
+    const snapshots=(await db.query("select kind,record_ids from bridge_source_snapshots order by kind")).rows;
+    assert.deepEqual(snapshots.map(r=>r.kind),["customer","product","supplier"]);
+    assert.deepEqual(snapshots.map(r=>r.record_ids.length),[1,0,0]);
+    assert.equal((await db.query("select source_id from bridge_source_records")).rows[0].source_id,"customer-guid");
+    assert.equal((await svc.reportSyncJob(device,health.id,{attempt:health.attempt,result:healthResult})).accepted,false);
+    assert.equal((await svc.poll(device,{waitSeconds:0})).syncJobs.length,0);
+    // A real RPC rejection must end the job and expose a diagnostic, not leave
+    // a successful-looking Running job eligible for lease-expiry rereads.
+    failStorage=true;
+    await svc.readTallyMasterSnapshot(ctx,c.id);
+    for(const job of (await svc.poll(device,{waitSeconds:0})).syncJobs) {
+      assert.deepEqual(await svc.reportSyncJob(device,job.id,{attempt:job.attempt,result:{ok:true,body:empty}}),{accepted:true,status:"failed"});
+      const [saved]=await store.select("sync_jobs",{business_id:business,id:job.id});
+      assert.equal(saved.error_code,"source_snapshot_failed");
+      assert.equal(saved.lease_expires_at,null);
+    }
+    console.log("Bridge bootstrap service-to-SQL tests passed");
+  } finally { await db.close(); }
+})().catch(error=>{console.error(error);process.exitCode=1;});

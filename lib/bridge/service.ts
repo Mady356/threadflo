@@ -7,7 +7,7 @@
 
 import { catalogEntry, MODE_LABEL } from "./erp/catalog";
 import { connectionScope } from "./connection-scope";
-import { stageSourceRecords } from "./identity-review";
+import { sourceOperationKinds, stageSourceRecords } from "./identity-review";
 import type { ConnectorPlan, ErpMappings, ErpReturn, ErpVoucher } from "./erp/connector";
 import { capabilitiesFor, createConnector, ErpCapabilityError } from "./erp/registry";
 import { describeTemplate, LABEL_FIELDS, productLabelV1, sanitizeLayout, STARTER_TEMPLATES, type LabelLayout } from "./labels";
@@ -1664,15 +1664,25 @@ export async function readTallyReceipts(ctx: BridgeContext, id: string) {
 export async function readTallyMasterSnapshot(ctx: BridgeContext, id: string) {
   requireManage(ctx);
   const c = await activeConnection(ctx.businessId, id);
-  // Desktop discovery saves the selected GUID as expectedCompanyGuid; a
-  // successful health check later records companyGuid. Read-only bootstrap
-  // must accept the selected identity while retaining the native GUID fence.
+  // Selection is an expectation, not verified evidence. Snapshot storage
+  // requires the GUID learned from a successful, fenced health check.
   if (c.provider !== "tally" || !c.config.company || !(c.config.companyGuid || c.config.expectedCompanyGuid)) throw new BridgeError("Select a company and verify its stable GUID first.", 409);
   if (c.config.companyGuid && c.config.expectedCompanyGuid && c.config.companyGuid !== c.config.expectedCompanyGuid) {
     throw new BridgeError("Tally company identity conflict. Review the selected company and GUID before reading masters.", 409, "tally_company_mismatch");
   }
   const connector = await connectorFor(c);
   if (!connector) throw new BridgeError("No supported connector.", 409);
+  if (!c.config.companyGuid) {
+    const [pending] = await store().select<SyncJobRow>("sync_jobs", {
+      business_id: ctx.businessId, connection_id: id, connection_scope: connectionScope(c),
+      entity_type: "tally_master_bootstrap", status: ["queued", "running"],
+    }, { limit: 1 });
+    const job = pending ?? await enqueuePlan(ctx.businessId, c, connector.healthCheck(), {
+      requestedBy: ctx.userId || null, entityType: "tally_master_bootstrap",
+    });
+    await store().update("erp_connections", { business_id: ctx.businessId, id }, { status: "checking" });
+    return { jobIds: [job.id] };
+  }
   const jobs = [];
   for (const plan of [connector.getCustomers(), connector.getSuppliers(), connector.getItems()]) {
     jobs.push(await enqueuePlan(ctx.businessId, c, plan, { requestedBy: ctx.userId || null }));
@@ -1846,9 +1856,40 @@ export async function reportSyncJob(device: AgentDevice, jobId: string, input: {
     const reconciliation = job.entity_type === "tally_reconciliation"
       ? await applyTallyReconciliation(device, job, outcome.data)
       : null;
-    if (connection && outcome.data) await stageSourceRecords(connection, job, outcome.data);
+    if (connection && outcome.data && sourceOperationKinds[job.operation]) {
+      try {
+        await stageSourceRecords(connection, job, outcome.data);
+      } catch (error) {
+        // The read succeeded, but it is not a completed snapshot. Acknowledge
+        // a terminal failure so the agent does not replay a rejected report
+        // indefinitely and expired leases do not keep rereading Tally.
+        const detail = error instanceof Error ? error.message : "Source snapshot storage failed.";
+        await s.update("sync_jobs", guard, { status: "failed", completed_at: now, lease_expires_at: null,
+          error_code: "source_snapshot_failed", error_message: "Tally master snapshot could not be saved.", error_detail: detail });
+        await s.update("sync_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt },
+          { status: "failed", finished_at: now, error_code: "source_snapshot_failed", error_detail: detail });
+        await log(device.business_id, { connection_id: connection.id, device_id: device.id, level: "error",
+          event: job.operation, message: "Tally master snapshot could not be saved.", detail: { code: "source_snapshot_failed", detail, attempt } });
+        return { accepted: true, status: "failed" };
+      }
+    }
     if (job.operation === "get_payments" && connection && Array.isArray(outcome.data?.receipts)) {
       await stageReceipts(connection, outcome.data.receipts as TallyReceipt[]);
+    }
+    if (connection && job.operation === "health_check" && job.entity_type === "tally_master_bootstrap") {
+      const verified = { ...connection, config: { ...connection.config, ...outcome.connectionFacts } };
+      if (!verified.config.companyGuid || verified.config.companyGuid !== connection.config.expectedCompanyGuid) {
+        throw new BridgeError("The selected Tally GUID was not verified.", 409, "tally_company_mismatch");
+      }
+      // Persist verification before any child can be claimed. Scope is unchanged
+      // because the verified GUID equals the selected expected GUID.
+      await s.update("erp_connections", { business_id: device.business_id, id: connection.id }, { config: verified.config });
+      const verifiedConnector = await connectorFor(verified);
+      if (!verifiedConnector) throw new BridgeError("No supported connector.", 409);
+      for (const plan of [verifiedConnector.getCustomers(), verifiedConnector.getSuppliers(), verifiedConnector.getItems()]) {
+        await enqueuePlan(device.business_id, verified, plan, { requestedBy: job.requested_by,
+          idempotencyKey: `tally-master:${job.id}:${plan.operation}` });
+      }
     }
     await s.update("sync_jobs", guard, { status: "completed", completed_at: now, lease_expires_at: null, result: { summary: outcome.summary, data: outcome.data ?? null, ...(reconciliation ? { reconciliation } : {}) }, error_code: null, error_message: null, error_detail: null });
     await s.update("sync_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "completed", finished_at: now });
