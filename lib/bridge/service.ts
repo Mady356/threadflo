@@ -310,7 +310,7 @@ function syncJobView(job: SyncJobRow, w: World, connections: Map<string, ErpConn
   const connection = job.connection_id ? connections.get(job.connection_id) : undefined;
   const device = job.device_id ? w.deviceById.get(job.device_id) : undefined;
   const ambiguousWrite = !job.is_idempotent && AMBIGUOUS_WRITE_ERRORS.has(job.error_code ?? "");
-  const baseError = job.status === "failed" ? friendlyError(job.error_code, { system: connection?.display_name, device: device?.name }) : null;
+  const baseError = job.status === "failed" ? friendlyError(job.error_code, { system: connection?.display_name, device: device?.name, mode: connection?.connection_mode }) : null;
   const error = ambiguousWrite && baseError
     ? { ...baseError, body: `${connection?.display_name ?? "The accounting system"} may already contain this voucher. Read it back by its stable Threadflo identity before any retry.`, action: "Reconcile in Tally" }
     : baseError;
@@ -386,7 +386,7 @@ function erpView(c: ErpConnectionRow, w: World, vouchersToday = 0): ErpConnectio
     facts,
     lastSyncAt: c.last_sync_at,
     lastHealthAt: c.last_health_at,
-    error: c.status === "needs_attention" ? friendlyError(c.last_error_code, { system: c.display_name, device: device?.name }) : null,
+    error: c.status === "needs_attention" ? friendlyError(c.last_error_code, { system: c.display_name, device: device?.name, mode: c.connection_mode }) : null,
     capabilities: capabilitiesFor(c.provider, settings) as unknown as Record<string, boolean>,
     vouchersToday,
   };
@@ -1664,7 +1664,13 @@ export async function readTallyReceipts(ctx: BridgeContext, id: string) {
 export async function readTallyMasterSnapshot(ctx: BridgeContext, id: string) {
   requireManage(ctx);
   const c = await activeConnection(ctx.businessId, id);
-  if (c.provider !== "tally" || !c.config.company || !c.config.companyGuid) throw new BridgeError("Select a company and verify its stable GUID first.", 409);
+  // Desktop discovery saves the selected GUID as expectedCompanyGuid; a
+  // successful health check later records companyGuid. Read-only bootstrap
+  // must accept the selected identity while retaining the native GUID fence.
+  if (c.provider !== "tally" || !c.config.company || !(c.config.companyGuid || c.config.expectedCompanyGuid)) throw new BridgeError("Select a company and verify its stable GUID first.", 409);
+  if (c.config.companyGuid && c.config.expectedCompanyGuid && c.config.companyGuid !== c.config.expectedCompanyGuid) {
+    throw new BridgeError("Tally company identity conflict. Review the selected company and GUID before reading masters.", 409, "tally_company_mismatch");
+  }
   const connector = await connectorFor(c);
   if (!connector) throw new BridgeError("No supported connector.", 409);
   const jobs = [];
@@ -1892,3 +1898,4 @@ export async function writeAgentLogs(device: AgentDevice, entries: unknown) {
   if (rows.length) await store().insert("connector_logs", rows);
   return { written: rows.length };
 }
+
