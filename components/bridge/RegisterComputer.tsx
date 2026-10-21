@@ -1,10 +1,15 @@
 "use client";
+
 import { useState } from "react";
-export function RegisterComputer() {
-  const [code, setCode] = useState(""),
-    [expiry, setExpiry] = useState(""),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+import { Button } from "@/components/threadflo/ui";
+
+export function RegisterComputer({ hasDevices = false }: { hasDevices?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [expiry, setExpiry] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
   async function generate() {
     setBusy(true);
     setError("");
@@ -15,42 +20,47 @@ export function RegisterComputer() {
         headers: { "Content-Type": "application/json" },
         body: "{}",
       });
-      const body = await response.json();
-      if (!response.ok) throw Error(body.error || "Unable to create code");
+      const body = await response.json().catch(() => ({})) as { code?: string; expiresAt?: string };
+      if (!response.ok || !body.code || !body.expiresAt) {
+        if (response.status === 403) throw new Error("Only an owner or admin can connect a shop computer.");
+        throw new Error("We couldn't create a pairing code. Try again.");
+      }
       setCode(body.code);
       setExpiry(body.expiresAt);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to create code");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We couldn't create a pairing code. Try again.");
     } finally {
       setBusy(false);
     }
   }
+  if (!open) {
+    return (
+      <Button variant="primary" className="tf-bridge-connect" onClick={() => setOpen(true)}>
+        {hasDevices ? "+ Connect another computer" : "Connect a computer"}
+      </Button>
+    );
+  }
+
   return (
-    <section>
-      <p>
-        Open the installed Threadflo Bridge application on the shop computer.
-        Enter this single-use code in its registration dialog. Only register a
-        computer you trust to print and connect to your accounting software.
-      </p>
-      <button
-        className="tf-button tf-primary"
-        disabled={busy}
-        onClick={() => void generate()}
-      >
-        {busy ? "Creating…" : "Create pairing code"}
-      </button>
-      {code && (
-        <div role="status">
-          <p>
-            <strong>{code}</strong>
-          </p>
-          <p>
-            Expires {new Date(expiry).toLocaleTimeString()}. Creating another
-            code retires this one.
-          </p>
+    <section className="tf-card tf-bridge-pairing" aria-labelledby="bridge-pairing-title">
+      <h2 id="bridge-pairing-title">Connect a computer</h2>
+      <ol>
+        <li>Install and open Threadflo Bridge on the computer.</li>
+        <li>Create a temporary pairing code.</li>
+        <li>Enter the code in Bridge.</li>
+      </ol>
+      {!code ? (
+        <Button variant="primary" disabled={busy} onClick={() => void generate()}>
+          {busy ? "Creating…" : "Create pairing code"}
+        </Button>
+      ) : (
+        <div className="tf-bridge-code" role="status" aria-live="polite">
+          <strong>{code}</strong>
+          <p>This code can be used once and expires shortly.</p>
+          <p>Expires {new Date(expiry).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.</p>
         </div>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error ? <p className="tf-bridge-error" role="alert">{error}</p> : null}
     </section>
   );
 }

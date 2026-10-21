@@ -22,7 +22,7 @@ export function PrintLabelsButton({ request, label = "Print labels", className =
     <span style={{ display: "inline-flex", flexDirection: "column", gap: 4 }}>
       <button type="button" className={className} onClick={send} disabled={state.kind === "sending"}>{state.kind === "sending" ? "Sending…" : label}</button>
       {state.kind === "sent" ? <small role="status">{state.message} Check the queue in the installed Threadflo Bridge app.</small> : null}
-      {state.kind === "error" ? <small role="alert">{state.message}{state.code === "no_printer" ? <> <a href="/settings/bridge" style={{ textDecoration: "underline" }}>Connect a shop computer</a>, then add its printer in Threadflo Bridge.</> : null}</small> : null}
+      {state.kind === "error" ? <small role="alert">{state.message}{state.code === "no_printer" ? <> <a href="/more/settings/bridge" style={{ textDecoration: "underline" }}>Connect a shop computer</a>, then add its printer in Threadflo Bridge.</> : null}</small> : null}
     </span>
   );
 }

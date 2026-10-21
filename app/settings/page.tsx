@@ -45,7 +45,7 @@ export default function SettingsPage() {
 
   return <div>
     <h1 className="mb-4 font-display text-4xl text-ink">Settings</h1>
-    {["owner", "admin"].includes(s.activeUser.role) && <p className="mb-4"><Link href="/settings/bridge">Connect a shop computer · Threadflo Bridge</Link></p>}
+    {["owner", "admin"].includes(s.activeUser.role) && <p className="mb-4"><Link href="/more/settings/bridge">Connect a shop computer · Threadflo Bridge</Link></p>}
     <div className="mb-4 flex flex-wrap gap-2">{visibleTabs.map((x) => <button key={x} onClick={() => setTab(x)} className={(tab === x ? "bg-sage text-white" : "bg-white text-ink ring-1 ring-border") + " min-h-10 rounded-full px-4 text-sm font-black"}>{tabLabels[x]}</button>)}</div>
 
     {tab === "business" && <SoftCard><div><h3 className="text-2xl font-black text-ink">{s.businessGroup.name}</h3><p className="text-sm text-ink/55">Business setup is configured for this workspace.</p></div></SoftCard>}

@@ -1,2 +1,9 @@
 import { AdminPage } from "@/components/threadflo/Admin";
-export default function Page(){return <AdminPage kind="settings"/>}
+import { getBridgePageAccess } from "@/lib/bridge/context";
+
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+  const access = await getBridgePageAccess();
+  return <AdminPage kind="settings" bridgeCanManage={Boolean(access.context?.canManage)} />;
+}

@@ -150,6 +150,26 @@ test("only owners/admins can create pairing codes", async () => {
   await assert.rejects(svc.createPairingCode(staff, {}), /owners and admins/);
 });
 
+test("admin pairing stays compatible with Bridge 0.2.0 and tenant state stays isolated", async () => {
+  fresh();
+  const admin: BridgeContext = { ...ctxA, userId: "u-admin", role: "admin", canManage: true };
+  const { code, expiresAt } = await svc.createPairingCode(admin, {});
+  assert.match(code, /^TF-[2-9A-HJKMNP-Z]{3}-[2-9A-HJKMNP-Z]{3}$/);
+  assert.ok(new Date(expiresAt).getTime() > Date.now());
+  const paired = await svc.pairDevice({
+    code,
+    name: "Windows acceptance PC",
+    os: "windows",
+    osVersion: "11",
+    bridgeVersion: "0.2.0",
+    capabilities: ["printing", "erp_local_http"],
+  }, "10.0.0.20");
+  assert.ok(paired.accessToken);
+  assert.equal((await svc.listDevices(admin)).devices[0]?.bridgeVersion, "0.2.0");
+  assert.equal((await svc.listDevices(ctxB)).devices.length, 0);
+  await assert.rejects(svc.pairDevice({ code, name: "Second PC" }, "10.0.0.21"), /already used/);
+});
+
 test("device tokens: exchange, expiry, revocation", async () => {
   fresh();
   const { paired, device } = await pair(ctxA);

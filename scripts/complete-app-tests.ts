@@ -38,6 +38,8 @@ async function main() {
   assert(pattern.startsWith('"%') && pattern.endsWith('%"'));
   assert(pattern.includes('\\"'));
   assert.equal(legacyRouteDestination("/purchase/inventory-master"),null);
+  assert.equal(legacyRouteDestination("/settings/bridge"), "/more/settings/bridge");
+  assert.equal(legacyRouteDestination("/more/settings/bridge"), null);
   const old=process.env.COMMS_AUTOMATIONS_ALLOWED;
   delete process.env.COMMS_AUTOMATIONS_ALLOWED;
   let calls=0;

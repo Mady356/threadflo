@@ -3,8 +3,9 @@ import { AuthError, getCurrentUser } from "@/lib/server/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { seedDemoOrganisation, simulateDemoAgents } from "./demo";
 import { BridgeError } from "./service";
-import { getBridgeStore, MemoryBridgeStore, TenantScopeError } from "./store";
+import { BridgeStoreError, getBridgeStore, MemoryBridgeStore, TenantScopeError } from "./store";
 import type { BridgeContext } from "./types";
+import type { AuthSessionUser } from "@/lib/auth-types";
 
 /**
  * Who is using Bridge, in which organisation, with what rights.
@@ -15,7 +16,8 @@ import type { BridgeContext } from "./types";
 const MANAGE_ROLES = new Set(["owner", "admin"]);
 const VIEW_ONLY_ROLES = new Set(["viewer"]);
 
-function contextFor(user: { id: string; name: string | null; email: string; businessId: string; businessName: string | null; role: string | null }): BridgeContext {
+export function bridgeContextForUser(user: AuthSessionUser): BridgeContext | null {
+  if (!user.businessId) return null;
   const role = user.role ?? "viewer";
   return {
     userId: user.id,
@@ -47,14 +49,28 @@ export async function getBridgeContext(): Promise<BridgeContext | null> {
   } else {
     const user = await getCurrentUser();
     if (!user?.businessId) return null;
-    ctx = contextFor({ ...user, businessId: user.businessId });
+    ctx = bridgeContextForUser(user);
   }
+  if (!ctx) return null;
   const store = getBridgeStore();
   if (store instanceof MemoryBridgeStore) {
     await seedDemoOrganisation(store, ctx.businessId, ctx.businessName);
     await simulateDemoAgents(store, ctx.businessId);
   }
   return ctx;
+}
+
+/**
+ * Page-level access state for the main Threadflo app. In production this is
+ * derived only from the authenticated session and its user_profiles row. The
+ * isolated local test mode keeps the existing memory-backed demo context.
+ */
+export async function getBridgePageAccess(): Promise<{ authenticated: boolean; context: BridgeContext | null }> {
+  if (!isSupabaseConfigured()) {
+    return { authenticated: process.env.NODE_ENV !== "production", context: await getBridgeContext() };
+  }
+  const user = await getCurrentUser();
+  return { authenticated: Boolean(user), context: user ? bridgeContextForUser(user) : null };
 }
 
 export async function requireBridgeContext(): Promise<BridgeContext> {
@@ -69,6 +85,13 @@ export function bridgeErrorResponse(error: unknown) {
   if (error instanceof TenantScopeError) {
     console.error("[bridge] tenant scope violation", error);
     return NextResponse.json({ error: "Something went wrong." }, { status: 500 });
+  }
+  if (error instanceof BridgeStoreError) {
+    console.error("[bridge] storage unavailable; verify service-role configuration and Bridge migration 053", error);
+    return NextResponse.json(
+      { error: "Bridge setup is temporarily unavailable.", code: "bridge_backend_unavailable" },
+      { status: 503 },
+    );
   }
   console.error("[bridge]", error);
   return NextResponse.json({ error: "Something went wrong. Try again." }, { status: 500 });

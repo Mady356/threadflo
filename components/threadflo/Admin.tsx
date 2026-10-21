@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { MonitorCog } from "lucide-react";
 import { ListImport } from "./ListImport";
 import {
   MasterDirectory,
@@ -19,9 +20,10 @@ import {
   SearchInput,
   Empty,
   Alert,
+  Photo,
 } from "./ui";
 
-export function AdminPage({ kind, id }: { kind: string; id?: string }) {
+export function AdminPage({ kind, id, bridgeCanManage = false }: { kind: string; id?: string; bridgeCanManage?: boolean }) {
   const s = useOSStore(),
     access = useOSAccess();
   const [filter, setFilter] = useState("All people"),
@@ -148,6 +150,14 @@ export function AdminPage({ kind, id }: { kind: string; id?: string }) {
               href="/more/settings/documents"
             />
             <Row title="Integrations" href="/more/integrations" />
+            {bridgeCanManage ? (
+              <Row
+                title="Threadflo Bridge"
+                meta="Printers, barcodes and accounting software"
+                href="/more/settings/bridge"
+                photo={<Photo icon={<MonitorCog />} />}
+              />
+            ) : null}
             <Row title="Log out" href="/logout" />
           </div>
         </>
