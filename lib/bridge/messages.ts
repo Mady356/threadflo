@@ -12,6 +12,8 @@ export function friendlyError(code: string | null | undefined, ctx: Ctx = {}): F
   const device = ctx.device ? `the ${ctx.device}` : "the Bridge computer";
   const printer = ctx.printer || "the printer";
   switch (code) {
+    case "source_snapshot_failed":
+      return { title: "Tally master snapshot could not be saved.", body: "Review the diagnostic detail, then use Read Tally masters to verify the selected company and fetch a new snapshot. No accounting records were written.", action: "Review diagnostics" };
     case "submission_uncertain":
       return { title: "Check the printer before reprinting.", body: "The OS may have accepted a batch. Its physical output is unknown. Inspect the queue and labels, then explicitly authorise a reprint using the same barcodes.", action: "Review reprint" };
     case "tally_not_running":

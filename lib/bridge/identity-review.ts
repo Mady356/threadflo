@@ -50,6 +50,7 @@ export async function stageSourceRecords(c: ErpConnectionRow, job: SyncJobRow, d
   const kind = sourceOperationKinds[job.operation];
   if (!kind) return;
   const records = validateSourceRecords(kind === "product" ? data.items : data.identities);
+  if (!c.config.companyGuid) throw new BridgeError("Verify the selected Tally company with Read Tally masters before saving a snapshot.", 409, "tally_company_unpinned");
   if (getBridgeStore().kind !== "supabase") return; // Demo cannot certify a real baseline.
   if (!job.connection_scope || job.connection_scope !== connectionScope(c)) throw new BridgeError("Source connection changed.", 409);
   const { error } = await createSupabaseAdminClient().rpc("bridge_stage_source_records", { p_business: c.business_id, p_job: job.id, p_scope: job.connection_scope, p_kind: kind, p_records: records });
@@ -90,3 +91,4 @@ export async function reviewIdentity(ctx: BridgeContext, connectionId: string, b
   if (response.error) throw new BridgeError("Review was not saved. Check the canonical ID, source version, tenant and unresolved records; approved identities cannot be reassigned.", 409);
   return response.data;
 }
+

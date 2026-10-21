@@ -26,28 +26,71 @@ import type { BridgeContext, PrintJobRow, SyncJobRow, ErpConnectionRow, BridgeDe
 const tests: [string, () => Promise<void> | void][] = [];
 const test = (name: string, fn: () => Promise<void> | void) => tests.push([name, fn]);
 
-test("newly selected Tally GUID permits fenced read-only master jobs", async () => {
+test("master bootstrap verifies the GUID before dispatch and completes fenced reads", async () => {
   fresh();
   const { device } = await pair(ctxA);
   const company = "Threadflo Test Textiles", companyGuid = "b8bf8f00-fd50-47ae-b192-cba84bdc9f35";
   const connection = await svc.createErpConnection(ctxA, {
-    provider: "tally", mode: "bridge_local_http", deviceId: device.id,
-    config: { company, companyGuid },
+    provider: "tally", mode: "bridge_local_http", deviceId: device.id, config: { company, companyGuid },
   });
-  assert.equal(connection.config.expectedCompanyGuid, companyGuid);
-  assert.ok(!connection.config.companyGuid, "selection is not a completed health verification");
   const { jobIds } = await svc.readTallyMasterSnapshot(ctxA, connection.id);
-  assert.equal(jobIds.length, 3);
-  const jobs = await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, id: jobIds });
+  assert.equal(jobIds.length, 1, "only verification can run before a GUID is learned");
+  assert.deepEqual((await svc.readTallyMasterSnapshot(ctxA, connection.id)).jobIds, jobIds);
+  assert.equal(await store.count("sync_jobs", { business_id: ctxA.businessId, operation: "get_customers" }), 0);
+  const claimed = await svc.poll(device, { waitSeconds: 0 });
+  const verification = claimed.syncJobs.find(j => j.id === jobIds[0])!;
+  const result = { ok: true, body: `<ENVELOPE><COMPANY NAME="${company}"><GUID>${companyGuid}</GUID></COMPANY></ENVELOPE>` };
+  await svc.reportSyncJob(device, verification.id, { attempt: verification.attempt, result });
+  assert.equal((await svc.reportSyncJob(device, verification.id, { attempt: verification.attempt, result })).accepted, false);
+  const [verified] = await store.select<ErpConnectionRow>("erp_connections", { business_id: ctxA.businessId, id: connection.id });
+  assert.equal(verified.config.companyGuid, companyGuid);
+  assert.equal(connectionScope(verified), connectionScope(connection));
+  const jobs = (await svc.poll(device, { waitSeconds: 0 })).syncJobs;
   assert.deepEqual(jobs.map(j => j.operation).sort(), ["get_customers", "get_items", "get_suppliers"]);
   for (const job of jobs) {
-    assert.equal(job.is_idempotent, true);
-    if (job.request.transport !== "local_http") throw new Error("Expected a fenced HTTP read");
-    assert.equal(job.request.expectedCompany, company);
-    assert.equal(job.request.expectedCompanyGuid, companyGuid);
+    if (job.instruction.transport !== "local_http") throw new Error("Expected a fenced HTTP read");
+    assert.equal(job.instruction.expectedCompany, company);
+    assert.equal(job.instruction.expectedCompanyGuid, companyGuid);
+    await svc.reportSyncJob(device, job.id, { attempt: job.attempt, result: { ok: true, body: '<ENVELOPE><BODY><DATA><COLLECTION></COLLECTION></DATA></BODY></ENVELOPE>' } });
+    const [saved] = await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, id: job.id });
+    assert.equal(saved.status, "completed");
   }
+  assert.equal(await store.count("sync_jobs", { business_id: ctxA.businessId, operation: "get_customers" }), 1);
   await assert.rejects(svc.readTallyMasterSnapshot(ctxB, connection.id), /wasn't found/i);
   await assert.rejects(svc.readTallyMasterSnapshot(staff, connection.id), /owners and admins/i);
+});
+
+test("failed bootstrap never queues masters and supports a new read-only verification", async () => {
+  for (const result of [
+    { ok: false, code: "not_permitted", detail: "Target not configured" },
+    { ok: true, body: '<ENVELOPE><COMPANY NAME="Fixture"><GUID>wrong-guid</GUID></COMPANY></ENVELOPE>' },
+  ]) {
+    fresh(); const { device } = await pair(ctxA);
+    const c = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Fixture", companyGuid: "selected-guid" } });
+    const { jobIds } = await svc.readTallyMasterSnapshot(ctxA, c.id);
+    const job = (await svc.poll(device, { waitSeconds: 0 })).syncJobs.find(j => j.id === jobIds[0])!;
+    await svc.reportSyncJob(device, job.id, { attempt: job.attempt, result });
+    assert.equal(await store.count("sync_jobs", { business_id: ctxA.businessId, operation: "get_customers" }), 0);
+    const [saved] = await store.select<ErpConnectionRow>("erp_connections", { business_id: ctxA.businessId, id: c.id });
+    assert.ok(!saved.config.companyGuid);
+    assert.notEqual((await svc.readTallyMasterSnapshot(ctxA, c.id)).jobIds[0], job.id);
+  }
+});
+
+test("legacy unverified master reports fail visibly instead of looping", async () => {
+  fresh(); const { device } = await pair(ctxA);
+  const c = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Fixture", companyGuid: "selected-guid" } });
+  const connector = new TallyConnector({mode: "bridge_local_http", config: c.config, mappings: {}});
+  const legacy = await svc.enqueuePlan(ctxA.businessId, c, connector.getCustomers());
+  const job = (await svc.poll(device, { waitSeconds: 0 })).syncJobs.find(j => j.id === legacy.id)!;
+  const result = { ok: true, body: '<ENVELOPE><BODY><DATA><COLLECTION></COLLECTION></DATA></BODY></ENVELOPE>' };
+  assert.deepEqual(await svc.reportSyncJob(device, job.id, {attempt: job.attempt, result}), {accepted: true, status: "failed"});
+  const [saved] = await store.select<SyncJobRow>("sync_jobs", {business_id: ctxA.businessId, id: job.id});
+  assert.equal(saved.error_code, "source_snapshot_failed");
+  assert.equal(saved.lease_expires_at, null);
+  assert.match(saved.error_detail!, /Verify the selected Tally company/);
+  assert.equal((await svc.reportSyncJob(device, job.id, {attempt: job.attempt, result})).accepted, false);
+  assert.equal((await svc.poll(device, {waitSeconds: 0})).syncJobs.length, 0);
 });
 
 test("master reads reject unpinned and conflicting Tally identities", async () => {
