@@ -802,7 +802,7 @@ export function DesktopWorkspace({
           <Dialog title="Bridge settings" close={() => setModal(null)}>
             <p>
               {status?.deviceName || "This computer"} ·{" "}
-              {status?.businessName || "Not registered"}
+              {status?.businessName || (status?.paired ? "Paired · business name unavailable" : "Not paired")}
             </p>
             <p>
               Closing the window keeps the engine running. Use the system tray
@@ -847,3 +847,4 @@ export function DesktopWorkspace({
     </ActionError.Provider>
   );
 }
+

@@ -26,6 +26,67 @@ import type { BridgeContext, PrintJobRow, SyncJobRow, ErpConnectionRow, BridgeDe
 const tests: [string, () => Promise<void> | void][] = [];
 const test = (name: string, fn: () => Promise<void> | void) => tests.push([name, fn]);
 
+test("newly selected Tally GUID permits fenced read-only master jobs", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const company = "Threadflo Test Textiles", companyGuid = "b8bf8f00-fd50-47ae-b192-cba84bdc9f35";
+  const connection = await svc.createErpConnection(ctxA, {
+    provider: "tally", mode: "bridge_local_http", deviceId: device.id,
+    config: { company, companyGuid },
+  });
+  assert.equal(connection.config.expectedCompanyGuid, companyGuid);
+  assert.ok(!connection.config.companyGuid, "selection is not a completed health verification");
+  const { jobIds } = await svc.readTallyMasterSnapshot(ctxA, connection.id);
+  assert.equal(jobIds.length, 3);
+  const jobs = await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, id: jobIds });
+  assert.deepEqual(jobs.map(j => j.operation).sort(), ["get_customers", "get_items", "get_suppliers"]);
+  for (const job of jobs) {
+    assert.equal(job.is_idempotent, true);
+    if (job.request.transport !== "local_http") throw new Error("Expected a fenced HTTP read");
+    assert.equal(job.request.expectedCompany, company);
+    assert.equal(job.request.expectedCompanyGuid, companyGuid);
+  }
+  await assert.rejects(svc.readTallyMasterSnapshot(ctxB, connection.id), /wasn't found/i);
+  await assert.rejects(svc.readTallyMasterSnapshot(staff, connection.id), /owners and admins/i);
+});
+
+test("master reads reject unpinned and conflicting Tally identities", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const connection = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Fixture" } });
+  await assert.rejects(svc.readTallyMasterSnapshot(ctxA, connection.id), /stable GUID/);
+  await store.update("erp_connections", { business_id: ctxA.businessId, id: connection.id }, {
+    config: { company: "Fixture", companyGuid: "verified-guid", expectedCompanyGuid: "different-guid" },
+  });
+  await assert.rejects(svc.readTallyMasterSnapshot(ctxA, connection.id), /identity.*conflict/i);
+  assert.equal(await store.count("sync_jobs", { business_id: ctxA.businessId, operation: "get_customers" }), 0);
+});
+
+test("permission guidance distinguishes HTTP targets, folders and unknown transports", () => {
+  const http = friendlyError("not_permitted", { mode: "bridge_local_http", system: "TallyPrime" });
+  assert.match(http.body, /host.*port|address/i);
+  assert.doesNotMatch(http.body, /folder/i);
+  assert.match(friendlyError("not_permitted", { mode: "bridge_files" }).body, /folder/i);
+  assert.doesNotMatch(friendlyError("not_permitted").body, /folder/i);
+  assert.match(friendlyError("tally_company_mismatch").body, /GUID/);
+  assert.match(friendlyError("tally_company_unpinned").body, /company/);
+});
+
+test("HTTP permission failure retains diagnostics and reaches connection and job views", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const connection = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Fixture", companyGuid: "fixture-guid" } });
+  const { syncJobs: [job] } = await svc.poll(device, { waitSeconds: 0 });
+  const detail = "127.0.0.1:9000 is not an allowed local ERP address for this computer";
+  await svc.reportSyncJob(device, job.id, { attempt: job.attempt, result: { ok: false, code: "not_permitted", retryable: false, detail } });
+  const view = (await svc.listErpConnections(ctxA)).connections.find(c => c.id === connection.id)!;
+  assert.match(view.error!.body, /host and port/);
+  assert.doesNotMatch(view.error!.body, /folder/);
+  const jobView = (await svc.listJobs(ctxA)).find(j => j.id === job.id)!;
+  assert.match(jobView.error!.body, /host and port/);
+  assert.ok(jobView.technical?.includes(detail), "the native rejection detail is retained");
+});
+
 test("document payload is bounded and rejects missing paper/text and malformed QR", () => {
   const d={version:1,paper:"A4",title:"Invoice",lines:["₹10,000 · textile"]};
   assert.equal(validateDocument(d).lines[0],d.lines[0]);
@@ -685,3 +746,4 @@ test("saved ERP jobs are not dispatched after changing company", async () => {
   console.log(`\n${tests.length - failed}/${tests.length} bridge tests passed`);
   if (failed) process.exit(1);
 })();
+

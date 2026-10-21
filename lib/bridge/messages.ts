@@ -5,7 +5,7 @@
 
 export type FriendlyError = { title: string; body: string; action: string };
 
-type Ctx = { system?: string | null; device?: string | null; printer?: string | null; remaining?: number | null };
+type Ctx = { system?: string | null; device?: string | null; printer?: string | null; remaining?: number | null; mode?: string | null };
 
 export function friendlyError(code: string | null | undefined, ctx: Ctx = {}): FriendlyError {
   const system = ctx.system || "the system";
@@ -20,6 +20,10 @@ export function friendlyError(code: string | null | undefined, ctx: Ctx = {}): F
       return { title: "No company is open in TallyPrime.", body: `Open your company in TallyPrime on ${device}, then try again.`, action: "Try again" };
     case "tally_company_closed":
       return { title: "Your company isn't open in TallyPrime.", body: "TallyPrime is running, but a different company is open. Open the right company and try again.", action: "Try again" };
+    case "tally_company_mismatch":
+      return { title: "Tally company identity could not be verified.", body: "Open the selected company and check its saved GUID. Do not resend vouchers or select a different company to bypass this check.", action: "Review connection" };
+    case "tally_company_unpinned":
+      return { title: "Select a Tally company first.", body: "Discover and select the intended company in ERP Connection so Bridge can verify its GUID before exchanging records.", action: "Review connection" };
     case "tally_missing_ledger":
       return { title: "A ledger is missing in Tally.", body: "Tally doesn't have one of the ledgers this entry uses. Create it in Tally or change the mapping under Advanced configuration.", action: "Review mapping" };
     case "tally_missing_item":
@@ -45,7 +49,13 @@ export function friendlyError(code: string | null | undefined, ctx: Ctx = {}): F
     case "http_error":
       return { title: `${system} returned an error.`, body: "The request reached it but wasn't accepted. The diagnostics have the details.", action: "View diagnostics" };
     case "not_permitted":
-      return { title: "Bridge isn't allowed to use that folder yet.", body: `Approve the folder in the Bridge app on ${device}. Bridge only uses folders you approve.`, action: "Try again" };
+      if (ctx.mode === "bridge_local_http") {
+        return { title: "Bridge isn't allowed to reach this ERP address.", body: `Check the configured host and port for ${system} on ${device}. The address must be included in this computer's ERP configuration. View diagnostics for the rejected target.`, action: "Review connection" };
+      }
+      if (ctx.mode === "bridge_files") {
+        return { title: "Bridge isn't allowed to use the exchange folder.", body: `Check the configured folder and its approval in the Bridge app on ${device}. View diagnostics for the rejected file operation.`, action: "View diagnostics" };
+      }
+      return { title: "Bridge blocked an operation.", body: "The requested operation is not permitted by this computer's configuration. View diagnostics before changing permissions.", action: "View diagnostics" };
     case "folder_missing":
     case "not_found":
       return { title: "The exchange folder is missing.", body: `Check the folder in Settings exists on ${device}.`, action: "Open settings" };
@@ -76,3 +86,4 @@ export function friendlyError(code: string | null | undefined, ctx: Ctx = {}): F
       return { title: "Something went wrong.", body: "The diagnostics have the details.", action: "Try again" };
   }
 }
+
