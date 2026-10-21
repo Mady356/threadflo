@@ -18,7 +18,7 @@ export const LEGACY_ROUTES: Record<string, string> = {
   "/settings": "/more/settings", "/exports": "/more/import-export",
   "/reports": "/intelligence", "/insights": "/intelligence",
   "/purchase/analysis": "/intelligence", "/production/analysis": "/intelligence",
-  "/sales/analysis": "/intelligence", "/purchase/inventory-master": "/more/products",
+  "/sales/analysis": "/intelligence",
   "/purchases": "/search", "/purchase/purchases": "/search",
   "/inward": "/purchase/purchase-entry", "/issue": "/production/job-issue",
   "/jobwork": "/production/job-issue", "/receive": "/production/job-receive",

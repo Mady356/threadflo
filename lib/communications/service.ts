@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { automationsAllowed } from "./automation-policy";
 import { canAccessFunction } from "@/lib/function-access";
 import { productionActor } from "@/lib/server/production-workspace";
 import { qty, TEMPLATE_SUGGESTIONS } from "./copy";
@@ -503,6 +504,8 @@ export async function automations(actor: CommsActor, db = commsDB()) {
 
 export async function updateRule(actor: CommsActor, key: string, patch: { enabled?: unknown; templateName?: unknown; templateLanguage?: unknown }, db = commsDB()) {
   need(actor.canManage, "Only the owner or an admin can change automations.");
+  if (patch.enabled !== undefined && typeof patch.enabled !== "boolean") throw new CommsError("Enabled must be true or false.", 400);
+  if (patch.enabled === true && !automationsAllowed()) throw new CommsError("Automatic messaging is disabled. Share the document manually instead.", 403);
   const rule = RULES.find((r) => r.key === key);
   if (!rule) throw new CommsError("Unknown automation.", 404);
   const group = actor.businessGroupId;
@@ -512,6 +515,7 @@ export async function updateRule(actor: CommsActor, key: string, patch: { enable
   const templateName = patch.templateName === undefined ? row?.template_name ?? null : patch.templateName ? String(patch.templateName).slice(0, 120) : null;
   const templateLanguage = patch.templateLanguage === undefined ? row?.template_language ?? "en" : String(patch.templateLanguage || "en").slice(0, 10);
   const enabled = patch.enabled === undefined ? Boolean(row?.enabled) : Boolean(patch.enabled);
+  if (enabled && !automationsAllowed()) throw new CommsError("Automatic messaging is disabled. Turn this rule off before editing it.", 403);
   if (enabled && rule.needsTemplate) {
     const [t] = templateName ? await db.select<any>("comms_templates", { connection_id: connection.id, name: templateName, language: templateLanguage }, { limit: 1 }) : [];
     if (!t || t.status !== "APPROVED" || t.parameter_count !== 5) throw new CommsError("Choose an approved template with 5 variables before turning this on.", 409, "template_required");

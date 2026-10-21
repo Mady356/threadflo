@@ -395,14 +395,16 @@ export function applyProduction(
     const name = String(p.name || "").trim();
     const phone = String(p.phone || "").trim();
     demand(name.length >= 2 && name.length <= 120, "Enter the worker's name");
-    demand(!phone || /^[+\d ()-]{7,24}$/.test(phone), "Check the phone number");
+    demand(/^[+\d ()-]{7,24}$/.test(phone) && phone.replace(/\D/g, "").length >= 7, "Enter the worker's phone number");
+    const workType = String(p.workType || "").trim();
+    demand(workType.length >= 2 && workType.length <= 120, "Enter the worker's type of work");
     effect.worker = {
       id: c.id,
       name,
       phone: phone || null,
       party_type: "karigar",
       metadata: {
-        defaultWorkType: String(p.workType || ""),
+        defaultWorkType: workType,
         creationOperation: c.operationId,
       },
     };

@@ -416,12 +416,15 @@ async function main() {
     revision: 0,
     operationId: randomUUID(),
     action: "worker",
-    payload: { name: "Retry-safe fixture worker", phone: "9876500123" },
+    payload: { name: "Retry-safe fixture worker", phone: "9876500123", workType: "Stitching" },
   };
   const workers = await Promise.all([
     productionCommand(actor, entity, workerCommand),
     productionCommand(actor, entity, workerCommand),
   ]);
+  for (const payload of [{name:"Invalid worker",phone:"-------",workType:"Stitching"},{name:"Invalid worker",phone:"9876500123",workType:""}]) {
+    await assert.rejects(productionCommand(actor,entity,{...workerCommand,id:randomUUID(),operationId:randomUUID(),payload}), /worker/);
+  }
   assert.equal(workers[0].worker.id, workers[1].worker.id);
   let raced = await issueSame();
   const receipts = await Promise.allSettled(

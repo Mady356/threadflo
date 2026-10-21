@@ -42,6 +42,9 @@ const NEW_PHONE = "919000000077";
 const APP_SECRET = "fixture-app-secret-not-real";
 
 async function main() {
+  // Exercise legacy opt-in automation only with this suite's fake provider.
+  // Default-off behavior is covered by complete-app-tests.ts.
+  process.env.COMMS_AUTOMATIONS_ALLOWED = "true";
   const { url } = await createDatabase(DB_NAME);
   process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL = url;
   Object.assign(process.env, {

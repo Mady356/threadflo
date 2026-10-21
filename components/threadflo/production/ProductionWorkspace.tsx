@@ -1279,12 +1279,12 @@ export function ProductionWorkspace({
                     {input("Name", workerName, setWorkerName)}
                     {input("Phone", workerPhone, setWorkerPhone, "tel")}
                     {input(
-                      "Default work type (suggestion only)",
+                      "Type of work",
                       workerStep,
                       setWorkerStep,
                     )}
                     <Button
-                      disabled={locked}
+                      disabled={locked || workerName.trim().length < 2 || !/^[+\d ()-]{7,24}$/.test(workerPhone.trim()) || workerPhone.replace(/\D/g, "").length < 7 || workerStep.trim().length < 2}
                       onClick={async () => {
                         const result = await api.command({
                           id: crypto.randomUUID(),

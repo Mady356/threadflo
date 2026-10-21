@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { automationsAllowed } from "./automation-policy";
 import type { CommsDB } from "./db";
 import type {
   Connection, Contact, Conversation, Module, OutboundSpec, OutboxPurpose, OutboxRow, RuleKey,
@@ -81,6 +82,8 @@ export const SUPPRESSION_COPY: Record<string, string> = {
  * replies to the contact need an open service window.
  */
 export function precheck(p: { connection: Connection | null; contact: Contact | null; purpose: OutboxPurpose; rule: Rule | null }): string | null {
+  // Checked again at delivery, including work queued before the switch was disabled.
+  if ((p.purpose === "automation" || p.purpose === "acknowledgment") && !automationsAllowed()) return "automation_off";
   if (!p.connection || p.connection.status !== "active") return "connection_not_active";
   if (!p.contact) return "contact_not_connected";
   if (p.purpose === "opt_out_confirmation") return windowOpen(p.contact) ? null : "window_closed";

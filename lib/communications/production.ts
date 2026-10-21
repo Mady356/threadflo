@@ -4,6 +4,7 @@ import {
   businessName, currentConnection, enqueue, ensureConversation, linkRecord, ruleFor, verifiedContactForParty,
 } from "./core";
 import type { CommsDB } from "./db";
+import { automationsAllowed } from "./automation-policy";
 
 /**
  * Production adapter — the first business module wired to Communications.
@@ -108,6 +109,7 @@ export function receiptFacts(job: Job, lines: { outputId: string; quantity: unkn
  * comms_source_events make the second call a no-op.
  */
 export async function projectProductionEvent(db: CommsDB, ev: ProductionEvent): Promise<string> {
+  if (!automationsAllowed()) return "automations_disabled";
   if (ev.action !== "issue" && ev.action !== "receive") return "ignored";
   const [done] = await db.select("comms_source_events", { id: ev.eventId }, { limit: 1 });
   if (done) return "already_projected";
@@ -157,6 +159,7 @@ export async function projectProductionEvent(db: CommsDB, ev: ProductionEvent): 
 
 /** Catch-up for events whose post-commit projection didn't run (crash, deploy). */
 export async function sweepProductionEvents(db: CommsDB, opts: { sinceHours?: number; limit?: number } = {}) {
+  if (!automationsAllowed()) return 0;
   const since = new Date(Date.now() - (opts.sinceHours ?? 72) * 3600 * 1000).toISOString();
   const events = await db.rpcRows<{ event_id: string; event_type: string; event_data: any; created_at: string; job_id: string; business_group_id: string; workspace: Job }>("comms_unprojected_production_events", { p_since: since, p_limit: opts.limit ?? 50 });
   let projected = 0;
