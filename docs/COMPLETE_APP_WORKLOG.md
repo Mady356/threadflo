@@ -1,5 +1,79 @@
 # Complete-app implementation worklog
 
+## Continuation authorization — 20 October 2026
+
+User approved completing the remaining work under the proposed revised boundary:
+migration files and isolated local database changes are now allowed. Hosted
+Supabase changes, pushes, merges, deployment and real provider effects remain
+forbidden. Earlier no-migration statements below describe the previous pass.
+
+Sequence: manual Sales alterations → single Production receipt and pending-cost
+finalization → Purchase valuation → wholesale and multimedia → extraction and
+remaining masters/documents → browser and regression verification. No previous
+partial acceptance is treated as proof of the newly implemented paths.
+
+### Current implementation and evidence (supersedes prior-pass blockers below)
+
+- **065:** manual alteration tasks, status history and collection; no automatic
+  Production job on new checkout. Historical linked jobs remain readable and
+  retain their completion checks. Missing migration fails closed.
+- **066:** single-receipt transformation, consumed/returned/short material
+  accounting, pending output quarantine, same-stock-row final cost allocation.
+  Short material remains in custody for review, not silently written off.
+  Explicit mixed-unit allocations must cover exactly the received outputs.
+- **067:** Purchase receipt provenance and receive→post valuation correction on
+  the original inventory rows, with audit and no modification of older stock.
+  Legacy receipts lacking provenance require explicit cost review; no automatic
+  backfill or repair has been performed.
+- **068:** wholesale rates, manager-only audited price editor, channel repricing,
+  Bank transfer payment mode. Missing wholesale prices require manager approval
+  of the retail fallback. Existing staff credit permissions remain unchanged.
+- Sales sharing now offers private alteration references separately, with item
+  identifiers in filenames; excluded files are never fetched.
+
+| Check | Current result |
+|---|---|
+| Connected Sales transaction suite | Passed: manual alteration→ready→collection; zero automatic jobs; legacy jobs; returns/exchanges/concurrency/authorization |
+| Wholesale journey | Passed: quantity × wholesale rate→Bank transfer deposit→later payment→collection |
+| Production transaction suite | Passed: transformation, pending stock, finalization/replay, invalid allocation rejection, historical partial receipts, holds/rework and access checks |
+| Purchase valuation test | Passed: receive at 100→post at 120, exact same stock row, older cost 77 unchanged, one audit on retry |
+| Wholesale pricing test | Passed: retail unchanged, revision conflict, replay, cross-branch rejection, invalid amount, migration replay |
+| Reference-share test | Passed with mocked fetch: selected private PDF, item-labelled filename, no external URL fetch, access failure surfaced |
+| Chromium Sales browser journey | Passed at 360/390/1440 widths: checkout, lost-response recovery, reload, PDF, mocked sharing/cancellation, returns |
+| TypeScript | Passed with `--noEmit --incremental false` |
+| Targeted ESLint | Passed with no warnings after correcting callback dependencies |
+| Production build | Passed, all 244 static pages generated; existing repository lint and Supabase Edge-runtime warnings remain |
+
+Browser screenshots for this continuation are in `/private/tmp/sales-*.png`;
+`sales-checkout-390.png` was visually inspected. One initial browser run failed
+after a development hot reload; the unchanged-code rerun passed in 44.6 seconds.
+The Sales return test previously selected the first unordered database row; it
+now selects the intended product identity and retains the exact amount assertion.
+
+### Still unfinished / approval needed
+
+This is **not the completed app**. Multi-photo/video/voice alteration lifecycle,
+provisional received-product creation/editing, paper-slip review/extraction,
+full document numbering/legal snapshots, remaining masters/settings and all-46-
+wireframe validation are not complete. New Production jobs created by the UI use
+single-receipt mode; legacy API callers can still create the historical mode.
+Purchase legacy cost-review recovery needs a dedicated reviewed workflow.
+
+Auto-review rejected the proposed paper-slip provider route because explicit
+permission to send a selected slip to OpenAI was missing. No rejected code was
+applied and no slip was sent. An approval question was sent to the user; no answer
+has been received. Development provider calls would remain mocked.
+
+Hosted Supabase has not been changed. These migration files have been exercised
+only in explicitly isolated loopback databases. They need staging review and
+deployment authorization before any live feature is claimed available.
+
+Continuation local commits: `2256c9d` (manual alterations, wholesale checkout,
+pricing and reference sharing), `ff5283a` (Production and Purchase receipt
+valuation). Preview server was stopped after verification; use the local fixture
+startup command below to reopen it. The React review skill guided the callback
+dependency correction; no new UI framework or unrelated rewrite was introduced.
+
 ## Scope and baseline
 
 - Starting commit: `5dc6c05f32b10ccb00147617b7e0d23b02f4c3bc` (fetched default branch `main`).
