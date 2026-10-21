@@ -737,6 +737,26 @@ test("Tally collection requires complete structural XML, never a status page", (
   assert.throws(()=>tallyCollectionObjects("<!DOCTYPE x>"+wrap(""),"LEDGER"),/Unsafe/);
 });
 
+test("Tally typed scalar fields retain master identities and voucher read-back values", () => {
+  const wrap = (body: string) => `<ENVELOPE><HEADER><STATUS>1</STATUS></HEADER><BODY><DATA><COLLECTION>${body}</COLLECTION></DATA></BODY></ENVELOPE>`;
+  const c = new TallyConnector({ mode: "bridge_local_http", config: { company: "Fixture", companyGuid: "fixture-guid" }, mappings: {} });
+  for (const operation of ["get_customers", "get_suppliers"] as const) {
+    const result = c.interpret(operation, { ok: true, body: wrap('<LEDGER NAME="A &amp; B" RESERVEDNAME=""><GUID TYPE="String">00123</GUID><ALTERID TYPE="Number"> 208</ALTERID><PARENT TYPE="String">Sundry Debtors</PARENT><LANGUAGENAME.LIST><NAME.LIST TYPE="String"><NAME>A &amp; B</NAME></NAME.LIST></LANGUAGENAME.LIST></LEDGER>') });
+    assert.equal(result.ok, true);
+    const records = validateSourceRecords(result.data?.identities);
+    assert.equal(records[0].sourceId, "00123"); assert.equal(records[0].sourceVersion, "208");
+    assert.equal(records[0].name, "A & B");
+  }
+  const item = c.interpret("get_items", { ok: true, body: wrap('<STOCKITEM NAME="TEST Linen Kurta"><GUID TYPE="String">item-guid</GUID><BASEUNITS TYPE="String">pcs</BASEUNITS><ALTERID TYPE="Number"> 211</ALTERID><CLOSINGBALANCE TYPE="Quantity"> 2 pcs</CLOSINGBALANCE></STOCKITEM>') });
+  const items = validateSourceRecords(item.data?.items);
+  assert.equal(items[0].unit, "pcs"); assert.equal(items[0].closing, "2 pcs");
+  const voucher = tallyCollectionObjects(wrap('<VOUCHER REMOTEID="remote-001"><GUID TYPE="String">voucher-guid</GUID><MASTERID TYPE="Number"> 007</MASTERID><ALTERID TYPE="Number"> 212</ALTERID><VOUCHERNUMBER TYPE="String">TEST-1</VOUCHERNUMBER><AMOUNT TYPE="Amount">-1050.00</AMOUNT></VOUCHER>'), "VOUCHER")[0];
+  assert.equal(voucher.name, "TEST-1"); assert.equal(voucher.fields.MASTERID, "007"); assert.equal(voucher.fields.AMOUNT, "-1050.00");
+  const nested = tallyCollectionObjects(wrap('<LEDGER NAME="Invalid"><GUID TYPE="String"><VALUE>not-a-scalar</VALUE></GUID><ALTERID TYPE="Number">1</ALTERID></LEDGER>'), "LEDGER")[0];
+  assert.equal(nested.fields.GUID, undefined);
+  assert.throws(() => tallyCollectionObjects(wrap('').replace('<STATUS>1</STATUS>', '<STATUS TYPE="Number">0</STATUS>'), "LEDGER"), /complete Tally collection/);
+});
+
 test("company discovery never silently selects the first company", async () => {
   fresh();
   const { device } = await pair(ctxA);
