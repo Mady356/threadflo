@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, Share2 } from "lucide-react";
 import { Sheet } from "@/components/threadflo/ui";
-import { copyText, downloadFiles, handOff, isLikelyMobile, shareSupport, whatsappTextUrl } from "@/lib/share/native";
+import { copyText, downloadFiles, handOff, isLikelyMobile, shareSupport, whatsappTextUrl, SHARE_LIMIT_BYTES } from "@/lib/share/native";
 import type { ShareIntent, ShareOption, SharePayload, ShareRequest } from "@/lib/share/types";
 import "./share.css";
 
@@ -47,38 +47,50 @@ async function audit(request: ShareAdapter["request"], intent: ShareIntent, body
 export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter; onClose: () => void; onDone?: (message: string) => void }) {
   const available = adapter.options.filter((o) => !o.unavailable);
   const initial = available.find((o) => o.defaultSelected) || available[0];
-  const [optionId, setOptionId] = useState(initial?.id || "");
+  const [optionIds, setOptionIds] = useState<string[]>(initial ? [initial.id] : []);
+  const optionId = optionIds[0] || "";
   const option = adapter.options.find((o) => o.id === optionId);
+  const selectedOptions = useMemo(() => adapter.options.filter((o) => optionIds.includes(o.id) && !o.unavailable), [adapter, optionIds]);
   const [assetIds, setAssetIds] = useState<string[]>(() => option?.assets?.slice(0, 1).map((a) => a.id) ?? []);
   const [message, setMessage] = useState("");
   const [phase, setPhase] = useState<Phase>({ k: "idle" });
   const [note, setNote] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
-  const selection = useMemo(() => ({ optionId, assetIds, message }), [optionId, assetIds, message]);
+  const handingOff = useRef(false);
+  const selection = useMemo(() => ({ optionId: optionIds.join(","), assetIds, message }), [optionIds, assetIds, message]);
   const mobile = isLikelyMobile();
 
   const choose = (o: ShareOption) => {
-    setOptionId(o.id);
-    setAssetIds(o.assets?.slice(0, 1).map((a) => a.id) ?? []);
+    const removing = optionIds.includes(o.id);
+    setOptionIds((ids) => removing ? ids.filter((id) => id !== o.id) : [...ids, o.id]);
+    setAssetIds((ids) => removing ? ids.filter((id) => !o.assets?.some((a) => a.id === id)) : Array.from(new Set([...ids, ...(o.assets?.slice(0, 1).map((a) => a.id) ?? [])])));
     setNote(null);
   };
 
   // Prepare as soon as the choice is made, so the final Share tap can hand off
   // immediately (browsers drop the tap's permission if we await work after it).
   const prepare = useCallback(async () => {
-    if (!option || option.unavailable || (option.assets && !assetIds.length)) return;
     abort.current?.abort();
+    if (!selectedOptions.length || selectedOptions.some((o) => o.assets && !o.assets.some((a) => assetIds.includes(a.id)))) { setPhase({ k: "idle" }); return; }
     const ctrl = new AbortController();
     abort.current = ctrl;
     setPhase({ k: "preparing" });
     try {
-      await audit(adapter.request, option.intent, { phase: "prepared", format: option.kind, files: option.kind === "file" ? Math.max(1, assetIds.length) : 0 });
-      const payload = await adapter.prepare({ optionId: option.id, assetIds, message: "" }, ctrl.signal);
-      if (!ctrl.signal.aborted) setPhase({ k: "ready", payload, key: keyOf({ optionId: option.id, assetIds, message: "" }) });
+      const parts = [];
+      for (const choice of selectedOptions) {
+        if (ctrl.signal.aborted) return;
+        const selectedAssets = assetIds.filter((id) => choice.assets?.some((a) => a.id === id));
+        await audit(adapter.request, choice.intent, { phase: "prepared", format: choice.kind, files: choice.kind === "file" ? Math.max(1, selectedAssets.length) : 0 });
+        parts.push(await adapter.prepare({ optionId: choice.id, assetIds: selectedAssets, message: "" }, ctrl.signal));
+      }
+      const files = parts.flatMap((p) => p.files);
+      if (files.reduce((sum, file) => sum + file.size, 0) > SHARE_LIMIT_BYTES) throw Error("Choose fewer files to share in one bundle, or share each group separately.");
+      const payload = {title:adapter.title, files, text:parts.map((p)=>p.text).filter(Boolean).join("\n\n"), url:parts.find((p)=>p.url)?.url, format:parts.map((p)=>p.format).join("+")};
+      if (!ctrl.signal.aborted) setPhase({ k: "ready", payload, key: keyOf({ optionId: optionIds.join(","), assetIds, message: "" }) });
     } catch (e) {
       if (!ctrl.signal.aborted) setPhase({ k: "error", message: (e as Error).message || "Couldn't prepare this. Try again." });
     }
-  }, [adapter, option, assetIds]);
+  }, [adapter, selectedOptions, optionIds, assetIds]);
 
   useEffect(() => {
     void prepare();
@@ -97,22 +109,23 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
 
   // Synchronous from the tap: no awaits before navigator.share.
   const share = () => {
-    if (!withMessage || !option) return;
+    if (!withMessage || !option || handingOff.current) return;
+    handingOff.current = true;
     void handOff(withMessage, { withText: true }).then((outcome) => {
-      void audit(adapter.request, option.intent, { phase: outcome.status === "failed" ? "failed" : "handoff", format: withMessage.format, files: withMessage.files.length, outcome: outcome.status }).catch(() => undefined);
+      for (const choice of selectedOptions) void audit(adapter.request, choice.intent, { phase: outcome.status === "failed" ? "failed" : "handoff", format: withMessage.format, files: withMessage.files.length, outcome: outcome.status }).catch(() => undefined);
       if (outcome.status === "shared") {
         // Text that couldn't travel with the files is still one tap away.
         if (withMessage.files.length && withMessage.text && !support?.filesWithText) setNote("Files handed to your share options. The message didn't go with them on this device: copy it or open WhatsApp with it below.");
-        else finish("Sharing options opened");
+        else finish("Share sheet opened. Threadflo can't see whether it was sent.");
       } else if (outcome.status === "cancelled") setNote(null);
       else setNote(outcome.reason);
-    });
+    }).finally(() => { handingOff.current = false; });
   };
 
   const download = () => {
     if (!withMessage?.files.length || !option) return;
     downloadFiles(withMessage.files);
-    void audit(adapter.request, option.intent, { phase: "handoff", format: withMessage.format, files: withMessage.files.length, outcome: "downloaded" }).catch(() => undefined);
+    for (const choice of selectedOptions) void audit(adapter.request, choice.intent, { phase: "handoff", format: withMessage.format, files: withMessage.files.length, outcome: "downloaded" }).catch(() => undefined);
     setNote(`${withMessage.files.length === 1 ? "Download" : `${withMessage.files.length} downloads`} started.`);
   };
 
@@ -127,10 +140,10 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
     <Sheet title={adapter.title} onClose={() => { abort.current?.abort(); onClose(); }}>
       {adapter.subtitle?.length ? <div className="sh-subtitle">{adapter.subtitle.map((s) => <span key={s}>{s}</span>)}</div> : null}
       {adapter.options.length > 1 ? (
-        <div className="sh-options" role="radiogroup" aria-label="What to share">
+        <div className="sh-options" role="group" aria-label="What to share">
           {adapter.options.map((o) => (
-            <button key={o.id} type="button" role="radio" aria-checked={o.id === optionId} disabled={Boolean(o.unavailable)} className="sh-option" onClick={() => choose(o)}>
-              <span className="tf-radio" aria-hidden="true" />
+            <button key={o.id} type="button" role="checkbox" aria-checked={optionIds.includes(o.id)} disabled={Boolean(o.unavailable)} className="sh-option" onClick={() => choose(o)}>
+              <span className="sh-checkbox" aria-hidden="true">{optionIds.includes(o.id) ? <Check size={16} /> : null}</span>
               <span className="tf-grow">
                 <span className="tf-name" style={{ display: "block" }}>{o.label}</span>
                 <span className="tf-meta" style={{ display: "block" }}>{o.unavailable || o.detail}</span>
@@ -140,9 +153,9 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
         </div>
       ) : option ? <p className="tf-sub">{option.label}{option.detail ? ` · ${option.detail}` : ""}</p> : null}
 
-      {option?.assets?.length ? (
+      {selectedOptions.some((o) => o.assets?.length) ? (
         <div className="sh-assets" aria-label="Choose photos">
-          {option.assets.map((a) => {
+          {selectedOptions.flatMap((o) => o.assets || []).map((a) => {
             const on = assetIds.includes(a.id);
             return (
               <button key={a.id} type="button" aria-pressed={on} aria-label={a.label} className="sh-asset" onClick={() => setAssetIds((ids) => (on ? ids.filter((x) => x !== a.id) : [...ids, a.id]))}>
@@ -162,7 +175,8 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
       <p className="sh-status" role="status" aria-live="polite">
         {phase.k === "preparing" || (phase.k === "ready" && !ready) ? "Preparing…"
           : phase.k === "error" ? phase.message
-          : option?.assets && !assetIds.length ? "Choose at least one photo."
+          : !selectedOptions.length ? "Choose what to share."
+          : selectedOptions.some((o) => o.assets && !o.assets.some((a) => assetIds.includes(a.id))) ? "Choose at least one photo in each selected group."
           : ready ? `${ready.files.length ? `${ready.files.length} file${ready.files.length === 1 ? "" : "s"} ready${sizeMb >= 0.1 ? ` · ${sizeMb.toFixed(1)} MB` : ""}` : "Ready"}${option?.kind === "file" ? " · a copy leaves Threadflo and can be forwarded" : option?.kind === "link" ? " · opens only for people with access in Threadflo" : ""}`
           : ""}
       </p>
@@ -184,13 +198,15 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
         <div className="sh-secondary">
           {canNative && withMessage?.files.length ? <button type="button" className="tf-link" onClick={download}><Download size={16} />Download</button> : null}
           {withMessage?.url ? <button type="button" className="tf-link" onClick={() => void copy(withMessage.url!, "Link")}><Copy size={16} />Copy link</button> : null}
-          {textToSend && (!withMessage?.files.length || message.trim()) ? (
+          {textToSend ? <button type="button" className="tf-link" onClick={() => void copy(textToSend, "Message")}><Copy size={16} />Copy message</button> : null}
+          {textToSend ? (
             // Text only: WhatsApp opens with the words; files are never attached this way.
-            <a className="tf-link" href={whatsappTextUrl(withMessage?.files.length ? message.trim() : textToSend)} target="_blank" rel="noreferrer">WhatsApp {withMessage?.files.length ? "message" : "text"}</a>
+            <a className="tf-link" href={whatsappTextUrl(textToSend)} target="_blank" rel="noreferrer">WhatsApp text only</a>
           ) : null}
         </div>
       ) : null}
       {!mobile && withMessage?.files.length && !canNative ? <p className="tf-cap">This browser can&apos;t hand files to WhatsApp. Download, then attach in WhatsApp, or share from your phone.</p> : null}
+      {withMessage?.files.length ? <p className="tf-cap">WhatsApp text links don&apos;t attach files. If your device rejects a mixed bundle, share one group at a time or download and attach the files.</p> : null}
     </Sheet>
   );
 }

@@ -117,6 +117,14 @@ async function main() {
   await assert.rejects(authorizeShare({ ...actorA, role: "sales" }, "production_job", job.id, "document"), /can't share/);
   await assert.rejects(authorizeShare(actorA, "production_job", "../../etc/passwd", "document"), /not found/);
   assert.equal((await authorizeShare(actorA, "production_job", job.id, "document")).verified, "record");
+  const branchWorker = { ...actorA, userId: randomUUID(), role: "production" };
+  await assert.rejects(authorizeShare(branchWorker, "production_job", job.id, "document"), /Branch is not authorised/);
+  await q("insert into auth.users(id,email) values($1,'branch-share@example.invalid')", [branchWorker.userId]);
+  await q("insert into users(id,name,role) values($1,'Branch worker','production_manager')", [branchWorker.userId]);
+  await q("insert into entity_access(user_id,company_entity_id,permissions) values($1,$2,$3)", [branchWorker.userId,A.entity,{view:true,job_issue:true}]);
+  assert.equal((await authorizeShare(branchWorker,"production_job",job.id,"document")).verified,"record");
+  await q("update entity_access set permissions=$3 where user_id=$1 and company_entity_id=$2", [branchWorker.userId,A.entity,{view:true,job_issue:false}]);
+  await assert.rejects(authorizeShare(branchWorker,"production_job",job.id,"document"), /Branch is not authorised/);
   // The HTTP endpoint: same checks, plus same-origin and audit.
   const post = (body: unknown, headers: Record<string, string> = {}) => authorizePOST(req("/api/share/authorize", { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json", ...headers } }));
   assert.equal((await post({ sourceType: "production_job", sourceId: job.id, intent: "document", phase: "prepared", format: "pdf", files: 1 })).status, 200);

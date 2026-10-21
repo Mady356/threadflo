@@ -276,6 +276,7 @@ export function SalesReturns() {
         v = {
           ...replacement,
           updatedAt: new Date().toISOString(),
+          view: replacement.document.lines.length ? "bill" : "items",
           exchange: v.exchange,
         };
       localStorage.setItem(

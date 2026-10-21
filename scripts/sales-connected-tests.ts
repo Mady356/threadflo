@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { salesLocalDB, closeSalesDB } from "../lib/server/sales-database";
+import { salesLocalDB, closeSalesDB, salesDatabase } from "../lib/server/sales-database";
 import { salesCommand, visitDetails } from "../lib/server/sales-workspace";
 import {
   productionCommand,
@@ -87,7 +87,7 @@ async function main() {
   const saree = await item("BS-114", 6900),
     stole = await item("ST-019", 1250),
     dupatta = await item("DP-052", 2400);
-  function visit(lines: any[], identified = false): SalesVisit {
+  function visit(lines: any[], identified = true): SalesVisit {
     const id = randomUUID();
     return {
       id,
@@ -96,7 +96,7 @@ async function main() {
       createdAt: "2026-10-01T10:00:00Z",
       updatedAt: "2026-10-01T10:00:00Z",
       operator: "Test operator",
-      context: { buyingFor: "", occasion: "", age: "", budget: "" },
+      context: { buyingFor: "", occasion: "Didn't say", age: "", budget: "" },
       reactions: {},
       requests: [],
       filters: {
@@ -118,6 +118,7 @@ async function main() {
           godown: location,
           party: identified ? customer : "",
           customer_name: identified ? "Meena fixture" : "",
+          mobile: identified ? "9999999000" : "",
           date: "2026-10-01",
           tax_inclusive: true,
         },
@@ -189,7 +190,21 @@ async function main() {
     ],
   );
   mixed.document.lines[1].reference = `/api/sales/media?id=${referenceId}`;
-  const b = await command(mixed, "confirm");
+  await command(mixed, "save");
+  await assert.rejects(command(mixed, "confirm"), /Alteration checkout is not available yet/);
+  assert.equal((await db.query("select count(*) n from production_jobs where workspace->>'salesVisitId'=$1", [mixed.id])).rows[0].n, "0");
+  // Historical fixture only: invoke the installed legacy transaction directly.
+  // The app cannot do this for a new alteration sale. Keep historical jobs readable.
+  const legacyBody = {id:mixed.id, revision:mixed.revision, eventId:randomUUID(), action:"confirm", document:structuredClone(mixed), payload:{}};
+  const plainBody = structuredClone(legacyBody);
+  delete plainBody.document.document.lines[1].service;
+  const parameters = await salesCommand(actor, plainBody, true);
+  parameters.p_document = legacyBody.document;
+  parameters.p_financial.lines[1].service = "Add tassels";
+  const legacy = await salesDatabase().rpc("sales_visit_command", parameters);
+  assert.ifError(legacy.error);
+  const b = {result:await visitDetails(actor,mixed.id)};
+  mixed.revision = b.result.revision;
   assert.equal(Number(b.result.total) - Number(b.result.paid), 2300);
   const retained = b.result.lines.find((l: any) => l.production_job_id);
   assert(retained);
@@ -285,7 +300,7 @@ async function main() {
     ).rows[0].n,
     null,
   );
-  const anonymous = visit([]);
+  const anonymous = visit([], false);
   anonymous.reactions[saree.pid] = "like";
   await command(anonymous, "save");
   assert.equal((await visitDetails(actor, anonymous.id)).status, "active");
@@ -489,7 +504,7 @@ async function main() {
     "PASS C/E: atomic 6900 return + 12400 replacement + 5500 receipt, duplicate exchange, no duplicate credit, unpaid-original rejection, stockout rollback.",
   );
   console.log(
-    "PASS: A counter sale; B actual Sales → Production draft/issue/receipt → collection/payment; no free customer stock; anonymous likes/no-purchase; payload-bound retry; original-value held refund.",
+    "PASS: counter sale; historical linked Sales/Production fixture → collection/payment; new alteration checkout blocked without side effects; no free customer stock; anonymous likes/no-purchase; payload-bound retry; original-value held refund.",
   );
   const preview = visit([await item("Preview saree", 6900)], true);
   preview.payments = [{ id: randomUUID(), mode: "UPI", amount: 6900 }];

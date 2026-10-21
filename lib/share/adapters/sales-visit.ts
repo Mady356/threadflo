@@ -1,0 +1,37 @@
+"use client";
+import type { ShareAdapter } from "@/components/share/ShareSheet";
+import type { VisitRecord } from "@/lib/threadflo/sales-visit";
+import {fileSafe} from "../filename";
+export function salesVisitShareAdapter(record:VisitRecord):ShareAdapter {
+  const reference=record.invoice_number || `SAL-${record.id.slice(0,8).toUpperCase()}`;
+  const itemNumber=(id:string)=>(record.lines || []).findIndex(line=>line.id===id)+1;
+  const work=(record.lines || []).filter(l=>l.snapshot.service || l.snapshot.instructions || l.snapshot.measurements);
+  const photos=(record.lines || []).filter(l=>typeof l.snapshot.photo === "string" && /^\/api\/(capture\/assets|visual-decomposition\/photos)\//.test(l.snapshot.photo));
+  return {
+    request:{sourceType:"sale",sourceId:record.sale_id || record.id},title:"Share sale",subtitle:[reference,String(record.document.document.h.customer_name || "Customer")],
+    options:[
+      {id:"invoice",intent:"document",kind:"file",label:"Sale invoice (PDF)",defaultSelected:true},
+      ...(photos.length?[{id:"photos",intent:"photos" as const,kind:"file" as const,label:"Product photos",assets:photos.map(l=>({id:l.id,label:`Item ${itemNumber(l.id)} · ${l.snapshot.code}`}))}]:[]),
+      ...(work.length?[{id:"instructions",intent:"summary" as const,kind:"text" as const,label:"Alteration instructions",detail:"Item codes, instructions, measurements and ready-by dates only"}]:[]),
+      {id:"link",intent:"record_link",kind:"link",label:"Threadflo record link",detail:"Requires access to this sale"}
+    ],
+    async prepare(selection,signal) {
+      if(selection.optionId==="link")return {title:reference,files:[],url:`${location.origin}/sales/record-sale?visit=${record.id}`,format:"link"};
+      if(selection.optionId==="instructions")return {title:reference,files:[],text:[reference,...work.map(l=>[`Item ${itemNumber(l.id)}: ${l.snapshot.code} · ${l.snapshot.name}`,l.snapshot.service,l.snapshot.instructions,l.snapshot.measurements && `Measurements: ${l.snapshot.measurements}`,l.snapshot.readyDate && `Ready by: ${l.snapshot.readyDate}`].filter(Boolean).join("\n"))].join("\n\n"),format:"text"};
+      if(selection.optionId==="photos") {
+        const files:File[]=[];
+        for(const line of photos.filter(l=>selection.assetIds.includes(l.id))) {
+          const r=await fetch(String(line.snapshot.photo),{signal,cache:"no-store"});
+          if(!r.ok)throw Error("A selected photo could not be loaded. Retry sharing.");
+          const blob=await r.blob();
+          if(!blob.type.startsWith("image/"))throw Error("The selected attachment is not an image.");
+          files.push(new File([blob],`${fileSafe(reference)}_Item${itemNumber(line.id)}_${fileSafe(line.snapshot.code)}_photo.${blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":"jpg"}`,{type:blob.type}));
+        }
+        return {title:reference,files,format:"photos"};
+      }
+      const r=await fetch(`/api/sales/visits/${record.id}/invoice`,{signal,cache:"no-store"});
+      if(!r.ok)throw Error((await r.json().catch(()=>({}))).error || "The saved invoice could not be loaded.");
+      return {title:reference,files:[new File([await r.blob()],r.headers.get("x-threadflo-filename") || `Sale-${fileSafe(reference)}.pdf`,{type:"application/pdf"})],format:"pdf"};
+    }
+  };
+}

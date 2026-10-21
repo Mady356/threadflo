@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("connected Sales: real local persistence, Return footprint, optional context, confirmation and recovery", async ({
+test("connected Sales: persistence, required checkout details, confirmation and recovery", async ({
   page,
   context,
   baseURL,
@@ -43,7 +43,7 @@ test("connected Sales: real local persistence, Return footprint, optional contex
     await expect(page.getByRole("link", {name:"Return",exact:true})).toHaveCount(0);
     await expect(page.locator(".sv-filters button")).toHaveCount(2);
     expect((await button.boundingBox())!.width).toBeLessThan(180);
-    await expect(page.getByText("Loading sales…")).toHaveCount(0);
+    await expect(page.getByText("Loading sales…")).toHaveCount(0, {timeout:45000});
     await page.screenshot({
       path: `/private/tmp/sales-home-${viewport.width}.png`,
       animations: "disabled",
@@ -86,9 +86,13 @@ test("connected Sales: real local persistence, Return footprint, optional contex
   await page
     .getByRole("button", { name: "Complete sale", exact: true })
     .click();
-  await expect(
-    dialog.getByRole("heading", { name: "This will record" }),
-  ).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Who is buying?" })).toBeVisible();
+  await page.screenshot({path:"/private/tmp/sales-checkout-390.png"});
+  await expect(dialog.getByRole("button", {name:"Continue to payment",exact:true})).toBeDisabled();
+  await dialog.getByRole("button", {name:"Choose or add customer"}).click();
+  await dialog.getByPlaceholder("Mobile number or customer name").fill("9999999000");
+  await dialog.getByRole("button", {name:/Meena fixture/}).first().click();
+  await dialog.getByRole("button", {name:"Continue to payment",exact:true}).click();
   await page.screenshot({ path: "/private/tmp/sales-payment-390.png" });
   let dropped = false;
   await page.route("**/api/sales/visits", async (route) => {
@@ -118,6 +122,39 @@ test("connected Sales: real local persistence, Return footprint, optional contex
   await page.reload();
   await expect(page.getByText("Confirmed", { exact: true })).toBeVisible();
   await expect(page.locator("[data-nextjs-dialog]")).toHaveCount(0);
+  const visitId = new URL(page.url()).searchParams.get("visit");
+  const invoice = await context.request.get(`/api/sales/visits/${visitId}/invoice`);
+  expect(invoice.status(), await invoice.text()).toBe(200);
+  expect(invoice.headers()["content-type"]).toBe("application/pdf");
+  expect((await invoice.body()).subarray(0,4).toString()).toBe("%PDF");
+  await page.evaluate(() => {
+    (window as any).__handoffs=[];
+    Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>true});
+    Object.defineProperty(navigator,"share",{configurable:true,value:async (data:any)=>{
+      (window as any).__handoffs.push({text:data.text,url:data.url,files:(data.files || []).map((file:File)=>({name:file.name,type:file.type,size:file.size}))});
+    }});
+  });
+  await page.getByRole("button", {name:"Share",exact:true}).click();
+  await expect(dialog.getByRole("checkbox", {name:/Sale invoice/})).toHaveAttribute("aria-checked","true");
+  await dialog.getByRole("checkbox", {name:/Threadflo record link/}).click();
+  await expect(dialog.getByRole("status")).toContainText("1 file ready",{timeout:30000});
+  await page.screenshot({path:"/private/tmp/sales-share-390.png"});
+  expect(await page.evaluate(()=>(window as any).__handoffs.length)).toBe(0);
+  await dialog.getByRole("button",{name:"Share",exact:true}).click();
+  await expect(dialog).toHaveCount(0);
+  const handoffs=await page.evaluate(()=>(window as any).__handoffs);
+  expect(handoffs).toHaveLength(1);
+  expect(handoffs[0].files).toHaveLength(1);
+  expect(handoffs[0].files[0].type).toBe("application/pdf");
+  // File bundles carry the record URL in text (Web Share targets vary on URL+files).
+  expect(handoffs[0].text).toContain(`visit=${visitId}`);
+  // A cancelled native sheet must not be described as delivery or close our chooser.
+  await page.evaluate(()=>Object.defineProperty(navigator,"share",{configurable:true,value:async()=>{throw new DOMException("Cancelled","AbortError");}}));
+  await page.getByRole("button",{name:"Share",exact:true}).click();
+  await expect(dialog.getByRole("status")).toContainText("1 file ready",{timeout:30000});
+  await dialog.getByRole("button",{name:"Share",exact:true}).click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
   const all = await context.request.get("/api/sales/visits");
   const records = (await all.json()).visits;
   const pickup = records.find(

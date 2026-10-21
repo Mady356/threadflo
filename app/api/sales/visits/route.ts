@@ -24,8 +24,8 @@ async function handleGET(request: Request) {
       throw new AuthError("Location not authorised", 403);
     if (url.searchParams.get("home")) {
       const rawFilter = url.searchParams.get("filter") || "All";
-      const filter = ["All", "To fulfil", "Payment due"].includes(rawFilter)
-        ? rawFilter as "All" | "To fulfil" | "Payment due" : "All";
+      const filter = ["All", "In progress", "Completed", "To fulfil", "Payment due"].includes(rawFilter)
+        ? rawFilter as "All" | "In progress" | "Completed" | "To fulfil" | "Payment due" : "All";
       const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
       return json(await salesHomePage(actor, {
         entity: entity || entities[0], filter,

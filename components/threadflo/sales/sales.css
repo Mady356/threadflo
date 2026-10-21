@@ -781,3 +781,7 @@
     width: 42px;
   }
 }
+.sv-occasion{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.sv-occasion legend{margin-bottom:10px;color:#45495E;font-size:14px}
+.sv-occasion button{min-height:44px;padding:8px 14px;border:1px solid #DADBDf;border-radius:999px;background:white;color:#1A1A2E;font:inherit}
+.sv-occasion button[aria-pressed=true]{background:#E2E7F1;border-color:#5C6F95;color:#344A73}

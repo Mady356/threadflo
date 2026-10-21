@@ -4,6 +4,7 @@ import { salesActor, UUID } from "@/lib/server/sales-workspace";
 import { salesDatabase, salesLocalDB } from "@/lib/server/sales-database";
 import { boundedBody } from "@/lib/server/vision-storage";
 import { listPage } from "@/lib/list-page";
+import { customerMobile, customerSearchPattern } from "@/lib/threadflo/customer-details";
 export async function GET(request: Request) {
   try {
     const actor = await salesActor(),
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
       const values: unknown[] = [actor.businessGroupId];
       let where = "business_group_id=$1";
       if (page.search) {
-        values.push(`%${page.search.toLowerCase()}%`);
+        values.push(`%${page.search.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
         where += ` and (lower(name) like $2 or lower(coalesce(phone,'')) like $2)`;
       }
       values.push(page.size, page.offset);
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
     let query: any = salesDatabase().from("customers").select("id,name,phone")
       .eq("business_group_id", actor.businessGroupId);
     if (page.search)
-      query = query.or(`name.ilike.%${page.search}%,phone.ilike.%${page.search}%`);
+      query = query.or(`name.ilike.${customerSearchPattern(page.search)},phone.ilike.${customerSearchPattern(page.search)}`);
     const { data, error } = await query.order("name").range(page.offset, page.offset + page.size - 1);
     if (error) throw Error("Could not load customers");
     return NextResponse.json(
@@ -60,9 +61,8 @@ export async function POST(request: Request) {
       body.name.length > 150
     )
       throw new AuthError("Enter a customer name", 400);
-    const phone = String(body.phone || "").replace(/\D/g, "");
-    if (phone && phone.length < 10)
-      throw new AuthError("Enter a valid mobile number", 400);
+    const phone = customerMobile(body.phone);
+    if (!phone) throw new AuthError("Enter a valid 10-digit mobile number", 400);
     const { data, error } = await salesDatabase().rpc("sales_customer_create", {
       p_group: actor.businessGroupId,
       p_id: body.id,

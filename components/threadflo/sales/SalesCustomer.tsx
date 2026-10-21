@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SearchInput, Button } from "../ui";
+import { customerMobile } from "@/lib/threadflo/customer-details";
 type Customer = { id: string; name: string; phone: string };
 export function SalesCustomer({
   select,
@@ -15,23 +16,27 @@ export function SalesCustomer({
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const identity = useRef("");
+  const searchGeneration = useRef(0);
+  const invalidateSearch = useCallback(() => { searchGeneration.current++; }, []);
   const load = useCallback(async (search: string) => {
+    const generation = ++searchGeneration.current;
     setError("");
     try {
       const r = await fetch(`/api/sales/customers?q=${encodeURIComponent(search)}`),
         b = await r.json();
       if (!r.ok) throw Error(b.error);
-      setCustomers(b.customers);
+      if (generation === searchGeneration.current) setCustomers(b.customers);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load customers");
+      if (generation === searchGeneration.current) setError(e instanceof Error ? e.message : "Could not load customers");
     }
   }, []);
   useEffect(() => {
     const timer = window.setTimeout(() => void load(query), 200);
-    return () => window.clearTimeout(timer);
-  }, [query, load]);
+    return () => { window.clearTimeout(timer); invalidateSearch(); };
+  }, [query, load, invalidateSearch]);
   async function create() {
     if (busy) return;
+    if (!customerMobile(phone)) { setError("Enter a valid 10-digit mobile number."); return; }
     setBusy(true);
     if (!identity.current) identity.current = crypto.randomUUID();
     try {
@@ -60,7 +65,7 @@ export function SalesCustomer({
   return (
     <div className="sv-sheet-content">
       <SearchInput
-        placeholder="Customer name or mobile"
+        placeholder="Mobile number or customer name"
         value={query}
         onChange={setQuery}
       />
@@ -112,7 +117,7 @@ export function SalesCustomer({
           )}
           <Button
             variant="primary"
-            disabled={busy || !name.trim()}
+            disabled={busy || !name.trim() || !customerMobile(phone)}
             onClick={create}
           >
             {busy ? "Saving…" : "Save customer"}

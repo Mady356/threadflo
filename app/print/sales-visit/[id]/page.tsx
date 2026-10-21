@@ -1,13 +1,32 @@
 "use client";
-import {useEffect,useState} from 'react';
-import {useParams} from 'next/navigation';
-import type {VisitRecord} from '@/lib/threadflo/sales-visit';
-import {useOSStore} from '@/lib/os-store';
-import {money} from '@/components/threadflo/ui';
-export default function SalesVisitPrint(){
- const {id}=useParams<{id:string}>(),s=useOSStore(),[record,setRecord]=useState<VisitRecord|null>(null),[error,setError]=useState('');
- useEffect(()=>{let live=true;void fetch(`/api/sales/visits?id=${id}`).then(async r=>{const b=await r.json();if(!r.ok)throw Error(b.error);if(live)setRecord(b)}).catch(e=>{if(live)setError(e.message)});return()=>{live=false}},[id]);
- if(!record)return <p className="p-8">{error||'Loading invoice…'}</p>;if(record.status!=='confirmed')return <p>This visit has no issued invoice.</p>;
- const h=record.document.document.h,entity=s.companyEntities.find(e=>e.id===h.company_entity_id);
- return <main className="sv-print"><style>{`.sv-print{background:white;padding:32px;max-width:794px;margin:auto;color:#1A1A2E}.sv-print header{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #5C6F95;padding-bottom:20px}.sv-print table{width:100%;border-collapse:collapse;margin:24px 0;font-size:12px}.sv-print td,.sv-print th{text-align:left;border-bottom:1px solid #E6E5DF;padding:10px 4px}.sv-print .totals{margin-left:auto;width:260px;display:grid;gap:10px}.sv-print .totals>div{display:flex;justify-content:space-between}@media print{.sv-print-controls,.tf-tabbar{display:none!important}.tf-app{max-width:none!important}.sv-print{padding:12mm;max-width:none}tr{break-inside:avoid}}`}</style><div className="sv-print-controls"><button className="tf-button" onClick={()=>window.print()}>Print / Save PDF</button></div><header><div><h1>Sale invoice</h1><p>{entity?.legal_name||entity?.name}</p><p>GSTIN {entity?.gstin||'Not recorded'}</p></div><div><strong>SAL-{record.id.slice(0,8).toUpperCase()}</strong><p>{String(h.date)}</p></div></header><p>Customer: {String(h.customer_name||'Walk-in')}</p><p>{String(h.mobile||'')}</p><table><thead><tr><th>Item</th><th>Quantity</th><th>HSN</th><th>GST rate</th><th>Net amount incl. tax</th></tr></thead><tbody>{record.lines?.map(l=><tr key={l.id}><td>{l.snapshot.name}<br/>{l.snapshot.code}</td><td>{l.quantity} {String(l.snapshot.unit||'pcs')}</td><td>{String(l.snapshot.hsn||'—')}</td><td>{String(l.snapshot.gst||0)}%</td><td>{money(l.total)}</td></tr>)}</tbody></table><div className="totals"><div><strong>Total</strong><strong>{money(record.total)}</strong></div><div><span>Returns</span><span>{money(record.returned)}</span></div><div><span>Recorded / applied</span><span>{money(record.paid)}</span></div><div><span>Remaining</span><span>{money(record.total-record.returned-record.paid)}</span></div></div></main>;
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+
+/** Print and share intentionally use the identical saved-transaction PDF. */
+export default function SalesVisitPrint() {
+  const { id } = useParams<{ id: string }>();
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl = "";
+    setError(""); setUrl("");
+    void fetch(`/api/sales/visits/${encodeURIComponent(id)}/invoice`, { signal: controller.signal, cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw Error((await response.json()).error || "Could not load invoice.");
+        const blob = await response.blob();
+        if (controller.signal.aborted) return;
+        objectUrl = URL.createObjectURL(blob); setUrl(objectUrl);
+      }).catch(reason => { if (!controller.signal.aborted) setError(reason.message); });
+    return () => { controller.abort(); if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [id, attempt]);
+  return <main style={{padding:16, background:"white", minHeight:"100dvh"}}>
+    <h1>Sale invoice</h1>
+    {error ? <div role="alert"><p>{error}</p><button className="tf-button" onClick={() => setAttempt(value => value + 1)}>Retry</button></div>
+      : !url ? <p role="status">Preparing saved invoice…</p>
+      : <><a className="tf-button" href={url} target="_blank" rel="noopener noreferrer">Open PDF to print or save</a>
+        <p>Use your PDF viewer’s Print or Download action. This does not post the sale again.</p>
+        <iframe title="Saved sale invoice" src={url} style={{width:"100%",height:"80dvh",border:0}} /></>}
+  </main>;
 }

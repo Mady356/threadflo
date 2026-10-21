@@ -89,8 +89,7 @@ export function purchaseShareAdapter(doc: VoucherDocument, supplierName: string)
         return { title: `Supplier invoice ${bill}`, files, format: files.length > 1 ? "pages" : ext(files[0].type) };
       }
       if (sel.optionId === "photos") {
-        const chosen = { ...doc, lines: doc.lines.filter((l) => sel.assetIds.includes(l.id)) };
-        const files = await loadPurchaseSharePhotos(chosen, true);
+        const files = await loadPurchaseSharePhotos(doc, true, new Map(), sel.assetIds);
         return { title: `Purchase ${doc.h.vchr} photos`, files, format: "images" };
       }
       // Photos still on the capturing device are left out of the record rather than blocking it.

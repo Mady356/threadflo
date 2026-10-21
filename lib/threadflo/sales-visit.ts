@@ -5,10 +5,11 @@ import {
   type VoucherDocument,
   type VoucherLine,
 } from "./voucher-config";
+import { customerMobile } from "./customer-details";
 
 export const VISIT_OPTIONS = {
   buyingFor: ["Self", "Daughter", "Other family", "Unknown / not shared"],
-  occasion: ["Wedding", "Festival", "Everyday", "Gift", "Unknown / not shared"],
+  occasion: ["Wedding", "Festival", "Everyday", "Gift", "Other", "Didn't say", "Wholesale stock"],
 } as const;
 export type SalePayment = {
   id: string;
@@ -143,6 +144,9 @@ export function validateVisit(v: SalesVisit, complete = false) {
     throw Error("Invalid sales visit");
   if (complete) {
     const errors = validateVoucher(v.document);
+    if (!v.document.h.party || !String(v.document.h.customer_name || "").trim()) errors.push("Choose a customer with a name before checkout.");
+    if (!customerMobile(v.document.h.mobile)) errors.push("Enter the customer's valid 10-digit mobile number.");
+    if (!String(v.context.occasion || "").trim()) errors.push("Choose an occasion before checkout.");
     if (errors.length) throw Error(errors.join(" "));
     if (v.document.lines.some((l) => number(l.qty) <= 0 || !l.name.trim()))
       throw Error("Every bill line needs a name and positive quantity.");
@@ -187,19 +191,21 @@ export function paymentAllocation(payments: SalePayment[], remainder: number) {
     paid: (cents(remainder) - left) / 100,
   };
 }
-export function addSaleLine(v: SalesVisit, line: VoucherLine, unique = false) {
-  const existing = v.document.lines.find(
-    (l) => l.pid === line.pid && l.unit === line.unit,
-  );
-  if (existing && unique)
+export function addSaleLine(v: SalesVisit, line: VoucherLine, unique = false): VoucherLine {
+  const matching = v.document.lines.filter((l) => l.pid === line.pid && l.unit === line.unit);
+  if (matching.length && unique)
     throw Error("This uniquely tracked piece is already on the bill.");
-  if (existing) existing.qty = number(existing.qty) + 1;
-  else
-    v.document.lines.push({
+  const existing = v.document.lines.find(
+    (l) => l.pid === line.pid && l.unit === line.unit && !l.service && !l.reference && !line.service && !line.reference,
+  );
+  if (existing) { existing.qty = number(existing.qty) + 1; return existing; }
+  const added: VoucherLine = {
       ...line,
       handover: String(v.document.h.defaultHandover || "Take now"),
       handoverExplicit: false,
-    });
+    };
+  v.document.lines.push(added);
+  return added;
 }
 export function setReaction(
   v: SalesVisit,

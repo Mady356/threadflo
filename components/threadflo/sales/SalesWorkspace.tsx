@@ -16,6 +16,7 @@ import dynamic from "next/dynamic";
 import { useAuth } from "@/lib/auth";
 import type { Bootstrap } from "@/lib/workspace-bootstrap";
 import { number, type VoucherLine } from "@/lib/threadflo/voucher-config";
+import { customerMobile } from "@/lib/threadflo/customer-details";
 import {
   VISIT_OPTIONS,
   visitTotals,
@@ -30,6 +31,8 @@ import { SalesCatalogue } from "./SalesCatalogue";
 import { catalogueLine, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
 import { SalesBill } from "./SalesBill";
 import { SalesCustomer } from "./SalesCustomer";
+import { ShareButton } from "@/components/share/ShareSheet";
+import { salesVisitShareAdapter } from "@/lib/share/adapters/sales-visit";
 import { VisitContextEditor } from "./VisitContextEditor";
 import { SalesCollection } from "./SalesCollection";
 import { useSalesVisit } from "./useSalesVisit";
@@ -339,10 +342,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         stock.here
       )
         throw Error("No more available stock at this location.");
-      addSaleLine(draft, line, unique);
-      const added = draft.document.lines.find(
-        (l) => l.pid === p.id && l.unit === line.unit,
-      )!;
+      const added = addSaleLine(draft, line, unique);
       added.qty = number(added.qty) + quantity - 1;
       update((v) => {
         v.document.lines = draft.document.lines;
@@ -380,7 +380,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
             },
           ];
         });
-      setSheet("payment");
+      setSheet("checkout");
     }
   }
   async function action(kind: string, payload: Record<string, unknown> = {}) {
@@ -664,6 +664,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
           />
           {issued && (
             <div className="sv-issued-actions">
+              {record ? <ShareButton adapter={() => salesVisitShareAdapter(record)} onDone={setMessage} /> : null}
               {(record?.total || 0) -
                 (record?.returned || 0) -
                 (record?.paid || 0) >
@@ -784,6 +785,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                   {
                     product: "Item details",
                     customer: "Add customer",
+                    checkout: "Checkout · Step 1 of 2",
                     context: "This visit",
                     location: "Handover & location",
                     filters: "Find items",
@@ -825,9 +827,23 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     v.document.h.customer_name = c.name;
                     v.document.h.mobile = c.phone;
                   });
-                  close();
+                  setSheet("checkout");
                 }}
               />
+            )}
+            {sheet === "checkout" && (
+              <section className="sv-sheet-content" aria-label="Checkout customer">
+                <h3>Who is buying?</h3>
+                <Button onClick={() => setSheet("customer")}>
+                  {visit.document.h.party ? `${visit.document.h.customer_name} · ${visit.document.h.mobile || "Mobile required"}` : "Choose or add customer"}
+                </Button>
+                <fieldset className="sv-occasion"><legend>Occasion (required)</legend>
+                  {VISIT_OPTIONS.occasion.map((occasion) => <button type="button" key={occasion} aria-pressed={visit.context.occasion === occasion} onClick={() => update((v) => { v.context.occasion = occasion; })}>{occasion}</button>)}
+                </fieldset>
+                <p className="tf-cap">Customer details are required only at checkout. Your cart is kept while you choose or add a customer.</p>
+                <div className="sv-payment-total"><small>Total including GST</small><strong>{money(totals.net)}</strong></div>
+                <Button variant="primary" disabled={!visit.document.h.party || !String(visit.document.h.customer_name || "").trim() || !customerMobile(visit.document.h.mobile) || !visit.context.occasion.trim()} onClick={() => setSheet("payment")}>Continue to payment</Button>
+              </section>
             )}
             {sheet === "context" && (
               <VisitContextEditor
@@ -1229,7 +1245,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     <small>
                       {issued
                         ? "Instructions saved with the alteration task."
-                        : "These are draft instructions. No task is created until confirmation."}
+                        : "Instructions are saved in this draft. Alteration checkout is awaiting backend support; no Production job will be created."}
                     </small>
                   </>
                 )}
@@ -1373,6 +1389,12 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     : update((v) => fn(v.payments));
                 return (
                   <>
+                    {!issued && (
+                      <section aria-label="Required customer details" className="sv-sheet-content">
+                        <p>{visit.document.h.customer_name} · {visit.document.h.mobile}<br />{visit.context.occasion}</p>
+                        <Button onClick={() => setSheet("checkout")}>Edit customer / occasion</Button>
+                      </section>
+                    )}
                     <div className="sv-payment-total">
                       <small>
                         {issued ? "Remaining on this sale" : "This sale"}
@@ -1579,7 +1601,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                             {l.handover === "Take now" && !l.service
                               ? "Handed over now"
                               : l.service
-                                ? "Retained with a linked Production work request; not issued to a worker"
+                                ? "Alteration saved in draft · checkout awaiting backend support"
                                 : l.handover === "Deliver"
                                   ? "Delivery commitment recorded; not delivered"
                                   : "Retained for later collection"}
@@ -1589,7 +1611,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     ) : null}
                     <Button
                       variant="primary"
-                      disabled={state.busy || !allocation}
+                      disabled={state.busy || !allocation || (!issued && visit.document.lines.some((line) => line.service))}
                       onClick={() =>
                         void action(
                           issued
@@ -1764,14 +1786,15 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       {scan ? (
         <ProductCodeScannerDialog
           open
+          keepScanning
           onClose={() => setScan(false)}
           title="Scan item or enter code"
           onScanValue={async (value) => {
             // Exact product code at this location: add it straight to the bill.
-            const [match] = await catalogueData.lookup({ code: value });
-            if (!match) return false;
-            add(match);
-            return true;
+            const matches = await catalogueData.lookup({ code: value });
+            if (matches.length > 1) throw Error("More than one variant matches. Search the catalogue and choose the exact item.");
+            if (!matches.length) return false;
+            return Boolean(add(matches[0]));
           }}
           onResolved={(result) => {
             void catalogueData.lookup({ ids: [result.id] })

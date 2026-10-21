@@ -25,10 +25,10 @@ export function loadFont(url: string) {
   }
   return pending;
 }
-export async function loadPurchaseSharePhotos(doc: Pick<VoucherDocument, 'lines'>, includeOriginals = true, localPhotos:LocalSharePhotos=new Map()): Promise<File[]> {
+export async function loadPurchaseSharePhotos(doc: Pick<VoucherDocument, 'lines'>, includeOriginals = true, localPhotos:LocalSharePhotos=new Map(), selectedIds?: readonly string[]): Promise<File[]> {
     let totalBytes = 0;
     let failed = false;
-    return mapConcurrent(sharePhotoLines(doc, localPhotos), 3, async ({item,i}) => {
+    return mapConcurrent(sharePhotoLines(doc, localPhotos).filter(({item}) => !selectedIds || selectedIds.includes(item.id)), 3, async ({item,i}) => {
       if(failed)throw Error('Photo sharing preparation stopped. Retry sharing; the purchase is unchanged.');
       try {
       const local=localPhotos.get(item.id);

@@ -46,6 +46,13 @@ async function context(viewport, extra = {}) {
 }
 const shared = (page) => page.evaluate(() => window.__shared);
 const setMode = (page, m) => page.evaluate((m) => { window.__shareMode = m; }, m);
+async function chooseOnly(sheet, name) {
+  const chosen=sheet.getByRole("checkbox",{name});
+  for(const box of await sheet.getByRole("checkbox").all()) {
+    if(await box.getAttribute("aria-checked")==="true") await box.click();
+  }
+  await chosen.click();
+}
 async function shot(page, name) {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${out}/${name}.png` });
@@ -94,8 +101,7 @@ if (mode === "production") {
   assert.equal(await page.locator(".sh-note").count(), 0);
   // Unsupported device: Download becomes the main action.
   await setMode(page, "unsupported");
-  await page.getByRole("dialog").getByRole("radio", { name: /Threadflo link/ }).click();
-  await page.getByRole("dialog").getByRole("radio", { name: /Job issue slip/ }).click();
+  await chooseOnly(page.getByRole("dialog"), /Job issue slip/);
   await page.getByRole("dialog").getByText(/1 file ready/).waitFor();
   const download = page.waitForEvent("download");
   await page.getByRole("dialog").getByRole("button", { name: "Download" }).click();
@@ -104,7 +110,7 @@ if (mode === "production") {
   await shot(page, "03-production-download-fallback");
   // Link option: text + url, never a file.
   await setMode(page, "ok");
-  await page.getByRole("dialog").getByRole("radio", { name: /Threadflo link/ }).click();
+  await chooseOnly(page.getByRole("dialog"), /Threadflo link/);
   await page.getByRole("dialog").getByText(/opens only for people with access/).waitFor();
   await page.getByRole("dialog").getByRole("button", { name: "Share", exact: true }).click();
   await page.waitForFunction(() => window.__shared.length === 2);
@@ -190,9 +196,9 @@ if (mode === "local") {
   sheet = page.getByRole("dialog");
   await sheet.getByText("Share purchase").waitFor();
   await shot(page, "06-purchase-share-sheet");
-  const originalRadio = sheet.getByRole("radio", { name: /Supplier invoice \(original\)/ });
+  const originalRadio = sheet.getByRole("checkbox", { name: /Supplier invoice \(original\)/ });
   if (await originalRadio.isDisabled()) console.log("    original: unavailable on this device (no stored pages) — expected for local demo data");
-  await sheet.getByRole("radio", { name: /Threadflo purchase record/ }).click();
+  await chooseOnly(sheet, /Threadflo purchase record/);
   await sheet.getByText(/1 file ready/).waitFor();
   await sheet.getByRole("button", { name: "Share", exact: true }).click();
   // (Opening the purchase reloaded the page, so the recorder starts empty again.)
@@ -206,7 +212,7 @@ if (mode === "local") {
   // Optional message travels with the files only when the device supports it; otherwise offered separately.
   await page.getByRole("button", { name: "Share purchase" }).click();
   sheet = page.getByRole("dialog");
-  await sheet.getByRole("radio", { name: /Threadflo link/ }).click();
+  await chooseOnly(sheet, /Threadflo link/);
   await sheet.getByLabel("Message (optional)").fill("Please check the delivery charge on page 2.");
   await sheet.getByRole("button", { name: "Share", exact: true }).click();
   await page.waitForFunction(() => window.__shared.length === 2);

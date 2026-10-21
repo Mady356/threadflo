@@ -28,6 +28,7 @@ export function ProductCodeScannerDialog({
   onClose,
   onResolved,
   onScanValue,
+  keepScanning = false,
   title = "Scan product label",
   manualPlaceholder = "Type product, barcode, or supplier item code",
 }: {
@@ -35,6 +36,7 @@ export function ProductCodeScannerDialog({
   onClose: () => void;
   onResolved?: (result: MasterSearchResult) => void;
   onScanValue?: (value: string) => Promise<boolean>;
+  keepScanning?: boolean;
   title?: string;
   manualPlaceholder?: string;
 }) {
@@ -45,6 +47,12 @@ export function ProductCodeScannerDialog({
   const frameRef = useRef<number | null>(null);
   const detectorRef = useRef<InstanceType<BarcodeDetectorConstructor> | null>(null);
   const scanningRef = useRef(false);
+  const cameraGeneration = useRef(0);
+  const handlingRef = useRef(false);
+  const lastCameraCode = useRef("");
+  const scanCallback = useRef(onScanValue);
+  scanCallback.current = onScanValue;
+  const [scanCount, setScanCount] = useState(0);
   const [manualCode, setManualCode] = useState("");
   const [status, setStatus] = useState("Point the camera at a QR code or barcode label.");
   const [cameraState, setCameraState] = useState<"idle" | "starting" | "active" | "unsupported" | "error">("idle");
@@ -66,6 +74,7 @@ export function ProductCodeScannerDialog({
   const role = person ? appRoleForPerson(person) : "viewer";
 
   const stopCamera = useCallback(() => {
+    cameraGeneration.current++;
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     frameRef.current = null;
     scanningRef.current = false;
@@ -105,15 +114,25 @@ export function ProductCodeScannerDialog({
 
   const openScannedValue = async (rawValue: string) => {
     const value = rawValue.trim();
+    if (handlingRef.current || !value) return false;
+    handlingRef.current = true;
     try {
-      if (onScanValue && value && await onScanValue(value)) {
-        stopCamera();
-        onClose();
+      if (scanCallback.current) {
+        const added = await scanCallback.current(value);
+        if (!added) { setStatus(`No item added for “${value}”. Check stock or search the catalogue.`); return false; }
+        if (keepScanning) {
+          setScanCount((count) => count + 1);
+          setStatus(`Added ${value}. Move the label away before scanning it again.`);
+          setManualCode("");
+          navigator.vibrate?.(60);
+        } else { stopCamera(); onClose(); }
         return true;
       }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "The scanned value could not be looked up.");
       return false;
+    } finally {
+      handlingRef.current = false;
     }
     const path = pathForScanValue(rawValue);
     if (!path) {
@@ -142,7 +161,11 @@ export function ProductCodeScannerDialog({
       try {
         const results = await detectorRef.current.detect(video);
         const found = results.find((item) => item.rawValue);
-        if (found && await openScannedValue(found.rawValue)) return;
+        if (!found) lastCameraCode.current = "";
+        if (found && (!keepScanning || lastCameraCode.current !== found.rawValue)) {
+          lastCameraCode.current = found.rawValue;
+          if (await openScannedValue(found.rawValue) && !keepScanning) return;
+        }
       } catch {
         setStatus("Camera is active, but this frame could not be read. Keep the label steady.");
       } finally {
@@ -153,6 +176,7 @@ export function ProductCodeScannerDialog({
   };
 
   const startCamera = async () => {
+    const generation = ++cameraGeneration.current;
     const browserWindow = window as WindowWithBarcodeDetector;
     if (!browserWindow.BarcodeDetector) {
       setCameraState("unsupported");
@@ -167,21 +191,25 @@ export function ProductCodeScannerDialog({
     setCameraState("starting");
     try {
       const supportedFormats = browserWindow.BarcodeDetector.getSupportedFormats ? await browserWindow.BarcodeDetector.getSupportedFormats() : requestedFormats;
+      if (generation !== cameraGeneration.current) return;
       const formats = requestedFormats.filter((format) => supportedFormats.includes(format));
       detectorRef.current = new browserWindow.BarcodeDetector({ formats: formats.length ? formats : undefined });
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: "environment" } },
         audio: false,
       });
+      if (generation !== cameraGeneration.current) { stream.getTracks().forEach((track) => track.stop()); return; }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
       }
+      if (generation !== cameraGeneration.current) return;
       setCameraState("active");
       setStatus("Scanning for QR code or barcode...");
       frameRef.current = requestAnimationFrame(scanFrame);
     } catch (error) {
+      if (generation !== cameraGeneration.current) return;
       stopCamera();
       setCameraState("error");
       setStatus(error instanceof Error ? error.message : "Camera could not be started. Enter the product code manually below.");
@@ -194,6 +222,8 @@ export function ProductCodeScannerDialog({
       setCameraState("idle");
       setStatus("Point the camera at a QR code or barcode label.");
       setManualCode("");
+      setScanCount(0);
+      lastCameraCode.current = "";
     }
     return () => {
       if (!open) return;
@@ -255,7 +285,7 @@ export function ProductCodeScannerDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/35 p-4 md:items-center">
-      <section className="w-full max-w-xl rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border">
+      <section role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-xl rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-muted">Product lookup</p>
@@ -270,7 +300,7 @@ export function ProductCodeScannerDialog({
           {renderCameraArea()}
         </div>
 
-        <p className="mt-3 rounded-xl bg-sageSoft px-3 py-2 text-sm font-medium text-ink">{status}</p>
+        <p role="status" className="mt-3 rounded-xl bg-sageSoft px-3 py-2 text-sm font-medium text-ink">{keepScanning ? `${scanCount} added · ` : ""}{status}</p>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
           <label className="flex min-h-10 items-center gap-3 rounded-xl bg-surface px-3.5">
@@ -287,7 +317,7 @@ export function ProductCodeScannerDialog({
           </label>
           <button type="button" onClick={() => void openScannedValue(manualCode)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-sage px-4 text-sm font-medium text-white">
             <Camera size={16} />
-            Open
+            {keepScanning ? "Add item" : "Open"}
           </button>
         </div>
       </section>

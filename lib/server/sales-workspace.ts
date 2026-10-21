@@ -17,6 +17,7 @@ import {
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
+import { customerMobile } from "@/lib/threadflo/customer-details";
 
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -300,7 +301,8 @@ export async function salesCommand(
   }
   if (["save", "confirm", "no_purchase", "discard"].includes(action)) {
     const visit = body.document!;
-    validateVisit(visit, action === "confirm");
+    try { validateVisit(visit, action === "confirm"); }
+    catch (error) { throw new AuthError(error instanceof Error ? error.message : "Invalid sales visit", 400); }
     if (visit.id !== id || visit.document.id !== id)
       throw new AuthError("Visit identity changed", 400);
     const entity = String(visit.document.h.company_entity_id),
@@ -316,6 +318,19 @@ export async function salesCommand(
     if (!location)
       throw new AuthError("Choose an authorised selling location", 400);
     if (action === "confirm") {
+      // The existing transaction creates Production jobs for services. Do not
+      // execute that side effect under the manual-alteration product policy.
+      // Removing this guard requires a reviewed transactional backend change.
+      if (visit.document.lines.some((line) => line.service))
+        throw new AuthError("Alteration checkout is not available yet. Save this draft; the current backend would automatically create a Production job. Existing sales remain available.", 409);
+      const customer = await db.from("customers").select("id,name,phone")
+        .eq("id", String(visit.document.h.party))
+        .eq("business_group_id", actor.businessGroupId).maybeSingle();
+      if (customer.error) throw new AuthError("Could not verify customer details. Retry checkout.", 503);
+      if (!customer.data || !String(customer.data.name || "").trim() || !customerMobile(customer.data.phone))
+        throw new AuthError("Choose a customer with a name and valid mobile number before checkout.", 400);
+      if (customerMobile(customer.data.phone) !== customerMobile(visit.document.h.mobile))
+        throw new AuthError("Customer mobile changed. Select the customer again before checkout.", 409);
       const lines = visit.document.lines,
         productIds = Array.from(
           new Set(lines.map((l) => l.pid).filter(Boolean)),

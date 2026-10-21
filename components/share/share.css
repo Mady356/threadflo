@@ -8,7 +8,8 @@
 .sh-options{display:flex;flex-direction:column;background:#fff;border:1px solid var(--tf-border,#E6E5DF);border-radius:14px;overflow:hidden}
 .sh-option{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid #EFEEE8;background:#fff;color:inherit;font:inherit;min-height:56px}
 .sh-option:last-child{border-bottom:0}
-.sh-option[aria-checked=true] .tf-radio{border:6px solid #8B9EC4}
+.sh-checkbox{width:22px;height:22px;border:1px solid #6B6F84;border-radius:5px;display:grid;place-items:center;flex:none}
+.sh-option[aria-checked=true] .sh-checkbox{background:#5C6F95;border-color:#5C6F95;color:white}
 .sh-option:disabled{opacity:.55}
 .sh-assets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .sh-asset{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid var(--tf-border,#E6E5DF);background:#F4F3EE;overflow:hidden;padding:0;font-size:11px;color:var(--tf-muted)}

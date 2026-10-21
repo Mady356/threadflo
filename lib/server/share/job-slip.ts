@@ -81,7 +81,7 @@ export async function slipModel(detail: { job: Job; workers: { id: string; name:
 
 // Public, immutable font bytes; cached per process.
 const fonts = new Map<string, Promise<Uint8Array>>();
-function font(origin: string, path: string) {
+export function documentFont(origin: string, path: string) {
   let p = fonts.get(path);
   if (!p) {
     // Local file first; over HTTP where public/ isn't bundled with the server function.
@@ -107,8 +107,8 @@ export async function slipPdf(m: SlipModel, origin: string): Promise<Uint8Array>
   pdf.setTitle(`Job issue slip ${m.reference}`);
   pdf.setCreator("Threadflo");
   const [sans, serif] = await Promise.all([
-    font(origin, "/fonts/threadflo/Inter-VariableFont.ttf").then((b) => pdf.embedFont(b, { subset: true })),
-    font(origin, "/fonts/threadflo/TiroDevanagariHindi-Regular.ttf").then((b) => pdf.embedFont(b, { subset: true })),
+    documentFont(origin, "/fonts/threadflo/Inter-VariableFont.ttf").then((b) => pdf.embedFont(b)),
+    documentFont(origin, "/fonts/threadflo/TiroDevanagariHindi-Regular.ttf").then((b) => pdf.embedFont(b, { subset: true })),
   ]);
   const W = 420, H = 595, M = 28; // A5 portrait
   const ink = rgb(26 / 255, 26 / 255, 46 / 255), muted = rgb(69 / 255, 73 / 255, 94 / 255), rule = rgb(0.86, 0.85, 0.82), brand = rgb(139 / 255, 158 / 255, 196 / 255);
