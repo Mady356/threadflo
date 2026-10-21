@@ -27,7 +27,7 @@ export async function seedDemoOrganisation(store: MemoryBridgeStore, businessId:
 
   const device = async (name: string, location: string, os: "windows" | "macos", osVersion: string, lastSeen: number, online: boolean, discovered: BridgeDeviceRow["discovered_printers"]) =>
     (await store.insert<BridgeDeviceRow>("bridge_devices", {
-      business_id: businessId, location_id: location, name, os, os_version: osVersion, bridge_version: "0.1.0",
+      business_id: businessId, location_id: location, name, os, os_version: osVersion, bridge_version: "0.2.0",
       secret_hash: hashDeviceSecret(`tfd_demo_${name}`), last_seen_at: ago(lastSeen), paired_at: ago(60 * 24 * 12),
       health: { demo: online, autostart: true, queue: { pending: 0, offlineHeld: 0 } } as never,
       discovered_printers: discovered, discovered_at: ago(lastSeen),

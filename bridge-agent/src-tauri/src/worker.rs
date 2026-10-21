@@ -36,6 +36,8 @@ const CAPABILITIES: &[&str] = &["printing", "barcode_printing", "erp_local_http"
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     pub version: String,
+    pub device_id: Option<String>,
+    pub os_version: String,
     pub paired: bool,
     pub online: bool,
     pub revoked: bool,
@@ -50,6 +52,10 @@ pub struct Status {
     pub printing: Option<String>,
     pub folders_to_approve: Vec<String>,
     pub autostart: Option<bool>,
+    pub tally_reachable: Option<bool>,
+    pub tally_status_code: Option<String>,
+    pub tally_company: Option<String>,
+    pub tally_company_guid: Option<String>,
 }
 
 pub struct Hooks {
@@ -98,7 +104,12 @@ impl Agent {
         let queue = Queue::open(&dir, &key, limit)?;
         let (sync_tx, sync_rx) = mpsc::unbounded_channel();
         let cloud = Cloud::new(&config.server_url);
-        let status = Status { version: env!("CARGO_PKG_VERSION").into(), server: config.server_url.clone(), ..Default::default() };
+        let status = Status {
+            version: env!("CARGO_PKG_VERSION").into(),
+            server: config.server_url.clone(),
+            os_version: format!("{} {}", os_info::get().os_type(), os_info::get().version()),
+            ..Default::default()
+        };
         Ok(Arc::new(Agent {
             _process_lock: process_lock,
             dir,
@@ -138,6 +149,8 @@ impl Agent {
         let (jobs, reports) = self.queue.counts();
         let mut s = self.status.lock().unwrap_or_else(|p| p.into_inner()).clone();
         s.paired = cfg.device_id.is_some();
+        s.device_id = cfg.device_id.clone();
+        s.os_version = format!("{} {}", os_info::get().os_type(), os_info::get().version());
         s.device_name = cfg.cloud.as_ref().map(|c| c.device_name.clone()).filter(|n| !n.is_empty()).or(cfg.device_name.clone());
         s.business_name = cfg.business_name.clone();
         s.pending_jobs = jobs;
@@ -317,6 +330,31 @@ impl Agent {
                     self.discovered.lock().unwrap_or_else(|p| p.into_inner()).iter().map(|p| (p.system_name.clone(), p.status)).collect();
                 let cfg = self.cfg();
                 let (pending, held) = self.queue.counts();
+                let mut connections = BTreeMap::new();
+                let tally_targets: Vec<_> = cfg.cloud.as_ref().map(|c| c.erp_targets.iter().filter(|t| t.provider == "tally").cloned().collect()).unwrap_or_default();
+                let mut tally_diagnostic = None;
+                for target in tally_targets {
+                    let result = erp::tally_health(&target).await;
+                    // A company fence failure still proves that Tally answered;
+                    // reachability and selected-company identity are distinct diagnostics.
+                    let reachable = result.ok
+                        || matches!(result.code.as_deref(), Some("tally_company_mismatch" | "tally_company_unpinned"));
+                    connections.insert(target.connection_id.clone(), model::ConnectionHealth {
+                        reachable,
+                        company: target.company.clone(),
+                        company_guid: target.company_guid.clone(),
+                        code: result.code.clone(),
+                    });
+                    if tally_diagnostic.is_none() {
+                        tally_diagnostic = Some((reachable, result.code, target.company, target.company_guid));
+                    }
+                }
+                self.update(|s| {
+                    s.tally_reachable = tally_diagnostic.as_ref().map(|d| d.0);
+                    s.tally_status_code = tally_diagnostic.as_ref().and_then(|d| d.1.clone());
+                    s.tally_company = tally_diagnostic.as_ref().and_then(|d| d.2.clone());
+                    s.tally_company_guid = tally_diagnostic.as_ref().and_then(|d| d.3.clone());
+                });
                 let hb = Heartbeat {
                     bridge_version: env!("CARGO_PKG_VERSION").into(),
                     os_version: format!("{} {}", os_info::get().os_type(), os_info::get().version()),
@@ -332,6 +370,7 @@ impl Agent {
                         export: cfg.folder("export"),
                         approved: cfg.folders_needing_approval().is_empty(),
                     },
+                    connections,
                 };
                 let t0 = Instant::now();
                 match self.cloud.heartbeat(&hb).await {
@@ -547,7 +586,7 @@ impl Agent {
                         "failed",
                         printed,
                         Some("not_supported"),
-                        Some("Printing documents from Threadflo comes in a later Bridge update."),
+                        Some("This print job has no supported document or label snapshot."),
                     )
                     .await;
                     return Ok(());

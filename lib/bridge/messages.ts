@@ -28,6 +28,10 @@ export function friendlyError(code: string | null | undefined, ctx: Ctx = {}): F
       return { title: "Tally won't accept this date.", body: "The entry's date is outside the period open in Tally. Check the financial year in Tally.", action: "Try again" };
     case "tally_duplicate":
       return { title: "This entry is already in Tally.", body: "Tally already has a voucher for this record, so it wasn't posted again.", action: "View in Tally" };
+    case "reconciliation_not_found":
+      return { title: "No matching voucher was found in Tally.", body: "The stable Threadflo identity was checked. A person may now explicitly retry the original write.", action: "Review retry" };
+    case "reconciliation_conflict":
+      return { title: "Conflicting Tally vouchers need review.", body: "Multiple or mismatched vouchers were returned for this Threadflo identity. Do not resend the write.", action: "Review in Tally" };
     case "tally_rejected":
     case "tally_unexpected":
       return { title: "Tally didn't accept this entry.", body: "Tally replied with an error. The diagnostics show exactly what it said.", action: "View diagnostics" };

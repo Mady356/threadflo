@@ -22,6 +22,25 @@ import {
 
 export const TALLY_DEFAULT_PORT = 9000;
 
+/** Stable identity written into Tally's REMOTEID attribute for every voucher. */
+export function tallyVoucherRemoteId(localId: string): string {
+  const candidate = `threadflo-${localId}`;
+  if (!/^threadflo-[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$/.test(candidate)) {
+    throw new Error("Invalid Threadflo voucher identity");
+  }
+  return candidate;
+}
+
+export function tallyLocalIdFromRemoteId(remoteId: string): string | null {
+  if (!remoteId.startsWith("threadflo-")) return null;
+  const localId = remoteId.slice("threadflo-".length);
+  try {
+    return tallyVoucherRemoteId(localId) === remoteId ? localId : null;
+  } catch {
+    return null;
+  }
+}
+
 export function xmlEscape(value: string | number | null | undefined): string {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -63,6 +82,16 @@ export const tallyRequests = {
   stockItems: (company?: string | null) =>
     exportCollection("Threadflo Stock Items", "StockItem", ["NAME", "BASEUNITS", "CLOSINGBALANCE", "GUID", "ALTERID"], company),
   receipts: (company: string) => exportCollection("Threadflo Receipts", "Voucher", ["GUID", "ALTERID", "DATE", "VOUCHERTYPENAME", "ISCANCELLED", "ALLLEDGERENTRIES.*"], company, '$VoucherTypeName = "Receipt"'),
+  voucherByRemoteId: (company: string, kind: "Sales" | "Purchase", remoteId: string) => {
+    if (tallyLocalIdFromRemoteId(remoteId) === null) throw new Error("Invalid Threadflo voucher identity");
+    return exportCollection(
+      `Threadflo ${kind} Readback`,
+      "Voucher",
+      ["REMOTEID", "GUID", "MASTERID", "ALTERID", "DATE", "VOUCHERTYPENAME", "VOUCHERNUMBER", "PARTYLEDGERNAME", "AMOUNT", "ISCANCELLED"],
+      company,
+      `$RemoteID = "${remoteId}" AND $VoucherTypeName = "${kind}"`,
+    );
+  },
 };
 
 type VoucherKind = "Sales" | "Purchase" | "Credit Note" | "Debit Note";
@@ -131,7 +160,7 @@ export function buildVoucherXml(
 
   const taxDebit = itemDebit;
   const roundOffDebit = voucher.roundOff < 0 ? !taxDebit : taxDebit;
-  const remoteId = `threadflo-${voucher.localId}`;
+  const remoteId = tallyVoucherRemoteId(voucher.localId);
   const company = opts.company ? tag("SVCURRENTCOMPANY", opts.company) : "";
 
   return [
@@ -269,8 +298,9 @@ export class TallyConnector extends BaseConnector {
   }
 
   private post(body: string, timeoutMs = 15000) {
+    const companyGuid = this.settings.config.companyGuid || this.settings.config.expectedCompanyGuid;
     return { transport: "local_http" as const, host: this.host, port: this.port, method: "POST" as const, path: "/", contentType: "text/xml; charset=utf-8", body, timeoutMs,
-      ...(this.company && this.settings.config.companyGuid ? {expectedCompany:this.company,expectedCompanyGuid:String(this.settings.config.companyGuid)} : {}) };
+      ...(this.company && companyGuid ? { expectedCompany: this.company, expectedCompanyGuid: String(companyGuid) } : {}) };
   }
 
   private map(kind: "sales_ledger" | "purchase_ledger" | "customer_account" | "supplier_account" | "inventory_location", key: string, fallback: string) {
@@ -309,6 +339,30 @@ export class TallyConnector extends BaseConnector {
 
   getInventory(): ConnectorPlan<{ items: { name: string; closing?: string }[] }> {
     return { ...this.getItems(), operation: "get_inventory", title: "Inventory ← Tally" };
+  }
+
+  getSale(localId: string): ConnectorPlan<{ matches: Record<string, string>[]; matchCount: number }> {
+    if (!this.company) return this.unsupported("get_sale");
+    return {
+      operation: "get_sale",
+      category: "erp",
+      direction: "pull",
+      idempotent: true,
+      title: "Reconcile sales voucher in Tally",
+      instruction: this.post(tallyRequests.voucherByRemoteId(this.company, "Sales", tallyVoucherRemoteId(localId)), 30000),
+    };
+  }
+
+  getPurchase(localId: string): ConnectorPlan<{ matches: Record<string, string>[]; matchCount: number }> {
+    if (!this.company) return this.unsupported("get_purchase");
+    return {
+      operation: "get_purchase",
+      category: "erp",
+      direction: "pull",
+      idempotent: true,
+      title: "Reconcile purchase voucher in Tally",
+      instruction: this.post(tallyRequests.voucherByRemoteId(this.company, "Purchase", tallyVoucherRemoteId(localId)), 30000),
+    };
   }
 
   getPayments(): ConnectorPlan {
@@ -367,8 +421,13 @@ export class TallyConnector extends BaseConnector {
     }
 
     let collectionObjects: ReturnType<typeof tallyCollectionObjects> | null = null;
-    if (["get_items", "get_inventory", "get_customers", "get_suppliers", "get_ledgers"].includes(operation)) {
-      try { collectionObjects = tallyCollectionObjects(body, operation === "get_items" || operation === "get_inventory" ? "STOCKITEM" : "LEDGER"); }
+    if (["get_items", "get_inventory", "get_customers", "get_suppliers", "get_ledgers", "get_sale", "get_purchase"].includes(operation)) {
+      try {
+        const objectTag = operation === "get_items" || operation === "get_inventory" ? "STOCKITEM"
+          : operation === "get_sale" || operation === "get_purchase" ? "VOUCHER"
+          : "LEDGER";
+        collectionObjects = tallyCollectionObjects(body, objectTag);
+      }
       catch (error) { return { ok: false, code: "tally_unexpected", summary: "Source collection was not accepted", detail: error instanceof Error ? error.message : "Invalid collection" }; }
     }
 
@@ -418,6 +477,22 @@ export class TallyConnector extends BaseConnector {
       case "get_inventory": {
         const items = collectionObjects!.map((s) => ({ name: s.name, unit: s.fields.BASEUNITS, closing: s.fields.CLOSINGBALANCE, sourceId: s.fields.GUID, sourceVersion: s.fields.ALTERID }));
         return { ok: true, summary: `${items.length} items read`, data: { items } };
+      }
+      case "get_sale":
+      case "get_purchase": {
+        const matches = collectionObjects!.map((voucher) => ({
+          remoteId: voucher.fields.REMOTEID || voucher.fields["@_REMOTEID"] || "",
+          guid: voucher.fields.GUID || "",
+          masterId: voucher.fields.MASTERID || "",
+          alterId: voucher.fields.ALTERID || "",
+          number: voucher.fields.VOUCHERNUMBER || voucher.name,
+          type: voucher.fields.VOUCHERTYPENAME || "",
+          date: voucher.fields.DATE || "",
+          party: voucher.fields.PARTYLEDGERNAME || "",
+          amount: voucher.fields.AMOUNT || "",
+          cancelled: voucher.fields.ISCANCELLED || "",
+        }));
+        return { ok: true, summary: `${matches.length} matching voucher${matches.length === 1 ? "" : "s"} read`, data: { matches, matchCount: matches.length } };
       }
       case "create_sale":
       case "create_purchase":

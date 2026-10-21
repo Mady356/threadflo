@@ -501,3 +501,8 @@
 .bd-review summary { cursor: pointer; font-weight: 600; }
 .bd-review select, .bd-review input { width: 100%; margin: 8px 0; padding: 8px; }
 .bd-review p { overflow-wrap: anywhere; }
+.bd-diagnostics { margin: 18px 0; border: 1px solid #e6e5df; border-radius: 8px; overflow: hidden; }
+.bd-diagnostics div { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 1.4fr); gap: 12px; padding: 9px 12px; border-bottom: 1px solid #ecebe6; }
+.bd-diagnostics div:last-child { border-bottom: 0; }
+.bd-diagnostics dt { color: #606f8a; }
+.bd-diagnostics dd { margin: 0; overflow-wrap: anywhere; }

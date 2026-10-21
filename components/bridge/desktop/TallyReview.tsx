@@ -7,7 +7,7 @@ type State = {
   receipts:ReceiptEvidence[];automation:{enabled:boolean;company_entity_id:string}|null;
   branches:{id:string;name:string}[];
   outbox:{id:string;visit_id:string;status:string;error:string|null}[];
-  jobs:{id:string;title:string;error_message:string|null}[];
+  jobs:{id:string;title:string;status:string;operation:string;error_code:string|null;error_message:string|null}[];
   mappings:{kind:string;local_key:string;remote_value:string}[];
 };
 type Sale = {id:string;revision:number;customer:string;date:string;total:number;paid:number};
@@ -75,7 +75,11 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
           <button className="br-btn" disabled={busy||!visitId} onClick={()=>confirm("Apply this exact receipt to the selected sale now?", "applyReceipt",{evidenceId:receipt.id,visitId,revision:sales.find(s=>s.id===visitId)?.revision,mode})}>Apply verified receipt</button>
         </div>}
       </details>
-      <details><summary>Export queue & failures</summary>{state.outbox.map(o=><p key={o.id}>{o.visit_id} · {o.status} {o.error}</p>)}{state.jobs.map(j=><p key={j.id}>{j.title} · {j.error_message||"Paused / needs reconciliation"}</p>)}<button className="br-btn" disabled={busy} onClick={()=>confirm("Recheck blocked exports after correcting mappings? This will not resend completed or uncertain ERP jobs.","retryBlocked",{})}>Recheck blocked exports</button></details>
+      <details><summary>Export queue & failures</summary>{state.outbox.map(o=><p key={o.id}>{o.visit_id} · {o.status} {o.error}</p>)}{state.jobs.map(j=><div key={j.id}><p>{j.title} · {j.error_message||"Paused / needs reconciliation"}</p>
+        {["timeout","interrupted","http_error","response_incomplete","response_too_large"].includes(j.error_code||"") && ["create_sale","create_purchase"].includes(j.operation) && <button className="br-btn" disabled={busy} onClick={()=>confirm("Read Tally by this write's stable Threadflo REMOTEID? This check will not resend the voucher.","syncJob",{jobId:j.id,action:"reconcile"})}>Reconcile in Tally</button>}
+        {j.error_code==="reconciliation_not_found" && <button className="br-btn" disabled={busy} onClick={()=>confirm("The read-back found no matching Tally voucher. Explicitly retry this financial write?","syncJob",{jobId:j.id,action:"retry"})}>Retry verified-missing write</button>}
+        {j.error_code==="reconciliation_conflict" && <strong> Stop: multiple or conflicting matches require review.</strong>}
+      </div>)}<button className="br-btn" disabled={busy} onClick={()=>confirm("Recheck blocked exports after correcting mappings? This will not resend completed or uncertain ERP jobs.","retryBlocked",{})}>Recheck blocked exports</button></details>
     </>}
   </section>;
 }

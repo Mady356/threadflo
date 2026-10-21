@@ -83,7 +83,7 @@ pub async fn execute(instruction: &Instruction, cfg: &LocalConfig) -> Instructio
     }
 }
 
-fn company_matches(xml: &str, wanted_name: &str, wanted_guid: &str) -> bool {
+pub(crate) fn company_matches(xml: &str, wanted_name: &str, wanted_guid: &str) -> bool {
     use quick_xml::{Reader, events::Event};
     if xml.len()>2_000_000 || wanted_name.is_empty() || wanted_guid.is_empty() { return false; }
     let mut reader = Reader::from_str(xml);
@@ -112,6 +112,24 @@ fn company_matches(xml: &str, wanted_name: &str, wanted_guid: &str) -> bool {
             Ok(Event::Eof) => return matches==1 && !in_company,
             _ => {},
         }
+    }
+}
+
+pub(crate) async fn tally_health(target: &crate::model::ErpTarget) -> InstructionResult {
+    if target.provider != "tally"
+        || !netguard::target_allowed(&target.host, target.port, &[(target.host.clone(), target.port)])
+    {
+        return InstructionResult::fail("not_permitted", false, "Tally diagnostic target is not permitted");
+    }
+    let probe = "<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>Threadflo Companies</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME=\"Threadflo Companies\"><TYPE>Company</TYPE><FETCH>NAME,GUID</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>";
+    let result = local_http(&target.host, target.port, "POST", "/", Some("text/xml"), Some(probe), 8_000).await;
+    if !result.ok {
+        return result;
+    }
+    match (&target.company, &target.company_guid) {
+        (Some(company), Some(guid)) if company_matches(result.body.as_deref().unwrap_or(""), company, guid) => result,
+        (Some(_), Some(_)) => InstructionResult::fail("tally_company_mismatch", false, "Selected Tally company and GUID were not both verified"),
+        _ => InstructionResult::fail("tally_company_unpinned", false, "Select and verify a Tally company before synchronising"),
     }
 }
 

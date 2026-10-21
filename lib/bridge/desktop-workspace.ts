@@ -9,6 +9,7 @@ import {
   removePrinter,
   testPrint,
   disconnectErp,
+  syncJobAction,
   readTallyMasterSnapshot, readTallyReceipts, saveMappings,
   type AgentDevice,
 } from "./service";
@@ -96,6 +97,12 @@ export async function desktopWorkspace(
         if (p.confirm!==true) throw new BridgeError("Confirmation required");
         await s.update("bridge_sale_outbox",{business_id:ctx.businessId,connection_id:c.id,connection_scope:scope,status:"blocked"},{status:"pending",error:null});
         return {ok:true};
+      }
+      case "syncJob": {
+        if (p.confirm !== true || !["reconcile", "retry"].includes(String(p.action))) throw new BridgeError("Explicit reconciliation confirmation required");
+        const [job] = await s.select("sync_jobs", { business_id: ctx.businessId, connection_id: c.id, id: String(p.jobId) });
+        if (!job) throw new BridgeError("Sync job not found for this Tally company.", 404);
+        return syncJobAction(ctx, String(p.jobId), String(p.action));
       }
       case "saleSearch": {
         const {data,error} = await db.from("sales_visits").select("id,customer_id,revision,total,paid,returned,document").eq("business_id",ctx.businessId).eq("status","confirmed").order("updated_at",{ascending:false}).limit(50);

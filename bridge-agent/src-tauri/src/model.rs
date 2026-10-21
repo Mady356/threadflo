@@ -47,6 +47,16 @@ pub struct Heartbeat {
     pub cloud_latency_ms: Option<u64>,
     pub autostart: Option<bool>,
     pub folders: FolderHealth,
+    pub connections: BTreeMap<String, ConnectionHealth>,
+}
+
+#[derive(Debug, Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct ConnectionHealth {
+    pub reachable: bool,
+    pub company: Option<String>,
+    pub company_guid: Option<String>,
+    pub code: Option<String>,
 }
 
 #[derive(Debug, Serialize, Default)]
@@ -89,8 +99,11 @@ pub struct CloudFolders {
 #[serde(rename_all = "camelCase", default)]
 pub struct ErpTarget {
     pub connection_id: String,
+    pub provider: String,
     pub host: String,
     pub port: u16,
+    pub company: Option<String>,
+    pub company_guid: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

@@ -123,14 +123,17 @@ else {
     window.webContents.session.setPermissionRequestHandler(
       (_web, _permission, callback) => callback(false),
     );
-    ipcMain.handle("bridge:request", (event, method, input) => {
+    ipcMain.handle("bridge:request", async (event, method, input) => {
       if (
         event.sender !== window.webContents ||
         event.senderFrame !== window.webContents.mainFrame ||
         event.senderFrame.url !== page
       )
         throw Error("Untrusted renderer");
-      return request(method, input);
+      const result = await request(method, input);
+      return method === "status"
+        ? { ...result, desktopVersion: app.getVersion() }
+        : result;
     });
     window.once("ready-to-show", () => {
       console.info(

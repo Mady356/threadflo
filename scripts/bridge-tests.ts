@@ -109,7 +109,7 @@ function fresh() {
 
 async function pair(ctx: BridgeContext, name = "Warehouse PC") {
   const { code } = await svc.createPairingCode(ctx, { locationId: "loc-w" });
-  const paired = await svc.pairDevice({ code, name, os: "windows", osVersion: "11", bridgeVersion: "0.1.0", capabilities: ["printing", "erp_local_http"] }, "10.0.0.5");
+  const paired = await svc.pairDevice({ code, name, os: "windows", osVersion: "11", bridgeVersion: "0.2.0", capabilities: ["printing", "erp_local_http"] }, "10.0.0.5");
   const device = await svc.authenticateDevice(`Bearer ${paired.accessToken}`);
   return { paired, device };
 }
@@ -457,6 +457,52 @@ test("Tally XML: balanced signs, escaping, and response parsing", () => {
   const res = t.interpret("health_check", { ok: true, body: `<COMPANY NAME="Other Co"><NAME>Other Co</NAME></COMPANY>` });
   assert.equal(res.code, "tally_company_closed");
   assert.equal(t.interpret("health_check", { ok: false, code: "connect_refused", retryable: true }).code, "tally_not_running");
+});
+
+test("Tally read-back reconciles ambiguous writes without blind resend", async () => {
+  const scenario = async (matches: 0 | 1 | 2) => {
+    fresh();
+    const { device } = await pair(ctxA);
+    const companyGuid = "company-guid-1234";
+    const connection = await svc.createErpConnection(ctxA, {
+      provider: "tally",
+      deviceId: device.id,
+      config: { company: "Fixture", companyGuid },
+    });
+    const health = (await svc.poll(device, { waitSeconds: 0 })).syncJobs[0];
+    await svc.reportSyncJob(device, health.id, { attempt: health.attempt, result: { ok: true, body: `<ENVELOPE><COMPANY NAME="Fixture"><GUID>${companyGuid}</GUID></COMPANY></ENVELOPE>` } });
+    const voucher = { localId: `sale-${matches}`, number: `SI/${matches}`, date: "2026-10-20", party: { name: "Customer" }, lines: [{ itemName: "Fabric", quantity: 1, unit: "m", rate: 100, taxable: 100, gstPercent: 0 }], cgst: 0, sgst: 0, igst: 0, roundOff: 0, total: 100 };
+    const write = await svc.postVoucher(ctxA, "sale", voucher);
+    const claimedWrite = (await svc.poll(device, { waitSeconds: 0 })).syncJobs.find((job) => job.id === write.id)!;
+    await svc.reportSyncJob(device, write.id, { attempt: claimedWrite.attempt, result: { ok: false, code: "timeout", retryable: true, detail: "uncertain" } });
+    let original = (await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, id: write.id }))[0];
+    assert.equal(original.status, "failed", "ambiguous writes never auto-retry even if an agent requests it");
+    await assert.rejects(svc.syncJobAction(ctxA, write.id, "retry"), /Reconcile/);
+
+    const reconciliation = await svc.syncJobAction(ctxA, write.id, "reconcile");
+    const claimedRead = (await svc.poll(device, { waitSeconds: 0 })).syncJobs.find((job) => job.id === reconciliation.id)!;
+    const instruction = claimedRead.instruction as { body: string; expectedCompanyGuid: string };
+    assert.match(instruction.body, new RegExp(`threadflo-sale-${matches}`));
+    assert.equal(instruction.expectedCompanyGuid, companyGuid, "read-back keeps the original company GUID fence");
+    const voucherXml = Array.from({ length: matches }, (_, index) => `<VOUCHER REMOTEID="threadflo-sale-${matches}"><GUID>voucher-${index}</GUID><MASTERID>${index + 1}</MASTERID><ALTERID>1</ALTERID><VOUCHERTYPENAME>Sales</VOUCHERTYPENAME><VOUCHERNUMBER>SI/${matches}</VOUCHERNUMBER></VOUCHER>`).join("");
+    const response = `<ENVELOPE><HEADER><STATUS>1</STATUS></HEADER><BODY><DATA><COLLECTION>${voucherXml}</COLLECTION></DATA></BODY></ENVELOPE>`;
+    await svc.reportSyncJob(device, reconciliation.id, { attempt: claimedRead.attempt, result: { ok: true, body: response } });
+    original = (await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, id: write.id }))[0];
+    return { original, write };
+  };
+
+  const linked = await scenario(1);
+  assert.equal(linked.original.status, "completed");
+  assert.equal(linked.original.result?.reconciliation, "linked");
+
+  const missing = await scenario(0);
+  assert.equal(missing.original.error_code, "reconciliation_not_found");
+  const retried = await svc.syncJobAction(ctxA, missing.write.id, "retry");
+  assert.equal(retried.status, "queued", "a retry is possible only after an explicit zero-match read-back");
+
+  const conflict = await scenario(2);
+  assert.equal(conflict.original.error_code, "reconciliation_conflict");
+  await assert.rejects(svc.syncJobAction(ctxA, conflict.write.id, "retry"), /reviewed/);
 });
 
 test("internal preview requires explicit enablement and a named internal user", () => {

@@ -1,80 +1,76 @@
-# Threadflo Bridge — local agent
+# Threadflo Bridge native engine
 
-A small tray app (Tauri 2 + Rust) that runs on the shop's Windows PC and
-connects Threadflo to that computer's printers, barcode printers, TallyPrime /
-local ERPs and approved folders. It contains no Threadflo business logic.
+The installed Windows application is an Electron desktop shell in
+`bridge-desktop/` with this Rust process as a private sidecar. Electron owns the
+window, tray, launch-at-login and updater UI. The sidecar owns credentials,
+durable queues, printers, TallyPrime transport and communication with Threadflo.
+They communicate over bounded JSON lines on stdin/stdout; no local web server is
+opened.
 
 ```
-print.threadflo.in ⇄ Threadflo Cloud (Next.js API + Supabase) ⇄ this agent ⇄ printers · Tally · ERP · folders
+Threadflo Cloud ⇄ Rust sidecar ⇄ Windows printers / TallyPrime
+                         ⇅
+                 Electron desktop UI
 ```
 
-## What it does
+## Implemented
 
-| | |
-|---|---|
-| Pairing | Enter the short-lived code from **Devices → Pair device**. The device secret goes into the OS keychain; the server keeps only its hash. |
-| Background | Starts at login (`--background`), lives in the system tray, closing the window keeps it running, single instance. |
-| Connection | 15-minute access tokens, refreshed automatically. Heartbeat every 30 s; long-poll (20 s) for work. HTTPS only. |
-| Printers | Discovers OS printers (WMI on Windows, CUPS elsewhere). Prints raw ZPL (Zebra) / TSPL (TSC & most Indian label printers) via the spooler. ESC/POS and plain-text test pages. |
-| Labels | Renders Threadflo label templates to printer commands (`src/engine/label.rs`). Values (SKU, barcode, MRP…) come from Threadflo; Bridge never invents them. |
-| ERP | Executes connector instructions built in the cloud: HTTP to TallyPrime on `localhost:9000` (or another LAN ERP), file drops into approved folders. Loopback/private addresses only, and only those Threadflo lists for this computer. |
-| Durable queue | Claimed jobs, per-batch print progress and unsent results are kept in an AES-256-GCM encrypted, fsync'd journal (`src/engine/journal.rs` + `src/store.rs`). |
-| Offline | New print batches stop when a cloud progress/claim check cannot be acknowledged. Already-submitted OS work may finish; results are durably retained. ERP work received just before an outage waits and is handed back unstarted on reconnect. |
-| Duplicate safety | Server claims are fenced by attempt number and printer device. A durable write-ahead marker precedes OS submission; a crash with that marker requires explicit review, never automatic batch resubmission. Saved progress counts OS acknowledgements, not physical labels. Interrupted jobs ask a person to verify the queue and explicitly authorise reprinting. |
-| Folders | Bridge asks on this computer before reading/writing the import/export folders, and only touches plain file names inside them. |
-| Updates | Signed auto-updates (Tauri updater), installed only when no job is in progress. |
-| Logs | Rolling local log (7 days) in the app data folder; warnings/errors are sent to the connection log in Threadflo. |
+- Device pairing, short-lived access tokens and OS credential storage.
+- Heartbeat and long-poll processing with encrypted, durable local journals.
+- Windows printer discovery and raw ZPL/TSPL label submission.
+- A4/A5 data-only document snapshots rendered through the installed Windows
+  printer driver. OS spool acceptance is not proof of physical output.
+- Tally XML/HTTP on an allowlisted private target (normally
+  `127.0.0.1:9000`), with selected-company GUID verification before requests.
+- Sale and purchase voucher writes carrying stable
+  `REMOTEID="threadflo-{localId}"`, plus read-back by that identity for
+  ambiguous-result reconciliation.
+- Crash/timeout safety: a started non-idempotent ERP write is never silently
+  resent; an uncertain print submission also stops for review.
 
-Not in this version (by design, not faked): ODBC/database access (reports
-`odbc_unavailable`), printing full invoices/documents from Threadflo (reports
-`not_supported`; test pages work), Success ERP data exchange (connection check only).
+ODBC and Success ERP data exchange are not implemented in this release.
 
 ## Layout
 
 ```
-src-tauri/
-  src/main.rs          tray, autostart, single-instance, updater, window commands
-  src/worker.rs        heartbeat, long-poll, per-printer workers, ERP executor, outbox, crash recovery
-  src/cloud.rs         Threadflo API client (pair, token, heartbeat, poll, reports, logs)
-  src/printers/        discovery + raw printing (windows.rs: winspool FFI; unix.rs: CUPS)
-  src/erp.rs           local_http / folder_* instruction executor with network guard
-  src/store.rs         encrypted queue (AES-256-GCM) on top of engine::journal
-  src/secrets.rs       OS keychain (device secret, queue key)
-  src/config.rs        non-secret local settings (bridge.json)
-  src/model.rs         API wire types
-  src/engine/          dependency-free core: label rendering, journal, netguard, backoff
-ui/                    pairing + status window (plain HTML/CSS/JS, Threadflo styling)
+src-tauri/src/desktop.rs   bounded Electron sidecar protocol
+src-tauri/src/worker.rs    heartbeat, polling, queues, diagnostics, recovery
+src-tauri/src/cloud.rs     authenticated Threadflo API client
+src-tauri/src/printers/    Windows spooler and non-Windows development adapters
+src-tauri/src/erp.rs       guarded local HTTP and folder instructions
+src-tauri/src/store.rs     encrypted durable queue
+src-tauri/src/secrets.rs   OS credential storage
+src-tauri/src/engine/      label/document rendering, journal, network guard
 ```
 
-## Build
+The retained Tauri configuration is not the shipped desktop shell. The Windows
+installer is built from `bridge-desktop/package.json` and embeds the release
+Rust executable as `engine/threadflo-bridge.exe`.
 
-Prerequisites: Rust 1.80+, the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/)
-(WebView2 on Windows), and the Tauri CLI: `cargo install tauri-cli --version "^2"`.
+## Development and verification
 
-```bash
+```sh
 cd bridge-agent/src-tauri
-cargo tauri dev                      # run against https://print.threadflo.in
-THREADFLO_BRIDGE_SERVER=http://print.localhost:3000 cargo tauri dev   # against local Next.js
-cargo tauri build                    # NSIS installer on Windows, .dmg on macOS
+cargo test --locked
+cargo build --locked
+
+cd ../../bridge-desktop
+npm test
+npm run test:ui
+npm run test:electron
 ```
 
-Engine tests need no crates and run anywhere:
+On a Windows x64 build host, run `bridge-desktop/build-windows.ps1`. It builds
+the x64 MSVC sidecar, runs the Bridge tests, packages an NSIS installer and
+creates SHA-256 checksum output. Do not put a macOS binary in a Windows package.
 
-```bash
-cd bridge-agent/src-tauri/src/engine
-rustc --edition 2021 --test mod.rs -o /tmp/bridge-engine-tests && /tmp/bridge-engine-tests
-```
+## Acceptance and release status
 
-### Before the first release
+The implementation is ready for an isolated Windows/Tally acceptance pass, but
+that pass remains required. Use a disposable Tally company and a staging
+Threadflo business. Verify a real sale, purchase, read-back, timeout/restart,
+company-GUID mismatch, printer output and physical document formatting.
 
-1. `cargo tauri signer generate -w ~/.tauri/threadflo-bridge.key` and put the public key in
-   `tauri.conf.json → plugins.updater.pubkey`. Keep the private key in CI secrets
-   (`TAURI_SIGNING_PRIVATE_KEY`).
-2. Host update manifests at the `endpoints` URL (or change it).
-3. Code-sign the Windows installer (an EV certificate avoids SmartScreen warnings).
-4. Set `NEXT_PUBLIC_BRIDGE_WINDOWS_URL` so print.threadflo.in/download links to the installer.
-
-> This code was written in an environment without access to crates.io, so the
-> Tauri app itself has been syntax-checked (`rustfmt`) and reviewed but not yet
-> compiled. The `engine` module is compiled and unit-tested. Expect to fix any
-> small API mismatches on the first `cargo tauri build`.
+Production release additionally requires Windows code signing, SmartScreen and
+upgrade/rollback testing, a signed update feed, dependency review, and explicit
+approval of the required database migrations and production configuration.

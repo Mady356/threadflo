@@ -32,6 +32,7 @@ import { stageReceipts } from "./receipt-review";
 import { validateDocument, type BridgeDocument } from "./document-layout";
 import { automationAllowed } from "./automation";
 import type { TallyReceipt } from "./erp/tally-receipts";
+import { tallyLocalIdFromRemoteId } from "./erp/tally";
 import { getBridgeStore, type BridgeStore } from "./store";
 import type {
   ActivityView,
@@ -74,6 +75,7 @@ import type {
 export const ONLINE_WINDOW_MS = 90_000;
 const PRINT_LEASE_SECONDS = 120;
 const SYNC_LEASE_SECONDS = 180;
+const AMBIGUOUS_WRITE_ERRORS = new Set(["timeout", "interrupted", "http_error", "response_incomplete", "response_too_large"]);
 
 export class BridgeError extends Error {
   constructor(message: string, readonly status = 400, readonly code = "bad_request") {
@@ -307,6 +309,11 @@ const CATEGORY_LABEL: Record<SyncJobRow["category"], JobView["typeLabel"]> = { e
 function syncJobView(job: SyncJobRow, w: World, connections: Map<string, ErpConnectionRow>): JobView {
   const connection = job.connection_id ? connections.get(job.connection_id) : undefined;
   const device = job.device_id ? w.deviceById.get(job.device_id) : undefined;
+  const ambiguousWrite = !job.is_idempotent && AMBIGUOUS_WRITE_ERRORS.has(job.error_code ?? "");
+  const baseError = job.status === "failed" ? friendlyError(job.error_code, { system: connection?.display_name, device: device?.name }) : null;
+  const error = ambiguousWrite && baseError
+    ? { ...baseError, body: `${connection?.display_name ?? "The accounting system"} may already contain this voucher. Read it back by its stable Threadflo identity before any retry.`, action: "Reconcile in Tally" }
+    : baseError;
   return {
     id: job.id,
     source: "sync",
@@ -317,10 +324,10 @@ function syncJobView(job: SyncJobRow, w: World, connections: Map<string, ErpConn
     rawStatus: job.status,
     startedAt: job.started_at ?? job.created_at,
     completedAt: job.completed_at,
-    error: job.status === "failed" ? friendlyError(job.error_code, { system: connection?.display_name, device: device?.name }) : null,
+    error,
     technical: [job.error_message, job.error_detail].filter(Boolean).join("\n\n") || null,
     progress: null,
-    canRetry: job.status === "failed" || job.status === "cancelled",
+    canRetry: (job.status === "failed" && !ambiguousWrite && job.error_code !== "reconciliation_conflict") || job.status === "cancelled",
     canPause: job.status === "queued",
     canResume: job.status === "paused",
     canCancel: ["queued", "paused", "failed"].includes(job.status),
@@ -1265,11 +1272,51 @@ export async function syncJobAction(ctx: BridgeContext, id: string, action: stri
     return rows[0];
   };
   switch (action) {
+    case "reconcile": {
+      const job = (await s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, id }, { limit: 1 }))[0];
+      if (!job) throw new BridgeError("That job wasn't found.", 404, "not_found");
+      if (job.status !== "failed" || job.is_idempotent || !AMBIGUOUS_WRITE_ERRORS.has(job.error_code ?? "") || !["create_sale", "create_purchase"].includes(job.operation)) {
+        throw new BridgeError("Only an ambiguous Tally sale or purchase write can be reconciled.", 409, "not_reconcilable");
+      }
+      const connection = job.connection_id ? await activeConnection(ctx.businessId, job.connection_id) : null;
+      if (!connection || connection.provider !== "tally") throw new BridgeError("The original Tally connection is unavailable.", 409, "connection_unavailable");
+      if (!job.connection_scope || job.connection_scope !== connectionScope(connection)) {
+        throw new BridgeError("The selected Tally company or computer changed. Stop and review this write.", 409, "connection_scope_changed");
+      }
+      if (!connection.config.company || !(connection.config.companyGuid || connection.config.expectedCompanyGuid)) {
+        throw new BridgeError("Verify the selected Tally company and GUID before reconciliation.", 409, "company_required");
+      }
+      const body = typeof (job.request as { body?: unknown }).body === "string" ? String((job.request as { body: string }).body) : "";
+      const remoteId = /<VOUCHER\b[^>]*\bREMOTEID="([^"]+)"/i.exec(body)?.[1];
+      const localId = remoteId ? tallyLocalIdFromRemoteId(remoteId) : null;
+      if (!remoteId || localId === null) {
+        throw new BridgeError("The original write has no valid Threadflo REMOTEID. Stop and review it.", 409, "identity_missing");
+      }
+      const existing = (await s.select<SyncJobRow>("sync_jobs", {
+        business_id: ctx.businessId,
+        entity_type: "tally_reconciliation",
+        entity_id: job.id,
+        status: ["queued", "running"],
+      }, { limit: 1 }))[0];
+      if (existing) return existing;
+      const connector = await connectorFor(connection);
+      if (!connector) throw new BridgeError("The Tally connector is unavailable.", 409, "not_bridge");
+      const plan = job.operation === "create_sale" ? connector.getSale(localId) : connector.getPurchase(localId);
+      return enqueuePlan(ctx.businessId, connection, plan, {
+        requestedBy: ctx.userId || null,
+        entityType: "tally_reconciliation",
+        entityId: job.id,
+        maxAttempts: 2,
+      });
+    }
     case "retry": {
       const job = (await s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, id }, { limit: 1 }))[0];
       if (!job) throw new BridgeError("That job wasn't found.", 404, "not_found");
-      if (!job.is_idempotent && ["timeout", "interrupted", "http_error", "response_incomplete", "response_too_large"].includes(job.error_code ?? "")) {
+      if (!job.is_idempotent && AMBIGUOUS_WRITE_ERRORS.has(job.error_code ?? "")) {
         throw new BridgeError("The ERP may already have accepted this write. Reconcile its stable voucher identity before retrying; blind resend is blocked.", 409, "reconciliation_required");
+      }
+      if (!job.is_idempotent && job.error_code === "reconciliation_conflict") {
+        throw new BridgeError("Multiple or conflicting Tally vouchers were found. This write must be reviewed, not resent.", 409, "reconciliation_conflict");
       }
       const settings = await getSettings(ctx.businessId);
       // A manual retry gets a fresh automatic-retry budget on top of attempts so far.
@@ -1470,7 +1517,14 @@ export function agentConfig(device: BridgeDeviceRow, settings: BridgeSettings, c
     // outside loopback / private networks.
     erpTargets: connections
       .filter((c) => c.device_id === device.id && c.connection_mode === "bridge_local_http")
-      .map((c) => ({ connectionId: c.id, host: String(c.config.host || c.config.server || "127.0.0.1"), port: Number(c.config.port) || (c.provider === "tally" ? 9000 : 80) })),
+      .map((c) => ({
+        connectionId: c.id,
+        provider: c.provider,
+        host: String(c.config.host || c.config.server || "127.0.0.1"),
+        port: Number(c.config.port) || (c.provider === "tally" ? 9000 : 80),
+        company: c.config.company ?? null,
+        companyGuid: c.config.companyGuid ?? c.config.expectedCompanyGuid ?? null,
+      })),
   };
 }
 
@@ -1674,6 +1728,64 @@ export async function reportPrintJob(device: AgentDevice, jobId: string, input: 
 
 const BACKOFF_SECONDS = [30, 120, 600, 1800];
 
+async function applyTallyReconciliation(device: AgentDevice, reconciliationJob: SyncJobRow, outcomeData: Record<string, unknown> | undefined) {
+  const s = store();
+  const originalId = reconciliationJob.entity_id;
+  if (!originalId) throw new BridgeError("Reconciliation has no original job.", 409, "identity_missing");
+  const original = (await s.select<SyncJobRow>("sync_jobs", { business_id: device.business_id, id: originalId }, { limit: 1 }))[0];
+  if (!original || original.status !== "failed" || !["create_sale", "create_purchase"].includes(original.operation)) {
+    throw new BridgeError("The original voucher write changed during reconciliation.", 409, "conflict");
+  }
+  if (!original.connection_scope || original.connection_scope !== reconciliationJob.connection_scope || original.connection_id !== reconciliationJob.connection_id) {
+    throw new BridgeError("The reconciliation does not match the original company scope.", 409, "connection_scope_changed");
+  }
+  const requestBody = typeof (original.request as { body?: unknown }).body === "string" ? String((original.request as { body: string }).body) : "";
+  const expectedRemoteId = /<VOUCHER\b[^>]*\bREMOTEID="([^"]+)"/i.exec(requestBody)?.[1];
+  if (!expectedRemoteId || tallyLocalIdFromRemoteId(expectedRemoteId) === null) {
+    throw new BridgeError("The original voucher identity is unavailable.", 409, "identity_missing");
+  }
+  const expectedType = original.operation === "create_sale" ? "Sales" : "Purchase";
+  const rawMatches = Array.isArray(outcomeData?.matches) ? outcomeData.matches : [];
+  const matches = rawMatches.filter((entry): entry is Record<string, string> => {
+    if (!entry || typeof entry !== "object") return false;
+    const row = entry as Record<string, unknown>;
+    return row.remoteId === expectedRemoteId && String(row.type ?? "").toLowerCase() === expectedType.toLowerCase();
+  });
+  const now = nowIso();
+  if (rawMatches.length !== matches.length || matches.length > 1) {
+    await s.update("sync_jobs", { business_id: device.business_id, id: original.id, status: "failed" }, {
+      error_code: "reconciliation_conflict",
+      error_message: "Multiple or conflicting Tally vouchers matched this Threadflo write. Review is required.",
+      error_detail: null,
+      result: { reconciliation: "conflict", remoteId: expectedRemoteId, matchCount: rawMatches.length },
+    });
+    await recordEvent(device.business_id, { kind: "sync_reconciliation_conflict", title: `${original.title} needs review`, tone: "urgent", device_id: device.id, ref_type: "sync_job", ref_id: original.id, audit: true });
+    return { state: "conflict", remoteId: expectedRemoteId, matchCount: rawMatches.length };
+  }
+  if (matches.length === 0) {
+    await s.update("sync_jobs", { business_id: device.business_id, id: original.id, status: "failed" }, {
+      error_code: "reconciliation_not_found",
+      error_message: "No Tally voucher has this Threadflo REMOTEID. An explicit retry may now be authorised.",
+      error_detail: null,
+      result: { reconciliation: "not_found", remoteId: expectedRemoteId, matchCount: 0 },
+    });
+    await recordEvent(device.business_id, { kind: "sync_reconciliation_clear", title: `${original.title}: no voucher found in Tally`, tone: "watch", device_id: device.id, ref_type: "sync_job", ref_id: original.id, audit: true });
+    return { state: "not_found", remoteId: expectedRemoteId, matchCount: 0 };
+  }
+  const match = matches[0];
+  await s.update("sync_jobs", { business_id: device.business_id, id: original.id, status: "failed" }, {
+    status: "completed",
+    completed_at: now,
+    lease_expires_at: null,
+    error_code: null,
+    error_message: null,
+    error_detail: null,
+    result: { reconciliation: "linked", remoteId: expectedRemoteId, voucher: match },
+  });
+  await recordEvent(device.business_id, { kind: "sync_reconciled", title: `${original.title} linked to the existing Tally voucher`, tone: "healthy", device_id: device.id, ref_type: "sync_job", ref_id: original.id, audit: true });
+  return { state: "linked", remoteId: expectedRemoteId, matchCount: 1, voucher: match };
+}
+
 export async function reportSyncJob(device: AgentDevice, jobId: string, input: { attempt?: unknown; result?: unknown; released?: unknown }) {
   const s = store();
   const attempt = Number(input.attempt);
@@ -1725,11 +1837,14 @@ export async function reportSyncJob(device: AgentDevice, jobId: string, input: {
   });
 
   if (outcome.ok) {
+    const reconciliation = job.entity_type === "tally_reconciliation"
+      ? await applyTallyReconciliation(device, job, outcome.data)
+      : null;
     if (connection && outcome.data) await stageSourceRecords(connection, job, outcome.data);
     if (job.operation === "get_payments" && connection && Array.isArray(outcome.data?.receipts)) {
       await stageReceipts(connection, outcome.data.receipts as TallyReceipt[]);
     }
-    await s.update("sync_jobs", guard, { status: "completed", completed_at: now, lease_expires_at: null, result: { summary: outcome.summary, data: outcome.data ?? null }, error_code: null, error_message: null, error_detail: null });
+    await s.update("sync_jobs", guard, { status: "completed", completed_at: now, lease_expires_at: null, result: { summary: outcome.summary, data: outcome.data ?? null, ...(reconciliation ? { reconciliation } : {}) }, error_code: null, error_message: null, error_detail: null });
     await s.update("sync_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "completed", finished_at: now });
     if (connection) {
       const patch: Record<string, unknown> = { status: connection.provider === "tally" && !connection.config.company && !outcome.connectionFacts?.company ? "pending_setup" : "connected", last_error_code: null, last_error_message: null };
@@ -1741,13 +1856,16 @@ export async function reportSyncJob(device: AgentDevice, jobId: string, input: {
         await recordEvent(device.business_id, { kind: "erp_connected", title: `${connection.display_name} connected`, tone: "healthy", device_id: device.id, ref_type: "erp_connection", ref_id: connection.id });
       }
     }
-    if (job.direction !== "check") {
+    if (job.direction !== "check" && job.entity_type !== "tally_reconciliation") {
       await recordEvent(device.business_id, { kind: "sync_completed", title: job.entity_id ? `${job.title.replace(/\s*→.*$/, "")} synced to ${connection?.display_name ?? "ERP"}` : job.title, tone: "healthy", device_id: device.id, ref_type: "sync_job", ref_id: job.id });
     }
     return { accepted: true };
   }
 
-  const retry = outcome.retryable === true && job.attempt_count < job.max_attempts;
+  // A non-idempotent financial write with an ambiguous transport outcome is
+  // never automatically resent, even if a compromised/old agent marks it retryable.
+  const ambiguousWrite = !job.is_idempotent && AMBIGUOUS_WRITE_ERRORS.has(outcome.code ?? "");
+  const retry = !ambiguousWrite && outcome.retryable === true && job.attempt_count < job.max_attempts;
   await s.update("sync_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "failed", finished_at: now, error_code: outcome.code ?? null, error_detail: outcome.detail ?? null });
   if (retry) {
     const delay = BACKOFF_SECONDS[Math.min(job.attempt_count - 1, BACKOFF_SECONDS.length - 1)];

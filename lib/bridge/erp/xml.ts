@@ -7,7 +7,7 @@ export function validateTallyXml(xml: string) {
   if (XMLValidator.validate(xml) !== true) throw new Error("Incomplete or malformed Tally XML");
 }
 
-export function tallyCollectionObjects(xml: string, objectTag: "LEDGER" | "STOCKITEM") {
+export function tallyCollectionObjects(xml: string, objectTag: "LEDGER" | "STOCKITEM" | "VOUCHER") {
   validateTallyXml(xml);
   const parsed = new XMLParser({ ignoreAttributes: false, parseTagValue: false, parseAttributeValue: false, maxNestedTags: 64 }).parse(xml);
   const envelope = parsed.ENVELOPE;
@@ -26,7 +26,7 @@ export function tallyCollectionObjects(xml: string, objectTag: "LEDGER" | "STOCK
   if (objects.length > 10000) throw new Error("Tally collection exceeds review limit");
   return objects.map((o: Record<string, unknown>) => {
     if (!o || typeof o !== "object") throw new Error("Invalid Tally source object");
-    const name = o["@_NAME"] ?? o.NAME;
+    const name = o["@_NAME"] ?? o.NAME ?? o.VOUCHERNUMBER ?? o.GUID ?? o["@_REMOTEID"];
     if (typeof name !== "string" || !name) throw new Error("Tally source lacks a name");
     const fields = Object.fromEntries(Object.entries(o).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
     return { name, fields };

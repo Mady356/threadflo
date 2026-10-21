@@ -35,6 +35,8 @@ const assert = require("node:assert/strict");
     });
     const status = await page.evaluate(() => window.threadfloBridge.status());
     assert.equal(typeof status.paired, "boolean");
+    assert.equal(status.desktopVersion, "0.2.0");
+    assert.equal(status.version, "0.2.0");
     assert.equal(status.paired, false, "isolated test profile must never be registered");
     console.log("native status", status);
     const dialog = page.getByRole("dialog");

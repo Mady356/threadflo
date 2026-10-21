@@ -6,5 +6,5 @@ import type { ErpConnectionRow } from "./types";
 export function connectionScope(c: ErpConnectionRow) {
   return JSON.stringify([c.provider, c.connection_mode, c.device_id,
     c.config.host ?? "127.0.0.1", c.config.port ?? 9000,
-    c.config.company ?? null, c.config.companyGuid ?? null]);
+    c.config.company ?? null, c.config.companyGuid ?? c.config.expectedCompanyGuid ?? null]);
 }

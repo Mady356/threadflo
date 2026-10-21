@@ -40,6 +40,28 @@ function group(status: string) {
       : "Printing";
 }
 
+function environmentLabel(server?: string) {
+  if (!server) return "Not configured";
+  try {
+    const host = new URL(server).hostname.toLowerCase();
+    if (["localhost", "127.0.0.1", "::1"].includes(host)) return "Local development";
+    if (host.includes("staging") || host.includes("preview")) return "Staging";
+    return "Production";
+  } catch {
+    return "Custom";
+  }
+}
+
+function serverLabel(server?: string) {
+  if (!server) return "Unavailable";
+  try {
+    const url = new URL(server);
+    return url.origin;
+  } catch {
+    return "Custom server";
+  }
+}
+
 function Dialog({
   title,
   children,
@@ -242,7 +264,7 @@ export function DesktopWorkspace({
                     : "Not registered"}
             </span>
             <div>
-              <small>v{status?.version || "0.2.0"}</small>
+              <small>v{status?.desktopVersion || "0.2.0"}</small>
               <button
                 aria-label="Bridge settings"
                 onClick={() => setModal("settings")}
@@ -787,6 +809,18 @@ export function DesktopWorkspace({
               to quit or configure launch at Windows login. Printing cannot
               continue while the computer is shut down.
             </p>
+            <dl className="bd-diagnostics" aria-label="Bridge diagnostics">
+              <div><dt>Bridge desktop version</dt><dd>{status?.desktopVersion || "Unavailable"}</dd></div>
+              <div><dt>Native engine version</dt><dd>{status?.version || "Unavailable"}</dd></div>
+              <div><dt>Threadflo environment</dt><dd>{environmentLabel(status?.server)}</dd></div>
+              <div><dt>Threadflo server</dt><dd>{serverLabel(status?.server)}</dd></div>
+              <div><dt>Paired device ID</dt><dd>{status?.deviceId || "Not paired"}</dd></div>
+              <div><dt>Windows version</dt><dd>{status?.osVersion || "Unavailable"}</dd></div>
+              <div><dt>TallyPrime</dt><dd>{status?.tallyReachable === true ? status.tallyStatusCode === "tally_company_mismatch" ? "Reachable · company GUID mismatch" : "Reachable" : status?.tallyReachable === false ? "Unreachable" : tally ? "Awaiting native check" : "Not configured"}</dd></div>
+              <div><dt>Selected Tally company</dt><dd>{status?.tallyCompany || String(tally?.config.company || "Not selected")}</dd></div>
+              <div><dt>Selected company GUID</dt><dd>{status?.tallyCompanyGuid || String(tally?.config.companyGuid || tally?.config.expectedCompanyGuid || "Not verified")}</dd></div>
+              <div><dt>Last successful heartbeat</dt><dd>{status?.lastContact ? new Date(status.lastContact * 1000).toLocaleString() : "None"}</dd></div>
+            </dl>
             {status?.lastError && <p>{status.lastError}</p>}
             <footer>
               <button

@@ -2,11 +2,40 @@ name: Bridge Windows installer
 on:
   workflow_dispatch:
   push:
-    branches: [codex/bridge-desktop-final]
+    branches: [main]
     paths:
       - 'bridge-desktop/**'
       - 'bridge-agent/**'
       - 'components/bridge/desktop/**'
+      - 'lib/bridge/**'
+      - 'app/api/bridge/**'
+      - 'scripts/bridge-*.ts'
+      - 'scripts/bridge-*.mjs'
+      - 'scripts/bridge-*.cjs'
+      - 'supabase/migrations/053_threadflo_bridge.sql'
+      - 'supabase/migrations/057_bridge_receipt_review.sql'
+      - 'supabase/migrations/058_bridge_identity_baseline.sql'
+      - 'supabase/migrations/064_bridge_automation_documents.sql'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/bridge-windows.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'bridge-desktop/**'
+      - 'bridge-agent/**'
+      - 'components/bridge/desktop/**'
+      - 'lib/bridge/**'
+      - 'app/api/bridge/**'
+      - 'scripts/bridge-*.ts'
+      - 'scripts/bridge-*.mjs'
+      - 'scripts/bridge-*.cjs'
+      - 'supabase/migrations/053_threadflo_bridge.sql'
+      - 'supabase/migrations/057_bridge_receipt_review.sql'
+      - 'supabase/migrations/058_bridge_identity_baseline.sql'
+      - 'supabase/migrations/064_bridge_automation_documents.sql'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/bridge-windows.yml'
 permissions:
   contents: read

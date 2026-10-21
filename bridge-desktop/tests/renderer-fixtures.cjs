@@ -30,6 +30,14 @@ const { pathToFileURL } = require("node:url");
         paired: true,
         online: true,
         version: "SIMULATED",
+        desktopVersion: "SIMULATED",
+        server: "https://staging.threadflo.example/api/bridge",
+        deviceId: "fixture-device",
+        osVersion: "Windows 11",
+        lastContact: 1791720000,
+        tallyReachable: connected,
+        tallyCompany: connected ? "Fixture Textiles" : undefined,
+        tallyCompanyGuid: connected ? "fixture-company-123" : undefined,
         printers: [
           {
             systemName: "Fixture ZDesigner",
@@ -134,6 +142,10 @@ const { pathToFileURL } = require("node:url");
     await page.getByRole("button", {name:"Enable automatic sync",exact:true}).click();
     await page.getByRole("button", {name:"Pause automatic sync",exact:true}).waitFor();
     await page.screenshot({path:path.join(os.tmpdir(),"bridge-fixture-review.png")});
+    await page.getByRole("button", {name:"Close dialog"}).click();
+    await page.getByRole("button", {name:"Bridge settings"}).click();
+    await page.getByText("Native engine version", {exact:true}).waitFor();
+    await page.getByText("Windows 11", {exact:true}).waitFor();
     assert.deepEqual(errors, []);
     console.log(
       "Seven shared-renderer fixture states passed, including explicit automation opt-in. SIMULATED adapters; no hardware or financial writes.",

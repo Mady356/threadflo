@@ -8,6 +8,15 @@ export type NativeStatus = {
   paired: boolean;
   online: boolean;
   version: string;
+  desktopVersion?: string;
+  server?: string;
+  deviceId?: string;
+  osVersion?: string;
+  lastContact?: number;
+  tallyReachable?: boolean;
+  tallyStatusCode?: string;
+  tallyCompany?: string;
+  tallyCompanyGuid?: string;
   deviceName?: string;
   businessName?: string;
   lastError?: string;
