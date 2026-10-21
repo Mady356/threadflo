@@ -137,6 +137,7 @@ export async function visitDetails(actor: OperationalActor, id: string) {
     receipts: receipts.data,
     lines: (lines.data || []).map((l) => ({
       ...l,
+      alterationStatus: legacy.data?.find((t) => t.id === l.task_id)?.status || null,
       readiness: l.production_job_id
         ? work?.find((j) => j.id === l.production_job_id)?.status ===
           "completed"
@@ -145,8 +146,10 @@ export async function visitDetails(actor: OperationalActor, id: string) {
             ? "Being worked on"
             : "Awaiting work"
         : l.task_id
-          ? legacy.data?.find((t) => t.id === l.task_id)?.status === "completed"
+          ? ["ready", "completed", "collected"].includes(legacy.data?.find((t) => t.id === l.task_id)?.status || "")
             ? "Ready"
+            : legacy.data?.find((t) => t.id === l.task_id)?.status === "in_progress"
+              ? "Being worked on"
             : "Awaiting work"
           : "Ready",
     })),
@@ -187,6 +190,7 @@ export async function salesCommand(
       "handover",
       "return",
       "exchange",
+      "alteration_status",
     ].includes(action)
   )
     throw new AuthError("Unknown sales action", 400);
@@ -318,11 +322,12 @@ export async function salesCommand(
     if (!location)
       throw new AuthError("Choose an authorised selling location", 400);
     if (action === "confirm") {
-      // The existing transaction creates Production jobs for services. Do not
-      // execute that side effect under the manual-alteration product policy.
-      // Removing this guard requires a reviewed transactional backend change.
-      if (visit.document.lines.some((line) => line.service))
-        throw new AuthError("Alteration checkout is not available yet. Save this draft; the current backend would automatically create a Production job. Existing sales remain available.", 409);
+      // Fail closed on older deployments: never invoke the auto-job transaction.
+      if (visit.document.lines.some((line) => line.service)) {
+        const capability = await db.rpc("sales_manual_alterations_version", {});
+        if (capability.error || capability.data !== 1)
+          throw new AuthError("Manual alterations need database migration 065. Your draft is safe; no sale or Production job was created.", 503);
+      }
       const customer = await db.from("customers").select("id,name,phone")
         .eq("id", String(visit.document.h.party))
         .eq("business_group_id", actor.businessGroupId).maybeSingle();
@@ -376,7 +381,7 @@ export async function salesCommand(
       const masters = masterIds.length
         ? await db
             .from("item_masters")
-            .select("id,gst_inclusive_retail_rate")
+            .select("*")
             .in("id", masterIds)
             .eq("business_group_id", actor.businessGroupId)
         : { data: [], error: null };
@@ -429,7 +434,10 @@ export async function salesCommand(
             `${line.name}: configured tax changed. Reload the product before confirming.`,
             409,
           );
-        const standard =
+        const wholesale = visit.document.h.sale_type === "Wholesale";
+        const master = masters.data?.find((m) => m.id === product?.item_master_id);
+        const wholesaleRate = master?.wholesale_rate ?? product?.wholesale_rate;
+        const standard = (wholesale ? wholesaleRate : null) ??
           masters.data?.find((m) => m.id === product?.item_master_id)
             ?.gst_inclusive_retail_rate ??
           units.find((u) => u.selling_price != null)?.selling_price ??
@@ -437,7 +445,7 @@ export async function salesCommand(
           product?.price;
         if (
           !adminRole(actor.role) &&
-          (standard == null ||
+          ((wholesale && wholesaleRate == null) || standard == null ||
             cash(standard) !== cash(line.rate) ||
             number(line.disc) > 0 ||
             number(visit.document.h.discount_ch) > 0 ||
@@ -579,6 +587,17 @@ export async function salesCommand(
       throw new AuthError("Select at least one item", 400);
     if (action === "return" && !adminRole(actor.role))
       throw new AuthError("A manager must authorise returns", 403);
+    // Never trust a client-provided capability flag.
+    payload.allowReadinessOverride = false;
+    if (action === "handover" && payload.override) {
+      const reason = String((payload.override as { reason?: unknown }).reason || "").trim();
+      if (!adminRole(actor.role)) throw new AuthError("A manager must authorise readiness overrides", 403);
+      if (reason.length < 5 || reason.length > 500) throw new AuthError("Enter a readiness override reason (5–500 characters)", 400);
+      payload.override = { reason };
+      payload.allowReadinessOverride = true;
+    }
+    if (action === "alteration_status" && (!UUID.test(String(payload.lineId)) || !["not_started", "in_progress", "ready"].includes(String(payload.status))))
+      throw new AuthError("Choose an alteration item and valid status", 400);
     if (action === "payment") {
       const amounts = payload.payments as SalesVisit["payments"];
       if (

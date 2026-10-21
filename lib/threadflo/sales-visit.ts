@@ -13,7 +13,7 @@ export const VISIT_OPTIONS = {
 } as const;
 export type SalePayment = {
   id: string;
-  mode: "Cash" | "UPI" | "Card";
+  mode: "Cash" | "UPI" | "Card" | "Bank transfer";
   amount: number;
 };
 export type SalesVisit = {
@@ -94,6 +94,7 @@ export type FulfilmentLine = {
   total: number;
   task_id: string | null;
   production_job_id?: string | null;
+  alterationStatus?: string | null;
   readiness?: "Awaiting work" | "Being worked on" | "Ready";
 };
 export const cents = (v: unknown) => Math.round(number(v) * 100);
@@ -153,7 +154,7 @@ export function validateVisit(v: SalesVisit, complete = false) {
   }
   for (const p of v.payments)
     if (
-      !["Cash", "UPI", "Card"].includes(p.mode) ||
+      !["Cash", "UPI", "Card", "Bank transfer"].includes(p.mode) ||
       !Number.isFinite(p.amount) ||
       p.amount < 0
     )
@@ -165,7 +166,7 @@ export function paymentAllocation(payments: SalePayment[], remainder: number) {
     remainder < 0 ||
     payments.some(
       (p) =>
-        !["Cash", "UPI", "Card"].includes(p.mode) ||
+        !["Cash", "UPI", "Card", "Bank transfer"].includes(p.mode) ||
         !Number.isFinite(p.amount) ||
         p.amount < 0,
     )

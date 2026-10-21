@@ -28,7 +28,7 @@ import {
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { Button, Sheet, Photo, Empty, money } from "../ui";
 import { SalesCatalogue } from "./SalesCatalogue";
-import { catalogueLine, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
+import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
 import { SalesBill } from "./SalesBill";
 import { SalesCustomer } from "./SalesCustomer";
 import { ShareButton } from "@/components/share/ShareSheet";
@@ -323,6 +323,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       return;
     }
     try {
+      if (visit.document.h.sale_type === "Wholesale" && item.line.wholesaleRate == null && !canOverride)
+        throw Error("Wholesale price is not set. A manager must approve the retail fallback.");
       const draft = structuredClone(visit);
       const p = item.product,
         line = catalogueLine(item),
@@ -352,6 +354,27 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Could not add item");
     }
+  }
+  async function changeChannel(channel: string) {
+    if (channel === visit.document.h.sale_type) return;
+    if (visit.document.lines.length && !window.confirm("Reprice all bill items using the selected channel? Existing line discounts will be retained.")) return;
+    const fingerprint = JSON.stringify(visit.document.lines);
+    try {
+      const ids = Array.from(new Set(visit.document.lines.map((l) => l.pid).filter(Boolean))) as string[];
+      const items: CatalogueItem[] = [];
+      for (let i = 0; i < ids.length; i += 40) items.push(...await catalogueData.lookup({ ids: ids.slice(i, i + 40) }));
+      if (ids.some((id) => !items.some((item) => item.product.id === id))) throw Error("Some items are unavailable. Reload the bill before repricing.");
+      if (channel === "Wholesale" && !canOverride && items.some((item) => item.line.wholesaleRate == null)) throw Error("A wholesale price is missing. A manager must approve the retail fallback.");
+      update((v) => {
+        if (JSON.stringify(v.document.lines) !== fingerprint) return;
+        v.document.h.sale_type = channel;
+        if (channel === "Wholesale") v.context.occasion = "Wholesale stock";
+        v.document.lines.forEach((line) => {
+          const item = items.find((i) => i.product.id === line.pid);
+          if (item) { const priced = channelItem(item, channel); line.rate = priced.line.rate; line.priceOrigin = priced.line.priceOrigin; }
+        });
+      });
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not reprice this bill. No channel change was saved."); }
   }
   function showPayment() {
     setMessage("");
@@ -386,7 +409,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   async function action(kind: string, payload: Record<string, unknown> = {}) {
     if (await state.command(kind, payload)) {
       setSheet(
-        kind === "payment" && returnToCollection.current ? "handover" : null,
+        kind === "alteration_status" || (kind === "payment" && returnToCollection.current) ? "handover" : null,
       );
       returnToCollection.current = false;
       // Stock changed; refresh availability on the items shown.
@@ -1245,7 +1268,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     <small>
                       {issued
                         ? "Instructions saved with the alteration task."
-                        : "Instructions are saved in this draft. Alteration checkout is awaiting backend support; no Production job will be created."}
+                        : "Instructions are saved in this draft. Checkout creates an alteration task, not a Production job."}
                     </small>
                   </>
                 )}
@@ -1288,7 +1311,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                   <select
                     disabled={readOnly}
                     value={String(visit.document.h.sale_type || "Retail")}
-                    onChange={(e) => setH("sale_type", e.target.value)}
+                    onChange={(e) => void changeChannel(e.target.value)}
                   >
                     <option>Retail</option>
                     <option>Wholesale</option>
@@ -1296,8 +1319,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                   </select>
                 </label>
                 <p>
-                  Changing channel does not reprice existing lines. A manager
-                  can explicitly change each selling price.
+                  Changing channel reprices bill items after confirmation. Missing wholesale prices use retail only with manager approval.
                 </p>
                 {["discount_ch", "freight", "packing", "other_ch"].map(
                   (k, i) => (
@@ -1418,7 +1440,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                               })
                             }
                           >
-                            {["Cash", "UPI", "Card"].map((m) => (
+                            {["Cash", "UPI", "Card", "Bank transfer"].map((m) => (
                               <option key={m}>{m}</option>
                             ))}
                           </select>
@@ -1601,7 +1623,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                             {l.handover === "Take now" && !l.service
                               ? "Handed over now"
                               : l.service
-                                ? "Alteration saved in draft · checkout awaiting backend support"
+                                ? "Alteration retained with this sale · no automatic Production job"
                                 : l.handover === "Deliver"
                                   ? "Delivery commitment recorded; not delivered"
                                   : "Retained for later collection"}
@@ -1611,7 +1633,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     ) : null}
                     <Button
                       variant="primary"
-                      disabled={state.busy || !allocation || (!issued && visit.document.lines.some((line) => line.service))}
+                      disabled={state.busy || !allocation}
                       onClick={() =>
                         void action(
                           issued
@@ -1638,6 +1660,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                 selected={collection}
                 setSelected={setCollection}
                 busy={state.busy}
+                updateAlteration={(lineId, status) => void action("alteration_status", { lineId, status })}
                 payment={() => {
                   returnToCollection.current = true;
                   showPayment();

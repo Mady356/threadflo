@@ -11,6 +11,13 @@ import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import type { VoucherLine } from "@/lib/threadflo/voucher-config";
 
 export type { CatalogueItem };
+export function channelItem(item: CatalogueItem, channel: unknown): CatalogueItem {
+  const wholesale = channel === "Wholesale";
+  return { ...item, line: { ...item.line,
+    rate: wholesale ? item.line.wholesaleRate ?? item.line.retailRate ?? item.line.rate : item.line.retailRate ?? item.line.rate,
+    priceOrigin: wholesale ? item.line.wholesaleRate == null ? "Retail fallback · manager approval required" : "Wholesale price · GST included" : item.line.priceOrigin,
+  } };
+}
 type Page = { items: CatalogueItem[]; total: number; catalogueSize: number; next: number | null; categories?: string[] };
 
 /** A new bill line for this item; each call gets its own line identity. */
@@ -78,7 +85,11 @@ export function useSalesWorkspace() {
 export function useSalesCatalogue(scope: string, entity: string, location: string, visit: SalesVisit) {
   const local = useLocalCatalogue(entity, location, visit);
   const remote = useRemoteCatalogue(local.active ? "" : scope, local.active ? "" : entity, location, visit);
-  return local.active ? local.result : remote;
+  const result = local.active ? local.result : remote;
+  const channel = visit.document.h.sale_type;
+  const lookupSource = result.lookup;
+  const lookup = useCallback(async (query: { master?: string; code?: string; ids?: string[] }) => (await lookupSource(query)).map((item) => channelItem(item, channel)), [lookupSource, channel]);
+  return { ...result, items: result.items.map((item) => channelItem(item, channel)), lookup };
 }
 
 /** Local test mode reads the browser-local workspace; it never fetches the store. */

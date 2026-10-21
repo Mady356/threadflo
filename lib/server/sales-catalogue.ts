@@ -36,6 +36,8 @@ export type CatalogueItem = {
     category?: string;
     unit: string;
     rate: number;
+    wholesaleRate?: number | null;
+    retailRate?: number;
     hsn: string;
     gst: number;
     variant: string;
@@ -180,6 +182,8 @@ async function describe(actor: OperationalActor, products: Row[], location: stri
         category: p.category || undefined,
         unit: master?.default_unit || "pcs",
         rate: standardRate(p, master, atLocation),
+        retailRate: standardRate(p, master, atLocation),
+        wholesaleRate: (master?.wholesale_rate ?? p.wholesale_rate) == null ? null : Number(master?.wholesale_rate ?? p.wholesale_rate),
         hsn: master?.hsn_sac || "",
         gst: Number(gst) || 0,
         variant: [master?.colour, master?.size].filter(Boolean).join(" · "),

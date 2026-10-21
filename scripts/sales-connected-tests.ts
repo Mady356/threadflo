@@ -33,6 +33,7 @@ async function main() {
   await db.query(
     await readFile("supabase/migrations/036_screen_specific_performance.sql", "utf8"),
   );
+  await db.query(await readFile("supabase/migrations/065_sales_alterations_manual.sql", "utf8"));
   await db.query(
     "insert into businesses(id,name) values($1,'Fictional Sales tests') on conflict do nothing",
     [actor.businessId],
@@ -191,10 +192,26 @@ async function main() {
   );
   mixed.document.lines[1].reference = `/api/sales/media?id=${referenceId}`;
   await command(mixed, "save");
-  await assert.rejects(command(mixed, "confirm"), /Alteration checkout is not available yet/);
+  const manual = visit([{ ...dupatta, handover: "Collect later", service: "Hem", instructions: "Shorten hem", measurements: "2 cm", readyDate: "2026-10-22", serviceCharge: 0 }], true);
+  manual.payments = [{ id: randomUUID(), mode: "Cash", amount: 1650 }];
+  const manualResult = await command(manual, "confirm");
+  const manualLine = manualResult.result.lines[0];
+  assert(manualLine.task_id);
+  assert.equal(manualLine.production_job_id, null);
+  assert.equal(manualLine.readiness, "Awaiting work");
+  await assert.rejects(command(manual, "handover", { lines: [{ id: manualLine.id, quantity: 1 }] }), /alteration_not_ready/);
+  const started = await command(manual, "alteration_status", { lineId: manualLine.id, status: "in_progress" });
+  assert.equal(started.result.lines[0].readiness, "Being worked on");
+  const manualReady = await command(manual, "alteration_status", { lineId: manualLine.id, status: "ready" });
+  await salesCommand(actor, manualReady.body); // exact replay, no extra history
+  await command(manual, "handover", { lines: [{ id: manualLine.id, quantity: 1 }] });
+  assert.equal((await db.query("select status, jsonb_array_length(status_history) n from alteration_requests where id=$1", [manualLine.task_id])).rows[0].n, 3);
+  assert.equal((await visitDetails(actor, manual.id)).lines[0].alterationStatus, "collected");
+  assert.equal((await db.query("select count(*) n from production_jobs where workspace->>'salesVisitId'=$1", [manual.id])).rows[0].n, "0");
   assert.equal((await db.query("select count(*) n from production_jobs where workspace->>'salesVisitId'=$1", [mixed.id])).rows[0].n, "0");
-  // Historical fixture only: invoke the installed legacy transaction directly.
-  // The app cannot do this for a new alteration sale. Keep historical jobs readable.
+  // Build a historical record with the previous function, then restore the new
+  // migration before exercising any historical readiness/collection behavior.
+  await db.query(await readFile("supabase/migrations/034_sales_connected_visit.sql", "utf8"));
   const legacyBody = {id:mixed.id, revision:mixed.revision, eventId:randomUUID(), action:"confirm", document:structuredClone(mixed), payload:{}};
   const plainBody = structuredClone(legacyBody);
   delete plainBody.document.document.lines[1].service;
@@ -202,6 +219,7 @@ async function main() {
   parameters.p_document = legacyBody.document;
   parameters.p_financial.lines[1].service = "Add tassels";
   const legacy = await salesDatabase().rpc("sales_visit_command", parameters);
+  await db.query(await readFile("supabase/migrations/065_sales_alterations_manual.sql", "utf8"));
   assert.ifError(legacy.error);
   const b = {result:await visitDetails(actor,mixed.id)};
   mixed.revision = b.result.revision;
@@ -306,7 +324,10 @@ async function main() {
   assert.equal((await visitDetails(actor, anonymous.id)).status, "active");
   await command(anonymous, "no_purchase");
   assert.equal((await visitDetails(actor, anonymous.id)).sale_id, null);
-  const returnLine = a.result.lines[0];
+  // Inserts in one transaction share created_at; SQL row order is not an
+  // identity. Return the saree explicitly, never whichever row came first.
+  const returnLine = a.result.lines.find((line: any) => line.snapshot.pid === saree.pid);
+  assert(returnLine, "Confirmed saree must be available for return");
   const returned = await command(counter, "return", {
     outcome: "Refund",
     location,
@@ -392,6 +413,22 @@ async function main() {
     ).rows[0].n,
     "0",
   );
+  await db.query(await readFile("supabase/migrations/056_item_master_catalogue.sql", "utf8"));
+  await db.query(await readFile("supabase/migrations/068_wholesale_payment_modes.sql", "utf8"));
+  const wholesaleItem = await item("Wholesale bulk", 200);
+  await db.query("update products set wholesale_rate=150 where id=$1", [wholesaleItem.pid]);
+  const wholesale = visit([{ ...wholesaleItem, qty: 3, rate: 150, handover: "Collect later" }], true);
+  wholesale.document.h.sale_type = "Wholesale";
+  wholesale.context.occasion = "Wholesale stock";
+  wholesale.payments = [{ id: randomUUID(), mode: "Bank transfer", amount: 100 }];
+  const wholesaleSaved = await command(wholesale, "confirm");
+  assert.equal(Number(wholesaleSaved.result.total), 450);
+  assert.equal(Number(wholesaleSaved.result.paid), 100);
+  await command(wholesale, "payment", { payments: [{ id: randomUUID(), mode: "Bank transfer", amount: 350 }] });
+  const wholesaleCollected = await command(wholesale, "handover", { lines: [{ id: wholesaleSaved.result.lines[0].id, quantity: 3 }] });
+  assert.equal(Number(wholesaleCollected.result.paid), 450);
+  assert.equal(wholesaleCollected.result.fulfilled, true);
+  console.log("PASS wholesale quantity/rate → bank-transfer deposit → later balance payment → collection");
   for (const [price, residual] of [
     [6900, undefined],
     [1250, "Store credit"],
@@ -504,7 +541,7 @@ async function main() {
     "PASS C/E: atomic 6900 return + 12400 replacement + 5500 receipt, duplicate exchange, no duplicate credit, unpaid-original rejection, stockout rollback.",
   );
   console.log(
-    "PASS: counter sale; historical linked Sales/Production fixture → collection/payment; new alteration checkout blocked without side effects; no free customer stock; anonymous likes/no-purchase; payload-bound retry; original-value held refund.",
+    "PASS: counter sale; manual alteration checkout/status/collection without Production jobs; historical linked Sales/Production collection/payment; no free customer stock; anonymous likes/no-purchase; payload-bound retry; original-value held refund.",
   );
   const preview = visit([await item("Preview saree", 6900)], true);
   preview.payments = [{ id: randomUUID(), mode: "UPI", amount: 6900 }];

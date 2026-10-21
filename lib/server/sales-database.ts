@@ -129,7 +129,7 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
   return {
     from,
     rpc: async (name: string, p: Record<string, unknown>) => {
-      if (!["sales_visit_command", "sales_customer_create"].includes(name))
+      if (!["sales_visit_command", "sales_customer_create", "sales_manual_alterations_version"].includes(name))
         throw Error("Unsupported Sales RPC");
       try {
         const values = Object.values(p),

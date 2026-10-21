@@ -31,6 +31,7 @@ export type CatalogueContext = {
     reason: string | null;
     revision: number;
   };
+  wholesale?: { amount: number | null; editable: boolean };
   history: {
     id: string;
     at: string;

@@ -8,6 +8,7 @@ export function SalesCollection({
   payment,
   save,
   busy,
+  updateAlteration,
 }: {
   record: VisitRecord;
   selected: Record<string, number>;
@@ -15,6 +16,7 @@ export function SalesCollection({
   payment: () => void;
   save: () => void;
   busy: boolean;
+  updateAlteration: (lineId: string, status: string) => void;
 }) {
   const eligible = (record.lines || []).filter(
     (l) => Number(l.quantity) > Number(l.handed) && l.readiness === "Ready",
@@ -61,6 +63,17 @@ export function SalesCollection({
                 ? "Already collected"
                 : l.readiness || "Awaiting readiness confirmation"}
             </p>
+            {open > 0 && l.task_id && !l.production_job_id ? (
+              <label>
+                Alteration status
+                <select value={l.alterationStatus === "open" ? "not_started" : l.alterationStatus || "not_started"}
+                  onChange={(e) => updateAlteration(l.id, e.target.value)}>
+                  <option value="not_started">Not started</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="ready">Ready for collection</option>
+                </select>
+              </label>
+            ) : null}
             {selected[l.id] > 0 ? (
               <label>
                 Quantity to hand over

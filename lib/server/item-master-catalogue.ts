@@ -150,6 +150,9 @@ export async function catalogueContext(
     data.price.editable &&
     canEdit &&
     ["owner", "admin", "manager"].includes(actor.role);
+  if (data.wholesale)
+    data.wholesale.editable = data.wholesale.editable && canEdit &&
+      ["owner", "admin", "manager"].includes(actor.role);
   return data;
 }
 export async function catalogueCommand(
@@ -185,7 +188,7 @@ export async function catalogueCommand(
       unit: body.unit.trim(),
       parent: body.parent || null,
     };
-  } else if (body.action === "price") {
+  } else if (body.action === "price" || body.action === "wholesale_price") {
     const access = await passportAccess(actor, String(body.product || ""));
     if (!access.canEdit || !["owner", "admin", "manager"].includes(actor.role))
       throw new AuthError(
@@ -204,7 +207,7 @@ export async function catalogueCommand(
     )
       throw new AuthError("Enter a valid price and revision.", 400);
     request = {
-      action: "price",
+      action: body.action,
       product: body.product,
       amount: body.amount,
       revision: body.revision,

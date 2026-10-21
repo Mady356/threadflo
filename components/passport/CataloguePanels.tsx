@@ -50,6 +50,7 @@ export function CataloguePricing({
   onSaved: () => void;
 }) {
   const [open, setOpen] = useState(false),
+    [priceKind, setPriceKind] = useState("price"),
     [value, setValue] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -59,7 +60,7 @@ export function CataloguePricing({
     setError("");
     try {
       const request = pending.current || {
-        action: "price",
+        action: priceKind,
         product: data.id,
         revision: data.price.revision,
         amount: Number(value),
@@ -87,6 +88,7 @@ export function CataloguePricing({
           {data.price.editable ? (
             <button
               onClick={() => {
+                setPriceKind(String(pending.current?.action || "price"));
                 setValue(
                   pending.current
                     ? String(pending.current.amount)
@@ -122,31 +124,43 @@ export function CataloguePricing({
           ) : null}
         </div>
       </section>
+      {data.wholesale ? <section className="im-panel">
+        <header><h2>Wholesale selling price</h2>
+          {data.wholesale.editable ? <button onClick={() => {
+            setPriceKind(String(pending.current?.action || "wholesale_price"));
+            setValue(pending.current ? String(pending.current.amount) : data.wholesale?.amount == null ? "" : String(data.wholesale.amount));
+            setError(""); setOpen(true);
+          }}>Edit wholesale price</button> : null}
+        </header>
+        <div className="im-panel-body"><strong className="im-price">{catalogueMoney(data.wholesale.amount)}</strong>
+          <p className="im-muted">GST inclusive · new wholesale sales only. Recorded invoices stay unchanged.</p>
+        </div>
+      </section> : null}
       <h2 className="im-section-title">Recent price changes</h2>
       {data.history
-        .filter((e) => e.action === "price")
+        .filter((e) => e.action === "price" || e.action === "wholesale_price")
         .map((e) => (
           <div className="im-timeline" key={e.id}>
-            <b>{catalogueMoney(e.after as number)}</b>
+            <b>{e.action === "wholesale_price" ? "Wholesale" : "Retail"} · {catalogueMoney(e.after as number)}</b>
             <small>
               {new Date(e.at).toLocaleString()} · {e.actor}
             </small>
           </div>
         ))}
-      {!data.history.some((e) => e.action === "price") ? (
+      {!data.history.some((e) => e.action === "price" || e.action === "wholesale_price") ? (
         <p className="im-muted">
           No recorded price changes in this catalogue history.
         </p>
       ) : null}
       {open ? (
         <Sheet
-          title="Edit selling price"
+          title={priceKind === "wholesale_price" ? "Edit wholesale price" : "Edit selling price"}
           onClose={() => {
             if (!busy) setOpen(false);
           }}
         >
           <label className="im-field">
-            {data.price.source}
+            {priceKind === "wholesale_price" ? "Wholesale rate (GST inclusive)" : data.price.source}
             <input
               type="number"
               min="0"
@@ -157,7 +171,7 @@ export function CataloguePricing({
             />
           </label>
           <p className="im-notice">
-            Updates only this product’s current retail rate. Purchase costs,
+            Updates only this product’s selected selling rate. Purchase costs,
             recorded invoices and stock quantities remain unchanged.
           </p>
           {error ? <p role="alert">{error}</p> : null}
