@@ -101,16 +101,30 @@ The native candidate also handles legacy driver test jobs through that path.
 Submission-intent journaling and uncertain-output protections remain enabled.
 This certifies virtual PDF output; physical label/printer output remains untested.
 
-## Restart and release gates still incomplete
+## Restart recovery — pass
 
-- Pairing, pinned company and automation remain intact, and subsequent reads
-  still found one original sale, one original purchase and one piece of stock.
-  However, the user-reported restart did not reset native engine uptime.
-  Closing the window hides Bridge to the tray. A genuine **Quit Bridge** and
-  reopen, followed by duplicate read-back, must still be demonstrated.
+The first tray-quit attempts left the old native process running. After the
+user ended the Bridge processes in Task Manager and reopened Bridge once,
+native uptime reset from **7,710 seconds to 1 second** at
+`2026-10-22T02:47:33Z`. Pairing, the exact pinned company and enabled automation
+survived. Both original financial jobs remained completed at attempt 1.
+
+Post-restart reads completed with the same original identities and master IDs:
+
+- Sale: `56433e4f-9724-4813-b422-2e724aa45ea4`, exactly one, master ID 1.
+- Purchase: `4ff3f8dd-3cb5-430b-9787-5af0e6057e9c`, exactly one, master ID 2.
+- Inventory: `a77bd5c9-6317-4f04-8c5a-33bc7770fba2`, TEST Linen Kurta **1 pcs**.
+
+This proves recovery after a full process stop on the installed 0.2.0 engine;
+it does not establish that the tray menu itself ended the old process.
+
+## Release gates still incomplete
+
 - The redesigned 0.3.0 Windows installer has not yet been installed and
   accepted on the authorized Server 2025 VM. Local fixtures and macOS smoke
   tests do not certify its Windows installation or interactive onboarding.
+  The draft PR builds a development candidate; coordinate its installation
+  with the matching server deployment before testing the redesigned live flow.
 - The owner confirmed **no signing certificate is available**. The candidate
   remains an unsigned development installer. Signed install, SmartScreen,
   update and rollback acceptance cannot be claimed. Signing policy was not

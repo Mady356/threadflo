@@ -100,8 +100,9 @@ uploads installer SHA-256 checksums.
 
 The [21 October live acceptance](ACCEPTANCE_2026-10-21.md) enabled automation,
 verified the original sale and purchase without duplicates, checked company
-fencing and matching stock, and produced a correct virtual PDF. True engine
-restart recovery and candidate Windows installation still need acceptance.
+fencing and matching stock, produced a correct virtual PDF, and preserved both
+original vouchers after a full process restart. Candidate Windows installation
+and the matching server deployment still need acceptance.
 The owner has no signing certificate, so this remains a development candidate.
 
 Automated tests and simulated renderer fixtures do not certify TallyPrime,
