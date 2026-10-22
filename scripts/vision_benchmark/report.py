@@ -21,7 +21,24 @@ def matrix(m):
     return out+'</table>'
 
 def run(run_id):
+    if (run_folder(run_id)/'fingerprint-protocol.json').exists():
+        from .fingerprint_report import report
+        return report(run_id)
+    if (run_folder(run_id)/'ground-truth-protocol.json').exists():
+        from .ground_truth import report
+        return report(run_id)
+    if (run_folder(run_id)/'design-protocol.json').exists():
+        from .design_report import run as design_report
+        return design_report(run_id)
+    if (run_folder(run_id)/'protocol.json').exists():
+        from .grounded_report import run as grounded_report
+        return grounded_report(run_id)
     folder=run_folder(run_id);folder.mkdir(parents=True,exist_ok=True)
+    if (folder/'mask-summary.json').exists():
+        from .score_report import render
+        summary=load(folder/'mask-summary.json')
+        render(folder,summary,read_rows(folder/'mask-scores.jsonl'),{r['source_image_id']:r for r in read_rows(folder/'real-manifest.jsonl')})
+        print(folder/'report.html');return summary
     inventory=load(OUT/'results/inventory-v0/summary.json',{});prepared=load(OUT/'results/inventory-v0/manifests.json',{})
     results=[];training={};qwen={};traces=[];reviews=[]
     for dataset in ('ai4culture','indofashion'):

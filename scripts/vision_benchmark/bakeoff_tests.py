@@ -6,6 +6,7 @@ from .candidates.base import CandidateCapabilities,Experiment,cache_key,run_cand
 from .bakeoff_metrics import foreground,instances,require_human_benchmark,select_prompt
 from .bakeoff_queue import sample,prepare
 from .review_real_assets import validate_asset_review
+from .score_real import decode_mask,ground_truth,regions_for,union,summary_values
 
 class BakeoffTests(unittest.TestCase):
     def test_cache_versions(self):
@@ -65,9 +66,38 @@ class BakeoffTests(unittest.TestCase):
         r={'source_image_id':'x','reviewer':'test','reviewer_kind':'human','product_photo':'PRODUCT_PHOTO',
            'eligibility':'VISUAL_BENCHMARK_ELIGIBLE','annotation_complete':True,'surfaces':[]}
         with self.assertRaises(ValueError):validate_asset_review(r,{'source_image_id':'x'})
+
         r['surfaces']=[{'surface_id':'one','region_kind':'textile','segmentation':[[0,0],[1,0],[1,1]]}]
         validate_asset_review(r,{'source_image_id':'x'})
         r['surfaces'][0]['region_kind']='ignore';r['surfaces'][0]['region_label']='seller category'
         with self.assertRaises(ValueError):validate_asset_review(r,{'source_image_id':'x'})
+
+    def test_run_length_masks_are_inclusive_and_bounded(self):
+        r={'mask':{'encoding':'row_runs','width':4,'height':3,'runs':[[1,1,3]]}}
+        mask=decode_mask(r,(4,3))
+        self.assertEqual(int(mask.sum()),3);self.assertTrue(mask[1,3])
+        with self.assertRaises(ValueError):decode_mask(r,(3,4))
+        r['mask']['runs']=[[1,0,4]]
+        with self.assertRaises(ValueError):decode_mask(r,(4,3))
+        with self.assertRaises(ValueError):decode_mask({'bboxOriginal':{}},(4,3))
+
+    def test_text_ignored_but_person_is_negative(self):
+        poly=lambda x1,y1,x2,y2:[[x1,y1],[x2,y1],[x2,y2],[x1,y2]]
+        annotation={'width':10,'height':10,'surfaces':[{'segmentation':poly(0,0,1,1)}],
+          'ignore_regions':[{'region_label':'text_overlay','segmentation':poly(0,0,.2,.2)},
+                            {'region_label':'person','segmentation':poly(.8,.8,1,1)}]}
+        truth,decor,ignore,neg=ground_truth(annotation)
+        self.assertFalse(truth[0][0,0]);self.assertTrue(ignore[0,0])
+        self.assertFalse(truth[0][9,9]);self.assertFalse(ignore[9,9]);self.assertTrue(neg['person'][9,9])
+        m=foreground(np.ones((10,10),bool),union(truth,(10,10)),ignore,person=neg['person'])
+        self.assertGreater(m['person_leakage_ratio'],0)
+
+    def test_sam_decorative_masks_not_foreground_proposals(self):
+        region=lambda id,kind,parent,model:{'id':id,'kind':kind,'parentId':parent,'model':{'id':model}}
+        result={'regions':[region('s','surface',None,'cv'),region('d','decorative_region','s','cv'),
+                           region('sm','surface_patch','s','sam2'),region('dm','surface_patch','d','sam2')]}
+        self.assertEqual([r['id'] for r in regions_for(result,'sam2_surface_prompt_proposals')],['sm'])
+        self.assertEqual([r['id'] for r in regions_for(result,'current_threadflo_surfaces')],['s'])
+        self.assertEqual(summary_values([{'x':None},{'x':.5}],'x'),{'n':1,'mean':.5})
 
 if __name__=='__main__':unittest.main()

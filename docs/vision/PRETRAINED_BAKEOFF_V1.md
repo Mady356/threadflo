@@ -74,6 +74,75 @@ can proceed now without waiting for those model installations.
 Current decision: **INSUFFICIENT_EVIDENCE**. Keep production unchanged and collect
 human ground truth. Custom fine-tuning is not justified by the present evidence.
 
+## Human-confirmed baseline scoring
+
+The user subsequently reviewed the queue and explicitly approved the assistant
+drafts. The local run now has 97 human-adjudicated eligible images and 3 confirmed
+exclusions. Original assistant provenance, review history, manual edits, and the
+confirmation event remain available. This is assistant-assisted human confirmation,
+not independent blind human mask creation. Permission for production training
+has not changed.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 .venv-vision/bin/python -m scripts.vision_benchmark.evaluate --run-id v1-pretrained-bakeoff --dataset real
+PYTHONDONTWRITEBYTECODE=1 .venv-vision/bin/python -m scripts.vision_benchmark.score_real --run-id v1-pretrained-bakeoff
+PYTHONDONTWRITEBYTECODE=1 .venv-vision/bin/python -m scripts.vision_benchmark.report --run-id v1-pretrained-bakeoff
+```
+
+The first command runs the unchanged classical/SAM2/DINOv2/mapper/resolver pipeline
+on approved photographs only. Qwen is off by default. The evaluator receives
+image pixels only; masks, source names, and review fields never enter inference.
+Existing traces are reused by `evaluate`; use a new run for changed pipeline code
+because its legacy trace cache is not a content-versioned candidate cache.
+
+`score_real` verifies image bytes/pixels and annotation identity, drops duplicate
+groups, and reports development and holdout separately. Its fixed protocol is
+saved with code/annotation hashes. It writes `mask-scores.jsonl`,
+`mask-summary.json`, standard `results.jsonl` / `summary.json`, and both
+`mask-report.html` and `report.html`. Reports include all images in queue order
+with original, human masks, current grouped surfaces, visible classical patches,
+SAM surface-prompt masks, and decorative overlays. Historical v0 runs are untouched.
+
+Three output views are diagnostic, not three newly trained candidates. SAM masks
+come only from existing classical **surface** box prompts; decoration-prompt SAM
+masks are excluded from that foreground view. SAM proposals do not currently
+replace the baseline's grouped surfaces. Mask count is not used as accuracy.
+
+Text/uncertain masks are excluded from scoring. Explicit person/background masks
+remain negatives, overriding coarse overlapping textile polygons. Foreground IoU,
+Dice, precision, recall, and non-textile leakage are measured against the textile
+union. Explicit person/background leakage has its own annotation denominator.
+Hungarian mask matching uses IoU ≥ 0.5. Instance units are visible patches, **not**
+known physical textile identities. Merge/split indicators are geometric diagnostics.
+
+Decorative annotations are positive and non-exhaustive: only labeled-region recall,
+positive-pixel coverage, and matched IoU are valid. Precision, noise and usefulness
+are not reported as measured. Same-physical grouping IDs, structured real category
+and pattern labels, calibrated color truth, and original/occluded comparisons are
+still missing. Frozen DINO classifier predictions are observations, not scored
+accuracy on this real cohort. Other pretrained candidates remain NOT_EVALUATED.
+
+The cohort comes from one PDF and includes previously audited examples. Scores
+describe this curated real-photo benchmark, not general retail-photo prevalence.
+Do not tune thresholds/prompts against the published holdout, or use baseline
+inadequacy alone to justify custom fine-tuning before stronger candidates run.
+
+### Measured baseline after confirmation
+
+All 97 eligible images completed (74 development, 23 holdout). On the 23-image
+holdout, current grouped surfaces scored 73.7% foreground IoU, 27.2% visible-patch
+recall, and 14.7% non-textile leakage. Existing SAM2 surface-prompt proposals
+scored 79.9%, 72.1%, and 19.5%, respectively: better coverage, but more leakage.
+These are per-image means, not a production model improvement. Current decorative
+proposals matched none of the 23 annotated holdout decoration regions at IoU ≥ 0.5;
+their positive-pixel coverage was 0.9%. This exposes a broad-region/granularity
+problem, not measured decoration precision or exhaustive ornament detection.
+
+End-to-end runtime averaged 4.86 seconds per image (p50 4.18, p95 9.16) on this
+local CPU run. No Qwen/category/pattern accuracy or text-sensitivity comparison
+was measured. Keep production unchanged; next compare better surface prompting
+and selection on development images, before making a training decision.
+
 ```sh
 PYTHONDONTWRITEBYTECODE=1 .venv-vision/bin/python -m unittest \
   scripts.vision_benchmark.tests scripts.vision_benchmark.pdf_tests \
