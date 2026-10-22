@@ -96,14 +96,17 @@ development packaging command. `.github/workflows/bridge-windows.yml` runs for
 relevant pull requests and Bridge changes on `main`, packages NSIS x64, and
 uploads installer SHA-256 checksums.
 
-## Acceptance pending
+## Acceptance status
 
 The [21 October live acceptance](ACCEPTANCE_2026-10-21.md) enabled automation,
 verified the original sale and purchase without duplicates, checked company
 fencing and matching stock, produced a correct virtual PDF, and preserved both
-original vouchers after a full process restart. Candidate Windows installation
-and the matching server deployment still need acceptance.
-The owner has no signing certificate, so this remains a development candidate.
+original vouchers after a full process restart. Windows CI passed, and the user
+installed 0.3.0 on the Server 2025 VM with pairing and automation preserved.
+Post-upgrade reads again found each original voucher once and stock of one piece.
+PR #10 is merged to main; the acceptance record distinguishes VM, server and
+remaining release checks. The owner has no signing certificate, so the installer
+remains a development build. See [the signing handoff](CODE_SIGNING.md).
 
 Automated tests and simulated renderer fixtures do not certify TallyPrime,
 Windows drivers or physical printers. The owner authorized the existing Azure

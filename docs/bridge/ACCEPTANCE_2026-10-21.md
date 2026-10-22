@@ -1,11 +1,12 @@
 # Threadflo Bridge acceptance — 21 October 2026
 
-**Result: functional checks substantially passed; production release and main push withheld.**
+**Result: Windows CI and the 0.3.0 VM upgrade passed; source merged to main.
+Signed public release remains incomplete.**
 
 Live checks used only **Threadflo Testing fake** and **Threadflo Test Textiles**
 on the existing Azure Windows Server 2025 VM, as requested by the owner.
 Company GUID: `b8bf8f00-fd50-47ae-b192-cba84bdc9f35`.
-The installed desktop/engine are 0.2.0; the local candidate is 0.3.0.
+The installed desktop and native engine are now **0.3.0**.
 
 ## Automation, identity and scope
 
@@ -123,26 +124,73 @@ Post-restart reads completed with the same original identities and master IDs:
 This proves recovery after a full process stop on the installed 0.2.0 engine;
 it does not establish that the tray menu itself ended the old process.
 
-## Release gates still incomplete
+## Windows CI and installer upgrade — pass
 
-- The redesigned 0.3.0 Windows installer has not yet been installed and
-  accepted on the authorized Server 2025 VM. Local fixtures and macOS smoke
-  tests do not certify its Windows installation or interactive onboarding.
-  The draft PR builds a development candidate; coordinate its installation
-  with the matching server deployment before testing the redesigned live flow.
+- Windows x64 run [39712734479](https://github.com/Mady356/threadflo/actions/runs/39712734479)
+  passed and produced the development installer installed by the user.
+  `Threadflo Bridge Setup 0.3.0.exe`: 114,639,438 bytes;
+  SHA-256 `cf6d9304ab661abf55d9f11f5513c2abbf06a27108ea6adff5068f5917bf7ae2`.
+- Final PR-head run [39714267356](https://github.com/Mady356/threadflo/actions/runs/39714267356)
+  also passed at `2026-10-22T03:29:09Z`: 51 Bridge cases, migration/bootstrap,
+  automation SQL, 19 native cases, renderer/purchase fixtures, native isolation
+  smoke, release engine and NSIS packaging. Its desktop/native source is
+  unchanged from the installed artifact; the later code change preserves the
+  future cloud purchase reference date.
+- The user installed 0.3.0 and reopened it. A fresh native 0.3.0 heartbeat at
+  `2026-10-22T03:22:04Z` had uptime 33 seconds. A desktop capture independently
+  showed footer v0.3.0, Bridge connected, the same printer and the existing two
+  print-history entries (one completed, one failed).
+- Pairing, the pinned company GUID and enabled automation survived the upgrade.
+  No fresh pairing, master creation, print or financial submission was needed.
+- Post-upgrade reads completed at `03:26:27–29Z`: sale job
+  `792b217a-dc02-44c4-ac4f-1d5c4ddf8b57` found one original master 1;
+  purchase job `446c0f51-b6cc-47e7-9440-e6b30af6a471` found one original master 2;
+  inventory job `7542fab5-342c-40a6-87b6-7594eedb68ce` returned **1 pcs**.
+  Both original financial jobs remained completed at attempt 1.
+- [PR #10](https://github.com/Mady356/threadflo/pull/10) merged to main as
+  `73420779708a7e35d6bb63be6c8899bcf43f5e0b` after all PR checks passed,
+  following the owner's explicit request to push the changes.
+
+## Server rollout and release limits
+
+- The production deployment `dpl_6MWeV9t2ALTc8M7qJG2PswvtDshZ` reached READY
+  at `2026-10-22T03:33:25Z` for main commit `7342077`, with `app.threadflo.in`
+  and `print.threadflo.in` assigned. Eighteen authenticated native workspace
+  POST requests between `03:33:46Z` and `03:36:36Z` all returned HTTP 200.
+  The new purchase endpoint rejects unauthenticated requests with HTTP 401.
+- The deployed poll/result flow completed another read-only pass at
+  `03:37:36–38Z`: sale `273ea775-216c-4167-9be7-4122e1231aba` found one
+  master 1, purchase `cae6d1f0-9151-4aa8-af56-57b63645fe1b` found one
+  master 2, and stock `e0e79764-11d7-4f0c-af2c-b07477560305` remained **1 pcs**.
+  Their external IDs, alter IDs, dates, parties and ₹210 amounts were unchanged.
+- The final `03:38:28Z` audit found one sale confirmation, one sale outbox,
+  the original confirmed purchase, exactly two completed financial jobs at
+  attempt 1, and the same two print-history entries. Calling the purchase
+  service with `confirm=false` returned the original completed purchase job;
+  it queued no additional financial request. This service check is distinct
+  from an authenticated browser test of the new purchase endpoint.
+- Before deployment, the candidate's workspace read and setup preparation
+  passed against the existing fake-business binding: one configured connection,
+  zero pending identity reviews and nine ledgers. Reusing the three approved
+  identity links left their IDs and decisions unchanged.
+- Compatible setup helper RPCs already exist on this database. The preflight
+  did not apply migration 070 or claim that its migration version is recorded.
+  Fresh-database/bootstrap and reapply behavior passed PostgreSQL tests.
 - The owner confirmed **no signing certificate is available**. The candidate
   remains an unsigned development installer. Signed install, SmartScreen,
   update and rollback acceptance cannot be claimed. Signing policy was not
-  weakened to bypass this gate.
-- Required migration 070 and the server changes need an explicit deployment
-  before the full redesigned live flow can be certified. This session did not
-  apply a live schema migration or deploy the server. Corrected read plans,
-  purchase export and PDF test were executed from the candidate service source
-  through the existing production job queue, in the authorized fake business.
+  weakened to bypass this gate. See [the signing handoff](CODE_SIGNING.md).
+- This upgrade preserved an already configured connection. It does not certify
+  a fresh live pairing or every new onboarding decision. Those paths have
+  automated renderer, service and SQL coverage.
 - Desktop captures work intermittently, but input fails with
-  `noWindowsAvailable`; direct UI completion requires recovery or user input.
+  `noWindowsAvailable`; Chrome tab control also times out. The owner was asked
+  to leave ERP Connections open for visual acceptance. Direct interactive
+  ERP-card and authenticated purchase-sheet checks remain pending user input;
+  successful native workspace requests do not certify those rendered screens.
 
-Main remains unchanged. These results do not establish production readiness.
+These results do not establish readiness for unsigned public distribution,
+Windows 10/11 or physical printers.
 
 ## Local candidate validation
 
