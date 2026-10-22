@@ -78,7 +78,7 @@ async fn dispatch(agent: &std::sync::Arc<Agent>, request: &Value) -> Result<Valu
         "tallyDiscover" => {
             // Fixed read-only XML to loopback. Renderer cannot supply a host, port,
             // path, HTTP method or XML. The existing bounded transport is reused.
-            let body = "<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>Threadflo Companies</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME=\"Threadflo Companies\"><TYPE>Company</TYPE><FETCH>NAME,GUID</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>";
+            let body = "<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>Threadflo Companies</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME=\"Threadflo Companies\"><TYPE>Company</TYPE><FETCH>NAME,GUID,STARTINGFROM</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>";
             let result = crate::erp::local_http("127.0.0.1", 9000, "POST", "/", Some("text/xml"), Some(body), 8_000).await;
             if !result.ok { return Err("TallyPrime was not found. Open TallyPrime and enable its HTTP service on port 9000.".into()); }
             let xml = result.body.unwrap_or_default();

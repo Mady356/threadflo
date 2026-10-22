@@ -10,34 +10,70 @@ const { pathToFileURL } = require("node:url");
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (["error", "warning"].includes(m.type())) errors.push(m.text());
+  });
+  page.on("dialog", (d) => d.accept());
   await page.addInitScript(() => {
-    let added = false, connected = false, automation = false;
+    let paired = false,
+      added = false,
+      connected = false,
+      automation = false,
+      read = false,
+      failRead = false,
+      failDiscovery = false,
+      singleCompany = false,
+      initialHealthReads = 2;
+    const rows = ["customer", "supplier", "product"].map((kind, i) => ({
+      id: kind,
+      kind,
+      source_id: `private-source-guid-${i}`,
+      source_version: "1",
+      evidence: {
+        name: ["Rajesh Shah", "Shree Fabrics", "LINEN-KURTA-001"][i],
+      },
+      decision: "pending",
+      canonical_id: null,
+    }));
+    const ledgers = [
+      { name: "Sales Accounts", parent: "Sales Accounts" },
+      { name: "Purchase Accounts", parent: "Purchase Accounts" },
+      ...[
+        "Output CGST",
+        "Output SGST",
+        "Output IGST",
+        "Input CGST",
+        "Input SGST",
+        "Input IGST",
+      ].map((name) => ({ name })),
+      { name: "Round Off" },
+    ];
     const printer = {
-      id: "fixture-printer",
+      id: "printer",
       name: "Fixture Zebra ZD420",
       systemName: "Fixture ZDesigner",
       purpose: "labels",
       purposeLabel: "Product labels",
       online: true,
       statusLabel: "Connected",
-      deviceId: "fixture-device",
+      deviceId: "device",
+    };
+    window.fixtureCalls = [];
+    window.fixtureFailure = () => {
+      failRead = true;
+    };
+    window.fixtureDiscoveryFailure = () => {
+      failDiscovery = true;
+      singleCompany = true;
     };
     window.threadfloBridge = {
-      preview: true,
-      previewLabel:
-        "SIMULATED UI FIXTURES · not hardware or accounting verification",
       status: async () => ({
-        paired: true,
-        online: true,
-        version: "SIMULATED",
-        desktopVersion: "SIMULATED",
-        server: "https://staging.threadflo.example/api/bridge",
-        deviceId: "fixture-device",
+        paired,
+        online: paired,
+        version: "0.3.0",
+        desktopVersion: "0.3.0",
+        deviceId: "device",
         osVersion: "Windows 11",
-        lastContact: 1791720000,
-        tallyReachable: connected,
-        tallyCompany: connected ? "Fixture Textiles" : undefined,
-        tallyCompanyGuid: connected ? "fixture-company-123" : undefined,
         printers: [
           {
             systemName: "Fixture ZDesigner",
@@ -48,107 +84,300 @@ const { pathToFileURL } = require("node:url");
       }),
       workspace: async () => ({
         printers: added ? [printer] : [],
-        jobs: added
+        jobs: [],
+        connections: connected
           ? [
               {
-                id: "fixture-job",
-                title: "Fixture job slip",
-                subtitle: "JI/TEST",
-                startedAt: "2026-10-11T12:00:00Z",
-                rawStatus: "completed",
-                status: "Completed",
-                progress: { done: 1, total: 1 },
-                printerName: printer.name,
+                id: "tally",
+                provider: "tally",
+                config: {
+                  company: "Threadflo Test Textiles",
+                  companyGuid: "private-company-guid",
+                },
+                statusLabel: "Connected",
+                setupComplete: automation,
+                pendingReview: rows.filter((r) => r.decision === "pending")
+                  .length,
               },
             ]
           : [],
-        connections: connected ? [{id:"fixture-tally",provider:"tally",config:{company:"Fixture Textiles",companyGuid:"fixture-company-123"},statusLabel:"Connected"}] : [],
       }),
+      pair: async (code, name) => {
+        window.fixtureCalls.push({ operation: "pair", code, name });
+        paired = true;
+      },
+      unpair: async () => {
+        paired = false;
+      },
       discover: async () => {},
       addPrinter: async () => {
         added = true;
       },
       printerAction: async () => {},
-      disconnectErp: async () => {},
-      pair: async () => {},
-      unpair: async () => {},
+      disconnectErp: async () => {
+        connected = false;
+      },
       tallyDiscover: async () => {
-        await new Promise((r) => setTimeout(r, 900));
+        await new Promise((r) => setTimeout(r, 300));
+        if (failDiscovery) {
+          failDiscovery = false;
+          throw Error("Diagnostic-only: private port 9000 unavailable");
+        }
         return {
-          xml: '<ENVELOPE><BODY><DATA><COLLECTION><COMPANY NAME="Fixture Textiles"><NAME>Fixture Textiles</NAME><GUID>fixture-company-123</GUID></COMPANY><COMPANY NAME="Fixture Retail"><GUID>fixture-company-456</GUID></COMPANY></COLLECTION></DATA></BODY></ENVELOPE>',
+          xml: `<ENVELOPE><BODY><DATA><COLLECTION><COMPANY NAME="Threadflo Test Textiles"><GUID>private-company-guid</GUID><STARTINGFROM>20260401</STARTINGFROM></COMPANY>${singleCompany ? "" : '<COMPANY NAME="Palki Wholesale"><GUID>private-other-guid</GUID></COMPANY>'}</COLLECTION></DATA></BODY></ENVELOPE>`,
         };
       },
-      tallyConnect: async () => {connected=true;},
-      tallyReview: async (_id, operation, payload) => {
-        if(operation === "automation") automation=JSON.parse(payload).enabled;
-        return {identity:{rows:[],pending:0,baseline:{id:"fixture-baseline"}},receipts:[],outbox:[],jobs:[],mappings:[],branches:[{id:"fixture-branch",name:"Fixture branch"}],automation:{enabled:automation,company_entity_id:"fixture-branch"}};
+      tallyConnect: async () => {
+        connected = true;
+        return { id: "tally" };
+      },
+      tallyReview: async (_id, operation, json) => {
+        const p = JSON.parse(json);
+        window.fixtureCalls.push({ operation, ...p });
+        if (operation === "search")
+          return [
+            {
+              id: `canonical-${p.kind}`,
+              name: {
+                customer: "Rajesh Shah",
+                supplier: "Shree Fabrics",
+                product: "Linen Kurta",
+              }[p.kind],
+            },
+            {
+              id: `other-${p.kind}`,
+              name: {
+                customer: "Rajesh Kumar Shah",
+                supplier: "Shree Fabrics Pvt Ltd",
+                product: "Linen Kurta – Blue",
+              }[p.kind],
+            },
+          ];
+        if (operation === "masters") read = true;
+        if (operation === "identity" || operation === "createIdentity") {
+          if (!p.confirm || p.note.trim().length < 3)
+            throw Error("Review reason required");
+          if (failRead) {
+            failRead = false;
+            throw Error("Unknown network outcome");
+          }
+          const row = rows.find((r) => r.id === p.recordId);
+          row.decision = p.decision;
+          row.canonical_id = p.canonicalId;
+        }
+        if (operation === "complete") {
+          if (
+            rows.some((r) => r.decision === "pending") ||
+            !p.confirm ||
+            p.mappings.some((m) => m.localKey !== "round_off" && !m.remoteValue)
+          )
+            throw Error("Incomplete setup");
+          automation = true;
+        }
+        return structuredClone({
+          identity: {
+            rows,
+            unresolved: rows.filter((r) => r.decision === "pending"),
+            pending: rows.filter((r) => r.decision === "pending").length,
+            snapshots: read
+              ? ["customer", "supplier", "product"].map((kind) => ({
+                  kind,
+                  count: 1,
+                }))
+              : [],
+            counts: ["customer", "supplier", "product"].map((kind) => ({
+              kind,
+              matched: rows.filter(
+                (r) => r.kind === kind && r.decision === "linked",
+              ).length,
+              pending: rows.filter(
+                (r) => r.kind === kind && r.decision === "pending",
+              ).length,
+            })),
+            baseline: automation ? { id: "baseline" } : null,
+          },
+          ledgers: read ? ledgers : [],
+          ledgerReady: read,
+          setupJobs:
+            !read && initialHealthReads-- > 0
+              ? [{ id: "initial-health", status: "queued" }]
+              : [],
+          receipts: [],
+          outbox: [],
+          jobs: [],
+          mappings: [],
+          automation: automation ? { enabled: true } : null,
+        });
       },
     };
   });
+  const shot = async (name) =>
+    page.screenshot({ path: path.join(os.tmpdir(), `bridge-${name}.png`) });
   try {
     await page.goto(
       pathToFileURL(path.resolve(__dirname, "../dist/index.html")).href,
     );
-    await page.getByRole("heading", { name: "No printer connected" }).waitFor();
-    await page.screenshot({
-      path: path.join(os.tmpdir(), "bridge-fixture-empty.png"),
-    });
+    assert.equal(await page.title(), "Threadflo Bridge");
+    await page
+      .getByRole("heading", { name: "Connect this computer", exact: true })
+      .waitFor();
+    assert.equal(await page.getByRole("navigation").count(), 0);
+    assert.equal(await page.getByRole("textbox").count(), 1);
+    await shot("pairing");
+    await page.getByLabel("Pairing code").fill("TF-7XQ-9MP");
+    await page.getByRole("button", { name: "Connect", exact: true }).click();
+    await page
+      .getByRole("heading", { name: "Computer connected", exact: true })
+      .waitFor();
+    await shot("paired");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page
+      .getByRole("heading", { name: "ERP Connections", exact: true })
+      .waitFor();
+    await shot("erp");
+    assert.equal(
+      await page.getByText("QuickBooks", { exact: true }).count(),
+      0,
+    );
+    await page.getByRole("button", { name: "Connect", exact: true }).click();
+    await page
+      .getByRole("heading", { name: "Connect TallyPrime", exact: true })
+      .waitFor();
+    await shot("discovery");
+    await page
+      .getByRole("heading", { name: "Select Tally company", exact: true })
+      .waitFor();
+    assert.equal(await page.getByRole("radio", { checked: true }).count(), 0);
+    assert.equal(
+      await page.getByText("private-company-guid", { exact: true }).count(),
+      0,
+    );
+    await page.getByRole("radio").first().check();
+    await shot("company");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page
+      .getByRole("heading", { name: "Customers", exact: true })
+      .waitFor();
+    const next = page.getByRole("button", { name: "Next", exact: true });
+    await page.getByRole("radio").first().check();
+    assert.equal(await next.isDisabled(), true);
+    const reason = page.getByLabel("Verification or exclusion reason");
+    await reason.fill("Verified exact customer");
+    await shot("customers");
+    await page.evaluate(() => window.fixtureFailure());
+    await next.click();
+    await page.getByRole("alert").waitFor();
+    assert.equal(await reason.inputValue(), "Verified exact customer");
+    assert.equal(await next.isDisabled(), true);
+    await page
+      .getByRole("button", { name: "Refresh review", exact: true })
+      .click();
+    await next.click();
+    await page
+      .getByRole("heading", { name: "Suppliers", exact: true })
+      .waitFor();
+    await page
+      .getByRole("radio", { name: "Create new supplier", exact: true })
+      .check();
+    await reason.fill("New verified supplier");
+    await shot("suppliers");
+    await next.click();
+    await page
+      .getByRole("heading", { name: "Products", exact: true })
+      .waitFor();
+    await page
+      .getByRole("radio", { name: "Don’t sync this item", exact: true })
+      .check();
+    await reason.fill("Item is outside this store");
+    await shot("products");
+    await next.click();
+    await page
+      .getByRole("heading", { name: "Accounting mappings", exact: true })
+      .waitFor();
+    await shot("mappings");
+    await page
+      .getByRole("combobox", { name: "Sales account", exact: true })
+      .selectOption("");
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Connect", exact: true })
+        .isDisabled(),
+      true,
+    );
+    await page
+      .getByRole("combobox", { name: "Sales account", exact: true })
+      .selectOption("Sales Accounts");
+    await page.getByRole("button", { name: "Connect", exact: true }).click();
+    await page
+      .getByRole("heading", { name: "ERP Connections", exact: true })
+      .waitFor();
+    await page.getByText("Connected", { exact: true }).waitFor();
+    await shot("connected");
+    assert.equal(await page.getByRole("combobox").count(), 0);
+    assert.equal(
+      await page.getByText("Sync & reconciliation", { exact: true }).count(),
+      0,
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot("connected-mobile");
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth,
+      ),
+      false,
+    );
+    await page.setViewportSize({ width: 1080, height: 740 });
+    await page.getByLabel("TallyPrime actions").click();
+    await page.getByRole("button", { name: "Disconnect", exact: true }).click();
+    await page.getByText("Not connected", { exact: true }).waitFor();
+    await page.evaluate(() => window.fixtureDiscoveryFailure());
+    await page.getByRole("button", { name: "Connect", exact: true }).click();
+    await page
+      .getByRole("heading", { name: "TallyPrime not found", exact: true })
+      .waitFor();
+    assert.equal(
+      await page
+        .getByText("Diagnostic-only: private port 9000 unavailable", {
+          exact: true,
+        })
+        .isVisible(),
+      false,
+    );
+    await shot("not-found");
+    await page.getByRole("button", { name: "Retry", exact: true }).click();
+    await page
+      .getByRole("heading", { name: "Select Tally company", exact: true })
+      .waitFor();
+    assert.equal(await page.getByRole("radio", { checked: true }).count(), 1);
+    await page.getByLabel("Back to ERP connections").click();
+    await page
+      .getByRole("button", { name: "Printers & Queue", exact: true })
+      .click();
     await page
       .getByRole("button", { name: "Add printer", exact: true })
       .first()
       .click();
     await page.getByRole("dialog").waitFor();
-    await page.screenshot({
-      path: path.join(os.tmpdir(), "bridge-fixture-modal.png"),
-    });
     await page.getByRole("radio").check();
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "Add printer", exact: true })
       .click();
     await page.getByText("Fixture Zebra ZD420", { exact: true }).waitFor();
-    await page.screenshot({
-      path: path.join(os.tmpdir(), "bridge-fixture-connected.png"),
-    });
     await page.getByRole("tab", { name: /Failed/ }).click();
-    await page.getByRole("heading", { name: "No matching jobs" }).waitFor();
     await page
-      .getByRole("button", { name: "ERP Connection", exact: true })
+      .getByRole("heading", { name: "No matching jobs", exact: true })
+      .waitFor();
+    await page
+      .getByRole("button", { name: "Bridge settings", exact: true })
       .click();
-    await page.screenshot({
-      path: path.join(os.tmpdir(), "bridge-fixture-erp.png"),
-    });
-    await page.getByRole("button", { name: "Connect", exact: true }).click();
-    await page
-      .getByRole("heading", { name: "Find TallyPrime", exact: true })
-      .waitFor();
-    await page.screenshot({
-      path: path.join(os.tmpdir(), "bridge-fixture-discovery.png"),
-    });
-    await page
-      .getByRole("heading", { name: "Select company", exact: true })
-      .waitFor();
-    assert.equal(await page.getByRole("radio", { checked: true }).count(), 0);
-    await page.getByRole("radio").first().check();
-    await page.screenshot({
-      path: path.join(os.tmpdir(), "bridge-fixture-company.png"),
-    });
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await page.getByRole("heading", { name: "Connection saved" }).waitFor();
-    await page.getByRole("button", {name:"Done",exact:true}).click();
-    await page.getByRole("button", {name:"Manage",exact:true}).click();
-    await page.getByRole("heading", {name:"Sync & reconciliation"}).waitFor();
-    page.on("dialog", d=>d.accept());
-    await page.getByRole("button", {name:"Enable automatic sync",exact:true}).click();
-    await page.getByRole("button", {name:"Pause automatic sync",exact:true}).waitFor();
-    await page.screenshot({path:path.join(os.tmpdir(),"bridge-fixture-review.png")});
-    await page.getByRole("button", {name:"Close dialog"}).click();
-    await page.getByRole("button", {name:"Bridge settings"}).click();
-    await page.getByText("Native engine version", {exact:true}).waitFor();
-    await page.getByText("Windows 11", {exact:true}).waitFor();
+    await page.getByText("Native engine version", { exact: true }).waitFor();
     assert.deepEqual(errors, []);
+    const calls = await page.evaluate(() => window.fixtureCalls);
+    assert.equal(calls.filter((c) => c.operation === "complete").length, 1);
+    assert.ok(calls.every((c) => !("entityId" in c)));
     console.log(
-      "Seven shared-renderer fixture states passed, including explicit automation opt-in. SIMULATED adapters; no hardware or financial writes.",
+      "Guided renderer fixtures passed: code-only pairing, gated navigation, companies, customer recovery, supplier creation, product exclusion, required mappings, connected state, responsive layout and printer regression. Simulated adapters; no hardware or accounting writes.",
     );
   } finally {
     await browser.close();

@@ -1,4 +1,5 @@
 "use client";
+import { PurchaseTallyExport } from "./PurchaseTallyExport";
 import {ColourCount} from './ColourCount';
 import {splitLineByColours} from '@/lib/threadflo/purchase-colours';
 import {useConfirmationFocus} from './useConfirmationFocus';
@@ -1064,6 +1065,7 @@ export function PurchaseEntry(p: Props) {
         <p>{String(doc.h.supplier_name || supplier?.name || 'Supplier')} · {String(doc.h.bill_no || '')}</p>
         <strong>{money(t.net)}</strong><p>Saved in Threadflo. Sharing is optional.</p>
         <button className="pe-primary" onClick={p.onClose}>Done</button>
+        {doc.recordId && ["owner","admin"].includes(auth.user?.role||"")?<PurchaseTallyExport purchaseId={doc.recordId}/>:null}
         {canShareAny((auth.user?.role ?? null) as never, 'purchase')?<><button className="pe-secondary" disabled={shareBusy} onClick={()=>{if(bundle)void share('all');else setSharing(true);}}>{shareBusy?'Opening share…':'Share invoice & photos'}</button>
         <button className="pe-link" onClick={()=>setSharing(true)}>Share options</button></>:null}
         <a className="pe-secondary" href={`/purchase/inventory-master?purchase=${encodeURIComponent(doc.recordId||doc.id)}`}>View in Inventory</a>

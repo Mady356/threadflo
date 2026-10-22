@@ -21,10 +21,30 @@ import { tallyCollectionObjects } from "@/lib/bridge/erp/xml";
 import { canUseBridgePreview } from "@/lib/bridge/preview";
 import { validateDocument } from "@/lib/bridge/document-layout";
 import { saleVoucher } from "@/lib/bridge/sale-voucher";
+import { purchaseExport, postedPurchaseVoucher } from "@/lib/bridge/purchase-export";
+import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
+import { resolvePairedStore, suggestTallyMappings } from "@/lib/bridge/tally-setup";
 import type { BridgeContext, PrintJobRow, SyncJobRow, ErpConnectionRow, BridgeDeviceRow } from "@/lib/bridge/types";
 
 const tests: [string, () => Promise<void> | void][] = [];
 const test = (name: string, fn: () => Promise<void> | void) => tests.push([name, fn]);
+
+test("paired store resolution rejects ambiguity, foreign stores and rebinding", () => {
+  assert.equal(resolvePairedStore({entities:["a"]}),"a");
+  assert.equal(resolvePairedStore({entities:["a","b"],location:"b"}),"b");
+  assert.equal(resolvePairedStore({entities:["a","b"],bound:"a"}),"a");
+  assert.throws(()=>resolvePairedStore({entities:["a","b"]}),/could not be determined/);
+  assert.throws(()=>resolvePairedStore({entities:["a"],location:"foreign"}),/context has changed/);
+  assert.throws(()=>resolvePairedStore({entities:["a","b"],bound:"a",location:"b"}),/context has changed/);
+});
+
+test("ledger suggestions preserve exact saved choices and leave tax ambiguity unresolved", () => {
+  const suggested=suggestTallyMappings([{name:"Sales One",parent:"Sales Accounts"},{name:"Sales Two",parent:"Sales Accounts"},{name:"Output CGST 5%"},{name:"Output CGST 9%"},{name:"Purchase Accounts"}],[]);
+  assert.equal(suggested["sales_ledger:default"],"");
+  assert.equal(suggested["gst_ledger:output_cgst"],"");
+  assert.equal(suggested["purchase_ledger:default"],"Purchase Accounts");
+  assert.equal(suggestTallyMappings([{name:"Output CGST 9%"}],[{kind:"gst_ledger",local_key:"output_cgst",remote_value:"Output CGST 9%"}])["gst_ledger:output_cgst"],"Output CGST 9%");
+});
 
 test("master bootstrap verifies the GUID before dispatch and completes fenced reads", async () => {
   fresh();
@@ -46,7 +66,7 @@ test("master bootstrap verifies the GUID before dispatch and completes fenced re
   assert.equal(verified.config.companyGuid, companyGuid);
   assert.equal(connectionScope(verified), connectionScope(connection));
   const jobs = (await svc.poll(device, { waitSeconds: 0 })).syncJobs;
-  assert.deepEqual(jobs.map(j => j.operation).sort(), ["get_customers", "get_items", "get_suppliers"]);
+  assert.deepEqual(jobs.map(j => j.operation).sort(), ["get_customers", "get_items", "get_ledgers", "get_suppliers"]);
   for (const job of jobs) {
     if (job.instruction.transport !== "local_http") throw new Error("Expected a fenced HTTP read");
     assert.equal(job.instruction.expectedCompany, company);
@@ -149,6 +169,17 @@ test("document queue requires compatible printer, carries immutable snapshot and
   const work=await svc.poll(device);
   assert.equal(work.printJobs[0].document?.lines[0],"Textile · 12 pcs");
   assert.equal(work.printJobs[0].template,null);assert.equal(work.printJobs[0].quantity,1);
+});
+test("document printer tests use the GDI document protocol instead of unsupported TEXT", async () => {
+  fresh();const {device}=await pair(ctxA);
+  await svc.heartbeat(device,{printers:[{systemName:"Microsoft Print to PDF",driver:"PDF",status:"online"}]},null);
+  const printer=await svc.addPrinter(ctxA,{deviceId:device.id,systemName:"Microsoft Print to PDF",purpose:"documents"});
+  await assert.rejects(svc.testPrint(ctxA,printer.id,"label-template"),/label printer/);
+  const job=await svc.testPrint(ctxA,printer.id);
+  assert.equal(job.kind,"document");
+  const work=(await svc.poll(device)).printJobs[0];
+  assert.equal(work.document?.paper,"A4");assert.equal(work.template,null);assert.equal(work.quantity,1);
+  assert.ok(work.document?.lines.includes("Amount: ₹210.00"));assert.ok(work.document?.lines.includes("हिन्दी पाठ"));
 });
 test("automatic vouchers use only exact reviewed identities and preserve inclusive totals", () => {
   const snapshot={id:"sale",customer_id:"customer",total:1050,document:{document:{form:"si",h:{date:"2026-10-12",tax_inclusive:true},lines:[{pid:"product",name:"Untrusted current name",qty:1,rate:1050,gst:5,unit:"pcs"}]}}} as unknown as Parameters<typeof saleVoucher>[0];
@@ -584,7 +615,7 @@ test("Tally XML: balanced signs, escaping, and response parsing", () => {
 });
 
 test("Tally read-back reconciles ambiguous writes without blind resend", async () => {
-  const scenario = async (matches: 0 | 1 | 2) => {
+  const scenario = async (matches: 0 | 1 | 2, legacyLookup=false) => {
     fresh();
     const { device } = await pair(ctxA);
     const companyGuid = "company-guid-1234";
@@ -604,11 +635,19 @@ test("Tally read-back reconciles ambiguous writes without blind resend", async (
     await assert.rejects(svc.syncJobAction(ctxA, write.id, "retry"), /Reconcile/);
 
     const reconciliation = await svc.syncJobAction(ctxA, write.id, "reconcile");
+    if(legacyLookup) {
+      const request=reconciliation.request as {body:string};
+      await store.update("sync_jobs",{business_id:ctxA.businessId,id:reconciliation.id},{request:{...request,body:request.body.replace(/RemoteGUID/g,"RemoteID")}});
+    }
     const claimedRead = (await svc.poll(device, { waitSeconds: 0 })).syncJobs.find((job) => job.id === reconciliation.id)!;
     const instruction = claimedRead.instruction as { body: string; expectedCompanyGuid: string };
     assert.match(instruction.body, new RegExp(`threadflo-sale-${matches}`));
+    if(!legacyLookup) {
+      assert.match(instruction.body, /\$RemoteGUID = &quot;threadflo-sale-/);
+      assert.doesNotMatch(instruction.body, /\$RemoteID\s*=/);
+    }
     assert.equal(instruction.expectedCompanyGuid, companyGuid, "read-back keeps the original company GUID fence");
-    const voucherXml = Array.from({ length: matches }, (_, index) => `<VOUCHER REMOTEID="threadflo-sale-${matches}"><GUID>voucher-${index}</GUID><MASTERID>${index + 1}</MASTERID><ALTERID>1</ALTERID><VOUCHERTYPENAME>Sales</VOUCHERTYPENAME><VOUCHERNUMBER>SI/${matches}</VOUCHERNUMBER></VOUCHER>`).join("");
+    const voucherXml = Array.from({ length: matches }, (_, index) => `<VOUCHER REMOTEID="voucher-${index}"><REMOTEGUID TYPE="String">threadflo-sale-${matches}</REMOTEGUID><GUID>voucher-${index}</GUID><MASTERID>${index + 1}</MASTERID><ALTERID>1</ALTERID><VOUCHERTYPENAME>Sales</VOUCHERTYPENAME><VOUCHERNUMBER>SI/${matches}</VOUCHERNUMBER></VOUCHER>`).join("");
     const response = `<ENVELOPE><HEADER><STATUS>1</STATUS></HEADER><BODY><DATA><COLLECTION>${voucherXml}</COLLECTION></DATA></BODY></ENVELOPE>`;
     await svc.reportSyncJob(device, reconciliation.id, { attempt: claimedRead.attempt, result: { ok: true, body: response } });
     original = (await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, id: write.id }))[0];
@@ -621,12 +660,74 @@ test("Tally read-back reconciles ambiguous writes without blind resend", async (
 
   const missing = await scenario(0);
   assert.equal(missing.original.error_code, "reconciliation_not_found");
+  const proof=missing.original.result;
+  await store.update("sync_jobs",{business_id:ctxA.businessId,id:missing.write.id},{result:{reconciliation:"not_found",matchCount:0}});
+  await assert.rejects(svc.syncJobAction(ctxA,missing.write.id,"retry"),/fresh reconciliation/);
+  await store.update("sync_jobs",{business_id:ctxA.businessId,id:missing.write.id},{result:{...proof,checkedAt:"2020-01-01T00:00:00Z"}});
+  await assert.rejects(svc.syncJobAction(ctxA,missing.write.id,"retry"),/fresh reconciliation/);
+  await store.update("sync_jobs",{business_id:ctxA.businessId,id:missing.write.id},{result:proof});
   const retried = await svc.syncJobAction(ctxA, missing.write.id, "retry");
   assert.equal(retried.status, "queued", "a retry is possible only after an explicit zero-match read-back");
 
   const conflict = await scenario(2);
   assert.equal(conflict.original.error_code, "reconciliation_conflict");
   await assert.rejects(svc.syncJobAction(ctxA, conflict.write.id, "retry"), /reviewed/);
+  const legacy=await scenario(0,true);
+  assert.equal(legacy.original.error_code,"reconciliation_lookup_unverified");
+  await assert.rejects(svc.syncJobAction(ctxA,legacy.write.id,"retry"),/fresh reconciliation/);
+  const refreshed=await svc.syncJobAction(ctxA,legacy.write.id,"reconcile");
+  assert.match((refreshed.request as {body:string}).body,/\$RemoteGUID =/);
+});
+
+test("posted purchase export uses canonical rows, fresh identity proof and one durable job", async () => {
+  fresh();
+  const {device}=await pair(ctxA);
+  const c=await svc.createErpConnection(ctxA,{provider:"tally",deviceId:device.id,config:{company:"Fixture",companyGuid:"company-guid"}});
+  const initial=(await svc.poll(device,{waitSeconds:0})).syncJobs[0];
+  await svc.reportSyncJob(device,initial.id,{attempt:initial.attempt,result:{ok:true,body:'<ENVELOPE><COMPANY NAME="Fixture"><GUID>company-guid</GUID></COMPANY></ENVELOPE>'}});
+  const scope=connectionScope(c),id="10000000-0000-4000-8000-000000000099";
+  const doc={id:"draft",recordId:id,form:"pe",confirmed:true,h:{company_entity_id:ctxA.businessId,party:"supplier",date:"2026-10-01",bill_no:"TEST-P-1",godown:"location",purchase_stage:"posted"},lines:[{id:"line",pid:"product",name:"Item",code:"code",qty:2,unit:"pcs",rate:100,gst:5}],conf:{},history:[]} as VoucherDocument;
+  const purchase={id,business_group_id:ctxA.businessId,company_entity_id:ctxA.businessId,supplier_id:"supplier",invoice_number:"TEST-P-1",invoice_date:"2026-10-01",subtotal:200,tax_total:10,total:210,status:"confirmed",raw_ocr_payload:{voucher_document:doc}};
+  const lines=[{purchase_entry_id:id,product_id:"product",quantity:2,unit:"pcs",rate:100,gst_rate:5,line_total:210}];
+  const approved=[{kind:"supplier",canonical_id:"supplier",decision:"linked",evidence:{name:"Tally Supplier"}},{kind:"product",canonical_id:"product",decision:"linked",evidence:{name:"Tally Item",unit:"pcs"}}];
+  for(const identity of approved)await store.insert("bridge_current_source_records",{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,...identity});
+  const binding={business_id:ctxA.businessId,connection_id:c.id,company_entity_id:ctxA.businessId,connection_scope:scope};
+  const tables:Record<string,Record<string,unknown>[]>={business_groups:[{id:ctxA.businessId,auth_business_id:ctxA.businessId}],purchase_entries:[purchase],purchase_line_items:lines,bridge_automation:[binding],bridge_reconciliation_baselines:[{id:"baseline",business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope}]};
+  const reads:string[]=[];
+  const db={from(table:string){reads.push(table);const filters:[string,unknown][]=[];const result=()=>({data:tables[table].filter(row=>filters.every(([k,v])=>row[k]===v)),error:null});const query={select(){return query;},eq(k:string,v:unknown){filters.push([k,v]);return query;},single:async()=>{const r=result();return {data:r.data.length===1?r.data[0]:null,error:r.data.length===1?null:{message:"not found"}};},maybeSingle:async()=>{const r=result();return {data:r.data[0]||null,error:r.data.length>1?{message:"ambiguous"}:null};},then(resolve:any,reject:any){return Promise.resolve(result()).then(resolve,reject);}};return query;}} as never;
+  const input={purchaseId:id,connectionId:c.id};
+  await assert.rejects(purchaseExport({...ctxA,canManage:false},input,db),/owner or admin/);
+  await assert.rejects(purchaseExport(ctxB,input,db),/verify the purchase business/);
+  binding.company_entity_id="foreign";await assert.rejects(purchaseExport(ctxA,input,db),/purchase's store/);binding.company_entity_id=ctxA.businessId;
+  await assert.rejects(purchaseExport(ctxA,input,db),/input GST ledgers/);
+  await svc.saveMappings(ctxA,c.id,[{kind:"purchase_ledger",localKey:"default",remoteValue:"Purchase"},{kind:"gst_ledger",localKey:"input_cgst",remoteValue:"Input CGST"},{kind:"gst_ledger",localKey:"input_sgst",remoteValue:"Input SGST"}]);
+  const check=await purchaseExport(ctxA,input,db);assert.equal(check.state,"check");
+  const checkId=(check as {checkJobId:string}).checkJobId;
+  assert.equal((await purchaseExport(ctxA,{...input,checkJobId:checkId,confirm:true},db)).state,"check");
+  const poll=await svc.poll(device,{waitSeconds:0});
+  const read=poll.syncJobs.find(j=>j.id===checkId)!;
+  await svc.reportSyncJob(device,read.id,{attempt:read.attempt,result:{ok:true,body:'<ENVELOPE><BODY><DATA><COLLECTION></COLLECTION></DATA></BODY></ENVELOPE>'}});
+  const saved=(await store.select<SyncJobRow>("sync_jobs",{business_id:ctxA.businessId,id:checkId}))[0];
+  const confirm={...input,checkJobId:checkId,confirm:true};
+  purchase.total=209;await assert.rejects(purchaseExport(ctxA,confirm,db),/Purchase totals/);purchase.total=210;
+  const original=saved.request as {body:string};
+  await store.update("sync_jobs",{business_id:ctxA.businessId,id:checkId},{request:{...original,body:original.body.replace(/RemoteGUID/g,"RemoteID")}});
+  await assert.rejects(purchaseExport(ctxA,confirm,db),/fresh purchase check/);
+  await store.update("sync_jobs",{business_id:ctxA.businessId,id:checkId},{request:saved.request,completed_at:"2020-01-01T00:00:00Z"});
+  await assert.rejects(purchaseExport(ctxA,confirm,db),/expired/);
+  await store.update("sync_jobs",{business_id:ctxA.businessId,id:checkId},{completed_at:saved.completed_at,result:{data:{matchCount:1,matches:[{remoteId:`threadflo-${id}`}]}}});
+  assert.equal((await purchaseExport(ctxA,confirm,db)).state,"already_present");
+  await store.update("sync_jobs",{business_id:ctxA.businessId,id:checkId},{result:saved.result});
+  assert.equal((await purchaseExport(ctxA,{...input,checkJobId:checkId},db)).state,"ready");
+  const [first,replay]=await Promise.all([purchaseExport(ctxA,confirm,db),purchaseExport(ctxA,confirm,db)]);
+  assert.equal(first.state,"export");assert.equal((first as {jobId:string}).jobId,(replay as {jobId:string}).jobId);
+  const writes=await store.select<SyncJobRow>("sync_jobs",{business_id:ctxA.businessId,operation:"create_purchase"});assert.equal(writes.length,1);
+  assert.match((writes[0].request as {body:string}).body,/<STOCKITEMNAME>Tally Item<\/STOCKITEMNAME>/);
+  assert.match((writes[0].request as {body:string}).body,/<REFERENCE>TEST-P-1<\/REFERENCE>/);
+  assert.equal(purchase.total,210);assert.equal(lines[0].quantity,2);assert.equal(doc.confirmed,true);
+  assert.ok(reads.every(t=>Object.keys(tables).includes(t)),"export reads canonical data without invoking stock or payment writes");
+  assert.throws(()=>postedPurchaseVoucher(purchase,lines,approved.filter(r=>r.kind!=="supplier")),/approved supplier/);
+  assert.throws(()=>postedPurchaseVoucher(purchase,[{...lines[0],quantity:3}],approved),/lines changed/);
 });
 
 test("internal preview requires explicit enablement and a named internal user", () => {

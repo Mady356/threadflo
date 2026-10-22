@@ -87,9 +87,12 @@ export const tallyRequests = {
     return exportCollection(
       `Threadflo ${kind} Readback`,
       "Voucher",
-      ["REMOTEID", "GUID", "MASTERID", "ALTERID", "DATE", "VOUCHERTYPENAME", "VOUCHERNUMBER", "PARTYLEDGERNAME", "AMOUNT", "ISCANCELLED"],
+      ["REMOTEGUID", "GUID", "MASTERID", "ALTERID", "DATE", "VOUCHERTYPENAME", "VOUCHERNUMBER", "PARTYLEDGERNAME", "AMOUNT", "ISCANCELLED"],
       company,
-      `$RemoteID = "${remoteId}" AND $VoucherTypeName = "${kind}"`,
+      // REMOTEID is the import/export attribute. Tally stores an imported
+      // identity in RemoteGUID; GUID is its separate local object identity.
+      // A local object may itself have the external GUID on older imports.
+      `($RemoteGUID = "${remoteId}" OR $GUID = "${remoteId}") AND $VoucherTypeName = "${kind}"`,
     );
   },
 };
@@ -481,7 +484,7 @@ export class TallyConnector extends BaseConnector {
       case "get_sale":
       case "get_purchase": {
         const matches = collectionObjects!.map((voucher) => ({
-          remoteId: voucher.fields.REMOTEID || voucher.fields["@_REMOTEID"] || "",
+          remoteId: voucher.fields.REMOTEGUID || voucher.fields.REMOTEID || voucher.fields["@_REMOTEID"] || (tallyLocalIdFromRemoteId(voucher.fields.GUID || "") !== null ? voucher.fields.GUID : ""),
           guid: voucher.fields.GUID || "",
           masterId: voucher.fields.MASTERID || "",
           alterId: voucher.fields.ALTERID || "",

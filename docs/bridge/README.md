@@ -37,17 +37,48 @@ the Rust engine.
   encrypted local queue.
 - Discover and pin a Tally company by name and GUID.
 - Read Tally ledgers, parties, stock items and receipt evidence.
-- Write supported sales and purchase vouchers with stable Threadflo REMOTEIDs.
-- Read sales/purchases back by REMOTEID after an ambiguous write:
-  zero matches permits only an explicit retry, one exact match links the job,
-  and multiple/conflicting matches stop for review.
+- Build sales and purchase voucher requests with a Threadflo REMOTEID.
+- Read back imported identities using Tally's persisted RemoteGUID and provide
+  ambiguous-write reconciliation controls. Live checks located the original
+  sale and purchase once each, including after repeated requests. See the
+  [21 October acceptance results](ACCEPTANCE_2026-10-21.md).
 - Reject automatic resend of timed-out, interrupted, incomplete or oversized
   non-idempotent financial writes.
+- Export an existing posted purchase with canonical invoice validation, a fresh
+  company-fenced absence check, explicit owner/admin confirmation and a durable
+  export identity. Repeated requests return the original job.
 - Display desktop/engine versions, server environment, device, Windows, Tally,
   company/GUID and heartbeat diagnostics without exposing secrets.
 
 ODBC, Success ERP exchange, and additional accounting providers are outside
 this release scope.
+
+## Guided desktop setup
+
+The desktop starts with a pairing-code-only screen. After pairing, ERP
+Connections guides company selection, customer/supplier/product review and
+accounting mappings, then returns directly to the connected company card.
+Printers & Queue and ERP Connections are the only main navigation items.
+The renderer uses the Purchase palette and fonts; technical reconciliation
+controls remain under Connection details → Diagnostics & reconciliation.
+
+Deploy migration `070_bridge_guided_setup.sql` with the server update before
+testing this flow on the Windows VM. It adds atomic, replay-safe master
+creation and reuse of previously approved, unchanged source identities.
+Names alone never trigger an automatic match. New products are draft masters;
+setup does not import opening stock, balances or historical transactions.
+
+The authenticated Threadflo pairing page binds the active store through a
+validated inventory location. Desktop requests cannot choose a store. Existing
+automation bindings remain immutable; an older device with neither a location
+nor an existing binding may proceed only when its business has one store.
+Ambiguous or changed context stops setup and requires pairing again from the
+intended Threadflo store. No branch picker is shown.
+
+The final Connect action confirms the required ledger choices, approves the
+reviewed identity baseline and enables automation for future confirmed sales.
+Uncertain outcomes require a state refresh before another submission. Existing
+voucher fencing, reconciliation and duplicate protections remain in force.
 
 ## Verification
 
@@ -67,10 +98,17 @@ uploads installer SHA-256 checksums.
 
 ## Acceptance pending
 
+The [21 October live acceptance](ACCEPTANCE_2026-10-21.md) enabled automation,
+verified the original sale and purchase without duplicates, checked company
+fencing and matching stock, and produced a correct virtual PDF. True engine
+restart recovery and candidate Windows installation still need acceptance.
+The owner has no signing certificate, so this remains a development candidate.
+
 Automated tests and simulated renderer fixtures do not certify TallyPrime,
-Windows drivers or physical printers. Acceptance must use an isolated Windows
-10/11 x64 VM or computer, a disposable Tally company, staging Threadflo data and
-test printers. The checklist is in
+Windows drivers or physical printers. The owner authorized the existing Azure
+Windows Server 2025 VM and named fake business/company for these checks.
+Results on that VM do not certify other Windows versions or physical printers.
+The checklist is in
 [`docs/BRIDGE_DESKTOP_IMPLEMENTATION.md`](../BRIDGE_DESKTOP_IMPLEMENTATION.md).
 
 ## Production release gates
