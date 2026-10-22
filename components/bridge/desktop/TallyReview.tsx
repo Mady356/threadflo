@@ -51,7 +51,7 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
   return <section className="bd-review" aria-label="Tally reconciliation">
     <h3>Sync & reconciliation</h3>
     {error && <p role="alert">{error}</p>}
-    <p>Automation exports newly confirmed sales only. Payments need a reviewed bill/customer/payment-ledger link. Historical sales are not backfilled.</p>
+    <p>Automation exports newly confirmed sales and newly posted purchases. Payments need a reviewed bill/customer/payment-ledger link. Historical transactions are not backfilled.</p>
     <div className="bd-actions">
       <button className="br-btn" disabled={busy} onClick={()=>void run("read")}>Refresh review</button>
       <button className="br-btn" disabled={busy} onClick={()=>void run("masters")}>Read Tally masters</button>
@@ -81,7 +81,7 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
       <details><summary>Accounting ledger mappings</summary>
         <p>Use the exact existing Tally ledger names. Bridge never creates these ledgers.</p>
         <form onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);void run("mappings",{mappings:Array.from(data.entries()).map(([name,value])=>{const [kind,localKey]=name.split(":");return {kind,localKey,remoteValue:String(value)}})});}}>
-          {[["sales_ledger","default","Sales ledger"],["gst_ledger","output_cgst","Output CGST"],["gst_ledger","output_sgst","Output SGST"],["gst_ledger","output_igst","Output IGST"],["gst_ledger","round_off","Round off"]].map(([kind,key,label])=><label key={`${kind}:${key}`}>{label}<input name={`${kind}:${key}`} maxLength={160} defaultValue={state.mappings?.find(m=>m.kind===kind&&m.local_key===key)?.remote_value||""}/></label>)}
+          {[["sales_ledger","default","Sales ledger"],["purchase_ledger","default","Purchase ledger"],["gst_ledger","output_cgst","Output CGST"],["gst_ledger","output_sgst","Output SGST"],["gst_ledger","output_igst","Output IGST"],["gst_ledger","input_cgst","Input CGST"],["gst_ledger","input_sgst","Input SGST"],["gst_ledger","input_igst","Input IGST"],["gst_ledger","round_off","Round off"]].map(([kind,key,label])=><label key={`${kind}:${key}`}>{label}<input name={`${kind}:${key}`} maxLength={160} defaultValue={state.mappings?.find(m=>m.kind===kind&&m.local_key===key)?.remote_value||""}/></label>)}
           <button className="br-btn" disabled={busy} type="submit">Save exact ledger mappings</button>
         </form>
       </details>

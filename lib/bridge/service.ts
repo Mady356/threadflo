@@ -1643,7 +1643,7 @@ export async function poll(device: AgentDevice, opts: { waitSeconds?: number; ma
       const connection = connections.find(c => c.id === job.connection_id);
       if (job.connection_id && (!connection || connection.device_id !== device.id || !job.connection_scope || job.connection_scope !== connectionScope(connection))) {
         await s.update("sync_jobs", { business_id: device.business_id, id: job.id, attempt_count: job.attempt_count }, { status: "failed", error_code: "connection_scope_changed", error_message: "Company or computer changed. This saved operation was not dispatched.", lease_expires_at: null });
-      } else if (job.entity_type === "automatic_sale" && (!connection || !await automationAllowed(connection))) {
+      } else if (["automatic_sale", "automatic_purchase"].includes(job.entity_type || "") && (!connection || !await automationAllowed(connection))) {
         await s.update("sync_jobs", { business_id:device.business_id,id:job.id,attempt_count:job.attempt_count }, {status:"paused",error_code:"automation_paused",lease_expires_at:null,error_message:"Automatic sync paused or owner authorisation removed."});
       } else syncs.push(job);
     }

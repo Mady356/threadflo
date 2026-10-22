@@ -1,4 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isDeepStrictEqual } from "node:util";
 import {
   calculate,
   number,
@@ -140,6 +141,7 @@ export async function purchaseExport(
     confirm?: unknown;
   },
   db = createSupabaseAdminClient(),
+  authority?: { automatic: true; snapshot: unknown },
 ) {
   if (!ctx.canManage || !["owner", "admin"].includes(ctx.role || ""))
     throw new BridgeError("An owner or admin must approve Tally exports.", 403);
@@ -177,7 +179,7 @@ export async function purchaseExport(
   const scope = connectionScope(c);
   const bindings = await db
     .from("bridge_automation")
-    .select("company_entity_id,connection_scope")
+    .select("company_entity_id,connection_scope,enabled,approved_by")
     .eq("business_id", ctx.businessId)
     .eq("connection_id", c.id)
     .single();
@@ -200,6 +202,14 @@ export async function purchaseExport(
       409,
     );
   const key = `purchase:${id}:${c.id}`;
+  if (authority) {
+    if (!bindings.data.enabled || bindings.data.approved_by !== ctx.userId)
+      throw new BridgeError(
+        "Automatic purchase export is paused.",
+        409,
+        "automation_paused",
+      );
+  }
   const [existing] = await s.select<SyncJobRow>("sync_jobs", {
     business_id: ctx.businessId,
     idempotency_key: key,
@@ -239,6 +249,27 @@ export async function purchaseExport(
   let voucher: ErpVoucher;
   try {
     voucher = postedPurchaseVoucher(p, lines.data || [], identities);
+    // Late photo finalization may enrich the saved document. Only a change to
+    // the accounting voucher blocks automatic export, never a harmless photo.
+    if (
+      authority &&
+      !isDeepStrictEqual(
+        voucher,
+        postedPurchaseVoucher(
+          {
+            ...p,
+            raw_ocr_payload: {
+              voucher_document: authority.snapshot as VoucherDocument,
+            },
+          },
+          lines.data || [],
+          identities,
+        ),
+      )
+    )
+      throw Error(
+        "The posted purchase changed after automatic export was queued. Review it before export.",
+      );
   } catch (e) {
     throw new BridgeError(
       e instanceof Error ? e.message : "Purchase needs accounting review.",
@@ -294,6 +325,9 @@ export async function purchaseExport(
       entityType: "purchase_export_check",
       entityId: id,
       maxAttempts: 1,
+      idempotencyKey: authority
+        ? `auto-purchase-check:${c.id}:${id}:${Math.floor(Date.now() / 90000)}`
+        : undefined,
     });
     return {
       state: "check",
@@ -365,9 +399,10 @@ export async function purchaseExport(
     connector.createPurchase(voucher),
     {
       requestedBy: ctx.userId,
-      entityType: "purchase",
+      entityType: authority ? "automatic_purchase" : "purchase",
       entityId: id,
       idempotencyKey: key,
+      maxAttempts: authority ? 1 : undefined,
     },
   );
   return { state: "export", jobId: job.id, status: job.status, ...preview };

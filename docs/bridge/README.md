@@ -76,7 +76,13 @@ Ambiguous or changed context stops setup and requires pairing again from the
 intended Threadflo store. No branch picker is shown.
 
 The final Connect action confirms the required ledger choices, approves the
-reviewed identity baseline and enables automation for future confirmed sales.
+reviewed identity baseline and enables automation for future confirmed sales
+and newly posted purchases. Migration 071 captures each purchase posting in a
+durable queue within the same transaction. The paired computer's regular poll
+performs a fresh Tally identity read, then exports an eligible purchase without
+an additional browser click. Unmapped or uncertain purchases stop for review.
+The posted purchase screen reads the saved status automatically; manual review
+shares the same export key. Existing purchases are not backfilled.
 Uncertain outcomes require a state refresh before another submission. Existing
 voucher fencing, reconciliation and duplicate protections remain in force.
 

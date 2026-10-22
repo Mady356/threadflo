@@ -25,7 +25,12 @@ const { pathToFileURL } = require("node:url"),
       import {PurchaseTallyExport} from './components/threadflo/purchase-entry/PurchaseTallyExport';
       import './components/threadflo/threadflo.css';import './components/threadflo/purchase-entry/purchase-entry.css';
       let reads=0,accepted=false;window.fixtureCalls=[];
-      window.fetch=async(_url,options)=>{
+      window.fetch=async(_url,options={})=>{
+        if(!options.body){
+          window.fixtureCalls.push({statusOnly:true});
+          if(location.hash==='#automatic')return {ok:true,json:async()=>++reads===1?{state:'automatic',automatic:true,status:'pending',company:'Fixture Tally Company'}:{state:'export',automatic:true,status:'completed',jobId:'same-job',company:'Fixture Tally Company'}};
+          return {ok:true,json:async()=>accepted?{state:'export',status:'completed',jobId:'same-job',company:'Fixture Tally Company'}:{state:'manual',automatic:false,status:'not_queued',company:'Fixture Tally Company'}};
+        }
         const body=JSON.parse(options.body);window.fixtureCalls.push(body);
         if(location.hash==='#mapping')return {ok:false,json:async()=>({error:'Choose the purchase account and input GST ledgers in Threadflo Bridge first.'})};
         if(location.hash==='#present')return {ok:true,json:async()=>({state:'already_present',status:'review',company:'Fixture Tally Company'})};
@@ -132,9 +137,18 @@ const { pathToFileURL } = require("node:url"),
       .getByRole("alert")
       .filter({ hasText: "input GST ledgers" })
       .waitFor();
+    await page.setViewportSize({width:1080,height:740});
+    await page.goto(url + "#automatic");await page.reload();
+    await page.getByText("This purchase is queued for automatic Tally export.",{exact:true}).waitFor();
+    await page.screenshot({path:path.join(os.tmpdir(),"threadflo-purchase-auto-status.png")});
+    await page.getByRole("button",{name:"Sent to Tally",exact:true}).waitFor();
+    assert.equal(await page.evaluate(()=>window.fixtureCalls.filter(x=>!x.statusOnly).length),0,"automatic status requires no export click or browser write");
+    await page.setViewportSize({width:390,height:844});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.screenshot({path:path.join(os.tmpdir(),"threadflo-purchase-auto-mobile.png")});
     assert.deepEqual(errors, []);
     console.log(
-      "Purchase export UI passed: explicit confirmation, lost-response recovery, one write, existing-voucher refusal, mapping errors and mobile layout.",
+      "Purchase export UI passed: automatic status without clicks or writes, explicit recovery, lost-response recovery, one write, existing-voucher refusal, mapping errors and mobile layout.",
     );
   } finally {
     await browser.close();

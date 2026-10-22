@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { money, Sheet } from "../ui";
 
 type Result = {
-  state: "check" | "ready" | "export" | "already_present";
+  state:
+    "check" | "ready" | "export" | "already_present" | "automatic" | "manual";
+  automatic?: boolean;
   status?: string;
   checkJobId?: string;
   jobId?: string;
@@ -19,6 +21,7 @@ async function request(
   checkJobId?: string,
   confirm = false,
   signal?: AbortSignal,
+  statusOnly = false,
 ): Promise<Result> {
   const controller = new AbortController(),
     abort = () => controller.abort();
@@ -26,12 +29,19 @@ async function request(
   else signal?.addEventListener("abort", abort, { once: true });
   const timeout = setTimeout(abort, 20000);
   try {
-    const response = await fetch("/api/bridge/erp/purchases", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ purchaseId, checkJobId, confirm }),
-      signal: controller.signal,
-    });
+    const response = await fetch(
+      statusOnly
+        ? `/api/bridge/erp/purchases?purchaseId=${encodeURIComponent(purchaseId)}`
+        : "/api/bridge/erp/purchases",
+      statusOnly
+        ? { signal: controller.signal }
+        : {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ purchaseId, checkJobId, confirm }),
+            signal: controller.signal,
+          },
+    );
     const result = await response.json();
     if (!response.ok)
       throw Error(result.error || "Could not verify the Tally export.");
@@ -51,16 +61,47 @@ async function request(
 /** Export the saved purchase; receiving/posting and payment flows are separate. */
 export function PurchaseTallyExport({ purchaseId }: { purchaseId: string }) {
   const [open, setOpen] = useState(false),
+    [loadingStatus, setLoadingStatus] = useState(true),
     [result, setResult] = useState<Result | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const pending = result && ["queued", "running"].includes(result.status || "");
+  const automaticPending =
+    result?.state === "automatic" &&
+    ["pending", "checking"].includes(result.status || "");
   useEffect(() => {
-    if (!open || !pending || busy) return;
+    const controller = new AbortController();
+    setLoadingStatus(true);
+    void request(purchaseId, undefined, false, controller.signal, true)
+      .then((next) => {
+        if (!controller.signal.aborted) setResult(next);
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted)
+          setError(
+            e instanceof Error ? e.message : "Could not check Tally status.",
+          );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingStatus(false);
+      });
+    return () => controller.abort();
+  }, [purchaseId]);
+  useEffect(() => {
+    if (busy || !(automaticPending || (pending && (open || result?.automatic))))
+      return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      void request(purchaseId, result?.checkJobId, false, controller.signal)
-        .then(setResult)
+      void request(
+        purchaseId,
+        result?.checkJobId,
+        false,
+        controller.signal,
+        result?.state === "automatic" || result?.state === "export",
+      )
+        .then((next) => {
+          if (!controller.signal.aborted) setResult(next);
+        })
         .catch((e) => {
           if (!controller.signal.aborted)
             setError(
@@ -72,13 +113,23 @@ export function PurchaseTallyExport({ purchaseId }: { purchaseId: string }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [open, pending, busy, purchaseId, result]);
-  async function run(confirm = false) {
+  }, [open, pending, automaticPending, busy, purchaseId, result]);
+  async function run(confirm = false, review = false) {
     if (busy) return;
     setBusy(true);
     setError("");
     try {
-      setResult(await request(purchaseId, result?.checkJobId, confirm));
+      setResult(
+        await request(
+          purchaseId,
+          result?.checkJobId,
+          confirm,
+          undefined,
+          !confirm &&
+            !review &&
+            (result?.state === "automatic" || result?.state === "export"),
+        ),
+      );
     } catch (e) {
       if (confirm)
         setResult((previous) =>
@@ -98,19 +149,59 @@ export function PurchaseTallyExport({ purchaseId }: { purchaseId: string }) {
   const complete = result?.state === "export" && result.status === "completed";
   return (
     <>
+      {!open && error ? <p role="alert">{error}</p> : null}
+      {!open &&
+      result?.state === "export" &&
+      ["failed", "paused", "cancelled"].includes(result.status || "") ? (
+        <p role="alert">
+          Tally export needs review. Check its saved status before another
+          attempt.
+        </p>
+      ) : null}
+      {automaticPending ? (
+        <p role="status">This purchase is queued for automatic Tally export.</p>
+      ) : null}
+      {result?.state === "automatic" && result.status === "paused" ? (
+        <p role="status">Automatic Tally export is paused.</p>
+      ) : null}
+      {result?.state === "automatic" && result.status === "blocked" ? (
+        <p role="alert">Tally export needs review: {result.error}</p>
+      ) : null}
       <button
         className="pe-secondary"
+        disabled={busy || loadingStatus}
         onClick={() => {
           setOpen(true);
           void run();
         }}
       >
-        {complete ? "Sent to Tally" : "Export to Tally"}
+        {loadingStatus
+          ? "Checking Tally…"
+          : complete
+            ? "Sent to Tally"
+            : result?.state === "automatic" || result?.state === "export"
+              ? "Check Tally status"
+              : "Export to Tally"}
       </button>
       {open ? (
         <Sheet title="Export purchase to Tally" onClose={() => setOpen(false)}>
           {error ? <p role="alert">{error}</p> : null}
           {result ? <p>{result.company}</p> : null}
+          {automaticPending ? (
+            <p role="status">
+              This purchase will export automatically. Keep Threadflo Bridge and
+              the selected Tally company open.
+            </p>
+          ) : null}
+          {result?.state === "automatic" && result.status === "blocked" ? (
+            <button
+              className="pe-secondary"
+              disabled={busy}
+              onClick={() => void run(false, true)}
+            >
+              Review export
+            </button>
+          ) : null}
           {result?.state === "ready" ? (
             <>
               <p>

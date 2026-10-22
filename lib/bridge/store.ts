@@ -20,6 +20,7 @@ export type SelectOptions = { order?: { column: string; ascending?: boolean }[];
 export type BridgeTable =
   | "bridge_automation"
   | "bridge_sale_outbox"
+  | "bridge_purchase_outbox"
   | "bridge_receipt_links"
   | "bridge_source_records"
   | "bridge_current_source_records"

@@ -136,6 +136,9 @@ it does not establish that the tray menu itself ended the old process.
   smoke, release engine and NSIS packaging. Its desktop/native source is
   unchanged from the installed artifact; the later code change preserves the
   future cloud purchase reference date.
+- Post-merge main run [39717244817](https://github.com/Mady356/threadflo/actions/runs/39717244817)
+  passed at 20:51:39 PDT (`2026-10-22T03:51:39Z`), including the complete
+  Windows test suite, native release engine, installer and checksum upload.
 - The user installed 0.3.0 and reopened it. A fresh native 0.3.0 heartbeat at
   `2026-10-22T03:22:04Z` had uptime 33 seconds. A desktop capture independently
   showed footer v0.3.0, Bridge connected, the same printer and the existing two
@@ -185,9 +188,46 @@ it does not establish that the tray menu itself ended the old process.
   automated renderer, service and SQL coverage.
 - Desktop captures work intermittently, but input fails with
   `noWindowsAvailable`; Chrome tab control also times out. The owner was asked
-  to leave ERP Connections open for visual acceptance. Direct interactive
-  ERP-card and authenticated purchase-sheet checks remain pending user input;
-  successful native workspace requests do not certify those rendered screens.
+  to leave ERP Connections open. A live capture then verified the quiet
+  **TallyPrime — Connected — Threadflo Test Textiles** card, Bridge connected
+  and footer **v0.3.0**, with no setup prompt. This accepts the preserved
+  connection's rendered ERP screen against the deployed server.
+  The owner also confirmed that the existing purchase's authenticated sheet
+  showed it had been sent to Tally. The original export identity remained the
+  only purchase write. The follow-up automatic flow is recorded below.
+
+## Automatic purchase posting follow-up
+
+The owner requested automatic export rather than relying on an Export button.
+Migration 071 captures a newly posted purchase in `bridge_purchase_outbox`
+within the posting transaction. Received/unposted purchases and historical
+posted purchases are not backfilled. The trigger checks the enabled exact
+company/store binding, baseline and current owner/admin approval.
+
+The existing paired-device poll drains this durable queue. It validates the
+saved canonical invoice and approved identities/mappings, reads Tally first,
+then queues one purchase export using the same persistent key as manual
+recovery. Expired reads may be refreshed; uncertain financial writes are never
+automatically resent. Opt-out pauses queued automatic purchase jobs and the
+dispatch path rechecks owner authority and company scope.
+
+The purchase screen reads status automatically, including queued, sent and
+review states. Its GET request cannot post, enqueue an export or change stock.
+An owner can explicitly review a blocked export. Late photo enrichment does
+not invalidate unchanged accounting terms.
+
+Local validation passed: Bridge service/bootstrap regressions, actual PostgreSQL
+trigger capture/rollback/replay and opt-out tests, TypeScript, targeted lint,
+and renderer fixtures on desktop/mobile. The automatic-status fixture reached
+Sent to Tally without clicks or browser writes. Browser plugin was unavailable;
+these are isolated Playwright fixtures, distinct from the live VM evidence.
+
+Migration 071's table is visible in production. A single explicit verification
+queue row `c7a637d0-5113-4515-aa25-939489d41d47` was staged for the already
+exported test purchase, with the original completed job asserted first. It
+does not repost the invoice, receive stock or create another financial job.
+The deployed worker's adoption and final Windows CI result are recorded after
+the automatic-flow rollout.
 
 These results do not establish readiness for unsigned public distribution,
 Windows 10/11 or physical printers.

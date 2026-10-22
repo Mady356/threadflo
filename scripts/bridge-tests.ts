@@ -22,6 +22,8 @@ import { canUseBridgePreview } from "@/lib/bridge/preview";
 import { validateDocument } from "@/lib/bridge/document-layout";
 import { saleVoucher } from "@/lib/bridge/sale-voucher";
 import { purchaseExport, postedPurchaseVoucher } from "@/lib/bridge/purchase-export";
+import { pumpPurchases } from "@/lib/bridge/purchase-automation";
+import { purchaseExportStatus } from "@/lib/bridge/purchase-status";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { resolvePairedStore, suggestTallyMappings } from "@/lib/bridge/tally-setup";
 import type { BridgeContext, PrintJobRow, SyncJobRow, ErpConnectionRow, BridgeDeviceRow } from "@/lib/bridge/types";
@@ -691,7 +693,7 @@ test("posted purchase export uses canonical rows, fresh identity proof and one d
   const lines=[{purchase_entry_id:id,product_id:"product",quantity:2,unit:"pcs",rate:100,gst_rate:5,line_total:210}];
   const approved=[{kind:"supplier",canonical_id:"supplier",decision:"linked",evidence:{name:"Tally Supplier"}},{kind:"product",canonical_id:"product",decision:"linked",evidence:{name:"Tally Item",unit:"pcs"}}];
   for(const identity of approved)await store.insert("bridge_current_source_records",{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,...identity});
-  const binding={business_id:ctxA.businessId,connection_id:c.id,company_entity_id:ctxA.businessId,connection_scope:scope};
+  const binding={business_id:ctxA.businessId,connection_id:c.id,company_entity_id:ctxA.businessId,connection_scope:scope,enabled:true,approved_by:ctxA.userId};
   const tables:Record<string,Record<string,unknown>[]>={business_groups:[{id:ctxA.businessId,auth_business_id:ctxA.businessId}],purchase_entries:[purchase],purchase_line_items:lines,bridge_automation:[binding],bridge_reconciliation_baselines:[{id:"baseline",business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope}]};
   const reads:string[]=[];
   const db={from(table:string){reads.push(table);const filters:[string,unknown][]=[];const result=()=>({data:tables[table].filter(row=>filters.every(([k,v])=>row[k]===v)),error:null});const query={select(){return query;},eq(k:string,v:unknown){filters.push([k,v]);return query;},single:async()=>{const r=result();return {data:r.data.length===1?r.data[0]:null,error:r.data.length===1?null:{message:"not found"}};},maybeSingle:async()=>{const r=result();return {data:r.data[0]||null,error:r.data.length>1?{message:"ambiguous"}:null};},then(resolve:any,reject:any){return Promise.resolve(result()).then(resolve,reject);}};return query;}} as never;
@@ -729,6 +731,42 @@ test("posted purchase export uses canonical rows, fresh identity proof and one d
   assert.ok(reads.every(t=>Object.keys(tables).includes(t)),"export reads canonical data without invoking stock or payment writes");
   assert.throws(()=>postedPurchaseVoucher(purchase,lines,approved.filter(r=>r.kind!=="supplier")),/approved supplier/);
   assert.throws(()=>postedPurchaseVoucher(purchase,[{...lines[0],quantity:3}],approved),/lines changed/);
+  // Automatic drain adopts an existing manual export rather than resending it.
+  const oldRow=(await store.insert<{id:string}>("bridge_purchase_outbox",{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,purchase_id:id,snapshot:doc,status:"pending",check_job_id:null}))[0];
+  await pumpPurchases(ctxA,c,db);
+  assert.equal((await store.select<any>("bridge_purchase_outbox",{business_id:ctxA.businessId,id:oldRow.id}))[0].sync_job_id,writes[0].id);
+  assert.equal(await store.count("sync_jobs",{business_id:ctxA.businessId,operation:"create_purchase"}),1);
+
+  const nextId="10000000-0000-4000-8000-000000000100";
+  const nextDoc=structuredClone(doc);nextDoc.recordId=nextId;nextDoc.h.bill_no="TEST-P-2";
+  const next={...purchase,id:nextId,invoice_number:"TEST-P-2",raw_ocr_payload:{voucher_document:nextDoc}};
+  tables.purchase_entries.push(next);tables.purchase_line_items.push({...lines[0],purchase_entry_id:nextId});
+  await assert.rejects(purchaseExport(ctxA,{purchaseId:nextId,connectionId:c.id},db,{automatic:true,snapshot:{changed:true}}),/saved posted purchase/);
+  const row=(await store.insert<{id:string}>("bridge_purchase_outbox",{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,purchase_id:nextId,snapshot:nextDoc,status:"pending",check_job_id:null}))[0];
+  binding.enabled=false;await pumpPurchases(ctxA,c,db);
+  assert.equal(await store.count("sync_jobs",{business_id:ctxA.businessId,entity_id:nextId}),0,"opt-out prevents automatic checks and writes");
+  binding.enabled=true;
+  (nextDoc.lines[0] as any).photo="/api/capture/assets/late-photo";
+  await Promise.all([pumpPurchases(ctxA,c,db),pumpPurchases(ctxA,c,db)]);
+  const pending=(await store.select<any>("bridge_purchase_outbox",{business_id:ctxA.businessId,id:row.id}))[0];
+  assert.equal(pending.status,"checking");
+  assert.equal(await store.count("sync_jobs",{business_id:ctxA.businessId,entity_id:nextId,operation:"get_purchase"}),1,"overlapping polls share a read key");
+  const checkJob=(await svc.poll(device,{waitSeconds:0})).syncJobs.find(j=>j.id===pending.check_job_id)!;
+  await svc.reportSyncJob(device,checkJob.id,{attempt:checkJob.attempt,result:{ok:true,body:'<ENVELOPE><BODY><DATA><COLLECTION></COLLECTION></DATA></BODY></ENVELOPE>'}});
+  await Promise.all([pumpPurchases(ctxA,c,db),pumpPurchases(ctxA,c,db)]);
+  const automatic=(await store.select<SyncJobRow>("sync_jobs",{business_id:ctxA.businessId,entity_id:nextId,operation:"create_purchase"}));
+  assert.equal(automatic.length,1);assert.equal(automatic[0].entity_type,"automatic_purchase");assert.equal(automatic[0].max_attempts,1);
+  await store.update("sync_jobs",{business_id:ctxA.businessId,id:automatic[0].id},{status:"failed",error_code:"write_uncertain",attempt_count:1});
+  await store.update("bridge_purchase_outbox",{business_id:ctxA.businessId,id:row.id},{status:"pending"});
+  await pumpPurchases(ctxA,c,db);
+  assert.equal(await store.count("sync_jobs",{business_id:ctxA.businessId,entity_id:nextId,operation:"create_purchase"}),1,"a lost result/outbox update never resends an uncertain write");
+  assert.equal((await store.select<SyncJobRow>("sync_jobs",{business_id:ctxA.businessId,id:automatic[0].id}))[0].attempt_count,1);
+  await store.insert("bridge_automation",binding);
+  const beforeStatus=await store.count("sync_jobs",{business_id:ctxA.businessId});
+  assert.equal((await purchaseExportStatus(ctxA,id,db)).jobId,writes[0].id);
+  assert.equal(await store.count("sync_jobs",{business_id:ctxA.businessId}),beforeStatus,"reading the posted status never starts jobs");
+  await assert.rejects(purchaseExportStatus({...ctxA,canManage:false},id,db),/owner or admin/);
+  await assert.rejects(purchaseExportStatus(ctxB,id,db),/verify the purchase business/);
 });
 
 test("internal preview requires explicit enablement and a named internal user", () => {
