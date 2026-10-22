@@ -1,7 +1,7 @@
 # Threadflo Bridge acceptance — 21 October 2026
 
-**Result: Windows CI and the 0.3.0 VM upgrade passed; source merged to main.
-Signed public release remains incomplete.**
+**Result: Windows CI, the 0.3.0 VM upgrade and automatic purchase rollout passed;
+source is on main. Signed public release remains incomplete.**
 
 Live checks used only **Threadflo Testing fake** and **Threadflo Test Textiles**
 on the existing Azure Windows Server 2025 VM, as requested by the owner.
@@ -226,8 +226,57 @@ Migration 071's table is visible in production. A single explicit verification
 queue row `c7a637d0-5113-4515-aa25-939489d41d47` was staged for the already
 exported test purchase, with the original completed job asserted first. It
 does not repost the invoice, receive stock or create another financial job.
-The deployed worker's adoption and final Windows CI result are recorded after
-the automatic-flow rollout.
+By `04:21:43Z`, the deployed worker had automatically adopted that row, linking the
+original completed job `7d54f724-44d7-4a66-86d8-3f6186ae9283`. The status service
+returned `automatic: true`, `completed` and the same original job ID. The
+outbox's `queued` state records this handoff; the linked job establishes that
+the export is complete.
+
+Production deployment `dpl_9Wp5msejnEVSmt4xeaN6oJpn2V8o` for main commit
+`3773d74586c8195bb7f1677d57a8f7a6cda2879d` reached READY at `04:23:39Z`, with
+the app and print domains assigned. An authenticated
+`GET /api/bridge/erp/purchases` returned HTTP 200 at `04:26:35Z`. The owner
+refreshed the same purchase page and confirmed **Sent to Tally appeared without
+clicking Export**. Status reads explicitly disable caching.
+
+The final read-only pass through the deployed server and installed 0.3.0 engine
+completed at `04:24:26–29Z` (21:24 PDT on 21 October):
+
+- Sale `9b7b4f2b-734d-412c-a534-505d2f9b1fdf`: one original voucher, master 1,
+  alter 1, Bridge Test Customer, 1 October 2026, ₹210.
+- Purchase `3da5a905-cb05-4a73-988d-205fe7275ece`: one original voucher,
+  master 2, alter 2, Bridge Test Supplier, 1 October 2026, ₹210.
+- Stock `79b5e8ad-40b0-4238-a51e-5478820bf031`: TEST Linen Kurta **1 pcs**.
+
+The `04:45:09Z` audit still found exactly two financial jobs, both original and completed
+at attempt 1, one sale confirmation/outbox, the unchanged confirmed purchase,
+and two print-history entries. No new voucher, stock receipt or print was
+submitted during this follow-up.
+
+New-posting trigger behavior was exercised transactionally in the PostgreSQL
+tests. The live proof deliberately reused an existing exported purchase; it
+does not claim a new live posting or inspection of migration-history records.
+Automatic posting needs Bridge and Tally available and the approved company,
+identities and accounting mappings intact. Blocked reads, mapping failures or
+uncertain financial outcomes require review rather than a blind resend.
+
+The follow-up changes server services, SQL and the rendered UI. Native-engine
+and Electron runtime source is unchanged from the installer already tested on
+the VM; the new live worker used that installed 0.3.0 engine. The expanded
+purchase/input-GST mapping controls have automated renderer coverage, rather
+than a new live setup or financial submission.
+
+Windows main run [39721564120](https://github.com/Mady356/threadflo/actions/runs/39721564120)
+for automatic posting commit `89b41a8` passed at `04:42:22Z`. Final main run
+[39721861669](https://github.com/Mady356/threadflo/actions/runs/39721861669)
+for `3773d74` passed at **21:44:06 PDT** (`2026-10-22T04:44:06Z`). Its logs
+confirm 51/51 Bridge cases, PostgreSQL migration/bootstrap, purchase posting
+capture/rollback/replay and opt-out/resume, 19 native tests, desktop policy and
+version tests, renderer and automatic-status fixtures, Electron/native smoke,
+release engine and NSIS installer packaging. Artifact `12402044259` contains
+the final development installer and checksum file. Installer SHA-256:
+`e57f3039faccf9bdecb54acaa89c99c0203bb0420fdaeb18746171776d1a5b72`.
+This installer remains unsigned; CI success does not supply a signing identity.
 
 These results do not establish readiness for unsigned public distribution,
 Windows 10/11 or physical printers.
