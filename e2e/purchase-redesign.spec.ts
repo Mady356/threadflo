@@ -96,8 +96,10 @@ test('captured invoice is retained before failed upload and can be replaced',asy
   await page.goto(`${href}&source=photo`);
   await expect(page.getByRole('button',{name:'Take photo',exact:true})).toBeEnabled();
   await page.getByRole('button',{name:'Take photo',exact:true}).click();
-  const useAnyway=page.getByRole('button',{name:'Use anyway',exact:true});
-  if(await useAnyway.isVisible())await useAnyway.click();
+  // The invoice camera keeps scanning: the page is retained locally and nothing uploads until Done.
+  await expect(page.getByRole('button',{name:'Done, read 1 saved page'})).toBeVisible();
+  expect(writes.some(w=>w.path==='/api/vision/documents/reserve')).toBe(false);
+  await page.getByRole('button',{name:'Done, read 1 saved page'}).click();
   await expect(page.getByRole('heading',{name:'Reading paused'})).toBeVisible();
   await expect(page.getByText('Your original is safe on this device. Retry to continue.')).toBeVisible();
   await page.screenshot({path:'/tmp/threadflo-reading-local.png'});

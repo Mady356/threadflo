@@ -2,6 +2,8 @@ import { captureJSON, saveAcquiredSource } from "@/lib/smart-capture/client";
 import type { CaptureTarget } from "@/lib/server/smart-capture";
 import {uploadDiagnostic,type UploadDiagnostic} from '@/lib/smart-capture/upload-diagnostics';
 import {mapConcurrent} from '@/lib/async-work';
+import type {Quad} from '@/lib/smart-capture/scanner';
+import type {CaptureAsset} from '@/lib/smart-capture/validation';
 import {
   purchasePhotos,
   queuePurchasePhoto,
@@ -10,7 +12,13 @@ import {
 } from "./purchase-photo-outbox";
 
 type IngestionReservation={id:string;sessions:Record<string,unknown>[]};
-type InvoiceUploadIO={read:typeof purchasePhotos;store:typeof storePurchasePhoto;upload:(file:File,target:CaptureTarget,options?:Parameters<typeof saveAcquiredSource>[3])=>ReturnType<typeof saveAcquiredSource>;request:typeof captureJSON;reserve?:(row:PurchasePhoto)=>Promise<IngestionReservation>};
+type InvoiceUploadIO={read:typeof purchasePhotos;store:typeof storePurchasePhoto;upload:(file:File,target:CaptureTarget,options?:Parameters<typeof saveAcquiredSource>[3])=>ReturnType<typeof saveAcquiredSource>;request:typeof captureJSON;reserve?:(row:PurchasePhoto)=>Promise<IngestionReservation>;correct?:(assetId:string,corners:Quad)=>Promise<string|null>};
+/** Verify the stored original, then derive its perspective-corrected scan from it. */
+async function correctScannedPage(assetId:string,corners:Quad){
+  await captureJSON(`/api/capture/assets/${assetId}`,{},60000);
+  const result=await captureJSON(`/api/capture/assets/${assetId}/perspective`,{corners},60000);
+  return (result.metadata as CaptureAsset).derivatives.filter(d=>d.purpose==='document_scan').at(-1)?.derivative_id||null;
+}
 
 /** Persist every completed page so reopening/retrying never reuploads that page. */
 export async function uploadPurchaseInvoice(
@@ -21,6 +29,7 @@ export async function uploadPurchaseInvoice(
     upload: (file: File, target: CaptureTarget, options?: Parameters<typeof saveAcquiredSource>[3]) =>
       saveAcquiredSource(file, target, undefined, { ...options, deferVerification: true }),
     request: captureJSON,
+    correct:correctScannedPage,
     reserve:async row=>await captureJSON('/api/vision/documents/reserve',{id:row.id,target:row.target,files:row.invoiceFiles?.map(f=>({name:f.name.slice(0,160),mime:f.type,size:f.size}))}) as unknown as IngestionReservation,
   },
   progress?: (message: string) => void,
@@ -83,6 +92,24 @@ export async function uploadPurchaseInvoice(
       const pages=[...(current.invoicePages||[])];
       if(files.length&&pages.length!==files.length)throw Error('Some invoice pages are not uploaded yet. Retry the retained originals.');
       if (!pages.length) throw Error("No saved invoice pages.");
+      // A run snapshots each page's latest document_scan when it is queued, and the
+      // worker reads exactly that. So the derivative must exist before reading starts.
+      const scans=current.invoiceScanPages;
+      if(io.correct&&scans?.length===pages.length&&scans.some(s=>s.corners&&s.scan===undefined)){
+        const next=[...scans];
+        progress?.('Straightening scanned pages');
+        await mapConcurrent(next.map((_,i)=>i).filter(i=>next[i].corners&&next[i].scan===undefined),2,async i=>{
+          try{next[i]={...next[i],scan:await io.correct!(pages[i].id,next[i].corners!),scanError:undefined};}
+          catch(e){
+            const status=(e as {status?:number}).status,transient=!status||status>=500;
+            // One transient failure pauses for retry; a repeat, or a rejected crop, reads the original.
+            if(transient&&!next[i].scanError){next[i]={...next[i],scanError:'Correction interrupted; will retry.'};uploadError ||= e;return;}
+            next[i]={...next[i],scan:null,scanError:e instanceof Error?e.message.slice(0,200):'Correction unavailable; reading the original.'};
+          }
+        });
+        current={...current,invoiceScanPages:next};await io.store(current);metric('pages_corrected');
+        if(uploadError)throw uploadError;
+      }
       progress?.("Verifying the original and starting invoice reading");
       startingReading=true;
       const job = await io.request(

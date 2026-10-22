@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { ZoomIn, RotateCw, FileText } from "lucide-react";
+import { ZoomIn, RotateCw, FileText, Crop } from "lucide-react";
 import dynamic from "next/dynamic";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
+import { PageCorners } from "@/components/vision/PageCorners";
 const Pdf = dynamic(() => import("./InvoicePdfPreview"), {
   ssr: false,
   loading: () => <p>Loading PDF…</p>,
@@ -10,8 +11,10 @@ const Pdf = dynamic(() => import("./InvoicePdfPreview"), {
 export function InvoiceSource({ doc }: { doc: VoucherDocument }) {
   const [page, setPage] = useState(0),
     [rotation, setRotation] = useState(0),
-    [zoom, setZoom] = useState(false);
-  let pages: { url: string; mime?: string }[] = [];
+    [zoom, setZoom] = useState(false),
+    [corners, setCorners] = useState(""),
+    [corrected, setCorrected] = useState(false);
+  let pages: { id?: string; url: string; mime?: string }[] = [];
   try {
     pages = JSON.parse(String(doc.h.capture_pages || "[]"));
   } catch {}
@@ -23,6 +26,9 @@ export function InvoiceSource({ doc }: { doc: VoucherDocument }) {
       },
     ];
   const current = pages[Math.min(page, pages.length - 1)];
+  // Corrections create a new derivative of the saved original; "Read invoice again" reads it.
+  if (corners)
+    return <PageCorners id={corners} onSaved={() => setCorrected(true)} onClose={() => setCorners("")} />;
   return (
     <div className={`pe-source${zoom ? " pe-source-zoom" : ""}`}>
       <div
@@ -49,6 +55,11 @@ export function InvoiceSource({ doc }: { doc: VoucherDocument }) {
         <button onClick={() => setRotation((n) => (n + 90) % 360)}>
           <RotateCw size={16} /> Rotate
         </button>
+        {current?.id && current.mime !== "application/pdf" ? (
+          <button onClick={() => setCorners(current.id!)}>
+            <Crop size={16} /> Adjust corners
+          </button>
+        ) : null}
         {current ? (
           <a href={current.url} target="_blank" rel="noreferrer" download>
             Download
@@ -71,7 +82,7 @@ export function InvoiceSource({ doc }: { doc: VoucherDocument }) {
           </button>
         </div>
       ) : null}
-      <small>Display changes do not alter the original.</small>
+      <small>{corrected ? "Straightened copy saved. Use Read invoice again to read it; the original is unchanged." : "Display changes do not alter the original."}</small>
     </div>
   );
 }

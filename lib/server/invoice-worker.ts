@@ -28,12 +28,20 @@ export async function executeInvoice(job:GarmentJob,ctx:WorkerContext,load:()=>P
  output.result=job.job_input.scope==='transport'?Object.fromEntries(Object.entries(result).filter(([key])=>['document_reference','status','transport','lr_no','lr_date','vehicle','eway','parcels','weight','source_manifest','page_assets','reread_scope'].includes(key))):result;
  await publish('suggestions_ready','needs_review');
 }
+/** The manifest decides the source: its recorded document_scan, or the original when none
+ * was recorded. A recorded derivative that has disappeared is never replaced by another. */
+export function invoiceSource(m:{id:string;scan?:string|null},metadata:{derivatives:{derivative_id:string;purpose:string;file:{storage_key:string}}[]}){
+ if(!m.scan)return null;
+ const derivative=metadata.derivatives.find(d=>d.derivative_id===m.scan&&d.purpose==='document_scan');
+ if(!derivative)throw Error('sources_changed');
+ return derivative;
+}
 export async function runInvoice(job:GarmentJob,ctx:WorkerContext){
  await executeInvoice(job,ctx,async()=>{
   const actor=await workerActor(job);const row=captureCheck(await captureDB().from('capture_runs').select('*').eq('id',job.capture_run_id).eq('business_id',actor.businessId).single());
   return mapConcurrent(row.asset_manifest as {id:string;scan?:string}[],2,async(m,index):Promise<VisionFile>=>{ctx.signal.throwIfAborted();const asset=await captureAsset(actor,m.id);
-   const derivative=m.scan?asset.metadata.derivatives.find((d:any)=>d.derivative_id===m.scan):null;
-   if(m.scan&&!derivative)throw Error('sources_changed');let bytes:Buffer;
+   const derivative=invoiceSource(m,asset.metadata);let bytes:Buffer;
+   console.info('[invoice-worker]',{run:job.capture_run_id,page:index+1,asset:m.id,source:derivative?'document_scan':'original',derivative:derivative?.derivative_id||null});
    if(derivative){const stored=await captureDB().storage.from(EVIDENCE_BUCKET).download(derivative.file.storage_key);if(stored.error||!stored.data)throw Error('source_download_failed');bytes=Buffer.from(await stored.data.arrayBuffer());}
    else bytes=await sourceBytes(actor,asset);
    const pdf=asset.expected_mime==='application/pdf';if(pdf)await inspectCapturePDF(bytes);

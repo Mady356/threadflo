@@ -14,7 +14,7 @@ assert.throws(()=>validatePhoto(new File(['bad'],'bad.gif',{type:'image/gif'})))
 assert.equal(captureRole('design_detail'),'material_detail');assert.equal(captureRole('overview'),'overview');
 assert.equal(isDesignDetail({productPhoto:{category:'unknown',role:'material_detail',makeMain:false,capturePurpose:'design_detail'}}),true);
 const purchase=readFileSync('components/threadflo/purchase-entry/PurchaseEntry.tsx','utf8').replace(/\s+/g,'');
-assert(purchase.includes('if(isDesignDetail(row))return;'));assert(purchase.includes('.filter(row=>!isDesignDetail(row))'));assert(purchase.includes('saveInvoice(files)'));
+assert(purchase.includes('if(isDesignDetail(row))return;'));assert(purchase.includes('.filter(row=>!isDesignDetail(row)&&!isInvoiceScanDraft(row))'),'design details and unfinished scan pages stay out of the invoice restore loop');assert(purchase.includes('saveInvoice(files)'));
 const camera=readFileSync('components/vision/GuidedProductCamera.tsx','utf8').replace(/\s+/g,'');
 assert(camera.includes('onRetain(file,purpose,quality)'));assert(camera.includes('getTracks()')&&camera.includes('t.stop()'));assert(camera.includes('document.hidden'));
 assert(!camera.includes('captureJSON'));assert(!camera.includes('ocr'));assert(!camera.includes('run_dino'));
