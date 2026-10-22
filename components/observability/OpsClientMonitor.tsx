@@ -7,6 +7,7 @@ export function OpsClientMonitor() {
     let sent = 0;
     const report = (message: string) => {
       if (sent >= 3 || /ResizeObserver loop/i.test(message)) return;
+      if (/postgres:\/\/|bearer\s+|eyJ[A-Za-z0-9_-]{8,}|@/.test(message)) return;
       sent += 1;
       void fetch("/api/observability/client-error", {
         method: "POST",

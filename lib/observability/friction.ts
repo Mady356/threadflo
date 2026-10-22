@@ -29,33 +29,34 @@ export function summarizeFriction(events: FrictionEvent[], issues: { route: stri
     return { workflow, ...counts, failureRate: terminal ? counts.failures / terminal : null };
   }).sort((a, b) => (b.failureRate ?? -1) - (a.failureRate ?? -1));
 
-  const attempts = new Map<string, { failures: number; recovered: boolean }>();
+  const attempts = new Map<string, { operationId: string; failures: number; recovered: boolean }>();
   for (const event of events) {
     if (!event.operationId) continue;
-    const row = attempts.get(event.operationId) || { failures: 0, recovered: false };
+    const key = `${event.businessId}:${event.operationId}`;
+    const row = attempts.get(key) || { operationId: event.operationId, failures: 0, recovered: false };
     if (event.status === "failure") row.failures += 1;
     if (event.status === "success" || event.status === "recovered") row.recovered = true;
-    attempts.set(event.operationId, row);
+    attempts.set(key, row);
   }
-  const repeatedAttempts = Array.from(attempts.entries())
-    .filter(([, row]) => row.failures >= 2 || (row.failures >= 1 && row.recovered))
-    .map(([operationId, row]) => ({ operationId, ...row }));
+  const repeatedAttempts = Array.from(attempts.values())
+    .filter((row) => row.failures >= 2 || (row.failures >= 1 && row.recovered));
 
   const started = new Set<string>();
   const finished = new Set<string>();
   for (const event of events) {
     if (!event.operationId) continue;
-    if (event.name === "invoice.upload_started" || event.name === "invoice.processing_started") started.add(event.operationId);
-    if (event.name === "invoice.upload_completed" || event.name === "invoice.processing_completed") finished.add(event.operationId);
+    const key = `${event.businessId}:${event.operationId}`;
+    if (event.name === "invoice.upload_started" || event.name === "invoice.processing_started") started.add(key);
+    if (event.name === "invoice.upload_completed" || event.name === "invoice.processing_completed") finished.add(key);
   }
-  const invoiceAbandonment = Array.from(started).filter((id) => !finished.has(id));
+  const invoiceAbandonment = Array.from(started).filter((id) => !finished.has(id)).map((id) => id.split(":").slice(1).join(":"));
 
   const successCorrelations = new Set<string>();
   for (const event of events) {
-    if (event.status === "success" && event.correlationId) successCorrelations.add(event.correlationId);
+    if (event.status === "success" && event.correlationId) successCorrelations.add(`${event.businessId}:${event.correlationId}`);
   }
   const committedThenIntegrationFailed = events.flatMap((event) => (
-    event.name === "system.integration_failed" && event.correlationId && successCorrelations.has(event.correlationId) ? [event.correlationId] : []
+    event.name === "system.integration_failed" && event.correlationId && successCorrelations.has(`${event.businessId}:${event.correlationId}`) ? [event.correlationId] : []
   ));
 
   const routes = new Map<string, number>();

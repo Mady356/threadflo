@@ -45,11 +45,10 @@ export type IssueSeverity = "low" | "normal" | "high";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EVENT_SET = new Set<string>(OPS_EVENT_NAMES);
 const MODULES = new Set<IssueModule>(["purchase", "sales", "production", "inventory", "invoice", "search", "other"]);
-const DENY_KEYS = new Set([
-  "password", "token", "secret", "authorization", "cookie", "email", "phone", "address",
-  "customer_name", "supplier_name", "invoice_number", "raw_payload", "normalized_payload",
-  "payload", "lines", "notes", "instructions", "stack", "ocr_payload", "pan", "gstin",
+const METADATA_FIELDS = new Set([
+  "attempts", "resultcount", "querylength", "offset", "quantity", "filecount", "module",
 ]);
+const METADATA_TOKENS = new Set(["kind", "phase", "source"]);
 
 const SUCCESS_EVENTS: Record<string, OpsEventName> = {
   purchase_inward: "purchase.created",
@@ -73,7 +72,6 @@ const FAILURE_EVENTS: Record<string, OpsEventName> = {
 
 const ID_KEYS = ["purchaseId", "saleId", "returnId", "jobId", "slipId", "receiveId", "movementId", "productId"] as const;
 const ISSUE_STATUSES = new Set<IssueStatus>(["open", "investigating", "resolved", "closed"]);
-const SEVERITIES = new Set<IssueSeverity>(["low", "normal", "high"]);
 
 export const ISSUE_RATE_LIMIT_PER_HOUR = 8;
 export const CLIENT_ERROR_RATE_LIMIT_PER_HOUR = 20;
@@ -133,7 +131,11 @@ export function sanitizeErrorMessage(input: unknown) {
     .replace(/[A-Za-z]:\\[^\s]+/g, ":path")
     .replace(/postgres:\/\/\S+/gi, ":db")
     .replace(/Bearer\s+\S+/gi, ":token")
+    .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}/g, ":token")
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, ":email")
+    .replace(/\b\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]\b/gi, ":tax")
+    .replace(/[₹$€£]\s?\d[\d,]*(?:\.\d+)?/g, ":amount")
+    .replace(/\b\d{8,}\b/g, ":n")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 300) || "unexpected_error";
@@ -141,28 +143,69 @@ export function sanitizeErrorMessage(input: unknown) {
 
 export function sanitizeStack(input: unknown) {
   if (typeof input !== "string" || !input.trim()) return null;
-  const text = input.split("\n").filter((line) => !/KEY|SECRET|TOKEN|PASSWORD|postgres:\/\//i.test(line)).slice(0, 40).join("\n").slice(0, 4000).trim();
+  const text = input
+    .split("\n")
+    .filter((line) => !/KEY|SECRET|TOKEN|PASSWORD|postgres:\/\//i.test(line))
+    .map((line) => sanitizeErrorMessage(line))
+    .slice(0, 12)
+    .join("\n")
+    .slice(0, 1500)
+    .trim();
   return text || null;
 }
 
-function looksSensitive(value: string) {
-  return /postgres:\/\/|bearer\s+|@[a-z0-9.-]+\.[a-z]{2,}|\/Users\/|password|secret/i.test(value);
-}
-
-export function sanitizeMetadata(input: unknown, depth = 0): Record<string, unknown> {
-  if (!input || typeof input !== "object" || Array.isArray(input) || depth > 1) return {};
+/** Explicit allowlist. Unknown keys, nested objects, and free text are dropped. */
+export function sanitizeMetadata(input: unknown): Record<string, unknown> {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return {};
   const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(input).slice(0, 24)) {
-    if (DENY_KEYS.has(key.toLowerCase()) || /password|token|secret|authorization|cookie/i.test(key)) continue;
-    if (typeof value === "number" && Number.isFinite(value)) out[key] = value;
-    else if (typeof value === "boolean") out[key] = value;
-    else if (typeof value === "string" && value.length <= 80 && !looksSensitive(value)) out[key] = value;
-    else if (value && typeof value === "object" && !Array.isArray(value)) {
-      const nested = sanitizeMetadata(value, depth + 1);
-      if (Object.keys(nested).length) out[key] = nested;
+  for (const [key, value] of Object.entries(input).slice(0, 12)) {
+    const normalised = key.toLowerCase();
+    if (normalised === "route") {
+      const route = sanitizeRoute(value);
+      if (route) out.route = route;
+      continue;
     }
+    if (normalised.endsWith("id")) {
+      if (typeof value === "string" && UUID.test(value)) out[key] = value;
+      continue;
+    }
+    if (METADATA_TOKENS.has(normalised)) {
+      if (typeof value === "string" && /^[a-z0-9_-]{1,24}$/.test(value)) out[key] = value;
+      continue;
+    }
+    if (!METADATA_FIELDS.has(normalised)) continue;
+    if (normalised === "module") {
+      if (typeof value === "string" && MODULES.has(value as IssueModule)) out[key] = value;
+      continue;
+    }
+    if (typeof value === "number" && Number.isFinite(value) && Math.abs(value) < 1_000_000_000) out[key] = value;
   }
   return out;
+}
+
+export function nextSignalSharing(current: { sharing: string; sharingLock: boolean }, tenantCount: number) {
+  if (current.sharingLock) return current.sharing;
+  if (tenantCount >= 2) return "suspected_shared";
+  return "individual";
+}
+
+export function idempotentIssueAccess(existingUserId: string | null, actorUserId: string) {
+  if (!existingUserId) return "create" as const;
+  return existingUserId === actorUserId ? "replay" as const : "conflict" as const;
+}
+
+export const EVENT_RETENTION_DAYS = 90;
+export const ERROR_RETENTION_DAYS = 45;
+export const MIN_RETENTION_DAYS = 7;
+
+export function retentionAllowed(eventDays: number, errorDays: number) {
+  return eventDays >= MIN_RETENTION_DAYS && errorDays >= MIN_RETENTION_DAYS;
+}
+
+/** Unresolved reports keep their linked diagnostic rows. Resolved reports do not. */
+export function keepAgedDiagnostic(input: { ageDays: number; retentionDays: number; unresolvedEvidence: boolean }) {
+  if (!Number.isFinite(input.ageDays) || input.ageDays < input.retentionDays) return true;
+  return input.unresolvedEvidence;
 }
 
 export function classifyOperationalError(message: string) {
@@ -340,22 +383,21 @@ export function buildIssueInsert(
     return { ok: false as const, error: "Tell us a little more about what happened.", status: 400 };
   }
   const route = sanitizeRoute(draft.route);
-  const severity = typeof draft.severity === "string" && SEVERITIES.has(draft.severity as IssueSeverity) ? draft.severity as IssueSeverity : "normal";
-  const fingerprint = typeof draft.errorFingerprint === "string" && /^[a-f0-9]{20}$/.test(draft.errorFingerprint) ? draft.errorFingerprint : null;
   return {
     ok: true as const,
     row: {
       business_id: actor.businessId,
       reporter_user_id: actor.userId,
       description,
-      module: typeof draft.module === "string" && MODULES.has(draft.module as IssueModule) ? draft.module as IssueModule : moduleFromRoute(route),
+      // Route is the only client hint. Module, severity, fingerprint, and operation id are not taken from the body.
+      module: moduleFromRoute(route),
       route,
       app_version: clip(context?.appVersion || appVersionFromEnv(), 40),
       device_category: context?.deviceCategory || null,
       status: "open" as const,
-      severity,
-      operation_id: typeof draft.operationId === "string" && UUID.test(draft.operationId) ? draft.operationId : null,
-      error_fingerprint: fingerprint,
+      severity: "normal" as const,
+      operation_id: null,
+      error_fingerprint: null,
       correlation_id: draft.submissionId,
       client_submission_id: draft.submissionId,
     },

@@ -6,7 +6,7 @@ This is a sequence, not a commitment to build the later stages. Only the first s
 
 Threadflo records sanitised workflow events, groups similar failures by fingerprint, and accepts a short report from Need help?. Operators listed in `THREADFLO_OPERATOR_USER_IDS` can read `/internal/ops`, filter reports, set status, and mark a fingerprint as the same problem or as separate. Nothing in this stage calls a model, edits code, or posts a business document.
 
-The read interfaces in `lib/observability/agents.ts` (version 1) are ready for a later caller. `deploy` and business mutations are hard denials. Report text is flagged untrusted.
+The read interfaces in `lib/observability/agents.ts` (version 1) are ready for a later caller. `deploy` and business mutations are hard denials. Report text is `user_supplied` and `trustedInstructions` is null, so a later caller must not follow the description as an instruction.
 
 ## Not implemented
 

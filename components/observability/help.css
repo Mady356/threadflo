@@ -1,7 +1,9 @@
 .tf-help-bar { display: flex; justify-content: flex-end; padding: 0 16px; }
 .tf-help-bar .tf-link { min-height: 36px; font-size: 13px; }
-.tf-help-note { width: 100%; min-height: 120px; border: 1px solid #DDD9CC; border-radius: 10px; padding: 12px; font: inherit; background: #fff; color: inherit; resize: vertical; }
-.tf-help-actions { display: flex; gap: 8px; }
+.tf-help-note, .tf-ops-note { box-sizing: border-box; width: 100%; max-width: 100%; font-size: 16px; }
+.tf-help-note { min-height: 120px; border: 1px solid #DDD9CC; border-radius: 10px; padding: 12px; font-family: inherit; background: #fff; color: inherit; resize: vertical; }
+.tf-help-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .tf-help-actions .tf-button { flex: 1; }
-.tf-ops-note { width: 100%; min-height: 72px; border: 1px solid #DDD9CC; border-radius: 10px; padding: 10px; font: inherit; }
+.tf-ops-note { min-height: 72px; border: 1px solid #DDD9CC; border-radius: 10px; padding: 10px; font-family: inherit; }
+@media (max-width: 480px) { .tf-help-actions { flex-direction: column; } }
 @media print { .tf-help-bar { display: none !important; } }
