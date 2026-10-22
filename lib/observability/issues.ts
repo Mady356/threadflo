@@ -5,6 +5,8 @@ import {
   buildIssueInsert,
   CLIENT_ERROR_RATE_LIMIT_PER_HOUR,
   deviceCategory,
+  idempotentIssueAccess,
+  isUuid,
   ISSUE_RATE_LIMIT_PER_HOUR,
   rateLimitAllows,
   sanitizeErrorMessage,
@@ -13,6 +15,11 @@ import {
 } from "@/lib/observability/model";
 
 const ISSUE_COLUMNS = "id, description, module, route, status, severity, resolution, created_at, updated_at";
+
+function publicIssue<T extends { reporter_user_id?: string }>(row: T) {
+  const { reporter_user_id: _reporter, ...issue } = row;
+  return issue;
+}
 
 export async function createSupportIssue(
   actor: { businessId: string; userId: string },
@@ -25,11 +32,13 @@ export async function createSupportIssue(
   const admin = createSupabaseAdminClient();
   const { data: existing } = await admin
     .from("support_issues")
-    .select(ISSUE_COLUMNS)
+    .select(`${ISSUE_COLUMNS}, reporter_user_id`)
     .eq("business_id", actor.businessId)
     .eq("client_submission_id", built.row.client_submission_id)
     .maybeSingle();
-  if (existing) return { ok: true as const, duplicate: true, issue: existing };
+  const access = idempotentIssueAccess(existing?.reporter_user_id ?? null, actor.userId);
+  if (access === "replay" && existing) return { ok: true as const, duplicate: true, issue: publicIssue(existing) };
+  if (access === "conflict") return { ok: false as const, error: "This report was already sent.", status: 409 };
 
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { count } = await admin
@@ -44,22 +53,14 @@ export async function createSupportIssue(
 
   const { data, error } = await admin.from("support_issues").insert(built.row).select(ISSUE_COLUMNS).single();
   if (error?.code === "23505") {
-    const { data: raced } = await admin.from("support_issues").select(ISSUE_COLUMNS).eq("business_id", actor.businessId).eq("client_submission_id", built.row.client_submission_id).maybeSingle();
-    if (raced) return { ok: true as const, duplicate: true, issue: raced };
+    const { data: raced } = await admin.from("support_issues").select(`${ISSUE_COLUMNS}, reporter_user_id`).eq("business_id", actor.businessId).eq("client_submission_id", built.row.client_submission_id).maybeSingle();
+    const racedAccess = idempotentIssueAccess(raced?.reporter_user_id ?? null, actor.userId);
+    if (racedAccess === "replay" && raced) return { ok: true as const, duplicate: true, issue: publicIssue(raced) };
+    if (racedAccess === "conflict") return { ok: false as const, error: "This report was already sent.", status: 409 };
   }
   if (error || !data) return { ok: false as const, error: "We couldn't send that. Please try again.", status: 503 };
 
-  await admin.from("support_issue_occurrences").insert({
-    issue_id: data.id,
-    business_id: actor.businessId,
-    kind: "user_report",
-    route: built.row.route,
-    app_version: built.row.app_version,
-    device_category: built.row.device_category,
-    correlation_id: built.row.correlation_id,
-    error_fingerprint: built.row.error_fingerprint,
-  });
-  await recordOpsEvent({
+  const recorded = await recordOpsEvent({
     name: "support.report_submitted",
     businessId: actor.businessId,
     actorUserId: actor.userId,
@@ -70,6 +71,17 @@ export async function createSupportIssue(
     metadata: { module: built.row.module },
     idempotencyKey: `support.report_submitted:${actor.businessId}:${built.row.client_submission_id}`,
   });
+  await admin.from("support_issue_occurrences").insert({
+    issue_id: data.id,
+    business_id: actor.businessId,
+    kind: "user_report",
+    route: built.row.route,
+    app_version: built.row.app_version,
+    device_category: built.row.device_category,
+    correlation_id: built.row.correlation_id,
+    error_fingerprint: built.row.error_fingerprint,
+    event_id: recorded.eventId,
+  }).then(() => undefined, () => undefined);
   return { ok: true as const, duplicate: false, issue: data };
 }
 
@@ -91,7 +103,7 @@ export async function recordClientError(
 ) {
   if (!hasSupabaseAdminClient()) return { ok: true as const, dropped: true };
   const submissionId = typeof input.submissionId === "string" ? input.submissionId : "";
-  if (!/^[0-9a-f-]{36}$/i.test(submissionId)) return { ok: false as const, status: 400 };
+  if (!isUuid(submissionId)) return { ok: false as const, status: 400 };
   const admin = createSupabaseAdminClient();
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { count } = await admin

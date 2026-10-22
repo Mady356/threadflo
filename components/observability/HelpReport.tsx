@@ -12,6 +12,8 @@ export function HelpReport({ presentation = "link" }: { presentation?: "link" | 
   const [pending, setPending] = useState(false);
   const [state, setState] = useState<"edit" | "sent" | "error">("edit");
   const submissionId = useRef<string | null>(null);
+  const sending = useRef(false);
+  const [error, setError] = useState("");
 
   function show() {
     if (!submissionId.current) submissionId.current = crypto.randomUUID();
@@ -29,20 +31,30 @@ export function HelpReport({ presentation = "link" }: { presentation?: "link" | 
   }
 
   async function send() {
-    if (pending || description.trim().length < 8 || !submissionId.current) return;
+    if (sending.current || pending || description.trim().length < 8 || !submissionId.current) return;
+    sending.current = true;
     setPending(true);
     setState("edit");
+    setError("");
     try {
       const response = await fetch("/api/support/issues", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ description, route: pathname, submissionId: submissionId.current }),
       });
-      if (!response.ok) throw new Error("send_failed");
+      const payload = await response.json().catch(() => null) as { error?: unknown; duplicate?: boolean } | null;
+      if (!response.ok) {
+        setError(typeof payload?.error === "string" ? payload.error : "We couldn't send that. Please try again.");
+        setState("error");
+        return;
+      }
+      setError(payload?.duplicate ? "Thanks. We already had your note." : "");
       setState("sent");
     } catch {
+      setError("We couldn't send that. Please try again.");
       setState("error");
     } finally {
+      sending.current = false;
       setPending(false);
     }
   }
@@ -61,12 +73,13 @@ export function HelpReport({ presentation = "link" }: { presentation?: "link" | 
     {open ? <Sheet title="Need help?" onClose={close}>
       <label className="tf-field">
         <span>{"Tell us what's going wrong or what we could improve."}</span>
-        <textarea className="tf-help-note" value={description} maxLength={2000} onChange={(event) => setDescription(event.target.value)} disabled={pending || state === "sent"} />
+        <textarea className="tf-help-note" aria-label="What happened" value={description} maxLength={2000} onChange={(event) => setDescription(event.target.value)} disabled={pending || state === "sent"} />
       </label>
-      {state === "sent" ? <p role="status">Thanks. We received your note.</p> : null}
-      {state === "error" ? <p role="alert">{"We couldn't send that. Please try again."}</p> : null}
+      {state === "sent" ? <p role="status">{error || "Thanks. We received your note."}</p> : null}
+      {state === "error" ? <p role="alert">{error}</p> : null}
+      {pending ? <p role="status">Sending…</p> : null}
       <div className="tf-help-actions">
-        <Button variant="primary" onClick={() => void send()} disabled={pending || state === "sent" || description.trim().length < 8}>Send report</Button>
+        <Button variant="primary" onClick={() => void send()} disabled={pending || state === "sent" || description.trim().length < 8}>{pending ? "Sending…" : "Send report"}</Button>
         <Button onClick={close}>Cancel</Button>
       </div>
     </Sheet> : null}

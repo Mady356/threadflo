@@ -1,6 +1,6 @@
 # Observability audit
 
-Audit date: 21 October 2026. Baseline: `main` at `58b0071`. This pass inspected the committed application, not the unrelated uncommitted bridge and vision work in the main working tree.
+Audit date: 21 October 2026. Baseline: `main` at `58b0071`. This pass inspected the committed application, not the unrelated uncommitted bridge and vision work in the main working tree. The 22 October hardening pass is recorded in `observability-and-agent-foundation.md`, section 14. The applied foundation migration is `072_observability_foundation.sql`. Retention and the security fixes are `073_observability_retention.sql`.
 
 ## Already available
 
@@ -34,13 +34,13 @@ Another audit table for posted stock movements, another job queue, a paid APM, a
 
 ## Storage and performance
 
-Diagnostic rows are written after the business commit, one row per committed or failed mutation, invoice transition, or worker outcome. Search completion is capped at 20 events per store per minute and does not store the query. Optional PostHog delivery is not awaited. Events are pruned after 90 days and error rows after 45 days, except events linked to a report. Issues are kept.
+Diagnostic rows are written after the business commit, one row per committed or failed mutation, invoice transition, or worker outcome. Search completion is capped at 20 events per store per minute and does not store the query. Optional PostHog delivery is not awaited. Events are pruned after 90 days and error rows after 45 days. Migration 073 keeps diagnostic rows that an open or investigating issue still references. Issues are kept.
 
 The extra write is on the order of one indexed insert after the existing idempotency commit. It is skipped entirely when the service role is not configured, and a failed insert does not roll back or fail the business operation.
 
 ## Proposed shape
 
-New tables in migration `071_observability_foundation.sql`, keyed by `businesses.id` (the same tenant key as `operational_mutation_log`). Number 071 avoids the uncommitted `070_bridge_guided_setup.sql` in the other working tree. Authenticated users can select only their store's issues. Events, errors, fingerprints, and future agent notes are service-role only.
+New tables landed in `072_observability_foundation.sql`, keyed by `businesses.id` (the same tenant key as `operational_mutation_log`). The number moved from 071 because bridge purchase automation already owned 071. Authenticated users can select only their store's issues. Events, errors, fingerprints, and future agent notes are service-role only.
 
 No new paid service is required. PostHog is optional, off unless `POSTHOG_KEY` is set, and is not on the critical path.
 

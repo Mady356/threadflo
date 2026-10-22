@@ -55,6 +55,7 @@ export function OpsReview({ issues, signals, friction, module, status }: { issue
       return;
     }
     setRows((current) => current.map((row) => row.id === issue.id ? { ...row, status: nextStatus, resolution: resolution || null } : row));
+    setMessage("Saved.");
   }
 
   async function group(fingerprint: string, sharing: string) {
@@ -68,7 +69,8 @@ export function OpsReview({ issues, signals, friction, module, status }: { issue
     else router.refresh();
   }
 
-  return <section className="tf-screen"><div className="tf-safe-top" /><header className="tf-top"><h1>Reports</h1></header><div className="tf-body">
+  return <section className="tf-screen"><div className="tf-safe-top" /><header className="tf-top"><h1>Reports</h1></header>    <div className="tf-body">
+    <p className="tf-meta">Latest 100 reports. Status changes stay after a refresh.</p>
     {message ? <p role="status">{message}</p> : null}
     <form className="tf-horizontal" method="get">
       <select aria-label="Module" name="module" defaultValue={module}>{MODULES.map((value) => <option key={value || "all"} value={value}>{value || "All modules"}</option>)}</select>
@@ -95,24 +97,25 @@ export function OpsReview({ issues, signals, friction, module, status }: { issue
       </article>)}
     </div>
     <div className="tf-stack">
-      {rows.length ? rows.map((issue) => <IssueCard key={issue.id} issue={issue} onSave={save} />) : <p>No reports yet.</p>}
+      {rows.length ? rows.map((issue) => <IssueCard key={issue.id} issue={issue} signal={signals.find((item) => item.fingerprint === issue.error_fingerprint)} onSave={save} />) : <p>No reports yet.</p>}
     </div>
   </div></section>;
 }
 
-function IssueCard({ issue, onSave }: { issue: Issue; onSave: (issue: Issue, status: string, resolution: string) => Promise<void> }) {
+function IssueCard({ issue, signal, onSave }: { issue: Issue; signal?: Signal; onSave: (issue: Issue, status: string, resolution: string) => Promise<void> }) {
   const [status, setStatus] = useState(issue.status);
   const [resolution, setResolution] = useState(issue.resolution || "");
+  const [saving, setSaving] = useState(false);
   return <article className="tf-card">
-    <p className="tf-eyebrow">{issue.module} · {issue.severity} · {new Date(issue.created_at).toLocaleString()}</p>
+    <p className="tf-eyebrow">{issue.module} · {issue.severity} · {issue.status} · {new Date(issue.created_at).toLocaleString()}</p>
     <p>{issue.description}</p>
-    <p className="tf-meta">{issue.route || "Screen not recorded"}{issue.error_fingerprint ? ` · ${issue.error_fingerprint}` : ""}</p>
+    <p className="tf-meta">{issue.route || "Screen not recorded"}{signal ? ` · ${signal.occurrenceCount} related failures · ${signal.businessCount} stores · ${signal.sharing.replaceAll("_", " ")}` : ""}</p>
     <label className="tf-field"><span>Status</span>
-      <select aria-label="Status" value={status} onChange={(event) => setStatus(event.target.value)}>{STATUSES.map((value) => <option key={value} value={value}>{value}</option>)}</select>
+      <select aria-label={`${issue.module} status`} value={status} onChange={(event) => setStatus(event.target.value)}>{STATUSES.map((value) => <option key={value} value={value}>{value}</option>)}</select>
     </label>
     <label className="tf-field"><span>What we did</span>
-      <textarea className="tf-ops-note" value={resolution} maxLength={2000} onChange={(event) => setResolution(event.target.value)} />
+      <textarea className="tf-ops-note" aria-label={`${issue.module} resolution`} value={resolution} maxLength={2000} onChange={(event) => setResolution(event.target.value)} />
     </label>
-    <Button variant="primary" onClick={() => void onSave(issue, status, resolution)}>Save</Button>
+    <Button variant="primary" disabled={saving} onClick={() => { setSaving(true); void onSave(issue, status, resolution).finally(() => setSaving(false)); }}>{saving ? "Saving…" : "Save"}</Button>
   </article>;
 }

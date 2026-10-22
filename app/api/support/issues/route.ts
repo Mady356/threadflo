@@ -22,11 +22,7 @@ export async function POST(request: Request) {
     const result = await createSupportIssue(actor, {
       description: body.description,
       route: body.route,
-      module: body.module,
       submissionId: body.submissionId,
-      severity: body.severity,
-      operationId: body.operationId,
-      errorFingerprint: body.errorFingerprint,
     }, { deviceCategory: deviceCategory(request.headers.get("user-agent")) });
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
     return NextResponse.json({ ok: true, duplicate: result.duplicate, issue: result.issue });
