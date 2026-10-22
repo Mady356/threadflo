@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "threadflo:benchmark:visual-design:v3",
+  "title": "Benchmark-only visual design observation",
+  "type": "object",
+  "required": ["surfaces", "suggested_category", "production"],
+  "properties": {
+    "production": {"const": false},
+    "suggested_category": {"type": "string"},
+    "surfaces": {"type": "array", "items": {"type": "object", "required": ["surface_id", "kind", "colors", "regions", "motif", "mask"], "properties": {
+      "surface_id": {"type": "string"},
+      "kind": {"const": "textile_surface"},
+      "colors": {"type": "object"},
+      "motif": {"type": "object"},
+      "regions": {"type": "array", "items": {"type": "object", "required": ["region_id", "parent_surface_id", "kind", "mask", "coverage_ratio", "motif_summary"], "properties": {
+        "kind": {"const": "internal_visual_region"},
+        "parent_surface_id": {"type": "string"},
+        "coverage_ratio": {"type": "number", "minimum": 0, "maximum": 1},
+        "motif_summary": {"type": "object", "properties": {"instances": {"type": "array"}}}
+      }}}
+    }}}
+  },
+  "$comment": "Human truth lives in a separate review. Grouping color is not a product value. Motif similarity does not imply design identity. Runtime vocabulary and review validation: design_schema.py."
+}
