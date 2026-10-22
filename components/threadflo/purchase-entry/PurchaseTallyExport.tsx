@@ -34,7 +34,7 @@ async function request(
         ? `/api/bridge/erp/purchases?purchaseId=${encodeURIComponent(purchaseId)}`
         : "/api/bridge/erp/purchases",
       statusOnly
-        ? { signal: controller.signal }
+        ? { signal: controller.signal, cache: "no-store" }
         : {
             method: "POST",
             headers: { "content-type": "application/json" },
