@@ -5,12 +5,23 @@ import {validateProfile,validateVisual,validateCapture,acceptedProjection,regist
 import {appendVisual,appendManual,reviewCandidate,extendStructure,catalogueSelections} from '../lib/smart-capture/profile';
 import {selectedSearchText} from '../lib/smart-capture/catalogue';
 import {currentViews,stableJSON} from '../lib/smart-capture/views';
-import {controlledScanner,homography,mapPoint,StablePage,type Quad} from '../lib/smart-capture/scanner';
+import {controlledScanner,conservativeCorners,homography,inspectPage,mapPoint,previewRect,quadPixels,signatureDistance,StablePage,validateQuad,PAGE_CHANGE,type Quad} from '../lib/smart-capture/scanner';
+import {documentGuidance,documentCaptureNote} from '../lib/smart-capture/document-quality';
+import {invoiceSource} from '../lib/server/invoice-worker';
+import {sourceManifest} from '../lib/server/capture-selection';
 import {inspectCapturePDF} from '../lib/server/capture-pdf';
 import {invoiceFixture} from './fixtures/invoice';
 import {reviewInvoice} from '../lib/vision/contracts';
 import {invoiceToPurchaseFields} from '../lib/intelligence/ocr-contract';
 async function fixture(name:string){return JSON.parse(await readFile(`lib/smart-capture/contracts/examples/${name}.json`,'utf8'));}
+/** Synthetic invoice: printed rows on paper over a table; optional shadowed corner/jitter. */
+function sheet({rows,bg=40,paper=[245,243,236],shadow=false,dx=0,seed=1}:{rows:number[];bg?:number;paper?:number[];shadow?:boolean;dx?:number;seed?:number}){
+ const w=240,h=320,data=new Uint8ClampedArray(w*h*4);let s=seed;const noise=()=>{s=(s*16807)%2147483647;return (s/2147483647-.5)*6;};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const px=x-dx,i=(y*w+x)*4;let c=[bg,bg-2,bg-5];
+  if(px>=40&&px<200&&y>=40&&y<280){c=[...paper];const row=Math.floor((y-60)/9);if(y>60&&(y-60)%9<3&&row<rows.length&&px>52&&px<52+rows[row])c=[60,60,60];if(shadow&&px-40+y-40<70)c=c.map(v=>v*.35);}
+  const n=noise();data[i]=c[0]+n;data[i+1]=c[1]+n;data[i+2]=c[2]+n;data[i+3]=255;}
+ return {data,width:w,height:h} as unknown as ImageData;
+}
 async function main(){
  for(const name of ['saree.partial-profile','saree.reanalysis-conflict','kurta-set.component-profile','basic.no-photos'])validateProfile(await fixture(name));
  const p=validateProfile(await fixture('saree.partial-profile')),raw=await fixture('visual.raw-proposal');validateVisual(raw,['overview','border_photo'],p);validateCapture(await fixture('invoice.capture-asset'));
@@ -41,7 +52,41 @@ async function main(){
  const shifted=new Uint8ClampedArray(120*160*4).fill(30);for(let y=25;y<145;y++)for(let x=25;x<105;x++)for(let c=0;c<3;c++)shifted[(y*120+x)*4+c]=245;
  assert.notDeepEqual(controlledScanner.detect({data:pixels,width:120,height:160} as ImageData),controlledScanner.detect({data:shifted,width:120,height:160} as ImageData),'Boundary must follow pixels, not a fixed guide');
  assert(controlledScanner.detect({data:pixels,width:120,height:160} as ImageData));const steady=new StablePage();assert.equal(Array.from({length:20},()=>steady.sample(q)).filter(Boolean).length,1);steady.sample(null);assert.equal(Array.from({length:10},()=>steady.sample(q)).filter(Boolean).length,0);for(let i=0;i<3;i++)steady.sample(null);assert.equal(Array.from({length:10},()=>steady.sample(q)).filter(Boolean).length,1);steady.rearm();assert.equal(Array.from({length:10},()=>steady.sample(q)).filter(Boolean).length,1);
+ // Document scanner (invoice camera). Synthetic pixels only; physical cameras are validated separately.
+ const rowsA=Array.from({length:24},(_,i)=>40+(i*53)%100),rowsB=Array.from({length:24},(_,i)=>40+(i*31+17)%100);
+ const pageA=inspectPage(sheet({rows:rowsA,seed:3}));assert(pageA.quad&&pageA.signature,'clean invoice page is detected');validateQuad(pageA.quad);
+ assert(pageA.quad.every((p,i)=>Math.abs(p.x-[40,199,199,40][i]/240)<.01&&Math.abs(p.y-[40,40,279,279][i]/320)<.01),'corners land on the actual sheet');
+ assert(inspectPage(sheet({rows:rowsA,paper:[240,220,140]})).quad,'tinted paper on a dark table is detected');
+ assert.equal(inspectPage(sheet({rows:rowsA,bg:215})).miss,'contrast','pale page on a pale table abstains instead of guessing edges');
+ // The pre-change detector returned a top-left corner at x≈.46 here (supplier header clipped). It must abstain.
+ const shadowed=inspectPage(sheet({rows:rowsA,shadow:true}));assert.equal(shadowed.quad,null,'shadowed corner never yields a clipped boundary');
+ const jitter=inspectPage(sheet({rows:rowsA,seed:9,dx:2})),pageB=inspectPage(sheet({rows:rowsB,seed:5}));
+ assert(signatureDistance(pageA.signature,jitter.signature!)<PAGE_CHANGE/3,'same sheet re-detected is the same page');
+ assert(signatureDistance(pageA.signature,pageB.signature!)>PAGE_CHANGE,'a different sheet in the identical rectangle is a new page');
+ // Auto capture: once per stable page; never the same stationary page; next page in the same frame is captured.
+ const sameFrame=new StablePage(),feed=(sig:Float32Array,n:number)=>Array.from({length:n},()=>sameFrame.sample(pageA.quad,sig)).filter(Boolean).length;
+ assert.equal(feed(pageA.signature,20),1);assert.equal(feed(jitter.signature!,20),0,'unchanged page is not captured twice');
+ for(let i=0;i<3;i++)sameFrame.sample(null);assert.equal(feed(pageA.signature,20),0,'hand-over/remove-and-return of the same page is suppressed');assert.equal(sameFrame.suppressed,1);
+ assert.equal(feed(pageB.signature!,20),1,'next page with identical framing is captured without leaving the frame');
+ sameFrame.rearm();assert.equal(feed(pageB.signature!,20),1,'explicit re-arm allows a deliberate second capture');
+ // Overlay + still mapping.
+ assert.deepEqual(previewRect(390,600,1280,960,'contain'),{left:0,top:153.75,width:390,height:292.5});
+ assert.deepEqual(previewRect(390,600,1280,960,'cover'),{left:-205,top:0,width:800,height:600});
+ const still=quadPixels(pageA.quad,4032,3024);assert(Math.abs(still[2].x-pageA.quad[2].x*4032)<1e-9&&Math.abs(still[2].y-pageA.quad[2].y*3024)<1e-9,'normalised corners map to acquired pixels');
+ // Conservative correction keeps every edge: the warp's corners sit on/outside the detected sheet.
+ const safe=conservativeCorners(pageA.quad),warp=homography(safe),tl=mapPoint(warp,0,0),br=mapPoint(warp,1,1);
+ assert(tl.x<=pageA.quad[0].x&&tl.y<=pageA.quad[0].y&&br.x>=pageA.quad[2].x&&br.y>=pageA.quad[2].y);
+ for(const bad of [[{x:.1,y:.1},{x:.1,y:.1},{x:.9,y:.9},{x:.1,y:.9}],[{x:.1,y:.1},{x:.1,y:.9},{x:.9,y:.9},{x:.9,y:.1}],[{x:-.1,y:.1},{x:.9,y:.1},{x:.9,y:.9},{x:.1,y:.9}]] as Quad[])assert.throws(()=>homography(bad),'invalid corners cannot produce a crop');
+ assert.equal(documentGuidance(null,null),'Fit the whole page in the frame');assert.equal(documentGuidance(inspectPage(sheet({rows:rowsA,bg:215})),null),'Place the page on a darker surface');assert.equal(documentGuidance(pageA,{width:240,height:320}),'Hold steady');
+ assert.equal(documentCaptureNote({corners:null,width:4000,height:3000},2),'Page 2 saved · adjust corners if needed');
+ // OCR source provenance: the queued manifest records the latest document_scan; the worker reads exactly that or the original.
+ const derivatives=[{derivative_id:'a-oriented',purpose:'oriented_source',file:{storage_key:'o'}},{derivative_id:'scan-1',purpose:'document_scan',file:{storage_key:'s1'}},{derivative_id:'scan-2',purpose:'document_scan',file:{storage_key:'s2'}}];
+ const [manifest]=sourceManifest([{id:'asset',page_id:'p',version:1,metadata:{original:{sha256:'x'},derivatives}}]);assert.equal(manifest.scan,'scan-2');
+ assert.equal(invoiceSource(manifest,{derivatives})?.file.storage_key,'s2');
+ assert.equal(invoiceSource({id:'asset',scan:null},{derivatives}),null,'no recorded scan → original');
+ assert.throws(()=>invoiceSource({id:'asset',scan:'scan-9'},{derivatives}),/sources_changed/);
+ assert.throws(()=>invoiceSource({id:'asset',scan:'a-oriented'},{derivatives}),/sources_changed/,'never substitutes a non-scan derivative');
  const pdf=await PDFDocument.create();pdf.addPage();const bytes=Buffer.from(await pdf.save());const original=Buffer.from(bytes);assert.equal(await inspectCapturePDF(bytes),1);assert(bytes.equals(original));await assert.rejects(inspectCapturePDF(Buffer.from('%PDF-invalid')));for(let i=0;i<30;i++)pdf.addPage();await assert.rejects(inspectCapturePDF(Buffer.from(await pdf.save())));
- console.log('Capture v2: canonical fixtures, 40/19 registry, authority boundaries, review CAS, retained declarations, retakes, source mappings, white paper, stable-frame suppression and bounded PDF parser passed. Synthetic tests only; no model accuracy claim.');
+ console.log('Capture v2: canonical fixtures, 40/19 registry, authority boundaries, review CAS, retained declarations, retakes, source mappings, white paper, stable-frame suppression, document edge support, same-frame page change, overlay/still mapping, safe crops, OCR source provenance and bounded PDF parser passed. Synthetic tests only; no model accuracy claim.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

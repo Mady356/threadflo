@@ -47,9 +47,11 @@ import { InvoiceScanPreview } from "./InvoiceScanPreview";
 import { useAuth } from "@/lib/auth";
 import { invoiceFiles } from "@/lib/smart-capture/invoice-files";
 import { uploadPurchaseInvoice } from "@/lib/threadflo/purchase-invoice-upload";
+import { finalizeScanSession } from "@/lib/threadflo/purchase-invoice-scan";
 import "./purchase-entry.css";
 import "./purchase-journey.css";
 import {
+  isInvoiceScanDraft,
   purchasePhotos,
   storePurchasePhoto,
   storePurchasePhotos,
@@ -220,8 +222,10 @@ export function PurchaseEntry(p: Props) {
         if (cancelled) return;
         setDetailNeedsRetry(rows.some(row=>isDesignDetail(row)&&row.status==='failed'));
         const newest = new Map<string, PurchasePhoto>();
+        // Pages still being scanned belong to the camera until Done; reopen it for them.
+        if(rows.some(row=>row.invoiceScan?.role==='session'&&!row.invoiceScan.finalized&&row.invoiceScan.order.length)&&!rows.some(row=>row.target.mode==='invoice'&&!isInvoiceScanDraft(row))&&!latest.current.doc.lines.length&&!latest.current.doc.h.purchase_manual_entry)setCamera(current=>current||{});
         rows
-          .filter(row=>!isDesignDetail(row))
+          .filter(row=>!isDesignDetail(row)&&!isInvoiceScanDraft(row))
           .sort((a, b) => a.createdAt - b.createdAt)
           .forEach((row) => newest.set(row.lineId, row));
         newest.forEach((row) => {
@@ -436,7 +440,7 @@ export function PurchaseEntry(p: Props) {
       setOffline(false);setPollKey(value=>value+1);
       void purchasePhotos(photoScope).then(rows=>{
         const newest=new Map<string,PurchasePhoto>();
-        rows.sort((a,b)=>a.createdAt-b.createdAt).forEach(row=>newest.set(row.lineId,row));
+        rows.filter(row=>!isInvoiceScanDraft(row)).sort((a,b)=>a.createdAt-b.createdAt).forEach(row=>newest.set(row.lineId,row));
         newest.forEach(row=>{
           if(row.target.mode==='invoice'&&!row.invoiceRun)void sendInvoice(row);
           else if(row.target.mode==='product'&&!row.productPhoto?.attached&&latest.current.doc.lines.some(line=>line.id===row.lineId&&line.photoUploadId===row.id))void uploadItem(row);
@@ -596,26 +600,48 @@ export function PurchaseEntry(p: Props) {
         status: "pending",
       };
       await storePurchasePhoto(row);
-      activeInvoiceUpload.current=row.id;
-      p.update((d) => {
-        d.h.purchase_invoice_upload = row.id;
-        d.h.purchase_manual_entry = false;
-        delete d.h.capture_run;
-        delete d.h.invoice_ingestion;
-      });
-      setIngestionId('');
-      setManual(false);
       pending.current = null;
-      setCamera(null);
-      setFailed(false);
-      setInvoiceUpload(row);
-      void sendInvoice(row);
+      startInvoice(row);
     } catch (e) {
       setNotice(
         e instanceof Error
           ? e.message
           : "Upload failed. Keep this screen open and retry.",
       );
+    } finally {
+      lock.current = false;
+      if (alive.current) setWorking(false);
+    }
+  }
+  /** Make a retained invoice row current and start the one existing upload/reading path. */
+  function startInvoice(row: PurchasePhoto) {
+    activeInvoiceUpload.current=row.id;
+    if(row.invoiceRun){setCamera(null);applyInvoiceUpload(row);return;}
+    p.update((d) => {
+      d.h.purchase_invoice_upload = row.id;
+      d.h.purchase_manual_entry = false;
+      delete d.h.capture_run;
+      delete d.h.invoice_ingestion;
+    });
+    setIngestionId('');
+    setManual(false);
+    setCamera(null);
+    setFailed(false);
+    setInvoiceUpload(row);
+    void sendInvoice(row);
+  }
+  /** Done in the scanner: the retained session becomes the invoice row exactly once. */
+  async function finishScan(sessionId: string) {
+    if (lock.current) return;
+    lock.current = true;
+    setWorking(true);
+    setNotice("");
+    try {
+      const row = await finalizeScanSession(photoScope, sessionId);
+      console.info('[invoice-scan]',{event:'finalized',id:row.id,pages:row.invoiceFiles?.length??row.invoicePages?.length??0});
+      startInvoice(row);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Pages are saved on this device. Retry Done.");
     } finally {
       lock.current = false;
       if (alive.current) setWorking(false);
@@ -916,6 +942,7 @@ export function PurchaseEntry(p: Props) {
             if(next<0)finishPhotos();else setCamera({index:next,guided:true});
           }:undefined}
           onManual={enterManually}
+          scan={camera.index===undefined?{scope:photoScope,target:{entity:String(doc.h.company_entity_id||src.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},onDone:finishScan}:undefined}
           onClose={() => {
             if (pending.current) {
               setNotice(
