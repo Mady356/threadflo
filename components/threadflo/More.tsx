@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { Screen, Row, Photo } from "./ui";
 import { useOSAccess } from "@/components/os/useOSAccess";
 import { canReadMaster } from "@/lib/threadflo/access";
+import { HelpReport } from "@/components/observability/HelpReport";
 import "./masters.css";
 
 export function More() {
@@ -25,6 +26,7 @@ export function More() {
         <div className="tf-list">
           <Row title="Naming logic" meta="Item identity, business codes and colour names" href="/more/naming-logic" photo={<Photo icon={<Settings />} />} />
           <Row title="Settings" meta="App preferences and organization" href="/more/settings" photo={<Photo icon={<Settings />} />} />
+          <HelpReport presentation="row" />
           <Row title="Log out" meta={auth.user?.email} href="/logout" photo={<Photo icon={<LogOut />} />} />
         </div>
       </Screen>

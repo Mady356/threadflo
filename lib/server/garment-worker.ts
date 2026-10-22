@@ -8,6 +8,7 @@ import type {Decomposition} from '@/lib/visual-decomposition/contracts';
 import {runtimeFailure} from '@/lib/visual-decomposition/runtime-error';
 import {SURFACE_VERSION} from '@/lib/visual-decomposition/surface-contract';
 import {attachVisualInterpretations} from '@/lib/visual-decomposition/visual-only';
+import {noteWorkerPhase} from '@/lib/observability/hooks';
 
 export class LostGarmentLease extends Error{constructor(){super('Worker ownership lost');}}
 export type WorkerContext={signal:AbortSignal;publish:(op:string,values:Parameters<typeof publishGarment>[2])=>Promise<void>};
@@ -27,14 +28,18 @@ export async function runOwnedGarment(job:GarmentJob,work:(ctx:WorkerContext)=>P
    catch(e){if(e instanceof LostGarmentLease||(e as {code?:string}).code==='40001')throw e;if(attempt===2)throw e;await new Promise(r=>setTimeout(r,100));}
   }
  };
- try{await Promise.race([work({signal:controller.signal,publish}),new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(controller.signal.reason),{once:true}))]);}
+ await noteWorkerPhase(job,'start');
+ let completed=false;
+ try{await Promise.race([work({signal:controller.signal,publish}),new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(controller.signal.reason),{once:true}))]);completed=true;}
  catch(e){
   if(!lost){const latest=await getGarmentJob(job.id).catch(()=>null);const message=e instanceof Error?e.message:'';const code=controller.signal.aborted?'job_deadline_exceeded':/not configured/i.test(message)?'missing_provider_configuration':/timeout|timed out/i.test(message)?'provider_timeout':/sources_changed/.test(message)?'sources_changed':/provider unavailable/i.test(message)?'provider_failure':/download/.test(message)?'source_download_failed':/Incomplete|JSON|schema|extraction/i.test(message)?'validation_failed':'worker_failed';
    // SQL rechecks token/expiry even in the error path. Never fail a replacement.
    await publishGarment(job,`failure:${job.claim_token}`,{status:'failed',stages:latest?.stages||[],error:code}).catch(()=>undefined);
+   await noteWorkerPhase(job,'failure',code,message,e instanceof Error?e.stack:undefined);
   }
   if(!(e instanceof LostGarmentLease))console.error('[garment-worker]',{job:job.id,attempt:job.attempts,error:controller.signal.aborted?'deadline_or_ownership':'worker_failed'});
  }finally{clearInterval(timer);clearTimeout(watchdog);controller.abort();}
+ if(completed)await noteWorkerPhase(job,'success');
 }
 
 export async function analyseGarmentBytes(bytes:Buffer,file:{name:string;type:string;assetId?:string},job:GarmentJob,ctx:WorkerContext,previous?:Decomposition,onPreview?:(r:Decomposition)=>Promise<void>){
