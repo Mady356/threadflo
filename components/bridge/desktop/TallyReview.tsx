@@ -15,7 +15,6 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
   const [state,setState] = useState<State|null>(null), [error,setError] = useState(""), [busy,setBusy] = useState(false);
   const [record,setRecord] = useState<SourceRecord|null>(null), [query,setQuery] = useState(""), [choices,setChoices] = useState<{id:string;name:string}[]>([]);
   const [decision,setDecision] = useState<"linked"|"excluded">("linked"), [note,setNote] = useState("");
-  const [entity,setEntity] = useState("");
   const [receipt,setReceipt] = useState<ReceiptEvidence|null>(null), [sales,setSales] = useState<Sale[]>([]), [visitId,setVisitId] = useState(""),[mode,setMode] = useState("Cash");
   const invoke = (operation:string,payload:Record<string,unknown>={}) => {
     if(!adapter.tallyReview) return Promise.reject(Error("Review requires the updated installed desktop app."));
@@ -61,8 +60,7 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
     {state && <>
       <p>{state.identity.pending} master identities pending · baseline {state.identity.baseline?"approved":"not approved"} · automatic sync {state.automation?.enabled?"enabled":"disabled"}</p>
       <button className="br-btn" disabled={busy || state.identity.pending>0} onClick={()=>confirm("Approve the reviewed master baseline? This does not enable financial writes.","identity",{action:"approve_baseline"})}>Approve identity baseline</button>
-      <label>Threadflo branch for this Tally company<select aria-label="Sync branch" disabled={Boolean(state.automation)} value={state.automation?.company_entity_id||entity} onChange={e=>setEntity(e.target.value)}><option value="">Select a branch</option>{state.branches?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-      <button className="br-btn" disabled={busy || !(state.automation?.company_entity_id||entity) || (!state.automation?.enabled && !state.identity.baseline)} onClick={()=>confirm("Change automatic sync? Enabling sends future confirmed sales from this branch to this Tally company and applies receipts only through approved links.","automation",{enabled:!state.automation?.enabled,entityId:state.automation?.company_entity_id||entity})}>{state.automation?.enabled?"Pause automatic sync":"Enable automatic sync"}</button>
+      <button className="br-btn" disabled={busy || (!state.automation?.enabled && !state.identity.baseline)} onClick={()=>confirm("Change automatic sync for this computer’s paired store?", "automation", {enabled:!state.automation?.enabled})}>{state.automation?.enabled?"Pause automatic sync":"Enable automatic sync"}</button>
       <details><summary>Master identities</summary>
         {state.identity.rows.map(r=><div key={r.id}><span>{r.kind}: {r.evidence.name} · {r.decision} </span>{r.decision==="pending" && <>
           <button className="br-btn" disabled={busy} onClick={()=>startReview(r,"linked")}>Match existing record</button>
@@ -97,7 +95,7 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
         </div>}
       </details>
       <details><summary>Export queue & failures</summary>{state.outbox.map(o=><p key={o.id}>{o.visit_id} · {o.status} {o.error}</p>)}{state.jobs.map(j=><div key={j.id}><p>{j.title} · {j.error_message||"Paused / needs reconciliation"}</p>
-        {["timeout","interrupted","http_error","response_incomplete","response_too_large"].includes(j.error_code||"") && ["create_sale","create_purchase"].includes(j.operation) && <button className="br-btn" disabled={busy} onClick={()=>confirm("Read Tally by this write's stable Threadflo REMOTEID? This check will not resend the voucher.","syncJob",{jobId:j.id,action:"reconcile"})}>Reconcile in Tally</button>}
+        {["timeout","interrupted","http_error","response_incomplete","response_too_large","reconciliation_not_found","reconciliation_lookup_unverified"].includes(j.error_code||"") && ["create_sale","create_purchase"].includes(j.operation) && <button className="br-btn" disabled={busy} onClick={()=>confirm("Read Tally by this write's stable Threadflo identity? This check will not resend the voucher.","syncJob",{jobId:j.id,action:"reconcile"})}>Reconcile in Tally</button>}
         {j.error_code==="reconciliation_not_found" && <button className="br-btn" disabled={busy} onClick={()=>confirm("The read-back found no matching Tally voucher. Explicitly retry this financial write?","syncJob",{jobId:j.id,action:"retry"})}>Retry verified-missing write</button>}
         {j.error_code==="reconciliation_conflict" && <strong> Stop: multiple or conflicting matches require review.</strong>}
       </div>)}<button className="br-btn" disabled={busy} onClick={()=>confirm("Recheck blocked exports after correcting mappings? This will not resend completed or uncertain ERP jobs.","retryBlocked",{})}>Recheck blocked exports</button></details>

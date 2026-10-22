@@ -27,44 +27,24 @@ const assert = require("node:assert/strict");
     });
     page.on("pageerror", (e) => errors.push(e.message));
     await page
-      .getByRole("heading", { name: "Printers & Queue", exact: true })
+      .getByRole("heading", { name: "Connect this computer", exact: true })
       .waitFor();
     console.log("cold_visible_ms", Math.round(performance.now() - start));
     await page.screenshot({
-      path: path.join(os.tmpdir(), "threadflo-desktop-printers.png"),
+      path: path.join(os.tmpdir(), "threadflo-desktop-pairing.png"),
     });
     const status = await page.evaluate(() => window.threadfloBridge.status());
     assert.equal(typeof status.paired, "boolean");
-    assert.equal(status.desktopVersion, "0.2.0");
-    assert.equal(status.version, "0.2.0");
+    assert.equal(status.desktopVersion, "0.3.0");
+    assert.equal(status.version, "0.3.0");
     assert.equal(status.paired, false, "isolated test profile must never be registered");
     console.log("native status", status);
-    const dialog = page.getByRole("dialog");
-    if (await dialog.isVisible())
-      await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
-    await page.screenshot({
-      path: path.join(os.tmpdir(), "threadflo-desktop-printers.png"),
-    });
-    console.log(
-      "navigation_count",
-      await page.getByRole("navigation").getByRole("button").count(),
-    );
-    assert.equal(await page.getByRole("navigation").getByRole("button").count(), 2);
-    const navStart = performance.now();
-    await page
-      .getByRole("button", { name: "ERP Connection", exact: true })
-      .click();
-    await page
-      .getByRole("heading", { name: "ERP & Accounting", exact: true })
-      .waitFor();
-    console.log("warm_navigation_ms", Math.round(performance.now() - navStart));
-    await page.screenshot({
-      path: path.join(os.tmpdir(), "threadflo-desktop-erp.png"),
-    });
-    await page.getByRole("button", { name: "Connect", exact: true }).click();
-    await page
-      .getByRole("heading", { name: "Register this computer" })
-      .waitFor();
+    assert.equal(await page.getByRole("navigation").count(), 0, "unpaired devices cannot navigate to printers or ERP");
+    assert.equal(await page.getByRole("textbox").count(), 1, "pairing asks only for the code");
+    assert.equal(await page.getByRole("button", { name: "Connect", exact: true }).isDisabled(), true);
+    await page.getByLabel("Pairing code").fill("TF-ABC-234");
+    assert.equal(await page.getByRole("button", { name: "Connect", exact: true }).isEnabled(), true);
+    // Never redeem a real code in an unpaired native smoke test.
     console.log(
       "title",
       await page.title(),

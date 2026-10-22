@@ -557,8 +557,11 @@ impl Agent {
         let name = job.printer.system_name.clone();
         let doc = format!("Threadflo – {}", job.title);
 
-        if job.kind == "document" {
-            let Some(document) = job.document.clone() else {
+        if job.kind == "document" || (job.kind == "test" && job.template.is_none() && job.printer.language == "driver") {
+            let document = if job.kind == "test" {
+                Some(crate::engine::document::Document::printer_test(&business, &name))
+            } else { job.document.clone() };
+            let Some(document) = document else {
                 self.report_print(&job, "failed", printed, Some("invalid_document"), Some("Missing document snapshot")).await;
                 return Ok(());
             };

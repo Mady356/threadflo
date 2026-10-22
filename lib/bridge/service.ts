@@ -1,3 +1,4 @@
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 /**
  * Threadflo Bridge service: every rule about devices, printers, print jobs,
  * ERP connections and sync jobs lives here. Route handlers authenticate and
@@ -642,11 +643,20 @@ export async function saveSettings(ctx: BridgeContext, patch: unknown) {
 // Devices and pairing
 // ---------------------------------------------------------------------------
 
-export async function createPairingCode(ctx: BridgeContext, input: { locationId?: string | null }) {
+export async function createPairingCode(ctx: BridgeContext, input: { locationId?: string | null; storeEntityId?: string | null }) {
   requireManage(ctx);
   await ensureOrganisation(ctx);
   const locations = await store().listLocations(ctx.businessId);
-  const locationId = input.locationId && locations.some((l) => l.id === input.locationId) ? input.locationId : null;
+  let locationId = input.locationId && locations.some((l) => l.id === input.locationId) ? input.locationId : null;
+  if(input.storeEntityId && store().kind === "supabase") {
+    const db=createSupabaseAdminClient();
+    const group=await db.from("business_groups").select("id").eq("auth_business_id",ctx.businessId).single();
+    const entity=group.data ? await db.from("company_entities").select("id").eq("id",input.storeEntityId).eq("business_group_id",group.data.id).maybeSingle() : null;
+    if(group.error || entity?.error || !entity?.data) throw new BridgeError("Open the intended Threadflo store before connecting a computer.",409);
+    const location=await db.from("inventory_locations").select("id").eq("company_entity_id",entity.data.id).order("id").limit(1).maybeSingle();
+    if(location.error || !location.data) throw new BridgeError("This store needs an inventory location before connecting a computer.",409);
+    locationId=location.data.id;
+  }
   // Retire earlier unused codes from this business so only one is ever live.
   await store().update("bridge_pairing_codes", { business_id: ctx.businessId, redeemed_at: null, expires_at: { gte: nowIso() } }, { expires_at: new Date(Date.now() - 1000).toISOString() });
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -940,6 +950,15 @@ export async function testPrint(ctx: BridgeContext, printerId: string, templateI
   requireOperate(ctx);
   const printer = (await store().select<PrinterRow>("printers", { business_id: ctx.businessId, id: printerId, archived_at: null }, { limit: 1 }))[0];
   if (!printer) throw new BridgeError("That printer wasn't found.", 404, "not_found");
+  if(printer.language==="driver" && printer.purpose==="documents") {
+    if(templateId)throw new BridgeError("Choose a label printer for label templates.",409);
+    // Windows document drivers (including Microsoft Print to PDF) need the
+    // GDI document path. TEXT is not a supported spooler datatype on them.
+    return (await createPrintJob(ctx,{
+      printerId:printer.id,kind:"document",labels:[],requestedFrom:"bridge_web",title:"Printer test document",
+      document:{version:1,paper:"A4",title:"Threadflo Bridge printer test",lines:[ctx.businessName,`Printer: ${printer.display_name}`,"Amount: ₹210.00","हिन्दी पाठ","One-page document test. Verify the PDF or physical output before repeating."]},
+    })).job;
+  }
   let snapshot: PrintJobRow["template_snapshot"] = null;
   let fields: Record<string, string> = { business_name: ctx.businessName, barcode: "TF-TEST-0001", text: "" };
   if (templateId) {
@@ -1275,7 +1294,7 @@ export async function syncJobAction(ctx: BridgeContext, id: string, action: stri
     case "reconcile": {
       const job = (await s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, id }, { limit: 1 }))[0];
       if (!job) throw new BridgeError("That job wasn't found.", 404, "not_found");
-      if (job.status !== "failed" || job.is_idempotent || !AMBIGUOUS_WRITE_ERRORS.has(job.error_code ?? "") || !["create_sale", "create_purchase"].includes(job.operation)) {
+      if (job.status !== "failed" || job.is_idempotent || !(AMBIGUOUS_WRITE_ERRORS.has(job.error_code ?? "") || ["reconciliation_not_found","reconciliation_lookup_unverified"].includes(job.error_code ?? "")) || !["create_sale", "create_purchase"].includes(job.operation)) {
         throw new BridgeError("Only an ambiguous Tally sale or purchase write can be reconciled.", 409, "not_reconcilable");
       }
       const connection = job.connection_id ? await activeConnection(ctx.businessId, job.connection_id) : null;
@@ -1317,6 +1336,15 @@ export async function syncJobAction(ctx: BridgeContext, id: string, action: stri
       }
       if (!job.is_idempotent && job.error_code === "reconciliation_conflict") {
         throw new BridgeError("Multiple or conflicting Tally vouchers were found. This write must be reviewed, not resent.", 409, "reconciliation_conflict");
+      }
+      if (!job.is_idempotent && job.error_code === "reconciliation_lookup_unverified") {
+        throw new BridgeError("Run a fresh reconciliation using Tally's external identity before retrying.",409,"reconciliation_required");
+      }
+      if (!job.is_idempotent && job.error_code === "reconciliation_not_found") {
+        const c=job.connection_id?await activeConnection(ctx.businessId,job.connection_id):null;
+        const proof=job.result as {lookupVersion?:string;checkedAt?:string}|null;
+        if(!c || job.connection_scope!==connectionScope(c) || proof?.lookupVersion!=="remote-guid-v1" || !proof.checkedAt || !Number.isFinite(Date.parse(proof.checkedAt)) || Date.now()-Date.parse(proof.checkedAt)>120000)
+          throw new BridgeError("Run a fresh reconciliation before retrying. The previous missing-voucher result is obsolete, expired or belongs to another company scope.",409,"reconciliation_required");
       }
       const settings = await getSettings(ctx.businessId);
       // A manual retry gets a fresh automatic-retry budget on top of attempts so far.
@@ -1684,7 +1712,7 @@ export async function readTallyMasterSnapshot(ctx: BridgeContext, id: string) {
     return { jobIds: [job.id] };
   }
   const jobs = [];
-  for (const plan of [connector.getCustomers(), connector.getSuppliers(), connector.getItems()]) {
+  for (const plan of [connector.getCustomers(), connector.getSuppliers(), connector.getItems(), connector.getLedgers()]) {
     jobs.push(await enqueuePlan(ctx.businessId, c, plan, { requestedBy: ctx.userId || null }));
   }
   return { jobIds: jobs.map(j => j.id) };
@@ -1779,12 +1807,15 @@ async function applyTallyReconciliation(device: AgentDevice, reconciliationJob: 
     return { state: "conflict", remoteId: expectedRemoteId, matchCount: rawMatches.length };
   }
   if (matches.length === 0) {
+    const readBody=String((reconciliationJob.request as {body?:string}).body||"");
+    const verifiedLookup=readBody.includes(`$RemoteGUID = &quot;${expectedRemoteId}&quot;`);
     await s.update("sync_jobs", { business_id: device.business_id, id: original.id, status: "failed" }, {
-      error_code: "reconciliation_not_found",
-      error_message: "No Tally voucher has this Threadflo REMOTEID. An explicit retry may now be authorised.",
+      error_code: verifiedLookup ? "reconciliation_not_found" : "reconciliation_lookup_unverified",
+      error_message: verifiedLookup ? "No Tally voucher has this Threadflo identity. A fresh explicit retry may now be authorised." : "The previous lookup used an obsolete Tally identity method. Run reconciliation again before considering a resend.",
       error_detail: null,
-      result: { reconciliation: "not_found", remoteId: expectedRemoteId, matchCount: 0 },
+      result: { reconciliation: verifiedLookup ? "not_found" : "unverified", remoteId: expectedRemoteId, matchCount: 0, ...(verifiedLookup ? {lookupVersion:"remote-guid-v1",checkedAt:now} : {}) },
     });
+    if(!verifiedLookup)return {state:"unverified",remoteId:expectedRemoteId,matchCount:0};
     await recordEvent(device.business_id, { kind: "sync_reconciliation_clear", title: `${original.title}: no voucher found in Tally`, tone: "watch", device_id: device.id, ref_type: "sync_job", ref_id: original.id, audit: true });
     return { state: "not_found", remoteId: expectedRemoteId, matchCount: 0 };
   }
@@ -1886,7 +1917,7 @@ export async function reportSyncJob(device: AgentDevice, jobId: string, input: {
       await s.update("erp_connections", { business_id: device.business_id, id: connection.id }, { config: verified.config });
       const verifiedConnector = await connectorFor(verified);
       if (!verifiedConnector) throw new BridgeError("No supported connector.", 409);
-      for (const plan of [verifiedConnector.getCustomers(), verifiedConnector.getSuppliers(), verifiedConnector.getItems()]) {
+      for (const plan of [verifiedConnector.getCustomers(), verifiedConnector.getSuppliers(), verifiedConnector.getItems(), verifiedConnector.getLedgers()]) {
         await enqueuePlan(device.business_id, verified, plan, { requestedBy: job.requested_by,
           idempotencyKey: `tally-master:${job.id}:${plan.operation}` });
       }

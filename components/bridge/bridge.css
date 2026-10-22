@@ -59,7 +59,7 @@ body:has(.br-root) { background: #FAFAF8; color: #1A1A2E; }
 
 /* ---------------------------------------------------------------- shell */
 
-.br-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100dvh; background: linear-gradient(to right, var(--br-side) 235px, var(--br-border) 235px 236px, transparent 236px); }
+.br-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100dvh; background: var(--br-page); }
 .br-side {
   position: sticky; top: 0; height: 100dvh;
   display: flex; flex-direction: column; gap: 4px;

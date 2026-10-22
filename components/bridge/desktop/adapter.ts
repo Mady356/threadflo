@@ -25,10 +25,17 @@ export type NativeStatus = {
 export type Workspace = {
   printers: PrinterView[];
   jobs: JobView[];
-  connections: ErpConnectionView[];
+  connections: (ErpConnectionView & {
+    setupComplete?: boolean;
+    pendingReview?: number;
+  })[];
 };
 export type DesktopAdapter = {
-  tallyReview?(id:string,operation:string,payload:string):Promise<unknown>;
+  tallyReview?(
+    id: string,
+    operation: string,
+    payload: string,
+  ): Promise<unknown>;
   preview?: boolean;
   previewLabel?: string;
   status(): Promise<NativeStatus>;
@@ -58,6 +65,13 @@ export function tallyCompanies(xml: string) {
         node.querySelector("NAME")?.textContent ||
         "",
       guid: node.querySelector("GUID")?.textContent || "",
+      year: (() => {
+        const value = node.querySelector("STARTINGFROM")?.textContent || "";
+        const year = Number(value.match(/^(\d{4})/)?.[1]);
+        return year > 1900 && year < 2200
+          ? `${year}–${String(year + 1).slice(-2)}`
+          : undefined;
+      })(),
     }))
     .filter((row) => row.name && row.guid);
 }

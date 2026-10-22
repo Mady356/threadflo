@@ -74,9 +74,9 @@ const empty = '<ENVELOPE><BODY><DATA><COLLECTION></COLLECTION></DATA></BODY></EN
     const healthResult={ok:true,body:'<ENVELOPE><COMPANY NAME="Fixture"><GUID>fixture-guid</GUID></COMPANY></ENVELOPE>'};
     await svc.reportSyncJob(device,health.id,{attempt:health.attempt,result:healthResult});
     const reads=(await svc.poll(device,{waitSeconds:0})).syncJobs;
-    assert.equal(reads.length,3);
+    assert.equal(reads.length,4);
     for(const job of reads) {
-      const body = job.operation === "get_customers"
+      const body = job.operation === "get_ledgers" ? empty : job.operation === "get_customers"
         ? '<ENVELOPE><BODY><DATA><COLLECTION ISMSTDEPTYPE="Yes"><LEDGER NAME="Fixture Customer" RESERVEDNAME=""><GUID TYPE="String">customer-guid</GUID><ALTERID TYPE="Number"> 1</ALTERID><LANGUAGENAME.LIST><NAME.LIST TYPE="String"><NAME>Fixture Customer</NAME></NAME.LIST></LANGUAGENAME.LIST></LEDGER></COLLECTION></DATA></BODY></ENVELOPE>'
         : job.operation === "get_suppliers"
           ? '<ENVELOPE><BODY><DATA><COLLECTION><LEDGER NAME="Fixture Supplier"><GUID TYPE="String">supplier-guid</GUID><ALTERID TYPE="Number"> 2</ALTERID></LEDGER></COLLECTION></DATA></BODY></ENVELOPE>'
@@ -138,6 +138,33 @@ const empty = '<ENVELOPE><BODY><DATA><COLLECTION></COLLECTION></DATA></BODY></EN
     assert.equal((await db.query("select count(*)::int as count from bridge_events where kind='source_identity_reviewed'")).rows[0].count,2);
     rpc=async()=>({error:{message:"private database detail"}});
     await assert.rejects(reviewIdentity(ctx,c.id,{...linked,note:"Verified fixture"}),error=>/Identity review could not be confirmed/.test(error.message)&&!error.message.includes("private database detail"));
+    // New guided setup RPCs run against PostgreSQL with the same tenant guards.
+    await db.exec(`create table company_entities(id uuid primary key,business_group_id uuid);
+      alter table customers add column name text,add column notes text,add column metadata jsonb;
+      alter table external_parties add column name text,add column gstin text,add column notes text,add column metadata jsonb;
+      alter table products add column title text,add column product_type text,add column status text,add column origin_entity_id uuid,add column current_entity_id uuid,add column source_type text,add column created_by uuid,add column metadata jsonb;
+      insert into company_entities values('${business}','${business}');`);
+    await db.exec(fs.readFileSync(path.join(__dirname,"../supabase/migrations/070_bridge_guided_setup.sql"),"utf8"));
+    const scope=customer.connection_scope;
+    await db.query("update bridge_source_snapshots set record_ids=array[$1::uuid] where kind='customer'",[customer.id]);
+    const create=async(actor=user,entity=business)=>db.query("select bridge_create_reviewed_identity($1,$2,$3,$4,$5,$6,$7) as result",[business,c.id,actor,scope,customer.id,"Verified new customer",entity]);
+    await assert.rejects(create(other),/identity_review_not_authorised/);
+    await assert.rejects(create(user,other),/store_outside_business/);
+    const created=(await create()).rows[0].result;
+    assert.deepEqual((await create()).rows[0].result,created,"replayed creation returns the same identity");
+    // Accept deployments where these helpers were provisioned before the
+    // migration was recorded, without replacing masters or review decisions.
+    await db.exec(fs.readFileSync(path.join(__dirname,"../supabase/migrations/070_bridge_guided_setup.sql"),"utf8"));
+    assert.deepEqual((await create()).rows[0].result,created,"migration reapplication preserves the reviewed identity");
+    assert.equal((await db.query("select count(*)::int n from customers")).rows[0].n,1);
+    assert.equal((await db.query("select canonical_id from bridge_source_records where id=$1",[customer.id])).rows[0].canonical_id,created.id);
+    const newVersion=(await db.query(`insert into bridge_source_records(business_id,connection_id,connection_scope,kind,source_id,source_version,evidence,job_id)
+      select business_id,connection_id,connection_scope,kind,source_id,'999',evidence,job_id from bridge_source_records where id=$1 returning id`,[supplier.id])).rows[0].id;
+    await db.query("update bridge_source_snapshots set record_ids=array[$1::uuid] where kind='supplier'",[newVersion]);
+    await db.query("select bridge_reuse_identity_links($1,$2,$3,$4)",[business,c.id,user,scope]);
+    assert.equal((await db.query("select canonical_id from bridge_source_records where id=$1",[newVersion])).rows[0].canonical_id,canonical);
+    await assert.rejects(db.query("select bridge_reuse_identity_links($1,$2,$3,$4)",[business,c.id,other,scope]),/identity_review_not_authorised/);
+    console.log("Guided setup SQL passed: atomic creation, replay safety, tenant/store rejection and unchanged approved identity reuse");
     rpc=stageRpc;
     console.log("Identity review service-to-SQL reason, link, exclusion, replay and rejection tests passed");
     // A real RPC rejection must end the job and expose a diagnostic, not leave
@@ -145,6 +172,7 @@ const empty = '<ENVELOPE><BODY><DATA><COLLECTION></COLLECTION></DATA></BODY></EN
     failStorage=true;
     await svc.readTallyMasterSnapshot(ctx,c.id);
     for(const job of (await svc.poll(device,{waitSeconds:0})).syncJobs) {
+      if(job.operation==="get_ledgers") {await svc.reportSyncJob(device,job.id,{attempt:job.attempt,result:{ok:true,body:empty}});continue;}
       assert.deepEqual(await svc.reportSyncJob(device,job.id,{attempt:job.attempt,result:{ok:true,body:empty}}),{accepted:true,status:"failed"});
       const [saved]=await store.select("sync_jobs",{business_id:business,id:job.id});
       assert.equal(saved.error_code,"source_snapshot_failed");

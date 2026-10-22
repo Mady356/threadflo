@@ -71,7 +71,13 @@ export async function identityReviewState(ctx: BridgeContext, id: string) {
     s.select<SourceRecord>("bridge_current_source_records", filter, { order: [{ column: "decision", ascending: false }, { column: "created_at", ascending: true }, { column: "id", ascending: true }], limit: 100 }),
     s.count("bridge_current_source_records", { ...filter, decision: "pending" }),
   ]) : [[], 0] as [SourceRecord[], number];
-  return { company: String(c.config.company ?? "Not selected"), companyGuid: c.config.companyGuid ?? null, snapshots: snapshots.map(s => ({ kind: s.kind, count: s.record_ids.length })), rows, total: snapshots.reduce((n,s) => n+s.record_ids.length,0), pending, baseline: baselines[0] ?? null, databaseAvailable: s.kind === "supabase" };
+  const kinds = ["customer","supplier","product"] as const;
+  const counts = await Promise.all(kinds.map(async kind => ({kind,
+    pending: await s.count("bridge_current_source_records",{...filter,kind,decision:"pending"}),
+    matched: await s.count("bridge_current_source_records",{...filter,kind,decision:"linked"}),
+  })));
+  const unresolved = await Promise.all(kinds.map(kind => s.select<SourceRecord>("bridge_current_source_records",{...filter,kind,decision:"pending"},{order:[{column:"created_at",ascending:true},{column:"id",ascending:true}],limit:1})));
+  return { company: String(c.config.company ?? "Not selected"), companyGuid: c.config.companyGuid ?? null, snapshots: snapshots.map(s => ({ kind: s.kind, count: s.record_ids.length })), rows, unresolved: unresolved.flat(), counts, total: snapshots.reduce((n,s) => n+s.record_ids.length,0), pending, baseline: baselines[0] ?? null, databaseAvailable: s.kind === "supabase" };
 }
 
 export async function reviewIdentity(ctx: BridgeContext, connectionId: string, body: Record<string, unknown>) {

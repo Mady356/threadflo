@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { OSStoreContext } from "@/lib/os-store-provider";
+import { useContext, useState } from "react";
 import { Button } from "@/components/threadflo/ui";
 
 export function RegisterComputer({ hasDevices = false }: { hasDevices?: boolean }) {
+  const store = useContext(OSStoreContext) as {activeEntityId?: string} | null;
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [expiry, setExpiry] = useState("");
@@ -18,7 +20,7 @@ export function RegisterComputer({ hasDevices = false }: { hasDevices?: boolean 
       const response = await fetch("/api/bridge/devices/pairing-codes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: "{}",
+        body: JSON.stringify({ storeEntityId: store?.activeEntityId }),
       });
       const body = await response.json().catch(() => ({})) as { code?: string; expiresAt?: string };
       if (!response.ok || !body.code || !body.expiresAt) {
