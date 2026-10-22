@@ -62,7 +62,9 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual({r['split'] for r in core.select(rows,100)},{'train','validation','holdout'})
     def test_absence_is_not_accuracy(self):self.assertEqual(metrics([],[],['a'])['status'],'NOT_EVALUATED')
     def test_pipeline_failure_is_isolated(self):
-        cache=core.OUT/'cache';cache.mkdir(parents=True,exist_ok=True)
+        # The Node runner explicitly confines outputs to ROOT/benchmarks even
+        # when the Python unit suite uses a private temporary OUT directory.
+        cache=core.ROOT/'benchmarks/cache';cache.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=cache) as directory:
             root=Path(directory);image=root/'input.png';image.write_bytes(b'not an image');before=image.read_bytes()
             request=root/'request.json';request.write_text(json.dumps([{'id':'invalid-image','input':str(image),'output':str(root/'result'),'qwen':False}]))

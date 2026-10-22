@@ -28,7 +28,11 @@ def instances(predicted,truth,valid,threshold=.5):
         for j,b in enumerate(t):
             iou[i,j]=_ratio((a&b).sum(),(a|b).sum()) or 0
             overlap[i,j]=_ratio((a&b).sum(),b.sum()) or 0
-    pi,ti=linear_sum_assignment(-iou)
+    # Maximize valid-match count first, then total IoU. Matching sub-threshold
+    # edges first can otherwise displace a valid match during thresholding.
+    eligible=iou>=threshold
+    reward=eligible.astype(float)*(min(len(p),len(t))+1+iou)
+    pi,ti=linear_sum_assignment(-reward)
     matches=[(int(i),int(j),float(iou[i,j])) for i,j in zip(pi,ti) if iou[i,j]>=threshold]
     return {'surface_precision':_ratio(len(matches),len(p)),'surface_recall':_ratio(len(matches),len(t)),
             'mean_matched_iou':float(np.mean([m[2] for m in matches])) if matches else None,

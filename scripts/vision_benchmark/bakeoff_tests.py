@@ -38,6 +38,18 @@ class BakeoffTests(unittest.TestCase):
         self.assertIsNone(result['person_leakage_ratio'])
         self.assertEqual(instances([truth],[truth],pred)['surface_recall'],1)
 
+    def test_threshold_matching_preserves_valid_edge(self):
+        first=np.zeros((1,100),bool);first[0,:51]=True
+        second=~first;fragment=np.zeros_like(first);fragment[0,:25]=True
+        result=instances([np.ones_like(first),fragment],[first,second],np.ones_like(first))
+        self.assertEqual(result['matches'],[(0,0,.51)])
+        self.assertEqual(result['surface_recall'],.5)
+
+    def test_matching_uses_iou_to_break_equal_cardinality(self):
+        first=np.array([[1,1,0,0]],bool);second=~first
+        self.assertEqual(instances([second,first],[first,second],np.ones_like(first))['matches'],[(0,1,1.),(1,0,1.)])
+        self.assertEqual(instances([],[],np.ones_like(first))['matches'],[])
+
     def test_human_gate_duplicates(self):
         a={'image_sha256':'x','annotation_complete':True,'surfaces':[{'review_status':'human_verified'}]}
         with self.assertRaises(ValueError):require_human_benchmark([a]*30)

@@ -16,11 +16,54 @@ VOCAB={'pattern':sorted(set(MAPPINGS['pattern'].values())), 'category':sorted(se
 def prompt(task):
     return POLICY+' Return only JSON '+json.dumps({task+'_family':'one of '+', '.join(VOCAB[task])+', UNKNOWN'})+'. No explanations. Abstain with UNKNOWN when the visible appearance is insufficient. Do not infer fabric composition, manufacturing technique or commercial facts.'
 
+def choice_prompt(task):
+    labels=[*VOCAB[task],'UNKNOWN']
+    options='; '.join(f'{chr(65+i)}: {label}' for i,label in enumerate(labels))
+    return POLICY+f' Classify the visible {task} using these options: {options}. Choose UNKNOWN when appearance is insufficient. Return only the option letter. Do not infer material, manufacturing technique or commercial facts.'
+
+def choice_token_ids(tokenizer,task):
+    labels=[*VOCAB[task],'UNKNOWN'];tokens=[tokenizer.encode(chr(65+i),add_special_tokens=False) for i in range(len(labels))]
+    if any(len(ids)!=1 for ids in tokens) or len({ids[0] for ids in tokens})!=len(tokens):raise ValueError('Option letters must be distinct single tokens')
+    return labels,[ids[0] for ids in tokens]
+
 def normalize(value,task):
     if not isinstance(value,str):return 'UNMAPPABLE'
     v=value.strip().lower()
     if v=='unknown':return 'UNKNOWN'
     return v if v in VOCAB[task] else 'UNMAPPABLE'
+
+def parse_answer(decoded,task,token_limit=False):
+    """Separate transport/format failures from a valid visual abstention."""
+    start=decoded.find('{');end=decoded.rfind('}')
+    try:
+        if start<0 or end<start:raise ValueError('No complete JSON object')
+        value=json.loads(decoded[start:end+1])
+    except (ValueError,TypeError):
+        return {'prediction':'UNMAPPABLE','output_valid':False,'output_error':'TOKEN_LIMIT' if token_limit else 'JSON_PARSE_ERROR'}
+    key=task+'_family'
+    if not isinstance(value,dict) or set(value)!={key} or not isinstance(value[key],str):
+        return {'prediction':'UNMAPPABLE','output_valid':False,'output_error':'SCHEMA_ERROR'}
+    prediction=normalize(value[key],task)
+    return {'prediction':prediction,'output_valid':prediction!='UNMAPPABLE',
+            'output_error':'OUT_OF_VOCABULARY' if prediction=='UNMAPPABLE' else None}
+
+def token_constraint(tokenizer,task,prompt_length,eos_token_id):
+    """Finite JSON language; only declared labels and UNKNOWN are reachable."""
+    endings=eos_token_id if isinstance(eos_token_id,list) else [eos_token_id]
+    paths=[tokenizer.encode(json.dumps({task+'_family':label}),add_special_tokens=False)
+           for label in [*VOCAB[task],'UNKNOWN']]
+    trie={}
+    for path in paths:
+        node=trie
+        for token in path:node=node.setdefault(token,{})
+        for token in endings:node[token]={}
+    def allowed(_batch,input_ids):
+        node=trie
+        for token in input_ids[prompt_length:].tolist():
+            if token not in node:raise ValueError('Generated tokens left the declared JSON language')
+            node=node[token]
+        return list(node) or endings
+    return allowed,max(len(p) for p in paths)+1
 
 def worker(task):
     sys.path.insert(0,str(ROOT/'scripts'))
@@ -34,15 +77,38 @@ def worker(task):
         request=json.loads(line);t=time.perf_counter()
         try:
             # Only the neutral temporary image path enters this process, no truth.
+            current_task=request.get('task',task)
+            if current_task not in VOCAB:raise ValueError('Unsupported visual task')
+            decoder=request.get('decoder','legacy')
+            if decoder not in ('legacy','constrained','choice'):raise ValueError('Unsupported decoder')
             image=ImageOps.exif_transpose(Image.open(request['input'])).convert('RGB')
-            messages=[{'role':'user','content':[{'type':'image'},{'type':'text','text':prompt(task)}]}]
+            messages=[{'role':'user','content':[{'type':'image'},{'type':'text','text':choice_prompt(current_task) if decoder=='choice' else prompt(current_task)}]}]
             inputs=processor(text=[processor.apply_chat_template(messages,add_generation_prompt=True)],images=[image],padding=True,return_tensors='pt').to(device)
-            with torch.inference_mode():output=model.generate(**inputs,max_new_tokens=32,do_sample=False)
-            decoded=processor.batch_decode(output[:,inputs['input_ids'].shape[-1]:],skip_special_tokens=True)[0]
-            try:parsed=json.loads(decoded[decoded.find('{'):decoded.rfind('}')+1]);prediction=normalize(parsed.get(task+'_family'),task)
-            except Exception:prediction='UNMAPPABLE'
-            print(json.dumps({'prediction':prediction,'runtime_ms':(time.perf_counter()-t)*1000,'status':'EVALUATED'}),flush=True)
-        except Exception:print(json.dumps({'prediction':None,'status':'INFERENCE_FAILURE','runtime_ms':(time.perf_counter()-t)*1000}),flush=True)
+            if decoder=='choice':
+                labels,ids=choice_token_ids(processor.tokenizer,current_task)
+                # One forward pass; classify only the declared single-token
+                # choices. The conditional scores are not calibrated confidence.
+                with torch.inference_mode():logits=model(**inputs,logits_to_keep=1).logits[0,-1,ids].float()
+                scores=logits.softmax(-1).cpu().tolist();selected=max(range(len(scores)),key=scores.__getitem__)
+                print(json.dumps({'prediction':labels[selected],'status':'EVALUATED','output_valid':True,'output_error':None,
+                    'decoder':decoder,'runtime_ms':(time.perf_counter()-t)*1000,'generated_tokens':0,'stop_reason':'allowed_choice_scores',
+                    'conditional_choice_scores':dict(zip(labels,scores)),'scores_calibrated':False}),flush=True)
+                continue
+            options={'max_new_tokens':32,'do_sample':False}
+            eos=model.generation_config.eos_token_id
+            if decoder=='constrained':
+                allowed,limit=token_constraint(processor.tokenizer,current_task,inputs['input_ids'].shape[-1],eos)
+                options.update(prefix_allowed_tokens_fn=allowed,max_new_tokens=limit)
+            with torch.inference_mode():output=model.generate(**inputs,**options)
+            generated=output[:,inputs['input_ids'].shape[-1]:]
+            decoded=processor.batch_decode(generated,skip_special_tokens=True)[0]
+            endings=eos if isinstance(eos,list) else [eos]
+            limited=generated.shape[-1]>=options['max_new_tokens'] and int(generated[0,-1]) not in endings
+            print(json.dumps({**parse_answer(decoded,current_task,limited),'runtime_ms':(time.perf_counter()-t)*1000,
+                'status':'EVALUATED','decoder':decoder,'generated_tokens':int(generated.shape[-1]),
+                'max_new_tokens':options['max_new_tokens'],'stop_reason':'token_limit' if limited else 'eos'}),flush=True)
+        except Exception as error:print(json.dumps({'prediction':None,'status':'INFERENCE_FAILURE','output_valid':False,
+            'output_error':'INFERENCE_FAILURE','error_type':type(error).__name__,'runtime_ms':(time.perf_counter()-t)*1000}),flush=True)
 
 def predict_paths(task,paths,budget=120):
     """Optional paired robustness probe; paths must be neutral pixel derivatives."""

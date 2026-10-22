@@ -55,8 +55,10 @@ export async function analyseGarmentBytes(bytes:Buffer,file:{name:string;type:st
  if(result.semantic?.status!=='ready'){
   result.pipelineRun.stages=result.pipelineRun.stages.filter(s=>s.id!=='semantic_attributes');
   const stage={id:'semantic_attributes',status:'processing' as const,startedAt:new Date().toISOString(),completedAt:null,error:null};result.pipelineRun.stages.push(stage);await onPreview?.(result);
-  result=attachVisualInterpretations({...result,semantic:await readSemanticAttributes(bytes,extension,ctx.signal,result)});ctx.signal.throwIfAborted();
+  result={...result,semantic:await readSemanticAttributes(bytes,extension,ctx.signal,result)};ctx.signal.throwIfAborted();
   Object.assign(stage,{status:result.semantic?.status==='ready'?'ready':'failed',completedAt:new Date().toISOString(),error:result.semantic?.status==='ready'?null:result.semantic?.status==='invalid'?'invalid_model_output':runtimeFailure(result.semantic?.error||'Semantic unavailable').code});
+  // Interpretations clone the result: finalize the stage before that copy.
+  result=attachVisualInterpretations(result);
   await onPreview?.(result);
  }
  return result;

@@ -54,3 +54,12 @@ bridge-agent/src-tauri/gen/
 
 # Private local Postgres for Communications tests and dev (scripts/comms-local-db.mjs)
 .threadflo-local/
+
+# Local runtime/data links in isolated vision worktrees (also ignore symlinks).
+/.venv-vision
+/.venv-benchmark-grounded
+/node_modules
+/models
+/datasets
+/benchmarks
+/.vision-tests-*/

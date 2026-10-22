@@ -19,6 +19,7 @@ from .fingerprint_search import cosine
 from .candidates.grounded import mask_array, box_iou, sam_prompts
 from .candidates.surface_rules import dense_dino
 from .design_benchmark import embedding_batch
+from .motif_quality import quality as candidate_quality,select_candidate,CONFIG as QUALITY_CONFIG
 
 RUN = 'v6-motif-extraction'
 PROVENANCE = 'assistant-proposed, explicitly user-reviewed and approved'
@@ -154,11 +155,12 @@ def comparison(a,b):
         'palette':float(np.exp(-lab/25)), 'calibrated_probability':False}
 
 
-def execute(archive):
+def execute(archive,run_id=RUN):
     source=run_folder('v5-design-fingerprint');before=inventory(source)
     payload,snapshot,records,rows=freeze(archive,source)
-    folder=run_folder(RUN)
-    protocol={'snapshot_sha256':snapshot,'config':CONFIG,'code_sha256':digest(Path(__file__).read_bytes()),
+    folder=run_folder(run_id)
+    protocol={'snapshot_sha256':snapshot,'config':CONFIG,'quality_config':QUALITY_CONFIG,
+        'code_sha256':digest(Path(__file__).read_bytes()+Path(__file__).with_name('motif_quality.py').read_bytes()),
         'task':'V5-seeded refinement, not independent whole-image discovery','production':False,'training':False}
     protocol_path=folder/'protocol.json'
     if protocol_path.exists() and json.loads(protocol_path.read_text())!=protocol:
@@ -234,7 +236,7 @@ def execute(archive):
             candidates=[]
             for method,bbox in variants.items():
                 occurrences=repeats(clean,bbox,parent,excluded)
-                q=quality(clean,bbox,parent,excluded,len(occurrences));crop=clean.crop(bbox)
+                q=candidate_quality(clean,bbox,parent,excluded,occurrences);crop=clean.crop(bbox)
                 name=f'{rid}-{method}.png';crop.save(asset/name)
                 shape_view(crop).save(asset/f'{rid}-{method}-gray.png')
                 lab=cv2.cvtColor(np.asarray(crop).astype(np.float32)/255,cv2.COLOR_RGB2LAB).mean((0,1)).tolist()
@@ -245,8 +247,7 @@ def execute(archive):
                 candidates.append(candidate)
                 # Neutralized excluded pixels may be shown for diagnostics but never searchable.
                 embed_crops.extend([crop,shape_view(crop)]);embed_targets.append(candidate)
-            viable=[p for p in candidates if p['quality']['status']=='SEARCHABLE_UNVERIFIED_CANDIDATE']
-            chosen=max(viable,key=lambda p:(p['method']!='original',len(p['occurrences']),-p['quality']['native_width']*p['quality']['native_height'])) if viable else None
+            chosen=select_candidate(candidates)
             photo.append({'review_id':rid,'source_id':source_id,'source_image_id':record['source_image_id'],
                 'human_decision':a['decision'],'human_reason':original['assistant_draft'].get('reason'),
                 'reason_provenance':PROVENANCE,'diagnostics_not_manual_labels':True,
@@ -287,7 +288,7 @@ def execute(archive):
             'reason_from_review':a['original']['assistant_draft'].get('reason')} for a in payload['annotations'] if a['kind']=='pair']
     write_json(folder/'pair-evaluation.json',pairs)
     counts=Counter(a['decision'] for a in motif_rows)
-    summary={'run_id':RUN,'review_snapshot_sha256':snapshot,'review_provenance':PROVENANCE,
+    summary={'run_id':run_id,'review_snapshot_sha256':snapshot,'review_provenance':PROVENANCE,
         'reviewed_motifs':len(outputs),'confirmed_review_decisions':len(payload['annotations']),
         'motif_decisions':dict(counts),'pair_decisions':dict(Counter(p['decision'] for p in pairs)),
         'fully_accepted_motifs':0,'provisional_usefulness_rate':counts['provisional_keep']/len(outputs),
@@ -334,5 +335,5 @@ def render(folder,outputs,matches,pairs,summary):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--archive',required=True)
-    execute(parser.parse_args().archive)
+    parser=argparse.ArgumentParser();parser.add_argument('--archive',required=True);parser.add_argument('--run-id',default=RUN)
+    args=parser.parse_args();execute(args.archive,args.run_id)
