@@ -32,6 +32,7 @@
     "test:smart-capture-migrations": "node scripts/smart-capture-migration-tests.mjs",
     "test:capture-v2": "node --import tsx scripts/capture-v2-tests.ts && node scripts/capture-v2-migration-tests.mjs && node scripts/generate-capture-types.mjs --check",
     "test:ops-security": "esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs",
+    "test:observability": "node --import tsx scripts/observability-tests.ts",
     "test:production": "node --import tsx scripts/production-workspace-tests.ts",
     "test:sales:connected": "node --import tsx scripts/sales-connected-tests.ts",
     "test:sales:catalogue": "node --import tsx scripts/sales-catalogue-tests.ts",

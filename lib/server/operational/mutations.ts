@@ -17,6 +17,7 @@ import {
   requireOperationalActor,
   type OperationalActor,
 } from "@/lib/server/operational/authz";
+import { noteCommittedMutation, noteFailedMutation, noteIntegrationFailure } from "@/lib/observability/hooks";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export type OperationalMutationRequest = {
@@ -118,6 +119,7 @@ async function enqueueVerifiedAccounting(
   actor: OperationalActor,
   operation: OperationalMutationRequest["operation"],
   result: Record<string, unknown>,
+  idempotencyKey: string,
 ) {
   if (actor.isDemo) return;
   const entityType = ACCOUNTING_ENTITY[operation];
@@ -132,8 +134,9 @@ async function enqueueVerifiedAccounting(
       entityId,
       payloadSnapshot,
     });
-  } catch {
+  } catch (error) {
     // The posted operation stays committed. Accounting can be retried from the source row.
+    await noteIntegrationFailure({ actor, idempotencyKey, entityType, entityId, error });
   }
 }
 
@@ -150,6 +153,7 @@ export async function executeOperationalMutation(input: OperationalMutationReque
     requestHash,
   });
   if (idem.replay) {
+    await noteCommittedMutation(actor, input.operation, input.idempotencyKey, idem.snapshot);
     return { ok: true, duplicate: true, result: idem.snapshot, actor };
   }
 
@@ -188,7 +192,8 @@ export async function executeOperationalMutation(input: OperationalMutationReque
       idempotencyKey: input.idempotencyKey,
       snapshot: result,
     });
-    await enqueueVerifiedAccounting(admin, actor, input.operation, result);
+    await enqueueVerifiedAccounting(admin, actor, input.operation, result, input.idempotencyKey);
+    await noteCommittedMutation(actor, input.operation, input.idempotencyKey, result);
     return { ok: true, duplicate: false, result, actor };
   } catch (error) {
     const message = error instanceof Error ? error.message : "mutation_failed";
@@ -206,6 +211,7 @@ export async function executeOperationalMutation(input: OperationalMutationReque
       errorCategory: message.includes("insufficient") ? "insufficient_stock" : "mutation_error",
       message,
     });
+    await noteFailedMutation(actor, input.operation, input.idempotencyKey, message);
     throw error;
   }
 }
