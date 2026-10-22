@@ -724,6 +724,7 @@ test("posted purchase export uses canonical rows, fresh identity proof and one d
   const writes=await store.select<SyncJobRow>("sync_jobs",{business_id:ctxA.businessId,operation:"create_purchase"});assert.equal(writes.length,1);
   assert.match((writes[0].request as {body:string}).body,/<STOCKITEMNAME>Tally Item<\/STOCKITEMNAME>/);
   assert.match((writes[0].request as {body:string}).body,/<REFERENCE>TEST-P-1<\/REFERENCE>/);
+  assert.match((writes[0].request as {body:string}).body,/<REFERENCEDATE>20261001<\/REFERENCEDATE>/);
   assert.equal(purchase.total,210);assert.equal(lines[0].quantity,2);assert.equal(doc.confirmed,true);
   assert.ok(reads.every(t=>Object.keys(tables).includes(t)),"export reads canonical data without invoking stock or payment writes");
   assert.throws(()=>postedPurchaseVoucher(purchase,lines,approved.filter(r=>r.kind!=="supplier")),/approved supplier/);

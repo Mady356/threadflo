@@ -75,10 +75,15 @@ pieces at ₹100, 5% GST, ₹5 CGST + ₹5 SGST, total ₹210, 1 October 2026.
 | Inventory read | `dadc3b29-ddce-4e7e-8972-37298047b422`: closing balance **1 pcs**, matching Threadflo |
 
 Both voucher types use their own automatic number 1. Their distinct master IDs
-and external identities identify them. Supplier reference preservation is in
-the candidate; the existing voucher was not altered to add it retrospectively.
-Nested item and GST allocations were validated in the canonical records and
-outgoing requests, but have not yet been independently read back from Tally.
+and external identities identify them. The user's Tally voucher screenshots at
+19:54 PDT independently verify the saved item, quantity, rate, accounting
+ledger, ₹5 CGST, ₹5 SGST and ₹210 total for both original vouchers.
+
+The purchase screenshot also exposes blank Supplier Invoice No./Date fields;
+the original invoice number is present only in narration. The candidate now
+includes REFERENCE and REFERENCEDATE for future purchase exports. This header
+correction is covered by generated-request tests but still needs live display
+acceptance; the existing voucher was not altered or resent to test it.
 
 ## Virtual document printing — pass
 

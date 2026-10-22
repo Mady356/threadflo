@@ -175,6 +175,7 @@ export function buildVoucherXml(
     tag("VOUCHERTYPENAME", kind),
     tag("VOUCHERNUMBER", voucher.number),
     voucher.reference ? tag("REFERENCE", voucher.reference) : "",
+    kind === "Purchase" && voucher.reference ? tag("REFERENCEDATE", tallyDate(voucher.date)) : "",
     voucher.againstNumber ? tag("REFERENCE", voucher.againstNumber) : "",
     tag("PARTYLEDGERNAME", opts.partyLedger),
     voucher.party.gstin ? tag("PARTYGSTIN", voucher.party.gstin) : "",
