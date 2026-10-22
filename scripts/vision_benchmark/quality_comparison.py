@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from .core import digest,read_rows,run_folder,write_json
 from .qwen_evaluation import summarize
+from .train import metrics
 
 
 def motif_comparison(old_folder,new_folder):
@@ -46,6 +47,12 @@ def run(run_id,motif_run,qwen_run,matching_run):
         task['matched_completed']={'images':len(completed),
             'legacy':summarize([historical[r['source_image_id']] for r in completed],classes),
             'challenger':summarize(completed,classes)}
+        ids={r['source_image_id'] for r in completed}
+        classifier=[r for r in read_rows(run_folder(qwen['protocol']['source_run'])/f'{dataset}-predictions.jsonl')
+                    if r['model']=='dino_logistic' and r['source_image_id'] in ids]
+        if len(classifier)!=len(completed):raise ValueError('Incomplete matched DINO comparison')
+        task['matched_completed']['dino_logistic_forced']=metrics([r['truth'] for r in classifier],
+            [r['forced_prediction'] for r in classifier],classes)
     summary={'run_id':run_id,'input_sha256':{k:digest(p.read_bytes()) for k,p in inputs.items()},
              'motifs':motif_comparison(inputs['old_motifs'].parent,inputs['new_motifs'].parent),
              'qwen':qwen['tasks'],'matching':{'comparisons':matching['comparisons'],

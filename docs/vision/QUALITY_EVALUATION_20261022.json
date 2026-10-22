@@ -1,0 +1,101 @@
+{
+  "branch": "codex/vision-quality-evaluation-fixes",
+  "source_fixes_commit": "c595911",
+  "baseline_commit": "11bc1c8",
+  "motifs": {
+    "exact_reviewed_original_crops": {
+      "reject_as_motif": {
+        "n": 7,
+        "old_passed": 5,
+        "new_passed": 0
+      },
+      "needs_better_crop": {
+        "n": 18,
+        "old_passed": 17,
+        "new_passed": 1
+      },
+      "provisional_keep": {
+        "n": 4,
+        "old_passed": 3,
+        "new_passed": 3
+      },
+      "duplicate_proposal": {
+        "n": 3,
+        "old_passed": 3,
+        "new_passed": 1
+      }
+    },
+    "all_original_crop_bytes_unchanged": true,
+    "old_selected_seed_count": 28,
+    "new_selected_seed_count": 6,
+    "old_candidates_after_review_filter": 18,
+    "new_candidates_after_review_filter": 4,
+    "new_selected_methods": {
+      "original": 5,
+      "sam_refined": 1
+    },
+    "new_variants_from_rejected_seeds_passing": 1,
+    "limitation": "Exploratory development filtering of already-reviewed seeds; provisional keeps are not fully accepted motifs. New variants have no human labels; retrieval and discovery recall remain unmeasured."
+  },
+  "matching": {
+    "comparisons": 1802,
+    "changed_match_counts": 2,
+    "holdout_match_counts_changed": 0
+  },
+  "qwen": {
+    "ai4culture": {
+      "matched_images": 86,
+      "legacy_macro_f1": 0.0927960927960928,
+      "choice_macro_f1": 0.7925416722101764,
+      "dino_logistic_macro_f1": 0.687835179346215,
+      "legacy_accuracy": 0.046511627906976744,
+      "choice_accuracy": 0.872093023255814,
+      "legacy_valid_outputs": 10,
+      "choice_valid_outputs": 86,
+      "new_abstentions": 0
+    },
+    "indofashion": {
+      "matched_images": 84,
+      "legacy_macro_f1": 0.48397435897435903,
+      "choice_macro_f1": 0.9110819132558262,
+      "dino_logistic_macro_f1": 0.9530303030303031,
+      "legacy_accuracy": 0.4166666666666667,
+      "choice_accuracy": 0.9166666666666666,
+      "legacy_valid_outputs": 61,
+      "choice_valid_outputs": 84,
+      "new_abstentions": 1
+    }
+  },
+  "qwen_coverage": {
+    "requested": 171,
+    "evaluated": 170,
+    "valid_outputs": 170,
+    "persistent_timeouts_after_one_retry": 1,
+    "successful_observations_retained": 170
+  },
+  "checkpoint_verification": {
+    "model": "Qwen/Qwen2-VL-2B-Instruct",
+    "revision": "895c3a49bc3fa70a340399125c650a463535e71c",
+    "all_manifest_files_verified": true
+  },
+  "verification": {
+    "python_tests_passed": 138,
+    "semantic_stage_subprocess_regression": "passed",
+    "persistent_worker_protocol": "passed",
+    "typescript_no_emit": "passed",
+    "original_source_edits_preserved": true
+  },
+  "runs": {
+    "motifs": "v7-motif-quality-20261022-r2",
+    "qwen": "v7-qwen-choice-20261022",
+    "matching": "v7-matching-rescore-20261022-r3",
+    "aggregate": "v7-vision-quality-final-20261022"
+  },
+  "input_sha256": {
+    "old_motifs": "c0a485caf56fbfaed8f56f36f0be6ca8edefc02950ce0e26511175e3cc8c13bc",
+    "new_motifs": "5132320a4f082e0fd5764a9aca8c3d4c7b8b7549726e3d48288f1b037c82d934",
+    "qwen": "7e234b89c5f7ba7089a5407734ebe7b5bbba027bf224f734121ba0dece640efa",
+    "matching": "6b7babaddfd0aea437edb39c198bf1e3fa02622e429500253eef00369670e43d"
+  },
+  "production_weights_or_selection_changed": false
+}
