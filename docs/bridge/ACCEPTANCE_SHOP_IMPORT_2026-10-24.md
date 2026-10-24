@@ -1,6 +1,6 @@
 # Existing-shop import acceptance — 24 October 2026
 
-Bridge 0.5.0, Threadflo Testing fake → Threadflo Test Textiles, existing Azure Windows Server 2025 VM. Live read, reconciliation, reference-baseline approval, repeated-scan reuse and real-data browser checks passed. Windows installer CI passed at `ec8dd23`; the later server-only device scheduling fix passed SQL regression and a fresh VM scan. The final responsive source-row adjustment passed real-data browser checks. This report accompanies the main source update; the post-push main CI result is recorded below when complete.
+Bridge 0.5.0, Threadflo Testing fake → Threadflo Test Textiles, existing Azure Windows Server 2025 VM. Live read, reconciliation, reference-baseline approval, repeated-scan reuse and real-data browser checks passed. Windows installer CI passed at `ec8dd23`; the later server-only device scheduling fix passed SQL regression and a fresh VM scan. The final responsive source-row adjustment passed real-data browser checks. The complete functional source is on main at `7ddc0a8`; its post-push Windows CI passed.
 
 ## Evidence and scope
 
@@ -53,7 +53,9 @@ Three earlier read-only attempts remain as failed/conflict audit records and wer
 - [Windows CI 40072764401](https://github.com/Mady356/threadflo/actions/runs/40072764401) passed at `ec8dd23`: 62 service tests, SQL tests, 19 native tests, renderer fixtures, Electron/native smoke, NSIS packaging and artifact upload.
 - At `2026-10-24T07:36:11.325Z`, the actual ShopImport component passed desktop/390px browser checks backed by the real approved snapshot and actual shop-read service. It verified 56/56 reads, eight linked vouchers, the ₹55 bill, stock one, native source details/search and long bill rows without clipping/overflow or runtime errors. Six service reads and zero writes occurred; the loopback harness rejected all write methods and closed afterward.
 - This browser check uses the existing server-side owner context for the named fake business. It does not claim the already-signed-in deployed page was driven: native VM input still fails with `noWindowsAvailable`. The VM screenshot independently showed 0.5.0 connected to Threadflo Test Textiles.
-- Post-push main CI: pending.
+- [Main CI 40075099068](https://github.com/Mady356/threadflo/actions/runs/40075099068) passed at `7ddc0a80a0427e76adb1013cc38547366c6e4cb8`, including the device-isolation SQL regression and final renderer row adjustment: 62 service tests, SQL checks, 19 native tests, all renderer fixtures, Electron/native smoke, NSIS and artifact upload. The downloaded artifact matched GitHub’s ZIP digest and its included installer checksum. Final installer SHA-256: `d289ba0f8653fde0c9a876f10aae9e9e46e7f0bf2fcc858af14ed21f90ced513`.
+- The final main installer was checksum-verified; the VM retains the earlier accepted 0.5.0 installer. Its native engine/IPC inputs are identical; the later renderer change only allows long source rows to grow and was tested separately with real data in the browser and main Windows CI.
+- app.threadflo.in was verified on exact functional source `7ddc0a8`, deployment `dpl_GMdNTbnwMewx5BofE9S9ePcWwiDM`. Post-deployment verification at `2026-10-24T07:49:22.753Z` again found all eight originals, stock one, supplier bill ₹55 and unchanged operational hashes. The existing financial checks also passed at `07:49:29.280Z`.
 
 ## Customer release boundaries
 
