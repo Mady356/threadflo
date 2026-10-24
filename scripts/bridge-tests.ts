@@ -53,6 +53,9 @@ test("shop parser retains rich typed nested data and rejects partial or ambiguou
  assert.throws(()=>parseShopReply(body.replace('</COLLECTION>',body.match(/<LEDGER.*<\/LEDGER>/)![0]+'</COLLECTION>')),/Duplicate/);
  const summary=parseShopReply('<ENVELOPE><BODY><DATA><COLLECTION><BRIDGESHOPSUMMARY><ROWCOUNT>5</ROWCOUNT><LASTID>600</LASTID><VERSIONTOTAL>20</VERSIONTOTAL></BRIDGESHOPSUMMARY></COLLECTION></DATA></BODY></ENVELOPE>');
  assert.deepEqual(validateShopPage({...q,mode:"summary"},summary),{count:5,maxId:600,versionTotal:"20"});
+ const nativeSummary=parseShopReply('<ENVELOPE><HEADER><STATUS>1</STATUS></HEADER><BODY><DATA><COLLECTION><OBJECT><BUCKET TYPE="String">shop</BUCKET><ROWCOUNT TYPE="Number"> 1</ROWCOUNT><LASTID TYPE="Number"> 29</LASTID><VERSIONTOTAL TYPE="Number"> 207</VERSIONTOTAL></OBJECT></COLLECTION></DATA></BODY></ENVELOPE>');
+ assert.deepEqual(validateShopPage({...q,mode:"summary"},nativeSummary),{count:1,maxId:29,versionTotal:"207"});
+ assert.throws(()=>parseShopReply('<ENVELOPE><BODY><DATA><COLLECTION><OBJECT><ROWCOUNT>1</ROWCOUNT><LASTID>29</LASTID><VERSIONTOTAL>207</VERSIONTOTAL></OBJECT></COLLECTION></DATA></BODY></ENVELOPE>'),/name/);
  assert.equal(nativeNumber('1,250.50 pcs'),1250.5);assert.equal(nativeNumber('unavailable'),null);
 });
 test("shop reconciliation handles nested party groups, prior invoices and on-account balances",()=>{

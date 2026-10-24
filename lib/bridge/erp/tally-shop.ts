@@ -187,7 +187,10 @@ export function parseShopReply(xml: string): ShopReply {
   const tag = keys[0],
     rows = Array.isArray(c[tag]) ? c[tag] : [c[tag]];
   if (rows.length > 10000) throw Error("Shop page exceeds limit");
-  if (tag === "BRIDGESHOPSUMMARY") {
+  if (
+    tag === "BRIDGESHOPSUMMARY" ||
+    (tag === "OBJECT" && rows.length === 1 && scalarText(rows[0]?.BUCKET) === "shop")
+  ) {
     if (rows.length !== 1) throw Error("Ambiguous shop summary");
     const n = (k: string) => {
       const raw = scalarText(rows[0][k]);
@@ -198,7 +201,7 @@ export function parseShopReply(xml: string): ShopReply {
       return v;
     };
     return {
-      tag,
+      tag: "BRIDGESHOPSUMMARY",
       records: [],
       summary: {
         count: n("ROWCOUNT"),
