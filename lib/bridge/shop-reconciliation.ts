@@ -179,7 +179,11 @@ export function reconcileShop(
   const seenRemote = new Map<string, ShopRow[]>();
   for (const r of rows.filter((r) => r.dataset === "vouchers")) {
     const remote =
-      scalarText(r.data.REMOTEGUID) || scalarText(r.data["@_REMOTEID"]);
+      scalarText(r.data.REMOTEGUID) ||
+      scalarText(r.data["@_REMOTEID"]) ||
+      (scalarText(r.data.GUID)?.startsWith("threadflo-")
+        ? scalarText(r.data.GUID)
+        : undefined);
     if (remote) seenRemote.set(remote, [...(seenRemote.get(remote) || []), r]);
   }
   const links = known.map((k) => {
@@ -204,7 +208,13 @@ export function reconcileShop(
         message: `${k.kind}: ${state} original Threadflo voucher`,
         blocking: true,
       });
-    return { ...k, state, matches: matches.length };
+    return {
+      remoteId: k.remoteId,
+      kind: k.kind,
+      total: k.total,
+      state,
+      matches: matches.length,
+    };
   });
   const parties = rows.filter(
     (r) =>

@@ -77,6 +77,12 @@ test("shop voucher reconciliation rejects changed party, date and bill allocatio
  assert.equal(reconcileShop([{...row,data:{...data,'ALLLEDGERENTRIES.LIST':ledgers}}],[expected]).blocking,1);
 });
 
+test("shop parent names stay data and cannot become TDL expressions",()=>{
+ const q={dataset:'bills' as const,mode:'page' as const,from:0,to:0,asOf:'2026-10-01',parent:'" $$HTTPPost : untrusted-name',parentId:'stable-parent-guid'};
+ const xml=shopRequest(q,'Shop');assert.match(xml,/CollectionFieldByKey/);assert.match(xml,/stable-parent-guid/);assert.doesNotMatch(xml,/HTTPPost|untrusted-name/);
+ assert.throws(()=>shopRequest({...q,parentId:'" + $$Function'},'Shop'),/stable GUID/);
+});
+
 test("paired store resolution rejects ambiguity, foreign stores and rebinding", () => {
   assert.equal(resolvePairedStore({entities:["a"]}),"a");
   assert.equal(resolvePairedStore({entities:["a","b"],location:"b"}),"b");

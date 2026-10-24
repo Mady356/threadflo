@@ -29,6 +29,12 @@ type Row = {
 };
 type Report = {
   hash: string;
+  coverage?: {
+    balances: number;
+    inventory: number;
+    links: number;
+    issues: number;
+  };
   blocking: number;
   counts: Record<string, number>;
   balances: {
@@ -60,6 +66,7 @@ type State = {
     report: Report | null;
   } | null;
   runs: { id: string; status: string; as_of: string }[];
+  progress?: { total: number; completed: number };
   tasks: { status: string }[];
   rows: Row[];
   next: string | null;
@@ -329,12 +336,12 @@ export function ShopImport({
         <>
           <p role="status">
             Snapshot {state.run.as_of} · {state.run.status} ·{" "}
-            {
+            {state.progress?.completed ??
               state.tasks.filter((t) =>
                 ["completed", "split"].includes(t.status),
-              ).length
-            }{" "}
-            of {state.tasks.length} read checks finished
+              ).length}{" "}
+            of {state.progress?.total ?? state.tasks.length} read checks
+            finished
           </p>
           {state.run.issue && <p role="alert">{state.run.issue}</p>}
           <label>
@@ -362,6 +369,15 @@ export function ShopImport({
                   .map(([k, n]) => `${labels[k as ShopDataset] || k}: ${n}`)
                   .join(" · ")}
               </p>
+              {report.coverage && (
+                <p>
+                  Reconciliation covers {report.coverage.balances} party
+                  balances, {report.coverage.inventory} items and{" "}
+                  {report.coverage.links} original vouchers. Up to 100 examples
+                  per section are shown here; use Shop data to search every
+                  imported source record.
+                </p>
+              )}
               <details>
                 <summary>Balances and stock reconciliation</summary>
                 {report.balances.map((b) => (

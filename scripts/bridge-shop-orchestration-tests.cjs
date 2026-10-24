@@ -43,6 +43,8 @@ setBridgeStore(store);
 // A small PostgREST-shaped adapter runs the scheduler's actual SQL, not canned
 // responses. identifiers are fixed application-owned column/table names.
 const ident = (s) => {
+  const json = s.match(/^([a-z_]+)->>([A-Za-z_]+)$/);
+  if (json) return '"' + json[1] + "\"->>'" + json[2] + "'";
   assert(/^[a-z_]+$/.test(s));
   return '"' + s + '"';
 };
@@ -66,6 +68,16 @@ class Query {
   eq(k, v) {
     this.args.push(value(v));
     this.w.push(ident(k) + "=$" + this.args.length);
+    return this;
+  }
+  is(k, v) {
+    assert.equal(v, null);
+    this.w.push(ident(k) + " is null");
+    return this;
+  }
+  neq(k, v) {
+    this.args.push(value(v));
+    this.w.push(ident(k) + "<>$" + this.args.length);
     return this;
   }
   order(k, { ascending = true } = {}) {
@@ -234,6 +246,16 @@ const row = (sourceId, name, masterId, data) => ({
   data: { GUID: sourceId, MASTERID: String(masterId), ALTERID: "1", ...data },
 });
 const sources = {
+  groups: [
+    row("reserved-group", "Sundry Debtors", -1, {
+      NAME: "Sundry Debtors",
+      PARENT: "Primary",
+    }),
+    row("nested-group", "Retail Debtors", 129, {
+      NAME: "Retail Debtors",
+      PARENT: "Sundry Debtors",
+    }),
+  ],
   company: [row("fixture-guid", "Fixture", 1, { NAME: "Fixture" })],
   items: [
     row("item", "Item", 1, {
@@ -265,7 +287,7 @@ async function runImport(id, drift = false) {
     ).rows[0];
     if (r.as_of instanceof Date) r.as_of = r.as_of.toISOString().slice(0, 10);
     if (r.status !== "reading") return r;
-    await advanceShopImport(c, r);
+    await Promise.all([advanceShopImport(c, r), advanceShopImport(c, r)]);
     const tasks = (
       await sql.query(
         "select * from bridge_shop_tasks where run_id=$1 and status='queued'",
@@ -283,7 +305,9 @@ async function runImport(id, drift = false) {
       let reply;
       const q = task.query,
         rows = (sources[q.dataset] || []).filter(
-          (v) => !q.to || (v.masterId > q.from && v.masterId <= q.to),
+          (v) =>
+            !q.to ||
+            ((q.from === 0 || v.masterId > q.from) && v.masterId <= q.to),
         );
       if (q.mode === "summary")
         reply = {
@@ -351,6 +375,11 @@ async function runImport(id, drift = false) {
       result = await runImport(id);
     assert.equal(result.status, "ready");
     assert.equal(result.report.counts.items, 1);
+    assert.equal(
+      result.report.counts.groups,
+      2,
+      "Reserved and custom master IDs are both covered",
+    );
     assert.equal(result.report.inventory[0].batches, 1);
     assert.equal(result.report.inventory[0].closing, 1);
     const taskCount = (

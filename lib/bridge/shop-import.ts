@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { connectionScope } from "./connection-scope";
 import { getBridgeStore } from "./store";
@@ -28,7 +29,12 @@ type Run = {
   as_of: string;
   requested_by: string;
   status: string;
-  report: ReturnType<typeof reconcileShop> | null;
+  report:
+    | (ReturnType<typeof reconcileShop> & {
+        leaseId?: string;
+        leaseUntil?: string;
+      })
+    | null;
   issue: string | null;
 };
 type Task = {
@@ -178,7 +184,8 @@ async function addTasks(
 }
 async function records(r: Run) {
   const out: ShopRow[] = [];
-  let from = 0;
+  let from = 0,
+    bytes = 0;
   for (;;) {
     const page = checked(
       await db()
@@ -186,9 +193,10 @@ async function records(r: Run) {
         .select("dataset,source_id,source_version,master_id,name,data")
         .eq("business_id", r.business_id)
         .eq("run_id", r.id)
+        .neq("dataset", "vouchers")
         .order("dataset")
         .order("source_id")
-        .range(from, from + 499),
+        .range(from, from + 99),
     ) as {
       dataset: ShopDataset;
       source_id: string;
@@ -197,6 +205,11 @@ async function records(r: Run) {
       name: string;
       data: Record<string, unknown>;
     }[];
+    bytes += Buffer.byteLength(JSON.stringify(page), "utf8");
+    if (bytes > 64_000_000)
+      throw Error(
+        "Master and outstanding-bill evidence exceeds the bounded reconciliation size. No partial baseline was published.",
+      );
     out.push(
       ...page.map((v) => ({
         dataset: v.dataset,
@@ -207,8 +220,8 @@ async function records(r: Run) {
         data: v.data,
       })),
     );
-    if (page.length < 500) return out;
-    from += 500;
+    if (page.length < 100) return out;
+    from += 100;
     if (from > 2000000) throw Error("Shop exceeds supported import size");
   }
 }
@@ -242,6 +255,53 @@ export async function shopReadAllowed(j: SyncJobRow) {
     r.data?.connection_scope === j.connection_scope &&
     (await currentOwner(j.business_id, r.data.requested_by))
   );
+}
+async function originalVoucherRows(r: Run, ids: string[]) {
+  const found = new Map<string, ShopRow>();
+  let bytes = 0;
+  for (let start = 0; start < ids.length; start += 2) {
+    const expressions = ids
+      .slice(start, start + 2)
+      .flatMap((id) =>
+        [
+          JSON.stringify({ REMOTEGUID: id }),
+          JSON.stringify({ REMOTEGUID: { "#text": id } }),
+          JSON.stringify({ "@_REMOTEID": id }),
+          JSON.stringify({ GUID: id }),
+          JSON.stringify({ GUID: { "#text": id } }),
+        ].map((value) => `data.cs.${value}`),
+      );
+    for (let offset = 0; ; offset += 20) {
+      const page =
+        checked(
+          await db()
+            .from("bridge_shop_records")
+            .select("dataset,source_id,source_version,master_id,name,data")
+            .eq("business_id", r.business_id)
+            .eq("run_id", r.id)
+            .eq("dataset", "vouchers")
+            .or(expressions.join(","))
+            .order("source_id")
+            .range(offset, offset + 19),
+        ) || [];
+      bytes += Buffer.byteLength(JSON.stringify(page), "utf8");
+      if (bytes > 64_000_000)
+        throw Error(
+          "Original-voucher evidence exceeds the bounded reconciliation size. No partial baseline was published.",
+        );
+      for (const v of page)
+        found.set(v.source_id, {
+          dataset: "vouchers",
+          sourceId: v.source_id,
+          version: v.source_version,
+          masterId: v.master_id,
+          name: v.name,
+          data: v.data,
+        });
+      if (page.length < 20) break;
+    }
+  }
+  return [...found.values()];
 }
 async function canonicalStock(r: Run, c: ErpConnectionRow) {
   const identities: { source_id: string; canonical_id: string }[] = [];
@@ -309,7 +369,48 @@ async function canonicalStock(r: Run, c: ErpConnectionRow) {
   }
   return result;
 }
+/** A compare-and-set lease keeps overlapping post-response polls from doing
+ * the same scan/reconciliation work. The durable tasks survive timeout/restart. */
 export async function advanceShopImport(c: ErpConnectionRow, r: Run) {
+  if (r.status !== "reading") return;
+  if (r.report?.leaseUntil && Date.parse(r.report.leaseUntil) > Date.now())
+    return;
+  const leaseId = randomUUID(),
+    lease = {
+      hash: "",
+      blocking: 0,
+      counts: {},
+      balances: [],
+      inventory: [],
+      links: [],
+      issues: [],
+      leaseId,
+      leaseUntil: new Date(Date.now() + 300000).toISOString(),
+    };
+  let claim = db()
+    .from("bridge_shop_runs")
+    .update({ report: lease })
+    .eq("business_id", r.business_id)
+    .eq("id", r.id)
+    .eq("status", "reading");
+  claim = r.report?.leaseId
+    ? claim.eq("report->>leaseId", r.report.leaseId)
+    : claim.is("report", null);
+  const acquired = checked(await claim.select("id"));
+  if (!acquired?.length) return;
+  try {
+    await advanceUnlocked(c, { ...r, report: lease });
+  } finally {
+    await db()
+      .from("bridge_shop_runs")
+      .update({ report: null })
+      .eq("business_id", r.business_id)
+      .eq("id", r.id)
+      .eq("status", "reading")
+      .eq("report->>leaseId", leaseId);
+  }
+}
+async function advanceUnlocked(c: ErpConnectionRow, r: Run) {
   if (r.status !== "reading") return;
   if (!(await currentOwner(r.business_id, r.requested_by))) {
     await failRun(r, "The owner no longer authorises this shop read.");
@@ -518,7 +619,8 @@ export async function advanceShopImport(c: ErpConnectionRow, r: Run) {
     request: { body?: string };
     result: unknown;
   }[] = [];
-  for (let offset = 0; ; offset += 500) {
+  let writeBytes = 0;
+  for (let offset = 0; ; offset += 20) {
     const page =
       checked(
         await db()
@@ -529,10 +631,15 @@ export async function advanceShopImport(c: ErpConnectionRow, r: Run) {
           .eq("is_idempotent", false)
           .eq("status", "completed")
           .order("id")
-          .range(offset, offset + 499),
+          .range(offset, offset + 19),
       ) || [];
+    writeBytes += Buffer.byteLength(JSON.stringify(page), "utf8");
+    if (writeBytes > 64_000_000)
+      throw Error(
+        "Original request evidence exceeds the bounded reconciliation size. No partial baseline was published.",
+      );
     writeJobs.push(...page);
-    if (page.length < 500) break;
+    if (page.length < 20) break;
   }
   // Parse expected identities from the saved, bounded request; no new ERP write.
   const known = writeJobs.flatMap((j) => {
@@ -541,7 +648,22 @@ export async function advanceShopImport(c: ErpConnectionRow, r: Run) {
       ? [expected]
       : [];
   });
-  const report = reconcileShop(current, known, await canonicalStock(r, c));
+  const originals = await originalVoucherRows(r, [
+    ...new Set(known.map((v) => v.remoteId)),
+  ]);
+  const report = reconcileShop(
+    [...current, ...originals],
+    known,
+    await canonicalStock(r, c),
+  );
+  const voucherCount = tasks.find((t) => t.task_key === "vouchers:summary")
+    ?.summary?.count;
+  if (voucherCount !== undefined) {
+    report.counts.vouchers = voucherCount;
+    const { hash: _hash, ...facts } = report;
+    void _hash;
+    report.hash = shopHash(facts);
+  }
   checked(
     await db()
       .from("bridge_shop_runs")
@@ -629,6 +751,7 @@ export async function stageShopReply(
     );
 }
 export async function pumpShopImports(device: AgentDevice) {
+  if (getBridgeStore().kind !== "supabase") return;
   const pending = await db()
     .from("bridge_shop_runs")
     .select("*")
@@ -673,16 +796,28 @@ export async function shopImportState(
   recordId?: string,
 ) {
   const c = await connection(ctx, id);
-  const runs = checked(
-    await db()
-      .from("bridge_shop_runs")
-      .select("*")
-      .eq("business_id", ctx.businessId)
-      .eq("connection_id", id)
-      .order("created_at", { ascending: false })
-      .limit(10),
-  ) as Run[];
-  const r = runId ? runs.find((v) => v.id === runId) : runs[0];
+  const runs =
+    checked(
+      await db()
+        .from("bridge_shop_runs")
+        .select("id,status,as_of")
+        .eq("business_id", ctx.businessId)
+        .eq("connection_id", id)
+        .order("created_at", { ascending: false })
+        .limit(10),
+    ) || [];
+  const selectedId = runId || runs[0]?.id;
+  const r = selectedId
+    ? (checked(
+        await db()
+          .from("bridge_shop_runs")
+          .select("*")
+          .eq("business_id", ctx.businessId)
+          .eq("connection_id", id)
+          .eq("id", selectedId)
+          .maybeSingle(),
+      ) as Run | null)
+    : null;
   if (!r) return { runs, run: null, tasks: [], rows: [], next: null };
   if (r.connection_scope !== connectionScope(c))
     throw new BridgeError(
@@ -732,10 +867,31 @@ export async function shopImportState(
         .select("id,name,business_groups!inner(auth_business_id)")
         .eq("business_groups.auth_business_id", ctx.businessId),
     ) || [];
+  const report =
+    r.report && !r.report.leaseId
+      ? {
+          ...r.report,
+          balances: r.report.balances.slice(0, 100),
+          inventory: r.report.inventory.slice(0, 100),
+          links: r.report.links.slice(0, 100),
+          issues: r.report.issues.slice(0, 100),
+          coverage: {
+            balances: r.report.balances.length,
+            inventory: r.report.inventory.length,
+            links: r.report.links.length,
+            issues: r.report.issues.length,
+          },
+        }
+      : null;
   return {
     runs,
-    run: r,
-    tasks,
+    run: { ...r, report },
+    tasks: tasks.slice(0, 200),
+    progress: {
+      total: tasks.length,
+      completed: tasks.filter((t) => ["completed", "split"].includes(t.status))
+        .length,
+    },
     rows,
     branches,
     next: page.length > 100 ? rows[rows.length - 1].source_id : null,
