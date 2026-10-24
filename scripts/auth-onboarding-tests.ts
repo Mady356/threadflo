@@ -272,7 +272,10 @@ export async function runAuthOnboardingTests() {
     productionPasswordResetRedirectUrl(),
     `${PRODUCTION_SITE_URL}/auth/callback?next=%2Fauth%2Freset-password`,
   );
-  assert.equal(passwordResetRedirectUrl("https://www.threadflo.in"), productionPasswordResetRedirectUrl());
+  // Production sign-in moved from the marketing host to app.threadflo.in.
+  assert.equal(passwordResetRedirectUrl("https://app.threadflo.in"), productionPasswordResetRedirectUrl());
+  assert.equal(passwordResetRedirectUrl("http://localhost:3000"), "http://localhost:3000/auth/callback?next=%2Fauth%2Freset-password");
+  assert.equal(passwordResetRedirectUrl("https://threadflo-preview.vercel.app"), "https://threadflo-preview.vercel.app/auth/callback?next=%2Fauth%2Freset-password");
   assert.equal(authCallbackUrl("http://localhost:3000"), "http://localhost:3000/auth/callback");
   assert.equal(safeAuthNextPath("/auth/reset-password"), "/auth/reset-password");
   assert.equal(safeAuthNextPath("https://evil.example/steal"), "/");

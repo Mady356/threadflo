@@ -46,6 +46,8 @@ scripts/.benchmark-preview.bundle.cjs
 /benchmarks/artifacts/
 /benchmarks/results/
 /scripts/vision_benchmark/__pycache__/
+/scripts/vision_benchmark/candidates/__pycache__/
+/.venv-benchmark-*/
 
 # Threadflo Bridge test build and local agent build output
 scripts/.bridge-test-build/
