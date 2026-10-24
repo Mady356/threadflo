@@ -103,4 +103,5 @@ try {
   await db.query("update erp_connections set config=config||'{\"companyGuid\":\"changed\"}' where id=$1",[id(140)]);
   await purchaseReceipt(147,'posted');assert.equal(await outboxCount(),1,'company scope change stops capture');
   console.log('PASS: purchase posting capture/rollback/replay; no receipt or historical backfill; store/scope/approver fences; automatic purchase opt-out and resume.');
+  const {financialCases}=await import('./bridge-financial-db-cases.mjs');await financialCases(db,id);
 } finally {await db.close();}

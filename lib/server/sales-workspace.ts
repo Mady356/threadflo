@@ -598,6 +598,11 @@ export async function salesCommand(
     }
     if (action === "alteration_status" && (!UUID.test(String(payload.lineId)) || !["not_started", "in_progress", "ready"].includes(String(payload.status))))
       throw new AuthError("Choose an alteration item and valid status", 400);
+    if (payload.accountingDate !== undefined) {
+      const date=String(payload.accountingDate);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date>new Date().toISOString().slice(0,10)||date<String(record.document.document.h.date)) throw new AuthError("Choose an accounting date on or after the invoice and no later than today",400);
+      if (date<new Date().toISOString().slice(0,10)&&!["owner","admin"].includes(actor.role))throw new AuthError("An owner or admin must authorise a backdated entry",403);
+    }
     if (action === "payment") {
       const amounts = payload.payments as SalesVisit["payments"];
       if (

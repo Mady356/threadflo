@@ -4,6 +4,8 @@ Push-Location (Join-Path $PSScriptRoot '..')
 try {
   npm ci
   if ($LASTEXITCODE -ne 0) { throw 'Root npm install failed' }
+  npx tsc --noEmit
+  if ($LASTEXITCODE -ne 0) { throw 'Application type checks failed' }
   npm run test:bridge
   if ($LASTEXITCODE -ne 0) { throw 'Bridge regression tests failed' }
   node scripts/bridge-automation-tests.mjs

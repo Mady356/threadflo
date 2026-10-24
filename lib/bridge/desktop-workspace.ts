@@ -131,7 +131,7 @@ export async function desktopWorkspace(
 
     switch (input.operation) {
       case "read": {
-        const [identity, receipts, automation, outbox, jobs, mappings] =
+        const [identity, receipts, automation, outbox, jobs, mappings, financial, purchases] =
           await Promise.all([
             identityReviewState(ctx, c.id),
             listReceiptEvidence(ctx, c.id),
@@ -164,6 +164,8 @@ export async function desktopWorkspace(
               business_id: ctx.businessId,
               connection_id: c.id,
             }),
+            s.select<{id:string;record_id:string;kind:string;status:string;error:string|null}>("bridge_financial_outbox",{business_id:ctx.businessId,connection_id:c.id,connection_scope:scope},{limit:100,order:[{column:"created_at",ascending:false}]}),
+            s.select<{id:string;purchase_id:string;status:string;error:string|null}>("bridge_purchase_outbox",{business_id:ctx.businessId,connection_id:c.id,connection_scope:scope},{limit:50,order:[{column:"created_at",ascending:false}]}),
           ]);
         const [ledgerJob] = await s.select<SyncJobRow>(
           "sync_jobs",
@@ -197,7 +199,7 @@ export async function desktopWorkspace(
           identity,
           receipts,
           automation: automation[0] || null,
-          outbox,
+          outbox:[...outbox,...financial.map(f=>({...f,visit_id:`${f.kind}: ${f.record_id}`})),...purchases.map(p=>({...p,visit_id:`Purchase: ${p.purchase_id}`}))],
           jobs,
           mappings,
           ledgers:
@@ -378,6 +380,7 @@ export async function desktopWorkspace(
           },
           { status: "pending", error: null },
         );
+        for(const table of ["bridge_purchase_outbox","bridge_financial_outbox"] as const)await s.update(table,{business_id:ctx.businessId,connection_id:c.id,connection_scope:scope,status:"blocked"},{status:"pending",check_job_id:null,error:null});
         return { ok: true };
       }
       case "syncJob": {

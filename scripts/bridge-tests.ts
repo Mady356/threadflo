@@ -1,3 +1,5 @@
+import {pumpFinancial} from "@/lib/bridge/financial-automation";
+import {returnVoucher} from "@/lib/bridge/financial-vouchers";
 /**
  * Threadflo Bridge service tests (memory store). Run: npm run test:bridge
  * Covers pairing/auth, tenant scoping, print queue claiming and fencing,
@@ -6,7 +8,7 @@
 import assert from "node:assert/strict";
 import { MemoryBridgeStore, setBridgeStore, TenantScopeError } from "@/lib/bridge/store";
 import * as svc from "@/lib/bridge/service";
-import { buildVoucherXml, parseImportResponse, TallyConnector, classifyTallyError } from "@/lib/bridge/erp/tally";
+import { buildSettlementXml, buildVoucherXml, parseImportResponse, TallyConnector, classifyTallyError } from "@/lib/bridge/erp/tally";
 import { SuccessConnector } from "@/lib/bridge/erp/success";
 import { ErpCapabilityError } from "@/lib/bridge/erp/connector";
 import { ean13Modules, sanitizeLayout, STARTER_TEMPLATES, templateFields } from "@/lib/bridge/labels";
@@ -933,6 +935,48 @@ test("saved ERP jobs are not dispatched after changing company", async () => {
   assert.equal(work.syncJobs.length, 0);
   const [job] = await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, connection_id: c.id });
   assert.equal(job.error_code, "connection_scope_changed");
+});
+
+test("settlement XML balances receipts/payments and allocates the exact bill without stock",()=>{
+ const base={localId:'finance-fixture',number:'RC-1',date:'2026-10-01',partyLedger:'Fixture & Customer',paymentLedger:'Cash',billReference:'SAL-1',amount:105.1};
+ for(const kind of ['Receipt','Payment'] as const){const xml=buildSettlementXml({...base,kind},'Fixture');assert.match(xml,/<BILLTYPE>Agst Ref<\/BILLTYPE>/);assert.match(xml,/<NAME>SAL-1<\/NAME>/);assert.ok(!xml.includes('ALLINVENTORYENTRIES'));assert.ok(xml.includes('Fixture &amp; Customer'));const values=[...xml.matchAll(/<ALLLEDGERENTRIES.LIST>[\s\S]*?<AMOUNT>(-?[\d.]+)<\/AMOUNT>/g)].map(m=>Number(m[1]));assert.equal(values.length,2);assert.equal(values[0]+values[1],0);assert.equal(values[0],kind==='Receipt'?105.1:-105.1);}
+ assert.throws(()=>buildSettlementXml({...base,kind:'Receipt',amount:0},'Fixture'),/positive amount/);
+ assert.throws(()=>buildSettlementXml({...base,kind:'Receipt',paymentLedger:base.partyLedger},'Fixture'),/exact party/);
+});
+test("return allocation preserves issued prices, GST and original bill identity",()=>{
+ const original={localId:'sale',number:'SAL-1',date:'2026-10-01',party:{name:'Customer'},lines:[{itemName:'Item',quantity:2,unit:'pcs',rate:100,taxable:200,gstPercent:5}],cgst:5,sgst:5,igst:0,roundOff:0,total:210};
+ const credit=returnVoucher(original,original.lines[0],1,105,'return-1','2026-10-01',true);assert.equal(credit.lines[0].taxable,100);assert.equal(credit.cgst,2.5);assert.equal(credit.sgst,2.5);assert.equal(credit.againstNumber,'SAL-1');assert.equal(credit.kind,'sales_return');
+ const xml=new TallyConnector({mode:'bridge_local_http',config:{company:'Fixture',companyGuid:'guid'},mappings:{}}).createReturn(credit).instruction;
+ assert.ok('body' in xml);assert.match(xml.body as string,/<BILLTYPE>Agst Ref<\/BILLTYPE>/);assert.match(xml.body as string,/<NAME>SAL-1<\/NAME>/);
+ assert.throws(()=>returnVoucher(original,original.lines[0],3,315,'return-2','2026-10-01',true),/quantity/);assert.throws(()=>returnVoucher(original,original.lines[0],1,106,'return-2','2026-10-01',false),/credit/);
+});
+test("automatic customer receipt uses canonical data, one read and one write across overlapping polls",async()=>{
+ fresh();const{device}=await pair(ctxA);const c=await svc.createErpConnection(ctxA,{provider:'tally',deviceId:device.id,config:{company:'Fixture',companyGuid:'finance-guid'}}),scope=connectionScope(c);
+ const binding={business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,company_entity_id:'store',enabled:true,approved_by:ctxA.userId};await store.insert('bridge_automation',binding);
+ for(const r of [{kind:'customer',canonical_id:'customer',evidence:{name:'Customer'}},{kind:'product',canonical_id:'product',evidence:{name:'Item',unit:'pcs'}}])await store.insert('bridge_current_source_records',{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,decision:'linked',...r});
+ await svc.saveMappings(ctxA,c.id,[{kind:'payment_ledger',localKey:'Cash',remoteValue:'Cash'}]);
+ const visit={id:'visit',business_id:ctxA.businessId,company_entity_id:'store',sale_id:'sale',customer_id:'customer',status:'confirmed',total:210,document:{document:{id:'visit',form:'si',h:{date:'2026-10-01',tax_inclusive:true},conf:{},lines:[{id:'line',pid:'product',name:'Item',qty:1,unit:'pcs',rate:210,gst:5}]}}};
+ const receipt={id:'receipt-1',visit_id:'visit',event_id:'event',amount:50,mode:'Cash',status:'staff_recorded'};
+ const tables:Record<string,Record<string,any>[]>={business_groups:[{id:'group',auth_business_id:ctxA.businessId}],sales_visits:[visit],sales_receipts:[receipt],sale_entries:[{id:'sale',business_group_id:'group',invoice_number:'SAL-1'}]};
+ const db={from(table:string){const filters:[string,unknown][]=[];const result=()=>({data:(tables[table]||[]).filter(r=>filters.every(([k,v])=>r[k]===v)),error:null});const q={select(){return q},eq(k:string,v:unknown){filters.push([k,v]);return q},single:async()=>{const r=result();return{data:r.data.length===1?r.data[0]:null,error:r.data.length===1?null:{message:'not found'}}},then(a:any,b:any){return Promise.resolve(result()).then(a,b)}};return q;}} as never;
+ const original=(await store.insert<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,connection_id:c.id,device_id:device.id,connection_scope:scope,idempotency_key:`auto-sale:${c.id}:visit`,operation:'create_sale',status:'completed'}))[0];
+ const row=(await store.insert<any>('bridge_financial_outbox',{business_id:ctxA.businessId,connection_id:c.id,connection_scope:scope,kind:'receipt',record_id:receipt.id,snapshot:{record:{...receipt},date:'2026-10-01'},status:'pending',check_job_id:null}))[0];
+ await Promise.all([pumpFinancial(ctxA,c,db),pumpFinancial(ctxA,c,db)]);
+ const checks=await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,operation:'get_voucher'});assert.equal(checks.length,1);
+ await store.update('sync_jobs',{business_id:ctxA.businessId,id:checks[0].id},{status:'completed',completed_at:new Date().toISOString(),result:{data:{matchCount:0,matches:[]}}});
+ await Promise.all([pumpFinancial(ctxA,c,db),pumpFinancial(ctxA,c,db)]);
+ const writes=await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'});assert.equal(writes.length,1);assert.equal(writes[0].max_attempts,1);assert.equal(writes[0].entity_type,'automatic_financial');assert.match((writes[0].request as {body:string}).body,/<AMOUNT>50.00<\/AMOUNT>/);
+ await store.update('sync_jobs',{business_id:ctxA.businessId,id:writes[0].id},{status:'failed',error_code:'timeout',attempt_count:1});await store.update('bridge_financial_outbox',{business_id:ctxA.businessId,id:row.id},{status:'pending'});await pumpFinancial(ctxA,c,db);assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'}),1);
+ assert.equal(receipt.amount,50);assert.equal(visit.total,210);assert.equal(original.status,'completed');
+});
+test("uncertain receipt write reconciles by its stable identity without another money write",async()=>{
+ fresh();const{device}=await pair(ctxA);const c=await svc.createErpConnection(ctxA,{provider:'tally',deviceId:device.id,config:{company:'Fixture',companyGuid:'finance-guid'}});
+ const connector=await svc.connectorFor(c);assert(connector);const payment={localId:'reconcile-money',number:'RC-1',date:'2026-10-01',kind:'Receipt' as const,partyLedger:'Customer',paymentLedger:'Cash',billReference:'SAL-1',amount:50};
+ const j=await svc.enqueuePlan(ctxA.businessId,c,connector.createSettlement(payment),{idempotencyKey:'money-fixture'});const p=(await svc.poll(device,{waitSeconds:0})).syncJobs.find(x=>x.id===j.id)!;assert(p);await svc.reportSyncJob(device,j.id,{attempt:p.attempt,result:{ok:false,code:'timeout',retryable:true}});
+ await assert.rejects(svc.syncJobAction(ctxA,j.id,'retry'),/blind resend/);
+ const read=await svc.syncJobAction(ctxA,j.id,'reconcile');assert.equal(read.operation,'get_voucher');const rp=(await svc.poll(device,{waitSeconds:0})).syncJobs.find(x=>x.id===read.id)!;
+ const body='<ENVELOPE><BODY><DATA><COLLECTION><VOUCHER><REMOTEGUID>threadflo-reconcile-money</REMOTEGUID><GUID>local-guid</GUID><VOUCHERTYPENAME>Receipt</VOUCHERTYPENAME><MASTERID>10</MASTERID><DATE>20261001</DATE><AMOUNT>50.00</AMOUNT></VOUCHER></COLLECTION></DATA></BODY></ENVELOPE>';
+ await svc.reportSyncJob(device,read.id,{attempt:rp.attempt,result:{ok:true,body}});assert.equal((await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,id:j.id}))[0].status,'completed');assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'}),1);
 });
 
 (async () => {

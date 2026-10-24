@@ -17,6 +17,8 @@ import {
   type ErpOperation,
   type ErpReturn,
   type ErpVoucher,
+  type ErpSettlement,
+  type TallyVoucherType,
   type InterpretedResult,
 } from "./connector";
 
@@ -81,13 +83,13 @@ export const tallyRequests = {
     exportCollection(`Threadflo ${group}`, "Ledger", ["NAME", "PARENT", "PARTYGSTIN", "GUID", "ALTERID"], company, `$Parent = "${group}"`),
   stockItems: (company?: string | null) =>
     exportCollection("Threadflo Stock Items", "StockItem", ["NAME", "BASEUNITS", "CLOSINGBALANCE", "GUID", "ALTERID"], company),
-  receipts: (company: string) => exportCollection("Threadflo Receipts", "Voucher", ["GUID", "ALTERID", "DATE", "VOUCHERTYPENAME", "ISCANCELLED", "ALLLEDGERENTRIES.*"], company, '$VoucherTypeName = "Receipt"'),
-  voucherByRemoteId: (company: string, kind: "Sales" | "Purchase", remoteId: string) => {
+  receipts: (company: string) => exportCollection("Threadflo Receipts", "Voucher", ["GUID", "REMOTEGUID", "ALTERID", "DATE", "VOUCHERTYPENAME", "ISCANCELLED", "ALLLEDGERENTRIES.*"], company, '$VoucherTypeName = "Receipt"'),
+  voucherByRemoteId: (company: string, kind: TallyVoucherType, remoteId: string) => {
     if (tallyLocalIdFromRemoteId(remoteId) === null) throw new Error("Invalid Threadflo voucher identity");
     return exportCollection(
       `Threadflo ${kind} Readback`,
       "Voucher",
-      ["REMOTEGUID", "GUID", "MASTERID", "ALTERID", "DATE", "VOUCHERTYPENAME", "VOUCHERNUMBER", "PARTYLEDGERNAME", "AMOUNT", "ISCANCELLED"],
+      ["REMOTEGUID", "GUID", "MASTERID", "ALTERID", "DATE", "VOUCHERTYPENAME", "VOUCHERNUMBER", "PARTYLEDGERNAME", "AMOUNT", "ISCANCELLED", "ALLINVENTORYENTRIES.*", "ALLLEDGERENTRIES.*", "LEDGERENTRIES.*"],
       company,
       // REMOTEID is the import/export attribute. Tally stores an imported
       // identity in RemoteGUID; GUID is its separate local object identity.
@@ -157,7 +159,7 @@ export function buildVoucherXml(
           tag("ISDEEMEDPOSITIVE", deemed(debit)),
           party ? tag("ISPARTYLEDGER", "Yes") : "",
           tag("AMOUNT", amount(sign(debit, value))),
-          party ? `<BILLALLOCATIONS.LIST>${tag("NAME", voucher.number)}<BILLTYPE>New Ref</BILLTYPE>${tag("AMOUNT", amount(sign(debit, value)))}</BILLALLOCATIONS.LIST>` : "",
+          party ? `<BILLALLOCATIONS.LIST>${tag("NAME", voucher.againstNumber || voucher.number)}${tag("BILLTYPE", voucher.againstNumber ? "Agst Ref" : "New Ref")}${tag("AMOUNT", amount(sign(debit, value)))}</BILLALLOCATIONS.LIST>` : "",
           "</LEDGERENTRIES.LIST>",
         ].join("");
 
@@ -191,6 +193,16 @@ export function buildVoucherXml(
     voucher.roundOff ? ledger(opts.roundOffLedger || "Round Off", roundOffDebit, Math.abs(voucher.roundOff)) : "",
     "</VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>",
   ].join("");
+}
+
+/** Accounting-only settlement; it never moves stock or initiates a bank transfer. */
+export function buildSettlementXml(p: ErpSettlement, company: string): string {
+  if (!["Receipt", "Payment"].includes(p.kind) || !Number.isFinite(p.amount) || p.amount <= 0 || Math.abs(Math.round(p.amount * 100) - p.amount * 100) > 0.000001 ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(p.date) || !p.partyLedger.trim() || !p.paymentLedger.trim() || !p.billReference.trim() || p.partyLedger === p.paymentLedger)
+    throw Error("A settlement needs an exact party, bill, payment ledger, date and positive amount.");
+  const incoming = p.kind === "Receipt";
+  const entry = (name: string, debit: boolean, bill: boolean) => `<ALLLEDGERENTRIES.LIST>${tag("LEDGERNAME", name)}${tag("ISDEEMEDPOSITIVE", debit ? "Yes" : "No")}${tag("ISPARTYLEDGER", bill ? "Yes" : "No")}${tag("AMOUNT", amount(debit ? -p.amount : p.amount))}${bill ? `<BILLALLOCATIONS.LIST>${tag("NAME",p.billReference)}<BILLTYPE>Agst Ref</BILLTYPE>${tag("AMOUNT",amount(debit ? -p.amount : p.amount))}</BILLALLOCATIONS.LIST>` : ""}</ALLLEDGERENTRIES.LIST>`;
+  return `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME><STATICVARIABLES>${tag("SVCURRENTCOMPANY",company)}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="${xmlEscape(tallyVoucherRemoteId(p.localId))}" VCHTYPE="${p.kind}" ACTION="Create" OBJVIEW="Accounting Voucher View">${tag("DATE",tallyDate(p.date))}${tag("VOUCHERTYPENAME",p.kind)}${tag("VOUCHERNUMBER",p.number)}${tag("PARTYLEDGERNAME",p.partyLedger)}<PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW><ISINVOICE>No</ISINVOICE>${tag("NARRATION",`Recorded in Threadflo (${p.number})`)}${entry(p.partyLedger,!incoming,true)}${entry(p.paymentLedger,incoming,false)}</VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -281,7 +293,7 @@ export class TallyConnector extends BaseConnector {
     supportsReturns: true,
     supportsInventory: true,
     supportsMasters: true,
-    supportsPayments: false,
+    supportsPayments: true,
     supportsWebhooks: false,
     requiresBridge: true,
   };
@@ -369,6 +381,16 @@ export class TallyConnector extends BaseConnector {
     };
   }
 
+  getVoucher(localId: string, kind: TallyVoucherType): ConnectorPlan {
+    return { operation: "get_voucher", category: "erp", direction: "pull", idempotent: true,
+      title: `Read ${kind} identity in Tally`, instruction: this.post(tallyRequests.voucherByRemoteId(this.company!, kind, tallyVoucherRemoteId(localId)), 30000) };
+  }
+
+  createSettlement(payment: ErpSettlement): ConnectorPlan<{ remoteId?: string }> {
+    return { operation: "create_settlement", category: "erp", direction: "push", idempotent: false,
+      title: `${payment.kind} ${payment.number} → Tally`, instruction: this.post(buildSettlementXml(payment, this.company!)) };
+  }
+
   getPayments(): ConnectorPlan {
     if (!this.company) return this.unsupported("get_payments");
     return { operation: "get_payments", category: "erp", direction: "pull", idempotent: true, title: "Receipt allocations ← Tally", instruction: this.post(tallyRequests.receipts(this.company), 60000) };
@@ -404,6 +426,7 @@ export class TallyConnector extends BaseConnector {
       itemLedger: sales ? this.map("sales_ledger", "default", "Sales") : this.map("purchase_ledger", "default", "Purchase"),
       partyLedger: ret.party.ledgerName || (sales ? this.map("customer_account", ret.party.name, ret.party.name) : this.map("supplier_account", ret.party.name, ret.party.name)),
       taxLedgers: this.taxLedgers(sales ? "output" : "input"),
+      roundOffLedger: this.settings.mappings.gst_ledger?.round_off,
       godown: this.map("inventory_location", "default", ""),
     });
     return { operation: "create_return", category: "erp", direction: "push", idempotent: false, title: `${sales ? "Sales return" : "Purchase return"} ${ret.number} → Tally`, instruction: this.post(xml) };
@@ -425,10 +448,10 @@ export class TallyConnector extends BaseConnector {
     }
 
     let collectionObjects: ReturnType<typeof tallyCollectionObjects> | null = null;
-    if (["get_items", "get_inventory", "get_customers", "get_suppliers", "get_ledgers", "get_sale", "get_purchase"].includes(operation)) {
+    if (["get_items", "get_inventory", "get_customers", "get_suppliers", "get_ledgers", "get_sale", "get_purchase", "get_voucher"].includes(operation)) {
       try {
         const objectTag = operation === "get_items" || operation === "get_inventory" ? "STOCKITEM"
-          : operation === "get_sale" || operation === "get_purchase" ? "VOUCHER"
+          : operation === "get_sale" || operation === "get_purchase" || operation === "get_voucher" ? "VOUCHER"
           : "LEDGER";
         collectionObjects = tallyCollectionObjects(body, objectTag);
       }
@@ -483,8 +506,11 @@ export class TallyConnector extends BaseConnector {
         return { ok: true, summary: `${items.length} items read`, data: { items } };
       }
       case "get_sale":
-      case "get_purchase": {
-        const matches = collectionObjects!.map((voucher) => ({
+      case "get_purchase":
+      case "get_voucher": {
+        const rawVouchers=readAll(body,"VOUCHER");
+        if(rawVouchers.length!==collectionObjects!.length)return {ok:false,code:"tally_unexpected",summary:"Voucher details were not accepted"};
+        const matches = collectionObjects!.map((voucher,index) => ({
           remoteId: voucher.fields.REMOTEGUID || voucher.fields.REMOTEID || voucher.fields["@_REMOTEID"] || (tallyLocalIdFromRemoteId(voucher.fields.GUID || "") !== null ? voucher.fields.GUID : ""),
           guid: voucher.fields.GUID || "",
           masterId: voucher.fields.MASTERID || "",
@@ -495,12 +521,14 @@ export class TallyConnector extends BaseConnector {
           party: voucher.fields.PARTYLEDGERNAME || "",
           amount: voucher.fields.AMOUNT || "",
           cancelled: voucher.fields.ISCANCELLED || "",
+          ...(operation==="get_voucher"?{inventory:readAll(rawVouchers[index],"ALLINVENTORYENTRIES.LIST").map(line=>({item:readTag(line,"STOCKITEMNAME"),quantity:readTag(line,"BILLEDQTY"),rate:readTag(line,"RATE"),amount:readTag(line,"AMOUNT")})),ledgers:[...readAll(rawVouchers[index],"ALLLEDGERENTRIES.LIST"),...readAll(rawVouchers[index],"LEDGERENTRIES.LIST")].map(entry=>({name:readTag(entry,"LEDGERNAME"),amount:readTag(entry,"AMOUNT"),party:readTag(entry,"ISPARTYLEDGER"),bills:readAll(entry,"BILLALLOCATIONS.LIST").map(bill=>({name:readTag(bill,"NAME"),type:readTag(bill,"BILLTYPE"),amount:readTag(bill,"AMOUNT")}))}))}:{}),
         }));
         return { ok: true, summary: `${matches.length} matching voucher${matches.length === 1 ? "" : "s"} read`, data: { matches, matchCount: matches.length } };
       }
       case "create_sale":
       case "create_purchase":
-      case "create_return": {
+      case "create_return":
+      case "create_settlement": {
         const parsed = parseImportResponse(body);
         if (parsed.created !== 1 || parsed.altered !== 0 || parsed.errors || parsed.exceptions || parsed.lineErrors.length) {
           const first = parsed.lineErrors[0] || "";

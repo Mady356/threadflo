@@ -25,6 +25,7 @@ export type ErpConnectionMode = "bridge_local_http" | "bridge_odbc" | "bridge_fi
 export type ErpMappingKind =
   | "sales_ledger"
   | "purchase_ledger"
+  | "payment_ledger"
   | "gst_ledger"
   | "customer_account"
   | "supplier_account"

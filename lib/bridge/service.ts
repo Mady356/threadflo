@@ -1025,7 +1025,7 @@ export async function printJobAction(ctx: BridgeContext, id: string, action: str
 // ERP connections
 // ---------------------------------------------------------------------------
 
-const MAPPING_KINDS = new Set<ErpMappingKind>(["sales_ledger", "purchase_ledger", "gst_ledger", "customer_account", "supplier_account", "inventory_location"]);
+const MAPPING_KINDS = new Set<ErpMappingKind>(["sales_ledger", "purchase_ledger", "gst_ledger", "customer_account", "supplier_account", "inventory_location", "payment_ledger"]);
 
 function cleanConfig(provider: string, mode: ErpConnectionMode, raw: Record<string, unknown>) {
   const config: Record<string, string | number | boolean | null> = {};
@@ -1294,8 +1294,8 @@ export async function syncJobAction(ctx: BridgeContext, id: string, action: stri
     case "reconcile": {
       const job = (await s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, id }, { limit: 1 }))[0];
       if (!job) throw new BridgeError("That job wasn't found.", 404, "not_found");
-      if (job.status !== "failed" || job.is_idempotent || !(AMBIGUOUS_WRITE_ERRORS.has(job.error_code ?? "") || ["reconciliation_not_found","reconciliation_lookup_unverified"].includes(job.error_code ?? "")) || !["create_sale", "create_purchase"].includes(job.operation)) {
-        throw new BridgeError("Only an ambiguous Tally sale or purchase write can be reconciled.", 409, "not_reconcilable");
+      if (job.status !== "failed" || job.is_idempotent || !(AMBIGUOUS_WRITE_ERRORS.has(job.error_code ?? "") || ["reconciliation_not_found","reconciliation_lookup_unverified"].includes(job.error_code ?? "")) || !["create_sale", "create_purchase", "create_return", "create_settlement"].includes(job.operation)) {
+        throw new BridgeError("Only an ambiguous Tally financial write can be reconciled.", 409, "not_reconcilable");
       }
       const connection = job.connection_id ? await activeConnection(ctx.businessId, job.connection_id) : null;
       if (!connection || connection.provider !== "tally") throw new BridgeError("The original Tally connection is unavailable.", 409, "connection_unavailable");
@@ -1320,7 +1320,9 @@ export async function syncJobAction(ctx: BridgeContext, id: string, action: stri
       if (existing) return existing;
       const connector = await connectorFor(connection);
       if (!connector) throw new BridgeError("The Tally connector is unavailable.", 409, "not_bridge");
-      const plan = job.operation === "create_sale" ? connector.getSale(localId) : connector.getPurchase(localId);
+      const kind = /<VOUCHERTYPENAME>([^<]+)<\/VOUCHERTYPENAME>/.exec(body)?.[1];
+      if (!["Sales","Purchase","Credit Note","Debit Note","Receipt","Payment"].includes(kind||"")) throw new BridgeError("The original voucher type is unavailable.",409);
+      const plan = job.operation === "create_sale" ? connector.getSale(localId) : job.operation === "create_purchase" ? connector.getPurchase(localId) : connector.getVoucher(localId, kind as import("./erp/connector").TallyVoucherType);
       return enqueuePlan(ctx.businessId, connection, plan, {
         requestedBy: ctx.userId || null,
         entityType: "tally_reconciliation",
@@ -1378,6 +1380,7 @@ export async function postVoucher(
   const connection = opts.connectionId ? connections.find((c) => c.id === opts.connectionId) : connections.find((c) => c.is_primary);
   if (!connection) throw new BridgeError("No accounting system is connected yet.", 409, "no_connection");
   if (connection.provider === "tally" && !connection.config.company) throw new BridgeError("Select a Tally company before sending vouchers.", 409, "company_required");
+  if(connection.provider==="tally"&&["sales_return","purchase_return"].includes(kind))throw new BridgeError("Post the return through the original Threadflo invoice. Bridge exports its saved credit or debit note automatically.",409,"canonical_return_required");
   const connector = await connectorFor(connection);
   if (!connector) throw new BridgeError(`${connection.display_name} isn't connected through Bridge.`, 409, "not_bridge");
   if (!voucher?.localId || !voucher.number || !Array.isArray(voucher.lines) || voucher.lines.length === 0) throw new BridgeError("The voucher is incomplete.");
@@ -1643,7 +1646,7 @@ export async function poll(device: AgentDevice, opts: { waitSeconds?: number; ma
       const connection = connections.find(c => c.id === job.connection_id);
       if (job.connection_id && (!connection || connection.device_id !== device.id || !job.connection_scope || job.connection_scope !== connectionScope(connection))) {
         await s.update("sync_jobs", { business_id: device.business_id, id: job.id, attempt_count: job.attempt_count }, { status: "failed", error_code: "connection_scope_changed", error_message: "Company or computer changed. This saved operation was not dispatched.", lease_expires_at: null });
-      } else if (["automatic_sale", "automatic_purchase"].includes(job.entity_type || "") && (!connection || !await automationAllowed(connection))) {
+      } else if (["automatic_sale", "automatic_purchase", "automatic_financial"].includes(job.entity_type || "") && (!connection || !await automationAllowed(connection))) {
         await s.update("sync_jobs", { business_id:device.business_id,id:job.id,attempt_count:job.attempt_count }, {status:"paused",error_code:"automation_paused",lease_expires_at:null,error_message:"Automatic sync paused or owner authorisation removed."});
       } else syncs.push(job);
     }
@@ -1777,7 +1780,7 @@ async function applyTallyReconciliation(device: AgentDevice, reconciliationJob: 
   const originalId = reconciliationJob.entity_id;
   if (!originalId) throw new BridgeError("Reconciliation has no original job.", 409, "identity_missing");
   const original = (await s.select<SyncJobRow>("sync_jobs", { business_id: device.business_id, id: originalId }, { limit: 1 }))[0];
-  if (!original || original.status !== "failed" || !["create_sale", "create_purchase"].includes(original.operation)) {
+  if (!original || original.status !== "failed" || !["create_sale", "create_purchase", "create_return", "create_settlement"].includes(original.operation)) {
     throw new BridgeError("The original voucher write changed during reconciliation.", 409, "conflict");
   }
   if (!original.connection_scope || original.connection_scope !== reconciliationJob.connection_scope || original.connection_id !== reconciliationJob.connection_id) {
@@ -1788,7 +1791,8 @@ async function applyTallyReconciliation(device: AgentDevice, reconciliationJob: 
   if (!expectedRemoteId || tallyLocalIdFromRemoteId(expectedRemoteId) === null) {
     throw new BridgeError("The original voucher identity is unavailable.", 409, "identity_missing");
   }
-  const expectedType = original.operation === "create_sale" ? "Sales" : "Purchase";
+  const expectedType = /<VOUCHERTYPENAME>([^<]+)<\/VOUCHERTYPENAME>/.exec(requestBody)?.[1];
+  if (!expectedType || !["Sales","Purchase","Credit Note","Debit Note","Receipt","Payment"].includes(expectedType)) throw new BridgeError("The original voucher type is unavailable.",409);
   const rawMatches = Array.isArray(outcomeData?.matches) ? outcomeData.matches : [];
   const matches = rawMatches.filter((entry): entry is Record<string, string> => {
     if (!entry || typeof entry !== "object") return false;

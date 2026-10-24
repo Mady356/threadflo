@@ -25,6 +25,8 @@ export type ErpOperation =
   | "create_purchase"
   | "get_purchase"
   | "create_return"
+  | "create_settlement"
+  | "get_voucher"
   | "get_payments"
   | "get_receivables"
   | "get_payables";
@@ -119,10 +121,13 @@ export type ErpVoucher = {
   againstNumber?: string | null;
 };
 
+export type TallyVoucherType = "Sales" | "Purchase" | "Credit Note" | "Debit Note" | "Receipt" | "Payment";
+export type ErpSettlement = { localId: string; number: string; date: string; kind: "Receipt" | "Payment"; partyLedger: string; paymentLedger: string; billReference: string; amount: number };
+
 export type ErpReturn = ErpVoucher & { kind: "sales_return" | "purchase_return" };
 
 export type ErpMappings = Partial<Record<
-  "sales_ledger" | "purchase_ledger" | "gst_ledger" | "customer_account" | "supplier_account" | "inventory_location",
+  "sales_ledger" | "purchase_ledger" | "payment_ledger" | "gst_ledger" | "customer_account" | "supplier_account" | "inventory_location",
   Record<string, string>
 >>;
 
@@ -162,6 +167,8 @@ export interface ThreadfloERPConnector {
   getPurchase(number: string): ConnectorPlan<unknown>;
   createReturn(ret: ErpReturn): ConnectorPlan<{ remoteId?: string }>;
 
+  getVoucher(localId: string, kind: TallyVoucherType): ConnectorPlan<unknown>;
+  createSettlement(payment: ErpSettlement): ConnectorPlan<{ remoteId?: string }>;
   getPayments(): ConnectorPlan<unknown>;
   getReceivables(): ConnectorPlan<unknown>;
   getPayables(): ConnectorPlan<unknown>;
@@ -203,6 +210,8 @@ export abstract class BaseConnector implements ThreadfloERPConnector {
   createPurchase(_purchase: ErpVoucher): ConnectorPlan<{ remoteId?: string }> { return this.unsupported("create_purchase"); }
   getPurchase(_number: string): ConnectorPlan<unknown> { return this.unsupported("get_purchase"); }
   createReturn(_ret: ErpReturn): ConnectorPlan<{ remoteId?: string }> { return this.unsupported("create_return"); }
+  getVoucher(_localId: string, _kind: TallyVoucherType): ConnectorPlan<unknown> { return this.unsupported("get_voucher"); }
+  createSettlement(_payment: ErpSettlement): ConnectorPlan<{ remoteId?: string }> { return this.unsupported("create_settlement"); }
   getPayments(): ConnectorPlan<unknown> { return this.unsupported("get_payments"); }
   getReceivables(): ConnectorPlan<unknown> { return this.unsupported("get_receivables"); }
   getPayables(): ConnectorPlan<unknown> { return this.unsupported("get_payables"); }

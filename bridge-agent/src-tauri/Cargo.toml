@@ -1,6 +1,6 @@
 [package]
 name = "threadflo-bridge"
-version = "0.3.0"
+version = "0.4.0"
 description = "Threadflo Bridge: connects Threadflo to local printers, barcode printers and ERP software"
 authors = ["Threadflo"]
 edition = "2021"

@@ -1,4 +1,6 @@
 "use client";
+import {accountingToday} from "@/lib/threadflo/accounting-date";
+import {TallyFinancialStatus} from "./TallyFinancialStatus";
 import { useEffect, useState, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { newVoucher } from "@/lib/threadflo/data";
@@ -37,6 +39,7 @@ export function SalesReturns() {
     >({}),
     [outcome, setOutcome] = useState(""),
     [reason, setReason] = useState(""),
+    [accountingDate,setAccountingDate]=useState(accountingToday()),
     [refundMethod, setRefundMethod] = useState("Cash"),
     [refundReference, setRefundReference] = useState(""),
     [done, setDone] = useState(false),
@@ -90,6 +93,7 @@ export function SalesReturns() {
         setUncertain(true);
         setOutcome(saved.payload.outcome);
         setReason(saved.payload.reason || "");
+        setAccountingDate(saved.payload.accountingDate||accountingToday());
         setSelected(
           Object.fromEntries(
             saved.payload.lines.map(
@@ -198,6 +202,7 @@ export function SalesReturns() {
           location: receiving || record.document.document.h.godown,
           outcome,
           reason,
+          ...(["owner","admin"].includes(auth.user?.role||"")?{accountingDate}:{}),
           refundMethod,
           refundReference,
           lines: lines.map(([id, l]) => ({ id, ...l })),
@@ -293,6 +298,7 @@ export function SalesReturns() {
   return (
     <div className="sv-return">
       <Screen title="Return" back="/sales" detail>
+        {record&&["owner","admin"].includes(auth.user?.role||"")?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
         {error && (
           <div className="sv-notice" role="alert">
             {error}
@@ -576,6 +582,7 @@ export function SalesReturns() {
                       ))}
                   </select>
                 </label>
+                {["owner","admin"].includes(auth.user?.role||"")?<label>Return date<input aria-label="Sales return date" type="date" disabled={busy||uncertain} min={String(record.document.document.h.date)} max={accountingToday()} value={accountingDate} onChange={e=>setAccountingDate(e.target.value)}/></label>:null}
                 <label>
                   Reason (optional)
                   <textarea

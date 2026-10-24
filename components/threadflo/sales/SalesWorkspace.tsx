@@ -1,4 +1,6 @@
 "use client";
+import {accountingToday} from "@/lib/threadflo/accounting-date";
+import {TallyFinancialStatus} from "./TallyFinancialStatus";
 import { PassportButton } from '@/components/passport/PassportButton';
 import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
 import Link from "next/link";
@@ -151,7 +153,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     [request, setRequest] = useState(""),
     [split, setSplit] = useState(false),
     [lineDraft, setLineDraft] = useState<VoucherLine | null>(null),
-    [followPayments, setFollowPayments] = useState<SalesVisit["payments"]>([]);
+    [followPayments, setFollowPayments] = useState<SalesVisit["payments"]>([]),
+    [paymentDate,setPaymentDate]=useState(accountingToday());
   const sheetHistory = useRef(false);
   const productProfiles=useCatalogueProfiles(String(visit.document.h.company_entity_id),product?[product.product.id]:[]);
   const close = useCallback(() => setSheet(null), []),
@@ -540,6 +543,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
           <MoreHorizontal />
         </button>
       </header>
+      {issued&&record&&["owner","admin"].includes(auth.user?.role||"")?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
       <div className="sv-context">
         <button className="sv-location" onClick={() => setSheet("location")}>
           <span>
@@ -1428,6 +1432,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                           : "GST included · nothing received yet"}
                       </small>
                     </div>
+                    {issued&&["owner","admin"].includes(auth.user?.role||"")?<label>Payment date<input aria-label="Customer payment date" type="date" min={String(visit.document.h.date)} max={accountingToday()} value={paymentDate} onChange={e=>setPaymentDate(e.target.value)}/></label>:null}
                     {payments.map((p, i) => (
                       <div key={p.id}>
                         <label>
@@ -1641,7 +1646,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                             : visit.exchange
                               ? "exchange"
                               : "confirm",
-                          issued ? { payments: followPayments } : {},
+                          issued ? { payments: followPayments,...(["owner","admin"].includes(auth.user?.role||"")?{accountingDate:paymentDate}:{}) } : {},
                         )
                       }
                     >

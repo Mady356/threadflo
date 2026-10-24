@@ -10,6 +10,7 @@ export type ReceiptEvidence = {
   id: string; business_id: string; connection_id: string; company: string;
   source_id: string; source_version: string; evidence: TallyReceipt;
   evidence_hash: string; status: "pending" | "applied" | "conflict" | "excluded";
+  auto_review_reason?: string | null;
   visit_id: string | null;
 };
 
@@ -34,6 +35,9 @@ export async function stageReceipts(connection: ErpConnectionRow, receipts: Tall
       if (!concurrent || concurrent.evidence_hash !== hash) throw e;
     }
   }
+  for(const receipt of receipts.filter(r=>r.cancelled)) {
+    await s.update("bridge_receipt_evidence",{business_id:connection.business_id,connection_id:connection.id,connection_scope:connectionScope(connection),voucher_id:receipt.voucherId,status:["pending","applied"]},{status:"conflict",auto_review_reason:"Tally receipt was cancelled. Review the posted money; it was not automatically reversed."});
+  }
 }
 
 export async function listReceiptEvidence(ctx: BridgeContext, connectionId: string) {
@@ -42,7 +46,7 @@ export async function listReceiptEvidence(ctx: BridgeContext, connectionId: stri
 
 export async function applyReviewedReceipt(ctx: BridgeContext, evidenceId: string, body: Record<string, unknown>) {
   if (!ctx.canManage) throw new BridgeError("An owner or admin must verify the sale allocation.", 403);
-  if (body.confirmIdentity !== true || !["Cash", "UPI", "Card"].includes(String(body.mode)) || !Number.isInteger(body.revision) || typeof body.visitId !== "string") throw new BridgeError("Verify the exact sale, its current revision, party, branch and payment mode.");
+  if (body.confirmIdentity !== true || !["Cash", "UPI", "Card", "Bank transfer"].includes(String(body.mode)) || !Number.isInteger(body.revision) || typeof body.visitId !== "string") throw new BridgeError("Verify the exact sale, its current revision, party, branch and payment mode.");
   if (getBridgeStore().kind !== "supabase") throw new BridgeError("Receipt application requires the canonical Sales database. Demo mode cannot post money.", 409);
   const { data, error } = await createSupabaseAdminClient().rpc("bridge_apply_receipt", { p_business: ctx.businessId, p_evidence: evidenceId, p_visit: body.visitId, p_revision: body.revision, p_actor: ctx.userId, p_mode: body.mode });
   if (error) throw new BridgeError("Receipt was not applied. Check the linked sale, balance, revision and migration 057.", 409);

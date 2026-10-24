@@ -3,6 +3,7 @@
  * Client submits authorized requests. Each posted workflow runs as one Postgres function.
  * Demo businesses never enqueue live accounting.
  */
+import {createHash} from "node:crypto";
 import { AccountingService } from "@/lib/integrations/accounting";
 import type { AccountingLocalEntityType } from "@/lib/integrations/accounting/types";
 import { AuthError } from "@/lib/server/auth";
@@ -87,7 +88,7 @@ async function callCommit(
   if (error) {
     const message = error.message || "commit_failed";
     if (error.code === "PGRST202" || /could not find the function/i.test(message) || /schema cache/i.test(message)) {
-      throw new AuthError(fn==='commit_safe_purchase_return'?"Apply migration 046 before reversing a purchase.":"Apply migration 019 before posting this operation.", 503);
+      throw new AuthError(['commit_safe_purchase_return','bridge_commit_purchase_return'].includes(fn)?"Apply migration 074 before reversing a purchase.":"Apply migration 019 before posting this operation.", 503);
     }
     if (error.code === "23505" || /duplicate/i.test(message)) {
       throw new AuthError("Duplicate document already posted.", 409);
@@ -146,6 +147,12 @@ export async function executeOperationalMutation(input: OperationalMutationReque
   assertSameBusiness(actor, input.claimedBusinessId);
 
   const requestHash = hashPayload(input.payload);
+  const returnEvent=createHash("md5").update(`${actor.businessId}:purchase_return:${input.idempotencyKey}`).digest("hex").replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,"$1-$2-$3-$4-$5");
+  if(input.operation==="purchase_return"){
+    const prior=await createSupabaseAdminClient().from("bridge_return_commands").select("request_hash,result").eq("business_id",actor.businessId).eq("event_id",returnEvent).maybeSingle();
+    if(prior.error)throw new AuthError("Apply migration 074 before posting purchase returns.",503);
+    if(prior.data){if(prior.data.request_hash!==requestHash)throw new AuthError("This return operation was already used with different details.",409);return {ok:true,duplicate:true,result:prior.data.result,actor};}
+  }
   const idem = await beginIdempotency({
     businessId: actor.businessId,
     operation: input.operation,
@@ -177,7 +184,7 @@ export async function executeOperationalMutation(input: OperationalMutationReque
         result = await mutateJobReceive(admin, actor, input.payload);
         break;
       case "purchase_return":
-        result = await mutatePurchaseReturn(admin, actor, input.payload);
+        result = await mutatePurchaseReturn(admin, actor, input.payload, returnEvent, requestHash);
         break;
       case "sales_return":
         result = await mutateSalesReturn(admin, actor, input.payload);
@@ -458,6 +465,8 @@ async function mutatePurchaseReturn(
   admin: ReturnType<typeof createSupabaseAdminClient>,
   actor: OperationalActor,
   payload: Record<string, unknown>,
+  eventId:string,
+  requestHash:string,
 ) {
   const productId = String(payload.product_id || "");
   const locationId = String(payload.location_id || "");
@@ -470,7 +479,11 @@ async function mutatePurchaseReturn(
   await assertEntityOwnedByActor(admin, actor, companyEntityId);
   await assertProductsOwnedByActor(admin, actor, [productId]);
 
-  return callCommit(admin, "commit_safe_purchase_return", {
+  return callCommit(admin, "bridge_commit_purchase_return", {
+    p_business: actor.businessId,
+    p_event:eventId,
+    p_request_hash:requestHash,
+    p_accounting_date: String(payload.accounting_date || new Date().toISOString().slice(0,10)),
     p_business_group_id: actor.businessGroupId,
     p_actor: actor.userId,
     p_product_id: productId,
@@ -500,6 +513,13 @@ async function mutateSalesReturn(
   }
   await assertEntityOwnedByActor(admin, actor, companyEntityId);
   await assertProductsOwnedByActor(admin, actor, [productId]);
+
+  const linkedVisit = await admin.from("sales_visits").select("id")
+    .eq("business_id", actor.businessId).eq("sale_id", saleId).limit(1);
+  if (linkedVisit.error) throw new AuthError("Could not verify the original sale. Try again.", 503);
+  if (linkedVisit.data?.length) {
+    throw new AuthError("Open Customer return from the original sale so its credit, refund and Tally posting stay together.", 409);
+  }
 
   return callCommit(admin, "commit_sales_return", {
     p_business_group_id: actor.businessGroupId,
