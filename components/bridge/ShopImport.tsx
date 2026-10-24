@@ -239,8 +239,21 @@ export function ShopImport({
     setBusy(true);
     setError("");
     try {
-      await invoke(operation, payload);
-      await refresh();
+      const result = await invoke(operation, payload);
+      if (operation === "shopScan") {
+        const started = result as { id: string };
+        localStorage.removeItem(key);
+        setRunId(started.id);
+        setAfter("");
+        setState(
+          (await invoke("shopRead", {
+            runId: started.id,
+            dataset,
+            after: "",
+            search: recordSearch,
+          })) as State,
+        );
+      } else await refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Shop import failed");
     } finally {

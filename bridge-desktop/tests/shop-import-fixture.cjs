@@ -19,7 +19,7 @@ const { build } = require("esbuild"),
         contents: `import React from 'react';import {createRoot} from 'react-dom/client';import {ShopImport} from './components/bridge/ShopImport';import './components/bridge/bridge.css';
  window.calls=[];let accepted=null,approved=false;const row={source_id:'customer-guid',source_version:'1',dataset:'ledgers',name:'Fixture Customer',data:{GUID:'customer-guid',PARENT:'Sundry Debtors',CLOSINGBALANCE:'-55.00'}};
  const state=()=>({run:{id:'fixture-run',as_of:'2026-10-01',status:approved?'approved':'ready',issue:null,report:{hash:'report',blocking:0,counts:{ledgers:1,vouchers:8},balances:[{sourceId:'customer-guid',name:'Fixture Customer',kind:'customer',closing:-55,billTotal:-55,onAccount:0}],inventory:[],links:[{remoteId:'threadflo-original',state:'linked'}],issues:[]}},runs:[{id:'fixture-run',as_of:'2026-10-01',status:approved?'approved':'ready'}],tasks:[{status:'completed'}],rows:[row],next:null,branches:[{id:'branch',name:'Fixture branch'}]});
- const adapter={tallyReview:async(id,op,payload)=>{const p=JSON.parse(payload);window.calls.push({op,p});if(op==='shopRead')return state();if(op==='shopScan'){if(!accepted){accepted=p.requestId;throw Error('Response lost after scan accepted');}if(accepted!==p.requestId)throw Error('Duplicate scan identity');return {id:accepted};}if(op==='shopApprove'){approved=true;return {runId:'fixture-run'};}if(op==='search')return [{id:'existing',name:'Fixture Customer'}];if(op==='shopMaster')return {id:'existing'};throw Error('Unsupported fixture operation '+op);}};
+ const adapter={tallyReview:async(id,op,payload)=>{const p=JSON.parse(payload);window.calls.push({op,p});if(op==='shopRead')return state();if(op==='shopScan'){if(!accepted){accepted=p.requestId;throw Error('Response lost after scan accepted');}accepted=p.requestId;return {id:accepted};}if(op==='shopApprove'){approved=true;return {runId:'fixture-run'};}if(op==='search')return [{id:'existing',name:'Fixture Customer'}];if(op==='shopMaster')return {id:'existing'};throw Error('Unsupported fixture operation '+op);}};
  createRoot(document.getElementById('root')).render(<main className="br-root"><ShopImport id="fixture-connection" adapter={adapter}/></main>);`,
       },
       bundle: true,
@@ -81,6 +81,20 @@ const { build } = require("esbuild"),
         )
       ).p.target,
       "existing",
+    );
+    await page
+      .getByRole("button", { name: "Read existing shop", exact: true })
+      .click();
+    await page.waitForFunction(
+      () => window.calls.filter((c) => c.op === "shopScan").length === 3,
+    );
+    scans = await page.evaluate(() =>
+      window.calls.filter((c) => c.op === "shopScan"),
+    );
+    assert.notEqual(
+      scans[2].p.requestId,
+      scans[0].p.requestId,
+      "An acknowledged completed scan can be intentionally refreshed on the same date",
     );
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
