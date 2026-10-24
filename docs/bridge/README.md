@@ -37,6 +37,8 @@ the Rust engine.
   encrypted local queue.
 - Discover and pin a Tally company by name and GUID.
 - Read Tally ledgers, parties, stock items and receipt evidence.
+- Capture existing-shop masters, full voucher history, balances, bills and stock/location evidence in a reviewed snapshot; reconcile original vouchers and explicitly link existing masters without replaying financial effects. See [shop import](SHOP_IMPORT.md).
+- Automatically post customer collections, supplier payments, refunds and sales/purchase returns using canonical records and durable identities; read customer receipts back without duplicating existing money.
 - Build sales and purchase voucher requests with a Threadflo REMOTEID.
 - Read back imported identities using Tally's persisted RemoteGUID and provide
   ambiguous-write reconciliation controls. Live checks located the original
@@ -104,6 +106,8 @@ uploads installer SHA-256 checksums.
 
 ## Acceptance status
 
+The [24 October shop acceptance](ACCEPTANCE_SHOP_IMPORT_2026-10-24.md) records the 0.5.0 upgrade, full native read, reconciliation and replay results. The [23 October financial acceptance](ACCEPTANCE_2026-10-23.md) records customer collections, supplier payments, refunds and returns. Windows installer CI passed. The actual shop component was also checked in a read-only browser harness backed by the real approved data, including bill/stock details and phone-width rendering.
+
 The [21 October live acceptance](ACCEPTANCE_2026-10-21.md) enabled automation,
 verified the original sale and purchase without duplicates, checked company
 fencing and matching stock, produced a correct virtual PDF, and preserved both
@@ -123,7 +127,7 @@ The checklist is in
 
 ## Production release gates
 
-- Complete and record isolated Windows/Tally acceptance.
+- Complete the remaining version/platform, representative-shop and physical-printer acceptance gates in [implementation status](IMPLEMENTATION_STATUS.md).
 - Review and explicitly deploy required migrations to staging, then production.
 - Code-sign the sidecar and installer; verify SmartScreen, update, rollback and
   clean-install behavior.

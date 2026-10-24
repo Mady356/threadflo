@@ -485,6 +485,9 @@ export function ShopImport({
             {state.rows.map((r) => (
               <button
                 style={{
+                  height: "auto",
+                  minHeight: 40,
+                  padding: "10px 16px",
                   whiteSpace: "normal",
                   overflowWrap: "anywhere",
                   maxWidth: "100%",

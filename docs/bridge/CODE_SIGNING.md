@@ -1,6 +1,6 @@
 # Windows signing handoff
 
-The 0.3.0 candidate is an unsigned development installer. Merging its source
+The 0.5.0 candidate is an unsigned development installer. Merging its source
 does not make it a signed public release. Automatic update downloads remain
 disabled for development builds.
 
