@@ -937,6 +937,14 @@ test("saved ERP jobs are not dispatched after changing company", async () => {
   assert.equal(job.error_code, "connection_scope_changed");
 });
 
+test("voucher read-back uses validated nested XML with typed attributes and empty collections",()=>{
+ const c=new TallyConnector({mode:"bridge_local_http",config:{company:"Fixture"},mappings:{}});
+ const wrap=(xml:string)=>`<ENVELOPE><BODY><DATA><COLLECTION>${xml}</COLLECTION></DATA></BODY></ENVELOPE>`;
+ const empty=c.interpret("get_voucher",{ok:true,body:wrap("")});assert.equal(empty.ok,true);assert.equal(empty.data?.matchCount,0);
+ const body=wrap(`<VOUCHER REMOTEID="threadflo-fixture"><GUID TYPE="String">guid</GUID><VOUCHERNUMBER TYPE="String">RC-1</VOUCHERNUMBER><ALLINVENTORYENTRIES.LIST TYPE="Object"><STOCKITEMNAME TYPE="String">Item</STOCKITEMNAME><BILLEDQTY TYPE="Quantity">1 pcs</BILLEDQTY><RATE TYPE="Rate">100/pcs</RATE><AMOUNT TYPE="Amount">100.00</AMOUNT></ALLINVENTORYENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME TYPE="String">Customer</LEDGERNAME><AMOUNT TYPE="Amount">105.00</AMOUNT><BILLALLOCATIONS.LIST><NAME TYPE="String">SAL-1</NAME><BILLTYPE TYPE="String">Agst Ref</BILLTYPE><AMOUNT TYPE="Amount">105.00</AMOUNT></BILLALLOCATIONS.LIST></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>Cash</LEDGERNAME><AMOUNT>-105.00</AMOUNT><BILLALLOCATIONS.LIST/></ALLLEDGERENTRIES.LIST></VOUCHER>`);
+ const result=c.interpret("get_voucher",{ok:true,body});assert.equal(result.ok,true);const match=(result.data?.matches as any[])[0];assert.equal(result.data?.matchCount,1);assert.equal(match.inventory[0].quantity,"1 pcs");assert.equal(match.ledgers.length,2);assert.deepEqual(match.ledgers[0].bills,[{name:"SAL-1",type:"Agst Ref",amount:"105.00"}]);assert.deepEqual(match.ledgers[1].bills,[]);
+});
+
 test("settlement XML balances receipts/payments and allocates the exact bill without stock",()=>{
  const base={localId:'finance-fixture',number:'RC-1',date:'2026-10-01',partyLedger:'Fixture & Customer',paymentLedger:'Cash',billReference:'SAL-1',amount:105.1};
  for(const kind of ['Receipt','Payment'] as const){const xml=buildSettlementXml({...base,kind},'Fixture');assert.match(xml,/<BILLTYPE>Agst Ref<\/BILLTYPE>/);assert.match(xml,/<NAME>SAL-1<\/NAME>/);assert.ok(!xml.includes('ALLINVENTORYENTRIES'));assert.ok(xml.includes('Fixture &amp; Customer'));const values=[...xml.matchAll(/<ALLLEDGERENTRIES.LIST>[\s\S]*?<AMOUNT>(-?[\d.]+)<\/AMOUNT>/g)].map(m=>Number(m[1]));assert.equal(values.length,2);assert.equal(values[0]+values[1],0);assert.equal(values[0],kind==='Receipt'?105.1:-105.1);}

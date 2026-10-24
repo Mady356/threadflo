@@ -9,7 +9,7 @@
 
 import type { AgentInstructionResult } from "../types";
 import { parseTallyReceipts } from "./tally-receipts";
-import { tallyCollectionObjects } from "./xml";
+import { scalarText, tallyCollectionObjects } from "./xml";
 import {
   BaseConnector,
   type ConnectorPlan,
@@ -203,6 +203,12 @@ export function buildSettlementXml(p: ErpSettlement, company: string): string {
   const incoming = p.kind === "Receipt";
   const entry = (name: string, debit: boolean, bill: boolean) => `<ALLLEDGERENTRIES.LIST>${tag("LEDGERNAME", name)}${tag("ISDEEMEDPOSITIVE", debit ? "Yes" : "No")}${tag("ISPARTYLEDGER", bill ? "Yes" : "No")}${tag("AMOUNT", amount(debit ? -p.amount : p.amount))}${bill ? `<BILLALLOCATIONS.LIST>${tag("NAME",p.billReference)}<BILLTYPE>Agst Ref</BILLTYPE>${tag("AMOUNT",amount(debit ? -p.amount : p.amount))}</BILLALLOCATIONS.LIST>` : ""}</ALLLEDGERENTRIES.LIST>`;
   return `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME><STATICVARIABLES>${tag("SVCURRENTCOMPANY",company)}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="${xmlEscape(tallyVoucherRemoteId(p.localId))}" VCHTYPE="${p.kind}" ACTION="Create" OBJVIEW="Accounting Voucher View">${tag("DATE",tallyDate(p.date))}${tag("VOUCHERTYPENAME",p.kind)}${tag("VOUCHERNUMBER",p.number)}${tag("PARTYLEDGERNAME",p.partyLedger)}<PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW><ISINVOICE>No</ISINVOICE>${tag("NARRATION",`Recorded in Threadflo (${p.number})`)}${entry(p.partyLedger,!incoming,true)}${entry(p.paymentLedger,incoming,false)}</VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+}
+
+function voucherNodes(node: Record<string,unknown>, key: string): Record<string,unknown>[] {
+  const raw=node[key];
+  if(raw===undefined||raw==="")return [];
+  return (Array.isArray(raw)?raw:[raw]).filter((v):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v));
 }
 
 // ---------------------------------------------------------------------------
@@ -508,9 +514,7 @@ export class TallyConnector extends BaseConnector {
       case "get_sale":
       case "get_purchase":
       case "get_voucher": {
-        const rawVouchers=readAll(body,"VOUCHER");
-        if(rawVouchers.length!==collectionObjects!.length)return {ok:false,code:"tally_unexpected",summary:"Voucher details were not accepted"};
-        const matches = collectionObjects!.map((voucher,index) => ({
+        const matches = collectionObjects!.map((voucher) => ({
           remoteId: voucher.fields.REMOTEGUID || voucher.fields.REMOTEID || voucher.fields["@_REMOTEID"] || (tallyLocalIdFromRemoteId(voucher.fields.GUID || "") !== null ? voucher.fields.GUID : ""),
           guid: voucher.fields.GUID || "",
           masterId: voucher.fields.MASTERID || "",
@@ -521,7 +525,7 @@ export class TallyConnector extends BaseConnector {
           party: voucher.fields.PARTYLEDGERNAME || "",
           amount: voucher.fields.AMOUNT || "",
           cancelled: voucher.fields.ISCANCELLED || "",
-          ...(operation==="get_voucher"?{inventory:readAll(rawVouchers[index],"ALLINVENTORYENTRIES.LIST").map(line=>({item:readTag(line,"STOCKITEMNAME"),quantity:readTag(line,"BILLEDQTY"),rate:readTag(line,"RATE"),amount:readTag(line,"AMOUNT")})),ledgers:[...readAll(rawVouchers[index],"ALLLEDGERENTRIES.LIST"),...readAll(rawVouchers[index],"LEDGERENTRIES.LIST")].map(entry=>({name:readTag(entry,"LEDGERNAME"),amount:readTag(entry,"AMOUNT"),party:readTag(entry,"ISPARTYLEDGER"),bills:readAll(entry,"BILLALLOCATIONS.LIST").map(bill=>({name:readTag(bill,"NAME"),type:readTag(bill,"BILLTYPE"),amount:readTag(bill,"AMOUNT")}))}))}:{}),
+          ...(operation === "get_voucher" ? { inventory: voucherNodes(voucher.node,"ALLINVENTORYENTRIES.LIST").map(line=>({item:scalarText(line.STOCKITEMNAME)??null,quantity:scalarText(line.BILLEDQTY)??null,rate:scalarText(line.RATE)??null,amount:scalarText(line.AMOUNT)??null})),ledgers:[...voucherNodes(voucher.node,"ALLLEDGERENTRIES.LIST"),...voucherNodes(voucher.node,"LEDGERENTRIES.LIST")].map(entry=>({name:scalarText(entry.LEDGERNAME)??null,amount:scalarText(entry.AMOUNT)??null,party:scalarText(entry.ISPARTYLEDGER)??null,bills:voucherNodes(entry,"BILLALLOCATIONS.LIST").map(bill=>({name:scalarText(bill.NAME)??null,type:scalarText(bill.BILLTYPE)??null,amount:scalarText(bill.AMOUNT)??null}))}))}:{}),
         }));
         return { ok: true, summary: `${matches.length} matching voucher${matches.length === 1 ? "" : "s"} read`, data: { matches, matchCount: matches.length } };
       }

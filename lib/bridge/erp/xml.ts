@@ -3,7 +3,7 @@ import { XMLParser, XMLValidator } from "fast-xml-parser";
 // Tally annotates scalar elements with TYPE, e.g. <ALTERID TYPE="Number">.
 // Keep their text as strings (including leading zeroes), but never flatten a
 // nested list/object or repeated element into an identity or voucher field.
-function scalarText(value: unknown): string | undefined {
+export function scalarText(value: unknown): string | undefined {
   if (typeof value === "string") return value.trim();
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
   const node = value as Record<string, unknown>;
@@ -41,7 +41,7 @@ export function tallyCollectionObjects(xml: string, objectTag: "LEDGER" | "STOCK
     if (typeof name !== "string" || !name) throw new Error("Tally source lacks a name");
     const fields = Object.fromEntries(Object.entries(o).map(([key, value]) => [key, scalarText(value)] as const)
       .filter((entry): entry is readonly [string, string] => entry[1] !== undefined));
-    return { name, fields };
+    return { name, fields, node: o };
   });
 }
 
