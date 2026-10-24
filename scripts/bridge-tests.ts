@@ -1,5 +1,5 @@
 import {shopRequest,shopPlan,parseShopReply,validateShopPage,shopHash} from "@/lib/bridge/erp/tally-shop";
-import {reconcileShop,ledgerRole,nativeNumber,expectedShopVoucher} from "@/lib/bridge/shop-reconciliation";
+import {reconcileShop,ledgerRole,nativeNumber,expectedShopVoucher,voucherFacts} from "@/lib/bridge/shop-reconciliation";
 import {pumpFinancial} from "@/lib/bridge/financial-automation";
 import {returnVoucher} from "@/lib/bridge/financial-vouchers";
 /**
@@ -79,6 +79,15 @@ test("shop voucher reconciliation rejects changed party, date and bill allocatio
  assert.equal(reconcileShop([{...row,data:{...data,DATE:'20261002'}}],[expected]).blocking,1);
  const ledgers=structuredClone(data['ALLLEDGERENTRIES.LIST']);ledgers[0]['BILLALLOCATIONS.LIST']!.NAME='Wrong bill';
  assert.equal(reconcileShop([{...row,data:{...data,'ALLLEDGERENTRIES.LIST':ledgers}}],[expected]).blocking,1);
+});
+
+test("shop invoices reconcile inventory accounting allocations against Tally's complete GL list once",()=>{
+ const inventory=[{STOCKITEMNAME:'Item A',BILLEDQTY:'1 pcs',RATE:'100.00/pcs',AMOUNT:'100.00','ACCOUNTINGALLOCATIONS.LIST':{LEDGERNAME:'Sales',AMOUNT:'100.00'}},{STOCKITEMNAME:'Item B',BILLEDQTY:'1 pcs',RATE:'100.00/pcs',AMOUNT:'100.00','ACCOUNTINGALLOCATIONS.LIST':{LEDGERNAME:'Sales',AMOUNT:'100.00'}}];
+ const party={LEDGERNAME:'Buyer',AMOUNT:'-200.00'},base={VOUCHERTYPENAME:'Sales',DATE:'20261001',PARTYLEDGERNAME:'Buyer','ALLINVENTORYENTRIES.LIST':inventory};
+ const request={...base,'LEDGERENTRIES.LIST':party},actual={...base,'ALLLEDGERENTRIES.LIST':[party,{LEDGERNAME:'Sales',AMOUNT:'200.00'}],'LEDGERENTRIES.LIST':party};
+ assert.deepEqual(voucherFacts(request),voucherFacts(actual));
+ assert.notDeepEqual(voucherFacts(request),voucherFacts({...actual,'ALLLEDGERENTRIES.LIST':[party,{LEDGERNAME:'Different sales',AMOUNT:'200.00'}]}));
+ assert.notDeepEqual(voucherFacts(request),voucherFacts({...actual,'ALLLEDGERENTRIES.LIST':[party,{LEDGERNAME:'Sales',AMOUNT:'201.00'}]}));
 });
 
 test("shop parent names stay data and cannot become TDL expressions",()=>{

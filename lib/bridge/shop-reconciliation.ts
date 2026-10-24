@@ -96,20 +96,32 @@ export function voucherFacts(d: Record<string, unknown>) {
       amount: cents(l.AMOUNT),
     }))
     .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
-  const ledgers = entries("ALLLEDGERENTRIES.LIST", "LEDGERENTRIES.LIST")
-    .filter((l) => cents(l.AMOUNT) !== 0)
-    .map((l) => ({
-      name: text(l.LEDGERNAME),
-      amount: cents(l.AMOUNT),
-      bills: nativeList(l["BILLALLOCATIONS.LIST"])
-        .filter((b) => text(b.NAME) && text(b.BILLTYPE))
-        .map((b) => ({
-          name: text(b.NAME),
-          type: text(b.BILLTYPE),
-          amount: cents(b.AMOUNT),
-        }))
-        .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
-    }))
+  const ledgerFact = (l: Record<string, unknown>) => ({
+    name: text(l.LEDGERNAME),
+    amount: cents(l.AMOUNT),
+    bills: nativeList(l["BILLALLOCATIONS.LIST"])
+      .filter((b) => text(b.NAME) && text(b.BILLTYPE))
+      .map((b) => ({ name: text(b.NAME), type: text(b.BILLTYPE), amount: cents(b.AMOUNT) }))
+      .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+  });
+  const complete = nativeList(d["ALLLEDGERENTRIES.LIST"]);
+  // Tally exports the complete GL list. Our invoice request instead stores
+  // sales/purchase postings under each inventory line. Compare the same GL
+  // facts once, including the summed inventory accounting allocations.
+  const inventoryLedgers = new Map<string, ReturnType<typeof ledgerFact>>();
+  if (!complete.length) {
+    for (const line of entries("ALLINVENTORYENTRIES.LIST", "INVENTORYENTRIES.LIST"))
+      for (const allocation of nativeList(line["ACCOUNTINGALLOCATIONS.LIST"])) {
+        const fact = ledgerFact(allocation), key = JSON.stringify([fact.name, fact.bills]);
+        const prior = inventoryLedgers.get(key);
+        if (prior) prior.amount = prior.amount === null || fact.amount === null ? null : prior.amount + fact.amount;
+        else inventoryLedgers.set(key, fact);
+      }
+  }
+  const ledgers = [
+    ...entries("ALLLEDGERENTRIES.LIST", "LEDGERENTRIES.LIST").map(ledgerFact),
+    ...inventoryLedgers.values(),
+  ].filter((l) => l.amount !== 0)
     .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
   return {
     kind: text(d.VOUCHERTYPENAME),
