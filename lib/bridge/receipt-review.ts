@@ -33,7 +33,7 @@ export async function stageReceipts(connection: ErpConnectionRow, receipts: Tall
         if (prior.status === "pending" && prior.visit_id == null && prior.event_id == null &&
             !oldLedger && newLedger && isDeepStrictEqual(oldFacts,newFacts)) {
           const repaired=await s.update<ReceiptEvidence>("bridge_receipt_evidence",{business_id:connection.business_id,id:prior.id,status:"pending",visit_id:null,event_id:null,evidence_hash:prior.evidence_hash},
-            {evidence:receipt,evidence_hash:hash,auto_review_reason:null,auto_checked_at:null});
+            {evidence:receipt,evidence_hash:hash,auto_review_reason:null,auto_checked_at:"1970-01-01T00:00:00.000Z"});
           if(repaired.length)continue;
           const [current]=await s.select<ReceiptEvidence>("bridge_receipt_evidence",identity);
           if(current?.evidence_hash===hash)continue;
