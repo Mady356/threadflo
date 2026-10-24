@@ -37,7 +37,8 @@ const test = (name: string, fn: () => Promise<void> | void) => tests.push([name,
 
 test("shop XML reads are company-fenced and cover nested groups without financial imports",()=>{
  const q={dataset:"vouchers" as const,mode:"page" as const,from:128,to:256,asOf:"2026-10-01"};
- const xml=shopRequest(q,"Shop & Co");assert.match(xml,/Shop &amp; Co/);assert.match(xml,/MasterID &gt; 128/);assert.match(xml,/TALLYREQUEST>Export/);assert.doesNotMatch(xml,/IMPORTDATA|ACTION="Create"/);
+ const xml=shopRequest(q,"Shop & Co");assert.match(xml,/Shop &amp; Co/);assert.match(xml,/MasterID &gt; 128/);assert.match(xml,/TALLYREQUEST>Export/);assert.doesNotMatch(xml,/IMPORTDATA|ACTION="Create"/);assert.match(xml,/<FETCH>GUID,MASTERID,ALTERID,/);
+ assert.match(shopRequest({...q,dataset:"items"},"Shop"),/OPENINGBALANCE,CLOSINGBALANCE,OPENINGVALUE,CLOSINGVALUE/);
  assert.throws(()=>shopRequest({...q,from:-1},"Shop"));
  assert.throws(()=>shopRequest({...q,dataset:"bills"},"Shop"),/parent/);
  const c={provider:"tally",config:{company:"Shop",companyGuid:"guid",expectedCompanyGuid:"guid"}} as unknown as ErpConnectionRow;

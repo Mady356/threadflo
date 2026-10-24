@@ -115,8 +115,10 @@ export function shopRequest(
   const methods: Partial<Record<ShopDataset, string>> = {
     company:
       "NAME,GUID,MASTERID,ALTERID,MAILINGNAME,ADDRESS.*,STATENAME,COUNTRYNAME,PINCODE,PHONENUMBER,EMAIL,GSTREGISTRATIONNUMBER,INCOMETAXNUMBER,STARTINGFROM,BOOKSFROM,GSTREGISTRATIONDETAILS.*",
-    ledgers: "*,ADDRESS.*,GSTREGDETAILS.*,BILLALLOCATIONS.*",
-    items: "*,GSTDETAILS.*,HSNDETAILS.*,STANDARDPRICELIST.*,STANDARDCOSTLIST.*",
+    ledgers: "*,NAME,PARENT,OPENINGBALANCE,CLOSINGBALANCE,ADDRESS.*,GSTREGDETAILS.*,BILLALLOCATIONS.*",
+    items: "*,NAME,PARENT,BASEUNITS,ADDITIONALUNITS,CONVERSION,OPENINGBALANCE,CLOSINGBALANCE,OPENINGVALUE,CLOSINGVALUE,OPENINGRATE,CLOSINGRATE,GSTDETAILS.*,HSNDETAILS.*,STANDARDPRICELIST.*,STANDARDCOSTLIST.*",
+    bills: "*,NAME,PARENT,BILLDATE,OPENINGBALANCE,CLOSINGBALANCE,FINALDUEDATE",
+    batches: "*,NAME,PARENT,STOCKITEMNAME,GODOWNNAME,BATCHNAME,OPENINGBALANCE,CLOSINGBALANCE,OPENINGVALUE,CLOSINGVALUE",
     vouchers:
       "*,ALLLEDGERENTRIES.*,ALLINVENTORYENTRIES.*,LEDGERENTRIES.*,INVENTORYENTRIES.*",
   };
@@ -125,7 +127,7 @@ export function shopRequest(
   const parentLookup = q.parentId
     ? `<COLLECTION NAME="BridgeShopParent"><TYPE>${q.dataset === "bills" ? "Ledger" : "StockItem"}</TYPE><FETCH>NAME,GUID</FETCH><SEARCHKEY>$GUID</SEARCHKEY><FILTERS>BridgeShopParentGUID</FILTERS></COLLECTION><SYSTEM TYPE="Formulae" NAME="BridgeShopParentGUID">$GUID = &quot;${x(q.parentId)}&quot;</SYSTEM>`
     : "";
-  const base = `<COLLECTION NAME="BridgeShopSource"><TYPE>${d.type}</TYPE>${q.parentId ? `<CHILDOF>$$CollectionFieldByKey:$Name:&quot;${x(q.parentId)}&quot;:BridgeShopParent</CHILDOF>` : ""}<FETCH>${q.mode === "summary" ? "GUID,MASTERID,ALTERID" : methods[q.dataset] || "*"}</FETCH>${range}${companyFilter}</COLLECTION>`;
+  const base = `<COLLECTION NAME="BridgeShopSource"><TYPE>${d.type}</TYPE>${q.parentId ? `<CHILDOF>$$CollectionFieldByKey:$Name:&quot;${x(q.parentId)}&quot;:BridgeShopParent</CHILDOF>` : ""}<FETCH>${q.mode === "summary" ? "GUID,MASTERID,ALTERID" : `GUID,MASTERID,ALTERID,${methods[q.dataset] || "*"}`}</FETCH>${range}${companyFilter}</COLLECTION>`;
   const summary =
     q.mode === "summary"
       ? `<COLLECTION NAME="BridgeShopSummary"><SOURCECOLLECTION>BridgeShopSource</SOURCECOLLECTION><BY>Bucket : "shop"</BY><AGGRCOMPUTE>RowCount : Sum : 1</AGGRCOMPUTE><AGGRCOMPUTE>LastID : Max : $MasterID</AGGRCOMPUTE><AGGRCOMPUTE>VersionTotal : Sum : $AlterID</AGGRCOMPUTE></COLLECTION>`
