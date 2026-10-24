@@ -209,6 +209,11 @@ test("Tally receipt evidence uses GUID/version and exact bill allocations", () =
   assert.throws(() => parseTallyReceipts(xml.replace("<GUID>stable-guid</GUID>", "")), /stable/);
   assert.throws(() => parseTallyReceipts('<!DOCTYPE x>' + xml), /Unsafe/);
   assert.throws(() => parseTallyReceipts(xml.slice(0,-11)), /Incomplete/);
+  const cash='<ALLLEDGERENTRIES.LIST><LEDGERNAME>Cash</LEDGERNAME><AMOUNT>-4000.00</AMOUNT></ALLLEDGERENTRIES.LIST>';
+  const alias='<LEDGERENTRIES.LIST><LEDGERNAME>Cash</LEDGERNAME><AMOUNT>-4000.00</AMOUNT></LEDGERENTRIES.LIST>';
+  const realShape=xml.replace('</VOUCHER>',cash+alias+'</VOUCHER>');
+  assert.equal(parseTallyReceipts(realShape)[0].paymentLedger,'Cash');
+  assert.equal(parseTallyReceipts(realShape)[0].amount,4000);
 });
 
 test("receipt staging is immutable, tenant scoped and does not apply money", async () => {
@@ -220,6 +225,12 @@ test("receipt staging is immutable, tenant scoped and does not apply money", asy
   assert.equal(rows.length, 1); assert.equal(rows[0].status, "pending");
   assert.equal((await listReceiptEvidence(ctxB, conn.id)).length, 0);
   await assert.rejects(stageReceipts(conn, [{ ...receipt, amount: 5000 }]), /different data/);
+  await stageReceipts(conn,[{...receipt,paymentLedger:'Cash'}]);
+  const repaired=await listReceiptEvidence(ctxA,conn.id);assert.equal(repaired.length,1);assert.equal(repaired[0].evidence.paymentLedger,'Cash');
+  await assert.rejects(stageReceipts(conn,[{...receipt,paymentLedger:'Other bank'}]),/different data/);
+  await stageReceipts(conn,[{...receipt,sourceId:'reviewed',sourceVersion:'2'}]);
+  await store.update('bridge_receipt_evidence',{business_id:ctxA.businessId,source_id:'reviewed'},{status:'applied',visit_id:'saved-visit',event_id:'saved-event'});
+  await assert.rejects(stageReceipts(conn,[{...receipt,sourceId:'reviewed',sourceVersion:'2',paymentLedger:'Cash'}]),/different data/);
 });
 
 test("uncertain zero-progress print requires explicit audited reprint with unchanged identity", async () => {
@@ -941,7 +952,7 @@ test("voucher read-back uses validated nested XML with typed attributes and empt
  const c=new TallyConnector({mode:"bridge_local_http",config:{company:"Fixture"},mappings:{}});
  const wrap=(xml:string)=>`<ENVELOPE><BODY><DATA><COLLECTION>${xml}</COLLECTION></DATA></BODY></ENVELOPE>`;
  const empty=c.interpret("get_voucher",{ok:true,body:wrap("")});assert.equal(empty.ok,true);assert.equal(empty.data?.matchCount,0);
- const body=wrap(`<VOUCHER REMOTEID="threadflo-fixture"><GUID TYPE="String">guid</GUID><VOUCHERNUMBER TYPE="String">RC-1</VOUCHERNUMBER><ALLINVENTORYENTRIES.LIST TYPE="Object"><STOCKITEMNAME TYPE="String">Item</STOCKITEMNAME><BILLEDQTY TYPE="Quantity">1 pcs</BILLEDQTY><RATE TYPE="Rate">100/pcs</RATE><AMOUNT TYPE="Amount">100.00</AMOUNT></ALLINVENTORYENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME TYPE="String">Customer</LEDGERNAME><AMOUNT TYPE="Amount">105.00</AMOUNT><BILLALLOCATIONS.LIST><NAME TYPE="String">SAL-1</NAME><BILLTYPE TYPE="String">Agst Ref</BILLTYPE><AMOUNT TYPE="Amount">105.00</AMOUNT></BILLALLOCATIONS.LIST></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>Cash</LEDGERNAME><AMOUNT>-105.00</AMOUNT><BILLALLOCATIONS.LIST/></ALLLEDGERENTRIES.LIST></VOUCHER>`);
+ const body=wrap(`<VOUCHER REMOTEID="threadflo-fixture"><GUID TYPE="String">guid</GUID><VOUCHERNUMBER TYPE="String">RC-1</VOUCHERNUMBER><ALLINVENTORYENTRIES.LIST TYPE="Object"><STOCKITEMNAME TYPE="String">Item</STOCKITEMNAME><BILLEDQTY TYPE="Quantity">1 pcs</BILLEDQTY><RATE TYPE="Rate">100/pcs</RATE><AMOUNT TYPE="Amount">100.00</AMOUNT></ALLINVENTORYENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME TYPE="String">Customer</LEDGERNAME><AMOUNT TYPE="Amount">105.00</AMOUNT><BILLALLOCATIONS.LIST><NAME TYPE="String">SAL-1</NAME><BILLTYPE TYPE="String">Agst Ref</BILLTYPE><AMOUNT TYPE="Amount">105.00</AMOUNT></BILLALLOCATIONS.LIST></ALLLEDGERENTRIES.LIST><ALLLEDGERENTRIES.LIST><LEDGERNAME>Cash</LEDGERNAME><AMOUNT>-105.00</AMOUNT><BILLALLOCATIONS.LIST/></ALLLEDGERENTRIES.LIST><LEDGERENTRIES.LIST><LEDGERNAME>Customer</LEDGERNAME><AMOUNT>105.00</AMOUNT></LEDGERENTRIES.LIST></VOUCHER>`);
  const result=c.interpret("get_voucher",{ok:true,body});assert.equal(result.ok,true);const match=(result.data?.matches as any[])[0];assert.equal(result.data?.matchCount,1);assert.equal(match.inventory[0].quantity,"1 pcs");assert.equal(match.ledgers.length,2);assert.deepEqual(match.ledgers[0].bills,[{name:"SAL-1",type:"Agst Ref",amount:"105.00"}]);assert.deepEqual(match.ledgers[1].bills,[]);
 });
 

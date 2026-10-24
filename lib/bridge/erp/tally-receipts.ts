@@ -31,7 +31,8 @@ export function parseTallyReceipts(xml: string): TallyReceipt[] {
     const cancelled=readTag(voucher,"ISCANCELLED")==="Yes";
     if(cancelled){receipts.push({sourceId:`${guid}:cancelled`,voucherId:guid,sourceVersion:version,date:/^\d{8}$/.test(date)?`${date.slice(0,4)}-${date.slice(4,6)}-${date.slice(6)}`:"",party:readTag(voucher,"PARTYLEDGERNAME")||"",billReference:"",amount:0,cancelled:true});continue;}
     if (!/^\d{8}$/.test(date)) throw new Error("Invalid receipt date");
-    const entries = [...readAll(voucher, "ALLLEDGERENTRIES.LIST"), ...readAll(voucher, "LEDGERENTRIES.LIST")];
+    const allEntries = readAll(voucher, "ALLLEDGERENTRIES.LIST");
+    const entries = allEntries.length ? allEntries : readAll(voucher, "LEDGERENTRIES.LIST");
     const paymentEntries = entries.filter(e => !readAll(e, "BILLALLOCATIONS.LIST").length && /^-\d+(?:\.\d{1,2})?$/.test(readTag(e, "AMOUNT") || ""));
     const paymentLedger = paymentEntries.length === 1 ? readTag(paymentEntries[0], "LEDGERNAME") || undefined : undefined;
     const seen = new Set<string>();

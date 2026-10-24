@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getBridgeStore } from "./store";
 import type { BridgeContext, ErpConnectionRow } from "./types";
@@ -11,7 +12,7 @@ export type ReceiptEvidence = {
   source_id: string; source_version: string; evidence: TallyReceipt;
   evidence_hash: string; status: "pending" | "applied" | "conflict" | "excluded";
   auto_review_reason?: string | null;
-  visit_id: string | null;
+  visit_id: string | null; event_id?: string | null;
 };
 
 export async function stageReceipts(connection: ErpConnectionRow, receipts: TallyReceipt[]) {
@@ -23,11 +24,26 @@ export async function stageReceipts(connection: ErpConnectionRow, receipts: Tall
     const hash = createHash("sha256").update(JSON.stringify(receipt)).digest("hex");
     const prior = (await s.select<ReceiptEvidence>("bridge_receipt_evidence", identity))[0];
     if (prior) {
-      if (prior.evidence_hash !== hash) throw new BridgeError("Tally returned different data for the same receipt version. Review the source.", 409);
+      if (prior.evidence_hash !== hash) {
+        const {paymentLedger: oldLedger,...oldFacts}=prior.evidence;
+        const {paymentLedger: newLedger,...newFacts}=receipt;
+        // Older parsers counted Tally's duplicate ledger-list aliases twice and
+        // omitted a unique payment ledger. Complete only unreviewed evidence;
+        // never change an amount, identity, applied event or reviewed result.
+        if (prior.status === "pending" && prior.visit_id == null && prior.event_id == null &&
+            !oldLedger && newLedger && isDeepStrictEqual(oldFacts,newFacts)) {
+          const repaired=await s.update<ReceiptEvidence>("bridge_receipt_evidence",{business_id:connection.business_id,id:prior.id,status:"pending",visit_id:null,event_id:null,evidence_hash:prior.evidence_hash},
+            {evidence:receipt,evidence_hash:hash,auto_review_reason:null,auto_checked_at:null});
+          if(repaired.length)continue;
+          const [current]=await s.select<ReceiptEvidence>("bridge_receipt_evidence",identity);
+          if(current?.evidence_hash===hash)continue;
+        }
+        throw new BridgeError("Tally returned different data for the same receipt version. Review the source.", 409);
+      }
       continue;
     }
     try {
-      await s.insert("bridge_receipt_evidence", { ...identity, connection_scope: connectionScope(connection), voucher_id: receipt.voucherId, evidence: receipt, evidence_hash: hash, status: "pending" });
+      await s.insert("bridge_receipt_evidence", { ...identity, connection_scope: connectionScope(connection), voucher_id: receipt.voucherId, evidence: receipt, evidence_hash: hash, status: "pending",visit_id:null,event_id:null });
     } catch (e) {
       // Concurrent reports may stage the same immutable evidence. Never upsert
       // over a human review or a previously applied allocation.
