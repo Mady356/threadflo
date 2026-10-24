@@ -28,7 +28,7 @@ Module._load = function (request, parent, ...rest) {
 const { MemoryBridgeStore, setBridgeStore } = require(
   path.join(root, "lib/bridge/store.js"),
 );
-const { startShopImport, advanceShopImport, stageShopReply } = require(
+const { startShopImport, advanceShopImport, stageShopReply, pumpShopImports } = require(
   path.join(root, "lib/bridge/shop-import.js"),
 );
 const { parseShopReply, shopDatasets } = require(
@@ -68,6 +68,11 @@ class Query {
   eq(k, v) {
     this.args.push(value(v));
     this.w.push(ident(k) + "=$" + this.args.length);
+    return this;
+  }
+  in(k, values) {
+    const slots = values.map(v => { this.args.push(value(v)); return "$" + this.args.length; });
+    this.w.push(slots.length ? ident(k) + " in (" + slots.join(",") + ")" : "false");
     return this;
   }
   is(k, v) {
@@ -415,8 +420,21 @@ async function runImport(id, drift = false) {
       ).length,
       0,
     );
+    // Earlier scans belonging to other/offline devices cannot consume this
+    // device's bounded worker slots and starve a valid local scan.
+    for (let n = 0; n < 2; n++) {
+      const other = { ...c, id: randomUUID(), device_id: randomUUID() };
+      await sql.query("insert into bridge_devices(id,business_id,name,secret_hash) values($1,$2,'Offline','none')", [other.device_id,b]);
+      await sql.query("insert into erp_connections(id,business_id,provider,display_name,connection_mode,device_id,config) values($1,$2,'tally','Offline','bridge_local_http',$3,$4)", [other.id,b,other.device_id,JSON.stringify(other.config)]);
+      await sql.query("insert into bridge_shop_runs(id,business_id,connection_id,connection_scope,as_of,requested_by,status) values($1,$2,$3,$4,'2026-10-01',$5,'reading')",[randomUUID(),b,other.id,connectionScope(other),u]);
+    }
+    const localRun = randomUUID();
+    await sql.query("insert into bridge_shop_runs(id,business_id,connection_id,connection_scope,as_of,requested_by,status) values($1,$2,$3,$4,'2026-10-01',$5,'reading')",[localRun,b,cid,connectionScope(c),u]);
+    store.kind = "supabase";
+    try { await pumpShopImports({id:d,business_id:b}); } finally { store.kind = "memory"; }
+    assert.equal((await sql.query("select count(*)::int n from bridge_shop_tasks where run_id=$1",[localRun])).rows[0].n,11,"Other devices must not starve this device's scan");
     console.log(
-      "Shop orchestration passed: actual SQL staging, complete two-pass scan, parent stock, replay recovery, source drift rejection and zero financial writes",
+      "Shop orchestration passed: actual SQL staging, complete two-pass scan, parent stock, replay recovery, source drift rejection, device scheduling isolation and zero financial writes",
     );
   } finally {
     await sql.close();

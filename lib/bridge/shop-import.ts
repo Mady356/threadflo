@@ -752,10 +752,16 @@ export async function stageShopReply(
 }
 export async function pumpShopImports(device: AgentDevice) {
   if (getBridgeStore().kind !== "supabase") return;
+  const connections = await getBridgeStore().select<ErpConnectionRow>(
+    "erp_connections",
+    { business_id: device.business_id, device_id: device.id, disconnected_at: null },
+  );
+  if (!connections.length) return;
   const pending = await db()
     .from("bridge_shop_runs")
     .select("*")
     .eq("business_id", device.business_id)
+    .in("connection_id", connections.map((c) => c.id))
     .eq("status", "reading")
     .limit(2);
   // Existing deployments may poll before the owner applies the new migration.
@@ -764,10 +770,7 @@ export async function pumpShopImports(device: AgentDevice) {
     return;
   }
   for (const r of pending.data as Run[]) {
-    const [c] = await getBridgeStore().select<ErpConnectionRow>(
-      "erp_connections",
-      { business_id: r.business_id, id: r.connection_id, device_id: device.id },
-    );
+    const c = connections.find((c) => c.id === r.connection_id);
     if (c) {
       try {
         await advanceShopImport(c, r);
