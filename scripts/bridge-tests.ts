@@ -209,7 +209,7 @@ test("Tally receipt evidence uses GUID/version and exact bill allocations", () =
   assert.throws(() => parseTallyReceipts(xml.replace("<GUID>stable-guid</GUID>", "")), /stable/);
   assert.throws(() => parseTallyReceipts('<!DOCTYPE x>' + xml), /Unsafe/);
   assert.throws(() => parseTallyReceipts(xml.slice(0,-11)), /Incomplete/);
-  const cash='<ALLLEDGERENTRIES.LIST><LEDGERNAME>Cash</LEDGERNAME><AMOUNT>-4000.00</AMOUNT></ALLLEDGERENTRIES.LIST>';
+  const cash='<ALLLEDGERENTRIES.LIST><LEDGERNAME>Cash</LEDGERNAME><AMOUNT>-4000.00</AMOUNT><BILLALLOCATIONS.LIST></BILLALLOCATIONS.LIST></ALLLEDGERENTRIES.LIST>';
   const alias='<LEDGERENTRIES.LIST><LEDGERNAME>Cash</LEDGERNAME><AMOUNT>-4000.00</AMOUNT></LEDGERENTRIES.LIST>';
   const realShape=xml.replace('</VOUCHER>',cash+alias+'</VOUCHER>');
   assert.equal(parseTallyReceipts(realShape)[0].paymentLedger,'Cash');

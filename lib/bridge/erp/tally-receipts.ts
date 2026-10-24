@@ -33,7 +33,7 @@ export function parseTallyReceipts(xml: string): TallyReceipt[] {
     if (!/^\d{8}$/.test(date)) throw new Error("Invalid receipt date");
     const allEntries = readAll(voucher, "ALLLEDGERENTRIES.LIST");
     const entries = allEntries.length ? allEntries : readAll(voucher, "LEDGERENTRIES.LIST");
-    const paymentEntries = entries.filter(e => !readAll(e, "BILLALLOCATIONS.LIST").length && /^-\d+(?:\.\d{1,2})?$/.test(readTag(e, "AMOUNT") || ""));
+    const paymentEntries = entries.filter(e => !readAll(e, "BILLALLOCATIONS.LIST").some(b => !!readTag(b, "NAME") && !!readTag(b, "BILLTYPE")) && /^-\d+(?:\.\d{1,2})?$/.test(readTag(e, "AMOUNT") || ""));
     const paymentLedger = paymentEntries.length === 1 ? readTag(paymentEntries[0], "LEDGERNAME") || undefined : undefined;
     const seen = new Set<string>();
     for (const entry of entries) {
