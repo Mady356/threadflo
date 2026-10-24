@@ -1,3 +1,5 @@
+import {shopRequest,shopPlan,parseShopReply,validateShopPage,shopHash} from "@/lib/bridge/erp/tally-shop";
+import {reconcileShop,ledgerRole,nativeNumber,expectedShopVoucher} from "@/lib/bridge/shop-reconciliation";
 import {pumpFinancial} from "@/lib/bridge/financial-automation";
 import {returnVoucher} from "@/lib/bridge/financial-vouchers";
 /**
@@ -32,6 +34,48 @@ import type { BridgeContext, PrintJobRow, SyncJobRow, ErpConnectionRow, BridgeDe
 
 const tests: [string, () => Promise<void> | void][] = [];
 const test = (name: string, fn: () => Promise<void> | void) => tests.push([name, fn]);
+
+test("shop XML reads are company-fenced and cover nested groups without financial imports",()=>{
+ const q={dataset:"vouchers" as const,mode:"page" as const,from:128,to:256,asOf:"2026-10-01"};
+ const xml=shopRequest(q,"Shop & Co");assert.match(xml,/Shop &amp; Co/);assert.match(xml,/MasterID &gt; 128/);assert.match(xml,/TALLYREQUEST>Export/);assert.doesNotMatch(xml,/IMPORTDATA|ACTION="Create"/);
+ assert.throws(()=>shopRequest({...q,from:-1},"Shop"));
+ assert.throws(()=>shopRequest({...q,dataset:"bills"},"Shop"),/parent/);
+ const c={provider:"tally",config:{company:"Shop",companyGuid:"guid",expectedCompanyGuid:"guid"}} as unknown as ErpConnectionRow;
+ const plan=shopPlan(c,q);assert.equal(plan.idempotent,true);assert.equal(plan.direction,"pull");assert.equal((plan.instruction as {expectedCompanyGuid:string}).expectedCompanyGuid,"guid");
+ assert.match(shopRequest({...q,dataset:"company",from:0,to:0},"Shop","guid"),/BridgeShopCompany/);
+});
+test("shop parser retains rich typed nested data and rejects partial or ambiguous pages",()=>{
+ const body='<ENVELOPE><BODY><DATA><COLLECTION><LEDGER NAME="Buyer"><GUID>guid</GUID><ALTERID TYPE="Number">3</ALTERID><MASTERID>129</MASTERID><PARTYGSTIN>07TEST</PARTYGSTIN><ADDRESS.LIST><ADDRESS>Line 1</ADDRESS><ADDRESS>Line 2</ADDRESS></ADDRESS.LIST><CLOSINGBALANCE>-55.00</CLOSINGBALANCE></LEDGER></COLLECTION></DATA></BODY></ENVELOPE>';
+ const reply=parseShopReply(body);assert.equal(reply.records[0].sourceId,"guid");assert.deepEqual(reply.records[0].data['ADDRESS.LIST'],{ADDRESS:['Line 1','Line 2']});
+ const q={dataset:"ledgers" as const,mode:"page" as const,from:128,to:256,asOf:"2026-10-01"};
+ assert.equal((validateShopPage(q,reply) as unknown[]).length,1);assert.throws(()=>validateShopPage({...q,to:128},reply),/range/);
+ assert.throws(()=>parseShopReply(body.slice(0,-8)),/malformed/);assert.throws(()=>parseShopReply('<!DOCTYPE test>'+body),/Unsafe/);
+ assert.throws(()=>parseShopReply(body.replace('</COLLECTION>',body.match(/<LEDGER.*<\/LEDGER>/)![0]+'</COLLECTION>')),/Duplicate/);
+ const summary=parseShopReply('<ENVELOPE><BODY><DATA><COLLECTION><BRIDGESHOPSUMMARY><ROWCOUNT>5</ROWCOUNT><LASTID>600</LASTID><VERSIONTOTAL>20</VERSIONTOTAL></BRIDGESHOPSUMMARY></COLLECTION></DATA></BODY></ENVELOPE>');
+ assert.deepEqual(validateShopPage({...q,mode:"summary"},summary),{count:5,maxId:600,versionTotal:"20"});
+ assert.equal(nativeNumber('1,250.50 pcs'),1250.5);assert.equal(nativeNumber('unavailable'),null);
+});
+test("shop reconciliation handles nested party groups, prior invoices and on-account balances",()=>{
+ assert.equal(ledgerRole('Retail buyers',new Map([['Retail buyers','Sundry Debtors']])),'customer');assert.equal(ledgerRole('loop',new Map([['loop','loop']])),'account');
+ const base={version:'1',masterId:1};const rows=[{...base,dataset:'groups' as const,sourceId:'g',name:'Retail buyers',data:{PARENT:'Sundry Debtors'}},{...base,dataset:'ledgers' as const,sourceId:'c',name:'Buyer',data:{PARENT:'Retail buyers',CLOSINGBALANCE:'-55.00'}},{...base,dataset:'bills' as const,sourceId:'c:bill',name:'INV1',data:{CLOSINGBALANCE:'-50.00'}},{...base,dataset:'vouchers' as const,sourceId:'v',name:'1',data:{REMOTEGUID:'threadflo-existing',VOUCHERTYPENAME:'Sales',AMOUNT:'-210.00'}}];
+ const known=[{remoteId:'threadflo-existing',kind:'Sales',total:210}],report=reconcileShop(rows,known);
+ assert.equal(report.blocking,0);assert.equal(report.links[0].state,'linked');assert.equal(report.balances[0].onAccount,-5);assert.equal(report.issues[0].blocking,false);
+ assert.equal(reconcileShop([...rows,{...rows[3],sourceId:'duplicate'}],known).blocking,1);
+ assert.equal(reconcileShop(rows,[{...known[0],total:211}]).links[0].state,'conflict');
+ assert.notEqual(shopHash(report),shopHash({...report,blocking:1}));
+});
+
+test("shop voucher reconciliation rejects changed party, date and bill allocations with the same total",()=>{
+ const xml=buildSettlementXml({localId:'shop-fixture',number:'R1',date:'2026-10-01',kind:'Receipt',partyLedger:'Buyer',paymentLedger:'Cash',billReference:'INV1',amount:50},'Shop');
+ const expected=expectedShopVoucher(xml)!;assert.equal(expected.total,50);
+ const data={REMOTEGUID:expected.remoteId,VOUCHERTYPENAME:'Receipt',DATE:'20261001',PARTYLEDGERNAME:'Buyer',AMOUNT:'50.00','ALLLEDGERENTRIES.LIST':[{LEDGERNAME:'Buyer',AMOUNT:'50.00','BILLALLOCATIONS.LIST':{NAME:'INV1',BILLTYPE:'Agst Ref',AMOUNT:'50.00'}},{LEDGERNAME:'Cash',AMOUNT:'-50.00'}]};
+ const row={dataset:'vouchers' as const,sourceId:'v',version:'1',masterId:1,name:'R1',data};
+ assert.equal(reconcileShop([row],[expected]).blocking,0);
+ assert.equal(reconcileShop([{...row,data:{...data,PARTYLEDGERNAME:'Wrong buyer'}}],[expected]).blocking,1);
+ assert.equal(reconcileShop([{...row,data:{...data,DATE:'20261002'}}],[expected]).blocking,1);
+ const ledgers=structuredClone(data['ALLLEDGERENTRIES.LIST']);ledgers[0]['BILLALLOCATIONS.LIST']!.NAME='Wrong bill';
+ assert.equal(reconcileShop([{...row,data:{...data,'ALLLEDGERENTRIES.LIST':ledgers}}],[expected]).blocking,1);
+});
 
 test("paired store resolution rejects ambiguity, foreign stores and rebinding", () => {
   assert.equal(resolvePairedStore({entities:["a"]}),"a");

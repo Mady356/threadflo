@@ -1,0 +1,21 @@
+# Existing-shop import and reconciliation
+
+Bridge 0.5.0 candidate. VM acceptance and main push remain pending until recorded in the acceptance report.
+
+The owner opens **More → Settings → Threadflo Bridge → Existing Tally shop data**, the Bridge connection’s **Existing shop import and reconciliation** page, or **Existing shop data** in the installed desktop review screen.
+
+A scan reads the pinned company through its existing Bridge device. It preserves company details, account hierarchies, customer/supplier ledger profiles and GSTIN/contact/address fields, bank/cash ledgers, units/conversions, item/group/category/tax details, godowns, cost centres, voucher types, accounting/inventory voucher history, party bills and item batches/location balances. The complete returned native objects preserve nested ledger, GST, bill, bank, batch and cost-centre allocations. Fields absent in the source remain unavailable. Company reads explicitly select business fields rather than account credentials.
+
+MasterID windows bound the main collections. Oversized windows split; a single oversized object or parent collection stops the scan. Every page is parsed as complete bounded XML and stored with its source identity/version/content hash. Parent identities separate bills and batches with identical names. Repeated requests reuse task and job identities. A second content pass and final collection summaries reject source changes, omissions and count mismatches. Failed/partial scans never replace the published baseline.
+
+Reconciliation resolves nested party groups, shows ledger closing balances, named bill totals and any on-account remainder, and reports item closing quantities and native batch/location rows. Existing Threadflo vouchers are located by external identity and compared against the saved original party, date, quantities, prices, ledger amounts and bill allocations. Missing, cancelled, duplicate or changed originals block snapshot approval. No reconciliation path resends a financial voucher.
+
+Only an owner/admin may publish the reviewed snapshot. A published snapshot is searchable reference history and an opening-data source; historical vouchers are not turned into new operational sales or purchases. Historical stock/payment effects are never replayed. A master may be explicitly linked to an existing canonical record or created once with the original source GUID. Previously reviewed identities and cross-scan links are reused. Similar names require a reviewed link; linked records are not silently overwritten. Existing operational stock and money remain unchanged.
+
+## Boundaries to retain in release communication
+
+- This reads the data available in the selected loaded Tally company as of the chosen date. Split/archived companies require their own explicit connection/import.
+- Tally must expose the requested fields. Missing data is not inferred, and custom fields or voucher shapes are not automatically treated as supported operational postings.
+- Snapshot balances and inventory are reference/cutover evidence. They do not silently replace current operational stock or create historical payments. Review location/unit mappings and any opening differences before operational cutover.
+- The source retains currency/tax/allocation evidence. Unsupported multi-currency or ambiguous financial comparisons stop for review.
+- The unsigned development build does not establish customer release readiness; signing, signed update acceptance, Windows 10/11 and physical-printer acceptance remain separate gates.

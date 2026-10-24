@@ -1,3 +1,4 @@
+import {ShopImport} from "../ShopImport";
 import { useEffect, useState } from "react";
 import type { DesktopAdapter } from "./adapter";
 import type { SourceRecord } from "@/lib/bridge/identity-review";
@@ -49,6 +50,7 @@ export function TallyReview({adapter,id}:{adapter:DesktopAdapter;id:string}) {
     confirm(message,"identity",{action:"review",recordId:record.id,decision,canonicalId:decision==="linked"?choice!.id:null,note:note.trim()});
   }
   return <section className="bd-review" aria-label="Tally reconciliation">
+    <ShopImport id={id} adapter={adapter}/>
     <h3>Sync & reconciliation</h3>
     {error && <p role="alert">{error}</p>}
     <p>Automation exports newly confirmed sales and newly posted purchases. Payments need a reviewed bill/customer/payment-ledger link. Receipts, supplier payments and returns use the same queue. Historical transactions are not backfilled.</p>

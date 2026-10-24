@@ -15,6 +15,7 @@ import type { AgentInstruction, AgentInstructionResult, ErpConnectionMode, SyncC
 export type ErpOperation =
   | "connect"
   | "health_check"
+  | "get_shop_data"
   | "get_items"
   | "get_customers"
   | "get_suppliers"

@@ -1,3 +1,4 @@
+import {startShopImport,shopImportState,approveShopImport,importShopMaster} from "./shop-import";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   addPrinter,
@@ -130,6 +131,10 @@ export async function desktopWorkspace(
     };
 
     switch (input.operation) {
+      case "shopMaster": return importShopMaster(ctx,c.id,p);
+      case "shopRead": return shopImportState(ctx,c.id,typeof p.runId==='string'?p.runId:undefined,typeof p.dataset==='string'?p.dataset:undefined,typeof p.after==='string'?p.after:undefined,typeof p.search==='string'?p.search:undefined,typeof p.recordId==='string'?p.recordId:undefined);
+      case "shopScan": return startShopImport(ctx,c.id,String(p.requestId||''),String(p.asOf||''));
+      case "shopApprove": if(p.confirm!==true)throw new BridgeError('Confirm the reviewed snapshot.');return approveShopImport(ctx,c.id,String(p.runId||''),String(p.reportHash||''));
       case "read": {
         const [identity, receipts, automation, outbox, jobs, mappings, financial, purchases] =
           await Promise.all([

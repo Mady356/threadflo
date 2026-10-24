@@ -1,3 +1,4 @@
+import {pumpShopImports} from "./shop-import";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getBridgeStore } from "./store";
 import { connectionScope } from "./connection-scope";
@@ -13,6 +14,7 @@ export async function pumpAutomation(device: AgentDevice) {
   const s = getBridgeStore();
   if (s.kind !== "supabase") return;
   const db = createSupabaseAdminClient();
+  await pumpShopImports(device).catch(()=>undefined);
   const connections = await s.select<ErpConnectionRow>("erp_connections", { business_id: device.business_id, device_id: device.id, provider: "tally", disconnected_at: null });
   for (const c of connections) {
     const scope = connectionScope(c);

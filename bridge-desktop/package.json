@@ -1,6 +1,6 @@
 {
   "name": "threadflo-bridge-desktop",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Threadflo's installed printing and ERP companion",
   "author": "Threadflo",
@@ -10,7 +10,7 @@
     "start": "npm run build && electron .",
     "pack:win": "npm run build && electron-builder --win nsis --x64",
     "test": "node --test tests/*.test.cjs",
-    "test:ui": "npm run build && node tests/renderer-fixtures.cjs && node tests/identity-review-fixture.cjs && node tests/purchase-export-fixture.cjs && node tests/financial-fixture.cjs",
+    "test:ui": "npm run build && node tests/renderer-fixtures.cjs && node tests/identity-review-fixture.cjs && node tests/purchase-export-fixture.cjs && node tests/financial-fixture.cjs && node tests/shop-import-fixture.cjs",
     "test:electron": "npm run build && node tests/native-smoke.cjs"
   },
   "dependencies": { "electron-updater": "6.8.9" },

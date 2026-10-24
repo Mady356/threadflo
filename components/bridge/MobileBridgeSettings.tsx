@@ -63,6 +63,7 @@ export function MobileBridgeSettings({ devices, backendError = false }: { device
         )}
       </div>
 
+      {!backendError ? <div className="tf-list"><Row title="Existing Tally shop data" meta="Import, review and reconcile your shop records" href="/more/settings/bridge/shop" /></div> : null}
       {!backendError ? <RegisterComputer hasDevices={devices.length > 0} /> : null}
     </Screen>
   );

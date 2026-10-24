@@ -1,3 +1,4 @@
+import {parseShopReply} from "./tally-shop";
 /**
  * TallyPrime connector.
  *
@@ -80,7 +81,7 @@ export const tallyRequests = {
   companies: () => exportCollection("Threadflo Companies", "Company", ["NAME", "GUID", "STARTINGFROM"]),
   ledgers: (company?: string | null) => exportCollection("Threadflo Ledgers", "Ledger", ["NAME", "PARENT", "GUID", "ALTERID"], company),
   parties: (company: string | null | undefined, group: "Sundry Debtors" | "Sundry Creditors") =>
-    exportCollection(`Threadflo ${group}`, "Ledger", ["NAME", "PARENT", "PARTYGSTIN", "GUID", "ALTERID"], company, `$Parent = "${group}"`),
+    exportCollection(`Threadflo ${group}`, "Ledger", ["NAME", "PARENT", "PARTYGSTIN", "GUID", "ALTERID"], company).replace("<FETCH>", `<CHILDOF>${group}</CHILDOF><BELONGSTO>Yes</BELONGSTO><FETCH>`),
   stockItems: (company?: string | null) =>
     exportCollection("Threadflo Stock Items", "StockItem", ["NAME", "BASEUNITS", "CLOSINGBALANCE", "GUID", "ALTERID"], company),
   receipts: (company: string) => exportCollection("Threadflo Receipts", "Voucher", ["GUID", "REMOTEGUID", "ALTERID", "DATE", "VOUCHERTYPENAME", "ISCANCELLED", "ALLLEDGERENTRIES.*"], company, '$VoucherTypeName = "Receipt"'),
@@ -465,6 +466,11 @@ export class TallyConnector extends BaseConnector {
     }
 
     switch (operation) {
+      case "get_shop_data": {
+        try {return {ok:true,summary:"Read-only shop collection received",data:parseShopReply(body) as unknown as Record<string,unknown>};}
+        catch(e){return {ok:false,code:"tally_unexpected",summary:"Shop collection was not accepted",detail:e instanceof Error?e.message:"Invalid collection"};}
+      }
+
       case "get_payments": {
         try {
           const receipts = parseTallyReceipts(body);

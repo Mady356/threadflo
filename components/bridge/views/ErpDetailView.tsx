@@ -140,6 +140,7 @@ export function ErpDetailView({ ctx, connection, mappings, jobs, logs, ledgers, 
       </div>
 
       <div className="br-actions">
+        {isTally && ctx.canManage ? <Link className="br-btn" href={`/erp/${c.id}/shop`}>Existing shop import and reconciliation</Link> : null}
         {isBridge ? <button type="button" className="br-btn primary" disabled={!ctx.canOperate || !c.deviceId || !!pending} onClick={() => run(`/api/bridge/erp/${c.id}`, { action: "sync" }, { success: "Sync started" })}><RefreshCw />Sync now</button> : null}
         {isBridge ? <button type="button" className="br-btn" disabled={!ctx.canOperate || !c.deviceId || !!pending} onClick={() => run(`/api/bridge/erp/${c.id}`, { action: "test" }, { success: "Checking the connection" })}><PlugZap />Test connection</button> : null}
         <button type="button" className="br-btn" onClick={() => setShowLogs(true)}><ScrollText />View logs</button>

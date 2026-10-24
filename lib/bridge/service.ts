@@ -1,3 +1,5 @@
+import {stageShopReply,shopReadAllowed} from "./shop-import";
+import type {ShopReply} from "./erp/tally-shop";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 /**
  * Threadflo Bridge service: every rule about devices, printers, print jobs,
@@ -1648,6 +1650,8 @@ export async function poll(device: AgentDevice, opts: { waitSeconds?: number; ma
         await s.update("sync_jobs", { business_id: device.business_id, id: job.id, attempt_count: job.attempt_count }, { status: "failed", error_code: "connection_scope_changed", error_message: "Company or computer changed. This saved operation was not dispatched.", lease_expires_at: null });
       } else if (["automatic_sale", "automatic_purchase", "automatic_financial"].includes(job.entity_type || "") && (!connection || !await automationAllowed(connection))) {
         await s.update("sync_jobs", { business_id:device.business_id,id:job.id,attempt_count:job.attempt_count }, {status:"paused",error_code:"automation_paused",lease_expires_at:null,error_message:"Automatic sync paused or owner authorisation removed."});
+      } else if(job.operation==='get_shop_data'&&!await shopReadAllowed(job)){
+        await s.update('sync_jobs',{business_id:device.business_id,id:job.id,attempt_count:job.attempt_count},{status:'failed',error_code:'shop_authorisation_changed',error_message:'Shop scan no longer authorised or active.',lease_expires_at:null});
       } else syncs.push(job);
     }
     const discoverPrinters = !!fresh.discovery_requested_at && (!fresh.discovered_at || fresh.discovered_at < fresh.discovery_requested_at);
@@ -1906,6 +1910,14 @@ export async function reportSyncJob(device: AgentDevice, jobId: string, input: {
         await log(device.business_id, { connection_id: connection.id, device_id: device.id, level: "error",
           event: job.operation, message: "Tally master snapshot could not be saved.", detail: { code: "source_snapshot_failed", detail, attempt } });
         return { accepted: true, status: "failed" };
+      }
+    }
+    if (connection && job.operation === "get_shop_data" && job.entity_type === "shop_import" && outcome.data) {
+      try {await stageShopReply(connection,job,outcome.data as unknown as ShopReply);}
+      catch(error){const detail=error instanceof Error?error.message:"Shop staging failed";
+        await s.update("sync_jobs",guard,{status:"failed",completed_at:now,lease_expires_at:null,error_code:"shop_snapshot_failed",error_message:detail});
+        await s.update("sync_attempts",{business_id:device.business_id,job_id:jobId,attempt_no:attempt},{status:"failed",finished_at:now,error_code:"shop_snapshot_failed",error_detail:detail});
+        return {accepted:true,status:"failed"};
       }
     }
     if (job.operation === "get_payments" && connection && Array.isArray(outcome.data?.receipts)) {
