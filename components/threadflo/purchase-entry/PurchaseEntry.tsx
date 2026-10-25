@@ -401,7 +401,7 @@ export function PurchaseEntry(p: Props) {
     timer=setTimeout(()=>void refresh(),250);
     return()=>{cancelled=true;clearTimeout(timer);};
   },[identityInput,offline,matchAttempt]);
-  if((colourFlow||retailFlow)&&!posted&&!doc.h.item_naming_rule)errors.push('Loading the business naming rules…');
+  if((colourFlow||retailFlow)&&!posted&&!doc.h.item_naming_rule)errors.push(matchError || 'Loading the business naming rules…');
   const supplierIdentity =
     String(doc.h.party || "") +
     ":" +
@@ -1239,14 +1239,17 @@ export function PurchaseEntry(p: Props) {
             ) : null}
             {editor.startsWith("line:")
               ? (() => {
-                  const i = Number(editor.split(":")[1]),
-                    l = doc.lines[i];
+                  const lineKey = editor.slice('line:'.length);
+                  const l = doc.lines.find(line => line.id === lineKey)
+                    || (/^\d+$/.test(lineKey) ? doc.lines[Number(lineKey)] : undefined);
                   return l ? (
                     <>
                       {photoFor(l)?<img className="pe-detail-photo" src={photoFor(l)} alt={l.name}/>:null}
                       {[
 
+                        ["name", "Invoice description"],
                         ["supplierCode", "Supplier code"],
+                        ["category", "Product"],
                         ["code", "Business code"],
                         ["qty", "Quantity"],
                         ["rate", "Rate"],
@@ -1257,7 +1260,7 @@ export function PurchaseEntry(p: Props) {
                         <label key={key}>
                           {label}
                           <input
-                            readOnly={key === "code" && (colourFlow || Boolean(l.pid))}
+                            readOnly={key === "code" && (retailFlow || colourFlow || Boolean(l.pid))}
                             value={String(l[key] ?? "")}
                             type={
                               ["qty", "rate", "gst"].includes(key)
@@ -1267,12 +1270,15 @@ export function PurchaseEntry(p: Props) {
                             step="any"
                             onChange={(e) =>
                               p.update((d) => {
-                                d.lines[i][key] = e.target.value;
-                                if (key === "supplierCode") {
-                                  const one = { ...d, lines: [d.lines[i]] };
+                                const target = d.lines.find(line => line.id === l.id);
+                                if (!target) return;
+                                target[key] = e.target.value;
+                                if (key === "supplierCode" || key === "category") {
+                                  delete target.selectedProductId;
+                                  const one = { ...d, lines: [target] };
                                   src.mapItems(one);
                                   // Re-map once the supplier's catalogue is loaded (no-op if it was).
-                                  const lineId = d.lines[i].id;
+                                  const lineId = target.id;
                                   void src.prepareSupplier(String(d.h.party || ""), String(d.h.company_entity_id || src.activeEntityId))
                                     .then(() => latest.current.update((next) => {
                                       const line = next.lines.find((l) => l.id === lineId);
@@ -1281,7 +1287,7 @@ export function PurchaseEntry(p: Props) {
                                     .catch(() => undefined);
                                 }
                                 if (["qty", "rate"].includes(key))
-                                  delete d.lines[i].ocrUnresolved;
+                                  delete target.ocrUnresolved;
                               })
                             }
                           />

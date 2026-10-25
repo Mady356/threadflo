@@ -33,6 +33,16 @@ async function main(){
   ambiguous.lines[0].selectedProductId=id(6);const linked=await call(ambiguous);assert.equal(linked.document.lines[0].pid,id(6));assert.equal(linked.document.lines[0].code,'OLD-CODE');
   const downgraded=structuredClone(short);downgraded.h.item_identity_version=1;await assert.rejects(call(downgraded),/cannot_downgrade/);
   const staleChoice=fixture(270);staleChoice.lines[0].supplierCode='RTS10';staleChoice.lines[0].selectedProductId=id(16);await assert.rejects(call(staleChoice),/selected_design_changed/);
+  const countBeforeCollision=(await db.query('select id from purchase_entries')).rows.length;
+  await db.query('update external_parties set name=$1 where id=$2',['Kalpana',id(40)]);
+  const collision=fixture(280);collision.h.party=id(40);
+  await assert.rejects(call(collision),/business_code_in_use/);
+  assert.equal((await db.query('select id from purchase_entries')).rows.length,countBeforeCollision,'A naming collision rolls back without a second purchase.');
+  const configuredRule={version:2,fields:['design','who','product','colour'],separator:'-',supplierLabels:{[id(4)]:'Craft House'},productLabels:{lehenga:'Lehenga'},colourLabels:{aubergine:'Aubergine'}};
+  await db.query('select save_item_naming_rule($1,$2,$3,0)',[id(1),id(9),configuredRule]);
+  const configured=fixture(290);configured.lines[0].category='lehenga';configured.lines[0].supplierCode='LD-91';
+  const custom=await call(configured);assert.equal(custom.document.lines[0].code,'LD-91-Craft House-Lehenga');
+  assert.equal((await call(doc)).document.lines[0].code,result.document.lines[0].code,'Changing naming settings never renames existing receipts.');
   console.log('PASS retail receipt: optional colour/photo, representative capture dedupe, 11 unique identities, unchanged replenish product, replay/hash guard, actual short/held stock with original payable and no posting, fractional lot preservation, immutable barcode.');
  }finally{await db.close();}
 }

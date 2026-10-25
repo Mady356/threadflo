@@ -13,6 +13,11 @@ export type MatchingCatalogue = Pick<Store, "parties" | "products" | "itemMaster
  * catalogue (new-code suggestions must stay unique across the whole business).
  */
 export function mapPurchaseItems(doc: VoucherDocument, s: MatchingCatalogue, existingCodes?: (string | null | undefined)[]) {
+  if (Number(doc.h.item_identity_version) === 3) {
+    // Retail design identity and display codes come from the business-scoped SQL
+    // preview. Never run the legacy SAT/serial generator while that read loads.
+    return;
+  }
   if (Number(doc.h.item_identity_version) === 2) {
     // The authoritative colour identity registry is server-owned. Never fall back
     // to legacy supplier-only matching, including during initial invoice reading.

@@ -1,3 +1,4 @@
+import {purchasePostFailure} from '@/lib/threadflo/purchase-post-errors';
 import {hashPayload} from '@/lib/server/operational/authz';
 import {purchaseIntent} from '@/lib/threadflo/retail-workflow';
 import { NextResponse } from "next/server";
@@ -107,23 +108,14 @@ export async function POST(request: Request) {
     });
     if(error && /duplicate_supplier_invoice/.test(error.message))
       return NextResponse.json({error:'This supplier invoice is already recorded.',duplicates:await purchaseDuplicates(actor,document)}, {status:409,headers:{'Cache-Control':'no-store'}});
-    if (error)
-      throw new AuthError(
-        /function|schema cache|does not exist/.test(error.message)
-          ? "Apply migration 047 before Share & Post. Your draft is saved."
-          : /code_and_photo_required/.test(error.message)
-            ? "Apply migration 047 to post while photos upload. Your draft is saved."
-          : /permission|outside_business|mismatch/.test(error.message)
-            ? "Check branch, supplier and item permissions before posting."
-            : /supplier_identity_changed/.test(error.message)
-              ? "The supplier GSTIN does not match the saved supplier. Choose the correct supplier before posting."
-              : /business_code_in_use|mapping_changed/.test(error.message)
-                ? "An item code has changed or is already in use. Check the item code and retry."
-                : /duplicate_supplier_invoice/.test(error.message)
-                  ? "This supplier invoice is already recorded. Open the existing purchase."
-                  : "Could not post. Your draft is retained; retry uses the same purchase identity.",
-        409,
-      );
+    if (error) {
+      const failure = purchasePostFailure(error, Number(document.h.item_identity_version));
+      // Stable categories only: database messages may contain private invoice values.
+      console.warn('purchase_post_rejected', { reason: failure.code, databaseCode: error.code });
+      return NextResponse.json({error: failure.message, code: failure.code}, {
+        status: failure.status, headers: {'Cache-Control': 'no-store'},
+      });
+    }
     if (!actor.isDemo && data.stage === 'posted') {
       try {
         const payloadSnapshot = await deriveAccountingSnapshot(
