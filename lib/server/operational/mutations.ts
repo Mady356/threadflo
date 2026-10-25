@@ -242,7 +242,7 @@ async function mutateGodownTransfer(
     .from("inventory_units").select("metadata")
     .eq("product_id", productId).eq("location_id", fromLocationId).gt("quantity", 0);
   if (identityError) throw new AuthError("Could not verify stock identity before transfer.", 503);
-  if (identities?.some(row => row.metadata?.productionJob)) {
+  if (identities?.some(row => row.metadata?.productionJob||String(row.metadata?.physicalIdentityVersion)==='1')) {
     throw new AuthError("Use Production → Move stock for these goods so their job, hold and lot identities are preserved.", 409);
   }
 

@@ -1,3 +1,4 @@
+import {saleableUnit} from "@/lib/threadflo/retail-workflow";
 import { AuthError } from "./auth";
 import {
   requireOperationalActor,
@@ -309,6 +310,10 @@ export async function salesCommand(
     catch (error) { throw new AuthError(error instanceof Error ? error.message : "Invalid sales visit", 400); }
     if (visit.id !== id || visit.document.id !== id)
       throw new AuthError("Visit identity changed", 400);
+    if(Number(visit.document.h.retail_workflow_version)===1){
+      const capability=await db.rpc('retail_sales_version',{});
+      if(capability.error||capability.data!==1)throw new AuthError('The retail database update is required. Your cart is retained; no stock or sale was committed.',503);
+    }
     const entity = String(visit.document.h.company_entity_id),
       loc = String(visit.document.h.godown);
     if (!entities.includes(entity))
@@ -321,6 +326,24 @@ export async function salesCommand(
       .maybeSingle();
     if (!location)
       throw new AuthError("Choose an authorised selling location", 400);
+    let permissionIntent:Record<string,unknown>={};
+    try{permissionIntent=JSON.parse(String(visit.document.h.customer_contact_permission||'{}'));}catch{throw new AuthError('Contact permission is invalid. Your cart is retained.',400);}
+    if(visit.document.h.customer_context==='verified'||permissionIntent.commandId){const ready=await db.rpc('retail_customer_version',{});if(ready.error||ready.data!==1)throw new AuthError('Customer verification and permission need the retail database update. Your cart is retained.',503);}
+    const current=await db.from('sales_visits').select('id,customer_id,company_entity_id,location_id,document').eq('business_id',actor.businessId).eq('id',id).maybeSingle();
+    if(current.error)throw new AuthError('Could not verify the current visit.',503);
+    if(Number(current.data?.document?.document?.h.retail_workflow_version)===1&&Number(visit.document.h.retail_workflow_version)!==1)throw new AuthError('This saved visit requires the retail workflow. Reload it without changing its version.',409);
+    if(current.data&&Number(visit.document.h.retail_workflow_version)===1&&(current.data.company_entity_id!==entity||current.data.location_id!==loc||(current.data.customer_id&&current.data.customer_id!==visit.document.h.party)))
+      throw new AuthError('Save this visit and open a separate visit for another customer or store.',409);
+    if(visit.document.h.customer_context==='verified'){
+      const saved=current.data?.document?.document?.h;
+      const alreadyAttached=saved?.customer_context==='verified'&&saved.party===visit.document.h.party&&saved.customer_verification_id===visit.document.h.customer_verification_id;
+      if(!alreadyAttached){
+        const proof=String(visit.document.h.customer_verification_id||'');
+        if(!UUID.test(proof))throw new AuthError('Sign in the customer again.',403);
+        const evidence=await db.from('retail_customer_challenges').select('customer_id,consumed_at,expires_at,failed').eq('id',proof).eq('business_id',actor.businessId).eq('entity_id',entity).eq('actor_id',actor.userId).maybeSingle();
+        if(evidence.error||!evidence.data||evidence.data.failed||!evidence.data.consumed_at||Date.parse(evidence.data.expires_at)<Date.now()||evidence.data.customer_id!==visit.document.h.party)throw new AuthError('Customer verification expired or does not match this visit. Sign in again or use authorised staff lookup.',403);
+      }
+    }
     if (action === "confirm") {
       // Fail closed on older deployments: never invoke the auto-job transaction.
       if (visit.document.lines.some((line) => line.service)) {
@@ -328,6 +351,7 @@ export async function salesCommand(
         if (capability.error || capability.data !== 1)
           throw new AuthError("Manual alterations need database migration 065. Your draft is safe; no sale or Production job was created.", 503);
       }
+      if (visit.document.h.party) {
       const customer = await db.from("customers").select("id,name,phone")
         .eq("id", String(visit.document.h.party))
         .eq("business_group_id", actor.businessGroupId).maybeSingle();
@@ -336,6 +360,7 @@ export async function salesCommand(
         throw new AuthError("Choose a customer with a name and valid mobile number before checkout.", 400);
       if (customerMobile(customer.data.phone) !== customerMobile(visit.document.h.mobile))
         throw new AuthError("Customer mobile changed. Select the customer again before checkout.", 409);
+      }
       const lines = visit.document.lines,
         productIds = Array.from(
           new Set(lines.map((l) => l.pid).filter(Boolean)),
@@ -398,9 +423,7 @@ export async function salesCommand(
           stock.data?.filter(
             (u) =>
               u.product_id === line.pid &&
-              u.status === "in_stock" &&
-              !u.metadata?.reservation &&
-              !u.metadata?.condition,
+              saleableUnit(u),
           ) || [];
         if (
           line.pid &&
@@ -421,6 +444,13 @@ export async function salesCommand(
             .reduce((n, l) => n + number(l.qty), 0) > 1
         )
           throw new AuthError("A unique piece cannot be billed twice", 409);
+        if (Number(visit.document.h.retail_workflow_version)===1 && line.pid) {
+          const selected=units.find(u=>u.id===line.stockId);
+          if(!selected || Number(line.qty)>Number(selected.quantity)) throw new AuthError(`${line.name}: select its exact available piece or lot.`,409);
+          if(String(selected.metadata?.physicalIdentityVersion)==='1' && (Number(line.qty)!==1 || selected.barcode!==line.stockBarcode || Number(selected.metadata?.pieceRevision||0)!==Number(line.stockRevision))) throw new AuthError(`${line.name}: this piece changed. Select it again.`,409);
+          if(selected.metadata?.pieceColour && selected.metadata.pieceColour!==line.pieceColour)throw new AuthError(`${line.name}: its recorded colour changed. Reload this piece.`,409);
+          if(lines.filter(l=>l.stockId===line.stockId).reduce((n,l)=>n+number(l.qty),0)>Number(selected.quantity))throw new AuthError('The same piece or lot is allocated more than once.',409);
+        }
         const configuredTax =
           purchaseTaxes.data?.find(
             (l) => l.product_id === line.pid && l.gst_rate != null,

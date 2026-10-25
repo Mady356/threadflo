@@ -1,4 +1,5 @@
 "use client";
+import {saleableUnit} from '@/lib/threadflo/retail-workflow';
 import { selectedSearchText, type CatalogueProfile } from "@/lib/smart-capture/catalogue";
 import { productLine, productPhoto, type Store } from "@/lib/threadflo/data";
 import type { CatalogueItem } from "@/lib/server/sales-catalogue";
@@ -15,10 +16,10 @@ function describe(s: Store, p: Store["products"][number], location: string): Cat
   const base = productLine(s, p, "si"),
     master = s.itemMasters.find((m) => m.id === p.item_master_id),
     units = s.inventoryUnits.filter((u) => u.product_id === p.id),
-    stockHere = units.find((u) => u.location_id === location && u.status === "in_stock"),
+    stockHere = units.find((u) => u.location_id === location && saleableUnit(u)),
     sum = (rows: typeof units) => rows.reduce((n, u) => n + u.quantity, 0),
-    here = sum(units.filter((u) => u.location_id === location && u.status === "in_stock")),
-    elsewhere = sum(units.filter((u) => u.location_id !== location && u.status === "in_stock")),
+    here = sum(units.filter((u) => u.location_id === location && saleableUnit(u))),
+    elsewhere = sum(units.filter((u) => u.location_id !== location && saleableUnit(u))),
     reserved = sum(units.filter((u) => u.status === "reserved"));
   return {
     product: p as unknown as CatalogueItem["product"],

@@ -5,7 +5,6 @@ import {
   type VoucherDocument,
   type VoucherLine,
 } from "./voucher-config";
-import { customerMobile } from "./customer-details";
 
 export const VISIT_OPTIONS = {
   buyingFor: ["Self", "Daughter", "Other family", "Unknown / not shared"],
@@ -32,6 +31,7 @@ export type SalesVisit = {
     note?: string;
   };
   reactions: Record<string, "like" | "pass">;
+  activity?: {id:string;kind:'viewed'|'saved'|'unsaved'|'cart_added';productId:string;at:string}[];
   reactionReasons?: Record<string, string>;
   requests: { id: string; text: string }[];
   filters: {
@@ -145,9 +145,6 @@ export function validateVisit(v: SalesVisit, complete = false) {
     throw Error("Invalid sales visit");
   if (complete) {
     const errors = validateVoucher(v.document);
-    if (!v.document.h.party || !String(v.document.h.customer_name || "").trim()) errors.push("Choose a customer with a name before checkout.");
-    if (!customerMobile(v.document.h.mobile)) errors.push("Enter the customer's valid 10-digit mobile number.");
-    if (!String(v.context.occasion || "").trim()) errors.push("Choose an occasion before checkout.");
     if (errors.length) throw Error(errors.join(" "));
     if (v.document.lines.some((l) => number(l.qty) <= 0 || !l.name.trim()))
       throw Error("Every bill line needs a name and positive quantity.");
@@ -192,12 +189,14 @@ export function paymentAllocation(payments: SalePayment[], remainder: number) {
     paid: (cents(remainder) - left) / 100,
   };
 }
+function existingPiece(v:SalesVisit,line:VoucherLine){return v.document.lines.some(l=>l.stockId===line.stockId || Boolean(line.stockBarcode)&&l.stockBarcode===line.stockBarcode);}
 export function addSaleLine(v: SalesVisit, line: VoucherLine, unique = false): VoucherLine {
   const matching = v.document.lines.filter((l) => l.pid === line.pid && l.unit === line.unit);
-  if (matching.length && unique)
+  if (line.stockId && existingPiece(v,line)) throw Error("This piece is already in the cart.");
+  if (matching.length && unique && !line.stockId)
     throw Error("This uniquely tracked piece is already on the bill.");
   const existing = v.document.lines.find(
-    (l) => l.pid === line.pid && l.unit === line.unit && !l.service && !l.reference && !line.service && !line.reference,
+    (l) => l.pid === line.pid && l.unit === line.unit && !l.service && !l.reference && !line.service && !line.reference && !l.stockId && !line.stockId,
   );
   if (existing) { existing.qty = number(existing.qty) + 1; return existing; }
   const added: VoucherLine = {
@@ -216,3 +215,6 @@ export function setReaction(
   if (v.reactions[pid] === reaction) delete v.reactions[pid];
   else v.reactions[pid] = reaction;
 }
+
+/** Explicit interactions only; rendering a catalogue records no customer interest. */
+export function retailVisitEvent(visit:SalesVisit,kind:NonNullable<SalesVisit['activity']>[number]['kind'],productId:string){visit.activity=[...(visit.activity||[]),{id:crypto.randomUUID(),kind,productId,at:new Date().toISOString()}].slice(-1000);}

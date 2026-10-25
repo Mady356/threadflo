@@ -1,3 +1,5 @@
+import {hashPayload} from '@/lib/server/operational/authz';
+import {purchaseIntent} from '@/lib/threadflo/retail-workflow';
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { requireOperationalActor } from "@/lib/server/operational/authz";
@@ -39,6 +41,10 @@ export async function POST(request: Request) {
       document.lines.length > 150
     )
       throw new AuthError("Invalid purchase", 400);
+    if (Number(document.h.item_identity_version) === 3) {
+      document.h.retailRequestHash=hashPayload(purchaseIntent(document));
+      await resolvePurchaseColours(actor,document);
+    }
     if (Number(document.h.item_identity_version) === 2) {
       // A replay must return its committed identity even if photo analysis has since completed.
       const prior = await createSupabaseAdminClient().from('purchase_invoice_receipts').select('document,purchase_id')
@@ -118,7 +124,7 @@ export async function POST(request: Request) {
                   : "Could not post. Your draft is retained; retry uses the same purchase identity.",
         409,
       );
-    if (!actor.isDemo) {
+    if (!actor.isDemo && data.stage === 'posted') {
       try {
         const payloadSnapshot = await deriveAccountingSnapshot(
           db,

@@ -137,11 +137,11 @@ export function SalesHome() {
     <div className="sv-home sv-reference">
       <WorkflowBrand />
       <Screen
-        title="Sales"
+        title="Sales history"
         action={
-          <Link className="tf-button tf-primary" href="/sales/record-sale">
+          <Link className="tf-button tf-primary" href="/sales">
             <Plus size={16} />
-            New sale
+            Inventory
           </Link>
         }
       >

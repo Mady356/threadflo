@@ -1,3 +1,4 @@
+import {resolveRetailPurchase} from './retail-purchase';
 import {purchaseProduct,type ItemNamingRule} from '@/lib/threadflo/item-naming';
 import {purchasePhotoColours} from './purchase-photo-colours';
 import { AuthError } from './auth';
@@ -11,6 +12,7 @@ import type { ClothingProfile } from '@/lib/smart-capture/validation';
 export async function resolvePurchaseColours(actor: OperationalActor, doc: VoucherDocument) {
   if (!doc || doc.form !== 'pe' || !doc.h || !Array.isArray(doc.lines) || doc.lines.length > 150 || typeof doc.id !== 'string')
     throw new AuthError('Invalid purchase.', 400);
+  if (Number(doc.h.item_identity_version) === 3) return resolveRetailPurchase(actor,doc);
   assertOperationRole(actor.role, 'purchase_inward');
   const db = createSupabaseAdminClient(), entity = String(doc.h.company_entity_id || '');
   await assertCaptureAccess(db, actor, entity, 'invoice');

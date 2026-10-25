@@ -5,6 +5,7 @@ import { boundedBody } from "@/lib/server/vision-storage";
 import { salesDatabase } from "@/lib/server/sales-database";
 import { salesHomePage } from "@/lib/server/sales-home";
 import {
+  UUID,
   allowedEntities,
   salesActor,
   salesCommand,
@@ -22,6 +23,13 @@ async function handleGET(request: Request) {
       entity = url.searchParams.get("entity");
     if (entity && !entities.includes(entity))
       throw new AuthError("Location not authorised", 403);
+    const customer=url.searchParams.get('customer');
+    if(customer){
+      if(!UUID.test(customer)||!entity)throw new AuthError('Choose an authorised customer and store.',400);
+      const result=await salesDatabase().from('sales_visits').select('id,revision,document,updated_at,status,customer_id').eq('business_id',actor.businessId).eq('company_entity_id',entity).eq('customer_id',customer).eq('status','active').order('updated_at',{ascending:false}).limit(30);
+      if(result.error)throw new AuthError('Saved visits are unavailable.',503);
+      return json({visits:result.data});
+    }
     if (url.searchParams.get("home")) {
       const rawFilter = url.searchParams.get("filter") || "All";
       const filter = ["All", "In progress", "Completed", "To fulfil", "Payment due"].includes(rawFilter)

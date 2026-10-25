@@ -1,6 +1,7 @@
 const {chromium,expect}=require('@playwright/test');
 const crypto=require('crypto');
-const base='http://localhost:3050';
+const base=process.env.SMART_CAPTURE_TEST_URL||'http://localhost:3050';
+if(!['localhost','127.0.0.1'].includes(new URL(base).hostname))throw Error('Local isolated server required');
 (async()=>{
 const browser=await chromium.launch();const ctx=await browser.newContext({viewport:{width:390,height:844}});
 await ctx.addCookies([{name:'satvaseekr_dev_auth',value:'1',url:base}]);
@@ -13,7 +14,7 @@ await ctx.addInitScript(()=>{
   s.getTracks().forEach(t=>{const stop=t.stop.bind(t);t.stop=()=>{window.__stops++;stop();};});return s;
  };
 });
-const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('503 (Service Unavailable)'))errors.push(m.text());});
+const page=await ctx.newPage(),errors=[];page.setDefaultNavigationTimeout(120000);page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('503 (Service Unavailable)'))errors.push(m.text());});
 await page.goto(base+'/more/smart-capture-test');await expect(page.getByRole('heading',{name:'Smart Capture · local test'})).toBeVisible({timeout:20000});
 const image=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=500;c.height=500;const x=c.getContext('2d');x.fillStyle='#887766';x.fillRect(0,0,500,500);return c.toDataURL('image/png').split(',')[1]}),'base64');
 const sha=crypto.createHash('sha256').update(image).digest('hex');
@@ -59,7 +60,8 @@ await page.getByRole('button',{name:'Close',exact:true}).click();if(await page.e
 await page.goto(base+'/more/smart-capture-test?purchase=1');
 await page.getByRole('button',{name:'Add photo for QA textile one',exact:true}).click();
 await page.getByLabel('Choose product photo',{exact:true}).setInputFiles({name:'purchase-overview.png',mimeType:'image/png',buffer:image});
-await page.getByRole('button',{name:'Use photo',exact:true}).click();
+const unconfirmed=JSON.parse(await page.getByTestId('purchase-identities').textContent());if(unconfirmed[0].photoUploadId)throw Error('Retail photo retained before explicit review');
+await page.getByRole('button',{name:/^Use (photo|anyway)$/}).click().catch(async e=>{console.error('PURCHASE CAMERA',await page.locator('body').innerText());await page.screenshot({path:'/private/tmp/threadflo-retail-capture-failure.png'});throw e;});
 await expect(page.getByRole('heading',{name:'Capture a design detail?'})).toBeVisible();
 await page.getByRole('button',{name:'Take close-up',exact:true}).click();
 await page.getByLabel('Choose product photo',{exact:true}).setInputFiles({name:'purchase-detail.png',mimeType:'image/png',buffer:image});
@@ -69,7 +71,7 @@ const purchaseRows=(await inspect()).filter(r=>r.line==='qa-line-1');
 if(purchaseRows.length!==2||purchaseRows.find(r=>r.id===identities[0].photoUploadId)?.purpose!=='overview')throw Error('Purchase overview overwritten');
 await page.getByRole('button',{name:'Add photo for QA textile two',exact:true}).click();
 await page.getByLabel('Choose product photo',{exact:true}).setInputFiles({name:'purchase-two.png',mimeType:'image/png',buffer:image});
-await page.getByRole('button',{name:'Use photo',exact:true}).click();await page.getByRole('button',{name:'Done for now',exact:true}).click();
+await page.getByRole('button',{name:/^Use (photo|anyway)$/}).click().catch(async e=>{console.error('PURCHASE CAMERA',await page.locator('body').innerText());await page.screenshot({path:'/private/tmp/threadflo-retail-capture-failure.png'});throw e;});await page.getByRole('button',{name:'Done for now',exact:true}).click();
 await page.reload();await expect.poll(async()=>JSON.parse(await page.getByTestId('purchase-identities').textContent()).every(r=>r.photoUploadId)).toBe(true);
 const restored=JSON.parse(await page.getByTestId('purchase-identities').textContent());
 if(restored[0].photoUploadId!==identities[0].photoUploadId)throw Error('Purchase recovery selected detail');

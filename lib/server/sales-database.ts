@@ -39,6 +39,8 @@ const tables = new Set([
   "media_assets",
   "item_masters",
   "alteration_requests",
+  "item_design_colours",
+  "retail_customer_challenges", "retail_customer_permissions",
 ]);
 /** Development-only Postgres adapter. Same authorization/domain/RPC, real SQL persistence. */
 export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
@@ -129,12 +131,12 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
   return {
     from,
     rpc: async (name: string, p: Record<string, unknown>) => {
-      if (!["sales_visit_command", "sales_customer_create", "sales_manual_alterations_version"].includes(name))
+      if (!["sales_visit_command", "sales_customer_create", "sales_manual_alterations_version", "retail_colour_command", "retail_stock_rows", "retail_sales_version", "retail_customer_version", "retail_workflow_version", "retail_customer_challenge", "retail_verified_customer"].includes(name))
         throw Error("Unsupported Sales RPC");
       try {
         const values = Object.values(p),
           keys = Object.keys(p);
-        if (keys.some((k) => !/^p_[a-z]+$/.test(k)))
+        if (keys.some((k) => !/^p_[a-z_]+$/.test(k)))
           throw Error("Invalid RPC parameter");
         const r = await local.query(
           `select ${name}(${keys.map((k, i) => `${k} => $${i + 1}`).join(",")}) result`,

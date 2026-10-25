@@ -1,4 +1,6 @@
 "use client";
+import {RetailPurchaseReview} from '../retail/PurchaseReview';
+import {designKey,newDesignPhotoIndices,purchaseMatchingKey} from '@/lib/threadflo/retail-workflow';
 import {SupplierPayments} from "./SupplierPayments";
 import { PurchaseTallyExport } from "./PurchaseTallyExport";
 import {ColourCount} from './ColourCount';
@@ -88,6 +90,7 @@ export function PurchaseEntry(p: Props) {
   const { doc, source: src } = p;
   const auth = useAuth();
   const colourFlow = Number(doc.h.item_identity_version) === 2;
+  const retailFlow = Number(doc.h.item_identity_version) === 3;
   const [colourLineId,setColourLineId] = useState<string|null>(null);
   const [confirmPost,setConfirmPost] = useState(false);
   useConfirmationFocus(confirmPost?'post-title':'',()=>setConfirmPost(false),p.busy);
@@ -113,7 +116,7 @@ export function PurchaseEntry(p: Props) {
   };
   const draftKey=`threadflo:draft:v1:${src.businessId}:${auth.user?.id||src.userId}:${src.activeEntityId}:${doc.recordId?`record:${doc.recordId}`:`pe:${doc.id}`}`;
   const catalogPhotos=useCatalogueProfiles(String(doc.h.company_entity_id||src.activeEntityId),doc.lines.map(l=>String(l.pid||'')).filter(Boolean));
-  const photoFor=(line:VoucherDocument['lines'][number])=>line.photoUploadId?line.photo:catalogPhotos.find(p=>p.productId===line.pid)?.photoUrl||line.photo;
+  const photoFor=(line:VoucherDocument['lines'][number])=>line.photoUploadId?line.photo:catalogPhotos.find(p=>p.productId===line.pid)?.photoUrl||line.photo||(retailFlow?doc.lines.find(other=>other.id!==line.id&&designKey(other)===designKey(line)&&other.photo)?.photo:undefined);
   const [camera, setCamera] = useState<{
     index?: number;
     retake?: boolean;
@@ -278,11 +281,12 @@ export function PurchaseEntry(p: Props) {
   const locked = posted || doc.h.purchase_stage === 'received';
   useEffect(()=>{
     if(!photoRun||applied!==photoRun)return;
+    if(retailFlow&&doc.h.retail_matching_key!==purchaseMatchingKey(doc))return;
     setPhotoRun('');
     if(locked||manual||doc.h.pending_invoice_reading)return;
-    const index=nextPurchasePhotoIndex(doc.lines);
+    const index=retailFlow?(newDesignPhotoIndices(doc.lines)[0]??-1):nextPurchasePhotoIndex(doc.lines);
     if(colourFlow)continueColourPhotos();else if(index>=0)setCamera({index,guided:true});
-  },[photoRun,applied,locked,manual,doc.lines,doc.h.pending_invoice_reading]);
+  },[photoRun,applied,locked,manual,doc.lines,doc.h.pending_invoice_reading,retailFlow,doc.h.retail_matching_key]);
   const t = calculate(doc, invoiceInterstate(doc)),
     errors = posted ? [] : purchaseEntryErrors(doc);
   if(offline&&!posted)errors.push('Reconnect before posting. Your draft stays on this device.');
@@ -300,7 +304,7 @@ export function PurchaseEntry(p: Props) {
     );
   const supplier = src.supplier(String(doc.h.party || ""));
   const matchKey =
-    !colourFlow && (doc.h.party || doc.h.supplier_gstin) &&
+    !colourFlow && !retailFlow && (doc.h.party || doc.h.supplier_gstin) &&
     !posted &&
     doc.h.purchase_stage !== "received"
       ? JSON.stringify([
@@ -370,7 +374,7 @@ export function PurchaseEntry(p: Props) {
       cancelled = true;
     };
   }, [matchKey, matchAttempt]);
-  const identityInput=colourFlow&&!locked?JSON.stringify([doc.h.company_entity_id,doc.h.party,doc.h.supplier_name,doc.h.supplier_gstin,
+  const identityInput=retailFlow&&!locked?purchaseMatchingKey(doc):colourFlow&&!locked?JSON.stringify([doc.h.company_entity_id,doc.h.party,doc.h.supplier_name,doc.h.supplier_gstin,
     doc.lines.map(l=>[l.id,l.supplierCode,l.category,l.name,l.photoUploadId,l.visualImageId])]):'';
   useEffect(()=>{
     if(!identityInput||offline)return;
@@ -383,20 +387,21 @@ export function PurchaseEntry(p: Props) {
         const resolved=result.document as VoucherDocument;
         setMatchError('');
         latest.current.update(d=>{
-          if(d.confirmed)return;
+          if(d.confirmed||retailFlow&&purchaseMatchingKey(d)!==identityInput)return;
+          if(retailFlow)d.h.retail_matching_key=identityInput;
           for(const key of ['party','supplier_name','purchase_supplier_state','item_naming_rule'])if(resolved.h[key]!==undefined)d.h[key]=resolved.h[key];
           for(const line of d.lines){const read=resolved.lines.find(l=>l.id===line.id);if(!read)continue;
-            for(const key of ['pid','code','category','colour','colourSource','clothingProfileId','purchaseNewItem','needsSetup'])line[key]=read[key];
+            for(const key of (retailFlow?['pid','code','category','purchaseNewItem','needsSetup','purchaseMatch','matchCandidates']:['pid','code','category','colour','colourSource','clothingProfileId','purchaseNewItem','needsSetup']))line[key]=read[key];
             delete line.itemMasterId;
           }
         });
-        if(resolved.lines.some(l=>l.visualImageId&&!l.colour))timer=setTimeout(()=>void refresh(),5000);
+        if(!retailFlow&&resolved.lines.some(l=>l.visualImageId&&!l.colour))timer=setTimeout(()=>void refresh(),5000);
       }catch(e){if(!cancelled){setMatchError(e instanceof Error?e.message:'Item lookup unavailable.');timer=setTimeout(()=>void refresh(),10000);}}
     };
     timer=setTimeout(()=>void refresh(),250);
     return()=>{cancelled=true;clearTimeout(timer);};
   },[identityInput,offline,matchAttempt]);
-  if(colourFlow&&!posted&&!doc.h.item_naming_rule)errors.push('Loading the business naming rules…');
+  if((colourFlow||retailFlow)&&!posted&&!doc.h.item_naming_rule)errors.push('Loading the business naming rules…');
   const supplierIdentity =
     String(doc.h.party || "") +
     ":" +
@@ -415,7 +420,7 @@ export function PurchaseEntry(p: Props) {
     const identity = supplierIdentity;
     void src.prepareSupplier(String(doc.h.party || ""), String(doc.h.company_entity_id || src.activeEntityId))
       .then(() => {
-        if (alive.current && priorSupplier.current === identity)
+        if (!retailFlow && alive.current && priorSupplier.current === identity)
           latest.current.update((d) => latest.current.source.mapItems(d));
       })
       .catch(() => undefined);
@@ -699,7 +704,7 @@ export function PurchaseEntry(p: Props) {
   function advancePhoto(index:number){
     if(camera?.returnIndex!==undefined){setCamera({index:camera.returnIndex,guided:true});return;}
     if(colourFlow&&camera?.guided){continueColourPhotos(index);return;}
-    if(camera?.guided){const next=nextPurchasePhotoIndex(latest.current.doc.lines,index);if(next<0)finishPhotos();else setCamera({index:next,guided:true});}
+    if(camera?.guided){const next=retailFlow?(newDesignPhotoIndices(latest.current.doc.lines).find(i=>i>index)??-1):nextPurchasePhotoIndex(latest.current.doc.lines,index);if(next<0)finishPhotos();else setCamera({index:next,guided:true});}
     else if(camera?.retake||index===doc.lines.length-1)finishPhotos();else setCamera({index:index+1});
   }
   async function saveItem(files: File[], index: number, purpose:CapturePurpose='overview', quality?:PhotoQuality, guided=false) {
@@ -921,7 +926,7 @@ export function PurchaseEntry(p: Props) {
   if (camera)
     return (
       <>
-        {camera.index!==undefined?<GuidedProductCamera purchase key={doc.lines[camera.index].id} context={colourFlow?`${doc.lines[camera.index].supplierCode||'Item'} · colour ${doc.lines[camera.index].colourIndex} of ${doc.lines[camera.index].colourCount}`:`Item ${camera.index+1} of ${doc.lines.length} · ${doc.lines[camera.index].name||'Product'}`} offerDetail={false} feedback={photoFeedback}
+        {camera.index!==undefined?<GuidedProductCamera purchase reviewBeforeRetain={retailFlow} key={doc.lines[camera.index].id} context={retailFlow?`New design · ${doc.lines[camera.index].supplierCode||doc.lines[camera.index].name}`:colourFlow?`${doc.lines[camera.index].supplierCode||'Item'} · colour ${doc.lines[camera.index].colourIndex} of ${doc.lines[camera.index].colourCount}`:`Item ${camera.index+1} of ${doc.lines.length} · ${doc.lines[camera.index].name||'Product'}`} offerDetail={retailFlow} feedback={photoFeedback}
           photoRail={colourFlow?<div className="pe-colour-progress" aria-label="Colour photos">{doc.lines.filter(l=>l.colourGroupId===doc.lines[camera.index!].colourGroupId).map(l=><span key={l.id} aria-current={l.id===doc.lines[camera.index!].id?'step':undefined} className={l.photoUploadId?'done':''}>{String(l.colourIndex)}</span>)}</div>:<div className="pe-photo-rail" aria-label="Invoice item photos">{doc.lines.map((line,index)=><button key={line.id} type="button" aria-current={index===camera.index?'step':undefined} aria-label={`Item ${index+1}: ${line.name}. ${index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}`} onClick={()=>{if(index===camera.index)return;setCamera({index,retake:true,guided:camera.guided,returnIndex:camera.guided?photoReturnIndex(camera.index!,camera.returnIndex):undefined});}}>{photoFor(line)?<img src={photoFor(line)} alt=""/>:<Camera size={20}/>}<strong>{index+1}</strong><small>{index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}</small></button>)}</div>}
           onClose={()=>{pending.current=null;if(camera.returnIndex!==undefined)setCamera({index:camera.returnIndex,guided:true});else finishPhotos();}}
           onSkip={!colourFlow&&camera.guided?()=>advancePhoto(camera.index!):undefined}
@@ -1058,11 +1063,11 @@ export function PurchaseEntry(p: Props) {
             {String(doc.h.supplier_name||'Supplier not identified')} · {String(doc.h.bill_no||'Invoice number not read')}
           </small>
         </div>
-        <small role="status">{posted ? "Posted" : p.saveStatus}</small>
+        <small role="status">{retailFlow&&locked?null:posted ? "Recorded" : doc.h.purchase_stage==='received'?"Accounting pending":p.saveStatus}</small>
         {doc.sourceUrl?<button className="pe-link" onClick={()=>setShowSource(true)}>Invoice</button>:null}
         <button aria-label="Invoice actions" onClick={()=>setActions(true)}><MoreVertical size={20}/></button>
       </header>
-      {doc.recordId && (posted || doc.h.purchase_stage === 'received') ? <AskThreadfloLink id={doc.recordId} kind="purchase"/> : null}
+      {!retailFlow&&doc.recordId && (posted || doc.h.purchase_stage === 'received') ? <AskThreadfloLink id={doc.recordId} kind="purchase"/> : null}
       {p.error || notice ? (
         <div className="pe-notice" role="alert">
           {p.error || notice}
@@ -1088,7 +1093,7 @@ export function PurchaseEntry(p: Props) {
           </button>
         </div>
       ) : null}
-      {posted ? <section className="pe-posted">
+      {posted&&!retailFlow ? <section className="pe-posted">
         <span className="pe-success-icon"><Check size={32}/></span><h1>Purchase posted</h1>
         <p>{String(doc.h.supplier_name || supplier?.name || 'Supplier')} · {String(doc.h.bill_no || '')}</p>
         <strong>{money(t.net)}</strong><p>Saved in Threadflo. Sharing is optional.</p>
@@ -1103,7 +1108,7 @@ export function PurchaseEntry(p: Props) {
         {opened ? <p role="status">Sharing opened. Delivery is not confirmed.</p> : null}
       </section> : null}
       {colourFlow&&!locked&&doc.lines.some(l=>!l.colourGroupId||!l.photo&&!l.photoUploadId)?<button className="pe-secondary" onClick={()=>continueColourPhotos()}>Continue colour photos</button>:null}
-      {!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
+      {retailFlow?<RetailPurchaseReview doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={index=>setCamera({index,retake:true})} post={()=>void postPurchase()} leave={p.onClose} share={()=>{if(bundle)void share('all');else setSharing(true);}}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
         photoFor={photoFor} update={p.update} onEdit={setEditor}
         onPhoto={index=>{if(colourFlow&&!doc.lines[index].colourGroupId)setColourLineId(doc.lines[index].id);else setCamera({index,retake:true});}} onRemove={setRemoveLine}
         onRetryPhoto={index=>void purchasePhotos(photoScope).then(rows=>{
@@ -1292,7 +1297,7 @@ export function PurchaseEntry(p: Props) {
           </div>
         </Sheet>
       ) : null}
-      {actions?<Sheet title="Invoice actions" onClose={()=>setActions(false)}><div className="pe-action-menu pe-design">{!posted&&doc.h.purchase_stage!=='received'?<><button onClick={()=>{setActions(false);setEditor('invoice');}}>Edit invoice details</button><button onClick={()=>{setActions(false);setCamera({upload:true,retake:true});}}>Replace uploaded invoice</button><button onClick={()=>{setActions(false);void (async()=>{try{const pages=JSON.parse(String(doc.h.capture_pages||'[]'));if(!pages.length)throw Error('No saved invoice source to read.');const requestId=String(doc.h.invoice_reread_request||crypto.randomUUID());p.update(d=>{d.h.invoice_reread_request=requestId;});const run=await captureJSON('/api/capture/invoices/start',{target:{entity:String(doc.h.company_entity_id||src.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},assetIds:pages.map((x:{id:string})=>x.id),requestId});p.update(d=>{d.h.capture_run=String(run.id);delete d.h.invoice_reread_request;});setManual(false);}catch(e){setNotice(e instanceof Error?e.message:'Could not read invoice.');}})();}}>Read invoice again</button></>:<><p>This purchase has received or posted effects. A reversal retains the original invoice and records a supplier credit; payments require reconciliation.</p><a href={`/purchase/reverse?against=${encodeURIComponent(String(doc.recordId||doc.h.purchase_id||doc.id))}`}>Return / reverse purchase</a></>}{doc.sourceUrl?<a href={doc.sourceUrl} target="_blank" rel="noreferrer" download>Download invoice</a>:null}{!posted&&doc.h.purchase_stage!=='received'?<button className="pe-destructive" onClick={()=>{setActions(false);void p.ensureDraftSaved().then(()=>setDiscard(true)).catch(e=>setNotice(e.message));}}>Delete draft</button>:null}</div></Sheet>:null}
+      {actions?<Sheet title="Invoice actions" onClose={()=>setActions(false)}><div className="pe-action-menu pe-design">{retailFlow&&doc.recordId&&['owner','admin'].includes(auth.user?.role||'')?<><PurchaseTallyExport purchaseId={doc.recordId}/><SupplierPayments purchaseId={doc.recordId}/></>:null}{retailFlow&&doc.recordId&&(posted||doc.h.purchase_stage==='received')?<AskThreadfloLink id={doc.recordId} kind="purchase"/>:null}{!posted&&doc.h.purchase_stage!=='received'?<><button onClick={()=>{setActions(false);setEditor('invoice');}}>Edit invoice details</button><button onClick={()=>{setActions(false);setCamera({upload:true,retake:true});}}>Replace uploaded invoice</button><button onClick={()=>{setActions(false);void (async()=>{try{const pages=JSON.parse(String(doc.h.capture_pages||'[]'));if(!pages.length)throw Error('No saved invoice source to read.');const requestId=String(doc.h.invoice_reread_request||crypto.randomUUID());p.update(d=>{d.h.invoice_reread_request=requestId;});const run=await captureJSON('/api/capture/invoices/start',{target:{entity:String(doc.h.company_entity_id||src.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},assetIds:pages.map((x:{id:string})=>x.id),requestId});p.update(d=>{d.h.capture_run=String(run.id);delete d.h.invoice_reread_request;});setManual(false);}catch(e){setNotice(e instanceof Error?e.message:'Could not read invoice.');}})();}}>Read invoice again</button></>:<><p>This purchase has received or posted effects. A reversal retains the original invoice and records a supplier credit; payments require reconciliation.</p><a href={`/purchase/reverse?against=${encodeURIComponent(String(doc.recordId||doc.h.purchase_id||doc.id))}`}>Return / reverse purchase</a></>}{doc.sourceUrl?<a href={doc.sourceUrl} target="_blank" rel="noreferrer" download>Download invoice</a>:null}{!posted&&doc.h.purchase_stage!=='received'?<button className="pe-destructive" onClick={()=>{setActions(false);void p.ensureDraftSaved().then(()=>setDiscard(true)).catch(e=>setNotice(e.message));}}>Delete draft</button>:null}</div></Sheet>:null}
       {discard?<DiscardDraft draftKey={draftKey} id={doc.id} label={String(doc.h.bill_no||'Unnumbered invoice')} onClose={()=>setDiscard(false)} onDone={()=>{window.location.assign('/purchase');}}/>:null}
       {removeLine?<div className="pe-modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="remove-line-title" className="pe-confirm"><span className="pe-danger-icon"><Trash2/></span><h2 id="remove-line-title">Delete this item?</h2><strong>{doc.lines.find(l=>l.id===removeLine)?.name}</strong><p>This removes the line from this purchase draft, not from Item Master. The invoice total and original evidence are retained.</p><div className="pe-actions"><button autoFocus className="pe-secondary" onClick={()=>setRemoveLine(null)}>Cancel</button><button className="pe-danger" onClick={()=>{p.update(d=>{d.lines=d.lines.filter(l=>l.id!==removeLine);d.history.unshift({title:'Draft item removed',detail:'Source invoice and expected total retained.'});});setRemoveLine(null);setEditor(null);}}>Delete item</button></div></section></div>:null}
       {sharing ? (

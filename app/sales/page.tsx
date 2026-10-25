@@ -1,2 +1,3 @@
-import {SalesHome} from '@/components/threadflo/sales/SalesHome';
-export default function Page(){return <SalesHome/>;}
+import {Suspense} from 'react';
+import {SalesWorkspace} from '@/components/threadflo/sales/SalesWorkspace';
+export default function Page(){return <Suspense fallback={null}><SalesWorkspace/></Suspense>;}

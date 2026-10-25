@@ -44,11 +44,13 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       } catch {
         /* Malformed local data does not replace server records. */
       }
+      if(local&&(local.id!==initial.id||local.document?.h.company_entity_id!==initial.document.h.company_entity_id))local=null;
       try {
         const response = await fetch(`/api/sales/visits?id=${initial.id}`);
         const body = await response.json();
         if (!live) return;
         if (response.ok) {
+          if(body.company_entity_id!==initial.document.h.company_entity_id)throw Error('This visit belongs to another store. Switch to that store or open a new visit.');
           setRecord(body);
           revision.current = body.revision;
           const remote = {

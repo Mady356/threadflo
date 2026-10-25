@@ -125,7 +125,7 @@ export function SalesCustomer({
         </>
       )}
       <p className="tf-cap">
-        Changing the customer keeps this bill and its current prices.
+        Choose a customer through authorised staff access. Switching customers saves the previous visit and its current prices.
       </p>
     </div>
   );

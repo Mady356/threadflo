@@ -1,4 +1,6 @@
 "use client";
+import {ColourChoices} from "@/components/threadflo/retail/ColourChoices";
+import {StockColours} from "@/components/threadflo/retail/StockColours";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -309,6 +311,7 @@ export function PassportOverview(props: Props) {
       <div className="im-body">
         {tab === "Overview" ? (
           <>
+            <div className="im-design-colours"><span>Colour</span><ColourChoices product={data.product.id} entity={data.product.entity} canEdit={data.canEdit}/></div>
             <section className="im-panel">
               <header>
                 <h2>Attributes</h2>
@@ -321,7 +324,7 @@ export function PassportOverview(props: Props) {
                 <em>Catalogue</em>
                 <ChevronRight size={14} />
               </button>
-              {cards.map((c) => {
+              {cards.filter(c=>c.title!=='Colour').map((c) => {
                 const o = c.accepted || c.suggestion,
                   value =
                     o?.availability === "value"
@@ -427,6 +430,7 @@ export function PassportOverview(props: Props) {
         ) : null}
         {tab === "Stock" ? (
           <>
+            <StockColours product={data.product.id} entity={data.product.entity}/>
             <section className="im-panel">
               <header>
                 <h2>Stock and worker custody</h2>

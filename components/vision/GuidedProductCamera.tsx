@@ -26,6 +26,8 @@ type Props = {
   ) => Promise<void>;
   reviewOptions?: ReactNode;
   purchase?: boolean;
+  /** New retail receiving requires explicit Use photo / Retake before retention. */
+  reviewBeforeRetain?: boolean;
   photoRail?: ReactNode;
   feedback?: string;
 };
@@ -40,6 +42,7 @@ export function GuidedProductCamera({
   onRetain,
   reviewOptions,
   purchase = false,
+  reviewBeforeRetain = false,
   photoRail,
   feedback,
 }: Props) {
@@ -210,7 +213,7 @@ export function GuidedProductCamera({
         setQuality(q);
         setFile(f);
         setStep("review");
-        if (purchase && !q.issue) {
+        if (purchase && !reviewBeforeRetain && !q.issue) {
           await onRetain(f, purpose, q);
           if (alive.current) callbacks.current.onDone();
         }

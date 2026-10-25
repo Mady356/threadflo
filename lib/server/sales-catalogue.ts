@@ -1,3 +1,4 @@
+import {saleableUnit} from "@/lib/threadflo/retail-workflow";
 import { AuthError } from "./auth";
 import type { OperationalActor } from "./operational/authz";
 import { salesDatabase, salesLocalDB } from "./sales-database";
@@ -64,7 +65,7 @@ async function rowsIn(table: string, select: string, column: string, ids: string
 }
 
 /** Same sellable-unit rule as confirm: in stock, not reserved, no condition hold. */
-const sellable = (u: Row) => u.status === "in_stock" && !u.metadata?.reservation && !u.metadata?.condition;
+const sellable = saleableUnit;
 
 /** Reviewed photo attributes, as /api/capture/profiles exposes them to search. */
 async function profileSearchText(actor: OperationalActor, entity: string, productIds: string[]) {

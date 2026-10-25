@@ -1,0 +1,298 @@
+[
+  [
+    "P01",
+    "p-home",
+    "Purchase",
+    "Purchase home",
+    "Scan, upload or enter manually. Drafts remain recoverable.",
+    "Existing page; preserve Purchase typography and fixed primary action."
+  ],
+  [
+    "P02",
+    "p-camera",
+    "Purchase",
+    "Invoice scanner",
+    "One continuous camera, multiple pages.",
+    "Existing scanner; auto capture, manual shutter and page count."
+  ],
+  [
+    "P03",
+    "p-pages",
+    "Purchase",
+    "Review pages",
+    "Retake, remove or reorder only when needed.",
+    "Sheet over the scanner. Original files stay unchanged."
+  ],
+  [
+    "P04",
+    "p-corners",
+    "Purchase",
+    "Adjust corners",
+    "Correct the document, not the garment.",
+    "Existing document-only correction. No fabric recolouring."
+  ],
+  [
+    "P05",
+    "p-reading",
+    "Purchase",
+    "Read & match",
+    "OCR checks the invoice and finds saved products.",
+    "After matching, open the garment camera automatically for new designs only."
+  ],
+  [
+    "P06",
+    "p-match",
+    "Purchase",
+    "Confirm a match",
+    "Ask only when the saved match is uncertain.",
+    "Use an explicit existing product, or mark New item. No fuzzy auto-merge."
+  ],
+  [
+    "P07",
+    "p-photo",
+    "Purchase",
+    "Photograph new item",
+    "One representative photo for the new invoice design.",
+    "New items only. Matched products reuse their photos. No colour counts."
+  ],
+  [
+    "P08",
+    "p-photo-review",
+    "Purchase",
+    "Review item photo",
+    "Retake or use the photo; close-up is optional.",
+    "Save image locally before moving on. Background upload/analysis does not block counting."
+  ],
+  [
+    "P09",
+    "p-review",
+    "Purchase",
+    "Review purchase",
+    "Supplier, item lines and total on one page.",
+    "Invoice quantities retained. Colour completion is not a posting requirement."
+  ],
+  [
+    "P10",
+    "p-details",
+    "Purchase",
+    "Invoice details",
+    "Tax, freight and transport stay in a sheet.",
+    "Source invoice remains reachable; only missing essentials block recording."
+  ],
+  [
+    "P11",
+    "p-receipt",
+    "Purchase",
+    "Recorded purchase",
+    "Remain in Purchase. Print or share here.",
+    "No Item Master redirect. The receipt is the same page in read-only mode."
+  ],
+  [
+    "P12",
+    "p-print",
+    "Purchase",
+    "Print labels",
+    "Select the local Bridge destination once.",
+    "Unique piece barcodes are proposed backend work. Queued does not mean physically printed."
+  ],
+  [
+    "M01",
+    "m-item",
+    "Item Master",
+    "Existing product page",
+    "Photo, name, tabs. Colour is just colour choices.",
+    "No on-hand / colour-pending dashboard. Stock details stay under Stock."
+  ],
+  [
+    "M02",
+    "m-colour",
+    "Item Master",
+    "Add a colour",
+    "Name, optional photo, save.",
+    "Adding a catalogue colour does not classify every physical piece or increase stock."
+  ],
+  [
+    "S01",
+    "s-inventory",
+    "Sales",
+    "Inventory first",
+    "Browse or scan immediately. Customer sign-in is optional.",
+    "Only saleable pieces drive Add. No New sale launcher page."
+  ],
+  [
+    "S02",
+    "s-login",
+    "Customer",
+    "Customer sign-in",
+    "Mobile number. Continue as a walk-in is always visible.",
+    "New proposed customer authentication, separate from the employee session."
+  ],
+  [
+    "S03",
+    "s-otp",
+    "Customer",
+    "Verify customer",
+    "One code field; masked number.",
+    "Proposed OTP, simulated here. Phone lookup alone does not reveal private history."
+  ],
+  [
+    "S04",
+    "s-register",
+    "Customer",
+    "New customer",
+    "Name only. Contact permission is a separate optional choice.",
+    "No compulsory demographic questionnaire, occasion or marketing opt-in."
+  ],
+  [
+    "S05",
+    "s-customer",
+    "Customer",
+    "Recognised customer",
+    "Same inventory, now linked to Meera.",
+    "Saved items and the active cart belong to this store-scoped customer visit."
+  ],
+  [
+    "S06",
+    "s-visits",
+    "Customer",
+    "Saved visits",
+    "Resume a cart or review saved items.",
+    "Wishlists are not stock reservations. Keep distinct customer carts, not one global draft."
+  ],
+  [
+    "S07",
+    "s-resume",
+    "Customer",
+    "Recheck saved cart",
+    "Show only changes: an item is no longer available.",
+    "Refresh price, unit status and restrictions before resuming; never silently substitute."
+  ],
+  [
+    "S08",
+    "s-visit",
+    "Customer",
+    "Visit details",
+    "Optional occasion, budget and note.",
+    "Explicitly entered information only. Saved, shown and purchased remain separate events."
+  ],
+  [
+    "S09",
+    "s-switch",
+    "Customer",
+    "Switch customer",
+    "Keep Meera\u2019s draft separate from the next customer.",
+    "Save and switch without merging carts, identity or consent."
+  ],
+  [
+    "S10",
+    "s-unavailable",
+    "Sales",
+    "Unavailable item",
+    "View the product and save interest, but do not bill it.",
+    "Production, QC, reservation and transfer states do not become saleable through colour selection."
+  ],
+  [
+    "S11",
+    "s-scan",
+    "Sales",
+    "Scan a piece",
+    "The barcode identifies the physical garment.",
+    "Repeat scans do not duplicate a unique piece. Already identified pieces skip Colour."
+  ],
+  [
+    "S12",
+    "s-colour",
+    "Sales",
+    "Choose colour",
+    "Black, Blue, Maroon, Add colour.",
+    "One choice for this piece. No stock quantity entry or photographic requirement."
+  ],
+  [
+    "S13",
+    "s-newcolour",
+    "Sales",
+    "New colour at sale",
+    "The same small colour editor, in the cart context.",
+    "Photo optional. Stage the piece assignment until confirmed; no stock change yet."
+  ],
+  [
+    "S14",
+    "s-cart",
+    "Sales",
+    "One editable cart",
+    "Customer, products and total. Browse and scan remain close.",
+    "Physical identity and availability checked before confirmation; customer is not compulsory for a normal counter sale."
+  ],
+  [
+    "S15",
+    "s-piece",
+    "Sales",
+    "Identify selected piece",
+    "A catalogue add must resolve the actual barcode.",
+    "Never pick a random physical garment for a product-level add."
+  ],
+  [
+    "S16",
+    "s-alteration",
+    "Sales",
+    "Alteration for customer",
+    "Add work without making another independent sale.",
+    "Exact piece stays reserved for this customer. Paid, ready and collected remain separate."
+  ],
+  [
+    "S17",
+    "s-payment",
+    "Sales",
+    "Record payment",
+    "Method, amount and a single confirmation action.",
+    "No required occasion. Records a staff-confirmed payment, not a real provider transfer."
+  ],
+  [
+    "S18",
+    "s-receipt",
+    "Sales",
+    "Recorded sale",
+    "Keep the bill visible; share, print or return.",
+    "No success wizard. Original financial and colour snapshots remain immutable."
+  ],
+  [
+    "S19",
+    "s-collection",
+    "Sales",
+    "Later collection",
+    "Only ready items may be handed over.",
+    "Payment and collection are independent; do not release customer stock to general inventory."
+  ],
+  [
+    "S20",
+    "s-return",
+    "Sales",
+    "Return on original sale",
+    "Condition, destination and refund record.",
+    "Held returns are not saleable. Use the original piece and original sale value."
+  ],
+  [
+    "S21",
+    "s-records",
+    "Sales",
+    "Sales history",
+    "In progress and Completed, behind History.",
+    "The main Sales screen stays inventory-first. Customer and cart thumbnails lead the list."
+  ],
+  [
+    "X01",
+    "x-offline",
+    "Exceptions",
+    "Offline draft",
+    "Keep the cart and explain what can happen next.",
+    "No success claim for an unconfirmed transaction; retain the original operation identity."
+  ],
+  [
+    "X02",
+    "x-conflict",
+    "Exceptions",
+    "Stock changed",
+    "One affected piece; the rest of the cart remains.",
+    "Recheck availability, never oversell or silently select another piece."
+  ]
+]

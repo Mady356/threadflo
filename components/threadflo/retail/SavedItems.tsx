@@ -1,0 +1,11 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {Button,Photo} from '../ui';
+import type {SalesVisit} from '@/lib/threadflo/sales-visit';
+import type {CatalogueItem} from '../sales/useSalesCatalogue';
+/** Read explicit interests from the existing scoped visits, never infer interest from catalogue rendering. */
+export function SavedItems({customer,entity,lookup,resume}:{customer:string;entity:string;lookup:(q:{ids:string[]})=>Promise<CatalogueItem[]>;resume:(id:string)=>void}){
+ const [rows,setRows]=useState<{visit:string;product:string;item?:CatalogueItem}[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true),[attempt,setAttempt]=useState(0);
+ useEffect(()=>{let live=true;setLoading(true);setError('');void(async()=>{const r=await fetch(`/api/sales/visits?customer=${customer}&entity=${entity}`,{cache:'no-store'}),b=await r.json();if(!r.ok)throw Error(b.error||'Could not load saved items.');const saved=(b.visits||[]).flatMap((v:{id:string;document:SalesVisit})=>Object.entries(v.document.reactions||{}).filter(([,reaction])=>reaction==='like').map(([product])=>({visit:v.id,product}))).slice(0,200);const ids=Array.from(new Set<string>(saved.map((s:{product:string})=>s.product))),items:CatalogueItem[]=[];for(let i=0;i<ids.length;i+=40)items.push(...await lookup({ids:ids.slice(i,i+40)}));if(live)setRows(saved.map((s:{visit:string;product:string})=>({...s,item:items.find(item=>item.product.id===s.product)})));})().catch(e=>{if(live)setError(e.message);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[customer,entity,lookup,attempt]);
+ return <div className="retail-form">{loading?<p role="status">Loading saved items…</p>:null}{error?<p role="alert" className="retail-error">{error}<Button onClick={()=>setAttempt(n=>n+1)}>Retry</Button></p>:null}{!loading&&!error&&!rows.length?<p>No saved items in these visits.</p>:null}{rows.map(row=><div className="retail-row" key={`${row.visit}:${row.product}`}><Photo src={row.item?.line.photo}/><span><strong>{row.item?.product.title||'Catalogue item unavailable'}</strong><small>{row.item?.line.code}</small><Button onClick={()=>resume(row.visit)}>Open saved visit</Button></span></div>)}</div>;
+}
