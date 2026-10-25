@@ -1129,7 +1129,7 @@ function FinishAction({ item, onClose }: { item: ProductionSnapshot; onClose: ()
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">Generated code</p>
           <p className="mt-1 font-mono text-sm font-semibold text-ink">{codePreview.code || "Code incomplete"}</p>
           <p className="mt-1 text-xs font-medium text-ink/55">
-            {codePreview.code ? `${supplierCode || "Supplier"}-${designerCode || "Designer"}-${categoryCode || "Category"}-${form.designNumber || "Design"}-${effectivePieceSerial || "Piece"}` : codePreview.errors[0] || "Designer/design number/piece serial are required for final tagging."}
+            {codePreview.code ? "Uses the business naming rule. Existing issued codes and barcodes stay unchanged." : codePreview.errors[0] || "Complete the fields required by this business naming rule."}
           </p>
         </div>
       </div>

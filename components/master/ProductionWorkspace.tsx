@@ -98,9 +98,9 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
     receivedLocationId: firstLocation?.id || "",
     quantityReceived: 1,
     quantityRejected: 0,
-    quotedRate: 4200,
-    agreedRate: 3900,
-    rateCutReason: "Owner finalized after checking returned slip.",
+    quotedRate: 0,
+    agreedRate: 0,
+    rateCutReason: "",
     qualityStatus: "needs_review",
     notes: "Input material consumed into WIP output. Materials return quantity can be adjusted separately.",
   });

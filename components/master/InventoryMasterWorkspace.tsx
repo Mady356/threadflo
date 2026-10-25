@@ -753,7 +753,7 @@ export function InventoryMasterWorkspace() {
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/40">Code preview</p>
                   <p className="mt-1 font-mono text-sm font-semibold text-ink">{businessCodePreview.code || "Code incomplete"}</p>
                   <p className="mt-1 text-xs font-medium text-ink/55">
-                    {businessCodePreview.code ? "Business code will be used for barcode/QR labels." : "Designer code, design number, and piece serial can be completed now or during finished tagging."}
+                    {businessCodePreview.code ? "Uses the business naming rule. Existing issued codes and barcodes stay unchanged." : businessCodePreview.errors[0] || "Complete the fields required by this business naming rule."}
                   </p>
                 </div>
                 <SheetField label="Colour">
