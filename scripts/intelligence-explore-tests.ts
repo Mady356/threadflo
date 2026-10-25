@@ -39,6 +39,9 @@ async function main(){
  await assert.rejects(exploreShop({...owner,businessGroupId:id(93),businessId:id(92)},entity,query(),now));
  await assert.rejects(exploreShop({...owner,role:'production'},entity,query(),now));
  await db.query("insert into entity_access(user_id,company_entity_id,permissions) values($1,$2,'{\"view\":false}')",[owner.userId,entity]);await assert.rejects(exploreShop(owner,entity,query(),now));await db.query("delete from entity_access where user_id=$1 and company_entity_id=$2 and permissions->>'view'='false'",[owner.userId,entity]);
+ const deniedCatalogue=await db.query("insert into entity_access(user_id,company_entity_id,permissions) values($1,$2,'{\"view\":true,\"view_product_passport\":false}') returning id",[owner.userId,entity]);
+ await assert.rejects(exploreShop(owner,entity,query(),now),/catalogue viewing is restricted/);
+ await db.query('delete from entity_access where id=$1',[deniedCatalogue.rows[0].id]);
  assert.deepEqual(await snapshot(),before,'Explore / Map reads never write stock, issued codes, labels or transactions.');
  console.log('PASS PostgreSQL Explore: same gross values as Sales reports, returned/cancelled handling, actual catalogue images/attributes, Map→Explore equality, privacy, tenant/domain/revocation rejection and unchanged stock/transaction snapshots.');
 }

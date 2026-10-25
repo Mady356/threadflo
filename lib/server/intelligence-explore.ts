@@ -1,4 +1,5 @@
 import {AuthError} from './auth';
+import {canAccessFunction} from '@/lib/function-access';
 import type {OperationalActor} from './operational/authz';
 import {intelligenceDB} from './intelligence-database';
 import {scope,checked} from './intelligence-workspace';
@@ -13,7 +14,11 @@ function grouped(rows:Row[],key:string){const result=new Map<string,Row[]>();for
 async function chunked(table:string,columns:string,key:string,ids:string[],scopeKey:string,scopeValue:string){const db=intelligenceDB(),out:Row[]=[];for(let i=0;i<ids.length;i+=200){const rows=checked(await db.from(table).select(columns).eq(scopeKey,scopeValue).in(key,ids.slice(i,i+200)).limit(1000));if(rows.length===1000)throw new AuthError('Too many related product records. Narrow the store scope.',422);out.push(...rows);}return out;}
 export async function exploreShop(actor:OperationalActor,entity:string,filter:ExploreFilter,now=new Date()):Promise<ExploreResult>{
  await Promise.all([scope(actor,entity,'sales'),scope(actor,entity,'inventory')]);
- const db=intelligenceDB(),branch=checked(await db.from('company_entities').select('id,reporting_timezone').eq('id',entity).eq('business_group_id',actor.businessGroupId).maybeSingle());
+ if(!canAccessFunction(actor.role,'view_product_passport'))throw new AuthError('Product catalogue viewing is not available for your role.',403);
+ const db=intelligenceDB();
+ const catalogueGrants=checked(await db.from('entity_access').select('permissions').eq('user_id',actor.userId).eq('company_entity_id',entity));
+ if(catalogueGrants.some(g=>g.permissions?.view_product_passport===false))throw new AuthError('Product catalogue viewing is restricted in this store.',403);
+ const branch=checked(await db.from('company_entities').select('id,reporting_timezone').eq('id',entity).eq('business_group_id',actor.businessGroupId).maybeSingle());
  if(!branch)throw new AuthError('Store is unavailable.',403);
  const timezone=branch.reporting_timezone||'UTC',bounds=resolvePeriod(reportDefinition({kind:'sales',period:filter.period,compare:true}),now,timezone),warnings:string[]=[];
  if(!branch.reporting_timezone)warnings.push('Reporting timezone is not configured; date bounds use UTC.');
