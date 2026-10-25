@@ -1,4 +1,5 @@
 "use client";
+import {businessNamingParts} from '@/lib/threadflo/item-naming';
 
 import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -1064,6 +1065,8 @@ function FinishAction({ item, onClose }: { item: ProductionSnapshot; onClose: ()
   });
   const effectivePieceSerial = form.pieceSerial || suggestedPieceSerial;
   const codePreview = generateBusinessProductCode({
+    namingRule: s.businessNamingRule,
+    namingParts: s.businessNamingRule ? businessNamingParts(s.businessNamingRule,{whoId:form.designerId || selectedSupplier?.id,who:s.users.find(user=>user.id===form.designerId)?.name || s.personProfiles.find(person=>person.id===form.designerId)?.name || selectedSupplier?.name || s.businessGroup.name,product:form.category || item.product.category,design:form.designNumber}) : undefined,
     supplierCode,
     designerCode,
     categoryCode,

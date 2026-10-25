@@ -1,3 +1,4 @@
+import {loadBusinessPeople} from './people';
 import { perfSpan } from "@/lib/server/performance";
 import { mapConcurrent } from "@/lib/async-work";
 import type { OperationalActor } from "@/lib/server/operational/authz";
@@ -62,6 +63,7 @@ async function rowsForParents(
 export async function loadOperationalSnapshot(actor: OperationalActor) {
   const admin = createSupabaseAdminClient();
   const bg = actor.businessGroupId;
+  const peopleTask = loadBusinessPeople(admin,actor);
 
   // Group metadata is independent of operational parent queries.
   const groupTask=perfSpan('db_group',()=>admin.from("business_groups").select("id, name, is_demo").eq("id",bg).maybeSingle());
@@ -78,6 +80,7 @@ export async function loadOperationalSnapshot(actor: OperationalActor) {
     companyEntities,
     accounting,
     media,
+    businessPeople,
   ] = await Promise.all([
     perfSpan("db_products",()=>admin.from("products").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.products)),
     perfSpan("db_inventory_units",()=>admin.from("inventory_units").select("*, products!inner(business_group_id)").eq("products.business_group_id", bg).limit(PARENT_LIMITS.units)),
@@ -90,6 +93,7 @@ export async function loadOperationalSnapshot(actor: OperationalActor) {
     perfSpan("db_company_entities",()=>admin.from("company_entities").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.companyEntities)),
     perfSpan("db_accounting_transactions",()=>admin.from("accounting_transactions").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.accounting)),
     perfSpan("db_media_assets",()=>admin.from("media_assets").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.media)),
+    peopleTask,
   ]);
 
   const groupRow=await groupTask;
@@ -175,6 +179,7 @@ export async function loadOperationalSnapshot(actor: OperationalActor) {
     limitsHit: Array.from(new Set(hit)),
     data: {
       ...mapped,
+      ...businessPeople,
       businessGroup: {
         id: actor.businessGroupId,
         name: String(groupRow.data?.name || "Business"),

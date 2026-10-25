@@ -13,13 +13,13 @@ export const identityKey = (value: unknown) => String(value ?? '').trim().replac
 export function validNamingRule(value: unknown): value is ItemNamingRule {
   if (!value || typeof value !== 'object') return false;
   const r = value as ItemNamingRule;
-  return r.version === 2 && Array.isArray(r.fields) && r.fields.length === 4 &&
-    new Set(r.fields).size === 4 && ['who','product','design','colour'].every(k => r.fields.includes(k as NamingField)) &&
-    ['/', '-', ' · '].includes(r.separator) &&
+  return r.version === 2 && Array.isArray(r.fields) && r.fields.length >= 1 && r.fields.length <= 4 &&
+    new Set(r.fields).size === r.fields.length && r.fields.every(k => ['who','product','design','colour'].includes(k)) &&
+    typeof r.separator === 'string' && r.separator.length <= 8 && !/[\u0000-\u001f\u007f]/.test(r.separator) &&
     ['supplierLabels','productLabels','colourLabels'].every(k => {
       const entries = r[k as 'supplierLabels'];
       return entries && typeof entries === 'object' && !Array.isArray(entries) && Object.entries(entries).length <= 500 &&
-        Object.entries(entries).every(([key,v]) => key.length > 0 && key.length <= 160 && typeof v === 'string' && v.trim().length > 0 && v.length <= 160);
+        Object.entries(entries).every(([key,v]) => key.trim().length > 0 && key.length <= 160 && typeof v === 'string' && v.trim().length > 0 && v.length <= 160);
     });
 }
 export function namingRule(doc: VoucherDocument): ItemNamingRule | null {
@@ -32,12 +32,7 @@ export function purchaseItemCode(doc: VoucherDocument, line: VoucherLine) {
   const rule = namingRule(doc);
   if (!rule) return '';
   const category = String(line.category || '').trim();
-  return itemBusinessCode(rule, {
-    who: rule.supplierLabels[String(doc.h.party || '')] || String(doc.h.supplier_code || doc.h.supplier_name || ''),
-    product: rule.productLabels[identityKey(category)] || category,
-    design: String(line.supplierCode || ''),
-    colour: rule.colourLabels[identityKey(line.colour)] || String(line.colour || ''),
-  });
+  return itemBusinessCode(rule, businessNamingParts(rule, {whoId:String(doc.h.party || ''),who:String(doc.h.supplier_code || doc.h.supplier_name || ''),product:category,design:String(line.supplierCode || ''),colour:String(line.colour || '')}));
 }
 /** Unknown colours have no shared identity. A line ID, never its display code, owns its stock. */
 export function purchaseIdentity(line: VoucherLine) {
@@ -54,4 +49,10 @@ export function purchaseProduct(rule:ItemNamingRule,value:unknown,description:un
  const matches=entries.filter(([key,label])=>[key.replace(/_/g,' '),label].some(v=>words.includes(` ${identityKey(v)} `)));
  const longest=matches.sort((a,b)=>b[1].length-a[1].length);
  return longest.length===1||longest.length>1&&longest.slice(1).every(([,label])=>identityKey(longest[0][1]).includes(identityKey(label)))?longest[0][0]:'';
+}
+
+/** Business labels affect display codes only; they never identify a stock piece. */
+export function businessNamingParts(rule: ItemNamingRule, input: {whoId?: string | null; who?: string | null; product?: string | null; design?: string | null; colour?: string | null}): Record<NamingField,string> {
+  const label = (map: Record<string,string>, key: string, fallback: string) => Object.hasOwn(map,key) ? map[key] : fallback;
+  return {who:label(rule.supplierLabels,input.whoId || '',input.who || ''),product:label(rule.productLabels,identityKey(input.product),input.product || ''),design:input.design || '',colour:label(rule.colourLabels,identityKey(input.colour),input.colour || '')};
 }

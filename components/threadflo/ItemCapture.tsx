@@ -6,11 +6,9 @@ import { type VoucherLine } from "@/lib/threadflo/voucher-config";
 import { Alert, Button, Field } from "./ui";
 import { Choices } from "./OperationFlow";
 import {
-  COLOURS,
   DECORATION,
   FABRICS,
   NECKLINES,
-  PRODUCT_TYPES,
 } from "@/lib/threadflo/photo-review";
 import { suggestItemBusinessCode } from "@/lib/worker-item-details";
 import { ClothingEnrichment } from "@/components/vision/ClothingEnrichment";
@@ -235,6 +233,7 @@ export function ItemCapture({
     setBusy(true);
     setError("");
     try {
+      if (!s.businessNamingRule) throw Error('Load the business naming rules before creating an item.');
       const item = s.createItemMaster({
         item_name: name,
         supplier_id: supplierId || null,
@@ -268,6 +267,7 @@ export function ItemCapture({
       savedMaster.current = item.id;
       const supplier = s.parties.find((party) => party.id === supplierId);
       const businessCode = suggestItemBusinessCode({
+        namingRule: s.businessNamingRule,
         item,
         supplier,
         existingCodes: [
@@ -424,13 +424,13 @@ export function ItemCapture({
       <Choices
         label="Product type"
         value={category}
-        options={PRODUCT_TYPES}
+        options={Array.from(new Set([category,...Object.values(s.businessNamingRule?.productLabels || {})].filter(Boolean)))}
         onChange={setCategory}
       />
       <Choices
         label="Colour"
         value={colour}
-        options={COLOURS}
+        options={Array.from(new Set([colour,...Object.values(s.businessNamingRule?.colourLabels || {})].filter(Boolean)))}
         onChange={setColour}
       />
       {category.toLowerCase() !== "saree" &&

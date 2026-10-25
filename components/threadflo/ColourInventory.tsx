@@ -63,7 +63,7 @@ export function ColourInventoryItem({id}:{id:string}){
 export function AddColourInventoryItem(){
  const boot=useWorkspaceBootstrap(),entity=boot.data?.activeEntityId||'',router=useRouter();
  const [captureId]=useState(()=>crypto.randomUUID()),[row,setRow]=useState<PurchasePhoto>(),[camera,setCamera]=useState(true),[kind,setKind]=useState<'supplier'|'designer'>(),[rule,setRule]=useState<ItemNamingRule>(),[parties,setParties]=useState<Array<{id:string;name:string;party_type:string}>>([]);
- const [who,setWho]=useState(''),[design,setDesign]=useState(''),[category,setCategory]=useState('saree'),[unit,setUnit]=useState('pcs'),[colour,setColour]=useState(''),[cost,setCost]=useState(''),[price,setPrice]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[preview,setPreview]=useState('');
+ const [who,setWho]=useState(''),[design,setDesign]=useState(''),[category,setCategory]=useState(''),[unit,setUnit]=useState('pcs'),[colour,setColour]=useState(''),[cost,setCost]=useState(''),[price,setPrice]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[preview,setPreview]=useState('');
  const pending=useRef<Record<string,unknown>|null>(null),retained=useRef<PurchasePhoto>();
  const scope=`inventory-add:${boot.data?.business.id}:${boot.data?.user.id}:${entity}:${captureId}`;
  useEffect(()=>{if(!entity)return;let live=true;void Promise.all([captureJSON('/api/item-naming'),captureJSON(`/api/colour-inventory?entity=${entity}&view=parties`)]).then(([n,p])=>{if(live){setRule(n.rule as ItemNamingRule);setParties(p.parties as typeof parties);}}).catch(e=>setError(e.message));return()=>{live=false;};},[entity]);
@@ -79,15 +79,15 @@ export function AddColourInventoryItem(){
  }}/>
  return <Screen title="Add item" back={base}><div className="pe-design pe-editor ci-add">
   {preview?<img className="ci-hero" src={preview} alt="New item"/>:null}{error?<p role="alert">{error}</p>:null}
-  {!kind?<><h1>Where is this item from?</h1><button className="pe-secondary" onClick={()=>setKind('supplier')}>Bought from a supplier<small>Kalpana/Saree/RTS31/Blue</small></button><button className="pe-secondary" onClick={()=>setKind('designer')}>Our own design<small>Advayam/Kurta/2088/Red</small></button></>:<>
+  {!kind?<><h1>Where is this item from?</h1><button className="pe-secondary" onClick={()=>setKind('supplier')}>Bought from a supplier<small>Uses your business naming rules</small></button><button className="pe-secondary" onClick={()=>setKind('designer')}>Our own design<small>Uses your business naming rules</small></button></>:<>
    <label>{kind==='supplier'?'Supplier':'Designer'}<input list="inventory-parties" value={who} disabled={busy||Boolean(pending.current)} onChange={e=>setWho(e.target.value)}/><datalist id="inventory-parties">{parties.filter(p=>kind==='supplier'?['supplier','manufacturer'].includes(p.party_type):p.party_type==='designer').map(p=><option key={p.id} value={p.name}/>)}</datalist></label>
    {kind==='supplier'?<label>Their item code<input value={design} disabled={busy||Boolean(pending.current)} onChange={e=>setDesign(e.target.value)}/></label>:<p>Design number is generated when you save.</p>}
-   <label>Product<select disabled={busy||Boolean(pending.current)} value={category} onChange={e=>setCategory(e.target.value)}>{Object.entries(rule?.productLabels||{saree:'Saree',kurta:'Kurta',fabric:'Fabric',other:'Other'}).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+   <label>Product<select disabled={busy||Boolean(pending.current)} value={category} onChange={e=>setCategory(e.target.value)}><option value="">Choose product</option>{Object.entries(rule?.productLabels||{}).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
    <label>Stock unit<select value={unit} disabled={busy||Boolean(pending.current)} onChange={e=>setUnit(e.target.value)}>{['pcs','set','mtr','kg'].map(u=><option key={u}>{u}</option>)}</select></label>
    <p>Colour: {colour?(rule?.colourLabels[colour]||colour):'Pending'}</p>
    {canCost?<label>Purchase rate (optional)<input type="number" min={0} step="0.01" value={cost} disabled={busy||Boolean(pending.current)} onChange={e=>setCost(e.target.value)}/></label>:null}
    {canPrice?<label>Selling price (optional, GST inclusive)<input type="number" min={0} step="0.01" value={price} disabled={busy||Boolean(pending.current)} onChange={e=>setPrice(e.target.value)}/></label>:null}
-   <code>{code}</code><p>Starts with zero stock. Purchases add stock.</p><button className="pe-primary" disabled={busy||!row?.asset||!rule||!who.trim()||kind==='supplier'&&!design.trim()} onClick={()=>void save()}>{busy?'Saving…':pending.current?'Retry item creation':'Save item'}</button>
+   <code>{code}</code><p>Starts with zero stock. Purchases add stock.</p><button className="pe-primary" disabled={busy||!row?.asset||!rule||!who.trim()||!category||kind==='supplier'&&!design.trim()} onClick={()=>void save()}>{busy?'Saving…':pending.current?'Retry item creation':'Save item'}</button>
   </>}
  </div></Screen>;
 }

@@ -54,7 +54,7 @@ export function ConnectionFields({ entry, state, setState, devices, folders, edi
         {device}
         <div className="br-form-row">
           <label className="br-field"><span>Company name in Tally</span>
-            <input className="br-input" value={state.config.company ?? ""} onChange={(e) => cfg("company", e.target.value)} placeholder="Palki Textiles" maxLength={120} />
+            <input className="br-input" value={state.config.company ?? ""} onChange={(e) => cfg("company", e.target.value)} placeholder="Company name in Tally" maxLength={120} />
             <small>Leave blank to discover open companies, then explicitly choose one. Bridge will not pick a company for you.</small>
           </label>
           <label className="br-field"><span>Port</span>

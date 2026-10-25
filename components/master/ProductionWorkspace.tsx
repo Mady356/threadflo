@@ -1,4 +1,5 @@
 "use client";
+import {businessNamingParts} from '@/lib/threadflo/item-naming';
 
 import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -92,8 +93,8 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
     jobAccount: "Tailoring Charges",
     adjustmentNo: "",
     reverseCharge: false,
-    outputTitle: "Saree new",
-    outputCategory: "saree",
+    outputTitle: "",
+    outputCategory: "",
     receivedLocationId: firstLocation?.id || "",
     quantityReceived: 1,
     quantityRejected: 0,
@@ -129,21 +130,21 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
   const designerOptions = s.users.filter((user) => ["designer", "owner", "admin"].includes(user.role));
   const [finishedForm, setFinishedForm] = useState({
     sourceProductId: firstWip?.id || "",
-    finishedTitle: firstWip?.title || "Finished saree",
-    category: firstWip?.category || "saree",
-    supplierId: firstWip?.supplier_id || supplierOptions[0]?.id || "",
-    designerId: designerOptions[0]?.id || "",
+    finishedTitle: firstWip?.title || "",
+    category: firstWip?.category || "",
+    supplierId: firstWip?.supplier_id || "",
+    designerId: "",
     designNumber: firstWip?.design_number || "",
     pieceSerial: firstWip?.piece_serial || "",
     overrideCode: "",
     locationId: firstLocation?.id || "",
-    fabricCost: 12000,
-    karigarCost: 3900,
+    fabricCost: 0,
+    karigarCost: 0,
     dyeingCost: 0,
-    finishingCost: 750,
-    overheadCost: 350,
-    finalRate: 24500,
-    notes: "Owner approved final pricing after cost slip review.",
+    finishingCost: 0,
+    overheadCost: 0,
+    finalRate: 0,
+    notes: "",
   });
   const [finishedPhoto, setFinishedPhoto] = useState<MediaDraft | null>(null);
   const [savedFinished, setSavedFinished] = useState<Awaited<ReturnType<typeof s.createFinishedGoodsTagging>> | null>(null);
@@ -165,6 +166,8 @@ export function ProductionWorkspace({ initialTab = "issue" }: { initialTab?: Pro
     existingProductCodes: s.products.map((product) => product.business_product_code || product.barcode_value || product.barcode),
   });
   const finishedCodePreview = generateBusinessProductCode({
+    namingRule: s.businessNamingRule,
+    namingParts: s.businessNamingRule ? businessNamingParts(s.businessNamingRule,{whoId:finishedDesigner?.id || finishedSupplier?.id,who:finishedDesigner?.name || finishedSupplier?.name || s.businessGroup.name,product:finishedForm.category,design:finishedForm.designNumber}) : undefined,
     supplierCode: finishedSupplierCode,
     designerCode: finishedDesignerCode,
     categoryCode: finishedCategoryCode,

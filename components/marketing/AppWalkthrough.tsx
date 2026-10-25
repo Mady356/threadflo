@@ -59,7 +59,7 @@ export function AppWalkthrough() {
         <div className={styles.appHeader}><Wordmark compact /><span className={styles.orgPill}>Mehra Sarees</span></div>
         <div className={styles.demoSearch}>Search products, records, parties</div>
         <div className={styles.welcomeCopy}>
-          <h3>Good morning, Priya</h3>
+          <h3>Your shop at a glance</h3>
           <p>Monday, 12 October</p>
           <p>Pick a section below to start.</p>
         </div>

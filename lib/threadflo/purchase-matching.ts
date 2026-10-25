@@ -3,7 +3,7 @@ import type { VoucherDocument } from "./voucher-config";
 import type { ItemMaster } from "@/lib/os-types";
 import { suggestItemBusinessCode } from "@/lib/worker-item-details";
 import { supplierItemKey } from "./purchase-entry";
-import { purchaseItemCode } from './item-naming';
+import { purchaseItemCode, namingRule } from './item-naming';
 
 export type MatchingCatalogue = Pick<Store, "parties" | "products" | "itemMasters">;
 
@@ -66,6 +66,7 @@ export function mapPurchaseItems(doc: VoucherDocument, s: MatchingCatalogue, exi
       item?.business_item_code ||
       assigned.get(key) ||
       suggestItemBusinessCode({
+        namingRule: namingRule(doc),
         item: {
           id: "",
           item_name: line.name,

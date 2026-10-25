@@ -59,7 +59,7 @@ export async function desktopWorkspace(
     );
   const ctx: BridgeContext = {
     userId: device.paired_by,
-    userName: profile.full_name || "Owner",
+    userName: profile.full_name || "Signed-in account",
     businessId: device.business_id,
     businessName: "Threadflo",
     role: profile.role,

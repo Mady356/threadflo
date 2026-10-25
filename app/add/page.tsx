@@ -46,8 +46,8 @@ export default function AddInventoryPage() {
   const [saved, setSaved] = useState<Awaited<ReturnType<typeof s.createInwardProduct>> | null>(null);
   const [statusText, setStatusText] = useState("");
   const [form, setForm] = useState({
-    title: "New saree",
-    category: "saree",
+    title: "",
+    category: "",
     color: "Deep red",
     fall: "None",
     price: "12000",
@@ -164,14 +164,14 @@ export default function AddInventoryPage() {
             <div className="mt-5 flex flex-wrap gap-2">{chips.map((chip) => <ConfirmChip key={chip}>{chip}</ConfirmChip>)}</div>
             <div className="mt-6 grid gap-3 md:grid-cols-2">
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Name<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.title} onChange={(e) => update("title", e.target.value)} /></label>
-              <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Category<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.category} onChange={(e) => update("category", e.target.value)}><option value="saree">Saree</option><option value="fabric">Fabric</option><option value="lehenga">Lehenga</option><option value="dupatta">Dupatta</option><option value="blouse">Blouse</option><option value="ghagra set">Ghagra set</option></select></label>
+              <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Category<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.category} onChange={(e) => update("category", e.target.value)}><option value="">Choose product</option>{Object.entries(s.businessNamingRule?.productLabels || {}).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Color / note<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.color} onChange={(e) => update("color", e.target.value)} /></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Fall<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.fall} onChange={(e) => update("fall", e.target.value)}><option>None</option><option>Light</option><option>Medium</option><option>Heavy</option></select></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Price<input className="mt-2 w-full bg-transparent text-ink outline-none" inputMode="numeric" value={form.price} onChange={(e) => update("price", e.target.value)} aria-label="Price" /></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Quantity<input className="mt-2 w-full bg-transparent text-ink outline-none" inputMode="numeric" value={form.quantity} onChange={(e) => update("quantity", e.target.value)} /></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Supplier<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.supplierId} onChange={(e) => update("supplierId", e.target.value)}>{s.parties.filter((p) => p.party_type !== "customer").map((p)=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Supplier item code<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.supplierItemCode} onChange={(e) => update("supplierItemCode", e.target.value)} placeholder="UP1-442" /></label>
-              <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Designer code<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.designerCode} onChange={(e) => update("designerCode", e.target.value)} placeholder="AV" /></label>
+              <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Designer code<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.designerCode} onChange={(e) => update("designerCode", e.target.value)} placeholder="Saved designer code" /></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Design number<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.designNumber} onChange={(e) => update("designNumber", e.target.value)} placeholder="1042" /></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Piece serial<input className="mt-2 w-full bg-transparent text-ink outline-none" value={form.pieceSerial} onChange={(e) => update("pieceSerial", e.target.value)} placeholder="001" /></label>
               <label className="rounded-2xl bg-sageSoft p-3 text-sm font-bold text-ink/55">Location<select className="mt-2 w-full bg-transparent text-ink outline-none" value={form.locationId} onChange={(e) => update("locationId", e.target.value)}>{s.locations.map((l)=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>

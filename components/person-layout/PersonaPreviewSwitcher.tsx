@@ -28,6 +28,7 @@ export function PersonaPreviewSwitcher() {
     router.push(option.route);
   };
 
+  if (!store.isSyntheticDemo) return null;
   return (
     <div className="relative">
       <button

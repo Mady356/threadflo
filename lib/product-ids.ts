@@ -1,15 +1,5 @@
-/**
- * Satvaseekr product ID convention
- *
- * Canonical product id: PRD-{ENTITY}-{CAT}-{SEQ4}
- *   ENTITY — ADV (workshop / ent-advayam), PK (store / ent-palki), GEN (unknown)
- *   CAT    — 3-letter category code (SAR, GHS, LEH, BLU, DUP, …)
- *   SEQ4   — zero-padded sequence per entity+category pair
- *
- * Related codes (derived, not primary keys):
- *   barcode       — {ENTITY}-{CAT}-{SEQ4}   e.g. ADV-SAR-0001
- *   palki_sku     — PK-{CAT}-{SEQ3}         e.g. PK-SAR-001
- *   internal_code — same as canonical product id
+/** Historical PRD/PK label parser. New products use independent UUIDs.
+ * These legacy aliases remain read-only so issued codes keep resolving.
  */
 
 export const ENTITY_ID_CODES: Record<string, string> = {
@@ -75,13 +65,9 @@ export function createProductId(
   category: string,
   productType?: string
 ): string {
-  const seq = nextProductSequence(
-    existingProducts.map((p) => p.id),
-    entityId,
-    category,
-    productType
-  );
-  return formatProductId(entityId, category, seq, productType);
+  // New canonical identities are independent of names, shop aliases and categories.
+  // Legacy format/parse helpers below remain for already-issued labels only.
+  return crypto.randomUUID();
 }
 
 export function productCodesFromId(productId: string): {

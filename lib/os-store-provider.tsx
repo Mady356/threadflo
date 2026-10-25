@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, createContext, useEffect, useState, type ComponentType } from "react";
+import { Fragment, createContext, useCallback, useEffect, useState, type ComponentType } from "react";
 import { useAuth } from "@/lib/auth";
 
 /**
@@ -26,7 +26,10 @@ export function requestStoreLoad() {
 export function OSStoreProvider({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
   const [runtime, setRuntime] = useState<Runtime | null>(null);
-  const [value, setValue] = useState<unknown>(null);
+  const [published, publish] = useState<{scope:string;value:unknown}|null>(null);
+  const account = `${auth.user?.id || auth.status}:${auth.user?.businessId || ''}`;
+  const value = published?.scope === account ? published.value : null;
+  const setValue = useCallback((value:unknown)=>publish({scope:account,value}),[account]);
   useEffect(() => {
     let live = true;
     const load = () => {
@@ -46,7 +49,7 @@ export function OSStoreProvider({ children }: { children: React.ReactNode }) {
   }, [value]);
   const Runtime = runtime;
   // Keyed like the previous provider so screens reset when the account changes.
-  const account = auth.user?.id || auth.status;
+
   return (
     <OSStoreContext.Provider value={value}>
       <Fragment key={`screens:${account}`}>{children}</Fragment>

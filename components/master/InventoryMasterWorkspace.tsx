@@ -1,4 +1,5 @@
 "use client";
+import {businessNamingParts} from '@/lib/threadflo/item-naming';
 
 import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -76,7 +77,7 @@ const itemTypeOptions: Array<{ value: ItemTypeValue; label: string; unit: string
 const defaultForm = (locationId: string, supplierId: string, mode: IntakeMode) => ({
   title: "",
   itemType: (mode === "photo" ? "fabric_raw_material" : "fabric_raw_material") as ItemTypeValue,
-  category: mode === "photo" ? "fabric" : "saree",
+  category: "",
   quantity: "",
   unit: mode === "photo" ? "mtr" : "pcs",
   locationId,
@@ -152,6 +153,8 @@ export function InventoryMasterWorkspace() {
     existingProductCodes: s.products.map((product) => product.business_product_code || product.barcode_value || product.barcode),
   });
   const businessCodePreview = generateBusinessProductCode({
+    namingRule: s.businessNamingRule,
+    namingParts: s.businessNamingRule ? businessNamingParts(s.businessNamingRule,{whoId:selectedSupplier?.id,who:selectedSupplier?.name,product:form.category,design:form.designNumber}) : undefined,
     supplierCode: supplierCodePreview,
     designerCode: form.designerCode,
     categoryCode: categoryCodePreview,
@@ -704,8 +707,8 @@ export function InventoryMasterWorkspace() {
                 </SheetField>
                 <SheetField label="Category *">
                   <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={sheetSelectClass}>
-                    {["fabric", "saree", "lehenga", "dupatta", "blouse", "ghagra set"].map((cat) => (
-                      <option key={cat} value={cat}>{formatHumanLabel(cat)}</option>
+                    {Array.from(new Set([form.category,...Object.keys(s.businessNamingRule?.productLabels || {})].filter(Boolean))).map((cat) => (
+                      <option key={cat} value={cat}>{s.businessNamingRule?.productLabels[cat] || formatHumanLabel(cat)}</option>
                     ))}
                   </select>
                   {errors.category && <p className="mt-1 text-xs font-bold text-urgent">{errors.category}</p>}
@@ -738,7 +741,7 @@ export function InventoryMasterWorkspace() {
                   <input value={form.supplierItemCode} onChange={(e) => setForm({ ...form, supplierItemCode: e.target.value })} className={sheetInputClass} placeholder="UP1-442" />
                 </SheetField>
                 <SheetField label="Designer code">
-                  <input value={form.designerCode} onChange={(e) => setForm({ ...form, designerCode: e.target.value })} className={sheetInputClass} placeholder="AV" />
+                  <input value={form.designerCode} onChange={(e) => setForm({ ...form, designerCode: e.target.value })} className={sheetInputClass} placeholder="Saved designer code" />
                 </SheetField>
                 <SheetField label="Design number">
                   <input value={form.designNumber} onChange={(e) => setForm({ ...form, designNumber: e.target.value })} className={sheetInputClass} placeholder="1042" />

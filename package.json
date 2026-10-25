@@ -79,7 +79,7 @@
     "dev:comms": "node scripts/dev-comms.mjs",
     "communications:worker": "node --import tsx scripts/communications-worker.ts",
     "test:share": "node --import tsx scripts/share-tests.ts",
-    "test:retail": "node --import tsx scripts/purchase-naming-audit-tests.ts && node --import tsx scripts/retail-purchase-tests.ts && node --import tsx scripts/retail-sales-tests.ts && node --import tsx scripts/retail-production-tests.ts",
+    "test:retail": "node --import tsx scripts/business-naming-tests.ts && node --import tsx scripts/purchase-naming-audit-tests.ts && node --import tsx scripts/retail-purchase-tests.ts && node --import tsx scripts/retail-sales-tests.ts && node --import tsx scripts/retail-production-tests.ts",
     "test:retail:concurrency": "node --import tsx scripts/retail-concurrency-tests.ts",
     "test:retail:browser": "node scripts/retail-browser-tests.cjs && node scripts/retail-purchase-browser-tests.cjs && node scripts/retail-master-browser-tests.cjs"
   },

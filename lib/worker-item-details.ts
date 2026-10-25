@@ -1,3 +1,4 @@
+import {businessNamingParts, type ItemNamingRule} from '@/lib/threadflo/item-naming';
 import type { ExternalParty, InventoryLocation, InventoryUnit, ItemMaster, Product, ProductVersion } from "@/lib/os-types";
 import { generateBusinessProductCode, getCategoryMasterCode, getNextPieceSerial, getSupplierMasterCode, normalizeBusinessCodePart } from "@/lib/business-product-codes";
 
@@ -59,30 +60,28 @@ export function withItemGstRate(item: Pick<ItemMaster, "notes">, rate: string): 
 }
 
 function getDesignNumberFromItem(item: ItemMaster): string {
-  const candidates = [item.catalogue, item.party_item_name, item.supplier_item_code, item.id];
-  for (const candidate of candidates) {
-    const normalized = normalizeBusinessCodePart(candidate);
-    const numeric = normalized.match(/\d{2,}/)?.[0];
-    if (numeric) return numeric.slice(-6);
-  }
-  return "";
+  return String(item.supplier_item_code || item.catalogue || item.party_item_name || '').trim();
 }
 
 export function buildInternalItemCodePlan({
   item,
   supplier,
   existingCodes,
+  namingRule,
 }: {
   item: ItemMaster;
   supplier?: ExternalParty | null;
   existingCodes: Array<string | null | undefined>;
+  namingRule?: ItemNamingRule | null;
 }): InternalItemCodePlan {
   const supplierCode = getSupplierMasterCode(supplier || (item.supplier_name ? { name: item.supplier_name, party_type: "supplier" } : null));
-  const brandCode = normalizeBusinessCodePart(item.brand || "SAT", 4);
+  const brandCode = normalizeBusinessCodePart(item.brand || "", 4);
   const categoryCode = item.category_code || getCategoryMasterCode(item.category, item.item_type);
   const designNumber = getDesignNumberFromItem(item);
   const pieceSerial = getNextPieceSerial({ supplierCode, designerCode: brandCode, categoryCode, designNumber, existingProductCodes: existingCodes });
   const generated = generateBusinessProductCode({
+    namingRule,
+    namingParts: namingRule ? businessNamingParts(namingRule,{whoId:supplier?.id || item.supplier_id,who:supplier?.name || item.supplier_name,product:item.category,design:item.supplier_item_code || item.catalogue || item.party_item_name,colour:item.colour}) : undefined,
     supplierCode,
     designerCode: brandCode,
     categoryCode,
@@ -92,19 +91,19 @@ export function buildInternalItemCodePlan({
     currentCode: item.business_item_code,
   });
   return {
-    code: generated.code,
+    code: generated.errors.length ? null : generated.code,
     errors: generated.errors,
     parts: { supplierCode, brandCode, categoryCode, designNumber, pieceSerial },
   };
 }
 
-export function suggestItemBusinessCode(input: { item: ItemMaster; supplier?: ExternalParty | null; existingCodes: Array<string | null | undefined> }): string {
+export function suggestItemBusinessCode(input: { item: ItemMaster; supplier?: ExternalParty | null; existingCodes: Array<string | null | undefined>; namingRule?: ItemNamingRule | null }): string {
   const plan = buildInternalItemCodePlan(input);
   return plan.code || "";
 }
 
 export function suggestItemBarcode(item: ItemMaster): string {
-  return normalizeBusinessCodePart(item.business_item_code);
+  return item.barcode || `UF-${item.id}`;
 }
 
 export function getAttentionActionLabel(key: string): string {

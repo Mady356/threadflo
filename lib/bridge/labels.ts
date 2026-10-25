@@ -65,7 +65,7 @@ export const LABEL_FIELDS: { key: LabelFieldKey; label: string; sample: string }
   { key: "mrp", label: "Price / MRP", sample: "₹1,499" },
   { key: "supplier", label: "Supplier", sample: "Jaipur Prints" },
   { key: "product_id", label: "Threadflo product ID", sample: "TF-00412" },
-  { key: "business_name", label: "Business name", sample: "Palki" },
+  { key: "business_name", label: "Business name", sample: "Business name" },
   { key: "carton_no", label: "Carton number", sample: "CTN-0042" },
   { key: "quantity", label: "Quantity", sample: "24" },
   { key: "text", label: "Your own text", sample: "" },

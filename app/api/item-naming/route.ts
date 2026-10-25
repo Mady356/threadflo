@@ -19,7 +19,8 @@ export async function GET(request: Request) {
     if(error)throw new AuthError('Naming rules unavailable. Apply migration 061.',503);
     const saved=await db.from('item_naming_rules').select('revision').eq('business_id',actor.businessId).maybeSingle();
     if(saved.error)throw new AuthError('Naming rules unavailable.',503);
-    return NextResponse.json({rule:data,revision:saved.data?.revision||0,editable:['owner','admin'].includes(actor.role)},{headers});
+    const capability=await db.rpc('business_naming_version');
+    return NextResponse.json({configurableFields:!capability.error&&capability.data===1,rule:data,revision:saved.data?.revision||0,editable:['owner','admin'].includes(actor.role)},{headers});
   }catch(e){return captureError(e);}
 }
 export async function POST(request: Request) {
