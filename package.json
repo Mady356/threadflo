@@ -66,6 +66,7 @@
     "test:garment-kurta": "node --import tsx scripts/garment-kurta-local.ts",
     "test:intelligence": "tsx scripts/intelligence-tests.ts",
     "test:intelligence:v4": "node --import tsx scripts/intelligence-v4-unit-tests.ts && node --import tsx scripts/intelligence-eval.ts",
+    "test:intelligence:explore": "node --import tsx scripts/intelligence-explore-tests.ts",
     "test:intelligence:v4:db": "node --import tsx scripts/intelligence-v4-tests.ts",
     "test:intelligence:v4:e2e": "node --import tsx scripts/intelligence-v4-browser-seed.ts && PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test -c playwright.intelligence.config.ts",
     "dev:intelligence-test": "node scripts/dev-intelligence-test.mjs",
@@ -90,6 +91,7 @@
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "fast-xml-parser": "5.11.2",
+    "leaflet": "^1.9.4",
     "lucide-react": "^0.468.0",
     "next": "^15.0.3",
     "pdf-lib": "^1.17.1",
@@ -103,6 +105,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.16",
     "@playwright/test": "^1.63.0",
+    "@types/leaflet": "^1.9.21",
     "@types/node": "^22.9.0",
     "@types/pg": "^8.23.1",
     "@types/react": "^18.3.12",

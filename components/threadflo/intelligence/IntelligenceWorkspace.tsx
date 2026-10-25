@@ -1,7 +1,11 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUp, ArrowRight, Menu, Plus, SquarePen, X, ChevronRight, MoreHorizontal, Store, FileText, Package, Scissors, ShoppingBag, Upload, Camera } from "lucide-react";
+import {useSearchParams} from "next/navigation";
+import dynamic from "next/dynamic";
+import {intelligenceURL} from "./navigation";
+const ExploreWorkspace=dynamic(()=>import("./ExploreWorkspace").then(m=>m.ExploreWorkspace));
+import { ArrowUp, ArrowRight, Menu, Plus, SquarePen, X, ChevronRight, MoreHorizontal, FileText, Package, Scissors, ShoppingBag, Upload, Camera } from "lucide-react";
 import { useWorkspaceBootstrap, type Bootstrap } from "@/lib/workspace-bootstrap";
 import { useAuth } from "@/lib/auth";
 import { Sheet, money } from "../ui";
@@ -342,8 +346,8 @@ function AnyProposal(props: Parameters<typeof ProposalCard>[0]) {
 export default function IntelligenceWorkspace() {
   const bootstrap = useWorkspaceBootstrap(),
     auth = useAuth();
-  if(bootstrap.error)return <section className="in-workspace"><h1>Intelligence</h1><p role="alert">{bootstrap.error}</p><button onClick={bootstrap.retry}>Retry branch loading</button></section>;
-  if(!bootstrap.data)return <section className="in-workspace"><h1>Intelligence</h1><p role="status">Loading your branch…</p></section>;
+  if(bootstrap.error)return <section className="in-workspace"><h1>Intelligence</h1><p role="alert">{bootstrap.error}</p><button onClick={bootstrap.retry}>Retry store loading</button></section>;
+  if(!bootstrap.data)return <section className="in-workspace"><h1>Intelligence</h1><p role="status">Loading your store…</p></section>;
   return (
     <Workspace
       key={`${auth.user?.id}|${auth.user?.businessId}|${bootstrap.data.activeEntityId}`}
@@ -356,7 +360,8 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
   const s = {activeEntityId:workspace.activeEntityId,activeUser:workspace.user,locations:workspace.locations,companyEntities:workspace.entities,businessGroup:workspace.business},
     auth = useAuth(),
     entity = s.activeEntityId;
-  const [tab, setTab] = useState<"Ask" | "Reports">("Ask"),
+  const navigation=useSearchParams();
+  const [tab, setTab] = useState<"Ask" | "Reports" | "Explore" | "Map">(()=>navigation.get("view")==="explore"?"Explore":navigation.get("view")==="map"?"Map":navigation.get("view")==="reports"?"Reports":"Ask"),
     [detail, setDetail] = useState<Detail | null>(null),
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
@@ -381,6 +386,9 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     [initialReport, setInitialReport] = useState<ReportResult | null>(null),
     [reportContext, setReportContext] = useState<ReportResult | null>(null),
     [uncertain, setUncertain] = useState(false);
+  const urlView=navigation.get('view') || '';
+  useEffect(()=>setTab(urlView==='explore'?'Explore':urlView==='map'?'Map':urlView==='reports'?'Reports':'Ask'),[urlView]);
+  const changeTab=(next:typeof tab)=>{setTab(next);intelligenceURL({view:next==='Ask'?null:next.toLowerCase(),place:null,item:null});};
   const [approvals, setApprovals] = useState<Proposal[] | null>(null);
   const [answerSave, setAnswerSave] = useState<ReportResult | null>(null),
     [reportName, setReportName] = useState("");
@@ -762,7 +770,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
   function askReport(r: ReportResult, followup?: string) {
     setReportContext(r);
     setInitialReport(r);
-    setTab("Ask");
+    changeTab("Ask");
     setQuestion((q) => followup ? (q ? `${q}\n${followup}` : followup) : q || "Explain this report");
   }
   return (
@@ -782,14 +790,32 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
         <button aria-label="Chat history" onClick={() => setHistory(true)}>
           <Menu size={21} />
         </button>
-        <nav className="in-tabs" aria-label="Intelligence sections">
-          {(["Ask", "Reports"] as const).map(t => <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => setTab(t)}>{t}</button>)}
-        </nav>
+        <div className="in-brand-store"><Link className="tf-wordmark" href="/intelligence">thread<span>flo</span></Link><label><span className="sr-only">Store</span><select aria-label="Intelligence store" value={entity} disabled={busy||uncertain} onChange={e=>{if(!question.trim()||window.confirm('Switch store and clear the unsent message?'))workspaceControl.setActiveEntityId(e.target.value);}}>{s.companyEntities.map(store=><option key={store.id} value={store.id}>{store.name}</option>)}</select></label></div>
         <button aria-label="New chat" disabled={busy} onClick={newChat}>
           <SquarePen size={21} />
         </button>
       </header>
+      <nav className="in-tabs in-experience-tabs" aria-label="Intelligence sections">{(["Ask","Explore","Map"] as const).map(t=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>changeTab(t)}>{t}</button>)}</nav>
       {detail && tab === "Ask" && <button className="in-thread-menu" aria-label="Conversation options" onClick={() => { setTitle(detail.chat.title); setManage(true); }}><span>{detail.chat.title}</span><MoreHorizontal size={18}/></button>}
+      {tab==="Ask" && canApprove ? (
+              <button
+                className="in-row"
+                onClick={() =>
+                  void work(async () => {
+                    const v = await api<{ approvals: Proposal[] }>({
+                      view: "approvals",
+                      entity,
+                    });
+                    if (live.current) {
+                      setApprovals(v.approvals);
+                      setHistory(false);
+                    }
+                  })
+                }
+              >
+                Shared proposals for approval
+              </button>
+            ) : null}
       {error && (
         <div className="in-alert" role="alert">
           {error}
@@ -800,7 +826,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           )}
         </div>
       )}
-      {tab === "Reports" ? (
+      {tab==='Explore'||tab==='Map'?<ExploreWorkspace entity={entity} view={tab}/>:tab === "Reports" ? (
         <Reports
           entity={entity}
           locations={s.locations.filter((l) => l.company_entity_id === entity)}
@@ -969,7 +995,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                           onAsk={() => askReport(run.answer!.report!)}
                           onOpen={() => {
                             setInitialReport(run.answer!.report!);
-                            setTab("Reports");
+                            changeTab("Reports");
                           }}
                           onSave={() => {
                             setAnswerSave(run.answer!.report!);
@@ -1187,51 +1213,23 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
       {history && (
         <HistoryDrawer onClose={() => setHistory(false)}>
           <div className="in-drawer">
+            <button className="in-row" onClick={newChat}><Plus size={18}/> New chat</button>
             <input
               aria-label="Search chats"
               placeholder="Search conversations…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-            <button className="in-row" onClick={newChat}>
-              <Plus size={18}/> New chat
-            </button>
             <button
               className="in-row"
               onClick={() => {
-                setTab("Reports");
+                changeTab("Reports");
                 setHistory(false);
               }}
             >
               Reports <ChevronRight size={18} />
             </button>
-            <label>
-              <input
-                type="checkbox"
-                checked={archived}
-                onChange={(e) => setArchived(e.target.checked)}
-              />{" "}
-              Archived
-            </label>
-            {canApprove && (
-              <button
-                className="in-row"
-                onClick={() =>
-                  void work(async () => {
-                    const v = await api<{ approvals: Proposal[] }>({
-                      view: "approvals",
-                      entity,
-                    });
-                    if (live.current) {
-                      setApprovals(v.approvals);
-                      setHistory(false);
-                    }
-                  })
-                }
-              >
-                Shared proposals for approval
-              </button>
-            )}
+            <div className="in-history-switch"><button aria-pressed={!archived} onClick={()=>setArchived(false)}>Recent conversations</button><button aria-pressed={archived} onClick={()=>setArchived(true)}>Archived conversations</button></div>
             {historyError ? <p role="alert">{historyError} <button onClick={()=>void list().catch(e=>setHistoryError(e.message))}>Retry conversations</button></p> : !historyLoaded ? (
               <p role="status">Loading conversations…</p>
             ) : (
@@ -1249,7 +1247,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                   aria-current={detail?.chat.id===t.id?"page":undefined}
                   onClick={() => void work(() => open(t.id))}
                 >
-                  {t.title}
+                  <span>{t.title}<small>{new Date(t.updated_at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</small></span>
                   <ChevronRight size={16} />
                 </button><button aria-label={`Options for ${t.title}`} disabled={busy} onClick={()=>void work(async()=>{await open(t.id);setTitle(t.title);setManage(true);})}><MoreHorizontal size={18}/></button></div>
               </div>
@@ -1259,14 +1257,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                 Older chats
               </button>
             )}
-            <footer>
-              <Store size={20}/><strong>{s.businessGroup.name}</strong>
-              <p>{s.companyEntities.find((e) => e.id === entity)?.name}</p>
-              <label>Branch<select aria-label="Intelligence branch" value={entity} disabled={busy||uncertain} onChange={e=>{if(!question.trim()||window.confirm('Switch branch and clear the unsent message?')){window.history.replaceState(null,'','/intelligence');workspaceControl.setActiveEntityId(e.target.value);}}}>{s.companyEntities.map(branch=><option key={branch.id} value={branch.id}>{branch.name}</option>)}</select></label>
-              <p className="in-muted">
-                Conversations are private to your account and business.
-              </p>
-            </footer>
+            <p className="in-muted">Conversations are private to your account and business.</p>
           </div>
         </HistoryDrawer>
       )}

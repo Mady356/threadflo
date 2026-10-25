@@ -44,7 +44,7 @@ test("Intelligence v4: attention, follow-ups, documents, due-date action, report
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
     await page.goto("/intelligence");
     await expect(page.getByRole("heading", { name: "Ask Threadflo" })).toBeVisible({ timeout: 60000 });
-    await expect(page.getByLabel("Intelligence sections").getByRole("button")).toHaveCount(2);
+    await expect(page.getByLabel("Intelligence sections").getByRole("button")).toHaveText(["Ask","Explore","Map"]);
     const attention = page.getByRole("region", { name: "Needs attention" });
     await expect(attention.locator(".in-insight").first()).toBeVisible({ timeout: 30000 });
     expect(await noHorizontalScroll(page)).toBe(true);
@@ -130,7 +130,8 @@ test("Intelligence v4: attention, follow-ups, documents, due-date action, report
   await page.screenshot({ path: `${shots}/intelligence-v4-document-390.png`, fullPage: true });
 
   // Reports: findings, provenance and CSV export from the same snapshot.
-  await page.getByLabel("Intelligence sections").getByRole("button", { name: "Reports" }).click();
+  await page.getByRole("button",{name:"Chat history",exact:true}).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Reports",exact:true }).click();
   await page.locator(".in-reports .in-row").filter({ hasText: "Slow-moving stock" }).click();
   await expect(page.locator(".in-findings")).toContainText("at least 10 available");
   await page.getByText("How we counted").click();

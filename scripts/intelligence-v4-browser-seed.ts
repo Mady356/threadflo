@@ -58,6 +58,12 @@ async function main() {
     "insert into intelligence_threads(id,business_id,user_id,entity_id,domain,title,context) values($1,$2,$3,$4,'business','Invoice SB-77 check',$5)",
     [BROWSER.documentThread, owner.businessId, owner.userId, BROWSER.entity, { attachment: { id: BROWSER.document, kind: "file", label: "SB-77 invoice.pdf", state: "needs_review", documentKind: "purchase_invoice" } }],
   );
+  // Fictional Explore fixtures only; this script refuses hosted/production databases.
+  await db.query("update products set image_url='/marketing/products/p1.jpg',metadata=metadata||'{\"colour\":\"Blue\",\"fabric\":\"Cotton\",\"print_design_type\":\"Floral\"}'::jsonb,price=200 where id=$1",[id(104)]);
+  await db.query("update products set image_url='/marketing/products/p2.jpg',metadata=metadata||'{\"colour\":\"Pink\",\"fabric\":\"Silk\"}'::jsonb,price=400 where id=$1",[id(105)]);
+  await db.query("insert into customers(id,business_group_id,name,location,metadata) values($1,$2,'Private fictional customer','Mumbai, Maharashtra','{\"city\":\"Mumbai\",\"state\":\"Maharashtra\",\"street\":\"PRIVATE ADDRESS\"}') on conflict(id) do nothing",[id(900),owner.businessGroupId]);
+  await db.query('update sale_entries set customer_id=$1 where id=$2',[id(900),id(402)]);
+  await db.query("insert into company_entities(id,business_group_id,name) values($1,$2,'Second store') on conflict(id) do nothing",[id(17),owner.businessGroupId]);
   console.log(JSON.stringify(BROWSER));
 }
 main()

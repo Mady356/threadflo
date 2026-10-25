@@ -57,7 +57,7 @@ export function ThreadfloShell({children}:{children:React.ReactNode}) {
       if (timerId !== undefined) window.clearTimeout(timerId);
     };
   }, [auth.status, pathname, router]);
-  const showTabs=["/","/purchase","/production","/sales","/intelligence","/more"].includes(pathname)||(pathname.startsWith('/purchase/')||pathname.startsWith('/sales/')||pathname.startsWith('/products/'));
+  const showTabs=pathname.startsWith('/intelligence/')||["/","/purchase","/production","/sales","/intelligence","/more"].includes(pathname)||(pathname.startsWith('/purchase/')||pathname.startsWith('/sales/')||pathname.startsWith('/products/'));
   const migrated = showTabs || pathname.startsWith("/more/") || pathname.startsWith("/r/") || pathname.startsWith("/intelligence/") || pathname === "/search" || ["/purchase/purchase-entry","/purchase/purchase-returns","/production/job-issue","/production/job-receive","/production/godown-transfer","/sales/record-sale","/sales/sales-returns"].includes(pathname);
   if (legacyDestination) return <div className="tf-app"><div className="tf-loading" role="status">Opening threadflo…</div></div>;
   // Printable documents retain their document layout and existing access checks.

@@ -1,5 +1,9 @@
 import path from "node:path";
 
+// Only this deployment's public storage images enter the shared image optimiser.
+// Authenticated/signed sources retain their existing protected thumbnail endpoints.
+let publicStorageHost = '';
+try { publicStorageHost = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || '').hostname; } catch {}
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   devIndicators: false,
@@ -13,6 +17,7 @@ const nextConfig = {
   serverExternalPackages: ['pdf-lib'],
   images: {
     remotePatterns: [
+      ...(publicStorageHost ? [{protocol:"https", hostname:publicStorageHost, pathname:"/storage/v1/object/public/**"}] : []),
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "source.unsplash.com" }
     ]

@@ -28,6 +28,9 @@ export async function closeIntelligenceDB() {
 }
 const allowed = new Set([
   "products",
+  "item_masters",
+  "clothing_profiles",
+  "customers",
   "intelligence_threads",
   "intelligence_runs",
   "intelligence_proposals",
@@ -47,6 +50,7 @@ const allowed = new Set([
   "production_jobs",
   "external_parties",
   "media_assets",
+  "media_links",
   "user_profiles",
   "intelligence_insights",
   "intelligence_insight_states",
