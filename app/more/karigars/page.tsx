@@ -1,2 +1,2 @@
-import { MasterList } from "@/components/threadflo/Masters";
-export default function Page() { return <MasterList kind="karigars"/>; }
+import { redirect } from "next/navigation";
+export default function Page() { redirect("/production"); }

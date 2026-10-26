@@ -7,7 +7,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { SlipReview } from "./SlipReview";
 import { ShareButton } from "@/components/share/ShareSheet";
 import { jobSlipUrl, productionShareAdapter } from "@/lib/share/adapters/production";
-import { ChevronLeft, Plus, Search, ScanLine } from "lucide-react";
+import { ChevronLeft, ChevronRight, MoreVertical, Plus, Search, ScanLine } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
@@ -44,7 +44,15 @@ import dynamic from "next/dynamic";
 const ProductCodeScannerDialog = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
 );
+import { WorkerRows, WorkerJobCard, AddWorkerForm, SavedDrafts } from "./WorkerViews";
+import { workerWorkTypes, workerProcess, workerUnavailable, type ProductionWorker } from "@/lib/production/workers";
 type SheetName =
+  | "drafts"
+  | "editWorker"
+  | "addWorker"
+  | "workerDetails"
+  | "requests"
+  | "assignWorker"
   | "worker"
   | "items"
   | "output"
@@ -77,7 +85,10 @@ export function ProductionWorkspace({
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("Active"),
     [page, setPage] = useState(1);
-  const homeQuery = useMemo(() => ({ query, filter, page }), [query, filter, page]);
+  const [selectedWorker, setSelectedWorker] = useState(params.get("worker") || ""),
+    [workType, setWorkType] = useState("All"),
+    [assignment, setAssignment] = useState<any>(null);
+  const homeQuery = useMemo(() => ({ query, filter, page, worker: selectedWorker, workType, legacy: entry === "move" }), [query, filter, page, selectedWorker, workType, entry]);
   const api = useProduction(entity, auth.user?.id || "", homeQuery),
     [job, setJob] = useState<Job | null>(null),
     [sheet, setSheet] = useState<SheetName>(null),
@@ -95,12 +106,24 @@ export function ProductionWorkspace({
     boot = useRef(""),
     root = useRef<HTMLElement>(null),
     sheetOpen = useRef(false),
+    receiptScan = useRef<((value: string) => Promise<boolean>) | null>(null),
+    sheetIntent = useRef(0),
     [dirty, setDirty] = useState(false);
   const data = api.data,
-    locked = api.busy || api.uncertain;
+    locked = api.busy || api.uncertain || api.detailLoading;
   const scope = `${auth.user?.id}:${entity}`;
+  const scopeEntry = useRef(params.get("worker") || "");
+  scopeEntry.current = params.get("worker") || "";
+  const refreshProduction = api.load;
+  const previousScope = useRef(scope);
   useEffect(() => {
+    if (previousScope.current === scope) return;
+    previousScope.current = scope;
     setJob(null);
+    setSelectedWorker(scopeEntry.current);
+    setWorkType("All");
+    setQuery("");
+    setPage(1);
     setDirty(false);
     setSheet(null);
     saved.current = "";
@@ -114,7 +137,12 @@ export function ProductionWorkspace({
       setNotice("Original operation confirmed saved.");
       setSheet(null);
     }
-  }, [api.recovered]);
+    if (api.recovered?.worker) {
+      setNotice("Original worker creation confirmed saved.");
+      setSheet(null);
+      void refreshProduction();
+    }
+  }, [api.recovered, refreshProduction]);
   const worker = (id: string) =>
     data?.workers.find((w) => w.id === id)?.name || "Choose worker";
   const location = (id: string) =>
@@ -125,6 +153,7 @@ export function ProductionWorkspace({
   const closingHistory = useRef(false),
     queuedSheet = useRef<SheetName>(null);
   function openSheet(next: SheetName) {
+    sheetIntent.current++;
     if (next === "next") nextStepOpening.current = false;
     setSearch("");
     if (closingHistory.current) {
@@ -133,25 +162,35 @@ export function ProductionWorkspace({
     }
     setSheet(next);
   }
-  function selectJob(j: Job, next: SheetName = null, fetchDetail = true) {
+  function selectJob(j: Job, next: SheetName = null, fetchDetail = true, replace = false) {
     setJob(structuredClone(j));
     saved.current = JSON.stringify(j);
     setDirty(false);
-    window.history.replaceState(window.history.state, "", `/production?job=${encodeURIComponent(j.id)}&entity=${encodeURIComponent(j.entity)}`);
+    const jobUrl = `/production?job=${encodeURIComponent(j.id)}&entity=${encodeURIComponent(j.entity)}`;
+    if (replace || latest.current?.id === j.id) window.history.replaceState(window.history.state, "", jobUrl);
+    else window.history.pushState({...window.history.state, productionView: "job"}, "", jobUrl);
     openSheet(fetchDetail ? null : next);
+    const intent = sheetIntent.current;
     if (fetchDetail) void api.load(j.id).then((detail: any) => {
       if (latest.current?.id === j.id && detail.job && latest.current.revision <= detail.job.revision && JSON.stringify(latest.current) === saved.current) {
         setJob(detail.job);
         saved.current = JSON.stringify(detail.job);
-        openSheet(next);
+        if (sheetIntent.current === intent) openSheet(next);
       }
     }).catch(e => setNotice(e.message));
   }
-  function newJob(parent?: Job) {
+  function newJob(parent?: Job, chosenWorker?: ProductionWorker, replace = false) {
     const next = parent
       ? repeatJob(parent, crypto.randomUUID(), new Date().toISOString())
       : blankJob(crypto.randomUUID(), entity, new Date().toISOString());
-    next.receiptMode = "single";
+    if (next.mode === "different") next.receiptMode = "single";
+    else delete next.receiptMode;
+    const preset = chosenWorker || data?.workers.find(w => w.id === (selectedWorker || params.get("party")));
+    if (!parent && preset) {
+      next.worker = preset.id;
+      next.process = workerProcess(preset, workType);
+      if (data?.locations.length === 1) next.source = data.locations[0].id;
+    }
     if (!parent && entry === "new" && data) {
       const ids = (params.get("stocks") || "").split(",").filter(Boolean),
         pid = params.get("product");
@@ -187,8 +226,11 @@ export function ProductionWorkspace({
       }
     }
     setJob(next);
-    window.history.replaceState(window.history.state, "", `/production?job=${encodeURIComponent(next.id)}&entity=${encodeURIComponent(entity)}`);
-    saved.current = JSON.stringify(next);
+    const jobUrl = `/production?job=${encodeURIComponent(next.id)}&entity=${encodeURIComponent(entity)}`;
+    if (replace) window.history.replaceState(window.history.state, "", jobUrl);
+    else window.history.pushState({...window.history.state, productionView: "job"}, "", jobUrl);
+    // A prefilled draft has not been persisted. Retain its one ID through autosave/retry.
+    saved.current = "";
     setDirty(Boolean(parent) || meaningful(next));
     setSheet(null);
     setNotice("");
@@ -202,11 +244,11 @@ export function ProductionWorkspace({
     const wanted = params.get("job");
     if (wanted) {
       const found = data.jobs.find((j) => j.id === wanted);
-      if (found) selectJob(found, entry === "receive" ? "receive" : null);
+      if (found) selectJob(found, entry === "receive" ? "receive" : null, true, true);
       else void loadProduction(wanted).then((detail: any) => {
-        if (detail.job) selectJob(detail.job, entry === "receive" ? "receive" : null, false);
+        if (detail.job) selectJob(detail.job, entry === "receive" ? "receive" : null, false, true);
       }).catch(() => undefined);
-    } else if (entry === "new") newJob();
+    } else if (entry === "new") newJob(undefined, undefined, true);
     else if (entry === "receive") setSheet("receivePicker");
     else if (entry === "move") setSheet("move");
   }, [data, scope, loadProduction]); // Entry is consumed once, never resets edited work on refresh.
@@ -223,7 +265,7 @@ export function ProductionWorkspace({
     if (!sheet) return;
     const timer = window.setTimeout(() => {
       const q = search.trim();
-      if (sheet === "worker") void searchProduction("workers", { q }).catch((e) => setNotice(e.message));
+      if (sheet === "worker" || sheet === "assignWorker") void searchProduction("workers", { q }).catch((e) => setNotice(e.message));
       else if (sheet === "output") void searchProduction("products", { q }).catch((e) => setNotice(e.message));
       else if (["items", "additional", "move"].includes(sheet))
         void searchProduction("stock", {
@@ -234,8 +276,10 @@ export function ProductionWorkspace({
     }, 200);
     return () => window.clearTimeout(timer);
   }, [sheet, search, job?.source, searchProduction]);
+  const navigation = useRef({api,entity,selectJob});
+  navigation.current = {api,entity,selectJob};
   useEffect(() => {
-    const pop = () => {
+    const pop = async () => {
       if (closingHistory.current) {
         closingHistory.current = false;
         const next = queuedSheet.current;
@@ -243,8 +287,24 @@ export function ProductionWorkspace({
         setSheet(next);
         return;
       }
+      const wasSheet = sheetOpen.current;
       sheetOpen.current = false;
       setSheet(null);
+      if (wasSheet) return;
+      const url = new URL(window.location.href), nav = navigation.current;
+      if (url.pathname !== "/production" || (url.searchParams.get("entity") && url.searchParams.get("entity") !== nav.entity)) return;
+      const wanted = url.searchParams.get("job");
+      if (wanted === latest.current?.id) return;
+      if (nav.api.busy || nav.api.uncertain) { window.history.forward(); setNotice("Check the current save before leaving this job."); return; }
+      if (latest.current?.status === "draft" && meaningful(latest.current)) {
+        if (!(await saveDraftRef.current())) { window.history.forward(); return; }
+      }
+      if (wanted) {
+        void nav.api.load(wanted).then((result:any)=>{if(result.job) nav.selectJob(result.job,null,false,true);}).catch(e=>setNotice(e.message));
+      } else {
+        setJob(null);setDirty(false);setSelectedWorker(url.searchParams.get("worker") || "");setPage(1);
+        void nav.api.load();
+      }
     };
     window.addEventListener("popstate", pop);
     return () => {
@@ -386,9 +446,10 @@ export function ProductionWorkspace({
     }
     if (job?.status === "draft" && dirty && !(await saveDraft())) return;
     if (api.uncertain) return;
+    if (window.history.state?.productionView === "job") { window.history.back(); return; }
     setJob(null);
     setDirty(false);
-    window.history.replaceState(window.history.state, "", "/production");
+    window.history.replaceState(window.history.state, "", `/production?entity=${encodeURIComponent(entity)}${selectedWorker ? `&worker=${encodeURIComponent(selectedWorker)}` : ""}`);
     void api.load();
   }
   useEffect(() => {
@@ -442,10 +503,23 @@ export function ProductionWorkspace({
       });
     });
   }
+  const directoryScroll = useRef(0);
+  function openWorker(value: ProductionWorker) {
+    directoryScroll.current = window.scrollY;
+    setSelectedWorker(value.id); setFilter("Active"); setPage(1); setNotice("");
+    window.history.pushState({...window.history.state, productionView: "worker"}, "", `/production?entity=${encodeURIComponent(entity)}&worker=${encodeURIComponent(value.id)}`);
+    window.scrollTo(0,0);
+  }
+  function closeWorker() {
+    if (window.history.state?.productionView === "worker") { window.history.back(); return; }
+    setSelectedWorker(""); setPage(1); setNotice("");
+    window.history.replaceState(window.history.state, "", `/production?entity=${encodeURIComponent(entity)}`);
+    requestAnimationFrame(()=>window.scrollTo(0,directoryScroll.current));
+  }
   if (!data)
     return (
       <section className="pr-workspace">
-        <header className="pr-header"><h1>Production</h1><Button variant="primary" onClick={() => newJob()}><Plus/>New job</Button></header>
+        <header className="pr-header"><h1>Production</h1></header>
         <div className="pr-search-row">
           <SearchInput
             value={query}
@@ -453,13 +527,11 @@ export function ProductionWorkspace({
               setQuery(value);
               setPage(1);
             }}
-            placeholder="Search job no., worker or item"
+            placeholder="Worker, job or item"
           />
         </div>
-        <div className="pr-tabs" aria-hidden="true">
-          {["Active", "Overdue", "Completed"].map((label) => <span key={label}>{label}</span>)}
-        </div>
-        <p role="status">{api.status || "Loading authorised jobs and locations…"}</p>
+
+        <p role="status">{api.status || "Loading authorised workers and jobs…"}</p>
         {api.error ? (
           <div className="pr-warning" role="alert">
             {api.error}
@@ -467,15 +539,15 @@ export function ProductionWorkspace({
               Try again
             </Button>
           </div>
-        ) : <div className="pr-card" aria-hidden="true">Loading authorised jobs…</div>}
+        ) : <div className="pr-card" aria-hidden="true">Loading authorised workers…</div>}
       </section>
     );
   const jobs = data.jobs.filter(
       (j) => j.status !== "draft" && j.status !== "discarded",
     ),
     drafts = data.jobs.filter((j) => j.status === "draft" && meaningful(j));
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
+  const today = data.today || new Intl.DateTimeFormat("en-CA", {
+    timeZone: data.timezone || "UTC",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -499,6 +571,11 @@ export function ProductionWorkspace({
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
+  const profile = data.workers.find(w => w.id === selectedWorker) as ProductionWorker | undefined;
+  const directory = data.directoryAvailable === true;
+  const capabilities = [...new Set(["Embroidery", "Stitching", "Dyeing", "Finishing", "Alteration", ...(data.workTypes || [])])];
+  const profileJobs = jobs.filter(j=>j.worker===selectedWorker);
+  const canSend = data.permissions?.issue !== false;
   const out = job ? outstanding(job) : [],
     held = job ? heldStock(job, data.stocks) : [],
     rework = job
@@ -537,7 +614,7 @@ export function ProductionWorkspace({
       aria-label="Source location"
       value={value}
       onChange={(e) => change(e.target.value)}
-      disabled={locked}
+      disabled={locked || Boolean(job?.salesLineId)}
     >
       <option value="">Choose location</option>
       {data.locations.map((l) => (
@@ -549,6 +626,12 @@ export function ProductionWorkspace({
     </select>
   );
   const titles: Record<string, string> = {
+    drafts: "Saved drafts",
+    editWorker: "Edit worker",
+    addWorker: "Add worker",
+    workerDetails: "Worker details and account",
+    requests: "Assign worker",
+    assignWorker: "Choose worker",
     worker: "Choose worker",
     items: "Items to send",
     output: "Expected back",
@@ -569,34 +652,35 @@ export function ProductionWorkspace({
   };
   return (
     <section className="pr-workspace" ref={root}>
-      <WorkflowBrand entity={entity} disabled={locked||dirty} onChange={value=>router.push(`/production?entity=${encodeURIComponent(value)}`)}/>
+      {!job && !selectedWorker ? <WorkflowBrand entity={entity} disabled={locked||dirty} onChange={value=>router.push(`/production?entity=${encodeURIComponent(value)}`)}/> : null}
       <header className="pr-header">
-        {job ? (
-          <button aria-label="Back to Production" onClick={() => void back()}>
+        {job || selectedWorker ? (
+          <button disabled={api.busy} aria-label="Back to Production" onClick={() => job ? void back() : closeWorker()}>
             <ChevronLeft />
           </button>
         ) : null}
         <div>
           <h1 className={job && !draft ? "pr-reference" : undefined}>
-            {job ? (draft ? "New job" : job.reference) : "Production"}
+            {job ? (draft ? "Send work" : job.reference) : "Production"}
           </h1>
-          <small>
+          {job ? <small>
             {draft
               ? dirty
                 ? api.status || "Unsaved changes"
                 : api.status || "Draft"
-              : data.entities.find((e) => e.id === entity)?.name}
-          </small>
+              : worker(job.worker)}
+          </small> : null}
         </div>
-        {!job ? <Button variant="primary" onClick={() => newJob()}><Plus/>New job</Button> : null}
-        {job && !draft ? <ShareButton className="sh-icon" label="Share job" adapter={() => productionShareAdapter(job, worker(job.worker))} /> : null}
-        {job && !draft ? <AskThreadfloLink id={job.id} kind="job"/> : null}
+        {!job && !selectedWorker && directory ? <Button disabled={locked || data.permissions?.createWorker === false} onClick={() => openSheet("addWorker")}><Plus/>Add worker</Button> : null}
+        {!job && !selectedWorker && !directory ? <Button disabled={!canSend || locked} variant="primary" onClick={() => newJob()}><Plus/>New job</Button> : null}
+        {!job && selectedWorker ? <button aria-label="Worker details and account" onClick={()=>openSheet("workerDetails")}><MoreVertical/></button> : null}
         {job ? (
           <button aria-label="Job options" onClick={() => openSheet("options")}>
             ···
           </button>
         ) : null}
       </header>
+      {job && api.detailLoading ? <p className="pr-muted" role="status">Loading job details…</p> : null}
       {notice ? (
         <p className="pr-success" role="status">
           {notice}
@@ -627,7 +711,31 @@ export function ProductionWorkspace({
           ) : null}
         </div>
       ) : null}
-      {!job ? (
+      {!job && directory ? (
+        <>
+          {selectedWorker ? <>
+            <div className="pr-worker-heading"><h2>{profile?.name || "Worker unavailable"}</h2><p>{profile ? workerWorkTypes(profile).join(" · ") || "Work type not set" : "This worker is not available in this business."}</p></div>
+            <div className="pr-tabs pr-worker-tabs" aria-label="Worker jobs">{["Active","Completed"].map(value=><button key={value} aria-pressed={filter===value} onClick={()=>{setFilter(value);setPage(1);}}>{value}</button>)}</div>
+          </> : <>
+            <div className="pr-search-row pr-worker-search"><SearchInput value={query} onChange={v=>{setQuery(v);setPage(1);}} placeholder="Worker, job or item"/><Button aria-label="Scan job slip or item code" onClick={()=>setScan(true)}><ScanLine/></Button></div>
+            <div className="pr-type-filters" aria-label="Work type">{["All",...capabilities].map(type=><button key={type} aria-pressed={workType===type} onClick={()=>{setWorkType(type);setPage(1);}}>{type}</button>)}</div>
+            {data.requestCount ? <button className="pr-assignment-row" onClick={()=>openSheet("requests")}><span>Assign worker</span><b>{data.requestCount}</b><ChevronRight size={20}/></button> : null}
+          </>}
+          {data.draftCount ? <div className="pr-saved-drafts"><button className="pr-summary" onClick={()=>openSheet("drafts")}><span>Saved drafts</span><b>{data.draftCount}</b><ChevronRight size={20}/></button></div> : null}
+          {api.status === "Loading…" ? <p className="pr-muted" role="status">Updating workers and jobs…</p> : null}
+          {selectedWorker ? <>
+            {api.status!=="Loading…" ? profileJobs.map(j=>{const next=jobNextAction(j,data.stocks);return <WorkerJobCard key={j.id} job={j} image={image(j.inputs[0]?.productId)} overdue={overdue(j)} open={()=>selectJob(j)} action={()=>selectJob(j,next.sheet)} actionLabel={next.sheet==="receive" ? "Receive" : next.label} disabled={locked || (next.sheet==="receive" && data.permissions?.receive===false)}/>;}) : null}
+            {!profileJobs.length && api.status!=="Loading…" ? <div className="pr-empty"><h2>{filter==="Completed" ? "No completed jobs" : "No active work"}</h2><p>{filter==="Completed" ? "Completed jobs remain here in this worker’s history." : "Send work when goods are ready to hand over."}</p></div> : null}
+            {profile ? <footer className="pr-worker-dock"><Button variant="primary" disabled={locked || !canSend || workerUnavailable(profile)} onClick={()=>newJob(undefined,profile)}><Plus size={20}/>Send work</Button></footer> : null}
+          </> : <>
+            {jobs.map(j=><WorkerJobCard key={j.id} job={j} image={image(j.inputs[0]?.productId)} overdue={overdue(j)} open={()=>selectJob(j)} action={()=>selectJob(j)} actionLabel="Open job" disabled={locked}/>)}
+            <WorkerRows workers={data.directoryWorkers || []} open={openWorker} send={w=>newJob(undefined,w)} canSend={canSend} locked={locked}/>
+            {!data.directoryWorkers?.length && !jobs.length && api.status!=="Loading…" ? <div className="pr-empty"><h2>{query || workType!=="All" ? "No matching workers" : "Add your first worker"}</h2><p>{query || workType!=="All" ? "Try another name, item or work type." : "Keep work and job history with the people who do it."}</p>{query || workType!=="All" ? <Button onClick={()=>{setQuery("");setWorkType("All");setPage(1);}}>Clear search and filters</Button> : null}</div> : null}
+          </>}
+          {data.nextCursor ? <Button disabled={api.status==="Loading…"} onClick={()=>setPage(p=>p+1)}>Load more</Button> : null}
+          {data.legacy.length ? <details className="pr-section"><summary>Earlier job records</summary>{data.legacy.map(j=><p key={j.id}><Link href={`/production/passport/${j.product_id || j.id}`}>{j.stage} · {j.id.slice(0,8)}</Link></p>)}</details> : null}
+        </>
+      ) : !job ? (
         <>
           <div className="pr-search-row">
             <SearchInput
@@ -636,7 +744,7 @@ export function ProductionWorkspace({
                 setQuery(v);
                 setPage(1);
               }}
-              placeholder="Search job no., worker or item"
+              placeholder="Worker, job or item"
             />
             <Button
               aria-label="Scan job slip or item code"
@@ -778,7 +886,7 @@ export function ProductionWorkspace({
           ) : null}
         </>
       ) : draft ? (
-        <fieldset disabled={locked} className="pr-draft">
+        <fieldset disabled={locked || !canSend} className="pr-draft">
           <h3>Who and what work</h3>
           <label className="pr-field">
             Worker
@@ -796,12 +904,13 @@ export function ProductionWorkspace({
               value={job.process}
               onChange={(e) =>
                 edit((j) => {
+                  if (j.process !== e.target.value) j.rate = blankJob(j.id, j.entity, j.createdAt).rate;
                   j.process = e.target.value;
                 })
               }
             >
               <option value="">Choose work type</option>
-              {SRC.stages.map((v) => (
+              {[...new Set([...capabilities, ...SRC.stages, job.process].filter(Boolean))].map((v) => (
                 <option key={v}>{v}</option>
               ))}
             </select>
@@ -817,7 +926,7 @@ export function ProductionWorkspace({
               )}
             </span>
           </div>
-          <Button onClick={() => openSheet("items")}>
+          <Button disabled={Boolean(job.salesLineId)} onClick={() => openSheet("items")}>
             <Search />
             Search or scan items
           </Button>
@@ -839,7 +948,7 @@ export function ProductionWorkspace({
                       : "Unavailable at selected source"}
                   </small>
                 </div>
-                {input(
+                {job.salesLineId ? <span className="pr-muted">{m.quantity} {m.unit} reserved</span> : input(
                   `Quantity ${m.name}`,
                   m.quantity,
                   (v) =>
@@ -850,6 +959,7 @@ export function ProductionWorkspace({
                 )}
                 <button
                   aria-label={`Remove ${m.name}`}
+                  disabled={Boolean(job.salesLineId)}
                   onClick={() =>
                     edit((j) => {
                       j.inputs = j.inputs.filter((x) => x.id !== m.id);
@@ -931,7 +1041,7 @@ export function ProductionWorkspace({
               disabled={locked}
               onClick={() => void run("issue")}
             >
-              Record {grouped(job.inputs)} sent
+              Record issue
             </Button>
           </footer>
         </fieldset>
@@ -1002,6 +1112,7 @@ export function ProductionWorkspace({
           ) : null}
           <Button
             variant="primary"
+            disabled={locked || (outAny ? data.permissions?.receive === false : !canSend)}
             onClick={() =>
               openSheet(
                 outAny
@@ -1100,10 +1211,11 @@ export function ProductionWorkspace({
             </span>
             <span>All ›</span>
           </button>
+          <AskThreadfloLink id={job.id} kind="job"/>
         </>
       )}
-      {sheet && !scan ? (
-        <Sheet title={titles[sheet]} onClose={closeSheet}>
+      {sheet ? (
+        <div hidden={scan}><Sheet title={titles[sheet]} onClose={closeSheet} paused={scan}>
           <div className="pr-sheet-content">
             {api.error ? (
               <p className="pr-warning" role="alert">
@@ -1229,6 +1341,40 @@ export function ProductionWorkspace({
                 <p className="pr-muted">Choosing a job records nothing.</p>
               </>
             ) : null}
+            {sheet === "drafts" ? <SavedDrafts key={`${entity}:${selectedWorker}`} entity={entity} worker={selectedWorker} open={draft=>{
+              sheetOpen.current=false;
+              window.history.replaceState({...window.history.state,productionView:"job",productionSheet:false},"",window.location.href);
+              selectJob(draft,null,true,true);
+            }}/> : null}
+            {sheet === "addWorker" ? <AddWorkerForm types={capabilities} disabled={locked} create={async value=>{
+              const result=await api.command({id:crypto.randomUUID(),operationId:crypto.randomUUID(),revision:0,action:"worker",payload:{...value,workType:value.workTypes[0]}});
+              if(result?.worker){closeSheet();setNotice("Worker added.");void api.load();}
+            }}/> : null}
+            {sheet === "editWorker" && profile ? <AddWorkerForm worker={profile} types={[...new Set([...capabilities,...workerWorkTypes(profile)])]} disabled={locked} create={async value=>{
+              const result=await api.command({id:profile.id,operationId:crypto.randomUUID(),revision:0,action:"update_worker",payload:{...value,expectedUpdatedAt:profile.updated_at,archived:workerUnavailable(profile)}});
+              if(result?.worker){closeSheet();setNotice("Worker updated. Existing jobs retain their identity.");void api.load();}
+            }}/> : null}
+            {sheet === "workerDetails" && profile ? <>
+              <h2>{profile.name}</h2><p>{workerWorkTypes(profile).join(" · ") || "Work type not set"}</p><p>{profile.phone || "No phone recorded"}</p>
+              {data.permissions?.createWorker ? <Button onClick={()=>openSheet("editWorker")}>Edit contact and work types</Button> : null}
+              {data.account && data.permissions?.account !== false ? <section className="pr-card"><h3>Worker account · this branch</h3><p>Recognised {money(Number(data.account.recognised))}</p><p>Recorded payments {money(Number(data.account.paid))}</p><p>Payable {money(Number(data.account.due))}</p>{Number(data.account.unknown)>0 ? <p>{data.account.unknown} jobs have charges not established.</p> : null}</section> : null}
+              <p className="pr-muted">Completed jobs remain in Completed. Open a job’s Rate and charges to review its agreement, recognised charges and recorded payments. Work completion does not mark it paid.</p>
+              <Button onClick={()=>{setFilter("Completed");setPage(1);closeSheet();}}>Completed jobs and accounts</Button>
+              {workerUnavailable(profile) ? <p className="pr-warning">Archived worker. Historical jobs remain available; new work is disabled.</p> : null}
+            </> : null}
+            {sheet === "requests" ? <>
+              <p className="pr-muted">Assigning a worker saves a linked draft. Record issue only when the original customer items are handed over.</p>
+              {(data.requests || []).map(request=><button className="pr-summary" key={request.id} onClick={()=>{setAssignment(request);openSheet("assignWorker");}}><span>{request.snapshot.name}<small>{request.customer || "Customer"} · {request.snapshot.service} · {request.quantity} {request.snapshot.unit || "pcs"}</small></span><ChevronRight size={20}/></button>)}
+              {(data.requestCount || 0)>20 ? <p className="pr-muted">Showing the first 20 requests. Further requests appear as these are assigned.</p> : null}
+            </> : null}
+            {sheet === "assignWorker" && assignment ? <>
+              <p>{assignment.snapshot.name} · {assignment.snapshot.service}</p>
+              <SearchInput value={search} onChange={setSearch} placeholder="Worker name or mobile"/>
+              {data.workers.filter(w=>!workerUnavailable(w) && `${w.name} ${w.phone || ""}`.toLowerCase().includes(search.toLowerCase())).map(w=><button disabled={locked || !canSend} className="pr-summary" key={w.id} onClick={async()=>{
+                const result=await api.command({id:crypto.randomUUID(),operationId:crypto.randomUUID(),revision:0,action:"assign",payload:{line:assignment.id,worker:w.id}});
+                if(result?.job){closeSheet();selectJob(result.job,null,false);setNotice("Worker assigned. Draft saved; goods have not been issued.");}
+              }}><span>{w.name}<small>{workerWorkTypes(w).join(" · ")}</small></span>Assign</button>)}
+            </> : null}
             {sheet === "worker" && job ? (
               <>
                 <SearchInput
@@ -1259,9 +1405,11 @@ export function ProductionWorkspace({
                     <button
                       className="pr-summary"
                       key={w.id}
+                      disabled={workerUnavailable(w) || locked}
                       onClick={() => {
                         edit((j) => {
                           j.worker = w.id;
+                          if (!j.process) j.process = workerProcess(w, workType);
                         });
                         closeSheet();
                       }}
@@ -1424,10 +1572,12 @@ export function ProductionWorkspace({
                   Output
                   <select
                     value={job.mode}
-                    disabled={!draft}
+                    disabled={!draft || Boolean(job.salesLineId)}
                     onChange={(e) =>
                       edit((j) => {
                         j.mode = e.target.value as Job["mode"];
+                        if (j.mode === "different") j.receiptMode = "single";
+                        else delete j.receiptMode;
                       })
                     }
                   >
@@ -1598,8 +1748,9 @@ export function ProductionWorkspace({
               <ReceiptEditor
                 job={job}
                 data={data}
-                disabled={locked}
+                disabled={locked || data.permissions?.receive === false}
                 record={(p) => run("receive", p)}
+                scan={select=>{receiptScan.current=select;setScan(true);}}
                 cancel={closeSheet}
               />
             ) : null}
@@ -1723,7 +1874,7 @@ export function ProductionWorkspace({
               </>
             ) : null}
           </div>
-        </Sheet>
+        </Sheet></div>
       ) : null}
       {scan ? (
         <ProductCodeScannerDialog
@@ -1732,13 +1883,14 @@ export function ProductionWorkspace({
           manualPlaceholder={!job && !sheet ? "Enter job reference or item code" : undefined}
           onClose={() => setScan(false)}
           onScanValue={async (value) => {
+            if (sheet === "receive" && receiptScan.current) return receiptScan.current(value);
             if (!job && !sheet) {
               const code = jobScanQuery(value);
               if (code.id) {
                 try { const detail: any = await api.load(code.id); if (detail.job) selectJob(detail.job, null, false); else setNotice("Job not found. Search manually."); }
                 catch { setNotice("Job not found. Search manually."); }
               } else if (code.reference) {
-                const response = await fetch(`/api/production/home?entity=${encodeURIComponent(entity)}&q=${encodeURIComponent(code.reference)}&filter=All`);
+                const response = await fetch(`/api/production/home?entity=${encodeURIComponent(entity)}&q=${encodeURIComponent(code.reference)}&filter=All&view=workers&type=All`);
                 const found = await response.json();
                 const matches = (found.jobs || []).filter((j: Job) => j.reference.toLowerCase() === code.reference!.toLowerCase());
                 if (response.ok && matches.length === 1) selectJob(matches[0]);

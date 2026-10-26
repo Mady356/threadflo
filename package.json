@@ -41,7 +41,7 @@
     "test:purchase-source": "node --import tsx scripts/purchase-source-tests.ts",
     "test:sales:legacy": "node --import tsx scripts/sales-workspace-tests.ts",
     "test:sales:e2e": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test e2e/sales-connected.spec.ts --project=chromium",
-    "test:production:e2e": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test e2e/production-workspace.spec.ts --project=chromium",
+    "test:production:e2e": "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH:-./.playwright-browsers} playwright test e2e/production-workspace.spec.ts e2e/production-worker-rows.spec.ts --project=chromium --workers=1",
     "test:demo-seed-meta": "esbuild scripts/demo-seed-meta-tests.ts --bundle --platform=node --alias:@=. --loader:.json=json --outfile=scripts/.demo-seed-meta.bundle.cjs && node scripts/.demo-seed-meta.bundle.cjs",
     "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test",
     "test:e2e:smoke": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers playwright test e2e/operational-smoke.spec.ts --project=chromium",
@@ -82,7 +82,8 @@
     "test:share": "node --import tsx scripts/share-tests.ts",
     "test:retail": "node --import tsx scripts/business-naming-tests.ts && node --import tsx scripts/purchase-naming-audit-tests.ts && node --import tsx scripts/retail-purchase-tests.ts && node --import tsx scripts/retail-sales-tests.ts && node --import tsx scripts/retail-production-tests.ts",
     "test:retail:concurrency": "node --import tsx scripts/retail-concurrency-tests.ts",
-    "test:retail:browser": "node scripts/retail-browser-tests.cjs && node scripts/retail-purchase-browser-tests.cjs && node scripts/retail-master-browser-tests.cjs"
+    "test:retail:browser": "node scripts/retail-browser-tests.cjs && node scripts/retail-purchase-browser-tests.cjs && node scripts/retail-master-browser-tests.cjs",
+    "test:production:workers": "node --import tsx scripts/production-worker-directory-tests.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

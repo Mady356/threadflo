@@ -19,15 +19,16 @@ export function Row({ title, meta, photo, end, href, onClick, watch = false }: {
 }
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "healthy" | "watch" | "urgent" }) { return <span className={`tf-badge tf-${tone}`}>{children}</span>; }
 export function Alert({ title, children, tone = "neutral" }: { title: string; children?: ReactNode; tone?: "neutral" | "watch" | "urgent" }) { return <div className={`tf-alert tf-${tone}`} role={tone === "urgent" ? "alert" : "status"}><strong>{title}</strong>{children}</div>; }
-export function Sheet({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+export function Sheet({ title, children, onClose, paused = false }: { title: string; children: ReactNode; onClose: () => void; paused?: boolean }) {
   const ref = useRef<HTMLDivElement>(null); const titleId = useId();
+  const pausedRef = useRef(paused); pausedRef.current = paused;
   const closeRef = useRef(onClose); closeRef.current = onClose;
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow; document.body.style.overflow = "hidden";
     const root = ref.current; const focusable = () => Array.from(root?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]') || []);
     focusable()[0]?.focus();
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") closeRef.current(); if (e.key === "Tab") { const els = focusable(), first = els[0], last = els[els.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } } };
+    const key = (e: KeyboardEvent) => { if (pausedRef.current) return; if (e.key === "Escape") closeRef.current(); if (e.key === "Tab") { const els = focusable(), first = els[0], last = els[els.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } } };
     document.addEventListener("keydown", key); return () => { document.body.style.overflow = overflow; document.removeEventListener("keydown", key); previous?.focus(); };
   }, []);
   return <div className="tf-overlay" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}><div className="tf-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref}><div className="tf-grab" /><div className="tf-sheet-head"><h2 id={titleId}>{title}</h2><button type="button" className="tf-back" onClick={onClose} aria-label="Close"><X /></button></div>{children}</div></div>;

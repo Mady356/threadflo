@@ -94,7 +94,8 @@ export function ReceiptEditor({
   disabled,
   cancel,
   record,
-}: Base & { record: (p: any) => Promise<boolean> }) {
+  scan,
+}: Base & { record: (p: any) => Promise<boolean>; scan?: (select: (value: string) => Promise<boolean>) => void }) {
   const outputs = outstanding(job).filter((o) => o.quantity > 0),
     [lines, setLines] = useState(
       outputs.map((o) => ({
@@ -116,6 +117,10 @@ export function ReceiptEditor({
       ...o,
       quantity: Number(lines.find((l) => l.outputId === o.id)?.quantity || 0),
     }));
+  const pieceMode = job.mode === "same" && job.receiptMode !== "single" && outputs.length > 0 && outputs.every(o => {
+    const input = job.inputs.find(m => m.id === o.id), stock = data.stocks.find(s => s.id === input?.stockId);
+    return o.quantity === 1 && stock?.quantity === 1 && Number(stock.metadata.physicalIdentityVersion) === 1;
+  });
   const update = (id: string, patch: Partial<(typeof lines)[number]>) =>
     setLines((rows) =>
       rows.map((l) => (l.outputId === id ? { ...l, ...patch } : l)),
@@ -151,8 +156,23 @@ export function ReceiptEditor({
           Receive all remaining ({grouped(outputs)})
         </button>
       </div>
+      {pieceMode && scan ? <Button onClick={()=>scan(async value=>{
+        const matches = outputs.filter(o=>{
+          const input=job.inputs.find(m=>m.id===o.id),stock=data.stocks.find(s=>s.id===input?.stockId);
+          return stock?.barcode===value || stock?.sku===value || stock?.id===value;
+        });
+        if(matches.length!==1) return false;
+        update(matches[0].id,{quantity:"1"});
+        return true;
+      })}>Scan returned piece</Button> : null}
       {outputs.map((o) => {
         const l = lines.find((l) => l.outputId === o.id)!;
+        const input=job.inputs.find(m=>m.id===o.id), stock=data.stocks.find(s=>s.id===input?.stockId);
+        if (pieceMode) return <div className="pr-card pr-return-piece" key={o.id}>
+          <label className="pr-piece-select"><input type="checkbox" aria-label={`Returned ${stock?.barcode || stock?.sku}`} checked={Number(l.quantity)===1} onChange={e=>update(o.id,{quantity:e.target.checked ? "1" : "",...(!e.target.checked ? {held:""} : {})})}/><Photo src={data.products.find(p=>p.id===o.productId)?.metadata?.thumbnail_url}/><span><b>{o.name}</b><small>{stock?.barcode || stock?.sku}</small></span></label>
+          <label className="pr-piece-hold"><input type="checkbox" aria-label={`Hold ${stock?.barcode || stock?.sku}`} checked={Number(l.held)===1} disabled={!Number(l.quantity) || disabled} onChange={e=>update(o.id,{held:e.target.checked ? "1" : "0"})}/>Hold for inspection</label>
+          {Number(l.held)===1 ? <label className="pr-field">Reason<select value={l.reason} onChange={e=>update(o.id,{reason:e.target.value})}>{["Needs repair","Inspection","Damaged","Other"].map(reason=><option key={reason}>{reason}</option>)}</select></label> : null}
+        </div>;
         return (
           <div className="pr-card" key={o.id}>
             <div className="pr-line">

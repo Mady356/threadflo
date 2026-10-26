@@ -95,6 +95,8 @@ export type Command = {
     | "move"
     | "revise"
     | "worker"
+    | "assign"
+    | "update_worker"
     | "approve_charges"
     | "add_issue"
     | "material_loss_review";
@@ -403,7 +405,9 @@ export function applyProduction(
     const phone = String(p.phone || "").trim();
     demand(name.length >= 2 && name.length <= 120, "Enter the worker's name");
     demand(/^[+\d ()-]{7,24}$/.test(phone) && phone.replace(/\D/g, "").length >= 7, "Enter the worker's phone number");
-    const workType = String(p.workType || "").trim();
+    const workTypes = [...new Set((Array.isArray(p.workTypes) ? p.workTypes : [p.workType]).map((value: unknown) => String(value || "").trim()).filter(Boolean))];
+    demand(workTypes.length > 0 && workTypes.length <= 12 && workTypes.every(value => value.length >= 2 && value.length <= 120), "Choose valid worker work types");
+    const workType = workTypes[0];
     demand(workType.length >= 2 && workType.length <= 120, "Enter the worker's type of work");
     effect.worker = {
       id: c.id,
@@ -412,6 +416,7 @@ export function applyProduction(
       party_type: "karigar",
       metadata: {
         defaultWorkType: workType,
+        workTypes,
         creationOperation: c.operationId,
       },
     };

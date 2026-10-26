@@ -3,6 +3,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Job, Command, Stock } from "@/lib/production/workspace";
 import { readCache, writeCache } from "@/lib/client-cache";
 export type ProductionData = {
+  account?: { recognised: number; paid: number; due: number; unknown: number } | null;
+  directoryAvailable?: boolean;
+  directoryWorkers?: any[];
+  workTypes?: string[];
+  draftCount?: number;
+  requestCount?: number;
+  requests?: any[];
+  today?: string;
+  timezone?: string;
+  permissions?: { issue: boolean; receive: boolean; createWorker: boolean; account: boolean };
   jobs: Job[];
   legacy: { id: string; stage: string; status: string; product_id?: string }[];
   stocks: Stock[];
@@ -18,21 +28,26 @@ export type ProductionData = {
   total?: number;
   nextCursor?: string | null;
 };
-type HomeQuery = { query: string; filter: string; page: number };
+type HomeQuery = { query: string; filter: string; page: number; worker?: string; workType?: string; legacy?: boolean };
 /** First page of a home view, cached per user, branch, filter and search. */
 const homeCacheKey = (user: string, entity: string, page: HomeQuery) =>
-  user && entity && page.page <= 1 ? `production-home:${user}:${entity}:${page.filter}:${page.query}` : "";
+  user && entity && page.page <= 1 ? `production-workers:v1:${user}:${entity}:${page.legacy ? "jobs" : "workers"}:${page.worker || ""}:${page.workType || "All"}:${page.filter}:${page.query}` : "";
 export function useProduction(entity: string, user: string, home: HomeQuery) {
   const [data, setData] = useState<ProductionData | null>(null),
     [dataScope, setDataScope] = useState(""),
     [recovered, setRecovered] = useState<any>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
+    [detailLoading, setDetailLoading] = useState(false),
     [uncertain, setUncertain] = useState(false),
     [status, setStatus] = useState("Loading…");
   const pending = useRef<{ entity: string; command: Command } | null>(null),
     lock = useRef(false),
     generation = useRef(0),
+    focusedJob = useRef<string | null>(null),
+    detailLoaded = useRef<string | null>(null),
+    initializedScope = useRef(""),
+    detailRequest = useRef(0),
     homeRef = useRef(home),
     lastHome = useRef("");
   homeRef.current = home;
@@ -40,19 +55,33 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
   const load = useCallback(
     async (id?: string, requestedHome?: HomeQuery) => {
       const version = generation.current;
+      focusedJob.current = id || null;
+      const requestId = ++detailRequest.current;
+      setDetailLoading(Boolean(id));
+      if (!id) detailLoaded.current = null;
       const page = requestedHome || homeRef.current;
+      try {
       const r = await fetch(
           id
             ? `/api/production/jobs/${encodeURIComponent(id)}?entity=${encodeURIComponent(entity)}`
-            : `/api/production/home?entity=${encodeURIComponent(entity)}&filter=${encodeURIComponent(page.filter)}&q=${encodeURIComponent(page.query)}&cursor=${Math.max(0, page.page - 1) * 20}`,
+            : `/api/production/home?entity=${encodeURIComponent(entity)}&filter=${encodeURIComponent(page.filter)}&q=${encodeURIComponent(page.query)}&cursor=${Math.max(0, page.page - 1) * 20}&view=${page.legacy ? "jobs" : "workers"}&worker=${encodeURIComponent(page.worker || "")}&type=${encodeURIComponent(page.workType || "All")}`,
           { cache: "no-store" },
         ),
         body = await r.json();
       if (!r.ok) throw Error(body.error || "Production unavailable");
       if (!id) writeCache(homeCacheKey(user, entity, page), body);
-      if (version === generation.current) {
+      if (version === generation.current && (id ? focusedJob.current === id : JSON.stringify(page) === JSON.stringify(homeRef.current))) {
+        if (id) detailLoaded.current = id;
         setData((current) => {
           if (!id) {
+            // A home request started before a job opened must not erase its custody/inspection rows.
+            if (current && focusedJob.current && detailLoaded.current === focusedJob.current) {
+              const active = current.jobs.find(job=>job.id===focusedJob.current);
+              const jobs = [...body.jobs];
+              if (active) { const index=jobs.findIndex(job=>job.id===active.id); if(index<0) jobs.push(active); else if(jobs[index].revision<=active.revision) jobs[index]=active; }
+              const merge=(left:any[],right:any[])=>Array.from(new Map([...left,...right].map(row=>[row.id,row])).values());
+              return {...current,...body,jobs,stocks:current.stocks,events:current.events,issues:current.issues,receipts:current.receipts,products:merge(current.products,body.products||[]),workers:merge(current.workers,body.workers||[])};
+            }
             if (page.page <= 1 || !current) return body;
             const jobs = [...current.jobs];
             for (const row of body.jobs || []) {
@@ -66,7 +95,9 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
             for (const row of body.products || []) products.set(row.id, row);
             const stocks = new Map(current.stocks.map((row) => [row.id, row]));
             for (const row of body.stocks || []) stocks.set(row.id, row);
-            return { ...current, ...body, jobs, workers: Array.from(workers.values()), products: Array.from(products.values()), stocks: Array.from(stocks.values()) };
+            const directoryWorkers = new Map((current.directoryWorkers || []).map((worker: any) => [worker.id, worker]));
+            for (const worker of body.directoryWorkers || []) directoryWorkers.set(worker.id, worker);
+            return { ...current, ...body, jobs, directoryWorkers: Array.from(directoryWorkers.values()), workers: Array.from(workers.values()), products: Array.from(products.values()), stocks: Array.from(stocks.values()) };
           }
           if (!current) return body;
           const jobs = [...current.jobs];
@@ -90,16 +121,24 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         setDataScope(cache);
       }
       return body as ProductionData;
+      } finally { if(requestId === detailRequest.current) setDetailLoading(false); }
     },
     [entity, cache, user],
   );
   useEffect(() => {
     if (!entity || !user) {
+      initializedScope.current = "";
       setData(null);
       setStatus("Opening workspace…");
       return;
     }
     const version = ++generation.current;
+    // Suspense may replay effects when the camera chunk loads. Preserve the active job and form.
+    if (initializedScope.current === cache) {
+      void load(focusedJob.current || undefined).then(()=>{ if(version===generation.current) setStatus(""); }).catch(e=>{ if(version===generation.current) setError(e.message); });
+      return ()=>{generation.current=version+1;};
+    }
+    initializedScope.current = cache;
     setData(null);
     setError("");
     setRecovered(null);
@@ -136,10 +175,10 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
     if (dataScope !== cache) return;
     const key = JSON.stringify(home);
     if (lastHome.current === key) return;
+    setStatus("Loading…");
     const timer = window.setTimeout(() => {
       lastHome.current = key;
-      setStatus("Loading…");
-      void load(undefined, home).then(() => setStatus("")).catch((e) => setError(e.message));
+      void load(undefined, home).then(() => setStatus("")).catch((e) => { setStatus(""); setError(e.message); });
     }, 200);
     return () => window.clearTimeout(timer);
   }, [cache, dataScope, home, load]);
@@ -306,6 +345,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
     recovered,
     error,
     busy,
+    detailLoading,
     uncertain,
     status,
     load,

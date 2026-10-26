@@ -6,11 +6,13 @@ import {
   hashPayload,
   type OperationalActor,
 } from "./operational/authz";
+import { workerPartyTypes } from "@/lib/production/workers";
 import { UUID } from "./sales-workspace";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { canAccessFunction, type FunctionKey } from "@/lib/function-access";
 import {
   applyProduction,
+  blankJob,
   type Job,
   type Command,
   type Stock,
@@ -57,7 +59,7 @@ type ProductionAccessContext = {
 };
 
 const permissionFor = (action: string): FunctionKey =>
-  action === "worker"
+  (action === "worker" || action === "update_worker")
     ? "create_external_worker"
     : action === "move"
       ? "godown_transfer"
@@ -70,7 +72,7 @@ const permissionFor = (action: string): FunctionKey =>
             : "job_issue";
 
 function assertProductionRole(a: OperationalActor, action: string) {
-  const readable: FunctionKey[] = ["job_issue", "job_receive", "qc_check", "godown_transfer"];
+  const readable: FunctionKey[] = ["job_issue", "job_receive", "qc_check", "godown_transfer", "view_external_worker_ledger"];
   const allowed = action === "read"
     ? readable.some((key) => canAccessFunction(a.role, key))
     : canAccessFunction(a.role, permissionFor(action));
@@ -84,7 +86,7 @@ function assertProductionEntity(context: ProductionAccessContext, entity: string
   const permission = permissionFor(action);
   if (context.grants.some((g) =>
     g.company_entity_id === entity &&
-    (g.permissions?.view === false || g.permissions?.[permission] === false)
+    (g.permissions?.view === false || (action !== "read" && g.permissions?.[permission] === false))
   )) throw new AuthError("Branch permission denied", 403);
 }
 
@@ -107,6 +109,11 @@ export async function productionAccess(
   const context = { actor: a, currentEntity: entity, groupEntities, permittedEntities, grants };
   assertProductionEntity(context, entity, action);
   return context;
+}
+
+function productionPermissions(a: OperationalActor, entity: string, access: ProductionAccessContext) {
+ const permitted=(key: FunctionKey)=>canAccessFunction(a.role,key) && !access.grants.some(g=>g.company_entity_id===entity && g.permissions?.[key]===false);
+ return {issue:permitted("job_issue"),receive:permitted("job_receive"),createWorker:permitted("create_external_worker"),account:permitted("view_external_worker_ledger")};
 }
 
 async function productionLimitedRows(
@@ -314,7 +321,7 @@ export async function productionData(a: OperationalActor, entity: string) {
     workers: workers.filter(
       (w) =>
         readJobs &&
-        ["karigar", "tailor", "dyer", "finisher"].includes(w.party_type),
+        workerPartyTypes.includes(w.party_type),
     ),
     stocks: stocks.map((s) => ({
       ...s,
@@ -341,7 +348,7 @@ export async function productionHomePage(
     p_query: input.query,
     p_offset: input.offset,
     p_limit: input.limit,
-    p_read_jobs: canAccessFunction(a.role, "view_external_worker_ledger"),
+    p_read_jobs: canAccessFunction(a.role, "view_external_worker_ledger") && !context.grants.some(g => g.company_entity_id === entity && g.permissions?.view_external_worker_ledger === false),
   };
   const local = productionLocalDB();
   const pageTask = local
@@ -358,6 +365,7 @@ export async function productionHomePage(
   ]);
   return {
     ...page,
+    permissions: productionPermissions(a,entity,context),
     jobs: [...(page.drafts || []), ...(page.jobs || [])],
     locations,
     entities,
@@ -369,6 +377,39 @@ export async function productionHomePage(
   };
 }
 
+/** Bounded projection: aggregates are computed in PostgreSQL, not from a partial client page. */
+export async function productionWorkerPage(a: OperationalActor, entity: string,
+ input: { worker: string; workType: string; filter: string; query: string; offset: number; limit: number }, access: ProductionAccessContext) {
+ if (!canAccessFunction(a.role, "view_external_worker_ledger") || access.grants.some(g => g.company_entity_id === entity && g.permissions?.view_external_worker_ledger === false))
+  throw new AuthError("Worker history is not permitted for your role", 403);
+ if (input.worker && !UUID.test(input.worker)) throw new AuthError("Invalid worker", 400);
+ const [branch] = await productionLimitedRows("company_entities", { id: entity, business_group_id: a.businessGroupId }, { columns: "id,reporting_timezone", limit: 1 });
+ const timezone = branch?.reporting_timezone || "UTC";
+ const today = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+ const args = { p_group: a.businessGroupId, p_business: a.businessId, p_entity: entity, p_worker: input.worker || null, p_type: input.workType,
+  p_filter: input.filter, p_query: input.query, p_offset: input.offset, p_limit: input.limit, p_today: today };
+ const local = productionLocalDB();
+ let page: any;
+ if (local) {
+  try { page = (await local.query("select production_worker_page($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) result", Object.values(args))).rows[0].result; }
+  catch(e) { if((e as {code?:string}).code==="42883") return {...await productionHomePage(a,entity,input,access),directoryAvailable:false,today,timezone}; throw e; }
+ } else {
+  const result = await createSupabaseAdminClient().rpc("production_worker_page", args);
+  // Rolling deployment: retain the working legacy view until the operator applies 080.
+  if (result.error?.code === "PGRST202" || result.error?.code === "42883")
+   return { ...await productionHomePage(a, entity, input, access), directoryAvailable: false, today, timezone };
+  if (result.error) throw new AuthError("Worker directory is unavailable", 503);
+  page = result.data;
+ }
+ const [locations, entities] = await Promise.all([
+  productionProjectedRows("inventory_locations", { company_entity_id: access.permittedEntities }, "id,name,company_entity_id,location_type", "name"),
+  productionProjectedRows("company_entities", { id: access.permittedEntities }, "id,name,entity_type", "name"),
+ ]);
+ return { ...page, jobs: [...(page.drafts || []), ...(page.jobs || [])], locations, entities, timezone, today,
+  permissions: productionPermissions(a,entity,access),
+  stocks: [], moves: [], receipts: [], issues: [], events: [] };
+}
+
 export async function productionJobDetail(
   a: OperationalActor,
   entity: string,
@@ -377,7 +418,7 @@ export async function productionJobDetail(
 ) {
   if (!UUID.test(id)) throw new AuthError("Invalid job", 400);
   const context = access || await productionAccess(a, entity);
-  if (!canAccessFunction(a.role, "view_external_worker_ledger"))
+  if (!canAccessFunction(a.role, "view_external_worker_ledger") || context.grants.some(g => g.company_entity_id === entity && g.permissions?.view_external_worker_ledger === false))
     throw new AuthError("Job history is not permitted for your role", 403);
   const rows = await productionLimitedRows("production_jobs", {
     id, business_group_id: a.businessGroupId, company_entity_id: entity,
@@ -472,14 +513,14 @@ export async function productionWorkerSearch(
   if (local) {
     const rows = (await local.query(
       "select id,name,phone,party_type,metadata from external_parties where business_group_id=$1 and party_type=any($2) and ($3='' or lower(concat_ws(' ',name,phone)) like $4) order by name,id limit $5 offset $6",
-      [a.businessGroupId, ["karigar", "tailor", "dyer", "finisher"], input.query, pattern, input.limit, input.offset],
+      [a.businessGroupId, workerPartyTypes, input.query, pattern, input.limit, input.offset],
     )).rows;
     return { workers: rows, next: rows.length === input.limit ? input.offset + input.limit : null };
   }
   let query: any = createSupabaseAdminClient().from("external_parties")
     .select("id,name,phone,party_type,metadata")
     .eq("business_group_id", a.businessGroupId)
-    .in("party_type", ["karigar", "tailor", "dyer", "finisher"]);
+    .in("party_type", workerPartyTypes);
   if (input.query) query = query.or(`name.ilike.%${input.query}%,phone.ilike.%${input.query}%`);
   const { data, error } = await query.order("name").range(input.offset, input.offset + input.limit - 1);
   if (error) throw new AuthError("Worker search is unavailable", 503);
@@ -585,7 +626,7 @@ export async function getProductionCommandContext(
     }, { columns: "id,title,metadata", limit: Math.min(productIds.length, 250) }) : [],
     workerIds.length ? productionLimitedRows("external_parties", {
       id: workerIds, business_group_id: a.businessGroupId,
-    }, { columns: "id,party_type", limit: Math.min(workerIds.length, 250) }) : [],
+    }, { columns: "id,party_type,metadata", limit: Math.min(workerIds.length, 250) }) : [],
   ]);
   return {
     current,
@@ -619,6 +660,33 @@ export async function productionCommand(
         409,
       );
     return existing.result;
+  }
+  if (c.action === "update_worker") {
+    const { name, phone, workTypes, expectedUpdatedAt, archived } = c.payload;
+    if (typeof name !== "string" || name.trim().length < 2 || name.length > 120 || typeof phone !== "string" || !/^[+\d ()-]{7,24}$/.test(phone) || phone.replace(/\D/g, "").length < 7 || !Array.isArray(workTypes) || workTypes.length < 1 || workTypes.length > 12 || workTypes.some(v => typeof v !== "string" || v.trim().length < 2 || v.length > 120) || !expectedUpdatedAt)
+      throw new AuthError("Review worker name, phone and work types", 400);
+    const args = { p_business: a.businessId, p_group: a.businessGroupId, p_entity: entity, p_id: c.id, p_operation: c.operationId, p_hash: hash,
+      p_expected: expectedUpdatedAt, p_patch: { name: name.trim(), phone: phone.trim(), workTypes: [...new Set(workTypes.map((v: string)=>v.trim()))], archived: archived === true } };
+    const local = productionLocalDB();
+    try {
+      if (local) return (await local.query("select production_update_worker($1,$2,$3,$4,$5,$6,$7,$8) result", Object.values(args))).rows[0].result;
+      const { data, error } = await createSupabaseAdminClient().rpc("production_update_worker", args);
+      if (error) throw error;
+      return data;
+    } catch (e) { const error=e as {code?:string;message?:string}; throw new AuthError(error.message || "Worker update could not be confirmed", ["P0001","40001"].includes(error.code || "") ? 409 : 503); }
+  }
+  if (c.action === "assign") {
+    const line = String(c.payload.line || ""), worker = String(c.payload.worker || "");
+    if (!UUID.test(line) || !UUID.test(worker)) throw new AuthError("Choose a request and worker", 400);
+    const args = { p_business: a.businessId, p_group: a.businessGroupId, p_actor: a.userId, p_entity: entity, p_id: c.id,
+      p_operation: c.operationId, p_hash: hash, p_line: line, p_worker: worker, p_document: blankJob(c.id, entity, new Date().toISOString()) };
+    const local = productionLocalDB();
+    try {
+      if (local) return (await local.query("select production_assign_sales($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) result", Object.values(args))).rows[0].result;
+      const { data, error } = await createSupabaseAdminClient().rpc("production_assign_sales", args);
+      if (error) throw error;
+      return data;
+    } catch (e) { const error = e as { code?: string; message?: string }; throw new AuthError(error.message || "Assignment could not be confirmed", ["P0001", "40001", "23503"].includes(error.code || "") ? 409 : 503); }
   }
   const commandContext = await getProductionCommandContext(a, entity, c, access),
     current = commandContext.current;
@@ -686,7 +754,7 @@ export async function productionCommand(
         locationEntities: Object.fromEntries(
           commandContext.locations.map((l: any) => [l.id, l.company_entity_id]),
         ),
-        workers: commandContext.workers.map((w: any) => w.id),
+        workers: commandContext.workers.filter((w: any) => w.metadata?.archived !== true && w.metadata?.status !== "archived").map((w: any) => w.id),
       },
       randomUUID,
     );

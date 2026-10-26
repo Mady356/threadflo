@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Barcode, Camera, CameraOff, Loader2, X } from "lucide-react";
 import { buildProductScanPath, getProductScanTab } from "@/lib/product-labels";
-import { useOSStore } from "@/lib/os-store";
+import type { useOSStore } from "@/lib/os-store";
+import { OSStoreContext, requestStoreLoad, storeReady } from "@/lib/os-store-provider";
 import { resolveProductByCode } from "@/lib/product-search";
 import { buildMasterSearchIndex, resolveMasterRecordByCode, type MasterSearchData, type MasterSearchResult } from "@/lib/master-search";
 import { FUNCTION_KEYS } from "@/lib/function-access";
@@ -41,7 +42,13 @@ export function ProductCodeScannerDialog({
   manualPlaceholder?: string;
 }) {
   const router = useRouter();
-  const store = useOSStore();
+  const store = useContext(OSStoreContext) as ReturnType<typeof useOSStore> | null;
+  // Custom scanners resolve exact authorised identities through their own API.
+  // Loading the global catalogue here would suspend and reset the active receipt.
+  if (!store && !onScanValue) {
+    if (typeof window === "undefined") throw new Error("Product lookup is client-only");
+    requestStoreLoad(); throw storeReady;
+  }
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number | null>(null);
@@ -58,17 +65,17 @@ export function ProductCodeScannerDialog({
   const [cameraState, setCameraState] = useState<"idle" | "starting" | "active" | "unsupported" | "error">("idle");
 
   const data = useMemo(() => ({
-    jobs: store.jobs,
-    qcRecords: store.qcRecords,
-    saleLines: store.saleLines,
-    saleEntries: store.saleEntries,
-    interactions: store.interactions,
-    purchases: store.purchases,
-    purchaseLines: store.purchaseLines,
+    jobs: store?.jobs || [],
+    qcRecords: store?.qcRecords || [],
+    saleLines: store?.saleLines || [],
+    saleEntries: store?.saleEntries || [],
+    interactions: store?.interactions || [],
+    purchases: store?.purchases || [],
+    purchaseLines: store?.purchaseLines || [],
   }), [store]);
-  const masterData: MasterSearchData = useMemo(() => ({ products: store.products, itemMasters: store.itemMasters, productVersions: store.productVersions, inventoryUnits: store.inventoryUnits, parties: store.parties, customerPassports: store.customerPassports, purchases: store.purchases, purchaseLines: store.purchaseLines, jobs: store.jobs, jobIssueSlips: store.jobIssueSlips, locations: store.locations, personProfiles: store.personProfiles }), [store.products, store.itemMasters, store.productVersions, store.inventoryUnits, store.parties, store.customerPassports, store.purchases, store.purchaseLines, store.jobs, store.jobIssueSlips, store.locations, store.personProfiles]);
-  const person = store.personForUser(store.activeUser.id);
-  const permissionRecord = store.entityAccess.find((entry) => entry.user_id === store.activeUser.id && entry.company_entity_id === store.activeEntityId);
+  const masterData: MasterSearchData = useMemo(() => ({ products: store?.products || [], itemMasters: store?.itemMasters || [], productVersions: store?.productVersions || [], inventoryUnits: store?.inventoryUnits || [], parties: store?.parties || [], customerPassports: store?.customerPassports || [], purchases: store?.purchases || [], purchaseLines: store?.purchaseLines || [], jobs: store?.jobs || [], jobIssueSlips: store?.jobIssueSlips || [], locations: store?.locations || [], personProfiles: store?.personProfiles || [] }), [store?.products, store?.itemMasters, store?.productVersions, store?.inventoryUnits, store?.parties, store?.customerPassports, store?.purchases, store?.purchaseLines, store?.jobs, store?.jobIssueSlips, store?.locations, store?.personProfiles]);
+  const person = store?.personForUser(store.activeUser.id);
+  const permissionRecord = store?.entityAccess.find((entry) => entry.user_id === store.activeUser.id && entry.company_entity_id === store.activeEntityId);
   const functionAccess = useMemo(() => person ? getFunctionAccessForPerson(person, permissionRecord) : [], [permissionRecord, person]);
   const grants = useMemo(() => FUNCTION_KEYS.map((function_key) => ({ function_key, allowed: functionAccess.includes(function_key) })), [functionAccess]);
   const role = person ? appRoleForPerson(person) : "viewer";
@@ -85,7 +92,7 @@ export function ProductCodeScannerDialog({
   }, []);
 
   const scanDataForProduct = (productId: string) => ({
-    currentVersion: store.getCurrentProductVersion(productId),
+    currentVersion: store?.getCurrentProductVersion(productId),
     ...data,
   });
 
@@ -97,7 +104,7 @@ export function ProductCodeScannerDialog({
       const match = url.pathname.match(/^\/products\/([^/?#]+)/);
       if (match) {
         const productId = decodeURIComponent(match[1]);
-        const product = store.products.find((item) => item.id === productId);
+        const product = store?.products.find((item) => item.id === productId);
         if (!product) return null;
         const params = new URLSearchParams(url.search);
         if (!params.get("source")) params.set("source", "scan");
@@ -107,7 +114,7 @@ export function ProductCodeScannerDialog({
     } catch {
       // Not a URL; treat the scan as a product code.
     }
-    const product = resolveProductByCode(store.products, value);
+    const product = resolveProductByCode(store?.products || [], value);
     if (product) return buildProductScanPath(product, scanDataForProduct(product.id));
     return resolveMasterRecordByCode(masterData, value, role, grants)?.href || null;
   };

@@ -12,6 +12,7 @@ test("isolated database: mobile overview, contextual worker creation, autosave, 
     "Requires an explicitly configured isolated Production server",
   );
   expect(new URL(baseURL!).hostname).toBe("127.0.0.1");
+  await context.setOffline(false);
   await context.setExtraHTTPHeaders({
     "x-production-test-token": process.env.THREADFLO_PRODUCTION_TEST_TOKEN!,
   });
@@ -58,33 +59,32 @@ test("isolated database: mobile overview, contextual worker creation, autosave, 
     animations: "disabled",
   });
   releaseLoading();
-  await expect(page.locator(".pr-job-row").first()).toBeVisible({timeout:15000});
+  await expect(page.locator(".pr-worker-row").first()).toBeVisible({timeout:15000});
   await expect(
-    page.getByRole("button", { name: "New job", exact: true }),
+    page.getByRole("button", { name: "Add worker", exact: true }),
   ).toBeVisible({ timeout: 15000 });
   await page.unroute("**/api/production/home?*");
   await page.screenshot({ path: "/private/tmp/production-overview-390.png" });
   await page
-    .getByPlaceholder("Search job no., worker or item")
+    .getByPlaceholder("Worker, job or item")
     .fill("no-such-fictional-worker");
   await expect(
-    page.getByRole("heading", { name: /No jobs match/ }),
+    page.getByRole("heading", { name: /No matching workers/ }),
   ).toBeVisible();
   await page.screenshot({
     path: "/private/tmp/production-no-match-390.png",
     animations: "disabled",
   });
-  await page.getByRole("button", { name: "Clear search" }).click();
-  await page.getByRole("button", { name: "New job", exact: true }).click();
-  await page.getByLabel("Worker", { exact: true }).click();
+  await page.getByRole("button", { name: "Clear search and filters" }).click();
+  await page.getByRole("button", { name: "Add worker", exact: true }).click();
   const dialog = page.getByRole("dialog");
   const name = `UI Worker ${Date.now()}`;
-  await dialog.getByPlaceholder("Worker name or mobile").fill(name);
-  await page.screenshot({
-    path: "/private/tmp/production-worker-390.png",
-    animations: "disabled",
-  });
-  await dialog.getByRole("button", { name: "Create and select" }).click();
+  await dialog.getByLabel("Name",{exact:true}).fill(name);
+  await dialog.getByLabel("Phone",{exact:true}).fill("9000000123");
+  await dialog.getByLabel("Embroidery",{exact:true}).check();
+  await dialog.getByRole("button",{name:"Add worker",exact:true}).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button",{name:`Send work to ${name}`,exact:true}).click();
   await expect(page.getByLabel("Worker", { exact: true })).toContainText(name);
   await expect(page.locator(".pr-header")).toContainText("Saved");
   await page.getByLabel("Production step").selectOption("Embroidery");
@@ -93,10 +93,10 @@ test("isolated database: mobile overview, contextual worker creation, autosave, 
   await page
     .getByRole("button", { name: "Back to Production", exact: true })
     .click();
-  await page.getByPlaceholder("Search job no., worker or item").fill(name); // Draft is independent of job search.
+  await page.getByPlaceholder("Worker, job or item").fill(name); // Draft is independent of job search.
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "New job", exact: true }),
+    page.getByRole("button", { name: "Add worker", exact: true }),
   ).toBeVisible();
   const data = await page.evaluate(
     async (e) => (await fetch(`/api/production/workspace?entity=${e}`)).json(),
@@ -115,7 +115,7 @@ test("isolated database: mobile overview, contextual worker creation, autosave, 
   if (emptyEntity) {
     await page.goto(`/production?entity=${emptyEntity.id}`);
     await expect(
-      page.getByRole("button", { name: "New job", exact: true }),
+      page.getByRole("button", { name: "Add worker", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: "/private/tmp/production-empty-390.png" });
   }
@@ -215,19 +215,11 @@ test("isolated database: mobile overview, contextual worker creation, autosave, 
     animations: "disabled",
   });
   await page.keyboard.press("Escape");
-  const heldJob = data.jobs.find(
-    (j: any) =>
-      j.mode === "same" &&
-      j.status === "active" &&
-      j.outputs.every((o: any) => o.returned === o.quantity) &&
-      data.stocks.some(
-        (s: any) =>
-          s.metadata.productionJob === j.id &&
-          s.quantity > 0 &&
-          s.metadata.condition === "held" &&
-          !s.metadata.rework,
-      ),
-  );
+  let heldJob: any;
+  for (const candidate of data.jobs.filter((j:any)=>j.mode === "same" && j.status === "active" && j.outputs.every((o:any)=>o.returned === o.quantity))) {
+    const detail=await (await page.request.get(`/api/production/jobs/${candidate.id}?entity=${entity}`)).json();
+    if (detail.stocks?.some((stock:any)=>stock.metadata.productionJob===candidate.id && stock.quantity>0 && stock.metadata.condition==="held" && !stock.metadata.rework)) { heldJob=candidate; break; }
+  }
   expect(heldJob).toBeTruthy();
   await page.goto(`/production?entity=${entity}&job=${heldJob.id}`);
   await expect(
@@ -290,13 +282,7 @@ test("isolated database: mobile overview, contextual worker creation, autosave, 
       await route.abort("failed");
     } else await route.continue();
   });
-  await page.getByRole("button", { name: "New job", exact: true }).click();
-  await page.getByLabel("Worker", { exact: true }).click();
-  await dialog
-    .getByRole("button")
-    .filter({ hasText: "Ramesh" })
-    .first()
-    .click();
+  await page.getByRole("button",{name:"Send work to Ramesh",exact:true}).first().click();
   await expect(
     page.getByRole("button", { name: "Check save status", exact: true }),
   ).toBeVisible();
@@ -323,14 +309,8 @@ test("isolated database: mobile overview, contextual worker creation, autosave, 
   await page
     .getByRole("button", { name: "Back to Production", exact: true })
     .click();
-  await page.getByRole("button", { name: "New job", exact: true }).click();
-  await page.getByLabel("Worker", { exact: true }).click();
+  await page.getByRole("button",{name:"Send work to Ramesh",exact:true}).first().click();
   await context.setOffline(true);
-  await dialog
-    .getByRole("button")
-    .filter({ hasText: "Ramesh" })
-    .first()
-    .click();
   await expect(page.getByText(/Not sent. Reconnect/)).toBeVisible();
   await page.screenshot({
     path: "/private/tmp/production-not-sent-390.png",
