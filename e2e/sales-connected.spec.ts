@@ -145,7 +145,8 @@ test("connected Sales: persistence, required checkout details, confirmation and 
   const handoffs=await page.evaluate(()=>(window as any).__handoffs);
   expect(handoffs).toHaveLength(1);
   expect(handoffs[0].files).toHaveLength(1);
-  expect(handoffs[0].files[0].type).toBe("application/pdf");
+  expect(handoffs[0].files[0].type).toBe("image/png");
+  expect(handoffs[0].files[0].name).toMatch(/_page-01\.png$/);
   // File bundles carry the record URL in text (Web Share targets vary on URL+files).
   expect(handoffs[0].text).toContain(`visit=${visitId}`);
   // A cancelled native sheet must not be described as delivery or close our chooser.

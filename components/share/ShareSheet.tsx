@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, Share2 } from "lucide-react";
 import { Sheet } from "@/components/threadflo/ui";
 import { copyText, downloadFiles, handOff, isLikelyMobile, shareSupport, whatsappTextUrl, SHARE_LIMIT_BYTES } from "@/lib/share/native";
+import { startingAssets, startingIds } from "@/lib/share/selection";
 import type { ShareIntent, ShareOption, SharePayload, ShareRequest } from "@/lib/share/types";
 import "./share.css";
 
@@ -45,13 +46,12 @@ async function audit(request: ShareAdapter["request"], intent: ShareIntent, body
 }
 
 export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter; onClose: () => void; onDone?: (message: string) => void }) {
-  const available = adapter.options.filter((o) => !o.unavailable);
-  const initial = available.find((o) => o.defaultSelected) || available[0];
-  const [optionIds, setOptionIds] = useState<string[]>(initial ? [initial.id] : []);
+  const initialIds = startingIds(adapter.options);
+  const [optionIds, setOptionIds] = useState<string[]>(initialIds);
   const optionId = optionIds[0] || "";
   const option = adapter.options.find((o) => o.id === optionId);
   const selectedOptions = useMemo(() => adapter.options.filter((o) => optionIds.includes(o.id) && !o.unavailable), [adapter, optionIds]);
-  const [assetIds, setAssetIds] = useState<string[]>(() => option?.assets?.slice(0, 1).map((a) => a.id) ?? []);
+  const [assetIds, setAssetIds] = useState<string[]>(() => startingAssets(adapter.options, initialIds));
   const [message, setMessage] = useState("");
   const [phase, setPhase] = useState<Phase>({ k: "idle" });
   const [note, setNote] = useState<string | null>(null);
@@ -63,7 +63,8 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
   const choose = (o: ShareOption) => {
     const removing = optionIds.includes(o.id);
     setOptionIds((ids) => removing ? ids.filter((id) => id !== o.id) : [...ids, o.id]);
-    setAssetIds((ids) => removing ? ids.filter((id) => !o.assets?.some((a) => a.id === id)) : Array.from(new Set([...ids, ...(o.assets?.slice(0, 1).map((a) => a.id) ?? [])])));
+    const added = (o.defaultAssets === "all" ? o.assets || [] : (o.assets || []).slice(0, 1)).map((a) => a.id);
+    setAssetIds((ids) => removing ? ids.filter((id) => !o.assets?.some((a) => a.id === id)) : Array.from(new Set([...ids, ...added])));
     setNote(null);
   };
 
@@ -141,14 +142,22 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
       {adapter.subtitle?.length ? <div className="sh-subtitle">{adapter.subtitle.map((s) => <span key={s}>{s}</span>)}</div> : null}
       {adapter.options.length > 1 ? (
         <div className="sh-options" role="group" aria-label="What to share">
-          {adapter.options.map((o) => (
-            <button key={o.id} type="button" role="checkbox" aria-checked={optionIds.includes(o.id)} disabled={Boolean(o.unavailable)} className="sh-option" onClick={() => choose(o)}>
-              <span className="sh-checkbox" aria-hidden="true">{optionIds.includes(o.id) ? <Check size={16} /> : null}</span>
-              <span className="tf-grow">
-                <span className="tf-name" style={{ display: "block" }}>{o.label}</span>
-                <span className="tf-meta" style={{ display: "block" }}>{o.unavailable || o.detail}</span>
-              </span>
-            </button>
+          {(adapter.options.some((o) => o.group)
+            ? (["Documents", "Product photos", "Videos"] as const).map((group) => ({ group, rows: adapter.options.filter((o) => (o.group || "Documents") === group) })).filter((g) => g.rows.length)
+            : [{ group: "", rows: adapter.options }]
+          ).map(({ group, rows }) => (
+            <div key={group || "all"}>
+              {group ? <p className="tf-cap">{group}</p> : null}
+              {rows.map((o) => (
+                <button key={o.id} type="button" role="checkbox" aria-checked={optionIds.includes(o.id)} disabled={Boolean(o.unavailable)} className="sh-option" onClick={() => choose(o)}>
+                  <span className="sh-checkbox" aria-hidden="true">{optionIds.includes(o.id) ? <Check size={16} /> : null}</span>
+                  <span className="tf-grow">
+                    <span className="tf-name" style={{ display: "block" }}>{o.label}</span>
+                    <span className="tf-meta" style={{ display: "block" }}>{o.unavailable || o.detail}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
           ))}
         </div>
       ) : option ? <p className="tf-sub">{option.label}{option.detail ? ` · ${option.detail}` : ""}</p> : null}

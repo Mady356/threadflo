@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { accountingLabelFor } from "@/lib/share/accounting-label";
 import { money } from "../ui";
 type Item = {
   id: string;
@@ -58,7 +59,7 @@ export function TallyFinancialStatus({
   if (!items.length && !error) return null;
   return (
     <details className="sv-notice">
-      <summary>{provider} receipts &amp; returns</summary>
+      <summary>Accounting · {error ? "Needs attention" : accountingLabelFor(items)}</summary>
       {items.map((i) => (
         <p key={i.id}>
           {i.title} · {money(i.amount)} ·{" "}

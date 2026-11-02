@@ -11,8 +11,9 @@ export function salesVisitShareAdapter(record:VisitRecord):ShareAdapter {
   return {
     request:{sourceType:"sale",sourceId:record.sale_id || record.id},title:"Share sale",subtitle:[reference,String(record.document.document.h.customer_name || "Customer")],
     options:[
-      {id:"invoice",intent:"document",kind:"file",label:"Sale invoice (PDF)",defaultSelected:true},
-      ...(photos.length?[{id:"photos",intent:"photos" as const,kind:"file" as const,label:"Product photos",assets:photos.map(l=>({id:l.id,label:`Item ${itemNumber(l.id)} · ${l.snapshot.code}`}))}]:[]),
+      {id:"pages",intent:"document",kind:"file",label:"Sale invoice pages",detail:"One image per official invoice page",group:"Documents",defaultSelected:true},
+      {id:"invoice",intent:"document",kind:"file",label:"Sale invoice (PDF)",detail:"The same invoice for printing",group:"Documents"},
+      ...(photos.length?[{id:"photos",intent:"photos" as const,kind:"file" as const,label:"Product photos",group:"Product photos" as const,assets:photos.map(l=>({id:l.id,label:`Item ${itemNumber(l.id)} · ${l.snapshot.code}`}))}]:[]),
       ...(work.length?[{id:"instructions",intent:"summary" as const,kind:"text" as const,label:"Alteration instructions",detail:"Item codes, instructions, measurements and ready-by dates only"}]:[]),
       ...(references.length?[{id:"references",intent:"photos" as const,kind:"file" as const,label:"Alteration references",assets:references.map(l=>({id:l.id,label:`Item ${itemNumber(l.id)} · ${l.snapshot.code}`}))}]:[]),
       {id:"link",intent:"record_link",kind:"link",label:"Threadflo record link",detail:"Requires access to this sale"}
@@ -32,6 +33,14 @@ export function salesVisitShareAdapter(record:VisitRecord):ShareAdapter {
         }
         return {title:reference,files,format:"photos"};
       }
+      if(selection.optionId==="pages") {
+        const r=await fetch(`/api/sales/visits/${record.id}/invoice/pages`,{signal,cache:"no-store"});
+        const body=await r.json().catch(()=>({}));
+        if(!r.ok)throw Error(body.error || "The saved invoice pages could not be loaded.");
+        const files=(body.pages || []).map((page:{name:string;type:string;data:string})=>new File([Uint8Array.from(atob(page.data),c=>c.charCodeAt(0))],page.name,{type:page.type || "image/png"}));
+        if(!files.length)throw Error("The saved invoice has no pages.");
+        return {title:reference,files,url:`${location.origin}/sales/record-sale?visit=${record.id}`,format:"pages"};
+      }
       if(selection.optionId==="photos") {
         const files:File[]=[];
         for(const line of photos.filter(l=>selection.assetIds.includes(l.id))) {
@@ -39,7 +48,8 @@ export function salesVisitShareAdapter(record:VisitRecord):ShareAdapter {
           if(!r.ok)throw Error("A selected photo could not be loaded. Retry sharing.");
           const blob=await r.blob();
           if(!blob.type.startsWith("image/"))throw Error("The selected attachment is not an image.");
-          files.push(new File([blob],`${fileSafe(reference)}_Item${itemNumber(line.id)}_${fileSafe(line.snapshot.code)}_photo.${blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":"jpg"}`,{type:blob.type}));
+          const ext=blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":"jpg";
+          files.push(new File([blob],`${fileSafe(String(line.snapshot.code || reference))}_${fileSafe(String(line.snapshot.photoRole || "front"))}.${ext}`,{type:blob.type}));
         }
         return {title:reference,files,format:"photos"};
       }

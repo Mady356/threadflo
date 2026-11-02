@@ -2,7 +2,8 @@
 
 import type { ShareAdapter } from "@/components/share/ShareSheet";
 import { label, type PassportData, type PassportStock } from "@/lib/passport/shared";
-import { fileSafe, SHARE_LIMIT_BYTES } from "../native";
+import { shareImageName } from "../filename";
+import { SHARE_LIMIT_BYTES } from "../native";
 
 /**
  * Product: selected stored photographs (originals, untouched), a
@@ -79,6 +80,7 @@ export function productShareAdapter(p: {
       if (sel.optionId === "stock" && p.stock) return { title: data.product.title, files: [], text: stockSummary(data, p.stock), format: "text" };
       let total = 0;
       const files: File[] = [];
+      const used = new Set<string>();
       // Only the photos the user picked are fetched.
       for (let i = 0; i < sel.assetIds.length; i++) {
         const id = sel.assetIds[i];
@@ -96,8 +98,8 @@ export function productShareAdapter(p: {
         if (!blob || !blob.type.startsWith("image/")) throw Error(`Photo ${i + 1} couldn't be loaded. Try again.`);
         total += blob.size;
         if (total > SHARE_LIMIT_BYTES) throw Error("These photos are too large to share together. Choose fewer.");
-        const e = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
-        files.push(new File([blob], `${fileSafe(data.product.code || data.product.title)}-${i + 1}.${e}`, { type: blob.type }));
+        const photo = p.photos.find((item) => item.asset_id === id);
+        files.push(new File([blob], shareImageName(data.product.code || data.product.title, photo?.roles[0] || "photo", blob.type, used), { type: blob.type }));
       }
       return { title: data.product.title, files, text: productSummary(data, p.price), format: "images" };
     },

@@ -32,4 +32,4 @@ A successful source merge is not a signed public release. Development updates re
 
 ## Safety boundaries
 
-Changed company/device scope blocks work. Uncertain financial writes require read-back and are never automatically resent. Partial/drifting/oversized shop scans do not replace the published baseline. Source data is preserved; unsupported or missing fields are not fabricated. OS queue acceptance does not certify physical output. ODBC, Success ERP exchange and other accounting providers are outside this scope.
+Confirmed purchases and sales enter the existing outbox on their own. Recorded purchase and sale screens show Queued, Synced, Needs attention, or Not connected. They do not offer a Send to Tally action. Changed company/device scope blocks work. Uncertain financial writes require read-back and are never automatically resent. Partial/drifting/oversized shop scans do not replace the published baseline. Source data is preserved; unsupported or missing fields are not fabricated. OS queue acceptance does not certify physical output. ODBC, Success ERP exchange and other accounting providers are outside this scope.

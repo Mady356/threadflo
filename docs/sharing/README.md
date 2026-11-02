@@ -66,10 +66,10 @@ as it was.
 
 | Source | Options | Notes |
 |---|---|---|
-| **Purchase** | Supplier invoice (original) · Threadflo purchase record (PDF) · Item photos · Link | Original = the exact stored pages from `h.capture_pages`, in order, via the authorised `/api/capture/assets/[id]` route; offered only when **every** page is stored ("still uploading" otherwise). The generated PDF reuses `preparePurchaseShare`, now titled "Purchase record" with Posted/Received/Draft and "not the supplier's original", named `Threadflo-purchase-….pdf`. |
-| **Product** (passport) | Photos (choose) · Product details · Stock summary | Selected stored originals only, each fetched once (cached while the sheet is open), through the profile-bound photo route (60-second signed redirect). Details state only **reviewed** attributes from a safe list — never AI suggestions, costs, supplier data or margins. Stock summary counts *available* pieces (reserved/held/customer-owned excluded). No analysis, no profile change. No price: products have no selling-price field. |
+| **Purchase** | Supplier invoice (original) · Threadflo purchase record (PDF) · Item photos · Videos · Link | Original pages and relevant item photos start selected. Each photo is its own file, named from the saved item code and role (`KUR-MS-00124_front.jpg`). A video stays the original file (`KUR-MS-00124_work.mp4`) and is not selected until the employee chooses it. WhatsApp may compress video; Download keeps the saved file. The generated PDF is a Threadflo purchase record, never the supplier's tax invoice. |
+| **Product** (passport) | Photos (choose) · Product details · Stock summary | Each stored original is its own file, named from the item code and photo role (`KS-1023-MR_overview.jpg`). Fetched once through the profile-bound photo route. Details state only **reviewed** attributes — never AI suggestions, costs, supplier data or margins. |
 | **Production** | Job issue slip (PDF) · Link | Server-generated A5 PDF from the recorded job via Production's own authorised `productionJobDetail`: shop, branch, job no., worker, issue/due dates, work, items/codes, quantities, materials vs. expected output for transformation jobs, instructions, up to 4 reference photos, rate ("to be agreed" when not agreed), signature line, QR of the job reference, "Revision n · Generated …" footer. Excludes internal notes, costs, payments, other workers. **Print** opens the same PDF inline; **Share** sends it. Neither records anything. |
-| **Sales** | Customer invoice (PDF) · Link | Built from the sale's stored lines and totals (never re-priced). Excludes internal notes, accounting refs, salesperson. Draft sales have no invoice. Applies to voucher sales (`/r/[id]`); Sales v3 visit receipts are not adapted yet. |
+| **Sales** | Sale invoice pages · Sale invoice (PDF) · Product photos · Link | A confirmed visit shares one image per official invoice page by default (`SI-1046_page-01.png`). The PDF is the same immutable snapshot for printing. Product photos and alteration measurements are optional and are not attached unless chosen. Amounts come from the saved invoice, not today's item prices. Older voucher sales (`/r/[id]`) still share their stored PDF. |
 
 ### Files vs links
 
@@ -111,6 +111,7 @@ file — on a real Android Chrome and iOS Safari, and inside the installed PWA.
 
 ```bash
 npm run test:share           # server: slip content/exclusions, no side effects, auth, tenant, audit, adapters
+npm run test:sharing-v2      # invoice pages, photo/video files, defaults, accounting label, no Send to Tally
 node scripts/share-browser-tests.mjs production <base> <token>   # against npm run dev:comms
 node scripts/share-browser-tests.mjs local <base>                # against npm run dev:test
 node scripts/share-browser-tests.mjs product <base>              # against the passport fixture server
