@@ -1,0 +1,11 @@
+{
+  "checks": 6,
+  "screenshots": [
+    "production-scan-quantity-390.png",
+    "saved-zero-stock-item-390.png",
+    "purchase-pdf-upload-390.png",
+    "sales-quote-pending-390.png",
+    "sales-checkout-short-viewport-390.png"
+  ],
+  "runtimeErrors": []
+}

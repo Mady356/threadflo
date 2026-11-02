@@ -15,7 +15,7 @@ body,
 }
 body {
   --font-inter: Inter;
-  background: #fafaf8;
+  background: var(--review-bg, #F7F3EA);
 }
 * {
   box-sizing: border-box;

@@ -82,10 +82,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Bridge pages share the same root layout across client-side navigation.
   const bridge = isBridgeHost(requestHeaders.get("host"))
     || requestHeaders.get("x-threadflo-surface") === "bridge";
+  const designReview = process.env.NODE_ENV === 'development'
+    && process.env.THREADFLO_DESIGN_REVIEW === '1'
+    && requestHeaders.get('x-threadflo-surface') === 'design-review';
   return (
     <html lang="en">
       <body>
-        {marketing ? children : bridge ? <AuthProvider><BridgeSurface>{children}</BridgeSurface></AuthProvider> : <>
+        {designReview ? children : marketing ? children : bridge ? <AuthProvider><BridgeSurface>{children}</BridgeSurface></AuthProvider> : <>
           <PerformanceDiagnostics/>
           <AuthProvider>
             <WorkspaceBootstrapProvider>

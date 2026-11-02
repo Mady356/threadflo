@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false
+  },
+  "include": [
+    "components/design-review/**/*.ts",
+    "components/design-review/**/*.tsx",
+    "app/design-review/page.tsx",
+    "scripts/design-review-tests.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

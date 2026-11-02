@@ -1,35 +1,33 @@
-/*
- * Threadflo Bridge — desktop utility in the Threadflo mobile visual language.
- * Tokens come from design_handoff_threadflo_mobile (Ajrakh blue, warm paper,
- * Tiro Devanagari Hindi headings, Inter body, hairline borders, quiet shadows).
- */
+@import "../design-review/tokens.css";
+
+/* Shared Purchase V7 / Production V3 tokens for web and native Bridge. */
 
 .br-root {
-  --br-page: #FAFAF8;
-  --br-side: #F6F5F1;
-  --br-card: #FFFFFF;
-  --br-sunken: #F4F3EE;
-  --br-border: #E6E5DF;
-  --br-divider: #EFEEE8;
-  --br-strong: #0E0E1C;
-  --br-ink: #1A1A2E;
-  --br-muted: #45495E;
-  --br-subtle: #6B6F84;
-  --br-brand: #8B9EC4;
-  --br-brand-700: #5C6F95;
-  --br-brand-300: #A8B7D2;
-  --br-brand-200: #C7D0E0;
-  --br-brand-100: #E2E7EF;
-  --br-brand-50: #F1F4F9;
-  --br-healthy: #3D7A5A;
-  --br-healthy-fill: #E3EEE7;
-  --br-healthy-ink: #28543C;
-  --br-watch: #7A6418;
-  --br-watch-fill: #F7EDC4;
-  --br-watch-ink: #5C4A0F;
-  --br-urgent: #A84444;
-  --br-urgent-fill: #F3DADA;
-  --br-urgent-ink: #7A2D2D;
+  --br-page: var(--review-bg);
+  --br-side: var(--review-paper);
+  --br-card: var(--review-paper);
+  --br-sunken: var(--review-surface);
+  --br-border: var(--review-border);
+  --br-divider: var(--review-divider);
+  --br-strong: var(--review-ink);
+  --br-ink: var(--review-ink);
+  --br-muted: var(--review-muted);
+  --br-subtle: var(--review-muted);
+  --br-brand: var(--review-dark);
+  --br-brand-700: var(--review-sage);
+  --br-brand-300: var(--review-sage);
+  --br-brand-200: #CBDBC9;
+  --br-brand-100: var(--review-soft);
+  --br-brand-50: var(--review-paper);
+  --br-healthy: var(--review-sage);
+  --br-healthy-fill: var(--review-soft);
+  --br-healthy-ink: var(--review-dark);
+  --br-watch: var(--review-brass);
+  --br-watch-fill: var(--review-brass-soft);
+  --br-watch-ink: var(--review-brass);
+  --br-urgent: var(--review-danger);
+  --br-urgent-fill: var(--review-danger-soft);
+  --br-urgent-ink: var(--review-danger);
   --br-radius: 14px;
   --br-radius-sm: 10px;
   --br-shadow: 0 1px 2px rgba(26, 26, 46, 0.04);
@@ -47,7 +45,7 @@
 .br-entry-cards .br-stat { min-height: 180px; align-items: flex-start; padding: 24px; }
 .br-entry-cards .br-stat-label { font: 400 23px/1.35 var(--br-serif); color: var(--br-ink); }
 @media (max-width: 650px) { .br-entry-cards { grid-template-columns: 1fr; } }
-body:has(.br-root) { background: #FAFAF8; color: #1A1A2E; }
+body:has(.br-root) { background: var(--review-bg); color: var(--review-ink); }
 /* Resets use :where() so component classes always win. */
 :where(.br-root) *, :where(.br-root) *::before, :where(.br-root) *::after { box-sizing: border-box; }
 :where(.br-root) a { color: inherit; text-decoration: none; }
@@ -79,13 +77,13 @@ body:has(.br-root) { background: #FAFAF8; color: #1A1A2E; }
   transition: background 120ms ease-out, color 120ms ease-out;
 }
 .br-nav a svg { width: 18px; height: 18px; color: var(--br-subtle); }
-.br-nav a:hover { background: rgba(139, 158, 196, 0.10); color: var(--br-ink); }
+.br-nav a:hover { background: var(--review-soft); color: var(--br-ink); }
 .br-nav a[aria-current="page"] { background: var(--br-brand-100); color: var(--br-strong); }
 .br-nav a[aria-current="page"] svg { color: var(--br-brand-700); }
 .br-nav-count { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--br-urgent-fill); color: var(--br-urgent-ink); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
 .br-side-rule { border: 0; border-top: 1px solid var(--br-border); margin: 14px 10px; }
 .br-side-link { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 12px; border-radius: var(--br-radius-sm); color: var(--br-brand-700); font-weight: 600; }
-.br-side-link:hover { background: rgba(139, 158, 196, 0.10); }
+.br-side-link:hover { background: var(--review-soft); }
 .br-side-link svg { width: 16px; height: 16px; }
 .br-side-foot { margin-top: auto; padding: 12px 10px 0; font-size: 12px; color: var(--br-subtle); line-height: 1.45; }
 
@@ -130,13 +128,13 @@ body:has(.br-root) { background: #FAFAF8; color: #1A1A2E; }
 .br-back { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--br-subtle); margin-bottom: 4px; }
 .br-back:hover { color: var(--br-brand-700); }
 .br-back svg { width: 15px; height: 15px; }
-.br-title { font: 400 42px/1.08 var(--br-serif); color: var(--br-strong); letter-spacing: -0.015em; }
+.br-title { font: 790 24px/1.3 var(--br-sans); color: var(--br-strong); letter-spacing: -0.015em; }
 .br-title-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .br-sub { font-size: 15px; color: var(--br-muted); max-width: 640px; }
 .br-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 6px; }
 
-.br-h2 { font: 400 23px/1.2 var(--br-serif); color: var(--br-strong); }
-.br-h3 { font: 400 18px/1.25 var(--br-serif); color: var(--br-strong); }
+.br-h2 { font: 740 17px/1.3 var(--br-sans); color: var(--br-strong); }
+.br-h3 { font: 740 15px/1.3 var(--br-sans); color: var(--br-strong); }
 .br-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--br-subtle); }
 .br-muted { color: var(--br-muted); }
 .br-subtle { color: var(--br-subtle); font-size: 13px; }
@@ -155,9 +153,9 @@ body:has(.br-root) { background: #FAFAF8; color: #1A1A2E; }
 .br-dot.healthy { background: var(--br-healthy); }
 .br-dot.watch { background: var(--br-watch); }
 .br-dot.urgent { background: var(--br-urgent); }
-.br-dot.neutral { background: #B7BAC6; }
+.br-dot.neutral { background: var(--review-border); }
 .br-dot.brand { background: var(--br-brand-700); }
-.br-dot.hollow { background: transparent; box-shadow: inset 0 0 0 1.5px #A3A6B4; }
+.br-dot.hollow { background: transparent; box-shadow: inset 0 0 0 1.5px var(--review-muted); }
 .br-dot.pulse { box-shadow: 0 0 0 3px rgba(61, 122, 90, 0.15); }
 
 .br-pill {
@@ -185,16 +183,16 @@ body:has(.br-root) { background: #FAFAF8; color: #1A1A2E; }
 .br-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 40px; padding: 0 16px; border-radius: var(--br-radius-sm);
-  border: 1px solid #DCDAD1; background: var(--br-card); color: var(--br-ink);
+  border: 1px solid var(--review-border); background: var(--br-card); color: var(--br-ink);
   font-weight: 600; font-size: 14px; white-space: nowrap;
   transition: background 120ms ease-out, border-color 120ms ease-out, box-shadow 120ms ease-out;
 }
-.br-btn:hover { background: #FBFBF9; border-color: #CFCDC3; }
+.br-btn:hover { background: var(--review-surface); border-color: var(--review-border); }
 .br-btn:active { background: var(--br-sunken); }
 .br-btn svg { width: 16px; height: 16px; color: var(--br-brand-700); }
 .br-btn.primary { background: var(--br-brand); border-color: var(--br-brand); color: #fff; }
 .br-btn.primary svg { color: #fff; }
-.br-btn.primary:hover { background: #7F93BC; border-color: #7F93BC; }
+.br-btn.primary:hover { background: var(--review-sage); border-color: var(--review-sage); }
 .br-btn.primary:active { background: var(--br-brand-700); }
 .br-btn.danger { color: var(--br-urgent-ink); }
 .br-btn.danger svg { color: var(--br-urgent); }
@@ -240,7 +238,7 @@ a.br-stat:hover { border-color: var(--br-brand-200); }
 .br-row-title { color: var(--br-strong); font-weight: 600; }
 .br-row-meta { font-size: 12.5px; color: var(--br-subtle); }
 .br-row-end { margin-left: auto; display: flex; align-items: center; gap: 10px; color: var(--br-subtle); font-size: 13px; white-space: nowrap; }
-a.br-row:hover, button.br-row:hover { background: #FCFCFA; }
+a.br-row:hover, button.br-row:hover { background: var(--review-paper); }
 button.br-row { width: 100%; text-align: left; border-left: 0; border-right: 0; border-bottom: 0; background: transparent; }
 
 .br-activity .br-row { padding-top: 11px; padding-bottom: 11px; min-height: 46px; }
@@ -294,11 +292,11 @@ button.br-row { width: 100%; text-align: left; border-left: 0; border-right: 0; 
 
 .br-table-wrap { overflow-x: auto; }
 .br-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-.br-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--br-subtle); padding: 12px 16px; border-bottom: 1px solid var(--br-border); background: #FCFCFA; white-space: nowrap; }
+.br-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--br-subtle); padding: 12px 16px; border-bottom: 1px solid var(--br-border); background: var(--review-paper); white-space: nowrap; }
 .br-table td { padding: 12px 16px; border-bottom: 1px solid var(--br-divider); vertical-align: middle; }
 .br-table tr:last-child td { border-bottom: 0; }
 .br-table tbody tr { cursor: pointer; }
-.br-table tbody tr:hover td { background: #FCFCFA; }
+.br-table tbody tr:hover td { background: var(--review-paper); }
 .br-table .br-row-title { font-weight: 600; }
 .br-table td.end { text-align: right; white-space: nowrap; }
 
@@ -352,15 +350,15 @@ button.br-row { width: 100%; text-align: left; border-left: 0; border-right: 0; 
 .br-option:hover { border-color: var(--br-brand-200); }
 .br-option:disabled { opacity: 0.55; cursor: default; }
 .br-option:disabled:hover { border-color: var(--br-border); }
-.br-option[aria-checked="true"], .br-option[aria-pressed="true"] { border-color: var(--br-brand); background: #F5F7FB; box-shadow: inset 0 0 0 1px var(--br-brand); }
+.br-option[aria-checked="true"], .br-option[aria-pressed="true"] { border-color: var(--br-brand); background: var(--review-soft); box-shadow: inset 0 0 0 1px var(--br-brand); }
 .br-option-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--br-brand-50); color: var(--br-brand-700); display: grid; place-items: center; flex: none; }
 .br-option-icon svg { width: 19px; height: 19px; }
 .br-option-text { flex: 1; min-width: 0; }
 .br-option-text strong { display: block; color: var(--br-strong); font-weight: 600; }
 .br-option-text span { display: block; font-size: 12.5px; color: var(--br-subtle); }
-.br-radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #B7BAC6; flex: none; background: #fff; }
+.br-radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--review-border); flex: none; background: #fff; }
 [aria-checked="true"] > .br-radio, .br-radio.on { border: 6px solid var(--br-brand); }
-.br-check { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #B7BAC6; flex: none; display: grid; place-items: center; background: #fff; color: #fff; }
+.br-check { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--review-border); flex: none; display: grid; place-items: center; background: #fff; color: #fff; }
 .br-check svg { width: 14px; height: 14px; stroke-width: 2.6; opacity: 0; }
 [aria-checked="true"] > .br-check, [aria-pressed="true"] > .br-check { background: var(--br-brand); border-color: var(--br-brand); }
 [aria-checked="true"] > .br-check svg, [aria-pressed="true"] > .br-check svg { opacity: 1; }
@@ -408,7 +406,7 @@ button.br-row { width: 100%; text-align: left; border-left: 0; border-right: 0; 
 .br-toast.error { background: var(--br-urgent-ink); }
 .br-toast svg { width: 16px; height: 16px; }
 
-.br-pre { background: #F7F7F4; border: 1px solid var(--br-divider); border-radius: 10px; padding: 12px 14px; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--br-muted); max-height: 260px; overflow: auto; }
+.br-pre { background: var(--review-surface); border: 1px solid var(--br-divider); border-radius: 10px; padding: 12px 14px; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--br-muted); max-height: 260px; overflow: auto; }
 
 /* Pairing code */
 .br-code { font: 600 40px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.08em; color: var(--br-strong); text-align: center; padding: 22px 0 18px; background: var(--br-brand-50); border-radius: 14px; }
@@ -520,3 +518,7 @@ button.br-row { width: 100%; text-align: left; border-left: 0; border-right: 0; 
 }
 
 @media print { .br-side, .br-topbar, .br-mobile-tabbar { display: none !important; } }
+
+/* The same operational typography and primary action used by Purchase/Production. */
+.br-root .br-wordmark { font: 800 24px/1.3 var(--br-sans); letter-spacing: -.9px; color: var(--review-dark); }
+.br-root .br-btn.primary { color: #fff; }

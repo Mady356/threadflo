@@ -87,7 +87,9 @@
     "bridge:cloud:worker": "node --import tsx scripts/bridge-cloud-worker.ts",
     "test:zoho": "node --import tsx scripts/zoho-bridge-tests.ts",
     "test:zoho:db": "node --import tsx scripts/zoho-bridge-db-tests.ts",
-    "test:zoho:e2e": "playwright test e2e/zoho-books.spec.ts --project=chromium --workers=1"
+    "test:zoho:e2e": "playwright test e2e/zoho-books.spec.ts --project=chromium --workers=1",
+    "dev:design-review": "node scripts/design-review-assets.cjs && THREADFLO_DESIGN_REVIEW=1 NEXT_DIST_DIR=.next-design-review next dev --hostname 127.0.0.1 --port 3105",
+    "test:design-review": "node --import tsx scripts/design-review-tests.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

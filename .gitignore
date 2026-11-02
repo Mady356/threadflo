@@ -65,3 +65,10 @@ bridge-agent/src-tauri/gen/
 /datasets
 /benchmarks
 /.vision-tests-*/
+
+# Isolated local redesign preview
+.next-design-review/
+public/design-review-assets/pdf.worker.min.mjs
+public/design-review-assets/pdf.min.mjs
+
+/.playwright-browsers

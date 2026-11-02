@@ -22,7 +22,7 @@
   width: 165px;
   display: grid;
   z-index: 2;
-  background: white;
+  background: var(--br-card);
   padding: 6px;
   border: 1px solid var(--br-border);
   border-radius: 8px;
@@ -30,7 +30,7 @@
 }
 .bd-context button {
   border: 0;
-  background: white;
+  background: var(--br-card);
   text-align: left;
   padding: 9px;
   border-radius: 4px;
@@ -127,7 +127,7 @@
   align-self: start;
 }
 .bd-content h1 {
-  font: 400 29px/1.3 var(--br-serif);
+  font: 790 24px/1.3 var(--br-sans);
   letter-spacing: -0.7px;
   color: var(--br-ink);
 }
@@ -168,7 +168,7 @@
   border: 1px solid var(--br-border);
   border-radius: 9px;
   padding: 30px;
-  background: #fff;
+  background: var(--br-card);
 }
 .bd-empty-printer > svg {
   color: var(--br-brand-700);
@@ -190,7 +190,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  background: #fff;
+  background: var(--br-card);
   border: 1px solid var(--br-border);
   border-radius: 9px;
   padding: 22px;
@@ -276,7 +276,7 @@
   text-align: center;
   border: 1px solid var(--br-border);
   border-radius: 9px;
-  background: #fff;
+  background: var(--br-card);
 }
 .bd-empty-queue svg {
   color: var(--br-brand-700);
@@ -338,7 +338,7 @@
   box-shadow: 0 22px 70px #14213730;
 }
 .bd-dialog::backdrop {
-  background: #17213177;
+  background: #17261c55;
 }
 .bd-dialog header {
   display: flex;
@@ -399,7 +399,7 @@
   cursor: pointer;
 }
 .bd-dialog .br-btn {
-  background: white;
+  background: var(--br-card);
   border: 1px solid var(--br-border);
   border-radius: 6px;
   padding: 8px 16px;
@@ -420,7 +420,7 @@
   border: 1px solid var(--br-border);
   border-radius: 6px;
   padding: 10px;
-  background: white;
+  background: var(--br-card);
 }
 .bd-steps {
   display: flex;
@@ -449,7 +449,7 @@
   width: 28px;
   height: 28px;
   margin: 0 auto 6px;
-  background: white;
+  background: var(--br-card);
 }
 .bd-steps [aria-current="step"] > span {
   background: var(--br-brand);
@@ -490,13 +490,13 @@
   opacity: 0.5;
   cursor: not-allowed !important;
 }
-.bd-review { border-top: 1px solid #e6e5df; padding-top: 14px; margin-top: 12px; }
+.bd-review { border-top: 1px solid var(--br-border); padding-top: 14px; margin-top: 12px; }
 .bd-review .bd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.bd-review details { margin: 12px 0; padding: 10px; border: 1px solid #e6e5df; border-radius: 8px; }
+.bd-review details { margin: 12px 0; padding: 10px; border: 1px solid var(--br-border); border-radius: 8px; }
 .bd-review summary { cursor: pointer; font-weight: 600; }
 .bd-review select, .bd-review input { width: 100%; margin: 8px 0; padding: 8px; }
 .bd-review p { overflow-wrap: anywhere; }
-.bd-diagnostics { margin: 18px 0; border: 1px solid #e6e5df; border-radius: 8px; overflow: hidden; }
+.bd-diagnostics { margin: 18px 0; border: 1px solid var(--br-border); border-radius: 8px; overflow: hidden; }
 .bd-diagnostics div { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 1.4fr); gap: 12px; padding: 9px 12px; border-bottom: 1px solid var(--br-divider); }
 .bd-diagnostics div:last-child { border-bottom: 0; }
 .bd-diagnostics dt { color: var(--br-subtle); }
@@ -580,3 +580,6 @@
   .bd-job { flex-wrap: wrap; } .bd-printer { flex-wrap: wrap; } .bd-tabs button { padding: 10px 5px; }
   .bd-pair-brand { padding: 28px 20px; } .bd-dialog { padding: 22px 18px; }
 }
+
+/* Shared green primary actions must remain legible on both desktop entry states. */
+.bd-root .br-btn.primary, .bd-pair-panel .primary, .bd-pair-root .primary { color: #fff; }

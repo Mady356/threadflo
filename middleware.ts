@@ -57,6 +57,14 @@ function isDevelopmentFallback(request: NextRequest) {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // A development-only, browser-local design harness. It never mounts auth,
+  // operational stores or native adapters, and cannot open API routes.
+  if (process.env.NODE_ENV === 'development' && process.env.THREADFLO_DESIGN_REVIEW === '1'
+    && (pathname === '/design-review' || pathname.startsWith('/design-review-assets/'))) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set('x-threadflo-surface', 'design-review');
+    return NextResponse.next({request:{headers:requestHeaders}});
+  }
   const marketingHost = isMarketingHost(request.headers.get("host"));
   const marketingPreview = pathname === "/marketing-preview";
 
