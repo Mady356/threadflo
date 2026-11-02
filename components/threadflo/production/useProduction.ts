@@ -175,12 +175,15 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
     if (dataScope !== cache) return;
     const key = JSON.stringify(home);
     if (lastHome.current === key) return;
-    setStatus("Loading…");
+    let live = true;
     const timer = window.setTimeout(() => {
+      // A worker opened and closed within the debounce window starts no request.
+      // Only show loading once the query actually starts.
+      setStatus("Loading…");
       lastHome.current = key;
-      void load(undefined, home).then(() => setStatus("")).catch((e) => { setStatus(""); setError(e.message); });
+      void load(undefined, home).then(() => { if (live) setStatus(""); }).catch((e) => { if (live) { setStatus(""); setError(e.message); } });
     }, 200);
-    return () => window.clearTimeout(timer);
+    return () => { live = false; window.clearTimeout(timer); };
   }, [cache, dataScope, home, load]);
   const patchResult = useCallback((result: any) => {
     setData((current) => {

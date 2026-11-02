@@ -1,21 +1,21 @@
 .ms-surface {
-  --ms-ink: #1a1a2e;
-  --ms-muted: #6b7795;
-  --ms-border: #e6e5df;
-  --ms-accent: #5c6f95;
-  background: #fafaf8;
+  --ms-ink: var(--tf-ink);
+  --ms-muted: var(--tf-muted);
+  --ms-border: var(--tf-border);
+  --ms-accent: var(--tf-primary-dark);
+  background: var(--tf-background);
   color: var(--ms-ink);
   min-height: 100dvh;
   font-size: 14px;
 }
 .ms-surface .tf-screen {
-  background: #fafaf8;
+  background: var(--tf-background);
 }
 .ms-surface.ms-more .tf-body { gap: 18px; padding-top: 8px; }
 .ms-more .tf-eyebrow { margin-top: 12px; font-size: 11px; }
 .ms-more .tf-row { padding: 12px; gap: 12px; min-height: 72px; }
 .ms-more .tf-photo { width: 48px; height: 48px; }
-.ms-more .tf-photo.tf-primary { background: #8b9ec4; color: white; }
+.ms-more .tf-photo.tf-primary { background: var(--tf-primary); color: white; }
 .ms-more .tf-name { font-size: 14px; }
 .ms-more .tf-meta { font-size: 12px; }
 .ms-surface .tf-top {
@@ -302,7 +302,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   padding: 14px 0;
-  color: #45495e;
+  color: var(--tf-muted);
 }
 .ms-allowed {
   color: #38674e;
@@ -317,7 +317,7 @@
 }
 .ms-surface .tf-footer {
   width: 100%;
-  background: #fafaf8;
+  background: var(--tf-background);
   border-top: 1px solid var(--ms-border);
   padding: 14px 18px;
 }
@@ -333,7 +333,7 @@
   background: #171a2c55;
 }
 .ms-surface .tf-sheet {
-  background: #fafaf8;
+  background: var(--tf-background);
   max-height: 90dvh;
   overflow-y: auto;
   border: 1px solid var(--ms-border);
@@ -366,7 +366,7 @@
   position: sticky;
   bottom: 0;
   padding: 12px 0;
-  background: #fafaf8;
+  background: var(--tf-background);
 }
 .ms-editor-actions > * {
   flex: 1;

@@ -1,6 +1,6 @@
 .sv-workspace {
-  --tf-page: #fff;
-  --tf-accent: #2450bb;
+  --tf-page: var(--tf-card);
+  --tf-accent: var(--tf-primary);
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -9,8 +9,8 @@
   overflow: hidden;
 }
 .sv-workspace .tf-button.tf-primary:not(:disabled) {
-  background: #2450bb;
-  border-color: #2450bb;
+  background: var(--tf-primary);
+  border-color: var(--tf-primary);
 }
 .sv-workspace .tf-sheet h2,
 .sv-return h1 {
@@ -22,7 +22,7 @@
 .sv-pass-reason {
   width: 100%;
   min-height: 44px;
-  border: 1px solid #dedcd5;
+  border: 1px solid var(--tf-border);
   border-radius: 8px;
   padding: 8px;
 }
@@ -40,7 +40,7 @@
   min-width: 0;
   height: 48px;
   padding: 10px 12px;
-  border: 1px solid #bbb9b2;
+  border: 1px solid var(--tf-muted);
   border-radius: 10px;
   font-size: 15px;
   font-weight: 650;
@@ -48,15 +48,15 @@
   white-space: nowrap;
 }
 .sv-home-actions .sv-home-new {
-  background: #2450bb;
+  background: var(--tf-primary);
   color: white;
-  border-color: #2450bb;
+  border-color: var(--tf-primary);
 }
 .sv-home-actions svg {
   width: 18px;
 }
 .sv-reference {
-  background: #fff;
+  background: var(--tf-card);
 }
 .sv-reference h1,
 .sv-workspace h1 {
@@ -64,7 +64,7 @@
   font-weight: 700;
 }
 .sv-draft-strip {
-  background: #e8edfc;
+  background: var(--tf-primary-soft);
   border-radius: 12px;
 }
 .sv-draft-row {
@@ -73,38 +73,38 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px;
-  border-bottom: 1px solid #deddd8;
+  border-bottom: 1px solid var(--tf-border);
 }
 .sv-draft-row > div {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .sv-text-link {
-  color: #2450bb;
+  color: var(--tf-primary);
   text-decoration: underline;
   margin: 14px 0;
   min-height: 44px;
 }
 .sv-sale-row {
-  border-bottom: 1px solid #d9d7d1;
+  border-bottom: 1px solid var(--tf-border);
   padding: 18px 0;
 }
 .sv-commitment {
-  background: #fff0d6;
+  background: var(--tf-warning-soft);
   border-radius: 5px;
   padding: 3px 7px;
 }
 .sv-preview {
   padding: 16px;
-  background: #f5f4f0;
-  border: 1px solid #dedcd5;
+  background: var(--tf-surface);
+  border: 1px solid var(--tf-border);
   border-radius: 12px;
 }
 .sv-preview h3 {
   font-family: inherit;
   font-size: 12px;
   text-transform: uppercase;
-  color: #64635e;
+  color: var(--tf-muted);
   margin-bottom: 12px;
 }
 .sv-preview p {
@@ -120,7 +120,7 @@
   margin: 12px 16px;
 }
 .sv-status-grid > div {
-  background: #f5f4f0;
+  background: var(--tf-surface);
   border-radius: 10px;
   padding: 12px 8px;
   overflow-wrap: anywhere;
@@ -227,7 +227,7 @@
 .sv-tabs {
   display: flex;
   flex-shrink: 0;
-  background: #f4f3ee;
+  background: var(--tf-surface);
   border-radius: 12px;
   margin: 4px 20px 16px;
   padding: 3px;
@@ -298,7 +298,7 @@
   white-space: nowrap;
 }
 .sv-filters > button[aria-pressed="true"] {
-  background: #e8ecf4;
+  background: var(--tf-surface);
   border-color: var(--tf-brand);
   color: var(--tf-link);
 }
@@ -324,7 +324,7 @@
 }
 .sv-product-image {
   border: 0;
-  background: #f4f3ee;
+  background: var(--tf-surface);
   padding: 0;
   width: 100%;
   display: block;
@@ -334,7 +334,7 @@
   height: auto;
   aspect-ratio: 1.25;
   border-radius: 0;
-  background: #f4f3ee;
+  background: var(--tf-surface);
 }
 .sv-product-image .tf-photo svg {
   width: 28px;
@@ -387,7 +387,7 @@
 }
 .sv-product-actions > button[aria-pressed="true"] {
   color: var(--tf-link);
-  background: #e8ecf4;
+  background: var(--tf-surface);
 }
 .sv-product-actions > .tf-button {
   flex: 1;
@@ -454,7 +454,7 @@
 .sv-bill-line > .tf-photo {
   width: 52px;
   height: 64px;
-  background: #f4f3ee;
+  background: var(--tf-surface);
 }
 .sv-bill-line > div {
   flex: 1;
@@ -479,10 +479,10 @@
   display: block;
   margin-top: 10px;
   font-size: 12px;
-  color: #28543c;
+  color: var(--tf-primary-dark);
 }
 .sv-service {
-  background: #e8ecf4;
+  background: var(--tf-surface);
   padding: 10px;
   border-radius: 10px;
   margin-top: 12px;
@@ -528,7 +528,7 @@
 .sv-notice {
   font-size: 12px;
   padding: 10px 16px;
-  background: #fbf4d9;
+  background: var(--tf-warning-soft);
   flex-shrink: 0;
   max-height: 140px;
   overflow: auto;
@@ -594,7 +594,7 @@
   font-size: 12px;
 }
 .sv-choice button[aria-pressed="true"] {
-  background: #e8ecf4;
+  background: var(--tf-surface);
   border-color: var(--tf-brand);
   color: var(--tf-link);
 }
@@ -734,7 +734,7 @@
   margin: auto;
 }
 .sv-staff-note {
-  background: #f4f3ee;
+  background: var(--tf-surface);
   padding: 12px;
   border-radius: 10px;
 }
@@ -782,6 +782,6 @@
   }
 }
 .sv-occasion{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.sv-occasion legend{margin-bottom:10px;color:#45495E;font-size:14px}
-.sv-occasion button{min-height:44px;padding:8px 14px;border:1px solid #DADBDf;border-radius:999px;background:white;color:#1A1A2E;font:inherit}
-.sv-occasion button[aria-pressed=true]{background:#E2E7F1;border-color:#5C6F95;color:#344A73}
+.sv-occasion legend{margin-bottom:10px;color:var(--tf-muted);font-size:14px}
+.sv-occasion button{min-height:44px;padding:8px 14px;border:1px solid var(--tf-border);border-radius:999px;background:white;color:var(--tf-ink);font:inherit}
+.sv-occasion button[aria-pressed=true]{background:var(--tf-surface);border-color:var(--tf-primary-dark);color:var(--tf-primary-dark)}

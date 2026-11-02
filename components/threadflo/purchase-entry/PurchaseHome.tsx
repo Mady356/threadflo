@@ -14,6 +14,7 @@ import {PurchaseItemSearch} from './PurchaseItemSearch';
 import {captureJSON} from '@/lib/smart-capture/client';
 import {readCache,writeCache} from '@/lib/client-cache';
 import {money} from '../ui';
+import {AppHeader,RecordList} from '../foundation';
 import './purchase-entry.css';
 import './purchase-home.css';
 import './purchase-journey.css';
@@ -73,8 +74,8 @@ function PurchaseHomeContent(){
  const done=useCallback(()=>{if(discard)removeRecord(discard.id);setDiscard(null);setMenu(null);},[discard,removeRecord]);
  const rows=records.filter(r=>r.stage===filter);
  return <section ref={container} className="pe-home pe-design ph-home">
-  <header className="ph-brand"><div className="pe-wordmark">thread<span>flo</span></div><select aria-label="Current business location" value={entity} onChange={e=>bootstrap.setActiveEntityId(e.target.value)}>{workspace.entities.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></header>
-  <h1>Purchase</h1>
+  <AppHeader entity={entity}/>
+  <h1 className="sr-only">Purchase</h1>
   <PurchaseItemSearch entity={entity}/>
   {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}
   <div className="pe-tabs" role="tablist" aria-label="Purchase state">{(['draft','received','posted'] as const).map(f=><button key={f} role="tab" aria-selected={filter===f} onClick={()=>{setFilter(f);setOffset(0);setMenu(null);}}>{f==='draft'?'Drafts':f==='received'?'Received':'Posted'}{counts[f]!==undefined?` ${counts[f]}`:''}</button>)}</div>
@@ -84,13 +85,13 @@ function PurchaseHomeContent(){
   {loading?<p className="ph-loading" role="status">Loading purchases…</p>:null}
   {deletePending?<p className="pe-notice" role="status">Deleting draft…</p>:null}
   {!loading&&!error&&!rows.length?<div className="ph-empty">{filter==='draft'?<>No purchases yet.<small>Scan an invoice, upload one, or enter manually to get started.</small></>:filter==='received'?'No received purchases yet.':'No posted purchases yet.'}</div>:null}
-  <div className="pe-records">{rows.map(r=>{const h=r.doc.h,processing=r.stage==='draft'&&h.capture_run&&h.capture_run!==h.capture_applied_run,run=runs[String(h.capture_run)],progress=invoiceProgressLabel(run),checks=r.doc.reviewHolds?.length||0;return <article className={`pe-record ${processing?'ph-processing':''}`} key={r.id}>
+  <RecordList label="Purchases" className="pe-records">{rows.map(r=>{const h=r.doc.h,processing=r.stage==='draft'&&h.capture_run&&h.capture_run!==h.capture_applied_run,run=runs[String(h.capture_run)],progress=invoiceProgressLabel(run),checks=r.doc.reviewHolds?.length||0;return <article role="listitem" className={`pe-record ${processing?'ph-processing':''}`} key={r.id}>
    {processing&&progress.busy?<LoaderCircle aria-label="Invoice processing" className="ph-spinner" size={24}/>:null}
    <button disabled={deletePending&&discard?.id===r.id} className="pe-record-main" onClick={()=>navigate(r.href)}><strong>{processing?progress.label:String(h.supplier_name||'Supplier not identified')}</strong><small>{processing?<>{run?.asset_ids?.length?`${run.asset_ids.length} source${run.asset_ids.length===1?'':'s'} · `:''}{run?.started_at?`Started ${new Date(run.started_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`:'Open saved draft'}</>:<>{String(h.bill_no||'Invoice number not read')} · {new Date(r.savedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}{typeof r.doc.sourceTotal==='number'?` · ${money(r.doc.sourceTotal)}`:''}</>}</small></button>
    {checks&&!processing?<span className="ph-checks">{checks} to check</span>:null}
    <button className="ph-open" aria-label={`Open ${h.bill_no||'purchase'}`} onClick={()=>navigate(r.href)}><ChevronRight size={18}/></button>{canWrite?<button disabled={deletePending} className="ph-row-actions" aria-label="Purchase actions" onClick={()=>setMenu(menu===r.id?null:r.id)}><MoreVertical size={16}/></button>:null}
    {menu===r.id&&!deletePending?<div className="pe-record-menu"><button onClick={()=>navigate(r.href)}>Open purchase</button>{r.doc.sourceUrl?<a href={r.doc.sourceUrl} target="_blank" rel="noreferrer">View invoice</a>:null}{r.stage==='draft'&&r.key&&canWrite?<button className="pe-destructive" onClick={()=>setDiscard(r)}>Delete draft</button>:r.stage!=='draft'&&canWrite?<button className="pe-destructive" onClick={()=>{setReversing(String(r.doc.recordId||h.purchase_id||r.href.split('/').pop()||r.id));setMenu(null);}}>Cancel / reverse invoice</button>:null}</div>:null}
-  </article>;})}</div>
+  </article>;})}</RecordList>
   {next!==null?<button className="pe-link" disabled={loading} onClick={()=>setOffset(next)}>Load more purchases</button>:null}
   <div className="ph-start-actions"><button className="ph-start-primary" disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('photo'))}><Camera/><span>Scan invoice</span></button><button disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('document'))}><FileText/><span>Upload</span></button><button disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('manual'))}><Pencil/><span>Enter manually</span></button></div>
   {discard?.key?<DiscardDraft draftKey={discard.key} id={discard.id} label={String(discard.doc.h.bill_no||'Unnumbered invoice')} onClose={()=>setDiscard(null)} onDone={done} onPendingChange={setDeletePending}/>:null}

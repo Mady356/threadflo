@@ -1,5 +1,6 @@
 "use client";
-import { LogOut, Scissors, Settings, Shirt, Truck, User, Users } from "lucide-react";
+import { BarChart3, LogOut, Scissors, Settings, Shirt, Truck, User, Users } from "lucide-react";
+import { AppHeader } from "./foundation";
 import { useAuth } from "@/lib/auth";
 import { Screen, Row, Photo } from "./ui";
 import { useOSAccess } from "@/components/os/useOSAccess";
@@ -12,7 +13,9 @@ export function More() {
   const access = useOSAccess();
   return (
     <div className="ms-surface ms-more">
-      <Screen title="More">
+      <Screen>
+        <AppHeader/>
+        <h1 className="sr-only">More</h1>
         <div className="tf-stack">
           <div className="tf-eyebrow">Masters</div>
           <div className="tf-list">
@@ -24,6 +27,7 @@ export function More() {
           </div>
         </div>
         <div className="tf-list">
+          <Row title="Intelligence" meta="Ask, explore and reports" href="/intelligence" photo={<Photo icon={<BarChart3 />} />} />
           <Row title="Naming logic" meta="Item identity, business codes and colour names" href="/more/naming-logic" photo={<Photo icon={<Settings />} />} />
           <Row title="Settings" meta="App preferences and organization" href="/more/settings" photo={<Photo icon={<Settings />} />} />
           <HelpReport presentation="row" />

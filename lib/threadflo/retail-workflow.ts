@@ -1,4 +1,5 @@
 import { number, type VoucherDocument, type VoucherLine } from './voucher-config';
+import type {StockIdentity} from '@/lib/inventory/stock-identity';
 
 export const RETAIL_IDENTITY_VERSION = 3;
 export const countableGarment = (unit: unknown) => ['pc','pcs','piece','pieces'].includes(String(unit || 'pcs').trim().toLowerCase());
@@ -39,7 +40,7 @@ export function purchaseIntent(doc: VoucherDocument) {
     lines: doc.lines.map(line => Object.fromEntries(lineKeys.map(k => [k, line[k] ?? null]))) };
 }
 
-export type RetailPiece = { id: string; barcode: string | null; quantity: number; colour: string; revision: number; unit: string; serialized: boolean };
+export type RetailPiece = { id: string; barcode: string | null; quantity: number; colour: string; revision: number; unit: string; serialized: boolean; identity?: StockIdentity };
 export function stagePiece(line: VoucherLine, piece: RetailPiece, existing: VoucherLine[], colour?: string): VoucherLine {
   if (!piece.id || piece.quantity <= 0) throw Error('This piece is unavailable.');
   if (piece.serialized && existing.some(l => l.stockBarcode === piece.barcode || l.stockId === piece.id)) throw Error('This piece is already in the cart.');

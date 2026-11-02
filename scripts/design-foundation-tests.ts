@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readStockIdentity} from '../lib/inventory/stock-identity';
+import {getProductDisplayCode,getProductShortCode,getProductBarcodeValue} from '../lib/business-product-codes';
+const legacy={id:'original-stock',barcode:'UF-original',variant_id:'reviewed-variant',metadata:{physicalIdentityVersion:1}};
+const snapshot=JSON.stringify(legacy);
+assert.equal(readStockIdentity(legacy).kind,'legacy_serial');
+assert.equal(readStockIdentity({...legacy,metadata:{}}).kind,'variant_quantity');
+assert.deepEqual(readStockIdentity({id:'unresolved',barcode:'same-printed-label'}),{kind:'legacy_lot',stockId:'unresolved',barcode:'same-printed-label',variantId:null});
+assert.equal(JSON.stringify(legacy),snapshot);
+const product={id:'internal-uuid',barcode:'issued-label',palki_sku:null,business_product_code:null,barcode_value:'immutable-scan-value'};
+assert.equal(getProductDisplayCode(product),'Code pending');
+assert.equal(getProductShortCode(product),'Code pending');
+assert.equal(getProductBarcodeValue(product),'immutable-scan-value');
+assert.equal(getProductDisplayCode({...product,business_product_code:'Business/Design/Blue'}),'Business/Design/Blue');
+assert.equal(getProductDisplayCode({...product,palki_sku:'HISTORICAL-CODE'}),'HISTORICAL-CODE');
+console.log('PASS stock identity reads preserve legacy serials and unknown lots; business display never invents a code or changes issued barcode values.');

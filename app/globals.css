@@ -35,36 +35,65 @@
 @tailwind utilities;
 
 :root {
+  /* One palette. Old names below are compatibility aliases, not a second theme. */
+  --tf-background: #F7F3EA;
+  --tf-paper: #F7F3EA;
+  --tf-card: #FBF8F1;
+  --tf-surface: #F2ECE4;
+  --tf-border: #E4D9C8;
+  --tf-ink: #3D372F;
+  --tf-muted: #776F63;
+  --tf-primary: #315746;
+  --tf-primary-dark: #17452F;
+  --tf-primary-soft: #EAF1EA;
+  --tf-warning: #8A6A28;
+  --tf-warning-soft: #F6EFDF;
+  --tf-danger: #8A4A42;
+  --tf-danger-soft: #F3E8E5;
+  --tf-font: Inter, "Tiro Devanagari Hindi", ui-sans-serif, system-ui, sans-serif;
+  --tf-space-1: 4px;
+  --tf-space-2: 8px;
+  --tf-space-3: 12px;
+  --tf-space-4: 16px;
+  --tf-space-6: 24px;
+  --tf-radius-input: 12px;
+  --tf-radius-card: 16px;
+  --tf-nav-height: calc(64px + env(safe-area-inset-bottom, 0px));
+  --tf-nav-offset: 0px;
+  --tf-brand: var(--tf-primary);
+  --tf-link: var(--tf-primary-dark);
+  --tf-page: var(--tf-background);
+  --tf-subtle: var(--tf-muted);
   /* Brand alias — keep --satvaseekr-* for compatibility */
   --threadflo-sidebar-width: var(--satvaseekr-sidebar-width, 16rem);
 
   color-scheme: light;
   /* Figma Master-inspired global threadflo UI standard (legacy satvaseekr tokens preserved) */
-  --background: #F7F3EA;
-  --foreground: #3D372F;
-  --paper: #F7F3EA;
-  --card: #FBF8F1;
-  --surface: #F2ECE4;
-  --border: #E4D9C8;
-  --ink: #3D372F;
-  --muted: #776F63;
-  --sage: #315746;
-  --sage-dark: #17452F;
-  --sage-soft: #EAF1EA;
-  --brass: #8A6A28;
-  --brass-soft: #F6EFDF;
-  --clay: #B46A4A;
-  --urgent: #8A4A42;
-  --urgent-soft: #F3E8E5;
-  --satva: #3D372F;
-  --seekr: #17452F;
-  --healthy: #2F6B45;
-  --watch: #8A6A28;
-  --banyan: #17452F;
-  --bark: #3D372F;
-  --moss: #776F63;
-  --sand: #F2ECE4;
-  --mist: #EAF1EA;
+  --background: var(--tf-background);
+  --foreground: var(--tf-ink);
+  --paper: var(--tf-paper);
+  --card: var(--tf-card);
+  --surface: var(--tf-surface);
+  --border: var(--tf-border);
+  --ink: var(--tf-ink);
+  --muted: var(--tf-muted);
+  --sage: var(--tf-primary);
+  --sage-dark: var(--tf-primary-dark);
+  --sage-soft: var(--tf-primary-soft);
+  --brass: var(--tf-warning);
+  --brass-soft: var(--tf-warning-soft);
+  --clay: var(--tf-warning);
+  --urgent: var(--tf-danger);
+  --urgent-soft: var(--tf-danger-soft);
+  --satva: var(--tf-ink);
+  --seekr: var(--tf-primary-dark);
+  --healthy: var(--tf-primary);
+  --watch: var(--tf-warning);
+  --banyan: var(--tf-primary-dark);
+  --bark: var(--tf-ink);
+  --moss: var(--tf-muted);
+  --sand: var(--tf-surface);
+  --mist: var(--tf-primary-soft);
 }
 
 * {
@@ -83,7 +112,7 @@ h1,
 h2,
 h3,
 .font-display {
-  font-family: "Tiro Devanagari Hindi", Inter, ui-serif, serif;
+  font-family: var(--tf-font);
   letter-spacing: 0;
 }
 

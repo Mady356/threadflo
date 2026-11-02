@@ -4,6 +4,7 @@ import { salesDatabase } from './sales-database';
 import type { OperationalActor } from './operational/authz';
 import type { RetailPiece } from '@/lib/threadflo/retail-workflow';
 import {saleableUnit} from '@/lib/threadflo/retail-workflow';
+import {readStockIdentity} from '@/lib/inventory/stock-identity';
 export async function retailStock(actor:OperationalActor,input:{entity:string;location:string;product?:string;barcode?:string}){
  const db=salesDatabase();
  if(!UUID.test(input.entity)||!UUID.test(input.location)||!(await allowedEntities(actor)).includes(input.entity))throw new AuthError('Selling location is not authorised.',403);
@@ -18,9 +19,11 @@ export async function retailStock(actor:OperationalActor,input:{entity:string;lo
  const products=ids.length?await db.from('products').select('id').eq('business_group_id',actor.businessGroupId).in('id',ids):{data:[],error:null};
  if(products.error)throw new AuthError('Could not verify item ownership.',503);
  const owned=new Set((products.data||[]).map(r=>r.id));
- const pieces=(result.data||[]).filter(r=>owned.has(r.product_id)&&saleableUnit(r)).slice(0,100).map(r=>({
+ const pieces=(result.data||[]).filter(r=>owned.has(r.product_id)&&saleableUnit(r)).slice(0,100).map(r=>{
+   const identity=readStockIdentity({id:r.id,barcode:r.barcode,variant_id:r.variant_id,metadata:r.metadata});
+   return {
    id:r.id,productId:r.product_id,barcode:r.barcode,quantity:Number(r.quantity),colour:String(r.metadata?.pieceColour||''),
-   revision:Number(r.metadata?.pieceRevision||0),unit:String(r.metadata?.unit||'pcs'),serialized:String(r.metadata?.physicalIdentityVersion)==='1'
- })) as (RetailPiece&{productId:string})[];
+   revision:Number(r.metadata?.pieceRevision||0),unit:String(r.metadata?.unit||'pcs'),serialized:identity.kind==='legacy_serial',identity
+ };}) as (RetailPiece&{productId:string})[];
  return {pieces,hasMore:Boolean(fetched.data?.hasMore)};
 }

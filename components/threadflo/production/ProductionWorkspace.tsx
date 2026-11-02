@@ -660,7 +660,7 @@ export function ProductionWorkspace({
           </button>
         ) : null}
         <div>
-          <h1 className={job && !draft ? "pr-reference" : undefined}>
+          <h1 className={!job && !selectedWorker ? "sr-only" : job && !draft ? "pr-reference" : undefined}>
             {job ? (draft ? "Send work" : job.reference) : "Production"}
           </h1>
           {job ? <small>

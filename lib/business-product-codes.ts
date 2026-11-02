@@ -1,6 +1,5 @@
 import {itemBusinessCode, validNamingRule, type ItemNamingRule, type NamingField} from '@/lib/threadflo/item-naming';
 import type * as T from "@/lib/os-types";
-import { productCodesFromId } from "@/lib/product-ids";
 
 export type CodeGenerationStatus = "incomplete" | "draft" | "generated" | "manually_overridden";
 
@@ -112,7 +111,7 @@ export function generateBusinessProductCode(input: BusinessProductCodeInput): Bu
 }
 
 export function getProductDisplayCode(product: Pick<T.Product, "id" | "barcode" | "palki_sku" | "business_product_code">): string {
-  return product.business_product_code || product.barcode || product.palki_sku || product.id;
+  return product.business_product_code?.trim() || product.palki_sku?.trim() || "Code pending";
 }
 
 export function getProductBarcodeValue(product: Pick<T.Product, "id" | "barcode" | "palki_sku" | "business_product_code" | "barcode_value">): string {
@@ -124,5 +123,5 @@ export function getProductShortCode(product: Pick<T.Product, "id" | "business_pr
     const parts = product.business_product_code.split("-");
     return parts.length >= 2 ? parts.slice(-2).join("-") : product.business_product_code;
   }
-  return productCodesFromId(product.id).shortCode;
+  return "Code pending";
 }

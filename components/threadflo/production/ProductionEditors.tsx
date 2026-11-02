@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, Photo, SearchInput } from "../ui";
+import { LocationPicker } from "../foundation";
 import {
   outstanding,
   grouped,
@@ -57,34 +58,9 @@ function Location({
           onChange={(e) => setSearch(e.target.value)}
         />
       ) : null}
-      <label>
-        {label}
-        <select
-          aria-label={label}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        >
-          <option value="">Choose location</option>
-          {data.entities.map((entity) => (
-            <optgroup key={entity.id} label={entity.name}>
-              {data.locations
-                .filter(
-                  (l) =>
-                    l.company_entity_id === entity.id &&
-                    (l.id === value ||
-                      `${entity.name} ${l.name}`
-                        .toLowerCase()
-                        .includes(search.toLowerCase())),
-                )
-                .map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
+      <LocationPicker label={label} value={value} onChange={onChange} locations={data.locations
+        .filter(location => location.id === value || `${data.entities.find(entity => entity.id === location.company_entity_id)?.name || ''} ${location.name}`.toLowerCase().includes(search.toLowerCase()))
+        .map(location => ({id:location.id,name:`${data.entities.find(entity => entity.id === location.company_entity_id)?.name || ''} · ${location.name}`}))}/>
     </div>
   );
 }

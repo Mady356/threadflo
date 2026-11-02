@@ -1,4 +1,5 @@
 "use client";
+import { AppHeader } from "../foundation";
 import {accountingToday} from "@/lib/threadflo/accounting-date";
 import {TallyFinancialStatus} from "./TallyFinancialStatus";
 import {PiecePicker} from '../retail/PiecePicker';
@@ -562,7 +563,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   if (!state.ready) return <Empty title="Opening visit…" />;
   return (
     <section className="sv-workspace" ref={root} style={{ height }}>
-      {!issued&&visit.view==='items'?<div className="retail-sales-brand"><span className="retail-wordmark">thread<span>flo</span></span><button onClick={()=>setSheet('location')}>{workspace.data?.entities.find(e=>e.id===visit.document.h.company_entity_id)?.name}<ChevronDown size={16}/></button></div>:null}
+      {!issued&&visit.view==='items'?<AppHeader className="retail-sales-brand" storeControl={<button onClick={()=>setSheet('location')}>{workspace.data?.entities.find(e=>e.id===visit.document.h.company_entity_id)?.name}<ChevronDown size={16}/></button>}/>:null}
       <header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>{if(!issued&&visit.view==='bill')update(v=>{v.view='items';});else router.push('/sales/history');}}><ChevronLeft/></button><h1>{issued?'Sale':visit.view==='bill'?'Cart':'Sales'}</h1>{!issued?<Link className="sv-icon" aria-label="Sales history" href="/sales/history"><History size={20}/></Link>:null}<button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>
       {issued&&record&&['owner','admin'].includes(auth.user?.role||'')?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
       <div className="sv-context"><button className="sv-customer" disabled={readOnly} onClick={()=>setSheet(visit.document.h.party?'customer-context':'customer')}><User size={20}/><strong>{String(visit.document.h.customer_name||'Customer sign-in')}</strong><ChevronRight size={18}/></button></div>

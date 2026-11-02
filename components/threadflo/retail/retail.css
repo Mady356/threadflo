@@ -1,40 +1,40 @@
 .tf-retail{
-  --brand-indigo:#1A1A2E;
-  --brand-ajrakh:#8B9EC4;
-  --brand-accent:#4C5E8A;
-  --bg:#FAFAF8;
-  --bg-sunken:#F4F3EE;
-  --surface:#FFFFFF;
-  --surface-hover:#FBFBF9;
+  --brand-indigo:var(--tf-ink);
+  --brand-ajrakh:var(--tf-primary);
+  --brand-accent:var(--tf-primary-dark);
+  --bg:var(--tf-background);
+  --bg-sunken:var(--tf-surface);
+  --surface:var(--tf-card);
+  --surface-hover:var(--tf-card);
   --overlay-scrim:rgba(26, 26, 46, 0.32);
-  --fg:#1A1A2E;
-  --fg-strong:#0E0E1C;
-  --fg-muted:#45495E;
-  --fg-subtle:#6B6F84;
-  --fg-disabled:#B7BAC6;
-  --border:#E6E5DF;
-  --border-strong:#D2D0C7;
-  --border-faint:#EFEEE8;
-  --border-focus:#4C5E8A;
-  --info-tint:#E8ECF4;
-  --info-tint-2:#C9D2E3;
-  --healthy:#3D7A5A;
-  --healthy-fg:#28543C;
-  --healthy-tint:#E8F0EB;
-  --healthy-tint-2:#D2E2D8;
-  --watch:#7A6418;
-  --watch-fg:#5C4A0F;
-  --watch-tint:#FBF4D9;
-  --watch-tint-2:#F4E6A8;
-  --urgent:#A84444;
-  --urgent-fg:#7A2D2D;
-  --urgent-tint:#F4E1E1;
-  --urgent-tint-2:#E9C5C5;
-  --font-display:"Tiro Devanagari Hindi", "Cormorant Garamond", Georgia, serif;
-  --font-body:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --fg:var(--tf-ink);
+  --fg-strong:var(--tf-ink);
+  --fg-muted:var(--tf-muted);
+  --fg-subtle:var(--tf-muted);
+  --fg-disabled:var(--tf-muted);
+  --border:var(--tf-border);
+  --border-strong:var(--tf-border);
+  --border-faint:var(--tf-border);
+  --border-focus:var(--tf-primary-dark);
+  --info-tint:var(--tf-surface);
+  --info-tint-2:var(--tf-surface);
+  --healthy:var(--tf-primary);
+  --healthy-fg:var(--tf-primary-dark);
+  --healthy-tint:var(--tf-primary-soft);
+  --healthy-tint-2:var(--tf-primary-soft);
+  --watch:var(--tf-warning);
+  --watch-fg:var(--tf-warning);
+  --watch-tint:var(--tf-warning-soft);
+  --watch-tint-2:var(--tf-warning-soft);
+  --urgent:var(--tf-danger);
+  --urgent-fg:var(--tf-danger);
+  --urgent-tint:var(--tf-danger-soft);
+  --urgent-tint-2:var(--tf-danger-soft);
+  --font-display:var(--tf-font);
+  --font-body:var(--tf-font);
 }
 
-.tf-retail{--tf-brand:var(--brand-ajrakh);--tf-link:var(--brand-accent);--tf-page:var(--bg);--tf-ink:var(--fg);--tf-muted:var(--fg-muted);--tf-subtle:var(--fg-subtle);--tf-border:var(--border);font:500 15px/1.55 var(--font-body);font-variant-numeric:tabular-nums}
+.tf-retail{font:500 15px/1.55 var(--font-body);font-variant-numeric:tabular-nums}
 .tf-retail button,.tf-retail input,.tf-retail select,.tf-retail textarea{font-family:var(--font-body);font-size:15px;line-height:1.5}
 .tf-retail .tf-button{min-height:48px;border-color:var(--border-strong);font-weight:500}
 .tf-retail .tf-button.tf-primary{background:var(--brand-ajrakh);border-color:var(--brand-ajrakh);color:var(--fg)!important}
@@ -68,7 +68,7 @@
 .retail-receipt-check{display:flex;align-items:center;gap:8px;font-size:13px;padding-top:16px}.retail-receipt-check input{width:20px;height:20px;accent-color:var(--brand-accent)}
 .retail-receipt-lines fieldset{border:1px solid var(--border);display:flex;gap:8px;margin-top:8px;padding:8px;border-radius:10px}.retail-receipt-lines label{display:grid;gap:4px;min-width:0;flex:1;font-size:13px}.retail-receipt-lines input{width:100%;min-height:48px;padding:8px;border:1px solid var(--border-strong);border-radius:10px}.retail-recorded{display:flex;align-items:center;gap:8px;color:var(--healthy-fg)!important;font-size:13px;padding-top:8px}
 /* Approved retail frames; scoped so other operational workspaces retain their layouts. */
-.tf-retail .sv-workspace{--tf-page:var(--bg);--tf-accent:var(--brand-accent);background:var(--bg)}
+.tf-retail .sv-workspace{--tf-accent:var(--brand-accent);background:var(--bg)}
 .tf-retail .sv-workspace .tf-button.tf-primary,.tf-retail .sv-home .tf-primary,.tf-retail .sv-return .tf-primary{background:var(--brand-ajrakh);border-color:var(--brand-ajrakh);color:var(--fg)!important}
 .tf-retail .sv-header{min-height:64px;padding:8px 16px;gap:8px}
 .tf-retail .sv-header h1{font:400 28px/1.15 var(--font-display);color:var(--fg-strong)}

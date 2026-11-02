@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, type ReactNode, type ButtonHTMLAttributes } from "react";
 import { ChevronLeft, ChevronRight, ImageIcon, Search, X } from "lucide-react";
+import { PrimaryActionBar } from "./foundation";
 
 export function Screen({ title, back, action, children, footer, tabs, detail = false }: { title?: string; back?: string; action?: ReactNode; children: ReactNode; footer?: ReactNode; tabs?: ReactNode; detail?: boolean }) {
-  return <section className={`tf-screen ${detail ? "tf-detail" : ""}`}><div className="tf-safe-top" />{title ? <header className={`tf-top ${detail ? "tf-record-top" : ""}`}>{back ? <Link className="tf-back" href={back} aria-label="Back"><ChevronLeft /></Link> : null}<h1>{title}</h1>{action}</header> : null}{tabs}<div className="tf-body">{children}</div>{footer ? <footer className="tf-footer">{footer}</footer> : null}</section>;
+  return <section className={`tf-screen ${detail ? "tf-detail" : ""}`}><div className="tf-safe-top" />{title ? <header className={`tf-top ${detail ? "tf-record-top" : ""}`}>{back ? <Link className="tf-back" href={back} aria-label="Back"><ChevronLeft /></Link> : null}<h1>{title}</h1>{action}</header> : null}{tabs}<div className="tf-body">{children}</div>{footer ? <PrimaryActionBar className="tf-footer">{footer}</PrimaryActionBar> : null}</section>;
 }
 export function Button({ variant, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "danger" }) { return <button type="button" {...props} className={`tf-button ${variant ? `tf-${variant}` : ""} ${className}`} />; }
 export function SearchEntry() { return <Link href="/search" className="tf-search" aria-label="Search item code, invoice, phone"><Search />Search item code, invoice, phone</Link>; }
@@ -39,3 +40,6 @@ export function Field({ label, value, onChange, type = "text", options, readOnly
 export function Empty({ title, children }: { title: string; children?: ReactNode }) { return <div className="tf-empty"><h2>{title}</h2><div className="tf-sub">{children}</div></div>; }
 export const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
 export const taxMoney = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+
+// Semantic names for redesigned modules reuse the established implementations.
+export { SearchInput as SearchField, Row as RecordCard, Field as FormField, Badge as StatusIndicator };
