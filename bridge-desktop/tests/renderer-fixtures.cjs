@@ -235,6 +235,16 @@ const { pathToFileURL } = require("node:url");
       .getByRole("heading", { name: "ERP Connections", exact: true })
       .waitFor();
     await shot("erp");
+    const zoho = page.getByRole("link", {
+      name: "Connect or manage Zoho Books",
+      exact: true,
+    });
+    assert.equal(
+      await zoho.getAttribute("href"),
+      "https://app.threadflo.in/more/settings/bridge/zoho",
+    );
+    assert.equal(await zoho.getAttribute("target"), "_blank");
+
     assert.equal(
       await page.getByText("QuickBooks", { exact: true }).count(),
       0,

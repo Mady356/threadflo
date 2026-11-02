@@ -236,8 +236,8 @@ async function main() {
 
   section("multi-data-center api domain is stored as-is");
   {
-    assert.equal(booksApiBase("https://www.zohoapis.in"), "https://www.zohoapis.in/books/v4");
-    assert.equal(booksApiBase("https://www.zohoapis.eu"), "https://www.zohoapis.eu/books/v4");
+    assert.equal(booksApiBase("https://www.zohoapis.in"), "https://www.zohoapis.in/books/v3");
+    assert.equal(booksApiBase("https://www.zohoapis.eu"), "https://www.zohoapis.eu/books/v3");
   }
 
   console.log("\nAll accounting integration tests passed.\n");

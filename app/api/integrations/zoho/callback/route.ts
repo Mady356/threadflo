@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { validateZohoOAuthCallback } from "@/lib/integrations/accounting/providers/zoho-books/oauth";
 import { AccountingService } from "@/lib/integrations/accounting";
 import { isAccountingError } from "@/lib/integrations/accounting/errors";
 import { AuthError, authErrorResponse, requireRole } from "@/lib/server/auth";
@@ -11,24 +12,54 @@ export async function GET(request: NextRequest) {
     const oauthError = request.nextUrl.searchParams.get("error");
 
     if (oauthError) {
-      return NextResponse.redirect(new URL(`/settings/integrations?error=${encodeURIComponent(oauthError)}`, request.url));
+      await validateZohoOAuthCallback({
+        state,
+        businessId: user.businessId || "",
+        userId: user.id,
+        accountsServer: request.nextUrl.searchParams.get("accounts-server"),
+      });
+      return NextResponse.redirect(
+        new URL(
+          `/more/settings/bridge/zoho?error=${encodeURIComponent("authorization_cancelled")}`,
+          request.url,
+        ),
+      );
     }
 
     const { businessId } = await AccountingService.completeZohoOAuth({
       code,
       state,
       connectedBy: user.id,
+      businessId: user.businessId || "",
+      accountsServer: request.nextUrl.searchParams.get("accounts-server"),
     });
 
     // Ensure callback business matches authenticated user business
     if (user.businessId && user.businessId !== businessId) {
-      return NextResponse.redirect(new URL("/settings/integrations?error=business_mismatch", request.url));
+      return NextResponse.redirect(
+        new URL(
+          "/more/settings/bridge/zoho?error=business_mismatch",
+          request.url,
+        ),
+      );
     }
 
-    return NextResponse.redirect(new URL("/settings/integrations?connected=1&select_org=1", request.url));
+    return NextResponse.redirect(
+      new URL(
+        "/more/settings/bridge/zoho?connected=1&select_org=1",
+        request.url,
+      ),
+    );
   } catch (error) {
     if (error instanceof AuthError) return authErrorResponse(error);
-    const message = isAccountingError(error) ? error.message : "OAuth callback failed";
-    return NextResponse.redirect(new URL(`/settings/integrations?error=${encodeURIComponent(message)}`, request.url));
+    const message = isAccountingError(error)
+      ? error.code
+      : "oauth_callback_failed";
+    return NextResponse.redirect(
+      new URL(
+        `/more/settings/bridge/zoho?error=${encodeURIComponent(message)}`,
+        request.url,
+      ),
+    );
   }
 }

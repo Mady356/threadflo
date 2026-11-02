@@ -1,5 +1,5 @@
 import { AccountingError } from "@/lib/integrations/accounting/errors";
-import { booksApiBase } from "./config";
+import { booksApiBase, trustedZohoHost } from "./config";
 import type { ZohoApiErrorBody, ZohoTokenResponse } from "./types";
 
 export type ZohoRequestOptions = {
@@ -50,6 +50,7 @@ export class ZohoBooksClient {
     if (options.query) {
       for (const [key, value] of Object.entries(options.query)) {
         if (value === undefined || value === null || value === "") continue;
+        if(key === "organization_id" && String(value)!==options.organizationId)throw new AccountingError("Organization override is not allowed",{code:"org_mismatch"});
         url.searchParams.set(key, String(value));
       }
     }
@@ -69,14 +70,16 @@ export class ZohoBooksClient {
             Accept: "application/json",
           },
           body: options.body ? JSON.stringify(options.body) : undefined,
-          signal: options.signal,
+          signal: options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(20_000)]) : AbortSignal.timeout(20_000),
+          redirect: "error",
+          cache: "no-store",
         });
       } catch (error) {
         this.onLog?.({ operation: `${method} ${options.path}`, durationMs: Date.now() - started, ok: false });
-        if (attempt >= maxAttempts) {
+        if (method !== "GET" || attempt >= maxAttempts) {
           throw new AccountingError(error instanceof Error ? error.message : "Network failure", {
-            code: "network_error",
-            retryable: true,
+            code: method === "GET" ? "network_error" : "write_uncertain",
+            retryable: method === "GET",
           });
         }
         await sleep(jitter(400 * 2 ** (attempt - 1)));
@@ -89,7 +92,7 @@ export class ZohoBooksClient {
       try {
         json = text ? JSON.parse(text) as Record<string, unknown> : {};
       } catch {
-        json = { message: text };
+        throw new AccountingError("Zoho returned an unreadable response", { code: method === "GET" ? "invalid_response" : "write_uncertain", retryable: method === "GET" });
       }
 
       if (response.status === 401) {
@@ -104,7 +107,7 @@ export class ZohoBooksClient {
 
       if (response.status === 429) {
         this.onLog?.({ operation: `${method} ${options.path}`, status: 429, durationMs, ok: false, providerCode: "429" });
-        if (attempt >= maxAttempts) {
+        if (method !== "GET" || attempt >= maxAttempts) {
           throw new AccountingError("Zoho rate limit exceeded", {
             code: "rate_limited",
             retryable: true,
@@ -113,16 +116,16 @@ export class ZohoBooksClient {
           });
         }
         const retryAfter = Number(response.headers.get("retry-after") || 0);
-        await sleep(jitter(retryAfter > 0 ? retryAfter * 1000 : 800 * 2 ** (attempt - 1)));
+        await sleep(Math.min(5000,jitter(retryAfter > 0 ? retryAfter * 1000 : 800 * 2 ** (attempt - 1))));
         continue;
       }
 
       if (response.status >= 500) {
         this.onLog?.({ operation: `${method} ${options.path}`, status: response.status, durationMs, ok: false });
-        if (attempt >= maxAttempts) {
+        if (method !== "GET" || attempt >= maxAttempts) {
           throw new AccountingError("Zoho server error", {
-            code: "provider_5xx",
-            retryable: true,
+            code: method === "GET" ? "provider_5xx" : "write_uncertain",
+            retryable: method === "GET",
             status: response.status,
           });
         }
@@ -130,7 +133,7 @@ export class ZohoBooksClient {
         continue;
       }
 
-      if (!response.ok) {
+      if (!response.ok || (json.code !== undefined && Number(json.code) !== 0)) {
         const errBody = json as ZohoApiErrorBody;
         const message = errBody.message || `Zoho API error (${response.status})`;
         this.onLog?.({
@@ -177,7 +180,7 @@ export async function exchangeZohoAuthorizationCode(input: {
   clientSecret: string;
   redirectUri: string;
 }): Promise<ZohoTokenResponse> {
-  const accounts = input.accountsServer.replace(/\/$/, "") || "https://accounts.zoho.com";
+  const accounts = trustedZohoHost(input.accountsServer,"accounts");
   const body = new URLSearchParams({
     grant_type: "authorization_code",
     client_id: input.clientId,
@@ -188,6 +191,7 @@ export async function exchangeZohoAuthorizationCode(input: {
   const response = await fetch(`${accounts}/oauth/v2/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    redirect: "error", signal: AbortSignal.timeout(20_000), cache: "no-store",
     body,
   });
   const json = await response.json() as ZohoTokenResponse & ZohoApiErrorBody;
@@ -207,7 +211,7 @@ export async function refreshZohoAccessToken(input: {
   clientId: string;
   clientSecret: string;
 }): Promise<ZohoTokenResponse> {
-  const accounts = input.accountsServer.replace(/\/$/, "") || "https://accounts.zoho.com";
+  const accounts = trustedZohoHost(input.accountsServer,"accounts");
   const body = new URLSearchParams({
     grant_type: "refresh_token",
     client_id: input.clientId,
@@ -217,6 +221,7 @@ export async function refreshZohoAccessToken(input: {
   const response = await fetch(`${accounts}/oauth/v2/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    redirect: "error", signal: AbortSignal.timeout(20_000), cache: "no-store",
     body,
   });
   const json = await response.json() as ZohoTokenResponse & ZohoApiErrorBody;
@@ -234,10 +239,10 @@ export async function revokeZohoRefreshToken(input: {
   accountsServer: string;
   token: string;
 }): Promise<void> {
-  const accounts = input.accountsServer.replace(/\/$/, "") || "https://accounts.zoho.com";
+  const accounts = trustedZohoHost(input.accountsServer,"accounts");
   try {
-    await fetch(`${accounts}/oauth/v2/token/revoke?token=${encodeURIComponent(input.token)}`, {
-      method: "POST",
+    await fetch(`${accounts}/oauth/v2/token/revoke`, {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({token:input.token}), redirect:"error", signal:AbortSignal.timeout(20_000),
     });
   } catch {
     // Best-effort revocation; disconnect still proceeds locally.

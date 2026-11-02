@@ -801,6 +801,18 @@ export function DesktopWorkspace({
                   )}
                 </article>
               </div>
+              <article className="br-card pad" style={{ marginTop: 16 }}>
+                <h2 className="br-h2">Zoho Books</h2>
+                <p>Cloud accounting · managed in Threadflo Bridge settings.</p>
+                <a
+                  className="br-btn"
+                  href="https://app.threadflo.in/more/settings/bridge/zoho"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Connect or manage Zoho Books
+                </a>
+              </article>
             </>
           )}
         </main>

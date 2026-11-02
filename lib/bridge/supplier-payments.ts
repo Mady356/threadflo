@@ -1,6 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { BridgeError } from "./service";
 import { getBridgeStore } from "./store";
+import { cloudBinding, cloudRecordStatuses } from "./zoho/status";
 import { connectionScope } from "./connection-scope";
 import type { BridgeContext, ErpConnectionRow, SyncJobRow } from "./types";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -74,9 +75,13 @@ export async function supplierPaymentState(
         a.connection_id === c.id && a.connection_scope === connectionScope(c),
     ),
   );
-  if (candidates.length !== 1)
+  const cloud =
+    candidates.length === 0
+      ? await cloudBinding(ctx, p.data.company_entity_id, db)
+      : null;
+  if (candidates.length !== 1 && !cloud)
     throw new BridgeError(
-      "Review the Tally connection for this purchase’s store.",
+      "Review the accounting connection for this purchase’s store.",
       409,
     );
   const c = candidates[0],
@@ -84,38 +89,42 @@ export async function supplierPaymentState(
       ...(payments.data || []).map((p) => p.id),
       ...(returns.data || []).map((r) => r.id),
     ];
-  const outbox = ids.length
-    ? await s.select<{
-        record_id: string;
-        kind: string;
-        status: string;
-        error: string | null;
-        sync_job_id: string | null;
-      }>(
-        "bridge_financial_outbox",
-        {
-          business_id: ctx.businessId,
-          connection_id: c.id,
-          connection_scope: connectionScope(c),
-          record_id: ids,
-        },
-        { limit: 200 },
-      )
-    : [];
-  const jobIds = outbox.flatMap((o) => (o.sync_job_id ? [o.sync_job_id] : [])),
-    jobs = jobIds.length
-      ? await s.select<SyncJobRow>("sync_jobs", {
-          business_id: ctx.businessId,
-          connection_id: c.id,
-          id: jobIds,
-        })
+  const outbox =
+    ids.length && c
+      ? await s.select<{
+          record_id: string;
+          kind: string;
+          status: string;
+          error: string | null;
+          sync_job_id: string | null;
+        }>(
+          "bridge_financial_outbox",
+          {
+            business_id: ctx.businessId,
+            connection_id: c.id,
+            connection_scope: connectionScope(c),
+            record_id: ids,
+          },
+          { limit: 200 },
+        )
       : [];
+  const jobIds = outbox.flatMap((o) => (o.sync_job_id ? [o.sync_job_id] : [])),
+    jobs =
+      jobIds.length && c
+        ? await s.select<SyncJobRow>("sync_jobs", {
+            business_id: ctx.businessId,
+            connection_id: c.id,
+            id: jobIds,
+          })
+        : [];
+  const cloudRows = cloud ? await cloudRecordStatuses(ctx, cloud, ids, db) : [];
   const paid = (payments.data || []).reduce((n, p) => n + Number(p.amount), 0),
     credit = (returns.data || []).reduce(
       (n, p) => n + Number(p.total_amount),
       0,
     );
   return {
+    provider: cloud ? "Zoho Books" : "Tally",
     purchaseId: id,
     invoice: p.data.invoice_number,
     invoiceDate: p.data.invoice_date,
@@ -128,8 +137,16 @@ export async function supplierPaymentState(
         j = jobs.find((j) => j.id === o?.sync_job_id);
       return {
         ...p,
-        status: j?.status || o?.status || "not_queued",
-        error: j?.error_message || o?.error || null,
+        status:
+          cloudRows.find((x) => x.record_id === p.id)?.status ||
+          j?.status ||
+          o?.status ||
+          "not_queued",
+        error:
+          cloudRows.find((x) => x.record_id === p.id)?.error ||
+          j?.error_message ||
+          o?.error ||
+          null,
       };
     }),
     returns: (returns.data || []).map((r) => {
@@ -137,8 +154,16 @@ export async function supplierPaymentState(
         j = jobs.find((j) => j.id === o?.sync_job_id);
       return {
         ...r,
-        status: j?.status || o?.status || "not_queued",
-        error: j?.error_message || o?.error || null,
+        status:
+          cloudRows.find((x) => x.record_id === r.id)?.status ||
+          j?.status ||
+          o?.status ||
+          "not_queued",
+        error:
+          cloudRows.find((x) => x.record_id === r.id)?.error ||
+          j?.error_message ||
+          o?.error ||
+          null,
       };
     }),
   };

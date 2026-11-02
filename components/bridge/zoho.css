@@ -1,0 +1,66 @@
+.zb-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.zb-workspace p {
+  line-height: 1.55;
+  margin: 0;
+  color: var(--tf-muted, #626777);
+}
+.zb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 0;
+  border-top: 1px solid var(--tf-line, #e1e2e7);
+  min-width: 0;
+}
+.zb-section h2 {
+  margin: 0;
+  font-size: 21px;
+}
+.zb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.zb-record {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--tf-line, #e1e2e7);
+}
+.zb-record small,
+.zb-record p {
+  overflow-wrap: anywhere;
+}
+.zb-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.zb-check input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.zb-error {
+  color: var(--tf-danger, #a13434) !important;
+}
+.zb-section select {
+  max-width: 100%;
+}
+.zb-section .tf-button {
+  align-self: flex-start;
+  text-decoration: none;
+  min-height: 44px;
+}
+.zb-section details,
+.zb-section summary {
+  cursor: pointer;
+}

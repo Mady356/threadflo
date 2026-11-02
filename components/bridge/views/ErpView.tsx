@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AlertTriangle, BookOpenText, Plus, RefreshCw, Search, Settings2 } from "lucide-react";
+import { threadfloAppOrigin } from "@/lib/bridge/host";
 import { searchCatalog, type ErpCatalogEntry } from "@/lib/bridge/erp/catalog";
 import type { BridgeContext, ErpConnectionView } from "@/lib/bridge/types";
 import { AutoRefresh, Badge, DayTime, OptionCard, PageHeader, Section, TimeAgo, useAction } from "../ui";
@@ -59,7 +60,7 @@ function ConnectionCard({ connection, primary, canOperate }: { connection: ErpCo
 
       <div className="br-actions">
         {isBridge ? <button type="button" className={`br-btn ${primary ? "primary" : ""}`} disabled={!canOperate || !c.deviceId || !!pending} onClick={() => run(`/api/bridge/erp/${c.id}`, { action: "sync" }, { success: `Syncing ${c.name}` })}><RefreshCw />Sync now</button> : null}
-        <Link className="br-btn" href={`/erp/${c.id}`}><Settings2 />Manage</Link>
+        <Link className="br-btn" href={c.provider === "zoho_books" ? `${threadfloAppOrigin()}/more/settings/bridge/zoho` : `/erp/${c.id}`}><Settings2 />Manage</Link>
       </div>
     </div>
   );
@@ -98,6 +99,7 @@ export function ErpView({ ctx, connections }: { ctx: BridgeContext; connections:
             : <p className="br-muted">Ask an owner or admin to connect your accounting software.</p>}
         </div>
       )}
+      <a className="br-btn" href={`${threadfloAppOrigin()}/more/settings/bridge/zoho`}>Manage Zoho Books · cloud connection</a>
       <p className="br-subtle">Your business keeps running in Threadflo. Bridge passes the accounting side — sales, purchases, returns — to the systems connected here.</p>
     </>
   );

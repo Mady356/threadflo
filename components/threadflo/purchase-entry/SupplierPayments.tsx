@@ -12,6 +12,7 @@ type Payment = {
   error: string | null;
 };
 type State = {
+  provider?: string;
   invoice: string;
   invoiceDate: string;
   balance: number;
@@ -32,16 +33,16 @@ type Attempt = {
   mode: string;
   date: string;
 };
-const label = (status: string) =>
+const label = (status: string, provider="Tally") =>
   status === "completed"
-    ? "Sent to Tally"
-    : ["failed", "blocked", "cancelled"].includes(status)
+    ? `Sent to ${provider}`
+    : ["failed", "blocked", "cancelled", "uncertain"].includes(status)
       ? "Needs review"
       : status === "paused"
         ? "Paused"
         : status === "not_queued"
           ? "Not queued"
-          : "Queued for Tally";
+          : `Queued for ${provider}`;
 export function SupplierPayments({ purchaseId }: { purchaseId: string }) {
   const auth = useAuth(),
     [open, setOpen] = useState(false),
@@ -205,14 +206,14 @@ export function SupplierPayments({ purchaseId }: { purchaseId: string }) {
                 {state.payments.map((p) => (
                   <li key={p.id}>
                     {money(p.amount)} · {p.mode} · {p.accounting_date} ·{" "}
-                    {label(p.status)}
+                    {label(p.status,state?.provider)}
                     {p.error ? <p role="alert">{p.error}</p> : null}
                   </li>
                 ))}
               </ul>
               {state.returns.map((r) => (
                 <p key={r.id}>
-                  Return {money(r.total_amount)} · {label(r.status)}
+                  Return {money(r.total_amount)} · {label(r.status,state?.provider)}
                   {r.error ? ` · ${r.error}` : ""}
                 </p>
               ))}

@@ -161,10 +161,10 @@ export function ErpAddView({ devices, existing, initialProvider, folders, appOri
           <ErpPicker exclude={existing} includeNone={false} onPick={pick} />
         ) : entry.availability === "threadflo" ? (
           <div className="br-form">
-            <p className="br-muted">{entry.name} connects directly from Threadflo over the internet — no computer or Bridge needed. Connect it in Threadflo settings; it will show here as well.</p>
+            <p className="br-muted">{entry.name} connects directly from Threadflo over the internet — no shop computer needed. Choose the organization and review mappings in Threadflo Bridge settings.</p>
             <div className="br-actions">
-              <a className="br-btn primary" href={`${appOrigin}/settings/integrations`} target="_blank" rel="noreferrer"><ArrowUpRight />Open Threadflo settings</a>
-              <button type="button" className="br-btn" disabled={!!pending} onClick={connect}>Add to this list</button>
+              <a className="br-btn primary" href={`${appOrigin}/more/settings/bridge/zoho`} target="_blank" rel="noreferrer"><ArrowUpRight />Open Threadflo settings</a>
+
               <button type="button" className="br-btn ghost" onClick={() => setEntry(null)}>Choose another</button>
             </div>
           </div>

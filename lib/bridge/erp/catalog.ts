@@ -5,7 +5,7 @@
  *  - direct:    a real connector exists (TallyPrime)
  *  - limited:   connector exists but only checks the connection (Success ERP,
  *               until its integration spec is known)
- *  - threadflo: already connected inside the main Threadflo app (Zoho Books)
+ *  - threadflo: cloud connection managed in Threadflo Bridge settings (Zoho Books)
  *  - files:     no direct connector yet; works through import/export files now
  */
 

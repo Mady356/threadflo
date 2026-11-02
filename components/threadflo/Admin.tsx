@@ -124,7 +124,7 @@ export function AdminPage({ kind, id, bridgeCanManage = false }: { kind: string;
             <Row
               title="Zoho Books"
               meta="Accounting"
-              href="/more/unavailable?from=%2Fsettings%2Fintegrations"
+              href="/more/settings/bridge/zoho"
             />
           </div>
         </>
@@ -284,7 +284,7 @@ export function IntegrationDetail({ kind }: { kind: string }) {
       {kind === "tally" ? (
         <Link
           className="tf-button"
-          href="/more/unavailable?from=%2Fsettings%2Fintegrations"
+          href="/more/integrations"
         >
           Available accounting integrations
         </Link>

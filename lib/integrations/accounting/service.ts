@@ -3,6 +3,7 @@
  * Never import Zoho clients from forms or worker OS.
  */
 
+import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
 import { encryptSecret, isTokenEncryptionConfigured } from "./crypto";
 import { AccountingError } from "./errors";
 import { eventTypeForEntity, isAccountingV1Entity } from "./mappings";
@@ -21,7 +22,7 @@ import type {
   AccountingLocalEntityType,
   AccountingOrganization,
 } from "./types";
-import { zohoBooksConfigured } from "./providers/zoho-books/config";
+import { zohoBooksConfigured, zohoRegion, assertZohoRegionPair } from "./providers/zoho-books/config";
 import {
   beginZohoOAuth,
   exchangeZohoCode,
@@ -76,22 +77,24 @@ export class AccountingService {
     };
   }
 
-  static async startZohoConnect(businessId: string) {
+  static async startZohoConnect(businessId: string, userId: string, region = "us") {
     if (!this.isZohoConfigured()) {
       throw new AccountingError("Zoho Books is not configured", { code: "not_configured", status: 503 });
     }
-    return beginZohoOAuth({ businessId });
+    return beginZohoOAuth({ businessId, userId, accountsServer:zohoRegion(region).accounts });
   }
 
   static async completeZohoOAuth(input: {
     code: string | null;
     state: string | null;
     connectedBy: string;
+    businessId: string;
+    accountsServer?: string | null;
   }) {
     if (!input.code) {
       throw new AccountingError("Missing authorization code", { code: "oauth_code_missing", status: 400 });
     }
-    const { businessId, accountsServer } = await validateZohoOAuthCallback({ state: input.state });
+    const { businessId, accountsServer } = await validateZohoOAuthCallback({ state: input.state, businessId:input.businessId,userId:input.connectedBy,accountsServer:input.accountsServer });
     const tokens = await exchangeZohoCode({ code: input.code, accountsServer });
     if (!tokens.refresh_token) {
       throw new AccountingError("Zoho did not return a refresh token. Reconnect with consent/prompt.", {
@@ -100,6 +103,9 @@ export class AccountingService {
       });
     }
 
+    assertZohoRegionPair(accountsServer,tokens.api_domain || "");
+    const previous=await getAccountingConnection(businessId,"zoho_books");
+    if(previous?.provider_organization_id && previous.api_domain!==tokens.api_domain) throw new AccountingError("Reconnect to the original Zoho data center",{code:"organization_scope_changed",status:409});
     const encryptedRefresh = encryptSecret(tokens.refresh_token);
     const accessCipher = encryptSecret(tokens.access_token);
     const expiresAt = new Date(Date.now() + (tokens.expires_in || 3600) * 1000).toISOString();
@@ -120,8 +126,8 @@ export class AccountingService {
       last_error_message: null,
       last_error_at: null,
       // organization selected in a follow-up step
-      provider_organization_id: null,
-      provider_organization_name: null,
+      provider_organization_id: previous?.provider_organization_id || null,
+      provider_organization_name: previous?.provider_organization_name || null,
     });
 
     return { businessId, connection };
@@ -132,10 +138,8 @@ export class AccountingService {
     if (!connection?.encrypted_refresh_token || !connection.api_domain) {
       throw new AccountingError("Zoho connection incomplete", { code: "not_connected", status: 400 });
     }
-    // Temporary connector without org — use client directly with token
-    const accessToken = connection.access_token_ciphertext
-      ? decryptSecret(connection.access_token_ciphertext)
-      : null;
+    const { zohoAccessToken } = await import("./providers/zoho-books/session");
+    const accessToken = await zohoAccessToken(connection);
     if (!accessToken) {
       throw new AccountingError("Access token unavailable — reconnect Zoho", { code: "reconnect_required", status: 401 });
     }
@@ -160,6 +164,7 @@ export class AccountingService {
     const connection = await getAccountingConnection(input.businessId, "zoho_books");
     if (!connection) throw new AccountingError("Not connected", { code: "not_connected", status: 400 });
 
+    if(connection.provider_organization_id && connection.provider_organization_id !== input.organizationId) throw new AccountingError("This connection is bound to its original organization. Use a separate Threadflo business for another set of books.",{code:"org_change_blocked",status:409});
     const orgs = await this.listZohoOrganizations(input.businessId);
     const match = orgs.find((org) => org.id === input.organizationId);
     if (!match) {
@@ -171,7 +176,7 @@ export class AccountingService {
 
     const updated = await updateAccountingConnection(connection.id, {
       provider_organization_id: match.id,
-      provider_organization_name: input.organizationName || match.name,
+      provider_organization_name: match.name,
       status: "connected",
       last_error_message: null,
     });
@@ -213,8 +218,7 @@ export class AccountingService {
       encrypted_refresh_token: null,
       access_token_ciphertext: null,
       access_token_expires_at: null,
-      provider_organization_id: null,
-      provider_organization_name: null,
+
       last_error_message: null,
     });
   }
@@ -238,6 +242,9 @@ export class AccountingService {
       if (!connection || connection.status !== "connected" || !connection.provider_organization_id) {
         return { enqueued: false };
       }
+      // Hosted writes are captured transactionally by 081. Do not feed the
+      // deprecated client-side queue, even while automation is paused.
+      if(process.env.ACCOUNTING_USE_MEMORY!=="1") return {enqueued:false};
       const event = await enqueueSyncEvent({
         business_id: input.businessId,
         connection_id: connection.id,
@@ -258,6 +265,12 @@ export class AccountingService {
   }
 
   static async processOutbox(limit = 10, businessId?: string) {
+    if(businessId && hasSupabaseAdminClient() && process.env.ACCOUNTING_USE_MEMORY!=="1") {
+      const modern=await createSupabaseAdminClient().from("bridge_cloud_settings").select("connection_id").eq("business_id",businessId).maybeSingle();
+      if(modern.data) {const {runCloudAccounting}=await import("@/lib/bridge/zoho/worker");return runCloudAccounting(limit,businessId);}
+      if(modern.error && !["42P01","PGRST205"].includes(modern.error.code))throw modern.error;
+    }
+    if(process.env.ACCOUNTING_USE_MEMORY!=="1") throw new AccountingError("Complete Zoho Books setup in Threadflo Bridge before posting",{code:"bridge_setup_required",status:409});
     return processAccountingOutbox(limit, businessId);
   }
 

@@ -23,9 +23,6 @@ export function mapCustomerToZohoContact(customer: AccountingCustomerPayload) {
     shipping_address: customer.shippingAddress
       ? { address: customer.shippingAddress, state: customer.state || undefined }
       : undefined,
-    custom_fields: [
-      { label: "Satvaseekr ID", value: customer.id },
-    ],
   };
 }
 
@@ -40,9 +37,6 @@ export function mapSupplierToZohoVendor(supplier: AccountingSupplierPayload) {
       ? { address: supplier.address, state: supplier.state || undefined }
       : undefined,
     payment_terms_label: supplier.paymentTerms || undefined,
-    custom_fields: [
-      { label: "Satvaseekr ID", value: supplier.id },
-    ],
   };
 }
 

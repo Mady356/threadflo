@@ -73,6 +73,8 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set("x-threadflo-surface", "marketing");
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
+  // This exact cloud worker endpoint checks its scheduler bearer secret itself.
+  if (pathname === "/api/bridge/cloud/worker") return NextResponse.next();
   // WhatsApp Cloud API webhooks authenticate with their signature, not a session.
   if (pathname.startsWith("/api/communications/webhooks/")) return NextResponse.next();
   if (pathname === "/api/dev/local-session" && process.env.NODE_ENV !== "production") return NextResponse.next();
