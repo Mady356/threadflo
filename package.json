@@ -83,7 +83,11 @@
     "test:retail": "node --import tsx scripts/business-naming-tests.ts && node --import tsx scripts/purchase-naming-audit-tests.ts && node --import tsx scripts/retail-purchase-tests.ts && node --import tsx scripts/retail-sales-tests.ts && node --import tsx scripts/retail-production-tests.ts",
     "test:retail:concurrency": "node --import tsx scripts/retail-concurrency-tests.ts",
     "test:retail:browser": "node scripts/retail-browser-tests.cjs && node scripts/retail-purchase-browser-tests.cjs && node scripts/retail-master-browser-tests.cjs",
-    "test:production:workers": "node --import tsx scripts/production-worker-directory-tests.ts"
+    "test:production:workers": "node --import tsx scripts/production-worker-directory-tests.ts",
+    "bridge:cloud:worker": "node --import tsx scripts/bridge-cloud-worker.ts",
+    "test:zoho": "node --import tsx scripts/zoho-bridge-tests.ts",
+    "test:zoho:db": "node --import tsx scripts/zoho-bridge-db-tests.ts",
+    "test:zoho:e2e": "playwright test e2e/zoho-books.spec.ts --project=chromium --workers=1"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

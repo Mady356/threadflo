@@ -6,24 +6,34 @@ import {
   ZOHO_DEFAULT_ACCOUNTS_SERVER,
   getZohoOAuthConfig,
   zohoBooksConfigured,
+  trustedZohoHost,
 } from "./config";
-import { exchangeZohoAuthorizationCode, refreshZohoAccessToken, revokeZohoRefreshToken } from "./client";
+import {
+  exchangeZohoAuthorizationCode,
+  refreshZohoAccessToken,
+  revokeZohoRefreshToken,
+} from "./client";
 import type { ZohoTokenResponse } from "./types";
 
+import { assertOAuthStateMatch, assertOAuthContext } from "./oauth-state";
 export { assertOAuthStateMatch } from "./oauth-state";
 
 const OAUTH_STATE_COOKIE = "satvaseekr_zoho_oauth_state";
 const OAUTH_BUSINESS_COOKIE = "satvaseekr_zoho_oauth_business";
+const OAUTH_USER_COOKIE = "threadflo_zoho_oauth_user";
 const OAUTH_ACCOUNTS_COOKIE = "satvaseekr_zoho_oauth_accounts";
 const STATE_TTL_SECONDS = 60 * 15;
 
 export function assertZohoConfigured() {
   if (!zohoBooksConfigured()) {
-    throw new AccountingError("Zoho Books is not configured. Set ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REDIRECT_URI, and ZOHO_TOKEN_ENCRYPTION_KEY.", {
-      code: "not_configured",
-      retryable: false,
-      status: 503,
-    });
+    throw new AccountingError(
+      "Zoho Books is not configured. Set ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REDIRECT_URI, and ZOHO_TOKEN_ENCRYPTION_KEY.",
+      {
+        code: "not_configured",
+        retryable: false,
+        status: 503,
+      },
+    );
   }
 }
 
@@ -32,7 +42,10 @@ export function buildZohoAuthorizeUrl(input: {
   state: string;
 }): string {
   const { clientId, redirectUri } = getZohoOAuthConfig();
-  const accounts = (input.accountsServer || ZOHO_DEFAULT_ACCOUNTS_SERVER).replace(/\/$/, "");
+  const accounts = trustedZohoHost(
+    input.accountsServer || ZOHO_DEFAULT_ACCOUNTS_SERVER,
+    "accounts",
+  );
   const url = new URL(`${accounts}/oauth/v2/auth`);
   url.searchParams.set("scope", ZOHO_BOOKS_SCOPES);
   url.searchParams.set("client_id", clientId);
@@ -46,12 +59,23 @@ export function buildZohoAuthorizeUrl(input: {
 
 export async function beginZohoOAuth(input: {
   businessId: string;
+  userId: string;
   accountsServer?: string;
 }): Promise<{ authorizeUrl: string; state: string }> {
   assertZohoConfigured();
   const state = generateOAuthState();
-  const accountsServer = input.accountsServer || ZOHO_DEFAULT_ACCOUNTS_SERVER;
+  const accountsServer = trustedZohoHost(
+    input.accountsServer || ZOHO_DEFAULT_ACCOUNTS_SERVER,
+    "accounts",
+  );
   const jar = await cookies();
+  jar.set(OAUTH_USER_COOKIE, input.userId, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: STATE_TTL_SECONDS,
+  });
   jar.set(OAUTH_STATE_COOKIE, state, {
     httpOnly: true,
     sameSite: "lax",
@@ -81,21 +105,37 @@ export async function beginZohoOAuth(input: {
 
 export async function validateZohoOAuthCallback(input: {
   state: string | null;
+  businessId: string;
+  userId: string;
+  accountsServer?: string | null;
 }): Promise<{ businessId: string; accountsServer: string }> {
   const jar = await cookies();
   const expected = jar.get(OAUTH_STATE_COOKIE)?.value || "";
   const businessId = jar.get(OAUTH_BUSINESS_COOKIE)?.value || "";
-  const accountsServer = jar.get(OAUTH_ACCOUNTS_COOKIE)?.value || ZOHO_DEFAULT_ACCOUNTS_SERVER;
+  const userId = jar.get(OAUTH_USER_COOKIE)?.value || "";
+  const accountsServer = trustedZohoHost(
+    input.accountsServer ||
+      jar.get(OAUTH_ACCOUNTS_COOKIE)?.value ||
+      ZOHO_DEFAULT_ACCOUNTS_SERVER,
+    "accounts",
+  );
 
+  jar.delete(OAUTH_USER_COOKIE);
   jar.delete(OAUTH_STATE_COOKIE);
   jar.delete(OAUTH_BUSINESS_COOKIE);
   jar.delete(OAUTH_ACCOUNTS_COOKIE);
 
-  if (!input.state || !expected || input.state !== expected) {
-    throw new AccountingError("Invalid OAuth state", { code: "oauth_state_invalid", retryable: false, status: 400 });
-  }
+  assertOAuthStateMatch(expected, input.state);
+  assertOAuthContext(
+    { businessId, userId },
+    { businessId: input.businessId, userId: input.userId },
+  );
   if (!businessId) {
-    throw new AccountingError("OAuth session missing business context", { code: "oauth_business_missing", retryable: false, status: 400 });
+    throw new AccountingError("OAuth session missing business context", {
+      code: "oauth_business_missing",
+      retryable: false,
+      status: 400,
+    });
   }
   return { businessId, accountsServer };
 }

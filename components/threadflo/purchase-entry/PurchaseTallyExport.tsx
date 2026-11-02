@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { money, Sheet } from "../ui";
 
 type Result = {
+  provider?: string;
   state:
     "check" | "ready" | "export" | "already_present" | "automatic" | "manual";
   automatic?: boolean;
@@ -147,6 +148,7 @@ export function PurchaseTallyExport({ purchaseId }: { purchaseId: string }) {
     }
   }
   const complete = result?.state === "export" && result.status === "completed";
+  if (result?.provider === "zoho_books") return <div className="pe-notice" role="status"><strong>{complete ? "Sent to Zoho Books" : ["blocked","uncertain"].includes(result.status || "") ? "Zoho Books needs review" : result.status === "paused" ? "Zoho Books posting paused" : result.status === "not_queued" ? "Historical purchase — review in Zoho Books" : "Queued for Zoho Books"}</strong>{result.error ? <p>{result.error}</p> : null}<p>{result.company}</p><a href="/more/settings/bridge/zoho">View accounting status</a></div>;
   return (
     <>
       {!open && error ? <p role="alert">{error}</p> : null}

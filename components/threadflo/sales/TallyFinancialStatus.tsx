@@ -16,6 +16,7 @@ export function TallyFinancialStatus({
   revision: number;
 }) {
   const [items, setItems] = useState<Item[]>([]),
+    [provider,setProvider]=useState("Tally"),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -32,6 +33,7 @@ export function TallyFinancialStatus({
           throw Error(body.error || "Could not read Tally status.");
         if (controller.signal.aborted) return;
         setItems(body.items || []);
+        setProvider(body.provider || "Tally");
         setError("");
         if (
           body.items?.some((i: Item) =>
@@ -56,21 +58,21 @@ export function TallyFinancialStatus({
   if (!items.length && !error) return null;
   return (
     <details className="sv-notice">
-      <summary>Tally receipts & returns</summary>
+      <summary>{provider} receipts &amp; returns</summary>
       {items.map((i) => (
         <p key={i.id}>
           {i.title} · {money(i.amount)} ·{" "}
           {i.status === "completed"
-            ? "Sent to Tally"
+            ? `Sent to ${provider}`
             : i.status === "verified"
-              ? "Verified from Tally"
-              : ["blocked", "failed", "cancelled"].includes(i.status)
+              ? `Verified from ${provider}`
+              : ["blocked", "failed", "cancelled", "uncertain"].includes(i.status)
                 ? "Needs review"
                 : i.status === "paused"
                   ? "Paused"
                   : i.status === "not_queued"
                     ? "Historical record — review before export"
-                    : "Queued for Tally"}
+                    : `Queued for ${provider}`}
           {i.error ? ` · ${i.error}` : ""}
         </p>
       ))}

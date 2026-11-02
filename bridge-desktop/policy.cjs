@@ -36,7 +36,8 @@ function validateRequest(method, input = {}) {
     if (
       typeof input[field] !== "string" ||
       !input[field].trim() ||
-      input[field].length > (method === "tallyReview" && field === "payload" ? 6000 : 200)
+      input[field].length >
+        (method === "tallyReview" && field === "payload" ? 6000 : 200)
     )
       throw Error(`Invalid ${field}`);
   if (
@@ -51,4 +52,8 @@ function validateRequest(method, input = {}) {
     throw Error("Invalid printer action");
   return input;
 }
-module.exports = { validateRequest };
+// Only this fixed account-settings page can leave the sandbox, in the system browser.
+function allowedExternalLink(url) {
+  return url === "https://app.threadflo.in/more/settings/bridge/zoho";
+}
+module.exports = { validateRequest, allowedExternalLink };

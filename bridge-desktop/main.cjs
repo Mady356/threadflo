@@ -5,12 +5,13 @@ const {
   Menu,
   Tray,
   nativeImage,
+  shell,
 } = require("electron");
 const { spawn } = require("node:child_process");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const readline = require("node:readline");
-const { validateRequest } = require("./policy.cjs");
+const { validateRequest, allowedExternalLink } = require("./policy.cjs");
 let window,
   tray,
   engine,
@@ -116,7 +117,11 @@ else {
         webSecurity: true,
       },
     });
-    window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    window.webContents.setWindowOpenHandler(({ url }) => {
+      if (window.webContents.getURL() === page && allowedExternalLink(url))
+        void shell.openExternal(url).catch(() => {});
+      return { action: "deny" };
+    });
     window.webContents.on("will-navigate", (event, url) => {
       if (url !== page) event.preventDefault();
     });

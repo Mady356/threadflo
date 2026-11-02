@@ -162,6 +162,7 @@ export class ZohoBooksConnector implements AccountingConnector {
         }),
       );
       const org = (data.organizations || []).find((o) => o.organization_id === this.connection.provider_organization_id);
+      if (!org) throw new AccountingError("Selected organization is no longer accessible", {code:"org_unauthorized",status:403});
       return {
         ok: true,
         message: "Connected to Zoho Books",
@@ -257,17 +258,8 @@ export class ZohoBooksConnector implements AccountingConnector {
         organizationId: this.connection.provider_organization_id!,
         accessToken,
         apiDomain: this.connection.api_domain!,
-        body: { JSONString: JSON.stringify(zohoBody) } as unknown as Record<string, unknown>,
-      }).catch(async () =>
-        // Some Zoho APIs accept body directly
-        this.client.post<{ contact?: ZohoContact }>({
-          path: "/contacts",
-          organizationId: this.connection.provider_organization_id!,
-          accessToken,
-          apiDomain: this.connection.api_domain!,
-          body: zohoBody,
-        }),
-      ),
+        body: zohoBody,
+      }),
     );
 
     const remoteId = created.contact?.contact_id;

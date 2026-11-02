@@ -1,0 +1,102 @@
+name: Zoho Books integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, codex/zoho-books-bridge]
+    paths:
+      - 'lib/bridge/**'
+      - 'lib/integrations/accounting/**'
+      - 'app/api/bridge/**'
+      - 'app/api/integrations/zoho/**'
+      - 'app/more/settings/bridge/**'
+      - 'components/bridge/**'
+      - 'scripts/zoho-*'
+      - 'e2e/zoho-books.spec.ts'
+      - 'supabase/migrations/**'
+      - 'package*.json'
+      - '.github/workflows/zoho-books.yml'
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  isolated-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: isolated-ci-only
+          POSTGRES_DB: threadflo_intelligence_redesign_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ''
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ''
+      SUPABASE_SERVICE_ROLE_KEY: ''
+      NEXT_PUBLIC_OPERATIONAL_BACKEND: ''
+      SATVASEEKR_APP_ENV: development
+      NEXT_PUBLIC_SATVASEEKR_APP_ENV: development
+      BRIDGE_USE_MEMORY: '1'
+      THREADFLO_BRIDGE_HOSTS: print.localhost
+      NEXT_PUBLIC_THREADFLO_APP_URL: http://127.0.0.1:3161
+      NEXT_PUBLIC_THREADFLO_BRIDGE_URL: http://print.localhost:3161
+      ZOHO_CLIENT_ID: ''
+      ZOHO_CLIENT_SECRET: ''
+      ZOHO_REDIRECT_URI: ''
+      ZOHO_TOKEN_ENCRYPTION_KEY: ''
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:3161
+      PLAYWRIGHT_SKIP_WEBSERVER: '1'
+      THREADFLO_ZOHO_BROWSER_TEST: '1'
+      THREADFLO_ZOHO_SCREENSHOT_DIR: /tmp/zoho-evidence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:accounting && npm run test:zoho
+      - name: Install full schema in the disposable database
+        env:
+          THREADFLO_INTELLIGENCE_TEST_DATABASE_URL: postgresql://postgres:isolated-ci-only@127.0.0.1:5432/threadflo_intelligence_redesign_test
+        run: node --import tsx scripts/intelligence-local-db.ts
+      - name: Give the database the isolated Zoho test name
+        run: |
+          node --input-type=module <<'JS'
+          import pg from 'pg';
+          const db = new pg.Client({connectionString: 'postgresql://postgres:isolated-ci-only@127.0.0.1:5432/postgres'});
+          await db.connect();
+          await db.query('alter database threadflo_intelligence_redesign_test rename to threadflo_zoho_isolated_ci');
+          await db.end();
+          JS
+      - name: Test capture, leases, reconciliation, permissions and receipt replay
+        env:
+          THREADFLO_ZOHO_TEST_DATABASE_URL: postgresql://postgres:isolated-ci-only@127.0.0.1:5432/threadflo_zoho_isolated_ci
+        run: npm run test:zoho:db
+      - run: npx tsc --noEmit --incremental false
+      - run: npx playwright install --with-deps chromium
+      - run: npm --prefix bridge-desktop run test:ui && npm --prefix bridge-desktop test
+      - name: Start credential-free browser fixture server
+        run: |
+          NEXT_DIST_DIR=.next-zoho-qa npm run dev -- --hostname 127.0.0.1 --port 3161 > /tmp/zoho-dev.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:3161/login > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/zoho-dev.log
+          exit 1
+      - run: npm run test:zoho:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Zoho-isolated-acceptance
+          path: |
+            /tmp/zoho-evidence
+            /tmp/zoho-dev.log
+            test-results
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,6 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { BridgeError } from "./service";
 import { getBridgeStore } from "./store";
+import { cloudBinding, cloudRecordStatuses } from "./zoho/status";
 import { connectionScope } from "./connection-scope";
 import type { BridgeContext, ErpConnectionRow, SyncJobRow } from "./types";
 
@@ -52,7 +53,19 @@ export async function purchaseExportStatus(
         a.connection_scope === connectionScope(c),
     ),
   );
-  if (candidates.length !== 1)
+  if (candidates.length !== 1) {
+    const cloud = await cloudBinding(ctx, p.data.company_entity_id, db);
+    if (cloud) {
+      const [saved] = await cloudRecordStatuses(ctx, cloud, [id], db);
+      return {
+        state: saved?.status === "completed" ? "export" : "automatic",
+        provider: "zoho_books",
+        automatic: cloud.enabled,
+        status: saved?.status || "not_queued",
+        company: cloud.name,
+        error: saved?.error || undefined,
+      };
+    }
     return {
       state: "automatic",
       automatic: false,
@@ -60,6 +73,7 @@ export async function purchaseExportStatus(
       company: "TallyPrime",
       error: "Review the Tally connection for this store in Threadflo Bridge.",
     };
+  }
   const c = candidates[0],
     scope = connectionScope(c),
     binding = bindings.find((a) => a.connection_id === c.id)!;

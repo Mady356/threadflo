@@ -35,3 +35,19 @@ test("rejects payload and native authority escalation", () => {
     { id: "x", operation: "test" },
   );
 });
+
+test("only the fixed Zoho settings URL can open in the system browser", () => {
+  const { allowedExternalLink } = require("../policy.cjs");
+  const url = "https://app.threadflo.in/more/settings/bridge/zoho";
+  assert.equal(allowedExternalLink(url), true);
+  for (const unsafe of [
+    "file:///etc/passwd",
+    "javascript:alert(1)",
+    "https://example.com",
+    url + "?next=evil",
+    url + "#x",
+    url.replace("https:", "http:"),
+    url.replace("app.threadflo.in", "app.threadflo.in.evil.test"),
+  ])
+    assert.equal(allowedExternalLink(unsafe), false);
+});

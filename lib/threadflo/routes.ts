@@ -15,6 +15,7 @@ export const LEGACY_ROUTES: Record<string, string> = {
   "/profiles/manufacturers": "/more/suppliers", "/profiles/staff": "/more/staff",
   "/profiles/karigars": "/more/karigars", "/profiles/tailors": "/more/karigars",
   "/profiles/dyers": "/more/karigars", "/profiles/finishers": "/more/karigars",
+  "/settings/integrations": "/more/settings/bridge/zoho",
   "/settings": "/more/settings", "/settings/bridge": "/more/settings/bridge", "/exports": "/more/import-export",
   "/reports": "/intelligence", "/insights": "/intelligence",
   "/purchase/analysis": "/intelligence", "/production/analysis": "/intelligence",
@@ -32,7 +33,7 @@ export const LEGACY_ROUTES: Record<string, string> = {
 const UNAVAILABLE_ROUTES = new Set([
   "/accounting", "/finance", "/gst", "/payments", "/rates", "/messages",
   "/alterations", "/approvals", "/boards", "/orders", "/requests", "/vocabulary",
-  "/onboarding", "/settings/integrations", "/settings/phase-readiness", "/customer/me",
+  "/onboarding", "/settings/phase-readiness", "/customer/me",
   "/inventory/wip", "/inventory/movements", "/production/wip", "/production/timeline",
   "/production/finished-goods-tagging", "/production/qc-correction",
   "/purchase/credit-notes", "/purchase/debit-notes", "/sales/alterations",

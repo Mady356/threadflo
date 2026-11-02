@@ -28,7 +28,7 @@ export function MobileBridgeSettings({ devices, backendError = false }: { device
   return (
     <Screen title="Threadflo Bridge" back="/more/settings" detail>
       <div className="tf-card tf-bridge-intro">
-        <p>Connect this business to printers, barcode printers and accounting software running on a shop computer.</p>
+        <p>Connect this business to printers, barcode printers and accounting software on a shop computer, or cloud accounting with Zoho Books.</p>
       </div>
 
       <div className="tf-stack">
@@ -64,6 +64,7 @@ export function MobileBridgeSettings({ devices, backendError = false }: { device
       </div>
 
       {!backendError ? <div className="tf-list"><Row title="Existing Tally shop data" meta="Import, review and reconcile your shop records" href="/more/settings/bridge/shop" /></div> : null}
+      <div className="tf-list"><Row title="Zoho Books" meta="Cloud accounting · no shop computer needed" href="/more/settings/bridge/zoho" /></div>
       {!backendError ? <RegisterComputer hasDevices={devices.length > 0} /> : null}
     </Screen>
   );
