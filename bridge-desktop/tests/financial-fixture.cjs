@@ -77,8 +77,9 @@ const { pathToFileURL } = require("node:url"),
     await page.goto(url);
     assert.equal(await page.title(), "Financial integration fixture");
     await page.getByRole("heading", { name: "Posted purchase" }).waitFor();
-    await page.getByText("Tally receipts & returns").click();
+    await page.locator("summary").filter({ hasText: /^Accounting · (Queued|Synced)$/ }).click();
     await page.getByText(/Customer receipt.*Sent to Tally/).waitFor();
+    await page.getByText("Accounting · Synced", { exact: true }).waitFor();
     assert.equal(
       await page.evaluate(
         () => window.fixtureCalls.filter((c) => c.body).length,

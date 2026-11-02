@@ -16,6 +16,7 @@ const { pathToFileURL } = require("node:url"),
   try {
     await build({
       absWorkingDir: root,
+      alias: { "@": root },
       tsconfigRaw: { compilerOptions: { jsx: "react-jsx" } },
       stdin: {
         resolveDir: root,
