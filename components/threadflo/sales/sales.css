@@ -729,7 +729,7 @@
 }
 .sv-workspace .tf-sheet {
   width: 100%;
-  max-width: 520px;
+  max-width: var(--tf-app-width, 390px);
   max-height: calc(100dvh - 24px);
   margin: auto;
 }
