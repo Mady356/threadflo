@@ -43,6 +43,7 @@ export type UserProfileRecord = {
 export type AuthSessionUser = {
   id: string;
   email: string;
+  phone?: string | null;
   name: string | null;
   businessId: string | null;
   businessName: string | null;

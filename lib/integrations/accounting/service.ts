@@ -12,6 +12,7 @@ import {
   enqueueSyncEvent,
   getAccountingConnection,
   listRecentSyncEvents,
+  releaseAwaitingEvents,
   updateAccountingConnection,
   upsertAccountingConnection,
 } from "./repository";
@@ -189,6 +190,8 @@ export class AccountingService {
         last_error_message: test.message,
         last_error_at: new Date().toISOString(),
       });
+    } else {
+      await releaseAwaitingEvents(input.businessId, connection.id);
     }
     return { connection: updated, test };
   }
@@ -239,19 +242,21 @@ export class AccountingService {
         return { enqueued: false };
       }
       const connection = await getAccountingConnection(input.businessId, "zoho_books");
-      if (!connection || connection.status !== "connected" || !connection.provider_organization_id) {
-        return { enqueued: false };
-      }
       // Hosted writes are captured transactionally by 081. Do not feed the
       // deprecated client-side queue, even while automation is paused.
       if(process.env.ACCOUNTING_USE_MEMORY!=="1") return {enqueued:false};
+      const ready = Boolean(
+        connection && connection.status === "connected" && connection.provider_organization_id,
+      );
       const event = await enqueueSyncEvent({
         business_id: input.businessId,
-        connection_id: connection.id,
+        connection_id: ready ? connection!.id : null,
         event_type: input.eventType || eventTypeForEntity(input.entityType),
         entity_type: input.entityType,
         entity_id: input.entityId,
+        status: ready ? "pending" : "awaiting_connection",
         payload_snapshot: input.payloadSnapshot ?? null,
+        metadata: { origin: "enqueue" },
       });
       return { enqueued: true, eventId: event.id };
     } catch (error) {
@@ -276,7 +281,9 @@ export class AccountingService {
 
   static async listIssues(businessId: string) {
     const events = await listRecentSyncEvents(businessId, 50);
-    return events.filter((e) => e.status === "failed" || e.status === "requires_review");
+    return events.filter((e) =>
+      e.status === "failed" || e.status === "requires_review" || e.status === "dead_letter" || e.status === "awaiting_connection",
+    );
   }
 
   /** Safe public view of a connection — never includes tokens. */

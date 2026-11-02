@@ -1,5 +1,7 @@
 /**
- * Browser-safe helper: enqueue accounting sync without blocking the worker UI.
+ * Browser hint after a successful operational write.
+ * The durable event is the database outbox written with accounting_transactions.
+ * This request is idempotent and must not be the only copy of the event.
  * Never throws. Blocked entirely for the synthetic demo tenant.
  */
 import { isSyntheticDemoActiveFlag } from "@/lib/demo/synthetic-tenant";

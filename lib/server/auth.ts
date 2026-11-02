@@ -64,14 +64,15 @@ export async function getCurrentUser(): Promise<AuthSessionUser | null> {
   if (isTemporaryAuthError(error)) throw new AuthError("Authentication temporarily unavailable", 503);
   const claims = verified?.claims;
   if (error || !claims?.sub || typeof claims.email !== "string" || !claims.email) return null;
-  const user = { id: claims.sub, email: claims.email, user_metadata: (claims.user_metadata ?? {}) as Record<string, unknown> };
+  const user = { id: claims.sub, email: claims.email, phone: typeof claims.phone === "string" ? claims.phone : null, user_metadata: (claims.user_metadata ?? {}) as Record<string, unknown> };
 
   const { profile, business } = await perfSpan("auth_profile_business",()=>loadProfileForUser(user.id));
   const role = profile?.role && isAppRole(profile.role) ? profile.role : null;
 
   return {
     id: user.id,
-    email: user.email,
+    email: user.email || "",
+    phone: user.phone || null,
     name: profile?.full_name ?? (typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null),
     businessId: business?.id ?? profile?.business_id ?? null,
     businessName: business?.name ?? (typeof user.user_metadata?.business_name === "string" ? user.user_metadata.business_name : null),

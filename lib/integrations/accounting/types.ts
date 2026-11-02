@@ -3,7 +3,7 @@
  * Satvaseekr owns operational truth; providers receive accounting consequences.
  */
 
-export type AccountingProvider = "zoho_books";
+export type AccountingProvider = "zoho_books" | "tally_prime";
 
 export type AccountingConnectionStatus =
   | "disconnected"
@@ -16,7 +16,9 @@ export type AccountingSyncStatus =
   | "processing"
   | "synced"
   | "failed"
-  | "requires_review";
+  | "requires_review"
+  | "awaiting_connection"
+  | "dead_letter";
 
 export type AccountingLocalEntityType =
   | "customer"
@@ -69,6 +71,7 @@ export type AccountingConnection = {
   last_successful_sync_at: string | null;
   last_error_at: string | null;
   last_error_message: string | null;
+  is_primary?: boolean;
   created_at: string;
   updated_at: string;
 };

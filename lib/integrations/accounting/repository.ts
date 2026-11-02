@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
+import { PROCESSING_STALE_MS } from "./idempotency";
 import type {
   AccountingConnection,
   AccountingConnectionStatus,
@@ -15,12 +16,26 @@ import type {
 } from "./types";
 
 /** In-memory fallback when Supabase admin is unavailable (tests / local without DB). */
+type SyncAttempt = {
+  id: string;
+  event_id: string;
+  business_id: string;
+  attempt_number: number;
+  status: string;
+  error: string | null;
+  remote_entity_id: string | null;
+  uncertain: boolean;
+  started_at: string;
+  finished_at: string | null;
+};
+
 type MemoryDb = {
   connections: AccountingConnection[];
   links: AccountingEntityLink[];
   events: AccountingSyncEvent[];
   mappings: AccountingFieldMapping[];
   webhooks: Array<Record<string, unknown>>;
+  attempts: SyncAttempt[];
 };
 
 const memory: MemoryDb = {
@@ -29,6 +44,7 @@ const memory: MemoryDb = {
   events: [],
   mappings: [],
   webhooks: [],
+  attempts: [],
 };
 
 function nowIso() {
@@ -41,6 +57,7 @@ export function resetAccountingMemoryForTests() {
   memory.events = [];
   memory.mappings = [];
   memory.webhooks = [];
+  memory.attempts = [];
 }
 
 /** Unit tests must never touch live Supabase even when staging env is loaded. */
@@ -227,16 +244,42 @@ export async function upsertEntityLink(input: {
   return data as AccountingEntityLink;
 }
 
+const OPEN_EVENT_STATUSES: AccountingSyncStatus[] = [
+  "pending",
+  "processing",
+  "failed",
+  "requires_review",
+  "awaiting_connection",
+];
+
+function findOpenEvent(input: {
+  business_id: string;
+  event_type: AccountingEventType;
+  entity_id: string;
+}) {
+  return memory.events.find(
+    (event) =>
+      event.business_id === input.business_id &&
+      event.event_type === input.event_type &&
+      event.entity_id === input.entity_id &&
+      OPEN_EVENT_STATUSES.includes(event.status),
+  );
+}
+
 export async function enqueueSyncEvent(input: {
   business_id: string;
   connection_id: string | null;
   event_type: AccountingEventType;
   entity_type: AccountingLocalEntityType;
   entity_id: string;
+  status?: AccountingSyncStatus;
   payload_snapshot?: Record<string, unknown> | null;
   metadata?: Record<string, unknown> | null;
 }): Promise<AccountingSyncEvent> {
+  const status = input.status || "pending";
   if (isMemoryBackend()) {
+    const existing = findOpenEvent(input);
+    if (existing) return existing;
     const row: AccountingSyncEvent = {
       id: randomUUID(),
       business_id: input.business_id,
@@ -244,7 +287,7 @@ export async function enqueueSyncEvent(input: {
       event_type: input.event_type,
       entity_type: input.entity_type,
       entity_id: input.entity_id,
-      status: "pending",
+      status,
       attempt_count: 0,
       next_attempt_at: nowIso(),
       payload_snapshot: input.payload_snapshot ?? null,
@@ -260,6 +303,18 @@ export async function enqueueSyncEvent(input: {
   }
 
   const admin = createSupabaseAdminClient();
+  const { data: existing, error: existingError } = await admin
+    .from("accounting_sync_events")
+    .select("*")
+    .eq("business_id", input.business_id)
+    .eq("event_type", input.event_type)
+    .eq("entity_id", input.entity_id)
+    .in("status", OPEN_EVENT_STATUSES)
+    .limit(1)
+    .maybeSingle();
+  if (existingError) throw existingError;
+  if (existing) return existing as AccountingSyncEvent;
+
   const { data, error } = await admin
     .from("accounting_sync_events")
     .insert({
@@ -268,18 +323,86 @@ export async function enqueueSyncEvent(input: {
       event_type: input.event_type,
       entity_type: input.entity_type,
       entity_id: input.entity_id,
-      status: "pending",
+      status,
       payload_snapshot: input.payload_snapshot ?? null,
       metadata: input.metadata ?? null,
     })
     .select("*")
     .single();
+  if (error && error.code === "23505") {
+    const { data: raced } = await admin
+      .from("accounting_sync_events")
+      .select("*")
+      .eq("business_id", input.business_id)
+      .eq("event_type", input.event_type)
+      .eq("entity_id", input.entity_id)
+      .in("status", OPEN_EVENT_STATUSES)
+      .limit(1)
+      .maybeSingle();
+    if (raced) return raced as AccountingSyncEvent;
+  }
   if (error) throw error;
   return data as AccountingSyncEvent;
 }
 
+export async function recordSyncAttempt(input: {
+  eventId: string;
+  businessId: string;
+  attemptNumber: number;
+  status: string;
+  error?: string | null;
+  remoteEntityId?: string | null;
+  uncertain?: boolean;
+}) {
+  const row: SyncAttempt = {
+    id: randomUUID(),
+    event_id: input.eventId,
+    business_id: input.businessId,
+    attempt_number: input.attemptNumber,
+    status: input.status,
+    error: input.error ?? null,
+    remote_entity_id: input.remoteEntityId ?? null,
+    uncertain: Boolean(input.uncertain),
+    started_at: nowIso(),
+    finished_at: nowIso(),
+  };
+  if (isMemoryBackend()) {
+    memory.attempts.push(row);
+    return;
+  }
+  const admin = createSupabaseAdminClient();
+  const { error } = await admin.from("accounting_sync_attempts").insert({
+    event_id: input.eventId,
+    business_id: input.businessId,
+    attempt_number: input.attemptNumber,
+    status: input.status,
+    error: input.error ?? null,
+    remote_entity_id: input.remoteEntityId ?? null,
+    uncertain: Boolean(input.uncertain),
+    finished_at: nowIso(),
+  });
+  if (error && error.code !== "42P01") throw error;
+}
+
+export function listSyncAttemptsForTests(eventId: string) {
+  return memory.attempts.filter((attempt) => attempt.event_id === eventId);
+}
+
+function recoverStaleProcessing(businessId?: string) {
+  const cutoff = Date.now() - PROCESSING_STALE_MS;
+  for (const event of memory.events) {
+    if (businessId && event.business_id !== businessId) continue;
+    if (event.status !== "processing" || !event.started_at) continue;
+    if (Date.parse(event.started_at) > cutoff) continue;
+    event.status = "failed";
+    event.last_error = "Worker stopped before acknowledgement. Reconcile the remote document before creating another.";
+    event.next_attempt_at = nowIso();
+  }
+}
+
 export async function claimPendingSyncEvents(limit = 10, businessId?: string): Promise<AccountingSyncEvent[]> {
   if (isMemoryBackend()) {
+    recoverStaleProcessing(businessId);
     const now = Date.now();
     const claimed = memory.events
       .filter((e) => (e.status === "pending" || e.status === "failed") && Date.parse(e.next_attempt_at) <= now)
@@ -294,6 +417,20 @@ export async function claimPendingSyncEvents(limit = 10, businessId?: string): P
   }
 
   const admin = createSupabaseAdminClient();
+  const staleBefore = new Date(Date.now() - PROCESSING_STALE_MS).toISOString();
+  let recovery = admin
+    .from("accounting_sync_events")
+    .update({
+      status: "failed",
+      last_error: "Worker stopped before acknowledgement. Reconcile the remote document before creating another.",
+      next_attempt_at: nowIso(),
+    })
+    .eq("status", "processing")
+    .lt("started_at", staleBefore);
+  if (businessId) recovery = recovery.eq("business_id", businessId);
+  const { error: recoveryError } = await recovery;
+  if (recoveryError) throw recoveryError;
+
   let query = admin
     .from("accounting_sync_events")
     .select("*")
@@ -330,6 +467,7 @@ export async function completeSyncEvent(
     remote_entity_id?: string | null;
     last_error?: string | null;
     next_attempt_at?: string | null;
+    uncertain?: boolean;
   },
 ) {
   if (isMemoryBackend()) {
@@ -338,8 +476,22 @@ export async function completeSyncEvent(
     row.status = result.status;
     row.remote_entity_id = result.remote_entity_id ?? row.remote_entity_id;
     row.last_error = result.last_error ?? null;
-    row.completed_at = result.status === "synced" || result.status === "requires_review" ? nowIso() : row.completed_at;
+    row.completed_at = result.status === "synced" || result.status === "requires_review" || result.status === "dead_letter"
+      ? nowIso()
+      : row.completed_at;
     if (result.next_attempt_at) row.next_attempt_at = result.next_attempt_at;
+    memory.attempts.push({
+      id: randomUUID(),
+      event_id: eventId,
+      business_id: row.business_id,
+      attempt_number: row.attempt_count,
+      status: result.status,
+      error: result.last_error ?? null,
+      remote_entity_id: result.remote_entity_id ?? null,
+      uncertain: Boolean(result.uncertain),
+      started_at: row.started_at || nowIso(),
+      finished_at: nowIso(),
+    });
     return;
   }
   const admin = createSupabaseAdminClient();
@@ -350,9 +502,46 @@ export async function completeSyncEvent(
       remote_entity_id: result.remote_entity_id ?? null,
       last_error: result.last_error ?? null,
       next_attempt_at: result.next_attempt_at ?? nowIso(),
-      completed_at: result.status === "synced" || result.status === "requires_review" ? nowIso() : null,
+      completed_at: result.status === "synced" || result.status === "requires_review" || result.status === "dead_letter"
+        ? nowIso()
+        : null,
     })
     .eq("id", eventId);
+  const { data: event } = await admin
+    .from("accounting_sync_events")
+    .select("business_id, attempt_count")
+    .eq("id", eventId)
+    .maybeSingle();
+  if (event?.business_id) {
+    await recordSyncAttempt({
+      eventId,
+      businessId: event.business_id,
+      attemptNumber: event.attempt_count || 1,
+      status: result.status,
+      error: result.last_error,
+      remoteEntityId: result.remote_entity_id,
+      uncertain: result.uncertain,
+    });
+  }
+}
+
+export async function releaseAwaitingEvents(businessId: string, connectionId: string) {
+  if (isMemoryBackend()) {
+    for (const event of memory.events) {
+      if (event.business_id === businessId && event.status === "awaiting_connection") {
+        event.status = "pending";
+        event.connection_id = connectionId;
+        event.next_attempt_at = nowIso();
+      }
+    }
+    return;
+  }
+  const admin = createSupabaseAdminClient();
+  await admin
+    .from("accounting_sync_events")
+    .update({ status: "pending", connection_id: connectionId, next_attempt_at: nowIso() })
+    .eq("business_id", businessId)
+    .eq("status", "awaiting_connection");
 }
 
 export async function getFieldMapping(
@@ -430,14 +619,14 @@ export async function countSyncEventsByStatus(businessId: string, connectionId: 
   if (isMemoryBackend()) {
     const rows = memory.events.filter((e) => e.business_id === businessId && e.connection_id === connectionId);
     return {
-      pending: rows.filter((e) => e.status === "pending" || e.status === "processing").length,
-      failed: rows.filter((e) => e.status === "failed").length,
+      pending: rows.filter((e) => e.status === "pending" || e.status === "processing" || e.status === "awaiting_connection").length,
+      failed: rows.filter((e) => e.status === "failed" || e.status === "dead_letter").length,
       requires_review: rows.filter((e) => e.status === "requires_review").length,
       synced: rows.filter((e) => e.status === "synced").length,
     };
   }
   const admin = createSupabaseAdminClient();
-  const statuses = ["pending", "processing", "failed", "requires_review", "synced"] as const;
+  const statuses = ["pending", "processing", "failed", "requires_review", "synced", "awaiting_connection", "dead_letter"] as const;
   const counts: Record<string, number> = {};
   for (const status of statuses) {
     const { count } = await admin
@@ -449,8 +638,8 @@ export async function countSyncEventsByStatus(businessId: string, connectionId: 
     counts[status] = count || 0;
   }
   return {
-    pending: (counts.pending || 0) + (counts.processing || 0),
-    failed: counts.failed || 0,
+    pending: (counts.pending || 0) + (counts.processing || 0) + (counts.awaiting_connection || 0),
+    failed: (counts.failed || 0) + (counts.dead_letter || 0),
     requires_review: counts.requires_review || 0,
     synced: counts.synced || 0,
   };

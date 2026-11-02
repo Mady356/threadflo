@@ -107,18 +107,22 @@ export const INVOICE_PAGE_SCALE = 2;
 export async function salesInvoicePageImages(pdfBytes: Uint8Array, invoiceNumber: string) {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const doc = await pdfjs.getDocument({ data: pdfBytes.slice(), isOffscreenCanvasSupported: false, useSystemFonts: true }).promise;
+  // PDF.js types the factory as Object and its native canvas return as void.
+  // Its Node renderer supplies the same canvas/context pair used by page.render.
+  type Surface = { canvas: HTMLCanvasElement & { toBuffer(type: "image/png"): Buffer }; context: CanvasRenderingContext2D };
+  const canvasFactory = doc.canvasFactory as { create(width: number, height: number): Surface; destroy(surface: Surface): void };
   const images: { name: string; bytes: Uint8Array; width: number; height: number }[] = [];
   try {
     for (let index = 1; index <= doc.numPages; index += 1) {
       const page = await doc.getPage(index);
       const viewport = page.getViewport({ scale: INVOICE_PAGE_SCALE });
-      const surface = doc.canvasFactory.create(Math.ceil(viewport.width), Math.ceil(viewport.height));
-      const canvas = surface.canvas as { width: number; height: number; toBuffer(type: string): Buffer };
+      const surface = canvasFactory.create(Math.ceil(viewport.width), Math.ceil(viewport.height));
+      const canvas = surface.canvas;
       await page.render({ canvas: surface.canvas, canvasContext: surface.context, viewport }).promise;
       const png = canvas.toBuffer("image/png");
       images.push({ name: invoicePageName(invoiceNumber, index), bytes: new Uint8Array(png), width: canvas.width, height: canvas.height });
       page.cleanup();
-      doc.canvasFactory.destroy(surface);
+      canvasFactory.destroy(surface);
     }
   } finally {
     await doc.destroy();

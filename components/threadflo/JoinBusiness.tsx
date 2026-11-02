@@ -1,0 +1,161 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useAuth } from "@/lib/auth";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { ONBOARDING_COUNTRIES, toE164 } from "@/lib/onboarding/phone";
+import { Alert, Button } from "./ui";
+
+type Preview = {
+  businessName: string;
+  role: string;
+  inviteeName: string;
+  status: string;
+  expiresAt: string;
+};
+
+export function JoinBusiness({ token }: { token: string }) {
+  const auth = useAuth();
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [countryCode, setCountryCode] = useState("91");
+  const [nationalNumber, setNationalNumber] = useState("");
+  const [otp, setOtp] = useState("");
+  const [phase, setPhase] = useState<"details" | "code" | "done">("details");
+  const [busy, setBusy] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [joined, setJoined] = useState<{ businessName: string; role: string; needsSwitch: boolean } | null>(null);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setTimeout(() => setCooldown((current) => current - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
+
+  useEffect(() => {
+    void fetch(`/api/onboarding/invitations/${encodeURIComponent(token)}`)
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "This invitation is not valid.");
+        setPreview(data);
+      })
+      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "This invitation is not valid."));
+  }, [token]);
+
+  const sendCode = async () => {
+    setError(null);
+    const phone = toE164(countryCode, nationalNumber);
+    if (!phone) {
+      setError("Enter the phone number on the invitation.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/onboarding/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.sent) {
+        setError(data.error || "No SMS was sent.");
+        return;
+      }
+      setCooldown(data.cooldownSeconds || 30);
+      setPhase("code");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyAndJoin = async () => {
+    const phone = toE164(countryCode, nationalNumber);
+    if (!phone || otp.length !== 6) {
+      setError("Enter the 6-digit code.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: otpError } = await supabase.auth.verifyOtp({ phone, token: otp, type: "sms" });
+      if (otpError) {
+        setError(otpError.message || "That code is incorrect or expired.");
+        return;
+      }
+      await auth.refreshSession();
+      const response = await fetch(`/api/onboarding/invitations/${encodeURIComponent(token)}/accept`, { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error || "Could not join this business.");
+        return;
+      }
+      await auth.refreshSession();
+      setJoined(data);
+      setPhase("done");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (phase === "done" && joined) {
+    return (
+      <section className="tf-onboard">
+        <div className="tf-safe-top" />
+        <div className="tf-body">
+          <h1>You joined {joined.businessName}</h1>
+          <p className="tf-sub">Your role is {joined.role}. You share this business&apos;s products, purchases, production and sales.</p>
+          {joined.needsSwitch ? <Alert title="This is an additional business" tone="watch">Your previous workspace is still active. Switch businesses from More → Team.</Alert> : null}
+        </div>
+        <footer className="tf-footer"><Link className="tf-button tf-primary" href="/">Go to dashboard</Link></footer>
+      </section>
+    );
+  }
+
+  return (
+    <section className="tf-onboard">
+      <div className="tf-safe-top" />
+      <div className="tf-body">
+        <h1>You&apos;ve been invited</h1>
+        {!preview && !error ? <p className="tf-sub">Opening the invitation…</p> : null}
+        {preview ? (
+          <>
+            <div className="tf-card">
+              <p className="tf-cap">Business</p>
+              <h2>{preview.businessName}</h2>
+              <p className="tf-sub">{preview.inviteeName} · {preview.role}</p>
+              <p className="tf-sub">You are joining the shared workspace. Access starts only after this phone number is verified.</p>
+            </div>
+            {preview.status !== "pending" ? <Alert title={`This invitation is ${preview.status}.`} tone="watch" /> : (
+              <>
+                <div className="tf-fields">
+                  <label className="tf-field"><span>Country</span>
+                    <select value={countryCode} onChange={(event) => setCountryCode(event.target.value)}>
+                      {ONBOARDING_COUNTRIES.map((country) => <option key={country.code} value={country.code}>{country.label}</option>)}
+                    </select>
+                  </label>
+                  <label className="tf-field"><span>Phone number</span><input inputMode="tel" value={nationalNumber} onChange={(event) => setNationalNumber(event.target.value)} /></label>
+                </div>
+                {phase === "code" ? (
+                  <>
+                    <label className="tf-field" style={{ display: "block" }}><span className="tf-sub">6-digit code</span>
+                      <input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} />
+                    </label>
+                    <button className="tf-link" type="button" disabled={busy || cooldown > 0} onClick={sendCode}>{cooldown > 0 ? `Resend code in 00:${String(cooldown).padStart(2, "0")}` : "Resend code"}</button>
+                  </>
+                ) : null}
+              </>
+            )}
+          </>
+        ) : null}
+        {error ? <Alert title={error} tone="urgent" /> : null}
+      </div>
+      <footer className="tf-footer">
+        {preview?.status === "pending" && phase === "details" ? <Button variant="primary" disabled={busy} onClick={sendCode}>{busy ? "Sending…" : "Send OTP"}</Button> : null}
+        {phase === "code" ? <Button variant="primary" disabled={busy} onClick={verifyAndJoin}>{busy ? "Checking…" : "Verify and join"}</Button> : null}
+        <Link className="tf-button" href="/welcome">Back</Link>
+      </footer>
+    </section>
+  );
+}

@@ -142,6 +142,7 @@ export function AdminPage({ kind, id, bridgeCanManage = false }: { kind: string;
             {access.functionAccess.includes("manage_permissions") ? (
               <>
                 <Row title="Users and permissions" href="/more/users" />
+                <Row title="Team invitations" href="/more/team" />
                 <Row title="Audit log" href="/more/audit" />
               </>
             ) : null}
