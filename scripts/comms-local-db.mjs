@@ -7,11 +7,16 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
 import pg from "pg";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
 export const LOCAL_DIR = join(ROOT, ".threadflo-local");
 const DATA = join(LOCAL_DIR, "pg");
+// macOS limits Unix socket paths to 103 bytes. Managed worktree paths exceed
+// that; keep only the socket in a short, private, checkout-specific temp path.
+const SOCKET_DIR = join(tmpdir(), `tfpg-${createHash('sha256').update(ROOT).digest('hex').slice(0,12)}`);
 export const PORT = Number(process.env.THREADFLO_LOCAL_PG_PORT || 55432);
 
 function bin(name) {
@@ -28,6 +33,7 @@ export function databaseUrl(name) {
 /** Starts the private cluster if needed. Idempotent. */
 export async function ensureCluster() {
   mkdirSync(LOCAL_DIR, { recursive: true });
+  mkdirSync(SOCKET_DIR, { recursive: true, mode: 0o700 });
   if (!existsSync(join(DATA, "PG_VERSION"))) {
     execFileSync(bin("initdb"), ["-D", DATA, "-U", "postgres", "--auth=trust", "-E", "UTF8", "--no-instructions"], { stdio: "ignore" });
   }
@@ -35,7 +41,7 @@ export async function ensureCluster() {
   if (status.status !== 0) {
     execFileSync(bin("pg_ctl"), [
       "-D", DATA, "-l", join(LOCAL_DIR, "pg.log"), "-w", "start",
-      "-o", `-p ${PORT} -k ${LOCAL_DIR} -c listen_addresses=127.0.0.1`,
+      "-o", `-p ${PORT} -k ${SOCKET_DIR} -c listen_addresses=127.0.0.1`,
     ], { stdio: "ignore" });
   }
   const admin = new pg.Client({ connectionString: databaseUrl("postgres") });

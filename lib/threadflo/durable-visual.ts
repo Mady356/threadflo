@@ -1,5 +1,6 @@
 import { F, type VoucherDocument, type VoucherLine } from "@/lib/threadflo/voucher-config";
 import { ownerSuggestions } from "@/lib/threadflo/photo-review";
+import {receiptPartitions} from './receipt-partitions';
 
 const FIELDS = ["visualType", "visualColorName", "visualCollar", "visualDecoration", "visualFabric"] as const;
 const FIELD_SET = new Set<string>(FIELDS);
@@ -39,6 +40,7 @@ export function legacyPhotoAction(photo: string | undefined) {
 export function stripTransientPhotos(doc: VoucherDocument, businessId: string) {
   const copy = structuredClone(doc);
   for (const line of copy.lines) {
+    if(line.receiptPartitions)line.receiptPartitions=JSON.stringify(receiptPartitions(line).map(partition=>{const row={...partition};if(row.photo?.startsWith('blob:'))delete row.photo;return row;}));
     if (typeof line.photo === "string" && line.photo.startsWith("blob:") && line.visualImageId) line.photo = photoUrl(businessId, String(line.visualImageId));
     else if (typeof line.photo === "string" && line.photo.startsWith("blob:")) delete line.photo;
   }

@@ -3,44 +3,58 @@ import {useState} from 'react';
 import {Camera,Check,ChevronRight,Pencil,Share2,Printer,Plus} from 'lucide-react';
 import {calculate,number,type VoucherDocument,type VoucherLine} from '@/lib/threadflo/voucher-config';
 import {invoiceInterstate} from '@/lib/threadflo/purchase-invoice';
-import {receiptHasDiscrepancy} from '@/lib/threadflo/retail-workflow';
 import {money,Sheet,Button} from '../ui';
 import {PurchaseLabels} from './PurchaseLabels';
 import {PrimaryActionBar,QuantityInput} from '../foundation';
-export function RetailPurchaseReview({doc,errors,busy,photoFor,update,edit,photo,post,leave,share}:{
+import {RecordedPurchase} from './RecordedPurchase';
+import {PlaceSelect,type Place} from '../PlaceSelect';
+import {ReceiptColours} from './ReceiptColours';
+import {receiptPartitions} from '@/lib/threadflo/receipt-partitions';
+export function RetailPurchaseReview({doc,errors,busy,photoFor,update,edit,photo,post,leave,share,locations=[],original}:{
  doc:VoucherDocument;errors:string[];busy:boolean;photoFor:(line:VoucherLine)=>string|undefined;
- update:(fn:(d:VoucherDocument)=>void)=>void;edit:(key:string)=>void;photo:(index:number)=>void;post:()=>void;leave:()=>void;share:()=>void;
+ update:(fn:(d:VoucherDocument)=>void)=>void;edit:(key:string)=>void;photo:(index:number,partitionId?:string)=>void;post:()=>void;leave:()=>void;share:()=>void;locations?:Place[];original?:()=>void;
 }){
  const [discrepancy,setDiscrepancy]=useState(false),[matching,setMatching]=useState<string|null>(null),[printing,setPrinting]=useState(false);
+ const [newPlaces,setNewPlaces]=useState<Place[]>([]),places=[...locations,...newPlaces],entity=String(doc.h.company_entity_id||'');
  const recorded=Boolean(doc.confirmed)||doc.h.purchase_stage==='received',t=calculate(doc,invoiceInterstate(doc));
+ const parsedDate=new Date(`${doc.h.date}T12:00:00`),invoiceDate=Number.isNaN(parsedDate.getTime())?String(doc.h.date||'Date not set'):parsedDate.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
  const line=doc.lines.find(l=>l.id===matching);
  let candidates:{id:string;name:string;code:string;photo?:string}[]=[];
  try{candidates=JSON.parse(String(line?.matchCandidates||'[]'));}catch{/* A malformed proposal cannot become an identity choice. */}
+ if(recorded)return <RecordedPurchase doc={doc} photoFor={photoFor} share={share} original={original} locationName={places.find(location=>location.id===doc.h.godown)?.name||'Location not recorded'} locationFor={line=>{
+  const parts=receiptPartitions(line),defaultPlace=String(line.receivingLocation||doc.h.godown||'');
+  const ids=parts.filter(part=>part.quantity>0).map(part=>part.location||defaultPlace);
+  if(parts.reduce((sum,part)=>sum+part.quantity,0)<Number(line.receivedQty??line.qty)||!ids.length)ids.push(defaultPlace);
+  return [...new Set(ids)].map(id=>places.find(place=>place.id===id)?.name||'Location not recorded').join(' / ');
+ }}/>;
  return <>
  <div className="retail-purchase">
-  <button className="retail-row retail-supplier" disabled={recorded} onClick={()=>edit('supplier')}><span><strong>{String(doc.h.supplier_name||'Choose supplier')}</strong><small>{doc.h.supplier_gstin?`Supplier · GSTIN ending ${String(doc.h.supplier_gstin).slice(-3)}`:'Supplier'}</small></span><ChevronRight size={20}/></button>
+  <div className="retail-review-supplier"><div><h1>{String(doc.h.supplier_name||'Choose supplier')}</h1><small>{String(doc.h.bill_no||'Unnumbered invoice')} · {invoiceDate}</small></div>{!recorded?<button className="retail-edit" aria-label="Edit supplier" onClick={()=>edit('supplier')}><Pencil size={13}/>Edit</button>:null}</div>
+  {!recorded?<label className="retail-receiving-place">Default receiving location<PlaceSelect label="Default receiving location" entity={entity} value={String(doc.h.godown||'')} locations={places} onCreated={place=>setNewPlaces(current=>[...current,place])} onChange={value=>update(d=>{d.h.godown=value;})}/></label>:null}
   {recorded?<p className="retail-recorded" role="status"><Check size={16}/>{doc.confirmed?'Recorded':'Received · accounting review needed'}</p>:null}
-  <section className="retail-purchase-items"><header><h2>Items</h2>{!recorded?<button className="pe-link" onClick={()=>{const i=doc.lines.findIndex(l=>!l.pid&&!photoFor(l));if(i>=0)photo(i);else if(doc.lines.length)photo(0);}}><Camera size={16}/>Item photos</button>:null}</header>
+  <section className="retail-purchase-items"><header><h2>Items</h2><small>{doc.lines.length} invoice lines</small></header>
   {doc.lines.map((l,i)=><article className="retail-purchase-line" key={l.id}>
-   <button className="retail-item-photo" aria-label={`${photoFor(l)?'View':'Add'} photo for ${l.name}`} disabled={recorded} onClick={()=>photo(i)}>{photoFor(l)?<img src={photoFor(l)} alt=""/>:<Camera size={24}/>}</button>
-   <div><strong>{l.name}</strong><small>{String(l.supplierCode||l.code||'Item code')} · {number(l.qty)} {String(l.unit||'pcs')} · {money(number(l.rate))}</small>
+   <div className="retail-item-main"><button className="retail-item-photo" aria-label={`${photoFor(l)?'View':'Add'} photo for ${l.name}`} disabled={recorded} onClick={()=>photo(i)}>{photoFor(l)?<img src={photoFor(l)} alt=""/>:<Camera size={24}/>}</button>
+   <div className="retail-item-description"><strong>{l.name}</strong><small>{String(l.supplierCode||l.code||'Item code')} · {money(number(l.rate))} / {String(l.unit||'pcs')}</small>{l.hsn?<small>HSN {String(l.hsn)}{number(l.disc)?` · ${number(l.disc)}% discount`:''}</small>:null}
    {l.purchaseMatch==='ambiguous'&&!recorded?<button className="pe-link" onClick={()=>setMatching(l.id)}>Choose design</button>:null}
    {l.visualUploadStatus==='failed'?<small role="status">Photo retained · retry from Item photos</small>:null}
-   {recorded&&(Number(l.receivedQty??l.qty)!==number(l.qty)||number(l.heldQty)>0)?<small>Received {Number(l.receivedQty??l.qty)} · held {number(l.heldQty)}</small>:null}
-   </div>{!recorded?<button className="retail-edit" aria-label={`Edit ${l.name}`} onClick={()=>edit(`line:${l.id}`)}><Pencil size={20}/></button>:null}
+   </div><aside><strong>{money(t.lines[i].taxable)}</strong>{!recorded?<button className="retail-edit" aria-label={`Edit ${l.name}`} onClick={()=>edit(`line:${l.id}`)}><Pencil size={13}/>Edit</button>:null}</aside></div>
+   <div className="retail-received-row"><small>Invoiced <b>{number(l.qty)} {String(l.unit||'pcs')}</b></small>{recorded?<small>Received {Number(l.receivedQty??l.qty)} {String(l.unit||'pcs')}{number(l.heldQty)>0?` · held ${number(l.heldQty)}`:''}{Number(l.receivedQty??l.qty)<number(l.qty)?` · outstanding ${number(l.qty)-Number(l.receivedQty??l.qty)}`:''}</small>:<QuantityInput label="Received" aria-label={`Received ${l.name}`} unit={String(l.unit||'pcs')} max={number(l.qty)} value={String(l.receivedQty??l.qty)} onChange={e=>update(d=>{d.lines.find(x=>x.id===l.id)!.receivedQty=e.target.value;})}/>}</div>
+   <div className="v7-line-location"><span>Receive into</span><PlaceSelect label={`Receive ${l.name} into`} entity={entity} locations={places} onCreated={place=>setNewPlaces(current=>[...current,place])} value={String(l.receivingLocation||doc.h.godown||'')} onChange={value=>update(d=>{d.lines.find(row=>row.id===l.id)!.receivingLocation=value;})}/></div>
+   <ReceiptColours line={l} onPhoto={partitionId=>photo(i,partitionId)} onChange={rows=>update(d=>{const line=d.lines.find(row=>row.id===l.id)!;if(rows.length)line.receiptPartitions=JSON.stringify(rows);else delete line.receiptPartitions;})}/>
   </article>)}
-  {!recorded?<button className="pe-link" onClick={()=>update(d=>{d.lines.push({id:crypto.randomUUID(),pid:'',name:'New item',code:'',supplierCode:'',category:'',qty:1,unit:'pcs',rate:0,gst:0,purchaseNewItem:true});})}><Plus size={16}/>Add item</button>:null}
+  {!recorded?<button className="pe-link" onClick={()=>update(d=>{d.lines.push({id:crypto.randomUUID(),pid:'',name:'New item',code:'',supplierCode:'',category:'',qty:1,unit:'pcs',rate:0,gst:0,purchaseNewItem:true});})}><Plus size={16}/>Add missing invoice line</button>:null}
   </section>
-  <section className="retail-amounts"><button className="retail-row" disabled={recorded} onClick={()=>edit('totals')}><h2>Amounts</h2><ChevronRight size={20}/></button><dl><div><dt>Items</dt><dd>{money(t.goodsTaxable)}</dd></div><div><dt>GST</dt><dd>{money(t.cgst+t.sgst+t.igst)}</dd></div>{t.charges?<div><dt>Charges and discounts</dt><dd>{money(t.charges)}</dd></div>:null}</dl></section>
+  <section className="retail-amounts"><button className="retail-row" disabled={recorded} onClick={()=>edit('totals')}><h2>Tax, discount &amp; charges</h2><ChevronRight size={16}/></button><dl><div><dt>Goods after discounts</dt><dd>{money(t.goodsTaxable)}</dd></div>{invoiceInterstate(doc)?<div><dt>IGST</dt><dd>{money(t.igst)}</dd></div>:<><div><dt>CGST</dt><dd>{money(t.cgst)}</dd></div><div><dt>SGST</dt><dd>{money(t.sgst)}</dd></div></>}{t.charges?<div><dt>Other charges</dt><dd>{money(t.charges)}</dd></div>:null}</dl></section>
   {!recorded?<>
    <details><summary>Invoice and delivery details</summary><button className="retail-row" onClick={()=>edit('invoice')}>Invoice details<ChevronRight size={20}/></button><button className="retail-row" onClick={()=>edit('transport')}>Transport<ChevronRight size={20}/></button></details>
    <label className="retail-receipt-check"><input type="checkbox" checked={doc.h.physical_receipt_confirmed===true} onChange={e=>update(d=>{d.h.physical_receipt_confirmed=e.target.checked;})}/>Goods physically received</label>
    <button className="pe-link" onClick={()=>setDiscrepancy(v=>!v)}>Short or held delivery</button>
-   {discrepancy?<div className="retail-receipt-lines">{doc.lines.map(l=><fieldset key={l.id}><legend>{l.name}</legend><QuantityInput label="Received" unit={String(l.unit||'pcs')} max={number(l.qty)} value={String(l.receivedQty??l.qty)} onChange={e=>update(d=>{d.lines.find(x=>x.id===l.id)!.receivedQty=e.target.value;})}/><QuantityInput label="Held" unit={String(l.unit||'pcs')} max={Number(l.receivedQty??l.qty)} value={String(l.heldQty||0)} onChange={e=>update(d=>{d.lines.find(x=>x.id===l.id)!.heldQty=e.target.value;})}/></fieldset>)}<p className="retail-muted">The supplier invoice stays unchanged. Short or held receipts require accounting review.</p></div>:null}
+   {discrepancy?<div className="retail-receipt-lines">{doc.lines.map(l=><fieldset key={l.id}><legend>{l.name}</legend><QuantityInput label="Held" unit={String(l.unit||'pcs')} max={Number(l.receivedQty??l.qty)} value={String(l.heldQty||0)} onChange={e=>update(d=>{d.lines.find(x=>x.id===l.id)!.heldQty=e.target.value;})}/></fieldset>)}<p className="retail-muted">The supplier invoice stays unchanged. Short or held receipts require accounting review.</p></div>:null}
   </>:null}
   {errors.length&&!recorded?<ul className="retail-error" aria-label="Details to check">{errors.map(e=><li key={e}>{e}</li>)}</ul>:null}
  </div>
- <PrimaryActionBar className="retail-purchase-dock"><div><span>Invoice total</span><strong>{money(t.net)}</strong></div><div className="retail-actions">{recorded?<><Button onClick={share}><Share2 size={18}/>Share</Button><Button variant="primary" onClick={()=>setPrinting(true)} disabled={!doc.recordId}><Printer size={18}/>Print labels</Button></>:<><Button disabled={busy} onClick={leave}>Save draft</Button><Button variant="primary" disabled={busy||errors.length>0} onClick={post}>{busy?'Recording…':receiptHasDiscrepancy(doc)?'Record receipt':'Record purchase'}</Button></>}</div></PrimaryActionBar>
+ <PrimaryActionBar className="retail-purchase-dock"><div><span>Invoice total</span><strong>{money(t.net)}</strong></div><div className="retail-actions">{recorded?<><Button variant="primary" onClick={share}><Share2 size={18}/>Share</Button><Button onClick={()=>setPrinting(true)} disabled={!doc.recordId}><Printer size={18}/>Print labels</Button></>:<Button variant="primary" disabled={busy||errors.length>0} onClick={post}>{busy?'Recording…':'Confirm Receipt'}<ChevronRight size={15}/></Button>}</div></PrimaryActionBar>
  {matching&&line?<Sheet title="Match invoice design" onClose={()=>setMatching(null)}><div className="retail-form">{candidates.map(c=><button className="retail-row" key={c.id} onClick={()=>{update(d=>{const selected=d.lines.find(l=>l.id===line.id);if(selected){selected.selectedProductId=c.id;delete d.h.retail_matching_key;}});setMatching(null);}}><span><strong>{c.name}</strong><small>{c.code}</small></span><ChevronRight/></button>)}</div></Sheet>:null}
  {printing&&doc.recordId?<PurchaseLabels purchaseId={doc.recordId} onClose={()=>setPrinting(false)}/>:null}
  </>;

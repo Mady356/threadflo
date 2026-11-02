@@ -28,6 +28,7 @@ export type SlipModel = {
   rate: string;
   references: { mime: string; bytes: Uint8Array }[];
   referenceCount: number;
+  orderGroups?: {reference:string;materials:SlipModel['sent'];expected:SlipModel['sent'];instructions:string}[];
 };
 
 const money = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -76,6 +77,7 @@ export async function slipModel(detail: { job: Job; workers: { id: string; name:
     rate: rateText(job),
     references: refs.images,
     referenceCount: refs.count,
+    orderGroups:job.orderGroups?.map(group=>({reference:group.snapshot.name||group.snapshot.reference,materials:job.inputs.filter(i=>i.orderGroupId===group.id).map(line),expected:group.snapshot.items.map(i=>({name:i.description,code:'',quantity:i.quantity,unit:i.unit})),instructions:group.snapshot.items.map(i=>`${i.description} · instruction v${i.instructions.version}: ${i.instructions.text}`).join('\n')})),
   };
 }
 
@@ -199,8 +201,16 @@ export async function slipPdf(m: SlipModel, origin: string): Promise<Uint8Array>
     }
     y -= 4;
   };
-  table(m.expected ? "Material given" : "Pieces given", m.sent);
-  if (m.expected) table("To return", m.expected);
+  if(m.orderGroups?.length){
+    for(const group of m.orderGroups){
+      text(group.reference,11);table('Materials handed over',group.materials);table('Expected back · plan',group.expected);
+      if(group.instructions.trim())text(group.instructions,9);
+      hr(8);
+    }
+  }else{
+    table(m.expected ? "Material given" : "Pieces given", m.sent);
+    if (m.expected) table("To return", m.expected);
+  }
 
   if (m.instructions.trim()) {
     text("Instructions", 8.5, { color: muted });

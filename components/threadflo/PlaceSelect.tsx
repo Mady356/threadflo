@@ -1,0 +1,11 @@
+'use client';
+import {useRef,useState} from 'react';
+import {Button,Sheet} from './ui';
+export type Place={id:string;name:string;company_entity_id?:string};
+export function PlaceSelect({label,value,onChange,locations,entity,disabled=false,onCreated}:{label:string;value:string;onChange:(id:string)=>void;locations:Place[];entity:string;disabled?:boolean;onCreated?:(place:Place)=>void}){
+ const [open,setOpen]=useState(false),[name,setName]=useState(''),[created,setCreated]=useState<Place[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const attempt=useRef<{id:string;entity:string;name:string}|null>(null);
+ const places=Array.from(new Map([...locations,...created].filter(place=>!place.company_entity_id||place.company_entity_id===entity).map(place=>[place.id,place])).values());
+ async function save(){if(busy)return;setBusy(true);setError('');try{const body=attempt.current||{id:crypto.randomUUID(),entity,name:name.trim()};attempt.current=body;const response=await fetch('/api/workspace/locations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),data=await response.json();if(!response.ok)throw Error(data.error||'Place save not confirmed');setCreated(current=>[...current,data]);onCreated?.(data);onChange(data.id);attempt.current=null;setName('');setOpen(false);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ return <><select aria-label={label} value={value} disabled={disabled} onChange={event=>event.target.value==='__new__'?setOpen(true):onChange(event.target.value)}><option value="" disabled>Choose place</option>{places.map(place=><option key={place.id} value={place.id}>{place.name}</option>)}<option value="__new__">＋ Add new place…</option></select>{open?<Sheet title="Add new place" onClose={()=>{if(!busy)setOpen(false);}}><div className="retail-form"><label>Place name<input autoFocus maxLength={120} disabled={busy||Boolean(attempt.current)} value={name} onChange={event=>setName(event.target.value)} placeholder="e.g. Storeroom"/></label>{error?<p role="alert">{error}</p>:null}<Button variant="primary" disabled={busy||!name.trim()} onClick={()=>void save()}>{busy?'Saving…':attempt.current?'Retry original save':'Add place'}</Button></div></Sheet>:null}</>;
+}

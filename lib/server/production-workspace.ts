@@ -48,6 +48,10 @@ const tables = [
   "media_links",
   "job_issue_slips",
   "job_receive_records",
+  "production_orders",
+  "sales_visits",
+  "sales_visit_lines",
+  "alteration_requests",
 ] as const;
 type ProductionTable = (typeof tables)[number];
 type ProductionAccessContext = {
@@ -116,11 +120,11 @@ function productionPermissions(a: OperationalActor, entity: string, access: Prod
  return {issue:permitted("job_issue"),receive:permitted("job_receive"),createWorker:permitted("create_external_worker"),account:permitted("view_external_worker_ledger")};
 }
 
-async function productionLimitedRows(
+export async function productionLimitedRows(
   table: ProductionTable,
   filters: Record<string, string | string[]> = {},
   options: { columns?: string; order?: string; ascending?: boolean; limit?: number; offset?: number } = {},
-) {
+): Promise<any[]> {
   const local = productionLocalDB();
   const limit = Math.min(Math.max(options.limit || 50, 1), 250);
   const offset = Math.max(options.offset || 0, 0);
@@ -690,6 +694,12 @@ export async function productionCommand(
   }
   const commandContext = await getProductionCommandContext(a, entity, c, access),
     current = commandContext.current;
+  if((c.document||current)?.orderGroups?.length||c.action==='move'){
+    const localLocations=new Set(commandContext.locations.filter(l=>l.company_entity_id===entity).map(l=>l.id));
+    const selected=[c.document?.source,current?.source,c.payload?.location,c.payload?.from,c.payload?.to].filter(Boolean);
+    if(selected.some(id=>!localLocations.has(id)))throw new AuthError('Choose an internal location in the current store',403);
+    if(commandContext.stocks.some(s=>s.quantity>0&&s.company_entity_id!==entity))throw new AuthError('Selected stock is outside the current store',403);
+  }
   if (
     !current &&
     c.action !== "save" &&
@@ -808,8 +818,19 @@ export async function productionCommand(
     p_effect: effect,
   };
   const local = productionLocalDB();
+  for(const product of effect.products||[]){
+    if(!product.photo)continue;
+    const id=/^\/api\/production\/media\?id=([0-9a-f-]{36})$/i.exec(product.photo)?.[1];
+    if(!id)throw new AuthError('Use a private photo uploaded for this Job Issue',400);
+    const [asset]=await productionLimitedRows('media_assets',{id,business_group_id:a.businessGroupId},{limit:1});
+    if(!asset||asset.metadata?.entity!==entity||asset.metadata?.job!==c.id||asset.purpose!=='job_issue')throw new AuthError('Received item photo is outside this job',403);
+  }
   let committed: any;
   try {
+    if(effect.job?.receiptMode==='grouped'){
+      const version=local?(await local.query('select production_grouped_receive_version() version')).rows[0].version:await createSupabaseAdminClient().rpc('production_grouped_receive_version').then(({data,error})=>error?null:data);
+      if(version!==1)throw new Error('Grouped Job Receive requires database migration 086. Your entries remain on this device.');
+    }
     if (c.action === "finalize") {
       const version = local ? (await local.query("select production_finalization_version() version")).rows[0].version
         : await createSupabaseAdminClient().rpc("production_finalization_version").then(({ data, error }) => error ? null : data);

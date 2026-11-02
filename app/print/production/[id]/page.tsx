@@ -210,6 +210,7 @@ function Document({ id }: { id: string }) {
                 <h2>
                   {s.slip_number} · {s.issue_date}
                 </h2>
+                {j!.orderGroups?.map(group=><section key={group.id}><h3>{group.snapshot.name||group.snapshot.reference}</h3><h4>Materials handed over</h4>{(s.workspace_lines||[]).filter((m:any)=>m.orderGroupId===group.id).map((m:any)=><p key={m.id}>{m.code} · {m.name} · {m.quantity} {m.unit}</p>)}<h4>Expected back · plan</h4>{group.snapshot.items.map(i=><div key={i.id}><p>{i.description} · {i.quantity} {i.unit}</p><p>Instruction v{i.instructions.version}: {i.instructions.text}</p></div>)}</section>)}
                 <table className="w-full my-4">
                   <thead>
                     <tr>

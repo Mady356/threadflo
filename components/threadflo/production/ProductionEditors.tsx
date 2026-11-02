@@ -155,6 +155,7 @@ export function ReceiptEditor({
               <Photo src={data.products.find(p => p.id === o.productId)?.metadata?.thumbnail_url} />
               <div>
                 <b>{o.name}</b>
+                {o.orderGroupId?<small>{job.orderGroups?.find(g=>g.id===o.orderGroupId)?.snapshot.reference} · {o.orderItemId?'Planned item':'Shared / unallocated material'}</small>:null}
                 <small>
                   {o.code} · {o.quantity} {o.unit} still out
                 </small>

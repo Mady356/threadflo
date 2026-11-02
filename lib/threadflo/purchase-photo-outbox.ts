@@ -5,6 +5,7 @@ export type PurchasePhoto = {
   id: string;
   scope: string;
   lineId: string;
+  receiptPartitionId?:string;
   createdAt: number;
   target: CaptureTarget;
   file?: File;

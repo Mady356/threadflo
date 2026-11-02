@@ -2,12 +2,12 @@
 import { PassportButton } from '@/components/passport/PassportButton';
 import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { SlipReview } from "./SlipReview";
 import { ShareButton } from "@/components/share/ShareSheet";
 import { jobSlipUrl, productionShareAdapter } from "@/lib/share/adapters/production";
-import { ChevronLeft, ChevronRight, MoreVertical, Plus, Search, ScanLine } from "lucide-react";
+import { ArrowLeftRight,ChevronLeft, ChevronRight, MoreVertical, Plus, Search, ScanLine,Printer } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
@@ -46,6 +46,13 @@ const ProductCodeScannerDialog = dynamic(() =>
 );
 import { WorkerRows, WorkerJobCard, AddWorkerForm, SavedDrafts } from "./WorkerViews";
 import { workerWorkTypes, workerProcess, workerUnavailable, type ProductionWorker } from "@/lib/production/workers";
+import type {ProductionOrder} from '@/lib/production/orders';
+import {PrimaryActionBar} from '../foundation';
+import {ProductionFlow} from './ProductionFlow';
+import {JobIssueDetail} from './JobIssueDetail';
+import {JobReceive} from './JobReceive';
+const ProductionOrders=dynamic(()=>import('./ProductionOrders').then(m=>m.ProductionOrders));
+const JobIssueComposer=dynamic(()=>import('./JobIssueComposer').then(m=>m.JobIssueComposer));
 type SheetName =
   | "drafts"
   | "editWorker"
@@ -82,13 +89,16 @@ export function ProductionWorkspace({
     params = useSearchParams(),
     entity = params.get("entity") || workspace.data?.activeEntityId || "";
   const [transfer, setTransfer] = useState<any>(null);
+  const [moving,setMoving]=useState(false);
+  const [section,setSection]=useState<'issues'|'orders'|'transfer'>(entry==='move'?'transfer':'issues');
+  const [composing,setComposing]=useState(false),[fromOrder,setFromOrder]=useState<ProductionOrder|undefined>();
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("Active"),
     [page, setPage] = useState(1);
   const [selectedWorker, setSelectedWorker] = useState(params.get("worker") || ""),
     [workType, setWorkType] = useState("All"),
     [assignment, setAssignment] = useState<any>(null);
-  const homeQuery = useMemo(() => ({ query, filter, page, worker: selectedWorker, workType, legacy: entry === "move" }), [query, filter, page, selectedWorker, workType, entry]);
+  const homeQuery = useMemo(() => ({ query, filter, page, worker: selectedWorker, workType, legacy: !selectedWorker }), [query, filter, page, selectedWorker, workType]);
   const api = useProduction(entity, auth.user?.id || "", homeQuery),
     [job, setJob] = useState<Job | null>(null),
     [sheet, setSheet] = useState<SheetName>(null),
@@ -97,6 +107,7 @@ export function ProductionWorkspace({
     [scan, setScan] = useState(false),
     [draftsOpen, setDraftsOpen] = useState(false);
   const loadProduction = api.load, searchProduction = api.search;
+  const searchTransfers=useCallback((q:string,location:string)=>{void searchProduction('stock',{q,location,mode:'move'}).catch(e=>setNotice(e.message));},[searchProduction]);
   const [workerName, setWorkerName] = useState(""),
     [workerPhone, setWorkerPhone] = useState(""),
     [workerStep, setWorkerStep] = useState("");
@@ -126,6 +137,7 @@ export function ProductionWorkspace({
     setPage(1);
     setDirty(false);
     setSheet(null);
+    setComposing(false);setFromOrder(undefined);setMoving(false);setSection('issues');
     saved.current = "";
   }, [scope]);
   useEffect(() => {
@@ -248,9 +260,9 @@ export function ProductionWorkspace({
       else void loadProduction(wanted).then((detail: any) => {
         if (detail.job) selectJob(detail.job, entry === "receive" ? "receive" : null, false, true);
       }).catch(() => undefined);
-    } else if (entry === "new") newJob(undefined, undefined, true);
+    } else if (entry === "new") setComposing(true);
     else if (entry === "receive") setSheet("receivePicker");
-    else if (entry === "move") setSheet("move");
+    else if (entry === "move") setSection('transfer');
   }, [data, scope, loadProduction]); // Entry is consumed once, never resets edited work on refresh.
   useEffect(() => {
     if (!sheet || sheetOpen.current) return;
@@ -653,7 +665,7 @@ export function ProductionWorkspace({
   return (
     <section className="pr-workspace" ref={root}>
       {!job && !selectedWorker ? <WorkflowBrand entity={entity} disabled={locked||dirty} onChange={value=>router.push(`/production?entity=${encodeURIComponent(value)}`)}/> : null}
-      <header className="pr-header">
+      <header className={`pr-header${job?.orderGroups?.length&&!draft?' pr-group-header':''}`}>
         {job || selectedWorker ? (
           <button disabled={api.busy} aria-label="Back to Production" onClick={() => job ? void back() : closeWorker()}>
             <ChevronLeft />
@@ -663,7 +675,7 @@ export function ProductionWorkspace({
           <h1 className={!job && !selectedWorker ? "sr-only" : job && !draft ? "pr-reference" : undefined}>
             {job ? (draft ? "Send work" : job.reference) : "Production"}
           </h1>
-          {job ? <small>
+          {job&&!job.orderGroups?.length ? <small>
             {draft
               ? dirty
                 ? api.status || "Unsaved changes"
@@ -672,14 +684,15 @@ export function ProductionWorkspace({
           </small> : null}
         </div>
         {!job && !selectedWorker && directory ? <Button disabled={locked || data.permissions?.createWorker === false} onClick={() => openSheet("addWorker")}><Plus/>Add worker</Button> : null}
-        {!job && !selectedWorker && !directory ? <Button disabled={!canSend || locked} variant="primary" onClick={() => newJob()}><Plus/>New job</Button> : null}
         {!job && selectedWorker ? <button aria-label="Worker details and account" onClick={()=>openSheet("workerDetails")}><MoreVertical/></button> : null}
-        {job ? (
+        {job?.orderGroups?.length&&!draft?<a className="pr-issue-slip" aria-label="Issue slip" href={jobSlipUrl(job)} target="_blank" rel="noreferrer"><Printer size={18}/></a>:job ? (
           <button aria-label="Job options" onClick={() => openSheet("options")}>
             ···
           </button>
         ) : null}
       </header>
+      {!job&&!selectedWorker?<nav className="pr-sections" role="tablist" aria-label="Production sections">{([['issues','Job Issues'],['orders','Production Orders'],['transfer','Godown Transfer']] as const).map(([id,label])=><button key={id} role="tab" aria-selected={section===id} onClick={()=>setSection(id)}>{label}</button>)}</nav>:null}
+      {job?.orderGroups?.length&&draft?<section className="pr-card"><h2>{job.name||'Included Production Orders'}</h2>{job.orderGroups.map(g=><p key={g.id}>{g.snapshot.name||g.snapshot.reference} · {g.snapshot.workType}</p>)}<Button disabled={locked} onClick={()=>setComposing(true)}>Edit order handover</Button></section>:null}
       {job && api.detailLoading ? <p className="pr-muted" role="status">Loading job details…</p> : null}
       {notice ? (
         <p className="pr-success" role="status">
@@ -711,7 +724,23 @@ export function ProductionWorkspace({
           ) : null}
         </div>
       ) : null}
-      {!job && directory ? (
+      {!job&&!selectedWorker&&section==='issues'?<>
+        <div className="pr-issues-home">
+          <div className="pr-issue-utilities"><Button disabled={locked} onClick={()=>openSheet('receivePicker')}><ScanLine size={16}/>Job Receive<ChevronRight size={14}/></Button><button className="pr-completed" onClick={()=>{setFilter(filter==='Completed'?'Active':'Completed');setPage(1);}}>{filter==='Completed'?'Active issues':'Completed issues'}<ChevronRight size={14}/></button></div>
+          <SearchInput value={query} onChange={value=>{setQuery(value);setPage(1);}} placeholder="Search issues or karigars"/>
+          {drafts.length?<button className="pr-summary" onClick={()=>openSheet('drafts')}><span>Saved drafts</span><span>{drafts.length}<ChevronRight size={14}/></span></button>:null}
+          <h2 className="pr-prototype-heading">{filter==='Completed'?'Completed issues':'With karigars'}</h2>
+          {api.status==='Loading…'?<p role="status">Loading issues…</p>:null}
+          <div className="pr-issue-list">{filtered.map(j=><article className="pr-prototype-row" key={j.id}><button className="pr-issue-open" onClick={()=>selectJob(j,null,false)}><span className="pr-avatar">{String(worker(j.worker)).split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()}</span><span className="pr-row-text"><strong>{worker(j.worker)} · {j.process}</strong><small>{j.inputs.map(input=>input.name).join(' + ')}<br/>{j.reference} · {grouped(j.inputs.map(input=>({...input,quantity:materialRemaining(input)})))} pending</small></span></button>{j.status!=='completed'?<Button disabled={locked||data.permissions?.receive===false} onClick={()=>selectJob(j,'receive')}>Receive</Button>:<ChevronRight size={14}/>}</article>)}</div>
+          {!filtered.length&&api.status!=='Loading…'?<p className="pr-muted">{query?'No matching issues.':filter==='Completed'?'No completed issues yet.':'No work with karigars yet.'}</p>:null}
+          {data.nextCursor?<Button disabled={api.status==='Loading…'} onClick={()=>setPage(value=>value+1)}>Load more</Button>:null}
+        </div>
+        <footer className="pr-home-dock"><Button variant="primary" disabled={!canSend||locked} onClick={()=>{setFromOrder(undefined);setComposing(true);}}><Plus size={17}/>New Job Issue</Button></footer>
+      </>:!job&&section==='orders'?<ProductionOrders key={`${entity}:${auth.user?.id}`} entity={entity} user={auth.user?.id||''} canWrite={canSend} onIssue={order=>{setFromOrder(order);setComposing(true);}}/>:!job&&section==='transfer'?<>
+        <section className="pr-transfer-home"><h2 className="pr-prototype-heading">Move stock</h2><div className="pr-transfer-intro"><p>Move available stock between locations within this store.</p><Button disabled={locked} onClick={()=>setMoving(true)}><ArrowLeftRight size={17}/>Select items and locations<ChevronRight size={14}/></Button></div><h2 className="pr-prototype-heading">Recent transfers</h2><div className="pr-issue-list">{data.moves?.length?data.moves.map(m=><button key={m.operationId} className="pr-prototype-row" onClick={()=>{setTransfer(m);openSheet('transfer');}}><span className="pr-row-text"><strong>{location(m.event.payload.from)} → {location(m.event.payload.to)}</strong><small>{m.recordedAt.slice(0,10)}</small></span><ChevronRight size={16}/></button>):<p className="pr-transfer-empty">No transfers recorded.</p>}</div></section>
+        <footer className="pr-home-dock"><Button variant="primary" disabled={locked} onClick={()=>setMoving(true)}><ArrowLeftRight size={17}/>New Transfer</Button></footer>
+        {moving?<ProductionFlow label="New godown transfer" locked={locked} onClose={()=>setMoving(false)}><header className="pr-flow-header"><button aria-label="Back to transfers" disabled={locked} onClick={()=>setMoving(false)}><ChevronLeft size={19}/></button><h2>Godown transfer</h2></header><div className="pr-flow-body pr-transfer">{api.error||api.uncertain?<p role="alert" className="pr-warning">{api.error||'Check the original move status before retrying.'}</p>:null}<MoveEditor data={{...data,locations:data.locations.filter(l=>l.company_entity_id===entity)}} disabled={locked} record={async p=>{const saved=await run('move',p);if(saved)setMoving(false);return saved;}} cancel={()=>setMoving(false)} onSearch={searchTransfers}/></div></ProductionFlow>:null}
+      </>:!job && directory ? (
         <>
           {selectedWorker ? <>
             <div className="pr-worker-heading"><h2>{profile?.name || "Worker unavailable"}</h2><p>{profile ? workerWorkTypes(profile).join(" · ") || "Work type not set" : "This worker is not available in this business."}</p></div>
@@ -775,7 +804,7 @@ export function ProductionWorkspace({
             </div>
           ) : null}
           <div className="pr-tabs">
-            {["Active", "Overdue", "Completed"].map((f) => (
+            {["Active", "Completed"].map((f) => (
               <button
                 key={f}
                 aria-pressed={filter === f}
@@ -789,6 +818,7 @@ export function ProductionWorkspace({
               </button>
             ))}
           </div>
+          <Button disabled={locked||data.permissions?.receive===false} onClick={()=>openSheet('receivePicker')}>Job Receive</Button>
           {!filtered.length ? (
             <div className="pr-empty">
               <h2>
@@ -838,7 +868,7 @@ export function ProductionWorkspace({
                       selectJob(j, jobNextAction(j, data.stocks).sheet)
                     }
                   >
-                    {jobNextAction(j, data.stocks).label}
+                    {jobNextAction(j, data.stocks).sheet==='receive'?'Receive':jobNextAction(j, data.stocks).label}
                   </Button>
               </article>
             ))
@@ -884,7 +914,10 @@ export function ProductionWorkspace({
               ))}
             </details>
           ) : null}
+          <PrimaryActionBar><Button variant="primary" disabled={!canSend||locked} onClick={()=>{setFromOrder(undefined);setComposing(true);}}><Plus/>New Job Issue</Button></PrimaryActionBar>
         </>
+      ) : job.orderGroups?.length&&!draft ? <JobIssueDetail job={job} data={data} disabled={locked} open={next=>{if(next==='workerDetails')setSelectedWorker(job.worker);openSheet(next);}}/> : draft&&job.orderGroups?.length ? (
+        <section className="pr-card"><h2>Confirm physical handover</h2><p>{worker(job.worker)} · {job.process} · {location(job.source)}</p><p>{grouped(job.inputs)} selected to send. Planned quantities are not deducted.</p>{job.instructions?<p>{job.instructions}</p>:null}<Button disabled={locked} onClick={()=>openSheet('instructions')}>Instructions and private references</Button><PrimaryActionBar><Button variant="primary" disabled={locked||!canSend||!job.inputs.length} onClick={()=>void run('issue')}>Confirm Job Issue</Button></PrimaryActionBar></section>
       ) : draft ? (
         <fieldset disabled={locked || !canSend} className="pr-draft">
           <h3>Who and what work</h3>
@@ -1214,7 +1247,7 @@ export function ProductionWorkspace({
           <AskThreadfloLink id={job.id} kind="job"/>
         </>
       )}
-      {sheet ? (
+      {sheet&&!(sheet==='receive'&&job?.receiptMode==='grouped') ? (
         <div hidden={scan}><Sheet title={titles[sheet]} onClose={closeSheet} paused={scan}>
           <div className="pr-sheet-content">
             {api.error ? (
@@ -1937,6 +1970,8 @@ export function ProductionWorkspace({
           }}
         />
       ) : null}
+      {sheet==='receive'&&job?.receiptMode==='grouped'?<JobReceive key={`${job.id}:${job.revision}`} job={job} data={data} user={auth.user?.id||''} disabled={locked} error={api.error} uncertain={api.uncertain} onClose={closeSheet} record={payload=>run('receive',payload)} check={()=>void api.check()} retry={()=>void api.retry()}/>:null}
+      {composing?<JobIssueComposer key={`${entity}:${job?.id||'new'}`} entity={entity} user={auth.user?.id||''} data={data} initialOrder={fromOrder} initialJob={draft&&job?.orderGroups?.length?job:undefined} disabled={locked} command={api.command} onClose={()=>{setComposing(false);setFromOrder(undefined);}} onSaved={savedJob=>{setComposing(false);setFromOrder(undefined);selectJob(savedJob,null,false);}}/>:null}
     </section>
   );
 }

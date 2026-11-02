@@ -511,7 +511,7 @@
 
 .pr-piece-select{display:flex;align-items:center;gap:12px;min-height:56px}.pr-piece-select>span{flex:1;min-width:0;overflow-wrap:anywhere}.pr-piece-select input,.pr-piece-hold input{width:20px;min-height:20px;flex:none;accent-color:var(--tf-primary-dark)}.pr-piece-hold{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:13px}.pr-return-piece small{overflow-wrap:anywhere}
 /* Keep primary controls readable against Ajrakh even when older workflow CSS loads last. */
-.tf-app section.pr-workspace button.tf-button.tf-primary{color:var(--tf-ink)!important}
+.tf-app section.pr-workspace button.tf-button.tf-primary:not(:disabled){color:var(--tf-card)!important}
 .pr-piece-select>.tf-photo{flex:0 0 48px;width:48px;height:56px;border-radius:10px}
 .tf-app section.pr-workspace h3{font:600 13px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--tf-muted)}
 .tf-app section.pr-workspace:has(>.wf-brand){padding-top:8px}
@@ -519,3 +519,14 @@
 .tf-app section.pr-workspace:has(>.wf-brand)>.pr-header{min-height:44px;margin-bottom:12px}
 .tf-app section.pr-workspace:not(:has(>.wf-brand))>.pr-header{margin-top:0}
 .pr-saved-drafts .pr-summary{min-height:48px}
+.pr-sections { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-bottom: 1px solid var(--tf-border); margin-bottom: 16px; }
+.pr-sections button { padding: 12px 4px; font-size: 14px; color: var(--tf-muted); border-bottom: 2px solid transparent; }
+.pr-sections button[aria-current="page"] { color: var(--tf-primary); border-bottom-color: var(--tf-primary); font-weight: 600; }
+.pr-orders,.pr-order-form,.pr-transfer { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pr-order-form .pr-card { min-width: 0; overflow-wrap: anywhere; }
+.pr-order-form select,.pr-order-form input,.pr-order-form textarea { max-width: 100%; min-width: 0; }
+.pr-order-form .pr-summary { width: 100%; text-align: left; }
+.tf-app section.pr-workspace:has(>.pr-sections) { display: flex; flex-direction: column; }
+.tf-app section.pr-workspace:has(>.pr-sections)>.pr-header { min-height: 0; margin: 0; padding: 0; }
+.pr-orders { flex: 1; }
+.pr-orders>.tf-primary-action-bar,.pr-workspace>.tf-primary-action-bar { margin-top: auto; bottom: 0; }

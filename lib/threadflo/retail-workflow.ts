@@ -1,5 +1,6 @@
 import { number, type VoucherDocument, type VoucherLine } from './voucher-config';
 import type {StockIdentity} from '@/lib/inventory/stock-identity';
+import {partitionErrors,partitionIntent} from './receipt-partitions';
 
 export const RETAIL_IDENTITY_VERSION = 3;
 export const countableGarment = (unit: unknown) => ['pc','pcs','piece','pieces'].includes(String(unit || 'pcs').trim().toLowerCase());
@@ -20,6 +21,7 @@ export function receiptErrors(doc: VoucherDocument) {
   const errors: string[] = [];
   if (doc.h.physical_receipt_confirmed !== true) errors.push('Confirm the goods physically received.');
   for (const line of doc.lines) {
+    errors.push(...partitionErrors(line));
     const received = line.receivedQty === undefined ? number(line.qty) : Number(line.receivedQty);
     const held = Number(line.heldQty || 0);
     if (!Number.isFinite(received) || !Number.isFinite(held) || received < 0 || held < 0 || held > received || received > number(line.qty))
@@ -37,7 +39,7 @@ export function purchaseIntent(doc: VoucherDocument) {
   const headerKeys = ['party','company_entity_id','godown','bill_no','date','supplier_name','supplier_gstin','freight','packing','other_ch','tcs','tds','discount_ch','discount_percent','round_off','reverse','tax_treatment','freight_gst','packing_gst','other_ch_gst','physical_receipt_confirmed'];
   const lineKeys = ['id','supplierCode','name','category','qty','unit','rate','disc','gst','hsn','receivedQty','heldQty','selectedProductId'];
   return { id: doc.id, h: Object.fromEntries(headerKeys.map(k => [k, doc.h[k] ?? null])), sourceTotal: doc.sourceTotal ?? null,
-    lines: doc.lines.map(line => Object.fromEntries(lineKeys.map(k => [k, line[k] ?? null]))) };
+    lines: doc.lines.map(line => ({...Object.fromEntries(lineKeys.map(k => [k, line[k] ?? null])),...(line.receivingLocation?{receivingLocation:line.receivingLocation}:{}),...(partitionIntent(line).length?{receiptPartitions:partitionIntent(line)}:{})})) };
 }
 
 export type RetailPiece = { id: string; barcode: string | null; quantity: number; colour: string; revision: number; unit: string; serialized: boolean; identity?: StockIdentity };

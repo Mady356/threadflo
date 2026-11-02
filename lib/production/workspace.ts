@@ -1,4 +1,5 @@
-/** One job, append-only events. Inventory remains in inventory_units. */
+import type {IssueOrderGroup} from './orders';
+/** One physical handover, append-only events. Planning is separate. */
 export type Material = {
   id: string;
   stockId: string;
@@ -12,6 +13,8 @@ export type Material = {
   scrap: number;
   loss: number;
   short?: number;
+  orderGroupId?: string;
+  orderItemId?: string;
 };
 export type Output = {
   id: string;
@@ -23,6 +26,8 @@ export type Output = {
   returned: number;
   accepted: number;
   lost: number;
+  orderGroupId?: string;
+  orderItemId?: string;
 };
 export type Agreement = {
   status: "to_agree" | "agreed";
@@ -56,10 +61,13 @@ export type Job = {
   alterationId?: string;
   salesLineId?: string;
   salesVisitId?: string;
-  receiptMode?: "single";
+  receiptMode?: "single" | "grouped";
   receiptId?: string;
   finalizedAt?: string;
   costSummary?: { materials: number; jobWork: number; total: number };
+  orderGroups?: IssueOrderGroup[];
+  name?: string;
+  issueDate?: string;
 };
 export type Stock = {
   id: string;
@@ -134,6 +142,7 @@ export type Effect = {
   payment?: Record<string, unknown>;
   worker?: Record<string, unknown>;
   review?: Record<string, unknown>;
+  products?: {id:string;title:string;code:string;stage:'wip'|'finished';unit:string;photo?:string}[];
 };
 export function demand(ok: unknown, message: string): asserts ok {
   if (!ok) throw Error(message);
@@ -170,6 +179,7 @@ export function grouped(rows: { quantity: number; unit: string }[]) {
   );
 }
 export function outstanding(job: Job) {
+  if(job.receiptMode==='grouped')return job.inputs.map(input=>({...input,quantity:materialRemaining(input),returned:input.unused,accepted:input.unused,lost:input.loss}));
   return job.outputs.map((o) => ({
     ...o,
     quantity: Math.max(0, o.quantity - o.returned),
@@ -191,7 +201,7 @@ export function materialRemaining(m: Material) {
 }
 export function isComplete(job: Job, stocks: Stock[]) {
   return (
-    job.outputs.length > 0 &&
+    (job.receiptMode==='grouped'||job.outputs.length > 0) &&
     job.outputs.every((o) => o.returned === o.quantity) &&
     !stocks.some(
       (s) =>
@@ -199,7 +209,7 @@ export function isComplete(job: Job, stocks: Stock[]) {
         s.quantity > 0 &&
         (s.metadata.condition === "held" || s.metadata.rework),
     ) &&
-    (job.mode === "same" || job.inputs.every((m) => materialRemaining(m) === 0))
+    ((job.mode === "same"&&job.receiptMode!=='grouped') || job.inputs.every((m) => materialRemaining(m) === 0))
   );
 }
 export function charges(job: Job) {
@@ -456,7 +466,9 @@ export function applyProduction(
       );
       const receiptMode = job?.receiptMode;
       job = structuredClone(c.document);
-      if (receiptMode === "single") job.receiptMode = "single";
+      if (receiptMode === "single"||receiptMode==='grouped') job.receiptMode = receiptMode;
+      demand(!job.receiptMode||['single','grouped'].includes(job.receiptMode),'Invalid receipt workflow');
+      demand(job.receiptMode!=='grouped'||Boolean(job.orderGroups?.length),'Grouped receipts require Production Orders');
       demand(job.status === "draft" && job.paid === 0, "Invalid draft state");
       demand(meaningful(job), "Untouched drafts are not saved");
       demand(
@@ -479,6 +491,17 @@ export function applyProduction(
       }));
       job.rate.approved = 0;
       job.completedAt = null;
+      if(job.orderGroups){
+        demand(!job.issueDate||/^\d{4}-\d{2}-\d{2}$/.test(job.issueDate)&&Number.isFinite(Date.parse(job.issueDate)),'Choose a valid issue date');
+        demand(job.orderGroups.length>0&&job.orderGroups.length<=20,'Choose production orders');
+        demand(new Set(job.orderGroups.map(g=>g.orderId)).size===job.orderGroups.length,'Duplicate production order');
+        demand(new Set(job.orderGroups.map(g=>g.id)).size===job.orderGroups.length,'Duplicate order section');
+        for(const line of [...job.inputs,...job.outputs]){
+          const group=job.orderGroups.find(g=>g.id===line.orderGroupId);
+          demand(group,'Every physical line needs its production order section');
+          demand(!line.orderItemId||group.snapshot.items.some(i=>i.id===line.orderItemId),'Planned item changed');
+        }
+      }
       // Receipt/finalization facts can only be established by recorded commands.
       delete job.receiptId;
       delete job.finalizedAt;
@@ -501,11 +524,13 @@ export function applyProduction(
           new Set(job.inputs.map((m) => m.id)).size === job.inputs.length,
           "Duplicate issue line identity",
         );
-        demand(
-          new Set(job.inputs.map((m) => m.stockId)).size === job.inputs.length,
-          "Duplicate stock identity",
-        );
-        if (job.mode === "same")
+        demand(new Set(job.inputs.map(m=>`${m.orderGroupId||''}:${m.stockId}`)).size===job.inputs.length,'Duplicate stock in the same order section');
+        // All order sections compete for the same physical source. Validate the
+        // total first; the existing deterministic stock-CAS commit protects races.
+        const allocated=new Map<string,number>();
+        for(const m of job.inputs)allocated.set(m.stockId,(allocated.get(m.stockId)||0)+quantity(m.quantity,m.unit));
+        for(const [id,n] of allocated)demand(Math.round(n*1000)<=Math.round(get(id).quantity*1000),'Combined production orders exceed available stock');
+        if (job.mode === "same"&&job.receiptMode!=='grouped')
           job.outputs = job.inputs.map((m) => ({
             id: m.id,
             productId: m.productId,
@@ -516,8 +541,10 @@ export function applyProduction(
             returned: 0,
             accepted: 0,
             lost: 0,
+            orderGroupId: m.orderGroupId,
+            orderItemId: m.orderItemId,
           }));
-        demand(job.outputs.length > 0, "Define expected output");
+        demand(job.receiptMode==='grouped'||job.outputs.length > 0, "Define expected output");
         demand(
           new Set(job.outputs.map((o) => o.id)).size === job.outputs.length,
           "Duplicate output identity",
@@ -576,7 +603,7 @@ export function applyProduction(
           instructions: job.instructions,
           expected_return_date: job.due || null,
           issued_by: context.actor,
-          issue_date: now.slice(0, 10),
+          issue_date: job.issueDate || now.slice(0, 10),
         };
       } else {
         demand(
@@ -668,6 +695,45 @@ export function applyProduction(
             issued_by: context.actor,
             issue_date: now.slice(0, 10),
           };
+        } else if (c.action === "receive"&&job.receiptMode==='grouped') {
+          location(p.location);
+          demand(context.locationEntities?.[p.location]===job.entity,'Receive into a location in this store');
+          demand(Array.isArray(p.materials)&&Array.isArray(p.outputs)&&p.outputs.length<=100,'Review received items and materials');
+          demand(job.outputs.length+p.outputs.length<=100,'Use at most 100 received item lines per Job Issue');
+          const receiptId=uuid(),seen=new Set<string>(job.outputs.map(output=>output.id)),received:Record<string,unknown>[]=[];
+          let physical=0;
+          for(const line of p.materials){
+            demand(!seen.has(line.inputId),'Duplicate material line');seen.add(line.inputId);
+            const material=job.inputs.find(input=>input.id===line.inputId);demand(material,'Material identity changed');
+            const unused=quantity(line.unused||0,material.unit,true),used=quantity(line.used||0,material.unit,true),scrap=quantity(line.scrap||0,material.unit,true);
+            demand(Math.round((unused+used+scrap)*1000)<=Math.round(materialRemaining(material)*1000),'Reconciliation exceeds material still with karigar');
+            if(!(unused+used+scrap))continue;
+            const source=get(material.stockId);demand(source.status==='in_production'&&source.metadata.productionJob===job.id,'Material custody changed');
+            if(unused){move(source,unused,p.location,'in_stock',{...source.metadata,productionJob:null,inputId:null,returnedFromJob:job.id},'job_receive');received.push({inputId:material.id,name:material.name,quantity:unused,unit:material.unit,kind:'unchanged'});}
+            if(used)move(source,used,source.location_id,'archived',{...source.metadata,condition:'consumed'},'adjustment');
+            if(scrap)move(source,scrap,p.location,'damaged',{...source.metadata,condition:'scrap',receiptId},'adjustment');
+            material.unused=Math.round((material.unused+unused)*1000)/1000;material.used=Math.round((material.used+used)*1000)/1000;material.scrap=Math.round((material.scrap+scrap)*1000)/1000;
+            physical+=unused+used+scrap;
+          }
+          effect.products=[];
+          const ownerships=new Set(job.inputs.map(input=>String(get(input.stockId).metadata.ownership||'business')));
+          demand(ownerships.size<=1,'Receive customer-owned and business-owned work separately');
+          const owned=job.inputs.length?get(job.inputs[0].stockId).metadata:{};
+          for(const line of p.outputs){
+            demand(typeof line.id==='string'&&/^[0-9a-f-]{36}$/i.test(line.id)&&!seen.has(line.id),'Invalid received item identity');seen.add(line.id);
+            demand(job.orderGroups?.some(group=>group.id===line.orderGroupId),'Choose the original Production Order');
+            const name=String(line.name||'').trim(),unit=String(line.unit||'');
+            demand(name.length>0&&name.length<=500&&['pcs','m','mtr','set','sets','kg'].includes(unit)&&['wip','finished'].includes(line.stage),'Review received item details');
+            const n=quantity(line.quantity,unit);demand(n<=1000000,'Received quantity is too large');
+            const productId=uuid(),code=`${line.stage==='wip'?'WIP':'FG'}/${productId.replaceAll('-','').slice(0,16).toUpperCase()}`;
+            effect.products.push({id:productId,title:name,code,stage:line.stage,unit,...(line.photo?{photo:String(line.photo)}:{})});
+            const output:Output={id:line.id,productId,name,code,unit,quantity:n,returned:n,accepted:n,lost:0,orderGroupId:line.orderGroupId};job.outputs.push(output);
+            const stock:Stock={id:uuid(),product_id:productId,company_entity_id:job.entity,location_id:p.location,quantity:n,status:owned.ownership==='customer'?'reserved':'in_stock',sku:code,metadata:{unit,productionJob:job.id,receiptId,outputId:output.id,inventoryStage:line.stage,ownership:owned.ownership||'business',...(owned.ownership==='customer'?{salesVisit:owned.salesVisit,salesLine:owned.salesLine}:{}),...(line.photo?{thumbnail_url:String(line.photo)}:{})}};
+            working.push(stock);save(stock);effect.movements.push({id:uuid(),product_id:productId,to_location_id:p.location,to_entity_id:job.entity,movement_type:'job_receive',quantity:n,reason:'Received transformed work',related_entity_type:'production_job',related_entity_id:job.id,authorized_by:context.actor,created_by:context.actor});received.push({...line,productId,code,unit,kind:'transformed'});physical+=n;
+          }
+          demand(physical>0,'Enter what physically came back or was used today');
+          effect.receipt={id:receiptId,job_id:job.id,received_by:context.actor,received_date:now.slice(0,10),quantity_received:null,quantity_rejected:null,workspace_lines:received,quality_status:'accepted',notes:p.note||null};
+          effect.event.payload.received=received;
         } else if (c.action === "receive") {
           location(p.location);
           if (job.receiptMode === "single") {

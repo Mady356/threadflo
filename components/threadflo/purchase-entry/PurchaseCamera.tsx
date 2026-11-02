@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ChevronLeft, ImagePlus, LoaderCircle, MoreVertical } from "lucide-react";
+import { Camera,Check, ChevronLeft, ImagePlus, LoaderCircle, MoreVertical,Pencil } from "lucide-react";
 import { inspectPhoto, qualityHint, type PhotoIssue } from '@/lib/smart-capture/photo-quality';
 import type { VoucherLine } from "@/lib/threadflo/voucher-config";
 import type { CaptureTarget } from "@/lib/server/smart-capture";
@@ -185,20 +185,15 @@ export function PurchaseCamera({
   return (
     <section className="pe-camera pe-design">
       <header className="pe-top">
-        <button disabled={waiting} onClick={onClose}>
+        <button aria-label="Save and leave" disabled={waiting} onClick={onClose}>
           <ChevronLeft size={18} />
-            {retake ? "Cancel" : !onSkip && line && index > 0 ? `Item ${index}` : "Close"}
         </button>
         <div>
           <strong>
-            {line
-              ? retake
-                ? "Retake"
-                : `Item ${index + 1} of ${total}`
-              : "Purchase · Scan invoice"}
+            {line?'Item photograph':'Scan invoice'}
           </strong>
         </div>
-        {line&&onSkip?<button disabled={busy} onClick={onSkip}>Skip item</button>:null}
+        {line&&onSkip?<button disabled={busy} onClick={onSkip}>Skip</button>:null}
         {!line?<button disabled={waiting} aria-label="Capture options" aria-expanded={menu} onClick={()=>setMenu(value=>!value)}><MoreVertical size={20}/></button>:null}
       </header>
       {!line && menu ? (
@@ -212,24 +207,10 @@ export function PurchaseCamera({
       ) : null}
       {line ? (
         <>
-          <div
-            className="pe-progress"
-            aria-label={`Item ${index + 1} of ${total}`}
-          >
-            {Array.from({ length: total }, (_, i) => (
-              <span
-                key={i}
-                className={i < index ? "done" : i === index ? "current" : ""}
-              />
-            ))}
-          </div>
+          <div className="pe-photo-count">{index+1} of {total}</div>
           <div className="pe-camera-card">
-            <small>ON THE INVOICE</small>
-            <h2>{line.name || String(line.supplierCode || "Item name not read")}</h2>
-            <p>
-              {line.qty} ×{" "}
-              {money(Number(line.rate))}
-            </p>
+            <strong>{line.name || String(line.supplierCode || "Item name not read")}</strong>
+            <small>{String(line.supplierCode||'')} · {line.qty} {String(line.unit||'pcs')}</small>
           </div>
         </>
       ) : null}
@@ -237,6 +218,7 @@ export function PurchaseCamera({
         <video ref={video} autoPlay playsInline muted onLoadedData={()=>setCamera(true)} hidden={Boolean(candidate)}/>
         {scanning&&live&&!candidate?<ScanOutline video={video} quad={scanner.quad}/>:null}
         {preview?<img src={preview} alt="Invoice photo to check"/>:null}
+        {!preview?<div className="pe-camera-frame" aria-hidden="true"><Camera size={40}/><span>{line?'Photograph the item':'Place invoice inside the frame'}</span></div>:null}
         {waiting ? (
           <p role="status">
             <LoaderCircle className="pe-spin" />
@@ -251,7 +233,7 @@ export function PurchaseCamera({
               zIndex: 1,
             }}
           >
-            <p>{message}</p>
+            <p className="pe-camera-state" role="status">{message}</p>
             {initialUpload ? (
               <button
                 className="pe-primary"
@@ -265,7 +247,7 @@ export function PurchaseCamera({
           </div>
         ) : null}
       </div>
-      <p
+      <p className="pe-camera-guidance"
         role={scanning?"status":undefined}
         style={{
           color: "white",
@@ -300,12 +282,13 @@ export function PurchaseCamera({
           <button
             disabled={waiting || !live}
             className="pe-shutter"
-            aria-label="Take photo"
+            aria-label={line?'Take item photograph':'Capture invoice page'}
             onClick={take}
           />
-          {scanning&&pages?<button disabled={waiting} aria-label={`Done, read ${pages} saved page${pages>1?'s':''}`} onClick={()=>void done()}><Check />Done · {pages}</button>:<span style={{ width: 44 }} />}
+          {scanning&&pages?<button disabled={waiting} aria-label={`Done, read ${pages} saved page${pages>1?'s':''}`} onClick={()=>void done()}><Check />Done · {pages}</button>:line?<span style={{width:44}}/>:<button disabled={waiting} onClick={onManual}><Pencil size={19}/>Enter manually</button>}
         </div>
       ) : null}
+      {!candidate&&!initialUpload?<p className="pe-camera-file-hint">{line?'One main design photo · Colour photos can be added later':'You can also upload a PDF or photo'}</p>:null}
       <input
         ref={input}
         className="pe-file"

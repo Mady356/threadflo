@@ -1,6 +1,7 @@
 "use client";
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
+import {PrototypeIcon} from './PrototypeIcon';
 
 /** Store choices come from the authorised workspace, never prototype data. */
 export function AppHeader({ entity, onChange, disabled = false, action, storeControl, className = "" }: {
@@ -10,10 +11,10 @@ export function AppHeader({ entity, onChange, disabled = false, action, storeCon
   const data = workspace.data;
   return <header className={`tf-app-header ${className}`}>
     <span className="tf-wordmark" aria-label="Threadflo">thread<span>flo</span></span>
-    {storeControl || (data?.entities.length ? <select aria-label="Current business location" value={entity || data.activeEntityId}
+    {storeControl || (data?.entities.length ? <span className="tf-store-control"><PrototypeIcon name="store" size={14}/><select aria-label="Current business location" value={entity || data.activeEntityId}
       disabled={disabled} onChange={event => { workspace.setActiveEntityId(event.target.value); onChange?.(event.target.value); }}>
       {data.entities.map(store => <option key={store.id} value={store.id}>{store.name}</option>)}
-    </select> : <span className="tf-cap">{data?.business.name || ""}</span>)}
+    </select></span> : <span className="tf-cap">{data?.business.name || ""}</span>)}
     {action}
   </header>;
 }
@@ -34,7 +35,7 @@ export function LocationPicker({ label = "Location", value, locations, onChange,
   label?: string; value: string; locations: readonly { id: string; name: string }[];
   onChange: (value: string) => void; disabled?: boolean;
 }) {
-  return <label className="tf-location-picker"><span>{label}</span><select value={value} disabled={disabled} onChange={event => onChange(event.target.value)}>
+  return <label className="tf-location-picker"><span>{label}</span><select aria-label={label} value={value} disabled={disabled} onChange={event => onChange(event.target.value)}>
     <option value="">Choose location</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
   </select></label>;
 }

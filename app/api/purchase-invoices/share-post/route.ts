@@ -17,6 +17,7 @@ import { AccountingService } from "@/lib/integrations/accounting";
 import {assertDurableInvoiceSource} from '@/lib/server/invoice-source-guard';
 import {purchaseDuplicates} from '@/lib/server/purchase-duplicates';
 import {resolvePurchaseColours} from '@/lib/server/purchase-colour-identity';
+import {partitionErrors,receiptPartitions} from '@/lib/threadflo/receipt-partitions';
 
 export async function POST(request: Request) {
   try {
@@ -43,6 +44,12 @@ export async function POST(request: Request) {
     )
       throw new AuthError("Invalid purchase", 400);
     if (Number(document.h.item_identity_version) === 3) {
+      const partitionProblems=document.lines.flatMap(partitionErrors);
+      if(partitionProblems.length)throw new AuthError(partitionProblems.join(' '),400);
+      if(document.lines.some(line=>line.receivingLocation||receiptPartitions(line).length)){
+        const capability=await createSupabaseAdminClient().rpc('purchase_receipt_layout_version');
+        if(capability.error||capability.data!==1)throw new AuthError('Apply migration 084 before recording colour or location groups. Your draft is retained.',503);
+      }
       document.h.retailRequestHash=hashPayload(purchaseIntent(document));
       await resolvePurchaseColours(actor,document);
     }
@@ -60,9 +67,9 @@ export async function POST(request: Request) {
     if (errors.length) throw new AuthError(errors.join(" "), 400);
     // Only durable, authorised application assets may become shared item evidence.
     const db = createSupabaseAdminClient();
-    const photoIds = document.lines.map((line) => {
-      if (!line.photo) return null; // Pending device photos are not cloud evidence.
-      const id = String(line.photo).match(
+    const evidence = document.lines.flatMap(line=>[line.photo,...receiptPartitions(line).map(partition=>partition.photo)].filter(Boolean).map(photo=>({line,photo})));
+    const photoIds = evidence.map(({photo}) => {
+      const id = String(photo).match(
         /^\/api\/capture\/assets\/([0-9a-f-]{36})$/i,
       )?.[1];
       if (!id)
@@ -79,8 +86,8 @@ export async function POST(request: Request) {
       .in("id", Array.from(new Set(ids)))
       .eq("business_id", actor.businessId) : {data:[],error:null};
     const byId = new Map((assets || []).map((asset) => [asset.id, asset]));
-    for (let index = 0; index < document.lines.length; index++) {
-      const line = document.lines[index];
+    for (let index = 0; index < evidence.length; index++) {
+      const line = evidence[index].line;
       const photoId=photoIds[index];if(!photoId)continue;
       const data = byId.get(photoId);
       if (

@@ -1,5 +1,6 @@
 "use client";
 import {RetailPurchaseReview} from '../retail/PurchaseReview';
+import {receiptPartitions} from '@/lib/threadflo/receipt-partitions';
 import {designKey,newDesignPhotoIndices,purchaseMatchingKey} from '@/lib/threadflo/retail-workflow';
 import {SupplierPayments} from "./SupplierPayments";
 import { PurchaseTallyExport } from "./PurchaseTallyExport";
@@ -10,7 +11,7 @@ import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
 import { canShareAny } from "@/lib/share/policy";
 import { validPurchaseBranch, repairPurchasePhotoBranch } from '@/lib/threadflo/purchase-branch';
 import { useEffect, useRef, useState } from "react";
-import { Camera, Check, ChevronLeft, LoaderCircle,MoreVertical,Trash2 } from "lucide-react";
+import { Camera, Check, ChevronLeft, LoaderCircle,MoreVertical,Trash2,Save } from "lucide-react";
 import {InvoiceSource} from './InvoiceSource';
 import {PurchaseReview} from './PurchaseReview';
 import {ReadingProgress} from './ReadingProgress';
@@ -123,6 +124,7 @@ export function PurchaseEntry(p: Props) {
     upload?: boolean;
     guided?: boolean;
     returnIndex?: number;
+    partitionId?:string;
   } | null>(() =>
     !doc.lines.length &&
     Boolean(p.initialSource) &&
@@ -197,6 +199,7 @@ export function PurchaseEntry(p: Props) {
   };
   const applyPhoto = (row: PurchasePhoto, restoring = false) => {
     if (!alive.current) return;
+    if(row.receiptPartitionId){latest.current.update(d=>{const line=d.lines.find(line=>line.id===row.lineId);if(!line)return;line.receiptPartitions=JSON.stringify(receiptPartitions(line).map(partition=>partition.id===row.receiptPartitionId&&(restoring||partition.photoUploadId===row.id)?{...partition,photoUploadId:row.id,photo:preview(row)}:partition));});return;}
     if(isDesignDetail(row))return;
     if(row.productPhoto?.attached&&row.asset)latest.current.onPhotoAttached(row);
     const url = preview(row);
@@ -231,7 +234,7 @@ export function PurchaseEntry(p: Props) {
         rows
           .filter(row=>!isDesignDetail(row)&&!isInvoiceScanDraft(row))
           .sort((a, b) => a.createdAt - b.createdAt)
-          .forEach((row) => newest.set(row.lineId, row));
+          .forEach((row) => newest.set(`${row.lineId}:${row.receiptPartitionId||'main'}`, row));
         newest.forEach((row) => {
           if (row.target.mode === "invoice") {
             activeInvoiceUpload.current=row.id;
@@ -446,10 +449,10 @@ export function PurchaseEntry(p: Props) {
       setOffline(false);setPollKey(value=>value+1);
       void purchasePhotos(photoScope).then(rows=>{
         const newest=new Map<string,PurchasePhoto>();
-        rows.filter(row=>!isInvoiceScanDraft(row)).sort((a,b)=>a.createdAt-b.createdAt).forEach(row=>newest.set(row.lineId,row));
+        rows.filter(row=>!isInvoiceScanDraft(row)).sort((a,b)=>a.createdAt-b.createdAt).forEach(row=>newest.set(`${row.lineId}:${row.receiptPartitionId||'main'}`,row));
         newest.forEach(row=>{
           if(row.target.mode==='invoice'&&!row.invoiceRun)void sendInvoice(row);
-          else if(row.target.mode==='product'&&!row.productPhoto?.attached&&latest.current.doc.lines.some(line=>line.id===row.lineId&&line.photoUploadId===row.id))void uploadItem(row);
+          else if(row.target.mode==='product'&&!row.productPhoto?.attached&&latest.current.doc.lines.some(line=>line.id===row.lineId&&(row.receiptPartitionId?receiptPartitions(line).some(partition=>partition.id===row.receiptPartitionId&&partition.photoUploadId===row.id):line.photoUploadId===row.id)))void uploadItem(row);
         });
       }).catch(()=>setNotice('Could not reopen device photos. Keep browser data and retry.'));
     };
@@ -732,10 +735,11 @@ export function PurchaseEntry(p: Props) {
         scope: photoScope,
         lineId: item.id,
         createdAt: Date.now(),
+        receiptPartitionId:camera?.partitionId,
         target,
         file: files[0],
         status: "pending",
-        productPhoto:{category:'unknown',role:captureRole(purpose),makeMain:false,capturePurpose:purpose,captureQuality:quality,replaceId:purpose==='overview'&&camera?.retake?String(item.visualImageId||'')||undefined:undefined},
+        productPhoto:{category:'unknown',role:captureRole(purpose),makeMain:false,capturePurpose:purpose,captureQuality:quality,replaceId:purpose==='overview'&&camera?.retake&&!camera?.partitionId?String(item.visualImageId||'')||undefined:undefined},
       };
       await storePurchasePhoto(row);
       applyPhoto(row, true);
@@ -926,7 +930,7 @@ export function PurchaseEntry(p: Props) {
   if (camera)
     return (
       <>
-        {camera.index!==undefined?<GuidedProductCamera purchase reviewBeforeRetain={retailFlow} key={doc.lines[camera.index].id} context={retailFlow?`New design · ${doc.lines[camera.index].supplierCode||doc.lines[camera.index].name}`:colourFlow?`${doc.lines[camera.index].supplierCode||'Item'} · colour ${doc.lines[camera.index].colourIndex} of ${doc.lines[camera.index].colourCount}`:`Item ${camera.index+1} of ${doc.lines.length} · ${doc.lines[camera.index].name||'Product'}`} offerDetail={retailFlow} feedback={photoFeedback}
+        {camera.index!==undefined&&!retailFlow?<GuidedProductCamera purchase reviewBeforeRetain={retailFlow} key={doc.lines[camera.index].id} context={retailFlow?`New design · ${doc.lines[camera.index].supplierCode||doc.lines[camera.index].name}`:colourFlow?`${doc.lines[camera.index].supplierCode||'Item'} · colour ${doc.lines[camera.index].colourIndex} of ${doc.lines[camera.index].colourCount}`:`Item ${camera.index+1} of ${doc.lines.length} · ${doc.lines[camera.index].name||'Product'}`} offerDetail={retailFlow} feedback={photoFeedback}
           photoRail={colourFlow?<div className="pe-colour-progress" aria-label="Colour photos">{doc.lines.filter(l=>l.colourGroupId===doc.lines[camera.index!].colourGroupId).map(l=><span key={l.id} aria-current={l.id===doc.lines[camera.index!].id?'step':undefined} className={l.photoUploadId?'done':''}>{String(l.colourIndex)}</span>)}</div>:<div className="pe-photo-rail" aria-label="Invoice item photos">{doc.lines.map((line,index)=><button key={line.id} type="button" aria-current={index===camera.index?'step':undefined} aria-label={`Item ${index+1}: ${line.name}. ${index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}`} onClick={()=>{if(index===camera.index)return;setCamera({index,retake:true,guided:camera.guided,returnIndex:camera.guided?photoReturnIndex(camera.index!,camera.returnIndex):undefined});}}>{photoFor(line)?<img src={photoFor(line)} alt=""/>:<Camera size={20}/>}<strong>{index+1}</strong><small>{index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}</small></button>)}</div>}
           onClose={()=>{pending.current=null;if(camera.returnIndex!==undefined)setCamera({index:camera.returnIndex,guided:true});else finishPhotos();}}
           onSkip={!colourFlow&&camera.guided?()=>advancePhoto(camera.index!):undefined}
@@ -944,8 +948,7 @@ export function PurchaseEntry(p: Props) {
           initialUpload={camera.upload}
           onSkip={camera.guided?()=>{
             if(pending.current){setNotice('Save or discard the current photo before skipping.');return;}
-            const next=nextPurchasePhotoIndex(doc.lines,camera.index);
-            if(next<0)finishPhotos();else setCamera({index:next,guided:true});
+            if(camera.index!==undefined)advancePhoto(camera.index);
           }:undefined}
           onManual={enterManually}
           scan={camera.index===undefined?{scope:photoScope,target:{entity:String(doc.h.company_entity_id||src.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},onDone:finishScan}:undefined}
@@ -1058,13 +1061,14 @@ export function PurchaseEntry(p: Props) {
           <ChevronLeft size={20} />
         </button>
         <div>
-          <strong>{posted?'Purchase':'Review purchase'}</strong>
+          <strong>{retailFlow&&locked?'Recorded purchase':posted?'Purchase':'Review invoice'}</strong>
           <small>
             {String(doc.h.supplier_name||'Supplier not identified')} · {String(doc.h.bill_no||'Invoice number not read')}
           </small>
         </div>
-        <small role="status">{retailFlow&&locked?null:posted ? "Recorded" : doc.h.purchase_stage==='received'?"Accounting pending":p.saveStatus}</small>
+        <small role="status" className={retailFlow&&!locked?'sr-only':undefined}>{retailFlow&&locked?null:posted ? "Recorded" : doc.h.purchase_stage==='received'?"Accounting pending":p.saveStatus}</small>
         {doc.sourceUrl?<button className="pe-link" onClick={()=>setShowSource(true)}>Invoice</button>:null}
+        {retailFlow&&!locked?<button aria-label="Save draft" title="Save draft and leave" disabled={p.busy} onClick={p.onClose}><Save size={16}/></button>:null}
         <button aria-label="Invoice actions" onClick={()=>setActions(true)}><MoreVertical size={20}/></button>
       </header>
       {!retailFlow&&doc.recordId && (posted || doc.h.purchase_stage === 'received') ? <AskThreadfloLink id={doc.recordId} kind="purchase"/> : null}
@@ -1108,7 +1112,7 @@ export function PurchaseEntry(p: Props) {
         {opened ? <p role="status">Sharing opened. Delivery is not confirmed.</p> : null}
       </section> : null}
       {colourFlow&&!locked&&doc.lines.some(l=>!l.colourGroupId||!l.photo&&!l.photoUploadId)?<button className="pe-secondary" onClick={()=>continueColourPhotos()}>Continue colour photos</button>:null}
-      {retailFlow?<RetailPurchaseReview doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={index=>setCamera({index,retake:true})} post={()=>void postPurchase()} leave={p.onClose} share={()=>{if(bundle)void share('all');else setSharing(true);}}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
+      {retailFlow?<RetailPurchaseReview original={()=>setShowSource(true)} locations={src.locations} doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={(index,partitionId)=>setCamera({index,partitionId,retake:true})} post={()=>void postPurchase()} leave={p.onClose} share={()=>{if(bundle)void share('all');else setSharing(true);}}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
         photoFor={photoFor} update={p.update} onEdit={setEditor}
         onPhoto={index=>{if(colourFlow&&!doc.lines[index].colourGroupId)setColourLineId(doc.lines[index].id);else setCamera({index,retake:true});}} onRemove={setRemoveLine}
         onRetryPhoto={index=>void purchasePhotos(photoScope).then(rows=>{

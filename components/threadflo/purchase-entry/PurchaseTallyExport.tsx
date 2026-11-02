@@ -59,7 +59,7 @@ async function request(
 }
 
 /** Export the saved purchase; receiving/posting and payment flows are separate. */
-export function PurchaseTallyExport({ purchaseId }: { purchaseId: string }) {
+export function PurchaseTallyExport({ purchaseId,label }: { purchaseId: string;label?:string }) {
   const [open, setOpen] = useState(false),
     [loadingStatus, setLoadingStatus] = useState(true),
     [result, setResult] = useState<Result | null>(null),
@@ -181,7 +181,7 @@ export function PurchaseTallyExport({ purchaseId }: { purchaseId: string }) {
             ? "Sent to Tally"
             : result?.state === "automatic" || result?.state === "export"
               ? "Check Tally status"
-              : "Export to Tally"}
+              : label||"Export to Tally"}
       </button>
       {open ? (
         <Sheet title="Export purchase to Tally" onClose={() => setOpen(false)}>
