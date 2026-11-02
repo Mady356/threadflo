@@ -54,13 +54,36 @@ export async function loadPurchaseSharePhotos(doc: Pick<VoucherDocument, 'lines'
           "These original photos exceed the 50 MB sharing bundle limit. Download the individual photos below. The posted purchase is unchanged.",
         );
       }
+      const role = shareFilename(item.photoRole || "front") || "front";
       return new File(
           [blob],
-          `${String(i + 1).padStart(2, "0")}-${shareFilename(item.code)}.${blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg"}`,
+          `${shareFilename(item.code)}_${role}.${blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg"}`,
           { type: blob.type },
         );
       } catch(error) { failed=true; throw error; }
     });
+}
+
+/** Original video bytes. Nothing here transcodes or flattens a video into a document. */
+export async function loadPurchaseShareVideos(doc: Pick<VoucherDocument, "lines">, localVideos: LocalSharePhotos = new Map(), selectedIds?: readonly string[]): Promise<File[]> {
+  const lines = doc.lines.map((item, i) => ({ item, i })).filter(({ item }) => localVideos.has(item.id) || (typeof item.video === "string" && item.video));
+  return mapConcurrent(lines.filter(({ item }) => !selectedIds || selectedIds.includes(item.id)), 2, async ({ item, i }) => {
+    const local = localVideos.get(item.id);
+    let blob: Blob;
+    if (local instanceof Blob) blob = local;
+    else {
+      const url = String(item.video || "");
+      if (!/^\/api\/(capture\/assets|visual-decomposition\/photos)\//.test(url))
+        throw Error(`Item ${i + 1}'s video is still on the capturing device. Download it there; the purchase is unchanged.`);
+      const response = await fetch(url);
+      if (!response.ok) throw Error(`Could not load item ${i + 1}'s video. Retry sharing; the purchase is unchanged.`);
+      blob = await response.blob();
+    }
+    if (!blob.type.startsWith("video/")) throw Error("This attachment is not a video, so it was left out rather than converted.");
+    const ext = blob.type === "video/quicktime" ? "mov" : blob.type === "video/webm" ? "webm" : "mp4";
+    const role = shareFilename(item.videoRole || "work") || "work";
+    return new File([blob], `${shareFilename(item.code)}_${role}.${ext}`, { type: blob.type });
+  });
 }
 
 export async function preparePurchaseShare(

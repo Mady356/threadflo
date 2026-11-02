@@ -2,7 +2,7 @@
 
 import type { ShareAdapter } from "@/components/share/ShareSheet";
 import { shareFilename } from "@/lib/threadflo/purchase-entry";
-import { loadPurchaseSharePhotos, preparePurchaseShare, sharePhotoLines } from "@/lib/threadflo/purchase-share";
+import { loadPurchaseSharePhotos, loadPurchaseShareVideos, preparePurchaseShare, sharePhotoLines } from "@/lib/threadflo/purchase-share";
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { SHARE_LIMIT_BYTES } from "../native";
 
@@ -39,6 +39,7 @@ export function purchaseShareAdapter(doc: VoucherDocument, supplierName: string)
   const allStored = pages.length > 0 && pages.every(stored);
   const bill = String(doc.h.bill_no || doc.h.vchr || "");
   const photoLines = sharePhotoLines(doc);
+  const videos = doc.lines.map((item, i) => ({ item, i })).filter(({ item }) => typeof item.video === "string" && item.video);
   const recordId = doc.recordId || doc.id;
   return {
     request: { sourceType: "purchase", sourceId: recordId },
@@ -50,6 +51,7 @@ export function purchaseShareAdapter(doc: VoucherDocument, supplierName: string)
         intent: "original",
         kind: "file",
         label: "Supplier invoice (original)",
+        group: "Documents",
         detail: pages.length ? `${pages.length} page${pages.length === 1 ? "" : "s"} as received` : undefined,
         unavailable: !pages.length ? "No original invoice attached to this purchase." : !allStored ? "The original is still uploading from the device that captured it." : undefined,
         defaultSelected: true,
@@ -59,6 +61,7 @@ export function purchaseShareAdapter(doc: VoucherDocument, supplierName: string)
         intent: "document",
         kind: "file",
         label: "Threadflo purchase record (PDF)",
+        group: "Documents",
         detail: `${doc.confirmed && doc.h.purchase_stage !== "received" ? "Posted" : doc.h.purchase_stage === "received" ? "Received, not posted" : "Draft"} · prepared by Threadflo`,
       },
       ...(photoLines.length ? [{
@@ -66,10 +69,22 @@ export function purchaseShareAdapter(doc: VoucherDocument, supplierName: string)
         intent: "photos" as const,
         kind: "file" as const,
         label: "Item photos",
+        group: "Product photos" as const,
+        defaultSelected: true,
+        defaultAssets: "all" as const,
         detail: `${photoLines.length} item${photoLines.length === 1 ? "" : "s"} with photos`,
         assets: photoLines.map(({ item, i }) => ({ id: item.id, label: `Item ${i + 1}`, thumbnail: typeof item.photo === "string" && /^\/api\//.test(item.photo) ? `${item.photo}?view=thumbnail` : undefined })),
       }] : []),
-      { id: "link", intent: "record_link", kind: "link", label: "Threadflo link", detail: "Opens this purchase for people with access" },
+      ...(videos.length ? [{
+        id: "videos",
+        intent: "photos" as const,
+        kind: "file" as const,
+        group: "Videos" as const,
+        label: "Videos",
+        detail: "Original video file. WhatsApp may compress it; Download keeps the saved file.",
+        assets: videos.map(({ item, i }) => ({ id: item.id, label: `Item ${i + 1} video` })),
+      }] : []),
+      { id: "link", intent: "record_link", kind: "link", label: "Threadflo link", detail: "Opens this purchase for people with access", group: "Documents" },
     ],
     async prepare(sel, signal) {
       const url = `${window.location.origin}/r/${encodeURIComponent(recordId)}`;
@@ -91,6 +106,10 @@ export function purchaseShareAdapter(doc: VoucherDocument, supplierName: string)
       if (sel.optionId === "photos") {
         const files = await loadPurchaseSharePhotos(doc, true, new Map(), sel.assetIds);
         return { title: `Purchase ${doc.h.vchr} photos`, files, format: "images" };
+      }
+      if (sel.optionId === "videos") {
+        const files = await loadPurchaseShareVideos(doc, new Map(), sel.assetIds);
+        return { title: `Purchase ${doc.h.vchr} videos`, files, text: "WhatsApp may compress video. Download keeps the saved file.", format: "videos" };
       }
       // Photos still on the capturing device are left out of the record rather than blocking it.
       const printable = { ...doc, lines: doc.lines.map((l) => (typeof l.photo === "string" && /^\/api\//.test(l.photo) ? l : { ...l, photo: "", photoUploadId: "" })) };

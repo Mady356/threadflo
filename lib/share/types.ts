@@ -29,6 +29,10 @@ export type ShareOption = {
   /** Photo choices: the user picks which. */
   assets?: { id: string; label: string; thumbnail?: string }[];
   defaultSelected?: boolean;
+  /** Visual group in the share sheet. */
+  group?: "Documents" | "Product photos" | "Videos";
+  /** Which of this option's files start selected. Defaults to the first file. */
+  defaultAssets?: "all" | "first";
 };
 
 /** Prepared content, ready for one user-activated share call. */

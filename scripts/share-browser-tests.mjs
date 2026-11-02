@@ -268,7 +268,7 @@ if (mode === "product") {
   const s = (await shared(page))[0];
   assert.equal(s.files.length, 2);
   assert.ok(s.files.every((f) => f.type.startsWith("image/")));
-  assert.deepEqual(s.files.map((f) => f.name.replace(/\.\w+$/, "")), ["KS-1023-MR-1", "KS-1023-MR-2"]);
+  assert.deepEqual(s.files.map((f) => f.name.replace(/\.\w+$/, "")), ["KS-1023-MR_overview", "KS-1023-MR_border_detail"]);
   const photoFetches = requests.slice(opened).filter((r) => r.includes("/passport/photo/") && !r.includes("view=thumbnail"));
   assert.ok(photoFetches.some((r) => r.includes("/photo/overview?")) && photoFetches.some((r) => r.includes("/photo/border_photo?")), `selected originals fetched: ${photoFetches.join(", ")}`);
   assert.equal(photoFetches.length, 2, `each selected photo fetched once, nothing else: ${photoFetches.join(", ")}`);

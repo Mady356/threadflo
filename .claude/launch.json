@@ -19,6 +19,71 @@
       ],
       "port": 3100,
       "autoPort": true
+    },
+    {
+      "name": "comms-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        ".claude/worktrees/comms",
+        "run",
+        "dev:comms"
+      ],
+      "port": 3300,
+      "autoPort": true
+    },
+    {
+      "name": "share-prod",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "THREADFLO_LOCAL_PG_PORT=55433",
+        "npm",
+        "--prefix",
+        ".claude/worktrees/sharing",
+        "run",
+        "dev:comms"
+      ],
+      "port": 3400,
+      "autoPort": true
+    },
+    {
+      "name": "share-local",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        ".claude/worktrees/sharing",
+        "run",
+        "dev:test"
+      ],
+      "port": 3500,
+      "autoPort": true
+    },
+    {
+      "name": "share-passport",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "THREADFLO_PASSPORT_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55433/threadflo_passport_test_share",
+        "THREADFLO_PASSPORT_TEST_TOKEN=passport-local-test-only",
+        "npm",
+        "--prefix",
+        ".claude/worktrees/sharing",
+        "run",
+        "dev:test"
+      ],
+      "port": 3600,
+      "autoPort": true
+    },
+    {
+      "name": "doc-scanner",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        ".claude/worktrees/doc-scanner",
+        "run",
+        "dev:test"
+      ],
+      "port": 3700,
+      "autoPort": true
     }
   ]
 }
