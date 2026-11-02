@@ -277,6 +277,21 @@ async function transportCases() {
       CloudReview,
     );
   }
+  {
+    const m = simulatedApi(plan),
+      s = new MemoryOperations();
+    await executeCloudPlan(m.api, s, plan);
+    const changedLink = { ...plan, knownRemoteId: "999" };
+    await assert.rejects(
+      executeCloudPlan(m.api, s, changedLink),
+      /reviewed Zoho link differs/,
+    );
+    assert.equal(
+      m.creates,
+      1,
+      "A conflicting reviewed link cannot create or replace an invoice",
+    );
+  }
   // Remote accepted a write but its response vanished. Recovery reads the same record.
   {
     const m = simulatedApi(plan),

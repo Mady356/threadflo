@@ -138,6 +138,14 @@ export async function executeCloudPlan(
     throw new CloudReview(
       "The transaction or approved mapping changed after its first attempt",
     );
+  if (
+    existing?.remote_id &&
+    plan.knownRemoteId &&
+    existing.remote_id !== plan.knownRemoteId
+  )
+    throw new CloudReview(
+      "The reviewed Zoho link differs from the saved operation identity",
+    );
   let id = existing?.remote_id || plan.knownRemoteId || "";
   if (!id) {
     const matches = (

@@ -1,8 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import {
-  getAccountingConnection,
-  upsertEntityLink,
-} from "@/lib/integrations/accounting/repository";
+import { getAccountingConnection } from "@/lib/integrations/accounting/repository";
 import { zohoApi } from "@/lib/integrations/accounting/providers/zoho-books/session";
 import { assertAccountingAllowed } from "@/lib/server/environment";
 import { cloudPlans } from "./source";
@@ -115,16 +112,49 @@ export async function runCloudAccounting(limit = 5, businessId?: string) {
         }
         const id = await executeCloudPlan(api, store, plan);
         remoteIds.push(id);
-        if (plan.localType && plan.localId)
-          await upsertEntityLink({
-            business_id: c.business_id,
-            connection_id: c.id,
-            local_entity_type: plan.localType as any,
-            local_entity_id: plan.localId,
-            remote_entity_type: plan.remoteType as any,
-            remote_entity_id: id,
-            remote_reference: plan.expected.reference,
-          });
+        if (plan.localType && plan.localId) {
+          // A concurrent reviewed link is immutable. Never overwrite it on completion.
+          const saved = await db.from("accounting_entity_links").upsert(
+            {
+              business_id: c.business_id,
+              connection_id: c.id,
+              local_entity_type: plan.localType,
+              local_entity_id: plan.localId,
+              remote_entity_type: plan.remoteType,
+              remote_entity_id: id,
+              remote_reference: plan.expected.reference,
+              sync_status: "synced",
+              last_synced_at: new Date().toISOString(),
+            },
+            {
+              onConflict: "connection_id,local_entity_type,local_entity_id",
+              ignoreDuplicates: true,
+            },
+          );
+          if (saved.error)
+            throw new CloudReview(
+              "The verified Zoho link could not be retained",
+              true,
+            );
+          const confirmed = await db
+            .from("accounting_entity_links")
+            .select("remote_entity_id,remote_reference")
+            .eq("business_id", c.business_id)
+            .eq("connection_id", c.id)
+            .eq("local_entity_type", plan.localType)
+            .eq("local_entity_id", plan.localId)
+            .single();
+          if (
+            confirmed.error ||
+            confirmed.data.remote_entity_id !== id ||
+            (confirmed.data.remote_reference !== null &&
+              confirmed.data.remote_reference !== plan.expected.reference)
+          )
+            throw new CloudReview(
+              "The reviewed Zoho link changed during verification; its identity was preserved",
+              true,
+            );
+        }
       }
       await db
         .from("accounting_connections")
