@@ -10,6 +10,25 @@ const evidence = process.env.THREADFLO_ZOHO_SCREENSHOT_DIR;
 async function signIn(page: import("@playwright/test").Page) {
   await page.goto("/login");
   await page.waitForLoadState("networkidle");
+  // A cold dev build may paint the SSR form before React owns its inputs.
+  // Prove an ordinary UI control responds before filling controlled values.
+  const password = page.locator('input[autocomplete="current-password"]');
+  await expect
+    .poll(
+      async () => {
+        if ((await password.getAttribute("type")) === "password")
+          await page
+            .getByRole("button", { name: "Show password", exact: true })
+            .click();
+        return password.getAttribute("type");
+      },
+      { timeout: 30000 },
+    )
+    .toBe("text");
+  await page
+    .getByRole("button", { name: "Hide password", exact: true })
+    .click();
+  await expect(password).toHaveAttribute("type", "password");
   await page
     .getByLabel("Email", { exact: true })
     .fill("zoho-ui-fixture@example.invalid");
