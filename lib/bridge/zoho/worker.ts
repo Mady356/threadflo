@@ -10,6 +10,19 @@ import {
   type CloudJob,
   type CloudOperationStore,
 } from "./types";
+/** A missing prerequisite needs review, not an endless head-of-queue retry. */
+export function cloudJobFailure(error: unknown) {
+  return {
+    status:
+      error instanceof CloudReview && error.uncertain ? "uncertain" : "blocked",
+    message:
+      error instanceof CloudWait
+        ? `${error.message}. Review the original document link, then recheck this saved job.`
+        : error instanceof Error
+          ? error.message
+          : "Zoho accounting needs review",
+  };
+}
 export async function runCloudAccounting(limit = 5, businessId?: string) {
   assertAccountingAllowed({ reason: "Zoho cloud worker" });
   const db = createSupabaseAdminClient();
@@ -165,14 +178,9 @@ export async function runCloudAccounting(limit = 5, businessId?: string) {
         .eq("id", c.id)
         .eq("business_id", c.business_id);
     } catch (error) {
-      status =
-        error instanceof CloudWait
-          ? "pending"
-          : error instanceof CloudReview && error.uncertain
-            ? "uncertain"
-            : "blocked";
-      message =
-        error instanceof Error ? error.message : "Zoho accounting needs review";
+      const failure = cloudJobFailure(error);
+      status = failure.status;
+      message = failure.message;
       if (status === "blocked") summary.blocked++;
       if (status === "uncertain") summary.uncertain++;
     }
@@ -195,7 +203,6 @@ export async function runCloudAccounting(limit = 5, businessId?: string) {
         "Cloud accounting lease changed; inspect saved operation evidence",
       );
     if (status === "completed") summary.completed++;
-    if (status === "pending") break;
   }
   return summary;
 }

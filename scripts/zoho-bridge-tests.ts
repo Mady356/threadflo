@@ -21,6 +21,7 @@ import {
 } from "../lib/bridge/zoho/transport";
 import {
   CloudReview,
+  CloudWait,
   type CloudPlan,
   type CloudOperation,
   type CloudOperationStore,
@@ -30,6 +31,7 @@ import { cloudPlans } from "../lib/bridge/zoho/source";
 import { receiptProof } from "../lib/bridge/zoho/receipts";
 import { assertOAuthContext } from "../lib/integrations/accounting/providers/zoho-books/oauth-state";
 import { cloudOwner } from "../lib/bridge/zoho/service";
+import { cloudJobFailure } from "../lib/bridge/zoho/worker";
 const id = (n: number) =>
   `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const mappings: ZohoMappings = [
@@ -176,6 +178,20 @@ function simulatedApi(plan: CloudPlan) {
   };
 }
 async function transportCases() {
+  assert.equal(
+    cloudJobFailure(new CloudWait("Original invoice is not linked")).status,
+    "blocked",
+    "Unresolved original documents leave the pending queue so another shop can progress",
+  );
+  assert.equal(
+    cloudJobFailure(new CloudReview("Unknown write", true)).status,
+    "uncertain",
+  );
+  assert.match(
+    cloudJobFailure(new CloudWait("Original invoice is not linked")).message,
+    /recheck this saved job/,
+  );
+
   const vendor = settlementPlan(
     "supplier_payment",
     {

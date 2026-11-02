@@ -42,7 +42,7 @@ Run only trusted workers with the service role. A transactional claim serializes
 
 ## Verification and remaining release gate
 
-Local verification uses a simulated Zoho API plus a real isolated loopback PostgreSQL database containing the full migration chain. Tests cover all seven posting kinds, exact read-back, lost responses, simultaneous workers, historical links, scope/role changes, immutable identities, incoming receipt replay/echo suppression, and unchanged codes/barcodes. Browser tests cover unconfigured setup, reviewed mapping pagination, approval gates, uncertain-job rechecks, mobile/desktop widths and recoverable load failure. Existing Tally and desktop regressions are checked separately.
+Local verification uses a simulated Zoho API plus a real isolated loopback PostgreSQL database containing the full migration chain. Tests cover all seven posting kinds, exact read-back, lost responses, simultaneous workers, historical links, scope/role changes, immutable identities, incoming receipt replay/echo suppression, and unchanged codes/barcodes. Browser tests use the existing development-only owner fixture, not production login credentials. They cover unconfigured setup, reviewed mapping pagination, approval gates, uncertain-job rechecks, mobile/desktop widths and recoverable load failure. Existing Tally and desktop regressions are checked separately.
 
 Commands:
 

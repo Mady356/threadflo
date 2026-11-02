@@ -7,37 +7,29 @@ test.skip(
   "Requires the credential-free isolated local server",
 );
 const evidence = process.env.THREADFLO_ZOHO_SCREENSHOT_DIR;
-async function signIn(page: import("@playwright/test").Page) {
-  await page.goto("/login");
-  await page.waitForLoadState("networkidle");
-  // A cold dev build may paint the SSR form before React owns its inputs.
-  // Prove an ordinary UI control responds before filling controlled values.
-  const password = page.locator('input[autocomplete="current-password"]');
-  await expect
-    .poll(
-      async () => {
-        if ((await password.getAttribute("type")) === "password")
-          await page
-            .getByRole("button", { name: "Show password", exact: true })
-            .click();
-        return password.getAttribute("type");
-      },
-      { timeout: 30000 },
-    )
-    .toBe("text");
+/** Same development-only owner fixture used by the existing workspace browser suites.
+ * Login/OAuth acceptance requires real test credentials and is a separate release gate.
+ */
+async function fixtureOwner(page: import("@playwright/test").Page) {
   await page
-    .getByRole("button", { name: "Hide password", exact: true })
-    .click();
-  await expect(password).toHaveAttribute("type", "password");
-  await page
-    .getByLabel("Email", { exact: true })
-    .fill("zoho-ui-fixture@example.invalid");
-  await page
-    .locator('input[autocomplete="current-password"]')
-    .fill("local-fixture-password");
-  await page.getByRole("button", { name: "Log in", exact: true }).click();
-  await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
+    .context()
+    .addCookies([{ name: "satvaseekr_dev_auth", value: "1", url: base }]);
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "satvaseekr-dev-auth-user",
+      JSON.stringify({
+        id: "dev-zoho-ui-fixture@example.invalid",
+        email: "zoho-ui-fixture@example.invalid",
+        name: "Isolated fixture owner",
+        businessId: "dev-business",
+        businessName: "Isolated Zoho UI fixture",
+        role: "owner",
+        source: "development",
+      }),
+    ),
+  );
 }
+
 const state = {
   configured: true,
   setupRequired: false,
@@ -80,7 +72,7 @@ test("unconfigured setup is honest, responsive and does not start OAuth or posti
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await signIn(page);
+  await fixtureOwner(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/more/settings/bridge/zoho");
   await expect(
@@ -113,7 +105,7 @@ test("review is paginated independently, automation needs approval and uncertain
   const errors: string[] = [],
     writes: Record<string, any>[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await signIn(page);
+  await fixtureOwner(page);
   await page.route("**/api/bridge/zoho**", async (route) => {
     const request = route.request(),
       url = new URL(request.url());
@@ -237,7 +229,7 @@ test("review is paginated independently, automation needs approval and uncertain
   }
 });
 test("load failure shows a recoverable state", async ({ page }) => {
-  await signIn(page);
+  await fixtureOwner(page);
   let attempts = 0,
     fail = true;
   await page.route("**/api/bridge/zoho", async (route) => {
