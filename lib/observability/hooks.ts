@@ -64,6 +64,22 @@ export async function noteCommittedMutation(
   }
 }
 
+/** Intelligence engagement and decisions. Best effort: the read or state change has already happened. */
+export async function noteEngagement(input: OpsEventInput | null) {
+  try {
+    if (!input) return;
+    const context = await requestContext();
+    await runDiagnostic(async () => { await recordOpsEvent({
+      ...input,
+      appVersion: context.appVersion,
+      deviceCategory: context.deviceCategory,
+      requestId: context.requestId,
+    }); });
+  } catch {
+    // Engagement is optional diagnostics.
+  }
+}
+
 export async function noteFailedMutation(actor: OperationalActor, operation: string, idempotencyKey: string, message: string) {
   try {
     const name = mutationEventName(operation, "failure");

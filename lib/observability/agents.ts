@@ -8,6 +8,7 @@ export type AgentAction =
   | "read_cross_tenant"
   | "read_diagnostics"
   | "submit_report"
+  | "read_product_node"
   | "propose_fix"
   | "deploy"
   | "mutate_business";
@@ -20,10 +21,10 @@ const KINDS = new Set<AgentRecordKind>(["diagnosis", "decision", "approved_actio
 /** Necessary capability. Caller authorization is still required at the read. */
 const CAPABILITY: Record<AgentRole, Partial<Record<AgentAction, "allowed" | "later">>> = {
   helper: { read_tenant_issue: "allowed", submit_report: "allowed" },
-  investigation: { read_tenant_issue: "allowed", read_cross_tenant: "allowed", read_diagnostics: "allowed" },
-  engineering: { read_diagnostics: "later", propose_fix: "later" },
-  verification: { read_diagnostics: "later" },
-  product: { read_cross_tenant: "later" },
+  investigation: { read_tenant_issue: "allowed", read_cross_tenant: "allowed", read_diagnostics: "allowed", read_product_node: "allowed" },
+  engineering: { read_diagnostics: "later", read_product_node: "later", propose_fix: "later" },
+  verification: { read_diagnostics: "later", read_product_node: "later" },
+  product: { read_cross_tenant: "later", read_product_node: "later" },
 };
 
 export class AgentAccessError extends Error {

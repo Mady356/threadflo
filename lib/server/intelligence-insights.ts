@@ -8,6 +8,8 @@ import {
   insightsFromReport,
   type InsightRule,
 } from "@/lib/intelligence/insights";
+import { noteEngagement } from "@/lib/observability/hooks";
+import { buildDecisionEvent, buildEngagementEvent, type EngagementKind, type EngagementSurface } from "@/lib/living-map/measurement";
 
 /**
  * Deterministic insight service. Evaluation reuses the shared report
@@ -184,13 +186,25 @@ export async function listInsights(actor: OperationalActor, entity: string, opti
     evaluation,
   };
 }
-export async function setInsightState(actor: OperationalActor, entity: string, id: string, state: "dismissed" | "snoozed" | "clear", days = 7) {
+/** The insight row, only when this user may see its rule in this branch. */
+async function visibleInsight(actor: OperationalActor, entity: string, id: string) {
   const row = (checked as (r: unknown) => any)(
     await db().from("intelligence_insights").select("*").eq("id", uuid(id)).eq("business_id", actor.businessId).eq("entity_id", entity).maybeSingle(),
   );
   if (!row) throw new AuthError("Insight not found", 404);
   const rule = INSIGHT_RULES.find((r) => r.id === row.rule);
   if (!rule || !(await allowed(actor, entity, rule))) throw new AuthError("Insight not found", 404);
+  return row;
+}
+const insightRef = (row: any) => ({ id: row.id, businessId: row.business_id, occurrence: row.occurrence, rule: row.rule, ruleVersion: row.rule_version });
+/** Display or open reported by the client, after the same visibility check as a dismiss. */
+export async function noteInsightEngagement(actor: OperationalActor, entity: string, id: string, kind: EngagementKind, surface: EngagementSurface) {
+  const row = await visibleInsight(actor, entity, id);
+  await noteEngagement(buildEngagementEvent(actor, insightRef(row), kind, surface));
+  return { accepted: true };
+}
+export async function setInsightState(actor: OperationalActor, entity: string, id: string, state: "dismissed" | "snoozed" | "clear", days = 7) {
+  const row = await visibleInsight(actor, entity, id);
   checked(await db().from("intelligence_insight_states").delete().eq("insight_id", row.id).eq("user_id", actor.userId));
   if (state === "clear") return { cleared: true };
   if (state === "snoozed" && (!Number.isInteger(days) || days < 1 || days > 90)) throw new AuthError("Snooze for 1–90 days", 400);
@@ -204,5 +218,6 @@ export async function setInsightState(actor: OperationalActor, entity: string, i
       updated_at: new Date().toISOString(),
     }),
   );
+  await noteEngagement(buildDecisionEvent(actor, insightRef(row), state));
   return { state };
 }
