@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Qwen visual interpretation. No OCR, business metadata or decoded free text is exported."""
+import resource
 import json
 import sys
 import time
@@ -41,6 +42,7 @@ def main():
     if not LOCAL.exists():
         emit('unavailable','Qwen weights are not installed')
         return 0
+    cpu_start=time.process_time()
     try:
         import torch
         from PIL import Image, ImageOps
@@ -74,7 +76,9 @@ def main():
             proposal['targetId']=target_ids[p['targetId']]
             proposal['relatedId']=target_ids.get(p.get('relatedId'))
             proposals.append(proposal)
-        emit('ready',surfaceProposals=proposals,device=device,initMs=round(init_ms,1),inferMs=round(infer_ms,1))
+        peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        emit('ready',surfaceProposals=proposals,device=device,initMs=round(init_ms,1),inferMs=round(infer_ms,1),
+             cpuMs=round((time.process_time()-cpu_start)*1000,1),peakMemoryBytes=int(peak if sys.platform=='darwin' else peak*1024))
     except Exception:
         emit('invalid','Visual model or structured output unavailable',surfaceProposals=[])
     return 0

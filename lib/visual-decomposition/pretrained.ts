@@ -15,13 +15,13 @@ const DINO_VERSION = "1.0.0";
 type Prompt = { id: string; label: string | null; level: Embedding["level"]; box: Region["bboxOriginal"]; sam: boolean; dino: boolean };
 type WorkerPayload = {
   sam?: {
-    ok?: boolean; device?: string | null; requestedDevice?: string | null; initMs?: number | null; inferMs?: number | null;
+    ok?: boolean; device?: string | null; requestedDevice?: string | null; initMs?: number | null; inferMs?: number | null; cpuMs?: number | null;
     peakMemoryBytes?: number | null; fallbackReason?: string | null; error?: string | null; checkpointSha256?: string | null;
     source?: string | null; license?: string | null; revision?: string | null; config?: string | null;
     masks?: { id: string; label?: string | null; level?: string; score: number; area: number; valid: boolean; bbox: Region["bboxOriginal"] | null; runs: number[][]; overlapWithClassicalGarment?: number | null; insideClassicalGarment?: number | null }[];
   };
   dino?: {
-    ok?: boolean; device?: string | null; requestedDevice?: string | null; initMs?: number | null; inferMs?: number | null;
+    ok?: boolean; device?: string | null; requestedDevice?: string | null; initMs?: number | null; inferMs?: number | null; cpuMs?: number | null;
     peakMemoryBytes?: number | null; fallbackReason?: string | null; error?: string | null; dimension?: number;
     preprocessing?: Record<string, unknown>;
     embeddings?: { id: string; level: Embedding["level"]; vector: number[]; box: Region["bboxOriginal"] }[];
@@ -68,7 +68,7 @@ export function pretrainedPrompts(result: Decomposition): Prompt[] {
 function runtime(modelId: string, version: string, source: WorkerPayload["sam"], extra: Partial<PretrainedRuntime> = {}): PretrainedRuntime {
   return {
     modelId, version, device: source?.device || null, requestedDevice: source?.requestedDevice || null,
-    initMs: source?.initMs ?? null, inferMs: source?.inferMs ?? null, peakMemoryBytes: source?.peakMemoryBytes ?? null,
+    initMs: source?.initMs ?? null, inferMs: source?.inferMs ?? null, cpuMs: source?.cpuMs ?? null, peakMemoryBytes: source?.peakMemoryBytes ?? null,
     fallbackReason: source?.fallbackReason || null, error: source?.ok === false ? (source.error || "Pretrained inference failed") : null,
     ...extra,
   };
@@ -126,7 +126,7 @@ export function applyPretrainedPayload(result: Decomposition, payload: WorkerPay
       next.embeddings.push({
         id: `${embedding.id}:dino:${result.pipelineRun.version}`, subjectType: embedding.id===result.image.id?'image':"region", subjectId: embedding.id, level: embedding.level, modelId: DINO_MODEL, modelVersion: DINO_VERSION,
         dimension: 384, preprocessing: { ...(dino?.preprocessing || {}), device: dino?.device, pipelineVersion:result.pipelineRun.version,regionCropIncludesContext:true }, normalization: "l2", vector: embedding.vector, sourceBox: embedding.box,
-        provenance:result.surfaceAnalysis?{pipelineVersion:result.pipelineRun.version,runId:result.pipelineRun.id,modelId:DINO_MODEL,modelVersion:DINO_VERSION,sourceAssetId:result.surfaceAnalysis.surfaces[0]?.provenance.sourceAssetId||result.image.id,sourceRegionId:embedding.id===result.image.id?null:embedding.id,createdAt:stamp,mode:'VISUAL_ONLY',evidenceChannel:'pixels'}:undefined,
+        provenance:result.surfaceAnalysis?{pipelineVersion:result.pipelineRun.version,runId:result.pipelineRun.id,modelId:DINO_MODEL,modelVersion:DINO_VERSION,sourceAssetId:result.featureIdentity?.sourceAssetId??result.surfaceAnalysis.surfaces[0]?.provenance.sourceAssetId??result.image.id,sourceRegionId:embedding.id===result.image.id?null:embedding.id,createdAt:stamp,mode:'VISUAL_ONLY',evidenceChannel:'pixels'}:undefined,
       });
     }
   }
@@ -135,29 +135,43 @@ export function applyPretrainedPayload(result: Decomposition, payload: WorkerPay
   for(let i=0;i<surfaces.length;i++)for(let j=i+1;j<surfaces.length;j++){
     const a=next.embeddings.find(e=>e.subjectId===surfaces[i].id&&e.modelId===DINO_MODEL),b=next.embeddings.find(e=>e.subjectId===surfaces[j].id&&e.modelId===DINO_MODEL);
     if(!a||!b)continue;const cosine=a.vector.reduce((n,v,k)=>n+v*b.vector[k],0)/(Math.hypot(...a.vector)*Math.hypot(...b.vector));
-    if(cosine>.85)next.relationships.push({id:`dino:${surfaces[i].id}:${surfaces[j].id}`,sourceRegionId:surfaces[i].id,targetRegionId:surfaces[j].id,type:'VISUALLY_SIMILAR_TO',properties:{},confidence:.5,method:'DINO-compatible-crops; possible grouping only, not identity or attachment'});
+    const id=`dino:${surfaces[i].id}:${surfaces[j].id}`;
+    if(cosine>.85&&!next.relationships.some(r=>r.id===id))next.relationships.push({id,sourceRegionId:surfaces[i].id,targetRegionId:surfaces[j].id,type:'VISUALLY_SIMILAR_TO',properties:{},confidence:.5,method:'DINO-compatible-crops; possible grouping only, not identity or attachment'});
   }
   if (!next.summary.reviewRequired.some(item => item.includes("SAM2.1"))) next.summary.reviewRequired.push("SAM2.1 and DINOv2 outputs are pretrained predictions, not verified textile labels.");
-  if (next.regions.some(region => region.model.parameters.promptCheck === "extends_outside_garment")) next.summary.reviewRequired.push("At least one SAM mask extends outside its proposal. A model score does not verify a textile boundary or semantic role.");
+  if (next.regions.some(region => region.model.parameters.promptCheck === "extends_outside_garment") && !next.summary.reviewRequired.some(item => item.startsWith("At least one SAM mask"))) next.summary.reviewRequired.push("At least one SAM mask extends outside its proposal. A model score does not verify a textile boundary or semantic role.");
   return next;
 }
 
 export async function attachPretrainedModels(result: Decomposition, image: Buffer, extension = "png", signal?: AbortSignal): Promise<Decomposition> {
   const directory = await mkdtemp(path.join(tmpdir(), "threadflo-vision-"));
   const imagePath = path.join(directory, `input.${extension}`), requestPath = path.join(directory, "request.json"), outputPath = path.join(directory, "output.json");
+  const skipSam = Boolean(result.runtime?.sam2 && !result.runtime.sam2.error);
+  const skipDino = Boolean(result.runtime?.dinov2 && !result.runtime.dinov2.error);
+  const apply = (payload: WorkerPayload | null, failure?: string) => {
+    const next = applyPretrainedPayload(result, payload, failure);
+    for (const [skip, key, stageId, capabilityId] of [
+      [skipSam, 'sam2', 'pretrained_segmentation', 'pretrained_segmentation'],
+      [skipDino, 'dinov2', 'learned_embeddings', 'learned_embedding'],
+    ] as const) {
+      if (!skip) continue;
+      next.runtime![key] = result.runtime![key];
+      const stage = result.pipelineRun.stages.find(s => s.id === stageId);
+      const capability = result.capabilities.find(c => c.id === capabilityId);
+      if (stage) next.pipelineRun.stages = next.pipelineRun.stages.map(s => s.id === stageId ? stage : s);
+      if (capability) next.capabilities = next.capabilities.map(c => c.id === capabilityId ? capability : c);
+    }
+    return next;
+  };
   try {
     await writeFile(imagePath, image);
     const garment = result.regions.find(region => region.kind === "garment");
-    const skipSam=Boolean(result.runtime?.sam2&&!result.runtime.sam2.error),skipDino=Boolean(result.runtime?.dinov2&&!result.runtime.dinov2.error);
-    await writeFile(requestPath, JSON.stringify({ image: imagePath, skipSam,skipDino,prompts: pretrainedPrompts(result), classicalGarmentRuns: garment?.mask?.runs || [] }));
+    await writeFile(requestPath, JSON.stringify({ image: imagePath, skipSam, skipDino, prompts: pretrainedPrompts(result), classicalGarmentRuns: garment?.mask?.runs || [] }));
     const { code, stderr } = await runWorker(requestPath, outputPath, signal);
-    if (code !== 0) return applyPretrainedPayload(result, null, stderr || `Vision worker exited ${code}`);
-    const payload = JSON.parse(await readFile(outputPath, "utf8")) as WorkerPayload;
-    const next=applyPretrainedPayload(result, payload);
-    for(const [skip,key,stageId] of [[skipSam,'sam2','pretrained_segmentation'],[skipDino,'dinov2','learned_embeddings']] as const)if(skip){next.runtime![key]=result.runtime![key];const prior=result.pipelineRun.stages.find(s=>s.id===stageId);if(prior)next.pipelineRun.stages=next.pipelineRun.stages.map(s=>s.id===stageId?prior:s);}
-    return next;
+    if (code !== 0) return apply(null, stderr || `Vision worker exited ${code}`);
+    return apply(JSON.parse(await readFile(outputPath, "utf8")) as WorkerPayload);
   } catch (error) {
-    return applyPretrainedPayload(result, null, error instanceof Error ? error.message : "Pretrained worker failed");
+    return apply(null, error instanceof Error ? error.message : "Pretrained worker failed");
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

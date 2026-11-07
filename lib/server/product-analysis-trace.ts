@@ -4,6 +4,7 @@ import {passportAccess,passportProfile,sharedPassport} from './shared-passport';
 import {legacyProductMedia} from './product-media';
 import {garmentForCapture} from './garment-queue';
 import {traceAnalysis,diagnosticSafe} from '@/lib/passport/analysis-trace';
+import {visionReview} from '@/lib/passport/vision-review';
 import {productUIProjection} from '@/lib/passport/resolved';
 import {analysisViews,currentViews,mainPhoto} from '@/lib/smart-capture/views';
 import {EVIDENCE_BUCKET} from './vision-storage';
@@ -69,5 +70,5 @@ export async function productAnalysisTrace(actor:OperationalActor,input:{product
   selectedAsset,run,runs: runs.map(r=>({id:r.id,created_at:r.created_at})),worker:job?{id:job.id,status:job.status,workerId:job.worker_id,attempts:job.attempts,leaseUntil:job.lease_until,leaseState:job.status==='processing'?(Date.parse(job.lease_until)>Date.now()?'live':'expired'):'not claimed',error:job.error,stages:job.stages}:null,
   readiness:{heartbeat:worker.error?'table unavailable':worker.data?.[0]||null,recent:Boolean(recent)},
   modelStages:Object.entries(views).map(([asset,v])=>({asset,run:v.pipelineRun,stages:v.pipelineRun.stages,runtime:v.runtime,semantic:v.semantic,embeddings:v.embeddings.map(e=>({id:e.id,model:e.modelId,dimension:e.dimension})),maskCount:v.regions.filter(r=>r.mask).length})),
-  storedMapping:job?.output?.mappings||null,...evaluated,knowledge:passport.knowledge,projection:passport.knowledge?productUIProjection(passport.knowledge):evaluated.projection,uiContext:{photo:selectedAsset||null,category:profile.catalogue_kind,unobservedFieldsRemain:'unknown'},canonical:{observations:profile.observations,reviewEvents:profile.review_events,evidence:profile.evidence,analysisRuns:profile.analysis_runs},failureCategories:reasons,inferenceTriggered:false});
+  specialistReview:visionReview(profile,views,job?.id||''),storedMapping:job?.output?.mappings||null,...evaluated,knowledge:passport.knowledge,projection:passport.knowledge?productUIProjection(passport.knowledge):evaluated.projection,uiContext:{photo:selectedAsset||null,category:profile.catalogue_kind,unobservedFieldsRemain:'unknown'},canonical:{observations:profile.observations,reviewEvents:profile.review_events,evidence:profile.evidence,analysisRuns:profile.analysis_runs},failureCategories:reasons,inferenceTriggered:false});
 }

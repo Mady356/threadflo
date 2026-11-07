@@ -22,14 +22,14 @@ export function inferArtifact(a:Artifact,vector:number[]){
  if(p.some(v=>!Number.isFinite(v)))throw Error('Invalid classifier output');
  const index=p.indexOf(Math.max(...p));return {value:p[index]>=a.threshold?a.calibration.classes[index]:'unknown',confidence:p[index],probabilities:p};
 }
-export async function approvedInference(pin:{id:string;version:string},vector:number[],context:{asset:string;component:string;region:string|null}):Promise<SpecialistProposal>{
+export async function approvedInference(pin:{id:string;version:string},vector:number[],context:{asset:string;component:string;region:string|null},expectedAttribute?:string):Promise<SpecialistProposal>{
  if(!/^[\w.-]+$/.test(pin.id)||!/^[\w.-]+$/.test(pin.version))throw Error('Invalid specialist pin');
  const root=path.join(process.cwd(),'.data/model-improvement');const key=`${pin.id}--${pin.version}`;
  const current=await currentDeployment(root,pin.id);
  if(current?.current_model_version!==pin.version||await access(path.join(root,'retired',`${key}.json`)).then(()=>true,()=>false))throw Error('Specialist pin is not active');
  const [meta,approval,bytes]=await Promise.all([readFile(path.join(root,'models',`${key}.json`),'utf8'),readFile(path.join(root,'approvals',`${key}.json`),'utf8'),readFile(path.join(root,'artifacts',`${key}.json`))]);
  const m=JSON.parse(meta) as Model;
- if(m.id!==pin.id||m.version!==pin.version||JSON.parse(approval).version!==m.version||!promotionGate(m)||digestArtifact(bytes)!==m.artifactChecksum||bytes.length>2000000)throw Error('Unapproved or invalid specialist');
+ if((expectedAttribute&&m.attribute!==expectedAttribute)||m.id!==pin.id||m.version!==pin.version||JSON.parse(approval).version!==m.version||!promotionGate(m)||digestArtifact(bytes)!==m.artifactChecksum||bytes.length>2000000)throw Error('Unapproved or invalid specialist');
  const a=JSON.parse(bytes.toString()) as Artifact;if(a.threshold!==m.threshold)throw Error('Threshold mismatch');
  const result=inferArtifact(a,vector);
  if(!canonical(m.attribute,result.value))throw Error('Noncanonical classifier output');
