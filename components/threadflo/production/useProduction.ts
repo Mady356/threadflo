@@ -1,4 +1,5 @@
 "use client";
+import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Job, Command, Stock } from "@/lib/production/workspace";
 import { readCache, writeCache } from "@/lib/client-cache";
@@ -31,7 +32,7 @@ export type ProductionData = {
 type HomeQuery = { query: string; filter: string; page: number; worker?: string; workType?: string; legacy?: boolean };
 /** First page of a home view, cached per user, branch, filter and search. */
 const homeCacheKey = (user: string, entity: string, page: HomeQuery) =>
-  user && entity && page.page <= 1 ? `production-workers:v1:${user}:${entity}:${page.legacy ? "jobs" : "workers"}:${page.worker || ""}:${page.workType || "All"}:${page.filter}:${page.query}` : "";
+  user && entity && page.page <= 1 ? `production-workers:v2:${user}:${entity}:${page.legacy ? "jobs" : "workers"}:${page.worker || ""}:${page.workType || "All"}:${page.filter}:${page.query}` : "";
 export function useProduction(entity: string, user: string, home: HomeQuery) {
   const [data, setData] = useState<ProductionData | null>(null),
     [dataScope, setDataScope] = useState(""),
@@ -125,6 +126,10 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
     },
     [entity, cache, user],
   );
+  useStoreRecordRefresh(Boolean(entity && user && home.page <= 1), () => {
+    if (!focusedJob.current && !lock.current && !pending.current && !status)
+      void load().catch(() => { /* Keep the visible list until it can refresh. */ });
+  });
   useEffect(() => {
     if (!entity || !user) {
       initializedScope.current = "";

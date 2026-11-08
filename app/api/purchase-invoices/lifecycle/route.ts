@@ -9,15 +9,19 @@ import { invoiceInterstate, validatePurchaseAction } from '@/lib/threadflo/purch
 import { deriveAccountingSnapshot } from '@/lib/server/operational/accounting-source';
 import { AccountingService } from '@/lib/integrations/accounting';
 import {assertDurableInvoiceSource} from '@/lib/server/invoice-source-guard';
+import {assertReceiptAccess,purchaseDraftAccess} from '@/lib/server/purchase-record-access';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'no-store'}});
 async function handleGET(request:Request){
   try {
     const actor=await requireOperationalActor();const id=new URL(request.url).searchParams.get('id')||'';
     if(!UUID.test(id))throw new AuthError('Invalid invoice identifier',400);
-    const {data,error}=await createSupabaseAdminClient().from('purchase_invoice_receipts').select('document,stage,purchase_id').eq('business_id',actor.businessId).or(`draft_id.eq.${id},purchase_id.eq.${id}`).maybeSingle();
+    const db=createSupabaseAdminClient();
+    const {data,error}=await db.from('purchase_invoice_receipts').select('document,stage,purchase_id,received_by').eq('business_id',actor.businessId).eq('business_group_id',actor.businessGroupId).or(`draft_id.eq.${id},purchase_id.eq.${id}`).maybeSingle();
     if(error)throw new AuthError('Invoice lifecycle unavailable. Apply migration 026.',503);
-    return json(data||{document:null});
+    if(!data)return json({document:null});
+    await assertReceiptAccess(db,actor,data);
+    return json({document:data.document,stage:data.stage,purchase_id:data.purchase_id});
   }catch(e){return e instanceof AuthError?authErrorResponse(e):json({error:'Could not load invoice'},503);}
 }
 async function handlePOST(request:Request){
@@ -29,13 +33,22 @@ async function handlePOST(request:Request){
     if(action==='post'&&!['owner','admin','manager'].includes(actor.role))throw new AuthError('An owner or manager must approve posting.',403);
     try{validatePurchaseAction(doc,action);}catch(e){throw new AuthError(e instanceof Error?e.message:'Invalid invoice',400);}
     const id=String(doc.h.purchase_draft_id||doc.id);
-    await assertDurableInvoiceSource(actor,{draftId:id,ingestionId:doc.h.invoice_ingestion?String(doc.h.invoice_ingestion):undefined});
     if(!UUID.test(id)||!UUID.test(String(doc.h.company_entity_id))||!UUID.test(String(doc.h.party))||!UUID.test(String(doc.h.godown)))throw new AuthError('Choose saved supplier and location records before receiving.',400);
+    const db=createSupabaseAdminClient();
+    const receipt=await purchaseDraftAccess(db,actor,id,String(doc.h.company_entity_id));
+    if(receipt){
+      doc.sourceUrl=receipt.document.sourceUrl;
+      doc.source=receipt.document.source;
+      doc.h.capture_pages=receipt.document.h.capture_pages;
+      doc.h.invoice_ingestion=receipt.document.h.invoice_ingestion;
+    }
+    await assertDurableInvoiceSource(actor,{draftId:id,ingestionId:doc.h.invoice_ingestion?String(doc.h.invoice_ingestion):undefined},receipt);
     const totals=calculate(doc,invoiceInterstate(doc));
-    const {data,error}=await createSupabaseAdminClient().rpc('transition_purchase_invoice',{
+    const {data,error}=await db.rpc('transition_purchase_invoice',{
       p_business_id:actor.businessId,p_group_id:actor.businessGroupId,p_actor:actor.userId,p_draft_id:id,p_action:action,
       p_document:doc,p_financial:{...totals,tax:totals.igst+totals.cgst+totals.sgst},p_is_demo:actor.isDemo,
     });
+    if(error?.message.includes('private_draft'))throw new AuthError('Invoice not found.',404);
     if(error){const message=/outside_business|business_mismatch/.test(error.message)?'A linked record belongs to another business.':/duplicate_supplier_invoice/.test(error.message)?'This supplier invoice has already been received.':/received_stock_is_locked/.test(error.message)?'Received stock cannot be changed here. Reopen the receipt; use a return for stock corrections.':/supplier_total_mismatch/.test(error.message)?'Resolve the total difference before posting.':/function|schema cache/.test(error.message)?'Apply migration 026 before receiving or posting.':'Could not save this invoice. Your draft is retained.';throw new AuthError(message,409);}
     if(action==='post'&&!actor.isDemo){
       try{const payloadSnapshot=await deriveAccountingSnapshot(createSupabaseAdminClient(),actor.businessGroupId,'purchase_entry',String(data.purchaseId));if(payloadSnapshot)await AccountingService.enqueueAfterOperationalSuccess({businessId:actor.businessId,entityType:'purchase_entry',entityId:String(data.purchaseId),payloadSnapshot});}

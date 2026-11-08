@@ -124,7 +124,7 @@ export async function mirrorVisualImage(record: StoredImage, userId?: string | n
   const objectPath = evidenceObjectPath(record.businessId, record.id, record.sha256);
   if (schema === "vision" && !isUuid(userId)) return false;
   if (schema === "vision") {
-    const existing = await db.from("vision_documents").select("id,files").eq("business_id", record.businessId).eq("kind", "product_photo").eq("document_hash", record.sha256).maybeSingle();
+    const existing = await db.from("vision_documents").select("id,files").eq("business_id", record.businessId).eq("kind", "product_photo").eq("uploaded_by", userId).eq("document_hash", record.sha256).maybeSingle();
     if (existing.data?.id) {
       const file = Array.isArray(existing.data.files) ? existing.data.files[0] : null;
       if (file?.path) record.objectPath = file.path;

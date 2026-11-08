@@ -1,4 +1,5 @@
 "use client";
+import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -43,6 +44,10 @@ export function ItemCatalog() {
   const profiles = useCatalogueProfiles(s.activeEntityId, ids),
     photos = new Map(profiles.map((p) => [p.productId, p.photoUrl]));
   const permitted = canReadMaster(access, "products");
+  const [refresh, setRefresh] = useState(0);
+  useStoreRecordRefresh(Boolean(s.activeEntityId && permitted && !offset && !selected && !scan), () => {
+    if (!busy) setRefresh((n) => n + 1);
+  });
   useEffect(() => {
     const refresh = () => setVersion((v) => v + 1);
     window.addEventListener("catalogue-changed", refresh);
@@ -101,7 +106,7 @@ export function ItemCatalog() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [s.activeEntityId, q, category, offset, version, permitted]);
+  }, [s.activeEntityId, q, category, offset, version, permitted, refresh]);
   useEffect(() => {
     if (selected) dialog.current?.showModal();
     else dialog.current?.close();

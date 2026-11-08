@@ -1,14 +1,17 @@
 import {captureDB,captureCheck} from './smart-capture';
 import {AuthError} from './auth';
 import type {OperationalActor} from './operational/authz';
+import type {VoucherDocument} from '@/lib/threadflo/voucher-config';
 import {documentFor} from './vision-storage';
 
 /** Posting gate is server-authoritative; local UI flags cannot prove durability. */
-export async function assertDurableInvoiceSource(a:OperationalActor,input:{draftId?:string;ingestionId?:string;documentId?:string}){
+export async function assertDurableInvoiceSource(a:OperationalActor,input:{draftId?:string;ingestionId?:string;documentId?:string},receipt?:{document:VoucherDocument;received_by:string}|null){
  const db=captureDB();
  if(input.documentId)await documentFor({db,businessId:a.businessId,userId:a.userId},input.documentId);
  if(!input.draftId&&!input.ingestionId)return;
- let query=db.from('invoice_ingestions').select('id,user_id,target,upload_status').eq('business_id',a.businessId).eq('user_id',a.userId);
+ const recordedIngestion=receipt?.document.h.invoice_ingestion;
+ if(receipt&&String(recordedIngestion||'')!==String(input.ingestionId||''))throw new AuthError('The recorded invoice source has changed.',409);
+ let query=db.from('invoice_ingestions').select('id,user_id,target,upload_status').eq('business_id',a.businessId).eq('user_id',receipt?.received_by||a.userId);
  query=input.ingestionId?query.eq('id',input.ingestionId):query.eq('target->>targetId',input.draftId!);
  const response=await query.order('created_at',{ascending:false}).limit(1).maybeSingle();
  // Existing manual/legacy invoices remain usable before the additive migration.

@@ -6,6 +6,7 @@ import { limitsHit, scopeOperationalRows, type SnapshotRow } from "@/lib/server/
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { mapOperationalQueryToLocalData } from "@/lib/operational/map-query";
 import { allowedEntities } from "@/lib/server/sales-workspace";
+import { visibleProductionJob } from "@/lib/server/store-record-visibility";
 import { canAccessFunction } from "@/lib/function-access";
 
 /** The canonical snapshot could not be read; callers answer with a generic 500. */
@@ -103,12 +104,16 @@ export async function loadOperationalSnapshot(actor: OperationalActor) {
     .filter(Boolean);
   if (parentErrors.length) throw new SnapshotUnavailable("parents");
 
+  purchases.data=(purchases.data||[]).filter(row=>!['draft','pending_review'].includes(row.status)||row.created_by===actor.userId);
+  sales.data=(sales.data||[]).filter(row=>row.status!=='draft'||row.created_by===actor.userId);
   const purchaseIds = (purchases.data || []).map((row) => String(row.id));
   // New Production JSON holds private agreement/reference data. The legacy
   // snapshot must not bypass the workspace's branch and ledger permissions.
   const permitted=await allowedEntities(actor),readProduction=canAccessFunction(actor.role,'view_external_worker_ledger');
-  jobs.data=(jobs.data||[]).filter(row=>!row.workspace||(readProduction&&permitted.includes(row.company_entity_id)));
-  media.data=(media.data||[]).filter(row=>!row.metadata?.job||(readProduction&&permitted.includes(row.metadata.entity)));
+  jobs.data=(jobs.data||[]).filter(row=>visibleProductionJob(actor.userId,row)&&(!row.workspace||(readProduction&&permitted.includes(row.company_entity_id))));
+  const visibleJobs=new Set((jobs.data||[]).map(row=>row.id));
+  media.data=(media.data||[]).filter(row=>!row.metadata?.salesVisit&&
+    (!row.metadata?.job||(readProduction&&permitted.includes(row.metadata.entity)&&visibleJobs.has(row.metadata.job))));
   accounting.data=(accounting.data||[]).filter(row=>row.related_entity_type!=='production_job'||(readProduction&&permitted.includes(row.company_entity_id)));
   const saleIds = (sales.data || []).map((row) => String(row.id));
   const jobIds = (jobs.data || []).map((row) => String(row.id));

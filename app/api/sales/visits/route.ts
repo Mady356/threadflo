@@ -26,7 +26,7 @@ async function handleGET(request: Request) {
     const customer=url.searchParams.get('customer');
     if(customer){
       if(!UUID.test(customer)||!entity)throw new AuthError('Choose an authorised customer and store.',400);
-      const result=await salesDatabase().from('sales_visits').select('id,revision,document,updated_at,status,customer_id').eq('business_id',actor.businessId).eq('company_entity_id',entity).eq('customer_id',customer).eq('status','active').order('updated_at',{ascending:false}).limit(30);
+      const result=await salesDatabase().from('sales_visits').select('id,revision,document,updated_at,status,customer_id').eq('business_id',actor.businessId).eq('company_entity_id',entity).eq('customer_id',customer).eq('status','active').eq('created_by',actor.userId).order('updated_at',{ascending:false}).limit(30);
       if(result.error)throw new AuthError('Saved visits are unavailable.',503);
       return json({visits:result.data});
     }

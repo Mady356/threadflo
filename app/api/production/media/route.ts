@@ -11,6 +11,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sniffedMime } from "@/lib/server/invoice-upload";
 import { boundedBody } from "@/lib/server/vision-storage";
 import { UUID } from "@/lib/server/sales-workspace";
+import { assertDraftVisible, visibleProductionJob } from "@/lib/server/store-record-visibility";
 export const runtime = "nodejs";
 const EVIDENCE_BUCKET = "threadflo-production-private";
 function failure(e: unknown) {
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
       company_entity_id: entity,
     });
     if (!existing?.workspace) throw new AuthError("Job not found", 404);
+    assertDraftVisible(visibleProductionJob(actor.userId, existing));
     if (
       Number(request.headers.get("content-length") || 0) >
       10 * 1024 * 1024 + 65536
@@ -140,6 +142,7 @@ export async function GET(request: Request) {
         )
       : jobs[0];
     if (!job?.workspace) throw new AuthError("Reference not found", 404);
+    assertDraftVisible(visibleProductionJob(actor.userId, job));
     let bytes: Buffer;
     if (productionLocalDB())
       bytes = Buffer.from(asset.metadata.localFixtureBytes || "", "base64");

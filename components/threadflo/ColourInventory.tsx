@@ -1,4 +1,5 @@
 'use client';
+import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useRouter,useSearchParams} from 'next/navigation';
@@ -25,6 +26,7 @@ const base='/purchase/inventory-master';
 export function ColourInventory(){
  const boot=useWorkspaceBootstrap(),entity=boot.data?.activeEntityId||'',params=useSearchParams(),router=useRouter(),purchase=params.get('purchase')||'';
  const [q,setQ]=useState(''),[data,setData]=useState<Directory>(),[error,setError]=useState(''),[offset,setOffset]=useState(0),[scan,setScan]=useState(false),[attempt,setAttempt]=useState(0),[busy,setBusy]=useState(false);
+ useStoreRecordRefresh(Boolean(entity&&!offset&&!scan),()=>{if(!busy)setAttempt(v=>v+1);});
  const profiles=useCatalogueProfiles(entity,data?.rows.map(r=>r.id)||[]);
  useEffect(()=>{setData(undefined);setOffset(0);},[entity,q,purchase]);
  useEffect(()=>{if(!entity)return;let live=true;const timer=setTimeout(()=>{setBusy(true);void captureJSON(`/api/colour-inventory?${new URLSearchParams({entity,q,offset:String(offset),...(purchase?{purchase}:{})})}`).then(r=>{if(live){const next=r as unknown as Directory;setData(old=>({...next,rows:offset&&old?[...old.rows,...next.rows.filter(r=>!old.rows.some(o=>o.id===r.id))]:next.rows}));setError('');}}).catch(e=>{if(live)setError(e.message);}).finally(()=>{if(live)setBusy(false);});},180);return()=>{live=false;clearTimeout(timer);};},[entity,q,purchase,offset,attempt]);

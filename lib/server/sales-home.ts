@@ -12,6 +12,7 @@ export type SalesHomeQuery = {
 
 export async function salesHomePage(actor: OperationalActor, input: SalesHomeQuery) {
   const args = {
+    p_actor: actor.userId,
     p_business: actor.businessId,
     p_group: actor.businessGroupId,
     p_entity: input.entity,
@@ -24,16 +25,16 @@ export async function salesHomePage(actor: OperationalActor, input: SalesHomeQue
   if (local) {
     try {
       const result = await local.query(
-        "select sales_home_page($1,$2,$3,$4,$5,$6,$7) result",
+        "select sales_home_page_for_actor($1,$2,$3,$4,$5,$6,$7,$8) result",
         Object.values(args),
       );
       return result.rows[0].result;
     } catch {
-      throw new AuthError("Sales home migration 059 is required", 503);
+      throw new AuthError("Sales home migration 088 is required", 503);
     }
   }
-  const { data, error } = await salesDatabase().rpc("sales_home_page", args);
+  const { data, error } = await salesDatabase().rpc("sales_home_page_for_actor", args);
   if (error || !data)
-    throw new AuthError("Sales home is unavailable. Apply migration 059.", 503);
+    throw new AuthError("Sales home is unavailable. Apply migration 088.", 503);
   return data;
 }
