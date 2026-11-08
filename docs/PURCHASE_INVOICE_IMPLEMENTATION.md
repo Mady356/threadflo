@@ -34,3 +34,7 @@ Intentional differences: real business/user/invoice data replaces prototype copy
 ## Before production
 
 Validate with real staging users and representative OCR/photos, hosted Supabase RLS and stock helpers, mobile Safari/Android keyboards, long-invoice print pagination, and the configured external accounting connector. Browser API mocks do not establish that those integrations work in a deployed environment. Financial corrections after receipt do not revalue stock already sold or issue retrospective inventory-cost adjustments.
+
+## Reviewed HSN and GST
+
+See [Reviewed GST and invoice rollout](REVIEWED_GST.md) for Item Master approvals, source-invoice comparison, immutable Sales tax snapshots and release gates.

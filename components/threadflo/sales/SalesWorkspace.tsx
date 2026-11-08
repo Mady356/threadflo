@@ -1,4 +1,7 @@
 "use client";
+import { SalesTransportEvidence } from "./SalesTransportEvidence";
+import { gstStates } from "@/lib/tax/states";
+import { saleTax } from "@/lib/tax/sales";
 import { AppHeader } from "../foundation";
 import {accountingToday} from "@/lib/threadflo/accounting-date";
 import {TallyFinancialStatus} from "./TallyFinancialStatus";
@@ -49,7 +52,6 @@ import "./sales.css";
 import "../workflows.css";
 
 // Both depend on the operational store; Record Sale itself does not.
-const VoucherForm = dynamic(() => import("../VoucherForm").then((m) => m.VoucherForm));
 const ProductCodeScannerDialog = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
 );
@@ -63,7 +65,7 @@ function newSaleDocument(workspace: Bootstrap, userId: string): VoucherDocument 
   return {
     id: crypto.randomUUID(),
     form: "si",
-    h: { retail_workflow_version:1, series: "MAIN", vchr: "Auto on confirmation", date: localDate, acc_date: localDate, company_entity_id: workspace.activeEntityId, godown: location?.id || "", from: location?.id || "", to: "", inv_ac: "Purchase A/C", sales_ac: "Sales A/C", job_ac: "Job work A/C", buyer_gstin: entity?.gstin || "", party: "", sale_type: "Retail", salesperson: userId, stage: "Embroidery", settlement: "Pending supplier confirmation", reason: "Damaged", outcome: "Refund", rate_status: "Accepted", reverse: false },
+    h: { retail_workflow_version:1, series: "MAIN", vchr: "Auto on confirmation", date: localDate, acc_date: localDate, gst_reviewed: true, supply_mode: "pickup", seller_gstin: entity?.gstin || "", company_entity_id: workspace.activeEntityId, godown: location?.id || "", from: location?.id || "", to: "", inv_ac: "Purchase A/C", sales_ac: "Sales A/C", job_ac: "Job work A/C", buyer_gstin: entity?.gstin || "", party: "", sale_type: "Retail", salesperson: userId, stage: "Embroidery", settlement: "Pending supplier confirmation", reason: "Damaged", outcome: "Refund", rate_status: "Accepted", reverse: false },
     lines: [],
     conf: {},
     history: [],
@@ -81,7 +83,7 @@ export function SalesWorkspace() {
     newId = useRef<string>();
   if (!newId.current) newId.current = crypto.randomUUID();
   useEffect(() => {
-    if (!workspace.data || !auth.user || query.get("legacy") === "1")
+    if (!workspace.data || !auth.user)
       return;
     const data = workspace.data, userId = auth.user.id;
     if(pendingRoute.current&&wanted!==pendingRoute.current)return;
@@ -131,7 +133,7 @@ export function SalesWorkspace() {
         `/sales?visit=${initial.id}`,
       );
   }, [initial, wanted]);
-  if (query.get("legacy") === "1") return <VoucherForm formKey="si" />;
+
   if (workspace.error)
     return (
       <Empty title="Could not load Sales">
@@ -186,6 +188,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     readOnly = visit.status !== "active",
     loc = String(visit.document.h.godown),
     canOverride = ["owner", "admin", "manager"].includes(auth.user?.role || "");
+  const previewTax = issued ? null : saleTax(visit.document);
+  const needsTaxReview = Boolean(previewTax?.issues.length && visit.document.lines.length);
   const catalogueData = useSalesCatalogue(scope, String(visit.document.h.company_entity_id), loc, visit);
   const editLine = sheet?.startsWith("line:")
     ? lineDraft?.id === sheet.slice(5)
@@ -397,6 +401,26 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       });
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not reprice this bill. No channel change was saved."); }
   }
+  async function refreshTaxProfiles() {
+    try {
+      const ids = [...new Set(visit.document.lines.map(line => line.pid).filter(Boolean))];
+      const matches: CatalogueItem[] = [];
+      for (let i = 0; i < ids.length; i += 40) matches.push(...await catalogueData.lookup({ ids: ids.slice(i, i + 40), taxDate: String(visit.document.h.date || "") }));
+      const byId = new Map(matches.map(item => [item.product.id, item.line]));
+      update(draft => {
+        draft.document.h.gst_reviewed = true;
+        draft.document.h.seller_gstin = workspace.data?.entities.find(e => e.id === draft.document.h.company_entity_id)?.gstin || "";
+        for (const line of draft.document.lines) {
+          const match = byId.get(line.pid);
+          if (!match) continue;
+          line.tax_profile = match.tax_profile;
+          line.hsn = match.hsn;
+          delete line.gst;
+        }
+      });
+      setMessage("");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not refresh tax profiles."); }
+  }
   function showPayment() {
     setMessage("");
     const unresolved=visit.document.lines.find(l=>l.pid&&!l.stockId);
@@ -514,6 +538,12 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       />
     </label>
   );
+  const gstStateField = (label: string, key: string) => <label className="sv-field">{label}
+    <select value={String(visit.document.h[key] || "")} onChange={event => setH(key, event.target.value)}>
+      <option value="">Select state</option>
+      {Object.entries(gstStates).sort(([a], [b]) => a.localeCompare(b)).map(([code, name]) => <option key={code} value={code}>{code} · {name}</option>)}
+    </select>
+  </label>;
   const chips = (
     label: string,
     values: readonly string[],
@@ -567,6 +597,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       <header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>{if(!issued&&visit.view==='bill')update(v=>{v.view='items';});else router.push('/sales/history');}}><ChevronLeft/></button><h1>{issued?'Sale':visit.view==='bill'?'Cart':'Sales'}</h1>{!issued?<Link className="sv-icon" aria-label="Sales history" href="/sales/history"><History size={20}/></Link>:null}<button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>
       {issued&&record&&['owner','admin'].includes(auth.user?.role||'')?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
       <div className="sv-context"><button className="sv-customer" disabled={readOnly} onClick={()=>setSheet(visit.document.h.party?'customer-context':'customer')}><User size={20}/><strong>{String(visit.document.h.customer_name||'Customer sign-in')}</strong><ChevronRight size={18}/></button></div>
+      {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts.</p>}
       {(state.error || message) && (
         <div className="sv-notice" role="status">
           {state.error || message}
@@ -1253,6 +1284,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     : "tax-exclusive"}{" "}
                   price basis.
                 </p>
+                <button type="button" className="sv-disclosure" onClick={() => setSheet("tax")}>
+                  <span>GST details</span><b>{needsTaxReview ? "Review needed" : money(totals.cgst + totals.sgst + totals.igst)}</b>
+                </button>
                 <Button variant="primary" onClick={close}>
                   Done
                 </Button>
@@ -1260,26 +1294,41 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
             )}
             {sheet === "tax" && (
               <>
-                {!readOnly && canOverride && (
-                  <label>
-                    GST treatment
-                    <select
-                      value={String(visit.document.h.tax_treatment || "local")}
-                      onChange={(e) => setH("tax_treatment", e.target.value)}
-                    >
-                      <option value="local">CGST + SGST</option>
-                      <option value="igst">IGST</option>
+                {!readOnly && <>
+                  <label>Supply
+                    <select value={String(visit.document.h.supply_mode || "")} onChange={event => setH("supply_mode", event.target.value)}>
+                      <option value="">Select supply</option>
+                      <option value="pickup">Customer collection at this branch</option>
+                      <option value="delivery">Deliver to customer</option>
                     </select>
                   </label>
-                )}
-                <p>
-                  Configured rates from the product’s transaction history are
-                  shown per line.
-                </p>
+                  {visit.document.h.supply_mode === "delivery" && <>
+                    {gstStateField("Delivery state", "supply_state")}
+                    {field("Delivery address", String(visit.document.h.supply_address || ""), value => setH("supply_address", value))}
+                    <details><summary>Transport details</summary>
+                      {field("Transporter", String(visit.document.h.transporter || ""), value => setH("transporter", value))}
+                      {field("Transport receipt number", String(visit.document.h.lr_no || ""), value => setH("lr_no", value))}
+                      {field("Vehicle number", String(visit.document.h.vehicle || ""), value => setH("vehicle", value))}
+                    </details>
+                  </>}
+                  {field("Recipient GSTIN (registered customers)", String(visit.document.h.recipient_gstin || ""), value => setH("recipient_gstin", value))}
+                  {field("Billing address", String(visit.document.h.recipient_address || ""), value => setH("recipient_address", value))}
+                  {gstStateField("Billing state", "recipient_state")}
+                </>}
+                {!readOnly && canOverride && <label>Entered price basis
+                  <select value={visit.document.h.tax_inclusive === false ? "exclusive" : "inclusive"} onChange={event => setH("tax_inclusive", event.target.value === "inclusive")}>
+                    <option value="inclusive">GST inclusive</option><option value="exclusive">GST exclusive</option>
+                  </select>
+                  <small>Review the entered item prices after changing the basis.</small>
+                </label>}
+                {previewTax?.issues.map(issue => <p role="status" key={issue}>{issue}</p>)}
+                {!issued && needsTaxReview && <button type="button" className="sv-text-link" onClick={() => void refreshTaxProfiles()}>Refresh reviewed classifications</button>}
+                {visit.document.h.irp_reason && !issued && <p role="status">{String(visit.document.h.irp_reason)} Saved as a draft for Accounts.</p>}
+                {readOnly && visit.document.taxSnapshot && <p>Place of supply {visit.document.taxSnapshot.placeOfSupply} {gstStates[visit.document.taxSnapshot.placeOfSupply]} · {String(visit.document.h.irp_reason || "")}</p>}
                 {totals.lines.map((l) => (
                   <div className="sv-disclosure" key={l.id}>
                     <span>
-                      {l.name} · {number(l.gst)}%
+                      {l.name} · {l.hsn ? `HSN ${l.hsn} · ` : ""}{l.gst == null ? "GST review needed" : `${l.gst}% GST`}
                     </span>
                     <b>{money(l.tax)}</b>
                   </div>
@@ -1289,7 +1338,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                   {money(totals.cgst + totals.sgst + totals.igst)} · Rounding{" "}
                   {money(totals.round)}
                 </p>
-                <strong>Total {money(totals.net)}</strong>
+                <p>{totals.igst ? `IGST ${money(totals.igst)}` : `CGST ${money(totals.cgst)} · ${(visit.document.taxSnapshot || previewTax?.snapshot)?.unionTerritory ? "UTGST" : "SGST"} ${money(totals.sgst)}`}</p>
+                {issued && visit.document.h.supply_mode === "delivery" && <SalesTransportEvidence id={visit.id} eligibility={String(visit.document.h.eway_status || "")} />}
+                <strong>{previewTax?.issues.length ? "Estimated total" : "Total"} {money(totals.net)}</strong>
               </>
             )}
             {(sheet === "payment" || sheet === "collect-payment") &&
@@ -1536,9 +1587,10 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                       </details>
                     ) : null}
                     </div>
+                    {!issued && needsTaxReview && <button type="button" className="sv-text-link" onClick={() => setSheet("tax")}>Review GST before confirming</button>}
                     <Button
                       variant="primary"
-                      disabled={state.busy || !allocation}
+                      disabled={state.busy || !allocation || (!issued && needsTaxReview)}
                       onClick={() =>
                         void action(
                           issued

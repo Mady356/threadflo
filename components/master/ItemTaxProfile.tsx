@@ -1,0 +1,89 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { captureJSON } from "@/lib/smart-capture/client";
+import { classificationHint, productForms, profileAt, type TaxProfile } from "@/lib/tax/classification";
+
+type Result = { itemId?: string; canReview: boolean; category: string; profiles: TaxProfile[] };
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
+export function ItemTaxProfile({ productId }: { productId: string }) {
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<Result>();
+  const [draft, setDraft] = useState<TaxProfile>();
+  const [rate, setRate] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const url = `/api/products/${encodeURIComponent(productId)}/tax-profile`;
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    setMessage("");
+    void captureJSON(url).then(result => {
+      if (active) setData(result as unknown as Result);
+    }).catch(error => { if (active) setMessage(error.message); });
+    return () => { active = false; };
+  }, [open, url, retry]);
+
+  const current = data && profileAt(data.profiles, today());
+  const set = <K extends keyof TaxProfile>(key: K, value: TaxProfile[K]) => {
+    setDraft(previous => previous && { ...previous, [key]: value });
+  };
+  async function save() {
+    if (!draft || !data) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const recorded = await captureJSON(url, {
+        ...draft, rate: draft.rule === "fixed" && rate.trim() ? Number(rate) : undefined,
+        previous: data.profiles[0]?.id ?? null,
+      }) as unknown as TaxProfile;
+      setData({ ...data, profiles: [recorded, ...data.profiles] });
+      setDraft(undefined);
+      setMessage("Tax review saved.");
+    } catch (error) { setMessage((error as Error).message); }
+    finally { setBusy(false); }
+  }
+  return <details className="rounded-xl bg-white p-4 ring-1 ring-border/70" onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary className="cursor-pointer text-sm font-semibold">HSN and GST classification{current ? ` · ${current.status}` : ""}</summary>
+    <div className="mt-3 space-y-3 text-sm">
+      {message && <p role="status">{message} <button className="underline" onClick={() => { setDraft(undefined); setRetry(value => value + 1); }}>Reload</button></p>}
+      {!data && !message && <p>Loading tax classification…</p>}
+      {data && !data.itemId && <p>Link this product to its Item Master before approving a tax classification.</p>}
+      {data?.itemId && <p>{current ? `${current.hsn || "HSN pending"} · ${current.description || current.form} · effective ${current.effectiveFrom}` : "Unreviewed. An approved classification is needed for a tax invoice."}</p>}
+      {data?.canReview && !draft && <button type="button" className="pe-secondary" onClick={() => {
+        setRate(current?.rate == null ? "" : String(current.rate));
+        setDraft({ ...(current || {
+          hsn: "", description: "", category: data.category, form: "other", construction: "", fibre: "",
+          rule: "apparel", treatment: "standard", source: "manual", reference: "",
+        }), id: crypto.randomUUID(), status: "approved", effectiveFrom: today(), evidence: "" });
+      }}>Review classification</button>}
+      {draft && <form className="pe-editor grid gap-3 sm:grid-cols-2" onSubmit={event => { event.preventDefault(); void save(); }}>
+        <label>HSN / SAC<input inputMode="numeric" value={draft.hsn} onChange={event => set("hsn", event.target.value)} /></label>
+        <label>Classification<input value={draft.description} onChange={event => set("description", event.target.value)} /></label>
+        <label>Category<input value={draft.category} onChange={event => set("category", event.target.value)} /></label>
+        <label>Product form<select value={draft.form} onChange={event => set("form", event.target.value as TaxProfile["form"])}>{productForms.map(form => <option key={form}>{form}</option>)}</select></label>
+        <label>Construction<select value={draft.construction} onChange={event => set("construction", event.target.value as TaxProfile["construction"])}><option value="">Unspecified</option>{["woven", "knitted", "crocheted", "other"].map(form => <option key={form}>{form}</option>)}</select></label>
+        <label>Material / fibre<input value={draft.fibre} onChange={event => set("fibre", event.target.value)} /></label>
+        <p className="sm:col-span-2 text-muted">{classificationHint(draft.form, draft.construction)}</p>
+        <label>Tax rule<select value={draft.rule} onChange={event => set("rule", event.target.value as TaxProfile["rule"])}><option value="apparel">Chapter 61 / 62 · per piece</option><option value="fixed">Reviewed fixed rate or special treatment</option></select></label>
+        {draft.rule === "fixed" && <>
+          <label>Treatment<select value={draft.treatment} onChange={event => set("treatment", event.target.value as TaxProfile["treatment"])}>{["standard", "nil", "exempt", "zero rated", "reverse charge"].map(value => <option key={value}>{value}</option>)}</select></label>
+          <label>GST %<input type="number" min="0" max="100" step="0.01" value={rate} onChange={event => setRate(event.target.value)} /></label>
+        </>}
+        <label>Effective from<input type="date" required value={draft.effectiveFrom} onChange={event => set("effectiveFrom", event.target.value)} /></label>
+        <label>Source<select value={draft.source} onChange={event => set("source", event.target.value as TaxProfile["source"])}>{["manual", "supplier invoice", "ERP import", "approved rule suggestion"].map(value => <option key={value}>{value}</option>)}</select></label>
+        <label>Status<select value={draft.status} onChange={event => set("status", event.target.value as TaxProfile["status"])}>{["approved", "needs review", "suggested", "unreviewed"].map(value => <option key={value}>{value}</option>)}</select></label>
+        <label>Legal reference<input value={draft.reference} onChange={event => set("reference", event.target.value)} /></label>
+        <label className="sm:col-span-2">Review reason and evidence<textarea rows={2} required maxLength={700} value={draft.evidence} onChange={event => set("evidence", event.target.value)} /></label>
+        <div className="flex gap-2"><button type="submit" className="pe-primary" disabled={busy}>{busy ? "Saving…" : "Save review"}</button><button type="button" className="pe-secondary" disabled={busy} onClick={() => setDraft(undefined)}>Cancel</button></div>
+      </form>}
+      {data && data.profiles.length > 0 && <details><summary className="cursor-pointer">Review history</summary><ul className="mt-2 space-y-2">{data.profiles.map(profile => <li key={profile.id}>
+        <strong>{profile.effectiveFrom} · {profile.hsn || "HSN pending"} · {profile.status}</strong>
+        <div>{profile.reference} · {profile.source}</div><div>{profile.evidence}</div>
+        <small>{profile.reviewedAt?.slice(0, 10)} · Reviewer {profile.reviewedBy}</small>
+      </li>)}</ul></details>}
+    </div>
+  </details>;
+}

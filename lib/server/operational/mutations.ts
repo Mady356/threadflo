@@ -172,8 +172,7 @@ export async function executeOperationalMutation(input: OperationalMutationReque
         result = await mutateGodownTransfer(admin, actor, input.payload);
         break;
       case "sale":
-        result = await mutateSale(admin, actor, input.payload);
-        break;
+        throw new AuthError("Open Sales → Record sale to confirm with a reviewed GST calculation.", 409);
       case "purchase_inward":
         result = await mutatePurchaseInward(admin, actor, input.payload);
         break;
@@ -255,55 +254,6 @@ async function mutateGodownTransfer(
     p_company_entity_id: companyEntityId,
     p_quantity: quantity,
     p_reason: String(payload.reason || "Godown transfer"),
-  });
-}
-
-async function mutateSale(
-  admin: ReturnType<typeof createSupabaseAdminClient>,
-  actor: OperationalActor,
-  payload: Record<string, unknown>,
-) {
-  const lines = Array.isArray(payload.lines) ? payload.lines as Array<Record<string, unknown>> : [];
-  if (!lines.length) throw new AuthError("Sale requires lines.", 400);
-  const companyEntityId = String(payload.company_entity_id || "");
-  const customerName = String(payload.customer_name || "Walk-in customer");
-  const invoiceNumber = String(payload.invoice_number || `SALE-${Date.now()}`);
-  const saleDate = String(payload.sale_date || new Date().toISOString().slice(0, 10));
-  const total = Number(payload.total || 0);
-  await assertEntityOwnedByActor(admin, actor, companyEntityId);
-  await assertProductsOwnedByActor(
-    admin,
-    actor,
-    lines.map((line) => String(line.product_id || "")),
-  );
-
-  const normalized = lines.map((line) => {
-    const productId = String(line.product_id || "");
-    const quantity = Number(line.quantity || 0);
-    const locationId = String(line.location_id || payload.default_location_id || "");
-    if (!productId || quantity <= 0 || !locationId || !companyEntityId) {
-      throw new AuthError("Invalid sale line.", 400);
-    }
-    return {
-      product_id: productId,
-      quantity,
-      location_id: locationId,
-      rate: Number(line.rate || line.selling_price || 0),
-      discount: Number(line.discount || 0),
-      line_total: Number(line.line_total || 0),
-    };
-  });
-
-  return callCommit(admin, "commit_sale", {
-    p_business_group_id: actor.businessGroupId,
-    p_actor: actor.userId,
-    p_company_entity_id: companyEntityId,
-    p_customer_name: customerName,
-    p_invoice_number: invoiceNumber,
-    p_sale_date: saleDate,
-    p_total: total,
-    p_is_demo: actor.isDemo,
-    p_lines: normalized,
   });
 }
 

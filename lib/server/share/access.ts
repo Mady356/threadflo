@@ -4,6 +4,7 @@ import { productionActor, productionLocalDB } from "@/lib/server/production-work
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
 import { canShare } from "@/lib/share/policy";
 import { salesActor } from "@/lib/server/sales-workspace";
+import { passportAccess } from "@/lib/server/shared-passport";
 import { salesLocalDB } from "@/lib/server/sales-database";
 import type { ShareIntent, ShareSourceType } from "@/lib/share/types";
 
@@ -68,6 +69,7 @@ export async function authorizeShare(actor: ShareActor, source: ShareSourceType,
   if (!UUID.test(sourceId)) throw new AuthError("Record not found.", 404);
   const record=await rowInGroup(table,sourceId,actor.businessGroupId);
   if(!record) throw new AuthError("Record not found.",404);
+  if (source === "product" && actor.operational) await passportAccess(actor.operational, sourceId);
   if(record.company_entity_id && !["owner","admin","manager"].includes(actor.role)) {
     const local=salesLocalDB() || productionLocalDB() || passportLocalDB();
     const grants=local ? (await local.query("select permissions from entity_access where user_id=$1 and company_entity_id=$2",[actor.userId,record.company_entity_id])).rows : (await createSupabaseAdminClient().from("entity_access").select("permissions").eq("user_id",actor.userId).eq("company_entity_id",record.company_entity_id)).data;

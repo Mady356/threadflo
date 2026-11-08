@@ -1,4 +1,5 @@
 "use client";
+import { ItemTaxProfile } from "@/components/master/ItemTaxProfile";
 
 import { use, useMemo, useState } from "react";
 import type { ReactElement } from "react";
@@ -129,6 +130,8 @@ export default function ItemMasterDetailPage({ params }: { params: Promise<{ id:
       {[["Current stock", `${item.current_stock_quantity || 0} ${item.default_unit || "units"}`], ["Total purchased", `${item.total_purchased_quantity || 0} ${item.default_unit || "units"}`], ["Last purchase", dateLabel(item.last_purchase_date)], ["Linked passports", String(linkedProducts.length)]].map(([label, value]) => <div key={label} className="rounded-xl bg-white p-3 ring-1 ring-border/70"><p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">{label}</p><p className="mt-1 text-lg font-semibold text-ink">{value}</p></div>)}
     </section>
 
+    {linkedProducts[0] && <ItemTaxProfile key={linkedProducts[0].id} productId={linkedProducts[0].id} />}
+
     <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
       <section className="rounded-xl bg-white p-4 ring-1 ring-border/70">
         <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold text-ink">Item details and reorder settings</h2>{canEdit && <button onClick={save} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-sage px-3 text-sm font-semibold text-white"><Save size={15} />Save</button>}</div>
@@ -140,7 +143,7 @@ export default function ItemMasterDetailPage({ params }: { params: Promise<{ id:
           <Field label="Inventory class"><select value={draft.inventory_class} disabled={!canEdit} onChange={(event) => setDraft({ ...draft, inventory_class: event.target.value as typeof draft.inventory_class })}>{["raw", "semi_finished", "finished", "service"].map((value) => <option key={value} value={value}>{formatStatusLabel(value)}</option>)}</select></Field>
           <Field label="Category"><input value={draft.category} disabled={!canEdit} onChange={(event) => setDraft({ ...draft, category: event.target.value })} /></Field>
           <Field label="Category code"><input value={draft.category_code} disabled={!canEdit} onChange={(event) => setDraft({ ...draft, category_code: event.target.value })} /></Field>
-          <Field label="HSN / SAC"><input value={draft.hsn_sac} disabled={!canEdit} onChange={(event) => setDraft({ ...draft, hsn_sac: event.target.value })} /></Field>
+          <Field label="Legacy HSN / SAC reference"><input value={draft.hsn_sac} disabled={!canEdit} onChange={(event) => setDraft({ ...draft, hsn_sac: event.target.value })} /></Field>
           <Field label="Default unit"><input value={draft.default_unit} disabled={!canEdit} onChange={(event) => setDraft({ ...draft, default_unit: event.target.value })} /></Field>
           {showRates && <Field label="Default rate"><input type="number" value={draft.default_rate} disabled={!canEdit} onChange={(event) => setDraft({ ...draft, default_rate: event.target.value })} /></Field>}
           {showRates && <Field label="Sale rate"><input type="number" value={draft.sale_rate} disabled={!canEdit} onChange={(event) => setDraft({ ...draft, sale_rate: event.target.value })} /></Field>}

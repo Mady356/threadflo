@@ -353,7 +353,7 @@ export function SalesReturns() {
                 <Row
                   key={r.id}
                   title={visitLabel(r.document)}
-                  meta={`SAL-${r.id.slice(0, 8)} · ${money(r.total)}`}
+                  meta={`${r.invoice_number || "SAL-" + r.id.slice(0, 8)} · ${money(r.total)}`}
                   onClick={() => void open(r.id)}
                 />
               ))}

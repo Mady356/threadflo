@@ -3,6 +3,7 @@
 import type { ShareAdapter } from "@/components/share/ShareSheet";
 import { label, type PassportData, type PassportStock } from "@/lib/passport/shared";
 import { shareImageName } from "../filename";
+import { PRODUCT_PHOTO_LIMIT, productPhotoLabels, renderSharePhoto, type ProductPhotoLabels, type ProductShareRow } from "../product-photos";
 import { SHARE_LIMIT_BYTES } from "../native";
 
 /**
@@ -32,7 +33,7 @@ export function productSummary(data: PassportData, price: number | null) {
     data.product.title,
     data.product.code,
     reviewedFacts(data).join(" · ") || null,
-    price ? `₹${price.toLocaleString("en-IN")}` : null,
+    price != null ? `₹${price.toLocaleString("en-IN")} · GST inclusive` : null,
   ].filter(Boolean).join("\n");
 }
 
@@ -102,6 +103,54 @@ export function productShareAdapter(p: {
         files.push(new File([blob], shareImageName(data.product.code || data.product.title, photo?.roles[0] || "photo", blob.type, used), { type: blob.type }));
       }
       return { title: data.product.title, files, text: productSummary(data, p.price), format: "images" };
+    },
+  };
+}
+
+export function productPhotosAdapter(products: ProductShareRow[], labels: ProductPhotoLabels, cache: Map<string, Blob>, extra?: ShareAdapter): ShareAdapter {
+  const photoId = (product: ProductShareRow, assetId: string) => `${product.id}/${assetId}`;
+  const options: ShareAdapter["options"] = products.map(product => ({
+    id: product.id, sourceId: product.id, intent: "photos", kind: "file", group: "Product photos",
+    label: product.name, detail: product.code || "Code unavailable",
+    unavailable: product.photos.length ? undefined : "No shareable photos",
+    assets: product.photos.map((asset, index) => ({
+      id: photoId(product, asset.id), label: `${product.name} · photo ${index + 1}`, thumbnail: asset.thumbnail,
+    })),
+    defaultSelected: true,
+  }));
+  return {
+    request: { sourceType: "product", sourceId: products[0].id },
+    title: products.length === 1 ? "Share product" : "Share selected products",
+    subtitle: [`${products.length} selected · individual photo files`],
+    maxAssets: PRODUCT_PHOTO_LIMIT,
+    previewFiles: true,
+    options: [...options, ...(extra?.options.filter(option => option.id !== "photos") || [])],
+    async prepare(selection, signal) {
+      const product = products.find(row => row.id === selection.optionId);
+      if (!product && extra) return extra.prepare(selection, signal);
+      if (!product) throw Error("Choose a product to share.");
+      const footer = productPhotoLabels(product, labels);
+      const files: File[] = [];
+      const used = new Set<string>();
+      for (const id of selection.assetIds) {
+        signal.throwIfAborted();
+        const asset = product.photos.find(photo => id === photoId(product, photo.id));
+        if (!asset) throw Error("This photo is outside the selected product.");
+        let blob = cache.get(id);
+        if (!blob) {
+          const response = await fetch(asset.display, { signal, cache: "no-store" });
+          if (!response.ok) throw Error(`${product.name}: could not open a selected photo.`);
+          blob = await response.blob();
+          if (!blob.type.startsWith("image/") || blob.size > SHARE_LIMIT_BYTES)
+            throw Error(`${product.name}: this photo exceeds the share limit or is unavailable.`);
+          // Cap retained source data across label changes.
+          if (blob.size <= 2 * 1024 * 1024) cache.set(id, blob);
+        }
+        const image = await renderSharePhoto(blob, footer);
+        // Avoid exposing the code in a filename when the label is disabled.
+        files.push(new File([image], shareImageName(labels.code ? product.code || "product" : "product", `${products.indexOf(product) + 1}-${asset.role}`, image.type, used), { type: image.type }));
+      }
+      return { title: product.name, files, format: "images" };
     },
   };
 }

@@ -135,3 +135,9 @@ Screenshots: `docs/sharing/screenshots/`.
    private files from an authorised route, never a public URL.
 3. Put `<ShareButton adapter={() => …} />` in the record's header (use
    `className="sh-icon"` for icon headers).
+
+## Inventory photo selection
+
+Item Master and Items & Stock use the existing Share sheet for **Share selected**. Selection survives search, filter and sort within the current branch. The server checks each selected product, branch access and price permission, then returns allowed private photo references. The sheet defaults to the first photograph per product, with up to 12 products and 24 selected photos per share, subject to the existing byte limit.
+
+Code labels use the canonical business code, with **Code unavailable** where missing. Users can omit the code, use a permitted GST-inclusive retail or wholesale rate, or enter a one-time quote per product. Copies keep each photograph separate and put the label below it. The canvas export strips source metadata. The Share sheet offers preview and individual download links when native multi-file sharing is unavailable. Share and cancel have no price or stock write.

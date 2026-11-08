@@ -10,8 +10,8 @@ import {RecordedPurchase} from './RecordedPurchase';
 import {PlaceSelect,type Place} from '../PlaceSelect';
 import {ReceiptColours} from './ReceiptColours';
 import {receiptPartitions} from '@/lib/threadflo/receipt-partitions';
-export function RetailPurchaseReview({doc,errors,busy,photoFor,update,edit,photo,post,leave,share,locations=[],original}:{
- doc:VoucherDocument;errors:string[];busy:boolean;photoFor:(line:VoucherLine)=>string|undefined;
+export function RetailPurchaseReview({doc,errors,busy,photoFor,update,edit,photo,post,leave,share,locations=[],original,taxWarnings={}}:{
+ taxWarnings?:Record<string,string>;doc:VoucherDocument;errors:string[];busy:boolean;photoFor:(line:VoucherLine)=>string|undefined;
  update:(fn:(d:VoucherDocument)=>void)=>void;edit:(key:string)=>void;photo:(index:number,partitionId?:string)=>void;post:()=>void;leave:()=>void;share:()=>void;locations?:Place[];original?:()=>void;
 }){
  const [discrepancy,setDiscrepancy]=useState(false),[matching,setMatching]=useState<string|null>(null),[printing,setPrinting]=useState(false);
@@ -33,9 +33,11 @@ export function RetailPurchaseReview({doc,errors,busy,photoFor,update,edit,photo
   {!recorded?<label className="retail-receiving-place">Default receiving location<PlaceSelect label="Default receiving location" entity={entity} value={String(doc.h.godown||'')} locations={places} onCreated={place=>setNewPlaces(current=>[...current,place])} onChange={value=>update(d=>{d.h.godown=value;})}/></label>:null}
   {recorded?<p className="retail-recorded" role="status"><Check size={16}/>{doc.confirmed?'Recorded':'Received · accounting review needed'}</p>:null}
   <section className="retail-purchase-items"><header><h2>Items</h2><small>{doc.lines.length} invoice lines</small></header>
+  {taxWarnings.unavailable&&<p role="status">{taxWarnings.unavailable}</p>}
   {doc.lines.map((l,i)=><article className="retail-purchase-line" key={l.id}>
    <div className="retail-item-main"><button className="retail-item-photo" aria-label={`${photoFor(l)?'View':'Add'} photo for ${l.name}`} disabled={recorded} onClick={()=>photo(i)}>{photoFor(l)?<img src={photoFor(l)} alt=""/>:<Camera size={24}/>}</button>
    <div className="retail-item-description"><strong>{l.name}</strong><small>{String(l.supplierCode||l.code||'Item code')} · {money(number(l.rate))} / {String(l.unit||'pcs')}</small>{l.hsn?<small>HSN {String(l.hsn)}{number(l.disc)?` · ${number(l.disc)}% discount`:''}</small>:null}
+   {taxWarnings[l.id] && <small role="status" className="ci-amber">{taxWarnings[l.id]} {l.pid && <a className="pe-link" href={`/purchase/inventory-master/${encodeURIComponent(l.pid)}`} target="_blank" rel="noreferrer">Review Item Master</a>}</small>}
    {l.purchaseMatch==='ambiguous'&&!recorded?<button className="pe-link" onClick={()=>setMatching(l.id)}>Choose design</button>:null}
    {l.visualUploadStatus==='failed'?<small role="status">Photo retained · retry from Item photos</small>:null}
    </div><aside><strong>{money(t.lines[i].taxable)}</strong>{!recorded?<button className="retail-edit" aria-label={`Edit ${l.name}`} onClick={()=>edit(`line:${l.id}`)}><Pencil size={13}/>Edit</button>:null}</aside></div>

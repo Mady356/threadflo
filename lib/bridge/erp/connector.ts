@@ -116,6 +116,7 @@ export type ErpVoucher = {
   /** Signed invoice-level taxable charges/discount, posted to the configured item ledger. */
   charges?: number;
   total: number;
+  gstRegistration?: { sellerGstin: string; placeOfSupply: string; interstate: boolean };
   reference?: string | null;
   narration?: string | null;
   /** For returns: the original voucher number. */

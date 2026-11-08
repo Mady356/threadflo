@@ -1,3 +1,4 @@
+import { validTaxDate } from "@/lib/tax/classification";
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { instrumentRoute } from "@/lib/server/performance";
@@ -19,10 +20,12 @@ async function handleGET(request: Request) {
     const master = text(url, "master", 64), code = text(url, "code", 200);
     const ids = url.searchParams.has("ids") ? text(url, "ids", 4000).split(",").filter(Boolean) : null;
     if (master || code || ids) {
+      const taxDate = text(url, "taxDate", 20);
+      if (taxDate && !validTaxDate(taxDate)) throw new AuthError("Use a valid tax date.", 400);
       if (ids && (ids.length > 40 || ids.some((id) => id.length > 64)))
         throw new AuthError("Choose up to 40 products", 400);
       return NextResponse.json(
-        await salesCatalogueLookup(actor, { entity, location, master: master || undefined, code: code || undefined, ids: ids || undefined }),
+        await salesCatalogueLookup(actor, { entity, location, master: master || undefined, code: code || undefined, ids: ids || undefined, taxDate: taxDate || undefined }),
         { headers },
       );
     }

@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import { salesLocalDB, closeSalesDB } from "../lib/server/sales-database";
 import { salesCatalogueLookup, salesCataloguePage, type CatalogueFilters } from "../lib/server/sales-catalogue";
 import { salesCommand } from "../lib/server/sales-workspace";
@@ -35,8 +34,8 @@ async function main() {
   const db = salesLocalDB();
   assert(db, "Explicit isolated Sales database required");
   assert.equal((await db.query("select current_database() name")).rows[0].name, "threadflo_sales_20261001");
-  await db.query(await readFile("supabase/migrations/034_sales_connected_visit.sql", "utf8"));
-  await db.query(await readFile("supabase/migrations/036_screen_specific_performance.sql", "utf8"));
+  assert((await db.query("select to_regclass('public.item_tax_profiles') as profiles")).rows[0].profiles,
+    "Apply migration 087 to the isolated Sales test database before running this suite");
   for (const a of [owner, outsider]) {
     await db.query("insert into businesses(id,name) values($1,'Fictional catalogue tests') on conflict do nothing", [a.businessId]);
     await db.query("insert into business_groups(id,name,auth_business_id,is_demo) values($1,'Fictional catalogue tests',$2,true) on conflict do nothing", [a.businessGroupId, a.businessId]);
@@ -47,6 +46,7 @@ async function main() {
     await db.query("insert into users(id,name,role) values($1,'Catalogue operator',$2) on conflict do nothing", [a.userId, a.role === "sales" ? "salesperson" : a.role]);
   }
   await db.query("insert into company_entities(id,name,business_group_id) values($1,'Catalogue branch',$2),($3,'Other business branch',$4) on conflict do nothing", [entity, owner.businessGroupId, outsiderEntity, outsider.businessGroupId]);
+  await db.query("update company_entities set gstin='27AAACF1234A1Z3',address='1 Fictional Road' where id=$1", [entity]);
   await db.query("insert into inventory_locations(id,name,company_entity_id,business_group_id) values($1,'Shop floor',$2,$3),($4,'Godown',$2,$3),($5,'Other shop',$6,$7) on conflict do nothing", [shop, entity, owner.businessGroupId, godown, outsiderShop, outsiderEntity, outsider.businessGroupId]);
   await db.query("insert into entity_access(user_id,company_entity_id,permissions) values($1,$2,'{\"view\":true}')", [seller.userId, entity]);
 
@@ -66,13 +66,18 @@ async function main() {
   }
 
   const chanderi = await product("Blue Chanderi Saree", { price: 5000, barcode: "CAT-CH-01" });
+  await db.query("select append_item_tax_profile($1,$2,$3,null)", [owner.businessGroupId, chanderi, {
+    id: randomUUID(), effectiveFrom: "2025-09-22", status: "approved", hsn: "520812", description: "Fictional woven cotton cloth",
+    category: "fabric", form: "fabric", construction: "woven", fibre: "cotton", rule: "fixed", rate: 5,
+    treatment: "standard", source: "manual", reference: "Isolated fixed-rate fixture", evidence: "Review approved for test only.",
+  }]);
   await unit(chanderi, shop, 1, "in_stock", 4800);
   await unit(chanderi, shop, 1, "in_stock", 4800);
   await unit(chanderi, shop, 1, "reserved", 4800);
   await unit(chanderi, shop, 1, "in_stock", 4800, { reservation: "customer hold" });
   const purchase = randomUUID();
   await db.query("insert into purchase_entries(id,company_entity_id,business_group_id,invoice_number) values($1,$2,$3,'CAT-INV-1')", [purchase, entity, owner.businessGroupId]);
-  await db.query("insert into purchase_line_items(id,purchase_entry_id,product_id,raw_description,quantity,rate,gst_rate) values($1,$2,$3,'Chanderi',4,3000,5)", [randomUUID(), purchase, chanderi]);
+  await db.query("insert into purchase_line_items(id,purchase_entry_id,product_id,raw_description,quantity,rate,gst_rate) values($1,$2,$3,'Chanderi',4,3000,12)", [randomUUID(), purchase, chanderi]);
 
   const ghagra = await product("Rani Ghagra Set", { category: "Lehenga", price: 9000, metadata: { gst_inclusive_retail_rate: 9500 } });
   await unit(ghagra, godown, 1, "in_stock", 9900);
@@ -102,7 +107,8 @@ async function main() {
   assert.equal(ch.stock.reserved, 2);
   assert.equal(ch.stock.label, "2 available here");
   assert.equal(ch.line.rate, 4800);
-  assert.equal(ch.line.gst, 5);
+  assert.equal(ch.line.gst, undefined);
+  assert.equal(ch.line.hsn, "520812");
   assert.equal(ch.line.code, "CAT-CH-01");
   const gh = first.items[1];
   assert.equal(gh.stock.here, 0);
@@ -141,10 +147,11 @@ async function main() {
     operator: "Catalogue operator", context: { buyingFor: "", occasion: "", age: "", budget: "" }, reactions: {}, requests: [],
     filters: { query: "", category: "", occasion: "", liked: false, maxPrice: "" }, view: "items", scroll: 0,
     payments: [{ id: randomUUID(), mode: "UPI", amount: 9600 }], noPurchaseReason: "",
-    document: { id, form: "si", h: { company_entity_id: entity, godown: shop, party: "", date: "2026-10-11", tax_inclusive: true }, lines, conf: {}, history: [] },
+    document: { id, form: "si", h: { company_entity_id: entity, godown: shop, party: "", date: "2026-10-11", tax_inclusive: true, supply_mode: "pickup" }, lines, conf: {}, history: [] },
   } as SalesVisit;
   const confirmed = await salesCommand(seller, { id, revision: 0, eventId: randomUUID(), action: "confirm", document: visit, payload: {} } as any);
   assert.equal(Number(confirmed.total), 9600);
+  assert.equal(confirmed.document.document.taxSnapshot.lines[0].rate, 5);
   const after = await salesCatalogueLookup(owner, { entity, location: shop, ids: [chanderi] });
   assert.equal(after.items[0].stock.here, 0, "Sold units no longer count as sellable");
 

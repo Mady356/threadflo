@@ -13,7 +13,7 @@ export function productPhoto(s:Store,pid:string){
 }
 export function productLine(s:Store,p:Product,form:VoucherKey):VoucherLine {
  const item=s.itemMasters.find(i=>i.id===p.item_master_id),v=s.getCurrentProductVersion(p.id),unit=s.inventoryUnits.find(u=>u.product_id===p.id);
- return {id:crypto.randomUUID(),pid:p.id,name:p.title,code:p.business_product_code||p.barcode_value||p.barcode||p.id,photo:productPhoto(s,p.id),itemMasterId:item?.id,category:p.category,qty:1,unit:item?.default_unit||v?.unit||"pcs",rate:form==="si"?(unit?.selling_price||item?.sale_rate||item?.retail_rate||0):(item?.last_purchase_rate||unit?.cost_price||item?.default_rate||0),disc:0,hsn:item?.hsn_sac||"",gst:s.purchaseLines.find(l=>l.product_id===p.id&&l.gst_rate!=null)?.gst_rate??s.saleLines.find(l=>l.product_id===p.id&&l.gst_rate!=null)?.gst_rate??0,note:"",sourceVersionId:v?.id};
+ return {id:crypto.randomUUID(),pid:p.id,name:p.title,code:p.business_product_code||p.barcode_value||p.barcode||p.id,photo:productPhoto(s,p.id),itemMasterId:item?.id,category:p.category,qty:1,unit:item?.default_unit||v?.unit||"pcs",rate:form==="si"?(unit?.selling_price||item?.sale_rate||item?.retail_rate||0):(item?.last_purchase_rate||unit?.cost_price||item?.default_rate||0),disc:0,hsn:item?.hsn_sac||"",gst:form==="si"?undefined:0,note:"",sourceVersionId:v?.id};
 }
 /** Branch, locations and the operator are all a new voucher needs. */
 export type VoucherDefaults={companyEntities:Pick<Store['companyEntities'][number],'id'|'gstin'>[];locations:Pick<Store['locations'][number],'id'|'company_entity_id'>[];activeEntityId:string;activeUser:{id:string}};

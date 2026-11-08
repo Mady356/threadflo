@@ -11,12 +11,12 @@ export type BulkAction = {
   disabledReason?: string;
 };
 
-export function BulkActionBar({ count, actions, moreActions = [], onClear }: { count: number; actions: BulkAction[]; moreActions?: BulkAction[]; onClear: () => void }) {
+export function BulkActionBar({ count, actions, moreActions = [], onClear, aboveNavigation = false }: { count: number; actions: BulkAction[]; moreActions?: BulkAction[]; onClear: () => void; aboveNavigation?: boolean }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const allActions = [...actions, ...moreActions];
   if (count <= 0 || allActions.length === 0) return null;
   return (
-    <div className="fixed inset-x-3 bottom-4 z-40 mx-auto max-w-4xl rounded-2xl bg-card p-2.5 text-ink shadow-canopy ring-1 ring-border/70 md:bottom-6">
+    <div className={`fixed inset-x-3 z-40 mx-auto rounded-2xl bg-card p-2.5 text-ink shadow-canopy ring-1 ring-border/70 ${aboveNavigation ? "bottom-[calc(var(--tf-nav-height,84px)_+_8px)] max-w-[456px]" : "bottom-4 max-w-4xl md:bottom-6"}`}>
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <p className="px-2 text-sm font-medium text-ink/70">{count} selected</p>
         <div className="flex flex-wrap gap-2">

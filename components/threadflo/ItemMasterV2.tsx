@@ -1,4 +1,7 @@
 "use client";
+import { InventoryShareActions, InventoryShareToolbar, useInventoryShareSelection } from "@/components/share/InventoryShareSelection";
+import { PassportSelectButton } from "@/components/os/BulkActionBar";
+import { canShare } from "@/lib/share/policy";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -37,6 +40,12 @@ export function ItemCatalog() {
     [offset, setOffset] = useState(0),
     [version, setVersion] = useState(0),
     [scan, setScan] = useState(false);
+  const selection = useInventoryShareSelection(s.activeEntityId);
+  const [sort, setSort] = useState("directory");
+  const visible = [...(data?.rows || [])];
+  if (sort === "code") visible.sort((a, b) => (a.code || a.title).localeCompare(b.code || b.title, "en", { numeric: true }));
+  if (sort === "stock") visible.sort((a, b) => (b.available ?? -1) - (a.available ?? -1));
+  const canSharePhotos = canShare(s.activeUser.role as never, "product", "photos");
   const dialog = useRef<HTMLDialogElement>(null),
     scope = useRef("");
   const ids = useMemo(() => data?.rows.map((r) => r.id) || [], [data]);
@@ -176,11 +185,18 @@ export function ItemCatalog() {
               {data.branch} · available stock · as of{" "}
               {new Date(data.at).toLocaleTimeString()}
             </p>
-            {data.rows.length ? (
+            <label className="im-filter-note">Sort loaded items{" "}
+              <select value={sort} onChange={event => setSort(event.target.value)}>
+                <option value="directory">Default</option><option value="code">Business code</option><option value="stock">Stock quantity</option>
+              </select>
+            </label>
+            {canSharePhotos && <InventoryShareToolbar selection={selection} shown={visible.map(row => row.id)} />}
+            {visible.length ? (
               <div className="im-directory-list">
-                {data.rows.map((row) => (
+                {visible.map((row) => (
+                  <div className="im-select-row" key={row.id}>
+                  {selection.active && <PassportSelectButton label={`Select ${row.code || row.title}`} selected={selection.ids.includes(row.id)} onToggle={() => selection.toggleId(row.id)} />}
                   <button
-                    key={row.id}
                     className="im-directory-row"
                     onClick={() => setParam("product", row.id)}
                   >
@@ -203,6 +219,7 @@ export function ItemCatalog() {
                     </span>
                     <ChevronRight size={17} />
                   </button>
+                  </div>
                 ))}
               </div>
             ) : (
@@ -233,6 +250,7 @@ export function ItemCatalog() {
             </p>
           </>
         ) : null}
+        {canSharePhotos && <InventoryShareActions selection={selection} />}
         {selected ? (
           <dialog
             ref={dialog}

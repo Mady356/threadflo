@@ -162,6 +162,8 @@ export async function financialPlan(
         Number(returned.refund_amount) !== Number(r.amount)
       )
         throw Error("The canonical return credit needs review.");
+      if (visit.document.document.taxSnapshot && (!r.tax_snapshot || JSON.stringify(r.tax_snapshot) !== JSON.stringify(saved.tax_snapshot)))
+        throw Error("The original credit note tax snapshot could not be verified.");
       const i = visit.document.document.lines.findIndex(
         (l: { id: string }) => l.id === r.line_id,
       );
@@ -175,6 +177,7 @@ export async function financialPlan(
         row.record_id,
         row.snapshot.date,
         true,
+        r.tax_snapshot || undefined,
       );
       type = "Credit Note";
     } else {

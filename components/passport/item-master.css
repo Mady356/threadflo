@@ -657,3 +657,6 @@
     font-size: 22px;
   }
 }
+
+.im-select-row { display: flex; align-items: center; gap: 8px; }
+.im-select-row .im-directory-row { flex: 1; min-width: 0; }

@@ -36,7 +36,7 @@ export function catalogueLine(item: CatalogueItem): VoucherLine {
     rate: line.rate,
     disc: 0,
     hsn: line.hsn,
-    gst: line.gst,
+    tax_profile: line.tax_profile,
     note: "",
     variant: line.variant,
     priceOrigin: line.priceOrigin,
@@ -51,11 +51,12 @@ async function getJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
 }
 
 /** Exact products by Item Master, code or ID for variant pickers and scans. */
-export function lookupCatalogue(entity: string, location: string, query: { master?: string; code?: string; ids?: string[] }) {
+export function lookupCatalogue(entity: string, location: string, query: { master?: string; code?: string; ids?: string[]; taxDate?: string }) {
   const params = new URLSearchParams({ entity, location });
   if (query.master) params.set("master", query.master);
   if (query.code) params.set("code", query.code);
   if (query.ids) params.set("ids", query.ids.join(","));
+  if (query.taxDate) params.set("taxDate", query.taxDate);
   return getJSON<{ items: CatalogueItem[] }>(`/api/sales/catalogue?${params}`).then((body) => body.items);
 }
 
@@ -88,7 +89,7 @@ export function useSalesCatalogue(scope: string, entity: string, location: strin
   const result = local.active ? local.result : remote;
   const channel = visit.document.h.sale_type;
   const lookupSource = result.lookup;
-  const lookup = useCallback(async (query: { master?: string; code?: string; ids?: string[] }) => (await lookupSource(query)).map((item) => channelItem(item, channel)), [lookupSource, channel]);
+  const lookup = useCallback(async (query: { master?: string; code?: string; ids?: string[]; taxDate?: string }) => (await lookupSource(query)).map((item) => channelItem(item, channel)), [lookupSource, channel]);
   return { ...result, items: result.items.map((item) => channelItem(item, channel)), lookup };
 }
 
@@ -104,7 +105,7 @@ function useLocalCatalogue(entity: string, location: string, visit: SalesVisit) 
   useEffect(() => setCount(40), [visit.filters, location]);
   const profiles = useCatalogueProfiles(entity, active && store ? store.products.map((p) => p.id) : []);
   const lookup = useCallback(
-    async (query: { master?: string; code?: string; ids?: string[] }) =>
+    async (query: { master?: string; code?: string; ids?: string[]; taxDate?: string }) =>
       store && module ? module.localCatalogueLookup(store, location, query) : [],
     [store, module, location],
   );
@@ -174,7 +175,7 @@ function useRemoteCatalogue(scope: string, entity: string, location: string, vis
 
   const current = page?.key === key ? page.data : null;
   const lookup = useCallback(
-    (query: { master?: string; code?: string; ids?: string[] }) => lookupCatalogue(entity, location, query),
+    (query: { master?: string; code?: string; ids?: string[]; taxDate?: string }) => lookupCatalogue(entity, location, query),
     [entity, location],
   );
   const loadMore = useCallback(async () => {

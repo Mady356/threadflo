@@ -130,9 +130,16 @@ export function buildVoucherXml(
   const inventory = voucher.lines.map((line) => {
     const qty = `${line.quantity} ${line.unit || "pcs"}`;
     const godown = line.godown || opts.godown;
+    const gstRates = voucher.gstRegistration ? [
+      ["Integrated Tax", line.gstPercent],
+      ["Central Tax", line.gstPercent / 2],
+      ["State Tax", line.gstPercent / 2],
+    ].map(([duty, rate]) => `<RATEDETAILS.LIST>${tag("GSTRATEDUTYHEAD", duty)}${tag("GSTRATEVALUATIONTYPE", "Based on Value")}${tag("GSTRATE", rate)}</RATEDETAILS.LIST>`).join("") : "";
     return [
       "<ALLINVENTORYENTRIES.LIST>",
       tag("STOCKITEMNAME", line.itemName),
+      voucher.gstRegistration && line.hsn ? tag("GSTHSNNAME", line.hsn) : "",
+      gstRates,
       tag("ISDEEMEDPOSITIVE", deemed(itemDebit)),
       tag("RATE", `${amount(line.rate)}/${line.unit || "pcs"}`),
       line.discountPercent ? tag("DISCOUNT", line.discountPercent) : "",
@@ -182,6 +189,8 @@ export function buildVoucherXml(
     voucher.againstNumber ? tag("REFERENCE", voucher.againstNumber) : "",
     tag("PARTYLEDGERNAME", opts.partyLedger),
     voucher.party.gstin ? tag("PARTYGSTIN", voucher.party.gstin) : "",
+    voucher.gstRegistration ? tag("CMPGSTIN", voucher.gstRegistration.sellerGstin) : "",
+    voucher.gstRegistration ? tag("PLACEOFSUPPLY", voucher.gstRegistration.placeOfSupply) : "",
     tag("PERSISTEDVIEW", "Invoice Voucher View"),
     tag("ISINVOICE", "Yes"),
     tag("NARRATION", voucher.narration || `Posted from Threadflo (${voucher.number})`),

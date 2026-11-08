@@ -1,3 +1,5 @@
+import { loadTaxProfiles } from "./item-tax-profiles";
+import { profileAt, type TaxProfile } from "@/lib/tax/classification";
 import {saleableUnit} from "@/lib/threadflo/retail-workflow";
 import { AuthError } from "./auth";
 import type { OperationalActor } from "./operational/authz";
@@ -40,7 +42,8 @@ export type CatalogueItem = {
     wholesaleRate?: number | null;
     retailRate?: number;
     hsn: string;
-    gst: number;
+    gst?: number;
+    tax_profile?: string;
     variant: string;
     priceOrigin: string;
   };
@@ -152,13 +155,12 @@ function standardRate(product: Row, master: Row | undefined, units: Row[]) {
 }
 
 /** Builds sale lines and availability for one page of products. */
-async function describe(actor: OperationalActor, products: Row[], location: string, masters: Map<string, Row>) {
+async function describe(actor: OperationalActor, products: Row[], location: string, masters: Map<string, Row>, date = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })) {
   if (!products.length) return [];
   const ids = products.map((p) => p.id as string);
-  const [units, purchaseTaxes, saleTaxes, media] = await Promise.all([
+  const [units, profiles, media] = await Promise.all([
     rowsIn("inventory_units", "*", "product_id", ids),
-    rowsIn("purchase_line_items", "product_id,gst_rate,purchase_entries!inner(business_group_id)", "product_id", ids, ["purchase_entries.business_group_id", actor.businessGroupId]),
-    rowsIn("sale_line_items", "product_id,gst_rate,sale_entries!inner(business_group_id)", "product_id", ids, ["sale_entries.business_group_id", actor.businessGroupId]),
+    loadTaxProfiles(actor.businessGroupId, products.map(p => p.item_master_id || p.id), date),
     rowsIn("media_assets", "*", "product_id", ids, ["business_group_id", actor.businessGroupId]).catch(() => [] as Row[]),
   ]);
   return products.map((p): CatalogueItem => {
@@ -168,9 +170,9 @@ async function describe(actor: OperationalActor, products: Row[], location: stri
     const here = atLocation.reduce((n, u) => n + number(u.quantity), 0);
     const elsewhere = mine.filter((u) => u.location_id !== location && sellable(u)).reduce((n, u) => n + number(u.quantity), 0);
     const reserved = mine.filter((u) => u.status === "reserved" || (u.status === "in_stock" && u.metadata?.reservation)).reduce((n, u) => n + number(u.quantity), 0);
-    const gst = purchaseTaxes.find((l) => l.product_id === p.id && l.gst_rate != null)?.gst_rate
-      ?? saleTaxes.find((l) => l.product_id === p.id && l.gst_rate != null)?.gst_rate
-      ?? 0;
+    const profile = profileAt(profiles.get(p.item_master_id || p.id) || [], date);
+    // Sales previews only need the approved classification attributes.
+    const preview = profile && { ...profile, evidence: profile.status === "approved" ? "Reviewed" : "", reviewedBy: undefined };
     const photo = media.find((m) => m.product_id === p.id && m.media_type === "image"
       && ["product_photo", "catalog", "inward_photo"].includes(m.purpose))?.media_url;
     return {
@@ -181,12 +183,12 @@ async function describe(actor: OperationalActor, products: Row[], location: stri
         photo: photo || undefined,
         itemMasterId: master?.id || p.item_master_id || undefined,
         category: p.category || undefined,
-        unit: master?.default_unit || "pcs",
+        unit: master?.default_unit || p.metadata?.unit || "pcs",
         rate: standardRate(p, master, atLocation),
         retailRate: standardRate(p, master, atLocation),
         wholesaleRate: (master?.wholesale_rate ?? p.wholesale_rate) == null ? null : Number(master?.wholesale_rate ?? p.wholesale_rate),
-        hsn: master?.hsn_sac || "",
-        gst: Number(gst) || 0,
+        hsn: preview?.status === "approved" ? preview.hsn : "",
+        tax_profile: preview ? JSON.stringify(preview satisfies TaxProfile) : undefined,
         variant: [master?.colour, master?.size].filter(Boolean).join(" · "),
         priceOrigin: master?.gst_inclusive_retail_rate
           ? "Item Master retail price · GST included"
@@ -259,6 +261,7 @@ export async function salesCatalogueLookup(actor: OperationalActor, input: {
   master?: string;
   code?: string;
   ids?: string[];
+  taxDate?: string;
 }) {
   await assertSellingLocation(input.entity, input.location);
   const all = await businessProducts(actor);
@@ -270,5 +273,5 @@ export async function salesCatalogueLookup(actor: OperationalActor, input: {
       .some((value) => value && String(value).trim().toLowerCase() === code)))
     .sort(byTitle)
     .slice(0, CATALOGUE_PAGE);
-  return { items: await describe(actor, found, input.location, await itemMasters(actor)(found)) };
+  return { items: await describe(actor, found, input.location, await itemMasters(actor)(found), input.taxDate) };
 }
