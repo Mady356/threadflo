@@ -41,6 +41,8 @@ export type CatalogueItem = {
     retailRate?: number;
     hsn: string;
     gst: number;
+    /** Missing HSN or a recorded tax rate requires staff review before issue. */
+    taxReviewRequired: boolean;
     variant: string;
     priceOrigin: string;
   };
@@ -170,7 +172,10 @@ async function describe(actor: OperationalActor, products: Row[], location: stri
     const reserved = mine.filter((u) => u.status === "reserved" || (u.status === "in_stock" && u.metadata?.reservation)).reduce((n, u) => n + number(u.quantity), 0);
     const gst = purchaseTaxes.find((l) => l.product_id === p.id && l.gst_rate != null)?.gst_rate
       ?? saleTaxes.find((l) => l.product_id === p.id && l.gst_rate != null)?.gst_rate
-      ?? 0;
+      ?? null;
+    // Keep a numeric preview for older cart components, but never mistake
+    // its display fallback for a reviewed tax rate. Confirmation rejects null.
+    const taxReviewRequired = gst == null || !/^[0-9]{4,8}$/.test(String(master?.hsn_sac || "").trim());
     const photo = media.find((m) => m.product_id === p.id && m.media_type === "image"
       && ["product_photo", "catalog", "inward_photo"].includes(m.purpose))?.media_url;
     return {
@@ -187,6 +192,7 @@ async function describe(actor: OperationalActor, products: Row[], location: stri
         wholesaleRate: (master?.wholesale_rate ?? p.wholesale_rate) == null ? null : Number(master?.wholesale_rate ?? p.wholesale_rate),
         hsn: master?.hsn_sac || "",
         gst: Number(gst) || 0,
+        taxReviewRequired,
         variant: [master?.colour, master?.size].filter(Boolean).join(" · "),
         priceOrigin: master?.gst_inclusive_retail_rate
           ? "Item Master retail price · GST included"
