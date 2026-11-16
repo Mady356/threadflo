@@ -451,6 +451,7 @@ export async function salesCommand(
           if(selected.metadata?.pieceColour && selected.metadata.pieceColour!==line.pieceColour)throw new AuthError(`${line.name}: its recorded colour changed. Reload this piece.`,409);
           if(lines.filter(l=>l.stockId===line.stockId).reduce((n,l)=>n+number(l.qty),0)>Number(selected.quantity))throw new AuthError('The same piece or lot is allocated more than once.',409);
         }
+        const master = masters.data?.find((m) => m.id === product?.item_master_id);
         // Historical rates are provisional evidence, not a statutory tax master.
         // In particular, never turn a missing rate into taxable GST 0%.
         const configuredTax =
@@ -518,7 +519,6 @@ export async function salesCommand(
             409,
           );
         const wholesale = visit.document.h.sale_type === "Wholesale";
-        const master = masters.data?.find((m) => m.id === product?.item_master_id);
         const wholesaleRate = master?.wholesale_rate ?? product?.wholesale_rate;
         const standard = (wholesale ? wholesaleRate : null) ??
           masters.data?.find((m) => m.id === product?.item_master_id)
