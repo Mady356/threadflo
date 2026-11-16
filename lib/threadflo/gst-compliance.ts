@@ -141,6 +141,20 @@ export function calculateReviewedGst(input: GstCalculationInput): GstCalculation
   if (discount > taxableBeforeDiscount + 0.00001)
     throw Error("Bill discount exceeds taxable goods value.");
   const discounts = proratedCents(discount, raw.map(l => l.taxable));
+  // The ₹2,500 apparel bracket is assessed on the actual taxable sale value
+  // *after* line-level and invoice-level discounts, never on an old list price.
+  // A discount can move a piece into a different bracket; refuse the selected
+  // rate instead of attempting to silently change an issued amount.
+  raw.forEach((line, i) => {
+    const original = input.lines[i];
+    if (original.profile.supply !== "qualifying_apparel") return;
+    const netPerPiece = money((line.taxable - discounts[i]) / original.qty);
+    if (original.profile.saleValuePerPiece == null ||
+      Math.abs(netPerPiece - original.profile.saleValuePerPiece) > 0.01)
+      throw Error(line.id + ": reviewed apparel sale value must match the after-discount invoice value.");
+    if (original.profile.gstPercent !== (netPerPiece <= 2500 ? 5 : 18))
+      throw Error(line.id + ": discount changed the applicable apparel rate; re-review GST.");
+  });
   const calculated: GstCalculatedLine[] = raw.map((line, i) => {
     const taxable = money(line.taxable - discounts[i]);
     const totalTax = money(taxable * line.rate / 100);
