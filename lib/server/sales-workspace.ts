@@ -451,6 +451,8 @@ export async function salesCommand(
           if(selected.metadata?.pieceColour && selected.metadata.pieceColour!==line.pieceColour)throw new AuthError(`${line.name}: its recorded colour changed. Reload this piece.`,409);
           if(lines.filter(l=>l.stockId===line.stockId).reduce((n,l)=>n+number(l.qty),0)>Number(selected.quantity))throw new AuthError('The same piece or lot is allocated more than once.',409);
         }
+        // Historical rates are provisional evidence, not a statutory tax master.
+        // In particular, never turn a missing rate into taxable GST 0%.
         const configuredTax =
           purchaseTaxes.data?.find(
             (l) => l.product_id === line.pid && l.gst_rate != null,
@@ -458,8 +460,18 @@ export async function salesCommand(
           saleTaxes.data?.find(
             (l) => l.product_id === line.pid && l.gst_rate != null,
           )?.gst_rate ??
-          0;
-        if (line.pid && number(line.gst) !== number(configuredTax))
+          null;
+        if (line.pid && (configuredTax === null || configuredTax === undefined))
+          throw new AuthError(
+            `${line.name}: GST rate is missing. Review the HSN and tax rate in Item Master before issuing an invoice.`,
+            409,
+          );
+        if (line.pid && (line.gst === null || line.gst === undefined || line.gst === ""))
+          throw new AuthError(
+            `${line.name}: select the reviewed GST rate before confirming.`,
+            409,
+          );
+        if (line.pid && (!Number.isFinite(Number(configuredTax)) || number(line.gst) !== number(configuredTax)))
           throw new AuthError(
             `${line.name}: configured tax changed. Reload the product before confirming.`,
             409,
