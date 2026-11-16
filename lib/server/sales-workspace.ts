@@ -461,6 +461,30 @@ export async function salesCommand(
             (l) => l.product_id === line.pid && l.gst_rate != null,
           )?.gst_rate ??
           null;
+        // Different historical rates can span a law change; neither an old
+        // purchase nor an old sale overrides the current legal classification.
+        const recordedRates = [
+          ...(purchaseTaxes.data || []),
+          ...(saleTaxes.data || []),
+        ]
+          .filter((r) => r.product_id === line.pid && r.gst_rate != null)
+          .map((r) => Number(r.gst_rate));
+        if (line.pid && recordedRates.some((r) => !Number.isFinite(r) || r < 0 || r > 100))
+          throw new AuthError(
+            `${line.name}: invalid recorded GST rate. Review Item Master tax classification.`,
+            409,
+          );
+        if (line.pid && new Set(recordedRates).size > 1)
+          throw new AuthError(
+            `${line.name}: historical GST rates differ. Review the current effective HSN/GST before issuing.`,
+            409,
+          );
+        const masterHsn = String(master?.hsn_sac || "").trim();
+        if (line.pid && masterHsn && String(line.hsn || "").trim() !== masterHsn)
+          throw new AuthError(
+            `${line.name}: Item Master HSN changed. Reload the item before confirming.`,
+            409,
+          );
         if (line.pid && (configuredTax === null || configuredTax === undefined))
           throw new AuthError(
             `${line.name}: GST rate is missing. Review the HSN and tax rate in Item Master before issuing an invoice.`,
