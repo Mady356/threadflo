@@ -24,6 +24,7 @@ The 5%/18% ₹2,500 bracket in the reviewed model applies ONLY to positively cla
 - Pure reviewed tax profile validator, mixed-rate/charge/discount calculator, and conservative IRN/e-way bill/challan eligibility engine.
 - New Sales confirm-time safeguard: missing configured tax rate is an actionable error instead of implicit 0%.
 - Catalogue taxReviewRequired flag; legacy numeric preview remains for old cart components but cannot itself authorize an invoice.
+- Staging-only strict confirmation flag THREADFLO_STRICT_GST_VALIDATION=1 requires HSN/SAC and an explicit basis for 0% GST. Do NOT switch on until approved tax masters and zero-rate sources can be supplied to Sales.
 - Isolated deterministic tests and PR CI job.
 
 ## Remaining launch gates before replacing live financial calculations
