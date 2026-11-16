@@ -35,8 +35,8 @@ assert.match(validateSaleTaxProfile({...service, verified: false}, date).join(" 
 const calc = calculateReviewedGst({
   invoiceDate: date, interstate: true, billDiscountTaxable: 400,
   lines: [
-    {id: "kurta", qty: 1, rate: 1000, taxInclusive: false, profile: apparel(5,1000)},
-    {id: "shirt", qty: 1, rate: 3000, taxInclusive: false, profile: apparel(18,3000)}
+    {id: "kurta", qty: 1, rate: 1000, taxInclusive: false, profile: apparel(5,900)},
+    {id: "shirt", qty: 1, rate: 3000, taxInclusive: false, profile: apparel(18,2700)}
   ],
   charges: [{id:"alteration", taxable:500, profile:service}]
 });
@@ -57,6 +57,10 @@ assert.equal(local.taxable,1000);
 assert.equal(local.cgst,25);
 assert.equal(local.sgst,25);
 assert.equal(local.grandTotal,1050);
+assert.throws(() => calculateReviewedGst({
+  invoiceDate:date,interstate:true,billDiscountTaxable:200,
+  lines:[{id:"cross-bracket",qty:1,rate:2600,taxInclusive:false,profile:apparel(18,2600)}]
+}),/after-discount invoice value|discount changed/);
 assert.throws(() => calculateReviewedGst({
   invoiceDate: date,interstate:true,billDiscountTaxable:2000,
   lines:[{id:"one",qty:1,rate:500,taxInclusive:false,profile:apparel(5,500)}]
