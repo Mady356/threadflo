@@ -485,6 +485,23 @@ export async function salesCommand(
             `${line.name}: Item Master HSN changed. Reload the item before confirming.`,
             409,
           );
+        // Staging-only Rule 46/zero-rate guard. Do not enable for merchants
+        // until HSN/SAC masters, verified exemptions and document types are set.
+        // The unconditional missing-rate check below still applies everywhere.
+        if (process.env.THREADFLO_STRICT_GST_VALIDATION === "1") {
+          const hsn = String(line.hsn || masterHsn || "").trim();
+          if (!/^[0-9]{4,8}$/.test(hsn))
+            throw new AuthError(
+              `${line.name}: review its HSN/SAC before issuing a tax invoice.`,
+              409,
+            );
+          if (Number(line.gst) === 0 && line.zeroRateBasis !== "exempt" &&
+              line.zeroRateBasis !== "nil_rated" && line.zeroRateBasis !== "zero_rated")
+            throw new AuthError(
+              `${line.name}: 0% GST needs an approved exemption or zero-rate basis.`,
+              409,
+            );
+        }
         if (line.pid && (configuredTax === null || configuredTax === undefined))
           throw new AuthError(
             `${line.name}: GST rate is missing. Review the HSN and tax rate in Item Master before issuing an invoice.`,
