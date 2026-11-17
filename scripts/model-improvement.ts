@@ -12,8 +12,9 @@ async function main(){
  if(problems.length)throw Error('Production credential binding failed');
  const start=performance.now();const db=createClient(e.NEXT_PUBLIC_SUPABASE_URL!,e.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false}});
  const business=process.argv[3];if(business&&!/^[0-9a-f-]{36}$/i.test(business))throw Error('Invalid business ID');
- const {dataset,report}=await collectVerified(db,version,business);
+ const {dataset,multiDataset,report}=await collectVerified(db,version,business);
  const root='.data/model-improvement';await freezeTrainingDataset(root,dataset);
+ if(multiDataset.examples.length)await freezeTrainingDataset(root,multiDataset,'multilabel-datasets');
  const result={...report,businessId:business||null,datasetVersion:version,labels:dataset.counts.labels,excluded:dataset.excluded,status:report.gates.some(g=>g.ready)?'ready_for_explicit_training':'insufficient_verified_training_data',compute:{provider:'local',device:'CPU',durationSeconds:(performance.now()-start)/1000,cloudTrainingCost:0,gpuSeconds:0},trainedModels:[],metrics:null};
  await freezeArtifact(root,'experiments',version,result);console.log(JSON.stringify(result,null,2));
 }

@@ -1,5 +1,6 @@
 import type {Decomposition} from '@/lib/visual-decomposition/contracts';
 import {validateVisual,registry,type ClothingProfile,type VisualProposal} from './validation';
+import {surfacePalettes} from '@/lib/visual-decomposition/specialists';
 import type {MappingDiagnostic} from './garment-mapping';
 
 /** Projection only. Surface identity never creates a product/component or accepted value. */
@@ -7,6 +8,7 @@ export function surfaceMapping(result:Decomposition,profile:ClothingProfile,asse
  const analysis=result.surfaceAnalysis!;
  const asset=profile.assets.find(a=>a.asset_id===assetId),component=profile.components.find(c=>c.component_id===asset?.component_ids[0]);
  if(!component)throw Error('Unknown source component');
+ if(asset?.component_ids.length!==1)return {proposal:validateVisual({schema_version:'1.0.0',category_suggestion:null,evidence:[],observations:[],requested_views:[]},[assetId],profile),diagnostics:[]};
  const evidence:VisualProposal['evidence']=[],observations:VisualProposal['observations']=[],diagnostics:MappingDiagnostic[]=[];
  const addEvidence=(target:string,wording:string)=>{const region=result.regions.find(r=>r.id===target),id=`surface-e${evidence.length}`;evidence.push({evidence_id:id,kind:'image_region',asset_id:assetId,page_number:null,bbox:region?.bboxNormalized||null,description:`${wording}; visual pixels only; surface-v1 run ${result.pipelineRun.id}; source region ${target}; unreviewed.`});return id;};
  const add=(key:string,value:unknown,targetIds:string[],wording:string,regionId:string|null=null)=>{
@@ -16,9 +18,11 @@ export function surfaceMapping(result:Decomposition,profile:ClothingProfile,asse
   diagnostics.push({attribute:key,value,reason:'MAPPED',detail:'Suggestion from visible surfaces; no component identity or acceptance implied',canonicalAttribute:key,canonicalValue:value,target:observations.at(-1)!.target,evidenceIds:ids});
  };
  const surfaces=analysis.surfaces;
- const families=Array.from(new Set(surfaces.map(s=>s.observedPhotoColor.dominantVisualFamily)));
- if(families.length===1)add('colour.primary',families[0],surfaces.map(s=>s.id),'Observed photo colour; uncalibrated surface candidate');
- else if(families.length>1)add('colour.secondary',families,surfaces.map(s=>s.id),'Colours across visible surface candidates; assignment to product components is unconfirmed');
+ const palettes=surfacePalettes(result);
+ const colourRegions=palettes.map(p=>p.regionId);
+ const families=Array.from(new Set(palettes.map(p=>p.value.primaryFamily)));
+ if(families.length===1)add('colour.primary',families[0],colourRegions,'Observed photo colour; uncalibrated surface candidate');
+ else if(families.length>1)add('colour.secondary',families,colourRegions,'Colours across visible surface candidates; assignment to product components is unconfirmed');
  let category:VisualProposal['category_suggestion']=null;
  const motifMap:Record<string,string>={floral_like:'floral',leaf_like:'leaf',paisley_like:'paisley',geometric:'geometric',abstract:'abstract'};
  const arrangementMap:Record<string,string>={scattered:'scattered',regular_repeat:'regular_repeat',border_concentrated:'edge_only',central_focal:'central_feature',striped:'bands',checked:'grid'};

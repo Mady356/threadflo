@@ -6,8 +6,12 @@ import {attachPretrainedModels} from '@/lib/visual-decomposition/pretrained';
 import {readSemanticAttributes} from '@/lib/intelligence/semantic-worker';
 import type {Decomposition} from '@/lib/visual-decomposition/contracts';
 import {runtimeFailure} from '@/lib/visual-decomposition/runtime-error';
-import {SURFACE_VERSION} from '@/lib/visual-decomposition/surface-contract';
+import {featureIdentity,reusableFeatures} from '@/lib/visual-decomposition/feature-cache';
+import {attachUsage,stageUsage,type StageUsage} from '@/lib/visual-decomposition/usage';
 import {attachVisualInterpretations} from '@/lib/visual-decomposition/visual-only';
+import {runVisionSpecialists} from '@/lib/visual-decomposition/specialists';
+import {approvedCategoryCandidate} from '@/lib/intelligence/improvement/category';
+import {optionalSpecialist} from '@/lib/intelligence/improvement/ensemble';
 import {noteWorkerPhase} from '@/lib/observability/hooks';
 
 export class LostGarmentLease extends Error{constructor(){super('Worker ownership lost');}}
@@ -42,26 +46,61 @@ export async function runOwnedGarment(job:GarmentJob,work:(ctx:WorkerContext)=>P
  if(completed)await noteWorkerPhase(job,'success');
 }
 
-export async function analyseGarmentBytes(bytes:Buffer,file:{name:string;type:string;assetId?:string},job:GarmentJob,ctx:WorkerContext,previous?:Decomposition,onPreview?:(r:Decomposition)=>Promise<void>){
+export async function analyseGarmentBytes(bytes:Buffer,file:{name:string;type:string;assetId?:string;source?:{originalSha256:string;preprocessing:string;normalizeMs:number;alphaComposited?:boolean};categoryContext?:{componentId:string;pin:{id:string;version:string}}},job:GarmentJob,ctx:WorkerContext,previous?:Decomposition,onPreview?:(r:Decomposition)=>Promise<void>){
  ctx.signal.throwIfAborted();
  const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
- let result=previous?.pipelineRun.version===SURFACE_VERSION?previous:await decomposeImage(bytes,{name:'Product photo',mime:file.type,runId:job.id,sourceAssetId:file.assetId});
- ctx.signal.throwIfAborted();await onPreview?.(result);
+ const started=performance.now(), stages:StageUsage[]=[];
+ if(file.source)stages.push(stageUsage('normalize','complete',file.source.normalizeMs));
+ const identity=featureIdentity({businessId:job.business_id,runId:job.id,assetId:file.assetId},bytes,file.source);
+ const cached=reusableFeatures(previous,job.id,identity);
+ const classicalStart=performance.now(),cpuStart=process.cpuUsage();
+ const foundation=cached??await decomposeImage(bytes,{name:'Product photo',mime:file.type,runId:job.id,sourceAssetId:file.assetId});
+ let result={...foundation,featureIdentity:identity,pipelineRun:{...foundation.pipelineRun,stages:foundation.pipelineRun.stages.map(stage=>({...stage}))}};
+ const cpu=process.cpuUsage(cpuStart);
+ stages.push(cached?stageUsage('classical','reused'):stageUsage('classical','complete',performance.now()-classicalStart,undefined,(cpu.user+cpu.system)/1000));
+ const preview=async()=>{result={...attachUsage(result,job.attempts,performance.now()-started+(file.source?.normalizeMs??0),stages),featureIdentity:identity};await onPreview?.(result);};
+ ctx.signal.throwIfAborted();await preview();
+ const reuseSam=Boolean(result.runtime?.sam2&&!result.runtime.sam2.error);
+ const reuseDino=Boolean(result.runtime?.dinov2&&!result.runtime.dinov2.error);
+ if(reuseSam)stages.push(stageUsage('sam','reused'));
+ if(reuseDino)stages.push(stageUsage('dino','reused'));
  // Stages have their own 180s subprocess timeout. Heartbeats do not extend it.
- if(!result.runtime?.sam2||!result.runtime?.dinov2||result.runtime.sam2.error||result.runtime.dinov2.error){
+ if(!reuseSam||!reuseDino){
   for(const stage of result.pipelineRun.stages)if((stage.id==='pretrained_segmentation'&&(!result.runtime?.sam2||result.runtime.sam2.error))||(stage.id==='learned_embeddings'&&(!result.runtime?.dinov2||result.runtime.dinov2.error)))Object.assign(stage,{status:'processing',startedAt:new Date().toISOString(),error:null});
-  await onPreview?.(result);result=await attachPretrainedModels(result,bytes,extension,ctx.signal);ctx.signal.throwIfAborted();await onPreview?.(result);
+  await preview();
+  result={...await attachPretrainedModels(result,bytes,extension,ctx.signal),featureIdentity:identity};
+  for(const [reused,stage,runtime] of [[reuseSam,'sam',result.runtime?.sam2],[reuseDino,'dino',result.runtime?.dinov2]] as const){
+   if(!reused)stages.push(stageUsage(stage,runtime&&!runtime.error?'complete':'failed',null,runtime));
+  }
+  ctx.signal.throwIfAborted();await preview();
  }
  if(result.semantic?.status!=='ready'){
   result.pipelineRun.stages=result.pipelineRun.stages.filter(s=>s.id!=='semantic_attributes');
-  const stage={id:'semantic_attributes',status:'processing' as const,startedAt:new Date().toISOString(),completedAt:null,error:null};result.pipelineRun.stages.push(stage);await onPreview?.(result);
+  const stage={id:'semantic_attributes',status:'processing' as const,startedAt:new Date().toISOString(),completedAt:null,error:null};result.pipelineRun.stages.push(stage);await preview();
+  const semanticStart=performance.now();
   result={...result,semantic:await readSemanticAttributes(bytes,extension,ctx.signal,result)};ctx.signal.throwIfAborted();
   Object.assign(stage,{status:result.semantic?.status==='ready'?'ready':'failed',completedAt:new Date().toISOString(),error:result.semantic?.status==='ready'?null:result.semantic?.status==='invalid'?'invalid_model_output':runtimeFailure(result.semantic?.error||'Semantic unavailable').code});
   // Interpretations clone the result: finalize the stage before that copy.
-  result=attachVisualInterpretations(result);
-  await onPreview?.(result);
+  result={...attachVisualInterpretations(result),featureIdentity:identity};
+  stages.push(stageUsage('qwen',result.semantic?.status==='ready'?'complete':'failed',performance.now()-semanticStart,result.semantic));
+  await preview();
+ }else stages.push(stageUsage('qwen','reused'));
+ const specialistStart=performance.now();
+ let visionCandidates=runVisionSpecialists(result);
+ stages.push(stageUsage('specialists','complete',performance.now()-specialistStart));
+ if(file.categoryContext){
+  const {pin,componentId}=file.categoryContext, headStart=performance.now();
+  const candidate=await optionalSpecialist(()=>approvedCategoryCandidate(result,pin,componentId));
+  ctx.signal.throwIfAborted();
+  stages.push(stageUsage('category_head',candidate?'complete':'failed',performance.now()-headStart));
+  if(candidate){
+   visionCandidates=visionCandidates.map(item=>item.attribute==='category'
+    ? {...item,evidence:{...item.evidence,componentId}}
+    : item);
+   visionCandidates.push(candidate);
+  }
  }
- return result;
+ return attachUsage({...result,visionCandidates},job.attempts,performance.now()-started+(file.source?.normalizeMs??0),stages);
 }
 
 export async function runVisualGarment(job:GarmentJob,ctx:WorkerContext){

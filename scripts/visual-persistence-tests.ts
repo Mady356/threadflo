@@ -16,7 +16,7 @@ const { chooseDraft, legacyPhotoAction, masterPatch, stripTransientPhotos } = aw
 const { ownerSuggestions } = await import("../lib/threadflo/photo-review");
 
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
-const ready = { pipelineRun: { status: "ready", stages: [], id: "run", version: "test", createdAt: new Date().toISOString(), inputSha256: "abc" }, observations: [], regions: [], image: { width: 1, height: 1 } } as unknown as Decomposition;
+const ready = { pipelineRun: { status: "ready", stages: [], id: "run", version: "surface-v1", createdAt: new Date().toISOString(), inputSha256: "abc" }, observations: [], regions: [], image: { width: 1, height: 1 } } as unknown as Decomposition;
 
 let runs = 0;
 const processor = async () => {

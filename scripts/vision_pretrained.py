@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import resource
+import sys
 import time
 import traceback
 import os
@@ -43,7 +44,7 @@ DINO_PREPROCESS = {
 def peak_memory_bytes() -> int:
     usage = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     # macOS reports bytes. Linux reports kilobytes.
-    return int(usage if usage > 10_000_000 else usage * 1024)
+    return int(usage if sys.platform == 'darwin' else usage * 1024)
 
 
 def sha256_file(path: Path) -> str:
@@ -307,10 +308,14 @@ def main() -> None:
     image = ImageOps.exif_transpose(Image.open(request["image"])).convert("RGB")
     prompts = request.get("prompts") or []
     result = {"image": {"width": image.width, "height": image.height}, "sam": None, "dino": None}
+    sam_start = time.process_time()
     try:
         result["sam"] = {"ok": True, "masks": [], "skipped": True} if request.get('skipSam') else run_sam(image, prompts, request.get("classicalGarmentRuns"))
     except Exception:
         result["sam"] = {"ok": False, "error": traceback.format_exc(), "masks": [], "device": None, "requestedDevice": os.environ.get('THREADFLO_VISION_DEVICE', 'auto'), "fallbackReason": None}
+    if not request.get("skipSam"):
+        result["sam"]["cpuMs"] = round((time.process_time() - sam_start) * 1000, 1)
+    dino_start = time.process_time()
     if request.get("skipDino"):
         result["dino"] = {"ok": True, "embeddings": [], "skipped": True}
     else:
@@ -318,6 +323,8 @@ def main() -> None:
             result["dino"] = run_dino(image, prompts)
         except Exception:
             result["dino"] = {"ok": False, "error": traceback.format_exc(), "embeddings": [], "device": None, "requestedDevice": os.environ.get('THREADFLO_VISION_DEVICE', 'auto'), "fallbackReason": None}
+    if not request.get("skipDino"):
+        result["dino"]["cpuMs"] = round((time.process_time() - dino_start) * 1000, 1)
     Path(args.output).write_text(json.dumps(result))
     print(json.dumps({
         "samDevice": (result["sam"] or {}).get("device"),

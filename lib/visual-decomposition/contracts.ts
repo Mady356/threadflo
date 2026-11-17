@@ -1,5 +1,9 @@
 import type { SemanticReading } from "@/lib/intelligence/semantic";
 import type {SurfaceAnalysis, DecorativeType, VisualProvenance} from './surface-contract';
+import type { FeatureIdentity } from './feature-cache';
+import type { VisionCandidate } from './specialists';
+import type { VisionUsage } from './usage';
+
 export type CapabilityState = "implemented" | "experimental" | "unavailable" | "insufficient_input" | "pending";
 export type ObservabilityState = "observed" | "estimated" | "unknown" | "not_applicable";
 export type VerificationState = "automated" | "needs_review" | "human_verified" | "rejected";
@@ -167,6 +171,7 @@ export type PretrainedRuntime = {
   initMs: number | null;
   inferMs: number | null;
   peakMemoryBytes: number | null;
+  cpuMs?: number | null;
   fallbackReason: string | null;
   error: string | null;
   checkpointSha256?: string | null;
@@ -177,6 +182,9 @@ export type PretrainedRuntime = {
 export type Decomposition = {
   schemaVersion: "visual-decomposition-v1";
   surfaceAnalysis?: SurfaceAnalysis;
+  featureIdentity?: FeatureIdentity;
+  visionUsage?: VisionUsage[];
+  visionCandidates?: VisionCandidate[];
   semantic?: SemanticReading;
   runtime?: { sam2?: PretrainedRuntime; dinov2?: PretrainedRuntime };
   pipelineRun: {

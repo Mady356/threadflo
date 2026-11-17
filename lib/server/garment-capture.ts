@@ -1,4 +1,3 @@
-import sharp from 'sharp';
 import {createHash} from 'node:crypto';
 import {stableJSON} from '@/lib/smart-capture/views';
 import {captureDB,captureCheck,captureAsset,clothingProfile,sourceBytes} from './smart-capture';
@@ -7,8 +6,9 @@ import {enqueueGarment,type GarmentJob} from './garment-queue';
 import {appendVisual} from '@/lib/smart-capture/profile';
 import {garmentMapping,GARMENT_MAPPING_VERSION} from '@/lib/smart-capture/garment-mapping';
 import {visionModel,type VisionFile} from './vision-provider';
-import type {VisualProposal} from '@/lib/smart-capture/validation';
+import type {ClothingProfile,VisualProposal} from '@/lib/smart-capture/validation';
 import {analyseGarmentBytes,type WorkerContext} from './garment-worker';
+import {prepareCaptureImage} from '@/lib/visual-decomposition/capture-image';
 
 export async function enqueueCaptureGarment(a:OperationalActor,row:any){
  const profile=await clothingProfile(a,row.profile_id);
@@ -23,6 +23,7 @@ export async function workerActor(job:Pick<GarmentJob,'business_id'|'job_input'>
 export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
  const actor=await workerActor(job),input=job.job_input;let output=job.output||{views:{},quick:null},sequence=0;
  const original=await clothingProfile(actor,input.profileId);
+ const sourceProfile:ClothingProfile=original.document;
  const stages:any[]=job.stages||[];
  const publish=async(op:string,status='processing',profileRevision?:number,profileDocument?:unknown)=>ctx.publish(`${job.claim_token}:${op}`,{status,stages,output,profileRevision,profileDocument});
  async function importProposal(proposal:VisualProposal,key:string,geometry=false,raw?:import('@/lib/visual-decomposition/contracts').Decomposition,assetId?:string){
@@ -31,15 +32,24 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
   for(let n=0;n<4;n++){
    const latest=await clothingProfile(await workerActor(job),input.profileId);
    if(latest.document.analysis_runs.some((r:{run_id:string})=>r.run_id===key))return;
-   const document=appendVisual(latest.document,proposal,{id:key,model:geometry?GARMENT_MAPPING_VERSION:visionModel(),assetIds:input.assetIds,at:new Date().toISOString(),trustedGeometry:geometry,mappingVersion:geometry?GARMENT_MAPPING_VERSION:undefined,visualEvidence:raw?.surfaceAnalysis&&assetId?{run_id:job.id,asset_id:assetId,pipeline_version:'surface-v1',source_image_id:raw.image.id,surface_ids:raw.surfaceAnalysis.surfaces.map(s=>s.id)}:undefined});
+   const document=appendVisual(latest.document,proposal,{id:key,model:geometry?GARMENT_MAPPING_VERSION:visionModel(),assetIds:assetId?[assetId]:input.assetIds,at:new Date().toISOString(),trustedGeometry:geometry,mappingVersion:geometry?GARMENT_MAPPING_VERSION:undefined,visualEvidence:raw?.surfaceAnalysis&&assetId?{run_id:job.id,asset_id:assetId,pipeline_version:'surface-v1',source_image_id:raw.image.id,surface_ids:raw.surfaceAnalysis.surfaces.map(s=>s.id)}:undefined});
    try{await publish(`import:${key}`, 'processing',latest.revision,document);return;}catch(e){if((e as {code?:string}).code!=='40001'||n===3)throw e;}
   }
  }
- const files:(VisionFile&{assetId:string})[]=[];
- for(const id of input.assetIds){ctx.signal.throwIfAborted();const row=await captureAsset(actor,id);const bytes=await sourceBytes(actor,row);files.push({assetId:id,name:`${id}.jpg`,mime:'image/jpeg',bytes:await sharp(bytes).rotate().jpeg({quality:94}).toBuffer()});}
+ const files:(VisionFile&{assetId:string;source:Awaited<ReturnType<typeof prepareCaptureImage>>['source']})[]=[];
+ for(const id of input.assetIds){ctx.signal.throwIfAborted();const row=await captureAsset(actor,id);const bytes=await sourceBytes(actor,row);const prepared=await prepareCaptureImage(bytes,row.metadata?.original?.sha256);
+  files.push({assetId:id,name:`${id}.jpg`,mime:'image/jpeg',...prepared});
+ }
+
+ // An explicitly pinned, registry-approved head is evaluated only in shadow.
+ const categoryPin=process.env.THREADFLO_VISION_SHADOW_CATEGORY_PIN?.match(/^([a-zA-Z0-9._-]{1,100})@([a-zA-Z0-9._-]{1,100})$/);
  // Surface measurements and Qwen interpretation share the existing leased worker.
  for(const file of files){
-  const result=await analyseGarmentBytes(file.bytes,{name:file.name,type:file.mime,assetId:file.assetId},job,ctx,output.views[file.assetId],async raw=>{
+  const asset=sourceProfile.assets.find(a=>a.asset_id===file.assetId);
+  const categoryContext=categoryPin&&sourceProfile.components.length===1&&asset?.component_ids.length===1&&
+    asset.roles.some(role=>role==='front'||role==='overview')
+    ? {componentId:asset.component_ids[0],pin:{id:categoryPin[1],version:categoryPin[2]}} : undefined;
+  const result=await analyseGarmentBytes(file.bytes,{name:file.name,type:file.mime,assetId:file.assetId,source:file.source,categoryContext},job,ctx,output.views[file.assetId],async raw=>{
    output.views[file.assetId]=raw;
    const mapped=garmentMapping(raw,original.document,file.assetId);
    output.mappings={...output.mappings,[file.assetId]:{version:GARMENT_MAPPING_VERSION,profileRevision:original.revision,...mapped}};

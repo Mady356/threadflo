@@ -127,8 +127,9 @@ export function PassportOverview(props: Props) {
     ...c,
     accepted: fields?.selected.get(detailKey(c.target, c.key)),
     suggestion: fields?.suggestions.get(detailKey(c.target, c.key)),
+    disagreement: fields?.disagreements.has(detailKey(c.target, c.key)),
   }));
-  const pending = cards.filter((c) => !c.accepted && c.suggestion),
+  const pending = cards.filter((c) => !c.accepted && (c.suggestion || c.disagreement)),
     available = stock?.locations.reduce((n, l) => n + l.available, 0),
     unit = context?.unit;
   const change = (section: Section) => {
@@ -343,7 +344,7 @@ export function PassportOverview(props: Props) {
                       className={
                         c.accepted
                           ? "reviewed"
-                          : c.suggestion
+                          : c.suggestion || c.disagreement
                             ? "suggested"
                             : ""
                       }
@@ -352,7 +353,7 @@ export function PassportOverview(props: Props) {
                         ? "Reviewed"
                         : c.suggestion
                           ? "Suggested"
-                          : "Add"}
+                          : c.disagreement ? "Review" : "Add"}
                     </em>
                     <ChevronRight size={14} />
                   </button>
