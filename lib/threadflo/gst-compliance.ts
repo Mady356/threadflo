@@ -101,15 +101,18 @@ export type GstCalculationResult = {
   grandTotal: number;
 };
 
-/** Apportion pennies with the final line as the remainder; no unallocated discount. */
+/** Round cumulative shares so every allocation is nonnegative and totals reconcile. */
 function proratedCents(amount: number, bases: number[]): number[] {
   const total = bases.reduce((a, b) => a + b, 0);
   if (!bases.length || total <= 0) return bases.map(() => 0);
   const cents = Math.round(amount * 100);
   let assigned = 0;
-  return bases.map((base, i) => {
-    const share = i === bases.length - 1 ? cents - assigned : Math.round(cents * base / total);
-    assigned += share;
+  let cumulative = 0;
+  return bases.map(base => {
+    cumulative += base;
+    const next = Math.round(cents * cumulative / total);
+    const share = next - assigned;
+    assigned = next;
     return share / 100;
   });
 }
@@ -123,21 +126,21 @@ function proratedCents(amount: number, bases: number[]): number[] {
 export function calculateReviewedGst(input: GstCalculationInput): GstCalculationResult {
   if (!validIsoDate(input.invoiceDate)) throw Error("Invalid GST transaction date.");
   if (!input.lines.length) throw Error("Add invoice lines.");
-  if (!finiteNonNegative(input.billDiscountTaxable || 0))
+  if (!finiteNonNegative(input.billDiscountTaxable ?? 0))
     throw Error("Invalid invoice-level discount.");
   const raw = input.lines.map(line => {
     if (!finiteNonNegative(line.qty) || line.qty <= 0 ||
-      !finiteNonNegative(line.rate) || !finiteNonNegative(line.discountPercent || 0) ||
-      (line.discountPercent || 0) > 100)
+      !finiteNonNegative(line.rate) || !finiteNonNegative(line.discountPercent ?? 0) ||
+      (line.discountPercent ?? 0) > 100)
       throw Error("Invalid quantity, rate or discount.");
     const errors = validateSaleTaxProfile(line.profile, input.invoiceDate);
     if (errors.length) throw Error(line.id + ": " + errors.join(" "));
-    const gross = line.qty * line.rate * (1 - (line.discountPercent || 0) / 100);
+    const gross = line.qty * line.rate * (1 - (line.discountPercent ?? 0) / 100);
     const taxable = gross / (line.taxInclusive ? 1 + line.profile.gstPercent! / 100 : 1);
     return { id: line.id, taxable, rate: line.profile.gstPercent! };
   });
   const taxableBeforeDiscount = raw.reduce((sum, line) => sum + line.taxable, 0);
-  const discount = input.billDiscountTaxable || 0;
+  const discount = input.billDiscountTaxable ?? 0;
   if (discount > taxableBeforeDiscount + 0.00001)
     throw Error("Bill discount exceeds taxable goods value.");
   const discounts = proratedCents(discount, raw.map(l => l.taxable));
@@ -223,23 +226,23 @@ export function assessGovernmentDocuments(x: GovernmentDocumentContext): Governm
     irn = notRequired("IRN reporting is not applicable to this document/recipient category.");
   } else if (x.sellerGstRegistered === null || x.recipient === "unknown" ||
     x.eInvoiceExemption === null || x.historicalAatoCrore === null ||
-    !validIsoDate(x.invoiceDate) || !Number.isFinite(x.historicalAatoCrore)) {
+    !validIsoDate(x.invoiceDate) || !finiteNonNegative(x.historicalAatoCrore) || !validIsoDate(x.asOfDate) || x.invoiceDate > x.asOfDate) {
     irn = review("Confirm seller GST registration, PAN-level turnover, recipient, exemption and invoice date.");
   } else if (!x.sellerGstRegistered || x.eInvoiceExemption) {
     irn = notRequired("Seller is outside the notified e-invoicing class.");
-  } else if (x.historicalAatoCrore < 5) {
-    irn = notRequired("Historical aggregate turnover is below the current ₹5 crore threshold.");
   } else if (x.invoiceDate < "2023-08-01") {
     irn = review("Earlier invoice: apply the historically effective IRP mandate.");
+  } else if (x.historicalAatoCrore <= 5) {
+    irn = notRequired("Verified historical turnover does not exceed ₹5 crore.");
   } else {
     irn = required("Notified seller issuing a covered B2B/export document; obtain IRN from authorised IRP.");
   }
   let irnReportingTimeWarning: string | null = null;
-  if (irn.decision === "required" && x.historicalAatoCrore! >= 10 &&
+  if (irn.decision === "required" && x.historicalAatoCrore! >= 10 && x.asOfDate >= "2025-04-01" &&
     validIsoDate(x.asOfDate) && validIsoDate(x.invoiceDate)) {
     const elapsed = Math.round((Date.parse(x.asOfDate+"T00:00:00Z") -
       Date.parse(x.invoiceDate+"T00:00:00Z")) / 86400000);
-    if (elapsed > 30)
+    if (elapsed >= 30)
       irnReportingTimeWarning = "Review blocked/late IRP submission: 30-day reporting rule for AATO ₹10 crore+.";
   }
   let eWayBill: ComplianceFinding;

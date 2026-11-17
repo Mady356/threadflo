@@ -12,7 +12,7 @@ Date: 2026-11-16.
 
 - CBIC Rules 46 and 55 tax invoice/challan: https://cbic-gst.gov.in/gst-invoice-rules.html
 - E-way Rule 138: https://docs.ewaybillgst.gov.in/Documents/EWBRules.pdf
-- GSTN e-invoice ₹5 crore turnover mandate (Aug 2023): https://einvoice6.gst.gov.in/content/einvoice-mandate/
+- GST Council notification 10/2023, turnover exceeding ₹5 crore from August 2023. https://gstcouncil.gov.in/node/4365
 - GSTN 30-day reporting for businesses ₹10 crore+ from Apr 2025: https://einvoice6.gst.gov.in/content/revised-time-limit-for-e-invoice-reporting-for-businesses-with-aato-of-%E2%82%B910-crores-above/
 - GST Council 56th meeting (apparel threshold reforms): https://www.gstcouncil.gov.in/sites/default/files/2025-09/press_release_press_information_bureau_0.pdf
 - IGST Act Section 10 place of supply: https://cbic-gst.gov.in/hindi/IGST-bill-e.html
@@ -27,7 +27,7 @@ The 5%/18% ₹2,500 bracket in the reviewed model applies ONLY to positively cla
 - Checkout uses the effective-dated approved Item Master profiles and server tax snapshots described in docs/REVIEWED_GST.md. Historical purchase and sale rates stay supporting evidence. The earlier staging flag THREADFLO_STRICT_GST_VALIDATION is superseded by this mandatory profile review.
 - Isolated deterministic tests and PR CI job.
 
-## Remaining launch gates before replacing live financial calculations
+## Merchant rollout requirements
 
 1. Authoritative tax master: reviewed effective-dated HSN/SAC, UQC, tax category, valid rate, value-dependent apparel policy, exemption basis, review actor/source and seller GST configuration. Historic purchase tax is evidence only, NOT master truth.
 2. Server-verified sealed tax snapshot: validate every item and charge against that master at issue-time; calculate price bracket after applicable discounts and only then commit financial amounts. Never trust client-supplied verified booleans.

@@ -66,6 +66,16 @@ assert.throws(() => calculateReviewedGst({
   lines:[{id:"one",qty:1,rate:500,taxInclusive:false,profile:apparel(5,500)}]
 }),/discount exceeds/);
 
+const pennies = calculateReviewedGst({
+  invoiceDate: date, interstate: false, billDiscountTaxable: 0.02,
+  lines: Array.from({length:4}, (_, index) => ({id:String(index), qty:1, rate:0.01, taxInclusive:false, profile:service}))
+});
+assert.equal(pennies.discountTaxable,0.02);
+assert.equal(pennies.taxable,0.02);
+assert.ok(pennies.lines.every(line=>line.discountTaxable>=0 && line.taxable>=0));
+assert.throws(()=>calculateReviewedGst({invoiceDate:date,interstate:false,billDiscountTaxable:NaN,
+  lines:[{id:"invalid-discount",qty:1,rate:100,taxInclusive:false,profile:service}]}),/discount/);
+
 const base: GovernmentDocumentContext = {
   document:"tax_invoice",recipient:"registered_business",
   sellerGstRegistered:true,historicalAatoCrore:6,eInvoiceExemption:false,
@@ -87,5 +97,12 @@ assert.equal(assessGovernmentDocuments({...base,movement:"stock_transfer"}).deli
 assert.equal(assessGovernmentDocuments({...base,movement:"sale_goods",eWayExemption:null}).eWayBill.decision,"needs_review");
 assert.match(assessGovernmentDocuments({...base,historicalAatoCrore:12,invoiceDate:"2026-09-01"}).irnReportingTimeWarning||"",/30-day/);
 assert.equal(assessGovernmentDocuments({...base,recipient:"unknown"}).irn.decision,"needs_review");
+
+assert.equal(assessGovernmentDocuments({...base,historicalAatoCrore:5}).irn.decision,"not_required");
+assert.equal(assessGovernmentDocuments({...base,historicalAatoCrore:-1}).irn.decision,"needs_review");
+assert.equal(assessGovernmentDocuments({...base,historicalAatoCrore:4,invoiceDate:"2022-11-01"}).irn.decision,"needs_review");
+assert.equal(assessGovernmentDocuments({...base,invoiceDate:"2026-11-17"}).irn.decision,"needs_review");
+assert.match(assessGovernmentDocuments({...base,historicalAatoCrore:10,invoiceDate:"2026-10-17"}).irnReportingTimeWarning||"",/30-day/);
+assert.equal(assessGovernmentDocuments({...base,historicalAatoCrore:10,invoiceDate:"2026-10-18"}).irnReportingTimeWarning,null);
 
 console.log("PASS: explicit GST classification, mixed tax rates, charges, discounts, thresholds, IRN and EWB review cases");
