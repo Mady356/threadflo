@@ -22,7 +22,7 @@ export async function GET(request: Request) {
     const id = url.searchParams.get("id");
     if (id) {
       if (!uuid(id)) throw new VisionError("Draft not found", 404);
-      const { data, error } = await ctx.db.from("draft_purchases").select("*").eq("business_id", ctx.businessId).eq("id", id).single();
+      const { data, error } = await ctx.db.from("draft_purchases").select("*").eq("business_id", ctx.businessId).eq("created_by", ctx.userId).eq("id", id).single();
       if (error || !data) throw new VisionError("Draft not found", 404);
       const posted = await committed(ctx, id);
       const doc = data.document_id ? await documentFor(ctx, data.document_id) : null;
@@ -34,7 +34,7 @@ export async function GET(request: Request) {
     const limit = Number.isFinite(requested) ? Math.max(1, Math.min(100, Math.floor(requested))) : 50;
     const { data, error } = await ctx.db.from("draft_purchases")
       .select("id,invoice_json,supplier_id,status,created_at,updated_at,revision")
-      .eq("business_id", ctx.businessId).in("status", ["draft", "ready"])
+      .eq("business_id", ctx.businessId).eq("created_by", ctx.userId).in("status", ["draft", "ready"])
       .order("updated_at", { ascending: false }).limit(limit);
     if (error) throw new Error("Drafts unavailable");
     return json({ drafts: data || [] });
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new VisionError("Invalid draft payload");
     if (!uuid(body.id)) throw new VisionError("A stable draft identifier is required");
     const { data: existing, error: readError } = await ctx.db.from("draft_purchases").select("id,revision,status")
-      .eq("id", body.id).eq("business_id", ctx.businessId).maybeSingle();
+      .eq("id", body.id).eq("business_id", ctx.businessId).eq("created_by", ctx.userId).maybeSingle();
     if (readError) throw new Error("Draft unavailable");
     if (existing && (existing.status === "posted" || await committed(ctx, body.id))) throw new VisionError("This draft has already been posted. Reopen it to see its status.", 409);
     let invoice: Invoice;
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
       provenance_json: draftProvenance(invoice, original), updated_at: new Date().toISOString() };
     if (existing && body.revision !== existing.revision) throw new VisionError("This draft changed in another tab. Reopen it before editing.", 409);
     const query = existing
-      ? ctx.db.from("draft_purchases").update({ ...row, revision: existing.revision + 1 }).eq("id", body.id).eq("business_id", ctx.businessId).eq("revision", body.revision).in("status", ["draft", "ready"])
+      ? ctx.db.from("draft_purchases").update({ ...row, revision: existing.revision + 1 }).eq("id", body.id).eq("business_id", ctx.businessId).eq("created_by", ctx.userId).eq("revision", body.revision).in("status", ["draft", "ready"])
       : ctx.db.from("draft_purchases").insert({ ...row, id: body.id, business_id: ctx.businessId, created_by: ctx.userId });
     const { data, error } = await query.select("id,revision").maybeSingle();
     if (error?.code === "23505" || (!error && !data)) throw new VisionError("Draft changed. Reopen it before saving again.", 409);
@@ -97,9 +97,12 @@ export async function PATCH(request: Request) {
     const ctx = await visionContext(request);
     const body = await (await boundedBody(request, 4096)).json();
     if (!uuid(body?.id)) throw new VisionError("Invalid draft");
+    const { data: draft, error: readError } = await ctx.db.from("draft_purchases").select("id")
+      .eq("id", body.id).eq("business_id", ctx.businessId).eq("created_by", ctx.userId).maybeSingle();
+    if (readError || !draft) throw new VisionError("Draft not found", 404);
     if (!await committed(ctx, body.id)) throw new VisionError("No confirmed purchase exists for this draft", 409);
     const { error } = await ctx.db.from("draft_purchases").update({ status: "posted", updated_at: new Date().toISOString() })
-      .eq("id", body.id).eq("business_id", ctx.businessId);
+      .eq("id", body.id).eq("business_id", ctx.businessId).eq("created_by", ctx.userId);
     if (error) throw new Error("Could not update draft status");
     return json({ ok: true });
   } catch (error) { return visionError(error); }

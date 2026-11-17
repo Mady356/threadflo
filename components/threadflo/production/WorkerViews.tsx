@@ -47,13 +47,13 @@ export function SavedDrafts({entity,worker,open}:{entity:string;worker:string;op
   const abort=new AbortController();setLoading(true);setError("");
   const query=new URLSearchParams({entity,worker,view:"workers",filter:"Drafts",type:"All",cursor:String(offset)});
   void fetch(`/api/production/home?${query}`,{cache:"no-store",signal:abort.signal}).then(async response=>{
-   const body=await response.json();if(!response.ok)throw Error(body.error || "Saved drafts are unavailable");if(body.directoryAvailable!==true)throw Error("Saved drafts need database migration 080. Existing jobs remain available.");
+   const body=await response.json();if(!response.ok)throw Error(body.error || "Saved drafts are unavailable");if(body.directoryAvailable!==true)throw Error("Saved drafts need database migration 088. Existing jobs remain available.");
    setRows(current=>Array.from(new Map([...(offset?current:[]),...(body.jobs||[])].map((job:Job)=>[job.id,job])).values()));
    setWorkers(current=>Array.from(new Map([...current,...(body.workers||[])].map((row:ProductionWorker)=>[row.id,row])).values()));setNext(body.nextCursor);
   }).catch(e=>{if(!abort.signal.aborted)setError(e.message);}).finally(()=>{if(!abort.signal.aborted)setLoading(false);});
   return ()=>abort.abort();
  },[entity,worker,offset,attempt]);
- return <><p className="pr-muted">Resume the original draft. No goods move until you record issue.</p>{rows.map(job=><button className="pr-summary" key={job.id} onClick={()=>open(job)}><span>{job.process || "Work not set"}<small>{workers.find(w=>w.id===job.worker)?.name || "Worker not selected"} · {job.reference}</small></span>Resume</button>)}
+ return <><p className="pr-muted">Only you can open these drafts. Issued jobs are shared with staff who have access.</p>{rows.map(job=><button className="pr-summary" key={job.id} onClick={()=>open(job)}><span>{job.process || "Work not set"}<small>{workers.find(w=>w.id===job.worker)?.name || "Worker not selected"} · {job.reference}</small></span>Resume</button>)}
  {loading ? <p role="status">Loading saved drafts…</p> : null}
  {error ? <div className="pr-warning" role="alert">{error}<Button onClick={()=>setAttempt(v=>v+1)}>Try again</Button></div> : null}
  {!loading && !error && !rows.length ? <p>No saved drafts.</p> : null}

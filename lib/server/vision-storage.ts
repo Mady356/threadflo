@@ -42,11 +42,10 @@ export type StoredDocument = { id: string; kind: "purchase_invoice" | "product_p
 export function visionError(error: unknown) {
   return NextResponse.json({ error: error instanceof VisionError ? error.message : "We couldn’t complete this request. Please try again or enter manually." }, { status: error instanceof VisionError ? error.status : 503, headers: { "Cache-Control": "no-store" } });
 }
-export async function documentFor(ctx: VisionContext, id: string): Promise<StoredDocument> {
+export async function documentFor(ctx: VisionContext, id: string, recordedUploader?: string): Promise<StoredDocument> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw new VisionError("Document not found", 404);
-  const { data, error } = await ctx.db.from("vision_documents").select("*").eq("id", id).eq("business_id", ctx.businessId).single();
+  const { data, error } = await ctx.db.from("vision_documents").select("*").eq("id", id).eq("business_id", ctx.businessId).eq("uploaded_by", recordedUploader || ctx.userId).single();
   if (error || !data) throw new VisionError("Document not found", 404);
-  if(data.document_hash?.startsWith('ingestion:')&&data.uploaded_by!==ctx.userId)throw new VisionError('Document not found',404);
   if(data.persistence_status&&data.persistence_status!=='ready')throw new VisionError('Finishing secure upload. The original is not durable yet.',409);
   return data as StoredDocument;
 }
@@ -86,7 +85,7 @@ export async function storeDocument(ctx: VisionContext, files: File[], kind: Sto
   const hashes = buffers.map(b => createHash("sha256").update(b).digest("hex"));
   if (new Set(hashes).size !== hashes.length) throw new VisionError("A page appears twice. Remove the duplicate before continuing.");
   const hash = createHash("sha256").update(hashes.join(":" )).digest("hex");
-  const existing = await ctx.db.from("vision_documents").select("*").eq("business_id", ctx.businessId).eq("kind", kind).eq("document_hash", hash).maybeSingle();
+  const existing = await ctx.db.from("vision_documents").select("*").eq("business_id", ctx.businessId).eq("kind", kind).eq("uploaded_by", ctx.userId).eq("document_hash", hash).maybeSingle();
   if (existing.error) throw new Error("Document storage is unavailable");
   if (existing.data) return existing.data as StoredDocument;
   const id = randomUUID();
@@ -102,7 +101,7 @@ export async function storeDocument(ctx: VisionContext, files: File[], kind: Sto
     if (error) {
       if (error.code === "23505") {
         await ctx.db.storage.from(EVIDENCE_BUCKET).remove(uploaded.map(f => f.path));
-        const winner = await ctx.db.from("vision_documents").select("*").eq("business_id", ctx.businessId).eq("kind", kind).eq("document_hash", hash).single();
+        const winner = await ctx.db.from("vision_documents").select("*").eq("business_id", ctx.businessId).eq("kind", kind).eq("uploaded_by", ctx.userId).eq("document_hash", hash).single();
         if (winner.data) return winner.data as StoredDocument;
       }
       throw new Error("Could not retain original document");

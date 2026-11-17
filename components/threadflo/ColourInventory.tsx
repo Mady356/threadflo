@@ -3,6 +3,7 @@ import {InventoryShareActions,InventoryShareToolbar,useInventoryShareSelection} 
 import {PassportSelectButton} from '@/components/os/BulkActionBar';
 import {canShare} from '@/lib/share/policy';
 import {ItemTaxProfile} from '@/components/master/ItemTaxProfile';
+import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useRouter,useSearchParams} from 'next/navigation';
@@ -35,6 +36,7 @@ export function ColourInventory(){
  const visible=(data?.rows||[]).filter(row=>availability==='all'||(availability==='available'?row.available>0:row.available<=0));
  if(sort==='code')visible.sort((a,b)=>(a.code||a.title).localeCompare(b.code||b.title,'en',{numeric:true}));
  if(sort==='stock')visible.sort((a,b)=>b.available-a.available);
+ useStoreRecordRefresh(Boolean(entity&&!offset&&!scan),()=>{if(!busy)setAttempt(v=>v+1);});
  const profiles=useCatalogueProfiles(entity,data?.rows.map(r=>r.id)||[]);
  useEffect(()=>{setData(undefined);setOffset(0);},[entity,q,purchase]);
  useEffect(()=>{if(!entity)return;let live=true;const timer=setTimeout(()=>{setBusy(true);void captureJSON(`/api/colour-inventory?${new URLSearchParams({entity,q,offset:String(offset),...(purchase?{purchase}:{})})}`).then(r=>{if(live){const next=r as unknown as Directory;setData(old=>({...next,rows:offset&&old?[...old.rows,...next.rows.filter(r=>!old.rows.some(o=>o.id===r.id))]:next.rows}));setError('');}}).catch(e=>{if(live)setError(e.message);}).finally(()=>{if(live)setBusy(false);});},180);return()=>{live=false;clearTimeout(timer);};},[entity,q,purchase,offset,attempt]);

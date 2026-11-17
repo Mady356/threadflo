@@ -29,7 +29,7 @@ async function validateCaptureTarget(a:OperationalActor,t:CaptureTarget){
  }
  // Draft captures are private to their authenticated creator until explicitly linked.
 }
-export async function captureAsset(a:OperationalActor,id:string){
+export async function captureAsset(a:OperationalActor,id:string,readRecordedInvoice=false){
  if(!UUID.test(id))throw new AuthError('Invalid asset.',400);
  const row=captureCheck(await captureDB().from('capture_assets').select('*').eq('id',id).eq('business_id',a.businessId).maybeSingle());if(!row)throw new AuthError('Asset not found.',404);
  if(row.removal_requested_at)throw new AuthError('This draft-only photo was selected for permanent deletion.',410);
@@ -39,7 +39,20 @@ export async function captureAsset(a:OperationalActor,id:string){
   if(linked.data){const profile=captureCheck(await captureDB().from('clothing_profiles').select('document').eq('id',linked.data.profile_id).eq('business_id',a.businessId).maybeSingle());if(profile?.document.assets.some((v:{asset_id:string})=>v.asset_id===row.id)){await captureTarget(a,{entity:linked.data.entity_id,mode:'product',targetType:'product',targetId:linked.data.product_id,lineId:row.line_id});return {...row,target_type:'product',target_id:linked.data.product_id};}}
  }
  await captureTarget(a,{entity:row.entity_id,mode:row.mode,targetType:row.target_type,targetId:row.target_id,lineId:row.line_id});
- if(row.target_type==='draft'&&row.user_id!==a.userId)throw new AuthError('Draft capture is private.',403);return row;
+ if(row.target_type==='draft'&&row.user_id!==a.userId){
+  if(!readRecordedInvoice||row.mode!=='invoice'||row.status!=='stored'||!UUID.test(row.target_id))throw new AuthError('Asset not found.',404);
+  const receipt=captureCheck(await captureDB().from('purchase_invoice_receipts').select('document')
+   .eq('business_id',a.businessId).eq('business_group_id',a.businessGroupId).eq('draft_id',row.target_id)
+   .eq('received_by',row.user_id).in('stage',['received','posted']).maybeSingle());
+  const doc=receipt?.document;
+  let pages:{url?:string}[]=[];
+  try{const parsed=JSON.parse(String(doc?.h?.capture_pages||'[]'));if(Array.isArray(parsed))pages=parsed;}catch{/* The canonical source URL may still identify an older single-page receipt. */}
+  const path='/api/capture/assets/'+id;
+  if(doc?.h?.company_entity_id!==row.entity_id||
+   ![doc?.sourceUrl,...pages.map(page=>page?.url)].some(url=>typeof url==='string'&&url.split('?')[0]===path))
+   throw new AuthError('Asset not found.',404);
+ }
+ return row;
 }
 export async function beginCapture(a:OperationalActor,body:CaptureTarget&{size:number;mime:string;method:string;pageId?:string;version?:number;resumeId?:string}){
  await captureTarget(a,body);if(!Number.isInteger(body.size)||body.size<=0||body.size>25*1024*1024||!['image/jpeg','image/png','image/webp',...(body.mode==='invoice'?['application/pdf']:[])].includes(body.mime))throw new AuthError('Choose a JPEG, PNG, WebP or invoice PDF up to 25 MB.',400);

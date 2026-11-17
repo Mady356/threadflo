@@ -971,7 +971,7 @@ function useBuildStore() {
     }
     setOperationalSnapshotComplete(result.complete !== false);
     applyOperationalSnapshot(result.data);
-    void writeLargeCache(`snapshot:${hydrationScope}`, { data: result.data, complete: result.complete !== false });
+    void writeLargeCache(`snapshot:v2:${hydrationScope}`, { data: result.data, complete: result.complete !== false });
     return result;
   };
 
@@ -987,7 +987,7 @@ function useBuildStore() {
     if(authSession.status!=="authenticated"||!authSession.user?.businessId)return;
     setOperationalLoadError("");
     let cancelled = false;
-    const snapshotCacheKey = `snapshot:${hydrationScope}`;
+    const snapshotCacheKey = `snapshot:v2:${hydrationScope}`;
     // Open forms from this account's last snapshot on the device while the fresh one loads.
     if (!lastHydratedAt.current && !snapshotCacheApplied.current) {
       void readLargeCache<{ data: TemporaryLocalData; complete: boolean }>(snapshotCacheKey).then((cached) => {

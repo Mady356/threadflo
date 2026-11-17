@@ -1,4 +1,5 @@
 import { resolveSalesTax } from "./sales-tax";
+import { assertDraftVisible, visibleSalesVisit } from "./store-record-visibility";
 import {saleableUnit} from "@/lib/threadflo/retail-workflow";
 import { AuthError } from "./auth";
 import {
@@ -90,6 +91,7 @@ export async function requireVisit(actor: OperationalActor, id: string) {
     );
   if (!data)
     throw new AuthError("Visit not found in an authorised location", 404);
+  assertDraftVisible(visibleSalesVisit(actor.userId, data));
   return data;
 }
 export async function visitDetails(actor: OperationalActor, id: string) {
@@ -336,13 +338,17 @@ export async function salesCommand(
     let permissionIntent:Record<string,unknown>={};
     try{permissionIntent=JSON.parse(String(visit.document.h.customer_contact_permission||'{}'));}catch{throw new AuthError('Contact permission is invalid. Your cart is retained.',400);}
     if(visit.document.h.customer_context==='verified'||permissionIntent.commandId){const ready=await db.rpc('retail_customer_version',{});if(ready.error||ready.data!==1)throw new AuthError('Customer verification and permission need the retail database update. Your cart is retained.',503);}
-    const current=await db.from('sales_visits').select('id,customer_id,company_entity_id,location_id,document').eq('business_id',actor.businessId).eq('id',id).maybeSingle();
+    const current=await db.from('sales_visits').select('id,customer_id,company_entity_id,location_id,document,status,created_by').eq('business_id',actor.businessId).eq('id',id).maybeSingle();
     if (action === "save" && current.data?.document?.document?.h?.irp_status &&
         !["not_required"].includes(current.data.document.document.h.irp_status)) {
       visit.document.h.irp_status = "review";
       visit.document.h.irp_reason = "Review the draft again before issuing or submitting to IRP.";
     }
     if(current.error)throw new AuthError('Could not verify the current visit.',503);
+    if (current.data) {
+      assertDraftVisible(visibleSalesVisit(actor.userId, current.data));
+      assertDraftVisible(entities.includes(current.data.company_entity_id));
+    }
     if(Number(current.data?.document?.document?.h.retail_workflow_version)===1&&Number(visit.document.h.retail_workflow_version)!==1)throw new AuthError('This saved visit requires the retail workflow. Reload it without changing its version.',409);
     if(current.data&&Number(visit.document.h.retail_workflow_version)===1&&(current.data.company_entity_id!==entity||current.data.location_id!==loc||(current.data.customer_id&&current.data.customer_id!==visit.document.h.party)))
       throw new AuthError('Save this visit and open a separate visit for another customer or store.',409);
@@ -636,6 +642,7 @@ export async function salesCommand(
   const { error } = await db.rpc("sales_visit_command", parameters);
   if (error) {
     const msg = error.message;
+    if (msg.includes("private_draft")) throw new AuthError("Record not found in this account.", 404);
     throw new AuthError(
       /revision_conflict/.test(msg)
         ? "Another operator changed this visit. Reload the saved version before continuing."

@@ -15,6 +15,7 @@ import { purchaseEntryErrors } from "@/lib/threadflo/purchase-entry";
 import { deriveAccountingSnapshot } from "@/lib/server/operational/accounting-source";
 import { AccountingService } from "@/lib/integrations/accounting";
 import {assertDurableInvoiceSource} from '@/lib/server/invoice-source-guard';
+import {purchaseDraftAccess} from '@/lib/server/purchase-record-access';
 import {purchaseDuplicates} from '@/lib/server/purchase-duplicates';
 import {resolvePurchaseColours} from '@/lib/server/purchase-colour-identity';
 import {partitionErrors,receiptPartitions} from '@/lib/threadflo/receipt-partitions';
@@ -43,6 +44,9 @@ export async function POST(request: Request) {
       document.lines.length > 150
     )
       throw new AuthError("Invalid purchase", 400);
+    const db = createSupabaseAdminClient();
+    const draftId = String(document.h.purchase_draft_id || document.id);
+    const receipt = await purchaseDraftAccess(db, actor, draftId, String(document.h.company_entity_id || ''));
     if (Number(document.h.item_identity_version) === 3) {
       const partitionProblems=document.lines.flatMap(partitionErrors);
       if(partitionProblems.length)throw new AuthError(partitionProblems.join(' '),400);
@@ -55,18 +59,14 @@ export async function POST(request: Request) {
     }
     if (Number(document.h.item_identity_version) === 2) {
       // A replay must return its committed identity even if photo analysis has since completed.
-      const prior = await createSupabaseAdminClient().from('purchase_invoice_receipts').select('document,purchase_id')
-        .eq('business_id',actor.businessId).eq('draft_id',String(document.h.purchase_draft_id || document.id)).eq('stage','posted').maybeSingle();
-      if (prior.error) throw new AuthError('Could not check purchase status. Keep the draft and retry.',503);
-      if (!prior.data) await resolvePurchaseColours(actor,document);
+      if (receipt?.stage !== 'posted') await resolvePurchaseColours(actor,document);
       // SQL rechecks branch grants and returns the original receipt for posted replays.
-      else Object.assign(document,prior.data.document,{h:{...prior.data.document.h,company_entity_id:document.h.company_entity_id}});
+      else Object.assign(document,receipt.document);
     }
     const errors = purchaseEntryErrors(document);
-    await assertDurableInvoiceSource(actor,{draftId:document.id,ingestionId:document.h.invoice_ingestion?String(document.h.invoice_ingestion):undefined});
+    await assertDurableInvoiceSource(actor,{draftId,ingestionId:document.h.invoice_ingestion?String(document.h.invoice_ingestion):undefined},receipt);
     if (errors.length) throw new AuthError(errors.join(" "), 400);
     // Only durable, authorised application assets may become shared item evidence.
-    const db = createSupabaseAdminClient();
     const evidence = document.lines.flatMap(line=>[line.photo,...receiptPartitions(line).map(partition=>partition.photo)].filter(Boolean).map(photo=>({line,photo})));
     const photoIds = evidence.map(({photo}) => {
       const id = String(photo).match(
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
     const ids=photoIds.filter((id):id is string=>Boolean(id));
     const { data: assets, error: assetError } = ids.length ? await db
       .from("capture_assets")
-      .select("id,business_id,entity_id,target_id,target_type,line_id,status")
+      .select("id,business_id,entity_id,target_id,target_type,line_id,status,user_id")
       .in("id", Array.from(new Set(ids)))
       .eq("business_id", actor.businessId) : {data:[],error:null};
     const byId = new Map((assets || []).map((asset) => [asset.id, asset]));
@@ -96,7 +96,10 @@ export async function POST(request: Request) {
         data.entity_id !== document.h.company_entity_id ||
         data.status !== "stored" ||
         (data.target_type === "draft"
-          ? data.target_id !== document.id || data.line_id !== line.id
+          ? data.target_id !== draftId || data.line_id !== line.id ||
+            (data.user_id !== actor.userId && !(receipt && receipt.received_by === data.user_id &&
+              receipt.document.lines.some(recorded => recorded.id === line.id &&
+                [recorded.photo, ...receiptPartitions(recorded).map(partition => partition.photo)].includes(evidence[index].photo))))
           : data.target_type !== "product" || data.target_id !== line.pid)
       )
         throw new AuthError(
@@ -113,6 +116,7 @@ export async function POST(request: Request) {
       p_financial: { ...totals, tax: totals.igst + totals.cgst + totals.sgst },
       p_demo: actor.isDemo,
     });
+    if(error?.message.includes('private_draft'))throw new AuthError('Invoice not found.',404);
     if(error && /duplicate_supplier_invoice/.test(error.message))
       return NextResponse.json({error:'This supplier invoice is already recorded.',duplicates:await purchaseDuplicates(actor,document)}, {status:409,headers:{'Cache-Control':'no-store'}});
     if (error) {
