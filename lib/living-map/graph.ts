@@ -1,0 +1,455 @@
+import type { OpsEventName } from "@/lib/observability/model";
+
+/**
+ * Threadflo Living Map product graph, version-controlled.
+ *
+ * Stable architecture lives here, not in Postgres. Runtime rows (ops_events,
+ * intelligence_insights, intelligence_proposals, living_map_outcome_assessments)
+ * reference nodes by id. An id is never renamed or reused: retire it instead.
+ *
+ * Every evidence path must exist in this repository (checked by tests). Status is
+ * what the code on this branch shows. It says nothing about any hosted deployment.
+ */
+export const GRAPH_VERSION = 1;
+
+export const NODE_KINDS = ["module", "workflow", "step", "entity", "model", "capability", "integration", "infrastructure"] as const;
+export const EDGE_KINDS = ["depends_on", "reads_from", "writes_to", "triggers", "produces", "belongs_to", "evaluated_by"] as const;
+
+export type NodeKind = (typeof NODE_KINDS)[number];
+export type EdgeKind = (typeof EDGE_KINDS)[number];
+
+/** implemented: code on this branch. partial: some declared parts are absent. disabled: present but switched off with a blocker. */
+export type ImplementationStatus = "implemented" | "partial" | "disabled";
+
+export type NodeEvidence = {
+  code: string[];
+  specs?: string[];
+  tests?: string[];
+  migrations?: string[];
+};
+
+/** Existing records that already describe this node at runtime. */
+export type NodeTelemetry = {
+  opsEvents?: OpsEventName[];
+  /** Declared in OPS_EVENT_NAMES but never emitted. */
+  reservedOpsEvents?: OpsEventName[];
+  /** Success and failure events that together cover every attempt. Failure and retry rates exist only where this is set. */
+  outcomes?: { success: OpsEventName[]; failure: OpsEventName[] };
+  operations?: string[];
+  insightRules?: string[];
+  proposalCapabilities?: string[];
+  tables?: string[];
+};
+
+export type GraphNode = {
+  id: string;
+  kind: NodeKind;
+  name: string;
+  summary: string;
+  status: ImplementationStatus;
+  /** Why a node is partial or disabled. Required for those states. */
+  gap?: string;
+  evidence: NodeEvidence;
+  telemetry?: NodeTelemetry;
+};
+
+export type GraphEdge = { from: string; kind: EdgeKind; to: string; note?: string };
+
+const ID = /^(module|workflow|step|entity|model|capability|integration|infra):[a-z0-9][a-z0-9._-]{1,60}$/;
+const PREFIX: Record<NodeKind, string> = {
+  module: "module", workflow: "workflow", step: "step", entity: "entity",
+  model: "model", capability: "capability", integration: "integration", infrastructure: "infra",
+};
+
+/** Which node kinds each relationship may join. Anything else is a modelling error. */
+export const EDGE_RULES: Record<EdgeKind, { from: NodeKind[]; to: NodeKind[] }> = {
+  belongs_to: { from: ["workflow", "step", "entity", "model", "capability", "integration", "infrastructure"], to: ["module", "workflow"] },
+  depends_on: { from: ["module", "workflow", "step", "model", "capability", "integration"], to: ["module", "workflow", "model", "capability", "integration", "infrastructure"] },
+  reads_from: { from: ["workflow", "step", "model", "capability", "integration"], to: ["entity"] },
+  writes_to: { from: ["workflow", "step", "capability", "integration"], to: ["entity"] },
+  triggers: { from: ["workflow", "step"], to: ["workflow", "step"] },
+  produces: { from: ["workflow", "step", "model", "capability"], to: ["entity"] },
+  evaluated_by: { from: ["workflow", "model", "capability"], to: ["infrastructure"] },
+};
+
+const M = "supabase/migrations/";
+
+export const GRAPH_NODES: GraphNode[] = [
+  // Modules
+  { id: "module:purchase", kind: "module", name: "Purchase", summary: "Purchase entry, invoice capture, returns and receipt valuation.", status: "implemented",
+    evidence: { code: ["app/purchase", "lib/server/operational/mutations.ts", "lib/server/retail-purchase.ts"], specs: ["docs/PURCHASE_INVOICE_IMPLEMENTATION.md"], tests: ["scripts/purchase-entry-tests.ts"] },
+    // purchase.failed is emitted for both inward and return, so the rate is only defined across both.
+    telemetry: { opsEvents: ["purchase.failed"], outcomes: { success: ["purchase.created", "purchase.return_created"], failure: ["purchase.failed"] } } },
+  { id: "module:production", kind: "module", name: "Production", summary: "Job issue and receive with karigars, production workspace and planning.", status: "implemented",
+    evidence: { code: ["app/production", "lib/production", "lib/server/production-workspace.ts"], specs: ["docs/PRODUCTION_ONE_JOB.md"], tests: ["scripts/production-workspace-tests.ts"] } },
+  { id: "module:sales", kind: "module", name: "Sales", summary: "Connected sales visits, sale posting, returns and customer balances.", status: "implemented",
+    evidence: { code: ["app/sales", "lib/server/sales-workspace.ts"], specs: ["docs/SALES_CONNECTED_VISIT.md"], tests: ["scripts/sales-connected-tests.ts"] },
+    // sale.failed is emitted for both sale and sales return.
+    telemetry: { opsEvents: ["sale.failed"], outcomes: { success: ["sale.completed", "sale.return_created"], failure: ["sale.failed"] } } },
+  { id: "module:masters", kind: "module", name: "Item Master / Masters", summary: "Item catalogue, naming and product identity.", status: "implemented",
+    evidence: { code: ["app/master", "app/api/item-master/route.ts", "lib/server/item-master-catalogue.ts"], specs: ["docs/ITEM_MASTER_REDESIGN.md"], tests: ["scripts/item-master-local-tests.ts"], migrations: [`${M}056_item_master_catalogue.sql`] } },
+  { id: "module:inventory", kind: "module", name: "Inventory", summary: "Stock positions, movements, godown transfer and product search.", status: "implemented",
+    evidence: { code: ["app/inventory", "lib/inventory/domain.ts"], tests: ["scripts/inventory-integrity-tests.ts"] } },
+  { id: "module:intelligence", kind: "module", name: "Intelligence", summary: "Ask, Reports, deterministic insights and approved actions.", status: "implemented",
+    evidence: { code: ["app/api/intelligence/workspace/route.ts", "lib/intelligence/capabilities.ts"], specs: ["docs/INTELLIGENCE_V4.md"], tests: ["scripts/intelligence-v4-unit-tests.ts"], migrations: [`${M}029_intelligence_workspace.sql`, `${M}060_intelligence_insights_actions.sql`] } },
+  { id: "module:vision", kind: "module", name: "Vision / OCR", summary: "Invoice extraction and garment image analysis.", status: "implemented",
+    evidence: { code: ["lib/server/invoice-ingestion.ts", "lib/server/garment-worker.ts", "lib/server/vision-provider.ts"], specs: ["docs/invoice-ingestion.md", "docs/GARMENT_WORKER.md"], tests: ["scripts/vision-tests.ts"], migrations: [`${M}009_vision_review.sql`, `${M}016_visual_decomposition.sql`] } },
+  { id: "module:bridge", kind: "module", name: "Threadflo Bridge", summary: "Desktop agent for printing, ERP sync and shop import.", status: "implemented",
+    evidence: { code: ["lib/bridge", "app/api/bridge", "bridge-desktop/main.cjs"], specs: ["docs/bridge/README.md", "docs/bridge/IMPLEMENTATION_STATUS.md"], tests: ["scripts/bridge-tests.ts"], migrations: [`${M}053_threadflo_bridge.sql`] } },
+  { id: "module:accounting", kind: "module", name: "Accounting integrations", summary: "Outbox-driven sync of posted documents to accounting providers.", status: "implemented",
+    evidence: { code: ["lib/integrations/accounting/sync-engine.ts", "app/api/integrations/accounting"], specs: ["docs/accounting/DEPLOYMENT.md"], tests: ["scripts/accounting-integration-tests.ts"], migrations: [`${M}008_accounting_integrations.sql`, `${M}017_accounting_outbox.sql`] } },
+  { id: "module:observability", kind: "module", name: "Observability", summary: "Diagnostic events, error signals, support reports and the Living Map.", status: "implemented",
+    evidence: { code: ["lib/observability/model.ts", "lib/observability/record.ts", "lib/living-map/graph.ts"], specs: ["docs/architecture/observability-and-agent-foundation.md", "docs/architecture/living-map-phase1.md"], tests: ["scripts/observability-tests.ts", "scripts/living-map-tests.ts"], migrations: [`${M}072_observability_foundation.sql`, `${M}073_observability_retention.sql`] } },
+
+  // Purchase
+  { id: "workflow:purchase.inward", kind: "workflow", name: "Post purchase inward", summary: "Commits a purchase and its stock through commit_purchase_inward.", status: "implemented",
+    evidence: { code: ["lib/server/operational/mutations.ts"], tests: ["scripts/purchase-flow-tests.ts"], migrations: [`${M}019_operational_commit.sql`] },
+    telemetry: { operations: ["purchase_inward"], opsEvents: ["purchase.created"], reservedOpsEvents: ["purchase.updated"], tables: ["operational_mutation_log"] } },
+  { id: "workflow:purchase.return", kind: "workflow", name: "Post purchase return", summary: "Reverses a purchase through bridge_commit_purchase_return.", status: "implemented",
+    evidence: { code: ["lib/server/operational/mutations.ts"], tests: ["scripts/purchase-return-safety-tests.ts"], migrations: [`${M}074_bridge_settlements_returns.sql`] },
+    telemetry: { operations: ["purchase_return"], opsEvents: ["purchase.return_created"] } },
+  { id: "workflow:purchase.invoice-capture", kind: "workflow", name: "Capture purchase invoice", summary: "Upload, background extraction and review of a supplier invoice.", status: "implemented",
+    evidence: { code: ["lib/server/invoice-ingestion.ts", "lib/server/invoice-upload.ts", "lib/server/invoice-confirm.ts"], specs: ["docs/invoice-ingestion.md", "docs/AUTOMATIC_INVOICE_SCANNING.md"], tests: ["scripts/invoice-ingestion-tests.ts"], migrations: [`${M}050_invoice_ingestion.sql`] } },
+  { id: "step:invoice.upload", kind: "step", name: "Invoice upload", summary: "Reserves and finalises the uploaded invoice source.", status: "implemented",
+    evidence: { code: ["lib/server/invoice-ingestion.ts"], tests: ["scripts/invoice-ingestion-tests.ts"] },
+    telemetry: { opsEvents: ["invoice.upload_started", "invoice.upload_completed", "invoice.upload_failed"], outcomes: { success: ["invoice.upload_completed"], failure: ["invoice.upload_failed"] }, tables: ["invoice_ingestions"] } },
+  { id: "step:invoice.processing", kind: "step", name: "Invoice extraction", summary: "Worker reads the invoice and stores a versioned extraction.", status: "implemented",
+    evidence: { code: ["lib/server/garment-worker.ts", "lib/server/invoice-worker.ts"], tests: ["scripts/invoice-worker-tests.ts"], migrations: [`${M}032_durable_invoice_scanning.sql`] },
+    telemetry: { opsEvents: ["invoice.processing_started", "invoice.processing_completed", "invoice.processing_failed", "invoice.processing_retried"], outcomes: { success: ["invoice.processing_completed"], failure: ["invoice.processing_failed"] }, tables: ["document_extractions"] } },
+  { id: "step:invoice.review", kind: "step", name: "Invoice review and confirm", summary: "Person checks the extracted draft and confirms it into a purchase.", status: "implemented",
+    evidence: { code: ["app/api/invoices/confirm", "lib/server/invoice-confirm.ts"], tests: ["scripts/invoice-draft-tests.ts"], migrations: [`${M}025_invoice_draft_review.sql`] } },
+
+  // Production
+  { id: "workflow:production.job-issue", kind: "workflow", name: "Issue job to karigar", summary: "Sends material out through commit_job_issue.", status: "implemented",
+    evidence: { code: ["lib/server/operational/mutations.ts"], tests: ["scripts/production-workspace-tests.ts"], migrations: [`${M}019_operational_commit.sql`] },
+    telemetry: { operations: ["job_issue"], opsEvents: ["production.job_created", "production.job_failed"], reservedOpsEvents: ["production.job_updated", "production.job_completed"], outcomes: { success: ["production.job_created"], failure: ["production.job_failed"] } } },
+  { id: "workflow:production.job-receive", kind: "workflow", name: "Receive job output", summary: "Receives finished output through commit_job_receive.", status: "implemented",
+    evidence: { code: ["lib/server/operational/mutations.ts"], tests: ["scripts/production-workspace-tests.ts"], migrations: [`${M}086_production_received_outputs.sql`] },
+    telemetry: { operations: ["job_receive"], opsEvents: ["production.receipt_created", "production.receipt_failed"], outcomes: { success: ["production.receipt_created"], failure: ["production.receipt_failed"] } } },
+  { id: "workflow:production.workspace", kind: "workflow", name: "Production workspace commands", summary: "Revision-checked save and revise of a job through commit_production_workspace.", status: "partial",
+    gap: "Workspace commands write production_job_events but emit no ops_events, so failure and retry rates are not measurable here.",
+    evidence: { code: ["lib/server/production-workspace.ts"], specs: ["docs/PRODUCTION_ONE_JOB.md"], tests: ["scripts/production-workspace-tests.ts"], migrations: [`${M}033_production_workspace.sql`] },
+    telemetry: { tables: ["production_job_events"] } },
+
+  // Sales
+  { id: "workflow:sales.sale", kind: "workflow", name: "Post sale", summary: "Commits a sale through commit_sale.", status: "implemented",
+    evidence: { code: ["lib/server/operational/mutations.ts", "lib/server/sales-workspace.ts"], tests: ["scripts/sales-connected-tests.ts"], migrations: [`${M}034_sales_connected_visit.sql`] },
+    telemetry: { operations: ["sale"], opsEvents: ["sale.completed"], reservedOpsEvents: ["sale.started"] } },
+  { id: "workflow:sales.return", kind: "workflow", name: "Post sales return", summary: "Commits a return through commit_sales_return.", status: "implemented",
+    evidence: { code: ["lib/server/operational/mutations.ts"], tests: ["scripts/retail-sales-tests.ts"] },
+    telemetry: { operations: ["sales_return"], opsEvents: ["sale.return_created"] } },
+
+  // Inventory
+  { id: "workflow:inventory.godown-transfer", kind: "workflow", name: "Godown transfer", summary: "Moves stock between locations through commit_godown_transfer.", status: "implemented",
+    evidence: { code: ["lib/server/operational/mutations.ts", "app/production/godown-transfer"], tests: ["scripts/inventory-integrity-tests.ts"] },
+    telemetry: { operations: ["godown_transfer"], opsEvents: ["inventory.movement_created", "inventory.operation_failed"], reservedOpsEvents: ["inventory.adjustment_created"], outcomes: { success: ["inventory.movement_created"], failure: ["inventory.operation_failed"] } } },
+  { id: "workflow:inventory.product-search", kind: "workflow", name: "Product search", summary: "Production product search, sampled at 20 events per store per minute.", status: "implemented",
+    evidence: { code: ["app/api/production/products/search/route.ts"], tests: ["scripts/observability-tests.ts"] },
+    telemetry: { opsEvents: ["inventory.search_completed", "system.api_error"] } },
+
+  // Masters
+  { id: "workflow:masters.item-catalogue", kind: "workflow", name: "Maintain item catalogue", summary: "Create and edit catalogue items and their operations.", status: "partial",
+    gap: "Catalogue operations are stored in catalogue_operations but emit no ops_events.",
+    evidence: { code: ["lib/server/item-master-catalogue.ts", "app/api/item-master/route.ts"], tests: ["scripts/item-master-local-tests.ts"], migrations: [`${M}056_item_master_catalogue.sql`] },
+    telemetry: { tables: ["catalogue_operations"] } },
+
+  // Vision
+  { id: "workflow:vision.garment-analysis", kind: "workflow", name: "Garment image analysis", summary: "Leased worker job that analyses product photos.", status: "implemented",
+    evidence: { code: ["lib/server/garment-worker.ts", "lib/server/garment-queue.ts"], specs: ["docs/GARMENT_WORKER.md"], tests: ["scripts/garment-lease-tests.ts"], migrations: [`${M}031_garment_worker_leases.sql`] },
+    telemetry: { opsEvents: ["system.background_job_failed", "system.background_job_recovered"], tables: ["visual_pipeline_runs", "visual_human_corrections"] } },
+  { id: "model:invoice-extraction", kind: "model", name: "Invoice extraction model", summary: "Provider model that reads invoices. Each extraction stores provider, model, schema_version and prompt_version.", status: "implemented",
+    evidence: { code: ["lib/server/vision-provider.ts", "lib/invoice-ocr.ts"], tests: ["scripts/vision-provider-tests.ts"], migrations: [`${M}009_vision_review.sql`] },
+    telemetry: { tables: ["document_extractions"] } },
+  { id: "model:garment-attributes", kind: "model", name: "Garment attribute classifiers", summary: "Versioned candidate classifiers with frozen datasets, approvals and deployments.", status: "implemented",
+    evidence: { code: ["lib/intelligence/improvement/registry.ts"], specs: ["docs/model-improvement.md"], tests: ["scripts/model-improvement-tests.ts"], migrations: [`${M}052_model_improvement_registry.sql`] },
+    telemetry: { tables: ["model_improvement_experiments", "visual_human_corrections"] } },
+
+  // Intelligence
+  { id: "workflow:intelligence.ask", kind: "workflow", name: "Ask", summary: "One planner call, bounded deterministic steps. Run metrics hold no question text.", status: "implemented",
+    evidence: { code: ["lib/intelligence/ask.ts", "lib/server/intelligence-workspace.ts"], specs: ["docs/INTELLIGENCE_V4.md"], tests: ["scripts/intelligence-workspace-tests.ts"], migrations: [`${M}035_intelligence_ask_reports.sql`] },
+    telemetry: { tables: ["intelligence_runs"] } },
+  { id: "workflow:intelligence.reports", kind: "workflow", name: "Reports", summary: "Shared report calculator with frozen snapshots and CSV export.", status: "implemented",
+    evidence: { code: ["lib/intelligence/reports.ts", "lib/server/intelligence-reports.ts"], tests: ["scripts/intelligence-v4-tests.ts"], migrations: [`${M}035_intelligence_ask_reports.sql`] },
+    telemetry: { tables: ["intelligence_report_runs"] } },
+  { id: "workflow:intelligence.insight-evaluation", kind: "workflow", name: "Insight evaluation", summary: "Evaluates enabled rules on read, at most once per TTL, without a model call.", status: "implemented",
+    evidence: { code: ["lib/server/intelligence-insights.ts", "lib/intelligence/insights.ts"], tests: ["scripts/intelligence-v4-tests.ts"], migrations: [`${M}060_intelligence_insights_actions.sql`] },
+    telemetry: { tables: ["intelligence_insight_evaluations"] } },
+  { id: "step:intelligence.insight-engagement", kind: "step", name: "Insight engagement", summary: "Display, open and decision events for an insight occurrence.", status: "partial",
+    gap: "The server records dismiss and snooze. Display and open need the insight cards to post action insight-engagement, which is not wired yet.",
+    evidence: { code: ["app/api/intelligence/workspace/route.ts", "lib/server/intelligence-insights.ts", "lib/living-map/measurement.ts"], specs: ["docs/architecture/living-map-phase1.md"], tests: ["scripts/living-map-tests.ts"] },
+    telemetry: { opsEvents: ["intelligence.insight_displayed", "intelligence.insight_opened", "intelligence.insight_decided"], tables: ["intelligence_insight_states"] } },
+  { id: "capability:insight.jobs-overdue", kind: "capability", name: "Overdue jobs insight", summary: "Sent job past its recorded due date with output still to come back.", status: "implemented",
+    evidence: { code: ["lib/intelligence/insights.ts"], tests: ["scripts/intelligence-v4-tests.ts"] }, telemetry: { insightRules: ["jobs-overdue"], tables: ["intelligence_insights"] } },
+  { id: "capability:insight.unsold-stock", kind: "capability", name: "Unsold stock insight", summary: "Stock held for the whole period with no recorded sale.", status: "implemented",
+    evidence: { code: ["lib/intelligence/insights.ts"], tests: ["scripts/intelligence-v4-tests.ts"] }, telemetry: { insightRules: ["unsold-stock"], tables: ["intelligence_insights"] } },
+  { id: "capability:insight.slow-movers", kind: "capability", name: "Slow movers insight", summary: "Same-unit stock of at least 10 with at most 2 sold over 60 days.", status: "implemented",
+    evidence: { code: ["lib/intelligence/insights.ts"], tests: ["scripts/intelligence-v4-tests.ts"] }, telemetry: { insightRules: ["slow-movers"], tables: ["intelligence_insights"] } },
+  { id: "capability:insight.customer-balances", kind: "capability", name: "Customer balances insight", summary: "Outstanding customer balances.", status: "implemented",
+    evidence: { code: ["lib/intelligence/insights.ts"], tests: ["scripts/intelligence-v4-tests.ts"] }, telemetry: { insightRules: ["customer-balances"], tables: ["intelligence_insights"] } },
+  { id: "capability:insight.supplier-quality", kind: "capability", name: "Supplier quality insight", summary: "Declared rule, switched off.", status: "disabled",
+    gap: "No validated denominators for supplier quality.", evidence: { code: ["lib/intelligence/insights.ts"] }, telemetry: { insightRules: ["supplier-quality"] } },
+  { id: "capability:insight.return-rate", kind: "capability", name: "Return rate insight", summary: "Declared rule, switched off.", status: "disabled",
+    gap: "No validated return-rate rules.", evidence: { code: ["lib/intelligence/insights.ts"] }, telemetry: { insightRules: ["return-rate"] } },
+  { id: "capability:action.purchase-delivery", kind: "capability", name: "Purchase delivery correction", summary: "Approved proposal that corrects a received purchase's delivery charge in one transaction.", status: "implemented",
+    evidence: { code: ["lib/server/intelligence-workspace.ts"], tests: ["scripts/intelligence-connected-tests.ts"], migrations: [`${M}060_intelligence_insights_actions.sql`] },
+    telemetry: { proposalCapabilities: ["purchase.delivery"], tables: ["intelligence_proposals", "intelligence_audit"] } },
+  { id: "capability:action.production-due-date", kind: "capability", name: "Production due-date change", summary: "Approved proposal replayed through the idempotent Production revise command.", status: "implemented",
+    evidence: { code: ["lib/server/intelligence-actions.ts"], specs: ["docs/INTELLIGENCE_V4.md"], tests: ["scripts/intelligence-v4-tests.ts"], migrations: [`${M}060_intelligence_insights_actions.sql`] },
+    telemetry: { proposalCapabilities: ["production.due_date"], tables: ["intelligence_proposals", "intelligence_audit", "production_job_events"] } },
+
+  // Bridge and accounting
+  { id: "workflow:bridge.erp-sync", kind: "workflow", name: "Bridge ERP sync", summary: "Leased sync jobs between Threadflo and a desktop ERP through the Bridge agent.", status: "implemented",
+    evidence: { code: ["lib/bridge/service.ts", "app/api/bridge/sync-jobs"], specs: ["docs/bridge/README.md"], tests: ["scripts/bridge-tests.ts"], migrations: [`${M}053_threadflo_bridge.sql`] },
+    telemetry: { tables: ["sync_jobs", "sync_attempts", "bridge_events"] } },
+  { id: "workflow:bridge.printing", kind: "workflow", name: "Bridge label printing", summary: "Print jobs with attempts, sent to paired printers.", status: "implemented",
+    evidence: { code: ["lib/bridge/labels.ts", "app/api/bridge/print-jobs"], tests: ["scripts/bridge-tests.ts"], migrations: [`${M}053_threadflo_bridge.sql`] },
+    telemetry: { tables: ["print_jobs", "print_job_attempts"] } },
+  { id: "integration:accounting.sync", kind: "integration", name: "Accounting sync", summary: "Outbox sync of posted documents. Enqueue failures after a post emit system.integration_failed.", status: "implemented",
+    evidence: { code: ["lib/integrations/accounting/sync-engine.ts", "lib/integrations/accounting/client-enqueue.ts"], specs: ["docs/accounting/DEPLOYMENT.md"], tests: ["scripts/accounting-integration-tests.ts"], migrations: [`${M}017_accounting_outbox.sql`] },
+    telemetry: { opsEvents: ["system.integration_failed"], tables: ["accounting_sync_events", "accounting_sync_attempts"] } },
+  { id: "integration:zoho-books", kind: "integration", name: "Zoho Books", summary: "Zoho Books provider for accounting and Bridge sync.", status: "implemented",
+    evidence: { code: ["lib/bridge/zoho", "app/api/integrations/zoho"], tests: ["scripts/zoho-bridge-tests.ts"], migrations: [`${M}081_bridge_zoho_books.sql`] } },
+
+  // Observability
+  { id: "workflow:observability.support-report", kind: "workflow", name: "Need help? report", summary: "Tenant-scoped report from the app, reviewed at /internal/ops.", status: "implemented",
+    evidence: { code: ["lib/observability/issues.ts", "components/observability/HelpReport.tsx"], tests: ["scripts/observability-tests.ts"] },
+    telemetry: { opsEvents: ["support.report_submitted"], tables: ["support_issues", "support_issue_occurrences"] } },
+  { id: "infra:ops-events", kind: "infrastructure", name: "Diagnostic events", summary: "ops_events, ops_errors and ops_issue_signals. Best effort, written after the business commit, kept 90 and 45 days.", status: "implemented",
+    evidence: { code: ["lib/observability/record.ts", "lib/observability/hooks.ts"], specs: ["docs/architecture/observability-and-agent-foundation.md"], tests: ["scripts/observability-db-tests.ts"], migrations: [`${M}072_observability_foundation.sql`, `${M}073_observability_retention.sql`] },
+    telemetry: { tables: ["ops_events", "ops_errors", "ops_issue_signals"] } },
+  { id: "infra:operational-commit", kind: "infrastructure", name: "Operational commit boundary", summary: "Idempotency keys and mutation log around every posted operation.", status: "implemented",
+    evidence: { code: ["lib/server/operational/mutations.ts", "lib/server/operational/authz.ts"], tests: ["scripts/ops-security-tests.ts"], migrations: [`${M}012_operational_cutover.sql`, `${M}019_operational_commit.sql`] },
+    telemetry: { tables: ["operational_idempotency_keys", "operational_mutation_log"] } },
+  { id: "infra:background-workers", kind: "infrastructure", name: "Leased background workers", summary: "Database leases, heartbeats and claim tokens for invoice and garment jobs.", status: "implemented",
+    evidence: { code: ["lib/server/garment-worker.ts", "lib/server/garment-queue.ts"], specs: ["docs/GARMENT_WORKER.md"], tests: ["scripts/garment-lease-tests.ts"], migrations: [`${M}031_garment_worker_leases.sql`] } },
+  { id: "infra:supabase-auth", kind: "infrastructure", name: "Supabase auth and tenancy", summary: "Session auth, business membership and RLS helpers.", status: "implemented",
+    evidence: { code: ["lib/server/auth.ts", "lib/server/operational/authz.ts"], specs: ["docs/AUTH_PRODUCTION.md"], tests: ["scripts/auth-session-policy-tests.ts"] } },
+  { id: "infra:intelligence-eval", kind: "infrastructure", name: "Intelligence planner evaluation", summary: "Fixture evaluation of the Ask planner. Fixture results are not model accuracy.", status: "implemented",
+    evidence: { code: ["lib/intelligence/evaluation.ts"], tests: ["scripts/intelligence-tests.ts"] } },
+  { id: "infra:vision-benchmark", kind: "infrastructure", name: "Vision benchmark", summary: "Python benchmark suite and quality evaluations for vision models.", status: "implemented",
+    evidence: { code: ["scripts/vision_benchmark"], specs: ["docs/vision/QUALITY_EVALUATION_20261022.md"], tests: ["scripts/vision_benchmark/test_suite.py"] } },
+  { id: "infra:outcome-assessments", kind: "infrastructure", name: "Outcome assessments", summary: "Immutable, versioned, evidence-graded assessments of recommendations.", status: "implemented",
+    evidence: { code: ["lib/living-map/measurement.ts", "lib/living-map/sources.ts"], specs: ["docs/architecture/living-map-phase1.md"], tests: ["scripts/living-map-db-tests.ts"], migrations: [`${M}087_living_map_outcome_assessments.sql`] },
+    telemetry: { tables: ["living_map_outcome_assessments"] } },
+
+  // Core entities (business source of truth unless stated)
+  { id: "entity:purchase", kind: "entity", name: "Purchase entry", summary: "purchase_entries and purchase_invoice_receipts.", status: "implemented",
+    evidence: { code: ["lib/server/operational/mutations.ts"], migrations: [`${M}003_os_first_workflow.sql`, `${M}026_purchase_invoice_lifecycle.sql`] }, telemetry: { tables: ["purchase_entries", "purchase_invoice_receipts"] } },
+  { id: "entity:sale", kind: "entity", name: "Sale", summary: "sale_entries and connected sales visits.", status: "implemented",
+    evidence: { code: ["lib/server/sales-workspace.ts"], migrations: [`${M}004_backend_data_backbone.sql`, `${M}034_sales_connected_visit.sql`] }, telemetry: { tables: ["sale_entries", "sales_visits"] } },
+  { id: "entity:production-job", kind: "entity", name: "Production job", summary: "production_jobs and their production_job_events.", status: "implemented",
+    evidence: { code: ["lib/server/production-workspace.ts"], migrations: [`${M}001_initial_schema.sql`, `${M}033_production_workspace.sql`] }, telemetry: { tables: ["production_jobs", "production_job_events"] } },
+  { id: "entity:product", kind: "entity", name: "Product / item", summary: "products and catalogue items.", status: "implemented",
+    evidence: { code: ["lib/server/item-master-catalogue.ts"], migrations: [`${M}001_initial_schema.sql`, `${M}056_item_master_catalogue.sql`] }, telemetry: { tables: ["products"] } },
+  { id: "entity:inventory-movement", kind: "entity", name: "Inventory movement", summary: "inventory_movements written by the commit functions.", status: "implemented",
+    evidence: { code: ["lib/inventory/domain.ts"], migrations: [`${M}001_initial_schema.sql`] }, telemetry: { tables: ["inventory_movements"] } },
+  { id: "entity:invoice-document", kind: "entity", name: "Invoice document and extraction", summary: "vision_documents, invoice_ingestions and document_extractions.", status: "implemented",
+    evidence: { code: ["lib/server/invoice-ingestion.ts"], migrations: [`${M}009_vision_review.sql`, `${M}050_invoice_ingestion.sql`] }, telemetry: { tables: ["vision_documents", "invoice_ingestions", "document_extractions"] } },
+  { id: "entity:insight", kind: "entity", name: "Intelligence insight", summary: "Derived. One row per business, branch and condition, with rule version and occurrence.", status: "implemented",
+    evidence: { code: ["lib/server/intelligence-insights.ts"], migrations: [`${M}060_intelligence_insights_actions.sql`] }, telemetry: { tables: ["intelligence_insights", "intelligence_insight_states"] } },
+  { id: "entity:proposal", kind: "entity", name: "Intelligence proposal and audit", summary: "Immutable proposal with operation id. intelligence_audit records the executed change once.", status: "implemented",
+    evidence: { code: ["lib/server/intelligence-actions.ts"], migrations: [`${M}029_intelligence_workspace.sql`, `${M}060_intelligence_insights_actions.sql`] }, telemetry: { tables: ["intelligence_proposals", "intelligence_audit"] } },
+  { id: "entity:accounting-sync-event", kind: "entity", name: "Accounting sync event", summary: "Outbox rows and their attempts.", status: "implemented",
+    evidence: { code: ["lib/integrations/accounting/repository.ts"], migrations: [`${M}008_accounting_integrations.sql`, `${M}017_accounting_outbox.sql`] }, telemetry: { tables: ["accounting_sync_events", "accounting_sync_attempts"] } },
+];
+
+const B = (from: string, to: string): GraphEdge => ({ from, kind: "belongs_to", to });
+
+export const GRAPH_EDGES: GraphEdge[] = [
+  // Membership
+  ...["workflow:purchase.inward", "workflow:purchase.return", "workflow:purchase.invoice-capture", "entity:purchase"].map((id) => B(id, "module:purchase")),
+  ...["step:invoice.upload", "step:invoice.processing", "step:invoice.review"].map((id) => B(id, "workflow:purchase.invoice-capture")),
+  ...["workflow:production.job-issue", "workflow:production.job-receive", "workflow:production.workspace", "entity:production-job"].map((id) => B(id, "module:production")),
+  ...["workflow:sales.sale", "workflow:sales.return", "entity:sale"].map((id) => B(id, "module:sales")),
+  ...["workflow:inventory.godown-transfer", "workflow:inventory.product-search", "entity:inventory-movement"].map((id) => B(id, "module:inventory")),
+  ...["workflow:masters.item-catalogue", "entity:product"].map((id) => B(id, "module:masters")),
+  ...["workflow:vision.garment-analysis", "model:invoice-extraction", "model:garment-attributes", "entity:invoice-document"].map((id) => B(id, "module:vision")),
+  ...["workflow:intelligence.ask", "workflow:intelligence.reports", "workflow:intelligence.insight-evaluation", "entity:insight", "entity:proposal",
+    "capability:insight.jobs-overdue", "capability:insight.unsold-stock", "capability:insight.slow-movers", "capability:insight.customer-balances",
+    "capability:insight.supplier-quality", "capability:insight.return-rate", "capability:action.purchase-delivery", "capability:action.production-due-date",
+  ].map((id) => B(id, "module:intelligence")),
+  B("step:intelligence.insight-engagement", "workflow:intelligence.insight-evaluation"),
+  ...["workflow:bridge.erp-sync", "workflow:bridge.printing"].map((id) => B(id, "module:bridge")),
+  ...["integration:accounting.sync", "integration:zoho-books", "entity:accounting-sync-event"].map((id) => B(id, "module:accounting")),
+  ...["workflow:observability.support-report", "infra:ops-events", "infra:outcome-assessments", "infra:intelligence-eval", "infra:vision-benchmark"].map((id) => B(id, "module:observability")),
+
+  // Purchase
+  { from: "workflow:purchase.inward", kind: "depends_on", to: "infra:operational-commit" },
+  { from: "workflow:purchase.inward", kind: "writes_to", to: "entity:purchase" },
+  { from: "workflow:purchase.inward", kind: "writes_to", to: "entity:inventory-movement" },
+  { from: "workflow:purchase.inward", kind: "reads_from", to: "entity:product" },
+  { from: "workflow:purchase.return", kind: "depends_on", to: "infra:operational-commit" },
+  { from: "workflow:purchase.return", kind: "writes_to", to: "entity:purchase" },
+  { from: "workflow:purchase.return", kind: "writes_to", to: "entity:inventory-movement" },
+  { from: "step:invoice.upload", kind: "writes_to", to: "entity:invoice-document" },
+  { from: "step:invoice.upload", kind: "triggers", to: "step:invoice.processing" },
+  { from: "step:invoice.processing", kind: "depends_on", to: "model:invoice-extraction" },
+  { from: "step:invoice.processing", kind: "depends_on", to: "infra:background-workers" },
+  { from: "step:invoice.processing", kind: "produces", to: "entity:invoice-document" },
+  { from: "step:invoice.processing", kind: "triggers", to: "step:invoice.review" },
+  { from: "step:invoice.review", kind: "reads_from", to: "entity:invoice-document" },
+  { from: "step:invoice.review", kind: "triggers", to: "workflow:purchase.inward" },
+  { from: "model:invoice-extraction", kind: "produces", to: "entity:invoice-document" },
+  { from: "model:invoice-extraction", kind: "evaluated_by", to: "infra:vision-benchmark" },
+
+  // Production
+  { from: "workflow:production.job-issue", kind: "depends_on", to: "infra:operational-commit" },
+  { from: "workflow:production.job-issue", kind: "writes_to", to: "entity:production-job" },
+  { from: "workflow:production.job-issue", kind: "writes_to", to: "entity:inventory-movement" },
+  { from: "workflow:production.job-receive", kind: "depends_on", to: "infra:operational-commit" },
+  { from: "workflow:production.job-receive", kind: "writes_to", to: "entity:production-job" },
+  { from: "workflow:production.job-receive", kind: "writes_to", to: "entity:inventory-movement" },
+  { from: "workflow:production.workspace", kind: "writes_to", to: "entity:production-job" },
+
+  // Sales and inventory
+  { from: "workflow:sales.sale", kind: "depends_on", to: "infra:operational-commit" },
+  { from: "workflow:sales.sale", kind: "writes_to", to: "entity:sale" },
+  { from: "workflow:sales.sale", kind: "writes_to", to: "entity:inventory-movement" },
+  { from: "workflow:sales.sale", kind: "reads_from", to: "entity:product" },
+  { from: "workflow:sales.return", kind: "depends_on", to: "infra:operational-commit" },
+  { from: "workflow:sales.return", kind: "writes_to", to: "entity:sale" },
+  { from: "workflow:sales.return", kind: "writes_to", to: "entity:inventory-movement" },
+  { from: "workflow:inventory.godown-transfer", kind: "depends_on", to: "infra:operational-commit" },
+  { from: "workflow:inventory.godown-transfer", kind: "writes_to", to: "entity:inventory-movement" },
+  { from: "workflow:inventory.product-search", kind: "reads_from", to: "entity:product" },
+  { from: "workflow:masters.item-catalogue", kind: "writes_to", to: "entity:product" },
+
+  // Vision
+  { from: "workflow:vision.garment-analysis", kind: "depends_on", to: "model:garment-attributes" },
+  { from: "workflow:vision.garment-analysis", kind: "depends_on", to: "infra:background-workers" },
+  { from: "workflow:vision.garment-analysis", kind: "reads_from", to: "entity:product" },
+  { from: "model:garment-attributes", kind: "evaluated_by", to: "infra:vision-benchmark" },
+
+  // Intelligence
+  { from: "workflow:intelligence.ask", kind: "depends_on", to: "workflow:intelligence.reports" },
+  { from: "workflow:intelligence.ask", kind: "evaluated_by", to: "infra:intelligence-eval" },
+  { from: "workflow:intelligence.ask", kind: "produces", to: "entity:proposal" },
+  { from: "workflow:intelligence.reports", kind: "reads_from", to: "entity:sale" },
+  { from: "workflow:intelligence.reports", kind: "reads_from", to: "entity:purchase" },
+  { from: "workflow:intelligence.reports", kind: "reads_from", to: "entity:production-job" },
+  { from: "workflow:intelligence.reports", kind: "reads_from", to: "entity:inventory-movement" },
+  { from: "workflow:intelligence.insight-evaluation", kind: "depends_on", to: "workflow:intelligence.reports" },
+  { from: "workflow:intelligence.insight-evaluation", kind: "produces", to: "entity:insight" },
+  { from: "step:intelligence.insight-engagement", kind: "reads_from", to: "entity:insight" },
+  { from: "step:intelligence.insight-engagement", kind: "depends_on", to: "infra:ops-events" },
+  { from: "capability:insight.jobs-overdue", kind: "reads_from", to: "entity:production-job" },
+  { from: "capability:insight.unsold-stock", kind: "reads_from", to: "entity:inventory-movement" },
+  { from: "capability:insight.unsold-stock", kind: "reads_from", to: "entity:sale" },
+  { from: "capability:insight.slow-movers", kind: "reads_from", to: "entity:inventory-movement" },
+  { from: "capability:insight.slow-movers", kind: "reads_from", to: "entity:sale" },
+  { from: "capability:insight.customer-balances", kind: "reads_from", to: "entity:sale" },
+  ...["capability:insight.jobs-overdue", "capability:insight.unsold-stock", "capability:insight.slow-movers", "capability:insight.customer-balances"]
+    .flatMap((id): GraphEdge[] => [
+      { from: id, kind: "produces", to: "entity:insight" },
+      { from: id, kind: "evaluated_by", to: "infra:outcome-assessments" },
+    ]),
+  { from: "capability:action.purchase-delivery", kind: "reads_from", to: "entity:proposal" },
+  { from: "capability:action.purchase-delivery", kind: "writes_to", to: "entity:purchase" },
+  { from: "capability:action.purchase-delivery", kind: "evaluated_by", to: "infra:outcome-assessments" },
+  { from: "capability:action.production-due-date", kind: "reads_from", to: "entity:proposal" },
+  { from: "capability:action.production-due-date", kind: "writes_to", to: "entity:production-job" },
+  { from: "capability:action.production-due-date", kind: "depends_on", to: "workflow:production.workspace" },
+  { from: "capability:action.production-due-date", kind: "evaluated_by", to: "infra:outcome-assessments" },
+
+  // Bridge and accounting
+  { from: "workflow:bridge.erp-sync", kind: "depends_on", to: "integration:zoho-books" },
+  { from: "workflow:bridge.erp-sync", kind: "reads_from", to: "entity:purchase" },
+  { from: "workflow:bridge.erp-sync", kind: "reads_from", to: "entity:sale" },
+  { from: "workflow:bridge.printing", kind: "reads_from", to: "entity:product" },
+  { from: "integration:accounting.sync", kind: "reads_from", to: "entity:purchase" },
+  { from: "integration:accounting.sync", kind: "reads_from", to: "entity:sale" },
+  { from: "integration:accounting.sync", kind: "writes_to", to: "entity:accounting-sync-event" },
+  { from: "integration:accounting.sync", kind: "depends_on", to: "integration:zoho-books" },
+  ...["workflow:purchase.inward", "workflow:purchase.return", "workflow:sales.sale", "workflow:sales.return"]
+    .map((id): GraphEdge => ({ from: id, kind: "depends_on", to: "integration:accounting.sync", note: "Enqueued after the commit. A failure does not undo the post." })),
+
+  // Observability
+  { from: "workflow:observability.support-report", kind: "depends_on", to: "infra:supabase-auth" },
+  { from: "workflow:observability.support-report", kind: "depends_on", to: "infra:ops-events" },
+];
+
+export function nodeKindOfId(id: string): NodeKind | null {
+  const prefix = id.split(":")[0];
+  const kind = (Object.keys(PREFIX) as NodeKind[]).find((k) => PREFIX[k] === prefix);
+  return kind ?? null;
+}
+
+export type GraphProblem = { code: string; detail: string };
+
+/** Structural checks. Returns every problem rather than stopping at the first. */
+export function validateGraph(nodes: GraphNode[] = GRAPH_NODES, edges: GraphEdge[] = GRAPH_EDGES): GraphProblem[] {
+  const problems: GraphProblem[] = [];
+  const byId = new Map<string, GraphNode>();
+  for (const node of nodes) {
+    if (!ID.test(node.id)) problems.push({ code: "bad_id", detail: node.id });
+    if (nodeKindOfId(node.id) !== node.kind) problems.push({ code: "kind_prefix_mismatch", detail: node.id });
+    if (byId.has(node.id)) problems.push({ code: "duplicate_node", detail: node.id });
+    if (node.status !== "implemented" && !node.gap) problems.push({ code: "missing_gap", detail: node.id });
+    if (!node.evidence.code.length) problems.push({ code: "missing_code_evidence", detail: node.id });
+    byId.set(node.id, node);
+  }
+  const seen = new Set<string>();
+  for (const edge of edges) {
+    const key = `${edge.from}|${edge.kind}|${edge.to}`;
+    const from = byId.get(edge.from);
+    const to = byId.get(edge.to);
+    if (!from || !to) { problems.push({ code: "dangling_edge", detail: key }); continue; }
+    if (edge.from === edge.to) problems.push({ code: "self_edge", detail: key });
+    if (seen.has(key)) problems.push({ code: "duplicate_edge", detail: key });
+    seen.add(key);
+    const rule = EDGE_RULES[edge.kind];
+    if (!rule) { problems.push({ code: "unknown_edge_kind", detail: key }); continue; }
+    if (!rule.from.includes(from.kind) || !rule.to.includes(to.kind)) problems.push({ code: "invalid_relationship", detail: key });
+  }
+  for (const node of nodes) {
+    // Shared infrastructure (commit boundary, auth, workers) has no single owning module.
+    if (node.kind === "module" || node.kind === "infrastructure") continue;
+    if (!edges.some((edge) => edge.from === node.id && edge.kind === "belongs_to")) problems.push({ code: "orphan_node", detail: node.id });
+  }
+  return problems;
+}
+
+export function getNode(id: string) {
+  return GRAPH_NODES.find((node) => node.id === id) ?? null;
+}
+
+/** A node, the edges that touch it, and the nodes on the other side. Members are included for modules. */
+export function nodeNeighbourhood(id: string) {
+  const node = getNode(id);
+  if (!node) return null;
+  const outgoing = GRAPH_EDGES.filter((edge) => edge.from === id);
+  const incoming = GRAPH_EDGES.filter((edge) => edge.to === id);
+  const relatedIds = new Set([...outgoing.map((edge) => edge.to), ...incoming.map((edge) => edge.from)]);
+  return {
+    node,
+    outgoing,
+    incoming,
+    related: GRAPH_NODES.filter((candidate) => relatedIds.has(candidate.id)).map(({ id: relatedId, kind, name, status }) => ({ id: relatedId, kind, name, status })),
+  };
+}
+
+/** Node ids whose telemetry binding covers a given ops event name. */
+export function nodesForOpsEvent(name: string) {
+  return GRAPH_NODES.filter((node) => node.telemetry?.opsEvents?.includes(name as OpsEventName)).map((node) => node.id);
+}
+
+export function nodeForInsightRule(rule: string) {
+  return GRAPH_NODES.find((node) => node.telemetry?.insightRules?.includes(rule))?.id ?? null;
+}
+
+export function nodeForProposalCapability(capability: string) {
+  return GRAPH_NODES.find((node) => node.telemetry?.proposalCapabilities?.includes(capability))?.id ?? null;
+}
+
+/** Nodes in this subtree, following belongs_to downward. */
+export function memberIds(id: string): string[] {
+  const out = new Set<string>([id]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const edge of GRAPH_EDGES) {
+      if (edge.kind === "belongs_to" && out.has(edge.to) && !out.has(edge.from)) { out.add(edge.from); grew = true; }
+    }
+  }
+  return Array.from(out);
+}

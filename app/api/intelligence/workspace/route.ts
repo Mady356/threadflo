@@ -462,6 +462,15 @@ async function handlePOST(request: Request) {
       const { setInsightState } = await import("@/lib/server/intelligence-insights");
       return json(await setInsightState(actor, body.entity, body.id, body.state, Number(body.days || 7)));
     }
+    if (action === "insight-engagement") {
+      const { parseEngagementBody } = await import("@/lib/living-map/measurement");
+      const parsed = parseEngagementBody(body);
+      if (!parsed.ok) throw new AuthError(parsed.error, 400);
+      const entities = await allowedEntities(actor);
+      if (!entities.includes(parsed.entity)) throw new AuthError("Choose an authorised branch.", 403);
+      const { noteInsightEngagement } = await import("@/lib/server/intelligence-insights");
+      return json(await noteInsightEngagement(actor, parsed.entity, parsed.id, parsed.kind, parsed.surface), 202);
+    }
     if (action === "prepare-due-date") {
       const { prepareDueDate } = await import("@/lib/server/intelligence-actions");
       return json({ proposal: await prepareDueDate(actor, body.threadId, body.jobId, body.due) });

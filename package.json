@@ -35,6 +35,8 @@
     "test:ops-security": "esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs",
     "test:observability": "node --import tsx scripts/observability-tests.ts",
     "test:observability-db": "node --import tsx scripts/observability-db-tests.ts",
+    "test:living-map": "node --import tsx scripts/living-map-tests.ts",
+    "test:living-map-db": "node --import tsx scripts/living-map-db-tests.ts",
     "test:production": "node --import tsx scripts/production-workspace-tests.ts",
     "test:sales:connected": "node --import tsx scripts/sales-connected-tests.ts",
     "test:sales:catalogue": "node --import tsx scripts/sales-catalogue-tests.ts",
