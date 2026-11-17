@@ -1,0 +1,427 @@
+{
+  "kind": "synthetic_fixture_corrected_metrics",
+  "providerEvaluation": "blocked",
+  "realDataset": {
+    "realPhotographs": 0,
+    "designFamilies": 0,
+    "independentlyReviewedPairs": 0,
+    "externalProcessingAuthorized": 0,
+    "targetPhotographs": "30-50",
+    "targetFamilies": "10-20",
+    "shortage": true,
+    "providerEvaluation": "blocked"
+  },
+  "holdout": {
+    "baseline": {
+      "eligiblePairs": 2,
+      "abstentions": 0,
+      "abstentionRate": {
+        "correct": 0,
+        "denominator": 2,
+        "rate": 0
+      },
+      "answeredPairs": 2,
+      "coverage": {
+        "correct": 2,
+        "denominator": 2,
+        "rate": 1
+      },
+      "pairAccuracy": {
+        "overall": {
+          "correct": 2,
+          "denominator": 2,
+          "rate": 1
+        },
+        "answered": {
+          "correct": 2,
+          "denominator": 2,
+          "rate": 1
+        }
+      },
+      "exact": {
+        "precision": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        },
+        "recall": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        },
+        "answeredRecall": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        }
+      },
+      "falseExactMatches": {
+        "correct": 0,
+        "denominator": 1,
+        "rate": 0
+      },
+      "differentRejection": {
+        "overall": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        },
+        "answered": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        }
+      },
+      "colourway": {
+        "overall": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "answered": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "bespoke": {
+        "overall": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "answered": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "nearMatchRejection": {
+        "overall": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "answered": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "retrieval": {
+        "top1": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "top5": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "rerankGivenRetrieval": {
+        "correct": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "endToEnd": {
+        "correct": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "latency": {
+        "medianMs": null,
+        "p95Ms": null,
+        "calls": 0
+      },
+      "costUsd": 0,
+      "byCategory": {
+        "unspecified": {
+          "pairs": 2,
+          "answered": 2
+        }
+      },
+      "byQuality": {
+        "unspecified": {
+          "pairs": 2,
+          "answered": 2
+        }
+      }
+    },
+    "jev": {
+      "eligiblePairs": 2,
+      "abstentions": 1,
+      "abstentionRate": {
+        "correct": 1,
+        "denominator": 2,
+        "rate": 0.5
+      },
+      "answeredPairs": 1,
+      "coverage": {
+        "correct": 1,
+        "denominator": 2,
+        "rate": 0.5
+      },
+      "pairAccuracy": {
+        "overall": {
+          "correct": 1,
+          "denominator": 2,
+          "rate": 0.5
+        },
+        "answered": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        }
+      },
+      "exact": {
+        "precision": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        },
+        "recall": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        },
+        "answeredRecall": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        }
+      },
+      "falseExactMatches": {
+        "correct": 0,
+        "denominator": 1,
+        "rate": 0
+      },
+      "differentRejection": {
+        "overall": {
+          "correct": 0,
+          "denominator": 1,
+          "rate": 0
+        },
+        "answered": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "colourway": {
+        "overall": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "answered": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "bespoke": {
+        "overall": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "answered": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "nearMatchRejection": {
+        "overall": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "answered": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "retrieval": {
+        "top1": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "top5": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "rerankGivenRetrieval": {
+        "correct": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "endToEnd": {
+        "correct": 0,
+        "denominator": 0,
+        "rate": null
+      },
+      "latency": {
+        "medianMs": null,
+        "p95Ms": null,
+        "calls": 0
+      },
+      "costUsd": 0,
+      "byCategory": {
+        "unspecified": {
+          "pairs": 2,
+          "answered": 1
+        }
+      },
+      "byQuality": {
+        "unspecified": {
+          "pairs": 2,
+          "answered": 1
+        }
+      }
+    },
+    "hybrid": {
+      "eligiblePairs": 2,
+      "abstentions": 1,
+      "abstentionRate": {
+        "correct": 1,
+        "denominator": 2,
+        "rate": 0.5
+      },
+      "answeredPairs": 1,
+      "coverage": {
+        "correct": 1,
+        "denominator": 2,
+        "rate": 0.5
+      },
+      "pairAccuracy": {
+        "overall": {
+          "correct": 1,
+          "denominator": 2,
+          "rate": 0.5
+        },
+        "answered": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        }
+      },
+      "exact": {
+        "precision": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        },
+        "recall": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        },
+        "answeredRecall": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        }
+      },
+      "falseExactMatches": {
+        "correct": 0,
+        "denominator": 1,
+        "rate": 0
+      },
+      "differentRejection": {
+        "overall": {
+          "correct": 0,
+          "denominator": 1,
+          "rate": 0
+        },
+        "answered": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "colourway": {
+        "overall": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "answered": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "bespoke": {
+        "overall": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "answered": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "nearMatchRejection": {
+        "overall": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "answered": {
+          "correct": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "retrieval": {
+        "top1": {
+          "correct": 0,
+          "denominator": 1,
+          "rate": 0
+        },
+        "top5": {
+          "correct": 1,
+          "denominator": 1,
+          "rate": 1
+        }
+      },
+      "rerankGivenRetrieval": {
+        "correct": 1,
+        "denominator": 1,
+        "rate": 1
+      },
+      "endToEnd": {
+        "correct": 1,
+        "denominator": 2,
+        "rate": 0.5
+      },
+      "latency": {
+        "medianMs": null,
+        "p95Ms": null,
+        "calls": 0
+      },
+      "costUsd": 0,
+      "byCategory": {
+        "unspecified": {
+          "pairs": 2,
+          "answered": 1
+        }
+      },
+      "byQuality": {
+        "unspecified": {
+          "pairs": 2,
+          "answered": 1
+        }
+      }
+    }
+  }
+}

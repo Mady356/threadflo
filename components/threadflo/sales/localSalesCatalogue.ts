@@ -33,6 +33,9 @@ function describe(s: Store, p: Store["products"][number], location: string): Cat
       rate: Number(master?.gst_inclusive_retail_rate ?? stockHere?.selling_price ?? base.rate ?? 0),
       hsn: String(base.hsn || ""),
       gst: Number(base.gst || 0),
+      // Browser-local fixtures cannot certify the business's tax profile.
+      taxReviewRequired: !/^[0-9]{4,8}$/.test(String(base.hsn || "").trim()) ||
+        base.gst === null || base.gst === undefined || base.gst === "",
       variant: [master?.colour, master?.size].filter(Boolean).join(" · "),
       priceOrigin: master?.gst_inclusive_retail_rate ? "Item Master retail price · GST included" : "Standard retail price · GST included",
     },

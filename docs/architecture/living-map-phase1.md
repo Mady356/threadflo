@@ -108,7 +108,7 @@ Engagement events use `ops_events`:
 
 ## 5. Persistence
 
-`supabase/migrations/087_living_map_outcome_assessments.sql`. It is additive and safe to replay.
+`supabase/migrations/089_living_map_outcome_assessments.sql`. It is additive and safe to replay.
 
 - One row per assessment. The insert is idempotent on `(subject_kind, subject_id, subject_occurrence, method_version, assessment_hash)`.
 - An update trigger makes rows immutable. A changed situation is a new row, so history keeps its `subject_version` (rule version or proposal rules).
@@ -199,7 +199,7 @@ It contains no business ids, no report text, no customer or invoice data and no 
 ## 11. Deployment steps (each needs approval)
 
 1. Review and merge `feature/living-map-phase1`.
-2. Apply `087_living_map_outcome_assessments.sql` to a non-production project first, after checking its migration history. It depends only on `businesses`.
+2. Apply `089_living_map_outcome_assessments.sql` to a non-production project first, after checking its migration history. It depends only on `businesses`.
 3. Deploy through the existing workflow. No new environment variable is required. The APIs stay at 404 until `THREADFLO_OPERATOR_USER_IDS` is set.
 4. Optionally, wire the insight cards to post `insight-engagement` (display on first render in the viewport, open on "how was this found"). Until then the three display-based metrics report `not_instrumented`.
 

@@ -229,7 +229,7 @@ export const GRAPH_NODES: GraphNode[] = [
   { id: "infra:vision-benchmark", kind: "infrastructure", name: "Vision benchmark", summary: "Python benchmark suite and quality evaluations for vision models.", status: "implemented",
     evidence: { code: ["scripts/vision_benchmark"], specs: ["docs/vision/QUALITY_EVALUATION_20261022.md"], tests: ["scripts/vision_benchmark/test_suite.py"] } },
   { id: "infra:outcome-assessments", kind: "infrastructure", name: "Outcome assessments", summary: "Immutable, versioned, evidence-graded assessments of recommendations.", status: "implemented",
-    evidence: { code: ["lib/living-map/measurement.ts", "lib/living-map/sources.ts"], specs: ["docs/architecture/living-map-phase1.md"], tests: ["scripts/living-map-db-tests.ts"], migrations: [`${M}087_living_map_outcome_assessments.sql`] },
+    evidence: { code: ["lib/living-map/measurement.ts", "lib/living-map/sources.ts"], specs: ["docs/architecture/living-map-phase1.md"], tests: ["scripts/living-map-db-tests.ts"], migrations: [`${M}089_living_map_outcome_assessments.sql`] },
     telemetry: { tables: ["living_map_outcome_assessments"] } },
 
   // Core entities (business source of truth unless stated)

@@ -48,10 +48,10 @@ async function main() {
     `);
     await db.exec(sqlFile("072_observability_foundation.sql"));
     await db.exec(sqlFile("073_observability_retention.sql"));
-    const migration = sqlFile("087_living_map_outcome_assessments.sql");
+    const migration = sqlFile("089_living_map_outcome_assessments.sql");
     await db.exec(migration);
     await db.exec(migration);
-    console.log("ok - migration 087 applies and replays");
+    console.log("ok - migration 089 applies and replays");
 
     const proposal = { id: proposalId, businessId: businessA, capability: "production.due_date", status: "applied", rules: "recorded-v2.1", operationId, createdAt: new Date().toISOString() };
     const built = buildAssessmentRow(assessProposal(proposal, "capability:action.production-due-date", { operationId }, true));

@@ -44,6 +44,8 @@ export type CatalogueItem = {
     hsn: string;
     gst?: number;
     tax_profile?: string;
+    /** A current approved tax profile is required to issue this item. */
+    taxReviewRequired: boolean;
     variant: string;
     priceOrigin: string;
   };
@@ -189,6 +191,7 @@ async function describe(actor: OperationalActor, products: Row[], location: stri
         wholesaleRate: (master?.wholesale_rate ?? p.wholesale_rate) == null ? null : Number(master?.wholesale_rate ?? p.wholesale_rate),
         hsn: preview?.status === "approved" ? preview.hsn : "",
         tax_profile: preview ? JSON.stringify(preview satisfies TaxProfile) : undefined,
+        taxReviewRequired: !preview || preview.status !== "approved",
         variant: [master?.colour, master?.size].filter(Boolean).join(" · "),
         priceOrigin: master?.gst_inclusive_retail_rate
           ? "Item Master retail price · GST included"
