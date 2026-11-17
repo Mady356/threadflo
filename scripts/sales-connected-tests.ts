@@ -50,7 +50,9 @@ async function main() {
     "insert into company_entities(id,name,business_group_id) values($1,'Sales fixture branch',$2) on conflict do nothing",
     [entity, actor.businessGroupId],
   );
-  await db.query("update company_entities set gstin='27AAACF1234A1Z3',address='1 Fictional Road' where id=$1", [entity]);
+  await db.query("update company_entities set gstin='27AAACF1234A1Z3',address='1 Fictional Road',gst_registration_review=$2 where id=$1", [entity, {
+    gstin: "27AAACF1234A1Z3", kind: "regular", reviewedOn: "2026-09-01", turnoverByYear: {},
+  }]);
   await db.query(
     "insert into inventory_locations(id,name,company_entity_id,business_group_id) values($1,'Test shop',$2,$3) on conflict do nothing",
     [location, entity, actor.businessGroupId],
@@ -212,17 +214,18 @@ async function main() {
   assert.equal((await visitDetails(actor, manual.id)).lines[0].alterationStatus, "collected");
   assert.equal((await db.query("select count(*) n from production_jobs where workspace->>'salesVisitId'=$1", [manual.id])).rows[0].n, "0");
   assert.equal((await db.query("select count(*) n from production_jobs where workspace->>'salesVisitId'=$1", [mixed.id])).rows[0].n, "0");
-  // Build a historical record with the previous function, then restore the new
-  // migration before exercising any historical readiness/collection behavior.
+  // Build the historical auto-assignment path, preserving today's reviewed tax
+  // evidence and restoring the complete installed command after the fixture.
+  const modernCommand = (await db.query("select pg_get_functiondef('public.sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)'::regprocedure) definition")).rows[0].definition;
   await db.query(await readFile("supabase/migrations/034_sales_connected_visit.sql", "utf8"));
   const legacyBody = {id:mixed.id, revision:mixed.revision, eventId:randomUUID(), action:"confirm", document:structuredClone(mixed), payload:{}};
   const plainBody = structuredClone(legacyBody);
   delete plainBody.document.document.lines[1].service;
   const parameters = await salesCommand(actor, plainBody, true);
-  parameters.p_document = legacyBody.document;
+  parameters.p_document.document.lines[1].service = legacyBody.document.document.lines[1].service;
   parameters.p_financial.lines[1].service = "Add tassels";
   const legacy = await salesDatabase().rpc("sales_visit_command", parameters);
-  await db.query(await readFile("supabase/migrations/065_sales_alterations_manual.sql", "utf8"));
+  await db.query(modernCommand);
   assert.ifError(legacy.error);
   const b = {result:await visitDetails(actor,mixed.id)};
   mixed.revision = b.result.revision;

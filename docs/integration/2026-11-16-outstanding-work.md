@@ -21,6 +21,8 @@ The effective-dated approved profiles remain checkout's tax authority. Historica
 
 GST keeps migration 087 and record visibility keeps 088. Living Map moves from its colliding 087 filename to 089, including graph evidence, tests and documentation references.
 
+A verified regular selling registration is required for consumer invoices as well as registered-recipient invoices. Missing, mismatched, composition, malformed and future-dated registration reviews are rejected before issuing.
+
 Combined inventory screens retain both bulk-sharing controls and refresh. Sales retains both the private-draft checks and server tax calculation.
 
 Additional review fixes cover exact e-invoice turnover thresholds, historical/future dates, the inclusive reporting deadline, cumulative penny allocation and invalid numeric discounts. The turnover boundary follows [notification 10/2023](https://gstcouncil.gov.in/node/4365). The deadline follows the [IRP reporting advisory](https://einvoice6.gst.gov.in/content/revised-time-limit-for-e-invoice-reporting-for-businesses-with-aato-of-%E2%82%B910-crores-above/).

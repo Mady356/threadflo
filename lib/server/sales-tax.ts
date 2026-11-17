@@ -21,7 +21,9 @@ export async function resolveSalesTax(actor: OperationalActor, doc: VoucherDocum
   if (branch.error || !branch.data) throw new AuthError("Could not verify the selling registration. Check the GST migration and branch.", 503);
   const seller = branch.data;
   const review = seller.gst_registration_review as GstRegistrationReview | null;
-  if ((review && (review.gstin !== seller.gstin || review.kind !== "regular")) || !seller.address?.trim() || !gstinState(seller.gstin || ""))
+  if (!review || review.gstin !== seller.gstin || review.kind !== "regular" ||
+      !validTaxDate(review.reviewedOn) || review.reviewedOn > today ||
+      !seller.address?.trim() || !gstinState(seller.gstin || ""))
     throw new AuthError("Set up the branch's regular GST registration, address and GSTIN before issuing a tax invoice.", 422);
   if (!h.tax_inclusive && h.tax_inclusive !== false) throw new AuthError("Choose the sale price basis in GST details.", 422);
   const savedGstin = String(customer?.metadata?.gstin || "").trim().toUpperCase();

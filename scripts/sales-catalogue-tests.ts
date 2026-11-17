@@ -46,7 +46,9 @@ async function main() {
     await db.query("insert into users(id,name,role) values($1,'Catalogue operator',$2) on conflict do nothing", [a.userId, a.role === "sales" ? "salesperson" : a.role]);
   }
   await db.query("insert into company_entities(id,name,business_group_id) values($1,'Catalogue branch',$2),($3,'Other business branch',$4) on conflict do nothing", [entity, owner.businessGroupId, outsiderEntity, outsider.businessGroupId]);
-  await db.query("update company_entities set gstin='27AAACF1234A1Z3',address='1 Fictional Road' where id=$1", [entity]);
+  await db.query("update company_entities set gstin='27AAACF1234A1Z3',address='1 Fictional Road',gst_registration_review=$2 where id=$1", [entity, {
+    gstin: "27AAACF1234A1Z3", kind: "regular", reviewedOn: "2026-09-01", turnoverByYear: {},
+  }]);
   await db.query("insert into inventory_locations(id,name,company_entity_id,business_group_id) values($1,'Shop floor',$2,$3),($4,'Godown',$2,$3),($5,'Other shop',$6,$7) on conflict do nothing", [shop, entity, owner.businessGroupId, godown, outsiderShop, outsiderEntity, outsider.businessGroupId]);
   await db.query("insert into entity_access(user_id,company_entity_id,permissions) values($1,$2,'{\"view\":true}')", [seller.userId, entity]);
 

@@ -47,6 +47,18 @@ async function main() {
   };
   const confirm = (visit: SalesVisit, eventId = randomUUID()) => salesCommand(actor, { id: visit.id, revision: visit.revision, eventId, action: "confirm", document: visit });
   const count = async (table: "sale_entries" | "inventory_movements") => Number((await db.query(`select count(*) n from ${table}`)).rows[0].n);
+  const registration = { gstin: "27AAACF1234A1Z3", kind: "regular", reviewedOn: "2026-09-01", turnoverByYear: {} };
+  await assert.rejects(confirm(make()), /regular GST registration/);
+  for (const invalid of [
+    { ...registration, kind: "composition" },
+    { ...registration, gstin: "29AAACF1234A1Z3" },
+    { ...registration, reviewedOn: "not-a-date" },
+    { ...registration, reviewedOn: "2099-01-01" },
+  ]) {
+    await db.query("update company_entities set gst_registration_review=$1 where id=$2", [invalid,entity]);
+    await assert.rejects(confirm(make()), /regular GST registration/);
+  }
+  await db.query("update company_entities set gst_registration_review=$1 where id=$2", [registration,entity]);
   await assert.rejects(confirm(make()), /review its tax classification/);
   assert.equal(await count("sale_entries"), 0);
   await db.query("select append_item_tax_profile($1,$2,$3,null)", [id(2), product, profile]);
