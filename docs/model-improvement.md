@@ -1,6 +1,9 @@
 # Threadflo model improvement
 
-## Current result (2026-10-05)
+The current production readiness audit and local specialist implementation are recorded in
+[Vision Intelligence foundation](vision/VISION_INTELLIGENCE_FOUNDATION_20261106.md).
+
+## Historical result (2026-10-05)
 
 Production audit `threadflo-garment-2026-10-05-v1` found 18 canonical profiles,
 zero review events, zero verified knowledge claims and zero verified images.
@@ -45,12 +48,12 @@ Reads the private production worker settings, validates the project binding, che
 current source access and writes exclusive-create JSON under `.data/model-improvement`.
 No production DB writes. Rerunning a version refuses to overwrite it.
 
-Initial gates are conservative: category/pattern/work need 500 distinct products;
-neckline/collar/sleeve need 300, with at least two useful classes and five design groups
-per class in each split. This is stricter than counting multiple photos as examples.
-Whole-photo 384D DINO v1 embeddings are required. Region-specific and multi-label
-experiments need a separate, explicitly localized dataset; they are not fabricated
-from whole-photo vectors.
+The category gate requires 500 distinct products and whole-photo 384D DINO v1
+embeddings. Neckline/collar/sleeve each require 300 distinct products and reviewed
+crop features. Both paths require at least two useful classes and five design
+groups per class in each split. Pattern family, motif family, motif arrangement
+and work appearance are list-valued tasks. Their localized label sets use a
+separate export and evaluator. Training awaits a dedicated protocol.
 
 Once the gate passes, create a separate training environment using
 `scripts/requirements-training.txt`. Do not change the running worker environment.
@@ -102,14 +105,16 @@ in contradictions/unsupported claims, zero inference failures, >=20 shop example
 with no shop F1 regression and <=100ms classifier inference. Approvals record actor
 and reason. No model is promoted automatically. Deploying a previously approved
 version with the current version as PREVIOUS is an explicit rollback; historical
-facts and photos are never reprocessed. The helpers are **not enabled in the live
-worker** until a real candidate passes; the current baseline is preserved.
+facts and photos are never reprocessed. An explicitly configured and approved category head can be run in shadow by the
+existing worker. Its results are stored alongside the existing baseline and
+remain subject to employee review.
 
 ## Reliability UI and database deployment
 
-Migration **052** creates append-only business-scoped experiment summaries and
-repairs the absent consent table without opting anyone in. It has **not** been
-applied to production. The Measure reliability screen displays baseline/candidate/
+Migration **052** defines append-only business-scoped experiment summaries and a
+consent table without opting anyone in. The November read-only audit confirmed
+the consent table is reachable and has zero business-improvement opt-ins. The
+audit did not verify the complete experiment-summary migration. The Measure reliability screen displays baseline/candidate/
 combined metrics only from internal published reports; no report means Not measured.
 Existing experimental-reliability feature gating still applies.
 

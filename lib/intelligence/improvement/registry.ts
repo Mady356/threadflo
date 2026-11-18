@@ -6,16 +6,16 @@ export type Model={id:string;version:string;datasetVersion:string;datasetChecksu
 const safe=(s:string)=>{if(!/^[a-zA-Z0-9._-]{1,100}$/.test(s))throw Error('Unsafe artifact identity');return s;};
 /** Exclusive creation: versioned artifacts are never silently replaced. */
 export async function freezeArtifact(root:string,kind:string,version:string,value:unknown){await mkdir(path.join(root,safe(kind)),{recursive:true,mode:0o700});await writeFile(path.join(root,safe(kind),`${safe(version)}.json`),JSON.stringify(value,null,2),{flag:'wx',mode:0o600});}
-export async function freezeTrainingDataset(root:string,d:Dataset){
+export async function freezeTrainingDataset(root:string,d:Dataset<string|string[]>,kind:'datasets'|'multilabel-datasets'='datasets'){
  if(d.checksum!==digest(d.examples))throw Error('Dataset checksum mismatch');
- const identities=(r:Dataset['examples'][number])=>[`product:${r.businessId}:${r.productId}`,`design:${r.businessId}:${r.designId}`,`image:${r.imageHash}`];
+ const identities=(r:Dataset<string|string[]>['examples'][number])=>[`product:${r.businessId}:${r.productId}`,`design:${r.businessId}:${r.designId}`,`image:${r.imageHash}`,`asset:${r.businessId}:${r.assetId}`];
  const historical=new Map<string,string>();
- for(const file of await readdir(path.join(root,'datasets')).catch(()=>[])){
-  if(!file.endsWith('.json'))continue;const prior=JSON.parse(await readFile(path.join(root,'datasets',file),'utf8')) as Dataset;
+ for(const folder of ['datasets','multilabel-datasets'])for(const file of await readdir(path.join(root,folder)).catch(()=>[])){
+  if(!file.endsWith('.json'))continue;const prior=JSON.parse(await readFile(path.join(root,folder,file),'utf8')) as Dataset<string|string[]>;
   for(const r of prior.examples)for(const identity of identities(r)){const split=historical.get(identity);if(split&&split!==r.split)throw Error('Historical split conflict requires dataset quarantine');historical.set(identity,r.split);}
  }
  for(const r of d.examples)for(const identity of identities(r)){const split=historical.get(identity);if(split&&split!==r.split)throw Error('A previously reserved product/image would cross splits');}
- await freezeArtifact(root,'datasets',d.version,d);
+ await freezeArtifact(root,kind,d.version,d);
 }
 export async function registerModel(root:string,m:Model,artifact:Buffer){if(digestArtifact(artifact)!==m.artifactChecksum||m.status!=='candidate')throw Error('Invalid model artifact');await freezeArtifact(root,'models',`${m.id}--${m.version}`,m);}
 import {createHash} from 'node:crypto';

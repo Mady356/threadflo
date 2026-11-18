@@ -12,7 +12,7 @@ export function chooseSuggestion(input:{attribute:string;category:string;human?:
  if(known(v))return {value:v,source:'specialist',competing:[],provenance:s};
  return {value:q||'unknown',source:known(q)?'qwen':'abstained',competing:[]};
 }
-export async function optionalSpecialist(run:()=>Promise<SpecialistProposal>,timeoutMs=100):Promise<SpecialistProposal|null>{
+export async function optionalSpecialist<T>(run:()=>Promise<T>,timeoutMs=100):Promise<T|null>{
  let timer:ReturnType<typeof setTimeout>|undefined;
  try{return await Promise.race([run(),new Promise<null>(resolve=>{timer=setTimeout(()=>resolve(null),timeoutMs);})]);}catch{return null;}finally{if(timer)clearTimeout(timer);}
 }

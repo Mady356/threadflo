@@ -35,3 +35,7 @@ export const SHARE_INTENTS: ShareIntent[] = ["document", "original", "photos", "
 export function canShareAny(role: Role, source: ShareSourceType) {
   return SHARE_INTENTS.some((intent) => canShare(role, source, intent));
 }
+
+export function canShareWholesalePrice(role: Role) {
+  return role === "owner" || role === "admin" || role === "manager";
+}

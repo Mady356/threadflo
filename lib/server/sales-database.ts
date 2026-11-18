@@ -38,6 +38,7 @@ const tables = new Set([
   "sale_entries",
   "media_assets",
   "item_masters",
+  "item_tax_profiles",
   "alteration_requests",
   "item_design_colours",
   "retail_customer_challenges", "retail_customer_permissions",
@@ -80,6 +81,10 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
       contains: (f: string, v: Record<string, unknown>) => {
         if (f !== "metadata") throw Error("Unsupported JSON field");
         filters.push({field: f, op: "@>", value: JSON.stringify(v)});
+        return builder;
+      },
+      lte: (f: string, v: unknown) => {
+        filters.push({ field: f, op: "<=", value: v });
         return builder;
       },
       in: (f: string, v: unknown[]) => {

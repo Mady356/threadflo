@@ -1,3 +1,4 @@
+import { assertDraftVisible, visibleProductionJob } from "./store-record-visibility";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { Pool } from "pg";
 import { AuthError } from "./auth";
@@ -302,14 +303,14 @@ export async function productionData(a: OperationalActor, entity: string) {
   const readJobs = canAccessFunction(a.role, "view_external_worker_ledger");
   return {
     jobs: jobs
-      .filter((j) => readJobs && j.workspace && j.company_entity_id === entity)
+      .filter((j) => readJobs && visibleProductionJob(a.userId, j) && j.workspace && j.company_entity_id === entity)
       .map((j) => j.workspace as Job)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     legacy: jobs
       .filter(
         (j) =>
           readJobs &&
-          !j.workspace &&
+          !j.workspace && visibleProductionJob(a.userId, j) &&
           (j.company_entity_id === entity ||
             (!j.company_entity_id &&
               ["owner", "admin", "manager"].includes(a.role))),
@@ -345,6 +346,7 @@ export async function productionHomePage(
 ) {
   const context = access || await productionAccess(a, entity);
   const args = {
+    p_actor: a.userId,
     p_group: a.businessGroupId,
     p_business: a.businessId,
     p_entity: entity,
@@ -356,10 +358,10 @@ export async function productionHomePage(
   };
   const local = productionLocalDB();
   const pageTask = local
-    ? local.query("select production_home_page($1,$2,$3,$4,$5,$6,$7,$8) result", Object.values(args))
+    ? local.query("select production_home_page_for_actor($1,$2,$3,$4,$5,$6,$7,$8,$9) result", Object.values(args))
         .then((result) => result.rows[0].result)
-    : createSupabaseAdminClient().rpc("production_home_page", args).then(({ data, error }) => {
-        if (error || !data) throw new AuthError("Production home is unavailable. Apply migration 036.", 503);
+    : createSupabaseAdminClient().rpc("production_home_page_for_actor", args).then(({ data, error }) => {
+        if (error || !data) throw new AuthError("Production home is unavailable. Apply migration 088.", 503);
         return data;
       });
   const [page, locations, entities] = await Promise.all([
@@ -390,15 +392,15 @@ export async function productionWorkerPage(a: OperationalActor, entity: string,
  const [branch] = await productionLimitedRows("company_entities", { id: entity, business_group_id: a.businessGroupId }, { columns: "id,reporting_timezone", limit: 1 });
  const timezone = branch?.reporting_timezone || "UTC";
  const today = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
- const args = { p_group: a.businessGroupId, p_business: a.businessId, p_entity: entity, p_worker: input.worker || null, p_type: input.workType,
+ const args = { p_actor: a.userId, p_group: a.businessGroupId, p_business: a.businessId, p_entity: entity, p_worker: input.worker || null, p_type: input.workType,
   p_filter: input.filter, p_query: input.query, p_offset: input.offset, p_limit: input.limit, p_today: today };
  const local = productionLocalDB();
  let page: any;
  if (local) {
-  try { page = (await local.query("select production_worker_page($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) result", Object.values(args))).rows[0].result; }
+  try { page = (await local.query("select production_worker_page_for_actor($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) result", Object.values(args))).rows[0].result; }
   catch(e) { if((e as {code?:string}).code==="42883") return {...await productionHomePage(a,entity,input,access),directoryAvailable:false,today,timezone}; throw e; }
  } else {
-  const result = await createSupabaseAdminClient().rpc("production_worker_page", args);
+  const result = await createSupabaseAdminClient().rpc("production_worker_page_for_actor", args);
   // Rolling deployment: retain the working legacy view until the operator applies 080.
   if (result.error?.code === "PGRST202" || result.error?.code === "42883")
    return { ...await productionHomePage(a, entity, input, access), directoryAvailable: false, today, timezone };
@@ -426,7 +428,8 @@ export async function productionJobDetail(
     throw new AuthError("Job history is not permitted for your role", 403);
   const rows = await productionLimitedRows("production_jobs", {
     id, business_group_id: a.businessGroupId, company_entity_id: entity,
-  }, { columns: "id,workspace", limit: 1 });
+  }, { columns: "id,workspace,status,created_by", limit: 1 });
+  if (rows[0]) assertDraftVisible(visibleProductionJob(a.userId, rows[0]));
   const job = rows[0]?.workspace as Job | undefined;
   if (!job) throw new AuthError("Job not found", 404);
   const stockIds = Array.from(new Set(job.inputs.map((line) => line.stockId).filter((id) => UUID.test(id))));
@@ -563,6 +566,13 @@ export async function productionOperation(
     operation: "production_workspace",
     idempotency_key: id,
   }, { limit: 1 });
+  const savedJob = row?.response_snapshot?.job;
+  if (savedJob && ["draft", "discarded"].includes(savedJob.status)) {
+    const [job] = await productionLimitedRows("production_jobs", {
+      id: savedJob.id, business_group_id: a.businessGroupId, company_entity_id: entity,
+    }, { columns: "created_by", limit: 1 });
+    assertDraftVisible(job?.created_by === a.userId);
+  }
   if (row && row.response_snapshot?.entity !== entity)
     throw new AuthError("Operation not available here", 404);
   if (
@@ -587,7 +597,8 @@ export async function getProductionCommandContext(
 ) {
   const currentRows = await productionLimitedRows("production_jobs", {
     id: c.id, business_group_id: a.businessGroupId, company_entity_id: entity,
-  }, { columns: "id,workspace", limit: 1 });
+  }, { columns: "id,workspace,status,created_by", limit: 1 });
+  if (currentRows[0]) assertDraftVisible(visibleProductionJob(a.userId, currentRows[0]));
   const current = (currentRows[0]?.workspace || null) as Job | null;
   const document = c.document || current;
   const payloadLines = Array.isArray(c.payload?.lines) ? c.payload.lines : [];
@@ -606,7 +617,7 @@ export async function getProductionCommandContext(
       id: c.document.parentId,
       business_group_id: a.businessGroupId,
       company_entity_id: entity,
-    }, { columns: "id", limit: 1 }) : [],
+    }, { columns: "id,status,created_by", limit: 1 }) : [],
   ]);
   if (custody.some((stock) =>
     Number(stock.quantity) > 0 && !access.permittedEntities.includes(stock.company_entity_id)
@@ -635,7 +646,7 @@ export async function getProductionCommandContext(
   ]);
   return {
     current,
-    parentAuthorised: !c.document?.parentId || parentRows.length === 1,
+    parentAuthorised: !c.document?.parentId || parentRows.some(row => visibleProductionJob(a.userId, row)),
     stocks: Array.from(stocks.values()) as Stock[],
     products:products.map((p:{id:string;title:string;metadata?:Record<string,unknown>})=>({...p,business_product_code:typeof p.metadata?.business_product_code==='string'?p.metadata.business_product_code:undefined,piece_serial:typeof p.metadata?.piece_serial==='string'?p.metadata.piece_serial:null})),
     locations,
@@ -858,6 +869,7 @@ export async function productionCommand(
     }
   } catch (e) {
     const err = e as { code?: string; message?: string };
+    if (err.message === "private_draft") throw new AuthError("Record not found in this account.", 404);
     throw new AuthError(
       err.code === "40001"
         ? "Job or stock changed. Your entries are retained; reload and check quantities."

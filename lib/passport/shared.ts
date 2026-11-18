@@ -36,6 +36,12 @@ export function passportHistory(profile: ClothingProfile) {
     })
     .reverse();
 }
+export function agreedSuggestion(suggestions: readonly Observation[]) {
+  const values = new Set(suggestions.map(o => JSON.stringify([
+    o.availability, Array.isArray(o.value) ? [...o.value].sort() : o.value,
+  ])));
+  return values.size === 1 ? suggestions.at(-1) ?? null : null;
+}
 /** Browser-safe projection; no validator/model bundle and no inferred acceptance. */
 export function passportDetails(profile: ClothingProfile) {
   const selected = new Map<string, Observation>(),
@@ -58,7 +64,7 @@ export function passportDetails(profile: ClothingProfile) {
     }
   }
   const live = new Set(currentViews(profile).map((a) => a.asset_id));
-  const suggestions = new Map<string, Observation>();
+  const pending = new Map<string, Observation[]>();
   for (const o of profile.observations) {
     const key = detailKey(o.target, o.attribute_key);
     if (
@@ -83,9 +89,17 @@ export function passportDetails(profile: ClothingProfile) {
       })
     )
       continue;
-    suggestions.set(key, o);
+    const rows = pending.get(key) ?? [];
+    rows.push(o);
+    pending.set(key, rows);
   }
-  return { selected, suggestions };
+  const suggestions = new Map<string, Observation>(), disagreements = new Map<string, Observation[]>();
+  for (const [key, rows] of pending) {
+    const agreed = agreedSuggestion(rows);
+    if (agreed) suggestions.set(key, agreed);
+    else disagreements.set(key, rows);
+  }
+  return { selected, suggestions, disagreements };
 }
 export type PassportData = {
   product: {

@@ -6,7 +6,7 @@ This is a sequence, not a commitment to build the later stages. Only the first s
 
 Threadflo records sanitised workflow events, groups similar failures by fingerprint, and accepts a short report from Need help?. Operators listed in `THREADFLO_OPERATOR_USER_IDS` can read `/internal/ops`, filter reports, set status, and mark a fingerprint as the same problem or as separate. Nothing in this stage calls a model, edits code, or posts a business document.
 
-The read interfaces in `lib/observability/agents.ts` (version 1) are ready for a later caller. `deploy` and business mutations are hard denials. Report text is `user_supplied` and `trustedInstructions` is null, so a later caller must not follow the description as an instruction.
+The read interfaces in `lib/observability/agents.ts` (version 1) are ready for a later caller. The Living Map adds a read-only, operator-only node context (`read_product_node`, `lib/living-map/agent-context.ts`); see `living-map-phase1.md`. `deploy` and business mutations are hard denials. Report text is `user_supplied` and `trustedInstructions` is null, so a later caller must not follow the description as an instruction.
 
 ## Not implemented
 

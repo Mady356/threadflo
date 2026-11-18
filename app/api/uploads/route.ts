@@ -2,8 +2,8 @@ import {instrumentRoute} from '@/lib/server/performance';
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { hostedUploadsEnabled, sniffedMime, storeHostedInvoice } from "@/lib/server/invoice-upload";
-import { visionContext, visionError, VisionError } from "@/lib/server/vision-storage";
+import { hostedUploadsEnabled, sniffedMime } from "@/lib/server/invoice-upload";
+import { storeDocument, visionContext, visionError, VisionError } from "@/lib/server/vision-storage";
 
 export const runtime = "nodejs";
 
@@ -36,12 +36,12 @@ async function handlePOST(request: Request) {
     }
 
     const ctx = await visionContext(request);
-    const saved = await storeHostedInvoice(ctx, bytes, file.name);
+    const saved = await storeDocument(ctx, [new File([new Uint8Array(bytes)], file.name, { type: mime })], "purchase_invoice");
     return NextResponse.json({
-      url: saved.url,
+      url: `/api/vision/documents/${saved.id}`,
       file_name: file.name,
       stored_name: saved.id,
-      mime_type: saved.mime,
+      mime_type: mime,
       file_size: file.size,
     });
   } catch (error) {

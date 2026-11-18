@@ -1,8 +1,10 @@
+import { gstStates } from "@/lib/tax/states";
 import { visitTotals, type SalesVisit } from "@/lib/threadflo/sales-visit";
 import type { ErpVoucher } from "./erp/connector";
 export type ApprovedIdentity = { kind: string; canonical_id: string | null; decision: string; evidence: { name: string; unit?: string } };
 export function saleVoucher(snapshot: { id: string; customer_id: string | null; total: number; document: SalesVisit }, invoice: string, identities: ApprovedIdentity[]): ErpVoucher {
-  const v = snapshot.document, t = visitTotals(v);
+  const v = snapshot.document, t = visitTotals(v), tax = v.document.taxSnapshot;
+  if (v.document.taxSnapshot?.unionTerritory) throw Error("Approve a UTGST ledger mapping before exporting this invoice.");
   if (Math.abs(t.net - Number(snapshot.total)) > 0.01 || t.tcs || t.tds || v.exchange)
     throw Error("Sale totals, TCS/TDS or exchange require accounting review before export.");
   const identity = (kind: string, id: string | null) => {
@@ -21,5 +23,12 @@ export function saleVoucher(snapshot: { id: string; customer_id: string | null; 
   const charges = number(t.charges);
   const rounded = lines.map(l => ({ ...l, taxable: number(l.taxable) }));
   const roundOff = number(t.net - rounded.reduce((s,l) => s+l.taxable,0) - charges-cgst-sgst-igst);
-  return { localId: snapshot.id, number: invoice, date: String(v.document.h.date), party: { name: customer.name, ledgerName: customer.name }, lines: rounded, cgst, sgst, igst, charges, roundOff, total: Number(snapshot.total) };
+  return {
+    localId: snapshot.id,
+    number: invoice,
+    date: String(v.document.h.date),
+    party: { name: customer.name, ledgerName: customer.name, gstin: tax?.recipientGstin },
+    gstRegistration: tax ? { sellerGstin: tax.sellerGstin, placeOfSupply: gstStates[tax.placeOfSupply], interstate: tax.interstate } : undefined,
+    lines: rounded, cgst, sgst, igst, charges, roundOff, total: Number(snapshot.total),
+  };
 }

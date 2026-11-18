@@ -19,7 +19,7 @@ export async function purchaseDuplicates(actor:OperationalActor, doc:VoucherDocu
   const result=await db.from('purchase_entries').select('id,company_entity_id,invoice_number,status').eq('business_group_id',actor.businessGroupId).eq('supplier_id',supplier).ilike('invoice_number',`%${escaped}%`).limit(100);
   if(result.error)throw new AuthError('Could not load the existing invoice.',503);
   if(result.data?.length===100)throw new AuthError('Too many invoice matches. Review the purchase list.',409);
-  const matches=(result.data||[]).filter(p=>p.status!=='cancelled'&&String(p.invoice_number||'').trim().toLowerCase()===String(doc.h.bill_no||'').trim().toLowerCase());
+  const matches=(result.data||[]).filter(p=>!['cancelled','draft','pending_review'].includes(p.status)&&String(p.invoice_number||'').trim().toLowerCase()===String(doc.h.bill_no||'').trim().toLowerCase());
   if(matches.length>20)throw new AuthError('Too many matching invoices. Review the purchase list.',409);
   return Promise.all(matches.map(async p=>{
     await assertCaptureAccess(db,actor,p.company_entity_id,'invoice');

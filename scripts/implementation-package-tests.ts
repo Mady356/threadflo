@@ -92,7 +92,7 @@ async function main() {
     revision: 0,
     operationId: randomUUID(),
     action: "receive" as const,
-    payload: { location: id(5), reconciliation: "closed", materials, outputs },
+    payload: { location: id(5), finalReceipt: true, reconciliation: "closed", materials, outputs },
   });
   const good = { inputId: id(73), ...closedSource(20, 3, "m") };
   const received = applyProduction(j, command([good]), context, randomUUID);
@@ -171,6 +171,9 @@ async function main() {
   const db = await retailPurchaseFixture();
   try {
     await addRetailSalesFixture(db);
+    // Main's reviewed-GST triggers and return-allocation rewrite must survive
+    // the owner-policy and saleability migrations applied afterwards.
+    await db.exec(await readFile("supabase/migrations/087_reviewed_gst.sql", "utf8"));
     await db.exec(
       await readFile(
         "supabase/migrations/090_sales_return_owner_disposition.sql",

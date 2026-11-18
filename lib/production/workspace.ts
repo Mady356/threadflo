@@ -715,19 +715,25 @@ export function applyProduction(
           }
           demand(job.outputs.length+p.outputs.length<=100,'Use at most 100 received item lines per Job Issue');
           const receiptId=uuid(),seen=new Set<string>(job.outputs.map(output=>output.id)),received:Record<string,unknown>[]=[];
+          demand(p.finalReceipt === true, 'Refresh the app to record the final Job Receive');
+          demand(job.status === 'active' && !job.receiptId, 'This job already has its final receipt');
+          demand(p.materials.length === job.inputs.length, 'Review every original material line');
           let physical=0;
           for(const line of p.materials){
             demand(!seen.has(line.inputId),'Duplicate material line');seen.add(line.inputId);
             const material=job.inputs.find(input=>input.id===line.inputId);demand(material,'Material identity changed');
-            const unused=quantity(line.unused||0,material.unit,true),used=quantity(line.used||0,material.unit,true),scrap=quantity(line.scrap||0,material.unit,true);
-            demand(Math.round((unused+used+scrap)*1000)<=Math.round(materialRemaining(material)*1000),'Reconciliation exceeds material still with karigar');
-            if(!(unused+used+scrap))continue;
+            const unused = quantity(line.unused ?? 0, material.unit, true);
+            const remaining = materialRemaining(material);
+            demand(unused <= remaining, 'Returned quantity exceeds material still with karigar');
+            const used = Math.round((remaining - unused) * 1000) / 1000;
+            if (!(unused + used)) continue;
             const source=get(material.stockId);demand(source.status==='in_production'&&source.metadata.productionJob===job.id,'Material custody changed');
             if(unused){move(source,unused,p.location,'in_stock',{...source.metadata,productionJob:null,inputId:null,returnedFromJob:job.id},'job_receive');received.push({inputId:material.id,name:material.name,quantity:unused,unit:material.unit,kind:'unchanged'});}
             if(used)move(source,used,source.location_id,'archived',{...source.metadata,condition:'consumed'},'adjustment');
-            if(scrap)move(source,scrap,p.location,'damaged',{...source.metadata,condition:'scrap',receiptId},'adjustment');
-            material.unused=Math.round((material.unused+unused)*1000)/1000;material.used=Math.round((material.used+used)*1000)/1000;material.scrap=Math.round((material.scrap+scrap)*1000)/1000;
-            physical+=unused+used+scrap;
+            material.unused = Math.round((material.unused + unused) * 1000) / 1000;
+            material.used = Math.round((material.used + used) * 1000) / 1000;
+            if (used) received.push({inputId:material.id,name:material.name,quantity:used,unit:material.unit,kind:'consumed'});
+            physical += unused + used;
           }
           effect.products=[];
           const ownerships=new Set(job.inputs.map(input=>String(get(input.stockId).metadata.ownership||'business')));
@@ -756,7 +762,8 @@ export function applyProduction(
             }
             effect.movements.push({id:uuid(),product_id:productId,to_location_id:p.location,to_entity_id:job.entity,movement_type:'job_receive',quantity:n,reason:'Received transformed work',related_entity_type:'production_job',related_entity_id:job.id,authorized_by:context.actor,created_by:context.actor});received.push({...line,productId,code,unit,kind:'transformed'});physical+=n;
           }
-          demand(physical>0,'Enter what physically came back or was used today');
+          demand(physical > 0, 'There is no remaining material or received output to record');
+          job.receiptId = receiptId;
           effect.receipt={id:receiptId,job_id:job.id,received_by:context.actor,received_date:now.slice(0,10),quantity_received:null,quantity_rejected:null,workspace_lines:received,quality_status:'accepted',notes:p.note||null};
           effect.event.payload.received=received;
         } else if (c.action === "receive") {

@@ -9,12 +9,16 @@ import subprocess
 import time
 
 GATES = {"category": 500, "neckline.shape": 300, "collar.type": 300,
-         "sleeve.length": 300, "sleeve.style": 300, "pattern.family": 500, "work.appearance": 500}
+         "sleeve.length": 300, "sleeve.style": 300}
 UNKNOWN = {"unknown", "not_visible"}
 
 
 def gate(dataset, attribute):
+    if attribute not in GATES:
+        raise ValueError("Attribute requires a separate training protocol")
     rows = [r for r in dataset["examples"] if r["attribute"] == attribute]
+    if any(not isinstance(r.get("value"), str) for r in rows):
+        raise ValueError("Single-label classifier requires scalar labels")
     rows = [r for r in rows if len(r.get("embedding") or []) == 384 and
             r.get("embeddingVersion") == "threadflo.dinov2-vits14-384@1.0.0"]
     positive = [r for r in rows if r["value"] not in UNKNOWN]
@@ -23,7 +27,9 @@ def gate(dataset, attribute):
     groups = {}
     for r in dataset["examples"]:
         for identity in ("group:" + r["group"], "image:" + r["imageHash"],
-                         "product:" + r["businessId"] + ":" + r["productId"]):
+                         "product:" + r["businessId"] + ":" + r["productId"],
+                         "design:" + r["businessId"] + ":" + r["designId"],
+                         "asset:" + r["businessId"] + ":" + r["assetId"]):
             if identity in groups and groups[identity] != r["split"]:
                 raise ValueError("Train/test leakage")
             groups[identity] = r["split"]

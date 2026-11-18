@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+
+import { randomUUID } from "node:crypto";
 import { salesLocalDB, closeSalesDB, salesDatabase } from "../lib/server/sales-database";
 import { salesCommand, visitDetails } from "../lib/server/sales-workspace";
 import {
@@ -27,13 +28,8 @@ async function main() {
     (await db.query("select current_database() name")).rows[0].name,
     "threadflo_sales_20261001",
   );
-  await db.query(
-    await readFile("supabase/migrations/034_sales_connected_visit.sql", "utf8"),
-  );
-  await db.query(
-    await readFile("supabase/migrations/036_screen_specific_performance.sql", "utf8"),
-  );
-  await db.query(await readFile("supabase/migrations/065_sales_alterations_manual.sql", "utf8"));
+  assert((await db.query("select to_regclass('public.item_tax_profiles') as profiles")).rows[0].profiles,
+    "Apply migration 087 to the isolated Sales test database before running this suite");
   await db.query(
     "insert into businesses(id,name) values($1,'Fictional Sales tests') on conflict do nothing",
     [actor.businessId],
@@ -54,6 +50,9 @@ async function main() {
     "insert into company_entities(id,name,business_group_id) values($1,'Sales fixture branch',$2) on conflict do nothing",
     [entity, actor.businessGroupId],
   );
+  await db.query("update company_entities set gstin='27AAACF1234A1Z3',address='1 Fictional Road',gst_registration_review=$2 where id=$1", [entity, {
+    gstin: "27AAACF1234A1Z3", kind: "regular", reviewedOn: "2026-09-01", turnoverByYear: {},
+  }]);
   await db.query(
     "insert into inventory_locations(id,name,company_entity_id,business_group_id) values($1,'Test shop',$2,$3) on conflict do nothing",
     [location, entity, actor.businessGroupId],
@@ -68,6 +67,11 @@ async function main() {
       "insert into products(id,sku,title,business_group_id,status,price) values($1,$2||'-'||left(($1::uuid)::text,8),$2,$3,'active',$4)",
       [id, code, actor.businessGroupId, price],
     );
+    await db!.query("select append_item_tax_profile($1,$2,$3,null)", [actor.businessGroupId, id, {
+      id: randomUUID(), effectiveFrom: "2025-09-22", status: "approved", hsn: "520812", description: "Fictional taxable cloth",
+      category: "fabric", form: "fabric", construction: "woven", fibre: "cotton", rule: "fixed", rate: 5,
+      treatment: "standard", source: "manual", reference: "Isolated fixed-rate fixture", evidence: "Review approved for test only.",
+    }]);
     await db!.query(
       "insert into inventory_units(id,product_id,company_entity_id,location_id,sku,quantity,status,selling_price,cost_price,metadata) values($1,$2,$3,$4,$5,10,'in_stock',$6,100,'{\"unit\":\"pcs\"}')",
       [randomUUID(), id, entity, location, code, price],
@@ -122,6 +126,7 @@ async function main() {
           mobile: identified ? "9999999000" : "",
           date: "2026-10-01",
           tax_inclusive: true,
+          supply_mode: "pickup",
         },
         lines: lines.map((l) => ({ ...l, id: randomUUID() })),
         conf: {},
@@ -209,17 +214,18 @@ async function main() {
   assert.equal((await visitDetails(actor, manual.id)).lines[0].alterationStatus, "collected");
   assert.equal((await db.query("select count(*) n from production_jobs where workspace->>'salesVisitId'=$1", [manual.id])).rows[0].n, "0");
   assert.equal((await db.query("select count(*) n from production_jobs where workspace->>'salesVisitId'=$1", [mixed.id])).rows[0].n, "0");
-  // Build a historical record with the previous function, then restore the new
-  // migration before exercising any historical readiness/collection behavior.
+  // Build the historical auto-assignment path, preserving today's reviewed tax
+  // evidence and restoring the complete installed command after the fixture.
+  const modernCommand = (await db.query("select pg_get_functiondef('public.sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)'::regprocedure) definition")).rows[0].definition;
   await db.query(await readFile("supabase/migrations/034_sales_connected_visit.sql", "utf8"));
   const legacyBody = {id:mixed.id, revision:mixed.revision, eventId:randomUUID(), action:"confirm", document:structuredClone(mixed), payload:{}};
   const plainBody = structuredClone(legacyBody);
   delete plainBody.document.document.lines[1].service;
   const parameters = await salesCommand(actor, plainBody, true);
-  parameters.p_document = legacyBody.document;
+  parameters.p_document.document.lines[1].service = legacyBody.document.document.lines[1].service;
   parameters.p_financial.lines[1].service = "Add tassels";
   const legacy = await salesDatabase().rpc("sales_visit_command", parameters);
-  await db.query(await readFile("supabase/migrations/065_sales_alterations_manual.sql", "utf8"));
+  await db.query(modernCommand);
   assert.ifError(legacy.error);
   const b = {result:await visitDetails(actor,mixed.id)};
   mixed.revision = b.result.revision;

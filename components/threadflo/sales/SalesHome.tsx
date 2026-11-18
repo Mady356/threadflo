@@ -1,4 +1,5 @@
 "use client";
+import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Plus, ScanLine } from "lucide-react";
@@ -49,6 +50,9 @@ export function SalesHome() {
   const typedQuery = useRef(""),
     [attempt, setAttempt] = useState(0),
     [scan, setScan] = useState(false);
+  useStoreRecordRefresh(Boolean(entity && auth.user && page === 1), () => {
+    if (!loading) setAttempt((n) => n + 1);
+  });
   const current = data?.scope === scope ? data : null;
   const [localDrafts, setLocalDrafts] = useState<{
     scope: string;
@@ -90,7 +94,7 @@ export function SalesHome() {
   useEffect(() => {
     if (!entity || !auth.user) return;
     const controller = new AbortController();
-    const cacheKey = `sales-home:${scope}:${filter}:${query}:${page}`;
+    const cacheKey = `sales-home:v2:${scope}:${filter}:${query}:${page}`;
     const cached = readCache<Omit<Home, "scope">>(cacheKey);
     // Show the last result for this exact view immediately, then refresh it.
     if (cached) setData({ ...cached, scope });
@@ -237,7 +241,7 @@ export function SalesHome() {
                       "SAL-" + r.id.slice(0, 8).toUpperCase()}{" "}
                     ·{" "}
                     <span className="wf-status">
-                      {draft ? "Draft" : r.lifecycle}
+                      {draft ? "My draft" : r.lifecycle}
                     </span>
                   </small>
                   <div className="wf-cart">

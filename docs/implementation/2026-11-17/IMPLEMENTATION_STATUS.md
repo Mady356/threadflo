@@ -86,3 +86,7 @@ Do not mark the package complete until these gates and the per-node coverage acc
 ## Main integration (18 November 2026)
 
 Latest main includes reviewed GST, shared-record visibility and Living Map migrations 087–089. This branch's unpublished migrations were renumbered to 090–092 to avoid collisions. Existing main protections are preserved during integration. Notion is not connected in this session; no newer Notion workflow decisions could be independently verified. The package remains explicitly incomplete.
+
+Integrated `4fd5da2` without overwriting GST buyer metadata/review, private draft checks, store refresh, or the final grouped-receipt guard. The UI now sends `finalReceipt:true`; the domain retains main's single final receipt identity and server-side consumption calculation. The new owner-policy SQL was also tested after main's reviewed-GST migration.
+
+Post-merge checks passed: TypeScript; implementation-package domain/SQL checks; all five retail suites; Production planning; receipt partitioning; reviewed GST (including migration 087/atomic issue/return); GST compliance; performance regressions; and the production build. The mocked browser suite passed on localhost at 390×844 plus 320/1280px responsive checks, with no page exceptions. Browser plugin was unavailable, so regular Playwright was used. Existing lint/image/Edge-runtime/Browserslist warnings remain. These checks are not hosted end-to-end acceptance, and the full-package acceptance gate remains intentionally incomplete. No hosted migrations were applied.

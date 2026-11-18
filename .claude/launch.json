@@ -84,6 +84,18 @@
       ],
       "port": 3700,
       "autoPort": true
+    },
+    {
+      "name": "living-map",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        ".claude/worktrees/living-map",
+        "run",
+        "dev:test"
+      ],
+      "port": 3800,
+      "autoPort": true
     }
   ]
 }

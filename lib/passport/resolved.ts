@@ -3,7 +3,7 @@ import type {
   Observation,
   Target,
 } from "@/lib/smart-capture/generated/clothing-profile";
-import { passportDetails, detailKey, label } from "./shared";
+import { agreedSuggestion, passportDetails, detailKey, label } from "./shared";
 import { currentViews } from "@/lib/smart-capture/views";
 export type ResolvedField = {
   key: string;
@@ -23,12 +23,28 @@ export type ProductKnowledge = {
     claims: Record<string, unknown>[];
   };
 };
-/** Shared renderer/debugger projection: reviewed wins; newest pending stays a suggestion. */
-export function productUIProjection(knowledge:ProductKnowledge){return knowledge.fields.map(f=>{
- const observation=f.selected||f.suggestions.at(-1)||null;
- return {key:f.key,target:f.target,attribute:f.attribute,value:observation?.value??null,availability:observation?.availability||'unknown',status:f.selected?'reviewed':observation?'suggested':'unknown',observationId:observation?.observation_id||null};
-});}
-export function knowledgeDetails(knowledge:ProductKnowledge){return {selected:new Map(knowledge.fields.filter(f=>f.selected).map(f=>[f.key,f.selected!])),suggestions:new Map(knowledge.fields.filter(f=>f.suggestions.length).map(f=>[f.key,f.suggestions.at(-1)!]))};}
+/** Reviewed values win. Multiple incompatible pending values require explicit review. */
+export function productUIProjection(knowledge: ProductKnowledge) {
+  return knowledge.fields.map(f => {
+    const pending = agreedSuggestion(f.suggestions);
+    const observation = f.selected ?? pending;
+    return { key: f.key, target: f.target, attribute: f.attribute, value: observation?.value ?? null,
+      availability: observation?.availability ?? 'unknown',
+      status: f.selected ? 'reviewed' : pending ? 'suggested' : f.suggestions.length ? 'conflict' : 'unknown',
+      observationId: observation?.observation_id ?? null };
+  });
+}
+export function knowledgeDetails(knowledge: ProductKnowledge) {
+  const selected = new Map<string, Observation>(), suggestions = new Map<string, Observation>();
+  const disagreements = new Map<string, Observation[]>();
+  for (const field of knowledge.fields) {
+    if (field.selected) selected.set(field.key, field.selected);
+    const pending = agreedSuggestion(field.suggestions);
+    if (pending) suggestions.set(field.key, pending);
+    else if (field.suggestions.length) disagreements.set(field.key, field.suggestions);
+  }
+  return { selected, suggestions, disagreements };
+}
 /** Canonical human selection is authoritative at its exact scope. Legacy claims
  * remain attributable, never copied into every region or promoted by recency. */
 export function resolveProductKnowledge(

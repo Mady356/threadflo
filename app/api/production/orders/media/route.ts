@@ -4,6 +4,7 @@ import {AuthError,authErrorResponse} from '@/lib/server/auth';
 import {createSupabaseAdminClient} from '@/lib/supabase/admin';
 import {UUID} from '@/lib/server/sales-workspace';
 import type {ProductionOrder} from '@/lib/production/orders';
+import { assertDraftVisible, visibleProductionJob } from "@/lib/server/store-record-visibility";
 export const runtime='nodejs';
 /** Authorise by the actual plan or immutable issued snapshot, never an asset ID alone. */
 export async function GET(request:Request){
@@ -12,7 +13,7 @@ export async function GET(request:Request){
   await productionAccess(actor,entity,'save');
   if(!UUID.test(id)||(!UUID.test(order)&&!UUID.test(job)))throw new AuthError('Invalid instruction reference',400);
   let plans:ProductionOrder[]=[];
-  if(job){const [row]=await productionLimitedRows('production_jobs',{id:job,business_group_id:actor.businessGroupId,company_entity_id:entity},{limit:1});plans=(row?.workspace?.orderGroups||[]).map((g:any)=>g.snapshot);}
+  if(job){const [row]=await productionLimitedRows('production_jobs',{id:job,business_group_id:actor.businessGroupId,company_entity_id:entity},{limit:1});if(row)assertDraftVisible(visibleProductionJob(actor.userId,row));plans=(row?.workspace?.orderGroups||[]).map((g:any)=>g.snapshot);}
   else {const [row]=await productionLimitedRows('production_orders',{id:order,business_id:actor.businessId,company_entity_id:entity},{limit:1});if(row)plans=[row.document];}
   if(!plans.some(p=>p.items.some(i=>i.instructions.attachmentIds.includes(id))))throw new AuthError('Private instruction unavailable',404);
   const [asset]=await productionLimitedRows('media_assets',{id,business_group_id:actor.businessGroupId},{limit:1});

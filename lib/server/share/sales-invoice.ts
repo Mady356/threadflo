@@ -1,3 +1,4 @@
+import { gstStates } from "@/lib/tax/states";
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
@@ -62,6 +63,9 @@ export async function salesInvoicePdf(record: VisitRecord, sale: RecordedSale, o
   };
   const pair=(label:string,value:string)=>{ensure(20);page.drawText(label,{x:margin,y:y-10,size:10,font,color:muted});page.drawText(value,{x:width-margin-font.widthOfTextAtSize(value,10),y:y-10,size:10,font,color:ink});y-=20;};
   const h = record.document.document.h;
+  const tax = record.document.document.taxSnapshot;
+  if (tax) seller = { name: String(h.seller_name), gstin: tax.sellerGstin, address: String(h.seller_address) };
+  const savedTaxLines = new Map(tax?.lines.map(line => [line.id, line]));
   const chunks = lineChunks(record.lines || []);
   pdf.setTitle(`Tax invoice ${sale.invoice_number}`);
   const sellerName = seller?.legal_name || seller?.name || "Seller not recorded";
@@ -75,24 +79,47 @@ export async function salesInvoicePdf(record: VisitRecord, sale: RecordedSale, o
     text(`Invoice ${sale.invoice_number}`);
     text(`Date ${String(h.date || "Not recorded")}`);
     text(`Billed to ${String(h.customer_name || "Customer")}`);
+    if (tax) {
+      if (tax.recipientGstin) text(`Recipient GSTIN ${tax.recipientGstin}`);
+      if (h.recipient_address) text(`Billing address ${String(h.recipient_address)} · State ${String(h.recipient_state || "")}`);
+      if (h.supply_address) text(`Delivery address ${String(h.supply_address)}`);
+      const transport = [h.transporter, h.lr_no && `Receipt ${h.lr_no}`, h.vehicle && `Vehicle ${h.vehicle}`].filter(Boolean);
+      if (transport.length) text(transport.join(" · "));
+      text(`Place of supply ${tax.placeOfSupply} ${gstStates[tax.placeOfSupply] || ""} · Reverse charge: No`);
+    }
     if (h.mobile) text(`Phone ${String(h.mobile)}`);
     text(h.tax_inclusive ? "Rates are GST-inclusive as recorded." : "Rates are GST-exclusive as recorded.", 8);
     y -= 6;
     for (const line of chunk) {
       const code = String(line.snapshot.code || "Not recorded");
       text(`${code} · ${String(line.snapshot.name || "Item")}`, 11);
-      text(`HSN ${String(line.snapshot.hsn || "—")} · ${line.quantity} ${String(line.snapshot.unit || "pcs")} · Rate ${money(line.snapshot.rate)} · Discount ${number(line.snapshot.disc)}% · GST ${number(line.snapshot.gst)}% · ${money(line.total)}`);
+      const lineTax = savedTaxLines.get(line.id);
+      text(`HSN ${String(line.snapshot.hsn || "—")} · ${line.quantity} ${String(line.snapshot.unit || "pcs")} · Rate ${money(line.snapshot.rate)} · Discount ${number(line.snapshot.disc)}% · GST ${number(line.snapshot.gst)}% · ${money(lineTax ? lineTax.amount / 100 : line.total)}`);
+      if (lineTax) {
+        const parts = tax?.interstate ? `IGST ${money(lineTax.igst / 100)}`
+          : `CGST ${money(lineTax.cgst / 100)} · ${tax?.unionTerritory ? "UTGST" : "SGST"} ${money((lineTax.sgst + lineTax.utgst) / 100)}`;
+        text(`Taxable ${money(lineTax.taxable / 100)} · ${parts}`, 9);
+      }
     }
     if (pageIndex === chunks.length - 1) {
       y -= 8;
-      pair("Taxable subtotal", money(sale.subtotal));
-      pair("Discount", money(sale.discount_total));
-      pair("GST", money(sale.tax_total));
-      pair("Invoice total", money(record.total));
-      pair("Payments and advances", money(record.paid));
-      pair("Returns", money(record.returned));
-      pair("Outstanding", money(balance));
-      text("Amounts are the saved invoice snapshot, not today's item prices.", 8);
+      pair("Taxable subtotal", money(tax ? tax.totals.taxable / 100 : sale.subtotal));
+      pair("Discount", money(tax ? tax.totals.discount / 100 : sale.discount_total));
+      if (tax) {
+        if (tax.interstate) pair("IGST", money(tax.totals.igst / 100));
+        else {
+          pair("CGST", money(tax.totals.cgst / 100));
+          pair(tax.unionTerritory ? "UTGST" : "SGST", money((tax.totals.sgst + tax.totals.utgst) / 100));
+        }
+        pair("Round-off", money(tax.totals.roundOff / 100));
+      } else pair("GST", money(sale.tax_total));
+      pair("Invoice total", money(tax ? tax.totals.payable / 100 : record.total));
+      if (tax) text(`For ${sellerName} · Authorised signatory`, 8);
+      if (!tax) {
+        pair("Payments and advances", money(record.paid));
+        pair("Returns", money(record.returned));
+        pair("Outstanding", money(balance));
+      }
     } else text("Continued on the next page.", 8);
   });
   const pages = pdf.getPages();

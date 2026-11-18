@@ -1,4 +1,5 @@
 "use client";
+import { gstStates } from "@/lib/tax/states";
 import {RetailPurchaseReview} from '../retail/PurchaseReview';
 import {receiptPartitions} from '@/lib/threadflo/receipt-partitions';
 import {designKey,newDesignPhotoIndices,purchaseMatchingKey} from '@/lib/threadflo/retail-workflow';
@@ -174,6 +175,28 @@ export function PurchaseEntry(p: Props) {
     // The outbox identity is stable; do not restart polling on every field edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[ingestionId,doc.h.capture_run]);
+  const [taxWarnings, setTaxWarnings] = useState<Record<string, string>>({});
+  const printedSupply = String(doc.extractedInvoice?.invoice.place_of_supply || doc.h.pos || "").trim();
+  const supplierSupplyState = printedSupply.match(/(?:^|\D)(\d{2})(?=\D|$)/)?.[1] ||
+    Object.entries(gstStates).find(([, state]) => state.toLowerCase() === printedSupply.toLowerCase())?.[0];
+  const taxReviewInput = retailFlow && !doc.confirmed && doc.lines.some(line => line.pid) && doc.h.date
+    ? JSON.stringify({
+      entity: doc.h.company_entity_id, date: doc.h.date, supplierGstin: doc.h.supplier_gstin,
+      placeOfSupply: supplierSupplyState,
+      reverse: doc.h.reverse, adjusted: Boolean(Number(doc.h.discount_ch) || Number(doc.h.freight) || Number(doc.h.packing) || Number(doc.h.other_ch)),
+      lines: doc.lines.filter(line => line.pid).map(({ id, pid, hsn, gst, qty, unit, rate, disc }) => ({ id, pid, hsn, gst, qty, unit, rate, disc })),
+    }) : "";
+  useEffect(() => {
+    setTaxWarnings({});
+    if (!taxReviewInput) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      void captureJSON("/api/purchase-invoices/tax-review", JSON.parse(taxReviewInput)).then(result => {
+        if (active) setTaxWarnings(result.warnings as Record<string, string>);
+      }).catch(() => { if (active) setTaxWarnings({ unavailable: "Could not compare supplier tax with Item Master. The source invoice is available for review." }); });
+    }, 250);
+    return () => { active = false; clearTimeout(timer); };
+  }, [taxReviewInput]);
   const [photoRun,setPhotoRun]=useState('');
   const [diagnosticCopyStatus,setDiagnosticCopyStatus]=useState('');
   const [matchedKey, setMatchedKey] = useState(""),
@@ -1112,7 +1135,7 @@ export function PurchaseEntry(p: Props) {
         {opened ? <p role="status">Sharing opened. Delivery is not confirmed.</p> : null}
       </section> : null}
       {colourFlow&&!locked&&doc.lines.some(l=>!l.colourGroupId||!l.photo&&!l.photoUploadId)?<button className="pe-secondary" onClick={()=>continueColourPhotos()}>Continue colour photos</button>:null}
-      {retailFlow?<RetailPurchaseReview original={()=>setShowSource(true)} locations={src.locations} doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={(index,partitionId)=>setCamera({index,partitionId,retake:true})} post={()=>void postPurchase()} leave={p.onClose} share={()=>{if(bundle)void share('all');else setSharing(true);}}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
+      {retailFlow?<RetailPurchaseReview taxWarnings={taxWarnings} original={()=>setShowSource(true)} locations={src.locations} doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={(index,partitionId)=>setCamera({index,partitionId,retake:true})} post={()=>void postPurchase()} leave={p.onClose} share={()=>{if(bundle)void share('all');else setSharing(true);}}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
         photoFor={photoFor} update={p.update} onEdit={setEditor}
         onPhoto={index=>{if(colourFlow&&!doc.lines[index].colourGroupId)setColourLineId(doc.lines[index].id);else setCamera({index,retake:true});}} onRemove={setRemoveLine}
         onRetryPhoto={index=>void purchasePhotos(photoScope).then(rows=>{

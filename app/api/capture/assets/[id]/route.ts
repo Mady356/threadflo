@@ -8,7 +8,7 @@ export const runtime='nodejs';
 type Context={params:Promise<{id:string}>};
 export async function POST(request:Request,{params}:Context){try{const row=await finishCapture(await captureActor(request),(await params).id);return NextResponse.json({id:row.id,pageId:row.page_id,version:row.version,status:row.status,metadata:row.metadata});}catch(e){return captureError(e);}}
 export async function GET(request:Request,{params}:Context){try{
- const row=await captureAsset(await captureActor(request),(await params).id);
+ const row=await captureAsset(await captureActor(request),(await params).id,true);
  const purpose=new URL(request.url).searchParams.get('view');
  const meta=row.metadata as CaptureAsset|null;
  if(new URL(request.url).searchParams.get('metadata')==='1')return NextResponse.json({metadata:meta,pageId:row.page_id,version:row.version},{headers:{'Cache-Control':'private, no-store'}});

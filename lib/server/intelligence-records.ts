@@ -68,6 +68,7 @@ export async function intelligenceRecord(
       .eq("id", id)
       .eq("business_group_id", actor.businessGroupId)
       .eq("company_entity_id", entity)
+      .neq("status", "draft").neq("status", "discarded")
       .maybeSingle(),
   );
   if (!r) throw new AuthError("Record not found in this branch", 404);
@@ -130,7 +131,8 @@ export async function intelligenceRecords(
     .from(kind === "sale" ? "sale_entries" : "production_jobs")
     .select("*")
     .eq("business_group_id", actor.businessGroupId)
-    .eq("company_entity_id", entity);
+    .eq("company_entity_id", entity)
+    .neq("status", "draft").neq("status", "discarded");
   if (search)
     query = query.ilike(
       kind === "sale" ? "invoice_number" : "workspace->>reference",

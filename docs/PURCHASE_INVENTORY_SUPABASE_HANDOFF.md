@@ -95,3 +95,7 @@ npm run build
 ```
 
 Keep this branch out of production until the database and staging checks are complete. If release validation fails, retain the current application release and investigate the failed migration/check. These migrations do not include a destructive down migration; reverting application code is not a reason to delete identity or audit data created by the new workflow.
+
+## Reviewed HSN and GST
+
+See [Reviewed GST and invoice rollout](REVIEWED_GST.md) for Item Master approvals, source-invoice comparison, immutable Sales tax snapshots and release gates.

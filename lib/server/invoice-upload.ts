@@ -48,10 +48,6 @@ export async function storeHostedFile(ctx: Pick<VisionContext, "db" | "businessI
   };
 }
 
-export function storeHostedInvoice(ctx: Pick<VisionContext, "db" | "businessId">, bytes: Buffer, name: string) {
-  return storeHostedFile(ctx, bytes, name, "purchase_invoice");
-}
-
 async function readHostedPrefix(ctx: Pick<VisionContext, "db" | "businessId">, prefix: string) {
   const listed = await ctx.db.storage.from(EVIDENCE_BUCKET).list(prefix);
   const name = listed.data?.find((entry) => entry.name && !entry.name.endsWith("/"))?.name;

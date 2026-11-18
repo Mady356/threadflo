@@ -40,6 +40,8 @@ export type SemanticReading = {
   device: string | null;
   initMs: number | null;
   inferMs: number | null;
+  cpuMs?: number | null;
+  peakMemoryBytes?: number | null;
   error: string | null;
   modelOutput: string | null;
   proposals: SemanticProposal[];
@@ -114,6 +116,8 @@ export function validateSemanticPayload(payload: unknown): SemanticReading {
     device: typeof row.device === "string" ? row.device : null,
     initMs: typeof row.initMs === "number" ? row.initMs : null,
     inferMs: typeof row.inferMs === "number" ? row.inferMs : null,
+    ...(typeof row.cpuMs === 'number' ? { cpuMs: row.cpuMs } : {}),
+    ...(typeof row.peakMemoryBytes === 'number' ? { peakMemoryBytes: row.peakMemoryBytes } : {}),
     modelOutput,
     originalProposals: proposals,
     rejections: checked.rejections,

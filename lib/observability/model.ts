@@ -32,6 +32,9 @@ export const OPS_EVENT_NAMES = [
   "system.background_job_recovered",
   "system.integration_failed",
   "support.report_submitted",
+  "intelligence.insight_displayed",
+  "intelligence.insight_opened",
+  "intelligence.insight_decided",
 ] as const;
 
 export type OpsEventName = (typeof OPS_EVENT_NAMES)[number];
@@ -46,9 +49,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const EVENT_SET = new Set<string>(OPS_EVENT_NAMES);
 const MODULES = new Set<IssueModule>(["purchase", "sales", "production", "inventory", "invoice", "search", "other"]);
 const METADATA_FIELDS = new Set([
-  "attempts", "resultcount", "querylength", "offset", "quantity", "filecount", "module",
+  "attempts", "resultcount", "querylength", "offset", "quantity", "filecount", "module", "occurrence",
 ]);
-const METADATA_TOKENS = new Set(["kind", "phase", "source"]);
+const METADATA_TOKENS = new Set(["kind", "phase", "source", "rule", "decision", "surface"]);
+const VERSION_TOKEN = /^[a-z0-9][a-z0-9._-]{0,47}$/;
 
 const SUCCESS_EVENTS: Record<string, OpsEventName> = {
   purchase_inward: "purchase.created",
@@ -167,6 +171,10 @@ export function sanitizeMetadata(input: unknown): Record<string, unknown> {
     }
     if (normalised.endsWith("id")) {
       if (typeof value === "string" && UUID.test(value)) out[key] = value;
+      continue;
+    }
+    if (normalised === "ruleversion") {
+      if (typeof value === "string" && VERSION_TOKEN.test(value)) out[key] = value;
       continue;
     }
     if (METADATA_TOKENS.has(normalised)) {

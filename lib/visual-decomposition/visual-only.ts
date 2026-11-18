@@ -16,7 +16,7 @@ export function validateSurfaceSemantics(value:unknown,result?:Decomposition):Su
  const targets=new Set(visualOnlyRequest(result).targets.map(t=>t.id));
  if(!Array.isArray(value))return [];
  return value.slice(0,40).flatMap(p=>{
-  if(!p||typeof p!=='object'||p.evidenceBasis!=='visual_appearance'||!(p.attribute in SURFACE_SEMANTIC_VOCABULARY)||!targets.has(p.targetId))return [];
+  if(!p||typeof p!=='object'||p.evidenceBasis!=='visual_appearance'||!Object.hasOwn(SURFACE_SEMANTIC_VOCABULARY,p.attribute)||!targets.has(p.targetId))return [];
   const attribute=p.attribute as keyof typeof SURFACE_SEMANTIC_VOCABULARY;
   if(!(SURFACE_SEMANTIC_VOCABULARY[attribute] as readonly string[]).includes(p.value))return [];
   if(p.relatedId!=null&&!targets.has(p.relatedId))return [];
@@ -28,7 +28,7 @@ export function attachVisualInterpretations(result:Decomposition):Decomposition{
  const next=structuredClone(result),analysis=next.surfaceAnalysis!;
  for(const [i,p] of Array.from(validateSurfaceSemantics(result.semantic.surfaceProposals,result).entries())){
   if(p.value==='unknown')continue;
-  const id=`${result.pipelineRun.id}:semantic:${i}`,provenance={pipelineVersion:SURFACE_VERSION,runId:result.pipelineRun.id,modelId:result.semantic.modelId,modelVersion:result.semantic.modelVersion,sourceAssetId:analysis.surfaces[0]?.provenance.sourceAssetId||result.image.id,sourceRegionId:p.targetId===result.image.id?null:p.targetId,createdAt:result.pipelineRun.createdAt,mode:'VISUAL_ONLY' as const,evidenceChannel:'pixels' as const};
+  const id=`${result.pipelineRun.id}:semantic:${i}`,provenance={pipelineVersion:SURFACE_VERSION,runId:result.pipelineRun.id,modelId:result.semantic.modelId,modelVersion:result.semantic.modelVersion,sourceAssetId:result.featureIdentity?.sourceAssetId??analysis.surfaces[0]?.provenance.sourceAssetId??result.image.id,sourceRegionId:p.targetId===result.image.id?null:p.targetId,createdAt:result.pipelineRun.createdAt,mode:'VISUAL_ONLY' as const,evidenceChannel:'pixels' as const};
   if(!analysis.hypotheses.some(h=>h.id===id))analysis.hypotheses.push({id,targetId:p.targetId,role:`${p.attribute}:${p.value}`,status:'suggested',evidence:[p.targetId,...(p.relatedId?[p.relatedId]:[])],confidenceClass:'low',truth:'INFERRED',provenance});
   const s=analysis.surfaces.find(s=>s.id===p.targetId);if(s&&!s.roleHypothesisIds.includes(id))s.roleHypothesisIds.push(id);
   if(p.attribute==='relationship'&&p.relatedId&&p.relatedId!==p.targetId&&next.regions.some(r=>r.id===p.targetId)&&next.regions.some(r=>r.id===p.relatedId)){

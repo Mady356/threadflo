@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, Share2 } from "lucide-react";
 import { Sheet } from "@/components/threadflo/ui";
@@ -23,6 +24,8 @@ export type ShareAdapter = {
   title: string;
   subtitle?: string[];
   options: ShareOption[];
+  maxAssets?: number;
+  previewFiles?: boolean;
   /** Build the content. Files must already be authorised server-side (see /api/share/*). */
   prepare: (selection: ShareSelection, signal: AbortSignal) => Promise<PreparedShare>;
 };
@@ -30,7 +33,7 @@ export type ShareAdapter = {
 type Phase =
   | { k: "idle" }
   | { k: "preparing" }
-  | { k: "ready"; payload: PreparedShare; key: string }
+  | { k: "ready"; payload: PreparedShare; key: string; adapter: ShareAdapter }
   | { k: "error"; message: string };
 
 const keyOf = (s: ShareSelection) => `${s.optionId}|${s.assetIds.join(",")}`;
@@ -45,7 +48,7 @@ async function audit(request: ShareAdapter["request"], intent: ShareIntent, body
   if (!res.ok) throw new Error(json.error || "Sharing isn't allowed for this record.");
 }
 
-export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter; onClose: () => void; onDone?: (message: string) => void }) {
+export function ShareSheet({ adapter, controls, onClose, onDone }: { adapter: ShareAdapter; controls?: ReactNode; onClose: () => void; onDone?: (message: string) => void }) {
   const initialIds = startingIds(adapter.options);
   const [optionIds, setOptionIds] = useState<string[]>(initialIds);
   const optionId = optionIds[0] || "";
@@ -77,17 +80,18 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
     abort.current = ctrl;
     setPhase({ k: "preparing" });
     try {
+      if (adapter.maxAssets && assetIds.length > adapter.maxAssets) throw Error(`Choose up to ${adapter.maxAssets} files at a time.`);
       const parts = [];
       for (const choice of selectedOptions) {
         if (ctrl.signal.aborted) return;
         const selectedAssets = assetIds.filter((id) => choice.assets?.some((a) => a.id === id));
-        await audit(adapter.request, choice.intent, { phase: "prepared", format: choice.kind, files: choice.kind === "file" ? Math.max(1, selectedAssets.length) : 0 });
+        await audit({ ...adapter.request, sourceId: choice.sourceId || adapter.request.sourceId }, choice.intent, { phase: "prepared", format: choice.kind, files: choice.kind === "file" ? Math.max(1, selectedAssets.length) : 0 });
         parts.push(await adapter.prepare({ optionId: choice.id, assetIds: selectedAssets, message: "" }, ctrl.signal));
       }
       const files = parts.flatMap((p) => p.files);
       if (files.reduce((sum, file) => sum + file.size, 0) > SHARE_LIMIT_BYTES) throw Error("Choose fewer files to share in one bundle, or share each group separately.");
       const payload = {title:adapter.title, files, text:parts.map((p)=>p.text).filter(Boolean).join("\n\n"), url:parts.find((p)=>p.url)?.url, format:parts.map((p)=>p.format).join("+")};
-      if (!ctrl.signal.aborted) setPhase({ k: "ready", payload, key: keyOf({ optionId: optionIds.join(","), assetIds, message: "" }) });
+      if (!ctrl.signal.aborted) setPhase({ k: "ready", payload, adapter, key: keyOf({ optionId: optionIds.join(","), assetIds, message: "" }) });
     } catch (e) {
       if (!ctrl.signal.aborted) setPhase({ k: "error", message: (e as Error).message || "Couldn't prepare this. Try again." });
     }
@@ -98,7 +102,7 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
     return () => abort.current?.abort();
   }, [prepare]);
 
-  const ready = phase.k === "ready" && phase.key === keyOf(selection) ? phase.payload : null;
+  const ready = phase.k === "ready" && phase.adapter === adapter && phase.key === keyOf(selection) ? phase.payload : null;
   const withMessage = ready ? { ...ready, text: [message.trim(), ready.text].filter(Boolean).join("\n\n") || undefined } : null;
   const support = withMessage ? shareSupport(withMessage) : null;
   const canNative = Boolean(withMessage && support && (withMessage.files.length ? support.files : support.text));
@@ -113,7 +117,7 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
     if (!withMessage || !option || handingOff.current) return;
     handingOff.current = true;
     void handOff(withMessage, { withText: true }).then((outcome) => {
-      for (const choice of selectedOptions) void audit(adapter.request, choice.intent, { phase: outcome.status === "failed" ? "failed" : "handoff", format: withMessage.format, files: withMessage.files.length, outcome: outcome.status }).catch(() => undefined);
+      for (const choice of selectedOptions) void audit({ ...adapter.request, sourceId: choice.sourceId || adapter.request.sourceId }, choice.intent, { phase: outcome.status === "failed" ? "failed" : "handoff", format: withMessage.format, files: choice.assets?.filter(asset => assetIds.includes(asset.id)).length ?? (choice.kind === "file" ? withMessage.files.length : 0), outcome: outcome.status }).catch(() => undefined);
       if (outcome.status === "shared") {
         // Text that couldn't travel with the files is still one tap away.
         if (withMessage.files.length && withMessage.text && !support?.filesWithText) setNote("Files handed to your share options. The message didn't go with them on this device: copy it or open WhatsApp with it below.");
@@ -126,7 +130,7 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
   const download = () => {
     if (!withMessage?.files.length || !option) return;
     downloadFiles(withMessage.files);
-    for (const choice of selectedOptions) void audit(adapter.request, choice.intent, { phase: "handoff", format: withMessage.format, files: withMessage.files.length, outcome: "downloaded" }).catch(() => undefined);
+    for (const choice of selectedOptions) void audit({ ...adapter.request, sourceId: choice.sourceId || adapter.request.sourceId }, choice.intent, { phase: "handoff", format: withMessage.format, files: choice.assets?.filter(asset => assetIds.includes(asset.id)).length ?? (choice.kind === "file" ? withMessage.files.length : 0), outcome: "downloaded" }).catch(() => undefined);
     setNote(`${withMessage.files.length === 1 ? "Download" : `${withMessage.files.length} downloads`} started.`);
   };
 
@@ -160,7 +164,7 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
             </div>
           ))}
         </div>
-      ) : option ? <p className="tf-sub">{option.label}{option.detail ? ` · ${option.detail}` : ""}</p> : null}
+      ) : adapter.options[0] ? <p className="tf-sub">{adapter.options[0].label} · {adapter.options[0].unavailable || adapter.options[0].detail}</p> : null}
 
       {selectedOptions.some((o) => o.assets?.length) ? (
         <div className="sh-assets" aria-label="Choose photos">
@@ -176,6 +180,8 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
         </div>
       ) : null}
 
+      {controls}
+
       <label className="sh-message">
         <span className="tf-cap">Message (optional)</span>
         <textarea className="tf-textarea" rows={2} maxLength={600} value={message} placeholder="e.g. Please check the delivery charge on page 2." onChange={(e) => setMessage(e.target.value)} />
@@ -190,6 +196,8 @@ export function ShareSheet({ adapter, onClose, onDone }: { adapter: ShareAdapter
           : ""}
       </p>
       {note ? <p className="tf-field-error sh-note">{note}</p> : null}
+
+      {adapter.previewFiles && ready?.files.length ? <PreparedFiles files={ready.files} canNative={canNative} /> : null}
 
       {phase.k === "error" ? (
         <button type="button" className="tf-button tf-primary" onClick={() => void prepare()}>Try again</button>
@@ -232,4 +240,19 @@ export function ShareButton({ adapter, label = "Share", className = "", onDone }
       {open ? <ShareSheet adapter={open} onClose={() => setOpen(null)} onDone={onDone} /> : null}
     </>
   );
+}
+
+function PreparedFiles({ files, canNative }: { files: File[]; canNative: boolean }) {
+  const [links, setLinks] = useState<string[]>([]);
+  useEffect(() => {
+    const urls = files.map(file => URL.createObjectURL(file));
+    setLinks(urls);
+    return () => urls.forEach(url => URL.revokeObjectURL(url));
+  }, [files]);
+  return <details className="sh-preview"><summary>Review prepared files</summary>
+    <div className="sh-assets">{files.map((file, index) => links[index] && <div key={file.name}>
+      {file.type.startsWith("image/") && <img src={links[index]} alt={file.name} />}
+      {!canNative && <a download={file.name} href={links[index]}>Download {index + 1}</a>}
+    </div>)}</div>
+  </details>;
 }

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-07T00:00:00Z",
+  "title": "Design System: threadflo",
+  "extensions": {
+    "colorMeta": {
+      "forest-ink": { "role": "primary", "displayName": "Forest Ink", "canonical": "#17452F", "tonalRamp": ["#0B2418", "#11331F", "#17452F", "#2B5E45", "#4C7D63", "#7FA48E", "#B5CDBD", "#EAF1EA"] },
+      "ledger-paper": { "role": "neutral", "displayName": "Ledger Paper", "canonical": "#FAF8F4", "tonalRamp": ["#292C28", "#4A4C46", "#777970", "#A9A79E", "#CFCBC2", "#E7E2D9", "#F5F3EE", "#FAF8F4"] },
+      "check-ochre": { "role": "status", "displayName": "Check Ochre", "canonical": "#8A6A28", "tonalRamp": ["#3D2F11", "#5C4719", "#8A6A28", "#A8873F", "#C4A563", "#DCC690", "#EDDFBD", "#F6EFDF"] },
+      "problem-madder": { "role": "status", "displayName": "Problem Madder", "canonical": "#8A4A42", "tonalRamp": ["#3D201C", "#5C302A", "#8A4A42", "#A6655C", "#C08A82", "#D8B2AC", "#EAD3CF", "#F3E8E5"] }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 1px 2px #1a1a2e0d", "purpose": "Barely-there lift on cards." },
+      { "name": "paper", "value": "0 2px 10px #1a1a2e14", "purpose": "Printed document preview." },
+      { "name": "sheet", "value": "0 -12px 32px #1a1a2e1f", "purpose": "Bottom sheets over the scrim." }
+    ],
+    "motion": [
+      { "name": "feedback", "value": "120ms ease-out", "purpose": "Press and hover feedback." },
+      { "name": "default", "value": "180ms ease-out", "purpose": "State changes." },
+      { "name": "sheet", "value": "280ms ease-out", "purpose": "Bottom sheets." }
+    ],
+    "breakpoints": [ { "name": "phone-max", "value": "480px" }, { "name": "framed", "value": "600px" } ]
+  },
+  "components": [
+    { "name": "Primary Button", "kind": "button", "refersTo": "button-primary", "description": "The one forest-green action per screen.", "html": "<button class=\"ds-btn-primary\">Confirm purchase</button>", "css": ".ds-btn-primary{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #17452F;background:#17452F;color:#fff;font:650 14px Inter,system-ui,sans-serif;transition:background 120ms ease-out}.ds-btn-primary:hover{background:#11331F}.ds-btn-primary:focus-visible{outline:2px solid #17452F;outline-offset:2px}" },
+    { "name": "Secondary Button", "kind": "button", "refersTo": "button-secondary", "description": "Neutral white action.", "html": "<button class=\"ds-btn-secondary\">Scan barcode</button>", "css": ".ds-btn-secondary{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #E7E2D9;background:#fff;color:#292C28;font:600 14px Inter,system-ui,sans-serif;transition:background 120ms ease-out}.ds-btn-secondary:hover{background:#F5F3EE}.ds-btn-secondary:focus-visible{outline:2px solid #17452F;outline-offset:2px}" },
+    { "name": "Field Row", "kind": "input", "refersTo": "field-row", "description": "Label left, editable value right, confidence dot.", "html": "<label class=\"ds-field\"><span>Bill no.</span><input value=\"INV-2231\"><i></i></label>", "css": ".ds-field{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;background:#fff;border:1px solid #E7E2D9;border-radius:16px;font-family:Inter,system-ui,sans-serif}.ds-field span{flex:1;font-size:13px;color:#777970}.ds-field input{border:0;outline:0;text-align:right;font:600 15px Inter,system-ui,sans-serif;color:#292C28;background:transparent;padding:12px 0}.ds-field input:focus{box-shadow:inset 0 -2px 0 #17452F}.ds-field i{width:8px;height:8px;border-radius:999px;background:#17452F}" },
+    { "name": "Status Badge", "kind": "chip", "refersTo": "badge-watch", "description": "Status pill with a dot and a word.", "html": "<span class=\"ds-badge\">Check</span>", "css": ".ds-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;border:1px solid #8A6A28;background:#F6EFDF;color:#8A6A28;font:600 11px Inter,system-ui,sans-serif}.ds-badge::before{content:'';width:6px;height:6px;border-radius:100%;background:currentColor}" },
+    { "name": "List Row", "kind": "card", "refersTo": "list-row", "description": "Form launcher / record row in a white card.", "html": "<button class=\"ds-row\"><span class=\"ds-tile\"></span><span><b>Photograph invoice</b><small>Camera or gallery</small></span></button>", "css": ".ds-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px;background:#fff;border:1px solid #E7E2D9;border-radius:16px;text-align:left;font-family:Inter,system-ui,sans-serif;color:#292C28}.ds-row:hover{background:#FAF8F4}.ds-row:focus-visible{outline:2px solid #17452F;outline-offset:2px}.ds-tile{width:48px;height:48px;border-radius:10px;background:#17452F;flex:none}.ds-row b{display:block;font-size:15px;font-weight:600}.ds-row small{display:block;font-size:12px;color:#777970;margin-top:2px}" },
+    { "name": "Search", "kind": "input", "refersTo": "search", "description": "Pinned global search.", "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input placeholder=\"Search items, records, parties\"></label>", "css": ".ds-search{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:10px;border:1px solid #E7E2D9;background:#fff;color:#777970}.ds-search input{border:0;outline:0;flex:1;font:500 15px Inter,system-ui,sans-serif;color:#292C28;background:transparent}.ds-search:focus-within{border-color:#17452F;box-shadow:0 0 0 3px #17452F22}" }
+  ],
+  "narrative": {
+    "northStar": "The Shop Ledger",
+    "overview": "threadflo looks like a well-kept account book on a shop counter: quiet paper, dark ink, ruled lines, and one green that means \"this is confirmed\". Every screen is a record or a way to make one, so the surface stays calm and the content does the talking.",
+    "keyCharacteristics": ["Warm off-white paper, white cards, hairline warm-grey rules.", "One accent, deep forest green, used for primary action, selection and \"confirmed\".", "Inter throughout, medium weights (450–720), tight headings.", "Flat: depth comes from paper vs card tone and 1px borders, not shadows.", "Ochre and madder are status colours only, always paired with a word."],
+    "rules": [
+      { "name": "The One Green Rule", "body": "Forest green is the only accent. It marks the primary action and confirmed/selected state, never a category or decoration.", "section": "colors" },
+      { "name": "The Status Needs A Word Rule", "body": "Ochre and madder never appear alone; every status colour sits next to a label.", "section": "colors" },
+      { "name": "The Numbers Are The Hero Rule", "body": "Amounts, quantities and codes get the heaviest weight on a row; labels stay grey and light.", "section": "typography" },
+      { "name": "The Ruled Page Rule", "body": "Separate things with a hairline, not a shadow.", "section": "elevation" }
+    ],
+    "dos": ["Do keep every interactive target at least 44px.", "Do use Forest Ink only for the primary action and confirmed/selected state.", "Do show inferred values with their confidence dot and let people correct them in place.", "Do separate content with 1px Hairline rules on white cards over Ledger Paper.", "Do keep motion short: 120ms feedback, 180ms default, 280ms sheets, ease-out, no bounce."],
+    "donts": ["Don't introduce a second accent colour or colour-code categories.", "Don't use ochre or madder without a text label.", "Don't add KPI tiles, feeds or charts to the Purchase, Production or Sales tabs; they are form launchers.", "Don't use heavy shadows, gradients or blur to create depth.", "Don't show \"threadflo\" with a capital T."]
+  }
+}

@@ -1,9 +1,11 @@
+import { saleTax, voucherTotalsFromTax } from "@/lib/tax/sales";
+import type { GstSnapshot } from "@/lib/tax/gst";
 import type { Invoice } from "@/lib/vision/contracts";
 import type { OperationalFormKey } from "@/lib/operational-form-registry";
 export type VoucherKey = "pe" | "pr" | "ji" | "jr" | "gt" | "si" | "sr";
 export type FieldDefinition = [string, string, string?];
 export type VoucherLine = { id: string; pid: string; name: string; code: string; photo?: string; itemMasterId?: string; category?: string; issueLineId?: string; sourceVersionId?: string; needsSetup?: boolean; [key: string]: string | number | boolean | undefined };
-export type VoucherDocument = { extractedInvoice?: Invoice; id: string; form: VoucherKey; h: Record<string,string | number | boolean>; lines: VoucherLine[]; conf: Record<string,"h"|"w"|"u">; history: {title:string; detail:string}[]; source?: string; sourceUrl?: string; sourceTotal?: number; recordId?: string; confirmed?: boolean; posted?: Record<string,string>; reviewHolds?: { field: string; message: string }[]; };
+export type VoucherDocument = { taxSnapshot?: GstSnapshot; extractedInvoice?: Invoice; id: string; form: VoucherKey; h: Record<string,string | number | boolean>; lines: VoucherLine[]; conf: Record<string,"h"|"w"|"u">; history: {title:string; detail:string}[]; source?: string; sourceUrl?: string; sourceTotal?: number; recordId?: string; confirmed?: boolean; posted?: Record<string,string>; reviewHolds?: { field: string; message: string }[]; };
 export type VoucherDefinition = {name:string;pre:string;pt:string;taxed:number;tabs:string[];line:string[];confirm:string;icon:string;from?:VoucherKey;[key:string]:string|string[]|number|undefined};
 export const FD: Record<string,FieldDefinition> = {series:['Series','select','series'],vchr:['Document number','ro'],bill_no:['Supplier invoice number','text'],party:['Supplier','select','party'],party_ro:['Supplier','ro'],date:['Date','date'],acc_date:['Accounting date','date'],godown:['Receiving location','select','godowns'],inv_ac:['Inventory A/C','select','inv_ac'],agent:['Agent','text'],pos:['Place of supply','ro'],reverse:['Reverse charge','toggle'],
  freight:['Delivery charge','num'],packing:['Packing charge','num'],other_ch:['Other charges','num'],discount_ch:['Overall discount','num'],tcs:['TCS %','num'],tds:['TDS %','num'],
@@ -30,6 +32,11 @@ export const FORM_KEYS: Record<VoucherKey,OperationalFormKey> = {pe:"purchase_en
 export const FORM_ROUTES: Record<VoucherKey,string> = {pe:"/purchase/purchase-entry",pr:"/purchase/purchase-returns",ji:"/production/job-issue",jr:"/production/job-receive",gt:"/production/godown-transfer",si:"/sales/record-sale",sr:"/sales/sales-returns"};
 export const number = (v: unknown) => Number.isFinite(Number(v)) ? Number(v) : 0;
 export function calculate(doc: VoucherDocument, interstate: boolean) {
+ if (doc.form === "si") {
+   const reviewed = doc.taxSnapshot || (doc.h.gst_reviewed === true ? saleTax(doc).snapshot : null);
+   if (reviewed) return voucherTotalsFromTax(doc, reviewed);
+   if (doc.h.gst_reviewed === true) doc = { ...doc, lines: doc.lines.map(line => ({ ...line, gst: undefined })) };
+ }
  const f=F[doc.form], h=doc.h;
  const T={qty:0,gross:0,disc:0,taxable:0,cgst:0,sgst:0,igst:0};
  const lines=doc.lines.map((l): VoucherLine & {taxable:number;tax:number;amount:number}=>{const qty=number(doc.form==="jr"?l.received:l.qty),gross=qty*number(l.rate),discount=gross*number(l.disc)/100,discounted=gross-discount,inclusive=doc.form==="si"&&h.tax_inclusive===true,taxable=inclusive?discounted/(1+number(l.gst)/100):discounted,tax=f.taxed&&!h.reverse?taxable*number(l.gst)/100:0;

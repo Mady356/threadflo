@@ -26,6 +26,12 @@ async function main(){
    assert.equal(previews.at(-1)!.pipelineRun.stages.find(s=>s.id===stage.id)!.status,stage.status);
    assert.equal(stage.error,status==='ready'?null:'invalid_model_output');
   }
+  const partial=structuredClone(previous);
+  partial.runtime!.sam2!.error='SAM unavailable';
+  const retry=await analyseGarmentBytes(bytes,{name:'Test photo',type:'image/png'},{id:'stage-test',attempts:2} as never,
+   {signal:new AbortController().signal,publish:async()=>{}},partial);
+  assert.deepEqual(retry.runtime?.dinov2,previous.runtime?.dinov2,'Failed SAM retry preserves completed DINO metadata');
+  assert.equal(retry.visionUsage?.at(-1)?.stages.find(s=>s.stage==='dino')?.status,'reused');
   console.log('PASS semantic stage finalization through actual worker: successful and invalid subprocess output, final published preview.');
  }finally{
   if(priorPython===undefined)delete process.env.THREADFLO_VISION_PYTHON;else process.env.THREADFLO_VISION_PYTHON=priorPython;

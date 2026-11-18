@@ -40,7 +40,7 @@ export async function PUT(request: Request) {
         p_business_id: access.businessId, p_user_id: access.userId, p_key: access.key,
         p_saved_at: payload.savedAt, p_document: payload.doc,
       });
-      if (error) {if(error.message.includes('purchase_draft_discarded'))throw new AuthError('This purchase draft was discarded. It cannot be saved again.',410);if(error.message.includes('purchase_line_removed'))throw new AuthError('An item was removed in another saved revision. Reload this draft before continuing.',409);throw draftStorageError(error);}
+      if (error) {if(error.message.includes('private_draft'))throw new AuthError('Draft not found in this account.',404);if(error.message.includes('purchase_draft_discarded'))throw new AuthError('This purchase draft was discarded. It cannot be saved again.',410);if(error.message.includes('purchase_line_removed'))throw new AuthError('An item was removed in another saved revision. Reload this draft before continuing.',409);throw draftStorageError(error);}
       if (!data) throw new AuthError("A newer cloud draft exists. Your changes are kept on this device; review the other tab before retrying.", 409);
     } else {
       const existing = await readDraft(access.businessId, access.key);

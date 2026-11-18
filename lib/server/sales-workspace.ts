@@ -1,3 +1,5 @@
+import { resolveSalesTax } from "./sales-tax";
+import { assertDraftVisible, visibleSalesVisit } from "./store-record-visibility";
 import {saleableUnit} from "@/lib/threadflo/retail-workflow";
 import { AuthError } from "./auth";
 import {
@@ -89,6 +91,7 @@ export async function requireVisit(actor: OperationalActor, id: string) {
     );
   if (!data)
     throw new AuthError("Visit not found in an authorised location", 404);
+  assertDraftVisible(visibleSalesVisit(actor.userId, data));
   return data;
 }
 export async function visitDetails(actor: OperationalActor, id: string) {
@@ -135,6 +138,7 @@ export async function visitDetails(actor: OperationalActor, id: string) {
     throw new AuthError("Could not check existing alteration readiness", 503);
   return {
     ...row,
+    invoice_number: row.document?.document?.h?.issued_invoice_number,
     receipts: receipts.data,
     lines: (lines.data || []).map((l) => ({
       ...l,
@@ -197,6 +201,7 @@ export async function salesCommand(
     throw new AuthError("Unknown sales action", 400);
   const entities = await allowedEntities(actor);
   let financial: Record<string, unknown> = {};
+  let commandAction = action;
   // Check committed event before mutable stock/pricing checks on an ambiguous retry.
   const { data: committed, error: eventError } = await db
     .from("sales_visit_events")
@@ -261,23 +266,22 @@ export async function salesCommand(
       )
         throw new AuthError("Return quantities changed", 409);
       seen.add(l.id);
-      value += cash((Number(line.total) * l.quantity) / Number(line.quantity));
+      value += original.document.document.taxSnapshot
+        ? cash((Number(line.total) * (Number(line.returned) + l.quantity)) / Number(line.quantity))
+          - cash((Number(line.total) * Number(line.returned)) / Number(line.quantity))
+        : cash((Number(line.total) * l.quantity) / Number(line.quantity));
     }
     if (!seen.size || value <= 0)
       throw new AuthError("Select the return quantities", 400);
-    const total = visitTotals(v).net;
+    const preview = structuredClone(v);
+    preview.document.h.exchange_preview_credit = value;
+    const prepared = await salesCommand(actor, { ...body, action: "confirm", document: preview }, true);
+    const total = Number(prepared.p_financial.net);
     if (value > total && !["Store credit", "Refund"].includes(x.residual || ""))
       throw new AuthError(
         "Replacement costs less than the return. Choose an authorised residual credit/refund resolution before confirming.",
         409,
       );
-    const checked = structuredClone(v);
-    checked.document.h.exchange_preview_credit = Math.min(value, total);
-    const prepared = await salesCommand(
-      actor,
-      { ...body, action: "confirm", document: checked },
-      true,
-    );
     const returnPrepared = await salesCommand(
       actor,
       {
@@ -292,7 +296,7 @@ export async function salesCommand(
     const { error } = await db.rpc("sales_visit_command", {
       ...prepared,
       p_action: "exchange",
-      p_document: v,
+      p_document: prepared.p_document,
       p_payload: {
         ...prepared.p_payload,
         requestHash,
@@ -305,7 +309,12 @@ export async function salesCommand(
     return visitDetails(actor, id);
   }
   if (["save", "confirm", "no_purchase", "discard"].includes(action)) {
-    const visit = body.document!;
+    const visit = structuredClone(body.document!);
+    if (visit?.document) {
+      delete visit.document.taxSnapshot;
+      for (const key of ["irp_status", "irp_reason", "eway_status", "issued_invoice_number", "irn", "irp_acknowledgement", "irp_signed_qr", "irp_signed_invoice"]) delete visit.document.h[key];
+    }
+    body = { ...body, document: visit };
     try { validateVisit(visit, action === "confirm"); }
     catch (error) { throw new AuthError(error instanceof Error ? error.message : "Invalid sales visit", 400); }
     if (visit.id !== id || visit.document.id !== id)
@@ -329,8 +338,17 @@ export async function salesCommand(
     let permissionIntent:Record<string,unknown>={};
     try{permissionIntent=JSON.parse(String(visit.document.h.customer_contact_permission||'{}'));}catch{throw new AuthError('Contact permission is invalid. Your cart is retained.',400);}
     if(visit.document.h.customer_context==='verified'||permissionIntent.commandId){const ready=await db.rpc('retail_customer_version',{});if(ready.error||ready.data!==1)throw new AuthError('Customer verification and permission need the retail database update. Your cart is retained.',503);}
-    const current=await db.from('sales_visits').select('id,customer_id,company_entity_id,location_id,document').eq('business_id',actor.businessId).eq('id',id).maybeSingle();
+    const current=await db.from('sales_visits').select('id,customer_id,company_entity_id,location_id,document,status,created_by').eq('business_id',actor.businessId).eq('id',id).maybeSingle();
+    if (action === "save" && current.data?.document?.document?.h?.irp_status &&
+        !["not_required"].includes(current.data.document.document.h.irp_status)) {
+      visit.document.h.irp_status = "review";
+      visit.document.h.irp_reason = "Review the draft again before issuing or submitting to IRP.";
+    }
     if(current.error)throw new AuthError('Could not verify the current visit.',503);
+    if (current.data) {
+      assertDraftVisible(visibleSalesVisit(actor.userId, current.data));
+      assertDraftVisible(entities.includes(current.data.company_entity_id));
+    }
     if(Number(current.data?.document?.document?.h.retail_workflow_version)===1&&Number(visit.document.h.retail_workflow_version)!==1)throw new AuthError('This saved visit requires the retail workflow. Reload it without changing its version.',409);
     if(current.data&&Number(visit.document.h.retail_workflow_version)===1&&(current.data.company_entity_id!==entity||current.data.location_id!==loc||(current.data.customer_id&&current.data.customer_id!==visit.document.h.party)))
       throw new AuthError('Save this visit and open a separate visit for another customer or store.',409);
@@ -351,8 +369,9 @@ export async function salesCommand(
         if (capability.error || capability.data !== 1)
           throw new AuthError("Manual alterations need database migration 065. Your draft is safe; no sale or Production job was created.", 503);
       }
+      let buyer: { id: string; name: string; metadata?: Record<string, unknown> } | undefined;
       if (visit.document.h.party) {
-      const customer = await db.from("customers").select("id,name,phone")
+        const customer = await db.from("customers").select("id,name,phone,metadata")
         .eq("id", String(visit.document.h.party))
         .eq("business_group_id", actor.businessGroupId).maybeSingle();
       if (customer.error) throw new AuthError("Could not verify customer details. Retry checkout.", 503);
@@ -363,6 +382,7 @@ export async function salesCommand(
       catch { throw new AuthError("Review the customer phone or leave it blank before checkout.",400); }
       if (savedPhone !== selectedPhone)
         throw new AuthError("Customer mobile changed. Select the customer again before checkout.", 409);
+        buyer = customer.data;
       }
       const lines = visit.document.lines,
         productIds = Array.from(
@@ -373,37 +393,11 @@ export async function salesCommand(
         lines.some((l) => !UUID.test(l.id))
       )
         throw new AuthError("Invalid sale line identity", 400);
-      const [products, stock, purchaseTaxes, saleTaxes] = await Promise.all([
-        db
-          .from("products")
-          .select("*")
-          .eq("business_group_id", actor.businessGroupId)
-          .in("id", productIds),
-        db
-          .from("inventory_units")
-          .select("*")
-          .eq("location_id", loc)
-          .in("product_id", productIds),
-        db
-          .from("purchase_line_items")
-          .select(
-            "product_id,gst_rate,purchase_entries!inner(business_group_id)",
-          )
-          .eq("purchase_entries.business_group_id", actor.businessGroupId)
-          .in("product_id", productIds),
-        db
-          .from("sale_line_items")
-          .select("product_id,gst_rate,sale_entries!inner(business_group_id)")
-          .eq("sale_entries.business_group_id", actor.businessGroupId)
-          .in("product_id", productIds),
+      const [products, stock] = await Promise.all([
+        db.from("products").select("*").eq("business_group_id", actor.businessGroupId).in("id", productIds),
+        db.from("inventory_units").select("*").eq("location_id", loc).in("product_id", productIds),
       ]);
-      if (
-        products.error ||
-        stock.error ||
-        purchaseTaxes.error ||
-        saleTaxes.error
-      )
-        throw new AuthError("Could not validate stock and pricing", 503);
+      if (products.error || stock.error) throw new AuthError("Could not validate stock and pricing", 503);
       const masterIds =
         products.data?.map((p) => p.item_master_id).filter(Boolean) || [];
       const masters = masterIds.length
@@ -454,21 +448,9 @@ export async function salesCommand(
           if(selected.metadata?.pieceColour && selected.metadata.pieceColour!==line.pieceColour)throw new AuthError(`${line.name}: its recorded colour changed. Reload this piece.`,409);
           if(lines.filter(l=>l.stockId===line.stockId).reduce((n,l)=>n+number(l.qty),0)>Number(selected.quantity))throw new AuthError('The same piece or lot is allocated more than once.',409);
         }
-        const configuredTax =
-          purchaseTaxes.data?.find(
-            (l) => l.product_id === line.pid && l.gst_rate != null,
-          )?.gst_rate ??
-          saleTaxes.data?.find(
-            (l) => l.product_id === line.pid && l.gst_rate != null,
-          )?.gst_rate ??
-          0;
-        if (line.pid && number(line.gst) !== number(configuredTax))
-          throw new AuthError(
-            `${line.name}: configured tax changed. Reload the product before confirming.`,
-            409,
-          );
         const wholesale = visit.document.h.sale_type === "Wholesale";
         const master = masters.data?.find((m) => m.id === product?.item_master_id);
+        line.reviewed_unit = master?.default_unit || product?.metadata?.unit || "pcs";
         const wholesaleRate = master?.wholesale_rate ?? product?.wholesale_rate;
         const standard = (wholesale ? wholesaleRate : null) ??
           masters.data?.find((m) => m.id === product?.item_master_id)
@@ -480,6 +462,8 @@ export async function salesCommand(
           !adminRole(actor.role) &&
           ((wholesale && wholesaleRate == null) || standard == null ||
             cash(standard) !== cash(line.rate) ||
+            visit.document.h.tax_inclusive !== true ||
+            ["freight", "packing", "other_ch"].some(key => number(visit.document.h[key]) > 0) ||
             number(line.disc) > 0 ||
             number(visit.document.h.discount_ch) > 0 ||
             number(line.serviceCharge) > 0)
@@ -532,82 +516,74 @@ export async function salesCommand(
             throw new AuthError("Reference does not belong to this visit", 403);
         }
       }
-      if (visit.document.h.reverse)
-        throw new AuthError(
-          "Reverse charge is not supported by retail sales",
-          400,
-        );
-      const t = visitTotals(visit);
-      if (!Number.isFinite(t.net) || t.net < 0)
-        throw new AuthError("Invalid sale total", 400);
-      let creditAmount = 0;
-      payload.creditIds = [];
-      if (
-        visit.document.h.apply_return_credit &&
-        visit.document.h.return_source_visit_id
-      ) {
-        const source = await requireVisit(
-          actor,
-          String(visit.document.h.return_source_visit_id),
+      const { eligibility } = await resolveSalesTax(actor, visit.document, products.data || [], buyer);
+      if (eligibility.status !== "not_required") {
+        if (prepareOnly) throw new AuthError(`${eligibility.reason} The replacement is still a draft.`, 422);
+        commandAction = "save";
+      }
+      if (commandAction === "confirm") {
+        const t = visitTotals(visit);
+        if (!Number.isFinite(t.net) || t.net < 0)
+          throw new AuthError("Invalid sale total", 400);
+        let creditAmount = 0;
+        payload.creditIds = [];
+        if (
+          visit.document.h.apply_return_credit &&
+          visit.document.h.return_source_visit_id
+        ) {
+          const source = await requireVisit(
+            actor,
+            String(visit.document.h.return_source_visit_id),
+          );
+          if (
+            !source.customer_id ||
+            source.customer_id !== visit.document.h.party
+          )
+            throw new AuthError(
+              "Return credit belongs to a different customer",
+              403,
+            );
+          const { data: credits, error } = await db
+            .from("sales_return_resolutions")
+            .select("id,credit_remaining")
+            .eq("visit_id", source.id)
+            .gt("credit_remaining", 0);
+          if (error) throw new AuthError("Could not validate credit", 503);
+          creditAmount = Math.min(
+            t.net,
+            (credits || []).reduce((n, c) => n + Number(c.credit_remaining), 0),
+          );
+          payload.creditIds = (credits || []).map((c) => c.id);
+        }
+        if (
+          prepareOnly &&
+          visit.exchange &&
+          number(visit.document.h.exchange_preview_credit) > 0
+        )
+          creditAmount = Math.min(t.net, number(visit.document.h.exchange_preview_credit));
+        const allocation = paymentAllocation(
+          visit.payments,
+          cash(t.net - creditAmount),
         );
         if (
-          !source.customer_id ||
-          source.customer_id !== visit.document.h.party
+          allocation.remaining > 0 &&
+          (!visit.document.h.party || !adminRole(actor.role))
         )
           throw new AuthError(
-            "Return credit belongs to a different customer",
+            "Partial or credit sales require an identified customer and manager approval.",
             403,
           );
-        const { data: credits, error } = await db
-          .from("sales_return_resolutions")
-          .select("id,credit_remaining")
-          .eq("visit_id", source.id)
-          .gt("credit_remaining", 0);
-        if (error) throw new AuthError("Could not validate credit", 503);
-        creditAmount = Math.min(
-          t.net,
-          (credits || []).reduce((n, c) => n + Number(c.credit_remaining), 0),
-        );
-        payload.creditIds = (credits || []).map((c) => c.id);
+        payload.payments = allocation.allocations.filter((p) => p.amount > 0);
+        payload.allowCredit = adminRole(actor.role);
+        const roundingLine = t.lines.reduce((max, line) => line.amount > max.amount ? line : max).id;
+        financial = {
+          ...t,
+          lines: t.lines.map(line => ({
+            ...line,
+            settledAmount: cash(line.amount + (line.id === roundingLine ? t.round : 0)),
+          })),
+        };
       }
-      if (
-        prepareOnly &&
-        visit.exchange &&
-        number(visit.document.h.exchange_preview_credit) > 0
-      )
-        creditAmount = number(visit.document.h.exchange_preview_credit);
-      const allocation = paymentAllocation(
-        visit.payments,
-        cash(t.net - creditAmount),
-      );
-      if (
-        allocation.remaining > 0 &&
-        (!visit.document.h.party || !adminRole(actor.role))
-      )
-        throw new AuthError(
-          "Partial or credit sales require an identified customer and manager approval.",
-          403,
-        );
-      payload.payments = allocation.allocations.filter((p) => p.amount > 0);
-      payload.allowCredit = adminRole(actor.role);
-      let assigned = 0;
-      const goods = t.lines.reduce(
-        (sum, l) => sum + l.amount + number(l.serviceCharge),
-        0,
-      );
-      financial = {
-        ...t,
-        lines: t.lines.map((l, index) => {
-          const settledAmount =
-            index === t.lines.length - 1
-              ? cash(t.net - assigned)
-              : cash(
-                  (t.net * (l.amount + number(l.serviceCharge))) / (goods || 1),
-                );
-          assigned = cash(assigned + settledAmount);
-          return { ...l, settledAmount };
-        }),
-      };
     }
   } else {
     const record = await requireVisit(actor, id);
@@ -663,7 +639,7 @@ export async function salesCommand(
     p_id: id,
     p_revision: revision,
     p_event: eventId,
-    p_action: action,
+    p_action: commandAction,
     p_document: body.document || {},
     p_payload: payload,
     p_financial: financial,
@@ -673,11 +649,14 @@ export async function salesCommand(
   const { error } = await db.rpc("sales_visit_command", parameters);
   if (error) {
     const msg = error.message;
+    if (msg.includes("private_draft")) throw new AuthError("Record not found in this account.", 404);
     throw new AuthError(
       /revision_conflict/.test(msg)
         ? "Another operator changed this visit. Reload the saved version before continuing."
         : /PGRST202|schema cache|function.*does not exist/.test(msg)
           ? "Apply migration 027 before using Sales v3."
+          : /item_tax_profile_changed/.test(msg)
+            ? "The tax profile changed before confirmation. Reload the product and review GST."
           : /insufficient_stock/.test(msg)
             ? "Stock changed before confirmation. Your draft is retained."
             : msg,

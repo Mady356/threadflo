@@ -1,0 +1,9 @@
+{
+  "kind": "historical_phase1_metric_definition",
+  "note": "Preserved before the denominator correction. differentRecognized counted insufficient_evidence as a correct different-design answer. That is no longer the definition.",
+  "holdoutPairs": 2,
+  "baseline": { "exactPrecision": "1/1", "exactRecall": "1/1", "falseExactMatches": 0, "differentRecognized": "1/1", "abstentions": 0, "coverage": "2/2" },
+  "scriptedJev": { "exactPrecision": "1/1", "exactRecall": "1/1", "falseExactMatches": 0, "differentRecognized": "1/1", "abstentions": 1, "coverage": "1/2" },
+  "hybrid": { "exactPrecision": "1/1", "exactRecall": "1/1", "falseExactMatches": 0, "differentRecognized": "1/1", "abstentions": 1, "coverage": "1/2" },
+  "providerEvaluation": "blocked"
+}

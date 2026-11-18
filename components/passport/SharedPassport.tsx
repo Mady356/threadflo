@@ -445,6 +445,7 @@ export default function SharedPassport({
       ),
       accepted = fields.selected.get(key),
       suggestion = fields.suggestions.get(key),
+      disagreement = fields.disagreements.has(key),
       o = accepted || suggestion;
     return (
       <button
@@ -474,7 +475,7 @@ export default function SharedPassport({
               ? `${accepted.basis.includes("declared") ? "Supplier/label declaration · " : ""}Reviewed`
               : suggestion
                 ? "Suggested from saved evidence"
-                : "Not analysed"}
+                : disagreement ? "Conflicting suggestions · review needed" : "Not analysed"}
           </em>
         </span>
         {!accepted && suggestion ? (
@@ -848,7 +849,7 @@ export default function SharedPassport({
                       .filter(
                         (a) =>
                           fields?.selected.has(field(r.region_id, a)) ||
-                          fields?.suggestions.has(field(r.region_id, a)),
+                          fields?.suggestions.has(field(r.region_id, a)) || fields?.disagreements.has(field(r.region_id, a)),
                       )
                       .map((a) =>
                         detailRow(
@@ -1327,10 +1328,12 @@ function AttributeEditor({
   error: string;
   conflict: boolean;
 }) {
-  const { selected, suggestions } = passportDetails(editor.profile),
+  const { selected, suggestions, disagreements } = passportDetails(editor.profile),
     key = detailKey(editor.target, editor.attribute),
     accepted = selected.get(key),
-    suggestion = suggestions.get(key);
+    optionsInConflict = disagreements.get(key) ?? [];
+  const [chosenObservationId, setChosenObservationId] = useState<string | null>(null);
+  const suggestion = optionsInConflict.find(o => o.observation_id === chosenObservationId) ?? suggestions.get(key);
   const definition = vocabulary.attributes.find(
       (a) => a.key === editor.attribute,
     ),
@@ -1379,6 +1382,19 @@ function AttributeEditor({
             : `No ${editor.title.toLowerCase()} saved yet`}
         </p>
         <div className="pp-sheet-scroll">
+          {optionsInConflict.length ? (
+            <div className="pp-candidate">
+              <p>Conflicting suggestions. Choose one to inspect its evidence.</p>
+              {optionsInConflict.map(o => (
+                <button key={o.observation_id} type="button" className="pp-option"
+                  aria-pressed={chosenObservationId === o.observation_id}
+                  disabled={busy || uncertain}
+                  onClick={() => { setChosenObservationId(o.observation_id); setChoice(o.value); }}>
+                  {label(o.value ?? o.availability)}
+                </button>
+              ))}
+            </div>
+          ) : null}
           {suggestion ? (
             <div className="pp-candidate">
               {evidence?.kind === "image_region" ? (

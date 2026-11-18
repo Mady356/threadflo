@@ -18,6 +18,7 @@ export type ShareRequest = {
 
 /** One thing the user can choose to share from a record. */
 export type ShareOption = {
+  sourceId?: string;
   id: string;
   intent: ShareIntent;
   label: string;

@@ -1,0 +1,43 @@
+name: GST compliance unit tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lib/tax/**"
+      - "lib/threadflo/gst-compliance.ts"
+      - "lib/server/sales-*.ts"
+      - "supabase/migrations/**"
+      - "scripts/*gst*"
+      - ".github/workflows/gst-compliance.yml"
+  pull_request:
+    paths:
+      - "lib/tax/**"
+      - "scripts/*gst*"
+      - "lib/threadflo/gst-compliance.ts"
+      - "lib/server/sales-workspace.ts"
+      - "lib/server/sales-catalogue.ts"
+      - "scripts/gst-compliance-tests.ts"
+      - ".github/workflows/gst-compliance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gst-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Reviewed GST and government document eligibility
+        run: npm run test:gst-compliance && npm run test:reviewed-gst
+      - name: Existing voucher arithmetic regression
+        run: node --import tsx scripts/voucher-calculation-tests.ts
+      - name: TypeScript
+        run: npx tsc --noEmit

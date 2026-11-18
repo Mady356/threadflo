@@ -71,3 +71,7 @@ Screenshots are local QA artifacts: `/private/tmp/sales-home-{360,390,1440}.png`
 5. Hosted validation requires an explicitly approved **non-production** project. Proposed operations: inspect applied migrations; apply unapplied 033/034 only after compatibility review; create isolated fictional tenant/customer/products; run the above sale/work/payment/collection/return/exchange and cross-tenant tests; verify private Storage authorization; inspect accounting records. Do not infer the linked project is staging. No remote project has been approved, so none is named as a deployment target.
 
 Before rollout, finish the remaining acceptance coverage and obtain policy/hosted approval. Do not claim live payments, messages, real-camera success or deployment from these local results.
+
+## Reviewed HSN and GST
+
+See [Reviewed GST and invoice rollout](REVIEWED_GST.md) for Item Master approvals, source-invoice comparison, immutable Sales tax snapshots and release gates.

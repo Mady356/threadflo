@@ -1,4 +1,9 @@
 'use client';
+import {InventoryShareActions,InventoryShareToolbar,useInventoryShareSelection} from '@/components/share/InventoryShareSelection';
+import {PassportSelectButton} from '@/components/os/BulkActionBar';
+import {canShare} from '@/lib/share/policy';
+import {ItemTaxProfile} from '@/components/master/ItemTaxProfile';
+import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useRouter,useSearchParams} from 'next/navigation';
@@ -25,6 +30,13 @@ const base='/purchase/inventory-master';
 export function ColourInventory(){
  const boot=useWorkspaceBootstrap(),entity=boot.data?.activeEntityId||'',params=useSearchParams(),router=useRouter(),purchase=params.get('purchase')||'';
  const [q,setQ]=useState(''),[data,setData]=useState<Directory>(),[error,setError]=useState(''),[offset,setOffset]=useState(0),[scan,setScan]=useState(false),[attempt,setAttempt]=useState(0),[busy,setBusy]=useState(false);
+ const selection=useInventoryShareSelection(entity);
+ const [availability,setAvailability]=useState('all'),[sort,setSort]=useState('directory');
+ const canSharePhotos=canShare(boot.data?.user.role as import('@/lib/auth-types').AppRole | undefined,'product','photos');
+ const visible=(data?.rows||[]).filter(row=>availability==='all'||(availability==='available'?row.available>0:row.available<=0));
+ if(sort==='code')visible.sort((a,b)=>(a.code||a.title).localeCompare(b.code||b.title,'en',{numeric:true}));
+ if(sort==='stock')visible.sort((a,b)=>b.available-a.available);
+ useStoreRecordRefresh(Boolean(entity&&!offset&&!scan),()=>{if(!busy)setAttempt(v=>v+1);});
  const profiles=useCatalogueProfiles(entity,data?.rows.map(r=>r.id)||[]);
  useEffect(()=>{setData(undefined);setOffset(0);},[entity,q,purchase]);
  useEffect(()=>{if(!entity)return;let live=true;const timer=setTimeout(()=>{setBusy(true);void captureJSON(`/api/colour-inventory?${new URLSearchParams({entity,q,offset:String(offset),...(purchase?{purchase}:{})})}`).then(r=>{if(live){const next=r as unknown as Directory;setData(old=>({...next,rows:offset&&old?[...old.rows,...next.rows.filter(r=>!old.rows.some(o=>o.id===r.id))]:next.rows}));setError('');}}).catch(e=>{if(live)setError(e.message);}).finally(()=>{if(live)setBusy(false);});},180);return()=>{live=false;clearTimeout(timer);};},[entity,q,purchase,offset,attempt]);
@@ -33,10 +45,16 @@ export function ColourInventory(){
   {purchase?<p>Items from this purchase · <Link href={base}>Show all</Link></p>:null}
   {error||boot.error?<p role="alert">{error||boot.error} <button onClick={()=>setAttempt(v=>v+1)}>Retry</button></p>:null}
   {!data&&busy?<p>Loading inventory…</p>:null}
-  {data?.rows.map(row=><Link className="ci-row" key={row.id} href={`${base}/${row.id}`}><span className="ci-photo">{(profiles.find(p=>p.productId===row.id)?.photoUrl||row.photo)?<img src={profiles.find(p=>p.productId===row.id)?.photoUrl||row.photo} alt=""/>:<Camera/>}</span><span><code>{row.code||row.title}</code><small>{row.available} {row.unit} in stock</small>{row.price===null?<small className="ci-amber">Needs price</small>:null}{row.colour===''?<small>Colour pending</small>:null}</span></Link>)}
-  {data&&!data.rows.length?<div className="ci-empty"><p>{q?'No matching item':'No items yet'}</p><Link className="pe-secondary" href="/purchase/purchase-entry?source=photo">Scan invoice</Link>{data.canCreate?<Link className="pe-secondary" href={`${base}/add`}>Add item</Link>:null}</div>:null}
+  <div className="ci-share-filters">
+    <label>Stock <select value={availability} onChange={event=>setAvailability(event.target.value)}><option value="all">All stock</option><option value="available">In stock</option><option value="unavailable">Out of stock</option></select></label>
+    <label>Sort loaded items <select value={sort} onChange={event=>setSort(event.target.value)}><option value="directory">Default</option><option value="code">Business code</option><option value="stock">Stock quantity</option></select></label>
+  </div>
+  {canSharePhotos&&<InventoryShareToolbar selection={selection} shown={visible.map(row=>row.id)}/>}
+  {visible.map(row=><div className="ci-select-row" key={row.id}>{selection.active&&<PassportSelectButton label={`Select ${row.code||row.title}`} selected={selection.ids.includes(row.id)} onToggle={()=>selection.toggleId(row.id)}/>}<Link className="ci-row" key={row.id} href={`${base}/${row.id}`}><span className="ci-photo">{(profiles.find(p=>p.productId===row.id)?.photoUrl||row.photo)?<img src={profiles.find(p=>p.productId===row.id)?.photoUrl||row.photo} alt=""/>:<Camera/>}</span><span><code>{row.code||row.title}</code><small>{row.available} {row.unit} in stock</small>{row.price===null?<small className="ci-amber">Needs price</small>:null}{row.colour===''?<small>Colour pending</small>:null}</span></Link></div>)}
+  {data&&!visible.length?<div className="ci-empty"><p>{q?'No matching item':'No items yet'}</p><Link className="pe-secondary" href="/purchase/purchase-entry?source=photo">Scan invoice</Link>{data.canCreate?<Link className="pe-secondary" href={`${base}/add`}>Add item</Link>:null}</div>:null}
   {data?.next!=null?<button disabled={busy} className="pe-secondary" onClick={()=>setOffset(data.next!)}>Show more</button>:null}
   {data?.canCreate?<footer className="ci-footer"><Link className="pe-primary" href={`${base}/add`}>Add item</Link></footer>:null}
+  {canSharePhotos&&<InventoryShareActions selection={selection}/>}
   {scan?<Scanner open onClose={()=>setScan(false)} onScanValue={async value=>{let id='';try{id=new URL(value,window.location.origin).pathname.match(/\/(?:products|inventory-master)\/([0-9a-f-]{36})(?:\/passport)?$/i)?.[1]||'';}catch{}if(id)router.push(`${base}/${id}`);else{const r=await captureJSON(`/api/colour-inventory?${new URLSearchParams({entity,q:value})}`);const rows=(r.rows||[]) as Row[];const exact=rows.filter(r=>r.exactMatch||r.code===value);if(exact.length===1)router.push(`${base}/${exact[0].id}`);else setQ(value);}setScan(false);return true;}}/>:null}
  </div></Screen>;
 }
@@ -56,6 +74,7 @@ export function ColourInventoryItem({id}:{id:string}){
   <div className="ci-values"><div><small>In stock</small><strong>{data.available} {data.context.unit||'pcs'}</strong></div><div><small>Selling price</small><strong>{data.context.price.amount==null?'Not set':money(data.context.price.amount)}</strong></div>{data.canSeeCost?<div><small>Purchase rate</small><strong>{data.cost==null?'Not recorded':money(data.cost)}</strong></div>:null}</div>
   {data.context.price.editable?<button className={data.context.price.amount==null?'pe-primary':'pe-secondary'} onClick={()=>{setPrice(data.context.price.amount==null?'':String(data.context.price.amount));setEditing(true);}}>{data.context.price.amount==null?'Add selling price':'Edit selling price'}</button>:null}
   {editing?<div className="pe-editor"><label>Selling price (GST inclusive)<input type="number" min={0} step="0.01" disabled={busy||Boolean(pending.current)} value={price} onChange={e=>setPrice(e.target.value)}/></label><button className="pe-primary" disabled={busy||price===''||Number(price)<0} onClick={()=>void save()}>{busy?'Saving…':pending.current?'Retry save':'Save price'}</button><button className="pe-link" disabled={busy} onClick={()=>{setEditing(false);pending.current=null;}}>Cancel</button></div>:null}
+  <ItemTaxProfile key={data.canonicalProductId||id} productId={data.canonicalProductId||id}/>
   {data.canSeeCost?<section><h2>Purchases</h2>{data.purchases.length?data.purchases.map((p,i)=><Link className="ci-purchase" key={`${p.id}:${i}`} href={`/purchase/purchase-entry?record=${p.id}`}><span>{p.invoice}<small>{p.date}</small></span><span>{p.qty} {data.context.unit||'pcs'} · {money(Number(p.rate))}</span></Link>):<p>No purchases recorded.</p>}</section>:null}
   <Link className="pe-secondary" href={`/more/products/${id}`}>Photos, attributes and movement history</Link>
  </>:!error?<p>Loading item…</p>:null}</div></Screen>;

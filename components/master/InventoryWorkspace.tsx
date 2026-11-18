@@ -1,4 +1,7 @@
 "use client";
+import { ProductShareSheet } from "@/components/share/ProductShareSheet";
+import { canShare } from "@/lib/share/policy";
+import { PRODUCT_SHARE_LIMIT } from "@/lib/share/product-photos";
 import { PassportButton } from '@/components/passport/PassportButton';
 
 import Link from "next/link";
@@ -41,6 +44,7 @@ export function InventoryWorkspace({ view = "passport" }: { view?: LegacyInvento
   const [stockFilter, setStockFilter] = useState("all");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectionMode, setSelectionMode] = useState(false);
+  const [sharing, setSharing] = useState<string[]>([]);
   const [transferOpen, setTransferOpen] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -103,7 +107,7 @@ export function InventoryWorkspace({ view = "passport" }: { view?: LegacyInvento
   })();
 
   const reorderItems = useMemo(() => filteredItems.filter((item) => item.reorderable && (Number(item.current_stock_quantity || 0) <= Number(item.reorder_level || 0) || Number(item.current_stock_quantity || 0) === 0)), [filteredItems]);
-  const selectedStock = filteredStock.filter((row) => selectedIds.includes(row.product.id));
+  const selectedStock = stockRows.filter((row) => selectedIds.includes(row.product.id));
   const toggleSelection = (productId: string) => {
     setSelectionMode(true);
     setSelectedIds((current) => current.includes(productId) ? current.filter((id) => id !== productId) : [...current, productId]);
@@ -147,7 +151,7 @@ export function InventoryWorkspace({ view = "passport" }: { view?: LegacyInvento
       {message && <p className="rounded-lg bg-sageSoft px-3 py-2 text-sm font-medium text-sageDark">{message}</p>}
 
       {section === "stock" && <>
-        <PassportSelectionToolbar active={selectionMode} selectedCount={selectedIds.length} totalCount={filteredStock.length} onToggle={() => { if (selectionMode) clearSelection(); else setSelectionMode(true); }} onClear={clearSelection} onSelectAll={() => { setSelectionMode(true); setSelectedIds(filteredStock.map((row) => row.product.id)); }} label="Select stock records" />
+        <PassportSelectionToolbar active={selectionMode} selectedCount={selectedIds.length} totalCount={filteredStock.length} onToggle={() => { if (selectionMode) clearSelection(); else setSelectionMode(true); }} onClear={clearSelection} onSelectAll={() => { setSelectionMode(true); setSelectedIds(current => [...new Set([...current, ...filteredStock.map(row => row.product.id)])]); }} label="Select stock records" />
         <RecordTable headings={["Product", "Item Master", "Quantity", "Location", "Stage / Holder", "Barcode", "Next action"]}>
           {filteredStock.map(({ product, quantity, version, location, holder, itemMaster, job }) => {
             const codes = getProductLabelCodes(product);
@@ -204,7 +208,11 @@ export function InventoryWorkspace({ view = "passport" }: { view?: LegacyInvento
 
       {section === "movements" && <MovementLedger movements={s.movements} query={query} store={s} />}
 
-      <BulkActionBar count={selectedIds.length} actions={[{ label: "Transfer", onClick: () => setTransferOpen(true) }, { label: "Print barcodes", onClick: () => { window.location.href = `/print/barcodes?ids=${encodeURIComponent(selectedIds.join(","))}`; }, tone: "light" }]} onClear={clearSelection} />
+      <BulkActionBar count={selectedIds.length} actions={[...(canShare(s.activeUser.role as never, "product", "photos") ? [{
+        label: "Share selected", onClick: () => setSharing([...selectedIds]), disabled: selectedIds.length > PRODUCT_SHARE_LIMIT,
+        disabledReason: selectedIds.length > PRODUCT_SHARE_LIMIT ? `Choose up to ${PRODUCT_SHARE_LIMIT} products per share.` : undefined,
+      }] : []), { label: "Transfer", onClick: () => setTransferOpen(true) }, { label: "Print barcodes", onClick: () => { window.location.href = `/print/barcodes?ids=${encodeURIComponent(selectedIds.join(","))}`; }, tone: "light" }]} onClear={clearSelection} />
+      {sharing.length > 0 && <ProductShareSheet ids={sharing} onClose={() => setSharing([])} onDone={setMessage} />}
       {transferOpen && <InventoryBulkTransferDrawer selectedProductIds={selectedStock.map((row) => row.product.id)} onClose={() => setTransferOpen(false)} onDone={() => { setTransferOpen(false); clearSelection(); }} />}
       <ProductCodeScannerDialog open={scannerOpen} onClose={() => setScannerOpen(false)} title="Scan product QR or barcode" />
     </div>

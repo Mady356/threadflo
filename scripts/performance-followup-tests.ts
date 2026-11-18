@@ -32,7 +32,7 @@ async function main(){
     globalThis.fetch=async(input)=>{active++;peak=Math.max(peak,active);const i=Number(String(input).split('/').at(-1));await new Promise(r=>setTimeout(r,(7-i)*2));active--;return new Response(String(i),{headers:{'content-type':'image/png'}})};
     const photos=await loadPurchaseSharePhotos(doc);assert.equal(peak,3);
     assert.deepEqual(await Promise.all(photos.map(p=>p.text())),['0','1','2','3','4','5','6']);
-    assert.ok(photos[0].name.startsWith('01-'));assert.ok(photos[6].name.startsWith('07-'));
+    assert.equal(photos[0].name,'ITEM0_front.png');assert.equal(photos[6].name,'ITEM6_front.png');
     globalThis.fetch=async()=>new Response('not image',{headers:{'content-type':'text/plain'}});
     await assert.rejects(loadPurchaseSharePhotos(doc),/not an image|stopped/);
     globalThis.fetch=async()=>({ok:true,blob:async()=>({type:'image/png',size:51*1024*1024})}) as Response;
