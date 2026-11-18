@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:implementation-package": "node --import tsx scripts/implementation-package-tests.ts && node --import tsx scripts/sales-order-tests.ts && node scripts/implementation-coverage.mjs",
+    "test:implementation-browser": "node scripts/implementation-package-browser-tests.cjs",
+    "implementation:coverage": "node scripts/implementation-coverage.mjs --write",
+    "implementation:acceptance": "node scripts/implementation-coverage.mjs --require-complete",
     "test:smart-capture:browser": "PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers node scripts/smart-capture-browser-tests.cjs",
     "test:smart-capture": "node --import tsx scripts/smart-capture-tests.ts && node --import tsx scripts/product-photo-recovery-tests.ts && node --import tsx scripts/product-photo-experience-tests.ts && node --import tsx scripts/purchase-photo-sequence-tests.ts && node --import tsx scripts/photo-progress-tests.ts",
     "vision:benchmark": ".venv-vision/bin/python -m scripts.vision_benchmark",

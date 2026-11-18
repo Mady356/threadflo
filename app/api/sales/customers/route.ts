@@ -4,7 +4,7 @@ import { salesActor, UUID } from "@/lib/server/sales-workspace";
 import { salesDatabase, salesLocalDB } from "@/lib/server/sales-database";
 import { boundedBody } from "@/lib/server/vision-storage";
 import { listPage } from "@/lib/list-page";
-import { customerMobile, customerSearchPattern } from "@/lib/threadflo/customer-details";
+import { optionalCustomerPhone, customerSearchPattern } from "@/lib/threadflo/customer-details";
 export async function GET(request: Request) {
   try {
     const actor = await salesActor(),
@@ -61,8 +61,9 @@ export async function POST(request: Request) {
       body.name.length > 150
     )
       throw new AuthError("Enter a customer name", 400);
-    const phone = customerMobile(body.phone);
-    if (!phone) throw new AuthError("Enter a valid 10-digit mobile number", 400);
+    let phone: string;
+    try { phone = optionalCustomerPhone(body.phone); }
+    catch (e) { throw new AuthError((e as Error).message, 400); }
     const { data, error } = await salesDatabase().rpc("sales_customer_create", {
       p_group: actor.businessGroupId,
       p_id: body.id,

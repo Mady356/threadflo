@@ -14,11 +14,13 @@ import {DiscardDraft} from './DiscardDraft';
 import {captureJSON} from '@/lib/smart-capture/client';
 import {readCache,writeCache} from '@/lib/client-cache';
 import {money,Sheet} from '../ui';
-import {AppHeader,RecordList,PrimaryActionBar} from '../foundation';
+import {HomeHeader,RecordList,PrimaryActionBar} from '../foundation';
+import {ApprovedIcon} from '../ApprovedIcon';
 import './purchase-entry.css';
 import './purchase-home.css';
 import './purchase-journey.css';
 const ReversePurchaseDialog=dynamic(()=>import('./PurchaseListActions').then(m=>m.ReversePurchaseDialog));
+const ProductCodeScannerDialog=dynamic(()=>import('@/components/os/ProductCodeScannerDialog').then(m=>m.ProductCodeScannerDialog));
 type Stage='draft'|'received'|'posted';
 export function PurchaseHome(){
  const auth=useAuth(),bootstrap=useWorkspaceBootstrap();
@@ -33,6 +35,8 @@ function PurchaseHomeContent(){
  const [loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0),[menu,setMenu]=useState<string|null>(null),[discard,setDiscard]=useState<PurchaseRecord|null>(null);
  const [ready,setReady]=useState(false);
  const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[returnPicker,setReturnPicker]=useState(false);
+ const [view,setView]=useState<'all'|'drafts'|'recorded'>('all'),[scan,setScan]=useState(false);
+ useEffect(()=>{if(new URLSearchParams(window.location.search).get('view')==='recorded')setView('recorded');},[]);
  useEffect(()=>{const timer=setTimeout(()=>{setQuery(search.trim());setOffset(0);},250);return()=>clearTimeout(timer);},[search]);
  const [cleanup,setCleanup]=useState<{draft_id:string;key:string;status:string}[]>([]),[cleanupBusy,setCleanupBusy]=useState(false),[deletePending,setDeletePending]=useState(false);
  const [reversing,setReversing]=useState<string|null>(null),[notice,setNotice]=useState(''),[runs,setRuns]=useState<Record<string,InvoiceProgress>>({});
@@ -74,12 +78,12 @@ function PurchaseHomeContent(){
   void poll();return()=>{active=false;controller.abort();clearTimeout(timer);};
  },[runIds,refresh]);
  const done=useCallback(()=>{if(discard)removeRecord(discard.id);setDiscard(null);setMenu(null);},[discard,removeRecord]);
- const rows=records.filter(r=>(!returnPicker||r.stage===filter)&&(!query||[r.doc.h.supplier_name,r.doc.h.bill_no,r.doc.h.vchr,r.id].join(' ').toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>b.savedAt-a.savedAt);
+ const rows=records.filter(r=>(!returnPicker||r.stage===filter)&&(view==='all'||(view==='drafts'?r.stage==='draft':r.stage!=='draft'))&&(!query||[r.doc.h.supplier_name,r.doc.h.bill_no,r.doc.h.vchr,r.id,...r.doc.lines.flatMap(l=>[l.name,l.code,l.supplierCode])].join(' ').toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>b.savedAt-a.savedAt);
  return <section ref={container} className="pe-home pe-design ph-home">
-  <AppHeader entity={entity}/>
-  <h1 className="sr-only">Purchase</h1>
-  <div className="ph-search-bar"><Search size={18}/><input aria-label="Search purchase records" placeholder="Search supplier or invoice" value={search} maxLength={100} onChange={e=>setSearch(e.target.value)}/></div>
-  {canWrite?<div className="ph-return-bar"><button className="ph-return" onClick={()=>navigate('/purchase/purchase-returns')}><PrototypeIcon name="return" size={16}/>Purchase return</button></div>:null}
+  <HomeHeader title="Purchase"/>
+  <div className="ph-search-bar tf-approved-context-search"><ApprovedIcon name="search"/><input aria-label="Search purchase records" placeholder="Search supplier, invoice or item" value={search} maxLength={100} onChange={e=>setSearch(e.target.value)}/><button aria-label="Scan purchase item" onClick={()=>setScan(true)}><ApprovedIcon name="scan"/></button></div>
+  <div className="tf-approved-purchase-heading"><h2>Purchases</h2>{canWrite?<button onClick={()=>navigate('/purchase/purchase-returns')}>Return goods</button>:null}</div>
+  <div className="tf-approved-purchase-filters" aria-label="Purchase filters">{(['all','drafts','recorded'] as const).map(value=><button key={value} aria-pressed={view===value} onClick={()=>setView(value)}><span>{value==='all'?'All':value==='drafts'?'Drafts':'Recorded'}</span></button>)}</div>
   {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}
   {error?<div className="ph-empty" role="alert">Couldn’t load purchases.<button className="pe-link" onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>:null}
   {notice?<p role="status" className="pe-notice">{notice}</p>:null}
@@ -90,12 +94,13 @@ function PurchaseHomeContent(){
   <RecordList label="Purchases" className="pe-records">{rows.map(r=>{const h=r.doc.h,processing=r.stage==='draft'&&h.capture_run&&h.capture_run!==h.capture_applied_run,run=runs[String(h.capture_run)],progress=invoiceProgressLabel(run),checks=r.doc.reviewHolds?.length||0;return <article role="listitem" className={`pe-record ${processing?'ph-processing':''}`} key={r.id}>
    {processing&&progress.busy?<LoaderCircle aria-label="Invoice processing" className="ph-spinner" size={24}/>:null}
    <button disabled={deletePending&&discard?.id===r.id} className="pe-record-main" onClick={()=>navigate(r.href)}><strong>{processing?progress.label:String(h.supplier_name||'Supplier not identified')}</strong><small>{processing?<>{run?.asset_ids?.length?`${run.asset_ids.length} source${run.asset_ids.length===1?'':'s'} · `:''}{run?.started_at?`Started ${new Date(run.started_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`:'Open saved draft'}</>:<>{String(h.bill_no||'Invoice number not read')} · {new Date(r.savedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · {r.stage==='draft'?'Draft':r.stage==='received'?'Received · accounting pending':'Accounting posted'}</>}</small></button>
-   {checks&&!processing?<span className="ph-checks">{checks} to check</span>:typeof r.doc.sourceTotal==='number'?<span className="ph-record-amount">{money(r.doc.sourceTotal)}</span>:null}
+   <span className="tf-approved-purchase-stage">{r.stage==='draft'?'Draft':r.stage==='posted'?'Synced':'Received'}</span>
    <button className="ph-open" aria-label={`Open ${h.bill_no||'purchase'}`} onClick={()=>navigate(r.href)}><ChevronRight size={18}/></button>{canWrite?<button disabled={deletePending} className="ph-row-actions" aria-label="Purchase actions" onClick={()=>setMenu(menu===r.id?null:r.id)}><MoreVertical size={16}/></button>:null}
    {menu===r.id&&!deletePending?<div className="pe-record-menu"><button onClick={()=>navigate(r.href)}>Open purchase</button>{r.doc.sourceUrl?<a href={r.doc.sourceUrl} target="_blank" rel="noreferrer">View invoice</a>:null}{r.stage==='draft'&&r.key&&canWrite?<button className="pe-destructive" onClick={()=>setDiscard(r)}>Delete draft</button>:r.stage!=='draft'&&canWrite?<button className="pe-destructive" onClick={()=>{setReversing(String(r.doc.recordId||h.purchase_id||r.href.split('/').pop()||r.id));setMenu(null);}}>Cancel / reverse invoice</button>:null}</div>:null}
   </article>;})}</RecordList>
   {next!==null?<button className="pe-link" disabled={loading} onClick={()=>setOffset(next)}>Load more purchases</button>:null}
-  <PrimaryActionBar className="ph-new-purchase"><button className="pe-primary" disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('photo'))}><Camera size={19}/>New purchase</button></PrimaryActionBar>
+  <PrimaryActionBar className="ph-new-purchase"><button className="pe-primary" disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('photo'))}>＋ New purchase</button></PrimaryActionBar>
+  {scan?<ProductCodeScannerDialog open title="Scan purchase item" onClose={()=>setScan(false)} onScanValue={async value=>{setSearch(value);setScan(false);return true;}}/>:null}
   {returnPicker?<Sheet title="Choose original purchase" onClose={()=>setReturnPicker(false)}><p>Select the original receipt. A shared item barcode alone cannot identify its invoice.</p><input aria-label="Find original supplier or invoice" placeholder="Supplier or invoice" value={search} onChange={e=>setSearch(e.target.value)}/><div className="pe-tabs">{(['received','posted'] as const).map(stage=><button key={stage} aria-pressed={filter===stage} onClick={()=>{setFilter(stage);setOffset(0);}}>{stage==='received'?'Received':'Accounting posted'}</button>)}</div>{loading?<p role="status">Loading purchases…</p>:null}{error?<p role="alert">{error}</p>:null}{rows.filter(r=>r.stage!=='draft').map(r=><button className="retail-row" key={r.id} onClick={()=>navigate(r.href)}><span><strong>{String(r.doc.h.supplier_name||'Supplier')}</strong><small>{String(r.doc.h.bill_no||'Unnumbered invoice')}</small></span><ChevronRight/></button>)}{next!==null?<button disabled={loading} onClick={()=>setOffset(next)}>Load more purchases</button>:null}</Sheet>:null}
   {discard?.key?<DiscardDraft draftKey={discard.key} id={discard.id} label={String(discard.doc.h.bill_no||'Unnumbered invoice')} onClose={()=>setDiscard(null)} onDone={done} onPendingChange={setDeletePending}/>:null}
   {reversing?<ReversePurchaseDialog purchaseId={reversing} onClose={()=>setReversing(null)} onDone={()=>setNotice('Invoice reversed. Original invoice and payments remain in purchase history.')}/>:null}

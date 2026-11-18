@@ -62,6 +62,7 @@ export type Job = {
   salesLineId?: string;
   salesVisitId?: string;
   receiptMode?: "single" | "grouped";
+  receiptReconciliation?: 'closed';
   receiptId?: string;
   finalizedAt?: string;
   costSummary?: { materials: number; jobWork: number; total: number };
@@ -464,9 +465,11 @@ export function applyProduction(
         c.document?.id === c.id && c.document.revision === c.revision,
         "Draft identity changed",
       );
-      const receiptMode = job?.receiptMode;
+      const receiptMode = job?.receiptMode, receiptReconciliation=job?.receiptReconciliation;
       job = structuredClone(c.document);
       if (receiptMode === "single"||receiptMode==='grouped') job.receiptMode = receiptMode;
+      if(receiptReconciliation)job.receiptReconciliation=receiptReconciliation;
+      demand(!job.receiptReconciliation||job.receiptReconciliation==='closed','Invalid source reconciliation');
       demand(!job.receiptMode||['single','grouped'].includes(job.receiptMode),'Invalid receipt workflow');
       demand(job.receiptMode!=='grouped'||Boolean(job.orderGroups?.length),'Grouped receipts require Production Orders');
       demand(job.status === "draft" && job.paid === 0, "Invalid draft state");
@@ -699,6 +702,17 @@ export function applyProduction(
           location(p.location);
           demand(context.locationEntities?.[p.location]===job.entity,'Receive into a location in this store');
           demand(Array.isArray(p.materials)&&Array.isArray(p.outputs)&&p.outputs.length<=100,'Review received items and materials');
+          const closed=job.receiptReconciliation==='closed'||p.reconciliation==='closed';
+          if(closed){
+            demand(p.materials.length===job.inputs.length,'Account for every original source line');
+            for(const source of job.inputs){
+              const lines=p.materials.filter((line:any)=>line.inputId===source.id);
+              demand(lines.length===1,'Account for every original source exactly once');
+              const line=lines[0],back=quantity(line.unused,source.unit,true),used=quantity(line.used,source.unit,true);
+              demand(Number(line.scrap||0)===0&&Math.round((back+used)*1000)===Math.round(materialRemaining(source)*1000),'Given minus Came back must equal Consumed in the original unit');
+            }
+            demand(!p.outputs.length||p.materials.some((line:any)=>Number(line.used)>0),'Unchanged Receive all cannot also create transformed output');
+          }
           demand(job.outputs.length+p.outputs.length<=100,'Use at most 100 received item lines per Job Issue');
           const receiptId=uuid(),seen=new Set<string>(job.outputs.map(output=>output.id)),received:Record<string,unknown>[]=[];
           let physical=0;
@@ -725,11 +739,22 @@ export function applyProduction(
             const name=String(line.name||'').trim(),unit=String(line.unit||'');
             demand(name.length>0&&name.length<=500&&['pcs','m','mtr','set','sets','kg'].includes(unit)&&['wip','finished'].includes(line.stage),'Review received item details');
             const n=quantity(line.quantity,unit);demand(n<=1000000,'Received quantity is too large');
-            const productId=uuid(),code=`${line.stage==='wip'?'WIP':'FG'}/${productId.replaceAll('-','').slice(0,16).toUpperCase()}`;
-            effect.products.push({id:productId,title:name,code,stage:line.stage,unit,...(line.photo?{photo:String(line.photo)}:{})});
-            const output:Output={id:line.id,productId,name,code,unit,quantity:n,returned:n,accepted:n,lost:0,orderGroupId:line.orderGroupId};job.outputs.push(output);
-            const stock:Stock={id:uuid(),product_id:productId,company_entity_id:job.entity,location_id:p.location,quantity:n,status:owned.ownership==='customer'?'reserved':'in_stock',sku:code,metadata:{unit,productionJob:job.id,receiptId,outputId:output.id,inventoryStage:line.stage,ownership:owned.ownership||'business',...(owned.ownership==='customer'?{salesVisit:owned.salesVisit,salesLine:owned.salesLine}:{}),...(line.photo?{thumbnail_url:String(line.photo)}:{})}};
-            working.push(stock);save(stock);effect.movements.push({id:uuid(),product_id:productId,to_location_id:p.location,to_entity_id:job.entity,movement_type:'job_receive',quantity:n,reason:'Received transformed work',related_entity_type:'production_job',related_entity_id:job.id,authorized_by:context.actor,created_by:context.actor});received.push({...line,productId,code,unit,kind:'transformed'});physical+=n;
+            demand(!closed||line.stage!=='finished'||Boolean(line.productId),'Choose the exact Item Master variant for finished output');
+            const linked=line.productId?product(String(line.productId)):null;
+            demand(!closed||!linked||Boolean(linked.business_product_code?.trim()),'Set the permanent business code on the selected Item Master before receiving finished output');
+            const productId=linked?.id||uuid(),code=linked?.business_product_code||`${line.stage==='wip'?'WIP':'FG'}/${productId.replaceAll('-','').slice(0,16).toUpperCase()}`;
+            demand(!line.outputStatus||['available','held'].includes(line.outputStatus),'Choose output availability');
+            const held=line.outputStatus==='held';
+            if(!linked)effect.products.push({id:productId,title:name,code,stage:line.stage,unit,...(line.photo?{photo:String(line.photo)}:{})});
+            const output:Output={id:line.id,productId,name,code,unit,quantity:n,returned:n,accepted:held?0:n,lost:0,orderGroupId:line.orderGroupId};job.outputs.push(output);
+            // Saleable pieces receive permanent identity once, independently of printing.
+            const serial=closed&&line.stage==='finished'&&['pcs','set','sets'].includes(unit);
+            demand(!serial||n<=5000&&working.filter(s=>!context.stocks.some(before=>before.id===s.id)).length+n<=5000,'This receipt exceeds the 5,000-piece processing limit');
+            for(let piece=0;piece<(serial?n:1);piece++){
+              const stockId=uuid(),stock:Stock={id:stockId,product_id:productId,company_entity_id:job.entity,location_id:p.location,quantity:serial?1:n,status:held?'damaged':owned.ownership==='customer'?'reserved':'in_stock',sku:code,...(serial?{barcode:`UF-${stockId.replaceAll('-','').toUpperCase()}`}:{}) ,metadata:{unit,productionJob:job.id,receiptId,outputId:output.id,inventoryStage:line.stage,ownership:owned.ownership||'business',...(held?{condition:'quality_hold'}:{}),...(serial?{physicalIdentityVersion:1,pieceRevision:0,pieceColour:''}:{}),...(owned.ownership==='customer'?{salesVisit:owned.salesVisit,salesLine:owned.salesLine}:{}),...(line.photo?{thumbnail_url:String(line.photo)}:{})}};
+              working.push(stock);save(stock);
+            }
+            effect.movements.push({id:uuid(),product_id:productId,to_location_id:p.location,to_entity_id:job.entity,movement_type:'job_receive',quantity:n,reason:'Received transformed work',related_entity_type:'production_job',related_entity_id:job.id,authorized_by:context.actor,created_by:context.actor});received.push({...line,productId,code,unit,kind:'transformed'});physical+=n;
           }
           demand(physical>0,'Enter what physically came back or was used today');
           effect.receipt={id:receiptId,job_id:job.id,received_by:context.actor,received_date:now.slice(0,10),quantity_received:null,quantity_rejected:null,workspace_lines:received,quality_status:'accepted',notes:p.note||null};

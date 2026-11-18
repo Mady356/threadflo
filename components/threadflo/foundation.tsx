@@ -3,6 +3,10 @@ import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {PrototypeIcon} from './PrototypeIcon';
 
+export function HomeHeader({title,action}:{title:string;action?:ReactNode}) {
+  return <header className="tf-approved-home-header"><h1>{title}</h1>{action}</header>;
+}
+
 /** Store choices come from the authorised workspace, never prototype data. */
 export function AppHeader({ entity, onChange, disabled = false, action, storeControl, className = "" }: {
   entity?: string; onChange?: (id: string) => void; disabled?: boolean; action?: ReactNode; storeControl?: ReactNode; className?: string;

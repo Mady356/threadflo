@@ -9,7 +9,7 @@ import {ContactPermission} from '../retail/ContactPermission';
 import {SavedItems} from '../retail/SavedItems';
 import {SavedVisits} from '../retail/SavedVisits';
 import {stagePiece,type RetailPiece} from '@/lib/threadflo/retail-workflow';
-import {History,ShoppingBag,ChevronRight} from 'lucide-react';
+import {ShoppingBag,ChevronRight} from 'lucide-react';
 import { PassportButton } from '@/components/passport/PassportButton';
 import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
 import Link from "next/link";
@@ -564,9 +564,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   return (
     <section className="sv-workspace" ref={root} style={{ height }}>
       {!issued&&visit.view==='items'?<AppHeader className="retail-sales-brand" storeControl={<button onClick={()=>setSheet('location')}>{workspace.data?.entities.find(e=>e.id===visit.document.h.company_entity_id)?.name}<ChevronDown size={16}/></button>}/>:null}
-      <header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>{if(!issued&&visit.view==='bill')update(v=>{v.view='items';});else router.push('/sales/history');}}><ChevronLeft/></button><h1>{issued?'Sale':visit.view==='bill'?'Cart':'Sales'}</h1>{!issued?<Link className="sv-icon" aria-label="Sales history" href="/sales/history"><History size={20}/></Link>:null}<button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>
+      <header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>{if(!issued&&visit.view==='bill')update(v=>{v.view='items';});else router.push('/sales/history');}}><ChevronLeft/></button><h1>{issued?'Sale':visit.view==='bill'?'Cart':'Sales'}</h1>{!issued?<Link className="tf-button" aria-label="Sales orders" href="/sales/orders">Orders</Link>:null}<button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>
       {issued&&record&&['owner','admin'].includes(auth.user?.role||'')?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
-      <div className="sv-context"><button className="sv-customer" disabled={readOnly} onClick={()=>setSheet(visit.document.h.party?'customer-context':'customer')}><User size={20}/><strong>{String(visit.document.h.customer_name||'Customer sign-in')}</strong><ChevronRight size={18}/></button></div>
+      <div className="sv-context"><button className="sv-customer" disabled={readOnly} onClick={()=>setSheet(visit.document.h.party?'customer-context':'customer')}><User size={20}/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><ChevronRight size={18}/></button></div>
       {(state.error || message) && (
         <div className="sv-notice" role="status">
           {state.error || message}
@@ -728,7 +728,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
               : (
                   {
                     product: "Item details",
-                    customer: "Customer sign-in",
+                    customer: "Choose customer",
                     "customer-context": "Customer",
                     "saved-items": "Saved items",
                     "contact-permission": "Contact permission",

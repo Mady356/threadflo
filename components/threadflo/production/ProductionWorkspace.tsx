@@ -47,7 +47,8 @@ const ProductCodeScannerDialog = dynamic(() =>
 import { WorkerRows, WorkerJobCard, AddWorkerForm, SavedDrafts } from "./WorkerViews";
 import { workerWorkTypes, workerProcess, workerUnavailable, type ProductionWorker } from "@/lib/production/workers";
 import type {ProductionOrder} from '@/lib/production/orders';
-import {PrimaryActionBar} from '../foundation';
+import {PrimaryActionBar,HomeHeader} from '../foundation';
+import {ApprovedIcon} from '../ApprovedIcon';
 import {ProductionFlow} from './ProductionFlow';
 import {JobIssueDetail} from './JobIssueDetail';
 import {JobReceive} from './JobReceive';
@@ -93,7 +94,7 @@ export function ProductionWorkspace({
   const [section,setSection]=useState<'issues'|'orders'|'transfer'>(entry==='move'?'transfer':'issues');
   const [composing,setComposing]=useState(false),[fromOrder,setFromOrder]=useState<ProductionOrder|undefined>();
   const [query, setQuery] = useState(""),
-    [filter, setFilter] = useState("Active"),
+    [filter, setFilter] = useState(params.get('records')==='1'?"Completed":"Active"),
     [page, setPage] = useState(1);
   const [selectedWorker, setSelectedWorker] = useState(params.get("worker") || ""),
     [workType, setWorkType] = useState("All"),
@@ -664,7 +665,7 @@ export function ProductionWorkspace({
   };
   return (
     <section className="pr-workspace" ref={root}>
-      {!job && !selectedWorker ? <WorkflowBrand entity={entity} disabled={locked||dirty} onChange={value=>router.push(`/production?entity=${encodeURIComponent(value)}`)}/> : null}
+      {!job&&!selectedWorker?<HomeHeader title="Production"/>:null}
       <header className={`pr-header${job?.orderGroups?.length&&!draft?' pr-group-header':''}`}>
         {job || selectedWorker ? (
           <button disabled={api.busy} aria-label="Back to Production" onClick={() => job ? void back() : closeWorker()}>
@@ -691,7 +692,7 @@ export function ProductionWorkspace({
           </button>
         ) : null}
       </header>
-      {!job&&!selectedWorker?<nav className="pr-sections" role="tablist" aria-label="Production sections">{([['issues','Job Issues'],['orders','Production Orders'],['transfer','Godown Transfer']] as const).map(([id,label])=><button key={id} role="tab" aria-selected={section===id} onClick={()=>setSection(id)}>{label}</button>)}</nav>:null}
+      {!job&&!selectedWorker?<nav className="pr-sections" role="tablist" aria-label="Production sections">{([['issues','Jobs'],['orders','Production Orders'],['transfer','Transfers']] as const).map(([id,label])=><button key={id} role="tab" aria-selected={section===id} onClick={()=>setSection(id)}>{label}</button>)}</nav>:null}
       {job?.orderGroups?.length&&draft?<section className="pr-card"><h2>{job.name||'Included Production Orders'}</h2>{job.orderGroups.map(g=><p key={g.id}>{g.snapshot.name||g.snapshot.reference} · {g.snapshot.workType}</p>)}<Button disabled={locked} onClick={()=>setComposing(true)}>Edit order handover</Button></section>:null}
       {job && api.detailLoading ? <p className="pr-muted" role="status">Loading job details…</p> : null}
       {notice ? (
@@ -726,16 +727,15 @@ export function ProductionWorkspace({
       ) : null}
       {!job&&!selectedWorker&&section==='issues'?<>
         <div className="pr-issues-home">
-          <div className="pr-issue-utilities"><Button disabled={locked} onClick={()=>openSheet('receivePicker')}><ScanLine size={16}/>Job Receive<ChevronRight size={14}/></Button><button className="pr-completed" onClick={()=>{setFilter(filter==='Completed'?'Active':'Completed');setPage(1);}}>{filter==='Completed'?'Active issues':'Completed issues'}<ChevronRight size={14}/></button></div>
-          <SearchInput value={query} onChange={value=>{setQuery(value);setPage(1);}} placeholder="Search issues or karigars"/>
+          <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input aria-label="Search jobs" value={query} onChange={event=>{setQuery(event.target.value);setPage(1);}} placeholder="Search"/><button aria-label="Scan job slip" onClick={()=>setScan(true)}><ApprovedIcon name="scan"/></button></div>
           {drafts.length?<button className="pr-summary" onClick={()=>openSheet('drafts')}><span>Saved drafts</span><span>{drafts.length}<ChevronRight size={14}/></span></button>:null}
-          <h2 className="pr-prototype-heading">{filter==='Completed'?'Completed issues':'With karigars'}</h2>
+          {filter==='Completed'?<h2 className="pr-prototype-heading">Completed Jobs</h2>:null}
           {api.status==='Loading…'?<p role="status">Loading issues…</p>:null}
           <div className="pr-issue-list">{filtered.map(j=><article className="pr-prototype-row" key={j.id}><button className="pr-issue-open" onClick={()=>selectJob(j,null,false)}><span className="pr-avatar">{String(worker(j.worker)).split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()}</span><span className="pr-row-text"><strong>{worker(j.worker)} · {j.process}</strong><small>{j.inputs.map(input=>input.name).join(' + ')}<br/>{j.reference} · {grouped(j.inputs.map(input=>({...input,quantity:materialRemaining(input)})))} pending</small></span></button>{j.status!=='completed'?<Button disabled={locked||data.permissions?.receive===false} onClick={()=>selectJob(j,'receive')}>Receive</Button>:<ChevronRight size={14}/>}</article>)}</div>
           {!filtered.length&&api.status!=='Loading…'?<p className="pr-muted">{query?'No matching issues.':filter==='Completed'?'No completed issues yet.':'No work with karigars yet.'}</p>:null}
           {data.nextCursor?<Button disabled={api.status==='Loading…'} onClick={()=>setPage(value=>value+1)}>Load more</Button>:null}
         </div>
-        <footer className="pr-home-dock"><Button variant="primary" disabled={!canSend||locked} onClick={()=>{setFromOrder(undefined);setComposing(true);}}><Plus size={17}/>New Job Issue</Button></footer>
+        <footer className="pr-home-dock"><Button variant="primary" disabled={!canSend||locked} onClick={()=>{setFromOrder(undefined);setComposing(true);}}>New Job Issue</Button><Button disabled={locked||data.permissions?.receive===false} onClick={()=>openSheet('receivePicker')}>Job Receive</Button></footer>
       </>:!job&&section==='orders'?<ProductionOrders key={`${entity}:${auth.user?.id}`} entity={entity} user={auth.user?.id||''} canWrite={canSend} onIssue={order=>{setFromOrder(order);setComposing(true);}}/>:!job&&section==='transfer'?<>
         <section className="pr-transfer-home"><h2 className="pr-prototype-heading">Move stock</h2><div className="pr-transfer-intro"><p>Move available stock between locations within this store.</p><Button disabled={locked} onClick={()=>setMoving(true)}><ArrowLeftRight size={17}/>Select items and locations<ChevronRight size={14}/></Button></div><h2 className="pr-prototype-heading">Recent transfers</h2><div className="pr-issue-list">{data.moves?.length?data.moves.map(m=><button key={m.operationId} className="pr-prototype-row" onClick={()=>{setTransfer(m);openSheet('transfer');}}><span className="pr-row-text"><strong>{location(m.event.payload.from)} → {location(m.event.payload.to)}</strong><small>{m.recordedAt.slice(0,10)}</small></span><ChevronRight size={16}/></button>):<p className="pr-transfer-empty">No transfers recorded.</p>}</div></section>
         <footer className="pr-home-dock"><Button variant="primary" disabled={locked} onClick={()=>setMoving(true)}><ArrowLeftRight size={17}/>New Transfer</Button></footer>

@@ -18,7 +18,7 @@ import {
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
-import { customerMobile } from "@/lib/threadflo/customer-details";
+import { customerMobile, optionalCustomerPhone } from "@/lib/threadflo/customer-details";
 
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -356,9 +356,12 @@ export async function salesCommand(
         .eq("id", String(visit.document.h.party))
         .eq("business_group_id", actor.businessGroupId).maybeSingle();
       if (customer.error) throw new AuthError("Could not verify customer details. Retry checkout.", 503);
-      if (!customer.data || !String(customer.data.name || "").trim() || !customerMobile(customer.data.phone))
-        throw new AuthError("Choose a customer with a name and valid mobile number before checkout.", 400);
-      if (customerMobile(customer.data.phone) !== customerMobile(visit.document.h.mobile))
+      if (!customer.data || !String(customer.data.name || "").trim())
+        throw new AuthError("Choose a customer with a name before checkout.", 400);
+      let savedPhone: string, selectedPhone: string;
+      try { savedPhone=optionalCustomerPhone(customer.data.phone); selectedPhone=optionalCustomerPhone(visit.document.h.mobile); }
+      catch { throw new AuthError("Review the customer phone or leave it blank before checkout.",400); }
+      if (savedPhone !== selectedPhone)
         throw new AuthError("Customer mobile changed. Select the customer again before checkout.", 409);
       }
       const lines = visit.document.lines,
@@ -617,6 +620,10 @@ export async function salesCommand(
       throw new AuthError("Select at least one item", 400);
     if (action === "return" && !adminRole(actor.role))
       throw new AuthError("A manager must authorise returns", 403);
+    if(action==='return'&&(payload.lines as Record<string,unknown>[]).some(line=>!['Unworn, tags on','Worn','Damaged','Sellable','Repair'].includes(String(line.condition))||!['Hold for check','Back to sale'].includes(String(line.disposition))))
+      throw new AuthError('Choose a condition and disposition for every returned item.',400);
+    if(action==='return'&&actor.role!=='owner'&&Array.isArray(payload.lines)&&(payload.lines as Record<string,unknown>[]).some(line=>line.disposition==='Back to sale'&&['Worn','Damaged','Repair'].includes(String(line.condition))))
+      throw new AuthError('Damaged or unsaleable returns need owner approval before becoming available. Receive them on hold.',403);
     // Never trust a client-provided capability flag.
     payload.allowReadinessOverride = false;
     if (action === "handover" && payload.override) {

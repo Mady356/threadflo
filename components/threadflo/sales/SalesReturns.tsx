@@ -454,7 +454,9 @@ export function SalesReturns() {
                           onChange={(e) =>
                             setSelected((c) => ({
                               ...c,
-                              [l.id]: { ...c[l.id], condition: e.target.value },
+                              [l.id]: { ...c[l.id], condition: e.target.value,
+                                ...((auth.user?.role!=='owner' && ['Worn','Damaged','Repair'].includes(e.target.value)) ? {disposition:'Hold for check',checked:false} : {}),
+                              },
                             }))
                           }
                         >
@@ -486,9 +488,10 @@ export function SalesReturns() {
                             }
                           >
                             <option>Hold for check</option>
-                            <option>Back to sale</option>
+                            <option disabled={auth.user?.role!=='owner' && ['Worn','Damaged','Repair'].includes(selected[l.id].condition)}>Back to sale</option>
                           </select>
                         </label>
+                        {['Worn','Damaged','Repair'].includes(selected[l.id].condition) ? <p className="tf-cap">Owner approval is required before this item becomes available stock. Staff can receive it on hold.</p> : null}
                         {selected[l.id].disposition === "Back to sale" ? (
                           <label>
                             <input

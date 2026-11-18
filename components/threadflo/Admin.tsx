@@ -151,6 +151,9 @@ export function AdminPage({ kind, id, bridgeCanManage = false }: { kind: string;
               href="/more/settings/documents"
             />
             <Row title="Integrations" href="/more/integrations" />
+            <Row title="Intelligence" href="/intelligence" />
+            <Row title="Naming logic" href="/more/naming-logic" />
+            {access.role==='owner'?<Row title="Return approvals" href="/more/return-approvals" />:null}
             {bridgeCanManage ? (
               <Row
                 title="Threadflo Bridge"

@@ -54,4 +54,4 @@ export function stagePiece(line: VoucherLine, piece: RetailPiece, existing: Vouc
 export function purchaseMatchingKey(doc:VoucherDocument){return JSON.stringify([doc.h.company_entity_id,doc.h.party,doc.h.supplier_name,doc.h.supplier_gstin,doc.lines.map(l=>[l.id,l.supplierCode,l.category,l.name,l.selectedProductId])]);}
 
 /** Custody/quality/reservation predicate shared by all retail read and confirm paths. */
-export const saleableUnit=(u:{status?:string;quantity?:unknown;metadata?:Record<string,unknown>})=>u.status==='in_stock'&&Number(u.quantity)>0&&!u.metadata?.reservation&&!u.metadata?.condition;
+export const saleableUnit=(u:{status?:string;quantity?:unknown;metadata?:Record<string,unknown>})=>u.status==='in_stock'&&Number(u.quantity)>0&&!u.metadata?.reservation&&!u.metadata?.condition&&u.metadata?.inventoryStage!=='wip'&&u.metadata?.ownership!=='customer';

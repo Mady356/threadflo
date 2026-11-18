@@ -41,6 +41,7 @@ const tables = new Set([
   "alteration_requests",
   "item_design_colours",
   "retail_customer_challenges", "retail_customer_permissions",
+  "sales_orders", "sales_order_revisions",
 ]);
 /** Development-only Postgres adapter. Same authorization/domain/RPC, real SQL persistence. */
 export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
@@ -74,6 +75,11 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
       },
       gt: (f: string, v: unknown) => {
         filters.push({ field: f, op: ">", value: v });
+        return builder;
+      },
+      contains: (f: string, v: Record<string, unknown>) => {
+        if (f !== "metadata") throw Error("Unsupported JSON field");
+        filters.push({field: f, op: "@>", value: JSON.stringify(v)});
         return builder;
       },
       in: (f: string, v: unknown[]) => {
@@ -131,7 +137,7 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
   return {
     from,
     rpc: async (name: string, p: Record<string, unknown>) => {
-      if (!["sales_visit_command", "sales_customer_create", "sales_manual_alterations_version", "retail_colour_command", "retail_stock_rows", "retail_sales_version", "retail_customer_version", "retail_workflow_version", "retail_customer_challenge", "retail_verified_customer"].includes(name))
+      if (!["sales_visit_command", "sales_customer_create", "sales_order_command", "sales_return_disposition_command", "sales_manual_alterations_version", "retail_colour_command", "retail_stock_rows", "retail_sales_version", "retail_customer_version", "retail_workflow_version", "retail_customer_challenge", "retail_verified_customer"].includes(name))
         throw Error("Unsupported Sales RPC");
       try {
         const values = Object.values(p),

@@ -74,7 +74,10 @@ async function main(){
   const withdrawn=make(stocks[1]);Object.assign(withdrawn.document.h,{party:registered.customer.id,customer_context:'staff',customer_contact_permission:JSON.stringify({commandId:randomUUID(),allowed:false,scope:'saved_items_and_visits'})});
   await command(withdrawn,'save');await command(permissionVisit,'save');
   const downgrade=structuredClone(permissionVisit);downgrade.revision=Number((await db.query<any>('select revision from sales_visits where id=$1',[permissionVisit.id])).rows[0].revision);delete downgrade.document.h.retail_workflow_version;await assert.rejects(command(downgrade,'save'),/cannot_downgrade/);
-  const evidence=(await db.query<any>('select * from retail_customer_permissions order by recorded_at desc')).rows;
+  // Force the real clock-precision tie that exposed nondeterministic consent reads.
+  // The authorised API uses the same conservative withdrawal-first ordering.
+  await db.query('update retail_customer_permissions set recorded_at=now()');
+  const evidence=(await db.query<any>('select * from retail_customer_permissions order by recorded_at desc,allowed asc,id desc')).rows;
   assert.equal(evidence.length,2);assert.equal(evidence[0].allowed,false,'Old autosave cannot undo a withdrawal.');assert.equal(evidence[1].wording,'Allow this shop to contact me about saved items and visits.');
   await assert.rejects(db.query('select retail_customer_permission($1,$2,$3,$4,$5,$6,$7,true,null)',[id(1),id(2),id(9),id(3),registered.customer.id,permissionVisit.id,randomUUID()]),/verified_context_required/);
   await db.query("insert into inventory_units(product_id,company_entity_id,location_id,quantity,status,metadata) select $1,$2,$3,1,'in_stock',jsonb_build_object('condition','awaiting_details') from generate_series(1,150)",[pid,id(3),id(5)]);

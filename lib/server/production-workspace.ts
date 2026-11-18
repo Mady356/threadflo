@@ -618,6 +618,7 @@ export async function getProductionCommandContext(
   const productIds = Array.from(new Set([
     ...(document?.inputs || []).map((line) => line.productId),
     ...(document?.outputs || []).map((line) => line.productId),
+    ...(Array.isArray(c.payload?.outputs)?c.payload.outputs:[]).map((line:{productId?:string})=>String(line.productId||'')),
     ...Array.from(stocks.values()).map((stock) => stock.product_id),
   ].filter((id) => UUID.test(id))));
   const workerIds = Array.from(new Set([

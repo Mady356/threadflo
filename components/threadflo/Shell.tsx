@@ -17,6 +17,7 @@ import "./retail/retail.css";
 import "./foundation.css";
 import "./prototype-fidelity.css";
 import "./prototype-states.css";
+import "./approved.css";
 
 // The guard reads the operational store, which loads separately from the shell.
 const RoleRouteGuard = dynamic(() => import("@/components/RoleRouteGuard").then((m) => m.RoleRouteGuard));
@@ -66,11 +67,11 @@ export function ThreadfloShell({children}:{children:React.ReactNode}) {
   // Printable documents retain their document layout and existing access checks.
   // No operational page may fall back to the previous app shell.
   const printDocument = /^\/print\/[^/]+\/[^/]+$/.test(pathname);
-  const showHelp = !publicPage && !printDocument && auth.status === "authenticated" && pathname !== "/more" && pathname !== "/internal/ops";
+  const showHelp = false; // Help remains in Settings, not an extra operational toolbar.
   const content = printDocument ? <RoleRouteGuard pathname={pathname}>{children}</RoleRouteGuard>
     : migrated || publicPage || pathname === "/internal/ops" || /^\/products\/[^/]+\/passport$/.test(pathname) ? children
     : <Screen title="Page not found" back="/" detail><Empty title="This page is unavailable"/><Link className="tf-button tf-primary" href="/">Go to home</Link></Screen>;
-  const navigationVisible = showTabs && !publicPage && !printDocument;
+  const navigationVisible = showTabs && !publicPage && !printDocument && !pathname.startsWith('/sales/orders');
   const prototypeSurface=/^\/(purchase|production)(\/|$)/.test(pathname)?`tf-prototype tf-prototype-${pathname.startsWith('/purchase')?'purchase':'production'}`:'';
-  return <div className={`tf-app ${prototypeSurface} ${navigationVisible ? "tf-has-navigation" : ""} ${(/^\/(purchase|sales|products)(\/|$)/.test(pathname)||pathname.startsWith('/more/item-master'))?"tf-retail":""}`}>{publicPage || auth.status==="authenticated" ? <><StagingMark/>{pendingTab?<div className="tf-nav-pending" role="status"><h1>{tabs.find(t=>t.href===pendingTab)?.label}</h1><p>Opening…</p><div/><div/><div/></div>:null}<div className="tf-route-content" hidden={Boolean(pendingTab)}>{showHelp?<div className="tf-help-bar"><HelpReport/></div>:null}<Suspense fallback={<div className="tf-loading" role="status">Opening screen…</div>}>{content}</Suspense></div>{navigationVisible?<ModuleNavigation pathname={pathname} pending={pendingTab} onNavigate={setPendingTab}/>:null}<OpsClientMonitor/><PWAClient/></>:<div className="tf-loading" role="status">Opening threadflo…</div>}</div>;
+  return <div className={`tf-app tf-approved ${prototypeSurface} ${navigationVisible ? "tf-has-navigation" : ""} ${(/^\/(purchase|sales|products)(\/|$)/.test(pathname)||pathname.startsWith('/more/item-master'))?"tf-retail":""}`}>{publicPage || auth.status==="authenticated" ? <><StagingMark/>{pendingTab?<div className="tf-nav-pending" role="status"><h1>{tabs.find(t=>t.href===pendingTab)?.label}</h1><p>Opening…</p><div/><div/><div/></div>:null}<div className="tf-route-content" hidden={Boolean(pendingTab)}>{showHelp?<div className="tf-help-bar"><HelpReport/></div>:null}<Suspense fallback={<div className="tf-loading" role="status">Opening screen…</div>}>{content}</Suspense></div>{navigationVisible?<ModuleNavigation pathname={pathname} pending={pendingTab} onNavigate={setPendingTab}/>:null}<OpsClientMonitor/><PWAClient/></>:<div className="tf-loading" role="status">Opening threadflo…</div>}</div>;
 }

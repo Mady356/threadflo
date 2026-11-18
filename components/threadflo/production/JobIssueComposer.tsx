@@ -42,7 +42,7 @@ export function JobIssueComposer({entity,user,data,initialOrder,initialJob,disab
  }
  async function save(confirm=false){
   if(saving.current||disabled)return;
-  setError('');const document=structuredClone(job);document.inputs=document.inputs.filter(i=>i.quantity>0);if(!initialJob)document.receiptMode='grouped';
+  setError('');const document=structuredClone(job);document.inputs=document.inputs.filter(i=>i.quantity>0);if(!initialJob){document.receiptMode='grouped';document.receiptReconciliation='closed';}
   if(!document.orderGroups?.length){setError('Choose a Production Order');return;}
   if(confirm&&!document.inputs.length){setError('Enter the quantities physically handed over before confirming.');return;}
   saving.current=true;setSubmitting(true);

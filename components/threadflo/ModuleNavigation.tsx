@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Menu, Package, Scissors, ShoppingBag } from "lucide-react";
-import {PrototypeIcon} from './PrototypeIcon';
+import {ApprovedIcon} from './ApprovedIcon';
 
 export const MODULES = [
   { href: "/purchase", label: "Purchase", icon: Package },
@@ -22,6 +22,6 @@ export function ModuleNavigation({ pathname, pending, onNavigate }: {
       className="tf-tab" aria-current={current === href ? "page" : undefined}
       onClick={event => {
         if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0 && pathname !== href) onNavigate(href);
-      }}>{/^\/(purchase|production)(\/|$)/.test(pathname)?<PrototypeIcon name={label.toLowerCase() as 'purchase'|'production'|'sales'|'more'}/>:<Icon aria-hidden="true"/>}{label}</Link>)}
+      }}><ApprovedIcon name={label.toLowerCase() as 'purchase'|'production'|'sales'|'more'} active={current===href}/>{label}</Link>)}
   </nav>;
 }
