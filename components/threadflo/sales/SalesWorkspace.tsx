@@ -2,7 +2,8 @@
 import { SalesTransportEvidence } from "./SalesTransportEvidence";
 import { gstStates } from "@/lib/tax/states";
 import { saleTax } from "@/lib/tax/sales";
-import { AppHeader } from "../foundation";
+import { HomeHeader } from "../foundation";
+import {InvoiceReview} from './InvoiceReview';
 import {accountingToday} from "@/lib/threadflo/accounting-date";
 import {TallyFinancialStatus} from "./TallyFinancialStatus";
 import {PiecePicker} from '../retail/PiecePicker';
@@ -43,8 +44,8 @@ import { Button, Sheet, Photo, Empty, money } from "../ui";
 import { SalesCatalogue } from "./SalesCatalogue";
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
 import { SalesBill } from "./SalesBill";
-import { ShareButton } from "@/components/share/ShareSheet";
-import { salesVisitShareAdapter } from "@/lib/share/adapters/sales-visit";
+import { InvoiceShare } from "./InvoiceShare";
+import { CustomerProfile } from "./CustomerProfile";
 import { VisitContextEditor } from "./VisitContextEditor";
 import { SalesCollection } from "./SalesCollection";
 import { useSalesVisit } from "./useSalesVisit";
@@ -162,6 +163,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     state = useSalesVisit(initial, scope),
     { visit, record, update } = state;
   const [productQty, setProductQty] = useState(1);
+  const [reviewPayment,setReviewPayment]=useState(false);
+  const [customerProfile,setCustomerProfile]=useState(false);
   const pendingSave=useRef<string|null>(null);
   const [sheet, setSheet] = useState<string | null>(null),
     [scan, setScan] = useState(false),
@@ -174,6 +177,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     [followPayments, setFollowPayments] = useState<SalesVisit["payments"]>([]),
     [paymentDate,setPaymentDate]=useState(accountingToday());
   const [pieceLineId,setPieceLineId]=useState<string|null>(null),[scannedPiece,setScannedPiece]=useState<RetailPiece>(),[resumeChanges,setResumeChanges]=useState<{id:string;changes:string[]}|null>(null);
+  useEffect(()=>setReviewPayment(false),[sheet]);
   const sheetHistory = useRef(false);
   const productProfiles=useCatalogueProfiles(String(visit.document.h.company_entity_id),product?[product.product.id]:[]);
   const close = useCallback(() => setSheet(null), []),
@@ -591,12 +595,11 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     }
   }
   if (!state.ready) return <Empty title="Opening visit…" />;
+  const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><User size={20}/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><ChevronRight size={18}/></button>{!issued?<button className="wf-text-action" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push('/sales/drafts');}}>Draft sales ›</button>:null}</div>;
   return (
     <section className="sv-workspace" ref={root} style={{ height }}>
-      {!issued&&visit.view==='items'?<AppHeader className="retail-sales-brand" storeControl={<button onClick={()=>setSheet('location')}>{workspace.data?.entities.find(e=>e.id===visit.document.h.company_entity_id)?.name}<ChevronDown size={16}/></button>}/>:null}
-      <header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>{if(!issued&&visit.view==='bill')update(v=>{v.view='items';});else router.push('/sales/history');}}><ChevronLeft/></button><h1>{issued?'Sale':visit.view==='bill'?'Cart':'Sales'}</h1>{!issued?<Link className="tf-button" aria-label="Sales orders" href="/sales/orders">Orders</Link>:null}<button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>
-      {issued&&record&&['owner','admin'].includes(auth.user?.role||'')?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
-      <div className="sv-context"><button className="sv-customer" disabled={readOnly} onClick={()=>setSheet(visit.document.h.party?'customer-context':'customer')}><User size={20}/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><ChevronRight size={18}/></button></div>
+      {!issued&&visit.view==='items'?<HomeHeader title="Sales" action={<div className="sv-header-actions"><Link className="wf-text-action" aria-label="Sales orders" href="/sales/orders">Orders</Link><button className="tf-button tf-primary" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales?visit=${crypto.randomUUID()}`);}}>New sale</button><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal size={16}/></button></div>}/>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>{if(!issued&&visit.view==='bill')update(v=>{v.view='items';});else router.push('/sales/history');}}><ChevronLeft/></button><h1>{issued?'Invoice':'Cart'}</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
+      {!issued&&visit.view==='bill'?customerControl:null}
       {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts.</p>}
       {(state.error || message) && (
         <div className="sv-notice" role="status">
@@ -650,7 +653,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                 setProductQty(1);
                 setSheet("product");
               }}
-              scan={() => setScan(true)}
+              customerControl={customerControl}
               filters={() => setSheet("filters")}
               request={() => {
                 setRequest(
@@ -686,7 +689,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
           />}
           {issued && (
             <div className="sv-issued-actions">
-              {record ? <ShareButton adapter={() => salesVisitShareAdapter(record)} onDone={setMessage} /> : null}
+              <Link className="wf-text-action" href={`/sales/sales-returns?visit=${visit.id}`}>Return / Adjust ›</Link>
+              <details className="wf-invoice-other"><summary>Other: Record payment · Collection · Details ›</summary>
+              {record&&['owner','admin'].includes(auth.user?.role||'')?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
               {(record?.total || 0) -
                 (record?.returned || 0) -
                 (record?.paid || 0) >
@@ -746,15 +751,18 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     </p>
                   ))}
               </details>
+              </details>
             </div>
           )}
         </div>
       </div>
-      {!readOnly?<footer className="sv-footer"><div className="retail-actions">{visit.view==='bill'?<><Button disabled={state.busy} onClick={async()=>{if(await state.resumeLater())setMessage('Visit saved.');}}>Save visit</Button><Button variant="primary" disabled={state.busy||!visit.document.lines.length} onClick={showPayment}>Checkout</Button></>:<Button variant="primary" onClick={()=>update(v=>{v.view='bill';})}><ShoppingBag size={20}/>Cart{visit.document.lines.length?` · ${visit.document.lines.length}`:''}<ChevronRight size={18}/></Button>}</div></footer>:null}
+      {issued&&record?<InvoiceShare record={record} onDone={setMessage}/>:null}
+      {customerProfile&&visit.document.h.party?<CustomerProfile entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} onClose={()=>setCustomerProfile(false)} onUpdated={contact=>{if(!issued)update(visit=>{visit.document.h.customer_name=contact.name;visit.document.h.mobile=contact.phone;});}}/>:null}
+      {!readOnly?<footer className="sv-footer"><div className="retail-actions">{visit.view==='bill'?<><Button disabled={state.busy} onClick={async()=>{if(await state.resumeLater())setMessage('Visit saved.');}}>Save visit</Button><Button variant="primary" disabled={state.busy||!visit.document.lines.length} onClick={showPayment}>Checkout</Button></>:<><Button aria-label="Scan barcode" onClick={()=>setScan(true)}><ScanLine size={19}/></Button><Button variant="primary" onClick={()=>update(v=>{v.view='bill';})}><ShoppingBag size={18}/>Cart · {visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pieces · {money(totals.net)}<ChevronRight size={16}/></Button></>}</div></footer>:null}
       {sheet && (
         <Sheet
           title={
-            editLine
+            reviewPayment ? `Review ${String(visit.document.h.sale_type||'retail').toLowerCase()} invoice` : editLine
               ? "Item details"
               : (
                   {
@@ -771,7 +779,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     filters: "Find items",
                     charges: "Discounts & charges",
                     tax: "Tax details",
-                    payment: "Payment",
+                    payment: "Checkout",
                     "collect-payment": "Record payment",
                     handover: "Record collection",
                     request: "Save customer request",
@@ -781,7 +789,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                   } as Record<string, string>
                 )[sheet] || "Details"
           }
-          onClose={state.busy && !state.uncertain ? () => {} : close}
+          onClose={state.busy && !state.uncertain ? () => {} : reviewPayment?()=>setReviewPayment(false):close}
         >
           <div className="sv-sheet-content">
             {(state.error || message) && (
@@ -1343,7 +1351,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                 <strong>{previewTax?.issues.length ? "Estimated total" : "Total"} {money(totals.net)}</strong>
               </>
             )}
-            {(sheet === "payment" || sheet === "collect-payment") &&
+            {sheet==='payment'&&reviewPayment?<InvoiceReview visit={visit} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} credit={creditApplied} busy={state.busy} needsTaxReview={needsTaxReview} back={()=>setReviewPayment(false)} confirm={()=>void action(visit.exchange?'exchange':'confirm',{})}/>:null}
+            {(sheet === "payment" && !reviewPayment || sheet === "collect-payment") &&
               (() => {
                 const payments = issued ? followPayments : visit.payments,
                   amount = issued
@@ -1592,21 +1601,12 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                       variant="primary"
                       disabled={state.busy || !allocation || (!issued && needsTaxReview)}
                       onClick={() =>
-                        void action(
-                          issued
-                            ? "payment"
-                            : visit.exchange
-                              ? "exchange"
-                              : "confirm",
-                          issued ? { payments: followPayments,...(["owner","admin"].includes(auth.user?.role||"")?{accountingDate:paymentDate}:{}) } : {},
-                        )
+                        issued ? void action('payment',{payments:followPayments,...(['owner','admin'].includes(auth.user?.role||'')?{accountingDate:paymentDate}:{})}) : setReviewPayment(true)
                       }
                     >
                       {issued
                         ? `Record ${money(allocation?.paid || 0)} payment`
-                        : visit.exchange
-                          ? "Confirm exchange"
-                          : "Confirm and record"}
+                        : "Review invoice"}
                     </Button>
                   </>
                 );

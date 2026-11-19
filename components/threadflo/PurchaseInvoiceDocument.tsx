@@ -7,10 +7,10 @@ import { taxMoney } from './ui';
 import './purchase-invoice.css';
 
 export type InvoiceParty = { name?: string | null; address?: string | null; phone?: string | null; gstin?: string | null; location?: string | null };
-type Props = { doc: VoucherDocument; supplier?: InvoiceParty; buyer?: InvoiceParty; location?: string; selected?: string | null; flags?: string[]; onSelect?: (key: string) => void; editor?: (key: string) => ReactNode; onAdd?: () => void };
+type Props = { doc: VoucherDocument; preview?:boolean; supplier?: InvoiceParty; buyer?: InvoiceParty; location?: string; selected?: string | null; flags?: string[]; onSelect?: (key: string) => void; editor?: (key: string) => ReactNode; onAdd?: () => void };
 
 /** Shared screen/print document. Interactive controls are never included in print. */
-export function PurchaseInvoiceDocument({ doc, supplier, buyer, location, selected, flags = [], onSelect, editor, onAdd }: Props) {
+export function PurchaseInvoiceDocument({ doc, preview=false, supplier, buyer, location, selected, flags = [], onSelect, editor, onAdd }: Props) {
   const t = calculate(doc, invoiceInterstate(doc)), inter = invoiceInterstate(doc), h = doc.h, stage = purchaseStage(doc);
   const show = (key: string, fallback = '—') => String(h[key] || fallback);
   const region = (key: string, label: string, children: ReactNode) => <section key={key} data-invoice-region={key} className={`pi-region ${selected === key ? 'pi-selected' : ''} ${flags.includes(key) ? 'pi-flagged' : ''}`}
@@ -20,19 +20,19 @@ export function PurchaseInvoiceDocument({ doc, supplier, buyer, location, select
     {selected === key && <div className="pi-editor" data-noprint>{editor?.(key)}</div>}
   </section>;
   const charge = (label: string, value: number) => <div className="pi-charge" key={label}><span>{label}</span><span>{taxMoney(value)}</span></div>;
-  return <article className="pi-paper" aria-label="Purchase invoice document">
-    {stage !== 'posted' && <div className="pi-watermark" data-noprint>{stage.toUpperCase()}</div>}
-    <header className="pi-document-header"><div><div className="pi-wordmark">thread<span>flo</span></div><h1>Purchase invoice</h1><div className="pi-document-stage"><span>{show('vchr', 'Draft')}</span><small>{stage === 'draft' ? 'Draft · not yet received' : stage === 'received' ? 'Received · accounts pending' : 'Posted to accounts'}</small></div></div>
+  return <article className={`pi-paper${preview?' pi-preview-paper':''}`} aria-label="Purchase invoice document">
+    {stage !== 'posted' && !preview && <div className="pi-watermark" data-noprint>{stage.toUpperCase()}</div>}
+    <header className="pi-document-header"><div><div className="pi-wordmark">thread<span>flo</span></div><h1>{preview?'Purchase entry':'Purchase invoice'}</h1><div className="pi-document-stage"><span>{show('vchr', 'Draft')}</span><small>{stage === 'draft' ? preview?'Draft · not recorded':'Draft · not yet received' : stage === 'received' ? 'Received · accounts pending' : 'Posted to accounts'}</small></div></div>
       <div className="pi-buyer"><label>Bill to · receiver</label><strong>{buyer?.name || 'Your business'}</strong><p>{buyer?.address || 'Address not recorded'}</p><p>{buyer?.location || ''} · GSTIN <b>{show('buyer_gstin', buyer?.gstin || '—')}</b></p></div></header>
     <div className="pi-two-columns">
       {region('supplier', 'supplier', <><label>Supplier</label><strong className="pi-supplier-name">{supplier?.name || String(h.supplier_name || h.supplier_guess || doc.extractedInvoice?.supplier.name || '') || 'Choose supplier'}</strong>{!h.party&&(h.supplier_name||h.supplier_guess||doc.extractedInvoice?.supplier.name)?<small data-noprint>Read from invoice · confirm or add supplier before receiving</small>:null}<p>{show('supplier_address', supplier?.address || supplier?.location || 'Address not recorded')}</p><p>Phone {show('supplier_phone', supplier?.phone || '—')}</p><p>GSTIN <b>{show('supplier_gstin', supplier?.gstin || '—')}</b></p></>)}
       {region('meta', 'invoice details', <><label>Invoice details</label><dl className="pi-meta">{[['Supplier invoice no.',show('bill_no')],['Invoice date',show('date')],['Place of supply',`${show('buyer_gstin').slice(0,2)} · ${inter ? 'IGST' : 'CGST + SGST'}`],['Reverse charge',h.reverse ? 'Yes' : 'No'],['Received at',location || 'Choose location'],['Agent',show('agent')],['Payment terms',show('payment_terms','Immediate')]].map(([k,v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>)}
     </div>
     <div className="pi-items">
-      <div className="pi-table-row pi-table-head">{['#','Item','HSN','Qty','Rate','Taxable','GST','Amount'].map(x => <span key={x}>{x}</span>)}</div>
+      <div className="pi-table-row pi-table-head">{['#',preview?'Item / variants':'Item','HSN','Qty','Rate',preview?'Disc':'Taxable','GST','Amount'].map(x => <span key={x}>{x}</span>)}</div>
       {t.lines.map((line,i) => region(`line:${line.id}`, `item ${i + 1}`, <div className="pi-table-row" key={line.id}>
-        <span>{i+1}</span><div className="pi-item-name">{line.photo ? <img src={line.photo} alt=""/> : <span className="pi-photo-empty">Photo</span>}<div><strong>{String(line.supplierCode || 'Supplier code not provided')}</strong><small data-noprint>{[line.visualColorName,line.visualFabric,line.visualDecoration].filter(Boolean).join(' · ')}</small></div></div>
-        <span>{line.hsn || '—'}</span><span>{number(line.qty)}<small>{line.unit || 'pcs'}</small></span><span>{number(line.rate).toLocaleString('en-IN')}</span><span>{line.taxable.toFixed(2)}</span><span>{number(line.gst)}%</span><b>{line.amount.toFixed(2)}</b>
+        <span>{i+1}</span><div className="pi-item-name">{line.photo ? <img src={line.photo} alt=""/> : <span className="pi-photo-empty">Photo</span>}<div><strong>{preview?String(line.name):String(line.supplierCode || 'Supplier code not provided')}</strong><small data-noprint>{[line.visualColorName,line.visualFabric,line.visualDecoration].filter(Boolean).join(' · ')}</small></div></div>
+        <span>{line.hsn || '—'}</span><span>{number(line.qty)}<small>{line.unit || 'pcs'}</small></span><span>{number(line.rate).toLocaleString('en-IN')}</span><span>{preview?`${number(line.disc)}%`:line.taxable.toFixed(2)}</span><span>{number(line.gst)}%</span><b>{line.amount.toFixed(2)}</b>
       </div>))}
       {!doc.lines.length && <p className="pi-no-items">Add items or read a supplier invoice to begin.</p>}
       {onAdd && <button className="pi-add" data-noprint onClick={onAdd}>+ Add item</button>}

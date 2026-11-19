@@ -1,6 +1,7 @@
 import type { VoucherDocument, VoucherLine } from './voucher-config';
 
-export type NamingField = 'who' | 'product' | 'design' | 'colour';
+export type NamingField = 'who' | 'product' | 'design' | 'colour' | 'size';
+export type GroupCodeRule = {fields:NamingField[];separator:string};
 export type ItemNamingRule = {
   version: 2;
   fields: NamingField[];
@@ -8,13 +9,14 @@ export type ItemNamingRule = {
   supplierLabels: Record<string, string>;
   productLabels: Record<string, string>;
   colourLabels: Record<string, string>;
+  groups?: {finished?:GroupCodeRule;material?:GroupCodeRule};
 };
 export const identityKey = (value: unknown) => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 export function validNamingRule(value: unknown): value is ItemNamingRule {
   if (!value || typeof value !== 'object') return false;
   const r = value as ItemNamingRule;
-  return r.version === 2 && Array.isArray(r.fields) && r.fields.length >= 1 && r.fields.length <= 4 &&
-    new Set(r.fields).size === r.fields.length && r.fields.every(k => ['who','product','design','colour'].includes(k)) &&
+  const format=(f:GroupCodeRule)=>f&&Array.isArray(f.fields)&&f.fields.length>=1&&f.fields.length<=5&&new Set(f.fields).size===f.fields.length&&f.fields.every(k=>['who','product','design','colour','size'].includes(k))&&typeof f.separator==='string'&&f.separator.length<=8&&!/[\u0000-\u001f\u007f]/.test(f.separator);
+  return r.version === 2 && format(r) && (!r.groups||(typeof r.groups==='object'&&!Array.isArray(r.groups)&&Object.entries(r.groups).every(([key,value])=>['finished','material'].includes(key)&&format(value)))) &&
     typeof r.separator === 'string' && r.separator.length <= 8 && !/[\u0000-\u001f\u007f]/.test(r.separator) &&
     ['supplierLabels','productLabels','colourLabels'].every(k => {
       const entries = r[k as 'supplierLabels'];
@@ -25,14 +27,16 @@ export function validNamingRule(value: unknown): value is ItemNamingRule {
 export function namingRule(doc: VoucherDocument): ItemNamingRule | null {
   try { const r = JSON.parse(String(doc.h.item_naming_rule || '')); return validNamingRule(r) ? r : null; } catch { return null; }
 }
-export function itemBusinessCode(rule: ItemNamingRule, parts: Record<NamingField, string>) {
-  return rule.fields.map(k => parts[k].trim()).filter(Boolean).join(rule.separator);
+export function itemBusinessCode(rule: ItemNamingRule, parts: Partial<Record<NamingField, string>>) {
+  return rule.fields.map(k => (parts[k]||'').trim()).filter(Boolean).join(rule.separator);
 }
+export function codeRuleForGroup(rule:ItemNamingRule,group:'finished'|'material'):ItemNamingRule{return {...rule,...rule.groups?.[group]};}
 export function purchaseItemCode(doc: VoucherDocument, line: VoucherLine) {
   const rule = namingRule(doc);
   if (!rule) return '';
   const category = String(line.category || '').trim();
-  return itemBusinessCode(rule, businessNamingParts(rule, {whoId:String(doc.h.party || ''),who:String(doc.h.supplier_code || doc.h.supplier_name || ''),product:category,design:String(line.supplierCode || ''),colour:String(line.colour || '')}));
+  const format=codeRuleForGroup(rule,/^(fabric|raw_material|material|trim|yarn|purchased_material)$/i.test(category)?'material':'finished');
+  return itemBusinessCode(format, businessNamingParts(format, {whoId:String(doc.h.party || ''),who:String(doc.h.supplier_code || doc.h.supplier_name || ''),product:category,design:String(line.supplierCode || ''),colour:String(line.colour || ''),size:String(line.size||'')}));
 }
 /** Unknown colours have no shared identity. A line ID, never its display code, owns its stock. */
 export function purchaseIdentity(line: VoucherLine) {
@@ -52,7 +56,7 @@ export function purchaseProduct(rule:ItemNamingRule,value:unknown,description:un
 }
 
 /** Business labels affect display codes only; they never identify a stock piece. */
-export function businessNamingParts(rule: ItemNamingRule, input: {whoId?: string | null; who?: string | null; product?: string | null; design?: string | null; colour?: string | null}): Record<NamingField,string> {
+export function businessNamingParts(rule: ItemNamingRule, input: {whoId?: string | null; who?: string | null; product?: string | null; design?: string | null; colour?: string | null;size?:string|null}): Record<NamingField,string> {
   const label = (map: Record<string,string>, key: string, fallback: string) => Object.hasOwn(map,key) ? map[key] : fallback;
-  return {who:label(rule.supplierLabels,input.whoId || '',input.who || ''),product:label(rule.productLabels,identityKey(input.product),input.product || ''),design:input.design || '',colour:label(rule.colourLabels,identityKey(input.colour),input.colour || '')};
+  return {who:label(rule.supplierLabels,input.whoId || '',input.who || ''),product:label(rule.productLabels,identityKey(input.product),input.product || ''),design:input.design || '',colour:label(rule.colourLabels,identityKey(input.colour),input.colour || ''),size:input.size||''};
 }

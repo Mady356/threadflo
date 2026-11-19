@@ -1,4 +1,5 @@
 import { loadTaxProfiles } from "./item-tax-profiles";
+import {businessDisplayCode} from '@/lib/threadflo/display-code';
 import { profileAt, type TaxProfile } from "@/lib/tax/classification";
 import {saleableUnit} from "@/lib/threadflo/retail-workflow";
 import { AuthError } from "./auth";
@@ -181,7 +182,7 @@ async function describe(actor: OperationalActor, products: Row[], location: stri
       product: p,
       line: {
         name: p.title,
-        code: p.business_product_code || p.barcode_value || p.barcode || p.id,
+        code: businessDisplayCode(p.business_product_code, master?.business_item_code, p.internal_code, p.sku, p.barcode_value, p.barcode),
         photo: photo || undefined,
         itemMasterId: master?.id || p.item_master_id || undefined,
         category: p.category || undefined,

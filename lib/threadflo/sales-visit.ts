@@ -127,7 +127,7 @@ export function meaningfulVisit(v: SalesVisit) {
 }
 export function visitLabel(v: SalesVisit) {
   return String(
-    v.document.h.customer_name ||
+    v.document.h.draft_name || v.document.h.customer_name ||
       `Walk-in · ${new Date(v.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} · ${v.operator}`,
   );
 }

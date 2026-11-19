@@ -103,7 +103,7 @@ export function generateBusinessProductCode(input: BusinessProductCodeInput): Bu
   // Issued identities are immutable even after business settings or names change.
   if (input.currentCode) return {code:input.currentCode,parts,status:'generated',errors:[],duplicate:false};
   if (!input.namingRule || !validNamingRule(input.namingRule)) return {code:null,parts,status:'incomplete',errors:['Load the business naming rules before creating a code.'],duplicate:false};
-  const values = input.namingParts || {who:parts.supplierCode || parts.designerCode,product:parts.categoryCode,design:parts.designNumber,colour:''};
+  const values = input.namingParts || {who:parts.supplierCode || parts.designerCode,product:parts.categoryCode,design:parts.designNumber,colour:'',size:''};
   const missing = input.namingRule.fields.filter(key=>key!=='colour'&&!values[key]?.trim());
   const code = String(input.manualOverride || itemBusinessCode(input.namingRule,values)).trim();
   const duplicate = (input.existingProductCodes || []).some(existing=>String(existing || '').trim().toLocaleLowerCase()===code.toLocaleLowerCase());

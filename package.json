@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:workflow-corrections": "node --import tsx scripts/workflow-correction-tests.ts && node --import tsx scripts/transfer-lifecycle-tests.ts && node --import tsx scripts/master-code-corrections-tests.ts",
+    "test:workflow-corrections:browser": "node scripts/workflow-corrections-browser-tests.cjs",
+    "test:workspace-navigation": "node --import tsx scripts/last-screen-tests.ts && node --import tsx scripts/inline-transfer-tests.ts",
     "test:implementation-package": "node --import tsx scripts/implementation-package-tests.ts && node --import tsx scripts/sales-order-tests.ts && node scripts/implementation-coverage.mjs",
     "test:implementation-browser": "node scripts/implementation-package-browser-tests.cjs",
     "implementation:coverage": "node scripts/implementation-coverage.mjs --write",

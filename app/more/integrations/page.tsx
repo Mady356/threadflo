@@ -1,2 +1,2 @@
-import { AdminPage } from "@/components/threadflo/Admin";
-export default function Page(){return <AdminPage kind="integrations"/>}
+import { Connections } from "@/components/threadflo/Connections";
+export default function Page(){return <Connections/>}

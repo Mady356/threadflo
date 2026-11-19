@@ -6,6 +6,7 @@ import {applyProduction,type Stock} from '../lib/production/workspace';
 import {calculate,type VoucherDocument} from '../lib/threadflo/voucher-config';
 import {hashPayload} from '../lib/server/operational/authz';
 import {purchaseIntent,saleableUnit} from '../lib/threadflo/retail-workflow';
+import {transferEffects,type Transfer} from '../lib/production/transfers';
 async function main(){
  const db=await retailPurchaseFixture();try{
   await addRetailSalesFixture(db);
@@ -23,7 +24,17 @@ async function main(){
   assert.equal(Number((await db.query<any>('select quantity from inventory_units where id=$1',[source.id])).rows[0].quantity),0,'Original identity remains as ledger evidence.');
   await assert.rejects(commit(randomUUID()),/stock_revision_conflict/);
   assert(!saleableUnit({...current[0],metadata:{...current[0].metadata,condition:'awaiting_details'}}));assert(!saleableUnit({...current[0],metadata:{...current[0].metadata,reservation:id(8)}}));
-  console.log('PASS received physical piece through the existing Production effect and SQL commit: original barcode/cost/colour, one active copy, move replay, stale row rejection and held/reserved availability.');
+  for(const migration of ['048_production_committed_response','097_godown_transfer_lifecycle'])await db.exec(await readFile(`supabase/migrations/${migration}.sql`,'utf8'));
+  const readPiece=async()=>(await db.query<any>('select * from inventory_units where barcode=$1 and quantity>0',[source.barcode])).rows.map(row=>({...row,quantity:Number(row.quantity),cost_price:Number(row.cost_price)})) as Stock[];
+  const transfer:Transfer={id:randomUUID(),entity:id(3),reference:'TR-SERIAL',revision:0,status:'draft',from:id(7),to:id(5),date:'2026-11-18',createdBy:id(9),createdAt:'',updatedAt:'',lines:[{id:randomUUID(),stockId:current[0].id,productId:source.product_id,name:'Serial garment',code:'Fixture/MOVE',unit:'pcs',quantity:1,received:0}]};
+  const dispatchOperation=randomUUID(),dispatch=transferEffects(null,transfer,'dispatch',[],await readPiece(),id(9),dispatchOperation,new Date().toISOString(),randomUUID);
+  const writeTransfer=async(document:Transfer,effect:unknown,revision:number,operation:string,hash=hashPayload({document,effect}))=>(await db.query<any>('select commit_godown_transfer($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) r',[id(1),id(2),id(3),id(9),document.id,revision,operation,hash,document,effect])).rows[0].r;
+  const dispatched=await writeTransfer(dispatch.document,dispatch.effect,0,dispatchOperation);assert.deepEqual(await writeTransfer(dispatch.document,dispatch.effect,0,dispatchOperation),dispatched);
+  const inTransit=await readPiece();assert.equal(inTransit.length,1,'Unique live-piece barcode index stays satisfied');assert.equal(inTransit[0].status,'in_transit');assert(!saleableUnit(inTransit[0]));
+  const arrivalOperation=randomUUID(),arrival=transferEffects(dispatched.document,dispatched.document,'arrive',[{id:transfer.lines[0].id,quantity:1}],inTransit,id(9),arrivalOperation,new Date().toISOString(),randomUUID);
+  const arrived=await writeTransfer(arrival.document,arrival.effect,1,arrivalOperation);assert.deepEqual(await writeTransfer(arrival.document,arrival.effect,1,arrivalOperation),arrived);
+  const received=await readPiece();assert.equal(received.length,1);assert.equal(received[0].location_id,id(5));assert.equal(received[0].barcode,source.barcode);assert.equal(received[0].cost_price,Number(source.cost_price));assert(saleableUnit(received[0]));
+  console.log('PASS received physical piece through existing Production and prospective dispatch/arrival: real immutable-piece trigger and unique live-barcode index, one active copy, no availability in transit, same barcode/cost/colour, arrival replay and held/reserved protection.');
  }finally{await db.close();}
 }
 void main().catch(e=>{console.error(e);process.exitCode=1;});

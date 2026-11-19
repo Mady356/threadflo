@@ -50,6 +50,8 @@ const tables = [
   "job_issue_slips",
   "job_receive_records",
   "production_orders",
+  "godown_transfers",
+  "sales_orders",
   "sales_visits",
   "sales_visit_lines",
   "alteration_requests",
@@ -118,7 +120,7 @@ export async function productionAccess(
 
 function productionPermissions(a: OperationalActor, entity: string, access: ProductionAccessContext) {
  const permitted=(key: FunctionKey)=>canAccessFunction(a.role,key) && !access.grants.some(g=>g.company_entity_id===entity && g.permissions?.[key]===false);
- return {issue:permitted("job_issue"),receive:permitted("job_receive"),createWorker:permitted("create_external_worker"),account:permitted("view_external_worker_ledger")};
+ return {issue:permitted("job_issue"),receive:permitted("job_receive"),createWorker:permitted("create_external_worker"),account:permitted("view_external_worker_ledger"),move:permitted("godown_transfer")};
 }
 
 export async function productionLimitedRows(
@@ -477,13 +479,13 @@ export async function productionJobDetail(
 export async function productionStockSearch(
   a: OperationalActor,
   entity: string,
-  input: { query: string; location?: string; product?: string; mode: string; offset: number; limit: number },
+  input: { query: string; location?: string; product?: string; mode: string; offset: number; limit: number; currentEntityOnly?: boolean },
   access?: ProductionAccessContext,
 ) {
   const context = access || await productionAccess(a, entity);
   const args = {
     p_group: a.businessGroupId,
-    p_entities: context.permittedEntities,
+    p_entities: input.currentEntityOnly ? [context.currentEntity] : context.permittedEntities,
     p_query: input.query,
     p_location: input.location && UUID.test(input.location) ? input.location : null,
     p_product: input.product && UUID.test(input.product) ? input.product : null,

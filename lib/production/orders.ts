@@ -25,6 +25,9 @@ export type ProductionOrder = {
   revision: number;
   status: 'planned' | 'closed';
   sourceVisitId?: string;
+  sourceOrderId?: string;
+  sourceReference?: string;
+  customer?: {id:string;name:string;phone?:string};
   sourceRevision?: number;
   items: ProductionOrderItem[];
 };

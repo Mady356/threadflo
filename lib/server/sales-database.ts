@@ -133,7 +133,7 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
             data: single ? r.rows[0] || null : r.rows,
             error: null,
           }))
-          .catch((e) => ({ data: null, error: { message: e.message } }))
+          .catch((e) => ({ data: null, error: { message: e.message,code:e.code } }))
           .then(resolve, reject);
       },
     };
@@ -142,7 +142,7 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
   return {
     from,
     rpc: async (name: string, p: Record<string, unknown>) => {
-      if (!["sales_visit_command", "sales_customer_create", "sales_order_command", "sales_return_disposition_command", "sales_manual_alterations_version", "retail_colour_command", "retail_stock_rows", "retail_sales_version", "retail_customer_version", "retail_workflow_version", "retail_customer_challenge", "retail_verified_customer"].includes(name))
+      if (!["sales_visit_command", "sales_customer_create", "sales_order_command", "manage_sales_draft", "customer_profile_command", "sales_return_disposition_command", "sales_manual_alterations_version", "retail_colour_command", "retail_stock_rows", "retail_sales_version", "retail_customer_version", "retail_workflow_version", "retail_customer_challenge", "retail_verified_customer"].includes(name))
         throw Error("Unsupported Sales RPC");
       try {
         const values = Object.values(p),
@@ -157,7 +157,7 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
       } catch (e) {
         return {
           data: null,
-          error: { message: e instanceof Error ? e.message : "Database error" },
+          error: { message: e instanceof Error ? e.message : "Database error",code:(e as {code?:string}).code },
         };
       }
     },

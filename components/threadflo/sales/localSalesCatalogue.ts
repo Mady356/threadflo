@@ -1,5 +1,6 @@
 "use client";
 import {saleableUnit} from '@/lib/threadflo/retail-workflow';
+import {businessDisplayCode} from '@/lib/threadflo/display-code';
 import { selectedSearchText, type CatalogueProfile } from "@/lib/smart-capture/catalogue";
 import { productLine, productPhoto, type Store } from "@/lib/threadflo/data";
 import type { CatalogueItem } from "@/lib/server/sales-catalogue";
@@ -25,7 +26,7 @@ function describe(s: Store, p: Store["products"][number], location: string): Cat
     product: p as unknown as CatalogueItem["product"],
     line: {
       name: String(base.name),
-      code: String(base.code),
+      code: businessDisplayCode(p.business_product_code, master?.business_item_code, p.barcode_value, p.barcode),
       photo: productPhoto(s, p.id),
       itemMasterId: base.itemMasterId ? String(base.itemMasterId) : undefined,
       category: base.category ? String(base.category) : undefined,

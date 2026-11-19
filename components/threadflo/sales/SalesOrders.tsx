@@ -179,6 +179,7 @@ function SalesOrderEditor({
   const router = useRouter(),
     boot = useWorkspaceBootstrap();
   const key = `threadflo:sales-order:v1:${scope}:${id || "new"}`;
+  const [editing, setEditing] = useState(!id);
   const [order, setOrder] = useState<SalesOrder | null>(null),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
@@ -322,6 +323,7 @@ function SalesOrderEditor({
       if (!alive.current) return;
       setPending(null);
       setOrder(body.order);
+      setEditing(false);
       setSheet(null);
       if (!id) router.replace(`/sales/orders?id=${body.order.id}`);
       else setAttempt((n) => n + 1);
@@ -333,7 +335,7 @@ function SalesOrderEditor({
       if (alive.current) setBusy(false);
     }
   }
-  const locked = busy || Boolean(pending) || !ready || order?.status !== "open";
+  const locked = busy || Boolean(pending) || !ready || order?.status !== "open" || !editing;
   const quantities = order ? orderQuantities(order) : null,
     total =
       order?.lines.reduce(
@@ -373,6 +375,10 @@ function SalesOrderEditor({
                 {order.reference} · revision {order.revision} · {order.status}
               </p>
             ) : null}
+            {order.revision > 0 && !editing ? <div className="wf-order-actions">
+              {order.status === "open" && order.lines.some(line => line.kind === "custom" && line.fulfilment === "Make" && line.quantity > line.invoiced + line.cancelled) ? <Link className="tf-button tf-primary" href={`/production?section=orders&sourceOrder=${order.id}&entity=${entity}`}>Start production</Link> : null}
+              <Button disabled={busy || Boolean(pending) || order.status !== "open"} onClick={() => setEditing(true)}>Edit sales order</Button>
+            </div> : null}
             <div className="so-customer">
               <div>
                 <small>CUSTOMER</small>
@@ -428,11 +434,11 @@ function SalesOrderEditor({
                 </span>
                 <span>
                   <strong>{money(item.quantity * item.estimatedRate)}</strong>
-                  <small>Edit ›</small>
+                  <small>{editing ? "Edit ›" : `${item.invoiced} invoiced · ${item.quantity-item.invoiced-item.cancelled} remaining`}</small>
                 </span>
               </button>
             ))}
-            <div className="so-add-row">
+            {editing ? <div className="so-add-row">
               <button
                 disabled={locked || !location}
                 onClick={() => setSheet("catalogue")}
@@ -461,7 +467,7 @@ function SalesOrderEditor({
               >
                 ＋ Custom item
               </button>
-            </div>
+            </div> : null}
             <p className="so-caption">
               Saving demand does not reserve stock. Estimated amounts are not an
               issued invoice.
@@ -469,7 +475,7 @@ function SalesOrderEditor({
             {order.revision > 0 && order.status === "open" ? (
               <Button
                 variant="danger"
-                disabled={locked}
+                disabled={busy || Boolean(pending) || !ready}
                 onClick={() => setSheet("cancel")}
               >
                 Cancel remaining demand
@@ -494,7 +500,7 @@ function SalesOrderEditor({
           </>
         ) : null}
       </div>
-      {order?.status === "open" ? (
+      {order?.status === "open" && editing ? (
         <footer className="so-footer">
           <strong>
             {quantities?.ordered || 0} pieces · {money(total)}
