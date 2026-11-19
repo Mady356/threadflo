@@ -68,6 +68,7 @@ export type VisitRecord = {
   status: SalesVisit["status"];
   document: SalesVisit;
   sale_id: string | null;
+  customer_id?: string | null;
   updated_at: string;
   created_at: string;
   total: number;

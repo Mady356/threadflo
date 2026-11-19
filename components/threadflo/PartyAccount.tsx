@@ -9,6 +9,7 @@ import { CustomerIdentity } from "./CustomerEditor";
 import { PeopleDatum } from "./Customers";
 import { ProductionFlow } from "./production/ProductionFlow";
 import { Button, money } from "./ui";
+import type { RefundPayable } from "@/lib/threadflo/sales-refunds";
 type Entry = {
   key: string;
   kind: string;
@@ -28,6 +29,8 @@ type Account = {
   summary: Record<string, number>;
   entries: Entry[];
   next: number | null;
+  refundPayables?: RefundPayable[];
+  refundNext?: number | null;
 };
 const labels: Record<string, string> = {
   invoice: "Original invoice",
@@ -115,6 +118,15 @@ function ScopedPartyAccount({
                     ...body.entries.filter(
                       (entry: Entry) =>
                         !old.entries.some((row) => row.key === entry.key),
+                    ),
+                  ],
+                  refundPayables: [
+                    ...(old.refundPayables || []),
+                    ...(body.refundPayables || []).filter(
+                      (payable: RefundPayable) =>
+                        !old.refundPayables?.some(
+                          (row) => row.id === payable.id,
+                        ),
                     ),
                   ],
                 }
@@ -280,14 +292,40 @@ function ScopedPartyAccount({
                 />
               </button>
             ))}
+            {account.refundPayables?.map((payable) => (
+              <Link
+                key={payable.id}
+                className="wf-people-record"
+                href={`/sales/refunds?${new URLSearchParams({ visit: payable.visit_id, payable: payable.id, return: `/more/customers/${id}/account?return=${encodeURIComponent(safeReturn)}` })}`}
+              >
+                <span>
+                  <strong>
+                    {payable.remaining > 0
+                      ? "Refund payable"
+                      : "Refund settled"}
+                  </strong>
+                  <small>
+                    {money(payable.remaining)} remaining · {money(payable.paid)}{" "}
+                    recorded
+                  </small>
+                </span>
+                <img
+                  src="/approved/icons/people-chevron.svg"
+                  width="20"
+                  height="20"
+                  alt=""
+                />
+              </Link>
+            ))}
             {!account.entries.length ? (
               <p>No recorded transactions in this branch.</p>
             ) : null}
-            {account.next !== null ? (
+            {account.next !== null || account.refundNext != null ? (
               <Button
                 disabled={loading}
                 onClick={() => {
-                  if (account.next !== null) setOffset(account.next);
+                  const next = account.next ?? account.refundNext;
+                  if (next != null) setOffset(next);
                 }}
               >
                 Load earlier transactions

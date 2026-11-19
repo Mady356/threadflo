@@ -24,6 +24,10 @@ const correctedRoutes={
  '2188:22526':['/sales','components/threadflo/sales/CustomerProfile.tsx'],
  '2188:22551':['/sales','components/threadflo/sales/CustomerProfile.tsx'],
  '2188:13488':['/sales/drafts','components/threadflo/sales/DraftSales.tsx'],
+ '2188:25207':['/sales/sales-returns','components/threadflo/sales/ReturnSettlement.tsx'],
+ '2197:13256':['/sales/sales-returns','components/threadflo/sales/ReturnSettlement.tsx'],
+ '2188:29889':['/sales/refunds','components/threadflo/sales/RefundDetails.tsx'],
+ '2188:12513':['/sales/refunds','components/threadflo/sales/RefundDetails.tsx'],
 };
 for(const s of registry.screens){
  if(s.kind==='printable_document'){matrix.push({nodeId:s.id,module:s.module,name:s.name,kind:s.kind,status:'printable_asset',route:'/print',component:null});continue;}

@@ -1,5 +1,6 @@
 import { Pool } from "pg";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { salesRpcValues } from "./sales-rpc-values";
 let pool: Pool | undefined;
 export function salesLocalDB() {
   const url = process.env.THREADFLO_SALES_TEST_DATABASE_URL;
@@ -142,10 +143,10 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
   return {
     from,
     rpc: async (name: string, p: Record<string, unknown>) => {
-      if (!["sales_visit_command", "sales_customer_create", "customer_master_create", "customer_master_directory", "party_account_read", "sales_order_command", "manage_sales_draft", "customer_profile_command", "sales_return_disposition_command", "sales_manual_alterations_version", "retail_colour_command", "retail_stock_rows", "retail_sales_version", "retail_customer_version", "retail_workflow_version", "retail_customer_challenge", "retail_verified_customer"].includes(name))
+      if (!["sales_visit_command", "sales_refund_state", "sales_refund_payment_command", "sales_customer_create", "customer_master_create", "customer_master_directory", "party_account_read", "sales_order_command", "manage_sales_draft", "customer_profile_command", "sales_return_disposition_command", "sales_manual_alterations_version", "retail_colour_command", "retail_stock_rows", "retail_sales_version", "retail_customer_version", "retail_workflow_version", "retail_customer_challenge", "retail_verified_customer"].includes(name))
         throw Error("Unsupported Sales RPC");
       try {
-        const values = Object.values(p),
+        const values = salesRpcValues(name, p),
           keys = Object.keys(p);
         if (keys.some((k) => !/^p_[a-z_]+$/.test(k)))
           throw Error("Invalid RPC parameter");

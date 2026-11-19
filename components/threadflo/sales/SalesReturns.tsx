@@ -13,7 +13,13 @@ import { visitLabel } from "@/lib/threadflo/sales-visit";
 import { Screen, SearchInput, Row, Photo, Button, Empty, money } from "../ui";
 import "./sales.css";
 import "../workflows.css";
+import { ReturnSettlement } from "./ReturnSettlement";
+import { originalReturnValue } from "@/lib/threadflo/sales-refunds";
 export function SalesReturns() {
+  const auth = useAuth(), store = useOSStore(), query = useSearchParams();
+  return <ScopedSalesReturns key={`${auth.user?.id}:${auth.user?.businessId}:${store.activeEntityId}:${query.get("visit") || "list"}`} />;
+}
+function ScopedSalesReturns() {
   const router = useRouter(),
     replacementId = useRef(crypto.randomUUID());
   const [receiving, setReceiving] = useState(""),
@@ -41,14 +47,18 @@ export function SalesReturns() {
     [reason, setReason] = useState(""),
     [accountingDate,setAccountingDate]=useState(accountingToday()),
     [refundMethod, setRefundMethod] = useState("Cash"),
-    [refundReference, setRefundReference] = useState(""),
     [done, setDone] = useState(false),
     [attempt, setAttempt] = useState(0);
   const op = useRef<Record<string, unknown> | null>(null),
-    storageKey = `threadflo:sales:return:${auth.user?.businessId}:${auth.user?.id}`;
+    legacyStorageKey = `threadflo:sales:return:${auth.user?.businessId}:${auth.user?.id}`,
+    storageKey = `${legacyStorageKey}:${query.get("visit") || record?.id || "list"}`;
   const [uncertain, setUncertain] = useState(false),
     [loading, setLoading] = useState(true);
   const [replacement, setReplacement] = useState<SalesVisit | null>(null);
+  const [review, setReview] = useState(false);
+  const [deferred, setDeferred] = useState(true), [rejected, setRejected] = useState(false), [recoveryBlocked, setRecoveryBlocked] = useState(false);
+  const sending = useRef(false);
+  const canReturn = ["owner", "admin", "manager"].includes(auth.user?.role || "");
   useEffect(() => {
     const id = query.get("replacement");
     if (!id || !auth.user) return;
@@ -87,13 +97,27 @@ export function SalesReturns() {
   useEffect(() => {
     if (!auth.user) return;
     try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      let saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      // Upgrade the previous one-operation cache without dropping an uncertain
+      // return when another invoice is opened. Persist the source-scoped copy
+      // before removing the old key.
+      const legacy = JSON.parse(localStorage.getItem(legacyStorageKey) || "null");
+      if (legacy?.id) {
+        const target = `${legacyStorageKey}:${legacy.id}`;
+        const existing = localStorage.getItem(target);
+        if (existing && JSON.stringify(JSON.parse(existing)) !== JSON.stringify(legacy)) throw Error("Conflicting retained return requests need reconciliation.");
+        if (!existing) localStorage.setItem(target, JSON.stringify(legacy));
+        localStorage.removeItem(legacyStorageKey);
+        if (!saved && (!query.get("visit") || query.get("visit") === legacy.id)) saved = legacy;
+      }
       if (saved) {
         op.current = saved;
         setUncertain(true);
         setOutcome(saved.payload.outcome);
         setReason(saved.payload.reason || "");
         setAccountingDate(saved.payload.accountingDate||accountingToday());
+        setRefundMethod(saved.payload.refundMethod || "Cash");
+        setDeferred(saved.payload.refundPayableVersion === 1);
         setSelected(
           Object.fromEntries(
             saved.payload.lines.map(
@@ -107,11 +131,13 @@ export function SalesReturns() {
         void open(saved.id);
       }
     } catch {
+      setRecoveryBlocked(true);
+      setUncertain(true);
       setError(
         "Could not recover the previous return. Check the original sale before continuing.",
       );
     }
-  }, [storageKey, auth.user]);
+  }, [storageKey, legacyStorageKey, auth.user, query]);
   function clearOperation() {
     op.current = null;
     setUncertain(false);
@@ -140,7 +166,9 @@ export function SalesReturns() {
     }
   }
   useEffect(() => {
-    if (!s.operationalHydrated) return;
+    // A linked invoice is independently authorised by the Sales API. Do not
+    // hold its return screen behind the unrelated full operational snapshot.
+    if (!auth.user || (!query.get("visit") && !s.operationalHydrated)) return;
     let live = true;
     void fetch(
       `/api/sales/visits${query.get("visit") ? `?id=${query.get("visit")}` : `?entity=${s.activeEntityId}`}`,
@@ -165,7 +193,7 @@ export function SalesReturns() {
     return () => {
       live = false;
     };
-  }, [s.operationalHydrated, s.activeEntityId, query, attempt]);
+  }, [s.operationalHydrated, s.activeEntityId, query, attempt, auth.user]);
   async function open(id: string) {
     setBusy(true);
     setError("");
@@ -185,11 +213,13 @@ export function SalesReturns() {
       const l = record?.lines?.find((l) => l.id === id);
       return (
         sum +
-        (l ? Math.round(((l.total * v.quantity) / l.quantity) * 100) / 100 : 0)
+        (l ? originalReturnValue(l, v.quantity, Boolean(record?.document.document.taxSnapshot)) : 0)
       );
     }, 0);
   async function confirm() {
-    if (!record || busy) return;
+    if (!record || busy || sending.current || recoveryBlocked) return;
+    sending.current = true;
+    const hadPendingRequest = Boolean(op.current);
     setBusy(true);
     setError("");
     if (!op.current)
@@ -204,12 +234,13 @@ export function SalesReturns() {
           reason,
           ...(["owner","admin"].includes(auth.user?.role||"")?{accountingDate}:{}),
           refundMethod,
-          refundReference,
+          ...(outcome === "Refund" ? { refundPayableVersion: 1 } : {}),
           lines: lines.map(([id, l]) => ({ id, ...l })),
         },
       };
     try {
-      localStorage.setItem(storageKey, JSON.stringify(op.current));
+      try { localStorage.setItem(storageKey, JSON.stringify(op.current)); }
+      catch { if (!hadPendingRequest) op.current = null; throw Error("Could not retain the return request on this device. No new request was sent."); }
       setUncertain(true);
       const r = await fetch("/api/sales/visits", {
           method: "POST",
@@ -218,14 +249,18 @@ export function SalesReturns() {
         }),
         b = await r.json();
       if (!r.ok) {
-        if (r.status < 500) clearOperation();
+        setRejected(b.code === "return_not_committed");
+        if (r.status < 500 && !hadPendingRequest) clearOperation();
         throw Error(b.error);
       }
+      if (b.id !== op.current?.id || !b.events?.some((event: {id:string}) => event.id === op.current?.eventId)) throw Error("The return acknowledgement could not be verified.");
       setRecord(b);
       setDone(true);
+      setReview(false);
       clearOperation();
       s.retryOperationalLoad();
     } catch (e) {
+      setReview(false);
       setError(
         (e instanceof Error ? e.message : "Could not return") +
           (op.current
@@ -233,6 +268,7 @@ export function SalesReturns() {
             : ""),
       );
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }
@@ -312,12 +348,13 @@ export function SalesReturns() {
             <p>
               A saved return operation needs checking before any new return.
             </p>
-            <Button disabled={busy} onClick={reconcile}>
+            <Button disabled={busy || !op.current} onClick={reconcile}>
               Check saved return
             </Button>
-            <Button disabled={busy} onClick={confirm}>
+            <Button disabled={busy || recoveryBlocked} onClick={confirm}>
               Retry same return
             </Button>
+            {rejected ? <Button disabled={busy} onClick={() => { clearOperation(); setRejected(false); setDeferred(true); setSelected({}); setOutcome(""); if (record) void open(record.id); }}>Reload current invoice and review again</Button> : null}
           </div>
         )}
         {!record ? (
@@ -375,6 +412,7 @@ export function SalesReturns() {
         ) : (
           <>
             <h2>{visitLabel(record.document)}</h2>
+            {!canReturn ? <p role="status">A manager must authorise a return. This invoice remains available to review.</p> : null}
             <p>
               Original sale {money(record.total)} · recorded / applied{" "}
               {money(record.paid)}
@@ -383,8 +421,7 @@ export function SalesReturns() {
               <>
                 <h2>Return recorded</h2>
                 <p>
-                  {outcome}. Stock condition and the financial resolution are
-                  saved.
+                  {outcome}. Stock condition and the financial resolution are saved. The original invoice is unchanged.
                 </p>
                 {outcome === "Exchange" && (
                   <Link
@@ -400,6 +437,7 @@ export function SalesReturns() {
                     was recorded.
                   </p>
                 )}
+                {outcome === "Refund" ? deferred ? <><p>Refund payable recorded. No payment has been recorded by this return.</p><Link className="tf-button tf-primary" href={`/sales/refunds?visit=${record.id}`}>Refund details · record payment when sent</Link></> : <p>This refund was recorded under the earlier payment workflow. Its original receipt is retained on the invoice; it has not been relabelled unpaid.</p> : null}
                 <Link
                   className="tf-button"
                   href={`/sales/record-sale?visit=${record.id}`}
@@ -523,24 +561,20 @@ export function SalesReturns() {
                   >
                     <option value="">Choose resolution</option>
                     <option>Refund</option>
-                    <option>Credit note</option>
+                    <option disabled={!record.customer_id}>Store credit</option>
                     <option>Exchange</option>
                     <option>Balance adjustment</option>
                   </select>
                 </label>
-                {outcome === "Credit note" ? (
+                {outcome === "Store credit" ? (
                   <p className="sv-notice">
-                    Credit-document issuance and spendable store credit are not
-                    interchangeable. The approved credit-note/accounting policy
-                    must be configured before issuance.
+                    Customer-linked spendable credit is retained after this physical return. It is not a cash refund. The original invoice and accounting credit remain linked.
                   </p>
                 ) : null}
                 {outcome === "Refund" && (
                   <>
                     <p className="sv-notice">
-                      Manager-authorised record of a refund already issued by
-                      staff. This does not send money or confirm a provider
-                      refund.
+                      Record the return now. This creates a refund payable, not a paid refund. Payment can be recorded separately after staff send it.
                     </p>
                     <label>
                       Refund method
@@ -552,15 +586,8 @@ export function SalesReturns() {
                         <option>Cash</option>
                         <option>UPI</option>
                         <option>Card</option>
+                        <option>Bank transfer</option>
                       </select>
-                    </label>
-                    <label>
-                      Refund reference / destination (no card details)
-                      <input
-                        disabled={busy || uncertain}
-                        value={refundReference}
-                        onChange={(e) => setRefundReference(e.target.value)}
-                      />
                     </label>
                   </>
                 )}
@@ -608,24 +635,27 @@ export function SalesReturns() {
                   variant="primary"
                   disabled={
                     busy ||
+                    !canReturn ||
+                    recoveryBlocked ||
                     !outcome ||
-                    outcome === "Credit note" ||
+                    (outcome === "Store credit" && !record.customer_id) ||
                     !lines.length ||
                     lines.some(([, l]) => !l.condition)
                   }
-                  onClick={outcome === "Exchange" ? chooseReplacement : confirm}
+                  onClick={() => setReview(true)}
                 >
                   {busy
                     ? "Recording…"
                     : outcome === "Exchange"
                       ? "Choose replacement"
-                      : `Record ${outcome.toLowerCase()} · ${money(amount)}`}
+                      : `Review return · ${money(amount)}`}
                 </Button>
               </>
             )}
           </>
         )}
       </Screen>
+      {review && record && !done ? <ReturnSettlement amount={amount} reference={record.invoice_number || String(record.document.document.h.issued_invoice_number || "Original invoice")} customer={visitLabel(record.document)} items={lines.map(([id, value]) => `${value.quantity} ${record.lines?.find(line => line.id === id)?.snapshot.name || "item"}`).join(", ")} outcome={outcome} setOutcome={setOutcome} method={refundMethod} setMethod={setRefundMethod} busy={busy} identified={Boolean(record.customer_id)} error={error} onClose={() => setReview(false)} onConfirm={() => { if (outcome === "Exchange") chooseReplacement(); else void confirm(); }} /> : null}
     </div>
   );
 }

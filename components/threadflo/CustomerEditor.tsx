@@ -23,11 +23,13 @@ export const emptyCustomer: CustomerFields = {
 export function CustomerIdentity({
   customer,
   directory = false,
+  reference,
 }: {
   customer: Pick<CustomerContact, "name" | "code" | "type"> & {
     phone?: string;
   };
   directory?: boolean;
+  reference?: string;
 }) {
   const name = customer.name?.trim() || "Name not added";
   return (
@@ -43,14 +45,15 @@ export function CustomerIdentity({
       <div>
         <strong>{name}</strong>
         <small>
-          {[
-            customer.code,
-            directory && customer.phone
-              ? `•••• ${customer.phone.slice(-4)}`
-              : customer.type,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          {reference ??
+            [
+              customer.code,
+              directory && customer.phone
+                ? `•••• ${customer.phone.slice(-4)}`
+                : customer.type,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
         </small>
       </div>
     </div>

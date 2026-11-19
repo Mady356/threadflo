@@ -6207,9 +6207,9 @@
       "module": "Sales",
       "name": "Return settlement · refund/credit/exchange",
       "kind": "app_state",
-      "family": "return",
+      "family": "corrected-context",
       "route": "/sales/sales-returns",
-      "component": "components/threadflo/sales/SalesReturns.tsx",
+      "component": "components/threadflo/sales/ReturnSettlement.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "sales_visits",
@@ -6218,7 +6218,7 @@
         "sales_return_resolutions",
         "inventory_units"
       ],
-      "validation": "original sold line + cumulative eligibility; owner-held damaged policy",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Credit",
         "Exchange",
@@ -7051,9 +7051,9 @@
       "module": "Sales",
       "name": "E22 · Refund across methods",
       "kind": "app_state",
-      "family": "return",
-      "route": "/sales/sales-returns",
-      "component": "components/threadflo/sales/SalesReturns.tsx",
+      "family": "corrected-context",
+      "route": "/sales/refunds",
+      "component": "components/threadflo/sales/RefundDetails.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "sales_visits",
@@ -7062,7 +7062,7 @@
         "sales_return_resolutions",
         "inventory_units"
       ],
-      "validation": "original sold line + cumulative eligibility; owner-held damaged policy",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Record remaining ₹350",
         "View return"
@@ -9067,9 +9067,9 @@
       "module": "Sales",
       "name": "SR-104 · choose store credit",
       "kind": "app_state",
-      "family": "return",
+      "family": "corrected-context",
       "route": "/sales/sales-returns",
-      "component": "components/threadflo/sales/SalesReturns.tsx",
+      "component": "components/threadflo/sales/ReturnSettlement.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "sales_visits",
@@ -9078,7 +9078,7 @@
         "sales_return_resolutions",
         "inventory_units"
       ],
-      "validation": "original sold line + cumulative eligibility; owner-held damaged policy",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Record return & credit",
         "Change settlement"
@@ -11908,9 +11908,9 @@
       "module": "More",
       "name": "RF01 · Record SR-104 refund",
       "kind": "app_state",
-      "family": "settings",
-      "route": "/more/settings",
-      "component": "components/threadflo/Admin.tsx",
+      "family": "corrected-context",
+      "route": "/sales/refunds",
+      "component": "components/threadflo/sales/RefundDetails.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "products",
@@ -11919,7 +11919,7 @@
         "inventory_locations",
         "inventory_movements"
       ],
-      "validation": "business permissions and record ownership",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Record ₹1,050 refund"
       ],
