@@ -14,11 +14,27 @@ const rules={
  More:[[/home/i,'home','/more','components/threadflo/More.tsx','four approved groups'],[/movement/i,'movements','/more/stock-movements','components/threadflo/StockMovementHistory.tsx','authorised immutable stock ledger'],[/godown|location/i,'location','/more/locations','components/threadflo/Admin.tsx','location master never creates stock'],[/supplier|customer|employee|worker|staff/i,'people','/more','components/threadflo/Masters.tsx','shared business masters; record identity + inline caller'],[/connect|bridge|tally|sync/i,'connections','/more/integrations','components/threadflo/Admin.tsx','accounting delivery separate; installed Windows Bridge handoff'],[/item|variant|design|stock|barcode|label/i,'item','/purchase/inventory-master','components/threadflo/ColourInventory.tsx','design, exact variant, permanent identity; no master stock creation'],[/.*/,'settings','/more/settings','components/threadflo/Admin.tsx','business permissions and record ownership']],
 };
 const matrix=[];
+const correctedRoutes={
+ '2188:12347':['/more/customers','components/threadflo/Customers.tsx'],
+ '2188:12814':['/more/customers','components/threadflo/CustomerEditor.tsx'],
+ '2188:23812':['/more/customers/[id]','components/threadflo/CustomerEditor.tsx'],
+ '2188:17498':['/more/customers/[id]','components/threadflo/Customers.tsx'],
+ '2188:24143':['/more/customers/[id]/account','components/threadflo/PartyAccount.tsx'],
+ '2188:23982':['/more/parties/[id]/account','components/threadflo/PartyAccount.tsx'],
+ '2188:22526':['/sales','components/threadflo/sales/CustomerProfile.tsx'],
+ '2188:22551':['/sales','components/threadflo/sales/CustomerProfile.tsx'],
+ '2188:13488':['/sales/drafts','components/threadflo/sales/DraftSales.tsx'],
+ '2188:25207':['/sales/sales-returns','components/threadflo/sales/ReturnSettlement.tsx'],
+ '2197:13256':['/sales/sales-returns','components/threadflo/sales/ReturnSettlement.tsx'],
+ '2188:29889':['/sales/refunds','components/threadflo/sales/RefundDetails.tsx'],
+ '2188:12513':['/sales/refunds','components/threadflo/sales/RefundDetails.tsx'],
+};
 for(const s of registry.screens){
  if(s.kind==='printable_document'){matrix.push({nodeId:s.id,module:s.module,name:s.name,kind:s.kind,status:'printable_asset',route:'/print',component:null});continue;}
  let [,family,route,component,validation]=rules[s.module].find(([pattern])=>pattern.test(s.name));
  const partialOrder=['2188:13512','2188:22749'].includes(s.id);
  if(partialOrder){route='/sales/orders';component='components/threadflo/sales/SalesOrders.tsx';validation='saved demand, immutable revisions, no stock reservation; advances, production conversion and invoicing not yet integrated';}
+ if(correctedRoutes[s.id]){[route,component]=correctedRoutes[s.id];family='corrected-context';validation='scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required';}
  if(component)await access(new URL(component,root));
  const sources={Purchase:['voucher_drafts','purchase_entries','capture_runs','inventory_units'],Production:['production_orders','production_jobs','production_job_events','inventory_units'],Sales:['sales_visits','sales_visit_lines','sales_receipts','sales_return_resolutions','inventory_units'],More:['products','customers','external_parties','inventory_locations','inventory_movements']};
  matrix.push({nodeId:s.id,module:s.module,name:s.name,kind:s.kind,family,route,component,status:partialOrder?'partial_workflow':component?'mapped_unverified':'missing_workflow',sourceData:partialOrder?['sales_orders','sales_order_revisions','sales_order_operations']:component?sources[s.module]:[],validation,actions:[...new Set(s.links.map(l=>l.label).filter(Boolean))],visualEvidence:null,functionalEvidence:null,notes:partialOrder?'Core demand save/revision/cancellation is implemented and SQL tested. This is not the complete advance, fulfilment and invoice workflow.':component?'Existing implementation candidate. State-specific parity and transitions must be verified; mapping is not acceptance.':'No complete Sales Order fulfilment/advance/invoice workflow. Do not substitute a confirmed Sales visit.'});

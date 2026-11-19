@@ -13,7 +13,7 @@ export type ProductionData = {
   requests?: any[];
   today?: string;
   timezone?: string;
-  permissions?: { issue: boolean; receive: boolean; createWorker: boolean; account: boolean };
+  permissions?: { issue: boolean; receive: boolean; createWorker: boolean; account: boolean; move?: boolean };
   jobs: Job[];
   legacy: { id: string; stage: string; status: string; product_id?: string }[];
   stocks: Stock[];

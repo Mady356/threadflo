@@ -1,2 +1,2 @@
-import { MasterList } from "@/components/threadflo/Masters";
-export default function Page() { return <MasterList kind="customers"/>; }
+import { Customers } from "@/components/threadflo/Customers";
+export default function Page() { return <Customers/>; }

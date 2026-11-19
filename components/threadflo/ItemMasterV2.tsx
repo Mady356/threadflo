@@ -1,5 +1,9 @@
 "use client";
-import { InventoryShareActions, InventoryShareToolbar, useInventoryShareSelection } from "@/components/share/InventoryShareSelection";
+import {
+  InventoryShareActions,
+  InventoryShareToolbar,
+  useInventoryShareSelection,
+} from "@/components/share/InventoryShareSelection";
 import { PassportSelectButton } from "@/components/os/BulkActionBar";
 import { canShare } from "@/lib/share/policy";
 import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
@@ -35,6 +39,7 @@ export function ItemCatalog() {
   const q = params.get("q") || "",
     category = params.get("category") || "",
     selected = params.get("product") || "";
+  const minimal = params.get("view") !== "inventory";
   const [data, setData] = useState<CatalogueDirectory | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -44,9 +49,19 @@ export function ItemCatalog() {
   const selection = useInventoryShareSelection(s.activeEntityId);
   const [sort, setSort] = useState("directory");
   const visible = [...(data?.rows || [])];
-  if (sort === "code") visible.sort((a, b) => (a.code || a.title).localeCompare(b.code || b.title, "en", { numeric: true }));
-  if (sort === "stock") visible.sort((a, b) => (b.available ?? -1) - (a.available ?? -1));
-  const canSharePhotos = canShare(s.activeUser.role as never, "product", "photos");
+  if (sort === "code")
+    visible.sort((a, b) =>
+      (a.code || a.title).localeCompare(b.code || b.title, "en", {
+        numeric: true,
+      }),
+    );
+  if (sort === "stock")
+    visible.sort((a, b) => (b.available ?? -1) - (a.available ?? -1));
+  const canSharePhotos = canShare(
+    s.activeUser.role as never,
+    "product",
+    "photos",
+  );
   const dialog = useRef<HTMLDialogElement>(null),
     scope = useRef("");
   const ids = useMemo(() => data?.rows.map((r) => r.id) || [], [data]);
@@ -54,9 +69,12 @@ export function ItemCatalog() {
     photos = new Map(profiles.map((p) => [p.productId, p.photoUrl]));
   const permitted = canReadMaster(access, "products");
   const [refresh, setRefresh] = useState(0);
-  useStoreRecordRefresh(Boolean(s.activeEntityId && permitted && !offset && !selected && !scan), () => {
-    if (!busy) setRefresh((n) => n + 1);
-  });
+  useStoreRecordRefresh(
+    Boolean(s.activeEntityId && permitted && !offset && !selected && !scan),
+    () => {
+      if (!busy) setRefresh((n) => n + 1);
+    },
+  );
   useEffect(() => {
     const refresh = () => setVersion((v) => v + 1);
     window.addEventListener("catalogue-changed", refresh);
@@ -135,9 +153,9 @@ export function ItemCatalog() {
       </Screen>
     );
   return (
-    <div className="im-directory">
+    <div className={`im-directory ${minimal ? "wf-items-master" : ""}`}>
       <Screen
-        title="Item Master"
+        title={minimal ? "Items" : "Item Master"}
         back="/more"
         detail
         action={
@@ -145,9 +163,10 @@ export function ItemCatalog() {
             <Link
               className="tf-button tf-primary"
               href="/more/products/new"
-              aria-label="Add item"
+              aria-label="New item"
             >
-              <Plus size={19} />
+              <Plus size={16} />
+              {minimal ? "New item" : null}
             </Link>
           ) : null
         }
@@ -156,27 +175,33 @@ export function ItemCatalog() {
           <SearchInput
             value={q}
             onChange={(v) => setParam("q", v)}
-            placeholder="Search by name, code or category"
+            placeholder={
+              minimal
+                ? "Search design or code"
+                : "Search by name, code or category"
+            }
           />
-          <button aria-label="Scan item barcode" onClick={() => setScan(true)}>
+          {!minimal?<button aria-label="Scan item barcode" onClick={() => setScan(true)}>
             <ScanLine size={19} />
-          </button>
+          </button>:null}
         </div>
-        <div className="tf-chips">
-          {[
-            "",
-            ...vocabulary.catalogue_kinds.filter((c) => c !== "unknown"),
-          ].map((c) => (
-            <button
-              className="tf-chip"
-              key={c}
-              aria-pressed={category === c}
-              onClick={() => setParam("category", c)}
-            >
-              {c ? label(c) : "All"}
-            </button>
-          ))}
-        </div>
+        {!minimal ? (
+          <div className="tf-chips">
+            {[
+              "",
+              ...vocabulary.catalogue_kinds.filter((c) => c !== "unknown"),
+            ].map((c) => (
+              <button
+                className="tf-chip"
+                key={c}
+                aria-pressed={category === c}
+                onClick={() => setParam("category", c)}
+              >
+                {c ? label(c) : "All"}
+              </button>
+            ))}
+          </div>
+        ) : null}
         {error ? (
           <Alert title="Item Master could not be loaded">
             <p>{error}</p>
@@ -186,44 +211,71 @@ export function ItemCatalog() {
         {busy && !data ? <p role="status">Loading items…</p> : null}
         {data ? (
           <>
-            <p className="im-filter-note">
-              {data.branch} · available stock · as of{" "}
-              {new Date(data.at).toLocaleTimeString()}
-            </p>
-            <label className="im-filter-note">Sort loaded items{" "}
-              <select value={sort} onChange={event => setSort(event.target.value)}>
-                <option value="directory">Default</option><option value="code">Business code</option><option value="stock">Stock quantity</option>
-              </select>
-            </label>
-            {canSharePhotos && <InventoryShareToolbar selection={selection} shown={visible.map(row => row.id)} />}
+            {!minimal ? (
+              <>
+                <p className="im-filter-note">
+                  {data.branch} · available stock · as of{" "}
+                  {new Date(data.at).toLocaleTimeString()}
+                </p>
+                <label className="im-filter-note">
+                  Sort loaded items{" "}
+                  <select
+                    value={sort}
+                    onChange={(event) => setSort(event.target.value)}
+                  >
+                    <option value="directory">Default</option>
+                    <option value="code">Business code</option>
+                    <option value="stock">Stock quantity</option>
+                  </select>
+                </label>
+                {canSharePhotos && (
+                  <InventoryShareToolbar
+                    selection={selection}
+                    shown={visible.map((row) => row.id)}
+                  />
+                )}
+              </>
+            ) : null}
             {visible.length ? (
               <div className="im-directory-list">
                 {visible.map((row) => (
                   <div className="im-select-row" key={row.id}>
-                  {selection.active && <PassportSelectButton label={`Select ${row.code || row.title}`} selected={selection.ids.includes(row.id)} onToggle={() => selection.toggleId(row.id)} />}
-                  <button
-                    className="im-directory-row"
-                    onClick={() => setParam("product", row.id)}
-                  >
-                    <span className="im-directory-photo">
-                      {photos.get(row.id) ? (
-                        <img src={photos.get(row.id)!} alt="" loading="lazy" />
-                      ) : (
-                        <Shirt size={25} />
-                      )}
-                    </span>
-                    <span>
-                      <b>{row.title}</b>
-                      <small>{row.code || "Code pending"}</small>
-                      <small>
-                        {label(row.category)} ·{" "}
-                        {row.available == null
-                          ? "Availability unknown"
-                          : `${row.available}${row.unit ? ` ${row.unit}` : ""} available`}
-                      </small>
-                    </span>
-                    <ChevronRight size={17} />
-                  </button>
+                    {!minimal && selection.active && (
+                      <PassportSelectButton
+                        label={`Select ${row.code || row.title}`}
+                        selected={selection.ids.includes(row.id)}
+                        onToggle={() => selection.toggleId(row.id)}
+                      />
+                    )}
+                    <button
+                      className="im-directory-row"
+                      onClick={() => setParam("product", row.id)}
+                    >
+                      <span className="im-directory-photo">
+                        {photos.get(row.id) ? (
+                          <img
+                            src={photos.get(row.id)!}
+                            alt=""
+                            loading="lazy"
+                          />
+                        ) : (
+                          <Shirt size={25} />
+                        )}
+                      </span>
+                      <span>
+                        <b>{row.title}</b>
+                        <small>{row.code || "Code pending"}</small>
+                        {!minimal ? (
+                          <small>
+                            {label(row.category)} ·{" "}
+                            {row.available == null
+                              ? "Availability unknown"
+                              : `${row.available}${row.unit ? ` ${row.unit}` : ""} available`}
+                          </small>
+                        ) : null}
+                      </span>
+                      <ChevronRight size={17} />
+                    </button>
                   </div>
                 ))}
               </div>
@@ -249,13 +301,24 @@ export function ItemCatalog() {
                 {busy ? "Loading…" : "Show more items"}
               </Button>
             ) : null}
-            <p className="im-filter-note">
-              Products created or matched in Purchase appear here automatically.
-              Codes and labels live inside each product.
-            </p>
+            {!minimal ? (
+              <p className="im-filter-note">
+                Products created or matched in Purchase appear here
+                automatically. Codes and labels live inside each product.
+              </p>
+            ) : (
+              <Link
+                className="wf-master-context-link"
+                href="/more/products?view=inventory"
+              >
+                Stock, pricing &amp; photo sharing
+              </Link>
+            )}
           </>
         ) : null}
-        {canSharePhotos && <InventoryShareActions selection={selection} />}
+        {!minimal && canSharePhotos && (
+          <InventoryShareActions selection={selection} />
+        )}
         {selected ? (
           <dialog
             ref={dialog}

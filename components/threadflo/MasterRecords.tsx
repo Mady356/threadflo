@@ -18,8 +18,10 @@ import { canReadMaster } from "@/lib/threadflo/access";
 import { recordDocuments } from "@/lib/threadflo/data";
 import { getFunctionAccessForPerson } from "@/lib/person-layout";
 import type { FunctionKey } from "@/lib/function-access";
-import type { ExternalParty } from "@/lib/os-types";
+import type { ExternalParty, InventoryLocation } from "@/lib/os-types";
 import { F } from "@/lib/threadflo/voucher-config";
+import { GodownEditor } from "./GodownEditor";
+import { ContactEditor } from "./ContactEditor";
 import {
   Alert,
   Button,
@@ -112,95 +114,6 @@ function useDirectoryState() {
     setFilter: (value: string) => change("filter", value),
   };
 }
-function ContactEditor({
-  party,
-  kind,
-  onClose,
-}: {
-  party?: ExternalParty;
-  kind: string;
-  onClose: () => void;
-}) {
-  const s = useOSStore();
-  const [name, setName] = useState(party?.name || ""),
-    [phone, setPhone] = useState(party?.phone || ""),
-    [city, setCity] = useState(party?.location || ""),
-    [error, setError] = useState("");
-  return (
-    <Sheet title={party ? "Edit contact" : "Add contact"} onClose={onClose}>
-      <form
-        className="ms-editor"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setError("");
-          if (!name.trim()) {
-            setError("Enter a contact name.");
-            return;
-          }
-          try {
-            if (party)
-              s.updateExternalParty(party.id, {
-                name: name.trim(),
-                phone,
-                location: city,
-              });
-            else {
-              const created = s.createExternalParty({
-                name: name.trim(),
-                phone,
-                location: city,
-                party_type:
-                  kind === "suppliers"
-                    ? "supplier"
-                    : kind === "customers"
-                      ? "customer"
-                      : "karigar",
-              });
-              if (!created)
-                throw Error(
-                  "Contact was not created. Check the name and try again.",
-                );
-            }
-            onClose();
-          } catch (e) {
-            setError(e instanceof Error ? e.message : "Could not save contact");
-          }
-        }}
-      >
-        <p className="ms-muted">
-          {party
-            ? "Update contact details without changing linked transactions."
-            : "Start with a name. Contact details can be completed later."}
-        </p>
-        <div className="tf-fields">
-          <Field
-            label="Name"
-            value={name}
-            onChange={(v) => setName(String(v))}
-          />
-          <Field
-            label="Phone"
-            type="tel"
-            value={phone}
-            onChange={(v) => setPhone(String(v))}
-          />
-          <Field
-            label="City"
-            value={city}
-            onChange={(v) => setCity(String(v))}
-          />
-        </div>
-        {error ? <Alert title={error} tone="urgent" /> : null}
-        <div className="ms-editor-actions">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="primary" disabled={!name.trim()}>
-            {party ? "Save changes" : "Save contact"}
-          </Button>
-        </div>
-      </form>
-    </Sheet>
-  );
-}
 
 export function MasterDirectory({ kind }: { kind: string }) {
   const s = useOSStore(),
@@ -265,7 +178,7 @@ export function MasterDirectory({ kind }: { kind: string }) {
   );
   const types = Array.from(new Set(rows.map((r) => r.type))).sort();
   const canAdd =
-    access.functionAccess.includes("manage_people") && !users && !locations;
+    access.functionAccess.includes("manage_people") && !users;
   return (
     <MasterSurface
       title={title}
@@ -362,7 +275,7 @@ export function MasterDirectory({ kind }: { kind: string }) {
           {filtered.length > limit ? (
             <Button onClick={() => setLimit((n) => n + 40)}>Show more</Button>
           ) : null}
-          {adding ? (
+      {adding && locations ? <GodownEditor entity={s.activeEntityId} onClose={()=>setAdding(false)} onSaved={s.retryOperationalLoad}/> : adding ? (
             <ContactEditor kind={kind} onClose={() => setAdding(false)} />
           ) : null}
         </>
@@ -502,6 +415,7 @@ export function ContactMasterDetail({ id }: { id: string }) {
         current={tab}
         onChange={setTab}
       />
+      {supplier ? <Link className="wf-people-record" href={`/more/parties/${id}/account`}><span><strong>Supplier account</strong><small>Invoices, payments and supplier adjustments</small></span><img src="/approved/icons/people-chevron.svg" width="20" height="20" alt="" /></Link> : null}
       {tab === "Overview" ? (
         <div className="ms-columns">
           <MasterPanel
@@ -565,9 +479,24 @@ export function LocationMasterDetail({ id }: { id: string }) {
   const s = useOSStore(),
     access = useOSAccess(),
     [tab, setTab] = useState("Overview"),
-    [q, setQ] = useState("");
+    [q, setQ] = useState(""),
+    [editing, setEditing] = useState(false),
+    [freshLocation,setFreshLocation]=useState<InventoryLocation|null>(null),
+    [detailError,setDetailError]=useState(''),
+    [detailLoading,setDetailLoading]=useState(true),
+    [detailAttempt,setDetailAttempt]=useState(0);
+  const savedLocation=s.locations.find(l=>l.id===id), detailEntity=savedLocation?.company_entity_id||s.activeEntityId;
+  useEffect(()=>{
+    const controller=new AbortController();setDetailLoading(true);setDetailError('');setFreshLocation(null);
+    void fetch(`/api/workspace/locations?${new URLSearchParams({entity:detailEntity,id})}`,{cache:'no-store',signal:controller.signal}).then(async response=>{
+      const body=await response.json();if(!response.ok)throw Error(body.error||'Godown unavailable.');
+      const row=body.locations?.[0];if(!row)throw Error('Godown not found.');
+      if(!controller.signal.aborted)setFreshLocation(row);
+    }).catch(e=>{if(!controller.signal.aborted)setDetailError(e.message);}).finally(()=>{if(!controller.signal.aborted)setDetailLoading(false);});
+    return()=>controller.abort();
+  },[id,detailEntity,detailAttempt]);
   const back = useReturnPath("/more/locations"),
-    location = s.locations.find((l) => l.id === id);
+    location = freshLocation?.id===id?freshLocation:undefined;
   const grant = location
     ? s.entityAccess.find(
         (a) =>
@@ -584,7 +513,7 @@ export function LocationMasterDetail({ id }: { id: string }) {
   if (!location)
     return (
       <MasterSurface title="Location" back={back}>
-        <Empty title="Location not found" />
+        {detailLoading?<p role="status">Loading godown…</p>:<><p role="alert">{detailError||'Godown unavailable.'}</p><Button onClick={()=>setDetailAttempt(n=>n+1)}>Retry</Button></>}
       </MasterSurface>
     );
   if (!allowed)
@@ -609,6 +538,7 @@ export function LocationMasterDetail({ id }: { id: string }) {
     <MasterSurface
       title="Branches and locations"
       back={back}
+      action={access.functionAccess.includes("manage_people") ? <Button onClick={()=>setEditing(true)}>Edit godown</Button> : null}
       footer={
         <div className="ms-footer-actions">
           <Link className="tf-button" href={back}>
@@ -635,6 +565,7 @@ export function LocationMasterDetail({ id }: { id: string }) {
           {branch || "Branch not set"}
         </p>
       </MasterIdentity>
+      {editing ? <GodownEditor id={id} entity={location.company_entity_id} onClose={()=>setEditing(false)} onSaved={()=>{setDetailAttempt(n=>n+1);s.retryOperationalLoad();}}/> : null}
       <MasterSummary
         items={[
           { label: "Stock records", value: units.length },
@@ -682,6 +613,7 @@ export function LocationMasterDetail({ id }: { id: string }) {
           <MasterFacts
             rows={[
               ["Location", location.name],
+              ["Location note", location.location_note],
               ["Branch", branch],
               ["Type", human(location.location_type)],
               ...(tab === "Details"

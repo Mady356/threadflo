@@ -34,7 +34,7 @@ export type SalesVisit = {
   activity?: {id:string;kind:'viewed'|'saved'|'unsaved'|'cart_added';productId:string;at:string}[];
   reactionReasons?: Record<string, string>;
   requests: { id: string; text: string }[];
-  filters: {
+  filters: import('./catalogue-filters').CatalogueFacets & {
     query: string;
     category: string;
     occasion: string;
@@ -68,6 +68,7 @@ export type VisitRecord = {
   status: SalesVisit["status"];
   document: SalesVisit;
   sale_id: string | null;
+  customer_id?: string | null;
   updated_at: string;
   created_at: string;
   total: number;
@@ -127,7 +128,7 @@ export function meaningfulVisit(v: SalesVisit) {
 }
 export function visitLabel(v: SalesVisit) {
   return String(
-    v.document.h.customer_name ||
+    v.document.h.draft_name || v.document.h.customer_name ||
       `Walk-in · ${new Date(v.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} · ${v.operator}`,
   );
 }

@@ -95,6 +95,8 @@ async function rpc(name: string, args: Record<string, unknown>) {
         "This record changed. Reload before editing. A retry must use the original request.",
         409,
       );
+    if (message.includes("catalogue_code_in_use")) throw new AuthError("That business code or retained alias is already used. Choose a different code.",409);
+    if (message.includes("catalogue_permission_denied")) throw new AuthError("Item creation is not permitted in this branch.",403);
     if (message.includes("catalogue_not_found"))
       throw new AuthError("Product not found in this branch.", 404);
     if (message.includes("catalogue_price_scope"))
@@ -173,7 +175,9 @@ export async function catalogueCommand(
       body.category.length > 80 ||
       typeof body.unit !== "string" ||
       !body.unit.trim() ||
-      body.unit.length > 20
+      body.unit.length > 20 ||
+      (body.code != null && (typeof body.code !== "string" || body.code.length > 160 || /[\u0000-\u001f\u007f]/.test(body.code) || uuid.test(body.code))) ||
+      [body.colour,body.size].some(value=>value!=null&&(typeof value!=="string"||value.length>80||/[\u0000-\u001f\u007f]/.test(value)))
     )
       throw new AuthError("Enter a name, category and stock unit.", 400);
     if (body.parent) {
@@ -187,6 +191,9 @@ export async function catalogueCommand(
       category: body.category.trim(),
       unit: body.unit.trim(),
       parent: body.parent || null,
+      code: String(body.code || "").trim(),
+      colour: String(body.colour || "").trim(),
+      size: String(body.size || "").trim(),
     };
   } else if (body.action === "price" || body.action === "wholesale_price") {
     const access = await passportAccess(actor, String(body.product || ""));

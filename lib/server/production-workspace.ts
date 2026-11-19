@@ -50,6 +50,8 @@ const tables = [
   "job_issue_slips",
   "job_receive_records",
   "production_orders",
+  "godown_transfers",
+  "sales_orders",
   "sales_visits",
   "sales_visit_lines",
   "alteration_requests",
@@ -118,7 +120,7 @@ export async function productionAccess(
 
 function productionPermissions(a: OperationalActor, entity: string, access: ProductionAccessContext) {
  const permitted=(key: FunctionKey)=>canAccessFunction(a.role,key) && !access.grants.some(g=>g.company_entity_id===entity && g.permissions?.[key]===false);
- return {issue:permitted("job_issue"),receive:permitted("job_receive"),createWorker:permitted("create_external_worker"),account:permitted("view_external_worker_ledger")};
+ return {issue:permitted("job_issue"),receive:permitted("job_receive"),createWorker:permitted("create_external_worker"),account:permitted("view_external_worker_ledger"),move:permitted("godown_transfer")};
 }
 
 export async function productionLimitedRows(
@@ -477,13 +479,13 @@ export async function productionJobDetail(
 export async function productionStockSearch(
   a: OperationalActor,
   entity: string,
-  input: { query: string; location?: string; product?: string; mode: string; offset: number; limit: number },
+  input: { query: string; location?: string; product?: string; mode: string; offset: number; limit: number; currentEntityOnly?: boolean },
   access?: ProductionAccessContext,
 ) {
   const context = access || await productionAccess(a, entity);
   const args = {
     p_group: a.businessGroupId,
-    p_entities: context.permittedEntities,
+    p_entities: input.currentEntityOnly ? [context.currentEntity] : context.permittedEntities,
     p_query: input.query,
     p_location: input.location && UUID.test(input.location) ? input.location : null,
     p_product: input.product && UUID.test(input.product) ? input.product : null,
@@ -658,6 +660,7 @@ export async function productionCommand(
   a: OperationalActor,
   entity: string,
   c: Command,
+  prepareOnly=false,
 ) {
   const access = await productionAccess(a, entity, c.action);
   if (
@@ -838,6 +841,8 @@ export async function productionCommand(
     if(!asset||asset.metadata?.entity!==entity||asset.metadata?.job!==c.id||asset.purpose!=='job_issue')throw new AuthError('Received item photo is outside this job',403);
   }
   let committed: any;
+  // Internal batch preparation performs ALL existing validation but no mutation.
+  if(prepareOnly)return {args};
   try {
     if(effect.job?.receiptMode==='grouped'){
       const version=local?(await local.query('select production_grouped_receive_version() version')).rows[0].version:await createSupabaseAdminClient().rpc('production_grouped_receive_version').then(({data,error})=>error?null:data);
@@ -879,6 +884,127 @@ export async function productionCommand(
   }
   await notifyCommunications(a, c, committed);
   return committed;
+}
+
+export async function productionReceiveBatch(
+  a: OperationalActor,
+  entity: string,
+  operation: string,
+  commands: Command[],
+) {
+  await productionAccess(a, entity, "receive");
+  if (
+    !Array.isArray(commands) ||
+    commands.some(
+      (c) =>
+        !c ||
+        typeof c !== "object" ||
+        typeof c.id !== "string" ||
+        typeof c.operationId !== "string",
+    )
+  )
+    throw new AuthError("Invalid Job Issue selection", 400);
+  if (
+    !UUID.test(operation) ||
+    !Array.isArray(commands) ||
+    !commands.length ||
+    commands.length > 20 ||
+    new Set(commands.map((c) => c.id)).size !== commands.length ||
+    new Set(commands.map((c) => c.operationId)).size !== commands.length ||
+    commands.some((c) => c.action !== "receive" || c.operationId === operation)
+  )
+    throw new AuthError("Choose up to 20 distinct Job Issues", 400);
+  const hash = hashPayload({ entity, operation, commands });
+  const [existing] = await productionLimitedRows(
+    "operational_idempotency_keys",
+    {
+      business_id: a.businessId,
+      operation: "production_receive_batch",
+      idempotency_key: operation,
+    },
+    { limit: 1 },
+  );
+  if (existing?.status === "committed") {
+    if (existing.response_snapshot?.entity !== entity)
+      throw new AuthError("Receipt not available here", 404);
+    if (existing.request_hash !== hash)
+      throw new AuthError("Original receipt request changed", 409);
+    return existing.response_snapshot;
+  }
+  const prepared = [];
+  for (const command of [...commands].sort((x, y) =>
+    x.id.localeCompare(y.id),
+  )) {
+    const result = await productionCommand(a, entity, command, true);
+    if (!result.args)
+      throw new AuthError(
+        "This issue receipt is already recorded. Reload the original result.",
+        409,
+      );
+    prepared.push(result.args);
+  }
+  const args = {
+    p_business: a.businessId,
+    p_group: a.businessGroupId,
+    p_actor: a.userId,
+    p_entity: entity,
+    p_operation: operation,
+    p_hash: hash,
+    p_entries: prepared.map((p) => ({
+      id: p.p_id,
+      revision: p.p_revision,
+      operation: p.p_operation,
+      hash: p.p_hash,
+      effect: p.p_effect,
+    })),
+  };
+  let result: any;
+  try {
+    const local = productionLocalDB();
+    if (local)
+      result = (
+        await local.query(
+          "select commit_production_receive_batch($1,$2,$3,$4,$5,$6,$7) result",
+          Object.values(args).map((v) =>
+            v && typeof v === "object" ? JSON.stringify(v) : v,
+          ),
+        )
+      ).rows[0].result;
+    else {
+      const response = await createSupabaseAdminClient().rpc(
+        "commit_production_receive_batch",
+        args,
+      );
+      if (response.error) throw response.error;
+      result = response.data;
+    }
+  } catch (e) {
+    const error = e as { code?: string; message?: string };
+    const rejected = new AuthError(
+      error.code === "40001"
+        ? "An issue or its stock changed. Reload and review each source."
+        : error.code === "42883" || error.code === "PGRST202"
+          ? "Multiple-issue receiving requires database update 104. Your draft is retained."
+          : error.message ||
+            "Receipt outcome unconfirmed. Retry the original request.",
+      error.code === "40001" ? 409 : 503,
+    );
+    if (
+      error.code === "40001" &&
+      [
+        "job_revision_conflict",
+        "stock_revision_conflict",
+        "job_missing",
+      ].includes(error.message || "")
+    )
+      Object.assign(rejected, { outcome: "not_applied" });
+    throw rejected;
+  }
+  for (const receipt of result.results || []) {
+    const command = commands.find((c) => c.id === receipt.job?.id);
+    if (command) await notifyCommunications(a, command, receipt);
+  }
+  return result;
 }
 
 /**

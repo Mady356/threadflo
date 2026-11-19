@@ -1,9 +1,11 @@
 "use client";
 import {saleableUnit} from '@/lib/threadflo/retail-workflow';
+import {businessDisplayCode} from '@/lib/threadflo/display-code';
 import { selectedSearchText, type CatalogueProfile } from "@/lib/smart-capture/catalogue";
 import { productLine, productPhoto, type Store } from "@/lib/threadflo/data";
 import type { CatalogueItem } from "@/lib/server/sales-catalogue";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
+import {actualVariantFacts,filterCatalogueCandidates,variantOptions} from '@/lib/threadflo/catalogue-filters';
 
 /**
  * Local test mode only (no database): builds catalogue pages from the
@@ -15,7 +17,7 @@ const PAGE = 40;
 function describe(s: Store, p: Store["products"][number], location: string): CatalogueItem {
   const base = productLine(s, p, "si"),
     master = s.itemMasters.find((m) => m.id === p.item_master_id),
-    units = s.inventoryUnits.filter((u) => u.product_id === p.id),
+    units = s.inventoryUnits.filter((u) => u.product_id === p.id&&s.locations.some(l=>l.id===u.location_id&&l.company_entity_id===s.activeEntityId)),
     stockHere = units.find((u) => u.location_id === location && saleableUnit(u)),
     sum = (rows: typeof units) => rows.reduce((n, u) => n + u.quantity, 0),
     here = sum(units.filter((u) => u.location_id === location && saleableUnit(u))),
@@ -23,14 +25,17 @@ function describe(s: Store, p: Store["products"][number], location: string): Cat
     reserved = sum(units.filter((u) => u.status === "reserved"));
   return {
     product: p as unknown as CatalogueItem["product"],
+    variants:(units.length?units:[null]).map(u=>{const product=p as any,unit=u as any;const raw=master?.gst_inclusive_retail_rate??u?.selling_price??product.metadata?.gst_inclusive_retail_rate??product.price;return {...actualVariantFacts({...p,colour:unit?.metadata?.pieceColour||product.colour,size:unit?.metadata?.pieceSize||unit?.metadata?.size||product.size},master),price:raw==null||raw===''||!Number.isFinite(Number(raw))?null:Number(raw),stock:u&&saleableUnit(u)?{[u.location_id]:u.quantity}:{}};}),
     line: {
       name: String(base.name),
-      code: String(base.code),
+      code: businessDisplayCode(p.business_product_code, master?.business_item_code, p.barcode_value, p.barcode),
       photo: productPhoto(s, p.id),
       itemMasterId: base.itemMasterId ? String(base.itemMasterId) : undefined,
       category: base.category ? String(base.category) : undefined,
       unit: String(base.unit || "pcs"),
       rate: Number(master?.gst_inclusive_retail_rate ?? stockHere?.selling_price ?? base.rate ?? 0),
+      retailRate:Number(master?.gst_inclusive_retail_rate??stockHere?.selling_price??base.rate??0),
+      wholesaleRate:(master as any)?.wholesale_rate??(p as any).wholesale_rate??null,
       hsn: String(base.hsn || ""),
       gst: Number(base.gst || 0),
       // Browser-local fixtures cannot certify the business's tax profile.
@@ -58,16 +63,17 @@ export function localCataloguePage(s: Store, visit: SalesVisit, location: string
       text = [p.title, p.business_product_code, p.barcode, p.category, profileById.has(p.id) ? "" : p.color_note,
         item?.fabric, item?.occasion, selectedSearchText(profileById.get(p.id))].join(" ").toLowerCase();
     return (!f.query || text.includes(f.query.toLowerCase()))
-      && (!f.category || p.category === f.category)
       && (!f.occasion || text.includes(f.occasion.toLowerCase()))
-      && (!f.liked || visit.reactions[p.id] === "like")
-      && (!f.maxPrice || describe(s, p, location).line.rate <= Number(f.maxPrice));
+      && (!f.liked || visit.reactions[p.id] === "like");
   });
+  const described=all.map(p=>describe(s,p,location)),ids=new Set(matches.map(p=>p.id));
+  const filtered=filterCatalogueCandidates(described.filter(item=>ids.has(item.product.id)),f,location,visit.document.h.sale_type);
   return {
-    items: matches.slice(0, count).map((p) => describe(s, p, location)),
-    total: matches.length,
+    items: filtered.slice(0,count),
+    total: filtered.length,
     catalogueSize: all.length,
-    next: matches.length > count ? count : null,
+    next: filtered.length > count ? count : null,
+    facets:variantOptions(described.flatMap(item=>item.variants||[])),
     categories: Array.from(new Set(all.map((p) => p.category).filter(Boolean))) as string[],
   };
 }

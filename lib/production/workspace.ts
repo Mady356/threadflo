@@ -27,6 +27,8 @@ export type Output = {
   accepted: number;
   lost: number;
   orderGroupId?: string;
+  orderGroupIds?: string[];
+  allocationStatus?: 'unresolved';
   orderItemId?: string;
 };
 export type Agreement = {
@@ -741,7 +743,11 @@ export function applyProduction(
           const owned=job.inputs.length?get(job.inputs[0].stockId).metadata:{};
           for(const line of p.outputs){
             demand(typeof line.id==='string'&&/^[0-9a-f-]{36}$/i.test(line.id)&&!seen.has(line.id),'Invalid received item identity');seen.add(line.id);
-            demand(job.orderGroups?.some(group=>group.id===line.orderGroupId),'Choose the original Production Order');
+            const sourceGroups:string[]=Array.isArray(line.orderGroupIds)?line.orderGroupIds:[line.orderGroupId];
+            demand(sourceGroups.length>0&&sourceGroups.length<=20&&new Set(sourceGroups).size===sourceGroups.length&&sourceGroups.every(id=>job!.orderGroups?.some(group=>group.id===id)),'Choose valid original Production Orders once each');
+            const shared=sourceGroups.length>1;
+            demand(!shared||line.allocationStatus==='unresolved','Shared output attribution must remain unresolved until reviewed');
+            line.orderGroupId=sourceGroups[0];
             const name=String(line.name||'').trim(),unit=String(line.unit||'');
             demand(name.length>0&&name.length<=500&&['pcs','m','mtr','set','sets','kg'].includes(unit)&&['wip','finished'].includes(line.stage),'Review received item details');
             const n=quantity(line.quantity,unit);demand(n<=1000000,'Received quantity is too large');
@@ -752,12 +758,13 @@ export function applyProduction(
             demand(!line.outputStatus||['available','held'].includes(line.outputStatus),'Choose output availability');
             const held=line.outputStatus==='held';
             if(!linked)effect.products.push({id:productId,title:name,code,stage:line.stage,unit,...(line.photo?{photo:String(line.photo)}:{})});
-            const output:Output={id:line.id,productId,name,code,unit,quantity:n,returned:n,accepted:held?0:n,lost:0,orderGroupId:line.orderGroupId};job.outputs.push(output);
+            const output:Output={id:line.id,productId,name,code,unit,quantity:n,returned:n,accepted:held?0:n,lost:0,orderGroupId:line.orderGroupId,...(shared?{orderGroupIds:sourceGroups,allocationStatus:'unresolved' as const}:{})};job.outputs.push(output);
             // Saleable pieces receive permanent identity once, independently of printing.
             const serial=closed&&line.stage==='finished'&&['pcs','set','sets'].includes(unit);
             demand(!serial||n<=5000&&working.filter(s=>!context.stocks.some(before=>before.id===s.id)).length+n<=5000,'This receipt exceeds the 5,000-piece processing limit');
             for(let piece=0;piece<(serial?n:1);piece++){
               const stockId=uuid(),stock:Stock={id:stockId,product_id:productId,company_entity_id:job.entity,location_id:p.location,quantity:serial?1:n,status:held?'damaged':owned.ownership==='customer'?'reserved':'in_stock',sku:code,...(serial?{barcode:`UF-${stockId.replaceAll('-','').toUpperCase()}`}:{}) ,metadata:{unit,productionJob:job.id,receiptId,outputId:output.id,inventoryStage:line.stage,ownership:owned.ownership||'business',...(held?{condition:'quality_hold'}:{}),...(serial?{physicalIdentityVersion:1,pieceRevision:0,pieceColour:''}:{}),...(owned.ownership==='customer'?{salesVisit:owned.salesVisit,salesLine:owned.salesLine}:{}),...(line.photo?{thumbnail_url:String(line.photo)}:{})}};
+              if(shared){stock.metadata.sourceProductionOrders=sourceGroups.map(groupId=>{const group=job!.orderGroups!.find(group=>group.id===groupId)!;return {groupId,orderId:group.orderId,revision:group.orderRevision};});stock.metadata.allocationStatus='unresolved';}
               working.push(stock);save(stock);
             }
             effect.movements.push({id:uuid(),product_id:productId,to_location_id:p.location,to_entity_id:job.entity,movement_type:'job_receive',quantity:n,reason:'Received transformed work',related_entity_type:'production_job',related_entity_id:job.id,authorized_by:context.actor,created_by:context.actor});received.push({...line,productId,code,unit,kind:'transformed'});physical+=n;

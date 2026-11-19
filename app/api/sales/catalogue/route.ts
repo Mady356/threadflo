@@ -35,11 +35,17 @@ async function handleGET(request: Request) {
     const maxPrice = rawPrice && Number.isFinite(Number(rawPrice)) && Number(rawPrice) >= 0 ? Number(rawPrice) : null;
     const cursor = Number(url.searchParams.get("cursor") || 0);
     const offset = Number.isSafeInteger(cursor) && cursor >= 0 && cursor <= 100000 ? cursor : 0;
+    const multiple=(key:string)=>{const values=url.searchParams.getAll(key);if(values.length>50||values.some(v=>v.length>120))throw new AuthError('Too many filter values',400);return [...new Set(values.map(v=>v.trim()).filter(Boolean))];};
+    const locations=multiple('locations');if(locations.some(id=>!UUID.test(id)))throw new AuthError('Browsing location not authorised',403);
+    const minPrice=text(url,'minPrice');if(minPrice&&(!Number.isFinite(Number(minPrice))||Number(minPrice)<0))throw new AuthError('Enter a valid minimum price',400);
+    if(rawPrice&&maxPrice===null)throw new AuthError('Enter a valid maximum price',400);
+    const sort=text(url,'sort')||'name';if(!['name','price-asc','price-desc'].includes(sort))throw new AuthError('Invalid sort',400);
+    const availability=multiple('availability');if(availability.some(v=>!['here','elsewhere','unavailable'].includes(v)))throw new AuthError('Invalid availability',400);
     const result = await salesCataloguePage(actor, {
       entity,
       location,
       offset,
-      filters: { query: text(url, "q"), category: text(url, "category"), occasion: text(url, "occasion"), liked, maxPrice },
+      filters: { query: text(url, "q"), category: text(url, "category"), occasion: text(url, "occasion"), liked, maxPrice,categories:multiple('categories'),colours:multiple('colours'),sizes:multiple('sizes'),fabrics:multiple('fabrics'),locations,availability,minPrice,sort:sort as 'name'|'price-asc'|'price-desc',channel:text(url,'channel')==='Wholesale'?'Wholesale':'Retail' },
     });
     return NextResponse.json(result, { headers });
   } catch (error) {

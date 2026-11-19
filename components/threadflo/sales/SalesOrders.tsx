@@ -14,6 +14,9 @@ import {
 import type { CatalogueItem } from "@/lib/server/sales-catalogue";
 import { Button, Sheet, money } from "../ui";
 import { SalesCustomer } from "./SalesCustomer";
+import {HomeHeader} from '../foundation';
+import {SalesNavigator} from './SalesNavigator';
+import {ApprovedIcon} from '../ApprovedIcon';
 
 function Header({ title }: { title: string }) {
   return (
@@ -51,6 +54,8 @@ export function SalesOrders() {
   );
 }
 function SalesOrderList({ entity }: { entity: string }) {
+  const router=useRouter();
+  const params=useSearchParams(),from=params.get('fromVisit')||'',sellHref=/^[0-9a-f-]{36}$/i.test(from)?`/sales?visit=${from}`:'/sales';
   const [orders, setOrders] = useState<SalesOrder[]>([]),
     [query, setQuery] = useState(""),
     [offset, setOffset] = useState(0),
@@ -98,17 +103,11 @@ function SalesOrderList({ entity }: { entity: string }) {
     };
   }, [entity, query, offset, attempt]);
   return (
-    <section className="so-screen">
-      <header className="so-header">
-        <Link href="/sales" aria-label="Back">
-          <img src="/approved/icons/back.svg" width="21" height="21" alt="" />
-        </Link>
-        <h1>Sales orders</h1>
-      </header>
+    <section className="so-screen final-sales-orders">
+      <HomeHeader title="Sales" action={<button className="tf-button final-new-sale" onClick={()=>router.push(`/sales?visit=${crypto.randomUUID()}`)}>New sale</button>}/>
+      <SalesNavigator active="orders" sellHref={sellHref}/>
       <div className="so-body so-worklist">
-        <h2>Open Sales Orders</h2>
-        <p className="so-subtitle">Only confirmed customer requests</p>
-        <input
+        <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input
           className="so-search"
           aria-label="Search order or customer"
           placeholder="Search order or customer"
@@ -118,7 +117,7 @@ function SalesOrderList({ entity }: { entity: string }) {
             setQuery(e.target.value);
             setOffset(0);
           }}
-        />
+        /></div>
         {error ? (
           <div role="alert">
             {error}
@@ -140,7 +139,7 @@ function SalesOrderList({ entity }: { entity: string }) {
                 {quantities.ordered} ordered · {quantities.invoiced} invoiced ·{" "}
                 {quantities.remaining} remaining
               </small>
-              <span>View customer order ›</span>
+              <span>View order ›</span>
             </Link>
           );
         })}
@@ -179,6 +178,7 @@ function SalesOrderEditor({
   const router = useRouter(),
     boot = useWorkspaceBootstrap();
   const key = `threadflo:sales-order:v1:${scope}:${id || "new"}`;
+  const [editing, setEditing] = useState(!id);
   const [order, setOrder] = useState<SalesOrder | null>(null),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
@@ -322,6 +322,7 @@ function SalesOrderEditor({
       if (!alive.current) return;
       setPending(null);
       setOrder(body.order);
+      setEditing(false);
       setSheet(null);
       if (!id) router.replace(`/sales/orders?id=${body.order.id}`);
       else setAttempt((n) => n + 1);
@@ -333,7 +334,7 @@ function SalesOrderEditor({
       if (alive.current) setBusy(false);
     }
   }
-  const locked = busy || Boolean(pending) || !ready || order?.status !== "open";
+  const locked = busy || Boolean(pending) || !ready || order?.status !== "open" || !editing;
   const quantities = order ? orderQuantities(order) : null,
     total =
       order?.lines.reduce(
@@ -373,6 +374,10 @@ function SalesOrderEditor({
                 {order.reference} · revision {order.revision} · {order.status}
               </p>
             ) : null}
+            {order.revision > 0 && !editing ? <div className="wf-order-actions">
+              {order.status === "open" && order.lines.some(line => line.kind === "custom" && line.fulfilment === "Make" && line.quantity > line.invoiced + line.cancelled) ? <Link className="tf-button tf-primary" href={`/production?section=orders&sourceOrder=${order.id}&entity=${entity}`}>Start production</Link> : null}
+              <Button disabled={busy || Boolean(pending) || order.status !== "open"} onClick={() => setEditing(true)}>Edit sales order</Button>
+            </div> : null}
             <div className="so-customer">
               <div>
                 <small>CUSTOMER</small>
@@ -428,11 +433,11 @@ function SalesOrderEditor({
                 </span>
                 <span>
                   <strong>{money(item.quantity * item.estimatedRate)}</strong>
-                  <small>Edit ›</small>
+                  <small>{editing ? "Edit ›" : `${item.invoiced} invoiced · ${item.quantity-item.invoiced-item.cancelled} remaining`}</small>
                 </span>
               </button>
             ))}
-            <div className="so-add-row">
+            {editing ? <div className="so-add-row">
               <button
                 disabled={locked || !location}
                 onClick={() => setSheet("catalogue")}
@@ -461,7 +466,7 @@ function SalesOrderEditor({
               >
                 ＋ Custom item
               </button>
-            </div>
+            </div> : null}
             <p className="so-caption">
               Saving demand does not reserve stock. Estimated amounts are not an
               issued invoice.
@@ -469,7 +474,7 @@ function SalesOrderEditor({
             {order.revision > 0 && order.status === "open" ? (
               <Button
                 variant="danger"
-                disabled={locked}
+                disabled={busy || Boolean(pending) || !ready}
                 onClick={() => setSheet("cancel")}
               >
                 Cancel remaining demand
@@ -494,7 +499,7 @@ function SalesOrderEditor({
           </>
         ) : null}
       </div>
-      {order?.status === "open" ? (
+      {order?.status === "open" && editing ? (
         <footer className="so-footer">
           <strong>
             {quantities?.ordered || 0} pieces · {money(total)}
@@ -512,6 +517,7 @@ function SalesOrderEditor({
       {sheet === "customer" ? (
         <Sheet title="Choose customer" onClose={() => setSheet(null)}>
           <SalesCustomer
+            entity={entity}
             select={(customer) => {
               change((d) => {
                 d.customer = customer;

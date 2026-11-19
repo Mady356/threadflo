@@ -1,0 +1,344 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/lib/auth";
+import {
+  customerFields,
+  customerUUID as UUID,
+  type CustomerContact,
+  type CustomerFields,
+} from "@/lib/threadflo/customer-master";
+import { gstStates } from "@/lib/tax/states";
+import { ProductionFlow } from "./production/ProductionFlow";
+import { Button } from "./ui";
+
+export const emptyCustomer: CustomerFields = {
+  name: "",
+  phone: "",
+  type: "Retail",
+  contactNote: "",
+  address: "",
+  gstin: "",
+  state: "",
+};
+export function CustomerIdentity({
+  customer,
+  directory = false,
+  reference,
+}: {
+  customer: Pick<CustomerContact, "name" | "code" | "type"> & {
+    phone?: string;
+  };
+  directory?: boolean;
+  reference?: string;
+}) {
+  const name = customer.name?.trim() || "Name not added";
+  return (
+    <div className="wf-people-identity">
+      <span aria-hidden="true">
+        {name
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((part) => part[0])
+          .join("")}
+      </span>
+      <div>
+        <strong>{name}</strong>
+        <small>
+          {reference ??
+            [
+              customer.code,
+              directory && customer.phone
+                ? `•••• ${customer.phone.slice(-4)}`
+                : customer.type,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+        </small>
+      </div>
+    </div>
+  );
+}
+export function CustomerContactFields({
+  value,
+  onChange,
+  disabled,
+  editing = false,
+}: {
+  value: CustomerFields;
+  onChange: (fields: CustomerFields) => void;
+  disabled: boolean;
+  editing?: boolean;
+}) {
+  const change = (key: keyof CustomerFields, next: string) =>
+    onChange({ ...value, [key]: next });
+  const address = (
+    <label>
+      Address (optional)
+      <input
+        maxLength={1000}
+        autoComplete="street-address"
+        value={value.address || ""}
+        onChange={(e) => change("address", e.target.value)}
+      />
+    </label>
+  );
+  return (
+    <fieldset disabled={disabled}>
+      <label>
+        Name
+        <input
+          autoComplete="name"
+          maxLength={150}
+          value={value.name}
+          onChange={(e) => change("name", e.target.value)}
+        />
+      </label>
+      <label>
+        Phone (optional)
+        <input
+          type="tel"
+          autoComplete="tel"
+          value={value.phone || ""}
+          onChange={(e) => change("phone", e.target.value)}
+        />
+      </label>
+      <label>
+        Customer type
+        <select
+          aria-label="Customer type"
+          value={value.type}
+          onChange={(e) => change("type", e.target.value)}
+        >
+          <option>Retail</option>
+          <option>Wholesale</option>
+        </select>
+      </label>
+      {editing ? (
+        <label>
+          Contact note (optional)
+          <input
+            maxLength={500}
+            value={value.contactNote || ""}
+            onChange={(e) => change("contactNote", e.target.value)}
+          />
+        </label>
+      ) : (
+        address
+      )}
+      <details className="wf-customer-tax">
+        <summary>
+          {editing ? "Address & tax details" : "Tax details (optional)"}
+        </summary>
+        {editing ? address : null}
+        <label>
+          GSTIN (optional)
+          <input
+            maxLength={15}
+            autoCapitalize="characters"
+            value={value.gstin || ""}
+            onChange={(e) => change("gstin", e.target.value.toUpperCase())}
+          />
+        </label>
+        <label>
+          State (optional)
+          <select
+            aria-label="State (optional)"
+            value={value.state || ""}
+            onChange={(e) => change("state", e.target.value)}
+          >
+            <option value="">Not added</option>
+            {Object.entries(gstStates).map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </details>
+    </fieldset>
+  );
+}
+type Save = {
+  entity: string;
+  id: string;
+  doc: CustomerFields;
+  operation: string;
+  revision: number;
+};
+export function CustomerEditor({
+  entity,
+  customer,
+  initial,
+  onClose,
+  onSaved,
+}: {
+  entity: string;
+  customer?: CustomerContact;
+  initial?: Partial<CustomerFields>;
+  onClose: () => void;
+  onSaved: (contact: CustomerContact) => void;
+}) {
+  const auth = useAuth(),
+    cache = `threadflo:customer-editor:v1:${auth.user?.businessId}:${auth.user?.id}:${entity}:${customer?.id || "new"}`,
+    lock = useRef(false),
+    scope = useRef(cache);
+  scope.current = cache;
+  const [value, setValue] = useState<CustomerFields>(() => ({
+      ...emptyCustomer,
+      ...initial,
+      ...customer,
+    })),
+    [pending, setPending] = useState<Save | null>(null),
+    [busy, setBusy] = useState(false),
+    [ready, setReady] = useState(false),
+    [error, setError] = useState("");
+  useEffect(() => {
+    setReady(false);
+    setPending(null);
+    setError("");
+    try {
+      const saved = JSON.parse(localStorage.getItem(cache) || "null");
+      if (saved) {
+        if (
+          saved.entity !== entity ||
+          !UUID.test(saved.id || "") ||
+          !UUID.test(saved.operation || "") ||
+          !saved.doc ||
+          (customer && saved.id !== customer.id)
+        )
+          throw Error("Invalid recovery");
+        customerFields(saved.doc);
+        setValue(saved.doc);
+        setPending(saved);
+      }
+      setReady(true);
+    } catch {
+      setError(
+        "Customer recovery storage unavailable. Nothing can be submitted until the retained request is recovered.",
+      );
+    }
+  }, [cache, customer, entity]);
+  async function save() {
+    if (lock.current || !ready || !UUID.test(entity)) return;
+    const expectedScope = cache;
+    let request = pending;
+    try {
+      if (!request)
+        request = {
+          entity,
+          id: customer?.id || crypto.randomUUID(),
+          doc: customerFields(value),
+          revision: customer?.revision || 0,
+          operation: crypto.randomUUID(),
+        };
+      localStorage.setItem(cache, JSON.stringify(request));
+    } catch (reason) {
+      setError((reason as Error).message);
+      return;
+    }
+    lock.current = true;
+    setBusy(true);
+    setPending(request);
+    setError("");
+    try {
+      const response = await fetch(
+          customer ? "/api/sales/customer-profile" : "/api/workspace/customers",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(
+              customer
+                ? { ...request, customer: request.id, action: "edit" }
+                : request,
+            ),
+          },
+        ),
+        body = await response.json();
+      if (scope.current !== expectedScope) return;
+      if (!response.ok) {
+        // Permission/validation on a later retry does not prove a previous
+        // ambiguous write was absent. Retain its identity until it can replay.
+        if ([400, 403, 404, 409].includes(response.status) && !pending) {
+          localStorage.removeItem(cache);
+          setPending(null);
+        }
+        throw Error(body.error || "Customer save not confirmed.");
+      }
+      if (
+        body.customer?.id !== request.id ||
+        !Number.isSafeInteger(body.customer?.revision)
+      )
+        throw Error(
+          "Customer acknowledgement incomplete. Check the original save.",
+        );
+      localStorage.removeItem(cache);
+      setPending(null);
+      onSaved(body.customer);
+    } catch (reason) {
+      if (scope.current === expectedScope) setError((reason as Error).message);
+    } finally {
+      lock.current = false;
+      if (scope.current === expectedScope) setBusy(false);
+    }
+  }
+  return (
+    <ProductionFlow
+      label={customer ? "Edit customer" : "New customer"}
+      onClose={onClose}
+      locked={busy}
+    >
+      <header className="wf-task-header">
+        <button
+          disabled={busy}
+          aria-label="Back from customer form"
+          onClick={onClose}
+        >
+          <span className="wf-people-icon">
+            <img
+              src="/approved/icons/people-back.svg"
+              width="20"
+              height="20"
+              alt=""
+            />
+          </span>
+        </button>
+        <h1>{customer ? "Edit customer" : "New customer"}</h1>
+      </header>
+      <div
+        className="wf-master-body wf-master-form wf-people-form"
+        data-figma-node={customer ? "2188:23812" : "2188:12814"}
+      >
+        {customer ? <CustomerIdentity customer={customer} /> : null}
+        {error ? <p role="alert">{error}</p> : null}
+        {pending ? (
+          <p role="status">
+            Save not yet confirmed. Your original request is retained; check it
+            before changing details.
+          </p>
+        ) : null}
+        <CustomerContactFields
+          value={value}
+          onChange={setValue}
+          disabled={!ready || busy || Boolean(pending)}
+          editing={Boolean(customer)}
+        />
+      </div>
+      <footer className="wf-action-bar wf-people-footer">
+        <Button
+          variant="primary"
+          disabled={!ready || busy || !UUID.test(entity) || !value.name.trim()}
+          onClick={() => void save()}
+        >
+          {busy
+            ? "Saving…"
+            : pending
+              ? "Check original customer save"
+              : customer
+                ? "Save changes"
+                : "Save customer"}
+        </Button>
+      </footer>
+    </ProductionFlow>
+  );
+}

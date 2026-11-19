@@ -21,6 +21,7 @@ import {
 } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
 import { customerMobile, optionalCustomerPhone } from "@/lib/threadflo/customer-details";
+import { requireDeferredRefundLedger } from "./sales-refund-capability";
 
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -596,6 +597,14 @@ export async function salesCommand(
       throw new AuthError("Select at least one item", 400);
     if (action === "return" && !adminRole(actor.role))
       throw new AuthError("A manager must authorise returns", 403);
+    if (action === "return" && payload.refundPayableVersion !== undefined &&
+      (payload.refundPayableVersion !== 1 || payload.outcome !== "Refund" || !["Cash", "UPI", "Card", "Bank transfer"].includes(String(payload.refundMethod))))
+      throw new AuthError("Choose a supported planned refund method.", 400);
+    if (action === "return" && payload.refundPayableVersion === 1) {
+      // Older Sales RPCs ignore unknown payload fields and record an inline
+      // refund receipt. Fail closed until the atomic 103 extension is present.
+      await requireDeferredRefundLedger(parameters => db.rpc("sales_refund_state", parameters), actor, record);
+    }
     if(action==='return'&&(payload.lines as Record<string,unknown>[]).some(line=>!['Unworn, tags on','Worn','Damaged','Sellable','Repair'].includes(String(line.condition))||!['Hold for check','Back to sale'].includes(String(line.disposition))))
       throw new AuthError('Choose a condition and disposition for every returned item.',400);
     if(action==='return'&&actor.role!=='owner'&&Array.isArray(payload.lines)&&(payload.lines as Record<string,unknown>[]).some(line=>line.disposition==='Back to sale'&&['Worn','Damaged','Repair'].includes(String(line.condition))))
@@ -661,6 +670,7 @@ export async function salesCommand(
             ? "Stock changed before confirmation. Your draft is retained."
             : msg,
       409,
+      action === "return" && /revision_conflict|return_exceeds_handed_quantity|return_exceeds_unpaid_balance|return_exceeds_paid_amount/.test(msg) ? "return_not_committed" : undefined,
     );
   }
   return visitDetails(actor, id);

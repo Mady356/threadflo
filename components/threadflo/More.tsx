@@ -8,8 +8,8 @@ import {canReadMaster} from '@/lib/threadflo/access';
 export function More() {
  const access=useOSAccess();
  const groups=[
-  {title:'Records',rows:[['Sales invoices','/sales/history'],['Purchase records','/purchase?view=recorded'],['Production records','/production?records=1']]},
-  {title:'Masters',rows:[['Items','/purchase/inventory-master','products'],['Customers','/more/customers','customers'],['Employees','/more/staff','staff'],['Job workers','/more/karigars','karigars'],['Suppliers','/more/suppliers','suppliers']]},
+  {title:'Records',rows:[['Sales invoices','/sales/history'],['Purchase records','/more/purchases'],['Production records','/production?records=1']]},
+  {title:'Masters',rows:[['Items','/more/products','products'],['Customers','/more/customers','customers'],['Employees','/more/staff','staff'],['Job workers','/more/karigars','karigars'],['Suppliers','/more/suppliers','suppliers']]},
   {title:'Inventory & locations',rows:[['Godowns','/more/locations','locations'],['Stock movements','/more/stock-movements','products']]},
   {title:'Settings & connections',rows:[['Connections','/more/integrations'],['Settings','/more/settings']]},
  ];

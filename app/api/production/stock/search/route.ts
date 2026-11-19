@@ -13,6 +13,7 @@ async function handleGET(request: Request) {
       query: page.search, location: url.searchParams.get("location") || undefined,
       product: url.searchParams.get("product") || undefined, mode: url.searchParams.get("mode") || "available",
       offset: page.offset, limit: page.size,
+      currentEntityOnly: url.searchParams.get('scope') === 'store',
     }, access), { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return NextResponse.json({ error: error instanceof AuthError ? error.message : "Stock search unavailable" }, {

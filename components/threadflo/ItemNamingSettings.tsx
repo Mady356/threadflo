@@ -5,8 +5,10 @@ import {captureJSON} from '@/lib/smart-capture/client';
 import {businessNamingParts,identityKey,itemBusinessCode,validNamingRule,type ItemNamingRule,type NamingField} from '@/lib/threadflo/item-naming';
 import './purchase-entry/purchase-entry.css';
 import './purchase-entry/purchase-journey.css';
-const labels:Record<NamingField,string>={who:'Supplier / designer',product:'Product',design:'Design code',colour:'Colour'};
-export function ItemNamingSettings(){
+import {CodeRules} from './CodeRules';
+export function ItemNamingSettings(){return <CodeRules/>;}
+const labels:Record<NamingField,string>={who:'Supplier / designer',product:'Product',design:'Design code',colour:'Colour',size:'Size'};
+export function LegacyItemNamingSettings(){
  const [rule,setRule]=useState<ItemNamingRule>(),[revision,setRevision]=useState(0),[editable,setEditable]=useState(false),[flexible,setFlexible]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [suppliers,setSuppliers]=useState<Array<{id:string;name:string}>>([]),[query,setQuery]=useState(''),[newLabels,setNewLabels]=useState({productLabels:'',colourLabels:''});
  useEffect(()=>{let live=true;void captureJSON('/api/item-naming').then(r=>{if(live&&validNamingRule(r.rule)){setRule(r.rule);setRevision(Number(r.revision));setEditable(Boolean(r.editable));setFlexible(Boolean(r.configurableFields));}}).catch(e=>{if(live)setMessage(e.message);});return()=>{live=false;};},[]);

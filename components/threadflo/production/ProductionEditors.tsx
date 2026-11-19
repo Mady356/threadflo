@@ -71,7 +71,8 @@ export function ReceiptEditor({
   cancel,
   record,
   scan,
-}: Base & { record: (p: any) => Promise<boolean>; scan?: (select: (value: string) => Promise<boolean>) => void }) {
+  stageOnly=false,
+}: Base & { record: (p: any) => Promise<boolean>; scan?: (select: (value: string) => Promise<boolean>) => void;stageOnly?:boolean }) {
   const outputs = outstanding(job).filter((o) => o.quantity > 0),
     [lines, setLines] = useState(
       outputs.map((o) => ({
@@ -292,7 +293,7 @@ export function ReceiptEditor({
             })
           }
         >
-          Record receipt · {grouped(totals)}
+          {stageOnly?'Use receipt details':'Record receipt'} · {grouped(totals)}
           <small>
             {grouped(
               totals.map((o, i) => ({

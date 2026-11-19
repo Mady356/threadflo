@@ -12,8 +12,9 @@ import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
 import { canShareAny } from "@/lib/share/policy";
 import { validPurchaseBranch, repairPurchasePhotoBranch } from '@/lib/threadflo/purchase-branch';
 import { useEffect, useRef, useState } from "react";
-import { Camera, Check, ChevronLeft, LoaderCircle,MoreVertical,Trash2,Save } from "lucide-react";
+import { Camera, Check, ChevronLeft, LoaderCircle,MoreVertical,Trash2 } from "lucide-react";
 import {InvoiceSource} from './InvoiceSource';
+import {ProductionFlow} from '../production/ProductionFlow';
 import {PurchaseReview} from './PurchaseReview';
 import {ReadingProgress} from './ReadingProgress';
 import {newPurchaseHref} from '@/lib/threadflo/purchase-drafts';
@@ -411,6 +412,7 @@ export function PurchaseEntry(p: Props) {
         const result=await captureJSON('/api/purchase-invoices/identity',{document:{...current,extractedInvoice:undefined,history:[]}});
         if(cancelled)return;
         const resolved=result.document as VoucherDocument;
+        if(!resolved?.h||!Array.isArray(resolved.lines))throw Error('Item matching response unavailable. Your purchase is retained; retry when the service recovers.');
         setMatchError('');
         latest.current.update(d=>{
           if(d.confirmed||retailFlow&&purchaseMatchingKey(d)!==identityInput)return;
@@ -1073,7 +1075,7 @@ export function PurchaseEntry(p: Props) {
       </section>
     );
   return (
-    <section className="pe-screen pe-design">
+    <section className={`pe-screen pe-design ${retailFlow?'wf-purchase-task':''}`}>
       {offline?<p className="pe-offline" role="status">Offline. Edits and photos stay on this device. Uploads retry on reconnect; posting needs a connection.</p>:null}
       <header className="pe-top">
         <button
@@ -1084,14 +1086,13 @@ export function PurchaseEntry(p: Props) {
           <ChevronLeft size={20} />
         </button>
         <div>
-          <strong>{retailFlow&&locked?'Recorded purchase':posted?'Purchase':'Review invoice'}</strong>
+          <strong>{retailFlow&&locked?'Recorded purchase':retailFlow?'Review purchase':posted?'Purchase':'Review invoice'}</strong>
           <small>
-            {String(doc.h.supplier_name||'Supplier not identified')} · {String(doc.h.bill_no||'Invoice number not read')}
+            {retailFlow&&!locked?'Invoice read · check the details':`${String(doc.h.supplier_name||'Supplier not identified')} · ${String(doc.h.bill_no||'Invoice number not read')}`}
           </small>
         </div>
         <small role="status" className={retailFlow&&!locked?'sr-only':undefined}>{retailFlow&&locked?null:posted ? "Recorded" : doc.h.purchase_stage==='received'?"Accounting pending":p.saveStatus}</small>
         {doc.sourceUrl?<button className="pe-link" onClick={()=>setShowSource(true)}>Invoice</button>:null}
-        {retailFlow&&!locked?<button aria-label="Save draft" title="Save draft and leave" disabled={p.busy} onClick={p.onClose}><Save size={16}/></button>:null}
         <button aria-label="Invoice actions" onClick={()=>setActions(true)}><MoreVertical size={20}/></button>
       </header>
       {!retailFlow&&doc.recordId && (posted || doc.h.purchase_stage === 'received') ? <AskThreadfloLink id={doc.recordId} kind="purchase"/> : null}
@@ -1144,7 +1145,7 @@ export function PurchaseEntry(p: Props) {
         }).catch(()=>setNotice('Device photos unavailable. Retry without clearing browser data.'))}
         onPost={()=>setConfirmPost(true)} onClose={p.onClose}/> : null}
       {confirmPost?<div className="pe-modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="post-title" className="pe-confirm"><h2 id="post-title">Are you sure you want to post?</h2><p>{String(doc.h.supplier_name||'Supplier')} · {String(doc.h.bill_no||'')}</p><strong>{money(t.net)}</strong><p>{doc.lines.length} item lines will be recorded with the quantities shown in review.</p><div className="pe-actions"><button autoFocus className="pe-secondary" onClick={()=>setConfirmPost(false)}>Go back</button><button className="pe-primary" disabled={p.busy||errors.length>0} onClick={()=>{setConfirmPost(false);void postPurchase();}}>Yes, post purchase</button></div></section></div>:null}
-      {showSource ? <Sheet title="Supplier invoice" onClose={()=>setShowSource(false)}><InvoiceSource doc={doc}/></Sheet> : null}
+      {showSource ? <ProductionFlow label="Original supplier invoice" onClose={()=>setShowSource(false)}><header className="wf-task-header"><button aria-label="Back to purchase" onClick={()=>setShowSource(false)}><img src="/approved/icons/back.svg" width="20" height="20" alt=""/></button><div><h1>Original invoice</h1><small>{String(doc.h.bill_no||'')} · {String(doc.h.supplier_name||'')}</small></div></header><div className="wf-original-viewer"><InvoiceSource doc={doc}/></div><footer className="wf-action-bar"><button className="tf-button tf-primary" onClick={()=>setShowSource(false)}>Back to purchase</button></footer></ProductionFlow> : null}
       {editor ? (
         <Sheet
           title={

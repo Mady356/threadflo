@@ -10,12 +10,13 @@ export function ReceiptColours({line,onChange,onPhoto}:{line:VoucherLine;onChang
  const patch=(id:string,changes:Partial<ReceiptPartition>)=>onChange(rows.map(row=>row.id===id?{...row,...changes}:row));
  function add(){onChange([...rows,{id:crypto.randomUUID(),colour:'',quantity:0,location:''}]);setExpanded(true);}
  return <>
-  <div className="v7-colour-toggle"><span>{rows.length?`${rows.length} colour${rows.length===1?'':'s'} · ${unspecified} unspecified`:'Colour unspecified'}</span><button type="button" onClick={()=>rows.length?setExpanded(value=>!value):add()}>{expanded?<ChevronUp size={13}/>:<Plus size={13}/>} {expanded?'Hide colours':'Add colours'}</button></div>
+  <div className="v7-colour-toggle"><span>{rows.length?`${rows.map(row=>[row.colour||'Unspecified colour',row.size].filter(Boolean).join(' · ')+' · '+row.quantity).join(' / ')}${unspecified?` · ${unspecified} unspecified`:''}`:'Colour unspecified'}</span><button type="button" onClick={()=>rows.length?setExpanded(value=>!value):add()}>{expanded?<ChevronUp size={13}/>:<Plus size={13}/>} {expanded?'Hide colours':'Add colour'}</button></div>
   {expanded?<div className="v7-colour-panel">
-   <p>Optional · Separate photo and quantity for each colour</p>
+   <p>Colours &amp; sizes · Separate quantities and optional photos</p>
    {rows.map((row,index)=><div className="v7-colour-row" key={row.id}>
     <button type="button" className="v7-colour-photo" aria-label={`Add colour photo ${index+1}`} onClick={()=>onPhoto(row.id)}>{row.photo?<img src={row.photo} alt=""/>:<Camera size={16}/>}</button>
     <input list={optionsId} aria-label={`Colour ${index+1}`} placeholder="Colour" value={row.colour} maxLength={80} onChange={event=>patch(row.id,{colour:event.target.value})}/>
+    <input aria-label={`Size ${index+1}`} placeholder="Size" value={row.size||''} maxLength={80} onChange={event=>patch(row.id,{size:event.target.value})}/>
     <input aria-label={`Colour ${index+1} quantity`} type="number" min="0" step="any" placeholder="Qty" value={row.quantity||''} onChange={event=>patch(row.id,{quantity:Number(event.target.value)})}/>
     <button type="button" aria-label={`Remove colour ${index+1}`} onClick={()=>onChange(rows.filter(item=>item.id!==row.id))}><X size={14}/></button>
    </div>)}
