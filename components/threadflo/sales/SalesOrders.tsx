@@ -54,6 +54,7 @@ export function SalesOrders() {
   );
 }
 function SalesOrderList({ entity }: { entity: string }) {
+  const router=useRouter();
   const params=useSearchParams(),from=params.get('fromVisit')||'',sellHref=/^[0-9a-f-]{36}$/i.test(from)?`/sales?visit=${from}`:'/sales';
   const [orders, setOrders] = useState<SalesOrder[]>([]),
     [query, setQuery] = useState(""),
@@ -103,7 +104,7 @@ function SalesOrderList({ entity }: { entity: string }) {
   }, [entity, query, offset, attempt]);
   return (
     <section className="so-screen final-sales-orders">
-      <HomeHeader title="Sales" action={<Link className="tf-button final-new-sale" href="/sales">New sale</Link>}/>
+      <HomeHeader title="Sales" action={<button className="tf-button final-new-sale" onClick={()=>router.push(`/sales?visit=${crypto.randomUUID()}`)}>New sale</button>}/>
       <SalesNavigator active="orders" sellHref={sellHref}/>
       <div className="so-body so-worklist">
         <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input

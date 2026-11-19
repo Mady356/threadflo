@@ -800,6 +800,15 @@ const doc = {
       await page.getByRole("button", { name: "Orders", exact: true }).click();
       await page.getByRole("link", { name: /SO-2048/ }).waitFor();
       await shot("orders");
+      await page.getByRole("button", { name: "New sale", exact: true }).click();
+      await page.locator(".sv-products").waitFor();
+      await expect(page.locator(".sv-footer")).toContainText("0 pcs");
+      assert.notEqual(
+        new URL(page.url()).searchParams.get("visit"),
+        visit,
+        "Orders New sale creates an independent sale, not the old cart",
+      );
+      await page.goto(base + `/sales/orders?fromVisit=${visit}`);
       await page.getByRole("link", { name: /SO-2048/ }).click();
       await page
         .getByRole("heading", { name: "Sales order", exact: true })
@@ -963,7 +972,7 @@ const doc = {
                 "anchored no reflow/cart occlusion",
                 "same-variant AND/OR and numeric price",
                 "staged close without applying",
-                "Orders real source and Sell draft",
+                "Orders real source, independent New sale and retained Sell draft",
                 "360/390/412/1440/keyboard-height bounds",
                 "godown New/create/detail/edit/list retains identity and no stock",
               ],
