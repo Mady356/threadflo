@@ -63,3 +63,11 @@ See [component inventory, current precedence and operational screenshot evidence
 - [ ] Close the remaining implementation and acceptance work in all 27 findings / 630-state registry; unchanged by this entry-point checkpoint.
 
 The original corrections checkpoint did not authorise hosted schema changes, live transactions or deployment. The subsequent final-entry request authorises a review branch/PR, not a main-branch deployment or live migration. Use local/PGlite fixtures and separate mocked browser evidence from connected integration evidence. Exact tested commit/environment and evidence are recorded with the final review. This matrix covers 27 findings, not all 630 prototype states.
+
+### 19 November completion assignment — Phase A increment A-SO-01
+
+The prerequisite canonical-control PR #15 was explicitly authorised and merged as `8a84da0`. The [new full assignment](../2026-11-19/completion/CONTRACT.md) remains open. The [working state inventory](../2026-11-19/completion/STATE_MATRIX.jsonl) retains all 631 original frames plus latest revisions; workflow-level candidate mappings are not per-state acceptance.
+
+- S-01 remains **Partially implemented**. A-SO-01 adds explicit actual-stock matching without reservation, immutable reference/actual snapshots, staged invoice quantities and recoverable invoice drafts, and atomic partial/final demand updates through the installed invoice committer. Isolated SQL and actual localhost API → native PostgreSQL tests cover scope, stale revision, stock rollback, original replay, competing final invoices and reviewed GST numbering. Fixture browser evidence separately covers real routes, matching/quantity review with no premature writes, two interrupted-request refresh recoveries and staged quantity recovery.
+- `2188:23232`, `2188:23148`, `2188:23211`, `2188:23281` now have operational implementations in `sales/OrderFulfilment.tsx`. Screenshots/comparisons do not close adjacent advance, media, linked-work progress or sourced/retail/wholesale checkout variants. S-02–S-08 and the other original findings are unchanged.
+- Hosted migrations/authentication, physical-device and downstream Bridge acceptance are not certified. The new migration is staged only in disposable local fixtures; it has not been applied to Supabase.

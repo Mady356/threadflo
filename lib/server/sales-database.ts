@@ -143,7 +143,7 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
   return {
     from,
     rpc: async (name: string, p: Record<string, unknown>) => {
-      if (!["sales_visit_command", "sales_refund_state", "sales_refund_payment_command", "sales_customer_create", "customer_master_create", "customer_master_directory", "party_account_read", "sales_order_command", "manage_sales_draft", "customer_profile_command", "sales_return_disposition_command", "sales_manual_alterations_version", "retail_colour_command", "retail_stock_rows", "retail_sales_version", "retail_customer_version", "retail_workflow_version", "retail_customer_challenge", "retail_verified_customer"].includes(name))
+      if (!["sales_visit_command", "sales_order_fulfilment_version", "sales_order_fulfilment_state", "sales_order_match_command", "sales_refund_state", "sales_refund_payment_command", "sales_customer_create", "customer_master_create", "customer_master_directory", "party_account_read", "sales_order_command", "manage_sales_draft", "customer_profile_command", "sales_return_disposition_command", "sales_manual_alterations_version", "retail_colour_command", "retail_stock_rows", "retail_sales_version", "retail_customer_version", "retail_workflow_version", "retail_customer_challenge", "retail_verified_customer"].includes(name))
         throw Error("Unsupported Sales RPC");
       try {
         const values = salesRpcValues(name, p),

@@ -1,0 +1,32 @@
+{
+  "referenceViewport": "390x844",
+  "otherWidths": [
+    360,
+    412,
+    1280
+  ],
+  "mode": "fictional HTTP fixtures",
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_CONNECTION_RESET",
+    "Failed to load resource: net::ERR_CONNECTION_RESET",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "consoleNote": "Connection-reset and 503 errors are deliberate recovery fixtures; list retained verbatim for inspection.",
+  "checks": [
+    "matching review has zero writes",
+    "lost matching acknowledgement refresh exact replay",
+    "distinct reference and actual codes",
+    "quantity selection has zero writes",
+    "keyboard selection and visible focus use the canonical checkbox",
+    "checkout saves one draft, never confirms",
+    "lost draft acknowledgement refresh exact replay",
+    "error retry clears state",
+    "populated, loading, empty and unavailable item states",
+    "choose another item does not save a match",
+    "partial invoice progress retains prior invoice and selects only remaining quantities",
+    "prior invoice link opens the actual read-only issued record",
+    "no overflow control; original editor preserved at technical destination without writes",
+    "no page exceptions or overflow"
+  ],
+  "writes": 4
+}

@@ -65,6 +65,31 @@ export function NewAction(
     </Button>
   );
 }
+/** 23281 selected/unselected square. 28px visual control, 44px hit target. */
+export function SelectionCheckbox({
+  label,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="tf-selection-checkbox" data-figma-node="2188:23300">
+      <input
+        type="checkbox"
+        aria-label={label}
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span aria-hidden="true">{checked ? "✓" : ""}</span>
+    </label>
+  );
+}
 export function IconButton({
   icon,
   label,
@@ -90,26 +115,52 @@ export function TaskHeader({
   title,
   back,
   backLabel = "Back",
+  onBack,
   action,
   directory = false,
+  layout = "standard",
 }: {
   title: string;
   back?: string;
   backLabel?: string;
+  onBack?: () => void;
   action?: ReactNode;
   directory?: boolean;
+  layout?: "standard" | "order";
 }) {
   return (
     <header
-      className={`tf-task-header ${directory ? "tf-directory-header" : ""}`}
+      className={`tf-task-header ${directory ? "tf-directory-header" : ""} ${layout === "order" ? "tf-order-header" : ""}`}
       data-figma-component="554:166"
     >
-      {back ? (
+      {onBack ? (
+        <button
+          className="tf-back"
+          type="button"
+          onClick={onBack}
+          aria-label={backLabel}
+        >
+          <img
+            src={
+              layout === "order"
+                ? "/approved/icons/back.svg"
+                : "/approved/icons/people-back.svg"
+            }
+            width={layout === "order" ? 21 : 20}
+            height={layout === "order" ? 21 : 20}
+            alt=""
+          />
+        </button>
+      ) : back ? (
         <Link className="tf-back" href={back} aria-label={backLabel}>
           <img
-            src="/approved/icons/people-back.svg"
-            width="20"
-            height="20"
+            src={
+              layout === "order"
+                ? "/approved/icons/back.svg"
+                : "/approved/icons/people-back.svg"
+            }
+            width={layout === "order" ? 21 : 20}
+            height={layout === "order" ? 21 : 20}
             alt=""
           />
         </Link>
@@ -211,7 +262,7 @@ export function SearchInput({
   onChange: (value: string) => void;
   placeholder?: string;
   autoFocus?: boolean;
-  density?: "standard" | "directory" | "item";
+  density?: "standard" | "directory" | "item" | "order";
 }) {
   return (
     <label className={`tf-search tf-search-${density}`}>
@@ -398,6 +449,7 @@ export function Sheet({
   compact = false,
   onBack,
   headerAction,
+  className = "",
 }: {
   title: string;
   children: ReactNode;
@@ -406,6 +458,7 @@ export function Sheet({
   compact?: boolean;
   onBack?: () => void;
   headerAction?: ReactNode;
+  className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -472,7 +525,7 @@ export function Sheet({
       }}
     >
       <div
-        className={`tf-sheet ${compact ? "tf-sheet-compact" : ""}`}
+        className={`tf-sheet ${compact ? "tf-sheet-compact" : ""} ${className}`}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}

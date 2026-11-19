@@ -346,6 +346,11 @@ export async function salesCommand(
       visit.document.h.irp_reason = "Review the draft again before issuing or submitting to IRP.";
     }
     if(current.error)throw new AuthError('Could not verify the current visit.',503);
+    const savedOrderSource=current.data?.document?.document?.h?.sourceOrderId;
+    if(savedOrderSource&&savedOrderSource!==visit.document.h.sourceOrderId)
+      throw new AuthError('The original Sales Order link cannot be removed or changed. Open a separate sale instead.',409);
+    if(visit.document.lines.some(line=>line.orderMatchId||line.sourceOrderLineId)&&!UUID.test(String(visit.document.h.sourceOrderId||'')))
+      throw new AuthError('Reload the source Sales Order before saving these matched items.',400);
     if (current.data) {
       assertDraftVisible(visibleSalesVisit(actor.userId, current.data));
       assertDraftVisible(entities.includes(current.data.company_entity_id));
@@ -364,6 +369,13 @@ export async function salesCommand(
       }
     }
     if (action === "confirm") {
+      if (visit.document.h.sourceOrderId) {
+        if (!UUID.test(String(visit.document.h.sourceOrderId)) || !Number.isInteger(visit.document.h.sourceOrderRevision))
+          throw new AuthError("Reload the source Sales Order before invoicing.", 400);
+        const capability = await db.rpc("sales_order_fulfilment_version", {});
+        if (capability.error || capability.data !== 1)
+          throw new AuthError("Sales Order fulfilment needs its database update. Your invoice is still a draft; no stock or order quantity was changed.", 503);
+      }
       // Fail closed on older deployments: never invoke the auto-job transaction.
       if (visit.document.lines.some((line) => line.service)) {
         const capability = await db.rpc("sales_manual_alterations_version", {});

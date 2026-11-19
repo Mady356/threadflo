@@ -13,11 +13,15 @@ Executable registry: [`components/threadflo/design-system/component-map.ts`](../
 | `NewAction` | `2188:12375` in `2188:12371` | 90×44, 14px radius, primary fill, `+ New` header placement |
 | `IconButton` | `1736:271` | Native 20px assets, 44px target, 11px radius; add/remove/scan/close/filter/sort |
 | `TaskHeader` | `554:166`; directory `2188:12371` | 44px Back, 18/28 semibold title, directory 82px; standard task 76px |
+| `TaskHeader layout="order"` | `2188:23283` / `2188:23284` | Approved 74px task instance, 21px native Back asset, 44px target; does not change other headers |
 | `SearchInput` | approved instances `2188:12371`, `2188:12314`, `2251:296` | Standard 52px, people directory 48px, Items 44px; controlled query/state retained |
+| `SearchInput density="order"` | `2188:23211` | Approved 50px order item-picker search; query and real catalogue pagination preserved |
+| `SelectionCheckbox` | `2188:23300` / `2188:23308` | Controlled native checkbox; 28px selected/unselected visual square inside a 44px target |
 | `DirectoryRecord` | `2188:12347/12359/12371/12383` | Shared 88px rows, 48px initials, 14/21 title, 12/17 reference, exported chevron; allows growth for actual long data |
 | `NavigationRow` | `370:245`; Settings instance `2268:229` | Bordered 64px row, title/detail hierarchy and native chevron |
 | generic `Row` | `1736:272` | Native destination/action semantics, shared chevron; do not use generic row styles to restyle directory rows |
 | compact `Sheet` / `CatalogueFilters` | `2268:237` | Bottom anchored, 20px top radii, staged draft; focus trapping/dismissal/recovery |
+| `Sheet` finished-item review | `2188:23198` in `2188:23148` | Existing focus/escape/busy behavior with the approved 360px review layout; no stock effect before Use this item |
 | facet options | `2230:788/815/842/873/900/923/943` | 48px options, existing dynamic data and OR/AND semantics; numeric price `2235:98` |
 | Sales card | `2188:13401`, Sell frame `2251:296` | Existing save/pass/variant/quantity actions; latest real-data states extend the illustrative example using existing roles |
 | Job selection | `2251:197/263` | Existing same-list checkbox selection, not a new Button variant; original source identities/review retained |

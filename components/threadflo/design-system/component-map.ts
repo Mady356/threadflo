@@ -7,7 +7,7 @@ export const canonicalComponents = {
   SearchInput: {
     file: "components/threadflo/ui.tsx",
     frames: ["2188:12371", "2188:12314", "2251:296"],
-    densities: { directory: 48, item: 44, standard: 52 },
+    densities: { directory: 48, item: 44, standard: 52, order: 50 },
     rule: "Approved search instances, not free-form heights; preserves controlled query and existing state.",
   },
   DirectoryRecord: {
@@ -51,6 +51,13 @@ export const canonicalComponents = {
     file: "components/threadflo/ui.tsx",
     node: "554:166",
     directoryInstance: "2188:12371",
+    orderInstance: "2188:23283",
+    orderRule: "74px approved order task header, native 21px Back; onBack preserves staged in-route state.",
+  },
+  SelectionCheckbox: {
+    file: "components/threadflo/ui.tsx",
+    node: "2188:23300",
+    rule: "28px selected/unselected square inside a 44px native checkbox hit target; missing prior shared capability, not a new action variant.",
   },
   NavigationRow: {
     file: "components/threadflo/ui.tsx",
@@ -66,6 +73,7 @@ export const canonicalComponents = {
     file: "components/threadflo/ui.tsx",
     node: "2268:237",
     variant: "compact",
+    finishedItemInstance: "2188:23198",
     rule: "Bottom anchored, focus trapped, Escape/backdrop discard, focus restored; no preview status bar.",
   },
   CatalogueFilters: {

@@ -14,9 +14,10 @@ import {
 import type { CatalogueItem } from "@/lib/server/sales-catalogue";
 import { Button, Sheet, money } from "../ui";
 import { SalesCustomer } from "./SalesCustomer";
-import {HomeHeader} from '../foundation';
-import {SalesNavigator} from './SalesNavigator';
-import {ApprovedIcon} from '../ApprovedIcon';
+import { HomeHeader } from "../foundation";
+import { SalesNavigator } from "./SalesNavigator";
+import { ApprovedIcon } from "../ApprovedIcon";
+import { OrderDetails } from "./OrderFulfilment";
 
 function Header({ title }: { title: string }) {
   return (
@@ -44,18 +45,23 @@ export function SalesOrders() {
   const scope = `${auth.user?.businessId}:${auth.user?.id}:${entity}`;
   return id || isNew ? (
     <SalesOrderEditor
-      key={`${scope}:${id || "new"}`}
+      key={`${scope}:${id || "new"}:${params.get("editor") || ""}`}
       entity={entity}
       scope={scope}
       id={id}
+      preserveEditor={params.get("editor") === "1"}
     />
   ) : (
     <SalesOrderList key={scope} entity={entity} />
   );
 }
 function SalesOrderList({ entity }: { entity: string }) {
-  const router=useRouter();
-  const params=useSearchParams(),from=params.get('fromVisit')||'',sellHref=/^[0-9a-f-]{36}$/i.test(from)?`/sales?visit=${from}`:'/sales';
+  const router = useRouter();
+  const params = useSearchParams(),
+    from = params.get("fromVisit") || "",
+    sellHref = /^[0-9a-f-]{36}$/i.test(from)
+      ? `/sales?visit=${from}`
+      : "/sales";
   const [orders, setOrders] = useState<SalesOrder[]>([]),
     [query, setQuery] = useState(""),
     [offset, setOffset] = useState(0),
@@ -104,20 +110,33 @@ function SalesOrderList({ entity }: { entity: string }) {
   }, [entity, query, offset, attempt]);
   return (
     <section className="so-screen final-sales-orders">
-      <HomeHeader title="Sales" action={<button className="tf-button final-new-sale" onClick={()=>router.push(`/sales?visit=${crypto.randomUUID()}`)}>New sale</button>}/>
-      <SalesNavigator active="orders" sellHref={sellHref}/>
+      <HomeHeader
+        title="Sales"
+        action={
+          <button
+            className="tf-button final-new-sale"
+            onClick={() => router.push(`/sales?visit=${crypto.randomUUID()}`)}
+          >
+            New sale
+          </button>
+        }
+      />
+      <SalesNavigator active="orders" sellHref={sellHref} />
       <div className="so-body so-worklist">
-        <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input
-          className="so-search"
-          aria-label="Search order or customer"
-          placeholder="Search order or customer"
-          value={query}
-          onChange={(e) => {
-            setOrders([]);
-            setQuery(e.target.value);
-            setOffset(0);
-          }}
-        /></div>
+        <div className="tf-approved-context-search">
+          <ApprovedIcon name="search" />
+          <input
+            className="so-search"
+            aria-label="Search order or customer"
+            placeholder="Search order or customer"
+            value={query}
+            onChange={(e) => {
+              setOrders([]);
+              setQuery(e.target.value);
+              setOffset(0);
+            }}
+          />
+        </div>
         {error ? (
           <div role="alert">
             {error}
@@ -170,10 +189,12 @@ function SalesOrderEditor({
   entity,
   scope,
   id,
+  preserveEditor = false,
 }: {
   entity: string;
   scope: string;
   id: string;
+  preserveEditor?: boolean;
 }) {
   const router = useRouter(),
     boot = useWorkspaceBootstrap();
@@ -334,7 +355,8 @@ function SalesOrderEditor({
       if (alive.current) setBusy(false);
     }
   }
-  const locked = busy || Boolean(pending) || !ready || order?.status !== "open" || !editing;
+  const locked =
+    busy || Boolean(pending) || !ready || order?.status !== "open" || !editing;
   const quantities = order ? orderQuantities(order) : null,
     total =
       order?.lines.reduce(
@@ -343,6 +365,26 @@ function SalesOrderEditor({
       ) || 0;
   const location =
     boot.data?.locations.find((l) => l.company_entity_id === entity)?.id || "";
+  // Preserve the original editor without inventing a visible navigation entry.
+  if (order && order.revision > 0 && !editing && !preserveEditor)
+    return (
+      <OrderDetails
+        key={`${scope}:${order.id}`}
+        order={order}
+        scope={scope}
+        updated={(next) => {
+          setOrder(next);
+          setAttempt((n) => n + 1);
+        }}
+        locked={busy || Boolean(pending) || !ready}
+        message={error}
+        retry={
+          pending
+            ? () => void submit(pending.action)
+            : () => setAttempt((n) => n + 1)
+        }
+      />
+    );
   return (
     <section className="so-screen">
       <Header title="Sales order" />
@@ -374,10 +416,30 @@ function SalesOrderEditor({
                 {order.reference} · revision {order.revision} · {order.status}
               </p>
             ) : null}
-            {order.revision > 0 && !editing ? <div className="wf-order-actions">
-              {order.status === "open" && order.lines.some(line => line.kind === "custom" && line.fulfilment === "Make" && line.quantity > line.invoiced + line.cancelled) ? <Link className="tf-button tf-primary" href={`/production?section=orders&sourceOrder=${order.id}&entity=${entity}`}>Start production</Link> : null}
-              <Button disabled={busy || Boolean(pending) || order.status !== "open"} onClick={() => setEditing(true)}>Edit sales order</Button>
-            </div> : null}
+            {order.revision > 0 && !editing ? (
+              <div className="wf-order-actions">
+                {order.status === "open" &&
+                order.lines.some(
+                  (line) =>
+                    line.kind === "custom" &&
+                    line.fulfilment === "Make" &&
+                    line.quantity > line.invoiced + line.cancelled,
+                ) ? (
+                  <Link
+                    className="tf-button tf-primary"
+                    href={`/production?section=orders&sourceOrder=${order.id}&entity=${entity}`}
+                  >
+                    Start production
+                  </Link>
+                ) : null}
+                <Button
+                  disabled={busy || Boolean(pending) || order.status !== "open"}
+                  onClick={() => setEditing(true)}
+                >
+                  Edit sales order
+                </Button>
+              </div>
+            ) : null}
             <div className="so-customer">
               <div>
                 <small>CUSTOMER</small>
@@ -433,40 +495,46 @@ function SalesOrderEditor({
                 </span>
                 <span>
                   <strong>{money(item.quantity * item.estimatedRate)}</strong>
-                  <small>{editing ? "Edit ›" : `${item.invoiced} invoiced · ${item.quantity-item.invoiced-item.cancelled} remaining`}</small>
+                  <small>
+                    {editing
+                      ? "Edit ›"
+                      : `${item.invoiced} invoiced · ${item.quantity - item.invoiced - item.cancelled} remaining`}
+                  </small>
                 </span>
               </button>
             ))}
-            {editing ? <div className="so-add-row">
-              <button
-                disabled={locked || !location}
-                onClick={() => setSheet("catalogue")}
-              >
-                ＋ From catalogue
-              </button>
-              <button
-                disabled={locked}
-                onClick={() =>
-                  setLine({
-                    id: crypto.randomUUID(),
-                    kind: "custom",
-                    name: "",
-                    code: "",
-                    colour: "",
-                    quantity: 1,
-                    unit: "pcs",
-                    estimatedRate: 0,
-                    fulfilment: "Later",
-                    instructions: "",
-                    instructionVersion: 1,
-                    invoiced: 0,
-                    cancelled: 0,
-                  })
-                }
-              >
-                ＋ Custom item
-              </button>
-            </div> : null}
+            {editing ? (
+              <div className="so-add-row">
+                <button
+                  disabled={locked || !location}
+                  onClick={() => setSheet("catalogue")}
+                >
+                  ＋ From catalogue
+                </button>
+                <button
+                  disabled={locked}
+                  onClick={() =>
+                    setLine({
+                      id: crypto.randomUUID(),
+                      kind: "custom",
+                      name: "",
+                      code: "",
+                      colour: "",
+                      quantity: 1,
+                      unit: "pcs",
+                      estimatedRate: 0,
+                      fulfilment: "Later",
+                      instructions: "",
+                      instructionVersion: 1,
+                      invoiced: 0,
+                      cancelled: 0,
+                    })
+                  }
+                >
+                  ＋ Custom item
+                </button>
+              </div>
+            ) : null}
             <p className="so-caption">
               Saving demand does not reserve stock. Estimated amounts are not an
               issued invoice.

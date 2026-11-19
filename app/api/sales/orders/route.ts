@@ -156,6 +156,10 @@ export async function POST(request: Request) {
           "Quantity cannot fall below invoiced or cancelled demand.",
         invoiced_order_identity_locked:
           "An invoiced item identity cannot be rewritten.",
+        invoiced_order_customer_locked:
+          "The customer on an invoiced order cannot be changed.",
+        invoiced_order_reference_locked:
+          "The original reference code on an invoiced order cannot be rewritten.",
         order_scope_denied: "Sales Order access is not authorised.",
       };
       if (
