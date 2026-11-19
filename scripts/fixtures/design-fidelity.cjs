@@ -188,7 +188,6 @@ const jobs = workers.map((w, i) => ({
 const production = {
   jobs,
   workers,
-  jobs,
   locations,
   products,
   stocks: [],
@@ -228,6 +227,7 @@ module.exports = {
   initialStore,
   products,
   workers,
+  jobs,
   production,
   doc,
 };
