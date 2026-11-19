@@ -14,7 +14,7 @@ import {invoiceProgressLabel,type InvoiceProgress} from '@/lib/threadflo/purchas
 import {DiscardDraft} from './DiscardDraft';
 import {captureJSON} from '@/lib/smart-capture/client';
 import {readCache,writeCache} from '@/lib/client-cache';
-import {money,Sheet} from '../ui';
+import {Button,money,Sheet,TaskHeader} from '../ui';
 import {HomeHeader,RecordList,PrimaryActionBar} from '../foundation';
 import {ApprovedIcon} from '../ApprovedIcon';
 import './purchase-entry.css';
@@ -81,7 +81,7 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
  const done=useCallback(()=>{if(discard)removeRecord(discard.id);setDiscard(null);setMenu(null);},[discard,removeRecord]);
  const rows=records.filter(r=>(recordsOnly?r.stage!=='draft':r.stage==='draft')&&(!query||[r.doc.h.supplier_name,r.doc.h.bill_no,r.doc.h.vchr,r.id,...r.doc.lines.flatMap(l=>[l.name,l.code,l.supplierCode])].join(' ').toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>b.savedAt-a.savedAt);
  return <section ref={container} className="pe-home pe-design ph-home final-purchase">
-  <header className="final-task-header"><button aria-label="Back" onClick={()=>router.push('/more')}><img src="/approved/icons/people-back.svg" width="20" height="20" alt=""/></button><h1>{recordsOnly?'Purchase records':'Purchases'}</h1></header>
+  <TaskHeader title={recordsOnly?'Purchase records':'Purchases'} back="/more" />
   <label className="final-purchase-search"><span>Search purchases</span><input aria-label="Search purchase records" placeholder="Supplier, invoice or code" value={search} maxLength={100} onChange={e=>setSearch(e.target.value)}/></label>
   {recordsOnly&&canWrite?<button className="wf-text-action final-return" onClick={()=>navigate('/purchase/purchase-returns')}>Return goods</button>:null}
   {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}
@@ -98,7 +98,7 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
    {menu===r.id&&!deletePending?<div className="pe-record-menu"><button onClick={()=>navigate(r.href)}>Open purchase</button>{r.doc.sourceUrl?<a href={r.doc.sourceUrl} target="_blank" rel="noreferrer">View invoice</a>:null}{r.stage==='draft'&&r.key&&canWrite?<button className="pe-destructive" onClick={()=>setDiscard(r)}>Delete draft</button>:r.stage!=='draft'&&canWrite?<button className="pe-destructive" onClick={()=>{setReversing(String(r.doc.recordId||h.purchase_id||r.href.split('/').pop()||r.id));setMenu(null);}}>Cancel / reverse invoice</button>:null}</div>:null}
   </article>;})}</RecordList>
   {next!==null?<button className="pe-link" disabled={loading} onClick={()=>setOffset(next)}>Load more purchases</button>:null}
-  {!recordsOnly?<PrimaryActionBar className="ph-new-purchase"><button className="pe-primary" disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('photo'))}>New purchase</button></PrimaryActionBar>:null}
+  {!recordsOnly?<PrimaryActionBar className="ph-new-purchase"><Button variant="primary" disabled={!canWrite||Boolean(opening)} onClick={()=>navigate(newPurchaseHref('photo'))}>New purchase</Button></PrimaryActionBar>:null}
   {scan?<ProductCodeScannerDialog open title="Scan purchase item" onClose={()=>setScan(false)} onScanValue={async value=>{setSearch(value);setScan(false);return true;}}/>:null}
   {returnPicker?<Sheet title="Choose original purchase" onClose={()=>setReturnPicker(false)}><p>Select the original receipt. A shared item barcode alone cannot identify its invoice.</p><input aria-label="Find original supplier or invoice" placeholder="Supplier or invoice" value={search} onChange={e=>setSearch(e.target.value)}/><div className="pe-tabs">{(['received','posted'] as const).map(stage=><button key={stage} aria-pressed={filter===stage} onClick={()=>{setFilter(stage);setOffset(0);}}>{stage==='received'?'Received':'Accounting posted'}</button>)}</div>{loading?<p role="status">Loading purchases…</p>:null}{error?<p role="alert">{error}</p>:null}{rows.filter(r=>r.stage!=='draft').map(r=><button className="retail-row" key={r.id} onClick={()=>navigate(r.href)}><span><strong>{String(r.doc.h.supplier_name||'Supplier')}</strong><small>{String(r.doc.h.bill_no||'Unnumbered invoice')}</small></span><ChevronRight/></button>)}{next!==null?<button disabled={loading} onClick={()=>setOffset(next)}>Load more purchases</button>:null}</Sheet>:null}
   {discard?.key?<DiscardDraft draftKey={discard.key} id={discard.id} label={String(discard.doc.h.bill_no||'Unnumbered invoice')} onClose={()=>setDiscard(null)} onDone={done} onPendingChange={setDeletePending}/>:null}

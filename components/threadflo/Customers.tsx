@@ -6,7 +6,7 @@ import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { useAuth } from "@/lib/auth";
 import type { CustomerContact } from "@/lib/threadflo/customer-master";
 import { CustomerEditor, CustomerIdentity } from "./CustomerEditor";
-import { Button } from "./ui";
+import { Button, DirectoryRecord, NewAction, TaskHeader } from "./ui";
 
 function Back({ href, label }: { href: string; label: string }) {
   return (
@@ -90,17 +90,15 @@ function ScopedCustomers({ entity }: { entity: string }) {
       className="wf-master-screen wf-people"
       data-figma-node="2188:12347"
     >
-      <header className="wf-task-header">
-        <Back href="/more" label="Back to More" />
-        <h1>Customers</h1>
-        <Button
-          variant="primary"
-          disabled={!entity}
-          onClick={() => setAdding(true)}
-        >
-          + New
-        </Button>
-      </header>
+      <TaskHeader
+        title="Customers"
+        back="/more"
+        backLabel="Back to More"
+        directory
+        action={
+          <NewAction disabled={!entity} onClick={() => setAdding(true)} />
+        }
+      />
       <div className="wf-master-body">
         <label className="wf-people-search">
           <img
@@ -138,21 +136,21 @@ function ScopedCustomers({ entity }: { entity: string }) {
         {!loading && !error && !rows.length ? (
           <p>{query ? "No matching customers." : "No customers added yet."}</p>
         ) : null}
-        <div className="wf-people-list">
+        <div className="tf-directory-list">
           {rows.map((customer) => (
-            <Link
-              className="wf-person-row"
+            <DirectoryRecord
               key={customer.id}
+              name={customer.name}
+              detail={[
+                customer.code,
+                customer.phone
+                  ? `•••• ${customer.phone.slice(-4)}`
+                  : customer.type,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
               href={`/more/customers/${customer.id}?return=${encodeURIComponent(returnPath)}`}
-            >
-              <CustomerIdentity customer={customer} directory />
-              <img
-                src="/approved/icons/people-chevron.svg"
-                width="20"
-                height="20"
-                alt=""
-              />
-            </Link>
+            />
           ))}
         </div>
         {next !== null ? (

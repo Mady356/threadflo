@@ -17,7 +17,7 @@ import { useOSAccess } from "@/components/os/useOSAccess";
 import { canReadMaster } from "@/lib/threadflo/access";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
 import { captureJSON } from "@/lib/smart-capture/client";
-import { Screen, SearchInput, Empty, Button, Alert } from "./ui";
+import { Screen, SearchInput, Empty, Button, Alert, ActionLink } from "./ui";
 import type { CatalogueDirectory } from "@/lib/item-master-contract";
 import vocabulary from "@/lib/smart-capture/contracts/clothing-vocabulary.v1.json";
 import { label } from "@/lib/passport/shared";
@@ -158,21 +158,22 @@ export function ItemCatalog() {
         title={minimal ? "Items" : "Item Master"}
         back="/more"
         detail
+        directory={minimal}
         action={
           data?.canCreate ? (
-            <Link
-              className="tf-button tf-primary"
+            <ActionLink
+              variant="primary" className="tf-new-action"
               href="/more/products/new"
               aria-label="New item"
             >
-              <Plus size={16} />
-              {minimal ? "New item" : null}
-            </Link>
+              + New
+            </ActionLink>
           ) : null
         }
       >
         <div className="im-search">
           <SearchInput
+            density={minimal ? "item" : "standard"}
             value={q}
             onChange={(v) => setParam("q", v)}
             placeholder={

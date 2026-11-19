@@ -8,10 +8,6 @@
   background: var(--tf-page);
   overflow: hidden;
 }
-.sv-workspace .tf-button.tf-primary:not(:disabled) {
-  background: var(--tf-primary);
-  border-color: var(--tf-primary);
-}
 .sv-workspace .tf-sheet h2,
 .sv-return h1 {
   font-family: inherit;
@@ -273,7 +269,6 @@
   gap: 10px;
 }
 .sv-search-row .tf-button {
-  padding: 0;
   width: 46px;
   flex-shrink: 0;
 }
@@ -391,13 +386,6 @@
 }
 .sv-product-actions > .tf-button {
   flex: 1;
-  font-size: 12px;
-}
-.sv-workspace .tf-primary,
-.sv-home .tf-primary,
-.sv-return .tf-primary {
-  background: var(--tf-link);
-  border-color: var(--tf-link);
 }
 .sv-footer {
   flex-shrink: 0;
@@ -422,7 +410,6 @@
 }
 .sv-footer > .tf-button {
   width: 100%;
-  min-height: 46px;
 }
 .sv-section-heading {
   display: flex;
@@ -695,7 +682,6 @@
 }
 .sv-home {
   max-width: 720px;
-  margin: auto;
 }
 .sv-home .tf-body {
   gap: 16px;
@@ -731,7 +717,6 @@
   width: 100%;
   max-width: var(--tf-app-width, 390px);
   max-height: calc(100dvh - 24px);
-  margin: auto;
 }
 .sv-staff-note {
   background: var(--tf-surface);

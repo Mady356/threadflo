@@ -1,0 +1,65 @@
+{
+  "result": "PASS",
+  "mocked": true,
+  "viewport": "390×844",
+  "errors": [],
+  "writes": [],
+  "measurements": {
+    "workers": {
+      "width": "90px",
+      "height": "44px",
+      "radius": "14px",
+      "font": "Manrope, \"Tiro Devanagari Hindi\", ui-sans-serif, system-ui, sans-serif",
+      "size": "13px",
+      "background": "rgb(139, 158, 196)"
+    },
+    "suppliers": {
+      "width": "90px",
+      "height": "44px",
+      "radius": "14px",
+      "font": "Manrope, \"Tiro Devanagari Hindi\", ui-sans-serif, system-ui, sans-serif",
+      "size": "13px",
+      "background": "rgb(139, 158, 196)"
+    },
+    "customers": {
+      "width": "90px",
+      "height": "44px",
+      "radius": "14px",
+      "font": "Manrope, \"Tiro Devanagari Hindi\", ui-sans-serif, system-ui, sans-serif",
+      "size": "13px",
+      "background": "rgb(139, 158, 196)"
+    },
+    "employees": {
+      "width": "90px",
+      "height": "44px",
+      "radius": "14px",
+      "font": "Manrope, \"Tiro Devanagari Hindi\", ui-sans-serif, system-ui, sans-serif",
+      "size": "13px",
+      "background": "rgb(139, 158, 196)"
+    },
+    "godowns": {
+      "width": "90px",
+      "height": "44px",
+      "radius": "14px",
+      "font": "Manrope, \"Tiro Devanagari Hindi\", ui-sans-serif, system-ui, sans-serif",
+      "size": "13px",
+      "background": "rgb(139, 158, 196)"
+    },
+    "items": {
+      "width": "90px",
+      "height": "44px",
+      "radius": "14px",
+      "font": "Manrope, \"Tiro Devanagari Hindi\", ui-sans-serif, system-ui, sans-serif",
+      "size": "13px",
+      "background": "rgb(139, 158, 196)"
+    }
+  },
+  "checks": [
+    "compact directory New opens correct editor and cancel returns",
+    "worker search by code, empty and clear",
+    "customer/employee populated, empty, loading, error and retry",
+    "minimal Settings and retained administration destinations",
+    "real-data missing/broken photo, long name, unknown price and unavailable stock",
+    "bottom-anchored staged filter close/discard and focus restoration"
+  ]
+}

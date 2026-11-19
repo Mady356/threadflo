@@ -41,12 +41,6 @@ body:has(.tf-app) { background: var(--tf-background); color: var(--tf-ink); }
   background: var(--tf-card); color: var(--tf-ink); border-top: 1px solid var(--tf-border); flex-shrink: 0;
 }
 .tf-has-navigation .tf-primary-action-bar { padding-bottom: 12px; }
-.tf-app .tf-button { min-height: 48px; padding: 10px 16px; border-radius: var(--tf-radius-input); border-color: var(--tf-border); background: var(--tf-card); color: var(--tf-ink) !important; }
-.tf-app .tf-button.tf-primary:not(:disabled), .tf-app.tf-retail .tf-button.tf-primary:not(:disabled),
-.tf-app.tf-retail .sv-workspace .tf-button.tf-primary:not(:disabled) { background: var(--tf-primary); border-color: var(--tf-primary); color: var(--tf-card) !important; }
-.tf-app .tf-button.tf-primary:disabled { background: var(--tf-surface); color: var(--tf-muted) !important; border-color: var(--tf-border); }
-.tf-app .tf-button.tf-danger { color: var(--tf-danger) !important; background: var(--tf-danger-soft); border-color: var(--tf-danger); }
-.tf-app .tf-button.tf-primary:active { background: var(--tf-primary-dark); }
 .tf-app .tf-search { min-height: 48px; border-radius: var(--tf-radius-input); background: var(--tf-card); }
 .tf-app .tf-search:focus-within { border-color: var(--tf-primary); box-shadow: none; }
 .tf-app .tf-search input, .tf-app .tf-field input { font-size: 16px; }
@@ -84,7 +78,6 @@ body:has(.tf-app) { background: var(--tf-background); color: var(--tf-ink); }
 .tf-app .ms-surface .tf-top h1 { font: 600 22px/1.3 var(--tf-font); }
 .tf-app main.in-workspace :is(h1,h2,h3) { font-family: var(--tf-font); }
 .tf-app:has(.in-workspace) .tf-tab[aria-current=page] { background: var(--tf-primary-soft); color: var(--tf-primary-dark) !important; }
-.tf-app .pr-workspace .pr-header > .tf-button, .tf-app .pr-workspace .pr-job-row > .tf-button { min-height: 44px; }
 .tf-app .tf-toast { bottom: calc(var(--tf-nav-offset) + 16px); }
 @media (max-width: 350px) { .tf-app .tf-app-header { gap: 8px; }.tf-app .tf-wordmark { font-size: 20px; }.tf-app-header select { padding-inline: 8px; } }
 @media print {

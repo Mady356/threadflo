@@ -3,7 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
-import { Button, SearchInput } from "./ui";
+import {
+  Button,
+  DirectoryRecord,
+  SearchInput,
+  NewAction,
+  TaskHeader,
+} from "./ui";
 import { ProductionFlow } from "./production/ProductionFlow";
 type Employee = {
   id: string;
@@ -63,6 +69,7 @@ export function Employees() {
     if (!entity || !manage) return;
     const controller = new AbortController();
     setLoading(true);
+    setError("");
     const timer = setTimeout(
       () =>
         void fetch(
@@ -154,22 +161,21 @@ export function Employees() {
     }
   }
   return (
-    <section className="wf-master-screen" data-figma-node="2188:12359">
-      <header className="wf-task-header">
-        <Link className="wf-back" href="/more" aria-label="Back to More">
-          <img src="/approved/icons/back.svg" width="20" height="20" alt="" />
-        </Link>
-        <h1>Employees</h1>
-        {manage ? (
-          <Button
-            variant="primary"
-            disabled={Boolean(pending)}
-            onClick={() => edit()}
-          >
-            + New
-          </Button>
-        ) : null}
-      </header>
+    <section
+      className="wf-master-screen wf-people"
+      data-figma-node="2188:12359"
+    >
+      <TaskHeader
+        title="Employees"
+        back="/more"
+        backLabel="Back to More"
+        directory
+        action={
+          manage ? (
+            <NewAction disabled={Boolean(pending)} onClick={() => edit()} />
+          ) : null
+        }
+      />
       <div className="wf-master-body">
         {!manage ? (
           <p role="alert">
@@ -179,6 +185,7 @@ export function Employees() {
         ) : (
           <>
             <SearchInput
+              density="directory"
               value={query}
               onChange={(value) => {
                 setQuery(value);
@@ -194,29 +201,16 @@ export function Employees() {
                 </Button>
               </p>
             ) : null}
-            {rows.map((employee) => (
-              <button
-                className="wf-person-row"
-                key={employee.id}
-                onClick={() => setDetail(employee)}
-              >
-                <span className="wf-initials">
-                  {employee.name
-                    .split(" ")
-                    .map((part) => part[0])
-                    .slice(0, 2)
-                    .join("")}
-                </span>
-                <span>
-                  <strong>{employee.name}</strong>
-                  <small>
-                    {employee.code} · {employee.role_label || "Role not set"}
-                    {employee.status === "inactive" ? " · Inactive" : ""}
-                  </small>
-                </span>
-                <span>›</span>
-              </button>
-            ))}
+            <div className="tf-directory-list">
+              {rows.map((employee) => (
+                <DirectoryRecord
+                  key={employee.id}
+                  name={employee.name}
+                  detail={`${employee.code} · ${employee.role_label || "Role not set"}${employee.status === "inactive" ? " · Inactive" : ""}`}
+                  onClick={() => setDetail(employee)}
+                />
+              ))}
+            </div>
             {loading ? (
               <p role="status">Loading employees…</p>
             ) : !rows.length && !error ? (

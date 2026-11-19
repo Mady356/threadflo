@@ -1,16 +1,16 @@
 "use client";
 import { retailVisitEvent, setReaction } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
-import { useCallback,useRef,useState,useMemo, type ReactNode } from "react";
+import { useCallback, useState, useMemo, type ReactNode } from "react";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
-import { SlidersHorizontal } from "lucide-react";
 import { ApprovedIcon } from "../ApprovedIcon";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import type { CatalogueItem, useSalesCatalogue } from "./useSalesCatalogue";
-import { Photo, Button, Empty, money } from "../ui";
-import {CatalogueFilters} from './CatalogueFilters';
-import {clearCatalogueFacets} from '@/lib/threadflo/catalogue-filters';
-import {useSalesWorkspace} from './useSalesCatalogue';
+import { Photo, Button, Empty, IconButton, money } from "../ui";
+import { CatalogueFilters } from "./CatalogueFilters";
+import { clearCatalogueFacets } from "@/lib/threadflo/catalogue-filters";
+import { useSalesWorkspace } from "./useSalesCatalogue";
+import "./catalogue.css";
 export function SalesCatalogue({
   catalogue,
   ready,
@@ -37,11 +37,24 @@ export function SalesCatalogue({
   request: () => void;
   saveForCustomer?: (id: string) => void;
   customerControl?: ReactNode;
-  scan:()=>void;
+  scan: () => void;
 }) {
-  const filterAnchor=useRef<HTMLButtonElement>(null),sortAnchor=useRef<HTMLButtonElement>(null),[popover,setPopover]=useState<'filter'|'sort'|null>(null),workspace=useSalesWorkspace();
-  const closePopover=useCallback(()=>setPopover(null),[]);
-  const filterCount=['categories','colours','sizes','fabrics','locations','availability'].reduce((n,key)=>n+((visit.filters as any)[key]?.length||0),0)+(visit.filters.maxPrice?1:0)+(visit.filters.category?1:0);
+  const [panel, setPanel] = useState<"filter" | "sort" | null>(null),
+    workspace = useSalesWorkspace();
+  const closePanel = useCallback(() => setPanel(null), []);
+  const filterCount =
+    (
+      [
+        "categories",
+        "colours",
+        "sizes",
+        "fabrics",
+        "locations",
+        "availability",
+      ] as const
+    ).reduce((n, key) => n + (visit.filters[key]?.length || 0), 0) +
+    (visit.filters.maxPrice ? 1 : 0) +
+    (visit.filters.category ? 1 : 0);
   const profiles = useCatalogueProfiles(
       entity,
       catalogue.items.map((item) => item.product.id),
@@ -81,11 +94,61 @@ export function SalesCatalogue({
           }
         />
         <button aria-label="Scan sales item" onClick={scan}>
-          <ApprovedIcon name="scan"/>
+          <ApprovedIcon name="scan" />
         </button>
       </div>
-      <div className="final-catalogue-tools">{filterCount?<button className="final-clear-applied" onClick={()=>update(v=>{v.filters=clearCatalogueFacets(v.filters);})}>Clear filters</button>:null}<button ref={filterAnchor} aria-label="Filter sales inventory" aria-expanded={popover==='filter'} onClick={()=>setPopover(popover==='filter'?null:'filter')}><img src="/approved/icons/filter.svg" width="20" height="20" alt=""/>{filterCount?<span className="final-filter-count">{filterCount}</span>:null}</button><button ref={sortAnchor} aria-label="Sort sales inventory" aria-expanded={popover==='sort'} onClick={()=>setPopover(popover==='sort'?null:'sort')}><img src="/approved/icons/sort.svg" width="20" height="20" alt=""/></button></div>
-      {popover?<CatalogueFilters key={popover} anchor={popover==='filter'?filterAnchor:sortAnchor} applied={visit.filters} options={catalogue.facets} locations={(workspace.data?.locations||[]).filter(l=>l.company_entity_id===entity)} sellingLocation={String(visit.document.h.godown)} apply={value=>update(v=>{v.filters=value;})} sortOnly={popover==='sort'} onClose={closePopover}/>:null}
+      <div className="final-catalogue-tools">
+        {filterCount ? (
+          <Button
+            variant="navigation"
+            className="final-clear-applied"
+            onClick={() =>
+              update((v) => {
+                v.filters = clearCatalogueFacets(v.filters);
+              })
+            }
+          >
+            Clear filters
+          </Button>
+        ) : null}
+        <span className="tf-filter-tool">
+          <IconButton
+            icon="filter"
+            label="Filter sales inventory"
+            aria-haspopup="dialog"
+            aria-expanded={panel === "filter"}
+            onClick={() => setPanel(panel === "filter" ? null : "filter")}
+          />
+          {filterCount ? (
+            <span className="final-filter-count">{filterCount}</span>
+          ) : null}
+        </span>
+        <IconButton
+          icon="sort"
+          label="Sort sales inventory"
+          aria-haspopup="dialog"
+          aria-expanded={panel === "sort"}
+          onClick={() => setPanel(panel === "sort" ? null : "sort")}
+        />
+      </div>
+      {panel ? (
+        <CatalogueFilters
+          key={panel}
+          applied={visit.filters}
+          options={catalogue.facets}
+          locations={(workspace.data?.locations || []).filter(
+            (l) => l.company_entity_id === entity,
+          )}
+          sellingLocation={String(visit.document.h.godown)}
+          apply={(value) =>
+            update((v) => {
+              v.filters = value;
+            })
+          }
+          sortOnly={panel === "sort"}
+          onClose={closePanel}
+        />
+      ) : null}
       {catalogue.error ? (
         <p className="retail-error" role="alert">
           {catalogue.error}
@@ -114,7 +177,7 @@ export function SalesCatalogue({
           </Button>
         </Empty>
       ) : (
-        <div className="sv-products">
+        <div className="wf-catalogue-grid">
           {catalogue.items.map((item) => {
             const selected = visit.document.lines.filter(
                 (line) =>
@@ -132,16 +195,25 @@ export function SalesCatalogue({
             return (
               <article
                 key={item.product.id}
-                className="sv-product wf-catalogue-card"
+                className="wf-catalogue-card"
                 data-figma-node="2188:13401"
+                data-stock-state={
+                  item.stock.here > 0
+                    ? "available"
+                    : item.stock.elsewhere > 0
+                      ? "elsewhere"
+                      : "unavailable"
+                }
+                data-price-known={item.line.priceKnown !== false}
               >
-                <div className="sv-product-media">
+                <div className="wf-product-media">
                   <button
-                    className="sv-product-image"
+                    className="wf-product-image"
                     onClick={() => details(item)}
                     aria-label={`View ${item.product.title}`}
                   >
                     <Photo
+                      icon={<span className="wf-no-photo">No photo</span>}
                       src={
                         byId.get(item.product.id)?.photoUrl || item.line.photo
                       }
@@ -202,51 +274,60 @@ export function SalesCatalogue({
                   ) : null}
                 </div>
                 <button
-                  className="sv-name-button"
+                  className="wf-product-name"
                   onClick={() => details(item)}
+                  title={item.product.title}
                 >
                   {item.product.title}
                 </button>
                 <small className="wf-price">
-                  {item.line.priceKnown===false?'Price not set':`From ${money(Number(item.line.rate))}`}
+                  {item.line.priceKnown === false
+                    ? "Price not set"
+                    : `From ${money(Number(item.line.rate))}`}
                 </small>
                 <small className="wf-code" title={item.line.code || undefined}>
                   {item.line.code || "Code not set"}
                 </small>
-                <div className="wf-card-quantity">
-                  <button
-                    aria-label={`Decrease ${item.product.title}`}
-                    disabled={!ready || quantity <= 0}
-                    onClick={() => decrement(item.product.id)}
-                  >
-                    <img
-                      src="/approved/icons/minus.svg"
-                      width="17"
-                      height="17"
-                      alt=""
-                    />
-                  </button>
-                  <output aria-label={`Selected ${item.product.title}`}>
-                    {quantity}
-                  </output>
-                  <button
-                    aria-label={`Add ${item.product.title}`}
-                    disabled={
-                      !item.stock.here || !ready || quantity >= item.stock.here
-                    }
-                    onClick={() => add(item)}
-                  >
-                    <img
-                      src="/approved/icons/plus.svg"
-                      width="17"
-                      height="17"
-                      alt=""
-                    />
-                  </button>
-                </div>
                 {!item.stock.here ? (
                   <small className="wf-stock-state">{item.stock.label}</small>
                 ) : null}
+                {item.line.priceKnown === false ? (
+                  <Button
+                    variant="contextual"
+                    className="wf-review-price"
+                    onClick={() => details(item)}
+                  >
+                    Review item
+                  </Button>
+                ) : (
+                  <div className="wf-card-quantity">
+                    {quantity > 0 ? (
+                      <IconButton
+                        icon="minus"
+                        label={`Decrease ${item.product.title}`}
+                        disabled={!ready || quantity <= 0}
+                        onClick={() => decrement(item.product.id)}
+                      />
+                    ) : (
+                      <span />
+                    )}
+                    {quantity > 0 ? (
+                      <output aria-label={`Selected ${item.product.title}`}>
+                        {quantity}
+                      </output>
+                    ) : null}
+                    <IconButton
+                      icon="plus"
+                      label={`Add ${item.product.title}`}
+                      disabled={
+                        !item.stock.here ||
+                        !ready ||
+                        quantity >= item.stock.here
+                      }
+                      onClick={() => add(item)}
+                    />
+                  </div>
+                )}
               </article>
             );
           })}

@@ -50,4 +50,16 @@ The subsequent `codex/final-approved-redesign` branch adds the four specifically
 
 The original 630-state registry is unchanged. Do not report its mapped-but-unverified states as accepted based on these targeted tests.
 
+### 19 November canonical-control fidelity checkpoint (separate checklist)
+
+See [component inventory, current precedence and operational screenshot evidence](../2026-11-19/design-fidelity/README.md). Latest Filters `2268:237` and Settings `2268:229` supersede the earlier entry references; prior anchored-filter acceptance must not be treated as current design authority. No status in the 27-finding table above is promoted to full acceptance by this checkpoint.
+
+- [x] S-05 targeted real-data cards: missing/broken photo, long-name/detail, unknown price (including blocked detail-path Add), unavailable Add, staged bottom-sheet filters and retained-cart fixture checks.
+- [x] M-01/M-02/M-03 directory entry delta: canonical header/New/list row, New/cancel, Customers/Employees populated/empty/loading/error/retry and Workers code search/clear tested at 390×844. Full worker/supplier forms and linked histories remain separate.
+- [x] M-05 compact header creation pattern retained and Godown create/detail/edit/list identity/no-stock fixture regression rerun.
+- [x] Minimal Settings and retained role-gated administration, approvals, Connections/Bridge and logout destinations under More.
+- [ ] Connected API/authorization and Safari/device acceptance of these deltas.
+- [ ] Fresh visual acceptance of every downstream state reached by the global shared typography/action cleanup.
+- [ ] Close the remaining implementation and acceptance work in all 27 findings / 630-state registry; unchanged by this entry-point checkpoint.
+
 The original corrections checkpoint did not authorise hosted schema changes, live transactions or deployment. The subsequent final-entry request authorises a review branch/PR, not a main-branch deployment or live migration. Use local/PGlite fixtures and separate mocked browser evidence from connected integration evidence. Exact tested commit/environment and evidence are recorded with the final review. This matrix covers 27 findings, not all 630 prototype states.

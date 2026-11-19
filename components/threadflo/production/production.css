@@ -67,8 +67,6 @@
   margin: 12px 0;
 }
 .pr-actions .tf-button {
-  padding-inline: 8px;
-  font-size: 13px;
   white-space: nowrap;
 }
 .pr-workspace .tf-search,
@@ -98,16 +96,8 @@
   gap: 8px;
   align-items: center;
 }
-.pr-workspace .tf-primary,
-.pr-sheet-content .tf-primary {
-  background: var(--tf-primary-dark);
-  color: white;
-  border-color: var(--tf-primary-dark);
-}
 .pr-workspace .tf-button,
 .pr-sheet-content .tf-button {
-  min-height: 44px;
-  border-radius: 9px;
   white-space: normal;
 }
 .pr-workspace fieldset,
@@ -199,9 +189,6 @@
 }
 .pr-job-open b {
   font-size: 14px;
-}
-.pr-job-row .tf-button {
-  padding: 10px;
 }
 .pr-tabs {
   display: flex;
@@ -373,9 +360,6 @@
   display: flex;
   flex-direction: column;
 }
-.pr-sheet-footer .tf-primary small {
-  color: white;
-}
 .pr-choice {
   display: flex;
   gap: 12px;
@@ -413,10 +397,6 @@
   .pr-actions {
     gap: 6px;
   }
-  .pr-actions .tf-button {
-    padding: 8px;
-    font-size: 12px;
-  }
   .pr-line {
     gap: 8px;
   }
@@ -431,8 +411,10 @@
 @media print {
   .pr-header button,
   .pr-footer,
-  .pr-sheet-footer,
-  .pr-workspace > .tf-button {
+  .pr-sheet-footer {
+    display: none;
+  }
+.pr-workspace > .tf-button {
     display: none;
   }
   .pr-workspace {
@@ -447,25 +429,20 @@
 
 .pr-slip{align-items:center;gap:10px}
 .pr-slip-actions{display:flex;gap:8px;flex:none}
-.pr-slip-actions .tf-button{min-height:40px}
 
 /* Production v1.1 uses the shared retail palette; worker type is never a colour. */
-.pr-workspace,.pr-sheet-content{--pr-ink:var(--tf-ink);--pr-border:var(--tf-border);color:var(--tf-ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.55;font-weight:500;font-variant-numeric:tabular-nums}
+.pr-workspace,.pr-sheet-content{--pr-ink:var(--tf-ink);--pr-border:var(--tf-border);color:var(--tf-ink);font-family:var(--tf-font);font-size:15px;line-height:1.55;font-weight:500;font-variant-numeric:tabular-nums}
 .pr-workspace{max-width:480px;padding:0 16px 112px;background:var(--tf-background);min-height:100dvh}
 .pr-workspace h1,.pr-workspace h2,.pr-sheet-content h2,.pr-workspace .tf-sheet-head h2{font-family:var(--tf-font);font-weight:400;color:var(--tf-ink)}
 .pr-workspace h1{font-size:28px;line-height:1.15}
 .pr-workspace h2{font-size:24px}.pr-workspace .pr-header{min-height:56px;margin:12px 0 16px}
-.pr-workspace .pr-header>.tf-button{font-size:14px;font-weight:600;padding-inline:14px;gap:8px}
+.pr-workspace .pr-header>.tf-button{gap:8px}
 .pr-header svg{width:20px;height:20px}.pr-workspace small,.pr-sheet-content small,.pr-muted{color:var(--tf-muted);font-size:13px}
-.pr-workspace .tf-button,.pr-sheet-content .tf-button{border-color:var(--tf-border);background:var(--tf-card);color:var(--tf-primary-dark);border-radius:10px;min-height:44px;font-size:14px;font-weight:600}
-.pr-workspace .tf-primary,.pr-sheet-content .tf-primary{background:var(--tf-primary);border-color:var(--tf-primary);color:var(--tf-ink)}
-.pr-workspace .tf-primary small,.pr-sheet-content .tf-primary small{color:var(--tf-ink)}
 .pr-workspace input,.pr-workspace select,.pr-workspace textarea,.pr-sheet-content input,.pr-sheet-content select,.pr-sheet-content textarea,.pr-select{background:var(--tf-card);border-color:var(--tf-border);border-radius:10px}
 .pr-workspace .tf-search,.pr-sheet-content .tf-search{background:var(--tf-card);border-color:var(--tf-border);border-radius:10px;min-height:48px}
 .pr-workspace .tf-search input,.pr-sheet-content .tf-search input{border:0;background:transparent;padding:0;min-height:44px}
 .pr-worker-search{grid-template-columns:minmax(0,1fr) 44px;gap:0;border:1px solid var(--tf-border);border-radius:10px;background:var(--tf-card);overflow:hidden}
 .pr-worker-search .tf-search{border:0;border-radius:0;min-width:0;padding-inline:12px;gap:8px}.pr-worker-search .tf-search input{font-size:14px;min-width:0}
-.pr-worker-search>.tf-button{border:0;border-left:1px solid var(--tf-border);border-radius:0;min-height:46px;padding:10px}
 .pr-type-filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -2px 16px;padding:0 2px 2px}
 .pr-type-filters::-webkit-scrollbar{display:none}.pr-type-filters button{flex:none;border:1px solid var(--tf-border);border-radius:999px;padding:9px 12px;min-height:44px;font-size:14px;color:var(--tf-muted);background:var(--tf-card)}
 .pr-type-filters button[aria-pressed=true]{background:var(--tf-surface);border-color:var(--tf-primary-dark);color:var(--tf-primary-dark)}
@@ -474,7 +451,7 @@
 .pr-worker-row{display:flex;align-items:center;gap:12px;min-height:73px;border-bottom:1px solid var(--tf-border)}
 .pr-worker-open{flex:1;min-width:0;min-height:72px;padding:12px 0;text-align:left;overflow-wrap:anywhere;line-height:1.5}
 .pr-worker-open strong{display:block;font-size:15px;font-weight:600;line-height:1.4;margin-bottom:4px}.pr-worker-open>span{display:block;color:var(--tf-muted);font-size:13px}
-.pr-worker-row>.tf-button{flex:none;min-width:92px;padding:10px 11px;white-space:nowrap;font-size:14px}
+.pr-worker-row>.tf-button{flex:none;min-width:92px;white-space:nowrap}
 .pr-overdue{display:inline-block;padding:1px 7px;border:1px solid var(--tf-warning);background:var(--tf-warning-soft);border-radius:999px;color:var(--tf-warning);font-size:12px;line-height:1.5;white-space:normal}
 .pr-worker-open .pr-overdue{margin-left:6px}
 .pr-worker-heading h2{font-size:28px;line-height:1.2;margin:20px 0 12px;overflow-wrap:anywhere}.pr-worker-heading p{color:var(--tf-muted);margin:0 0 22px}
@@ -484,26 +461,23 @@
 .pr-worker-job{border:1px solid var(--tf-border);border-radius:16px;padding:16px;margin:0 0 16px;background:var(--tf-card)}
 .pr-worker-job-open{display:flex;align-items:center;gap:12px;width:100%;min-width:0;text-align:left}.pr-worker-job-open>span{flex:1;min-width:0;overflow-wrap:anywhere}.pr-worker-job-open>svg{flex:none}.pr-worker-job-open strong{font-size:16px;line-height:1.3}.pr-worker-job-open small{margin-top:5px;overflow-wrap:anywhere}.pr-worker-job .tf-photo{width:52px;height:64px;border-radius:10px;flex:none}
 .pr-worker-job p{font-size:14px;color:var(--tf-muted);margin:12px 0}.pr-worker-job p b{color:var(--tf-ink);font-weight:600}
-.pr-worker-job-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.pr-worker-job-foot>.tf-button{color:var(--tf-ink);padding-inline:16px}
+.pr-worker-job-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pr-worker-dock{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);width:min(100%,480px);padding:12px 16px;background:var(--tf-background);border-top:1px solid var(--tf-border);z-index:10}
-.pr-worker-dock .tf-button{width:100%;min-height:48px;font-size:16px}
+.pr-worker-dock .tf-button{width:100%}
 .pr-workspace:has(.pr-worker-dock){padding-bottom:192px}
 .pr-workspace .pr-card,.pr-workspace .pr-job-row,.pr-sheet-content .pr-card{background:var(--tf-card);border-color:var(--tf-border);border-radius:16px}
 .pr-workspace .tf-sheet,.pr-workspace .tf-sheet-head,.pr-footer,.pr-sheet-footer{background:var(--tf-background);border-color:var(--tf-border)}
 .pr-footer{bottom:0}.pr-workspace .tf-sheet-head h2{font-size:24px}.pr-sheet-content .pr-field{font-size:13px}
 .pr-work-type-choices{display:flex;flex-wrap:wrap;gap:8px}.pr-work-type-choices legend{font-size:13px;margin:10px 0 8px}.pr-work-type-choices label{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--tf-border);background:var(--tf-card);border-radius:10px;padding:8px 12px;font-size:13px}.pr-work-type-choices input{width:18px;min-height:18px;accent-color:var(--tf-primary-dark)}
 .pr-saved-drafts{margin-bottom:8px}.pr-saved-drafts .pr-summary{padding:12px 0}.pr-workspace button:focus-visible,.pr-workspace a:focus-visible{outline:3px solid var(--tf-primary);outline-offset:2px}
-@media(max-width:375px){.pr-workspace{padding-inline:16px}.pr-worker-row{gap:8px}.pr-worker-open strong{font-size:14px}.pr-worker-row>.tf-button{padding-inline:9px;min-width:88px;font-size:13px}}
+@media(max-width:375px){.pr-workspace{padding-inline:16px}.pr-worker-row{gap:8px}.pr-worker-open strong{font-size:14px}.pr-worker-row>.tf-button{min-width:88px}}
 @media(prefers-reduced-motion:reduce){.pr-workspace *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 .tf-app section.pr-workspace{max-width:480px;padding:0 16px 112px;background:var(--tf-background);color:var(--tf-ink)}
 .tf-app section.pr-workspace h1:not(.pr-reference){font:400 28px/1.15 var(--tf-font)}
-.tf-app section.pr-workspace .pr-header>.tf-button{min-height:44px;font-size:14px;padding:10px 14px;color:var(--tf-ink)}
-.tf-app section.pr-workspace .tf-button.tf-primary,.tf-app section.pr-workspace .tf-sheet .tf-button.tf-primary{background:var(--tf-primary);border-color:var(--tf-primary);color:var(--tf-ink)}
 .tf-app section.pr-workspace .pr-worker-tabs{margin:0 0 16px;border-bottom:1px solid var(--tf-border)}
 .tf-app section.pr-workspace .pr-worker-tabs>button{min-height:48px;font-size:14px;color:var(--tf-muted);border-bottom:3px solid transparent}
 .tf-app section.pr-workspace .pr-worker-tabs>button[aria-pressed=true]{color:var(--tf-primary-dark);border-bottom-color:var(--tf-primary-dark)}
-.tf-app section.pr-workspace .pr-worker-row>.tf-button{color:var(--tf-primary-dark)}
 .tf-app section.pr-workspace .pr-summary{background:transparent;border-color:var(--tf-border)}
 .tf-app section.pr-workspace .wf-brand{min-height:64px;font:400 24px var(--tf-font);margin:0 0 12px}
 .tf-app section.pr-workspace .wf-brand select{border:0;background:transparent;max-width:52%;font-size:13px;color:var(--tf-muted);padding-right:0}
@@ -511,9 +485,8 @@
 
 .pr-piece-select{display:flex;align-items:center;gap:12px;min-height:56px}.pr-piece-select>span{flex:1;min-width:0;overflow-wrap:anywhere}.pr-piece-select input,.pr-piece-hold input{width:20px;min-height:20px;flex:none;accent-color:var(--tf-primary-dark)}.pr-piece-hold{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:13px}.pr-return-piece small{overflow-wrap:anywhere}
 /* Keep primary controls readable against Ajrakh even when older workflow CSS loads last. */
-.tf-app section.pr-workspace button.tf-button.tf-primary:not(:disabled){color:var(--tf-card)!important}
 .pr-piece-select>.tf-photo{flex:0 0 48px;width:48px;height:56px;border-radius:10px}
-.tf-app section.pr-workspace h3{font:600 13px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--tf-muted)}
+.tf-app section.pr-workspace h3{font:600 13px/1.4 var(--tf-font),sans-serif;letter-spacing:0;text-transform:none;color:var(--tf-muted)}
 .tf-app section.pr-workspace:has(>.wf-brand){padding-top:8px}
 .tf-app section.pr-workspace .wf-brand{min-height:44px}
 .tf-app section.pr-workspace:has(>.wf-brand)>.pr-header{min-height:44px;margin-bottom:12px}

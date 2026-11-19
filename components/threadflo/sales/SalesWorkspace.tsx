@@ -352,6 +352,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       return;
     }
     try {
+      if (item.line.priceKnown === false)
+        throw Error("Set a selling price in the item details before adding this item.");
       if (visit.document.h.sale_type === "Wholesale" && item.line.wholesaleRate == null && !canOverride)
         throw Error("Wholesale price is not set. A manager must approve the retail fallback.");
       const draft = structuredClone(visit);
@@ -934,8 +936,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                 <PassportButton productId={product.product.id} returnLabel="Choose variant and quantity"/>
                 <p>{product.product.business_product_code}</p>
                 <strong>
-                  {money(Number(product.line.rate))} incl. GST
+                  {product.line.priceKnown === false ? "Price not set" : `${money(Number(product.line.rate))} incl. GST`}
                 </strong>
+                {product.line.priceKnown === false ? <p>Set a selling price in the item details before adding this item.</p> : null}
                 <p>{product.stock.label}</p>
                 {field(
                   "Quantity",
@@ -981,7 +984,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                   </Button>
                   <Button
                     variant="primary"
-                    disabled={!product.stock.here}
+                    disabled={!product.stock.here || product.line.priceKnown === false}
                     onClick={() => {
                       if (add(product, productQty)) close();
                     }}
