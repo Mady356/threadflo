@@ -1,5 +1,5 @@
 /* Universal Share — on top of the Threadflo kit (tf-sheet, tf-button, tf-radio). */
-.sh-button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--tf-border,#E6E5DF);background:#fff;color:var(--tf-ink,#1A1A2E);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer;flex:none}
+.sh-button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--tf-border,#E6E5DF);background:#fff;color:var(--tf-ink,#1A1A2E);font:600 14px/1 var(--tf-font),system-ui,sans-serif;cursor:pointer;flex:none}
 .sh-button svg{color:var(--tf-link,#5C6F95)}
 .sh-button.sh-icon{width:40px;padding:0;justify-content:center}
 .sh-button.sh-icon span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

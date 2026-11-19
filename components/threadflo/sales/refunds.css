@@ -98,18 +98,7 @@
 }
 .tf-app.tf-approved .wf-refund-screen .tf-button,
 .tf-app.tf-approved .wf-refund-form-footer .tf-button {
-  height: 48px;
-  min-height: 48px;
-  border-radius: 14px;
-  font: 500 13px/20px var(--tf-font);
-  border: 0;
-  color: var(--tf-ink);
-  background: var(--tf-primary-soft);
   width: 100%;
-}
-.tf-app.tf-approved .wf-refund-screen .tf-primary,
-.tf-app.tf-approved .wf-refund-form-footer .tf-primary {
-  background: var(--tf-primary);
 }
 .wf-refund-obligation > .wf-refund-secondary {
   margin: 10px 0;
@@ -174,10 +163,6 @@
   background: white;
   min-height: 100px;
   padding: 16px 16px 24px;
-}
-.wf-refund-form .tf-button {
-  font: 500 13px/20px var(--tf-font);
-  min-height: 44px;
 }
 .tf-app.tf-approved dialog.pr-flow-page:has(> .wf-refund-header) {
   background: white;
@@ -314,13 +299,6 @@
 }
 .tf-app.tf-approved .wf-return-settlement-body > .tf-primary {
   width: 100%;
-  height: 48px;
-  min-height: 48px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--tf-primary);
-  color: var(--tf-ink);
-  font: 500 13px/20px var(--tf-font);
   margin: 38px 0 18px;
 }
 .wf-return-settlement-body > small {
@@ -364,17 +342,7 @@
   min-height: 67px;
 }
 .tf-app.tf-approved .wf-refund-footer .tf-button {
-  height: 48px;
-  min-height: 48px;
-  border-radius: 14px;
-  font: 500 13px/20px var(--tf-font);
-  border: 0;
-  color: var(--tf-ink);
-  background: var(--tf-primary-soft);
   width: 100%;
-}
-.tf-app.tf-approved .wf-refund-footer .tf-primary {
-  background: var(--tf-primary);
 }
 .wf-refund-method-display {
   display: flex;

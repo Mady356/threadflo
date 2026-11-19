@@ -18,7 +18,7 @@
   border-radius: 7px;
   padding: 6px 8px;
   font:
-    600 12px Inter,
+    600 12px var(--tf-font),
     sans-serif;
   min-height: 36px;
   color: var(--tf-ink);
@@ -51,14 +51,7 @@
   background: var(--tf-card);
   border-color: var(--tf-border);
 }
-.tf-app .pr-workspace .tf-button.tf-primary,
-.pr-sheet-content .tf-button.tf-primary,
-.sv-home .tf-primary,
-.sv-workspace .tf-button.tf-primary:not(:disabled) {
-  background: var(--tf-primary);
-  border-color: var(--tf-primary);
-  color: white;
-}
+
 /* Purchase home is the source of truth for all workflow status navigation.
    Scope beats legacy module CSS regardless of Next's stylesheet load order. */
 .tf-app :is(.pr-workspace .pr-tabs, .sv-home .sv-filters) {
@@ -83,7 +76,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--tf-muted);
-  font: 500 12px/1.55 Inter, sans-serif;
+  font: 500 12px/1.55 var(--tf-font), sans-serif;
   text-align: center;
   white-space: nowrap;
   box-shadow: none;
@@ -121,9 +114,6 @@
 }
 .tf-app .pr-job-row > .tf-button {
   margin-left: auto;
-  min-height: 36px;
-  padding: 7px 12px;
-  font-size: 12px;
 }
 .tf-app .pr-workspace .pr-card,
 .tf-app .pr-workspace .pr-summary,
@@ -133,18 +123,12 @@
 }
 .tf-app .pr-workspace .pr-header > .tf-button {
   min-width: 0;
-  min-height: 38px;
-  font-size: 13px;
-  padding: 8px 12px;
   white-space: nowrap;
 }
 .pr-header > h1 {
   flex: 1;
 }
 .sv-home .tf-top > .tf-button {
-  min-height: 38px;
-  font-size: 13px;
-  padding: 8px 12px;
   white-space: nowrap;
 }
 .sv-home .tf-body {
@@ -166,7 +150,6 @@
   min-width: 0;
 }
 .wf-search > .tf-button {
-  padding: 8px;
   min-width: 42px;
 }
 .wf-sale-card {
@@ -213,11 +196,6 @@
   justify-content: space-between;
   gap: 8px;
   font-size: 12px;
-}
-.wf-card-footer .tf-button {
-  min-height: 36px;
-  font-size: 12px;
-  padding: 7px 12px;
 }
 .wf-status {
   font-size: 11px;
@@ -269,9 +247,4 @@
 }
 .pr-workspace .pr-tabs {
   border-color: var(--tf-border);
-}
-.sv-return .tf-button.tf-primary {
-  background: var(--tf-primary);
-  border-color: var(--tf-primary);
-  color: var(--tf-card);
 }

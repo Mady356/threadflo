@@ -107,7 +107,11 @@ export function JobListCard({
             : "Due date not set"}
         </small>
         {job.status !== "completed" ? (
-          <Button disabled={disabled || !canReceive} onClick={receive}>
+          <Button
+            variant="contextual"
+            disabled={disabled || !canReceive}
+            onClick={receive}
+          >
             Receive
           </Button>
         ) : (

@@ -4,229 +4,27 @@ const assert = require("node:assert/strict"),
   { mkdirSync, writeFileSync } = require("node:fs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3185",
   before = process.env.FINAL_BEFORE === "1",
-  out = "/private/tmp/threadflo-final-qa";
+  out = process.env.FINAL_TEST_OUT || "/private/tmp/threadflo-final-qa";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
-const id = (n) => `75000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
-  entity = id(1),
-  location = id(2),
-  retail = id(3),
-  now = "2026-11-18T10:00:00Z";
-const locations = [
-  {
-    id: location,
-    name: "Main Godown",
-    company_entity_id: entity,
-    location_type: "godown",
-    detail_revision: 1,
-    location_note: "",
-  },
-  {
-    id: retail,
-    name: "Retail Godown",
-    company_entity_id: entity,
-    location_type: "godown",
-    detail_revision: 1,
-    location_note: "",
-  },
-];
-const products = [
-  ["Cotton kurta", "Navy", "M", 1050],
-  ["Cotton kurta Rust", "Rust", "L", 1500],
-  ["Kids shirt", "Navy", "S", 630],
-  ["Cotton dupatta", "Natural", "Free size", 790],
-].map(([title, colour, size, price], i) => ({
-  id: id(10 + i),
-  title,
-  colour,
-  category: i === 3 ? "Dupattas" : i === 2 ? "Shirts" : "Kurtas",
-  item_master_id: id(20 + i),
-  business_product_code: `EX-${i + 1}`,
-  status: "active",
-  product_type: "finished_goods",
-  current_entity_id: entity,
-  origin_entity_id: entity,
-  metadata: { size, colour, fabric: "Cotton", unit: "pcs" },
-  price,
-  barcode: `EX-${i + 1}`,
-  color_note: colour,
-  created_at: now,
-  updated_at: now,
-}));
-const initialStore = {
-  isSyntheticDemo: true,
-  businessGroup: {
-    id: "demo-palki-2026",
-    name: "Fictional shop",
-    is_demo: true,
-  },
-  companyEntities: [
-    {
-      id: entity,
-      name: "Fictional shop",
-      business_group_id: "demo-palki-2026",
-    },
-  ],
-  locations,
-  users: [
-    {
-      id: "u-owner",
-      name: "Fixture owner",
-      role: "owner",
-      default_company_entity_id: entity,
-    },
-  ],
-  activeUserId: "u-owner",
-  activeEntityId: entity,
-  products,
-  itemMasters: products.map((p, i) => ({
-    id: p.item_master_id,
-    business_id: "demo-palki-2026",
-    item_name: p.title,
-    item_type: "finished_goods",
-    category: p.category,
-    business_item_code: p.business_product_code,
-    gst_inclusive_retail_rate: p.price,
-    wholesale_rate: i === 0 ? 700 : 500,
-    colour: p.colour,
-    size: p.metadata.size,
-    fabric: "Cotton",
-    status: "active",
-    reorderable: true,
-    default_unit: "pcs",
-  })),
-  inventoryUnits: products.slice(0, 3).map((p, i) => ({
-    id: id(30 + i),
-    product_id: p.id,
-    company_entity_id: entity,
-    location_id: location,
-    sku: p.business_product_code,
-    barcode: `UF-EX-${i}`,
-    quantity: 10,
-    status: "in_stock",
-    selling_price: p.price,
-    metadata: {
-      pieceColour: p.colour,
-      pieceSize: p.metadata.size,
-      unit: "pcs",
-    },
-  })),
-  media: [],
-  parties: [],
-  purchases: [],
-  purchaseLines: [],
-  saleEntries: [],
-  saleLines: [],
-  accounting: [],
-};
-const workers = [
-  {
-    id: id(40),
-    name: "Ramesh",
-    party_type: "karigar",
-    metadata: { workTypes: ["Embroidery"] },
-  },
-  {
-    id: id(41),
-    name: "Salim",
-    party_type: "karigar",
-    metadata: { workTypes: ["Stitching"] },
-  },
-];
-const jobs = workers.map((w, i) => ({
-  id: id(50 + i),
+const {
+  id,
   entity,
-  revision: 2,
-  reference: i ? "JI-503" : "JI-501",
-  worker: w.id,
-  process: i ? "Stitching" : "Embroidery",
-  source: location,
-  due: i ? "" : "2026-11-15",
-  mode: "different",
-  status: "active",
-  receiptMode: "grouped",
-  receiptReconciliation: "closed",
-  createdAt: now,
-  updatedAt: now,
-  references: [],
-  instructions: "Retain original instructions",
-  notes: "",
-  rate: {},
-  costs: [],
-  charges: [],
-  payments: [],
-  outputs: [],
-  orderGroups: [
-    {
-      id: id(60 + i),
-      orderId: id(70 + i),
-      orderRevision: 1,
-      snapshot: {
-        id: id(70 + i),
-        entity,
-        reference: `PRD-${101 + i}`,
-        name: i ? "Cotton lining" : "Cotton kurta",
-        workType: i ? "Stitching" : "Embroidery",
-        revision: 1,
-        status: "planned",
-        items: [],
-      },
-    },
-  ],
-  inputs: (i
-    ? [["Cotton lining", 20, "m"]]
-    : [
-        ["Blue kurta", 6, "pcs"],
-        ["Red dupatta", 4, "pcs"],
-      ]
-  ).map(([name, quantity, unit], j) => ({
-    id: id(80 + i * 10 + j),
-    stockId: id(100 + i * 10 + j),
-    productId: products[i].id,
-    name,
-    code: products[i].business_product_code,
-    quantity,
-    unit,
-    used: 0,
-    unused: 0,
-    scrap: 0,
-    loss: 0,
-    orderGroupId: id(60 + i),
-  })),
-}));
-const production = {
-  jobs,
-  workers,
+  location,
+  retail,
+  now,
   locations,
   products,
-  stocks: [],
-  events: [],
-  moves: [],
-  receipts: [],
-  issues: [],
-  entities: initialStore.companyEntities,
-  permissions: { issue: true, receive: true, createWorker: true, move: true },
-  legacy: [],
-  nextCursor: null,
-};
-const doc = {
-  id: id(200),
-  form: "pe",
-  h: {
-    company_entity_id: entity,
-    godown: location,
-    supplier_name: "Example Textiles",
-    bill_no: "EX-1042",
-    item_identity_version: 3,
-  },
-  lines: [
-    { id: id(201), name: "Cotton kurta", qty: 2, unit: "pcs", rate: 100 },
-  ],
-  history: [],
-  conf: {},
-};
+  initialStore,
+  workers,
+  jobs,
+  production,
+  doc,
+} = require("./fixtures/design-fidelity.cjs");
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
   try {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -500,6 +298,13 @@ const doc = {
       else locations[existing] = row;
       return r.fulfill({ json: row });
     });
+    async function applyFilters() {
+      const done = page.getByRole("button", { name: "Done", exact: true });
+      if (await done.count()) await done.click();
+      await page
+        .getByRole("button", { name: "Show items", exact: true })
+        .click();
+    }
     async function shot(name) {
       await page.evaluate(async () => {
         await document.fonts.ready;
@@ -520,7 +325,7 @@ const doc = {
           "Orders module navigation must stay inside the viewport",
         );
       }
-      if (!before && ["sell", "filters", "orders"].includes(name)) {
+      if (!before && ["sell", "orders"].includes(name)) {
         const nav = await page.locator(".tf-tabbar").boundingBox();
         assert(
           nav.y + nav.height <= 844 && nav.y >= 0,
@@ -688,10 +493,10 @@ const doc = {
         .click();
     }
     await page.goto(base + "/sales");
-    await page.locator(".sv-products").waitFor();
+    await page.locator(".wf-catalogue-grid").waitFor();
     await shot("sell");
     if (!before) {
-      const inventory = page.locator(".sv-products");
+      const inventory = page.locator(".wf-catalogue-grid");
       await page
         .getByRole("button", { name: "Add Cotton kurta", exact: true })
         .click();
@@ -709,23 +514,23 @@ const doc = {
       const popup = await dialog.boundingBox(),
         cart = await page.locator(".sv-footer").boundingBox();
       assert(
-        popup.y + popup.height <= cart.y + 1,
-        "Popover must not cover cart",
+        Math.abs(popup.y + popup.height - 844) <= 1,
+        "Filter sheet anchors to the screen bottom",
       );
       const gridBefore = await inventory.boundingBox();
       assert.equal(
         gridBefore.y,
         gridOriginal.y,
-        "Anchored filter must not reflow catalogue",
+        "Modal filter must not reflow catalogue",
       );
       await dialog.getByRole("button", { name: /^Colour/ }).click();
       await page.getByRole("button", { name: "Navy", exact: true }).click();
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Back to filters", exact: true })
+        .click();
       await dialog.getByRole("button", { name: /^Size/ }).click();
       await page.getByRole("button", { name: "L", exact: true }).click();
-      await page
-        .getByRole("button", { name: "Show items", exact: true })
-        .click();
+      await applyFilters();
       await expect(
         page.getByRole("heading", { name: "No matching items", exact: true }),
       ).toBeVisible();
@@ -740,17 +545,19 @@ const doc = {
       await dialog.getByRole("button", { name: /^Category/ }).click();
       await page.getByRole("button", { name: "Kurtas", exact: true }).click();
       await page.getByRole("button", { name: "Shirts", exact: true }).click();
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Back to filters", exact: true })
+        .click();
       await dialog.getByRole("button", { name: /^Fabric/ }).click();
       await page.getByRole("button", { name: "Cotton", exact: true }).click();
-      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Back to filters", exact: true })
+        .click();
       await dialog.getByRole("button", { name: /^Availability/ }).click();
       await page
         .getByRole("button", { name: "Available here", exact: true })
         .click();
-      await page
-        .getByRole("button", { name: "Show items", exact: true })
-        .click();
+      await applyFilters();
       await expect(page.locator(".wf-catalogue-card")).toHaveCount(3);
       await expect(page.locator(".sv-footer")).toContainText("1 pcs");
       await page
@@ -766,9 +573,7 @@ const doc = {
       await page
         .getByRole("button", { name: "Price high–low", exact: true })
         .click();
-      await page
-        .getByRole("button", { name: "Show items", exact: true })
-        .click();
+      await applyFilters();
       await expect(page.locator(".wf-catalogue-card").first()).toContainText(
         "Cotton kurta Rust",
       );
@@ -783,9 +588,7 @@ const doc = {
         .getByRole("spinbutton", { name: "Maximum price", exact: true })
         .fill("800");
       await shot("price");
-      await page
-        .getByRole("button", { name: "Show items", exact: true })
-        .click();
+      await applyFilters();
       await expect(page.locator(".wf-catalogue-card")).toHaveCount(2);
       await expect(page.locator(".sv-footer")).toContainText("1 pcs");
       await page
@@ -801,7 +604,7 @@ const doc = {
       await page.getByRole("link", { name: /SO-2048/ }).waitFor();
       await shot("orders");
       await page.getByRole("button", { name: "New sale", exact: true }).click();
-      await page.locator(".sv-products").waitFor();
+      await page.locator(".wf-catalogue-grid").waitFor();
       await expect(page.locator(".sv-footer")).toContainText("0 pcs");
       assert.notEqual(
         new URL(page.url()).searchParams.get("visit"),
@@ -828,9 +631,7 @@ const doc = {
       await page
         .getByRole("button", { name: "Retail Godown", exact: true })
         .click();
-      await page
-        .getByRole("button", { name: "Show items", exact: true })
-        .click();
+      await applyFilters();
       await expect(
         page.getByRole("heading", { name: "No matching items", exact: true }),
       ).toBeVisible();
@@ -877,7 +678,7 @@ const doc = {
             box.x + box.width <= width &&
             box.y >= 0 &&
             box.y + box.height <= height,
-          "Popover viewport bounds",
+          "Bottom sheet viewport bounds",
         );
         await page.keyboard.press("Escape");
         assert.equal(
@@ -898,13 +699,13 @@ const doc = {
     await page.goto(base + "/more/locations");
     await page
       .getByRole("heading", {
-        name: before ? "Branches and locations" : "Godowns",
+        name: "Godowns",
         exact: true,
       })
       .waitFor();
     await shot("godowns");
     if (!before) {
-      await page.getByRole("button", { name: "New", exact: true }).click();
+      await page.getByRole("button", { name: "+ New", exact: true }).click();
       await page
         .getByRole("textbox", { name: "Godown name", exact: true })
         .fill("Overflow Godown");
@@ -969,7 +770,7 @@ const doc = {
                 "no selection/review writes",
                 "multi original-unit isolation",
                 "lost acknowledgement refresh same request",
-                "anchored no reflow/cart occlusion",
+                "restored bottom sheet, staged facets, dismissal and cart retention",
                 "same-variant AND/OR and numeric price",
                 "staged close without applying",
                 "Orders real source, independent New sale and retained Sell draft",

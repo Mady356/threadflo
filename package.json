@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:design-fidelity": "node scripts/design-fidelity-audit.cjs && npm run test:final-redesign",
+    "test:design-fidelity:browser": "node scripts/design-fidelity-browser-tests.cjs",
     "test:final-redesign": "node --import tsx scripts/final-redesign-tests.ts && npm run test:production:planning",
     "test:final-redesign:browser": "node scripts/final-redesign-browser-tests.cjs",
     "test:workflow-corrections": "node --import tsx scripts/workflow-correction-tests.ts && node --import tsx scripts/transfer-lifecycle-tests.ts && node --import tsx scripts/master-code-corrections-tests.ts",

@@ -1,0 +1,69 @@
+/* Sole owner of filter layout. 2268:237 / 2230:788; never anchored to toolbar. */
+.tf-filter-options {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: 100%;
+}
+.tf-filter-summary,
+.tf-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  text-align: left;
+  font: 400 14px/21px var(--tf-font);
+}
+.tf-filter-summary {
+  font-weight: 500;
+}
+.tf-filter-summary > span,
+.tf-filter-option > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tf-filter-summary small {
+  max-width: 47%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 13px/20px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-filter-summary img,
+.tf-filter-option img {
+  flex: none;
+}
+.tf-filter-stock {
+  margin-top: 12px;
+  position: relative;
+}
+.tf-filter-stock::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--tf-border);
+}
+.tf-filter-price {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.tf-filter-price input {
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  width: 100%;
+  background: var(--tf-card);
+  font: 400 14px/20px var(--tf-font);
+}

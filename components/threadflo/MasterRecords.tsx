@@ -31,6 +31,8 @@ import {
   SearchInput,
   Sheet,
   money,
+  NewAction,
+  DirectoryRecord,
 } from "./ui";
 import {
   MasterFacts,
@@ -55,7 +57,7 @@ const workerTypes = [
 const titles: Record<string, string> = {
   suppliers: "Suppliers",
   customers: "Customers",
-  karigars: "Job workers",
+  karigars: "Workers",
   staff: "Staff and salespeople",
   users: "Users and permissions",
   locations: "Branches and locations",
@@ -142,6 +144,7 @@ export function MasterDirectory({ kind }: { kind: string }) {
         id: u.id,
         name: u.name,
         type: human(u.role),
+        filterType: human(u.role),
         meta:
           s.companyEntities.find((e) => e.id === u.default_company_entity_id)
             ?.name || "Branch not set",
@@ -155,6 +158,7 @@ export function MasterDirectory({ kind }: { kind: string }) {
             id: l.id,
             name: l.name,
             type: human(l.location_type),
+            filterType: human(l.location_type),
             meta: branch || "Branch not set",
             search: "",
             href: `/more/locations/${encodeURIComponent(l.id)}`,
@@ -162,11 +166,21 @@ export function MasterDirectory({ kind }: { kind: string }) {
       : parties.map((p) => ({
           id: p.id,
           name: p.name,
-          type: human(p.party_type),
+          type:
+            kind === "karigars"
+              ? Array.isArray(p.metadata?.workTypes)
+                ? p.metadata.workTypes.join(" & ")
+                : human(p.party_type)
+              : human(p.party_type),
+          filterType: human(p.party_type),
+          code: p.supplier_code,
+          directoryDetail: kind === "suppliers" ? p.location : undefined,
           meta:
             [p.location, p.phone].filter(Boolean).join(" · ") ||
             "Contact details not set",
-          search: p.supplier_code || "",
+          search: [p.supplier_code, p.phone, p.location, p.party_type]
+            .filter(Boolean)
+            .join(" "),
           href: `/more/parties/${encodeURIComponent(p.id)}`,
         }));
   const filtered = rows.filter(
@@ -174,24 +188,26 @@ export function MasterDirectory({ kind }: { kind: string }) {
       `${r.name} ${r.type} ${r.meta} ${r.search}`
         .toLowerCase()
         .includes(q.trim().toLowerCase()) &&
-      (filter === "All" || r.type === filter),
+      (filter === "All" || r.type === filter || r.filterType === filter),
   );
   const types = Array.from(new Set(rows.map((r) => r.type))).sort();
-  const canAdd =
-    access.functionAccess.includes("manage_people") && !users;
+  const canAdd = access.functionAccess.includes("manage_people") && !users;
   return (
     <MasterSurface
       title={title}
+      directory={!users && !locations}
       action={
         allowed && canAdd ? (
-          <button
-            type="button"
-            className="ms-add"
-            aria-label="Add contact"
+          <NewAction
+            aria-label={
+              kind === "karigars"
+                ? "New worker"
+                : kind === "suppliers"
+                  ? "New supplier"
+                  : "New contact"
+            }
             onClick={() => setAdding(true)}
-          >
-            <Plus size={21} />
-          </button>
+          />
         ) : null
       }
     >
@@ -200,6 +216,7 @@ export function MasterDirectory({ kind }: { kind: string }) {
       ) : (
         <>
           <SearchInput
+            density={!users && !locations ? "directory" : "standard"}
             value={q}
             onChange={setQ}
             placeholder={
@@ -207,10 +224,10 @@ export function MasterDirectory({ kind }: { kind: string }) {
                 ? "Search location or type"
                 : users
                   ? "Search name, role or branch"
-                  : "Search name, phone or city"
+                  : "Search name, phone or code"
             }
           />
-          {types.length > 1 ? (
+          {(users || locations) && types.length > 1 ? (
             <div className="ms-filters" aria-label="Filter records">
               {["All", ...types].map((type) => (
                 <button
@@ -224,30 +241,60 @@ export function MasterDirectory({ kind }: { kind: string }) {
               ))}
             </div>
           ) : null}
-          <p className="ms-muted ms-result-count">
-            {filtered.length} {filtered.length === 1 ? "record" : "records"}
-            {locations && branch ? ` · ${branch}` : ""}
-          </p>
+          {users || locations ? (
+            <p className="ms-muted ms-result-count">
+              {filtered.length} {filtered.length === 1 ? "record" : "records"}
+              {locations && branch ? ` · ${branch}` : ""}
+            </p>
+          ) : filter !== "All" ? (
+            <Button variant="navigation" onClick={() => setFilter("All")}>
+              Clear {filter} filter
+            </Button>
+          ) : null}
+          {s.operationalLoadError ? (
+            <Alert title="Records could not be refreshed" tone="watch">
+              <p>{s.operationalLoadError}</p>
+              <Button onClick={s.retryOperationalLoad}>Retry records</Button>
+            </Alert>
+          ) : !s.operationalHydrated && !s.isSyntheticDemo ? (
+            <p role="status">Loading records…</p>
+          ) : null}
           {filtered.length ? (
-            <div className="ms-directory tf-list">
-              {filtered.slice(0, limit).map((row) => (
-                <Row
-                  key={row.id}
-                  title={row.name}
-                  meta={
-                    <>
-                      <span className="ms-row-type">{row.type}</span>
-                      <span>{row.meta}</span>
-                    </>
-                  }
-                  photo={
-                    <span className="ms-row-icon">
-                      <DirectoryIcon kind={kind} />
-                    </span>
-                  }
-                  href={`${row.href}${row.href.includes("?") ? "&" : "?"}return=${encodeURIComponent(`/more/${kind}${q || filter !== "All" ? `?${new URLSearchParams({ ...(q ? { q } : {}), ...(filter !== "All" ? { filter } : {}) })}` : ""}`)}`}
-                />
-              ))}
+            <div className="ms-directory tf-directory-list">
+              {filtered.slice(0, limit).map((row) => {
+                const href = `${row.href}${row.href.includes("?") ? "&" : "?"}return=${encodeURIComponent(`/more/${kind}${q || filter !== "All" ? `?${new URLSearchParams({ ...(q ? { q } : {}), ...(filter !== "All" ? { filter } : {}) })}` : ""}`)}`;
+                return users || locations ? (
+                  <Row
+                    key={row.id}
+                    title={row.name}
+                    meta={
+                      <>
+                        <span className="ms-row-type">{row.type}</span>
+                        <span>{row.meta}</span>
+                      </>
+                    }
+                    photo={
+                      <span className="ms-row-icon" aria-hidden="true">
+                        <DirectoryIcon kind={kind} />
+                      </span>
+                    }
+                    href={href}
+                  />
+                ) : (
+                  <DirectoryRecord
+                    key={row.id}
+                    name={row.name}
+                    detail={[
+                      ("directoryDetail" in row && row.directoryDetail) ||
+                        row.type,
+                      "code" in row && row.code,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    href={href}
+                  />
+                );
+              })}
             </div>
           ) : (
             <Empty
@@ -275,7 +322,13 @@ export function MasterDirectory({ kind }: { kind: string }) {
           {filtered.length > limit ? (
             <Button onClick={() => setLimit((n) => n + 40)}>Show more</Button>
           ) : null}
-      {adding && locations ? <GodownEditor entity={s.activeEntityId} onClose={()=>setAdding(false)} onSaved={s.retryOperationalLoad}/> : adding ? (
+          {adding && locations ? (
+            <GodownEditor
+              entity={s.activeEntityId}
+              onClose={() => setAdding(false)}
+              onSaved={s.retryOperationalLoad}
+            />
+          ) : adding ? (
             <ContactEditor kind={kind} onClose={() => setAdding(false)} />
           ) : null}
         </>
@@ -415,7 +468,20 @@ export function ContactMasterDetail({ id }: { id: string }) {
         current={tab}
         onChange={setTab}
       />
-      {supplier ? <Link className="wf-people-record" href={`/more/parties/${id}/account`}><span><strong>Supplier account</strong><small>Invoices, payments and supplier adjustments</small></span><img src="/approved/icons/people-chevron.svg" width="20" height="20" alt="" /></Link> : null}
+      {supplier ? (
+        <Link className="wf-people-record" href={`/more/parties/${id}/account`}>
+          <span>
+            <strong>Supplier account</strong>
+            <small>Invoices, payments and supplier adjustments</small>
+          </span>
+          <img
+            src="/approved/icons/people-chevron.svg"
+            width="20"
+            height="20"
+            alt=""
+          />
+        </Link>
+      ) : null}
       {tab === "Overview" ? (
         <div className="ms-columns">
           <MasterPanel
@@ -481,22 +547,40 @@ export function LocationMasterDetail({ id }: { id: string }) {
     [tab, setTab] = useState("Overview"),
     [q, setQ] = useState(""),
     [editing, setEditing] = useState(false),
-    [freshLocation,setFreshLocation]=useState<InventoryLocation|null>(null),
-    [detailError,setDetailError]=useState(''),
-    [detailLoading,setDetailLoading]=useState(true),
-    [detailAttempt,setDetailAttempt]=useState(0);
-  const savedLocation=s.locations.find(l=>l.id===id), detailEntity=savedLocation?.company_entity_id||s.activeEntityId;
-  useEffect(()=>{
-    const controller=new AbortController();setDetailLoading(true);setDetailError('');setFreshLocation(null);
-    void fetch(`/api/workspace/locations?${new URLSearchParams({entity:detailEntity,id})}`,{cache:'no-store',signal:controller.signal}).then(async response=>{
-      const body=await response.json();if(!response.ok)throw Error(body.error||'Godown unavailable.');
-      const row=body.locations?.[0];if(!row)throw Error('Godown not found.');
-      if(!controller.signal.aborted)setFreshLocation(row);
-    }).catch(e=>{if(!controller.signal.aborted)setDetailError(e.message);}).finally(()=>{if(!controller.signal.aborted)setDetailLoading(false);});
-    return()=>controller.abort();
-  },[id,detailEntity,detailAttempt]);
+    [freshLocation, setFreshLocation] = useState<InventoryLocation | null>(
+      null,
+    ),
+    [detailError, setDetailError] = useState(""),
+    [detailLoading, setDetailLoading] = useState(true),
+    [detailAttempt, setDetailAttempt] = useState(0);
+  const savedLocation = s.locations.find((l) => l.id === id),
+    detailEntity = savedLocation?.company_entity_id || s.activeEntityId;
+  useEffect(() => {
+    const controller = new AbortController();
+    setDetailLoading(true);
+    setDetailError("");
+    setFreshLocation(null);
+    void fetch(
+      `/api/workspace/locations?${new URLSearchParams({ entity: detailEntity, id })}`,
+      { cache: "no-store", signal: controller.signal },
+    )
+      .then(async (response) => {
+        const body = await response.json();
+        if (!response.ok) throw Error(body.error || "Godown unavailable.");
+        const row = body.locations?.[0];
+        if (!row) throw Error("Godown not found.");
+        if (!controller.signal.aborted) setFreshLocation(row);
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) setDetailError(e.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setDetailLoading(false);
+      });
+    return () => controller.abort();
+  }, [id, detailEntity, detailAttempt]);
   const back = useReturnPath("/more/locations"),
-    location = freshLocation?.id===id?freshLocation:undefined;
+    location = freshLocation?.id === id ? freshLocation : undefined;
   const grant = location
     ? s.entityAccess.find(
         (a) =>
@@ -513,7 +597,16 @@ export function LocationMasterDetail({ id }: { id: string }) {
   if (!location)
     return (
       <MasterSurface title="Location" back={back}>
-        {detailLoading?<p role="status">Loading godown…</p>:<><p role="alert">{detailError||'Godown unavailable.'}</p><Button onClick={()=>setDetailAttempt(n=>n+1)}>Retry</Button></>}
+        {detailLoading ? (
+          <p role="status">Loading godown…</p>
+        ) : (
+          <>
+            <p role="alert">{detailError || "Godown unavailable."}</p>
+            <Button onClick={() => setDetailAttempt((n) => n + 1)}>
+              Retry
+            </Button>
+          </>
+        )}
       </MasterSurface>
     );
   if (!allowed)
@@ -538,7 +631,11 @@ export function LocationMasterDetail({ id }: { id: string }) {
     <MasterSurface
       title="Branches and locations"
       back={back}
-      action={access.functionAccess.includes("manage_people") ? <Button onClick={()=>setEditing(true)}>Edit godown</Button> : null}
+      action={
+        access.functionAccess.includes("manage_people") ? (
+          <Button onClick={() => setEditing(true)}>Edit godown</Button>
+        ) : null
+      }
       footer={
         <div className="ms-footer-actions">
           <Link className="tf-button" href={back}>
@@ -565,7 +662,17 @@ export function LocationMasterDetail({ id }: { id: string }) {
           {branch || "Branch not set"}
         </p>
       </MasterIdentity>
-      {editing ? <GodownEditor id={id} entity={location.company_entity_id} onClose={()=>setEditing(false)} onSaved={()=>{setDetailAttempt(n=>n+1);s.retryOperationalLoad();}}/> : null}
+      {editing ? (
+        <GodownEditor
+          id={id}
+          entity={location.company_entity_id}
+          onClose={() => setEditing(false)}
+          onSaved={() => {
+            setDetailAttempt((n) => n + 1);
+            s.retryOperationalLoad();
+          }}
+        />
+      ) : null}
       <MasterSummary
         items={[
           { label: "Stock records", value: units.length },

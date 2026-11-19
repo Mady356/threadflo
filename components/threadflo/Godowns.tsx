@@ -5,7 +5,7 @@ import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { useAuth } from "@/lib/auth";
 import { getFunctionsForUser } from "@/lib/function-access";
 import { GodownEditor } from "./GodownEditor";
-import { Button, Empty } from "./ui";
+import { Button, Empty, NewAction, TaskHeader } from "./ui";
 export function Godowns() {
   const boot = useWorkspaceBootstrap(),
     auth = useAuth(),
@@ -63,22 +63,15 @@ export function Godowns() {
   }, [entity, offset, attempt]);
   return (
     <section className="final-godowns">
-      <header className="final-task-header">
-        <Link href="/more" aria-label="Back">
-          <img
-            src="/approved/icons/people-back.svg"
-            width="20"
-            height="20"
-            alt=""
-          />
-        </Link>
-        <h1>Godowns</h1>
-        {canWrite && entity ? (
-          <button className="final-header-new" onClick={() => setAdding(true)}>
-            New
-          </button>
-        ) : null}
-      </header>
+      <TaskHeader
+        title="Godowns"
+        back="/more"
+        action={
+          canWrite && entity ? (
+            <NewAction onClick={() => setAdding(true)} />
+          ) : null
+        }
+      />
       <div className="final-godown-rows">
         {rows.map((row) => (
           <Link
@@ -89,7 +82,12 @@ export function Godowns() {
               <strong>{row.name}</strong>
               <small>Stock location</small>
             </span>
-            <span aria-hidden="true">›</span>
+            <img
+              src="/approved/icons/people-chevron.svg"
+              width="20"
+              height="20"
+              alt=""
+            />
           </Link>
         ))}
         {boot.error ? (

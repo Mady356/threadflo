@@ -10,16 +10,25 @@ export function MasterSurface({
   action,
   footer,
   children,
+  directory = false,
 }: {
   title: string;
   back?: string;
   action?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
+  directory?: boolean;
 }) {
   return (
-    <div className="ms-surface">
-      <Screen title={title} back={back} detail action={action} footer={footer}>
+    <div className={`ms-surface ${directory ? "ms-directory-surface" : ""}`}>
+      <Screen
+        title={title}
+        back={back}
+        detail
+        action={action}
+        footer={footer}
+        directory={directory}
+      >
         {children}
       </Screen>
     </div>

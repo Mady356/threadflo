@@ -6,7 +6,7 @@
   color: #1a1a2e;
   background: #fafaf8;
   font:
-    400 13px/1.45 Inter,
+    400 13px/1.45 var(--tf-font),
     Arial,
     sans-serif;
 }
@@ -200,7 +200,7 @@
 }
 .im-tag {
   font:
-    500 10px/1.5 Inter,
+    500 10px/1.5 var(--tf-font),
     Arial,
     sans-serif;
   padding: 3px 7px;
@@ -308,7 +308,7 @@
 }
 .im-attribute em {
   font:
-    500 9px Inter,
+    500 9px var(--tf-font),
     Arial,
     sans-serif;
   padding: 4px 6px;
@@ -458,7 +458,7 @@
 }
 .im-section-title {
   font:
-    500 11px Inter,
+    500 11px var(--tf-font),
     Arial,
     sans-serif !important;
   letter-spacing: 0.08em !important;

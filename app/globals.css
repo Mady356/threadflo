@@ -1,4 +1,12 @@
 @font-face {
+  font-family: Manrope;
+  src: url("/fonts/threadflo/Manrope-VariableFont.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
   font-family: Inter;
   src: url("/fonts/threadflo/Inter-VariableFont.woff2") format("woff2");
   font-weight: 100 900;
@@ -36,21 +44,22 @@
 
 :root {
   /* One palette. Old names below are compatibility aliases, not a second theme. */
-  --tf-background: #F7F3EA;
-  --tf-paper: #F7F3EA;
-  --tf-card: #FBF8F1;
-  --tf-surface: #F2ECE4;
-  --tf-border: #E4D9C8;
-  --tf-ink: #3D372F;
-  --tf-muted: #776F63;
-  --tf-primary: #315746;
-  --tf-primary-dark: #17452F;
-  --tf-primary-soft: #EAF1EA;
-  --tf-warning: #8A6A28;
-  --tf-warning-soft: #F6EFDF;
+  --tf-background: #f6f4f2;
+  --tf-paper: #f6f4f2;
+  --tf-card: #fff;
+  --tf-surface: #faf8fa;
+  --tf-border: #e5dee7;
+  --tf-ink: #1a1a2e;
+  --tf-muted: #685f6d;
+  --tf-primary: #8b9ec4;
+  --tf-primary-dark: #536d9b;
+  --tf-primary-soft: #e2e7ef;
+  --tf-on-primary: #1a1a2e;
+  --tf-warning: #80500f;
+  --tf-warning-soft: #fff1dc;
   --tf-danger: #8A4A42;
   --tf-danger-soft: #F3E8E5;
-  --tf-font: Inter, "Tiro Devanagari Hindi", ui-sans-serif, system-ui, sans-serif;
+  --tf-font: Manrope, "Tiro Devanagari Hindi", ui-sans-serif, system-ui, sans-serif;
   --tf-space-1: 4px;
   --tf-space-2: 8px;
   --tf-space-3: 12px;
@@ -58,7 +67,7 @@
   --tf-space-6: 24px;
   --tf-radius-input: 12px;
   --tf-radius-card: 16px;
-  --tf-nav-height: calc(64px + env(safe-area-inset-bottom, 0px));
+  --tf-nav-height: calc(76px + env(safe-area-inset-bottom, 0px));
   --tf-nav-offset: 0px;
   --tf-brand: var(--tf-primary);
   --tf-link: var(--tf-primary-dark);

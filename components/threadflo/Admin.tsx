@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { MonitorCog } from "lucide-react";
 import { ListImport } from "./ListImport";
 import {
   MasterDirectory,
@@ -13,17 +12,16 @@ import { useOSAccess } from "@/components/os/useOSAccess";
 import {
   Screen,
   Row,
-  Field,
   Button,
   Badge,
   Sheet,
   SearchInput,
   Empty,
   Alert,
-  Photo,
+  NavigationRow,
 } from "./ui";
 
-export function AdminPage({ kind, id, bridgeCanManage = false }: { kind: string; id?: string; bridgeCanManage?: boolean }) {
+export function AdminPage({ kind, id }: { kind: string; id?: string }) {
   const s = useOSStore(),
     access = useOSAccess();
   const [filter, setFilter] = useState("All people"),
@@ -57,6 +55,16 @@ export function AdminPage({ kind, id, bridgeCanManage = false }: { kind: string;
     );
   if (kind === "locations" && id)
     return <LocationMasterDetail key={id} id={id} />;
+  if (kind === "settings")
+    return (
+      <Screen title="Settings" back="/more" detail className="tf-settings">
+        <NavigationRow
+          title="Naming logic"
+          detail="Item codes, aliases and naming rules"
+          href="/more/naming-logic"
+        />
+      </Screen>
+    );
   return (
     <Screen title={title} back="/more" detail>
       {kind === "audit" ? (
@@ -131,40 +139,7 @@ export function AdminPage({ kind, id, bridgeCanManage = false }: { kind: string;
       ) : kind === "import-export" ? (
         <ImportExport />
       ) : (
-        <>
-          <div className="tf-fields">
-            <Field label="Business" value={s.businessGroup.name} readOnly />
-            <Field label="Your name" value={s.activeUser.name} readOnly />
-            <Field label="Role" value={s.activeUser.role} readOnly />
-          </div>
-          <div className="tf-list">
-            <Row title="Locations and channels" href="/more/locations" />
-            {access.functionAccess.includes("manage_permissions") ? (
-              <>
-                <Row title="Users and permissions" href="/more/users" />
-                <Row title="Team invitations" href="/more/team" />
-                <Row title="Audit log" href="/more/audit" />
-              </>
-            ) : null}
-            <Row
-              title="Documents and numbering"
-              href="/more/settings/documents"
-            />
-            <Row title="Integrations" href="/more/integrations" />
-            <Row title="Intelligence" href="/intelligence" />
-            <Row title="Naming logic" href="/more/naming-logic" />
-            {access.role==='owner'?<Row title="Return approvals" href="/more/return-approvals" />:null}
-            {bridgeCanManage ? (
-              <Row
-                title="Threadflo Bridge"
-                meta="Printers, barcodes and accounting software"
-                href="/more/settings/bridge"
-                photo={<Photo icon={<MonitorCog />} />}
-              />
-            ) : null}
-            <Row title="Log out" href="/logout" />
-          </div>
-        </>
+        <Empty title="Area not available" />
       )}
     </Screen>
   );
@@ -286,10 +261,7 @@ export function IntegrationDetail({ kind }: { kind: string }) {
             : "Voucher numbering is assigned by the existing operational service when a record is confirmed."}
       </Alert>
       {kind === "tally" ? (
-        <Link
-          className="tf-button"
-          href="/more/integrations"
-        >
+        <Link className="tf-button" href="/more/integrations">
           Available accounting integrations
         </Link>
       ) : null}

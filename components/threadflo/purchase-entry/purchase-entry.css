@@ -1,6 +1,6 @@
 .pe-design {
   font:
-    500 15px/1.5 Inter,
+    500 15px/1.5 var(--tf-font),
     sans-serif;
   color: var(--tf-ink);
   background: var(--tf-background);
@@ -10,7 +10,7 @@
 .pe-workflow-items .pe-paper button.pe-transport,.pe-workflow-items .pe-totals,.pe-workflow-items .pe-review-original{display:none}
 .pe-workflow-items .pe-item-photo{width:72px;height:84px;flex:0 0 72px}
 .pe-workflow-items .pe-item{gap:12px;padding:10px}.pe-workflow-items .pe-item-right{max-width:86px;gap:6px}.pe-workflow-items .pe-item-right .pe-link{min-height:30px;padding:3px}.pe-workflow-items .pe-item-info strong{font-size:14px}
-.pe-workflow-invoice .pe-invoice-preview{padding:0}.pe-workflow-invoice .pe-paper{border:0;box-shadow:none;padding:12px 0;background:transparent}.pe-workflow-invoice .pe-paper-head{border:0}.pe-workflow-invoice .pe-paper-head .pe-wordmark{display:none}.pe-workflow-invoice .pe-paper-head h2{font:600 14px/1.4 Inter,sans-serif}.pe-workflow-invoice .pe-invoice-meta{background:white;border:1px solid var(--tf-border);border-radius:10px;padding:12px}
+.pe-workflow-invoice .pe-invoice-preview{padding:0}.pe-workflow-invoice .pe-paper{border:0;box-shadow:none;padding:12px 0;background:transparent}.pe-workflow-invoice .pe-paper-head{border:0}.pe-workflow-invoice .pe-paper-head .pe-wordmark{display:none}.pe-workflow-invoice .pe-paper-head h2{font:600 14px/1.4 var(--tf-font),sans-serif}.pe-workflow-invoice .pe-invoice-meta{background:white;border:1px solid var(--tf-border);border-radius:10px;padding:12px}
 .pe-top strong{font-family:var(--tf-font);font-weight:400}
 .pe-record-menu{top:auto!important;bottom:48px;z-index:60!important}
 .pe-list-title{margin:24px 0 12px!important;font-size:18px!important}
@@ -46,7 +46,7 @@
 .pe-workflow-review .pe-invoice-fields span{font-weight:600}
 @media(max-width:360px){.pe-workflow-review .pe-paper{padding:12px}.pe-workflow-review .pe-item{gap:7px}.pe-workflow-review .pe-item-photo{width:40px;height:44px}.pe-workflow-review .pe-item-code{font-size:10px}.pe-workflow-review .pe-item-info small{font-size:11px}.pe-workflow-review .pe-item-amount{font-size:12px}}
 .pe-design button {
-  font-family: Inter, sans-serif;
+  font-family: var(--tf-font);
 }
 .pe-design h1 {
   font:
