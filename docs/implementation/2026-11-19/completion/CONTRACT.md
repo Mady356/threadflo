@@ -956,4 +956,3 @@ Deferred roadmap features, such as native messaging or speculative intelligence 
 The final application must reflect the latest approved Threadflo Figma design while functioning as a reliable, fully connected operational product.
 
 Start by reconciling the latest repository with the existing 27-finding matrix and the full Figma registry. Then implement the outstanding work in the sequence above. Do not stop after producing another audit or plan.
-
