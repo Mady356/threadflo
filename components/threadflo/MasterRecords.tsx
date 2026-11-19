@@ -415,6 +415,7 @@ export function ContactMasterDetail({ id }: { id: string }) {
         current={tab}
         onChange={setTab}
       />
+      {supplier ? <Link className="wf-people-record" href={`/more/parties/${id}/account`}><span><strong>Supplier account</strong><small>Invoices, payments and supplier adjustments</small></span><img src="/approved/icons/people-chevron.svg" width="20" height="20" alt="" /></Link> : null}
       {tab === "Overview" ? (
         <div className="ms-columns">
           <MasterPanel
@@ -598,6 +599,7 @@ export function LocationMasterDetail({ id }: { id: string }) {
           <MasterFacts
             rows={[
               ["Location", location.name],
+              ["Location note", location.location_note],
               ["Branch", branch],
               ["Type", human(location.location_type)],
               ...(tab === "Details"

@@ -1,0 +1,365 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
+import { useAuth } from "@/lib/auth";
+import type { CustomerContact } from "@/lib/threadflo/customer-master";
+import { CustomerIdentity } from "./CustomerEditor";
+import { PeopleDatum } from "./Customers";
+import { ProductionFlow } from "./production/ProductionFlow";
+import { Button, money } from "./ui";
+type Entry = {
+  key: string;
+  kind: string;
+  source_id: string;
+  invoice_id: string;
+  reference: string;
+  date: string;
+  amount: number;
+  mode: string;
+  balance: number | null;
+  credit_remaining?: number;
+  due_date: string | null;
+  status: string;
+};
+type Account = {
+  contact: CustomerContact;
+  summary: Record<string, number>;
+  entries: Entry[];
+  next: number | null;
+};
+const labels: Record<string, string> = {
+  invoice: "Original invoice",
+  receipt: "Receipt recorded",
+  refund: "Refund recorded",
+  credit_applied: "Customer credit used",
+  return: "Return credit",
+  purchase: "Purchase invoice",
+  supplier_payment: "Payment recorded",
+  purchase_return: "Supplier adjustment",
+  legacy_invoice: "Earlier sales invoice",
+};
+const dateLabel = (value: string | null) =>
+  value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
+    ? new Date(value + "T12:00:00Z").toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : "Not recorded";
+export function PartyAccount({
+  id,
+  kind,
+}: {
+  id: string;
+  kind: "customer" | "supplier";
+}) {
+  const boot = useWorkspaceBootstrap(),
+    auth = useAuth(),
+    entity = boot.data?.activeEntityId || "";
+  return (
+    <ScopedPartyAccount
+      key={`${auth.user?.id}:${auth.user?.businessId}:${entity}:${kind}:${id}`}
+      entity={entity}
+      id={id}
+      kind={kind}
+    />
+  );
+}
+function ScopedPartyAccount({
+  entity,
+  id,
+  kind,
+}: {
+  entity: string;
+  id: string;
+  kind: "customer" | "supplier";
+}) {
+  const params = useSearchParams(),
+    returnPath = params.get("return") || "",
+    safeReturn = /^\/more\/customers(?:\?[^#]*)?$/.test(returnPath)
+      ? returnPath
+      : "/more/customers",
+    back =
+      kind === "customer"
+        ? `/more/customers/${id}?return=${encodeURIComponent(safeReturn)}`
+        : `/more/parties/${id}`,
+    title = kind === "customer" ? "Customer account" : "Supplier account";
+  const [account, setAccount] = useState<Account | null>(null),
+    [offset, setOffset] = useState(0),
+    [error, setError] = useState(""),
+    [loading, setLoading] = useState(true),
+    [attempt, setAttempt] = useState(0),
+    [detail, setDetail] = useState<Entry | null>(null);
+  useEffect(() => {
+    if (!entity) return;
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+    void fetch(
+      `/api/workspace/party-account?${new URLSearchParams({ entity, party: id, kind, offset: String(offset) })}`,
+      { cache: "no-store", signal: controller.signal },
+    )
+      .then(async (response) => {
+        const body = await response.json();
+        if (!response.ok) throw Error(body.error || "Account unavailable.");
+        if (!controller.signal.aborted)
+          setAccount((old) =>
+            offset && old
+              ? {
+                  ...body,
+                  entries: [
+                    ...old.entries,
+                    ...body.entries.filter(
+                      (entry: Entry) =>
+                        !old.entries.some((row) => row.key === entry.key),
+                    ),
+                  ],
+                }
+              : body,
+          );
+      })
+      .catch((reason) => {
+        if (!controller.signal.aborted) setError(reason.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [entity, id, kind, offset, attempt]);
+  const summary = account?.summary,
+    showDue = kind === "supplier" || Boolean(summary?.balanceDue),
+    source = (entry: Entry) =>
+      entry.kind === "legacy_invoice"
+        ? `/r/${entry.invoice_id}`
+        : kind === "customer"
+          ? `/sales?visit=${entry.invoice_id}`
+          : `/purchase/purchase-entry?purchase=${entry.invoice_id}`;
+  return (
+    <section
+      className="wf-master-screen wf-people"
+      data-figma-node={kind === "customer" ? "2188:24143" : "2188:23982"}
+    >
+      <header className="wf-task-header">
+        <Link
+          className="wf-back"
+          href={back}
+          aria-label="Back to contact details"
+        >
+          <img
+            src="/approved/icons/people-back.svg"
+            width="20"
+            height="20"
+            alt=""
+          />
+        </Link>
+        <h1>{title}</h1>
+      </header>
+      <div className="wf-master-body wf-people-account">
+        {error ? (
+          <div role="alert">
+            <p>{error}</p>
+            <p>
+              Balances are not confirmed. No transactions have been changed.
+            </p>
+            <Button onClick={() => setAttempt((n) => n + 1)}>
+              Retry account
+            </Button>
+          </div>
+        ) : null}
+        {loading ? <p role="status">Loading account…</p> : null}
+        {account && summary && !error ? (
+          <>
+            <CustomerIdentity customer={account.contact} />
+            <div className="wf-people-balance">
+              <span>
+                {summary.legacyInvoices
+                  ? "Sales workspace balance"
+                  : showDue
+                    ? "Amount due"
+                    : "Refund due"}
+              </span>
+              <strong>
+                {money(
+                  summary.legacyInvoices || showDue
+                    ? summary.balanceDue
+                    : summary.refundDue,
+                )}
+              </strong>
+              <small>
+                {summary.invoices} recorded{" "}
+                {summary.invoices === 1 ? "invoice" : "invoices"} · current
+                branch
+              </small>
+            </div>
+            {summary.legacyInvoices > 0 ? (
+              <p role="status">
+                {summary.legacyInvoices} earlier sales{" "}
+                {summary.legacyInvoices === 1
+                  ? "invoice needs"
+                  : "invoices need"}{" "}
+                balance reconciliation. Open the original records below. Their
+                balances are not included in this Sales workspace balance.
+              </p>
+            ) : null}
+            {kind === "customer" ? (
+              <>
+                <PeopleDatum
+                  label="Return credit"
+                  value={money(summary.returnCredit)}
+                />
+                <PeopleDatum
+                  label="Refund recorded"
+                  value={money(summary.refundRecorded)}
+                />
+                <PeopleDatum
+                  label="Spendable customer credit"
+                  value={money(summary.spendableCredit)}
+                />
+                {(showDue || summary.legacyInvoices > 0) &&
+                summary.refundDue > 0 ? (
+                  <PeopleDatum
+                    label="Refund due"
+                    value={money(summary.refundDue)}
+                  />
+                ) : null}
+              </>
+            ) : (
+              <>
+                <PeopleDatum
+                  label="Invoice total"
+                  value={money(summary.purchases)}
+                />
+                <PeopleDatum
+                  label="Payments recorded"
+                  value={money(summary.payments)}
+                />
+                <PeopleDatum
+                  label="Credits applied"
+                  value={money(summary.creditsApplied)}
+                />
+                {summary.supplierCredit > 0 ? (
+                  <PeopleDatum
+                    label="Unapplied supplier credit"
+                    value={money(summary.supplierCredit)}
+                  />
+                ) : null}
+              </>
+            )}
+            {account.entries.map((entry) => (
+              <button
+                key={entry.key}
+                className="wf-people-record"
+                onClick={() => setDetail(entry)}
+              >
+                <span>
+                  <strong>{labels[entry.kind] || "Linked transaction"}</strong>
+                  <small>
+                    {entry.reference} · {money(entry.amount)}
+                    {entry.mode ? ` · ${entry.mode}` : ""}
+                  </small>
+                  {entry.kind === "legacy_invoice" ? (
+                    <small>Balance needs reconciliation</small>
+                  ) : null}
+                  {entry.balance !== null ? (
+                    <small>
+                      {money(entry.balance)} due
+                      {entry.due_date
+                        ? ` · due ${dateLabel(entry.due_date)}`
+                        : " · due date not recorded"}
+                    </small>
+                  ) : null}
+                </span>
+                <img
+                  src="/approved/icons/people-chevron.svg"
+                  width="20"
+                  height="20"
+                  alt=""
+                />
+              </button>
+            ))}
+            {!account.entries.length ? (
+              <p>No recorded transactions in this branch.</p>
+            ) : null}
+            {account.next !== null ? (
+              <Button
+                disabled={loading}
+                onClick={() => {
+                  if (account.next !== null) setOffset(account.next);
+                }}
+              >
+                Load earlier transactions
+              </Button>
+            ) : null}
+          </>
+        ) : null}
+      </div>
+      {detail ? (
+        <ProductionFlow
+          label={labels[detail.kind]}
+          onClose={() => setDetail(null)}
+        >
+          <header className="wf-task-header">
+            <button
+              aria-label="Back to account"
+              onClick={() => setDetail(null)}
+            >
+              <img
+                src="/approved/icons/people-back.svg"
+                width="20"
+                height="20"
+                alt=""
+              />
+            </button>
+            <h1>{labels[detail.kind]}</h1>
+          </header>
+          <div className="wf-master-body">
+            <PeopleDatum label="Original invoice" value={detail.reference} />
+            <PeopleDatum label="Amount" value={money(detail.amount)} />
+            <PeopleDatum
+              label="Accounting date"
+              value={dateLabel(detail.date)}
+            />
+            <PeopleDatum
+              label="Status"
+              value={detail.status.replaceAll("_", " ")}
+            />
+            {detail.mode ? (
+              <PeopleDatum label="Resolution / method" value={detail.mode} />
+            ) : null}
+            {detail.balance !== null ? (
+              <>
+                <PeopleDatum
+                  label="Current invoice balance"
+                  value={money(detail.balance)}
+                />
+                <PeopleDatum
+                  label="Due date"
+                  value={dateLabel(detail.due_date)}
+                />
+              </>
+            ) : null}
+            {detail.credit_remaining !== undefined &&
+            detail.credit_remaining !== null ? (
+              <PeopleDatum
+                label="Remaining spendable credit"
+                value={money(detail.credit_remaining)}
+              />
+            ) : null}
+            <p className="wf-caption">
+              Linked to its original invoice. Viewing this record does not post
+              a payment or change stock.
+            </p>
+          </div>
+          <footer className="wf-action-bar">
+            <Link className="tf-button tf-primary" href={source(detail)}>
+              Open original invoice
+            </Link>
+          </footer>
+        </ProductionFlow>
+      ) : null}
+    </section>
+  );
+}

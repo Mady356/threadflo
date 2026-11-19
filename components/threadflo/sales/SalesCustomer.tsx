@@ -6,17 +6,21 @@ import {
   optionalCustomerPhone,
 } from "@/lib/threadflo/customer-details";
 import { useAuth } from "@/lib/auth";
+import { CustomerEditor } from "../CustomerEditor";
 type Customer = { id: string; name: string; phone: string };
 export function SalesCustomer({
   select,
+  entity,
 }: {
   select: (customer: Customer) => void;
+  entity: string;
 }) {
   const [customers, setCustomers] = useState<Customer[]>([]),
     [query, setQuery] = useState(""),
     [name, setName] = useState(""),
     [phone, setPhone] = useState(""),
     [creating, setCreating] = useState(false),
+    [newForm, setNewForm] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [selected, setSelected] = useState<Customer | null>(null);
@@ -194,9 +198,7 @@ export function SalesCustomer({
       {!creating ? (
         <Button
           onClick={() => {
-            setCreating(true);
-            if (/^[+\d\s-]+$/.test(query)) setPhone(query);
-            else setName(query);
+            setNewForm(true);
           }}
         >
           Add new customer
@@ -262,6 +264,7 @@ export function SalesCustomer({
           <small>Customer name required · phone optional</small>
         </footer>
       ) : null}
+      {newForm ? <CustomerEditor key={entity} entity={entity} initial={/^[+\d\s-]+$/.test(query) ? { phone: query } : { name: query }} onClose={() => setNewForm(false)} onSaved={customer => { setNewForm(false); select(customer); }} /> : null}
     </div>
   );
 }

@@ -5187,9 +5187,9 @@
       "module": "Sales",
       "name": "Draft Sales · resume unfinished work",
       "kind": "app_state",
-      "family": "draft",
-      "route": "/sales/history",
-      "component": "components/threadflo/sales/SalesHome.tsx",
+      "family": "corrected-context",
+      "route": "/sales/drafts",
+      "component": "components/threadflo/sales/DraftSales.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "sales_visits",
@@ -5198,7 +5198,7 @@
         "sales_return_resolutions",
         "inventory_units"
       ],
-      "validation": "durable sales visit; draft name is not customer identity",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Back · 44 px tap area",
         "Resume draft",
@@ -5699,9 +5699,9 @@
       "module": "Sales",
       "name": "Customer profile · purchase history",
       "kind": "app_state",
-      "family": "customer",
+      "family": "corrected-context",
       "route": "/sales",
-      "component": "components/threadflo/sales/SalesCustomer.tsx",
+      "component": "components/threadflo/sales/CustomerProfile.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "sales_visits",
@@ -5710,7 +5710,7 @@
         "sales_return_resolutions",
         "inventory_units"
       ],
-      "validation": "business-user-authorised picker; name required, optional phone; no OTP",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Back target",
         "Edit contact ›",
@@ -5726,9 +5726,9 @@
       "module": "Sales",
       "name": "Customer note · optional",
       "kind": "app_state",
-      "family": "customer",
+      "family": "corrected-context",
       "route": "/sales",
-      "component": "components/threadflo/sales/SalesCustomer.tsx",
+      "component": "components/threadflo/sales/CustomerProfile.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "sales_visits",
@@ -5737,7 +5737,7 @@
         "sales_return_resolutions",
         "inventory_units"
       ],
-      "validation": "business-user-authorised picker; name required, optional phone; no OTP",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Save note"
       ],
@@ -11721,9 +11721,9 @@
       "module": "More",
       "name": "C01 · Search and list · original records",
       "kind": "app_state",
-      "family": "settings",
-      "route": "/more/settings",
-      "component": "components/threadflo/Admin.tsx",
+      "family": "corrected-context",
+      "route": "/more/customers",
+      "component": "components/threadflo/Customers.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "products",
@@ -11732,7 +11732,7 @@
         "inventory_locations",
         "inventory_movements"
       ],
-      "validation": "business permissions and record ownership",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "+ New",
         "Search name, phone or code",
@@ -12354,9 +12354,9 @@
       "module": "More",
       "name": "C03 · Create Nisha · filled sample form",
       "kind": "app_state",
-      "family": "settings",
-      "route": "/more/settings",
-      "component": "components/threadflo/Admin.tsx",
+      "family": "corrected-context",
+      "route": "/more/customers",
+      "component": "components/threadflo/CustomerEditor.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "products",
@@ -12365,7 +12365,7 @@
         "inventory_locations",
         "inventory_movements"
       ],
-      "validation": "business permissions and record ownership",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Save customer"
       ],
@@ -12403,9 +12403,9 @@
       "module": "More",
       "name": "C02 · Meera Shah · original detail",
       "kind": "app_state",
-      "family": "settings",
-      "route": "/more/settings",
-      "component": "components/threadflo/Admin.tsx",
+      "family": "corrected-context",
+      "route": "/more/customers/[id]",
+      "component": "components/threadflo/Customers.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "products",
@@ -12414,7 +12414,7 @@
         "inventory_locations",
         "inventory_movements"
       ],
-      "validation": "business permissions and record ownership",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Edit",
         "Transactions · Invoice SI-1042 · Return SR-104",
@@ -13578,9 +13578,9 @@
       "module": "More",
       "name": "C05 · Edit Meera · contact note",
       "kind": "app_state",
-      "family": "settings",
-      "route": "/more/settings",
-      "component": "components/threadflo/Admin.tsx",
+      "family": "corrected-context",
+      "route": "/more/customers/[id]",
+      "component": "components/threadflo/CustomerEditor.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "products",
@@ -13589,7 +13589,7 @@
         "inventory_locations",
         "inventory_movements"
       ],
-      "validation": "business permissions and record ownership",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Save changes"
       ],
@@ -13938,9 +13938,9 @@
       "module": "More",
       "name": "S14 · Example Textiles · supplier account",
       "kind": "app_state",
-      "family": "people",
-      "route": "/more",
-      "component": "components/threadflo/Masters.tsx",
+      "family": "corrected-context",
+      "route": "/more/parties/[id]/account",
+      "component": "components/threadflo/PartyAccount.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "products",
@@ -13949,7 +13949,7 @@
         "inventory_locations",
         "inventory_movements"
       ],
-      "validation": "shared business masters; record identity + inline caller",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Purchase invoice · EX-1042 · PUR-1042"
       ],
@@ -14108,9 +14108,9 @@
       "module": "More",
       "name": "RF03 · Meera account after refund",
       "kind": "app_state",
-      "family": "settings",
-      "route": "/more/settings",
-      "component": "components/threadflo/Admin.tsx",
+      "family": "corrected-context",
+      "route": "/more/customers/[id]/account",
+      "component": "components/threadflo/PartyAccount.tsx",
       "status": "mapped_unverified",
       "sourceData": [
         "products",
@@ -14119,7 +14119,7 @@
         "inventory_locations",
         "inventory_movements"
       ],
-      "validation": "business permissions and record ownership",
+      "validation": "scoped shared master/source records; SQL boundary and mocked browser evidence are separate; full connected state acceptance remains required",
       "actions": [
         "Settled return · SR-104 · 1 Cotton kurta",
         "Original invoice · SI-1042 · ₹2,600 · Paid"

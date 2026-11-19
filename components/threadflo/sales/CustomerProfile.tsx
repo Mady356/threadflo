@@ -4,14 +4,8 @@ import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { ProductionFlow } from "../production/ProductionFlow";
 import { Button, Sheet, money } from "../ui";
-type Contact = {
-  id: string;
-  name: string;
-  phone: string;
-  type: "Retail" | "Wholesale";
-  contactNote: string;
-  revision: number;
-};
+import { CustomerEditor } from "../CustomerEditor";
+import type { CustomerContact as Contact } from "@/lib/threadflo/customer-master";
 type Profile = {
   customer: Contact;
   purchases: {
@@ -173,6 +167,7 @@ export function CustomerProfile({
     }
   }
   const locked = busy || Boolean(pending);
+  if (editing && !pending) return <CustomerEditor key={`${entity}:${customer}`} entity={entity} customer={editing} onClose={() => setEditing(null)} onSaved={contact => { setEditing(null); setProfile(old => old ? { ...old, customer: contact } : old); onUpdated(contact); }} />;
   return (
     <ProductionFlow
       label={editing ? "Edit customer" : "Customer"}

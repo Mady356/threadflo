@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useOSStore } from "@/lib/os-store";
 import { useOSAccess } from "@/components/os/useOSAccess";
 import { canReadMaster } from "@/lib/threadflo/access";
@@ -8,8 +9,9 @@ import { ItemCatalog, ItemDetail } from "./ItemMasterV2";
 import { MasterDirectory, ContactMasterDetail } from "./MasterRecords";
 import { Employees } from "./Employees";
 import { NewMasterItem } from "./NewMasterItem";
+const Customers = dynamic(() => import("./Customers").then(module => module.Customers));
 export function MasterList({ kind }: { kind: string }) {
-  return kind === "staff" ? <Employees/> : kind === "products" ? (
+  return kind === "customers" ? <Customers/> : kind === "staff" ? <Employees/> : kind === "products" ? (
     <ItemCatalog />
   ) : (
     <MasterDirectory key={kind} kind={kind} />

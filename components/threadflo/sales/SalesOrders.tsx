@@ -518,6 +518,7 @@ function SalesOrderEditor({
       {sheet === "customer" ? (
         <Sheet title="Choose customer" onClose={() => setSheet(null)}>
           <SalesCustomer
+            entity={entity}
             select={(customer) => {
               change((d) => {
                 d.customer = customer;

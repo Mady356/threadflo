@@ -8,6 +8,7 @@ import {
 import { salesDatabase } from "@/lib/server/sales-database";
 import { captureBody } from "@/lib/server/capture-http";
 import { optionalCustomerPhone } from "@/lib/threadflo/customer-details";
+import { customerFields } from "@/lib/threadflo/customer-master";
 async function handle(request: Request) {
   try {
     const writing = request.method === "POST";
@@ -48,6 +49,19 @@ async function handle(request: Request) {
         throw new AuthError("Check customer details.", 400);
       try {
         doc.phone = optionalCustomerPhone(doc.phone);
+        const validated = customerFields(doc);
+        Object.assign(doc, {
+          ...validated,
+          // Preserve migration-096 operation hashes for retained old requests.
+          name: doc.name,
+          contactNote: doc.contactNote,
+          // Older clients omit these fields. Do not erase saved master data.
+          ...(!Object.hasOwn(doc, "address") ? { address: undefined } : {}),
+          ...(!Object.hasOwn(doc, "gstin") ? { gstin: undefined } : {}),
+          ...(!Object.hasOwn(doc, "state") ? { state: undefined } : {}),
+        });
+        for (const key of ["address", "gstin", "state"])
+          if (doc[key] === undefined) delete doc[key];
       } catch (error) {
         throw new AuthError((error as Error).message, 400);
       }
@@ -83,11 +97,13 @@ async function handle(request: Request) {
             : result.error.message.includes("scope_denied")
               ? "Customer profile not permitted."
               : "Customer profile unavailable. Retry the original request; migration 096 is required.",
-        result.error.message.includes("changed")
+        /changed|phone_in_use/.test(result.error.message)
           ? 409
-          : result.error.message.includes("scope_denied")
-            ? 403
-            : 503,
+          : result.error.message.includes("unavailable")
+            ? 404
+            : result.error.message.includes("scope_denied")
+              ? 403
+              : 503,
       );
     return NextResponse.json(result.data, {
       headers: { "Cache-Control": "private, no-store" },

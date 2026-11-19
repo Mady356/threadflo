@@ -26,8 +26,8 @@ The following remain implementation work, not requests for another business appr
 
 1. S-01 advances and their invoice allocation, actual purchased/manufactured item matching, partial fulfilment/invoicing and the complete approved Sales Order form/details.
 2. S-03 initial Return/Adjust branching and a genuine no-stock amount-only correction with the correct accounting/settlement semantics. The existing owner-held physical return policy remains intact.
-3. M-04 complete customer/supplier account projections, payments/credits/refunds/due dates and source-linked account navigation. Existing generic contact summaries are not the requested account ledger.
-4. M-03 shared customer identity between More and Sales; More still has legacy external-party customers. Address/tax and all approved master detail states need completion.
+3. M-04 read-only canonical account projections and source links are now implemented (continuation below). Separate refund-payable creation/settlement and amount-only correction commands remain; legacy Sales balances need reconciliation rather than guessed historical allocations.
+4. M-03 More and Sales now share the actual customer identity and address/tax/type/contact form. Complete supplier/master visual acceptance and connected API verification remain; old external-party contacts are retained separately, not automatically merged.
 5. PR-01 compact Job Issue/picker redesign; PR-03 complete detail-to-WIP/history journeys; normal-entry PR-06 worker-directory versus Jobs-card hierarchy.
 6. S-02 Checkout composition and Invoice/Sales Order choice; full S-05 multi-variant catalogue presentation; exact Purchase expanded edits/saved-master picker and remaining screen/sheet parity.
 7. Remaining per-finding browser, connected integration, permission/recovery, keyboard and visual acceptance listed in the matrix. No all-630-state claim is made.
@@ -83,6 +83,42 @@ Observed browser boundaries are UI → mocked HTTP request → response renderin
 - Optional receipt photos do not block saving; the existing retained outbox is reused. A new item never starts with stock.
 - A historical Purchase without a usable original tax snapshot explicitly says its tax breakdown is unavailable. Its saved-value return is not recalculated using today's rate.
 - Additional stock/pricing/sharing and global supplier/product/colour label controls remain in contextual advanced destinations, not the minimal Items listing or the primary group-rule index.
+
+## Continuation — shared customer master and source-linked accounts
+
+The next checkpoint builds on `81c2534` on the same isolated branch; it is still not completion of all 27 findings.
+
+### Implementation
+
+- More → Customers reads the same `customers` identities used by Sales and Sales Orders. The shared New/Edit form persists name, optional normalized phone, Retail/Wholesale type, address, contact note and optional GSTIN/state. Sales customer creation/profile editing reuse this form. New records have zero stock and no receipts, reservations or accounting effects.
+- Customer creation keeps the complete original request through interruption, refresh and subsequent temporary permission loss. Profile edits retain revision/CAS and operation replay. Older clients that omit address/tax fields cannot erase those saved fields or change old operation hashes.
+- Legacy `external_parties` customer contacts remain at `/more/customers/legacy`. They are not auto-merged by name or phone: that would risk changing permanent historical references.
+- New customer/supplier account routes read canonical invoices, receipts/payments, posted returns, remaining customer credit and original recorded due dates. Summary totals cover the full scoped account, not just the loaded page. Supplier credit is not automatically netted across unrelated invoices. Every displayed entry has its source invoice link. Reads work without Bridge pairing and never post a payment or move stock.
+- A refund is shown as settled only by its recorded refund receipt; return-credit documents are not presented as spendable credit. Existing physical returns still record their refund in the same command. A separately retained refund-payable/settlement workflow remains S-03 work.
+- Earlier Sales records without the current receipt-allocation ledger stay discoverable as linked original records. Their balances are explicitly marked as needing reconciliation and excluded from the labelled Sales workspace balance, rather than assumed paid or guessed from gross totals.
+- Godown read-only details now display the persisted location note. Complete godown browser CRUD acceptance is still pending.
+- Exact People back/search/chevron assets were downloaded from Figma. Customer list/New/Edit and account hierarchy use the shared Manrope/People controls; optional address/tax editing is contextual. Prototype-only device chrome is omitted. No claim is made for all master/error/permission visual states.
+
+### Additional migrations
+
+- `101_shared_customer_master.sql`: scoped shared directory/create command, stable creation replay, normalized-phone coordination, complete profile fields and backwards-compatible edit/note operations.
+- `102_source_linked_party_accounts.sql`: indexed, read-only canonical account projection and source-linked/paged transactions, including explicit legacy-balance reconciliation state.
+
+Neither migration has been applied to hosted Supabase. They require the preceding repository migration chain, including 096. No existing customer identity, document snapshot, barcode or stock row is backfilled/rewritten.
+
+### Verification
+
+- `npm run test:workflow-corrections`: passed. New 101/102 PGlite checks cover creation/edit/paging, identity/hash replay, old-client field preservation, phone collisions, scope, net invoice balance, payments/refunds, spendable versus accounting credit, supplier credit, legacy visibility, full-account totals and zero stock effects.
+- `npm run test:retail`: passed, including naming, receipt/piece identities, Sales held returns and serialized Production/transfer regression.
+- `npm run test:implementation-package`: passed; conservative 630-state counts remain 606 mapped/unverified, 22 missing workflows, 2 partial workflows. Route mapping was corrected for the new customer/account/profile/draft components without upgrading acceptance statuses.
+- `npm run test:implementation-browser`: passed for existing Purchase/More/Receive/optional-phone Sales/Sales Order/owner-approval contracts.
+- `npm run test:customer-accounts:browser`: passed on `http://localhost:3184`, Playwright Chromium, 390×844 plus 360/412/1440 overflow checks. Normal More entry, optional-phone create, cancellation/keyboard focus, interrupted acknowledgement → refresh → temporary 403 → identical retry, shared edit → reload, search/back, account source links, legacy warning and failed account read all pass. No runtime/console errors; expected synthetic 403/503 responses are excluded. All visible People assets are non-empty and rendered at their exact 20px root geometry; primary colour is asserted as `#8b9ec4`.
+- New customer/account screenshots were manually inspected against 12347/12814/23812/24143/23982. The mismatched old 21px back icon and animated/pale primary colour were corrected. These are selected populated states, not every required state.
+- `NEXT_DIST_DIR=.next-corrections-build npm run build`: passed. Standalone TypeScript and scoped changed-file lint passed (image-element warnings only). Repository-wide lint still has the same two pre-existing errors in `design_handoff_purchase_invoice/support.js`, now 118 warnings total; none were suppressed.
+- Browser HTTP is mocked with fictional records and blocked external traffic. PGlite exercises real SQL separately. Hosted JWT/RLS/PostgREST end-to-end verification is not claimed.
+- Notion access was rechecked after its connector appeared: HQ fetch returned 404/not shared and search returned no HQ result. No newer HQ decision was verified and no Notion write was made.
+
+No push, deployment, hosted migration, real customer transaction, money movement or physical printing was performed. Continue with S-01/S-03 financial workflows and the remaining approved compositions in the matrix.
 
 ## Reproduction
 
