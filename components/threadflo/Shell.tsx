@@ -20,6 +20,7 @@ import "./prototype-fidelity.css";
 import "./prototype-states.css";
 import "./approved.css";
 import "./corrections.css";
+import "./final-redesign.css";
 
 // The guard reads the operational store, which loads separately from the shell.
 const RoleRouteGuard = dynamic(() => import("@/components/RoleRouteGuard").then((m) => m.RoleRouteGuard));
@@ -73,7 +74,7 @@ export function ThreadfloShell({children}:{children:React.ReactNode}) {
   const routeContent = printDocument ? <RoleRouteGuard pathname={pathname}>{children}</RoleRouteGuard>
     : migrated || publicPage || pathname === "/internal/ops" || /^\/products\/[^/]+\/passport$/.test(pathname) ? children
     : <Screen title="Page not found" back="/" detail><Empty title="This page is unavailable"/><Link className="tf-button tf-primary" href="/">Go to home</Link></Screen>;
-  const taskScreen=['/purchase/purchase-entry','/purchase/purchase-returns','/sales/drafts'].includes(pathname)||pathname.startsWith('/sales/orders')||/^\/more\/(products|staff|karigars|suppliers|customers|parties|locations|naming-logic|integrations)(\/|$)/.test(pathname);
+  const taskScreen=['/purchase','/purchase/purchase-entry','/purchase/purchase-returns','/sales/drafts'].includes(pathname)||/^\/more\/(products|staff|karigars|suppliers|customers|parties|locations|purchases|naming-logic|integrations)(\/|$)/.test(pathname);
   const navigationVisible = showTabs && !publicPage && !printDocument && !taskScreen;
   const prototypeSurface=/^\/(purchase|production)(\/|$)/.test(pathname)?`tf-prototype tf-prototype-${pathname.startsWith('/purchase')?'purchase':'production'}`:'';
   // Isolated Suspense keeps query tracking from suspending the app shell.

@@ -1,13 +1,16 @@
 "use client";
 import { retailVisitEvent, setReaction } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
-import { useMemo, type ReactNode } from "react";
+import { useCallback,useRef,useState,useMemo, type ReactNode } from "react";
 import { useCatalogueProfiles } from "@/lib/smart-capture/use-catalogue-profiles";
 import { SlidersHorizontal } from "lucide-react";
 import { ApprovedIcon } from "../ApprovedIcon";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import type { CatalogueItem, useSalesCatalogue } from "./useSalesCatalogue";
 import { Photo, Button, Empty, money } from "../ui";
+import {CatalogueFilters} from './CatalogueFilters';
+import {clearCatalogueFacets} from '@/lib/threadflo/catalogue-filters';
+import {useSalesWorkspace} from './useSalesCatalogue';
 export function SalesCatalogue({
   catalogue,
   ready,
@@ -20,6 +23,7 @@ export function SalesCatalogue({
   request,
   saveForCustomer,
   customerControl,
+  scan,
 }: {
   catalogue: ReturnType<typeof useSalesCatalogue>;
   ready: boolean;
@@ -33,7 +37,11 @@ export function SalesCatalogue({
   request: () => void;
   saveForCustomer?: (id: string) => void;
   customerControl?: ReactNode;
+  scan:()=>void;
 }) {
+  const filterAnchor=useRef<HTMLButtonElement>(null),sortAnchor=useRef<HTMLButtonElement>(null),[popover,setPopover]=useState<'filter'|'sort'|null>(null),workspace=useSalesWorkspace();
+  const closePopover=useCallback(()=>setPopover(null),[]);
+  const filterCount=['categories','colours','sizes','fabrics','locations','availability'].reduce((n,key)=>n+((visit.filters as any)[key]?.length||0),0)+(visit.filters.maxPrice?1:0)+(visit.filters.category?1:0);
   const profiles = useCatalogueProfiles(
       entity,
       catalogue.items.map((item) => item.product.id),
@@ -64,7 +72,7 @@ export function SalesCatalogue({
         <ApprovedIcon name="search" />
         <input
           aria-label="Search sales inventory"
-          placeholder="Search item name, code or barcode"
+          placeholder="Search products"
           value={visit.filters.query}
           onChange={(event) =>
             update((visit) => {
@@ -72,14 +80,12 @@ export function SalesCatalogue({
             })
           }
         />
-        <button aria-label="Filter sales inventory" onClick={filters}>
-          <SlidersHorizontal size={18} />
+        <button aria-label="Scan sales item" onClick={scan}>
+          <ApprovedIcon name="scan"/>
         </button>
       </div>
-      <div className="sv-catalog-caption">
-        <span>Available items</span>
-        <button onClick={filters}>Filters</button>
-      </div>
+      <div className="final-catalogue-tools">{filterCount?<button className="final-clear-applied" onClick={()=>update(v=>{v.filters=clearCatalogueFacets(v.filters);})}>Clear filters</button>:null}<button ref={filterAnchor} aria-label="Filter sales inventory" aria-expanded={popover==='filter'} onClick={()=>setPopover(popover==='filter'?null:'filter')}><img src="/approved/icons/filter.svg" width="20" height="20" alt=""/>{filterCount?<span className="final-filter-count">{filterCount}</span>:null}</button><button ref={sortAnchor} aria-label="Sort sales inventory" aria-expanded={popover==='sort'} onClick={()=>setPopover(popover==='sort'?null:'sort')}><img src="/approved/icons/sort.svg" width="20" height="20" alt=""/></button></div>
+      {popover?<CatalogueFilters key={popover} anchor={popover==='filter'?filterAnchor:sortAnchor} applied={visit.filters} options={catalogue.facets} locations={(workspace.data?.locations||[]).filter(l=>l.company_entity_id===entity)} sellingLocation={String(visit.document.h.godown)} apply={value=>update(v=>{v.filters=value;})} sortOnly={popover==='sort'} onClose={closePopover}/>:null}
       {catalogue.error ? (
         <p className="retail-error" role="alert">
           {catalogue.error}
@@ -100,13 +106,7 @@ export function SalesCatalogue({
           <Button
             onClick={() =>
               update((visit) => {
-                visit.filters = {
-                  query: "",
-                  category: "",
-                  occasion: "",
-                  liked: false,
-                  maxPrice: "",
-                };
+                visit.filters = clearCatalogueFacets(visit.filters);
               })
             }
           >
@@ -208,7 +208,7 @@ export function SalesCatalogue({
                   {item.product.title}
                 </button>
                 <small className="wf-price">
-                  From {money(Number(item.line.rate))}
+                  {item.line.priceKnown===false?'Price not set':`From ${money(Number(item.line.rate))}`}
                 </small>
                 <small className="wf-code" title={item.line.code || undefined}>
                   {item.line.code || "Code not set"}

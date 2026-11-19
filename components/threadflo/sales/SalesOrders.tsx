@@ -14,6 +14,9 @@ import {
 import type { CatalogueItem } from "@/lib/server/sales-catalogue";
 import { Button, Sheet, money } from "../ui";
 import { SalesCustomer } from "./SalesCustomer";
+import {HomeHeader} from '../foundation';
+import {SalesNavigator} from './SalesNavigator';
+import {ApprovedIcon} from '../ApprovedIcon';
 
 function Header({ title }: { title: string }) {
   return (
@@ -51,6 +54,7 @@ export function SalesOrders() {
   );
 }
 function SalesOrderList({ entity }: { entity: string }) {
+  const params=useSearchParams(),from=params.get('fromVisit')||'',sellHref=/^[0-9a-f-]{36}$/i.test(from)?`/sales?visit=${from}`:'/sales';
   const [orders, setOrders] = useState<SalesOrder[]>([]),
     [query, setQuery] = useState(""),
     [offset, setOffset] = useState(0),
@@ -98,17 +102,11 @@ function SalesOrderList({ entity }: { entity: string }) {
     };
   }, [entity, query, offset, attempt]);
   return (
-    <section className="so-screen">
-      <header className="so-header">
-        <Link href="/sales" aria-label="Back">
-          <img src="/approved/icons/back.svg" width="21" height="21" alt="" />
-        </Link>
-        <h1>Sales orders</h1>
-      </header>
+    <section className="so-screen final-sales-orders">
+      <HomeHeader title="Sales" action={<Link className="tf-button final-new-sale" href="/sales">New sale</Link>}/>
+      <SalesNavigator active="orders" sellHref={sellHref}/>
       <div className="so-body so-worklist">
-        <h2>Open Sales Orders</h2>
-        <p className="so-subtitle">Only confirmed customer requests</p>
-        <input
+        <div className="tf-approved-context-search"><ApprovedIcon name="search"/><input
           className="so-search"
           aria-label="Search order or customer"
           placeholder="Search order or customer"
@@ -118,7 +116,7 @@ function SalesOrderList({ entity }: { entity: string }) {
             setQuery(e.target.value);
             setOffset(0);
           }}
-        />
+        /></div>
         {error ? (
           <div role="alert">
             {error}
@@ -140,7 +138,7 @@ function SalesOrderList({ entity }: { entity: string }) {
                 {quantities.ordered} ordered · {quantities.invoiced} invoiced ·{" "}
                 {quantities.remaining} remaining
               </small>
-              <span>View customer order ›</span>
+              <span>View order ›</span>
             </Link>
           );
         })}

@@ -8,22 +8,35 @@ export function purchaseDraftId(value: string | null) {
     ? value
     : null;
 }
-export function newPurchaseHref(source: "photo" | "pdf" | "document" | "manual") {
+export function newPurchaseHref(
+  source: "photo" | "pdf" | "document" | "manual",
+) {
   return `/purchase/purchase-entry?source=${source}&draft=${crypto.randomUUID()}`;
 }
 export function savedPurchases(storage: Storage, baseKey: string) {
-  const found: { key: string; label: string; savedAt: number; href: string; doc: NonNullable<ReturnType<typeof parseDraft>>['doc'] }[] =
-    [];
+  const found: {
+    key: string;
+    label: string;
+    savedAt: number;
+    href: string;
+    doc: NonNullable<ReturnType<typeof parseDraft>>["doc"];
+  }[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
     if (!key || !(key === baseKey || key.startsWith(baseKey + ":"))) continue;
     const draft = parseDraft(storage.getItem(key));
-    if (!draft || draft.doc.confirmed) continue;
+    if (
+      !draft ||
+      draft.doc.confirmed ||
+      draft.doc.h.purchase_stage === "received" ||
+      draft.doc.h.purchase_stage === "posted"
+    )
+      continue;
     const id =
       key === baseKey ? null : purchaseDraftId(key.slice(baseKey.length + 1));
     if (key !== baseKey && !id) continue;
     found.push({
-      doc:draft.doc,
+      doc: draft.doc,
       key,
       label: String(
         draft.doc.h.bill_no ||

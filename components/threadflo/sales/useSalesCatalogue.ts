@@ -9,16 +9,17 @@ import { useWorkspaceBootstrap, type Bootstrap } from "@/lib/workspace-bootstrap
 import type { CatalogueItem } from "@/lib/server/sales-catalogue";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import type { VoucherLine } from "@/lib/threadflo/voucher-config";
+import type {FacetOptions} from '@/lib/threadflo/catalogue-filters';
 
 export type { CatalogueItem };
 export function channelItem(item: CatalogueItem, channel: unknown): CatalogueItem {
   const wholesale = channel === "Wholesale";
   return { ...item, line: { ...item.line,
-    rate: wholesale ? item.line.wholesaleRate ?? item.line.retailRate ?? item.line.rate : item.line.retailRate ?? item.line.rate,
+    rate: item.line.priceKnown!==undefined?item.line.rate:wholesale ? item.line.wholesaleRate ?? item.line.retailRate ?? item.line.rate : item.line.retailRate ?? item.line.rate,
     priceOrigin: wholesale ? item.line.wholesaleRate == null ? "Retail fallback · manager approval required" : "Wholesale price · GST included" : item.line.priceOrigin,
   } };
 }
-type Page = { items: CatalogueItem[]; total: number; catalogueSize: number; next: number | null; categories?: string[] };
+type Page = { items: CatalogueItem[]; total: number; catalogueSize: number; next: number | null; categories?: string[];facets?:FacetOptions };
 
 /** A new bill line for this item; each call gets its own line identity. */
 export function catalogueLine(item: CatalogueItem): VoucherLine {
@@ -118,6 +119,7 @@ function useLocalCatalogue(entity: string, location: string, visit: SalesVisit) 
     total: page?.total ?? 0,
     catalogueSize: page?.catalogueSize ?? 0,
     categories: page?.categories || [],
+    facets:page?.facets,
     hasMore: Boolean(page?.next),
     loading: !page,
     loadingMore: false,
@@ -135,6 +137,9 @@ function useRemoteCatalogue(scope: string, entity: string, location: string, vis
   const params = new URLSearchParams({ entity, location, q: f.query.trim(), category: f.category, occasion: f.occasion });
   if (liked !== null) params.set("liked", liked);
   if (f.maxPrice) params.set("maxPrice", String(f.maxPrice));
+  if(f.minPrice)params.set('minPrice',f.minPrice);
+  for(const key of ['categories','colours','sizes','fabrics','locations','availability'] as const)for(const value of f[key]||[])params.append(key,value);
+  params.set('sort',f.sort||'name');params.set('channel',String(visit.document.h.sale_type||'Retail'));
   const key = params.toString();
   const cacheKey = entity && location ? `sales-catalogue:${scope}:${key}` : "";
   const [page, setPage] = useState<{ key: string; data: Page } | null>(null);
@@ -198,6 +203,7 @@ function useRemoteCatalogue(scope: string, entity: string, location: string, vis
     total: current?.total ?? 0,
     catalogueSize: current?.catalogueSize ?? 0,
     categories: current?.categories || [],
+    facets:current?.facets,
     hasMore: Boolean(current?.next),
     loading: loading && !current,
     loadingMore: more,

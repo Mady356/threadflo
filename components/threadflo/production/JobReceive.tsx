@@ -39,6 +39,7 @@ export function JobReceive({
   record,
   retry,
   check,
+  stageOnly=false,
 }: {
   job: Job;
   data: ProductionData;
@@ -50,7 +51,9 @@ export function JobReceive({
   record: (payload: Record<string, unknown>) => Promise<boolean>;
   retry: () => void;
   check: () => void;
+  stageOnly?:boolean;
 }) {
+  const [review,setReview]=useState(false);
   const cache = `threadflo:job-receive:v1:${user}:${job.entity}:${job.id}:${job.revision}`;
   const [location, setLocation] = useState(job.source),
     [places, setPlaces] = useState<Place[]>(data.locations),
@@ -105,7 +108,7 @@ export function JobReceive({
       setLocalError("Could not restore this device receipt.");
     }
     setRestored(true);
-  }, [cache, job.source]);
+  }, [cache, job.source,job.inputs]);
   useEffect(() => {
     if (!restored) return;
     try {
@@ -166,6 +169,9 @@ export function JobReceive({
     valid = false;
   }
   const changed = job.inputs.some((input) => materialRemaining(input) > 0);
+  const receiptPayload=()=>({location,finalReceipt:true,reconciliation:'closed',materials:reconciled(),outputs});
+  async function confirm(){if(await record(receiptPayload())){try{localStorage.removeItem(cache);}catch{}onClose();}}
+  if(review)return <ProductionFlow label="Review Job Receive" onClose={()=>{if(!disabled&&!uncertain)setReview(false);}} locked={disabled||uncertain}><header className="final-task-header"><button aria-label="Back to edit" disabled={disabled||uncertain} onClick={()=>setReview(false)}><img src="/approved/icons/people-back.svg" width="20" height="20" alt=""/></button><h1>Job Receive</h1></header><div className="pr-flow-body final-receive-summary"><h2>Review received items</h2><p>{job.reference} · No stock moved yet</p>{job.inputs.map(input=>{const row=reconciled().find(r=>r.inputId===input.id)!;return <section className="final-receive-card" key={input.id}><strong>{input.name}</strong><p>{materialRemaining(input)} {input.unit} given</p><p>Came back {row.unused} {input.unit} · Consumed {row.used} {input.unit}</p></section>;})}{outputs.map(output=><section className="final-receive-card" key={output.id}><strong>{output.name}</strong><p>{output.quantity} {output.unit} · {output.stage==='wip'?'Needs more work':'Finished'} · {output.outputStatus==='held'?'Quality hold':'Received'}</p></section>)}<p>To {places.find(p=>p.id===location)?.name}</p>{error?<p role="alert">{error}</p>:null}{uncertain?<><Button onClick={check}>Check save status</Button><Button onClick={retry}>Retry identical request</Button></>:null}</div><footer className="pr-flow-dock"><Button variant="primary" disabled={disabled||uncertain} onClick={()=>void confirm()}>Confirm Job Receive</Button><Button disabled={disabled||uncertain} onClick={()=>setReview(false)}>Back to edit</Button></footer></ProductionFlow>;
   return (
     <ProductionFlow
       label="Job Receive"
@@ -396,26 +402,9 @@ export function JobReceive({
             !valid ||
             !restored
           }
-          onClick={async () => {
-            if (
-              await record({
-                location,
-                finalReceipt: true,
-                reconciliation: "closed",
-                materials: reconciled(),
-                outputs,
-              })
-            ) {
-              try {
-                localStorage.removeItem(cache);
-              } catch {
-                /* The confirmed result remains authoritative. */
-              }
-              onClose();
-            }
-          }}
+          onClick={()=>{if(stageOnly)void record(receiptPayload());else setReview(true);}}
         >
-          Confirm Job Receive
+          {stageOnly?'Use these receipt details':'Review received items'}
         </Button>
         <Button
           disabled={disabled || uncertain || !restored || !persisted}

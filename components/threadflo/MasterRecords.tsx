@@ -18,7 +18,7 @@ import { canReadMaster } from "@/lib/threadflo/access";
 import { recordDocuments } from "@/lib/threadflo/data";
 import { getFunctionAccessForPerson } from "@/lib/person-layout";
 import type { FunctionKey } from "@/lib/function-access";
-import type { ExternalParty } from "@/lib/os-types";
+import type { ExternalParty, InventoryLocation } from "@/lib/os-types";
 import { F } from "@/lib/threadflo/voucher-config";
 import { GodownEditor } from "./GodownEditor";
 import { ContactEditor } from "./ContactEditor";
@@ -480,9 +480,23 @@ export function LocationMasterDetail({ id }: { id: string }) {
     access = useOSAccess(),
     [tab, setTab] = useState("Overview"),
     [q, setQ] = useState(""),
-    [editing, setEditing] = useState(false);
+    [editing, setEditing] = useState(false),
+    [freshLocation,setFreshLocation]=useState<InventoryLocation|null>(null),
+    [detailError,setDetailError]=useState(''),
+    [detailLoading,setDetailLoading]=useState(true),
+    [detailAttempt,setDetailAttempt]=useState(0);
+  const savedLocation=s.locations.find(l=>l.id===id), detailEntity=savedLocation?.company_entity_id||s.activeEntityId;
+  useEffect(()=>{
+    const controller=new AbortController();setDetailLoading(true);setDetailError('');setFreshLocation(null);
+    void fetch(`/api/workspace/locations?${new URLSearchParams({entity:detailEntity,id})}`,{cache:'no-store',signal:controller.signal}).then(async response=>{
+      const body=await response.json();if(!response.ok)throw Error(body.error||'Godown unavailable.');
+      const row=body.locations?.[0];if(!row)throw Error('Godown not found.');
+      if(!controller.signal.aborted)setFreshLocation(row);
+    }).catch(e=>{if(!controller.signal.aborted)setDetailError(e.message);}).finally(()=>{if(!controller.signal.aborted)setDetailLoading(false);});
+    return()=>controller.abort();
+  },[id,detailEntity,detailAttempt]);
   const back = useReturnPath("/more/locations"),
-    location = s.locations.find((l) => l.id === id);
+    location = freshLocation?.id===id?freshLocation:undefined;
   const grant = location
     ? s.entityAccess.find(
         (a) =>
@@ -499,7 +513,7 @@ export function LocationMasterDetail({ id }: { id: string }) {
   if (!location)
     return (
       <MasterSurface title="Location" back={back}>
-        <Empty title="Location not found" />
+        {detailLoading?<p role="status">Loading godown…</p>:<><p role="alert">{detailError||'Godown unavailable.'}</p><Button onClick={()=>setDetailAttempt(n=>n+1)}>Retry</Button></>}
       </MasterSurface>
     );
   if (!allowed)
@@ -551,7 +565,7 @@ export function LocationMasterDetail({ id }: { id: string }) {
           {branch || "Branch not set"}
         </p>
       </MasterIdentity>
-      {editing ? <GodownEditor id={id} entity={location.company_entity_id} onClose={()=>setEditing(false)} onSaved={s.retryOperationalLoad}/> : null}
+      {editing ? <GodownEditor id={id} entity={location.company_entity_id} onClose={()=>setEditing(false)} onSaved={()=>{setDetailAttempt(n=>n+1);s.retryOperationalLoad();}}/> : null}
       <MasterSummary
         items={[
           { label: "Stock records", value: units.length },

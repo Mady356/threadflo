@@ -9,6 +9,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { validateProfile } from "@/lib/smart-capture/validation";
 import { resolveProductKnowledge } from "@/lib/passport/resolved";
 import { number } from "@/lib/threadflo/voucher-config";
+import {actualVariantFacts,filterCatalogueCandidates,variantOptions,type CatalogueFacets,type VariantFacts} from '@/lib/threadflo/catalogue-filters';
 
 /**
  * Bounded Record Sale catalogue. Products are read and filtered next to the
@@ -19,19 +20,20 @@ import { number } from "@/lib/threadflo/voucher-config";
  * sales-workspace.ts so a line added from here passes that check unchanged.
  */
 export const CATALOGUE_PAGE = 40;
-const PRODUCT_CAP = 5000;
 const CHUNK = 200;
 
 type Row = Record<string, any>;
-export type CatalogueFilters = {
+export type CatalogueFilters = CatalogueFacets & {
   query: string;
   category: string;
   occasion: string;
   liked: string[] | null;
   maxPrice: number | null;
+  channel?:string;
 };
 export type CatalogueItem = {
   product: Row;
+  variants?:VariantFacts[];
   line: {
     name: string;
     code: string;
@@ -40,6 +42,7 @@ export type CatalogueItem = {
     category?: string;
     unit: string;
     rate: number;
+    priceKnown?:boolean;
     wholesaleRate?: number | null;
     retailRate?: number;
     hsn: string;
@@ -61,11 +64,14 @@ async function rowsIn(table: string, select: string, column: string, ids: string
   const db = salesDatabase();
   const out: Row[] = [];
   for (const part of chunks(ids)) {
+   for(let offset=0;;offset+=CHUNK){
     let query = db.from(table).select(select).in(column, part);
     if (scope) query = query.eq(scope[0], scope[1]);
-    const { data, error } = await query;
+    const { data, error } = await query.order('id').range(offset,offset+CHUNK-1);
     if (error) throw fail(`Could not load ${table.replace(/_/g, " ")}`);
     out.push(...((data as unknown as Row[]) || []));
+    if(!data||data.length<CHUNK)break;
+   }
   }
   return out;
 }
@@ -123,13 +129,15 @@ export async function assertSellingLocation(entity: string, location: string) {
 }
 
 async function businessProducts(actor: OperationalActor) {
-  const { data, error } = await salesDatabase()
+  const result:Row[]=[];
+  for(let offset=0;;offset+=CHUNK){const { data, error } = await salesDatabase()
     .from("products")
     .select("*")
     .eq("business_group_id", actor.businessGroupId)
-    .limit(PRODUCT_CAP);
+    .order('id').range(offset,offset+CHUNK-1);
   if (error) throw fail("Could not load the catalogue");
-  return ((data as Row[]) || []).filter((p) => p.status !== "archived");
+  result.push(...((data as Row[])||[]));if(!data||data.length<CHUNK)break;}
+  return result.filter((p) => p.status !== "archived");
 }
 
 /** Loads Item Masters on demand into one request-scoped map. */
@@ -158,7 +166,7 @@ function standardRate(product: Row, master: Row | undefined, units: Row[]) {
 }
 
 /** Builds sale lines and availability for one page of products. */
-async function describe(actor: OperationalActor, products: Row[], location: string, masters: Map<string, Row>, date = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })) {
+async function describe(actor: OperationalActor, products: Row[], location: string, masters: Map<string, Row>, date = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }), permittedLocations?:Set<string>) {
   if (!products.length) return [];
   const ids = products.map((p) => p.id as string);
   const [units, profiles, media] = await Promise.all([
@@ -168,7 +176,7 @@ async function describe(actor: OperationalActor, products: Row[], location: stri
   ]);
   return products.map((p): CatalogueItem => {
     const master = masters.get(p.item_master_id);
-    const mine = units.filter((u) => u.product_id === p.id);
+    const mine = units.filter((u) => u.product_id === p.id&&(!permittedLocations||permittedLocations.has(u.location_id)));
     const atLocation = mine.filter((u) => u.location_id === location && sellable(u));
     const here = atLocation.reduce((n, u) => n + number(u.quantity), 0);
     const elsewhere = mine.filter((u) => u.location_id !== location && sellable(u)).reduce((n, u) => n + number(u.quantity), 0);
@@ -180,6 +188,7 @@ async function describe(actor: OperationalActor, products: Row[], location: stri
       && ["product_photo", "catalog", "inward_photo"].includes(m.purpose))?.media_url;
     return {
       product: p,
+      variants:(mine.length?mine:[null]).map(u=>{const facts=actualVariantFacts({...p,colour:u?.metadata?.pieceColour||p.colour||p.color,size:u?.metadata?.pieceSize||u?.metadata?.size||p.size},master);const source=atLocation.find(s=>{const own=actualVariantFacts({...p,colour:s.metadata?.pieceColour||p.colour||p.color,size:s.metadata?.pieceSize||s.metadata?.size||p.size},master);return own.colour===facts.colour&&own.size===facts.size;});const raw=master?.gst_inclusive_retail_rate??source?.selling_price??p.metadata?.gst_inclusive_retail_rate??p.price;return {...facts,price:raw==null||raw===''||!Number.isFinite(Number(raw))?null:Number(raw),stock:u&&sellable(u)?{[u.location_id]:number(u.quantity)}:{}};}),
       line: {
         name: p.title,
         code: businessDisplayCode(p.business_product_code, master?.business_item_code, p.internal_code, p.sku, p.barcode_value, p.barcode),
@@ -193,7 +202,7 @@ async function describe(actor: OperationalActor, products: Row[], location: stri
         hsn: preview?.status === "approved" ? preview.hsn : "",
         tax_profile: preview ? JSON.stringify(preview satisfies TaxProfile) : undefined,
         taxReviewRequired: !preview || preview.status !== "approved",
-        variant: [master?.colour, master?.size].filter(Boolean).join(" · "),
+        variant: [actualVariantFacts(p,master).colour, actualVariantFacts(p,master).size].filter(Boolean).join(" · "),
         priceOrigin: master?.gst_inclusive_retail_rate
           ? "Item Master retail price · GST included"
           : "Standard retail price · GST included",
@@ -218,17 +227,20 @@ export async function salesCataloguePage(actor: OperationalActor, input: {
   offset: number;
 }) {
   const place = await assertSellingLocation(input.entity, input.location);
+  const {data:locations,error:locationError}=await salesDatabase().from('inventory_locations').select('id,name').eq('company_entity_id',input.entity);
+  if(locationError)throw fail('Could not verify catalogue locations');
+  const permitted=new Set((locations||[]).map(l=>l.id));
+  if(input.filters.locations?.some(id=>!permitted.has(id)))throw new AuthError('Browsing location not authorised',403);
   const all = await businessProducts(actor);
   const mastersFor = itemMasters(actor);
   const f = input.filters;
   const query = f.query.toLowerCase();
   const occasion = f.occasion.toLowerCase();
-  const masters = query || occasion ? await mastersFor(all) : new Map<string, Row>();
+  const masters = await mastersFor(all);
   const reviewed = query || occasion
     ? await profileSearchText(actor, input.entity, all.filter((p) => p.current_entity_id === input.entity).map((p) => p.id))
     : new Map<string, string>();
   let matches = all.filter((p) => {
-    if (f.category && p.category !== f.category) return false;
     if (f.liked && !f.liked.includes(p.id)) return false;
     if (!query && !occasion) return true;
     const master = masters.get(p.item_master_id);
@@ -239,21 +251,20 @@ export async function salesCataloguePage(actor: OperationalActor, input: {
       .join(" ").toLowerCase();
     return (!query || text.includes(query)) && (!occasion || text.includes(occasion));
   }).sort(byTitle);
-  if (f.maxPrice != null) {
-    // Price depends on stock at this location; evaluate it only for remaining candidates.
-    const priced = await describe(actor, matches, input.location, await mastersFor(matches));
-    const allowed = new Set(priced.filter((item) => item.line.rate <= f.maxPrice!).map((item) => item.product.id));
-    matches = matches.filter((p) => allowed.has(p.id));
-  }
-  const page = matches.slice(input.offset, input.offset + CATALOGUE_PAGE);
-  const items = await describe(actor, page, input.location, await mastersFor(page));
-  const next = input.offset + CATALOGUE_PAGE < matches.length ? input.offset + CATALOGUE_PAGE : null;
+  // Evaluate real variants, source stock and channel prices BEFORE pagination.
+  const described:CatalogueItem[]=[];
+  for(const part of chunks(all))described.push(...await describe(actor,part,input.location,masters,undefined,permitted));
+  const ids=new Set(matches.map(p=>p.id));
+  const filtered=filterCatalogueCandidates(described.filter(item=>ids.has(item.product.id)),f,input.location,f.channel);
+  const items=filtered.slice(input.offset,input.offset+CATALOGUE_PAGE);
+  const next=input.offset+CATALOGUE_PAGE<filtered.length?input.offset+CATALOGUE_PAGE:null;
   return {
     location: place,
-    total: matches.length,
+    total: filtered.length,
     catalogueSize: all.length,
     next,
     items,
+    facets:input.offset?undefined:variantOptions(described.flatMap(item=>item.variants||[])),
     categories: input.offset ? undefined : Array.from(new Set(all.map((p) => p.category).filter(Boolean))).sort(),
   };
 }
@@ -268,6 +279,8 @@ export async function salesCatalogueLookup(actor: OperationalActor, input: {
   taxDate?: string;
 }) {
   await assertSellingLocation(input.entity, input.location);
+  const places=await salesDatabase().from('inventory_locations').select('id').eq('company_entity_id',input.entity);
+  if(places.error)throw fail('Could not verify catalogue locations');
   const all = await businessProducts(actor);
   const code = input.code?.trim().toLowerCase();
   const found = all.filter((p) =>
@@ -277,5 +290,5 @@ export async function salesCatalogueLookup(actor: OperationalActor, input: {
       .some((value) => value && String(value).trim().toLowerCase() === code)))
     .sort(byTitle)
     .slice(0, CATALOGUE_PAGE);
-  return { items: await describe(actor, found, input.location, await itemMasters(actor)(found), input.taxDate) };
+  return { items: await describe(actor, found, input.location, await itemMasters(actor)(found), input.taxDate,new Set(places.data.map(l=>l.id))) };
 }

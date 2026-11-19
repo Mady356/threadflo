@@ -34,7 +34,7 @@ export type SalesVisit = {
   activity?: {id:string;kind:'viewed'|'saved'|'unsaved'|'cart_added';productId:string;at:string}[];
   reactionReasons?: Record<string, string>;
   requests: { id: string; text: string }[];
-  filters: {
+  filters: import('./catalogue-filters').CatalogueFacets & {
     query: string;
     category: string;
     occasion: string;

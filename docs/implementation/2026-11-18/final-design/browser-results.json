@@ -1,0 +1,26 @@
+{
+  "result": "PASS",
+  "mocked": true,
+  "errors": [],
+  "batchAttempts": 2,
+  "stages": [
+    "draft",
+    "received",
+    "posted"
+  ],
+  "writes": 4,
+  "checks": [
+    "unfinished-only and recorded destination",
+    "resume correct purchase",
+    "selection none/one/both/deselect correct issue",
+    "no selection/review writes",
+    "multi original-unit isolation",
+    "lost acknowledgement refresh same request",
+    "anchored no reflow/cart occlusion",
+    "same-variant AND/OR and numeric price",
+    "staged close without applying",
+    "Orders real source and Sell draft",
+    "360/390/412/1440/keyboard-height bounds",
+    "godown New/create/detail/edit/list retains identity and no stock"
+  ]
+}

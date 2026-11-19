@@ -42,6 +42,7 @@ import {
 import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { Button, Sheet, Photo, Empty, money } from "../ui";
 import { SalesCatalogue } from "./SalesCatalogue";
+import {SalesNavigator} from './SalesNavigator';
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
 import { SalesBill } from "./SalesBill";
 import { InvoiceShare } from "./InvoiceShare";
@@ -598,7 +599,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><User size={20}/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><ChevronRight size={18}/></button>{!issued?<button className="wf-text-action" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push('/sales/drafts');}}>Draft sales ›</button>:null}</div>;
   return (
     <section className="sv-workspace" ref={root} style={{ height }}>
-      {!issued&&visit.view==='items'?<HomeHeader title="Sales" action={<div className="sv-header-actions"><Link className="wf-text-action" aria-label="Sales orders" href="/sales/orders">Orders</Link><button className="tf-button tf-primary" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales?visit=${crypto.randomUUID()}`);}}>New sale</button><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal size={16}/></button></div>}/>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>{if(!issued&&visit.view==='bill')update(v=>{v.view='items';});else router.push('/sales/history');}}><ChevronLeft/></button><h1>{issued?'Invoice':'Cart'}</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
+      {!issued&&visit.view==='items'?<><HomeHeader title="Sales" action={<div className="sv-header-actions"><button className="tf-button final-new-sale" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales?visit=${crypto.randomUUID()}`);}}>New sale</button></div>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>{if(!issued&&visit.view==='bill')update(v=>{v.view='items';});else router.push('/sales/history');}}><ChevronLeft/></button><h1>{issued?'Invoice':'Cart'}</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
       {!issued&&visit.view==='bill'?customerControl:null}
       {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts.</p>}
       {(state.error || message) && (
@@ -655,6 +656,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
               }}
               customerControl={customerControl}
               filters={() => setSheet("filters")}
+              scan={()=>setScan(true)}
               request={() => {
                 setRequest(
                   [
@@ -758,7 +760,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       </div>
       {issued&&record?<InvoiceShare record={record} onDone={setMessage}/>:null}
       {customerProfile&&visit.document.h.party?<CustomerProfile entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} onClose={()=>setCustomerProfile(false)} onUpdated={contact=>{if(!issued)update(visit=>{visit.document.h.customer_name=contact.name;visit.document.h.mobile=contact.phone;});}}/>:null}
-      {!readOnly?<footer className="sv-footer"><div className="retail-actions">{visit.view==='bill'?<><Button disabled={state.busy} onClick={async()=>{if(await state.resumeLater())setMessage('Visit saved.');}}>Save visit</Button><Button variant="primary" disabled={state.busy||!visit.document.lines.length} onClick={showPayment}>Checkout</Button></>:<><Button aria-label="Scan barcode" onClick={()=>setScan(true)}><ScanLine size={19}/></Button><Button variant="primary" onClick={()=>update(v=>{v.view='bill';})}><ShoppingBag size={18}/>Cart · {visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pieces · {money(totals.net)}<ChevronRight size={16}/></Button></>}</div></footer>:null}
+      {!readOnly?<footer className="sv-footer"><div className="retail-actions">{visit.view==='bill'?<><Button disabled={state.busy} onClick={async()=>{if(await state.resumeLater())setMessage('Visit saved.');}}>Save visit</Button><Button variant="primary" disabled={state.busy||!visit.document.lines.length} onClick={showPayment}>Checkout</Button></>:<><Button variant="primary" onClick={()=>update(v=>{v.view='bill';})}>{visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pcs · View cart · {money(totals.net)}</Button></>}</div></footer>:null}
       {sheet && (
         <Sheet
           title={

@@ -412,6 +412,7 @@ export function PurchaseEntry(p: Props) {
         const result=await captureJSON('/api/purchase-invoices/identity',{document:{...current,extractedInvoice:undefined,history:[]}});
         if(cancelled)return;
         const resolved=result.document as VoucherDocument;
+        if(!resolved?.h||!Array.isArray(resolved.lines))throw Error('Item matching response unavailable. Your purchase is retained; retry when the service recovers.');
         setMatchError('');
         latest.current.update(d=>{
           if(d.confirmed||retailFlow&&purchaseMatchingKey(d)!==identityInput)return;

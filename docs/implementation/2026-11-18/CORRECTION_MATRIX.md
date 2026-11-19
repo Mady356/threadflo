@@ -38,4 +38,16 @@ Statuses are independent: implemented is not functionally or visually accepted. 
 
 ## Verification scope
 
-No hosted schema changes, live transactions, deployment, or push are authorised by this implementation request. Use local/PGlite fixtures and separate mocked browser evidence from connected integration evidence. Exact tested commit/environment and evidence will be recorded after verification. This matrix covers 27 findings, not all 630 prototype states.
+### Final-entry redesign delta (separate acceptance scope)
+
+The subsequent `codex/final-approved-redesign` branch adds the four specifically approved entry revisions. See [route/state evidence](final-design/README.md) and [390×844 comparisons](final-design/VISUAL_COMPARISONS.md). This is **not closure of the 27 findings above**:
+
+- S-05: same-variant facets, channel price filtering before pagination, source-preserving browsing, sorting and retained-cart browser checks now pass. Grouped multi-variant and every unavailable/cart variant still require screen-by-screen acceptance.
+- PR-06: inline same-list zero/one/multiple selection and deselection are implemented and browser-checked against the new frames. Broader issue/card/history variants remain separate.
+- PR-07: independent multi-issue editor/review/result, original-unit balances, atomic SQL rollback/replay and interrupted-request recovery are implemented and checked. Hosted migration/API and every WIP/hold/provenance visual variant remain unverified.
+- M-05: header New/list/Create inspected against the final frames; fixture browser now checks create → authoritative detail → note edit → list, stable ID and no inventory command. Full Stock/history visual acceptance and hosted CAS verification remain.
+- Purchase history is now under More; normal workspace is unfinished only. PU-01–PU-03's full preview/original/result/returns acceptance obligations remain independent.
+
+The original 630-state registry is unchanged. Do not report its mapped-but-unverified states as accepted based on these targeted tests.
+
+The original corrections checkpoint did not authorise hosted schema changes, live transactions or deployment. The subsequent final-entry request authorises a review branch/PR, not a main-branch deployment or live migration. Use local/PGlite fixtures and separate mocked browser evidence from connected integration evidence. Exact tested commit/environment and evidence are recorded with the final review. This matrix covers 27 findings, not all 630 prototype states.

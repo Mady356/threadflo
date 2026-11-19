@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test:final-redesign": "node --import tsx scripts/final-redesign-tests.ts && npm run test:production:planning",
+    "test:final-redesign:browser": "node scripts/final-redesign-browser-tests.cjs",
     "test:workflow-corrections": "node --import tsx scripts/workflow-correction-tests.ts && node --import tsx scripts/transfer-lifecycle-tests.ts && node --import tsx scripts/master-code-corrections-tests.ts",
     "test:workflow-corrections:browser": "node scripts/workflow-corrections-browser-tests.cjs",
     "test:customer-accounts:browser": "node scripts/customer-account-browser-tests.cjs",
