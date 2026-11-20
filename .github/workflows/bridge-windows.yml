@@ -90,10 +90,12 @@ jobs:
         shell: pwsh
         run: Get-ChildItem bridge-desktop/release/*.exe | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content bridge-desktop/release/SHA256.json
       - uses: actions/upload-artifact@v4
+        # Keep CI build/test checks automatic; generate downloadable installers only on demand.
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: Threadflo-Bridge-Windows-x64-development
           path: |
             bridge-desktop/release/*.exe
             bridge-desktop/release/SHA256.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
