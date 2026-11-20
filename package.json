@@ -46,6 +46,7 @@
     "test:voucher-calculation": "tsx scripts/voucher-calculation-tests.ts",
     "test:smart-capture-migrations": "node scripts/smart-capture-migration-tests.mjs",
     "test:capture-v2": "node --import tsx scripts/capture-v2-tests.ts && node scripts/capture-v2-migration-tests.mjs && node scripts/generate-capture-types.mjs --check",
+    "test:vision-capture-session": "node --import tsx scripts/vision-capture-session-tests.ts && node scripts/vision-capture-session-migration-tests.mjs",
     "test:ops-security": "esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs",
     "test:observability": "node --import tsx scripts/observability-tests.ts",
     "test:observability-db": "node --import tsx scripts/observability-db-tests.ts",
