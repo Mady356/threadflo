@@ -184,7 +184,12 @@ begin
     where link.session_id=s.id and link.business_id=p_business and link.active and link.asset_id=(src->>'assetId')::uuid
      and link.generation=(src->>'generation')::integer and link.asset_version=(src->>'version')::integer and link.original_sha256=src->>'sha256'
      and asset.business_id=p_business and asset.mode='product' and asset.status='stored' and asset.removal_requested_at is null
-     and asset.version=link.asset_version and asset.metadata->'original'->>'sha256'=link.original_sha256) then
+     and asset.version=link.asset_version and asset.metadata->'original'->>'sha256'=link.original_sha256
+     and s.protocol='saree-v1'
+     and ((entry->>'task'='body_palette' and link.view_role in ('body_detail','overview'))
+      or (entry->>'task'='border_geometry' and link.view_role='border_detail')
+      or (entry->>'task'='motif_similarity' and link.view_role='motif_detail')
+      or (entry->>'task'='whole_layout' and link.view_role='overview'))) then
     raise exception 'coverage_sources';
    end if;
   end loop;

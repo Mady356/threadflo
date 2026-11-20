@@ -71,17 +71,34 @@ export type SubmissionDecision = {
 
 const TASKS: SupportedAnalysis[] = ["body_palette", "motif_similarity", "border_geometry", "whole_layout"];
 
+// A stored photograph supports a task only when its view is that region.
+// Body palette may cite the overview once a reviewer marks that coverage sufficient.
+// Pallu stays a required capture view and is not, by itself, one of these analyses.
+export const TASK_EVIDENCE: Record<CaptureProtocol, Record<SupportedAnalysis, readonly VisionView[]>> = {
+  "saree-v1": {
+    body_palette: ["body_detail", "overview"],
+    border_geometry: ["border_detail"],
+    motif_similarity: ["motif_detail"],
+    whole_layout: ["overview"],
+  },
+};
+
 export function missingRequiredViews(assets: SessionAsset[], protocol: CaptureProtocol = "saree-v1"): VisionView[] {
   return CAPTURE_PROTOCOLS[protocol].required.filter(view => !assets.some(asset => asset.view === view && asset.active && asset.stored && asset.assetId.length > 0 && asset.originalSha256.length > 0 && asset.generation > 0 && asset.version > 0));
 }
 
-function sourceCurrent(source: CoverageSource, assets: SessionAsset[]) {
-  return assets.some(asset => asset.active && asset.stored && asset.assetId === source.assetId && asset.generation === source.generation && asset.version === source.version && asset.originalSha256 === source.sha256 && source.sha256.length > 0);
+function citedAsset(source: CoverageSource, assets: SessionAsset[]) {
+  return assets.find(asset => asset.active && asset.stored && asset.assetId === source.assetId && asset.generation === source.generation && asset.version === source.version && asset.originalSha256 === source.sha256 && source.sha256.length > 0);
 }
 
-/** Coverage is current only when every cited generation is still the active stored photograph. */
-export function coverageApplicable(entry: CoverageAssessment, assets: SessionAsset[]) {
-  return entry.assessedBy === "human" && entry.reviewed && entry.attributesAccepted === false && !entry.supersededAt && entry.state === "sufficient" && entry.sources.length > 0 && entry.sources.every(source => sourceCurrent(source, assets));
+/** Sufficient only when a reviewer cites the active generation of a view that saree-v1 allows for that task. Attribute acceptance stays separate. */
+export function coverageApplicable(entry: CoverageAssessment, assets: SessionAsset[], protocol: CaptureProtocol = "saree-v1") {
+  if (!(entry.assessedBy === "human" && entry.reviewed && entry.attributesAccepted === false && !entry.supersededAt && entry.state === "sufficient" && entry.sources.length > 0)) return false;
+  const allowed = TASK_EVIDENCE[protocol][entry.task];
+  return entry.sources.every(source => {
+    const asset = citedAsset(source, assets);
+    return Boolean(asset && allowed.includes(asset.view));
+  });
 }
 
 /** A finished frame does not promote coverage to sufficient. */
@@ -103,10 +120,12 @@ export function decideSubmission(input: {
   assets: SessionAsset[];
   coverage: CoverageAssessment[];
   exceptionAuthorized: boolean;
+  protocol?: CaptureProtocol;
 }): SubmissionDecision {
-  const missingViews = missingRequiredViews(input.assets);
+  const protocol = input.protocol ?? "saree-v1";
+  const missingViews = missingRequiredViews(input.assets, protocol);
   const requirement: RequirementState = missingViews.length === 0 ? "satisfied" : input.exceptionAuthorized ? "documented_exception" : "missing";
-  const trusted = input.coverage.filter(entry => coverageApplicable(entry, input.assets));
+  const trusted = input.coverage.filter(entry => coverageApplicable(entry, input.assets, protocol));
   const coverageVerified = TASKS.every(task => trusted.some(entry => entry.task === task));
   const reasons: string[] = [];
   if (input.workflow === "abandoned") reasons.push("session_abandoned");
@@ -132,8 +151,8 @@ export function nextFoldPrompt(attempts: number): { action: "prompt" | "review";
   return { action: "review", attempts, message: "Coverage unverified and review required." };
 }
 
-export function taskEligibility(assets: SessionAsset[], coverage: CoverageAssessment[]): Record<SupportedAnalysis, { eligible: boolean; reason: string }> {
-  const sufficient = (task: SupportedAnalysis) => coverage.some(entry => entry.task === task && coverageApplicable(entry, assets));
+export function taskEligibility(assets: SessionAsset[], coverage: CoverageAssessment[], protocol: CaptureProtocol = "saree-v1"): Record<SupportedAnalysis, { eligible: boolean; reason: string }> {
+  const sufficient = (task: SupportedAnalysis) => coverage.some(entry => entry.task === task && coverageApplicable(entry, assets, protocol));
   const motif = assets.some(asset => asset.view === "motif_detail" && asset.active && asset.stored && asset.originalSha256.length > 0);
   return {
     motif_similarity: { eligible: motif, reason: motif ? "A stored motif detail can be analysed while overall coverage stays uncertain. Motif identity is not accepted." : "No stored motif detail." },

@@ -78,13 +78,14 @@ export async function sessionStatus(actor: Awaited<ReturnType<typeof captureActo
     ? await captureDB().from("visual_pipeline_runs").select("status").eq("id", row.pipeline_run_id).eq("business_id", actor.businessId).eq("lease_protocol", 1).maybeSingle()
     : {data: null, error: null};
   if (job.error) fail(job.error);
-  const decision = decideSubmission({workflow: row.workflow, assets, coverage: row.reviewed || [], exceptionAuthorized: Boolean(row.exception)});
+  const protocol = row.protocol || "saree-v1";
+  const decision = decideSubmission({workflow: row.workflow, assets, coverage: row.reviewed || [], exceptionAuthorized: Boolean(row.exception), protocol});
   return {
-    id: row.id, revision: row.revision, protocol: row.protocol, workflow: row.workflow, requirement: decision.requirement,
+    id: row.id, revision: row.revision, protocol, workflow: row.workflow, requirement: decision.requirement,
     processing: processingState(job.data?.status || null), review: row.review, coverage: row.proposals || [],
-    reviewed: row.reviewed || [], applicableCoverage: (row.reviewed || []).filter(entry => coverageApplicable(entry, assets)),
-    corrections: row.corrections || [], missingViews: missingRequiredViews(assets, row.protocol),
-    eligibleTasks: taskEligibility(assets, row.reviewed || []), coverageVerified: decision.coverageVerified,
+    reviewed: row.reviewed || [], applicableCoverage: (row.reviewed || []).filter(entry => coverageApplicable(entry, assets, protocol)),
+    corrections: row.corrections || [], missingViews: missingRequiredViews(assets, protocol),
+    eligibleTasks: taskEligibility(assets, row.reviewed || [], protocol), coverageVerified: decision.coverageVerified,
     reviewRequired: row.review === "needs_review" || decision.reviewRequired, exception: row.exception ? {reason: row.exception.reason, at: row.exception.at} : null,
     automaticAccept: false, blocksOperations: false,
   };
