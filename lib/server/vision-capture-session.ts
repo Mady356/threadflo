@@ -85,7 +85,8 @@ export async function sessionStatus(actor: Awaited<ReturnType<typeof captureActo
     processing: processingState(job.data?.status || null), review: row.review, coverage: row.proposals || [],
     reviewed: row.reviewed || [], applicableCoverage: (row.reviewed || []).filter(entry => coverageApplicable(entry, assets, protocol)),
     corrections: row.corrections || [], missingViews: missingRequiredViews(assets, protocol),
-    eligibleTasks: taskEligibility(assets, row.reviewed || [], protocol), coverageVerified: decision.coverageVerified,
+    eligibleTasks: taskEligibility(assets, row.reviewed || [], protocol), wholeLayoutVerified: decision.wholeLayoutVerified,
+    taskStatuses: decision.taskStatuses,
     reviewRequired: row.review === "needs_review" || decision.reviewRequired, exception: row.exception ? {reason: row.exception.reason, at: row.exception.at} : null,
     automaticAccept: false, blocksOperations: false,
   };
@@ -144,7 +145,8 @@ export async function exceptSession(actor: Awaited<ReturnType<typeof captureActo
 export async function reviewSession(actor: Awaited<ReturnType<typeof captureActor>>, id: string, revision: number, review: string, reviewed: CoverageAssessment[]) {
   if (!exceptionAuthority(actor.role) || !["reviewed", "rejected", "needs_review"].includes(review)) throw new AuthError("This action needs an owner, admin, or manager.", 403);
   await load(actor, id);
-  const accepted = reviewed.map(entry => acceptCoverage(entry, "human")).filter((entry): entry is CoverageAssessment => Boolean(entry));
+  const accepted = reviewed.map(entry => acceptCoverage(entry, "human"));
+  if (accepted.some(entry => !entry)) throw new AuthError("Coverage needs the current stored photograph for this session.", 409);
   await call("review_vision_capture", {p_business: actor.businessId, p_actor: actor.userId, p_role: actor.role, p_session: id, p_revision: revision, p_review: review, p_reviewed: accepted});
   return sessionStatus(actor, id);
 }

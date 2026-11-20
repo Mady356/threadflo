@@ -189,11 +189,15 @@ begin
      and ((entry->>'task'='body_palette' and link.view_role in ('body_detail','overview'))
       or (entry->>'task'='border_geometry' and link.view_role='border_detail')
       or (entry->>'task'='motif_similarity' and link.view_role='motif_detail')
-      or (entry->>'task'='whole_layout' and link.view_role='overview'))) then
+      or (entry->>'task'='whole_layout' and link.view_role in ('overview','body_detail','border_detail','pallu_detail')))) then
     raise exception 'coverage_sources';
    end if;
   end loop;
-  validated := validated||jsonb_build_array(jsonb_build_object('task',entry->>'task','state',entry->>'state','sources',sources,'reason',nullif(entry->>'reason',''),'assessedBy','human','reviewed',true,'attributesAccepted',false));
+  if entry->>'task'='whole_layout' and entry->>'state'='sufficient' then
+   if not exists(select 1 from jsonb_array_elements(sources) source_item join public.vision_capture_session_assets link on link.session_id=s.id and link.active and link.asset_id=(source_item->>'assetId')::uuid and link.view_role='overview' and link.generation=(source_item->>'generation')::integer and link.original_sha256=source_item->>'sha256') then raise exception 'coverage_sources'; end if;
+   if coalesce(entry#>>'{layout,visibleRegions,body}','')<>'true' or coalesce(entry#>>'{layout,visibleRegions,border}','')<>'true' or coalesce(entry#>>'{layout,visibleRegions,pallu}','')<>'true' or coalesce(entry#>>'{layout,spatialRelationships}','')<>'true' then raise exception 'coverage_sources'; end if;
+  end if;
+  validated := validated||jsonb_build_array(jsonb_build_object('task',entry->>'task','state',entry->>'state','sources',sources,'reason',nullif(entry->>'reason',''),'assessedBy','human','reviewed',true,'attributesAccepted',false,'layout',case when entry->>'task'='whole_layout' then jsonb_build_object('visibleRegions',jsonb_build_object('body',coalesce(entry#>>'{layout,visibleRegions,body}','')='true','border',coalesce(entry#>>'{layout,visibleRegions,border}','')='true','pallu',coalesce(entry#>>'{layout,visibleRegions,pallu}','')='true'),'spatialRelationships',coalesce(entry#>>'{layout,spatialRelationships}','')='true') else null end));
  end loop;
  perform set_config('vision.reviewer','authorized',true);
  update public.vision_capture_sessions set review=p_review, review_history=review_history||reviewed, reviewed=validated, revision=revision+1, updated_at=now() where id=s.id returning * into s;

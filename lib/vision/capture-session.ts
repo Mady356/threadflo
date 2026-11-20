@@ -49,6 +49,11 @@ export type CoverageSource = {
   sha256: string;
 };
 
+export type LayoutDeclaration = {
+  visibleRegions: { body: boolean; border: boolean; pallu: boolean };
+  spatialRelationships: boolean;
+};
+
 export type CoverageAssessment = {
   task: SupportedAnalysis;
   state: CoverageState;
@@ -58,13 +63,18 @@ export type CoverageAssessment = {
   reviewed: boolean;
   attributesAccepted: false;
   supersededAt?: string | null;
+  layout?: LayoutDeclaration | null;
 };
+
+export type TaskStanding = "applicable_verified" | "applicable_unverified" | "not_applicable" | "not_assessed";
 
 export type SubmissionDecision = {
   allowed: boolean;
   requirement: RequirementState;
   missingViews: VisionView[];
-  coverageVerified: boolean;
+  /** True only when a reviewer verified whole-layout coverage. It does not mean every task, or any product attribute, was accepted. */
+  wholeLayoutVerified: boolean;
+  taskStatuses: Record<SupportedAnalysis, TaskStanding>;
   reviewRequired: boolean;
   reasons: string[];
 };
@@ -73,15 +83,22 @@ const TASKS: SupportedAnalysis[] = ["body_palette", "motif_similarity", "border_
 
 // A stored photograph supports a task only when its view is that region.
 // Body palette may cite the overview once a reviewer marks that coverage sufficient.
-// Pallu stays a required capture view and is not, by itself, one of these analyses.
+// Whole layout uses the overview as primary evidence. Body, border and pallu photographs may support it.
+// Pallu is not its own analysis task. Four stored photographs do not prove the saree is unfolded.
 export const TASK_EVIDENCE: Record<CaptureProtocol, Record<SupportedAnalysis, readonly VisionView[]>> = {
   "saree-v1": {
     body_palette: ["body_detail", "overview"],
     border_geometry: ["border_detail"],
     motif_similarity: ["motif_detail"],
-    whole_layout: ["overview"],
+    whole_layout: ["overview", "body_detail", "border_detail", "pallu_detail"],
   },
 };
+
+const LAYOUT_REGIONS = ["body", "border", "pallu"] as const;
+
+export function layoutDeclarationComplete(layout: LayoutDeclaration | null | undefined) {
+  return Boolean(layout && LAYOUT_REGIONS.every(region => layout.visibleRegions?.[region] === true) && layout.spatialRelationships === true);
+}
 
 export function missingRequiredViews(assets: SessionAsset[], protocol: CaptureProtocol = "saree-v1"): VisionView[] {
   return CAPTURE_PROTOCOLS[protocol].required.filter(view => !assets.some(asset => asset.view === view && asset.active && asset.stored && asset.assetId.length > 0 && asset.originalSha256.length > 0 && asset.generation > 0 && asset.version > 0));
@@ -91,14 +108,22 @@ function citedAsset(source: CoverageSource, assets: SessionAsset[]) {
   return assets.find(asset => asset.active && asset.stored && asset.assetId === source.assetId && asset.generation === source.generation && asset.version === source.version && asset.originalSha256 === source.sha256 && source.sha256.length > 0);
 }
 
-/** Sufficient only when a reviewer cites the active generation of a view that saree-v1 allows for that task. Attribute acceptance stays separate. */
+/** Sufficient only for a human review of the active generation. Whole layout also needs the overview and an explicit region declaration. Attribute acceptance stays separate. */
 export function coverageApplicable(entry: CoverageAssessment, assets: SessionAsset[], protocol: CaptureProtocol = "saree-v1") {
   if (!(entry.assessedBy === "human" && entry.reviewed && entry.attributesAccepted === false && !entry.supersededAt && entry.state === "sufficient" && entry.sources.length > 0)) return false;
   const allowed = TASK_EVIDENCE[protocol][entry.task];
-  return entry.sources.every(source => {
-    const asset = citedAsset(source, assets);
-    return Boolean(asset && allowed.includes(asset.view));
-  });
+  const cited = entry.sources.map(source => citedAsset(source, assets));
+  if (!cited.every(asset => Boolean(asset && allowed.includes(asset.view)))) return false;
+  if (entry.task !== "whole_layout") return true;
+  return cited.some(asset => asset?.view === "overview") && layoutDeclarationComplete(entry.layout);
+}
+
+export function taskStanding(task: SupportedAnalysis, assets: SessionAsset[], coverage: CoverageAssessment[], protocol: CaptureProtocol = "saree-v1"): TaskStanding {
+  if (task === "motif_similarity" && !assets.some(asset => asset.view === "motif_detail" && asset.active && asset.stored && asset.originalSha256.length > 0)) return "not_applicable";
+  const reviewed = coverage.filter(entry => entry.task === task && entry.assessedBy === "human" && entry.reviewed && !entry.supersededAt);
+  if (reviewed.some(entry => coverageApplicable(entry, assets, protocol))) return "applicable_verified";
+  if (reviewed.length === 0) return "not_assessed";
+  return "applicable_unverified";
 }
 
 /** A finished frame does not promote coverage to sufficient. */
@@ -112,6 +137,7 @@ export function acceptCoverage(entry: CoverageAssessment, authority: CoverageAut
   const sources = Array.isArray(entry?.sources) ? entry.sources : [];
   if (!TASKS.includes(entry?.task) || !["unassessed", "sufficient", "uncertain", "known_limited"].includes(entry?.state)) return null;
   if (entry.state === "sufficient" && sources.length === 0) return null;
+  if (entry.task === "whole_layout" && entry.state === "sufficient" && !layoutDeclarationComplete(entry.layout)) return null;
   return { ...entry, sources, assessedBy: authority, reviewed: authority === "human", attributesAccepted: false as const };
 }
 
@@ -125,20 +151,21 @@ export function decideSubmission(input: {
   const protocol = input.protocol ?? "saree-v1";
   const missingViews = missingRequiredViews(input.assets, protocol);
   const requirement: RequirementState = missingViews.length === 0 ? "satisfied" : input.exceptionAuthorized ? "documented_exception" : "missing";
-  const trusted = input.coverage.filter(entry => coverageApplicable(entry, input.assets, protocol));
-  const coverageVerified = TASKS.every(task => trusted.some(entry => entry.task === task));
+  const taskStatuses = Object.fromEntries(TASKS.map(task => [task, taskStanding(task, input.assets, input.coverage, protocol)])) as Record<SupportedAnalysis, TaskStanding>;
+  const wholeLayoutVerified = taskStatuses.whole_layout === "applicable_verified";
   const reasons: string[] = [];
   if (input.workflow === "abandoned") reasons.push("session_abandoned");
   if (input.workflow === "submitted") reasons.push("already_submitted");
   if (requirement === "missing") reasons.push("required_views_missing");
-  if (!coverageVerified) reasons.push("coverage_unverified");
+  if (!wholeLayoutVerified) reasons.push("whole_layout_unverified");
   if (requirement === "documented_exception") reasons.push("protocol_exception");
   return {
     allowed: (input.workflow === "draft" || input.workflow === "capturing") && requirement !== "missing",
     requirement,
     missingViews,
-    coverageVerified,
-    reviewRequired: !coverageVerified || requirement === "documented_exception",
+    wholeLayoutVerified,
+    taskStatuses,
+    reviewRequired: !wholeLayoutVerified || requirement === "documented_exception",
     reasons,
   };
 }

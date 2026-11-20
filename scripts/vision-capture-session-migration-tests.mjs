@@ -82,7 +82,8 @@ try {
   }
   assert.equal(revision, 5);
   const priorLink = (await db.query("select asset_id, generation, asset_version, original_sha256 from vision_capture_session_assets where session_id=$1 and view_role='overview' and active", [session])).rows[0];
-  const priorReview = (await db.query("select public.review_vision_capture($1,$2,'manager',$3,$4,'reviewed',$5::jsonb) as row", [business, actor, session, revision, JSON.stringify([{task: "whole_layout", state: "sufficient", sources: [{assetId: priorLink.asset_id, generation: priorLink.generation, version: priorLink.asset_version, sha256: priorLink.original_sha256}], assessedBy: "human", attributesAccepted: false}])])).rows[0].row;
+  const layout = {visibleRegions: {body: true, border: true, pallu: true}, spatialRelationships: true};
+  const priorReview = (await db.query("select public.review_vision_capture($1,$2,'manager',$3,$4,'reviewed',$5::jsonb) as row", [business, actor, session, revision, JSON.stringify([{task: "whole_layout", state: "sufficient", sources: [{assetId: priorLink.asset_id, generation: priorLink.generation, version: priorLink.asset_version, sha256: priorLink.original_sha256}], assessedBy: "human", attributesAccepted: false, layout}])])).rows[0].row;
   revision = priorReview.revision;
   await asset(ids[5]);
   const retake = (await db.query("select public.attach_vision_capture_asset($1,$2,$3,$4,$5,'overview') as row", [business, actor, session, revision, ids[5]])).rows[0].row;
@@ -131,9 +132,12 @@ try {
   await assert.rejects(db.query("select public.review_vision_capture($1,$2,'manager',$3,$4,'reviewed',$5::jsonb)", [business, actor, session, revision, JSON.stringify([{task: "whole_layout", state: "sufficient", sources: [{assetId: ids[0], generation: 1, version: 1, sha256: "sha-31"}], attributesAccepted: false}])]), /coverage_sources/);
   const border = (await db.query("select asset_id, generation, asset_version, original_sha256 from vision_capture_session_assets where session_id=$1 and view_role='border_detail' and active", [session])).rows[0];
   await assert.rejects(db.query("select public.review_vision_capture($1,$2,'manager',$3,$4,'reviewed',$5::jsonb)", [business, actor, session, revision, JSON.stringify([{task: "body_palette", state: "sufficient", sources: [{assetId: border.asset_id, generation: border.generation, version: border.asset_version, sha256: border.original_sha256}], attributesAccepted: false}])]), /coverage_sources/);
-  await assert.rejects(db.query("select public.review_vision_capture($1,$2,'manager',$3,$4,'reviewed',$5::jsonb)", [business, actor, session, revision, JSON.stringify([{task: "whole_layout", state: "sufficient", sources: [{assetId: border.asset_id, generation: border.generation, version: border.asset_version, sha256: border.original_sha256}], attributesAccepted: false}])]), /coverage_sources/);
+  await assert.rejects(db.query("select public.review_vision_capture($1,$2,'manager',$3,$4,'reviewed',$5::jsonb)", [business, actor, session, revision, JSON.stringify([{task: "whole_layout", state: "sufficient", sources: [{assetId: border.asset_id, generation: border.generation, version: border.asset_version, sha256: border.original_sha256}], attributesAccepted: false, layout}])]), /coverage_sources/);
+  await assert.rejects(db.query("select public.review_vision_capture($1,$2,'manager',$3,$4,'reviewed',$5::jsonb)", [business, actor, session, revision, JSON.stringify([{task: "whole_layout", state: "sufficient", sources: [{assetId: current.asset_id, generation: current.generation, version: current.asset_version, sha256: current.original_sha256}], attributesAccepted: false}])]), /coverage_sources/);
+  const pallu = (await db.query("select asset_id, generation, asset_version, original_sha256 from vision_capture_session_assets where session_id=$1 and view_role='pallu_detail' and active", [session])).rows[0];
+  await assert.rejects(db.query("select public.review_vision_capture($1,$2,'manager',$3,$4,'reviewed',$5::jsonb)", [business, actor, session, revision, JSON.stringify([{task: "whole_layout", state: "sufficient", sources: [{assetId: pallu.asset_id, generation: pallu.generation, version: pallu.asset_version, sha256: pallu.original_sha256}], attributesAccepted: false, layout}])]), /coverage_sources/);
   await assert.rejects(db.query("select public.review_vision_capture($1,$2,'purchase',$3,$4,'reviewed','[]'::jsonb)", [business, actor, session, revision]), /review_authority/);
-  const reviewed = (await db.query("select public.review_vision_capture($1,$2,'manager',$3,$4,'reviewed',$5::jsonb) as row", [business, actor, session, revision, JSON.stringify([{task: "whole_layout", state: "sufficient", sources: [{assetId: current.asset_id, generation: current.generation, version: current.asset_version, sha256: current.original_sha256}], assessedBy: "client", attributesAccepted: false}])])).rows[0].row;
+  const reviewed = (await db.query("select public.review_vision_capture($1,$2,'manager',$3,$4,'reviewed',$5::jsonb) as row", [business, actor, session, revision, JSON.stringify([{task: "whole_layout", state: "sufficient", sources: [{assetId: current.asset_id, generation: current.generation, version: current.asset_version, sha256: current.original_sha256}, {assetId: pallu.asset_id, generation: pallu.generation, version: pallu.asset_version, sha256: pallu.original_sha256}], assessedBy: "client", attributesAccepted: false, layout}])])).rows[0].row;
   assert.equal(reviewed.review, "reviewed");
   const token = "00000000-0000-4000-8000-000000000042";
   const published = await db.query("select public.publish_garment_job($1,$2,$3,'complete','needs_review','[]'::jsonb,$4::jsonb,null,null,null) as ok", [jobId, token, `vision-session:${session}`, JSON.stringify({coverage: [{task: "whole_layout", state: "sufficient", reviewed: false}]})]);
@@ -141,6 +145,9 @@ try {
   const after = (await db.query("select review, reviewed, proposals from vision_capture_sessions where id=$1", [session])).rows[0];
   assert.equal(after.review, "reviewed");
   assert.equal(after.reviewed[0].assessedBy, "human");
+  assert.equal(after.reviewed[0].attributesAccepted, false);
+  assert.equal(after.reviewed[0].layout.spatialRelationships, true);
+  assert.ok((await db.query("select review_history from vision_capture_sessions where id=$1", [session])).rows[0].review_history.length > 0);
   assert.equal(after.proposals.length, 0);
   console.log("PASS human review survives worker publication");
 
