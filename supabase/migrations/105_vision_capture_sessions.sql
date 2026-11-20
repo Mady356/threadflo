@@ -11,6 +11,7 @@ create table if not exists public.vision_capture_sessions (
  line_id text check (line_id is null or length(line_id) between 1 and 160),
  profile_id uuid references public.clothing_profiles(id),
  workflow text not null default 'draft' check (workflow in ('draft','capturing','submitted','abandoned')),
+ protocol text not null default 'saree-v1' check (protocol = 'saree-v1'),
  review text not null default 'unreviewed' check (review in ('unreviewed','needs_review','reviewed','rejected')),
  revision integer not null default 1 check (revision > 0),
  idempotency_key text not null check (length(idempotency_key) between 8 and 80),
@@ -18,6 +19,7 @@ create table if not exists public.vision_capture_sessions (
  corrections jsonb not null default '[]',
  proposals jsonb not null default '[]',
  reviewed jsonb not null default '[]',
+ review_history jsonb not null default '[]',
  source_manifest jsonb not null default '[]',
  pipeline_run_id uuid,
  created_at timestamptz not null default now(),
@@ -52,10 +54,11 @@ begin
  if new.business_id is distinct from old.business_id or new.user_id is distinct from old.user_id
   or new.entity_id is distinct from old.entity_id or new.target_type is distinct from old.target_type
   or new.target_id is distinct from old.target_id or new.line_id is distinct from old.line_id
-  or new.idempotency_key is distinct from old.idempotency_key then
+  or new.idempotency_key is distinct from old.idempotency_key or new.protocol is distinct from old.protocol then
   raise exception 'session_identity_immutable';
  end if;
- if new.reviewed is distinct from old.reviewed and current_setting('vision.reviewer', true) is distinct from 'authorized' then
+ if (new.reviewed is distinct from old.reviewed or new.review_history is distinct from old.review_history)
+  and current_setting('vision.reviewer', true) is distinct from 'authorized' then
   raise exception 'review_authority';
  end if;
  return new;
@@ -87,7 +90,7 @@ end $$;
 create or replace function public.attach_vision_capture_asset(
  p_business uuid, p_actor uuid, p_session uuid, p_revision integer, p_asset uuid, p_view text
 ) returns jsonb language plpgsql security invoker set search_path=public as $$
-declare s public.vision_capture_sessions; a public.capture_assets; next_generation integer; existing uuid;
+declare s public.vision_capture_sessions; a public.capture_assets; next_generation integer; existing uuid; direct boolean; bound boolean;
 begin
  if p_view not in ('overview','body_detail','border_detail','pallu_detail','motif_detail') then raise exception 'invalid_view'; end if;
  select * into s from public.vision_capture_sessions where id=p_session and business_id=p_business and user_id=p_actor for update;
@@ -101,14 +104,29 @@ begin
  end if;
  select * into a from public.capture_assets where id=p_asset and business_id=p_business and status='stored' and removal_requested_at is null for share;
  if not found or coalesce(a.metadata->'original'->>'sha256','')='' then raise exception 'asset_not_stored'; end if;
- if a.entity_id is distinct from s.entity_id or a.target_type is distinct from s.target_type or a.target_id is distinct from s.target_id
-  or a.line_id is distinct from s.line_id or (s.target_type='draft' and a.user_id is distinct from s.user_id) then
-  raise exception 'asset_scope';
+ if a.mode is distinct from 'product' then raise exception 'asset_scope'; end if;
+ direct := a.entity_id is not distinct from s.entity_id and a.target_type=s.target_type and a.target_id=s.target_id and a.line_id is not distinct from s.line_id
+  and (s.target_type<>'draft' or a.user_id=s.user_id);
+ bound := false;
+ if not direct and s.target_type='product' and a.target_type='draft' and a.entity_id=s.entity_id and a.line_id is not distinct from s.line_id then
+  select exists(select 1 from public.product_profile_bindings b join public.clothing_profiles p on p.id=b.profile_id and p.business_id=b.business_id
+   where b.business_id=s.business_id and b.product_id::text=s.target_id and b.entity_id=s.entity_id and b.draft_id=a.target_id and b.line_id=a.line_id
+   and exists(select 1 from jsonb_array_elements(coalesce(p.document->'assets','[]'::jsonb)) item where item->>'asset_id'=a.id::text)) into bound;
  end if;
+ if not direct and not bound then raise exception 'asset_scope'; end if;
  select coalesce(max(link.generation),0)+1 into next_generation from public.vision_capture_session_assets link where link.session_id=s.id and link.view_role=p_view;
  update public.vision_capture_session_assets set active=false where session_id=s.id and view_role=p_view and active;
  insert into public.vision_capture_session_assets(id,session_id,business_id,asset_id,view_role,generation,original_sha256,asset_version)
  values(gen_random_uuid(),s.id,p_business,a.id,p_view,next_generation,a.metadata->'original'->>'sha256',a.version);
+ perform set_config('vision.reviewer','authorized',true);
+ update public.vision_capture_sessions set reviewed=(
+  select coalesce(jsonb_agg(case when entry ? 'supersededAt' then entry
+   when exists(select 1 from jsonb_array_elements(coalesce(entry->'sources','[]'::jsonb)) src
+    where not exists(select 1 from public.vision_capture_session_assets link where link.session_id=s.id and link.active and link.asset_id::text=src->>'assetId'
+     and link.generation=(src->>'generation')::integer and link.asset_version=(src->>'version')::integer and link.original_sha256=src->>'sha256'))
+   then entry||jsonb_build_object('supersededAt',clock_timestamp()) else entry end), '[]'::jsonb)
+  from jsonb_array_elements(reviewed) entry)
+ where id=s.id;
  update public.vision_capture_sessions set workflow='capturing', revision=revision+1, updated_at=now() where id=s.id returning * into s;
  return to_jsonb(s);
 end $$;
@@ -116,16 +134,16 @@ end $$;
 create or replace function public.correct_vision_capture(
  p_business uuid, p_actor uuid, p_session uuid, p_revision integer, p_corrections jsonb
 ) returns jsonb language plpgsql security invoker set search_path=public as $$
-declare s public.vision_capture_sessions;
+declare s public.vision_capture_sessions; prior integer; incoming integer;
 begin
- if exists(select 1 from jsonb_array_elements(p_corrections) c where c->>'code'='potential_fold' and (c->>'attempts')::integer > 1) then
-  raise exception 'fold_prompt_limit';
- end if;
  select * into s from public.vision_capture_sessions where id=p_session and business_id=p_business and user_id=p_actor for update;
  if not found then raise exception 'session_not_found'; end if;
  if s.revision is distinct from p_revision then raise exception 'revision_conflict'; end if;
  if s.workflow not in ('draft','capturing') then raise exception 'session_closed'; end if;
- update public.vision_capture_sessions set corrections=p_corrections, revision=revision+1, updated_at=now() where id=s.id returning * into s;
+ prior := coalesce((select (c->>'attempts')::integer from jsonb_array_elements(s.corrections) c where c->>'code'='potential_fold' limit 1), 0);
+ select (c->>'attempts')::integer into incoming from jsonb_array_elements(p_corrections) c where c->>'code'='potential_fold' limit 1;
+ if incoming is null or incoming<>prior+1 or incoming>1 or jsonb_array_length(p_corrections)<>1 then raise exception 'fold_prompt_limit'; end if;
+ update public.vision_capture_sessions set corrections=jsonb_build_array(jsonb_build_object('code','potential_fold','attempts',incoming,'limit',1)), revision=revision+1, updated_at=now() where id=s.id returning * into s;
  return to_jsonb(s);
 end $$;
 
@@ -147,14 +165,33 @@ end $$;
 create or replace function public.review_vision_capture(
  p_business uuid, p_actor uuid, p_role text, p_session uuid, p_revision integer, p_review text, p_reviewed jsonb
 ) returns jsonb language plpgsql security invoker set search_path=public as $$
-declare s public.vision_capture_sessions;
+declare s public.vision_capture_sessions; entry jsonb; src jsonb; validated jsonb:='[]'::jsonb; sources jsonb;
 begin
  if p_role not in ('owner','admin','manager') or p_review not in ('reviewed','rejected','needs_review') then raise exception 'review_authority'; end if;
+ if jsonb_typeof(p_reviewed)<>'array' then raise exception 'coverage_sources'; end if;
  select * into s from public.vision_capture_sessions where id=p_session and business_id=p_business for update;
  if not found then raise exception 'session_not_found'; end if;
  if s.revision is distinct from p_revision then raise exception 'revision_conflict'; end if;
+ for entry in select value from jsonb_array_elements(p_reviewed) loop
+  if entry->>'task' not in ('body_palette','motif_similarity','border_geometry','whole_layout')
+   or entry->>'state' not in ('unassessed','sufficient','uncertain','known_limited')
+   or coalesce(entry->>'attributesAccepted','false')<>'false' then raise exception 'coverage_sources'; end if;
+  sources := coalesce(entry->'sources','[]'::jsonb);
+  if jsonb_typeof(sources)<>'array' or (entry->>'state'='sufficient' and jsonb_array_length(sources)=0) then raise exception 'coverage_sources'; end if;
+  for src in select value from jsonb_array_elements(sources) loop
+   if coalesce(src->>'assetId','')!~'^[0-9a-fA-F-]{36}$' or coalesce(src->>'sha256','')='' then raise exception 'coverage_sources'; end if;
+   if not exists(select 1 from public.vision_capture_session_assets link join public.capture_assets asset on asset.id=link.asset_id
+    where link.session_id=s.id and link.business_id=p_business and link.active and link.asset_id=(src->>'assetId')::uuid
+     and link.generation=(src->>'generation')::integer and link.asset_version=(src->>'version')::integer and link.original_sha256=src->>'sha256'
+     and asset.business_id=p_business and asset.mode='product' and asset.status='stored' and asset.removal_requested_at is null
+     and asset.version=link.asset_version and asset.metadata->'original'->>'sha256'=link.original_sha256) then
+    raise exception 'coverage_sources';
+   end if;
+  end loop;
+  validated := validated||jsonb_build_array(jsonb_build_object('task',entry->>'task','state',entry->>'state','sources',sources,'reason',nullif(entry->>'reason',''),'assessedBy','human','reviewed',true,'attributesAccepted',false));
+ end loop;
  perform set_config('vision.reviewer','authorized',true);
- update public.vision_capture_sessions set review=p_review, reviewed=p_reviewed, revision=revision+1, updated_at=now() where id=s.id returning * into s;
+ update public.vision_capture_sessions set review=p_review, review_history=review_history||reviewed, reviewed=validated, revision=revision+1, updated_at=now() where id=s.id returning * into s;
  return to_jsonb(s);
 end $$;
 
@@ -173,22 +210,33 @@ end $$;
 
 create or replace function public.submit_vision_capture(p_business uuid, p_actor uuid, p_session uuid, p_revision integer)
 returns jsonb language plpgsql security invoker set search_path=public as $$
-declare s public.vision_capture_sessions; required text[]:=array['overview','body_detail','border_detail','pallu_detail']; missing text[];
+declare s public.vision_capture_sessions; required text[]; missing text[]; job uuid;
 begin
  select * into s from public.vision_capture_sessions where id=p_session and business_id=p_business and user_id=p_actor for update;
  if not found then raise exception 'session_not_found'; end if;
- if s.workflow='submitted' then return to_jsonb(s); end if;
+ if s.workflow='submitted' then
+  if s.pipeline_run_id is null then
+   job := public.enqueue_garment_job(gen_random_uuid(), p_business, null, null, 'vision-session:'||s.id::text, jsonb_build_object('kind','vision_capture_session','sessionId',s.id,'manifest',s.source_manifest));
+   update public.vision_capture_sessions set pipeline_run_id=job, updated_at=now() where id=s.id and pipeline_run_id is null returning * into s;
+  end if;
+  return to_jsonb(s);
+ end if;
  if s.revision is distinct from p_revision then raise exception 'revision_conflict'; end if;
  if s.workflow<>'capturing' and s.workflow<>'draft' then raise exception 'session_closed'; end if;
+ required := case s.protocol when 'saree-v1' then array['overview','body_detail','border_detail','pallu_detail'] else null end;
+ if required is null then raise exception 'invalid_protocol'; end if;
  select coalesce(array_agg(required_view), '{}') into missing from unnest(required) required_view
  where not exists(select 1 from public.vision_capture_session_assets link join public.capture_assets asset on asset.id=link.asset_id
-  where link.session_id=s.id and link.active and link.view_role=required_view and asset.status='stored' and asset.business_id=s.business_id);
+  where link.session_id=s.id and link.active and link.view_role=required_view and asset.business_id=s.business_id and asset.mode='product'
+   and asset.status='stored' and asset.removal_requested_at is null and asset.version=link.asset_version and asset.metadata->'original'->>'sha256'=link.original_sha256);
  if cardinality(missing)>0 and s.exception is null then raise exception 'required_views_missing'; end if;
  update public.vision_capture_sessions set workflow='submitted',
   review=case when review in ('reviewed','rejected') then review else 'needs_review' end,
-  source_manifest=(select coalesce(jsonb_agg(jsonb_build_object('id',asset_id,'view',view_role,'version',asset_version,'sha256',original_sha256) order by view_role), '[]')
+  source_manifest=(select coalesce(jsonb_agg(jsonb_build_object('id',asset_id,'view',view_role,'version',asset_version,'sha256',original_sha256,'generation',generation) order by view_role), '[]')
    from public.vision_capture_session_assets where session_id=s.id and active),
   revision=revision+1, updated_at=now() where id=s.id returning * into s;
+ job := public.enqueue_garment_job(gen_random_uuid(), p_business, null, null, 'vision-session:'||s.id::text, jsonb_build_object('kind','vision_capture_session','sessionId',s.id,'manifest',s.source_manifest));
+ update public.vision_capture_sessions set pipeline_run_id=job, updated_at=now() where id=s.id and pipeline_run_id is null returning * into s;
  return to_jsonb(s);
 end $$;
 
@@ -198,7 +246,7 @@ declare bound uuid;
 begin
  update public.vision_capture_sessions s set pipeline_run_id=p_job
  where s.id=p_session and s.business_id=p_business and s.workflow='submitted' and s.pipeline_run_id is null
- and exists(select 1 from public.visual_pipeline_runs j where j.id=p_job and j.business_id=p_business and j.lease_protocol=1 and j.job_input->>'kind'='vision_capture_session' and j.job_input->>'sessionId'=s.id::text);
+ and exists(select 1 from public.visual_pipeline_runs j where j.id=p_job and j.business_id=p_business and j.lease_protocol=1 and j.job_key='vision-session:'||s.id::text and j.job_input->>'kind'='vision_capture_session' and j.job_input->>'sessionId'=s.id::text and j.job_input->'manifest'=s.source_manifest);
  select pipeline_run_id into bound from public.vision_capture_sessions where id=p_session and business_id=p_business;
  return bound;
 end $$;
@@ -219,22 +267,34 @@ begin
  if p_input->>'kind' is distinct from 'vision_capture_session' then
   return public.enqueue_garment_previous(p_id,p_business,p_image,p_capture,p_key,p_input);
  end if;
- if p_image is not null or p_capture is not null then raise exception 'vision_job_scope'; end if;
+ if p_image is not null or p_capture is not null or p_key is distinct from 'vision-session:'||(p_input->>'sessionId') then raise exception 'vision_job_scope'; end if;
  if not exists(select 1 from public.vision_capture_sessions where id=(p_input->>'sessionId')::uuid and business_id=p_business and workflow='submitted' and source_manifest=p_input->'manifest') then
+  raise exception 'vision_job_scope';
+ end if;
+ if exists(select 1 from public.visual_pipeline_runs where business_id=p_business and lease_protocol=1 and job_input->>'kind'='vision_capture_session' and job_input->>'sessionId'=p_input->>'sessionId' and job_key is distinct from p_key) then
   raise exception 'vision_job_scope';
  end if;
  for item in select value from jsonb_array_elements(p_input->'manifest') loop
   select * into link from public.vision_capture_session_assets where session_id=(p_input->>'sessionId')::uuid and asset_id=(item->>'id')::uuid and active;
-  select * into asset from public.capture_assets where id=link.asset_id and business_id=p_business and status='stored';
-  if not found or link.original_sha256 is distinct from item->>'sha256' or asset.metadata->'original'->>'sha256' is distinct from item->>'sha256' or link.asset_version is distinct from (item->>'version')::integer then
+  select * into asset from public.capture_assets where id=link.asset_id and business_id=p_business and status='stored' and removal_requested_at is null;
+  if not found or not link.active or link.original_sha256 is distinct from item->>'sha256' or asset.metadata->'original'->>'sha256' is distinct from item->>'sha256' or link.asset_version is distinct from (item->>'version')::integer or asset.version is distinct from (item->>'version')::integer or asset.mode is distinct from 'product' then
    raise exception 'sources_changed';
   end if;
  end loop;
- insert into public.visual_pipeline_runs(id,business_id,image_id,capture_run_id,pipeline_version,status,lease_protocol,job_key,job_input)
- values(p_id,p_business,null,null,'vision-capture-v1','queued',1,p_key,p_input)
- on conflict (business_id, job_key) where lease_protocol=1 do nothing;
  select id into result_id from public.visual_pipeline_runs where business_id=p_business and job_key=p_key and lease_protocol=1;
- return result_id;
+ if found then
+  if (select job_input->'manifest' from public.visual_pipeline_runs where id=result_id) is distinct from p_input->'manifest' then raise exception 'sources_changed'; end if;
+  return result_id;
+ end if;
+ begin
+  insert into public.visual_pipeline_runs(id,business_id,image_id,capture_run_id,pipeline_version,status,lease_protocol,job_key,job_input)
+  values(p_id,p_business,null,null,'vision-capture-v1','queued',1,p_key,p_input);
+ exception when unique_violation then
+  select id into result_id from public.visual_pipeline_runs where business_id=p_business and job_key=p_key and lease_protocol=1;
+  if result_id is null or (select job_input->'manifest' from public.visual_pipeline_runs where id=result_id) is distinct from p_input->'manifest' then raise exception 'sources_changed'; end if;
+  return result_id;
+ end;
+ return p_id;
 end $$;
 
 create or replace function public.publish_garment_job(p_id uuid,p_token uuid,p_key text,p_op text,p_status text,p_stages jsonb,p_output jsonb,p_error text default null,p_profile_revision integer default null,p_profile_document jsonb default null)
@@ -257,8 +317,8 @@ begin
  end if;
  for item in select value from jsonb_array_elements(j.job_input->'manifest') loop
   select * into link from public.vision_capture_session_assets where session_id=s.id and asset_id=(item->>'id')::uuid and active;
-  select * into asset from public.capture_assets where id=link.asset_id and business_id=j.business_id and status='stored';
-  if not found or asset.metadata->'original'->>'sha256' is distinct from item->>'sha256' then
+  select * into asset from public.capture_assets where id=link.asset_id and business_id=j.business_id and status='stored' and removal_requested_at is null;
+  if not found or not link.active or asset.mode is distinct from 'product' or asset.version is distinct from (item->>'version')::integer or link.asset_version is distinct from (item->>'version')::integer or asset.metadata->'original'->>'sha256' is distinct from item->>'sha256' or link.original_sha256 is distinct from item->>'sha256' then
    update public.visual_pipeline_runs set status='failed', error='sources_changed', lease_until=null, completed_at=clock_timestamp() where id=j.id;
    return false;
   end if;

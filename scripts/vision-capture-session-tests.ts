@@ -4,7 +4,8 @@ import {
   processingState, taskEligibility, visionCaptureProposal, type SessionAsset,
 } from "../lib/vision/capture-session";
 
-const asset = (view: SessionAsset["view"], id = view): SessionAsset => ({assetId: id, view, stored: true, active: true, originalSha256: "a".repeat(64)});
+const asset = (view: SessionAsset["view"], id = view): SessionAsset => ({assetId: id, view, stored: true, active: true, originalSha256: "a".repeat(64), generation: 1, version: 1});
+const source = {assetId: "overview", generation: 1, version: 1, sha256: "a".repeat(64)};
 const required = ["overview", "body_detail", "border_detail", "pallu_detail"].map(view => asset(view as SessionAsset["view"]));
 
 assert.deepEqual(missingRequiredViews([]), ["overview", "body_detail", "border_detail", "pallu_detail"]);
@@ -29,15 +30,19 @@ assert.equal(nextFoldPrompt(1).action, "review");
 assert.equal(nextFoldPrompt(1).attempts, 1);
 assert.throws(() => nextFoldPrompt(-1));
 
-const motif = taskEligibility([...required, asset("motif_detail")], [{task: "whole_layout", state: "uncertain", sourceAssetIds: ["overview"], reason: null, assessedBy: "rule", reviewed: false}]);
+const motif = taskEligibility([...required, asset("motif_detail")], [{task: "whole_layout", state: "uncertain", sources: [source], reason: null, assessedBy: "rule", reviewed: false, attributesAccepted: false}]);
 assert.equal(motif.motif_similarity.eligible, true);
 assert.equal(motif.whole_layout.eligible, false);
-assert.equal(taskEligibility(required, [{task: "whole_layout", state: "sufficient", sourceAssetIds: ["overview"], reason: null, assessedBy: "client", reviewed: false}]).whole_layout.eligible, false);
-assert.equal(taskEligibility(required, [{task: "whole_layout", state: "sufficient", sourceAssetIds: ["overview"], reason: null, assessedBy: "rule", reviewed: false}]).whole_layout.eligible, false);
-assert.equal(acceptCoverage({task: "whole_layout", state: "sufficient", sourceAssetIds: ["overview"], reason: null, assessedBy: "client", reviewed: false}, "client"), null);
-const humanCoverage = ["body_palette", "motif_similarity", "border_geometry", "whole_layout"].map(task => ({task: task as "body_palette" | "motif_similarity" | "border_geometry" | "whole_layout", state: "sufficient" as const, sourceAssetIds: ["overview"], reason: null, assessedBy: "human" as const, reviewed: true}));
+assert.equal(taskEligibility(required, [{task: "whole_layout", state: "sufficient", sources: [source], reason: null, assessedBy: "client", reviewed: false, attributesAccepted: false}]).whole_layout.eligible, false);
+assert.equal(taskEligibility(required, [{task: "whole_layout", state: "sufficient", sources: [source], reason: null, assessedBy: "rule", reviewed: false, attributesAccepted: false}]).whole_layout.eligible, false);
+assert.equal(acceptCoverage({task: "whole_layout", state: "sufficient", sources: [source], reason: null, assessedBy: "client", reviewed: false, attributesAccepted: false}, "client"), null);
+const humanCoverage = ["body_palette", "motif_similarity", "border_geometry", "whole_layout"].map(task => ({task: task as "body_palette" | "motif_similarity" | "border_geometry" | "whole_layout", state: "sufficient" as const, sources: [source], reason: null, assessedBy: "human" as const, reviewed: true, attributesAccepted: false as const}));
 assert.equal(decideSubmission({workflow: "capturing", assets: required, coverage: humanCoverage, exceptionAuthorized: false}).coverageVerified, true);
+assert.equal(decideSubmission({workflow: "capturing", assets: required.map(item => item.view === "overview" ? {...item, generation: 2} : item), coverage: humanCoverage, exceptionAuthorized: false}).coverageVerified, false);
+assert.equal(decideSubmission({workflow: "capturing", assets: required.map(item => item.view === "overview" ? {...item, stored: false} : item), coverage: humanCoverage, exceptionAuthorized: false}).coverageVerified, false);
+assert.equal(missingRequiredViews(required.map(item => item.view === "overview" ? {...item, stored: false} : item)).includes("overview"), true);
 assert.equal(decideSubmission({workflow: "capturing", assets: required, coverage: humanCoverage.map(entry => ({...entry, assessedBy: "rule" as const, reviewed: false})), exceptionAuthorized: false}).coverageVerified, false);
+assert.equal(acceptCoverage({...humanCoverage[0], attributesAccepted: true as unknown as false}, "human")?.attributesAccepted, false);
 
 assert.equal(exceptionAuthority("purchase"), false);
 assert.equal(exceptionAuthority("manager"), true);

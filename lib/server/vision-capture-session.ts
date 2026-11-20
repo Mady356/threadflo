@@ -1,15 +1,14 @@
 import {randomUUID} from "node:crypto";
 import {AuthError} from "./auth";
 import {captureActor, captureAsset, captureDB, captureTarget, clothingProfile, type CaptureTarget} from "./smart-capture";
-import {enqueueGarment, getGarmentJob} from "./garment-queue";
 import {
-  acceptCoverage, decideSubmission, exceptionAuthority, missingRequiredViews, nextFoldPrompt, processingState, taskEligibility,
-  VIEW_ROLES, type CoverageAssessment, type SessionAsset, type VisionView,
+  acceptCoverage, coverageApplicable, decideSubmission, exceptionAuthority, missingRequiredViews, nextFoldPrompt, processingState, taskEligibility,
+  VIEW_ROLES, type CaptureProtocol, type CoverageAssessment, type SessionAsset, type VisionView,
 } from "@/lib/vision/capture-session";
 
 type SessionRow = {
   id: string; business_id: string; user_id: string; entity_id: string; target_type: "draft" | "product"; target_id: string;
-  line_id: string | null; profile_id: string | null; workflow: "draft" | "capturing" | "submitted" | "abandoned";
+  line_id: string | null; profile_id: string | null; protocol: CaptureProtocol; workflow: "draft" | "capturing" | "submitted" | "abandoned";
   review: "unreviewed" | "needs_review" | "reviewed" | "rejected"; revision: number; idempotency_key: string;
   exception: {reason: string; actorId: string; at: string} | null; corrections: {code: string; attempts: number; limit: number}[];
   proposals: CoverageAssessment[]; reviewed: CoverageAssessment[]; source_manifest: {id: string; view: VisionView; version: number; sha256: string}[];
@@ -27,6 +26,7 @@ function fail(error: {message?: string} | null) {
   if (/asset_scope|session_not_found|idempotency_scope/.test(message)) throw new AuthError("Session or photograph is outside this branch.", 404);
   if (/exception_denied|review_authority/.test(message)) throw new AuthError("This action needs an owner, admin, or manager.", 403);
   if (/session_closed/.test(message)) throw new AuthError("This capture session is closed.", 409);
+  if (/coverage_sources/.test(message)) throw new AuthError("Coverage needs the current stored photograph for this session.", 409);
   if (/fold_prompt_limit|sources_changed|vision_job_scope/.test(message)) throw new AuthError("Capture evidence changed. Reload the session.", 409);
   throw new AuthError("Capture session could not be saved. Original photographs are unchanged.", 503);
 }
@@ -52,24 +52,40 @@ async function load(actor: Awaited<ReturnType<typeof captureActor>>, id: string)
 }
 
 async function assetsOf(row: SessionRow): Promise<SessionAsset[]> {
-  const {data, error} = await captureDB().from("vision_capture_session_assets").select("asset_id,view_role,active,original_sha256").eq("session_id", row.id).eq("business_id", row.business_id);
+  const {data, error} = await captureDB().from("vision_capture_session_assets").select("asset_id,view_role,generation,asset_version,active,original_sha256").eq("session_id", row.id).eq("business_id", row.business_id);
   if (error) fail(error);
-  return (data || []).map(item => ({assetId: item.asset_id, view: item.view_role, stored: true, active: item.active, originalSha256: item.original_sha256}));
+  const links = data || [];
+  const ids = links.map(item => item.asset_id);
+  const live = ids.length
+    ? await captureDB().from("capture_assets").select("id,mode,status,removal_requested_at,version,metadata").in("id", ids).eq("business_id", row.business_id)
+    : {data: [], error: null};
+  if (live.error) fail(live.error);
+  const byId = new Map((live.data || []).map(item => [item.id, item]));
+  return links.map(item => {
+    const asset = byId.get(item.asset_id);
+    const sha = asset?.metadata?.original?.sha256;
+    return {
+      assetId: item.asset_id, view: item.view_role, active: item.active, generation: item.generation, version: item.asset_version, originalSha256: item.original_sha256,
+      stored: asset?.mode === "product" && asset.status === "stored" && !asset.removal_requested_at && asset.version === item.asset_version && sha === item.original_sha256,
+    };
+  });
 }
 
 export async function sessionStatus(actor: Awaited<ReturnType<typeof captureActor>>, id: string) {
   const row = await load(actor, id);
   const assets = await assetsOf(row);
-  const active = assets.filter(asset => asset.active);
-  const job = row.pipeline_run_id ? await getGarmentJob(row.pipeline_run_id) : null;
-  const human = (row.reviewed || []).filter(entry => entry.assessedBy === "human");
-  const decision = decideSubmission({workflow: row.workflow, assets: active, coverage: human, exceptionAuthorized: Boolean(row.exception)});
+  const job = row.pipeline_run_id
+    ? await captureDB().from("visual_pipeline_runs").select("status").eq("id", row.pipeline_run_id).eq("business_id", actor.businessId).eq("lease_protocol", 1).maybeSingle()
+    : {data: null, error: null};
+  if (job.error) fail(job.error);
+  const decision = decideSubmission({workflow: row.workflow, assets, coverage: row.reviewed || [], exceptionAuthorized: Boolean(row.exception)});
   return {
-    id: row.id, revision: row.revision, workflow: row.workflow, requirement: decision.requirement,
-    processing: processingState(job?.status || null), review: row.review, coverage: row.proposals || [],
-    reviewed: row.reviewed || [], corrections: row.corrections || [], missingViews: missingRequiredViews(active),
-    eligibleTasks: taskEligibility(active, human), coverageVerified: decision.coverageVerified,
-    reviewRequired: row.review === "needs_review" || decision.reviewRequired, exception: row.exception,
+    id: row.id, revision: row.revision, protocol: row.protocol, workflow: row.workflow, requirement: decision.requirement,
+    processing: processingState(job.data?.status || null), review: row.review, coverage: row.proposals || [],
+    reviewed: row.reviewed || [], applicableCoverage: (row.reviewed || []).filter(entry => coverageApplicable(entry, assets)),
+    corrections: row.corrections || [], missingViews: missingRequiredViews(assets, row.protocol),
+    eligibleTasks: taskEligibility(assets, row.reviewed || []), coverageVerified: decision.coverageVerified,
+    reviewRequired: row.review === "needs_review" || decision.reviewRequired, exception: row.exception ? {reason: row.exception.reason, at: row.exception.at} : null,
     automaticAccept: false, blocksOperations: false,
   };
 }
@@ -95,7 +111,8 @@ export async function attachSessionAsset(actor: Awaited<ReturnType<typeof captur
   const row = await load(actor, id);
   if (row.user_id !== actor.userId) throw new AuthError("Session or photograph is outside this branch.", 404);
   const asset = await captureAsset(actor, assetId);
-  if (asset.status !== "stored" || asset.entity_id !== row.entity_id || asset.target_id !== row.target_id || asset.target_type !== row.target_type || (asset.line_id || null) !== row.line_id) {
+  if (asset.mode !== "product" || asset.status !== "stored") throw new AuthError("Use a stored garment photograph for this view.", 409);
+  if (asset.entity_id !== row.entity_id || asset.target_id !== row.target_id || asset.target_type !== row.target_type || (asset.line_id || null) !== row.line_id) {
     throw new AuthError("Use a stored original photograph once, for one view.", 409);
   }
   await call("attach_vision_capture_asset", {p_business: actor.businessId, p_actor: actor.userId, p_session: id, p_revision: revision, p_asset: assetId, p_view: view});
@@ -141,12 +158,7 @@ export async function abandonSession(actor: Awaited<ReturnType<typeof captureAct
 export async function submitSession(actor: Awaited<ReturnType<typeof captureActor>>, id: string, revision: number) {
   const row = await load(actor, id);
   if (row.user_id !== actor.userId) throw new AuthError("Session or photograph is outside this branch.", 404);
-  const saved = await call<SessionRow>("submit_vision_capture", {p_business: actor.businessId, p_actor: actor.userId, p_session: id, p_revision: revision});
-  if (!saved.pipeline_run_id) {
-    const key = `vision-session:${saved.id}:${saved.revision}`;
-    const job = await enqueueGarment({businessId: actor.businessId, key, payload: {kind: "vision_capture_session", sessionId: saved.id, revision: saved.revision, manifest: saved.source_manifest}});
-    await call("bind_vision_capture_job", {p_business: actor.businessId, p_session: saved.id, p_job: job.id});
-  }
+  await call<SessionRow>("submit_vision_capture", {p_business: actor.businessId, p_actor: actor.userId, p_session: id, p_revision: revision});
   return sessionStatus(actor, id);
 }
 

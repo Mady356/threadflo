@@ -9,8 +9,17 @@
  */
 export const VISION_CAPTURE_PROTOCOL = "vision-capture-v1" as const;
 
-export const REQUIRED_VIEWS = ["overview", "body_detail", "border_detail", "pallu_detail"] as const;
-export const OPTIONAL_VIEWS = ["motif_detail"] as const;
+// shortcut: only saree-v1 is defined, add a context here when another garment protocol is supported.
+export const CAPTURE_PROTOCOLS = {
+  "saree-v1": {
+    context: "saree",
+    required: ["overview", "body_detail", "border_detail", "pallu_detail"],
+    optional: ["motif_detail"],
+  },
+} as const;
+export type CaptureProtocol = keyof typeof CAPTURE_PROTOCOLS;
+export const REQUIRED_VIEWS = CAPTURE_PROTOCOLS["saree-v1"].required;
+export const OPTIONAL_VIEWS = CAPTURE_PROTOCOLS["saree-v1"].optional;
 export const VIEW_ROLES = [...REQUIRED_VIEWS, ...OPTIONAL_VIEWS] as const;
 export const FOLD_PROMPT_LIMIT = 1;
 
@@ -29,15 +38,26 @@ export type SessionAsset = {
   stored: boolean;
   active: boolean;
   originalSha256: string;
+  generation: number;
+  version: number;
+};
+
+export type CoverageSource = {
+  assetId: string;
+  generation: number;
+  version: number;
+  sha256: string;
 };
 
 export type CoverageAssessment = {
   task: SupportedAnalysis;
   state: CoverageState;
-  sourceAssetIds: string[];
+  sources: CoverageSource[];
   reason: string | null;
   assessedBy: CoverageAuthority;
   reviewed: boolean;
+  attributesAccepted: false;
+  supersededAt?: string | null;
 };
 
 export type SubmissionDecision = {
@@ -51,8 +71,17 @@ export type SubmissionDecision = {
 
 const TASKS: SupportedAnalysis[] = ["body_palette", "motif_similarity", "border_geometry", "whole_layout"];
 
-export function missingRequiredViews(assets: SessionAsset[]): VisionView[] {
-  return REQUIRED_VIEWS.filter(view => !assets.some(asset => asset.view === view && asset.active && asset.stored && asset.assetId.length > 0 && asset.originalSha256.length > 0));
+export function missingRequiredViews(assets: SessionAsset[], protocol: CaptureProtocol = "saree-v1"): VisionView[] {
+  return CAPTURE_PROTOCOLS[protocol].required.filter(view => !assets.some(asset => asset.view === view && asset.active && asset.stored && asset.assetId.length > 0 && asset.originalSha256.length > 0 && asset.generation > 0 && asset.version > 0));
+}
+
+function sourceCurrent(source: CoverageSource, assets: SessionAsset[]) {
+  return assets.some(asset => asset.active && asset.stored && asset.assetId === source.assetId && asset.generation === source.generation && asset.version === source.version && asset.originalSha256 === source.sha256 && source.sha256.length > 0);
+}
+
+/** Coverage is current only when every cited generation is still the active stored photograph. */
+export function coverageApplicable(entry: CoverageAssessment, assets: SessionAsset[]) {
+  return entry.assessedBy === "human" && entry.reviewed && entry.attributesAccepted === false && !entry.supersededAt && entry.state === "sufficient" && entry.sources.length > 0 && entry.sources.every(source => sourceCurrent(source, assets));
 }
 
 /** A finished frame does not promote coverage to sufficient. */
@@ -63,7 +92,10 @@ export function coverageAfterFrame(frameComplete: boolean, foldSuspected: boolea
 
 export function acceptCoverage(entry: CoverageAssessment, authority: CoverageAuthority): CoverageAssessment | null {
   if (authority === "client" || entry.assessedBy === "client") return null;
-  return { ...entry, assessedBy: authority, reviewed: authority === "human" };
+  const sources = Array.isArray(entry?.sources) ? entry.sources : [];
+  if (!TASKS.includes(entry?.task) || !["unassessed", "sufficient", "uncertain", "known_limited"].includes(entry?.state)) return null;
+  if (entry.state === "sufficient" && sources.length === 0) return null;
+  return { ...entry, sources, assessedBy: authority, reviewed: authority === "human", attributesAccepted: false as const };
 }
 
 export function decideSubmission(input: {
@@ -74,8 +106,8 @@ export function decideSubmission(input: {
 }): SubmissionDecision {
   const missingViews = missingRequiredViews(input.assets);
   const requirement: RequirementState = missingViews.length === 0 ? "satisfied" : input.exceptionAuthorized ? "documented_exception" : "missing";
-  const trusted = input.coverage.filter(entry => entry.assessedBy === "human" && entry.reviewed);
-  const coverageVerified = TASKS.every(task => trusted.some(entry => entry.task === task && entry.state === "sufficient" && entry.sourceAssetIds.length > 0));
+  const trusted = input.coverage.filter(entry => coverageApplicable(entry, input.assets));
+  const coverageVerified = TASKS.every(task => trusted.some(entry => entry.task === task));
   const reasons: string[] = [];
   if (input.workflow === "abandoned") reasons.push("session_abandoned");
   if (input.workflow === "submitted") reasons.push("already_submitted");
@@ -101,12 +133,10 @@ export function nextFoldPrompt(attempts: number): { action: "prompt" | "review";
 }
 
 export function taskEligibility(assets: SessionAsset[], coverage: CoverageAssessment[]): Record<SupportedAnalysis, { eligible: boolean; reason: string }> {
-  const trusted = coverage.filter(entry => entry.assessedBy === "human" && entry.reviewed);
-  const stored = (id: string) => assets.some(asset => asset.assetId === id && asset.active && asset.stored);
-  const sufficient = (task: SupportedAnalysis) => trusted.some(entry => entry.task === task && entry.state === "sufficient" && entry.sourceAssetIds.length > 0 && entry.sourceAssetIds.every(stored));
+  const sufficient = (task: SupportedAnalysis) => coverage.some(entry => entry.task === task && coverageApplicable(entry, assets));
   const motif = assets.some(asset => asset.view === "motif_detail" && asset.active && asset.stored && asset.originalSha256.length > 0);
   return {
-    motif_similarity: { eligible: motif, reason: motif ? "A stored motif detail can be used while overall coverage stays uncertain." : "No stored motif detail." },
+    motif_similarity: { eligible: motif, reason: motif ? "A stored motif detail can be analysed while overall coverage stays uncertain. Motif identity is not accepted." : "No stored motif detail." },
     body_palette: { eligible: sufficient("body_palette"), reason: sufficient("body_palette") ? "Body coverage is sufficient for this task." : "Body coverage is not sufficient." },
     border_geometry: { eligible: sufficient("border_geometry"), reason: sufficient("border_geometry") ? "Border coverage is sufficient for this task." : "Border coverage is not sufficient." },
     whole_layout: { eligible: sufficient("whole_layout"), reason: sufficient("whole_layout") ? "Whole-layout coverage is sufficient for this task." : "Whole-layout coverage stays unverified." },
@@ -132,8 +162,8 @@ export function visionCaptureProposal(input: { sessionId?: string; manifest?: un
     sessionId: input.sessionId || null,
     framingProvesUnfolded: false,
     coverage: [
-      { task: "whole_layout", state: "unassessed", sourceAssetIds: [], reason: "Phase 1 does not treat a complete frame as an unfolded garment.", assessedBy: "rule", reviewed: false },
-      { task: "motif_similarity", state: "unassessed", sourceAssetIds: [], reason: "A motif detail stays eligible on its own and is not accepted automatically.", assessedBy: "rule", reviewed: false },
+      { task: "whole_layout", state: "unassessed", sources: [], reason: "Phase 1 does not treat a complete frame as an unfolded garment.", assessedBy: "rule", reviewed: false, attributesAccepted: false },
+      { task: "motif_similarity", state: "unassessed", sources: [], reason: "A motif detail stays eligible on its own and is not accepted automatically.", assessedBy: "rule", reviewed: false, attributesAccepted: false },
     ],
     manifest: input.manifest || [],
   };
