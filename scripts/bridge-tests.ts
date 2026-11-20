@@ -59,6 +59,40 @@ test("shop parser retains rich typed nested data and rejects partial or ambiguou
  assert.throws(()=>parseShopReply('<ENVELOPE><BODY><DATA><COLLECTION><OBJECT><ROWCOUNT>1</ROWCOUNT><LASTID>29</LASTID><VERSIONTOTAL>207</VERSIONTOTAL></OBJECT></COLLECTION></DATA></BODY></ENVELOPE>'),/name/);
  assert.equal(nativeNumber('1,250.50 pcs'),1250.5);assert.equal(nativeNumber('unavailable'),null);
 });
+test("historical voucher scan retains only actual source order and job-work records", () => {
+ // Synthetic native XML fixture. This verifies the parser boundary only:
+ // absence/presence here is not evidence of native Tally collection coverage.
+ const envelope = (vouchers: string[]) =>
+   '<ENVELOPE><BODY><DATA><COLLECTION>' + vouchers.join('') + '</COLLECTION></DATA></BODY></ENVELOPE>';
+ const voucher = (id: string, number: number, type: string, extra = '') =>
+   '<VOUCHER><GUID>' + id + '</GUID><MASTERID>' + number +
+   '</MASTERID><ALTERID>2</ALTERID><VOUCHERNUMBER>' + number +
+   '</VOUCHERNUMBER><VOUCHERTYPENAME>' + type + '</VOUCHERTYPENAME>' +
+   extra + '</VOUCHER>';
+ const ordinary = [
+   voucher('purchase-native-1', 101, 'Purchase', '<AMOUNT>1200</AMOUNT>'),
+   voucher('sale-native-1', 102, 'Sales', '<AMOUNT>2400</AMOUNT>'),
+ ];
+ const q = {dataset: 'vouchers' as const, mode: 'page' as const, from: 0, to: 0, asOf: '2026-11-19'};
+ const onlyInvoices = validateShopPage(q, parseShopReply(envelope(ordinary)));
+ assert.deepEqual(onlyInvoices.map((r) => r.data.VOUCHERTYPENAME), ['Purchase', 'Sales']);
+ assert.deepEqual(onlyInvoices.map((r) => r.sourceId), ['purchase-native-1', 'sale-native-1']);
+ assert.equal(onlyInvoices.length, 2, 'Purchase and Sale do not imply a historical customer/job-work order');
+ const withOrders = validateShopPage(q, parseShopReply(envelope([
+   ...ordinary,
+   voucher('order-native-1', 103, 'Sales Order', '<REFERENCE>SO-2081</REFERENCE>'),
+   voucher('job-native-1', 104, 'Job Work Out Order', '<REFERENCE>JW-11</REFERENCE>'),
+ ])));
+ assert.deepEqual(
+   withOrders.map((r) => r.data.VOUCHERTYPENAME),
+   ['Purchase', 'Sales', 'Sales Order', 'Job Work Out Order'],
+ );
+ assert.equal(withOrders[2].data.REFERENCE, 'SO-2081');
+ assert.equal(withOrders[3].data.REFERENCE, 'JW-11');
+ assert.equal(withOrders[2].sourceId, 'order-native-1');
+ assert.equal(withOrders[3].version, '2');
+});
+
 test("shop reconciliation handles nested party groups, prior invoices and on-account balances",()=>{
  assert.equal(ledgerRole('Retail buyers',new Map([['Retail buyers','Sundry Debtors']])),'customer');assert.equal(ledgerRole('loop',new Map([['loop','loop']])),'account');
  const base={version:'1',masterId:1};const rows=[{...base,dataset:'groups' as const,sourceId:'g',name:'Retail buyers',data:{PARENT:'Sundry Debtors'}},{...base,dataset:'ledgers' as const,sourceId:'c',name:'Buyer',data:{PARENT:'Retail buyers',CLOSINGBALANCE:'-55.00'}},{...base,dataset:'bills' as const,sourceId:'c:bill',name:'INV1',data:{CLOSINGBALANCE:'-50.00'}},{...base,dataset:'vouchers' as const,sourceId:'v',name:'1',data:{REMOTEGUID:'threadflo-existing',VOUCHERTYPENAME:'Sales',AMOUNT:'-210.00'}}];
