@@ -65,6 +65,21 @@ export function NewAction(
     </Button>
   );
 }
+/** Figma 2335:18315: lightweight inline allocation mutation, not document navigation. */
+export function InlineAddAction(
+  props: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+    children: ReactNode;
+  },
+) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`tf-inline-add-action ${props.className || ""}`}
+      data-figma-component="2335:18315"
+    />
+  );
+}
 export function IconButton({
   icon,
   label,
@@ -92,19 +107,40 @@ export function TaskHeader({
   backLabel = "Back",
   action,
   directory = false,
+  context,
+  onBack,
+  backDisabled = false,
 }: {
   title: string;
   back?: string;
   backLabel?: string;
   action?: ReactNode;
   directory?: boolean;
+  context?: string;
+  onBack?: () => void;
+  backDisabled?: boolean;
 }) {
   return (
     <header
       className={`tf-task-header ${directory ? "tf-directory-header" : ""}`}
       data-figma-component="554:166"
     >
-      {back ? (
+      {onBack ? (
+        <button
+          type="button"
+          className="tf-back"
+          disabled={backDisabled}
+          onClick={onBack}
+          aria-label={backLabel}
+        >
+          <img
+            src="/approved/icons/people-back.svg"
+            width="20"
+            height="20"
+            alt=""
+          />
+        </button>
+      ) : back ? (
         <Link className="tf-back" href={back} aria-label={backLabel}>
           <img
             src="/approved/icons/people-back.svg"
@@ -114,9 +150,64 @@ export function TaskHeader({
           />
         </Link>
       ) : null}
-      <h1>{title}</h1>
+      {context ? (
+        <div className="tf-task-identity">
+          <h1>{title}</h1>
+          <small>{context}</small>
+        </div>
+      ) : (
+        <h1>{title}</h1>
+      )}
       {action}
     </header>
+  );
+}
+/** Approved editable label/value field (Figma 8:10), shared by task forms. */
+export function EditableField({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className="tf-editable-field" data-figma-component="8:10">
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+/** Same approved editable field, with its complete 62px area as the selector. */
+export function EditableActionField({
+  label,
+  value,
+  ...props
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "value"> & {
+  label: string;
+  value: string;
+}) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className="tf-editable-field tf-editable-action"
+      data-figma-component="8:10"
+    >
+      <small>{label}</small>
+      <span>{value}</span>
+    </button>
+  );
+}
+/** Navigation row arrangement; appearance and hit area remain the shared variant. */
+export function NavigationAction(
+  props: Omit<ComponentProps<typeof Button>, "variant">,
+) {
+  return (
+    <Button
+      {...props}
+      variant="navigation"
+      className={`tf-action-row ${props.className || ""}`}
+    />
   );
 }
 export function NavigationRow({
@@ -206,16 +297,18 @@ export function SearchInput({
   placeholder = "Search",
   autoFocus = false,
   density = "standard",
+  onScan,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   autoFocus?: boolean;
   density?: "standard" | "directory" | "item";
+  onScan?: () => void;
 }) {
   return (
     <label className={`tf-search tf-search-${density}`}>
-      <Search />
+      <img src="/approved/icons/search.svg" width="19" height="19" alt="" />
       <input
         aria-label={placeholder}
         placeholder={placeholder}
@@ -223,7 +316,33 @@ export function SearchInput({
         onChange={(e) => onChange(e.target.value)}
         autoFocus={autoFocus}
       />
+      {onScan ? (
+        <button
+          type="button"
+          className="tf-search-scan"
+          aria-label="Scan invoice item"
+          onClick={onScan}
+        >
+          <img src="/approved/icons/scan.svg" width="22" height="22" alt="" />
+        </button>
+      ) : null}
     </label>
+  );
+}
+/** Figma 1764:239: 36px visible affordance inside a 44px target. */
+export function TertiaryAction({
+  children,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`tf-tertiary-action ${props.className || ""}`}
+      data-figma-component="1764:239"
+    >
+      <span>{children}</span>
+    </button>
   );
 }
 export function directoryInitials(name: string) {

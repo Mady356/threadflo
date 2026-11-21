@@ -10,6 +10,7 @@ body:has(.tf-prototype){background:#E8EBE7}
  background:var(--tf-background);color:var(--tf-ink);overflow:hidden;
 }
 .tf-app.tf-prototype-purchase{font-weight:400}
+.tf-app.tf-prototype-purchase:not(.tf-has-navigation){--tf-nav-offset:0px}
 .tf-app.tf-prototype .tf-route-content{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
 .tf-app.tf-prototype .tf-route-content[hidden]{display:none!important}
 .tf-app.tf-prototype .tf-help-bar{display:none}
@@ -126,7 +127,7 @@ body:has(.tf-prototype){background:#E8EBE7}
 .tf-app.tf-prototype-purchase .pe-top strong{font-size:13px;line-height:1.45;font-weight:660}
 .tf-app.tf-prototype-purchase .pe-top small{font-size:10px;line-height:1.46}
 .tf-app.tf-prototype-purchase .pe-top button{font-size:11px;min-height:34px;color:var(--tf-ink)}
-.tf-app.tf-prototype-purchase .retail-purchase{padding:17px 14px 24px;scroll-padding-bottom:16px}
+.tf-app.tf-prototype-purchase .retail-purchase:not(.purchase-review-content){padding:17px 14px 24px;scroll-padding-bottom:16px}
 .tf-app.tf-prototype-purchase .retail-review-supplier{display:flex;align-items:start;gap:10px;justify-content:space-between}
 .tf-app.tf-prototype-purchase .retail-review-supplier h1{font:650 21px/1.25 var(--tf-font);letter-spacing:-.5px;margin:2px 0 6px}
 .tf-app.tf-prototype-purchase .retail-review-supplier small{font-size:11px;color:var(--tf-muted)}

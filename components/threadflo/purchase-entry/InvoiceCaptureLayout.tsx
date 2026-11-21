@@ -1,0 +1,186 @@
+"use client";
+import { useEffect, useState, type ReactNode } from "react";
+import type { ScanPageRow } from "@/lib/threadflo/purchase-invoice-scan";
+import { Button, TaskHeader } from "../ui";
+import { PrimaryActionBar } from "../foundation";
+import "./invoice-capture.css";
+function CapturedPage({
+  page,
+  index,
+  busy,
+  onRetake,
+  onRemove,
+  onReview,
+}: {
+  page: ScanPageRow;
+  index: number;
+  busy: boolean;
+  onRetake: () => void;
+  onRemove: () => void;
+  onReview: () => void;
+}) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    const value = URL.createObjectURL(page.file);
+    setUrl(value);
+    return () => URL.revokeObjectURL(value);
+  }, [page.file]);
+  return (
+    <article className="purchase-captured-page">
+      <button
+        type="button"
+        className="purchase-page-preview"
+        aria-label={`Review captured page ${index + 1}`}
+        disabled={busy}
+        onClick={onReview}
+      >
+        {url ? <img src={url} alt="" /> : null}
+        <span>
+          Captured invoice<small>Captured page {index + 1}</small>
+        </span>
+      </button>
+      <div>
+        <Button disabled={busy} onClick={onRetake}>
+          Retake
+        </Button>
+        <Button disabled={busy} onClick={onRemove}>
+          Remove
+        </Button>
+      </div>
+    </article>
+  );
+}
+/** Camera pixels and original files are supplied by the existing scanner/outbox. */
+export function InvoiceCaptureLayout({
+  children,
+  pages,
+  busy,
+  ready,
+  error,
+  hint,
+  unsaved,
+  pendingPhoto,
+  reading = false,
+  unavailable,
+  flash,
+  onClose,
+  onCapture,
+  onRead,
+  onUpload,
+  onManual,
+  onRetake,
+  onRemove,
+  onReview,
+  onRetry,
+  onDiscard,
+}: {
+  children: ReactNode;
+  pages: ScanPageRow[];
+  busy: boolean;
+  ready: boolean;
+  error?: string;
+  hint?: string;
+  unsaved?: boolean;
+  pendingPhoto?: ReactNode;
+  reading?: boolean;
+  unavailable?:{message:string;retry:()=>void};
+  flash?: ReactNode;
+  onClose: () => void;
+  onCapture: () => void;
+  onRead: () => void;
+  onUpload: () => void;
+  onManual?: () => void;
+  onRetake: (row: string) => void;
+  onRemove: (row: string) => void;
+  onReview: () => void;
+  onRetry?: () => void;
+  onDiscard?: () => void;
+}) {
+  if(unavailable&&!pages.length&&!pendingPhoto&&!unsaved)return <section className="purchase-invoice-camera purchase-invoice-paused" data-figma-node="2387:1550"><TaskHeader title="Camera unavailable" onBack={onClose}/><div className="purchase-invoice-camera-content purchase-reading-paused"><p>Check your camera permission, or use an invoice photo or PDF.</p><Button disabled={busy} onClick={unavailable.retry}>Try camera again</Button>{error?<p role="alert">{error}</p>:null}</div><PrimaryActionBar flow><Button variant="primary" disabled={busy} onClick={onUpload}>Upload invoice</Button><Button disabled={busy} onClick={onManual}>Enter manually</Button></PrimaryActionBar></section>;
+  return (
+    <section
+      className="purchase-invoice-camera"
+      data-figma-node={pages.length ? "2387:1117" : "2387:1047"}
+    >
+      <TaskHeader
+        title="Scan invoice"
+        onBack={onClose}
+        backDisabled={busy || unsaved || Boolean(pendingPhoto)}
+        action={flash}
+      />
+      <div className="purchase-invoice-camera-content">
+        <div className="purchase-invoice-viewfinder">
+          {children}
+          <button
+            type="button"
+            className="tf-camera-shutter"
+            aria-label="Capture invoice page"
+            disabled={
+              busy || reading || !ready || unsaved || Boolean(pendingPhoto)
+            }
+            onClick={onCapture}
+          />
+        </div>
+        <Button
+          variant="primary"
+          disabled={
+            busy || reading || !pages.length || unsaved || Boolean(pendingPhoto)
+          }
+          onClick={onRead}
+        >
+          {reading
+            ? "Reading invoice…"
+            : busy
+              ? "Saving original…"
+              : "Read invoice"}
+        </Button>
+        <small>
+          {pages.length} {pages.length === 1 ? "page" : "pages"} captured
+        </small>
+        {error ? <p role="alert">{error}</p> : null}
+        {hint ? (
+          <small role={unsaved ? "alert" : "status"}>{hint}</small>
+        ) : null}
+        {unsaved ? (
+          <div className="purchase-capture-recovery">
+            <Button disabled={busy} onClick={onRetry}>
+              Retry saving
+            </Button>
+            <Button variant="navigation" disabled={busy} onClick={onDiscard}>
+              Discard unsaved photo
+            </Button>
+          </div>
+        ) : null}
+        {pendingPhoto}
+        {pages.length ? (
+          <div className="purchase-captured-pages">
+            {pages.map((page, index) => (
+              <CapturedPage
+                key={page.rowId}
+                page={page}
+                index={index}
+                busy={busy || reading}
+                onRetake={() => onRetake(page.rowId)}
+                onRemove={() => onRemove(page.rowId)}
+                onReview={onReview}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="purchase-capture-help">
+            <span>Capture every invoice page</span>
+            <small>Your pages appear here with Retake and Remove.</small>
+          </div>
+        )}
+      </div>
+      <PrimaryActionBar flow>
+        <Button disabled={busy} onClick={onUpload}>
+          Upload
+        </Button>
+        <Button disabled={busy} onClick={onManual}>
+          Enter manually
+        </Button>
+      </PrimaryActionBar>
+    </section>
+  );
+}

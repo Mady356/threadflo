@@ -1,6 +1,7 @@
 "use client";
 import { gstStates } from "@/lib/tax/states";
 import {RetailPurchaseReview} from '../retail/PurchaseReview';
+import {PurchaseSupplier,PurchaseItemChooser,PurchaseItemPreparation} from '../retail/PurchasePreparation';
 import {receiptPartitions} from '@/lib/threadflo/receipt-partitions';
 import {designKey,newDesignPhotoIndices,purchaseMatchingKey} from '@/lib/threadflo/retail-workflow';
 import {SupplierPayments} from "./SupplierPayments";
@@ -17,6 +18,7 @@ import {InvoiceSource} from './InvoiceSource';
 import {ProductionFlow} from '../production/ProductionFlow';
 import {PurchaseReview} from './PurchaseReview';
 import {ReadingProgress} from './ReadingProgress';
+import {InvoiceReading} from './InvoiceReading';
 import {newPurchaseHref} from '@/lib/threadflo/purchase-drafts';
 import {photoReturnIndex} from '@/lib/threadflo/purchase-journey';
 import {DiscardDraft} from './DiscardDraft';
@@ -44,7 +46,7 @@ import {
   prepareSinglePurchasePhoto,
   type PurchaseShareBundle,
 } from "@/lib/threadflo/purchase-share";
-import { money, Sheet } from "../ui";
+import { money, Sheet,TaskHeader } from "../ui";
 import { PurchaseCamera } from "./PurchaseCamera";
 import {GuidedProductCamera} from '@/components/vision/GuidedProductCamera';
 import {captureRole,isDesignDetail} from '@/lib/smart-capture/photo-purpose';
@@ -77,6 +79,7 @@ type Props = {
   update: (fn: (doc: VoucherDocument) => void) => void;
   onRead: (result: Record<string, unknown>) => void;
   onPost: () => Promise<VoucherDocument | null>;
+  onReceiptSaved?: (doc:VoucherDocument)=>void;
   onPhotoAttached: (row:PurchasePhoto) => void;
   initialSource?: string | null;
 };
@@ -887,6 +890,7 @@ export function PurchaseEntry(p: Props) {
     })()}>{working?'Restoring…':'Use branch & resume upload'}</button>
     <button onClick={p.onClose}>Save & leave</button>
   </section>;
+  if(retailFlow&&invoiceUpload&&!invoiceUpload.invoiceRun&&!manual&&!posted&&!camera)return <InvoiceReading scope={photoScope} file={invoiceUpload.invoiceFiles?.[0]} url={invoiceUpload.invoicePages?.[0]?.url} pdf={(invoiceUpload.invoiceFiles?.[0]?.type||invoiceUpload.invoicePages?.[0]?.mime)==='application/pdf'} paused={invoiceUpload.status==='failed'} offline={offline} error={invoiceUpload.error} onClose={p.onClose} onReplace={()=>setCamera({retake:true})} onManual={enterManually} onRetry={()=>void sendInvoice(invoiceUpload)} diagnostics={invoiceUpload.status==='failed'?<details><summary>Upload diagnostics</summary><p>No invoice contents, filenames or credentials are included.</p><button type="button" className="pe-secondary" onClick={async()=>{try{await navigator.clipboard.writeText(formatUploadDiagnostics(invoiceUpload));setDiagnosticCopyStatus('Diagnostics copied. Paste them into our chat.');}catch{setDiagnosticCopyStatus('Copy is blocked. Select and copy the report below.');}}}>Copy diagnostics</button><p role="status">{diagnosticCopyStatus}</p><textarea aria-label="Upload diagnostic report" readOnly value={formatUploadDiagnostics(invoiceUpload)} rows={8} onFocus={event=>event.currentTarget.select()}/></details>:undefined}/>;
   if (invoiceUpload && !invoiceUpload.invoiceRun && !manual && !posted && !camera)
     return (
       <section className="pe-screen pe-design">
@@ -944,6 +948,8 @@ export function PurchaseEntry(p: Props) {
       </section>
     );
   const colourLine=doc.lines.find(l=>l.id===colourLineId);
+  const cameraLine=camera?.index!==undefined?doc.lines[camera.index]:undefined;
+  const cameraPartition=cameraLine&&camera?.partitionId?receiptPartitions(cameraLine).find(part=>part.id===camera.partitionId):undefined;
   if(colourLine&&!locked)return <ColourCount key={colourLine.id} line={colourLine}
     index={Array.from(new Set(doc.lines.map(l=>String(l.colourGroupId||l.id)))).indexOf(colourLine.id)}
     total={new Set(doc.lines.map(l=>l.colourGroupId||l.id)).size} remaining={151-doc.lines.length}
@@ -963,10 +969,13 @@ export function PurchaseEntry(p: Props) {
           onRetain={(file,purpose,quality)=>saveItem([file],camera.index!,purpose,quality,true)}/>:<PurchaseCamera
           key={`${camera.index ?? "invoice"}:${camera.upload}`}
           line={
-            camera.index === undefined ? undefined : doc.lines[camera.index]
+            cameraLine?{...cameraLine,...(cameraPartition?{photo:cameraPartition.photo,colour:cameraPartition.colour,size:cameraPartition.size}:undefined)}:undefined
           }
           index={camera.index}
           total={doc.lines.length}
+          allowDetail={!camera.partitionId}
+          onKeep={retailFlow&&camera.index!==undefined?(file,purpose)=>saveItem([file],camera.index!,purpose,undefined,true):undefined}
+          onDone={camera.index!==undefined?()=>advancePhoto(camera.index!):undefined}
           busy={working}
           error={notice}
           retake={camera.retake}
@@ -1023,6 +1032,7 @@ export function PurchaseEntry(p: Props) {
         ) : null}
       </>
     );
+  if(retailFlow&&run&&run!==applied&&!posted&&!manual)return <InvoiceReading scope={photoScope} file={invoiceUpload?.invoiceFiles?.[0]} url={doc.sourceUrl} pdf={doc.source==='pdf'} paused={failed} offline={offline} uploaded stage={stage} error={notice} onClose={p.onClose} onReplace={()=>setCamera({retake:true})} onManual={enterManually} onRetry={()=>{setFailed(false);setPollKey(value=>value+1);void captureJSON(`/api/capture/runs/${run}`,{}).catch(error=>{setNotice(error.message);setFailed(true);});}}/>;
   if (run && run !== applied && !posted && !manual)
     return (
       <section className="pe-screen pe-design">
@@ -1077,7 +1087,7 @@ export function PurchaseEntry(p: Props) {
   return (
     <section className={`pe-screen pe-design ${retailFlow?'wf-purchase-task':''}`}>
       {offline?<p className="pe-offline" role="status">Offline. Edits and photos stay on this device. Uploads retry on reconnect; posting needs a connection.</p>:null}
-      <header className="pe-top">
+      {retailFlow?<TaskHeader title={locked?'Purchase recorded':doc.h.purchase_manual_entry&&!doc.lines.length?'Purchase details':'Review purchase'} context={locked?`${String(doc.h.vchr||doc.h.bill_no||'')} · ${String(doc.h.supplier_name||'Supplier')}`:doc.h.purchase_manual_entry?(invoiceUpload?.invoiceFiles?.length||invoiceUpload?.invoicePages?.length||doc.sourceUrl?'Original invoice saved':'Manual entry'):'Invoice read · check the details'} onBack={p.onClose} backLabel="Save draft and leave" backDisabled={p.busy}/>:<header className="pe-top">
         <button
           aria-label="Save draft and leave"
           disabled={p.busy}
@@ -1094,7 +1104,7 @@ export function PurchaseEntry(p: Props) {
         <small role="status" className={retailFlow&&!locked?'sr-only':undefined}>{retailFlow&&locked?null:posted ? "Recorded" : doc.h.purchase_stage==='received'?"Accounting pending":p.saveStatus}</small>
         {doc.sourceUrl?<button className="pe-link" onClick={()=>setShowSource(true)}>Invoice</button>:null}
         <button aria-label="Invoice actions" onClick={()=>setActions(true)}><MoreVertical size={20}/></button>
-      </header>
+      </header>}
       {!retailFlow&&doc.recordId && (posted || doc.h.purchase_stage === 'received') ? <AskThreadfloLink id={doc.recordId} kind="purchase"/> : null}
       {p.error || notice ? (
         <div className="pe-notice" role="alert">
@@ -1136,7 +1146,7 @@ export function PurchaseEntry(p: Props) {
         {opened ? <p role="status">Sharing opened. Delivery is not confirmed.</p> : null}
       </section> : null}
       {colourFlow&&!locked&&doc.lines.some(l=>!l.colourGroupId||!l.photo&&!l.photoUploadId)?<button className="pe-secondary" onClick={()=>continueColourPhotos()}>Continue colour photos</button>:null}
-      {retailFlow?<RetailPurchaseReview taxWarnings={taxWarnings} original={()=>setShowSource(true)} locations={src.locations} doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={(index,partitionId)=>setCamera({index,partitionId,retake:true})} post={()=>void postPurchase()} leave={p.onClose} share={()=>{if(bundle)void share('all');else setSharing(true);}}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
+      {retailFlow?<RetailPurchaseReview hasOriginal={Boolean(invoiceUpload?.invoiceFiles?.length||invoiceUpload?.invoicePages?.length)} onReceiptSaved={p.onReceiptSaved} manage={()=>setActions(true)} taxWarnings={taxWarnings} original={()=>setShowSource(true)} locations={src.locations} doc={doc} errors={errors} busy={p.busy} photoFor={photoFor} update={p.update} edit={setEditor} photo={(index,partitionId)=>setCamera({index,partitionId,retake:true})} post={()=>void postPurchase()} leave={p.onClose} share={()=>{if(bundle)void share('all');else setSharing(true);}}/>:!posted || showPostedDetails ? <PurchaseReview doc={doc} source={src} errors={errors} busy={p.busy}
         photoFor={photoFor} update={p.update} onEdit={setEditor}
         onPhoto={index=>{if(colourFlow&&!doc.lines[index].colourGroupId)setColourLineId(doc.lines[index].id);else setCamera({index,retake:true});}} onRemove={setRemoveLine}
         onRetryPhoto={index=>void purchasePhotos(photoScope).then(rows=>{
@@ -1145,8 +1155,11 @@ export function PurchaseEntry(p: Props) {
         }).catch(()=>setNotice('Device photos unavailable. Retry without clearing browser data.'))}
         onPost={()=>setConfirmPost(true)} onClose={p.onClose}/> : null}
       {confirmPost?<div className="pe-modal-backdrop"><section role="dialog" aria-modal="true" aria-labelledby="post-title" className="pe-confirm"><h2 id="post-title">Are you sure you want to post?</h2><p>{String(doc.h.supplier_name||'Supplier')} · {String(doc.h.bill_no||'')}</p><strong>{money(t.net)}</strong><p>{doc.lines.length} item lines will be recorded with the quantities shown in review.</p><div className="pe-actions"><button autoFocus className="pe-secondary" onClick={()=>setConfirmPost(false)}>Go back</button><button className="pe-primary" disabled={p.busy||errors.length>0} onClick={()=>{setConfirmPost(false);void postPurchase();}}>Yes, post purchase</button></div></section></div>:null}
-      {showSource ? <ProductionFlow label="Original supplier invoice" onClose={()=>setShowSource(false)}><header className="wf-task-header"><button aria-label="Back to purchase" onClick={()=>setShowSource(false)}><img src="/approved/icons/back.svg" width="20" height="20" alt=""/></button><div><h1>Original invoice</h1><small>{String(doc.h.bill_no||'')} · {String(doc.h.supplier_name||'')}</small></div></header><div className="wf-original-viewer"><InvoiceSource doc={doc}/></div><footer className="wf-action-bar"><button className="tf-button tf-primary" onClick={()=>setShowSource(false)}>Back to purchase</button></footer></ProductionFlow> : null}
-      {editor ? (
+      {showSource ? <ProductionFlow label="Original supplier invoice" onClose={()=>setShowSource(false)}><header className="wf-task-header"><button aria-label="Back to purchase" onClick={()=>setShowSource(false)}><img src="/approved/icons/back.svg" width="20" height="20" alt=""/></button><div><h1>Original invoice</h1><small>{String(doc.h.bill_no||'')} · {String(doc.h.supplier_name||'')}</small></div></header><div className="wf-original-viewer"><InvoiceSource doc={doc} localFiles={invoiceUpload?.invoiceFiles}/></div><footer className="wf-action-bar"><button className="tf-button tf-primary" onClick={()=>setShowSource(false)}>Back to purchase</button></footer></ProductionFlow> : null}
+      {retailFlow&&editor==='supplier'?<PurchaseSupplier doc={doc} update={p.update} onClose={()=>setEditor(null)} onCreated={src.retry}/>:null}
+      {retailFlow&&editor==='add-item'?<PurchaseItemChooser doc={doc} source={src} update={p.update} onClose={()=>setEditor(null)} onNew={id=>setEditor(`new-item:${id}`)}/>:null}
+      {retailFlow&&editor?.startsWith('new-item:')?<PurchaseItemPreparation doc={doc} id={editor.slice(9)} update={p.update} onClose={()=>setEditor(null)} photoFor={photoFor} photo={()=>{const index=doc.lines.findIndex(line=>line.id===editor.slice(9));if(index>=0)setCamera({index,retake:true});}}/>:null}
+      {editor && !(retailFlow&&(['supplier','add-item'].includes(editor)||editor.startsWith('new-item:'))) ? (
         <Sheet
           title={
             editor.startsWith("line:")

@@ -2,35 +2,50 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { ChevronLeft, ChevronRight, ScanLine, Package } from "lucide-react";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { captureJSON } from "@/lib/smart-capture/client";
 import { accountingToday } from "@/lib/threadflo/accounting-date";
-import { money, Button, SearchInput } from "../ui";
-import { ProductionFlow } from "../production/ProductionFlow";
+import {
+  purchaseReturnValue,
+  type PurchaseCreditBasis,
+} from "@/lib/threadflo/purchase-return-basis";
+import {
+  Button,
+  IconButton,
+  SearchInput,
+  TaskHeader,
+  Sheet,
+  ActionLink,
+  NavigationAction,
+  money,
+} from "../ui";
+import { PrimaryActionBar } from "../foundation";
+import { ModuleNavigation } from "../ModuleNavigation";
+import "./purchase-receiving.css";
+import "./purchase-return.css";
+import { AmountCorrection } from "./AmountCorrection";
+import { SupplierCreditNote } from "./SupplierCreditNote";
+import { PurchaseLinkedShare } from "./PurchaseLinkedShare";
 
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(
     (module) => module.ProductCodeScannerDialog,
   ),
 );
-type Origin = {
+type Location = { id: string; name: string };
+type Item = {
   id: string;
-  supplier: string;
-  invoice_number: string;
-  invoice_date: string;
-  total: number;
-};
-type ReturnLine = {
+  sourceLine: string;
   productId: string;
   name: string;
   code: string;
   supplierCode: string;
-  photo?: string;
+  colour: string;
+  size: string;
   unit: string;
   quantity: number;
-  credit: number;
   returned: number;
+  basis: PurchaseCreditBasis;
   availability: { locationId: string; quantity: number }[];
 };
 type Plan = {
@@ -39,252 +54,331 @@ type Plan = {
   supplierId: string;
   supplier: string;
   invoice: string;
+  reference?: string;
   date: string;
-  financial?: {
-    total: number;
-    base: number;
-    cgst: number;
-    sgst: number;
-    igst: number;
-    other: number;
-  } | null;
-  lines: ReturnLine[];
-  locations: { id: string; name: string }[];
+  total: number;
+  financialVersion?: string;
+  sourceUrl?: string;
+  items: Item[];
+  locations: Location[];
+};
+type Allocation = { id: string; location: string; quantity: number };
+type ReturnValue = ReturnType<typeof purchaseReturnValue>;
+type ReturnLine = {
+  itemId: string;
+  sourceLine: string;
+  productId: string;
+  colour: string;
+  size: string;
+  location: string;
+  quantity: number;
+  credit: number;
+  operationId: string;
+  value: ReturnValue;
+  note?: string;
 };
 type Intent = {
+  version: 3;
   id: string;
   purchaseId: string;
   date: string;
   reason: string;
-  note?: string;
-  lines: {
-    productId: string;
-    location: string;
-    quantity: number;
-    credit: number;
-    operationId: string;
-  }[];
+  basisVersion?: string;
+  lines: ReturnLine[];
 };
-const dateLabel = (date: string) =>
-  date
-    ? new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : "";
+const dateLabel = (value: string) =>
+  new Date(`${value}T12:00:00`).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+const rounded = (value: number) => Math.round(value * 1000) / 1000;
 
 export function PurchaseReturn() {
+  const params = useSearchParams();
+  return params.get("mode") === "correction" ? (
+    <AmountCorrection
+      purchaseId={params.get("purchase") || ""}
+      recordId={params.get("event") || undefined}
+    />
+  ) : (
+    <PurchaseReturnFlow />
+  );
+}
+function PurchaseReturnFlow() {
   const router = useRouter(),
     params = useSearchParams(),
-    workspace = useWorkspaceBootstrap();
-  const [selected, setSelected] = useState(params.get("purchase") || ""),
-    [plan, setPlan] = useState<Plan | null>(null),
-    [origins, setOrigins] = useState<Origin[]>([]),
-    [search, setSearch] = useState(""),
-    [reason, setReason] = useState("Damaged / incorrect goods"),
-    [quantities, setQuantities] = useState<Record<string, string>>({}),
-    [locations, setLocations] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(false),
+    workspace = useWorkspaceBootstrap(),
+    purchase = params.get("purchase") || "",
+    eventId = params.get("event") || "";
+  const [plan, setPlan] = useState<Plan | null>(null),
     [error, setError] = useState(""),
+    [loading, setLoading] = useState(true),
+    [retry, setRetry] = useState(0),
+    [mode, setMode] = useState<"choose" | "return" | "review" | "recorded">(
+      params.get("mode") === "return" ? "return" : "choose",
+    );
+  const [allocations, setAllocations] = useState<Record<string, Allocation[]>>(
+      {},
+    ),
+    [notes, setNotes] = useState<Record<string, string>>({}),
+    [noteItem, setNoteItem] = useState<string | null>(null),
+    [reason, setReason] = useState("Incorrect goods"),
+    [search, setSearch] = useState(""),
     [scan, setScan] = useState(false),
     [busy, setBusy] = useState(false),
     [intent, setIntent] = useState<Intent | null>(null),
-    [done, setDone] = useState<string[]>([]),
-    [complete, setComplete] = useState(false),
-    [refresh, setRefresh] = useState(0);
-  const [scannedOrigins, setScannedOrigins] = useState(false);
-  const [review, setReview] = useState(false),
-    [note, setNote] = useState(""),
-    [itemSearch, setItemSearch] = useState("");
+    [result, setResult] = useState<any>(null),
+    [pendingModule, setPendingModule] = useState<string | null>(null);
+  const [legacy, setLegacy] = useState<any>(null),
+    [creditOpen, setCreditOpen] = useState(false),
+    [creditView, setCreditView] = useState(false),
+    [shareOpen, setShareOpen] = useState(false),
+    [linked, setLinked] = useState<any>(null),
+    [accounting, setAccounting] = useState("Checking status…");
+  const content = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    content.current?.scrollTo({ top: 0 });
+  }, [mode]);
   const lock = useRef(false),
-    entity = workspace.data?.activeEntityId || "",
     scope = workspace.data
-      ? `${workspace.data.business.id}:${workspace.data.user.id}:${entity}`
-      : "";
-  const cache = `threadflo:purchase-return:v1:${scope}`;
+      ? `${workspace.data.business.id}:${workspace.data.user.id}:${workspace.data.activeEntityId}`
+      : "",
+    cache = `threadflo:purchase-return:v1:${scope}`;
+  const draftKey = `${cache}:draft:${purchase}`,
+    [draftLoaded, setDraftLoaded] = useState("");
+  useEffect(() => {
+    if (!scope || eventId) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+      if (
+        saved?.purchase === purchase &&
+        saved.allocations &&
+        typeof saved.allocations === "object" &&
+        !Array.isArray(saved.allocations)
+      ) {
+        setAllocations(saved.allocations);
+        setNotes(saved.notes || {});
+        setReason(saved.reason || "Incorrect goods");
+      }
+    } catch {
+      setError(
+        "Return draft could not be restored. Review quantities before continuing.",
+      );
+    }
+    setDraftLoaded(draftKey);
+  }, [scope, eventId, purchase, draftKey]);
+  useEffect(() => {
+    if (
+      draftLoaded !== draftKey ||
+      !scope ||
+      eventId ||
+      intent ||
+      mode === "recorded"
+    )
+      return;
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({ purchase, allocations, notes, reason }),
+      );
+    } catch {
+      setError(
+        "Return draft storage is unavailable. Keep this screen open until the return is recorded.",
+      );
+    }
+  }, [
+    draftLoaded,
+    draftKey,
+    scope,
+    eventId,
+    intent,
+    mode,
+    purchase,
+    allocations,
+    notes,
+    reason,
+  ]);
   useEffect(() => {
     if (!scope) return;
     try {
       const saved = JSON.parse(localStorage.getItem(cache) || "null");
-      if (saved?.purchaseId) {
-        setIntent(saved);
-        setSelected(saved.purchaseId);
-        setReview(true);
-        setNote(saved.note || "");
+      if (
+        saved?.intent?.version === 3 &&
+        saved.intent.purchaseId === purchase
+      ) {
+        setIntent(saved.intent);
+        setPlan(saved.plan);
+        setReason(saved.intent.reason);
+        setMode("review");
+      } else if (saved?.intent?.version === 3 && saved.intent.purchaseId) {
+        router.replace(
+          `/purchase/purchase-returns?mode=return&purchase=${encodeURIComponent(saved.intent.purchaseId)}`,
+        );
+        setError(
+          "Resuming the earlier unconfirmed return. Its request must be resolved before another return.",
+        );
+      } else if (saved?.purchaseId) {
+        setLegacy(saved);
+        setError(
+          "An earlier return request is retained. Check its recorded status before starting another return.",
+        );
       }
     } catch {
-      setError("Return recovery storage is unavailable.");
+      setError("Return recovery storage is unavailable. Keep browser data.");
     }
-  }, [cache, scope]);
+  }, [scope, cache, purchase, router]);
   useEffect(() => {
-    if (!selected || !entity) return;
-    let active = true;
+    if (!purchase) {
+      router.replace("/purchase?return=1");
+      return;
+    }
+    if (!scope || eventId) return;
     const controller = new AbortController();
     setLoading(true);
-    setError("");
     void fetch(
-      `/api/purchase-invoices/reversal?id=${encodeURIComponent(selected)}`,
+      `/api/purchase-invoices/reversal?id=${encodeURIComponent(purchase)}`,
+      { cache: "no-store", signal: controller.signal },
+    )
+      .then(async (response) => {
+        const body = await response.json();
+        if (!response.ok)
+          throw Error(body.error || "Could not load the original purchase.");
+        if (body.entity !== workspace.data!.activeEntityId)
+          throw Error("Choose a purchase from the current store.");
+        setPlan((current) => (intent ? current : body));
+      })
+      .catch((failure) => {
+        if (!controller.signal.aborted) setError(failure.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [purchase, scope, retry, router, workspace.data, intent, eventId]);
+  useEffect(() => {
+    const id = eventId || result?.id;
+    if (!id || !scope) return;
+    const controller = new AbortController();
+    void fetch(
+      `/api/purchase-invoices/return-batch?id=${encodeURIComponent(id)}`,
       { signal: controller.signal, cache: "no-store" },
     )
       .then(async (response) => {
         const body = await response.json();
-        if (!response.ok) throw Error(body.error || "Purchase unavailable");
-        if (body.entity !== entity)
-          throw Error("Choose a purchase from the current store.");
-        if (active) {
-          setPlan(body);
-          setLocations(
-            Object.fromEntries(
-              body.lines.map((line: ReturnLine) => [
-                line.productId,
-                line.availability?.find((a) => a.quantity > 0)?.locationId ||
-                  body.locations[0]?.id ||
-                  "",
-              ]),
-            ),
-          );
+        if (!response.ok) throw Error(body.error);
+        if (body.purchase_id !== purchase)
+          throw Error("Return does not belong to this original purchase.");
+        if (eventId && body.display) {
+          setPlan(body.display.plan);
+          setIntent(body.display.intent);
+          setMode("recorded");
         }
+        setLinked(body.creditNote);
+        setAccounting(body.accounting);
+        setLoading(false);
       })
-      .catch((e) => {
-        if (active) setError(e.message);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+      .catch((failure) => {
+        if (!controller.signal.aborted) {
+          setError(failure.message);
+          setAccounting("Status unavailable");
+          setLoading(false);
+        }
       });
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [selected, entity, refresh]);
-  useEffect(() => {
-    if (selected || !entity || scannedOrigins) return;
-    const controller = new AbortController(),
-      timer = setTimeout(() => {
-        setLoading(true);
-        void Promise.all(
-          ["received", "posted"].map(async (stage) => {
-            const response = await fetch("/api/purchase-invoices/worklist", {
-              method: "POST",
-              signal: controller.signal,
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                entity,
-                stage,
-                offset: 0,
-                search: search.trim(),
-                localIds: [],
-              }),
-            });
-            const body = await response.json();
-            if (!response.ok)
-              throw Error(body.error || "Purchases unavailable");
-            return body.receipts || [];
-          }),
-        )
-          .then((pages) => {
-            if (!controller.signal.aborted)
-              setOrigins(
-                Array.from(
-                  new Map(
-                    pages
-                      .flat()
-                      .map((row: any) => [
-                        row.purchase_id,
-                        {
-                          id: row.purchase_id,
-                          supplier: String(
-                            row.document?.h?.supplier_name || "Supplier",
-                          ),
-                          invoice_number: String(
-                            row.document?.h?.bill_no || "Unnumbered invoice",
-                          ),
-                          invoice_date: String(row.document?.h?.date || ""),
-                          total: Number(row.document?.sourceTotal || 0),
-                        },
-                      ]),
-                  ).values(),
-                ),
-              );
-          })
-          .catch((e) => {
-            if (!controller.signal.aborted) setError(e.message);
-          })
-          .finally(() => {
-            if (!controller.signal.aborted) setLoading(false);
-          });
-      }, 200);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [selected, entity, search, scannedOrigins]);
-  async function scanCode(code: string) {
-    try {
-      const response = await fetch(
-          `/api/purchase-invoices/return-origins?${new URLSearchParams({ entity, code })}`,
-        ),
-        body = await response.json();
-      if (!response.ok) throw Error(body.error);
-      setScannedOrigins(true);
-      setSelected("");
-      setPlan(null);
-      setOrigins(body.purchases);
-      setScan(false);
-      if (!body.purchases.length)
-        setError(
-          "No original purchases found for this code. Search by supplier or invoice.",
-        );
-      return true;
-    } catch (e) {
-      setError((e as Error).message);
-      return false;
-    }
+    return () => controller.abort();
+  }, [eventId, result?.id, scope, purchase, retry]);
+  function edit(item: Item, rows: Allocation[]) {
+    if (intent || busy) return;
+    setAllocations((current) => ({ ...current, [item.id]: rows }));
+    setError("");
   }
-  const available = (line: ReturnLine) =>
-    Math.min(
-      line.quantity,
-      line.availability?.find(
-        (row) => row.locationId === locations[line.productId],
-      )?.quantity || 0,
+  function select(item: Item) {
+    edit(item, [
+      {
+        id: crypto.randomUUID(),
+        location: item.availability[0]?.locationId || "",
+        quantity: Math.min(1, item.quantity),
+      },
+    ]);
+  }
+  function selectedLines(): ReturnLine[] {
+    if (intent) return intent.lines;
+    if (!plan) return [];
+    const cursor = new Map<string, number>();
+    return plan.items.flatMap((item) =>
+      (allocations[item.id] || [])
+        .filter((row) => row.quantity > 0)
+        .map((row) => {
+          const previous = cursor.get(item.sourceLine) ?? item.returned,
+            value = purchaseReturnValue(item.basis, previous, row.quantity);
+          cursor.set(item.sourceLine, previous + row.quantity);
+          return {
+            itemId: item.id,
+            sourceLine: item.sourceLine,
+            productId: item.productId,
+            colour: item.colour,
+            size: item.size,
+            location: row.location,
+            quantity: row.quantity,
+            credit: value.total,
+            operationId: row.id,
+            value,
+            note: notes[item.id] || "",
+          };
+        }),
     );
-  const selectedLines =
-    intent?.lines ||
-    plan?.lines
-      .filter((line) => Number(quantities[line.productId]) > 0)
-      .map((line) => ({
-        productId: line.productId,
-        location: locations[line.productId],
-        quantity: Number(quantities[line.productId]),
-        credit:
-          Math.round(
-            ((line.credit * Number(quantities[line.productId])) /
-              line.quantity) *
-              100,
-          ) / 100,
-      })) ||
-    [];
-  const returnValue = selectedLines.reduce((sum, line) => sum + line.credit, 0),
-    ratio = plan?.financial?.total ? returnValue / plan.financial.total : 0;
-  function reviewReturn() {
-    if (!plan) return;
-    for (const line of plan.lines) {
-      const quantity = Number(quantities[line.productId] || 0);
-      if (
-        !Number.isFinite(quantity) ||
-        quantity < 0 ||
-        quantity > available(line)
-      ) {
-        setError(`Review available quantity for ${line.name}.`);
-        return;
+  }
+  function validate() {
+    if (!plan) return "Wait for the original purchase.";
+    let positive = false;
+    const sourceTotals = new Map<string, number>();
+    for (const item of plan.items) {
+      const rows = allocations[item.id] || [],
+        total = rounded(rows.reduce((sum, row) => sum + row.quantity, 0));
+      if (total > 0) positive = true;
+      if (!Number.isFinite(total) || total < 0 || total > item.quantity)
+        return `${item.name}: return cannot exceed ${item.quantity} eligible ${item.unit}.`;
+      const locs = new Set<string>();
+      for (const row of rows) {
+        const eligible =
+          item.availability.find(
+            (location) => location.locationId === row.location,
+          )?.quantity || 0;
+        if (
+          !row.location ||
+          locs.has(row.location) ||
+          !Number.isFinite(row.quantity) ||
+          row.quantity < 0 ||
+          row.quantity > eligible ||
+          row.quantity !== rounded(row.quantity) ||
+          (["pc", "pcs", "piece", "pieces", "set", "sets"].includes(
+            item.unit.toLowerCase(),
+          ) &&
+            !Number.isInteger(row.quantity))
+        )
+          return `${item.name}: review eligible quantities at each original location.`;
+        locs.add(row.location);
       }
+      sourceTotals.set(
+        item.sourceLine,
+        (sourceTotals.get(item.sourceLine) || 0) + total,
+      );
+      if (
+        (sourceTotals.get(item.sourceLine) || 0) + item.returned >
+        item.basis.quantity
+      )
+        return `${item.name}: return exceeds the original outstanding quantity.`;
     }
-    if (!selectedLines.length) {
-      setError("Select the quantity being returned.");
+    return positive ? "" : "Add an eligible item before reviewing the return.";
+  }
+  function review() {
+    const issue = intent ? "" : validate();
+    if (issue) {
+      setError(issue);
       return;
     }
     setError("");
-    setReview(true);
+    setMode("review");
   }
   async function record() {
     if (lock.current || !plan || !scope) return;
@@ -292,443 +386,848 @@ export function PurchaseReturn() {
     setBusy(true);
     setError("");
     try {
-      let request = intent;
-      if (!request) {
-        const lines = plan.lines
-          .filter((line) => Number(quantities[line.productId]) > 0)
-          .map((line) => {
-            const quantity = Number(quantities[line.productId]);
-            if (!Number.isFinite(quantity) || quantity > available(line))
-              throw Error(`Review available quantity for ${line.name}.`);
-            return {
-              productId: line.productId,
-              location: locations[line.productId],
-              quantity,
-              credit:
-                Math.round(((line.credit * quantity) / line.quantity) * 100) /
-                100,
-              operationId: crypto.randomUUID(),
-            };
+      const issue = intent ? "" : validate();
+      if (issue) throw Error(issue);
+      const retained = JSON.parse(localStorage.getItem(cache) || "null");
+      if (retained?.intent?.id && retained.intent.id !== intent?.id)
+        throw Error(
+          "Another original return request is retained. Reload to resolve it before confirming another return.",
+        );
+      const request = intent || {
+        version: 3 as const,
+        id: crypto.randomUUID(),
+        purchaseId: plan.purchaseId,
+        basisVersion: plan.financialVersion,
+        date: accountingToday(),
+        reason,
+        lines: selectedLines(),
+      };
+      localStorage.setItem(cache, JSON.stringify({ intent: request, plan }));
+      setIntent(request);
+      const saved = await captureJSON(
+        "/api/purchase-invoices/return-batch",
+        request,
+        30000,
+      );
+      if (saved.id !== request.id || saved.purchaseId !== plan.purchaseId)
+        throw Error(
+          "Return acknowledgment is missing. Retry the retained request.",
+        );
+      setResult(saved);
+      localStorage.removeItem(cache);
+      sessionStorage.removeItem(draftKey);
+      setMode("recorded");
+      router.replace(
+        `/purchase/purchase-returns?purchase=${purchase}&event=${request.id}`,
+      );
+    } catch (failure) {
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "Could not confirm the return.",
+      );
+    } finally {
+      setBusy(false);
+      lock.current = false;
+    }
+  }
+  async function resolve() {
+    if (!intent || busy) return;
+    setBusy(true);
+    try {
+      const current = await captureJSON(
+        "/api/purchase-invoices/return-batch",
+        { action: "resolve", id: intent.id, purchaseId: purchase },
+        30000,
+      );
+      if (current.status === "committed") {
+        setResult(current.response);
+        setMode("recorded");
+        localStorage.removeItem(cache);
+        sessionStorage.removeItem(draftKey);
+        setError("");
+      } else if (current.status === "not_committed") {
+        const rows: Record<string, Allocation[]> = {};
+        const restoredNotes: Record<string, string> = {};
+        for (const line of intent.lines) {
+          if (line.note) restoredNotes[line.itemId] = line.note;
+          (rows[line.itemId] ||= []).push({
+            id: crypto.randomUUID(),
+            location: line.location,
+            quantity: line.quantity,
           });
-        if (!lines.length) throw Error("Enter the quantity being returned.");
-        request = {
-          id: crypto.randomUUID(),
-          purchaseId: plan.purchaseId,
-          date: accountingToday(),
-          reason,
-          note,
-          lines,
-        };
-        localStorage.setItem(cache, JSON.stringify(request));
-        setIntent(request);
+        }
+        localStorage.removeItem(cache);
+        setIntent(null);
+        setAllocations(rows);
+        setNotes(restoredNotes);
+        setMode("return");
+        setRetry((value) => value + 1);
+        setError(
+          "The saved request did not commit and has been fenced off. Review current availability before confirming a new return.",
+        );
+      } else
+        throw Error(
+          "Return status remains uncertain. Keep the original request.",
+        );
+    } catch (failure) {
+      setError((failure as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const lines = (() => {
+      try {
+        return selectedLines();
+      } catch {
+        return [];
       }
-      for (const line of request.lines) {
-        if (done.includes(line.operationId)) continue;
+    })(),
+    total = lines.reduce((sum, line) => sum + line.credit, 0),
+    quantity = intent
+      ? intent.lines.reduce((sum, line) => sum + line.quantity, 0)
+      : Object.values(allocations)
+          .flat()
+          .reduce((sum, line) => sum + line.quantity, 0),
+    validationIssue = !intent && quantity > 0 ? validate() : "",
+    recorded = mode === "recorded";
+  const context = plan
+    ? `${plan.invoice} · ${mode === "review" ? "original invoice stays unchanged" : plan.supplier}`
+    : "Original purchase";
+  async function recoverLegacy() {
+    if (!legacy || !plan || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (legacy.purchaseId !== plan.purchaseId)
+        throw Error(
+          "Open the original retained purchase before recovering its return.",
+        );
+      for (const line of legacy.lines) {
         const result = await captureJSON(
           "/api/operational/mutate",
           {
             operation: "purchase_return",
-            idempotencyKey: `purchase-return:${request.id}:${line.operationId}`,
+            idempotencyKey: `purchase-return:${legacy.id}:${line.operationId}`,
             payload: {
-              purchase_entry_id: request.purchaseId,
+              purchase_entry_id: legacy.purchaseId,
               company_entity_id: plan.entity,
               supplier_id: plan.supplierId,
               product_id: line.productId,
               location_id: line.location,
               quantity: line.quantity,
               total_amount: line.credit,
-              reason:
-                request.reason + (request.note ? ` · ${request.note}` : ""),
-              accounting_date: request.date,
+              reason: legacy.reason + (legacy.note ? ` · ${legacy.note}` : ""),
+              accounting_date: legacy.date,
             },
           },
           30000,
         );
         if (result.ok !== true)
           throw Error(
-            "Return status not confirmed. Retry the original return.",
+            "Earlier return status remains unconfirmed. Keep and retry its original request.",
           );
-        setDone((current) => [...current, line.operationId]);
       }
       localStorage.removeItem(cache);
-      setComplete(true);
-      setReview(false);
-    } catch (e) {
-      setError((e as Error).message);
+      setLegacy(null);
+      router.replace(`/r/${plan.purchaseId}?history=1`);
+    } catch (failure) {
+      setError((failure as Error).message);
     } finally {
       setBusy(false);
-      lock.current = false;
     }
   }
-  return (
-    <section className="v7-page v7-return-page">
-      <header className="v7-header">
-        <button
-          aria-label="Back to Purchase"
-          disabled={busy}
-          onClick={() => router.push("/purchase")}
-        >
-          <ChevronLeft size={18} />
-        </button>
-        <div>
-          <strong>{complete ? "Return recorded" : "Purchase return"}</strong>
-          <small>{plan?.invoice || "Choose original purchase"}</small>
-        </div>
-      </header>
-      <div className="v7-scroll">
-        {error ? (
-          <p role="alert" className="v7-error">
-            {error}
-            <button onClick={() => setRefresh((value) => value + 1)}>
-              Retry loading
-            </button>
+  if (legacy)
+    return (
+      <section className="purchase-return-workspace">
+        <TaskHeader
+          title="Confirm return?"
+          context="Earlier saved return · original operation retained"
+          onBack={() => router.push("/purchase")}
+          backDisabled={busy}
+        />
+        <div className="purchase-return-content purchase-return-focused">
+          <p role="status">
+            This request predates atomic returns. Recovery checks each original
+            operation identity; previously recorded groups are never submitted
+            as new returns.
           </p>
-        ) : null}
-        {loading ? <p role="status">Loading purchases…</p> : null}
-        {complete ? (
-          <>
-            <h1>Return recorded</h1>
-            <p>The original invoice and payment history are retained.</p>
-            <Button variant="primary" onClick={() => router.push("/purchase")}>
-              Back to Purchase
-            </Button>
-          </>
-        ) : (
-          <>
-            {!selected ? (
-              <>
-                <SearchInput
-                  value={search}
-                  onChange={(value) => {
-                    setScannedOrigins(false);
-                    setSearch(value);
-                  }}
-                  placeholder="Search supplier or invoice"
-                />
-                <div className="v7-origin-list">
-                  {origins.map((origin) => (
-                    <button
-                      key={origin.id}
-                      onClick={() => {
-                        setSelected(origin.id);
-                        setPlan(null);
-                        setQuantities({});
-                      }}
-                    >
-                      <span>
-                        <strong>{origin.supplier}</strong>
-                        <small>
-                          {origin.invoice_number} ·{" "}
-                          {dateLabel(origin.invoice_date)}
-                        </small>
-                      </span>
-                      <span>{money(origin.total)}</span>
-                      <ChevronRight size={17} />
-                    </button>
-                  ))}
-                </div>
-                {!loading && !origins.length ? (
-                  <p className="v7-hint">No matching recorded purchases.</p>
-                ) : null}
-              </>
-            ) : plan ? (
-              <>
-                <div className="v7-card">
-                  <div className="v7-between">
-                    <div>
-                      <strong>{plan.supplier}</strong>
-                      <small>
-                        {plan.invoice} · {dateLabel(plan.date)}
-                      </small>
-                    </div>
-                    <Button
-                      disabled={Boolean(intent)}
-                      onClick={() => {
-                        setSelected("");
-                        setPlan(null);
-                        setQuantities({});
-                      }}
-                    >
-                      Change purchase
-                    </Button>
-                  </div>
-                  <label className="v7-field">
-                    Reason
-                    <select
-                      disabled={Boolean(intent)}
-                      value={reason}
-                      onChange={(event) => setReason(event.target.value)}
-                    >
-                      {[
-                        "Damaged / incorrect goods",
-                        "Quality issue",
-                        "Supplier adjustment",
-                      ].map((value) => (
-                        <option key={value}>{value}</option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <SearchInput
-                  value={itemSearch}
-                  onChange={setItemSearch}
-                  placeholder="Search item or code"
-                />
-                <h2>Items to return</h2>
-                {plan.lines
-                  .filter((line) =>
-                    `${line.name} ${line.code} ${line.supplierCode}`
-                      .toLowerCase()
-                      .includes(itemSearch.toLowerCase()),
-                  )
-                  .map((line) => (
-                    <section className="v7-card" key={line.productId}>
-                      <strong>{line.name}</strong>
-                      <small>
-                        Supplier article · {line.supplierCode || line.code} ·{" "}
-                        {line.unit}
-                      </small>
-                      <div className="v7-return-line">
-                        <div className="v7-thumb">
-                          {line.photo ? (
-                            <img src={line.photo} alt="" />
-                          ) : (
-                            <Package size={23} />
-                          )}
-                        </div>
-                        <div>
-                          <strong>{line.code}</strong>
-                          <small>
-                            {available(line)} {line.unit} available ·{" "}
-                            {
-                              plan.locations.find(
-                                (location) =>
-                                  location.id === locations[line.productId],
-                              )?.name
-                            }
-                          </small>
-                        </div>
-                        <label className="v7-return-quantity">
-                          <input
-                            aria-label={`Return quantity for ${line.name}`}
-                            type="number"
-                            min="0"
-                            max={available(line)}
-                            step="any"
-                            disabled={Boolean(intent)}
-                            value={quantities[line.productId] || "0"}
-                            onChange={(event) =>
-                              setQuantities((current) => ({
-                                ...current,
-                                [line.productId]: event.target.value,
-                              }))
-                            }
-                          />
-                          <span>{line.unit}</span>
-                        </label>
-                      </div>
-                      {line.availability?.filter((row) => row.quantity > 0)
-                        .length > 1 ? (
-                        <label className="v7-field">
-                          Return from
-                          <select
-                            disabled={Boolean(intent)}
-                            value={locations[line.productId]}
-                            onChange={(event) =>
-                              setLocations((current) => ({
-                                ...current,
-                                [line.productId]: event.target.value,
-                              }))
-                            }
-                          >
-                            {plan.locations.map((location) => (
-                              <option key={location.id} value={location.id}>
-                                {location.name}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      ) : null}
-                    </section>
-                  ))}
-                <label className="v7-field">
-                  Note · optional
-                  <textarea
-                    maxLength={1000}
-                    disabled={Boolean(intent)}
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                  />
-                </label>
-                <p className="v7-hint">
-                  A supplier return reduces available stock. It does not change
-                  the original invoice or automatically issue a refund.
-                </p>
-                {intent && !complete ? (
-                  <p role="status" className="v7-hint">
-                    {done.length} of {intent.lines.length} return groups
-                    confirmed. Retry uses the original request.
-                  </p>
-                ) : null}
-                <div className="v7-actions">
-                  <Button
-                    disabled={busy}
-                    onClick={() => router.push("/purchase")}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    variant="primary"
-                    disabled={
-                      busy ||
-                      (!intent &&
-                        !plan.lines.some(
-                          (line) => Number(quantities[line.productId]) > 0,
-                        ))
-                    }
-                    onClick={reviewReturn}
-                  >
-                    {intent ? "Review original return" : "Review return"}
-                    <ChevronRight size={16} />
-                  </Button>
-                </div>
-              </>
-            ) : null}
-          </>
-        )}
-      </div>
-      {!complete ? (
-        <footer className="tf-scan-dock">
+          {error ? <p role="alert">{error}</p> : null}
+          {legacy.purchaseId !== purchase ? (
+            <ActionLink
+              href={`/purchase/purchase-returns?purchase=${encodeURIComponent(legacy.purchaseId)}&mode=return`}
+            >
+              Open original retained purchase
+            </ActionLink>
+          ) : null}
+        </div>
+        <PrimaryActionBar flow>
           <Button
             variant="primary"
-            disabled={Boolean(intent)}
-            onClick={() => setScan(true)}
+            loading={busy}
+            disabled={!plan || legacy.purchaseId !== plan.purchaseId}
+            onClick={() => void recoverLegacy()}
           >
-            <ScanLine size={19} />
-            {selected ? "Scan another barcode" : "Scan barcode"}
+            Check / retry earlier return
           </Button>
-        </footer>
+        </PrimaryActionBar>
+      </section>
+    );
+  return (
+    <section
+      className="purchase-return-workspace"
+      data-figma-node={
+        mode === "choose"
+          ? "2387:9266"
+          : mode === "return"
+            ? "2387:9277"
+            : mode === "review"
+              ? "2387:9714"
+              : "2387:9810"
+      }
+    >
+      <TaskHeader
+        title={
+          mode === "choose"
+            ? "Return or adjust"
+            : mode === "return"
+              ? "Return goods"
+              : mode === "review"
+                ? "Confirm return?"
+                : "Purchase return recorded"
+        }
+        context={context}
+        onBack={() => {
+          if (busy) return;
+          if (mode === "review") setMode("return");
+          else router.push("/purchase");
+        }}
+        backLabel="Back to Purchase"
+        backDisabled={busy}
+      />
+      {mode === "return" ? (
+        <div className="purchase-return-search">
+          <SearchInput
+            placeholder="Search or scan to add return item"
+            value={search}
+            onChange={setSearch}
+            onScan={() => setScan(true)}
+          />
+        </div>
       ) : null}
-      {review && plan ? (
-        <ProductionFlow
-          label="Confirm purchase return"
-          locked={busy}
-          onClose={() => setReview(false)}
-        >
-          <header className="wf-task-header">
-            <button
-              disabled={busy}
-              aria-label="Back to return selection"
-              onClick={() => setReview(false)}
-            >
-              <ChevronLeft size={20} />
-            </button>
-            <div>
-              <h1>Confirm return</h1>
-              <small>
-                {plan.supplier} · {plan.invoice}
-              </small>
-            </div>
-          </header>
-          <div className="pr-flow-body wf-plan-body">
-            {error ? <p role="alert">{error}</p> : null}
-            {selectedLines.map((line) => {
-              const source = plan.lines.find(
-                (source) => source.productId === line.productId,
-              );
-              return (
-                <section className="wf-review-card" key={line.productId}>
-                  <strong>{source?.name || "Original item"}</strong>
-                  <small>
-                    {source?.supplierCode || source?.code} · {line.quantity}{" "}
-                    {source?.unit} ·{" "}
-                    {
-                      plan.locations.find(
-                        (location) => location.id === line.location,
-                      )?.name
-                    }
-                  </small>
-                  <div className="wf-review-row">
-                    <span>Original-value return</span>
-                    <b>{money(line.credit)}</b>
-                  </div>
-                </section>
-              );
-            })}
-            <section className="wf-review-card">
-              <strong>{intent?.reason || reason}</strong>
-              {intent?.note || note ? <p>{intent?.note || note}</p> : null}
-              {plan.financial ? (
-                <dl>
-                  {(["base", "cgst", "sgst", "igst", "other"] as const)
-                    .filter(
-                      (key) => key === "base" || plan.financial![key] !== 0,
-                    )
-                    .map((key) => (
-                      <div className="wf-review-row" key={key}>
-                        <dt>
-                          {
-                            {
-                              base: "Base value",
-                              cgst: "CGST",
-                              sgst: "SGST",
-                              igst: "IGST",
-                              other: "Original rounding / other adjustments",
-                            }[key]
-                          }
-                        </dt>
-                        <dd>{money(plan.financial![key] * ratio)}</dd>
-                      </div>
-                    ))}
-                </dl>
-              ) : (
-                <p role="status">
-                  Original tax breakdown is unavailable for this historical
-                  purchase. The saved invoice value is retained; no current tax
-                  rate is substituted.
-                </p>
-              )}
-              <div className="wf-review-row">
-                <strong>Total return value</strong>
-                <strong>{money(returnValue)}</strong>
-              </div>
+      <div
+        ref={content}
+        className={`purchase-return-content ${mode === "choose" || mode === "review" ? "purchase-return-focused" : ""}`}
+      >
+        {error ? (
+          <p role="alert">
+            {error}
+            {loading ? null : (
+              <Button
+                variant="navigation"
+                onClick={() => setRetry((value) => value + 1)}
+              >
+                Retry loading
+              </Button>
+            )}
+          </p>
+        ) : null}
+        {error && intent && mode === "review" ? (
+          <Button
+            variant="navigation"
+            disabled={busy}
+            onClick={() => void resolve()}
+          >
+            Check original return state
+          </Button>
+        ) : null}
+        {loading && !plan ? (
+          <p role="status">Loading original purchase…</p>
+        ) : null}
+        {plan && mode === "choose" ? (
+          <>
+            <section className="purchase-return-summary">
+              <strong>Return goods</strong>
+              <Button variant="primary" onClick={() => setMode("return")}>
+                Choose items &amp; quantities
+              </Button>
             </section>
-            <p className="wf-caption">
-              Allocated from the original saved invoice values, including its
-              charges and discounts. Confirmation creates a supplier return, not
-              an automatic cash refund.
-            </p>
-            {intent ? (
-              <p role="status">
-                {done.length} of {intent.lines.length} groups confirmed. Retry
-                checks the same return identities.
+            <section className="purchase-return-summary">
+              <strong>Correct an amount</strong>
+              <ActionLink
+                href={`/purchase/purchase-returns?purchase=${encodeURIComponent(purchase)}&mode=correction`}
+              >
+                Correct a rate or charge
+              </ActionLink>
+            </section>
+          </>
+        ) : null}
+        {plan && mode === "return" ? (
+          <>
+            <section className="purchase-return-source">
+              <div>
+                <span>
+                  {plan.invoice} · {plan.supplier}
+                </span>
+                <Button
+                  variant="navigation"
+                  disabled={Boolean(intent)}
+                  onClick={() => router.push("/purchase?return=1")}
+                >
+                  Change ›
+                </Button>
+              </div>
+              <small>{dateLabel(plan.date)}</small>
+            </section>
+            <label className="purchase-return-reason">
+              <span>Reason</span>
+              <select
+                aria-label="Return reason"
+                disabled={Boolean(intent)}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+              >
+                {[
+                  "Incorrect goods",
+                  "Damaged goods",
+                  "Short length",
+                  "Sent more than ordered",
+                  "Other",
+                ].map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+            <strong>Items being returned</strong>
+            {plan.items
+              .filter((item) =>
+                `${item.name} ${item.code} ${item.supplierCode} ${item.colour} ${item.size}`
+                  .toLowerCase()
+                  .includes(search.toLowerCase()),
+              )
+              .map((item) => {
+                const rows = allocations[item.id],
+                  received =
+                    rows?.reduce((sum, row) => sum + row.quantity, 0) || 0;
+                return rows ? (
+                  <article className="purchase-receipt-card" key={item.id}>
+                    <div className="purchase-receipt-top">
+                      <div>
+                        <strong>{item.name}</strong>
+                        <small>
+                          {[
+                            item.colour,
+                            item.size,
+                            item.supplierCode || item.code,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
+                      </div>
+                      <label className="purchase-received-field">
+                        <span>Return</span>
+                        <input
+                          aria-label={`Return ${item.name} ${item.colour} ${item.size}`.trim()}
+                          type="number"
+                          min="0"
+                          step="any"
+                          disabled={Boolean(intent) || rows.length > 1}
+                          value={received}
+                          onChange={(event) =>
+                            edit(
+                              item,
+                              rows.map((row, index) =>
+                                index
+                                  ? row
+                                  : {
+                                      ...row,
+                                      quantity: Number(event.target.value),
+                                    },
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
+                    <div className="purchase-receipt-invoiced">
+                      <span>Eligible</span>
+                      <b>
+                        {item.quantity} {item.unit}
+                      </b>
+                    </div>
+                    <div className="purchase-receipt-locations">
+                      {rows.map((row, index) => (
+                        <div className="purchase-location-row" key={row.id}>
+                          <img
+                            src="/approved/icons/location-pin.svg"
+                            width="18"
+                            height="18"
+                            alt=""
+                          />
+                          <select
+                            aria-label={`${item.name} return location ${index + 1}`}
+                            disabled={Boolean(intent)}
+                            value={row.location}
+                            onChange={(event) =>
+                              edit(
+                                item,
+                                rows.map((value) =>
+                                  value.id === row.id
+                                    ? { ...value, location: event.target.value }
+                                    : value,
+                                ),
+                              )
+                            }
+                          >
+                            {item.availability
+                              .filter((location) => location.quantity > 0)
+                              .map((location) => (
+                                <option
+                                  key={location.locationId}
+                                  value={location.locationId}
+                                >
+                                  {plan.locations.find(
+                                    (value) => value.id === location.locationId,
+                                  )?.name || "Original location"}
+                                </option>
+                              ))}
+                          </select>
+                          <input
+                            aria-label={`${item.name} return allocation ${index + 1}`}
+                            type="number"
+                            min="0"
+                            step="any"
+                            disabled={Boolean(intent) || rows.length === 1}
+                            value={row.quantity}
+                            onChange={(event) =>
+                              edit(
+                                item,
+                                rows.map((value) =>
+                                  value.id === row.id
+                                    ? {
+                                        ...value,
+                                        quantity: Number(event.target.value),
+                                      }
+                                    : value,
+                                ),
+                              )
+                            }
+                          />
+                          {index > 0 ? (
+                            <IconButton
+                              icon="return-close"
+                              label={`Remove ${item.name} return location ${index + 1}`}
+                              disabled={Boolean(intent)}
+                              onClick={() =>
+                                edit(
+                                  item,
+                                  rows.filter((value) => value.id !== row.id),
+                                )
+                              }
+                            />
+                          ) : null}
+                        </div>
+                      ))}
+                      <Button
+                        variant="navigation"
+                        disabled={
+                          Boolean(intent) ||
+                          rows.length >= item.availability.length
+                        }
+                        onClick={() => {
+                          const location = item.availability.find(
+                            (value) =>
+                              !rows.some(
+                                (row) => row.location === value.locationId,
+                              ),
+                          );
+                          if (location)
+                            edit(item, [
+                              ...rows,
+                              {
+                                id: crypto.randomUUID(),
+                                location: location.locationId,
+                                quantity: 0,
+                              },
+                            ]);
+                        }}
+                      >
+                        <img
+                          src="/approved/icons/add-location.svg"
+                          width="18"
+                          height="18"
+                          alt=""
+                        />
+                        Add location
+                      </Button>
+                    </div>
+                    <div className="purchase-return-item-actions">
+                      <Button
+                        variant="navigation"
+                        disabled={Boolean(intent)}
+                        onClick={() => setNoteItem(item.id)}
+                      >
+                        {notes[item.id] ? "Edit note" : "+ Add note"}
+                      </Button>
+                      <Button
+                        variant="navigation"
+                        disabled={Boolean(intent)}
+                        onClick={() =>
+                          setAllocations((current) => {
+                            const next = { ...current };
+                            delete next[item.id];
+                            return next;
+                          })
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  </article>
+                ) : (
+                  <section className="purchase-return-source" key={item.id}>
+                    <div>
+                      <span>
+                        {item.name} ·{" "}
+                        {[item.colour, item.size].filter(Boolean).join(" / ")}
+                      </span>
+                      <Button
+                        variant="navigation"
+                        disabled={Boolean(intent)}
+                        onClick={() => select(item)}
+                      >
+                        + Add
+                      </Button>
+                    </div>
+                    <small>
+                      {item.supplierCode || item.code} · {item.quantity}{" "}
+                      {item.unit} eligible
+                    </small>
+                  </section>
+                );
+              })}
+            {!plan.items.length ? (
+              <p>
+                No verified eligible items remain on this purchase. Unreceived,
+                sold, held or already returned pieces cannot be returned.
               </p>
             ) : null}
-          </div>
-          <footer className="wf-action-bar">
-            <Button
-              variant="primary"
-              disabled={busy || !selectedLines.length}
-              onClick={() => void record()}
-            >
-              {busy
-                ? "Confirming…"
-                : intent
-                  ? "Check / retry original return"
-                  : "Confirm return"}
+            <small>
+              Only items on the original Purchase can be returned. Review
+              quantities before confirming.
+            </small>
+            {validationIssue ? <p role="alert">{validationIssue}</p> : null}
+          </>
+        ) : null}
+        {plan && (mode === "review" || recorded) ? (
+          <>
+            <section className="purchase-return-summary">
+              {recorded ? (
+                <>
+                  <strong>{plan.supplier}</strong>
+                  <small>
+                    {dateLabel(intent?.date || accountingToday())} · original{" "}
+                    {plan.invoice}
+                  </small>
+                </>
+              ) : (
+                <strong>
+                  {new Set(lines.map((line) => line.itemId)).size} items ·{" "}
+                  {quantity}{" "}
+                  {plan.items.find((item) => item.id === lines[0]?.itemId)
+                    ?.unit || "pcs"}
+                </strong>
+              )}
+              {[...new Set(lines.map((line) => line.itemId))].map((itemId) => {
+                const item = plan.items.find((row) => row.id === itemId),
+                  parts = lines.filter((line) => line.itemId === itemId),
+                  count = parts.reduce((sum, line) => sum + line.quantity, 0);
+                return (
+                  <div key={itemId}>
+                    {recorded ? (
+                      <div className="purchase-financial-row">
+                        <span>
+                          {[
+                            item?.name,
+                            [item?.colour, item?.size]
+                              .filter(Boolean)
+                              .join(" / "),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                        <span>
+                          {count} {item?.unit || "pcs"}
+                        </span>
+                      </div>
+                    ) : null}
+                    <small>
+                      {[
+                        recorded
+                          ? ""
+                          : [
+                              item?.name,
+                              [item?.colour, item?.size]
+                                .filter(Boolean)
+                                .join(" / "),
+                              `${count} ${item?.unit || "pcs"}`,
+                            ]
+                              .filter(Boolean)
+                              .join(" · "),
+                        ...parts.map(
+                          (line) =>
+                            `${plan.locations.find((location) => location.id === line.location)?.name || "Location unavailable"} ${line.quantity}`,
+                        ),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
+                    {parts.find((line) => line.note)?.note ? (
+                      <small>{parts.find((line) => line.note)?.note}</small>
+                    ) : null}
+                  </div>
+                );
+              })}
+              {recorded ? (
+                <>
+                  <div className="purchase-financial-row">
+                    <span>Original invoice</span>
+                    <span>{money(plan.total)}</span>
+                  </div>
+                  <div className="purchase-financial-row">
+                    <span>Return value</span>
+                    <span>{money(total)}</span>
+                  </div>
+                  <div className="purchase-financial-row">
+                    <span>Original purchase</span>
+                    <span>{plan.reference || plan.invoice}</span>
+                  </div>
+                </>
+              ) : (
+                (["base", "cgst", "sgst", "igst", "other", "total"] as const)
+                  .map((key) => ({
+                    key,
+                    value: lines.reduce(
+                      (sum, line) => sum + line.value[key],
+                      0,
+                    ),
+                  }))
+                  .filter(
+                    (row) =>
+                      row.key === "base" ||
+                      row.key === "total" ||
+                      Math.abs(row.value) > 0.001,
+                  )
+                  .map((row) => (
+                    <div className="purchase-financial-row" key={row.key}>
+                      <span>
+                        {
+                          {
+                            base: "Base value",
+                            cgst: "CGST",
+                            sgst: "SGST",
+                            igst: "IGST",
+                            other: "Original rounding / adjustments",
+                            total: "Return value",
+                          }[row.key]
+                        }
+                      </span>
+                      <span>{money(row.value)}</span>
+                    </div>
+                  ))
+              )}
+            </section>
+            {!recorded ? (
+              <p>
+                The original invoice remains unchanged. Supplier credit note is
+                tracked separately.
+              </p>
+            ) : (
+              <>
+                <div className="purchase-financial-row">
+                  <span>Accounting</span>
+                  <span>
+                    {result?.returns?.every((row: any) => row.accountingBlocked)
+                      ? "Not exported · demo"
+                      : accounting}
+                  </span>
+                </div>
+                <NavigationAction
+                  onClick={() =>
+                    linked ? setCreditView(true) : setCreditOpen(true)
+                  }
+                >
+                  <span>Supplier credit note</span>
+                  <span>{linked ? "Linked" : "Awaiting"}</span>
+                </NavigationAction>
+                {plan.sourceUrl ? (
+                  <a
+                    className="tf-navigation-row"
+                    href={plan.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>Original supplier invoice</span>
+                    <span>View</span>
+                  </a>
+                ) : null}
+                <ActionLink
+                  variant="navigation"
+                  className="tf-action-row"
+                  href={`/r/${purchase}?history=1`}
+                >
+                  <span>History &amp; linked records</span>
+                  <span>Open</span>
+                </ActionLink>
+              </>
+            )}
+          </>
+        ) : null}
+      </div>
+      {mode === "return" ? (
+        <PrimaryActionBar flow>
+          <strong>
+            {quantity} selected · source {plan?.invoice}
+          </strong>
+          <Button
+            variant="primary"
+            disabled={loading || !quantity || Boolean(validationIssue)}
+            onClick={review}
+          >
+            Review return
+          </Button>
+          <small>Only original-purchase pieces can be returned.</small>
+        </PrimaryActionBar>
+      ) : mode === "review" ? (
+        <PrimaryActionBar flow>
+          <Button
+            variant="primary"
+            loading={busy}
+            disabled={!lines.length}
+            onClick={() => void record()}
+          >
+            {intent
+              ? "Check / retry saved return"
+              : `Confirm return · ${quantity} ${plan?.items.find((item) => item.id === lines[0]?.itemId)?.unit || "pcs"}`}
+          </Button>
+        </PrimaryActionBar>
+      ) : null}
+      {recorded ? (
+        <>
+          <PrimaryActionBar flow>
+            <Button variant="primary" onClick={() => setShareOpen(true)}>
+              Share return record
             </Button>
-            {!intent ? (
-              <Button onClick={() => setReview(false)}>Back to edit</Button>
+          </PrimaryActionBar>
+          <div className="purchase-recorded-navigation">
+            <ModuleNavigation
+              pathname="/purchase"
+              pending={pendingModule}
+              onNavigate={setPendingModule}
+            />
+          </div>
+        </>
+      ) : null}
+      {creditOpen && plan ? (
+        <SupplierCreditNote
+          purchaseId={purchase}
+          batchId={eventId || result.id}
+          invoice={plan.invoice}
+          supplier={plan.supplier}
+          expected={total}
+          onClose={() => setCreditOpen(false)}
+          onLinked={setLinked}
+        />
+      ) : null}
+      {creditView && linked ? (
+        <Sheet
+          title="Supplier credit note"
+          onClose={() => setCreditView(false)}
+        >
+          <section className="purchase-return-summary">
+            <strong>{linked.reference}</strong>
+            <small>{linked.accounting_date}</small>
+            <div className="purchase-financial-row">
+              <span>Credit amount</span>
+              <span>{money(linked.amount)}</span>
+            </div>
+            <small>
+              Linked supplier evidence · no refund settlement is recorded by
+              this link.
+            </small>
+            {linked.attachment_id ? (
+              <a
+                className="tf-navigation-row"
+                href={`/api/purchase-invoices/credit-file?purchase=${purchase}&id=${linked.attachment_id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View attached supplier document
+              </a>
             ) : null}
-          </footer>
-        </ProductionFlow>
+          </section>
+        </Sheet>
+      ) : null}
+      {shareOpen ? (
+        <PurchaseLinkedShare
+          purchaseId={purchase}
+          recordId={eventId || result.id}
+          kind="return"
+          onClose={() => setShareOpen(false)}
+        />
+      ) : null}
+      {noteItem ? (
+        <Sheet title="Return item note" onClose={() => setNoteItem(null)}>
+          <label>
+            Optional note
+            <textarea
+              maxLength={1000}
+              value={notes[noteItem] || ""}
+              onChange={(event) =>
+                setNotes((current) => ({
+                  ...current,
+                  [noteItem]: event.target.value,
+                }))
+              }
+            />
+          </label>
+          <Button variant="primary" onClick={() => setNoteItem(null)}>
+            Done
+          </Button>
+        </Sheet>
       ) : null}
       {scan ? (
         <Scanner
           open
+          title="Find original purchase item"
           onClose={() => setScan(false)}
-          onScanValue={scanCode}
-          title="Scan purchase item barcode"
+          onScanValue={async (code) => {
+            try {
+              const response = await fetch(
+                  `/api/purchase-invoices/reversal?id=${encodeURIComponent(purchase)}&code=${encodeURIComponent(code)}`,
+                  { cache: "no-store" },
+                ),
+                body = await response.json();
+              if (!response.ok) throw Error(body.error);
+              const matches = (body.scanItemIds || [])
+                .map((id: string) => plan?.items.find((item) => item.id === id))
+                .filter(Boolean) as Item[];
+              if (matches.length !== 1)
+                throw Error(
+                  matches.length
+                    ? "This code matches multiple eligible variants. Close the scanner and choose the exact colour and size."
+                    : "This barcode is not currently returnable against this original purchase.",
+                );
+              const item = matches[0];
+              if (!allocations[item.id]?.length) select(item);
+              setSearch("");
+              setScan(false);
+              return true;
+            } catch (failure) {
+              setError((failure as Error).message);
+              throw failure;
+            }
+          }}
         />
       ) : null}
     </section>

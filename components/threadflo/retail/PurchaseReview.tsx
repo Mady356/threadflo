@@ -2,36 +2,44 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import {
-  Camera,
-  Check,
-  ChevronRight,
-  Pencil,
-  Share2,
-  Printer,
-  Plus,
-  ScanLine,
-  FileText,
-} from "lucide-react";
-import {
-  calculate,
-  number,
   type VoucherDocument,
   type VoucherLine,
+  calculate,
+  number,
 } from "@/lib/threadflo/voucher-config";
-import { invoiceInterstate } from "@/lib/threadflo/purchase-invoice";
-import { money, Sheet, Button, SearchInput } from "../ui";
-import { PurchaseLabels } from "./PurchaseLabels";
-import { PrimaryActionBar, QuantityInput } from "../foundation";
-import { RecordedPurchase } from "./RecordedPurchase";
-import { PlaceSelect, type Place } from "../PlaceSelect";
-import { ReceiptColours } from "./ReceiptColours";
+import {
+  invoiceInterstate,
+  hasPurchaseSource,
+} from "@/lib/threadflo/purchase-invoice";
 import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";
+import {
+  receiptSummary,
+  receivingAllocations,
+} from "@/lib/threadflo/purchase-receiving";
+import {
+  Button,
+  Sheet,
+  SearchInput,
+  TertiaryAction,
+  EditableField,
+  money,
+} from "../ui";
+import { PrimaryActionBar } from "../foundation";
+import { PlaceSelect, type Place } from "../PlaceSelect";
+import { PurchaseVariants } from "./PurchaseVariants";
+import { ReceivedItems } from "./ReceivedItems";
+import { RecordedPurchase } from "./RecordedPurchase";
 import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
+import { ManualPurchaseDetails } from "./PurchasePreparation";
+import { PurchaseTaxDetails } from "./PurchaseTaxDetails";
+import { PurchaseItemMatch } from "./PurchaseItemMatch";
+import "./purchase-review.css";
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(
     (module) => module.ProductCodeScannerDialog,
   ),
 );
+
 export function RetailPurchaseReview({
   doc,
   errors,
@@ -46,13 +54,15 @@ export function RetailPurchaseReview({
   locations = [],
   original,
   taxWarnings = {},
+  manage,
+  onReceiptSaved,
+  hasOriginal,
 }: {
-  taxWarnings?: Record<string, string>;
   doc: VoucherDocument;
   errors: string[];
   busy: boolean;
   photoFor: (line: VoucherLine) => string | undefined;
-  update: (fn: (d: VoucherDocument) => void) => void;
+  update: (fn: (doc: VoucherDocument) => void) => void;
   edit: (key: string) => void;
   photo: (index: number, partitionId?: string) => void;
   post: () => void;
@@ -60,64 +70,67 @@ export function RetailPurchaseReview({
   share: () => void;
   locations?: Place[];
   original?: () => void;
+  taxWarnings?: Record<string, string>;
+  manage?: () => void;
+  onReceiptSaved?: (doc: VoucherDocument) => void;
+  hasOriginal?: boolean;
 }) {
-  const [discrepancy, setDiscrepancy] = useState(false),
-    [matching, setMatching] = useState<string | null>(null),
-    [printing, setPrinting] = useState(false),
-    [preview, setPreview] = useState(false);
-  const [search, setSearch] = useState(""),
+  const [preview, setPreview] = useState(false),
+    [taxReview, setTaxReview] = useState(false),
+    [receiving, setReceiving] = useState(false),
+    [search, setSearch] = useState(""),
     [scan, setScan] = useState(false),
-    [notes, setNotes] = useState<string | null>(null);
-  const [newPlaces, setNewPlaces] = useState<Place[]>([]),
-    places = [...locations, ...newPlaces],
-    entity = String(doc.h.company_entity_id || "");
-  const recorded =
-      Boolean(doc.confirmed) || doc.h.purchase_stage === "received",
-    t = calculate(doc, invoiceInterstate(doc));
-  const parsedDate = new Date(`${doc.h.date}T12:00:00`),
-    invoiceDate = Number.isNaN(parsedDate.getTime())
+    [notes, setNotes] = useState<string | null>(null),
+    [noteDraft, setNoteDraft] = useState(""),
+    [matching, setMatching] = useState<string | null>(null),
+    [colours, setColours] = useState<string | null>(null),
+    [addingColour, setAddingColour] = useState(false),
+    [expanded, setExpanded] = useState<string | null>(null),
+    [newPlaces, setNewPlaces] = useState<Place[]>([]);
+  const places = [...locations, ...newPlaces],
+    recorded = Boolean(doc.confirmed) || doc.h.purchase_stage === "received",
+    t = calculate(doc, invoiceInterstate(doc)),
+    location =
+      places.find((place) => place.id === doc.h.godown)?.name ||
+      "Location not set";
+  const parsed = new Date(`${doc.h.date}T12:00:00`),
+    date = Number.isNaN(parsed.getTime())
       ? String(doc.h.date || "Date not set")
-      : parsedDate.toLocaleDateString("en-IN", {
-          day: "numeric",
+      : parsed.toLocaleDateString("en-IN", {
+          day: "2-digit",
           month: "short",
           year: "numeric",
         });
-  const line = doc.lines.find((l) => l.id === matching);
-  function addItem() {
-    const id = crypto.randomUUID();
-    update((d) => {
-      d.lines.push({
-        id,
-        pid: "",
-        name: "New item",
-        code: "",
-        supplierCode: "",
-        category: "",
-        qty: 1,
-        unit: "pcs",
-        rate: 0,
-        gst: 0,
-        purchaseNewItem: true,
-      });
-    });
-    edit(`line:${id}`);
-  }
-  const counts = Object.entries(
-    doc.lines.reduce<Record<string, number>>((counts, line) => {
-      const unit = String(line.unit || "pcs");
-      counts[unit] = (counts[unit] || 0) + number(line.qty);
-      return counts;
-    }, {}),
-  )
-    .map(([unit, quantity]) => `${quantity} ${unit}`)
-    .join(" · ");
-  let candidates: { id: string; name: string; code: string; photo?: string }[] =
-    [];
+  const line = doc.lines.find((item) => item.id === matching);
+  const missingTax = errors.some((error) =>
+    /HSN|GST|place of supply/i.test(error),
+  );
+  let candidates: { id: string; name: string; code: string }[] = [];
   try {
     candidates = JSON.parse(String(line?.matchCandidates || "[]"));
   } catch {
-    /* A malformed proposal cannot become an identity choice. */
+    /* A malformed suggestion is never an identity decision. */
   }
+  function addItem() {
+    edit("add-item");
+  }
+  if (taxReview)
+    return (
+      <PurchaseTaxDetails
+        doc={doc}
+        onClose={() => setTaxReview(false)}
+        onDraft={leave}
+        onReview={() => {
+          setTaxReview(false);
+          const line =
+            doc.lines.find(
+              (item) => !item.hsn || item.gst == null || item.gst === "",
+            ) || doc.lines[0];
+          if (line) setExpanded(line.id);
+          else edit("totals");
+        }}
+      />
+    );
   if (recorded)
     return (
       <RecordedPurchase
@@ -125,40 +138,42 @@ export function RetailPurchaseReview({
         photoFor={photoFor}
         share={share}
         original={original}
-        locationName={
-          places.find((location) => location.id === doc.h.godown)?.name ||
-          "Location not recorded"
+        locations={places}
+        onReceived={onReceiptSaved}
+        locationName={location}
+        locationFor={(item) =>
+          [
+            ...new Set(
+              receivingAllocations(item, String(doc.h.godown || ""))
+                .filter((row) => row.quantity > 0)
+                .map(
+                  (row) =>
+                    places.find((place) => place.id === row.location)?.name ||
+                    "Location not recorded",
+                ),
+            ),
+          ].join(" / ")
         }
-        locationFor={(line) => {
-          const parts = receiptPartitions(line),
-            defaultPlace = String(line.receivingLocation || doc.h.godown || "");
-          const ids = parts
-            .filter((part) => part.quantity > 0)
-            .map((part) => part.location || defaultPlace);
-          if (
-            parts.reduce((sum, part) => sum + part.quantity, 0) <
-              Number(line.receivedQty ?? line.qty) ||
-            !ids.length
-          )
-            ids.push(defaultPlace);
-          return [...new Set(ids)]
-            .map(
-              (id) =>
-                places.find((place) => place.id === id)?.name ||
-                "Location not recorded",
-            )
-            .join(" / ");
-        }}
+      />
+    );
+  if (doc.h.purchase_manual_entry && !doc.lines.length)
+    return (
+      <ManualPurchaseDetails
+        doc={doc}
+        locations={places}
+        update={update}
+        supplier={() => edit("supplier")}
+        add={addItem}
+        leave={leave}
+        manage={manage}
+        hasOriginal={hasOriginal}
       />
     );
   if (preview)
     return (
       <PurchaseEntryPreview
         doc={doc}
-        location={
-          places.find((place) => place.id === doc.h.godown)?.name ||
-          "Location not set"
-        }
+        location={location}
         busy={busy}
         errors={errors}
         back={() => setPreview(false)}
@@ -167,450 +182,407 @@ export function RetailPurchaseReview({
     );
   return (
     <>
-      <div className="retail-purchase wf-item-first-purchase">
-        <div className="wf-find-invoice-item">
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Find or add invoice item"
-          />
-          <button aria-label="Scan invoice item" onClick={() => setScan(true)}>
-            <ScanLine size={20} />
-          </button>
-        </div>
-        <div className="retail-review-supplier">
+      <div className="purchase-review-search">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Find or add invoice item"
+          onScan={() => setScan(true)}
+        />
+      </div>
+      <div
+        className="retail-purchase purchase-review-content"
+        data-figma-node="2387:2047"
+      >
+        <section className="purchase-source-card">
           <div>
-            <h1>{String(doc.h.supplier_name || "Choose supplier")}</h1>
-            <small>
-              {String(doc.h.bill_no || "Unnumbered invoice")} · {invoiceDate}
-            </small>
-          </div>
-          {original ? (
-            <button className="wf-view-source" onClick={original}>
-              <FileText size={16} />
-              View invoice
-            </button>
-          ) : null}
-          {!recorded ? (
             <button
-              className="retail-edit"
+              type="button"
+              className="purchase-identity-action"
               aria-label="Edit supplier"
               onClick={() => edit("supplier")}
             >
-              <Pencil size={13} />
-              Edit
+              <strong>
+                {String(doc.h.supplier_name || "Choose supplier")}
+              </strong>
             </button>
-          ) : null}
+            {original && (hasOriginal || hasPurchaseSource(doc)) ? (
+              <Button variant="navigation" onClick={original}>
+                View invoice{" "}
+                <img
+                  src="/approved/icons/filter-chevron.svg"
+                  width="16"
+                  height="16"
+                  alt=""
+                />
+              </Button>
+            ) : null}
+          </div>
+          <small>
+            {String(doc.h.bill_no || "Unnumbered invoice")} · {date} ·{" "}
+            {location}
+          </small>
+        </section>
+        <button
+          type="button"
+          className="tf-navigation-row purchase-receiving-action"
+          onClick={() => setReceiving(true)}
+        >
+          <span>
+            <strong>Received items</strong>
+            <small>
+              {receiptSummary(doc)} · {location}
+            </small>
+          </span>
+          <img
+            src="/approved/icons/filter-chevron.svg"
+            width="16"
+            height="16"
+            alt=""
+          />
+        </button>
+        <div className="purchase-items-heading">
+          <strong>Items · {doc.lines.length}</strong>
+          <TertiaryAction onClick={addItem}>
+            <img src="/approved/icons/plus.svg" width="15" height="15" alt="" />
+            Add item
+          </TertiaryAction>
         </div>
-        {!recorded ? (
-          <details className="wf-default-place">
-            <summary>
-              {String(doc.h.bill_no || "Unnumbered invoice")} · {invoiceDate} ·{" "}
-              {places.find((place) => place.id === doc.h.godown)?.name ||
-                "Choose receiving location"}
-            </summary>
-            <label className="retail-receiving-place">
-              Receiving location
-              <PlaceSelect
-                label="Default receiving location"
-                entity={entity}
-                value={String(doc.h.godown || "")}
-                locations={places}
-                onCreated={(place) =>
-                  setNewPlaces((current) => [...current, place])
-                }
-                onChange={(value) =>
-                  update((d) => {
-                    d.h.godown = value;
-                  })
-                }
-              />
-            </label>
-          </details>
+        {taxWarnings.unavailable ? (
+          <p role="status">{taxWarnings.unavailable}</p>
         ) : null}
-        {recorded ? (
-          <p className="retail-recorded" role="status">
-            <Check size={16} />
-            {doc.confirmed ? "Recorded" : "Received · accounting review needed"}
-          </p>
-        ) : null}
-        <section className="retail-purchase-items">
-          <header>
-            <h2>Items · {doc.lines.length}</h2>
-            <Button onClick={addItem}>
-              <Plus size={16} />
-              Add item
-            </Button>
-          </header>
-          {taxWarnings.unavailable && (
-            <p role="status">{taxWarnings.unavailable}</p>
-          )}
-          {doc.lines.map((l, i) =>
-            `${l.name} ${l.code} ${l.supplierCode}`
+        {doc.lines.map((item, index) => {
+          if (
+            !`${item.name} ${item.code} ${item.supplierCode}`
               .toLowerCase()
-              .includes(search.toLowerCase()) ? (
-              <article className="retail-purchase-line" key={l.id}>
-                <div className="retail-item-main">
-                  <button
-                    className="retail-item-photo"
-                    aria-label={`${photoFor(l) ? "View" : "Add"} photo for ${l.name}`}
-                    disabled={recorded}
-                    onClick={() => photo(i)}
-                  >
-                    {photoFor(l) ? (
-                      <img src={photoFor(l)} alt="" />
-                    ) : (
-                      <Camera size={24} />
-                    )}
-                  </button>
-                  <div className="retail-item-description">
-                    <strong>{l.name}</strong>
-                    <small>
-                      {String(l.supplierCode || l.code || "Item code")} ·{" "}
-                      {money(number(l.rate))} / {String(l.unit || "pcs")}
-                    </small>
-                    {l.hsn ? (
-                      <small>
-                        HSN {String(l.hsn)}
-                        {number(l.disc) ? ` · ${number(l.disc)}% discount` : ""}
-                      </small>
-                    ) : null}
-                    {taxWarnings[l.id] && (
-                      <small role="status" className="ci-amber">
-                        {taxWarnings[l.id]}{" "}
-                        {l.pid && (
-                          <a
-                            className="pe-link"
-                            href={`/purchase/inventory-master/${encodeURIComponent(l.pid)}`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Review Item Master
-                          </a>
-                        )}
-                      </small>
-                    )}
-                    {l.purchaseMatch === "ambiguous" && !recorded ? (
-                      <button
-                        className="pe-link"
-                        onClick={() => setMatching(l.id)}
-                      >
-                        Choose design
-                      </button>
-                    ) : null}
-                    {l.visualUploadStatus === "failed" ? (
-                      <small role="status">
-                        Photo retained · retry from Item photos
-                      </small>
-                    ) : null}
-                  </div>
-                  <aside>
-                    <strong>{money(t.lines[i].taxable)}</strong>
-                    {!recorded ? (
-                      <button
-                        className="retail-edit"
-                        aria-label={`Edit ${l.name}`}
-                        onClick={() => edit(`line:${l.id}`)}
-                      >
-                        <Pencil size={13} />
-                        Edit
-                      </button>
-                    ) : null}
-                  </aside>
-                </div>
-                <div className="wf-purchase-line-value">
-                  <small>
-                    {number(l.qty)} {String(l.unit || "pcs")} ·{" "}
-                    {money(number(l.rate))}/{String(l.unit || "pcs")}
-                  </small>
-                  <strong>{money(t.lines[i].taxable)}</strong>
-                </div>
-                <details
-                  data-receiving-line={l.id}
-                  className="wf-receiving-details"
-                  open={discrepancy || undefined}
+              .includes(search.toLowerCase())
+          )
+            return null;
+          const groups = receiptPartitions(item),
+            photoUrl = photoFor(item);
+          return (
+            <article className="purchase-product-card" key={item.id}>
+              <div className="purchase-product-identity">
+                <button
+                  type="button"
+                  className="purchase-photo-slot"
+                  aria-label={`${photoUrl ? "View" : "Add"} photo for ${item.name}`}
+                  onClick={() => photo(index)}
                 >
-                  <summary>
-                    Receiving details · {Number(l.receivedQty ?? l.qty)}{" "}
-                    {String(l.unit || "pcs")} received
-                  </summary>
-                  <div className="retail-received-row">
-                    <small>
-                      Invoiced{" "}
-                      <b>
-                        {number(l.qty)} {String(l.unit || "pcs")}
-                      </b>
-                    </small>
-                    {recorded ? (
-                      <small>
-                        Received {Number(l.receivedQty ?? l.qty)}{" "}
-                        {String(l.unit || "pcs")}
-                        {number(l.heldQty) > 0
-                          ? ` · held ${number(l.heldQty)}`
-                          : ""}
-                        {Number(l.receivedQty ?? l.qty) < number(l.qty)
-                          ? ` · outstanding ${number(l.qty) - Number(l.receivedQty ?? l.qty)}`
-                          : ""}
-                      </small>
-                    ) : (
-                      <QuantityInput
-                        label="Received"
-                        aria-label={`Received ${l.name}`}
-                        unit={String(l.unit || "pcs")}
-                        max={number(l.qty)}
-                        value={String(l.receivedQty ?? l.qty)}
-                        onChange={(e) =>
-                          update((d) => {
-                            d.lines.find((x) => x.id === l.id)!.receivedQty =
-                              e.target.value;
+                  {photoUrl ? (
+                    <img src={photoUrl} alt="" />
+                  ) : (
+                    <>
+                      <img
+                        src="/approved/icons/plus.svg"
+                        width="22"
+                        height="22"
+                        alt=""
+                      />
+                      <small>Photo</small>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="purchase-identity-action"
+                  aria-label={`Edit ${item.name}`}
+                  aria-expanded={expanded === item.id}
+                  onClick={() =>
+                    setExpanded((value) => (value === item.id ? null : item.id))
+                  }
+                >
+                  <strong>{item.name}</strong>
+                  <small>
+                    Supplier article{" "}
+                    {String(item.supplierCode || item.code || "Not set")}
+                  </small>
+                </button>
+              </div>
+              {expanded === item.id ? (
+                <div
+                  className="purchase-preparation-fields"
+                  data-figma-node="2387:2410"
+                >
+                  {[
+                    ["qty", `Quantity · ${item.unit || "pcs"}`],
+                    ["rate", `Rate · ₹/${item.unit || "pcs"}`],
+                    ["hsn", "HSN"],
+                    ["disc", "Item discount %"],
+                    ["gst", "GST rate %"],
+                  ].map(([key, label]) => (
+                    <EditableField key={key} label={label}>
+                      <input
+                        aria-label={`${item.name} ${label}`}
+                        type={key === "hsn" ? "text" : "number"}
+                        min="0"
+                        step="any"
+                        value={String(item[key] ?? "")}
+                        onChange={(event) =>
+                          update((value) => {
+                            const row = value.lines.find(
+                              (line) => line.id === item.id,
+                            );
+                            if (row) {
+                              row[key] = event.target.value;
+                              if (key === "qty") {
+                                value.h.physical_receipt_confirmed = false;
+                                delete row.ocrUnresolved;
+                              }
+                              if (key === "rate") delete row.ocrUnresolved;
+                            }
                           })
                         }
                       />
-                    )}
-                  </div>
-                  <div className="v7-line-location">
-                    <span>Receive into</span>
-                    <PlaceSelect
-                      label={`Receive ${l.name} into`}
-                      entity={entity}
-                      locations={places}
-                      onCreated={(place) =>
-                        setNewPlaces((current) => [...current, place])
-                      }
-                      value={String(l.receivingLocation || doc.h.godown || "")}
-                      onChange={(value) =>
-                        update((d) => {
-                          d.lines.find(
-                            (row) => row.id === l.id,
-                          )!.receivingLocation = value;
-                        })
-                      }
-                    />
-                  </div>
-                </details>
-                <ReceiptColours
-                  line={l}
-                  onPhoto={(partitionId) => photo(i, partitionId)}
-                  onChange={(rows) =>
-                    update((d) => {
-                      const line = d.lines.find((row) => row.id === l.id)!;
-                      if (rows.length)
-                        line.receiptPartitions = JSON.stringify(rows);
-                      else delete line.receiptPartitions;
-                    })
-                  }
+                    </EditableField>
+                  ))}
+                </div>
+              ) : null}
+              {expanded === item.id ? (
+                <Button
+                  variant="navigation"
+                  onClick={() => edit(`new-item:${item.id}`)}
+                >
+                  Item details
+                </Button>
+              ) : null}
+              <div className="purchase-product-value">
+                <small>
+                  {number(item.qty)} {String(item.unit || "pcs")} ·{" "}
+                  {money(number(item.rate))}/{String(item.unit || "pcs")}
+                </small>
+                <strong>{money(t.lines[index].taxable)}</strong>
+              </div>
+              {groups.length ? (
+                <div className="purchase-product-variants">
+                  {groups.map((row) => (
+                    <button
+                      type="button"
+                      className="purchase-identity-action"
+                      key={row.id}
+                      onClick={() => {
+                        setAddingColour(false);
+                        setColours(item.id);
+                      }}
+                    >
+                      <span>{row.colour || "Colour not set"}</span>
+                      <small>
+                        {[row.size, `${row.quantity} ${item.unit || "pcs"}`]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              <TertiaryAction
+                onClick={() => {
+                  setAddingColour(true);
+                  setColours(item.id);
+                }}
+              >
+                <img
+                  src="/approved/icons/plus.svg"
+                  width="15"
+                  height="15"
+                  alt=""
                 />
-                <div className="wf-item-card-actions">
-                  <small>
-                    HSN {String(l.hsn || "Not set")} · GST {number(l.gst)}%
-                  </small>
-                  <button onClick={() => setNotes(l.id)}>
-                    {l.note ? "Edit note" : "+ Add note"}
-                  </button>
-                </div>
-              </article>
-            ) : null,
-          )}
-          {!recorded ? (
-            <button className="pe-link" onClick={addItem}>
-              <Plus size={16} />
-              Add missing invoice line
-            </button>
-          ) : null}
-        </section>
-        <section className="retail-amounts">
-          <button
-            className="retail-row"
-            disabled={recorded}
-            onClick={() => edit("totals")}
-          >
-            <h2>Tax, discount &amp; charges</h2>
-            <ChevronRight size={16} />
-          </button>
-          <dl>
-            <div>
-              <dt>Goods after discounts</dt>
-              <dd>{money(t.goodsTaxable)}</dd>
-            </div>
-            {invoiceInterstate(doc) ? (
-              <div>
-                <dt>IGST</dt>
-                <dd>{money(t.igst)}</dd>
+                Add colour
+              </TertiaryAction>
+              <div className="purchase-product-tax">
+                <button
+                  type="button"
+                  className="purchase-identity-action"
+                  onClick={() => setExpanded(item.id)}
+                >
+                  HSN {String(item.hsn || "Not set")} · GST{" "}
+                  {item.gst == null ? "Not set" : `${number(item.gst)}%`}
+                </button>
+                <Button
+                  variant="navigation"
+                  onClick={() => {
+                    setNoteDraft(String(item.note || ""));
+                    setNotes(item.id);
+                  }}
+                >
+                  {item.note ? "Edit note" : "+ Add note"}
+                </Button>
               </div>
-            ) : (
-              <>
-                <div>
-                  <dt>CGST</dt>
-                  <dd>{money(t.cgst)}</dd>
-                </div>
-                <div>
-                  <dt>SGST</dt>
-                  <dd>{money(t.sgst)}</dd>
-                </div>
-              </>
-            )}
-            {t.charges ? (
-              <div>
-                <dt>Other charges</dt>
-                <dd>{money(t.charges)}</dd>
-              </div>
-            ) : null}
-          </dl>
-        </section>
-        {!recorded ? (
-          <>
-            <details>
-              <summary>Invoice and delivery details</summary>
-              <button className="retail-row" onClick={() => edit("invoice")}>
-                Invoice details
-                <ChevronRight size={20} />
-              </button>
-              <button className="retail-row" onClick={() => edit("transport")}>
-                Transport
-                <ChevronRight size={20} />
-              </button>
-            </details>
-            <label className="retail-receipt-check">
-              <input
-                type="checkbox"
-                checked={doc.h.physical_receipt_confirmed === true}
-                onChange={(e) =>
-                  update((d) => {
-                    d.h.physical_receipt_confirmed = e.target.checked;
-                  })
-                }
-              />
-              Goods physically received
-            </label>
-            <button
-              className="pe-link"
-              onClick={() => setDiscrepancy((v) => !v)}
-            >
-              Short or held delivery
-            </button>
-            {discrepancy ? (
-              <div className="retail-receipt-lines">
-                {doc.lines.map((l) => (
-                  <fieldset key={l.id}>
-                    <legend>{l.name}</legend>
-                    <QuantityInput
-                      label="Held"
-                      unit={String(l.unit || "pcs")}
-                      max={Number(l.receivedQty ?? l.qty)}
-                      value={String(l.heldQty || 0)}
-                      onChange={(e) =>
-                        update((d) => {
-                          d.lines.find((x) => x.id === l.id)!.heldQty =
-                            e.target.value;
-                        })
-                      }
-                    />
-                  </fieldset>
-                ))}
-                <p className="retail-muted">
-                  The supplier invoice stays unchanged. Short or held receipts
-                  require accounting review.
+              {item.purchaseMatch === "ambiguous" ? (
+                <Button
+                  variant="navigation"
+                  onClick={() => setMatching(item.id)}
+                >
+                  Choose design
+                </Button>
+              ) : null}
+              {taxWarnings[item.id] ? (
+                <p role="status" className="ci-amber">
+                  {taxWarnings[item.id]}
                 </p>
-              </div>
-            ) : null}
-          </>
-        ) : null}
-        {errors.length && !recorded ? (
+              ) : null}
+              {item.visualUploadStatus === "failed" ? (
+                <small role="status">
+                  Photo retained · retry from Item photos
+                </small>
+              ) : null}
+            </article>
+          );
+        })}
+        <section className="purchase-charge-card">
+          <button
+            type="button"
+            className="purchase-identity-action"
+            onClick={() => (missingTax ? setTaxReview(true) : edit("totals"))}
+          >
+            <span>Discounts, charges &amp; GST</span>
+            <span>Edit ›</span>
+          </button>
+          <div>
+            <span>
+              {invoiceInterstate(doc)
+                ? `IGST ${money(t.igst)}`
+                : `CGST ${money(t.cgst)} · SGST ${money(t.sgst)}`}
+            </span>
+            <span>{money(t.net)}</span>
+          </div>
+        </section>
+        <details>
+          <summary>Invoice and delivery details</summary>
+          <Button variant="navigation" onClick={() => edit("invoice")}>
+            Edit invoice details
+          </Button>
+          <Button variant="navigation" onClick={() => edit("transport")}>
+            Transport details
+          </Button>
+          <PlaceSelect
+            entity={String(doc.h.company_entity_id || "")}
+            label="Default receiving location"
+            value={String(doc.h.godown || "")}
+            locations={places}
+            onCreated={(place) => setNewPlaces((value) => [...value, place])}
+            onChange={(value) =>
+              update((current) => {
+                current.h.godown = value;
+              })
+            }
+          />
+          {manage ? (
+            <Button variant="navigation" onClick={manage}>
+              Invoice actions
+            </Button>
+          ) : null}
+        </details>
+        {errors.length ? (
           <ul className="retail-error" aria-label="Details to check">
-            {errors.map((e) => (
-              <li key={e}>{e}</li>
+            {errors.map((error) => (
+              <li key={error}>{error}</li>
             ))}
           </ul>
         ) : null}
       </div>
-      <PrimaryActionBar className="retail-purchase-dock">
-        <div>
-          <span>
-            {counts} · {doc.lines.length} items
-          </span>
-          <strong>{money(t.net)}</strong>
-        </div>
-        <div className="retail-actions">
-          {recorded ? (
-            <>
-              <Button variant="primary" onClick={share}>
-                <Share2 size={18} />
-                Share
-              </Button>
-              <Button
-                onClick={() => setPrinting(true)}
-                disabled={!doc.recordId}
-              >
-                <Printer size={18} />
-                Print labels
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                variant="primary"
-                disabled={busy || errors.length > 0}
-                onClick={() => setPreview(true)}
-              >
-                Review purchase entry
-              </Button>
-              <Button disabled={busy} onClick={leave}>
-                Save draft
-              </Button>
-            </>
-          )}
-        </div>
+      <PrimaryActionBar flow className="purchase-review-footer">
+        <strong>
+          {money(t.net)} ·{" "}
+          {doc.lines
+            .map((item) => `${number(item.qty)} ${item.unit || "pcs"}`)
+            .join(" + ")}{" "}
+          · {doc.lines.length} items
+        </strong>
+        <Button
+          variant="primary"
+          disabled={busy || errors.length > 0}
+          onClick={() => setPreview(true)}
+        >
+          Review purchase entry
+        </Button>
+        <Button disabled={busy} onClick={leave}>
+          Save draft
+        </Button>
       </PrimaryActionBar>
-      {matching && line ? (
-        <Sheet title="Match invoice design" onClose={() => setMatching(null)}>
-          <div className="retail-form">
-            {candidates.map((c) => (
-              <button
-                className="retail-row"
-                key={c.id}
-                onClick={() => {
-                  update((d) => {
-                    const selected = d.lines.find((l) => l.id === line.id);
-                    if (selected) {
-                      selected.selectedProductId = c.id;
-                      delete d.h.retail_matching_key;
-                    }
-                  });
-                  setMatching(null);
-                }}
-              >
-                <span>
-                  <strong>{c.name}</strong>
-                  <small>{c.code}</small>
-                </span>
-                <ChevronRight />
-              </button>
-            ))}
-          </div>
-        </Sheet>
+      {receiving ? (
+        <ReceivedItems
+          doc={doc}
+          locations={places}
+          update={update}
+          onClose={() => setReceiving(false)}
+          onContinue={() => setReceiving(false)}
+        />
       ) : null}
-      {notes ? (
-        <Sheet title="Item note" onClose={() => setNotes(null)}>
-          <div className="retail-form">
-            <label>
-              Optional note
-              <textarea
-                maxLength={2000}
-                value={String(
-                  doc.lines.find((line) => line.id === notes)?.note || "",
-                )}
-                onChange={(event) =>
-                  update((d) => {
-                    const line = d.lines.find((line) => line.id === notes);
-                    if (line) line.note = event.target.value;
+      {colours
+        ? doc.lines
+            .filter((item) => item.id === colours)
+            .map((item) => (
+              <PurchaseVariants
+                key={item.id}
+                line={item}
+                adding={addingColour}
+                entity={String(doc.h.company_entity_id||'')}
+                location={String(doc.h.godown || "")}
+                onClose={() => setColours(null)}
+                onChange={(rows) =>
+                  update((value) => {
+                    const row = value.lines.find((line) => line.id === item.id);
+                    if (row) {
+                      row.receiptPartitions = JSON.stringify(rows);
+                      delete row.receiptVariantPlan;
+                      value.h.physical_receipt_confirmed = false;
+                    }
                   })
                 }
+                onPhoto={(id) => photo(doc.lines.indexOf(item), id)}
               />
-            </label>
-            <Button variant="primary" onClick={() => setNotes(null)}>
-              Done
-            </Button>
-          </div>
+            ))
+        : null}
+      {matching && line ? (
+        <PurchaseItemMatch
+          key={line.id}
+          name={line.name}
+          supplier={String(doc.h.supplier_name || "Supplier")}
+          supplierCode={String(line.supplierCode || "Not set")}
+          candidates={candidates}
+          onClose={() => setMatching(null)}
+          onChoose={(id) => {
+            update((value) => {
+              const selected = value.lines.find((item) => item.id === line.id);
+              if (selected) {
+                selected.selectedProductId = id;
+                delete value.h.retail_matching_key;
+              }
+            });
+            setMatching(null);
+          }}
+        />
+      ) : null}
+      {notes ? (
+        <Sheet compact title="Item note" onClose={() => setNotes(null)}>
+          <small>
+            {doc.lines.find((item) => item.id === notes)?.name} · Supplier
+            article {doc.lines.find((item) => item.id === notes)?.supplierCode}
+          </small>
+          <EditableField label="Note">
+            <input
+              aria-label="Item note"
+              maxLength={2000}
+              value={noteDraft}
+              onChange={(event) => setNoteDraft(event.target.value)}
+            />
+          </EditableField>
+          <Button
+            variant="primary"
+            onClick={() => {
+              update((value) => {
+                const item = value.lines.find((item) => item.id === notes);
+                if (item) item.note = noteDraft;
+              });
+              setNotes(null);
+            }}
+          >
+            Save note
+          </Button>
+          <Button variant="navigation" onClick={() => setNotes(null)}>
+            Cancel
+          </Button>
         </Sheet>
       ) : null}
       {scan ? (
@@ -623,12 +595,6 @@ export function RetailPurchaseReview({
             setScan(false);
             return true;
           }}
-        />
-      ) : null}
-      {printing && doc.recordId ? (
-        <PurchaseLabels
-          purchaseId={doc.recordId}
-          onClose={() => setPrinting(false)}
         />
       ) : null}
     </>

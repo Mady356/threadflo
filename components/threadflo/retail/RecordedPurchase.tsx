@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
@@ -8,12 +9,28 @@ import {
   number,
   calculate,
 } from "@/lib/threadflo/voucher-config";
-import { invoiceInterstate } from "@/lib/threadflo/purchase-invoice";
-import { Button, Sheet, money } from "../ui";
-import { ApprovedIcon } from "../ApprovedIcon";
+import {
+  invoiceInterstate,
+  hasPurchaseSource,
+} from "@/lib/threadflo/purchase-invoice";
+import {
+  Button,
+  Sheet,
+  money,
+  SearchInput,
+  ActionLink,
+  NavigationAction,
+} from "../ui";
 import { PurchaseLabels } from "./PurchaseLabels";
 import { AccountingStatus } from "../AccountingStatus";
 import { SupplierPayments } from "../purchase-entry/SupplierPayments";
+import { ReceiveRemaining } from "./ReceiveRemaining";
+import type { Place } from "../PlaceSelect";
+import { ModuleNavigation } from "../ModuleNavigation";
+import { PurchaseLinkedHistory } from "./PurchaseLinkedHistory";
+import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
+import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";
+import { receiptSummary } from "@/lib/threadflo/purchase-receiving";
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(
     (module) => module.ProductCodeScannerDialog,
@@ -26,6 +43,8 @@ export function RecordedPurchase({
   original,
   locationName,
   locationFor,
+  locations = [],
+  onReceived,
 }: {
   doc: VoucherDocument;
   photoFor: (line: VoucherLine) => string | undefined;
@@ -33,9 +52,15 @@ export function RecordedPurchase({
   original?: () => void;
   locationName: string;
   locationFor?: (line: VoucherLine) => string;
+  locations?: Place[];
+  onReceived?: (doc: VoucherDocument) => void;
 }) {
+  const params = useSearchParams();
   const [printing, setPrinting] = useState(false),
-    [history, setHistory] = useState(false),
+    [viewing, setViewing] = useState(false),
+    [receiving, setReceiving] = useState(false),
+    [pendingModule, setPendingModule] = useState<string | null>(null),
+    [history, setHistory] = useState(params.get("history") === "1"),
     [masters, setMasters] = useState(false),
     [query, setQuery] = useState(""),
     [scan, setScan] = useState(false),
@@ -60,26 +85,14 @@ export function RecordedPurchase({
     .join(" / ");
   return (
     <>
-      <div
-        className="v7-scroll wf-recorded-purchase"
-        data-figma-node="2188:30628"
-      >
-        <div className="tf-approved-context-search">
-          <ApprovedIcon name="search" />
-          <input
-            aria-label="Find item within this purchase"
-            placeholder="Find item within this purchase"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          <button
-            aria-label="Scan item within purchase"
-            onClick={() => setScan(true)}
-          >
-            <ApprovedIcon name="scan" />
-          </button>
-        </div>
-        <section className="wf-review-card">
+      <div className="purchase-recorded-content" data-figma-node="2387:7291">
+        <SearchInput
+          placeholder="Find item within this purchase"
+          value={query}
+          onChange={setQuery}
+          onScan={() => setScan(true)}
+        />
+        <section className="purchase-recorded-summary">
           <strong>{String(doc.h.supplier_name || "Supplier")}</strong>
           <small>
             {String(doc.h.bill_no || "Unnumbered invoice")} · {date}
@@ -95,13 +108,22 @@ export function RecordedPurchase({
             <span>{locationName}</span>
           </div>
           {doc.recordId ? (
-            <AccountingStatus purchaseId={doc.recordId} />
+            <AccountingStatus purchaseId={doc.recordId} row />
           ) : (
             <small>Received · accounting review needed</small>
           )}
+          <NavigationAction
+            disabled={
+              !onReceived || Number(doc.h.purchase_receiving_version) !== 1
+            }
+            onClick={() => setReceiving(true)}
+          >
+            <span>Received items</span>
+            <small>{receiptSummary(doc)}</small>
+          </NavigationAction>
         </section>
-        <section className="wf-review-card">
-          <strong>Items</strong>
+        <section className="purchase-recorded-summary">
+          <h2>Items</h2>
           {doc.lines
             .filter((line) =>
               `${line.name} ${line.code} ${line.supplierCode}`
@@ -115,26 +137,55 @@ export function RecordedPurchase({
                 ) : null}
                 <div>
                   <div className="wf-review-row">
-                    <span>{line.name}</span>
+                    <span>
+                      {[
+                        line.name,
+                        [
+                          ...new Set(
+                            receiptPartitions(line)
+                              .filter((row) => row.quantity > 0)
+                              .map((row) => row.colour)
+                              .filter(Boolean),
+                          ),
+                        ].join(" / "),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
                     <span>
                       {number(line.receivedQty ?? line.qty)}{" "}
-                      {String(line.unit || "pcs")}
+                      {String(line.unit || "pcs")} received
                     </span>
                   </div>
                   <small>
                     Supplier article{" "}
-                    {String(line.supplierCode || "Not recorded")} ·{" "}
-                    {line.code || "Code not set"}
-                  </small>
-                  <small>
-                    {locationFor?.(line) || locationName}
-                    {number(line.heldQty)
-                      ? ` · ${number(line.heldQty)} held`
+                    {String(line.supplierCode || "Not recorded")}
+                    {receiptPartitions(line).length
+                      ? ` · ${receiptPartitions(line)
+                          .filter((row) => row.quantity > 0)
+                          .map(
+                            (row) =>
+                              `${row.size || row.colour || "Allocated"} ${row.quantity}`,
+                          )
+                          .join(" · ")} received`
                       : ""}
-                    {number(line.qty) > Number(line.receivedQty ?? line.qty)
-                      ? ` · ${number(line.qty) - Number(line.receivedQty ?? line.qty)} outstanding`
-                      : ""}
                   </small>
+                  {new Set(receiptPartitions(line).map((row) => row.location))
+                    .size > 1 ||
+                  number(line.heldQty) ||
+                  number(line.qty) > Number(line.receivedQty ?? line.qty) ||
+                  (locationFor?.(line) &&
+                    locationFor(line) !== locationName) ? (
+                    <small>
+                      {locationFor?.(line) || locationName}
+                      {number(line.heldQty)
+                        ? ` · ${number(line.heldQty)} held`
+                        : ""}
+                      {number(line.qty) > Number(line.receivedQty ?? line.qty)
+                        ? ` · ${number(line.qty) - Number(line.receivedQty ?? line.qty)} outstanding`
+                        : ""}
+                    </small>
+                  ) : null}
                 </div>
               </article>
             ))}
@@ -147,25 +198,41 @@ export function RecordedPurchase({
             <small>No matching items in this purchase.</small>
           ) : null}
         </section>
-        <section className="wf-review-card wf-action-rows">
-          <Link
-            href={`/purchase/purchase-returns?purchase=${encodeURIComponent(doc.recordId || "")}`}
+        <section className="purchase-recorded-actions">
+          <div>
+            <ActionLink
+              variant="contextual"
+              href={`/purchase/purchase-returns?purchase=${encodeURIComponent(doc.recordId || "")}`}
+            >
+              Return or adjust
+            </ActionLink>
+            <Button variant="navigation" onClick={() => setViewing(true)}>
+              View ›
+            </Button>
+          </div>
+          <hr />
+          <Button
+            variant="navigation"
+            disabled={!original || !hasPurchaseSource(doc)}
+            onClick={original}
           >
-            <span>Return or adjust</span>
-            <small>View ›</small>
-          </Link>
-          <button disabled={!original || !doc.sourceUrl} onClick={original}>
             <span>Original supplier invoice</span>
             <small>Open ›</small>
-          </button>
-          <button disabled={!doc.recordId} onClick={() => setPrinting(true)}>
+          </Button>
+          <hr />
+          <Button
+            variant="navigation"
+            disabled={!doc.recordId}
+            onClick={() => setPrinting(true)}
+          >
             <span>Print labels</span>
             <small>Choose ›</small>
-          </button>
-          <button onClick={() => setHistory(true)}>
+          </Button>
+          <hr />
+          <Button variant="navigation" onClick={() => setHistory(true)}>
             <span>History &amp; linked records</span>
             <small>View ›</small>
-          </button>
+          </Button>
         </section>
       </div>
       <footer className="wf-action-bar wf-purchase-share">
@@ -173,6 +240,13 @@ export function RecordedPurchase({
           Share purchase files
         </Button>
       </footer>
+      <div className="purchase-recorded-navigation">
+        <ModuleNavigation
+          pathname="/purchase"
+          pending={pendingModule}
+          onNavigate={setPendingModule}
+        />
+      </div>
       {scan ? (
         <Scanner
           open
@@ -185,9 +259,32 @@ export function RecordedPurchase({
           }}
         />
       ) : null}
+      {receiving && onReceived ? (
+        <ReceiveRemaining
+          doc={doc}
+          locations={locations}
+          onClose={() => setReceiving(false)}
+          onSaved={onReceived}
+        />
+      ) : null}
+      {viewing ? (
+        <PurchaseEntryPreview
+          doc={doc}
+          location={locationName}
+          busy={false}
+          errors={[]}
+          back={() => setViewing(false)}
+          confirm={() => {
+            setViewing(false);
+            share();
+          }}
+          readOnly
+        />
+      ) : null}
       {printing && doc.recordId ? (
         <PurchaseLabels
           purchaseId={doc.recordId}
+          receiptRevision={Number(doc.h.receipt_revision || 0)}
           onClose={() => setPrinting(false)}
         />
       ) : null}
@@ -240,6 +337,9 @@ export function RecordedPurchase({
                 <p>{event.detail}</p>
               </article>
             ))}
+            {doc.recordId ? (
+              <PurchaseLinkedHistory purchaseId={doc.recordId} />
+            ) : null}
             {doc.recordId ? (
               <SupplierPayments purchaseId={doc.recordId} />
             ) : null}

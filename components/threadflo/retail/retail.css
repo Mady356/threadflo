@@ -54,7 +54,7 @@
 .retail-form .retail-opt-in{display:flex;align-items:center;gap:8px}.retail-form input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--brand-accent)}
 .retail-muted{color:var(--fg-subtle);font-size:13px}.retail-error{color:var(--urgent-fg);font-size:13px;white-space:normal;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.tf-retail *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.tf-retail .retail-purchase{padding:8px 16px 24px;flex:1;overflow:auto;min-height:0;scroll-padding-bottom:100px}
+.tf-retail .retail-purchase:not(.purchase-review-content){padding:8px 16px 24px;flex:1;overflow:auto;min-height:0;scroll-padding-bottom:100px}
 .retail-supplier{padding:16px 0 24px}.retail-supplier strong{font-size:15px}.retail-supplier small{margin-top:4px}
 .retail-purchase-items>header{display:flex;align-items:center;justify-content:space-between;margin:24px 0 16px}
 .retail-purchase-line{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--border);padding:16px 0;min-width:0}

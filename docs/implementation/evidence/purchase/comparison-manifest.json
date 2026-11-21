@@ -1,0 +1,107 @@
+{
+  "generatedAt": "2026-11-21T04:45:55.417Z",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "method": "Unaltered source and actual-route screenshots, side by side. Fixture data and intentional latest-user overrides are not pixel equality. No automatic parity certification.",
+  "pairs": [
+    {
+      "screen": "home",
+      "node": "2387:557",
+      "runtime": "runtime/home-populated-390.png",
+      "comparison": "comparisons/home.png"
+    },
+    {
+      "screen": "manual-details",
+      "node": "2387:5612",
+      "runtime": "runtime/manual-details-390.png",
+      "comparison": "comparisons/manual-details.png"
+    },
+    {
+      "screen": "item-first-review",
+      "node": "2387:2047",
+      "runtime": "runtime/review-collapsed-items-390.png",
+      "comparison": "comparisons/item-first-review.png"
+    },
+    {
+      "screen": "received-items",
+      "node": "2387:4680",
+      "runtime": "runtime/received-existing-20-of-20-390.png",
+      "comparison": "comparisons/received-items.png"
+    },
+    {
+      "screen": "recorded-purchase",
+      "node": "2387:4739",
+      "runtime": "runtime/same-record-received-complete-390.png",
+      "comparison": "comparisons/recorded-purchase.png"
+    },
+    {
+      "screen": "optional-item-details",
+      "node": "2387:2230",
+      "runtime": "runtime/more-item-details-390.png",
+      "comparison": "comparisons/optional-item-details.png"
+    },
+    {
+      "screen": "return-items",
+      "node": "2387:9352",
+      "runtime": "runtime/return-multiple-items-locations-390.png",
+      "comparison": "comparisons/return-items.png"
+    },
+    {
+      "screen": "review-return",
+      "node": "2387:9762",
+      "runtime": "runtime/return-review-390.png",
+      "comparison": "comparisons/review-return.png"
+    },
+    {
+      "screen": "return-recorded",
+      "node": "2387:9882",
+      "runtime": "runtime/return-recorded-390.png",
+      "comparison": "comparisons/return-recorded.png"
+    },
+    {
+      "screen": "amount-correction",
+      "node": "2387:10003",
+      "runtime": "runtime/amount-correction-390.png",
+      "comparison": "comparisons/amount-correction.png"
+    },
+    {
+      "screen": "correction-recorded",
+      "node": "2387:10041",
+      "runtime": "runtime/correction-recorded-390.png",
+      "comparison": "comparisons/correction-recorded.png"
+    },
+    {
+      "screen": "supplier-credit",
+      "node": "2387:10137",
+      "runtime": "runtime/supplier-credit-note-390.png",
+      "comparison": "comparisons/supplier-credit.png"
+    },
+    {
+      "screen": "camera",
+      "node": "2387:1550",
+      "runtime": "runtime/camera-empty-390.png",
+      "comparison": "comparisons/camera.png"
+    },
+    {
+      "screen": "reading-paused",
+      "node": "2387:1557",
+      "runtime": "runtime/reading-paused-390.png",
+      "comparison": "comparisons/reading-paused.png"
+    },
+    {
+      "screen": "label-quantities",
+      "node": "2387:7604",
+      "runtime": "runtime/purchase-label-quantities-390.png",
+      "comparison": "comparisons/label-quantities.png"
+    },
+    {
+      "screen": "label-preview",
+      "node": "2387:7640",
+      "runtime": "runtime/purchase-label-preview-390.png",
+      "comparison": "comparisons/label-preview.png"
+    }
+  ],
+  "pdf": "comparisons/purchase-entry-A4.png"
+}

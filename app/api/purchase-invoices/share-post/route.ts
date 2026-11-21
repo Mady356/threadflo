@@ -45,6 +45,10 @@ export async function POST(request: Request) {
     )
       throw new AuthError("Invalid purchase", 400);
     const db = createSupabaseAdminClient();
+    if(Number(document.h.purchase_receiving_version)===1){
+      const capability=await db.rpc('purchase_receiving_completion_version');
+      if(capability.error||capability.data!==1)throw new AuthError('The reviewed receiving database update is not installed. Your draft and photos are retained.',503);
+    }
     const draftId = String(document.h.purchase_draft_id || document.id);
     const receipt = await purchaseDraftAccess(db, actor, draftId, String(document.h.company_entity_id || ''));
     if (Number(document.h.item_identity_version) === 3) {

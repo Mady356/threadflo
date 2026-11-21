@@ -13,7 +13,7 @@ import { connectionScope } from "./connection-scope";
 import { sourceOperationKinds, stageSourceRecords } from "./identity-review";
 import type { ConnectorPlan, ErpMappings, ErpReturn, ErpVoucher } from "./erp/connector";
 import { capabilitiesFor, createConnector, ErpCapabilityError } from "./erp/registry";
-import { describeTemplate, LABEL_FIELDS, productLabelV1, sanitizeLayout, STARTER_TEMPLATES, type LabelLayout } from "./labels";
+import { describeTemplate, LABEL_FIELDS, productLabelV1, labelIdentityFits, sanitizeLayout, STARTER_TEMPLATES, type LabelLayout } from "./labels";
 import { friendlyError } from "./messages";
 import {
   generateDeviceSecret,
@@ -847,6 +847,9 @@ export type CreatePrintJobInput = {
   idempotencyKey?: string;
   requestedFrom?: RequestedFrom;
   locationId?: string;
+  /** Optional exact reviewed paper/layout; checked before creating a queue job. */
+  expectedLayout?: unknown;
+  productLabelPaper?: '50x25'|'50x30'|'100x50';
 };
 
 const REQUESTED_FROM = new Set<RequestedFrom>(["threadflo_web", "threadflo_mobile", "bridge_web", "api", "system"]);
@@ -902,7 +905,11 @@ export async function createPrintJob(ctx: BridgeContext, input: CreatePrintJobIn
   }
 
   const hold = settings.holdLabelsAbove > 0 && kind === "labels" && quantity > settings.holdLabelsAbove;
-  const standard = kind === "labels" && !input.templateId && (!input.templateKind || input.templateKind === "product") ? productLabelV1(settings.productLabelPaper) : null;
+  if(input.productLabelPaper&&!['50x25','50x30','100x50'].includes(input.productLabelPaper))throw new BridgeError('Choose an approved label paper size.',400);
+  const standard = kind === "labels" && !input.templateId && (!input.templateKind || input.templateKind === "product") ? productLabelV1(input.productLabelPaper||settings.productLabelPaper) : null;
+  const actualLayout=standard||(template?{widthMm:template.width_mm,heightMm:template.height_mm,gapMm:template.gap_mm,elements:template.elements}:null);
+  if(input.expectedLayout!==undefined&&JSON.stringify(input.expectedLayout)!==JSON.stringify(actualLayout))throw new BridgeError('The label paper or layout changed after preview. Review it again before printing.',409,'label_layout_changed');
+  if(input.expectedLayout!==undefined&&actualLayout&&labels.some(row=>!labelIdentityFits(actualLayout,row.fields.barcode||'',printer.dpi)))throw new BridgeError('This paper is too narrow for the issued piece barcode. Choose wider paper in Printer / size and review again.',400,'label_identity_too_wide');
   const requestedFrom = REQUESTED_FROM.has(input.requestedFrom as RequestedFrom) ? input.requestedFrom! : "threadflo_web";
   const first = labels[0].fields;
   const title = str(input.title, 120) || [first.item_name, first.size ? `(${first.size})` : ""].filter(Boolean).join(" ") || "Labels";
