@@ -1,0 +1,60 @@
+import {
+  decideSubmission, missingRequiredViews, nextFoldPrompt, OPTIONAL_VIEWS, REQUIRED_VIEWS,
+  type CoverageAssessment, type SessionAsset, type VisionView,
+} from "./capture-session";
+
+export const SAREE_VIEWS = [...REQUIRED_VIEWS, ...OPTIONAL_VIEWS] as const;
+
+export const VIEW_GUIDANCE: Record<VisionView, string> = {
+  overview: "Photograph the whole saree. A framed overview does not establish that the cloth is unfolded.",
+  body_detail: "Photograph the body. This can support a later layout review.",
+  border_detail: "Photograph the border. This can support a later layout review.",
+  pallu_detail: "Photograph the pallu. It can support layout review and is not its own analysis task.",
+  motif_detail: "Optional. A motif crop stays usable when whole-saree coverage is unverified. It does not name the motif.",
+};
+
+export type PurchaseContext = { draftId: string; lineId: string; entityId: string };
+
+export function samePurchase(left: PurchaseContext, right: PurchaseContext) {
+  return left.draftId === right.draftId && left.lineId === right.lineId && left.entityId === right.entityId;
+}
+
+/** A retake keeps the earlier source and makes only the new generation active. */
+export function recordShot(assets: SessionAsset[], next: SessionAsset): SessionAsset[] {
+  return [...assets.map(asset => asset.view === next.view && asset.active ? { ...asset, active: false } : asset), next];
+}
+
+export function captureBoard(assets: SessionAsset[]) {
+  const missing = missingRequiredViews(assets);
+  const decision = decideSubmission({ workflow: "capturing", assets, coverage: [], exceptionAuthorized: false });
+  return {
+    required: REQUIRED_VIEWS,
+    optional: OPTIONAL_VIEWS,
+    missing,
+    wholeLayoutVerified: decision.wholeLayoutVerified,
+    taskStatuses: decision.taskStatuses,
+    canSubmit: decision.allowed,
+    reviewRequired: decision.reviewRequired,
+  };
+}
+
+export function foldRequest(attempts: number) {
+  return nextFoldPrompt(attempts);
+}
+
+export function failedSave(fileName: string) {
+  return { fileName, stored: false, message: "Save failed. This photo is still here to retry." };
+}
+
+export function coverageBoard(assets: SessionAsset[], coverage: CoverageAssessment[]) {
+  const decision = decideSubmission({ workflow: "capturing", assets, coverage, exceptionAuthorized: false });
+  return {
+    workflow: "capturing",
+    requiredViews: missingRequiredViews(assets).length === 0 ? "satisfied" : "missing",
+    taskStatuses: decision.taskStatuses,
+    wholeLayoutVerified: decision.wholeLayoutVerified,
+    processing: "pending",
+    attributesAccepted: false,
+    reviewRequired: decision.reviewRequired,
+  };
+}

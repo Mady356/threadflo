@@ -47,6 +47,7 @@ import {
 import { money, Sheet } from "../ui";
 import { PurchaseCamera } from "./PurchaseCamera";
 import {GuidedProductCamera} from '@/components/vision/GuidedProductCamera';
+import {SareeCapture} from '@/components/vision/saree-capture/SareeCapture';
 import {captureRole,isDesignDetail} from '@/lib/smart-capture/photo-purpose';
 import type {CapturePurpose,PhotoQuality} from '@/lib/smart-capture/photo-quality';
 import { InvoiceScanPreview } from "./InvoiceScanPreview";
@@ -107,6 +108,7 @@ export function PurchaseEntry(p: Props) {
   const [repairBranch, setRepairBranch] = useState('');
   const [showSource,setShowSource]=useState(false),[showPostedDetails,setShowPostedDetails]=useState(false);
   const [photoFeedback,setPhotoFeedback]=useState('');
+  const [specialistOn,setSpecialistOn]=useState(false),[saree,setSaree]=useState(false);
   const [offline,setOffline]=useState(false);
   const uploads=useRef(new Set<string>());
   const activeInvoiceUpload=useRef(String(doc.h.purchase_invoice_upload||''));
@@ -137,6 +139,7 @@ export function PurchaseEntry(p: Props) {
         }
       : null,
   );
+  useEffect(()=>{if(camera?.index===undefined)return;let alive=true;void fetch('/api/vision/guided-capture',{cache:'no-store'}).then(response=>response.ok?response.json():null).then(body=>{if(alive)setSpecialistOn(Boolean(body?.enabled));}).catch(()=>{if(alive)setSpecialistOn(false);});return()=>{alive=false;};},[camera?.index]);
   const [manual, setManual] = useState(
     p.initialSource === "manual" || Boolean(doc.h.purchase_manual_entry),
   );
@@ -952,10 +955,14 @@ export function PurchaseEntry(p: Props) {
       p.update(d=>{d.lines.splice(index,1,...children);src.mapItems(d);});
       setColourLineId(null);setCamera({index,guided:true});
     }}/>;
+  if (camera && saree && camera.index!==undefined) {
+    const line=doc.lines[camera.index];
+    return <SareeCapture draftId={doc.id} lineId={line.id} entityId={String(doc.h.company_entity_id||src.activeEntityId)} label={line.name||'Saree'} onClose={()=>setSaree(false)} />;
+  }
   if (camera)
     return (
       <>
-        {camera.index!==undefined&&!retailFlow?<GuidedProductCamera purchase reviewBeforeRetain={retailFlow} key={doc.lines[camera.index].id} context={retailFlow?`New design · ${doc.lines[camera.index].supplierCode||doc.lines[camera.index].name}`:colourFlow?`${doc.lines[camera.index].supplierCode||'Item'} · colour ${doc.lines[camera.index].colourIndex} of ${doc.lines[camera.index].colourCount}`:`Item ${camera.index+1} of ${doc.lines.length} · ${doc.lines[camera.index].name||'Product'}`} offerDetail={retailFlow} feedback={photoFeedback}
+        {camera.index!==undefined&&!retailFlow?<GuidedProductCamera purchase specialist={specialistOn?<button type="button" onClick={()=>setSaree(true)}>Specialist saree capture</button>:null} reviewBeforeRetain={retailFlow} key={doc.lines[camera.index].id} context={retailFlow?`New design · ${doc.lines[camera.index].supplierCode||doc.lines[camera.index].name}`:colourFlow?`${doc.lines[camera.index].supplierCode||'Item'} · colour ${doc.lines[camera.index].colourIndex} of ${doc.lines[camera.index].colourCount}`:`Item ${camera.index+1} of ${doc.lines.length} · ${doc.lines[camera.index].name||'Product'}`} offerDetail={retailFlow} feedback={photoFeedback}
           photoRail={colourFlow?<div className="pe-colour-progress" aria-label="Colour photos">{doc.lines.filter(l=>l.colourGroupId===doc.lines[camera.index!].colourGroupId).map(l=><span key={l.id} aria-current={l.id===doc.lines[camera.index!].id?'step':undefined} className={l.photoUploadId?'done':''}>{String(l.colourIndex)}</span>)}</div>:<div className="pe-photo-rail" aria-label="Invoice item photos">{doc.lines.map((line,index)=><button key={line.id} type="button" aria-current={index===camera.index?'step':undefined} aria-label={`Item ${index+1}: ${line.name}. ${index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}`} onClick={()=>{if(index===camera.index)return;setCamera({index,retake:true,guided:camera.guided,returnIndex:camera.guided?photoReturnIndex(camera.index!,camera.returnIndex):undefined});}}>{photoFor(line)?<img src={photoFor(line)} alt=""/>:<Camera size={20}/>}<strong>{index+1}</strong><small>{index===camera.index?'Now':photoFor(line)?'Photo added':'No photo'}</small></button>)}</div>}
           onClose={()=>{pending.current=null;if(camera.returnIndex!==undefined)setCamera({index:camera.returnIndex,guided:true});else finishPhotos();}}
           onSkip={!colourFlow&&camera.guided?()=>advancePhoto(camera.index!):undefined}

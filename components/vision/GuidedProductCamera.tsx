@@ -30,6 +30,7 @@ type Props = {
   reviewBeforeRetain?: boolean;
   photoRail?: ReactNode;
   feedback?: string;
+  specialist?: ReactNode;
 };
 type StillCapture = { takePhoto: () => Promise<Blob> };
 export function GuidedProductCamera({
@@ -45,6 +46,7 @@ export function GuidedProductCamera({
   reviewBeforeRetain = false,
   photoRail,
   feedback,
+  specialist,
 }: Props) {
   const [purpose, setPurpose] = useState(initialPurpose),
     [step, setStep] = useState<"camera" | "review" | "detail">("camera");
@@ -366,6 +368,7 @@ export function GuidedProductCamera({
           <span />
         )}
       </header>
+      {purchase && specialist ? specialist : null}
       {step === "detail" ? (
         <div className="gpc-detail">
           <h2>Capture a design detail?</h2>

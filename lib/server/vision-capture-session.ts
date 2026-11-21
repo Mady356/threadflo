@@ -88,7 +88,7 @@ export async function sessionStatus(actor: Awaited<ReturnType<typeof captureActo
     eligibleTasks: taskEligibility(assets, row.reviewed || [], protocol), wholeLayoutVerified: decision.wholeLayoutVerified,
     taskStatuses: decision.taskStatuses,
     reviewRequired: row.review === "needs_review" || decision.reviewRequired, exception: row.exception ? {reason: row.exception.reason, at: row.exception.at} : null,
-    automaticAccept: false, blocksOperations: false,
+    assets, automaticAccept: false, blocksOperations: false,
   };
 }
 
