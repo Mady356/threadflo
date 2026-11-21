@@ -1,6 +1,6 @@
 # Purchase delivery · 20 November 2026
 
-Branch: `codex/purchase-consolidated-figma`, base `8a84da0`. Tested commit: the final code commit immediately preceding this report's verification update (see Git history). Original dirty worktrees and the separate Sales draft are untouched. No hosted migrations or production transactions were performed.
+Branch: `codex/purchase-consolidated-figma`, base `8a84da0`. Tested code commit: `a68b30d23891ab11266ca1cea5a4cac5d5c209e2`. The following report update changes documentation only. Original dirty worktrees and the separate Sales draft are untouched. No hosted migrations or production transactions were performed.
 
 ## Scope and component inventory
 
