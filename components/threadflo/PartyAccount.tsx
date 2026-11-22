@@ -31,6 +31,9 @@ type Account = {
   next: number | null;
   refundPayables?: RefundPayable[];
   refundNext?: number | null;
+  openingSummary?:{due:number;unappliedAdvance:number;counterpartyCredit:number};
+  originalBills?:{line_id:string;bill_reference:string;verified_due_minor:number;reserved_minor:number;credit_reserved_minor:number;provider:string}[];
+  originalBillsNext?:number|null;
 };
 const labels: Record<string, string> = {
   invoice: "Original invoice",
@@ -120,6 +123,7 @@ function ScopedPartyAccount({
                         !old.entries.some((row) => row.key === entry.key),
                     ),
                   ],
+                  originalBills:[...(old.originalBills||[]),...(body.originalBills||[]).filter((bill:{line_id:string})=>!old.originalBills?.some(b=>b.line_id===bill.line_id))],
                   refundPayables: [
                     ...(old.refundPayables || []),
                     ...(body.refundPayables || []).filter(
@@ -206,6 +210,7 @@ function ScopedPartyAccount({
                 branch
               </small>
             </div>
+            {account.openingSummary&&(account.originalBills?.length||account.openingSummary.unappliedAdvance||account.openingSummary.counterpartyCredit)?<details><summary>Verified opening bills and advances</summary><PeopleDatum label="Original bills due" value={money(account.openingSummary.due)}/><PeopleDatum label="Unapplied opening advance" value={money(account.openingSummary.unappliedAdvance)}/><PeopleDatum label="Original counterparty credit" value={money(account.openingSummary.counterpartyCredit)}/><p>These are original source bills, separate from new Threadflo invoices. Pending allocations are retained until verified.</p>{account.originalBills?.map(b=><p key={b.line_id}>{b.bill_reference} · {b.provider==="tally"?"Tally":"Zoho Books"} · due {money(Number(b.verified_due_minor)/100)} · pending {money((Number(b.reserved_minor)+Number(b.credit_reserved_minor))/100)}</p>)}{account.originalBillsNext?<Button onClick={()=>setOffset(account.originalBillsNext!)}>More original bills</Button>:null}<Link href="/more/settings/bridge/migration">Review original bills in Bridge</Link></details>:null}
             {summary.legacyInvoices > 0 ? (
               <p role="status">
                 {summary.legacyInvoices} earlier sales{" "}

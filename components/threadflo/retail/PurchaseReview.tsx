@@ -368,6 +368,7 @@ export function RetailPurchaseReview({
                       />
                     )}
                   </div>
+                  <QuantityInput label="Receipt selling price ₹ (optional)" aria-label={`Receipt selling price for ${l.name}`} min={0} step="0.01" disabled={recorded} value={l.receiptSellingPrice == null ? "" : String(l.receiptSellingPrice)} onChange={e=>update(d=>{d.lines.find(row=>row.id===l.id)!.receiptSellingPrice=e.target.value;})} placeholder="Unavailable"/>
                   <div className="v7-line-location">
                     <span>Receive into</span>
                     <PlaceSelect

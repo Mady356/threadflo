@@ -18,6 +18,7 @@ type State = {
   balance: number;
   paid: number;
   credit: number;
+  appliedAdvance?:number;reservedAdvance?:number;
   payments: Payment[];
   returns: {
     id: string;
@@ -198,6 +199,7 @@ export function SupplierPayments({ purchaseId }: { purchaseId: string }) {
                 Recorded payments: {money(state.paid)} · Returns:{" "}
                 {money(state.credit)}
               </p>
+              {state.appliedAdvance||state.reservedAdvance?<p>Opening advance applied: {money(state.appliedAdvance||0)} · reserved: {money(state.reservedAdvance||0)}</p>:null}
               <p>
                 {state.balance < 0 ? "Supplier credit" : "Remaining balance"}:{" "}
                 {money(Math.abs(state.balance))}

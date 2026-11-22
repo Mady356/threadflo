@@ -36,6 +36,7 @@ import { validateDocument, type BridgeDocument } from "./document-layout";
 import { automationAllowed } from "./automation";
 import type { TallyReceipt } from "./erp/tally-receipts";
 import { tallyLocalIdFromRemoteId } from "./erp/tally";
+import { verifyTallyWrite } from "./erp/tally-readback";
 import { getBridgeStore, type BridgeStore } from "./store";
 import type {
   ActivityView,
@@ -1323,8 +1324,8 @@ export async function syncJobAction(ctx: BridgeContext, id: string, action: stri
       const connector = await connectorFor(connection);
       if (!connector) throw new BridgeError("The Tally connector is unavailable.", 409, "not_bridge");
       const kind = /<VOUCHERTYPENAME>([^<]+)<\/VOUCHERTYPENAME>/.exec(body)?.[1];
-      if (!["Sales","Purchase","Credit Note","Debit Note","Receipt","Payment"].includes(kind||"")) throw new BridgeError("The original voucher type is unavailable.",409);
-      const plan = job.operation === "create_sale" ? connector.getSale(localId) : job.operation === "create_purchase" ? connector.getPurchase(localId) : connector.getVoucher(localId, kind as import("./erp/connector").TallyVoucherType);
+      if (!["Sales","Purchase","Credit Note","Debit Note","Receipt","Payment","Journal"].includes(kind||"")) throw new BridgeError("The original voucher type is unavailable.",409);
+      const plan = connector.getVoucher(localId, kind as import("./erp/connector").TallyVoucherType);
       return enqueuePlan(ctx.businessId, connection, plan, {
         requestedBy: ctx.userId || null,
         entityType: "tally_reconciliation",
@@ -1648,9 +1649,11 @@ export async function poll(device: AgentDevice, opts: { waitSeconds?: number; ma
       const connection = connections.find(c => c.id === job.connection_id);
       if (job.connection_id && (!connection || connection.device_id !== device.id || !job.connection_scope || job.connection_scope !== connectionScope(connection))) {
         await s.update("sync_jobs", { business_id: device.business_id, id: job.id, attempt_count: job.attempt_count }, { status: "failed", error_code: "connection_scope_changed", error_message: "Company or computer changed. This saved operation was not dispatched.", lease_expires_at: null });
-      } else if (["automatic_sale", "automatic_purchase", "automatic_financial"].includes(job.entity_type || "") && (!connection || !await automationAllowed(connection))) {
+      } else if (["automatic_sale", "automatic_purchase", "automatic_financial", "automatic_historical"].includes(job.entity_type || "") && (!connection || !await automationAllowed(connection))) {
         await s.update("sync_jobs", { business_id:device.business_id,id:job.id,attempt_count:job.attempt_count }, {status:"paused",error_code:"automation_paused",lease_expires_at:null,error_message:"Automatic sync paused or owner authorisation removed."});
-      } else if(job.operation==='get_shop_data'&&!await shopReadAllowed(job)){
+      } else if(['historical_check','opening_advance_check','automatic_historical'].includes(job.entity_type||'')&&!await (await import('./migration/dispatch')).migrationDispatchAllowed(job)){
+        await s.update('sync_jobs',{business_id:device.business_id,id:job.id,attempt_count:job.attempt_count},{status:'failed',error_code:'historical_authorisation_changed',error_message:'The saved owner or historical company scope changed; no dispatch occurred.',lease_expires_at:null});
+      } else if(job.operation==='get_shop_data'&&!['historical_check','opening_advance_check'].includes(job.entity_type||'')&&!await shopReadAllowed(job)){
         await s.update('sync_jobs',{business_id:device.business_id,id:job.id,attempt_count:job.attempt_count},{status:'failed',error_code:'shop_authorisation_changed',error_message:'Shop scan no longer authorised or active.',lease_expires_at:null});
       } else syncs.push(job);
     }
@@ -1796,7 +1799,7 @@ async function applyTallyReconciliation(device: AgentDevice, reconciliationJob: 
     throw new BridgeError("The original voucher identity is unavailable.", 409, "identity_missing");
   }
   const expectedType = /<VOUCHERTYPENAME>([^<]+)<\/VOUCHERTYPENAME>/.exec(requestBody)?.[1];
-  if (!expectedType || !["Sales","Purchase","Credit Note","Debit Note","Receipt","Payment"].includes(expectedType)) throw new BridgeError("The original voucher type is unavailable.",409);
+  if (!expectedType || !["Sales","Purchase","Credit Note","Debit Note","Receipt","Payment","Journal"].includes(expectedType)) throw new BridgeError("The original voucher type is unavailable.",409);
   const rawMatches = Array.isArray(outcomeData?.matches) ? outcomeData.matches : [];
   const matches = rawMatches.filter((entry): entry is Record<string, string> => {
     if (!entry || typeof entry !== "object") return false;
@@ -1828,6 +1831,14 @@ async function applyTallyReconciliation(device: AgentDevice, reconciliationJob: 
     return { state: "not_found", remoteId: expectedRemoteId, matchCount: 0 };
   }
   const match = matches[0];
+  try { verifyTallyWrite(requestBody, match); }
+  catch (error) {
+    await s.update("sync_jobs", { business_id: device.business_id, id: original.id, status: "failed" }, {
+      error_code: "reconciliation_conflict", error_message: error instanceof Error ? error.message : "Exact readback differs from the saved write",
+      result: { reconciliation: "conflict", remoteId: expectedRemoteId, matchCount: 1 },
+    });
+    return { state: "conflict", remoteId: expectedRemoteId, matchCount: 1 };
+  }
   await s.update("sync_jobs", { business_id: device.business_id, id: original.id, status: "failed" }, {
     status: "completed",
     completed_at: now,

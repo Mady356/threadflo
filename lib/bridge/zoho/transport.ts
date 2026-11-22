@@ -62,15 +62,18 @@ export function verifyRemote(plan: CloudPlan, remote: Record<string, any>) {
       throw new CloudReview(
         "Zoho line count or inclusive tax treatment differs",
       );
+    const checkUnit=x.lines.some(l=>l.unit!==undefined),checkHsn=x.lines.some(l=>l.hsn_or_sac!==undefined);
     const signature = (line: Record<string, any>) =>
       JSON.stringify([
-        line.item_id,
+        String(line.item_id || ""),
         Number(line.quantity),
         Math.round(Number(line.rate) * 1e6),
         String(line.tax_id || ""),
         String(line.account_id || ""),
         String(line.invoice_id || ""),
         String(line.invoice_item_id || ""),
+        ...(checkUnit?[String(line.unit||'').trim().toLowerCase()]:[]),
+        ...(checkHsn?[String(line.hsn_or_sac||'')]:[]),
       ]);
     const actual = remote.line_items.map(signature).sort(),
       expected = x.lines.map(signature).sort();
@@ -248,5 +251,6 @@ export async function executeCloudPlan(
     ].includes(String(remote.status))
   )
     throw new CloudReview("Zoho has not accepted this document for accounting");
+  await store.complete(plan.key,id,{reference:remote.reference_number,total:remote.total??remote.amount,status:remote.status,nativeHash:createHash('sha256').update(JSON.stringify(stable(remote))).digest('hex')});
   return id;
 }

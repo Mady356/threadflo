@@ -72,3 +72,5 @@ public/design-review-assets/pdf.worker.min.mjs
 public/design-review-assets/pdf.min.mjs
 
 /.playwright-browsers
+/.next-migration-*/
+/supabase/.temp/

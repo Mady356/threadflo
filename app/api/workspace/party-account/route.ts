@@ -46,6 +46,7 @@ export async function GET(request: Request) {
     return NextResponse.json(
       {
         ...result.data,
+        originalBills:result.data.originalBills?.slice(0,30),originalBillsNext:result.data.originalBills?.length>30?offset+30:null,
         refundPayables: result.data.refundPayables?.slice(0, 30),
         refundNext: result.data.refundPayables?.length > 30 ? offset + 30 : null,
         entries: result.data.entries.slice(0, 30),

@@ -7,6 +7,8 @@ import type { ErpConnectionRow } from "./types";
 import { saleVoucher, type ApprovedIdentity } from "./sale-voucher";
 import {pumpFinancial} from "./financial-automation";
 import { pumpPurchases } from "./purchase-automation";
+import { pumpHistoricalTally } from "./migration/payments";
+import { pumpOpeningAdvances } from "./migration/advances";
 
 /** Bounded outbox drain on the existing authenticated device poll; no second worker. */
 export async function pumpAutomation(device: AgentDevice) {
@@ -42,6 +44,8 @@ export async function pumpAutomation(device: AgentDevice) {
     }
     await pumpPurchases({businessId:c.business_id,userId:enabled.approved_by,userName:"Automation",businessName:"Threadflo",role:owner.data?.role,canManage:true,canOperate:true},c,db);
     await pumpFinancial({businessId:c.business_id,userId:enabled.approved_by,userName:"Automation",businessName:"Threadflo",role:owner.data?.role,canManage:true,canOperate:true},c,db);
+    await pumpHistoricalTally({businessId:c.business_id,userId:enabled.approved_by,userName:"Automation",businessName:"Threadflo",role:owner.data?.role,canManage:true,canOperate:true},c,db);
+    await pumpOpeningAdvances({businessId:c.business_id,userId:enabled.approved_by,userName:"Automation",businessName:"Threadflo",role:owner.data?.role,canManage:true,canOperate:true},c,db);
     const receipts = await s.select<{id:string}>("bridge_receipt_evidence", {business_id:c.business_id,connection_id:c.id,connection_scope:scope,status:"pending"}, {limit:5,order:[{column:"auto_checked_at"},{column:"created_at"}]});
     for (const e of receipts) {
       const {data,error} = await db.rpc("bridge_auto_apply_receipt",{p_business:c.business_id,p_evidence:e.id});

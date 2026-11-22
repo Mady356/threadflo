@@ -99,6 +99,8 @@ export const ZOHO_BOOKS_SCOPES = [
   "bills.READ",
   "bills.CREATE",
   "bills.UPDATE",
+  "salesorders.READ",
+  "purchaseorders.READ",
   "customerpayments.READ",
   "customerpayments.CREATE",
   "vendorpayments.READ",

@@ -36,7 +36,7 @@ export async function supplierPaymentState(
     .single();
   if (p.error || p.data?.status !== "confirmed")
     throw new BridgeError("Posted purchase not found in this business.", 404);
-  const [payments, returns] = await Promise.all([
+  const [payments, returns, advances] = await Promise.all([
     db
       .from("purchase_payments")
       .select("id,amount,mode,accounting_date")
@@ -48,8 +48,9 @@ export async function supplierPaymentState(
       .select("id,total_amount")
       .eq("purchase_entry_id", id)
       .eq("status", "posted"),
+    db.from("bridge_advance_applications").select("id,amount_minor,status,error").eq("business_id",ctx.businessId).eq("target_id",id).eq("side","supplier"),
   ]);
-  if (payments.error || returns.error)
+  if (payments.error || returns.error || advances.error)
     throw new BridgeError(
       "Supplier payment history is unavailable. Check migration 074 before recording anything.",
       503,
@@ -123,7 +124,9 @@ export async function supplierPaymentState(
       (n, p) => n + Number(p.total_amount),
       0,
     );
+  const appliedAdvance=(advances.data||[]).filter(a=>a.status==="verified").reduce((n,a)=>n+Number(a.amount_minor)/100,0),reservedAdvance=(advances.data||[]).filter(a=>a.status!=="verified").reduce((n,a)=>n+Number(a.amount_minor)/100,0);
   return {
+    appliedAdvance,reservedAdvance,advanceApplications:advances.data,
     provider: cloud ? "Zoho Books" : "Tally",
     purchaseId: id,
     invoice: p.data.invoice_number,
@@ -131,7 +134,7 @@ export async function supplierPaymentState(
     total: Number(p.data.total),
     paid,
     credit,
-    balance: Math.round((Number(p.data.total) - paid - credit) * 100) / 100,
+    balance: Math.round((Number(p.data.total) - paid - credit - appliedAdvance - reservedAdvance) * 100) / 100,
     payments: (payments.data || []).map((p) => {
       const o = outbox.find((o) => o.record_id === p.id),
         j = jobs.find((j) => j.id === o?.sync_job_id);

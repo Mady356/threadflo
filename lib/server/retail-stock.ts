@@ -23,7 +23,8 @@ export async function retailStock(actor:OperationalActor,input:{entity:string;lo
    const identity=readStockIdentity({id:r.id,barcode:r.barcode,variant_id:r.variant_id,metadata:r.metadata});
    return {
    id:r.id,productId:r.product_id,barcode:r.barcode,quantity:Number(r.quantity),colour:String(r.metadata?.pieceColour||''),
-   revision:Number(r.metadata?.pieceRevision||0),unit:String(r.metadata?.unit||'pcs'),serialized:identity.kind==='legacy_serial',identity
+   revision:Number(r.metadata?.pieceRevision||0),unit:String(r.metadata?.unit||'pcs'),serialized:identity.kind==='legacy_serial',identity,
+   sellingPrice:r.selling_price==null?null:Number(r.selling_price),costPrice:r.cost_price==null?null:Number(r.cost_price)
  };}) as (RetailPiece&{productId:string})[];
  return {pieces,hasMore:Boolean(fetched.data?.hasMore)};
 }

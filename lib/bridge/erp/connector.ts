@@ -99,6 +99,7 @@ export type ErpLine = {
   taxable: number;
   gstPercent: number;
   godown?: string | null;
+  gstTaxability?: string;
 };
 
 export type ErpVoucher = {
@@ -117,14 +118,17 @@ export type ErpVoucher = {
   charges?: number;
   total: number;
   gstRegistration?: { sellerGstin: string; placeOfSupply: string; interstate: boolean };
+  /** A reviewed source credit retains the original booked tax basis. */
+  preserveSourceTax?: boolean;
   reference?: string | null;
   narration?: string | null;
   /** For returns: the original voucher number. */
   againstNumber?: string | null;
 };
 
-export type TallyVoucherType = "Sales" | "Purchase" | "Credit Note" | "Debit Note" | "Receipt" | "Payment";
-export type ErpSettlement = { localId: string; number: string; date: string; kind: "Receipt" | "Payment"; partyLedger: string; paymentLedger: string; billReference: string; amount: number };
+export type TallyVoucherType = "Sales" | "Purchase" | "Credit Note" | "Debit Note" | "Receipt" | "Payment" | "Journal";
+export type ErpSettlement = { localId: string; number: string; date: string; kind: "Receipt" | "Payment"; partyLedger: string; paymentLedger: string; billReference: string; amount: number;
+  allocations?: { billReference: string; amount: number }[] };
 
 export type ErpReturn = ErpVoucher & { kind: "sales_return" | "purchase_return" };
 

@@ -895,7 +895,7 @@ export async function shopImportState(
       completed: tasks.filter((t) => ["completed", "split"].includes(t.status))
         .length,
     },
-    rows,
+    rows: rows.map(row => ({ ...row, kind: row.dataset === "ledgers" ? r.report?.balances.find(b => b.sourceId === row.source_id)?.kind : undefined })),
     branches,
     next: page.length > 100 ? rows[rows.length - 1].source_id : null,
   };

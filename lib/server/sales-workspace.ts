@@ -453,7 +453,8 @@ export async function salesCommand(
         const master = masters.data?.find((m) => m.id === product?.item_master_id);
         line.reviewed_unit = master?.default_unit || product?.metadata?.unit || "pcs";
         const wholesaleRate = master?.wholesale_rate ?? product?.wholesale_rate;
-        const standard = (wholesale ? wholesaleRate : null) ??
+        const selectedPrice = units.find(u => u.id === line.stockId)?.selling_price;
+        const standard = selectedPrice ?? (wholesale ? wholesaleRate : null) ??
           masters.data?.find((m) => m.id === product?.item_master_id)
             ?.gst_inclusive_retail_rate ??
           units.find((u) => u.selling_price != null)?.selling_price ??

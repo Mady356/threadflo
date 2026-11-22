@@ -16,6 +16,14 @@ export function nativeNumber(value: unknown): number | null {
   const n = Number(m[1]);
   return Number.isFinite(n) ? n : null;
 }
+/** A credit is not an amount still owed. Normalize using the original native party sign. */
+export function tallyBillPosition(original:Record<string,unknown>,closing:unknown) {
+ const party=scalarText(original.PARTYLEDGERNAME),entries=nativeList(original['ALLLEDGERENTRIES.LIST']??original['LEDGERENTRIES.LIST']).filter(l=>scalarText(l.LEDGERNAME)===party);
+ const source=entries.length===1?nativeNumber(entries[0].AMOUNT):null,balance=nativeNumber(closing);
+ if(source===null||source===0||balance===null)throw Error('The original signed bill balance is unavailable');
+ const amount=Math.round(balance*Math.sign(source)*100);
+ return{dueMinor:Math.max(0,amount),creditMinor:Math.max(0,-amount)};
+}
 export function ledgerRole(
   parent: string,
   groups: Map<string, string>,

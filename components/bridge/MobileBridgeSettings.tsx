@@ -65,6 +65,7 @@ export function MobileBridgeSettings({ devices, backendError = false }: { device
 
       {!backendError ? <div className="tf-list"><Row title="Existing Tally shop data" meta="Import, review and reconcile your shop records" href="/more/settings/bridge/shop" /></div> : null}
       <div className="tf-list"><Row title="Zoho Books" meta="Cloud accounting · no shop computer needed" href="/more/settings/bridge/zoho" /></div>
+      <div className="tf-list"><Row title="Existing business migration" meta="Source history, verified opening and original bill balances" href="/more/settings/bridge/migration" /></div>
       {!backendError ? <RegisterComputer hasDevices={devices.length > 0} /> : null}
     </Screen>
   );
