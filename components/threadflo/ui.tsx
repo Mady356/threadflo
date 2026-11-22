@@ -92,19 +92,25 @@ export function TaskHeader({
   backLabel = "Back",
   action,
   directory = false,
+  onBack,
+  context,
+  disabled = false,
 }: {
   title: string;
   back?: string;
   backLabel?: string;
   action?: ReactNode;
   directory?: boolean;
+  onBack?: () => void;
+  context?: string;
+  disabled?: boolean;
 }) {
   return (
     <header
       className={`tf-task-header ${directory ? "tf-directory-header" : ""}`}
       data-figma-component="554:166"
     >
-      {back ? (
+      {onBack ? <button type="button" className="tf-back" aria-label={backLabel} disabled={disabled} onClick={onBack}><img src="/approved/icons/people-back.svg" width="20" height="20" alt=""/></button> : back ? (
         <Link className="tf-back" href={back} aria-label={backLabel}>
           <img
             src="/approved/icons/people-back.svg"
@@ -114,7 +120,7 @@ export function TaskHeader({
           />
         </Link>
       ) : null}
-      <h1>{title}</h1>
+      {context ? <div className="tf-task-context-title"><h1>{title}</h1><p>{context}</p></div> : <h1>{title}</h1>}
       {action}
     </header>
   );

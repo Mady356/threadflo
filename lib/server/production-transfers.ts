@@ -8,7 +8,7 @@ import {
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { hashPayload, type OperationalActor } from "./operational/authz";
 import { UUID } from "./sales-workspace";
-import { transferEffects, type Transfer } from "@/lib/production/transfers";
+import { transferEffects, type Transfer, type TransferAction, type TransferDiscrepancy } from "@/lib/production/transfers";
 import type { Stock } from "@/lib/production/workspace";
 import { businessDisplayCode } from "@/lib/threadflo/display-code";
 export async function listTransfers(
@@ -59,9 +59,10 @@ export async function recordTransfer(
   body: {
     entity: string;
     operation: string;
-    action: "save" | "dispatch" | "arrive";
+    action: TransferAction;
     document: Transfer;
     arrivals?: { id: string; quantity: number }[];
+    discrepancy?: TransferDiscrepancy;
   },
 ) {
   await productionAccess(actor, body.entity, "move");
@@ -73,7 +74,7 @@ export async function recordTransfer(
     input.entity !== body.entity ||
     !Number.isSafeInteger(input.revision) ||
     input.revision < 0 ||
-    !["save", "dispatch", "arrive"].includes(body.action)
+    !["save", "dispatch", "arrive", "receive_now", "discrepancy"].includes(body.action)
   )
     throw new AuthError("Invalid transfer identity.", 400);
   const hash = hashPayload(body),
@@ -103,7 +104,8 @@ export async function recordTransfer(
   const current = (row?.document || null) as Transfer | null;
   if (current?.status === "draft" && current.createdBy !== actor.userId)
     throw new AuthError("Transfer unavailable.", 404);
-  const candidate = body.action === "arrive" ? current : input;
+  const receiving = body.action === 'arrive' || body.action === 'discrepancy';
+  const candidate = receiving ? current : input;
   if (
     !candidate ||
     !Array.isArray(candidate.lines) ||
@@ -124,7 +126,7 @@ export async function recordTransfer(
       400,
     );
   const stockIds = candidate.lines.map((line) =>
-    body.action === "arrive" ? line.custodyId || "" : line.stockId,
+    receiving ? line.custodyId || "" : line.stockId,
   );
   if (stockIds.some((id) => !UUID.test(id)))
     throw new AuthError("Transfer custody unavailable.", 409);
@@ -136,7 +138,7 @@ export async function recordTransfer(
   stocks.forEach((stock) => {
     stock.quantity = Number(stock.quantity);
   });
-  if (body.action !== "arrive") {
+  if (!receiving) {
     const products = await productionLimitedRows(
       "products",
       {
@@ -180,6 +182,7 @@ export async function recordTransfer(
       body.operation,
       new Date().toISOString(),
       randomUUID,
+      body.discrepancy,
     );
   } catch (error) {
     throw new AuthError((error as Error).message, 409);
@@ -198,6 +201,12 @@ export async function recordTransfer(
   };
   const local = productionLocalDB();
   try {
+    if (body.action === 'receive_now' || body.action === 'discrepancy') {
+      const version = local
+        ? await local.query('select production_transfer_completion_version() version').then(result => result.rows[0].version).catch(() => null)
+        : await createSupabaseAdminClient().rpc('production_transfer_completion_version').then(({data, error}) => error ? null : data);
+      if (version !== 1) throw new AuthError('Transfer completion requires the approved transfer database update. Your draft is retained.', 503);
+    }
     if (local)
       return (
         await local.query(
@@ -212,6 +221,7 @@ export async function recordTransfer(
     if (result.error) throw result.error;
     return result.data;
   } catch (error) {
+    if (error instanceof AuthError) throw error;
     const code = (error as { code?: string }).code;
     throw new AuthError(
       code === "40001"

@@ -53,6 +53,15 @@ export function ProductionOrders({
 }) {
   const params = useSearchParams(),
     wanted = params.get("sourceOrder") || "";
+  const wantedPlan=params.get('order')||'';
+  const openedPlan=useRef('');
+  useEffect(()=>{
+    if(!wantedPlan||openedPlan.current===wantedPlan)return;
+    try{if(localStorage.getItem(`threadflo:production-order:v1:${user}:${entity}`)){setError('Resolve the retained planning confirmation before opening another record.');return;}}catch{setError('Planning recovery storage unavailable.');return;}
+    const controller=new AbortController();
+    void fetch(`/api/production/orders?${new URLSearchParams({entity,id:wantedPlan})}`,{signal:controller.signal,cache:'no-store'}).then(async response=>{const body=await response.json();if(!response.ok)throw Error(body.error||'Production Order unavailable');if(!controller.signal.aborted){setDraft(body.orders[0]);setView('detail');openedPlan.current=wantedPlan;}}).catch(error=>{if(!controller.signal.aborted)setError(error.message);});
+    return()=>controller.abort();
+  },[wantedPlan,entity,user]);
   const [orders, setOrders] = useState<ProductionOrder[]>([]),
     [pending, setPending] = useState<Pending[]>([]),
     [query, setQuery] = useState(""),

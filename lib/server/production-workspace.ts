@@ -841,6 +841,12 @@ export async function productionCommand(
     if(!asset||asset.metadata?.entity!==entity||asset.metadata?.job!==c.id||asset.purpose!=='job_issue')throw new AuthError('Received item photo is outside this job',403);
   }
   let committed: any;
+  if (effect.job?.receiptWorkflowVersion === 2) {
+    const version = local
+      ? await local.query('select production_incremental_receive_version() version').then(result => result.rows[0].version).catch(() => null)
+      : await createSupabaseAdminClient().rpc('production_incremental_receive_version').then(({ data, error }) => error ? null : data);
+    if (version !== 2) throw new AuthError('Incremental Job Receive requires the approved receipt database update. Your entries remain on this device.', 503);
+  }
   // Internal batch preparation performs ALL existing validation but no mutation.
   if(prepareOnly)return {args};
   try {
@@ -995,6 +1001,8 @@ export async function productionReceiveBatch(
         "job_revision_conflict",
         "stock_revision_conflict",
         "job_missing",
+        "planned_output_already_received",
+        "planned_item_requires_revision_review",
       ].includes(error.message || "")
     )
       Object.assign(rejected, { outcome: "not_applied" });

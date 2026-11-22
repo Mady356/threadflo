@@ -3,7 +3,7 @@ export function receiveEligible(job: Job) {
   return (
     !["draft", "completed", "discarded"].includes(job.status) &&
     (job.receiptMode === "grouped"
-      ? job.inputs.some((input) => materialRemaining(input) > 0)
+      ? job.inputs.some((input) => materialRemaining(input) > 0) || Boolean(job.receiptWorkflowVersion===2&&job.inputs.some(i=>i.used>0)&&job.orderGroups?.some(g=>g.snapshot.items.some(item=>job.outputs.filter(o=>o.orderGroupId===g.id&&o.orderItemId===item.id).reduce((n,o)=>n+o.returned,0)<item.quantity)))
       : outstanding(job).some((output) => output.quantity > 0))
   );
 }

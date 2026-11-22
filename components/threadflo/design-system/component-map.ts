@@ -51,6 +51,19 @@ export const canonicalComponents = {
     file: "components/threadflo/ui.tsx",
     node: "554:166",
     directoryInstance: "2188:12371",
+    productionInstances: ["2435:4745", "2435:4767", "2435:4791"],
+    rule: "Optional context and native Back callback use the same approved header, not a separate Production header variant.",
+  },
+  ProductionTask: {
+    file: "components/threadflo/production/ProductionTask.tsx",
+    frames: ["2435:4745", "2435:4767", "2435:4791", "2435:4901", "2435:5831"],
+    rule: "Reuses TaskHeader, Button and PrimaryActionBar; native modal is portalled outside the legacy workspace CSS scope. No preview-only device chrome.",
+  },
+  ProductionInlineAction: {
+    file: "components/threadflo/production/IncrementalReceive.tsx",
+    node: "1764:224",
+    instances: ["2435:4745", "2435:4901"],
+    rule: "Approved inline tertiary affordance, 44px target. Not a new Button variant: the existing filled/outlined Button roles cannot represent this Figma inline instance. Currently scoped to consolidated Production, pending shared extraction.",
   },
   NavigationRow: {
     file: "components/threadflo/ui.tsx",

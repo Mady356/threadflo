@@ -78,23 +78,26 @@ export function JobIssueComposer({
   const focus = useRef<Record<string, HTMLInputElement | null>>({}),
     saving = useRef(false);
   const [submitting, setSubmitting] = useState(false);
+  const [restored, setRestored] = useState(false);
   const cache = `threadflo:issue-composer:v1:${user}:${entity}`;
   useEffect(() => {
-    if (initialJob || initialOrder) return;
+    if (initialJob || initialOrder) {setRestored(true);return;}
     try {
       const saved = JSON.parse(localStorage.getItem(cache) || "null");
       if (saved?.entity === entity && saved.status === "draft") setJob(saved);
     } catch {
       setError("Device draft storage unavailable");
     }
+    setRestored(true);
   }, [cache, entity, initialJob, initialOrder]);
   useEffect(() => {
+    if(!restored)return;
     try {
       localStorage.setItem(cache, JSON.stringify(job));
     } catch {
       setError("Device draft storage unavailable. Save draft before leaving.");
     }
-  }, [job, cache]);
+  }, [job, cache, restored]);
   useEffect(() => {
     let active = true;
     void orderJSON(
@@ -262,9 +265,10 @@ export function JobIssueComposer({
     setError("");
     const document = structuredClone(job);
     document.inputs = document.inputs.filter((i) => i.quantity > 0);
-    if (!initialJob) {
+    if (!initialJob && document.revision === 0) {
       document.receiptMode = "grouped";
-      document.receiptReconciliation = "closed";
+      document.receiptReconciliation = "incremental";
+      document.receiptWorkflowVersion = 2;
     }
     if (!document.orderGroups?.length) {
       setError("Choose a Production Order");
@@ -274,6 +278,10 @@ export function JobIssueComposer({
       setError(
         "Enter the quantities physically handed over before confirming.",
       );
+      return;
+    }
+    if(confirm && document.receiptWorkflowVersion===2 && document.inputs.some(input=>!input.orderItemId)) {
+      setError('Choose the original planned item for every material allocation before confirming.');
       return;
     }
     saving.current = true;
