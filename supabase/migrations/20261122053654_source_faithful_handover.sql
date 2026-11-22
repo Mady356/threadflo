@@ -88,15 +88,28 @@ begin
  returning id into result;
  return result;
 end $$;
+-- Source completeness is independent of the old operational baseline's write reconciliation.
+create view bridge_history_tally_sources with(security_invoker=true) as
+ select distinct on(business_id,connection_id) business_id,connection_id,id run_id,status,created_at from bridge_shop_runs
+ where status='approved' or status in ('ready','conflict') and report#>>'{sourceCapture,complete}'='true' and report#>>'{sourceCapture,version}'='1'
+ order by business_id,connection_id,created_at desc;
+revoke all on bridge_history_tally_sources from public,anon,authenticated;grant select on bridge_history_tally_sources to service_role;
+create function bridge_history_tally_run_valid(p_business uuid,p_company uuid,p_run uuid) returns boolean
+language sql stable set search_path=public as $$
+ select exists(select 1 from bridge_migration_companies m join bridge_shop_runs r on r.business_id=m.business_id and r.connection_id=m.connection_id
+  join bridge_history_tally_sources latest on latest.business_id=r.business_id and latest.connection_id=r.connection_id and latest.run_id=r.id
+  where m.business_id=p_business and m.id=p_company and m.provider='tally' and r.id=p_run and r.connection_scope::jsonb=m.connection_scope::jsonb
+  and ((r.status='approved' and exists(select 1 from bridge_shop_heads h where h.business_id=p_business and h.connection_id=r.connection_id and h.run_id=r.id))
+   or r.status in ('ready','conflict') and r.report#>>'{sourceCapture,complete}'='true' and r.report#>>'{sourceCapture,version}'='1' and r.report#>>'{sourceCapture,companyGuid}'=m.native_company_id
+    and not exists(select 1 from bridge_shop_tasks where run_id=r.id and status not in ('completed','split'))))
+$$;
 create function bridge_history_start(p_business uuid,p_actor uuid,p_company uuid,p_capture uuid,p_source_run uuid,p_manifest jsonb) returns uuid
 language plpgsql security definer set search_path=public as $$
 declare m bridge_migration_companies%rowtype;r bridge_history_captures%rowtype;
 begin
  perform bridge_migration_owner(p_business,p_actor);m:=bridge_migration_scope(p_business,p_company);
  if (p_manifest is null or jsonb_typeof(p_manifest)<>'object') then raise exception 'migration_manifest_required';end if;
- if m.provider='tally' and not exists(select 1 from bridge_shop_runs baseline join bridge_shop_heads h on h.run_id=baseline.id and h.connection_id=baseline.connection_id
-  where baseline.id=p_source_run and baseline.business_id=p_business and baseline.connection_id=m.connection_id and baseline.status='approved'
-  and baseline.connection_scope::jsonb=m.connection_scope::jsonb) then raise exception 'migration_current_capture_required';end if;
+ if m.provider='tally' and not bridge_history_tally_run_valid(p_business,m.id,p_source_run) then raise exception 'migration_current_capture_required';end if;
  insert into bridge_history_captures(id,business_id,company_id,source_run,requested_by,manifest)
  values(p_capture,p_business,p_company,p_source_run,p_actor,p_manifest) on conflict(id) do nothing;
  select * into r from bridge_history_captures where id=p_capture;
@@ -139,7 +152,7 @@ begin
  perform bridge_migration_scope(p_business,m.id);
  if r.status='published' then return jsonb_build_object('captureId',r.id,'replayed',true);end if;
  if r.status<>'reading' then raise exception 'migration_capture_conflict_needs_new_read';end if;
- if m.provider='tally' and not exists(select 1 from bridge_shop_heads where connection_id=m.connection_id and business_id=p_business and run_id=r.source_run) then raise exception 'migration_current_capture_required';end if;
+ if m.provider='tally' and not bridge_history_tally_run_valid(p_business,m.id,r.source_run) then raise exception 'migration_current_capture_required';end if;
  if m.head_capture is not null and exists(select 1 from bridge_history_captures where id=m.head_capture and created_at>r.created_at) then raise exception 'migration_capture_superseded';end if;
  if r.manifest->'counts' is null or jsonb_typeof(r.manifest->'counts')<>'object' then raise exception 'migration_manifest_counts_required';end if;
  for entry in select key,value from jsonb_each_text(r.manifest->'counts') loop
@@ -206,7 +219,7 @@ do $$ declare t text;f record;begin
  foreach t in array array['bridge_migration_companies','bridge_history_captures','bridge_history_capture_rows','bridge_history_documents','bridge_history_versions','bridge_history_changes'] loop
   execute format('alter table %I enable row level security',t);execute format('revoke all on %I from public,anon,authenticated',t);execute format('grant all on %I to service_role',t);
  end loop;
- for f in select oid::regprocedure signature from pg_proc where pronamespace='public'::regnamespace and proname in ('bridge_migration_owner','bridge_migration_scope','bridge_migration_company','bridge_history_start','bridge_history_stage','bridge_history_publish','bridge_import_shop_master') loop
+ for f in select oid::regprocedure signature from pg_proc where pronamespace='public'::regnamespace and proname in ('bridge_history_tally_run_valid','bridge_migration_owner','bridge_migration_scope','bridge_migration_company','bridge_history_start','bridge_history_stage','bridge_history_publish','bridge_import_shop_master') loop
   execute format('revoke all on function %s from public,anon,authenticated',f.signature);execute format('grant execute on function %s to service_role',f.signature);
  end loop;
 end $$;

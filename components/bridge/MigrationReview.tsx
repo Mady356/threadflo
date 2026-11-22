@@ -170,8 +170,8 @@ export function MigrationReview() {
                   <>
                     <p>
                       {source.runId
-                        ? "A reviewed source snapshot is available."
-                        : "Read and approve a complete Tally snapshot first."}
+                        ? "A complete source snapshot is available. Its operational conflicts remain reviewable."
+                        : "Read a complete stable Tally snapshot first."}
                     </p>
                     <Link
                       href={`/more/settings/bridge/shop?connection=${source.id}`}

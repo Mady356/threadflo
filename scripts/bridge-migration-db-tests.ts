@@ -197,20 +197,34 @@ async function merchant(formal: boolean) {
         ],
       }),
     );
-  async function publish(records = history) {
+  async function publish(records = history, operationalConflict = false) {
     const run = randomUUID(),
       counts = records.reduce<Record<string, number>>((a, r) => {
         a[r.dataset] = (a[r.dataset] || 0) + 1;
         return a;
       }, {});
     await db.query(
-      "insert into bridge_shop_runs(id,business_id,connection_id,connection_scope,as_of,requested_by,status,report) values($1,$2,$3,$4,current_date,$5,'approved',$6)",
-      [run, b, c.id, scope, u, { hash: "synthetic", counts, blocking: 0 }],
+      "insert into bridge_shop_runs(id,business_id,connection_id,connection_scope,as_of,requested_by,status,report) values($1,$2,$3,$4,current_date,$5,$7,$6)",
+      [
+        run,
+        b,
+        c.id,
+        scope,
+        u,
+        {
+          hash: "synthetic",
+          counts,
+          blocking: operationalConflict ? 1 : 0,
+          sourceCapture: { version: 1, complete: true, companyGuid: b },
+        },
+        operationalConflict ? "conflict" : "approved",
+      ],
     );
-    await db.query(
-      "insert into bridge_shop_heads values($1,$2,$3) on conflict(connection_id) do update set run_id=excluded.run_id",
-      [b, c.id, run],
-    );
+    if (!operationalConflict)
+      await db.query(
+        "insert into bridge_shop_heads values($1,$2,$3) on conflict(connection_id) do update set run_id=excluded.run_id",
+        [b, c.id, run],
+      );
     for (const record of records)
       await db.query(
         "insert into bridge_shop_records(business_id,run_id,dataset,source_id,source_version,master_id,name,data_hash,data) values($1,$2,$3,$4,$5,1,$6,$7,$8)",
@@ -1669,6 +1683,50 @@ async function main() {
   await db.query(
     "update erp_connections set disconnected_at=null where id=$1",
     [a.c.id],
+  );
+  const operationalHead = (
+    await one("select run_id from bridge_shop_heads where connection_id=$1", [
+      a.c.id,
+    ])
+  ).run_id;
+  const stableConflict = structuredClone(changed);
+  stableConflict.find((r) => r.sourceId === "old-invoice-2")!.cancelled = true;
+  const rawConflict = await a.publish(stableConflict, true);
+  equal(
+    (
+      await one("select status from bridge_shop_runs where id=$1", [
+        rawConflict,
+      ])
+    ).status,
+    "conflict",
+    "Original operational mismatch remains blocked in the old reconciliation",
+  );
+  equal(
+    (
+      await one("select run_id from bridge_shop_heads where connection_id=$1", [
+        a.c.id,
+      ])
+    ).run_id,
+    operationalHead,
+    "Source-history publication never approves an operationally conflicting baseline",
+  );
+  equal(
+    (
+      await one(
+        "select head_capture from bridge_migration_companies where id=$1",
+        [a.company],
+      )
+    ).head_capture,
+    rawConflict,
+    "A complete stable native change still reaches searchable history and its change queue",
+  );
+  equal(
+    await one(
+      "select count(*)::int n,sum(quantity)::numeric qty from inventory_units where company_entity_id=$1",
+      [a.entity],
+    ),
+    before,
+    "Publishing stable operational conflicts is stock-neutral",
   );
   const client = await db.connect();
   try {

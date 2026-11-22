@@ -367,11 +367,14 @@ export async function pumpScheduledSourceReads(
             m.read_run_id,
             run.data.report_hash,
           );
-        if (["ready", "approved"].includes(run.data.status))
+        if (["ready", "approved", "conflict"].includes(run.data.status))
           done =
             (await publishShopHistory(ctx, m.connection_id, m.read_run_id, db))
               .status !== "reading";
-        if (["failed", "conflict"].includes(run.data.status))
+        if (
+          run.data.status === "failed" ||
+          (run.data.status === "conflict" && !done)
+        )
           throw Error("Tally source capture requires review");
       }
       if (done)

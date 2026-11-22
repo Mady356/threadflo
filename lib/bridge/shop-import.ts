@@ -664,12 +664,17 @@ async function advanceUnlocked(c: ErpConnectionRow, r: Run) {
     void _hash;
     report.hash = shopHash(facts);
   }
+  // A stable complete source read is evidence even if an original native voucher
+  // now conflicts with Threadflo's operational reconciliation. Keep those authorities separate.
+  const captureFacts={...report,sourceCapture:{version:1,complete:true,companyGuid:c.config.companyGuid}};
+  const {hash:_captureHash,...captureBody}=captureFacts;void _captureHash;
+  const captureReport={...captureBody,hash:shopHash(captureBody)};
   checked(
     await db()
       .from("bridge_shop_runs")
       .update({
         status: report.blocking ? "conflict" : "ready",
-        report,
+        report:captureReport,
         issue: report.blocking
           ? "Resolve original-voucher conflicts before publishing."
           : null,

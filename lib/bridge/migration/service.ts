@@ -65,8 +65,18 @@ async function publishShopHistoryPage(
     .eq("connection_id", connectionId)
     .eq("id", runId)
     .single();
-  if (run.error || run.data?.status !== "approved")
-    throw new BridgeError("Approve the complete source snapshot first.", 409);
+  if (
+    run.error ||
+    !(
+      run.data?.status === "approved" ||
+      (["ready", "conflict"].includes(run.data?.status) &&
+        run.data?.report?.sourceCapture?.complete === true)
+    )
+  )
+    throw new BridgeError(
+      "A complete stable source snapshot is required. Read drift must be resolved before publication.",
+      409,
+    );
   const counts = Object.fromEntries(
     Object.keys(shopDatasets).map((k) => [
       k,
@@ -297,7 +307,7 @@ export async function migrationState(
       .eq("provider", "tally")
       .is("disconnected_at", null),
     db
-      .from("bridge_shop_heads")
+      .from("bridge_history_tally_sources")
       .select("connection_id,run_id")
       .eq("business_id", ctx.businessId),
     getAccountingConnection(ctx.businessId),

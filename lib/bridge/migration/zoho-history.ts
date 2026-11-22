@@ -43,6 +43,7 @@ export function zohoHistoryRecord(
     version,
     name: String(
       payload[`${object}_number`] ||
+        payload.payment_number ||
         payload.reference_number ||
         payload.contact_name ||
         payload.item_name ||

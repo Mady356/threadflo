@@ -6,6 +6,7 @@ import {
 } from "../lib/bridge/migration/history";
 import { parseShopReply, shopRequest } from "../lib/bridge/erp/tally-shop";
 import {
+  zohoHistoryRecord,
   readZohoHistory,
   zohoHistoryResources,
 } from "../lib/bridge/migration/zoho-history";
@@ -320,6 +321,17 @@ async function main() {
       ]),
     ),
     /differs from the verified local bill/,
+  );
+  const vendorPayment = zohoHistoryResources.find(
+    (r) => r[0] === "vendorpayments",
+  )!;
+  assert.equal(
+    zohoHistoryRecord(vendorPayment, {
+      payment_id: "501",
+      payment_number: "ORIGINAL-PAY-005",
+    }).name,
+    "ORIGINAL-PAY-005",
+    "Native vendor payment numbers stay searchable, not just their opaque IDs",
   );
   let pass = 0;
   const historyApi = {

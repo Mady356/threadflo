@@ -8,7 +8,7 @@ The [owner brief](https://docs.google.com/document/d/1Ac4df_gKVuB_nLcQtbIlLv1iwH
 
 The existing 13-family, two-pass Tally shop reader, source staging, reviewed identity links, pinned connection scopes, agent queue, accounting mappings, cloud durable write store, Purchase receiving and exact-piece Sales/Production workflows are reused.
 
-- **History:** separate immutable capture rows and observations, typed native IDs within a pinned company, native nested fields/references, original names and aliases, explicit coverage gaps and a change queue. Existing source snapshots are approved independently of any operational cutover. Zoho reads native Books details, not list summaries, through durable, leased tasks and a complete second pass. Tally publication also resumes from staged checkpoints. No past invoice, receipt, stock movement, order or production job is reconstructed.
+- **History:** separate immutable capture rows and observations, typed native IDs within a pinned company, native nested fields/references, original names and aliases, explicit coverage gaps and a change queue. Complete stable source snapshots are published independently of any operational cutover. A stable cancellation or financial conflict can enter history without approving the old operational baseline; an inconsistent/incomplete read cannot. Zoho reads native Books details, not list summaries, through durable, leased tasks and a complete second pass. Tally publication also resumes from staged checkpoints. No past invoice, receipt, stock movement, order or production job is reconstructed.
 - **Opening:** owner-reviewed current stock, original bills, unapplied advances, commitments, custody/WIP and explicit discrepancies. An independent revision/hash-bound approval activates one cutover per native company. Existing stock must be reconciled; unknown acquisition costs remain null. Historical item linking requires an existing reviewed Item Master rather than creating a placeholder active garment.
 - **Future:** original-bill customer/supplier payments, partial and split allocations, original-advance applications to genuinely exported new invoices, source-linked supported returns and amount credits, and final receipt of verified remaining opening custody. These are new events with their own identities. They do not manufacture a successful original invoice export or replay old money/stock.
 - **Identity/pricing:** prepare codes without stock effects, print using the existing durable queue, attach labels, then atomically turn aggregate quantity into those exact pieces. Retry uses the same codes. Already identified garments retain their code through final receipt. The attached code is required for manual piece selection; a scan resolves the requested cart quantity. Receipt acquisition cost and optional selling price are independent. Selected-unsold and all-unsold price scopes preserve sold facts and original costs.
@@ -18,7 +18,7 @@ The existing 13-family, two-pass Tally shop reader, source staging, reviewed ide
 
 ## Additive migrations and deployment order
 
-Apply these files in order to an isolated staging project first, then test the branch against it:
+Prerequisite: the current main schema through migration 104. Apply any missing earlier main migrations in staging first; do not skip them. Then apply these seven files in order to the isolated staging project and test this branch:
 
 1. `20261122053654_source_faithful_handover.sql`
 2. `20261122054001_verified_opening_position.sql`
@@ -36,7 +36,7 @@ For rollback, disable new source schedules and accounting dispatch and retain al
 
 ## Automated acceptance evidence
 
-Local result: 117 migration PostgreSQL assertions passed, the actual durable reader completed across nine requests with zero provider POSTs, all three focused browser flows passed, and the production app compiled. Existing repository lint and Supabase Edge-runtime warnings remain visible in build output; validate deployed middleware/auth in staging.
+Local result: 122 migration PostgreSQL assertions passed, the actual durable reader completed across nine requests with zero provider POSTs, all three focused browser flows passed, and the production app compiled. Existing repository lint and Supabase Edge-runtime warnings remain visible in build output; validate deployed middleware/auth in staging.
 
 All fixtures are synthetic. Provider HTTP simulations, real isolated PostgreSQL, and rendered UI checks are separate evidence classes. The PostgreSQL bootstrap uses local auth/storage scaffolding and a vector-domain substitute; it does not certify hosted Supabase.
 
