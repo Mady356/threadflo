@@ -1877,6 +1877,129 @@ async function main() {
     0,
     "Financial-only Zoho opening creates no stock or original invoice",
   );
+  const originalScope = (
+    await one(
+      "select connection_scope from bridge_migration_companies where id=$1",
+      [zm],
+    )
+  ).connection_scope;
+  const oldCompanyDocs = (
+    await one(
+      "select count(*)::int n from bridge_history_documents where company_id=$1",
+      [zm],
+    )
+  ).n;
+  await db.query(
+    "update accounting_connections set api_domain='https://www.zohoapis.com',accounts_server='https://accounts.zoho.com' where id=$1",
+    [zc.id],
+  );
+  const otherRealm = await rpc("bridge_migration_company", {
+    p_business: a.b,
+    p_actor: a.u,
+    p_connection: zc.id,
+    p_provider: "zoho_books",
+  });
+  equal(
+    otherRealm === zm,
+    false,
+    "Identical Zoho organization numbers in different provider regions never merge company history",
+  );
+  await rejects(
+    rpc("bridge_migration_scope", { p_business: a.b, p_company: zm }),
+    /scope_changed/,
+  );
+  const otherCapture = randomUUID();
+  await rpc("bridge_history_start", {
+    p_business: a.b,
+    p_actor: a.u,
+    p_company: otherRealm,
+    p_capture: otherCapture,
+    p_source_run: null,
+    p_manifest: { counts: { vouchers: 1 } },
+  });
+  await rpc("bridge_history_stage", {
+    p_business: a.b,
+    p_actor: a.u,
+    p_capture: otherCapture,
+    p_records: JSON.stringify([{ ...inr, name: "Other region original" }]),
+  });
+  await rpc("bridge_history_publish", {
+    p_business: a.b,
+    p_actor: a.u,
+    p_capture: otherCapture,
+  });
+  equal(
+    (
+      await one(
+        "select count(*)::int n from bridge_history_documents where company_id=$1",
+        [zm],
+      )
+    ).n,
+    oldCompanyDocs,
+    "Same native document number in another region never overwrites an original",
+  );
+  await rpc("bridge_migration_read_schedule", {
+    p_business: a.b,
+    p_actor: a.u,
+    p_company: otherRealm,
+    p_enabled: true,
+    p_minutes: 60,
+  });
+  const reads = (
+    await db.query(
+      "select id from bridge_active_migration_cloud_companies($1,'reads',20)",
+      [a.b],
+    )
+  ).rows;
+  equal(
+    reads.some((r) => r.id === otherRealm),
+    true,
+    "The scheduled reader selects the currently pinned provider region",
+  );
+  equal(
+    reads.some((r) => r.id === zm),
+    false,
+    "Stale provider registrations cannot block or receive the new source read",
+  );
+  await rpc("bridge_migration_read_schedule", {
+    p_business: a.b,
+    p_actor: a.u,
+    p_company: zm,
+    p_enabled: false,
+    p_minutes: 60,
+  });
+  await db.query(
+    "update accounting_connections set api_domain='https://www.zohoapis.in',accounts_server='https://accounts.zoho.in' where id=$1",
+    [zc.id],
+  );
+  equal(
+    await rpc("bridge_migration_company", {
+      p_business: a.b,
+      p_actor: a.u,
+      p_connection: zc.id,
+      p_provider: "zoho_books",
+    }),
+    zm,
+    "Reconnecting the same native organization and region reuses its original archive",
+  );
+  equal(
+    await rpc("bridge_migration_request_scope", {
+      p_business: a.b,
+      p_company: zm,
+      p_snapshot: { connectionId: zc.id, connectionScope: originalScope },
+    }),
+    true,
+    "A saved request retains its exact pinned connection/provider scope",
+  );
+  equal(
+    await rpc("bridge_migration_request_scope", {
+      p_business: a.b,
+      p_company: zm,
+      p_snapshot: { connectionId: zc.id, connectionScope: "[]" },
+    }),
+    false,
+    "A changed source scope can never dispatch a saved accounting request",
+  );
   const before = await one(
     "select count(*)::int n,sum(quantity)::numeric qty from inventory_units where company_entity_id=$1",
     [a.entity],

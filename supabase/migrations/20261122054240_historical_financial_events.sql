@@ -75,6 +75,7 @@ begin
   and (lease_until is null or lease_until<now()) order by created_at,id limit 1 for update skip locked;
  if e.id is null then return;end if;
  perform bridge_migration_owner(p_business,e.actor_id);
+ if not bridge_migration_request_scope(p_business,e.company_id,e.snapshot) then update bridge_historical_events set status='blocked',error='Saved company scope changed. Verify the original outcome before any further dispatch.',claim_token=null,lease_until=null where id=e.id;return;end if;
  update bridge_historical_events set claim_token=gen_random_uuid(),lease_until=now()+interval '5 minutes' where id=e.id returning * into e;
  return next e;
 end $$;
@@ -85,6 +86,7 @@ begin
  select * into e from bridge_historical_events where id=p_event and business_id=p_business for update;
  if e.id is null or p_claim is null or e.claim_token is null or e.lease_until is null or e.claim_token is distinct from p_claim or e.lease_until<=now() or e.status not in ('pending','queued','uncertain') then raise exception 'historical_claim_changed';end if;
  perform bridge_migration_owner(p_business,e.actor_id);perform bridge_migration_scope(p_business,e.company_id);
+ if not bridge_migration_request_scope(p_business,e.company_id,e.snapshot) then raise exception 'historical_company_scope_changed';end if;
  if p_hash!~'^[a-f0-9]{64}$' or length(p_key) not between 1 and 200 then raise exception 'historical_write_invalid';end if;
  insert into bridge_historical_operations(business_id,company_id,event_id,operation_key,request_hash,status)
   values(p_business,e.company_id,e.id,p_key,p_hash,'submitting') on conflict do nothing;
@@ -101,6 +103,7 @@ begin
   or p_evidence->>'companyKey' is distinct from e.snapshot->>'companyKey' or p_evidence->>'eventId' is distinct from e.id::text
   or coalesce((p_evidence->>'exactReadback')::boolean,false) is not true then raise exception 'historical_exact_readback_required';end if;
  perform bridge_migration_scope(p_business,e.company_id);
+ if not bridge_migration_request_scope(p_business,e.company_id,e.snapshot) then raise exception 'historical_company_scope_changed';end if;
  for a in select * from bridge_historical_allocations where event_id=e.id order by line_id loop
   perform 1 from bridge_opening_bill_balances where line_id=a.line_id for update;
   update bridge_opening_bill_balances set verified_due_minor=verified_due_minor-a.amount_minor,reserved_minor=reserved_minor-a.amount_minor,revision=revision+1 where line_id=a.line_id;

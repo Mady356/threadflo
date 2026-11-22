@@ -291,6 +291,7 @@ export async function pumpHistoricalTally(
     .eq("business_id", ctx.businessId)
     .eq("connection_id", c.id)
     .eq("provider", "tally")
+    .eq("native_company_id", String(c.config.companyGuid || ""))
     .maybeSingle();
   if (company.error) {
     if (["42P01", "PGRST205"].includes(company.error.code)) return;
@@ -497,14 +498,14 @@ export async function runHistoricalCloud(
   db = createSupabaseAdminClient(),
 ) {
   assertAccountingAllowed({ reason: "Historical Zoho bill payments" });
-  let query = db
-    .from("bridge_migration_companies")
-    .select("*")
-    .eq("provider", "zoho_books");
-  if (businessId) query = query.eq("business_id", businessId);
-  const companies = await query.order("created_at").limit(Math.min(20, limit));
+  const companies = await db.rpc("bridge_active_migration_cloud_companies", {
+    p_business: businessId || null,
+    p_kind: "events",
+    p_limit: Math.min(20, limit),
+  });
   if (companies.error) {
-    if (["42P01", "PGRST205"].includes(companies.error.code)) return;
+    if (["42P01", "PGRST205", "PGRST202"].includes(companies.error.code))
+      return;
     throw Error("Historical Zoho queue unavailable");
   }
   for (const company of companies.data) {

@@ -236,6 +236,9 @@ export function MigrationReview() {
                 <option key={c.id} value={c.id}>
                   {c.provider === "tally" ? "Tally" : "Zoho Books"} ·{" "}
                   {c.native_company_id}
+                  {c.provider === "zoho_books" && c.native_namespace
+                    ? ` · ${String(c.native_namespace).replace(/^https:\/\//, "")}`
+                    : ""}
                 </option>
               ))}
             </select>

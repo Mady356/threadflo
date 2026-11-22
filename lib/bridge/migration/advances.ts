@@ -134,9 +134,11 @@ export async function pumpOpeningAdvances(
     .eq("business_id", ctx.businessId)
     .eq("connection_id", c.id)
     .eq("provider", "tally")
+    .eq("native_company_id", String(c.config.companyGuid || ""))
     .maybeSingle();
   if (companies.error) {
-    if (["42P01", "PGRST205"].includes(companies.error.code)) return;
+    if (["42P01", "PGRST205", "PGRST202"].includes(companies.error.code))
+      return;
     throw Error("Opening advance queue unavailable");
   }
   if (!companies.data) return;
@@ -363,14 +365,14 @@ export async function runOpeningCloudAdvances(
   db = createSupabaseAdminClient(),
 ) {
   assertAccountingAllowed({ reason: "Allocate original Zoho advances" });
-  let q = db
-    .from("bridge_migration_companies")
-    .select("*")
-    .eq("provider", "zoho_books");
-  if (businessId) q = q.eq("business_id", businessId);
-  const companies = await q.order("created_at").limit(Math.min(20, limit));
+  const companies = await db.rpc("bridge_active_migration_cloud_companies", {
+    p_business: businessId || null,
+    p_kind: "advances",
+    p_limit: Math.min(20, limit),
+  });
   if (companies.error) {
-    if (["42P01", "PGRST205"].includes(companies.error.code)) return;
+    if (["42P01", "PGRST205", "PGRST202"].includes(companies.error.code))
+      return;
     throw Error("Opening advance queue unavailable");
   }
   for (const company of companies.data) {

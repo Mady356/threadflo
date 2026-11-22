@@ -3,9 +3,9 @@ begin;
 -- No backfill, posting, code rewrite or merchant cutover is performed by installation.
 create table bridge_migration_companies (
  id uuid primary key default gen_random_uuid(),business_id uuid not null references businesses(id),
- provider text not null check(provider in ('tally','zoho_books')),native_company_id text not null check(length(native_company_id) between 1 and 200),
+ provider text not null check(provider in ('tally','zoho_books')),native_namespace text not null,native_company_id text not null check(length(native_company_id) between 1 and 200),
  connection_id uuid not null,connection_scope text not null,head_capture uuid,cutover_at timestamptz,
- created_at timestamptz not null default now(),unique(business_id,provider,native_company_id),unique(business_id,id)
+ created_at timestamptz not null default now(),unique(business_id,provider,native_namespace,native_company_id),unique(business_id,id)
 );
 create table bridge_history_captures (
  id uuid primary key,business_id uuid not null,company_id uuid not null,source_run uuid,requested_by uuid not null references auth.users(id),
@@ -59,32 +59,39 @@ begin
  if m.id is null then raise exception 'migration_company_missing';end if;
  if m.provider='tally' then
   select * into c from erp_connections where business_id=p_business and id=m.connection_id;
-  if c.id is null or c.provider<>'tally' or c.disconnected_at is not null or c.config->>'companyGuid' is distinct from m.native_company_id
+  if m.native_namespace<>'tally' or c.id is null or c.provider<>'tally' or c.disconnected_at is not null or c.config->>'companyGuid' is distinct from m.native_company_id
     or bridge_connection_scope(c)::jsonb is distinct from m.connection_scope::jsonb then raise exception 'migration_company_scope_changed';end if;
  else
   select * into z from accounting_connections where business_id=p_business and id=m.connection_id;
-  if z.id is null or z.provider<>'zoho_books' or z.status<>'connected' or z.provider_organization_id is distinct from m.native_company_id
+  if m.native_namespace is distinct from z.api_domain or z.id is null or z.provider<>'zoho_books' or z.status<>'connected' or z.provider_organization_id is distinct from m.native_company_id
     or m.connection_scope is distinct from jsonb_build_array(z.provider,z.id,z.provider_organization_id,z.api_domain)::text then raise exception 'migration_company_scope_changed';end if;
  end if;
  return m;
 end $$;
+create function bridge_migration_request_scope(p_business uuid,p_company uuid,p_snapshot jsonb) returns boolean
+language plpgsql stable set search_path=public as $$
+declare m bridge_migration_companies%rowtype;
+begin
+ m:=bridge_migration_scope(p_business,p_company);
+ return p_snapshot->>'connectionId' is not distinct from m.connection_id::text and nullif(p_snapshot->>'connectionScope','')::jsonb is not distinct from m.connection_scope::jsonb;
+end $$;
 create function bridge_migration_company(p_business uuid,p_actor uuid,p_connection uuid,p_provider text) returns uuid
 language plpgsql security definer set search_path=public as $$
-declare native text;scope text;result uuid;c erp_connections%rowtype;z accounting_connections%rowtype;
+declare native text;scope text;namespace text;result uuid;c erp_connections%rowtype;z accounting_connections%rowtype;
 begin
  perform bridge_migration_owner(p_business,p_actor);
  if p_provider='tally' then
   select * into c from erp_connections where id=p_connection and business_id=p_business and provider='tally' and disconnected_at is null;
-  native:=c.config->>'companyGuid';scope:=bridge_connection_scope(c)::text;
+  namespace:='tally';native:=c.config->>'companyGuid';scope:=bridge_connection_scope(c)::text;
   if native is null or c.config->>'expectedCompanyGuid' is not null and c.config->>'expectedCompanyGuid'<>native then raise exception 'migration_verified_company_required';end if;
  elsif p_provider='zoho_books' then
   select * into z from accounting_connections where id=p_connection and business_id=p_business and provider='zoho_books' and status='connected';
-  native:=z.provider_organization_id;scope:=jsonb_build_array(z.provider,z.id,z.provider_organization_id,z.api_domain)::text;
+  namespace:=z.api_domain;native:=z.provider_organization_id;scope:=jsonb_build_array(z.provider,z.id,z.provider_organization_id,z.api_domain)::text;
  else raise exception 'migration_provider_unsupported';end if;
  if nullif(native,'') is null then raise exception 'migration_verified_company_required';end if;
- insert into bridge_migration_companies(business_id,provider,native_company_id,connection_id,connection_scope)
- values(p_business,p_provider,native,p_connection,scope)
- on conflict(business_id,provider,native_company_id) do update set connection_id=excluded.connection_id,connection_scope=excluded.connection_scope
+ insert into bridge_migration_companies(business_id,provider,native_namespace,native_company_id,connection_id,connection_scope)
+ values(p_business,p_provider,namespace,native,p_connection,scope)
+ on conflict(business_id,provider,native_namespace,native_company_id) do update set connection_id=excluded.connection_id,connection_scope=excluded.connection_scope
  returning id into result;
  return result;
 end $$;
@@ -219,7 +226,7 @@ do $$ declare t text;f record;begin
  foreach t in array array['bridge_migration_companies','bridge_history_captures','bridge_history_capture_rows','bridge_history_documents','bridge_history_versions','bridge_history_changes'] loop
   execute format('alter table %I enable row level security',t);execute format('revoke all on %I from public,anon,authenticated',t);execute format('grant all on %I to service_role',t);
  end loop;
- for f in select oid::regprocedure signature from pg_proc where pronamespace='public'::regnamespace and proname in ('bridge_history_tally_run_valid','bridge_migration_owner','bridge_migration_scope','bridge_migration_company','bridge_history_start','bridge_history_stage','bridge_history_publish','bridge_import_shop_master') loop
+ for f in select oid::regprocedure signature from pg_proc where pronamespace='public'::regnamespace and proname in ('bridge_migration_request_scope','bridge_history_tally_run_valid','bridge_migration_owner','bridge_migration_scope','bridge_migration_company','bridge_history_start','bridge_history_stage','bridge_history_publish','bridge_import_shop_master') loop
   execute format('revoke all on function %s from public,anon,authenticated',f.signature);execute format('grant execute on function %s to service_role',f.signature);
  end loop;
 end $$;

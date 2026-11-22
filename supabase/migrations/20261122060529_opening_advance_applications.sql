@@ -70,6 +70,7 @@ begin
  if exists(select 1 from bridge_advance_applications where company_id=p_company and lease_until>now()) then return;end if;
  select * into a from bridge_advance_applications where business_id=p_business and company_id=p_company and status in ('pending','queued','uncertain') and (lease_until is null or lease_until<now()) order by created_at,id limit 1 for update skip locked;
  if a.id is null then return;end if;perform bridge_migration_owner(p_business,a.actor_id);
+ if not bridge_migration_request_scope(p_business,a.company_id,a.snapshot) then update bridge_advance_applications set status='blocked',error='Saved company scope changed. Verify the original allocation before dispatch.',claim_token=null,lease_until=null where id=a.id;return;end if;
  update bridge_advance_applications set claim_token=gen_random_uuid(),lease_until=now()+interval '5 minutes' where id=a.id returning * into a;return next a;
 end $$;
 create function bridge_advance_begin(p_business uuid,p_operation uuid,p_claim uuid) returns boolean
@@ -79,6 +80,7 @@ begin
  select * into a from bridge_advance_applications where id=p_operation and business_id=p_business for update;
  if a.id is null or p_claim is null or a.claim_token is null or a.lease_until is null or a.claim_token is distinct from p_claim or a.lease_until<=now() then raise exception 'advance_claim_changed';end if;
  perform bridge_migration_owner(p_business,a.actor_id);perform bridge_migration_scope(p_business,a.company_id);
+ if not bridge_migration_request_scope(p_business,a.company_id,a.snapshot) then raise exception 'advance_company_scope_changed';end if;
  if a.write_started then return false;end if;
  update bridge_advance_applications set write_started=true where id=a.id;return true;
 end $$;
@@ -92,6 +94,7 @@ begin
  if p_claim is null or a.claim_token is null or a.lease_until is null or a.claim_token is distinct from p_claim or a.lease_until<=now() or p_evidence->>'applicationId' is distinct from a.id::text
  or p_evidence->>'companyKey' is distinct from a.snapshot->>'companyKey' or p_evidence->>'exactReadback' is distinct from 'true' then raise exception 'advance_exact_readback_required';end if;
  perform bridge_migration_scope(p_business,a.company_id);
+ if not bridge_migration_request_scope(p_business,a.company_id,a.snapshot) then raise exception 'advance_company_scope_changed';end if;
  -- The old money was already received. Record only its new verified allocation.
  update bridge_advance_applications set status='verified',evidence=p_evidence,verified_at=now(),claim_token=null,lease_until=null,error=null where id=a.id;
  if a.side='customer' then update sales_visits set paid=paid+a.amount_minor::numeric/100 where id=a.target_id and business_id=p_business and status='confirmed';end if;

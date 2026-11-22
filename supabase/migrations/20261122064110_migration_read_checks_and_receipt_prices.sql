@@ -87,7 +87,8 @@ end $$;
 create function bridge_migration_read_schedule(p_business uuid,p_actor uuid,p_company uuid,p_enabled boolean,p_minutes int) returns void
 language plpgsql security definer set search_path=public as $$
 begin
- perform bridge_migration_owner(p_business,p_actor);perform bridge_migration_scope(p_business,p_company);
+ perform bridge_migration_owner(p_business,p_actor);
+ if p_enabled then perform bridge_migration_scope(p_business,p_company);elsif not exists(select 1 from bridge_migration_companies where id=p_company and business_id=p_business) then raise exception 'migration_company_missing';end if;
  if p_enabled is null or p_minutes is null or p_minutes not between 30 and 1440 then raise exception 'source_read_schedule_invalid';end if;
  update bridge_migration_companies set read_enabled=p_enabled,read_interval_minutes=p_minutes,read_approved_by=p_actor,read_run_id=case when read_error is not null and not exists(select 1 from bridge_shop_runs where id=read_run_id and status='reading') then null else read_run_id end,read_error=null,next_read_at=case when p_enabled then now() end where id=p_company and business_id=p_business;
 end $$;
@@ -101,6 +102,19 @@ begin
  update bridge_migration_companies set next_read_at=now()+make_interval(mins=>m.read_interval_minutes),read_run_id=gen_random_uuid(),read_error=null where id=m.id returning * into m;return m;
 end $$;
 
+-- Drain only currently pinned companies with eligible work; stale registrations
+-- must not block other businesses or dispatch old requests into a new region.
+create function bridge_active_migration_cloud_companies(p_business uuid default null,p_kind text default 'events',p_limit int default 5)
+returns setof bridge_migration_companies language sql stable security definer set search_path=public as $$
+ select m.* from bridge_migration_companies m join accounting_connections c on c.id=m.connection_id and c.business_id=m.business_id
+ where m.provider='zoho_books' and c.provider='zoho_books' and c.status='connected' and c.provider_organization_id=m.native_company_id and c.api_domain=m.native_namespace
+ and m.connection_scope::jsonb=jsonb_build_array(c.provider,c.id,c.provider_organization_id,c.api_domain)
+ and (p_business is null or m.business_id=p_business) and (
+  p_kind='events' and exists(select 1 from bridge_historical_events e join user_profiles u on u.business_id=e.business_id and u.user_id=e.actor_id and u.role in ('owner','admin') where e.company_id=m.id and e.status in ('pending','queued','uncertain'))
+  or p_kind='advances' and exists(select 1 from bridge_advance_applications a join user_profiles u on u.business_id=a.business_id and u.user_id=a.actor_id and u.role in ('owner','admin') where a.company_id=m.id and a.status in ('pending','queued','uncertain'))
+  or p_kind='reads' and m.read_enabled and (m.read_run_id is not null or m.next_read_at<=now()) and exists(select 1 from user_profiles u where u.business_id=m.business_id and u.user_id=m.read_approved_by and u.role in ('owner','admin')))
+ order by m.next_read_at nulls first,m.created_at,m.id limit greatest(1,least(coalesce(p_limit,5),20))
+$$;
 create view bridge_advance_balances with(security_invoker=true) as
  select l.business_id,l.company_id,l.id line_id,(l.facts->>'remainingMinor')::bigint-coalesce(sum(a.amount_minor),0) remaining_minor,
  coalesce(sum(a.amount_minor) filter(where a.status='verified'),0) applied_minor,coalesce(sum(a.amount_minor) filter(where a.status<>'verified'),0) reserved_minor
@@ -169,7 +183,7 @@ revoke all on function public.party_account_read(uuid,uuid,uuid,uuid,uuid,text,i
 grant execute on function public.party_account_read(uuid,uuid,uuid,uuid,uuid,text,integer) to service_role;
 
 do $$declare f record;begin
- for f in select oid::regprocedure signature from pg_proc where pronamespace='public'::regnamespace and proname in ('bridge_zoho_read_claim','bridge_zoho_read_stage','bridge_zoho_read_advance','bridge_migration_read_schedule','bridge_claim_migration_read','bridge_bill_search') loop
+ for f in select oid::regprocedure signature from pg_proc where pronamespace='public'::regnamespace and proname in ('bridge_active_migration_cloud_companies','bridge_zoho_read_claim','bridge_zoho_read_stage','bridge_zoho_read_advance','bridge_migration_read_schedule','bridge_claim_migration_read','bridge_bill_search') loop
   execute format('revoke all on function %s from public,anon,authenticated',f.signature);execute format('grant execute on function %s to service_role',f.signature);
  end loop;
 end $$;

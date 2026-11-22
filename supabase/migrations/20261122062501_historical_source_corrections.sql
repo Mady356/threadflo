@@ -114,7 +114,9 @@ begin
  if p_claim is null or e.claim_token is null or e.lease_until is null or e.claim_token is distinct from p_claim or e.lease_until<=now() or nullif(p_remote,'') is null or (p_evidence is null or jsonb_typeof(p_evidence)<>'object')
   or p_evidence->>'companyKey' is distinct from e.snapshot->>'companyKey' or p_evidence->>'eventId' is distinct from e.id::text
   or coalesce((p_evidence->>'exactReadback')::boolean,false) is not true then raise exception 'historical_exact_readback_required';end if;
- perform bridge_migration_scope(p_business,e.company_id);is_credit:=e.kind not in ('receipt','supplier_payment');
+ perform bridge_migration_scope(p_business,e.company_id);
+ if not bridge_migration_request_scope(p_business,e.company_id,e.snapshot) then raise exception 'historical_company_scope_changed';end if;
+ is_credit:=e.kind not in ('receipt','supplier_payment');
  for a in select * from bridge_historical_allocations where event_id=e.id order by line_id loop
   perform 1 from bridge_opening_bill_balances where line_id=a.line_id for update;
   if is_credit then

@@ -309,7 +309,14 @@ export async function pumpScheduledSourceReads(
     .order("next_read_at")
     .limit(10);
   if (device) query = query.eq("business_id", device.business_id);
-  const rows = await query;
+  const rows =
+    provider === "zoho_books"
+      ? await db.rpc("bridge_active_migration_cloud_companies", {
+          p_business: device?.business_id || null,
+          p_kind: "reads",
+          p_limit: 10,
+        })
+      : await query;
   if (rows.error) return;
   for (let m of rows.data) {
     if (provider === "tally" && device) {
