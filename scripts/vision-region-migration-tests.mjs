@@ -15,8 +15,8 @@ const rect = { kind: "rectangle", x: 0.2, y: 0.15, width: 0.4, height: 0.5 };
 const poly = { kind: "polygon", points: [{ x: 0.1, y: 0.1 }, { x: 0.4, y: 0.1 }, { x: 0.2, y: 0.5 }] };
 
 function asset(id, sha) {
-  return db.query(`insert into capture_assets(id,business_id,user_id,entity_id,mode,target_type,target_id,line_id,status,version,metadata,removal_requested_at)
-    values ($1,$2,$3,$4,'product','draft','draft-1','line-1','stored',1,$5::jsonb,null)`, [id, business, actor, entity, JSON.stringify({ original: { sha256: sha } })]);
+  return db.query(`insert into capture_assets(id,business_id,user_id,entity_id,mode,target_type,target_id,line_id,status,version,orientation,metadata,removal_requested_at)
+    values ($1,$2,$3,$4,'product','draft','draft-1','line-1','stored',1,1,$5::jsonb,null)`, [id, business, actor, entity, JSON.stringify({ original: { sha256: sha, width_px: 800, height_px: 1200 } })]);
 }
 
 try {
@@ -28,7 +28,7 @@ try {
     create table public.company_entities(id uuid primary key);
     create table public.clothing_profiles(id uuid primary key, business_id uuid, document jsonb);
     create table public.product_profile_bindings(profile_id uuid primary key, business_id uuid not null, product_id uuid not null, entity_id uuid not null, draft_id text not null, line_id text not null);
-    create table public.capture_assets(id uuid primary key,business_id uuid,user_id uuid,entity_id uuid,mode text not null default 'product',target_type text,target_id text,line_id text,status text,version integer,metadata jsonb,removal_requested_at timestamptz);
+    create table public.capture_assets(id uuid primary key,business_id uuid,user_id uuid,entity_id uuid,mode text not null default 'product',target_type text,target_id text,line_id text,status text,version integer,orientation integer,metadata jsonb,removal_requested_at timestamptz);
     create table public.capture_runs(id uuid primary key, business_id uuid, user_id uuid, mode text, status text, stage text, result jsonb, error text, attempts integer, asset_manifest jsonb, usage jsonb, selection_key text, selection_revision integer, started_at timestamptz, completed_at timestamptz);
     create table public.capture_selections(business_id uuid, user_id uuid, target_key text, revision integer, manifest jsonb);
     create table public.visual_product_images(id uuid primary key, business_id uuid);
@@ -79,6 +79,36 @@ try {
   await assert.rejects(db.query("select public.save_vision_region($1,$2,$3,'sales',$4,$5,1,1,'sha-overview','body',$6::jsonb,800,1200,1,null,null,null,'region-role')", [crypto.randomUUID(), business, actor, session, link("overview").asset_id, JSON.stringify(rect)]), /region_denied/);
   await assert.rejects(db.query("select public.save_vision_region($1,$2,$3,'purchase',$4,$5,1,1,'sha-overview','body',$6::jsonb,800,1200,1,null,null,null,'region-tenant')", [crypto.randomUUID(), other, actor, session, link("overview").asset_id, JSON.stringify(rect)]), /session_not_found/);
   console.log("PASS rectangle, polygon, pallu support, motif evidence, invalid geometry, and tenant rejection");
+
+  const pallu = link("pallu_detail");
+  const again = (id, key, geometry = rect, width = 800, height = 1200, orientation = 1) => db.query(
+    "select public.save_vision_region($1,$2,$3,'purchase',$4,$5,$6,$7,$8,'pallu',$9::jsonb,$10,$11,$12,null,null,null,$13) as row",
+    [id, business, actor, session, pallu.asset_id, pallu.generation, pallu.asset_version, pallu.original_sha256, JSON.stringify(geometry), width, height, orientation, key],
+  );
+  await db.query("update capture_assets set removal_requested_at=now() where id=$1", [pallu.asset_id]);
+  await assert.rejects(again(crypto.randomUUID(), "region-removed"), /region_source/);
+  await db.query("update capture_assets set removal_requested_at=null, mode='invoice' where id=$1", [pallu.asset_id]);
+  await assert.rejects(again(crypto.randomUUID(), "region-invoice"), /region_source/);
+  await db.query("update capture_assets set mode='product', entity_id=$2 where id=$1", [pallu.asset_id, other]);
+  await assert.rejects(again(crypto.randomUUID(), "region-entity"), /region_source/);
+  await db.query("update capture_assets set entity_id=$2, target_id='draft-2' where id=$1", [pallu.asset_id, entity]);
+  await assert.rejects(again(crypto.randomUUID(), "region-product"), /region_source/);
+  await db.query("update capture_assets set target_id='draft-1', version=2 where id=$1", [pallu.asset_id]);
+  await assert.rejects(again(crypto.randomUUID(), "region-version"), /region_source/);
+  await db.query("update capture_assets set version=1, orientation=6 where id=$1", [pallu.asset_id]);
+  await assert.rejects(again(crypto.randomUUID(), "region-orientation"), /region_source/);
+  const upright = (await again(crypto.randomUUID(), "region-upright", rect, 1200, 800, 6)).rows[0].row;
+  assert.equal(upright.image_width, 1200);
+  assert.equal(upright.orientation, 6);
+  await db.query("update capture_assets set orientation=1 where id=$1", [pallu.asset_id]);
+  const replay = (await db.query("select public.save_vision_region($1,$2,$3,'purchase',$4,$5,$6,$7,$8,'border',$9::jsonb,800,1200,1,null,null,null,'region-border-1') as row", [crypto.randomUUID(), business, actor, session, link("border_detail").asset_id, link("border_detail").generation, link("border_detail").asset_version, link("border_detail").original_sha256, JSON.stringify(poly)])).rows[0].row;
+  assert.equal(replay.id, "00000000-0000-4000-8000-000000000042");
+  await assert.rejects(db.query("select public.save_vision_region($1,$2,$3,'purchase',$4,$5,$6,$7,$8,'border',$9::jsonb,800,1200,1,null,null,null,'region-border-1')", [crypto.randomUUID(), business, actor, session, link("border_detail").asset_id, link("border_detail").generation, link("border_detail").asset_version, link("border_detail").original_sha256, JSON.stringify(rect)]), /idempotency_conflict/);
+  const stranger = "00000000-0000-4000-8000-000000000011";
+  const visible = (await db.query("select public.list_vision_regions($1,$2,'manager',$3) as rows", [business, stranger, session])).rows[0].rows;
+  assert.ok(visible.some(item => item.id === replay.id));
+  await assert.rejects(db.query("select public.save_vision_region($1,$2,$3,'manager',$4,$5,$6,$7,$8,'border',$9::jsonb,800,1200,1,null,null,null,'region-border-1')", [crypto.randomUUID(), business, stranger, session, link("border_detail").asset_id, link("border_detail").generation, link("border_detail").asset_version, link("border_detail").original_sha256, JSON.stringify(poly)]), /region_denied/);
+  console.log("PASS source integrity, orientation, idempotent replay, and draft privacy");
 
   await asset(ids[5], "sha-overview-2");
   await db.query("select public.attach_vision_capture_asset($1,$2,$3,$4,$5,'overview')", [business, actor, session, 6, ids[5]]);

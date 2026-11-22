@@ -1,5 +1,7 @@
 import {NextResponse} from 'next/server';
+import {AuthError} from '@/lib/server/auth';
 import {captureActor,captureAsset,captureDB,finishCapture} from '@/lib/server/smart-capture';
+import {reviewCaptureAsset} from '@/lib/server/vision-regions';
 import {captureError} from '@/lib/server/capture-http';
 import {EVIDENCE_BUCKET} from '@/lib/server/vision-storage';
 import type {CaptureAsset} from '@/lib/smart-capture/validation';
@@ -8,10 +10,11 @@ export const runtime='nodejs';
 type Context={params:Promise<{id:string}>};
 export async function POST(request:Request,{params}:Context){try{const row=await finishCapture(await captureActor(request),(await params).id);return NextResponse.json({id:row.id,pageId:row.page_id,version:row.version,status:row.status,metadata:row.metadata});}catch(e){return captureError(e);}}
 export async function GET(request:Request,{params}:Context){try{
- const row=await captureAsset(await captureActor(request),(await params).id,true);
+ const actor=await captureActor(request),id=(await params).id;
+ let row;try{row=await captureAsset(actor,id,true);}catch(error){if(!(error instanceof AuthError)||error.status!==404)throw error;row=await reviewCaptureAsset(actor,id);}
  const purpose=new URL(request.url).searchParams.get('view');
  const meta=row.metadata as CaptureAsset|null;
- if(new URL(request.url).searchParams.get('metadata')==='1')return NextResponse.json({metadata:meta,pageId:row.page_id,version:row.version},{headers:{'Cache-Control':'private, no-store'}});
+ if(new URL(request.url).searchParams.get('metadata')==='1')return NextResponse.json({metadata:meta,pageId:row.page_id,version:row.version,orientation:row.orientation||1,status:row.status,removed:Boolean(row.removal_requested_at)},{headers:{'Cache-Control':'private, no-store'}});
  const derivativeId=new URL(request.url).searchParams.get('derivative');
  const derivative=derivativeId?meta?.derivatives.find(d=>d.derivative_id===derivativeId):meta?.derivatives.filter(d=>d.purpose===purpose).at(-1);
  if(derivativeId&&!derivative)throw Error('Source derivative not found');

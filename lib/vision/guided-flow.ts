@@ -19,6 +19,22 @@ export function samePurchase(left: PurchaseContext, right: PurchaseContext) {
   return left.draftId === right.draftId && left.lineId === right.lineId && left.entityId === right.entityId;
 }
 
+/** Stable across tabs and devices. The server still scopes it to the business and user. */
+export function sareeSessionKey(context: PurchaseContext) {
+  let hash = 2166136261;
+  const material = `${context.entityId}|${context.draftId}|${context.lineId}`;
+  for (let index = 0; index < material.length; index++) {
+    hash ^= material.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  const body = `${(hash >>> 0).toString(16)}${context.draftId}${context.lineId}`.replace(/[^A-Za-z0-9]/g, "");
+  return `saree-${body.slice(0, 40)}`;
+}
+
+export function sourcePhotoUrl(assetId: string) {
+  return `/api/capture/assets/${assetId}?view=oriented_source`;
+}
+
 /** A retake keeps the earlier source and makes only the new generation active. */
 export function recordShot(assets: SessionAsset[], next: SessionAsset): SessionAsset[] {
   return [...assets.map(asset => asset.view === next.view && asset.active ? { ...asset, active: false } : asset), next];

@@ -957,7 +957,13 @@ export function PurchaseEntry(p: Props) {
     }}/>;
   if (camera && saree && camera.index!==undefined) {
     const line=doc.lines[camera.index];
-    return <SareeCapture draftId={doc.id} lineId={line.id} entityId={String(doc.h.company_entity_id||src.activeEntityId)} label={line.name||'Saree'} onClose={()=>setSaree(false)} />;
+    return <SareeCapture draftId={doc.id} lineId={line.id} entityId={String(doc.h.company_entity_id||src.activeEntityId)} label={line.name||'Saree'} primaryAssetId={typeof line.visualImageId==='string'?line.visualImageId:null} onOverviewReady={assetId=>{
+      const current=latest.current.doc.lines.find(item=>item.id===line.id);
+      if(!current||current.visualImageId||current.photo)return;
+      const target={entity:String(latest.current.doc.h.company_entity_id||src.activeEntityId),mode:'product' as const,targetType:'draft' as const,targetId:latest.current.doc.id,lineId:line.id};
+      const row:PurchasePhoto={id:crypto.randomUUID(),scope:photoScope,lineId:line.id,createdAt:Date.now(),target,status:'pending',asset:{id:assetId,pageId:assetId,version:1,url:`/api/capture/assets/${assetId}`},productPhoto:{category:'unknown',role:'overview',makeMain:false,capturePurpose:'overview'}};
+      void storePurchasePhoto(row).then(()=>uploadProductPhoto(row)).then(saved=>{if(saved)applyPhoto(saved,true);}).catch(cause=>setNotice(cause instanceof Error?cause.message:'The overview stays in specialist capture. The purchase photo can be retried.'));
+    }} onClose={()=>setSaree(false)} />;
   }
   if (camera)
     return (
@@ -983,6 +989,7 @@ export function PurchaseEntry(p: Props) {
             if(camera.index!==undefined)advancePhoto(camera.index);
           }:undefined}
           onManual={enterManually}
+          specialist={camera.index!==undefined&&specialistOn?<button type="button" className="pe-link" onClick={()=>setSaree(true)}>Specialist saree capture</button>:null}
           scan={camera.index===undefined?{scope:photoScope,target:{entity:String(doc.h.company_entity_id||src.activeEntityId),mode:'invoice',targetType:'draft',targetId:doc.id},onDone:finishScan}:undefined}
           onClose={() => {
             if (pending.current) {

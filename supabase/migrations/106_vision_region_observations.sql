@@ -96,24 +96,37 @@ create or replace function public.save_vision_region(
  p_width integer, p_height integer, p_orientation integer, p_label text,
  p_supersedes uuid, p_base_revision integer, p_key text
 ) returns jsonb language plpgsql security invoker set search_path=public as $$
-declare s public.vision_capture_sessions; prior public.vision_region_observations; existing public.vision_region_observations; saved public.vision_region_observations; link public.vision_capture_session_assets; clean_label text; next_revision integer := 1; prior_id uuid := null;
+declare s public.vision_capture_sessions; prior public.vision_region_observations; existing public.vision_region_observations; saved public.vision_region_observations; link public.vision_capture_session_assets; a public.capture_assets; clean_label text; next_revision integer := 1; prior_id uuid := null; raw_width integer; raw_height integer; upright_width integer; upright_height integer;
 begin
  if p_role not in ('owner','admin','manager','purchase','inventory','production') then raise exception 'region_denied'; end if;
  if length(coalesce(p_key,'')) not between 8 and 80 or not public.vision_region_geometry_ok(p_geometry) then raise exception 'invalid_geometry'; end if;
- if p_type not in ('body','border','pallu','motif') or p_orientation not in (1,3,6,8) or p_width is null or p_height is null or p_width<=0 or p_height<=0 then raise exception 'invalid_geometry'; end if;
+ if p_type not in ('body','border','pallu','motif') or p_orientation not in (1,3,6,8) then raise exception 'invalid_geometry'; end if;
  clean_label := nullif(trim(coalesce(p_label,'')),'');
  if clean_label is not null and length(clean_label)>80 then raise exception 'invalid_geometry'; end if;
- select * into existing from public.vision_region_observations where business_id=p_business and idempotency_key=p_key;
- if found then
-  if existing.geometry is distinct from p_geometry or existing.region_type is distinct from p_type then raise exception 'idempotency_conflict'; end if;
-  return to_jsonb(existing);
- end if;
  select * into s from public.vision_capture_sessions where id=p_session and business_id=p_business for update;
  if not found or s.workflow='abandoned' then raise exception 'session_not_found'; end if;
- if s.user_id is distinct from p_actor and p_role not in ('owner','admin','manager') then raise exception 'region_denied'; end if;
+ if s.user_id is distinct from p_actor and (p_role not in ('owner','admin','manager') or s.target_type='draft') then raise exception 'region_denied'; end if;
+ select * into a from public.capture_assets where id=p_asset and business_id=s.business_id;
+ if not found or a.mode is distinct from 'product' or a.status is distinct from 'stored' or a.removal_requested_at is not null
+  or a.entity_id is distinct from s.entity_id or a.target_type is distinct from s.target_type or a.target_id is distinct from s.target_id or a.line_id is distinct from s.line_id
+  or (s.target_type='draft' and a.user_id is distinct from s.user_id) then raise exception 'region_source'; end if;
+ raw_width := (a.metadata #>> '{original,width_px}')::integer;
+ raw_height := (a.metadata #>> '{original,height_px}')::integer;
+ if coalesce(a.orientation,1) not in (1,3,6,8) or raw_width is null or raw_height is null or raw_width<=0 or raw_height<=0 then raise exception 'invalid_geometry'; end if;
+ upright_width := case when a.orientation in (6,8) then raw_height else raw_width end;
+ upright_height := case when a.orientation in (6,8) then raw_width else raw_height end;
+ if p_orientation is distinct from coalesce(a.orientation,1) or p_width is distinct from upright_width or p_height is distinct from upright_height
+  or a.metadata #>> '{original,sha256}' is distinct from p_sha then raise exception 'region_source'; end if;
  select * into link from public.vision_capture_session_assets
-  where session_id=s.id and business_id=p_business and asset_id=p_asset and active and generation=p_generation and asset_version=p_version and original_sha256=p_sha;
+  where session_id=s.id and business_id=p_business and asset_id=a.id and active and generation=p_generation and asset_version=p_version and asset_version=a.version and original_sha256=p_sha;
  if not found then raise exception 'region_source'; end if;
+ select * into existing from public.vision_region_observations where business_id=p_business and idempotency_key=p_key;
+ if found then
+  if existing.session_id is distinct from s.id or existing.created_by is distinct from p_actor or existing.asset_id is distinct from a.id
+   or existing.generation is distinct from link.generation or existing.asset_version is distinct from link.asset_version or existing.original_sha256 is distinct from link.original_sha256
+   or existing.geometry is distinct from p_geometry or existing.region_type is distinct from p_type then raise exception 'idempotency_conflict'; end if;
+  return to_jsonb(existing);
+ end if;
  if p_supersedes is not null then
   select * into prior from public.vision_region_observations where id=p_supersedes and business_id=p_business and session_id=s.id for update;
   if not found or prior.review_status<>'saved' or prior.revision is distinct from p_base_revision then raise exception 'revision_conflict'; end if;
@@ -140,7 +153,7 @@ begin
  if p_role not in ('owner','admin','manager','purchase','inventory','production') then raise exception 'region_denied'; end if;
  select * into s from public.vision_capture_sessions where id=p_session and business_id=p_business;
  if not found then raise exception 'session_not_found'; end if;
- if s.user_id is distinct from p_actor and p_role not in ('owner','admin','manager') then raise exception 'region_denied'; end if;
+ if s.user_id is distinct from p_actor and (p_role not in ('owner','admin','manager') or s.target_type='draft') then raise exception 'region_denied'; end if;
  select * into row from public.vision_region_observations where id=p_region and business_id=p_business and session_id=p_session for update;
  if not found or row.review_status<>'saved' or row.revision is distinct from p_revision then raise exception 'revision_conflict'; end if;
  update public.vision_region_observations set review_status='removed', updated_at=now() where id=row.id returning * into row;

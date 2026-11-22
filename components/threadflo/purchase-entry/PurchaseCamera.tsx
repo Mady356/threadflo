@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Camera,Check, ChevronLeft, ImagePlus, LoaderCircle, MoreVertical,Pencil } from "lucide-react";
 import { inspectPhoto, qualityHint, type PhotoIssue } from '@/lib/smart-capture/photo-quality';
 import type { VoucherLine } from "@/lib/threadflo/voucher-config";
@@ -36,6 +36,7 @@ export function PurchaseCamera({
   onManual,
   onSkip,
   scan,
+  specialist,
 }: {
   line?: VoucherLine;
   index?: number;
@@ -49,6 +50,7 @@ export function PurchaseCamera({
   onManual?: () => void;
   onSkip?: () => void;
   scan?: InvoiceScanContext;
+  specialist?: ReactNode;
 }) {
   const video = useRef<HTMLVideoElement>(null),
     input = useRef<HTMLInputElement>(null);
@@ -196,6 +198,7 @@ export function PurchaseCamera({
         {line&&onSkip?<button disabled={busy} onClick={onSkip}>Skip</button>:null}
         {!line?<button disabled={waiting} aria-label="Capture options" aria-expanded={menu} onClick={()=>setMenu(value=>!value)}><MoreVertical size={20}/></button>:null}
       </header>
+      {line && specialist ? specialist : null}
       {!line && menu ? (
         <div className="pe-entry-options pe-camera-options">
           {scanning&&pages?<button disabled={waiting} onClick={()=>{setMenu(false);setReviewing(true);}}>Review pages ({pages})</button>:null}

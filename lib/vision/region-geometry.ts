@@ -38,3 +38,61 @@ export function translateGeometry(geometry: RegionGeometry, dx: number, dy: numb
     : { kind: "polygon" as const, points: geometry.points.map(point => ({ x: point.x + dx, y: point.y + dy })) };
   return geometryError(moved) ? null : moved;
 }
+
+export type Handle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
+
+/** Upright frame for annotation. Orientation 6 and 8 swap the stored pixel axes; original bytes stay unchanged. */
+export function uprightSize(width: number, height: number, orientation: number) {
+  if (![1, 3, 6, 8].includes(orientation) || !(width > 0) || !(height > 0)) return null;
+  return orientation === 6 || orientation === 8 ? { width: height, height: width } : { width, height };
+}
+
+export function aspectAgrees(displayedWidth: number, displayedHeight: number, width: number, height: number) {
+  if (!(displayedWidth > 0) || !(displayedHeight > 0) || !(width > 0) || !(height > 0)) return false;
+  return Math.abs(displayedWidth / displayedHeight - width / height) / (width / height) < 0.08;
+}
+
+export function resizeRectangle(rect: Rectangle, handle: Handle, point: Point): Rectangle | null {
+  const right = rect.x + rect.width;
+  const bottom = rect.y + rect.height;
+  const x1 = handle.includes("w") ? point.x : rect.x;
+  const y1 = handle.includes("n") ? point.y : rect.y;
+  const x2 = handle.includes("e") ? point.x : right;
+  const y2 = handle.includes("s") ? point.y : bottom;
+  const next: Rectangle = { kind: "rectangle", x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1) };
+  return geometryError(next) ? null : next;
+}
+
+export function moveVertex(polygon: Polygon, index: number, point: Point): Polygon | null {
+  if (!polygon.points[index]) return null;
+  const next: Polygon = { kind: "polygon", points: polygon.points.map((item, itemIndex) => itemIndex === index ? point : item) };
+  return geometryError(next) ? null : next;
+}
+
+export function nearestVertex(points: Point[], point: Point, limit = 0.04) {
+  let best = -1;
+  let distance = limit;
+  points.forEach((item, index) => {
+    const gap = Math.hypot(item.x - point.x, item.y - point.y);
+    if (gap <= distance) { best = index; distance = gap; }
+  });
+  return best;
+}
+
+export function rectangleHandle(rect: Rectangle, point: Point, limit = 0.04): Handle | "move" | null {
+  const spots: [Handle, Point][] = [
+    ["nw", { x: rect.x, y: rect.y }], ["ne", { x: rect.x + rect.width, y: rect.y }],
+    ["se", { x: rect.x + rect.width, y: rect.y + rect.height }], ["sw", { x: rect.x, y: rect.y + rect.height }],
+    ["n", { x: rect.x + rect.width / 2, y: rect.y }], ["e", { x: rect.x + rect.width, y: rect.y + rect.height / 2 }],
+    ["s", { x: rect.x + rect.width / 2, y: rect.y + rect.height }], ["w", { x: rect.x, y: rect.y + rect.height / 2 }],
+  ];
+  let best: Handle | null = null;
+  let distance = limit;
+  for (const [handle, spot] of spots) {
+    const gap = Math.hypot(spot.x - point.x, spot.y - point.y);
+    if (gap <= distance) { best = handle; distance = gap; }
+  }
+  if (best) return best;
+  if (point.x >= rect.x && point.x <= rect.x + rect.width && point.y >= rect.y && point.y <= rect.y + rect.height) return "move";
+  return null;
+}
