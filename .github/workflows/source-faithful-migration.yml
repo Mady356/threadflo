@@ -1,0 +1,107 @@
+name: Source-faithful migration
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/source-faithful-migration, main]
+    paths:
+      - 'lib/bridge/**'
+      - 'lib/server/**'
+      - 'lib/threadflo/**'
+      - 'components/bridge/**'
+      - 'components/threadflo/**'
+      - 'app/api/bridge/**'
+      - 'app/api/workspace/party-account/**'
+      - 'app/more/settings/bridge/**'
+      - 'scripts/bridge-*'
+      - 'supabase/migrations/**'
+      - 'package*.json'
+      - '.github/workflows/source-faithful-migration.yml'
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  isolated-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: isolated-ci-only
+          POSTGRES_DB: threadflo_intelligence_redesign_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ''
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ''
+      SUPABASE_SERVICE_ROLE_KEY: ''
+      NEXT_PUBLIC_OPERATIONAL_BACKEND: ''
+      SATVASEEKR_APP_ENV: development
+      NEXT_PUBLIC_SATVASEEKR_APP_ENV: development
+      BRIDGE_USE_MEMORY: '1'
+      THREADFLO_BRIDGE_HOSTS: print.localhost
+      ZOHO_CLIENT_ID: ''
+      ZOHO_CLIENT_SECRET: ''
+      ZOHO_TOKEN_ENCRYPTION_KEY: ''
+      MIGRATION_TEST_URL: http://127.0.0.1:3167
+      MIGRATION_TEST_OUTPUT: /tmp/migration-ui-evidence
+      PGPASSWORD: isolated-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Provider simulations and existing regressions
+        run: npm run test:bridge:migration && npm run test:bridge && npm run test:zoho && npm run test:accounting && npm run test:retail && npm run test:inventory && npm run test:purchase-source && npm run test:gst-compliance
+      - name: Full schema in the disposable PostgreSQL service
+        env:
+          THREADFLO_INTELLIGENCE_TEST_DATABASE_URL: postgresql://postgres:isolated-ci-only@127.0.0.1:5432/threadflo_intelligence_redesign_test
+        run: |
+          node --import tsx scripts/intelligence-local-db.ts
+          createdb -h 127.0.0.1 -U postgres -T threadflo_intelligence_redesign_test threadflo_production_isolated_brg007
+          createdb -h 127.0.0.1 -U postgres -T threadflo_intelligence_redesign_test threadflo_sales_20261001
+      - name: Migration effects, concurrency and actual resumable source reader
+        env:
+          THREADFLO_MIGRATION_TEST_DATABASE_URL: postgresql://postgres:isolated-ci-only@127.0.0.1:5432/threadflo_intelligence_redesign_test
+        run: npm run test:bridge:migration:db
+      - name: Existing connected Production
+        env:
+          THREADFLO_PRODUCTION_TEST_DATABASE_URL: postgresql://postgres:isolated-ci-only@127.0.0.1:5432/threadflo_production_isolated_brg007
+        run: npm run test:production
+      - name: Existing connected Sales and catalogue
+        env:
+          THREADFLO_SALES_TEST_DATABASE_URL: postgresql://postgres:isolated-ci-only@127.0.0.1:5432/threadflo_sales_20261001
+          THREADFLO_PRODUCTION_TEST_DATABASE_URL: postgresql://postgres:isolated-ci-only@127.0.0.1:5432/threadflo_sales_20261001
+        run: npm run test:sales:connected && npm run test:sales:catalogue
+      - name: TypeScript and production compilation
+        run: npx tsc --noEmit --incremental false && npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Render and exercise actual review screens with synthetic API fixtures
+        run: |
+          NEXT_DIST_DIR=.next-migration-qa npx next dev --hostname 127.0.0.1 --port 3167 > /tmp/migration-server.log 2>&1 &
+          for i in $(seq 1 60); do curl --fail --silent http://127.0.0.1:3167/login > /dev/null && break; sleep 1; done
+          npm run test:bridge:migration:browser
+      - name: Acceptance scope
+        if: always()
+        run: |
+          echo 'Automated evidence uses synthetic merchants, isolated PostgreSQL and simulated provider HTTP.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Native Tally/Zoho sandbox and physical labels/Windows acceptance remain separate release gates.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload UI evidence (artifact availability is separate from code tests)
+        id: evidence
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-ui-evidence
+          path: |
+            /tmp/migration-ui-evidence
+            /tmp/migration-server.log
+          retention-days: 7
+      - name: Report artifact quota separately
+        if: always() && steps.evidence.outcome == 'failure'
+        run: echo 'UI evidence upload failed; inspect artifact quota. Test/build results above remain authoritative.' >> "$GITHUB_STEP_SUMMARY"

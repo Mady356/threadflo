@@ -68,6 +68,7 @@ async function main() {
   }
 
   const chanderi = await product("Blue Chanderi Saree", { price: 5000, barcode: "CAT-CH-01" });
+  await db.query("update products set internal_code='CAT-CH-01' where id=$1",[chanderi]);
   await db.query("select append_item_tax_profile($1,$2,$3,null)", [owner.businessGroupId, chanderi, {
     id: randomUUID(), effectiveFrom: "2025-09-22", status: "approved", hsn: "520812", description: "Fictional woven cotton cloth",
     category: "fabric", form: "fabric", construction: "woven", fibre: "cotton", rule: "fixed", rate: 5,
