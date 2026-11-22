@@ -532,6 +532,32 @@ async function main() {
       }),
       /verification/,
     );
+    const badReview = randomUUID(),
+      badLines = structuredClone(lines).map((l) => ({
+        ...l,
+        id: randomUUID(),
+      }));
+    const badBill = badLines.find((l) => l.kind === "receivable")!;
+    badBill.facts.originalMinor = 6000000;
+    badBill.facts.previouslySettledMinor = 3000000;
+    const wrong = await rpc("bridge_opening_put", {
+        ...save,
+        p_review: badReview,
+        p_lines: JSON.stringify(badLines),
+      }),
+      wrongHash = await one(
+        "select request_hash from bridge_opening_reviews where id=$1",
+        [badReview],
+      );
+    await rejects(
+      rpc("bridge_opening_activate", {
+        ...activate,
+        p_review: badReview,
+        p_revision: wrong.revision,
+        p_hash: wrongHash.request_hash,
+      }),
+      /source_original_amount_mismatch/,
+    );
     await rpc("bridge_opening_activate", activate);
     equal(
       (await rpc("bridge_opening_activate", activate)).replayed,
@@ -1433,6 +1459,103 @@ async function main() {
     0,
     "Positive credit against original sales debit is never abs() converted into debt",
   );
+  const nativeRename = structuredClone(b.history);
+  for (const record of nativeRename) {
+    if (record.sourceId === "customer") {
+      record.name = "Renamed customer";
+      record.version = "2";
+      record.payload.NAME = "Renamed customer";
+      record.payload.ALTERID = "2";
+    }
+    if (record.payload.PARTYLEDGERNAME === "Customer") {
+      record.payload.PARTYLEDGERNAME = "Renamed customer";
+      record.payload.ALTERID = "2";
+      record.version = "2";
+      for (const entry of (record.payload["ALLLEDGERENTRIES.LIST"] ||
+        []) as any[])
+        if (entry.LEDGERNAME === "Customer")
+          entry.LEDGERNAME = "Renamed customer";
+    }
+  }
+  const externalReceipt = b.row("vouchers", "external-receipt", {
+    NAME: "External receipt",
+    VOUCHERTYPENAME: "Receipt",
+    DATE: "20261010",
+    PARTYLEDGERNAME: "Renamed customer",
+    AMOUNT: "10000",
+  });
+  const externalCredit = b.row("vouchers", "external-credit", {
+    NAME: "External credit",
+    VOUCHERTYPENAME: "Credit Note",
+    DATE: "20261011",
+    PARTYLEDGERNAME: "Renamed customer",
+    AMOUNT: "2000",
+  });
+  const referenceCounts = await one(
+    "select (select count(*) from sales_receipts)::int receipts,(select count(*) from bridge_historical_events)::int events",
+  );
+  const bStockBefore = await one(
+    "select count(*)::int n,sum(quantity)::numeric qty from inventory_units where company_entity_id=$1",
+    [b.entity],
+  );
+  const renamedCapture = await b.publish([
+    ...nativeRename,
+    externalReceipt,
+    externalCredit,
+    {
+      ...billRecord,
+      sourceId: "customer:OLD-2",
+      name: "OLD-2",
+      payload: { NAME: "OLD-2", CLOSINGBALANCE: "-18000.00" },
+    },
+  ]);
+  const outsideBalance = await rpc("bridge_reconcile_source_bill", {
+    p_business: b.b,
+    p_actor: b.u,
+    p_line: bo.bills[1].id,
+    p_capture: renamedCapture,
+    p_note:
+      "Verified original 50000, cumulative native receipts 30000 and native credit 2000",
+  });
+  equal(
+    outsideBalance.dueMinor,
+    1800000,
+    "Source-only native receipt and credit reconcile to 18000 due without replay",
+  );
+  equal(
+    (
+      await one(
+        "select party_name from bridge_opening_bill_balances where line_id=$1",
+        [bo.bills[1].id],
+      )
+    ).party_name,
+    "Renamed customer",
+    "Current native ledger name follows the same immutable party GUID for future payments",
+  );
+  equal(
+    (
+      await one("select facts from bridge_opening_lines where id=$1", [
+        bo.bills[1].id,
+      ])
+    ).facts.partyName,
+    "Customer",
+    "Historical opening party facts remain immutable after a native rename",
+  );
+  equal(
+    await one(
+      "select (select count(*) from sales_receipts)::int receipts,(select count(*) from bridge_historical_events)::int events",
+    ),
+    referenceCounts,
+    "External source money is never turned into another Threadflo receipt or posting event",
+  );
+  equal(
+    await one(
+      "select count(*)::int n,sum(quantity)::numeric qty from inventory_units where company_entity_id=$1",
+      [b.entity],
+    ),
+    bStockBefore,
+    "External credit never implicitly restocks garments",
+  );
   // Durable two-pass Zoho checkpoint protocol, same numeric ID in different native namespaces.
   const zc = await one(
     "insert into accounting_connections(business_id,provider,status,provider_organization_id,api_domain,accounts_server) values($1,'zoho_books','connected','100','https://www.zohoapis.in','https://accounts.zoho.in') returning id",
@@ -1515,7 +1638,18 @@ async function main() {
     cancelled: false,
     links: [],
     unavailable: [],
-    payload: { invoice_id: "501", custom_field: "preserved" },
+    payload: {
+      invoice_id: "501",
+      invoice_number: "Z-ORIGINAL-1",
+      status: "sent",
+      customer_id: "201",
+      customer_name: "Zoho native customer",
+      currency_code: "EUR",
+      total: 5000,
+      balance: 3000,
+      date: "2026-10-01",
+      custom_field: "preserved",
+    },
   };
   await rpc("bridge_zoho_read_stage", {
     ...stageRoot,
@@ -1587,6 +1721,161 @@ async function main() {
       p_capture: zcapture,
     }),
     /missing/,
+  );
+  // Both adapters use the same independent opening authority, never mirrored books twice.
+  const zdoc = await one(
+    "select * from bridge_history_documents where company_id=$1 and source_id='501'",
+    [zm],
+  );
+  const zl = {
+    id: randomUUID(),
+    kind: "receivable",
+    state: "verified",
+    note: "Synthetic current original bill verified",
+    documentId: zdoc.id,
+    facts: {
+      partySourceId: "201",
+      partyName: "Zoho native customer",
+      billReference: "Z-ORIGINAL-1",
+      originalMinor: 500000,
+      previouslySettledMinor: 200000,
+      openingMinor: 300000,
+    },
+  };
+  const mirroredReview = randomUUID(),
+    mirroredSave = {
+      p_business: a.b,
+      p_actor: a.u,
+      p_company: zm,
+      p_review: mirroredReview,
+      p_entity: a.entity,
+      p_capture: zcapture,
+      p_revision: 0,
+      p_cutover: new Date().toISOString(),
+      p_lines: JSON.stringify([{ ...zl, id: randomUUID(), state: "excluded" }]),
+    };
+  const mirrored = await rpc("bridge_opening_put", mirroredSave),
+    mirror = await one(
+      "select request_hash from bridge_opening_reviews where id=$1",
+      [mirroredReview],
+    );
+  await rejects(
+    rpc("bridge_opening_activate", {
+      p_business: a.b,
+      p_actor: a.u,
+      p_review: mirroredReview,
+      p_revision: mirrored.revision,
+      p_hash: mirror.request_hash,
+    }),
+    /branch_authority_already_active/,
+  );
+  const zbranch = randomUUID();
+  await db.query(
+    "insert into company_entities(id,business_group_id,name) values($1,$2,'Synthetic Zoho branch')",
+    [zbranch, a.b],
+  );
+  const zrId = randomUUID(),
+    zs = {
+      ...mirroredSave,
+      p_review: zrId,
+      p_entity: zbranch,
+      p_lines: JSON.stringify([zl]),
+    };
+  const zsaved = await rpc("bridge_opening_put", zs);
+  const zh = await one(
+    "select request_hash from bridge_opening_reviews where id=$1",
+    [zrId],
+  );
+  await rejects(
+    rpc("bridge_opening_activate", {
+      p_business: a.b,
+      p_actor: a.u,
+      p_review: zrId,
+      p_revision: zsaved.revision,
+      p_hash: zh.request_hash,
+    }),
+    /currency_unsupported/,
+  );
+  const inrCapture = randomUUID(),
+    inr = {
+      ...zr,
+      version: "v2",
+      payload: { ...zr.payload, currency_code: "INR" },
+    };
+  await rpc("bridge_history_start", {
+    p_business: a.b,
+    p_actor: a.u,
+    p_company: zm,
+    p_capture: inrCapture,
+    p_source_run: null,
+    p_manifest: { counts: { vouchers: 1 } },
+  });
+  await rpc("bridge_history_stage", {
+    p_business: a.b,
+    p_actor: a.u,
+    p_capture: inrCapture,
+    p_records: JSON.stringify([inr]),
+  });
+  await rpc("bridge_history_publish", {
+    p_business: a.b,
+    p_actor: a.u,
+    p_capture: inrCapture,
+  });
+  const zd2 = await one("select * from bridge_history_documents where id=$1", [
+    zdoc.id,
+  ]);
+  for (const change of (
+    await db.query(
+      "select id from bridge_history_changes where document_id=$1 and state='needs_review'",
+      [zdoc.id],
+    )
+  ).rows)
+    await rpc("bridge_review_history_change", {
+      p_business: a.b,
+      p_actor: a.u,
+      p_change: change.id,
+      p_hash: zd2.content_hash,
+      p_note:
+        "Synthetic native source currency correction independently reviewed",
+    });
+  const updated = await rpc("bridge_opening_put", {
+    ...zs,
+    p_capture: inrCapture,
+    p_cutover: new Date().toISOString(),
+    p_revision: zsaved.revision,
+  });
+  const zh2 = await one(
+    "select request_hash from bridge_opening_reviews where id=$1",
+    [zrId],
+  );
+  await rpc("bridge_opening_activate", {
+    p_business: a.b,
+    p_actor: a.u,
+    p_review: zrId,
+    p_revision: updated.revision,
+    p_hash: zh2.request_hash,
+  });
+  equal(
+    Number(
+      (
+        await one(
+          "select verified_due_minor from bridge_opening_bill_balances where line_id=$1",
+          [zl.id],
+        )
+      ).verified_due_minor,
+    ),
+    300000,
+    "Zoho original native invoice establishes its reviewed INR opening due without being recreated",
+  );
+  equal(
+    (
+      await one(
+        "select count(*)::int n from inventory_units where company_entity_id=$1",
+        [zbranch],
+      )
+    ).n,
+    0,
+    "Financial-only Zoho opening creates no stock or original invoice",
   );
   const before = await one(
     "select count(*)::int n,sum(quantity)::numeric qty from inventory_units where company_entity_id=$1",
@@ -1727,6 +2016,72 @@ async function main() {
     ),
     before,
     "Publishing stable operational conflicts is stock-neutral",
+  );
+  const ambiguous = await merchant(false),
+    ambiguousHistory = structuredClone(ambiguous.history);
+  const duplicate = ambiguousHistory.find(
+    (r) => r.sourceId === "old-invoice-2",
+  )!;
+  (
+    (duplicate.payload["ALLLEDGERENTRIES.LIST"] as any[])[0][
+      "BILLALLOCATIONS.LIST"
+    ] as any[]
+  )[0].NAME = "OLD-1";
+  const ambiguousCapture = await ambiguous.publish(ambiguousHistory),
+    originalAmbiguous = await one(
+      "select id from bridge_history_documents where company_id=$1 and source_id='old-invoice-1'",
+      [ambiguous.company],
+    );
+  equal(
+    await rpc("bridge_tally_bill_reference_unique", {
+      p_company: ambiguous.company,
+      p_party: "customer",
+      p_reference: "OLD-1",
+      p_document: originalAmbiguous.id,
+    }),
+    false,
+    "Two different native vouchers with the same party bill reference cannot be distinguished by invoice number",
+  );
+  const ambiguousReview = randomUUID(),
+    ambiguousLine = {
+      id: randomUUID(),
+      kind: "receivable",
+      state: "verified",
+      note: "Synthetic duplicated native bill reference",
+      documentId: originalAmbiguous.id,
+      facts: {
+        partySourceId: "customer",
+        partyName: "Customer",
+        billReference: "OLD-1",
+        originalMinor: 5000000,
+        previouslySettledMinor: 2000000,
+        openingMinor: 3000000,
+      },
+    };
+  const ambSaved = await rpc("bridge_opening_put", {
+    p_business: ambiguous.b,
+    p_actor: ambiguous.u,
+    p_company: ambiguous.company,
+    p_review: ambiguousReview,
+    p_entity: ambiguous.entity,
+    p_capture: ambiguousCapture,
+    p_revision: 0,
+    p_cutover: new Date().toISOString(),
+    p_lines: JSON.stringify([ambiguousLine]),
+  });
+  const ambHash = await one(
+    "select request_hash from bridge_opening_reviews where id=$1",
+    [ambiguousReview],
+  );
+  await rejects(
+    rpc("bridge_opening_activate", {
+      p_business: ambiguous.b,
+      p_actor: ambiguous.u,
+      p_review: ambiguousReview,
+      p_revision: ambSaved.revision,
+      p_hash: ambHash.request_hash,
+    }),
+    /bill_reference_ambiguous/,
   );
   const client = await db.connect();
   try {

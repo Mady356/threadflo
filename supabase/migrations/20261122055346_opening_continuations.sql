@@ -25,7 +25,7 @@ end $$;
 
 create function bridge_reconcile_source_bill(p_business uuid,p_actor uuid,p_line uuid,p_capture uuid,p_note text)
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare b bridge_opening_bill_balances%rowtype;m bridge_migration_companies%rowtype;d bridge_history_documents%rowtype;due numeric;n int;proof jsonb;party_amount numeric;
+declare b bridge_opening_bill_balances%rowtype;m bridge_migration_companies%rowtype;d bridge_history_documents%rowtype;due numeric;n int;proof jsonb;party_amount numeric;current_party text;
 begin
  perform bridge_migration_owner(p_business,p_actor);
  select * into b from bridge_opening_bill_balances where line_id=p_line and business_id=p_business for update;
@@ -34,21 +34,28 @@ begin
  select * into d from bridge_history_documents where id=b.document_id;
  if m.head_capture is distinct from p_capture or b.reserved_minor<>0 or b.credit_reserved_minor<>0 then raise exception 'source_bill_stale_or_local_post_pending';end if;
  if m.provider='zoho_books' then
-  if d.current_capture<>p_capture or d.record#>>'{payload,currency_code}'<>'INR' then raise exception 'source_bill_currency_or_snapshot_unavailable';end if;
+  if d.current_capture<>p_capture or d.record#>>'{payload,currency_code}' is distinct from 'INR' then raise exception 'source_bill_currency_or_snapshot_unavailable';end if;
+  if d.record#>>array['payload',case when b.side='receivable' then 'customer_id' else 'vendor_id' end] is distinct from b.party_source_id then raise exception 'source_original_party_changed';end if;
+  if coalesce(d.record#>>'{payload,status}','') not in ('sent','open','paid','partially_paid','overdue','unpaid','approved','posted') then raise exception 'source_original_posted_bill_required';end if;
+  current_party:=coalesce(nullif(d.record#>>array['payload',case when b.side='receivable' then 'customer_name' else 'vendor_name' end],''),b.party_name);
   due:=(d.record#>>'{payload,balance}')::numeric;
  else
+  if not bridge_tally_bill_reference_unique(m.id,b.party_source_id,b.bill_reference,d.id) then raise exception 'source_original_bill_ambiguous';end if;
+  select count(*),min(name) into n,current_party from bridge_history_documents where company_id=m.id and business_id=p_business and dataset='ledgers' and source_id=b.party_source_id and current_capture=p_capture;
+  if n<>1 or d.current_capture is distinct from p_capture or bridge_shop_text(d.record->'payload','PARTYLEDGERNAME') is distinct from current_party then raise exception 'source_original_party_changed';end if;
   select count(*),min((substring(replace(bridge_shop_text(obs.record->'payload','CLOSINGBALANCE'),',','') from '^\s*(-?[0-9]+(?:\.[0-9]+)?)'))::numeric),jsonb_agg(obs.record)
    into n,due,proof from bridge_history_capture_rows obs where obs.capture_id=p_capture and obs.dataset='bills'
    and left(obs.source_id,length(b.party_source_id)+1)=b.party_source_id||':' and obs.record->>'name'=b.bill_reference;
   if n<>1 then raise exception 'source_bill_outstanding_unavailable_or_ambiguous';end if;
   select count(*),min((substring(replace(bridge_shop_text(x,'AMOUNT'),',','') from '^\s*(-?[0-9]+(?:\.[0-9]+)?)'))::numeric) into n,party_amount
    from jsonb_path_query(coalesce(d.record#>'{payload,ALLLEDGERENTRIES.LIST}',d.record#>'{payload,LEDGERENTRIES.LIST}','[]'),'$[*]') x
-   where bridge_shop_text(x,'LEDGERNAME')=b.party_name;
+   where bridge_shop_text(x,'LEDGERNAME')=current_party;
   if n<>1 or party_amount is null or party_amount=0 then raise exception 'source_original_party_sign_unavailable';end if;
   due:=greatest(0,due*sign(party_amount));
  end if;
  if due is null or due::text in ('NaN','Infinity','-Infinity') or due<0 or round(due,2)<>due then raise exception 'source_bill_amount_unavailable';end if;
  perform bridge_reconcile_opening_bill(p_business,p_actor,p_line,p_capture,d.content_hash,(due*100)::bigint,p_note);
+ update bridge_opening_bill_balances set party_name=current_party where line_id=b.line_id;
  return jsonb_build_object('lineId',p_line,'dueMinor',(due*100)::bigint,'sourceOnly',true);
 end $$;
 

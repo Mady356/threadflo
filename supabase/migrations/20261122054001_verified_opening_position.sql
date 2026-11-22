@@ -7,6 +7,7 @@ create table bridge_opening_reviews (
  foreign key(business_id,company_id,capture_id) references bridge_history_captures(business_id,company_id,id),unique(business_id,company_id,id)
 );
 create unique index bridge_one_opening_cutover on bridge_opening_reviews(company_id) where status='active';
+create unique index bridge_one_opening_branch_authority on bridge_opening_reviews(company_entity_id) where status='active';
 create table bridge_opening_lines (
  id uuid primary key,business_id uuid not null,company_id uuid not null,review_id uuid not null,
  kind text not null check(kind in ('stock','custody','receivable','payable','advance','customer_commitment','wip','discrepancy')),
@@ -38,6 +39,16 @@ create table bridge_identification_plans (
  created_at timestamptz not null default now(),foreign key(business_id,company_id,line_id) references bridge_opening_lines(business_id,company_id,id)
 );
 
+-- Tally allocates against a party's native bill reference, so duplicated New Ref
+-- evidence cannot be made unambiguous by choosing a displayed invoice number.
+create function bridge_tally_bill_reference_unique(p_company uuid,p_party text,p_reference text,p_document uuid)
+returns boolean language sql stable set search_path=public as $$
+ with party as (select name from bridge_history_documents where company_id=p_company and dataset='ledgers' and source_id=p_party),
+ originals as(select v.id from bridge_history_documents v where v.company_id=p_company and v.kind in ('invoice','purchase') and coalesce((v.record->>'cancelled')::boolean,false) is false
+ and bridge_shop_text(v.record->'payload','PARTYLEDGERNAME')=(select min(name) from party having count(*)=1)
+ and exists(select 1 from jsonb_path_query(v.record->'payload','$.**."BILLALLOCATIONS.LIST"[*]') x where bridge_shop_text(x,'NAME')=p_reference and bridge_shop_text(x,'BILLTYPE')='New Ref'))
+ select count(*)=1 and coalesce(bool_and(id=p_document),false) from originals
+$$;
 create function bridge_opening_put(p_business uuid,p_actor uuid,p_company uuid,p_review uuid,p_entity uuid,p_capture uuid,p_revision int,p_cutover timestamptz,p_lines jsonb)
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare m bridge_migration_companies%rowtype;r bridge_opening_reviews%rowtype;v jsonb;h text;d bridge_history_documents%rowtype;
@@ -79,7 +90,7 @@ create function bridge_opening_activate(p_business uuid,p_actor uuid,p_review uu
 language plpgsql security definer set search_path=public as $$
 declare r bridge_opening_reviews%rowtype;m bridge_migration_companies%rowtype;l bridge_opening_lines%rowtype;g uuid;f jsonb;
  p products%rowtype;loc inventory_locations%rowtype;u inventory_units%rowtype;d bridge_history_documents%rowtype;
- quantity numeric;owned text;unit text;inventory_status text;stock uuid;opening bigint;party text;bill text;
+ quantity numeric;owned text;unit text;inventory_status text;stock uuid;opening bigint;party text;bill text;native_original numeric;native_refs int;
 begin
  perform bridge_migration_owner(p_business,p_actor);
  select * into r from bridge_opening_reviews where id=p_review and business_id=p_business for update;
@@ -88,6 +99,7 @@ begin
  perform bridge_migration_scope(p_business,m.id);
  if p_revision is null or p_hash is null or r.revision<>p_revision or r.request_hash<>p_hash then raise exception 'opening_stale_review';end if;
  if r.status='active' then return jsonb_build_object('id',r.id,'replayed',true);end if;
+ if exists(select 1 from bridge_opening_reviews where company_entity_id=r.company_entity_id and status='active') then raise exception 'opening_branch_authority_already_active';end if;
  if r.capture_id is distinct from m.head_capture or exists(select 1 from bridge_opening_reviews where company_id=m.id and status='active') then raise exception 'opening_cutover_already_active_or_stale';end if;
  if exists(select 1 from bridge_opening_lines where review_id=r.id and state not in ('verified','excluded')) then raise exception 'opening_unresolved_lines';end if;
  if exists(select 1 from bridge_history_changes where company_id=m.id and state='needs_review') then raise exception 'opening_source_changes_need_review';end if;
@@ -149,8 +161,18 @@ begin
     or (f->>'originalMinor')::bigint is null or (f->>'previouslySettledMinor')::bigint is null
     or (f->>'originalMinor')::bigint<>(f->>'previouslySettledMinor')::bigint+opening+coalesce((f->>'adjustedMinor')::bigint,0) then raise exception 'opening_original_bill_required';end if;
    if m.provider='zoho_books' then
+    if d.record#>>'{payload,currency_code}' is distinct from 'INR' then raise exception 'opening_source_currency_unsupported';end if;
+    if coalesce(d.record#>>'{payload,status}','') not in ('sent','open','paid','partially_paid','overdue','unpaid','approved','posted') or d.record#>>array['payload',case when l.kind='receivable' then 'invoice_number' else 'bill_number' end] is distinct from bill then raise exception 'opening_original_posted_bill_required';end if;
+    native_original:=(d.record#>>'{payload,total}')::numeric;
+    if native_original is null or native_original::text in ('NaN','Infinity','-Infinity') or round(native_original*100)::bigint is distinct from (f->>'originalMinor')::bigint then raise exception 'opening_source_original_amount_mismatch';end if;
     if d.record#>>array['payload',case when l.kind='receivable' then 'customer_id' else 'vendor_id' end] is distinct from party then raise exception 'opening_bill_party_mismatch';end if;
    else
+    select count(*),sum(abs((substring(replace(bridge_shop_text(alloc,'AMOUNT'),',','') from '^\s*(-?[0-9]+(?:\.[0-9]+)?)'))::numeric)) into native_refs,native_original
+     from jsonb_path_query(coalesce(d.record#>'{payload,ALLLEDGERENTRIES.LIST}',d.record#>'{payload,LEDGERENTRIES.LIST}','[]'),'$[*]') entry
+     cross join lateral jsonb_path_query(coalesce(entry->'BILLALLOCATIONS.LIST','[]'),'$[*]') alloc
+     where bridge_shop_text(entry,'LEDGERNAME')=f->>'partyName' and bridge_shop_text(alloc,'NAME')=bill and bridge_shop_text(alloc,'BILLTYPE')='New Ref';
+    if native_refs=0 or native_original is null or round(native_original*100)::bigint is distinct from (f->>'originalMinor')::bigint then raise exception 'opening_source_original_amount_mismatch';end if;
+    if not bridge_tally_bill_reference_unique(m.id,party,bill,d.id) then raise exception 'opening_bill_reference_ambiguous';end if;
     if d.record#>>'{payload,PARTYLEDGERNAME}' is distinct from f->>'partyName'
      or not exists(select 1 from bridge_history_documents where company_id=m.id and dataset='ledgers' and source_id=party and name=f->>'partyName')
      or not exists(select 1 from jsonb_path_query(d.record->'payload','$.**."BILLALLOCATIONS.LIST"[*]') x where bridge_shop_text(x,'NAME')=bill and bridge_shop_text(x,'BILLTYPE')='New Ref') then raise exception 'opening_bill_reference_unverified';end if;
@@ -222,7 +244,7 @@ do $$ declare t text;f record;begin
  foreach t in array array['bridge_identification_plans','bridge_opening_reviews','bridge_opening_lines','bridge_opening_operations','bridge_opening_bill_balances'] loop
   execute format('alter table %I enable row level security',t);execute format('revoke all on %I from public,anon,authenticated',t);execute format('grant all on %I to service_role',t);
  end loop;
- for f in select oid::regprocedure signature from pg_proc where pronamespace='public'::regnamespace and proname in ('bridge_prepare_opening_identification','bridge_opening_put','bridge_opening_activate','bridge_identify_opening_stock') loop
+ for f in select oid::regprocedure signature from pg_proc where pronamespace='public'::regnamespace and proname in ('bridge_tally_bill_reference_unique','bridge_prepare_opening_identification','bridge_opening_put','bridge_opening_activate','bridge_identify_opening_stock') loop
   execute format('revoke all on function %s from public,anon,authenticated',f.signature);execute format('grant execute on function %s to service_role',f.signature);
  end loop;
 end $$;

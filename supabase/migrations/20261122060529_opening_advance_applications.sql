@@ -37,6 +37,7 @@ begin
   party_name:=bridge_shop_text(d.record->'payload','PARTYLEDGERNAME');
   if party_name is distinct from l.facts->>'partyName' or not exists(select 1 from jsonb_path_query(d.record->'payload','$.**."BILLALLOCATIONS.LIST"[*]') x where bridge_shop_text(x,'NAME')=l.facts->>'billReference' and bridge_shop_text(x,'BILLTYPE') in ('Advance','New Ref')) then raise exception 'advance_original_reference_unverified';end if;
  else
+  if d.record#>>'{payload,currency_code}' is distinct from 'INR' then raise exception 'advance_source_currency_unsupported';end if;
   if d.record#>>array['payload',case when l.facts->>'side'='customer' then 'customer_id' else 'vendor_id' end] is distinct from l.facts->>'partySourceId' then raise exception 'advance_original_party_mismatch';end if;
  end if;
  select coalesce(sum(amount_minor),0) into allocated from bridge_advance_applications where line_id=l.id and status in ('pending','queued','uncertain','blocked','verified');

@@ -23,23 +23,55 @@ export async function migrationRpc(
   const r = await db.rpc(name, args);
   if (r.error) {
     const message = r.error.message || "";
-    const friendly = /scope|outside_business|owner_required/.test(message)
-      ? "Verify your business, branch and pinned source company before continuing."
-      : /insufficient|balance_changed|exceeds|reserved|post_pending/.test(
-            message,
-          )
-        ? "The available stock or bill balance changed. Refresh and reconcile before continuing."
-        : /identity_reused|operation_changed|replay_conflict/.test(message)
-          ? "This saved operation has different facts. Review its original result before starting another operation."
-          : /stale|latest_capture|superseded|snapshot_changed/.test(message)
-            ? "A newer source snapshot or review is available. Reload and verify the current facts."
-            : /physical_identity|prepared_labels/.test(message)
-              ? "Use verified existing identities, or prepare and attach permanent labels to aggregate stock first."
-              : /unresolved|need_review|unverified|required|unsupported/.test(
-                    message,
-                  )
-                ? "Some source or opening facts still need verification. Review the original evidence and resolve unavailable fields before continuing."
-                : "This review could not be completed safely. Check the current source and opening facts.";
+    const reasons: [RegExp, string][] = [
+      [
+        /source_original_amount_mismatch/,
+        "Use the amount recorded on this exact native bill. The opening due, prior settlements and prior adjustments must reconcile to that original amount.",
+      ],
+      [
+        /branch_authority_already_active/,
+        "This branch already has an approved opening authority. Reconcile it instead of importing another set of balances or stock.",
+      ],
+      [
+        /bill_reference_ambiguous|original_bill_ambiguous/,
+        "More than one native original uses this party's bill reference. Resolve that reference in the source before approving or allocating money.",
+      ],
+      [
+        /source_original_party_changed/,
+        "The original bill's party identity changed. Review its native party link before continuing.",
+      ],
+      [
+        /currency_unsupported/,
+        "This flow requires verified INR source amounts. Keep other currencies for review before activation or allocation.",
+      ],
+      [
+        /scope|outside_business|owner_required/,
+        "Verify your business, branch and pinned source company before continuing.",
+      ],
+      [
+        /insufficient|balance_changed|exceeds|reserved|post_pending/,
+        "The available stock or bill balance changed. Refresh and reconcile before continuing.",
+      ],
+      [
+        /identity_reused|operation_changed|replay_conflict/,
+        "This saved operation has different facts. Review its original result before starting another operation.",
+      ],
+      [
+        /stale|latest_capture|superseded|snapshot_changed/,
+        "A newer source snapshot or review is available. Reload and verify the current facts.",
+      ],
+      [
+        /physical_identity|prepared_labels/,
+        "Use verified existing identities, or prepare and attach permanent labels to aggregate stock first.",
+      ],
+      [
+        /unresolved|need_review|unverified|required|unsupported/,
+        "Some source or opening facts still need verification. Review the original evidence and resolve unavailable fields before continuing.",
+      ],
+    ];
+    const friendly =
+      reasons.find(([pattern]) => pattern.test(message))?.[1] ||
+      "This review could not be completed safely. Check the current source and opening facts.";
     throw new BridgeError(friendly, 409, message.match(/^[a-z_]+$/)?.[0]);
   }
   return r.data;

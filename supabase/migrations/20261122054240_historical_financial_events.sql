@@ -47,6 +47,7 @@ begin
   select * into l from bridge_opening_lines where id=b.line_id;
   select * into d from bridge_history_documents where id=b.document_id and company_id=m.id;
   if d.current_capture is distinct from m.head_capture or d.review_state<>'reference' or d.content_hash<>l.document_hash or coalesce((d.record->>'cancelled')::boolean,false) then raise exception 'historical_original_needs_reconciliation';end if;
+  if m.provider='tally' and not bridge_tally_bill_reference_unique(m.id,b.party_source_id,b.bill_reference,d.id) then raise exception 'historical_original_bill_ambiguous';end if;
   if party is not null and (party<>b.party_source_id or name<>b.party_name) then raise exception 'historical_payment_one_party_required';end if;
   party:=b.party_source_id;name:=b.party_name;total:=total+minor;
   snaps:=snaps||jsonb_build_array(jsonb_build_object('lineId',b.line_id,'amountMinor',minor,'billReference',b.bill_reference,'documentId',d.id,
