@@ -86,6 +86,7 @@ export type VisitRecord = {
 };
 export type Receipt = {
   id: string;
+  event_id?: string;
   amount: number;
   mode: string;
   status: string;

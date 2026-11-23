@@ -58,6 +58,9 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-navigation-row strong { display: block; font: 500 13px/18px var(--tf-font); overflow-wrap: anywhere; }
 .tf-navigation-row small { display: block; margin-top: 4px; font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
 .tf-navigation-row > img { flex: none; }
+/* Native Sales navigation option 2475:10906 is white and outlined. This is
+   a Navigation instance, not the light-Ajrakh Secondary/Contextual action. */
+.tf-app.tf-approved .sales-v2-invoice-history-link { background:var(--tf-card); border:1px solid var(--tf-border); border-radius:12px; }
 .tf-app.tf-approved .tf-sheet.tf-sheet-compact { max-height: calc(100dvh - 16px); padding: 8px 20px max(20px, env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; gap: 8px; overflow: hidden; }
 .tf-app.tf-approved .tf-sheet-compact .tf-sheet-head { min-height: 44px; flex: none; gap: 4px; }
 .tf-app.tf-approved .tf-sheet-compact .tf-sheet-head h2 { font: 600 17px/24px var(--tf-font); margin: 0; }

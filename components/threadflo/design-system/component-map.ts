@@ -75,6 +75,12 @@ export const canonicalComponents = {
     frames: ["2548:13614", "2548:13640", "2548:13683"],
     rule: "Service checkout, compact shared Sheet review and read-only issued source projection. Uses TaskHeader, NavigationRow and InvoiceShare; physical garment handover is separate. T17's 49px neutral row is a native NavigationRow instance, not a new action variant.",
   },
+  IssuedInvoiceRecord: {
+    file: "components/threadflo/sales/IssuedInvoiceRecord.tsx",
+    frames: ["2455:7609", "2475:9210", "2475:9286"],
+    navigationInstance: "2475:10906",
+    rule: "Native retail/wholesale and payment-history projections on the existing issued route. Uses TaskHeader, Action V2, shared source rows and InvoiceShare. White outlined payment-history option is an approved Navigation instance, not a new Secondary button. Actual money excludes credit/advance allocations; a receipt event joins split methods only by its persisted event ID. Original missing amounts remain unknown. Legacy action-entry and tax-details deviations remain documented, not certified parity.",
+  },
   SourceItemMatch: {
     file: "components/threadflo/sales/SourceItemMatch.tsx",
     frames: ["2464:14390", "2464:14422"],
@@ -95,7 +101,8 @@ export const canonicalComponents = {
     node: "554:166",
     directoryInstance: "2188:12371",
     productionInstances: ["2435:4745", "2435:4767", "2435:4791"],
-    rule: "Optional context and native Back callback use the same approved header, not a separate Production header variant.",
+    invoiceInstances: ["2455:7609", "2475:9210", "2475:9286"],
+    rule: "Optional context and native Back callback use the same approved header, not a separate Production header variant. Back-icon slots retain the exact downloaded 20px people, 21px retail-invoice or 22px wholesale-invoice native assets; these are component instances, not new button variants.",
   },
   ProductionTask: {
     file: "components/threadflo/production/ProductionTask.tsx",

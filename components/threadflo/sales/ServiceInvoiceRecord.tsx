@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
+import { receiptLabel } from "@/lib/threadflo/sales-invoice-display";
 import { NavigationRow, money } from "../ui";
 
 /** Read only: every amount is an issued/source projection. The custody link
@@ -91,11 +92,7 @@ export function ServiceInvoiceRecord({
         .map((receipt) => (
           <div key={receipt.id} className="sales-v2-service-record-row">
             <span>
-              {["Return credit", "Adjustment credit", "Sales advance"].includes(
-                receipt.mode,
-              )
-                ? `Applied · ${receipt.mode}`
-                : `Received · ${receipt.mode}`}
+              {receiptLabel(receipt)}
             </span>
             <strong>{money(receipt.amount)}</strong>
           </div>

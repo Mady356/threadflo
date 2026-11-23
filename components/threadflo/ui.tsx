@@ -103,6 +103,7 @@ export function TaskHeader({
   onBack,
   context,
   disabled = false,
+  backIcon = "people",
 }: {
   title: string;
   back?: string;
@@ -112,18 +113,21 @@ export function TaskHeader({
   onBack?: () => void;
   context?: string;
   disabled?: boolean;
+  backIcon?: "people" | "invoice" | "invoice-wholesale";
 }) {
+  const backAsset = `/approved/icons/${backIcon}-back.svg`,
+    backSize = backIcon === "invoice" ? 21 : backIcon === "invoice-wholesale" ? 22 : 20;
   return (
     <header
       className={`tf-task-header ${directory ? "tf-directory-header" : ""}`}
       data-figma-component="554:166"
     >
-      {onBack ? <button type="button" className="tf-back" aria-label={backLabel} disabled={disabled} onClick={onBack}><img src="/approved/icons/people-back.svg" width="20" height="20" alt=""/></button> : back ? (
+      {onBack ? <button type="button" className="tf-back" aria-label={backLabel} disabled={disabled} onClick={onBack}><img src={backAsset} width={backSize} height={backSize} alt=""/></button> : back ? (
         <Link className="tf-back" href={back} aria-label={backLabel}>
           <img
-            src="/approved/icons/people-back.svg"
-            width="20"
-            height="20"
+            src={backAsset}
+            width={backSize}
+            height={backSize}
             alt=""
           />
         </Link>
