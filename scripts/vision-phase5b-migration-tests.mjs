@@ -10,9 +10,10 @@ const names = (await readdir(new URL("../supabase/migrations/", import.meta.url)
 assert.deepEqual(names, [
   "105_vision_capture_sessions.sql", "106_vision_region_observations.sql", "107_vision_region_specialist_evidence.sql",
   "108_vision_motif_reference_gallery.sql", "109_vision_motif_identities.sql", "110_vision_evaluation_learning.sql",
-  "112_vision_verified_evaluation.sql", "114_vision_verified_evaluation_trust.sql",
+  "111_vision_product_motif_links.sql", "112_vision_verified_evaluation.sql", "113_vision_attribute_promotions.sql",
+  "114_vision_verified_evaluation_trust.sql",
 ]);
-assert.equal(names.some(name => name.startsWith("113_")), false);
+assert.equal(new Set(names.map(name => name.slice(0, 3))).size, names.length, "one migration per version");
 const business = "00000000-0000-4000-8000-000000000001";
 const other = "00000000-0000-4000-8000-000000000002";
 const entity = "00000000-0000-4000-8000-000000000020";
@@ -154,7 +155,7 @@ try {
   await db.query("reset role");
   await assert.rejects(db.query("update vision_eval_reports set checksum='tampered' where id=$1", ["00000000-0000-4000-8000-0000000000e1"]), /eval_immutable/);
   console.log("PASS a direct manifest save is not a trusted registry, and a stored report cannot carry caller metrics");
-  console.log("NOTE migrations 105-107 are present but reference hosted business and auth tables, so this disposable run starts from the Phase 4 stub of those tables, then applies 108, 109, 110, 112 and 114. Migrations 111 and 113 belong to Phase 6 and are not in this branch.");
+  console.log("NOTE migrations 105-107 are present but reference hosted business and auth tables, so this disposable run starts from the Phase 4 stub of those tables, then applies 108, 109, 110, 112 and 114. Migrations 111 and 113 are Phase 6 and are applied with these in the consolidated real-schema test.");
 } catch (error) {
   console.error(error);
   process.exit(1);
