@@ -1,6 +1,6 @@
 # Sales V2 acceptance ledger
 
-**Not release-ready.** Checked rows below describe only the named tests, not full native screen parity or staging approval. All records are fictional, isolated local fixtures. Current merchant-screen count: 386; reviewer utilities: 10; 396 total. Twenty-four named merchant states have representative implementation evidence but remain `implemented-deviates`; the other362 remain unverified.
+**Not release-ready.** Checked rows below describe only the named tests, not full native screen parity or staging approval. All records are fictional, isolated local fixtures. Current merchant-screen count: 386; reviewer utilities: 10; 396 total. Twenty-eight named merchant states have representative implementation evidence but remain `implemented-deviates`; the other358 remain unverified.
 
 ## Demonstrated operational cases
 
@@ -27,7 +27,8 @@
 
 ## Still incomplete — not reported as implemented
 
-- [ ] Full 396-state native visual/interaction verification; issued-invoice action entry and native I05 details, individual receipt details/share, More invoice list, Collections entry/review/results, exchange/replacement and remaining histories/exceptions.
+- [x] Native I01–I03 invoice index and I05 details implemented on operational routes. Manrope loaded-font/heading/spacing/native asset assertions; real PostgreSQL confirms invoice-only server filtering before paging, source history retained separately, scope/default-deny and no read-side writes. Latest owner instruction removes the proposed Other actions entry entirely. This is representative evidence, not full-system approval.
+- [ ] Full 396-state native visual/interaction verification; issued-invoice action entry, individual receipt details/share, Collections entry/review/results, exchange/replacement and remaining histories/exceptions.
 - [ ] Owner-approved entry to Order actions. The approved destination exists, but the earlier explicit refusal to add a header overflow is honored.
 - [ ] Production-impact resolution UI/commands and actual issued-JI reconciliation; current revision is flagged and original issued snapshots remain unchanged.
 - [ ] Two-SO batch through actual Job Issue/Job Receive UI and both resulting customer invoices. Allocation SQL and separate Production receipt suites are not equivalent evidence.
@@ -36,7 +37,8 @@
 - [ ] Custody photo hosted-storage integration, printable worker-custody slip/reference, partial garment returns and all service review/issued-document states. Representative native review/issued screens have separate 390/320px interaction evidence, not full-family approval.
 - [ ] Full role-by-route browser matrix, restored real-schema migration/backfill rehearsal, staging history/schema reconciliation, performance/load verification and final owner visual approval.
 - [ ] App-wide `implementation:acceptance`: pre-existing ledger still 606 unverified / 22 missing / 2 partial out of 630 app states. No status laundering.
-- [ ] App-wide lint: two pre-existing errors in `design_handoff_purchase_invoice/support.js`. Existing implementation browser test stops at its pre-existing Purchase-heading expectation before Sales.
+- [x] App-wide lint errors fixed without suppressing checks: React18 createRoot, preserved CommonJS module loading, notification-current default props in `design_handoff_purchase_invoice/support.js`. `npm run lint` exits0 with0 errors /135 remaining warnings. Separate network-isolated browser runtime regression passes.
+- [ ] Existing implementation browser test stops at its pre-existing Purchase-heading expectation before Sales; broad parity acceptance remains open.
 
 ## Owner review paths
 

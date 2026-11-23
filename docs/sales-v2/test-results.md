@@ -1,8 +1,46 @@
 # Sales V2 verification results — 23 November 2026
 
-Latest tested functional commit: **`bea5e2c5730bfac2a542a856789919217e4131a7`** (issued-invoice/payment-history source projections). The earlier **`5529ac46c08d0fc2077f575e76a9ed898449280b`** received-item paging/native-API run and prior dependency/service/payment checks remain explicitly scoped below. Documentation/evidence is committed afterward. Main baseline `8a84da0cf467e9940937805f78420a1aab0f3da0`; Production dependency `fe7cf6d6dcd611307e7bc79a4dcfda2c7269bc7c` (PR #23). This is a draft implementation, not a release declaration. No earlier failure is treated as a final pass.
+Latest functional commit: **`4c661db04ef4f379dcf26081e969f5c8a3508580`** (native invoice index/details, approved removal of Other actions and lint fixes). Earlier **`bea5e2c5730bfac2a542a856789919217e4131a7`** and **`5529ac46c08d0fc2077f575e76a9ed898449280b`** evidence remains scoped below. Documentation/evidence is committed afterward. Main baseline `8a84da0cf467e9940937805f78420a1aab0f3da0`; Production dependency `fe7cf6d6dcd611307e7bc79a4dcfda2c7269bc7c` (PR #23). This is a draft implementation, not a release declaration. No earlier failure is treated as a final pass.
 
 Full command logs: `/private/tmp/threadflo-sales-v2-qa/logs/`. “Passed” is limited to each test's assertions. A successful build/static inventory is not visual parity. No hosted credentials, documents, migration writes or model requests were used.
+
+## Native invoice-index/details and lint follow-up
+
+The owner rejected the proposed Other actions entry after viewing it. It is
+removed entirely from the ordinary invoice-history screen, not silently approved.
+The source template runtime's obsolete render fallback/module variable and stale
+memo were fixed without suppressing ESLint rules. React18/CommonJS behavior is
+separately exercised with local modules and no external network.
+
+| Command / boundary | Actual result | Log |
+| --- | --- | --- |
+| `npm run build` at `4c661db` | PASS, optimized build plus lint/type/static route validation; existing warnings remain | `build-approved-final.log` |
+| `npm run lint` | PASS, exit0;0 errors /135 existing warnings | `lint-removed-actions-final.log` |
+| Direct `tsc --noEmit --pretty false` | PASS | `tsc-approved-final.log` |
+| `npm run test:sales:v2:invoice-display` | PASS, original source amount/credit projections plus new invoice-only read/pagination/scope fixture | `invoice-display-approved-final.log` |
+| Native PostgreSQL invoice-index fixture | PASS,26 original sources, unpaid beyond first20, All/Outstanding/Paid before paging, literal input, original source records separate, actor/entity/default-deny and no read-side writes | `index-native-parity.log` |
+| Actual invoice/browser contract | PASS,390×844 and320×720; Manrope actually loaded; task heading18px/600/normal tracking;19px index heading;18px gutters,44px search,88px row,123px footer; exact assets; I05/back/preview links; no Other actions/extra scan/draft entry; populated/empty/loading/error/retry and no command writes | `invoice-approved-final.log`; `invoices/results.json` |
+| Actual browser→Sales API→native PG | PASS, one reviewed1050UPI SI, dropped committed response and same-source recovery/replay; native invoice history search and Paid/Outstanding use real read API, no list HTTP stub | `live-browser-parity.log` |
+| Shared foundation browser regression | PASS, workers/suppliers/customers/employees/godowns/items creation/editor/cancel, source search and loading/error, Settings/admin/logout, Sales real-data edge states and restored staged filter sheet; no runtime errors or mocked command writes | `foundation-browser-parity-final.log`; `shared-foundation-final/results.json` |
+| `npm run test:design-fidelity` | PASS after correcting a newly introduced action-appearance ownership rule; original regression assertion retained | `design-parity-rerun.log` |
+| `npm run test:sales:v2:registry` | PASS,28 implemented-deviates /358 unverified /10 reviewer exclusions; zero merchant parity certification | `registry-parity-final.log` |
+| Archived invoice-preview browser runtime | PASS, React18 createRoot and CommonJS exports; no external network/runtime error | `handoff-runtime-parity-final.log` |
+
+Earlier attempts are retained: `design-parity.log` caught a new recovery-button
+min-height rule outside the canonical appearance owner; the rule was corrected.
+`index-browser-parity.log` caught an ambiguous alert assertion also matching
+Next's route announcer; the assertion now targets the application's alert.
+`invoice-final-parity.log` timed out on a workspace load during concurrent local
+compilation. An initial broader browser run was canceled, then rerun successfully
+alone. Two final-start attempts hit the local server restart/sandbox port-binding
+failure, not a successful verification. The permitted server and unchanged final
+interaction assertions passed afterward. No failed run is presented as passing.
+
+Four new native/app pairs bring the review ledger to15. They do not establish full
+396-state acceptance. All seven forward migrations were installed in a fresh native
+invoice-index fixture; the API fixture received only the new read RPC. No hosted
+schema/merchant data write, main merge or deployment occurred. Current open items
+remain in [acceptance.md](acceptance.md); the earlier27-point audit remains separate.
 
 ## Drive-authority / issued-invoice follow-up
 

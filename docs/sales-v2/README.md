@@ -2,6 +2,8 @@
 
 Status: **in progress, not full-system or 396-state parity**. This branch contains operational implementations, not a replacement prototype. UI fixtures, native database tests and real HTTP tests are explicitly distinguished below. No hosted migration or deployment has been performed.
 
+Latest follow-up: native All/Outstanding/Paid invoice history (`/sales/history`) and immutable full-page Invoice details (`/sales/record-sale?visit=<id> → Details`). Approved Manrope/header/gutter/control geometry replaces the old history brand/toggle and tax sheet. The owner expressly rejected the proposed Other actions entry; it is removed, not treated as an approved addition. Lint now passes with0 errors /135 warnings, with a network-isolated React18/CommonJS runtime regression. Twenty-eight merchant states have representative `implemented-deviates` evidence;358 remain unverified. No full parity declaration.
+
 ## Authority and isolation
 
 - Main fetched 2026-11-23: `8a84da0cf467e9940937805f78420a1aab0f3da0` (unchanged from audit baseline).

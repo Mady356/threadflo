@@ -1799,33 +1799,39 @@
           "name": "REVIEW · I01 · Sales invoices · all records",
           "reviewerOnly": false,
           "route": "/sales/history",
-          "component": "SalesHome / SalesCollection / InvoiceShare",
-          "api": "/api/sales/{home,visits}; source-linked party_account_read",
+          "component": "SalesInvoiceIndex / TaskHeader / SearchInput / Button",
+          "api": "/api/sales/home?records=invoices; sales_v2_invoice_index",
           "guard": "immutable invoice; authoritative due; actual receipts; replay-safe payment",
-          "test": "scripts/sales-v2-finance-tests.ts",
-          "status": "unverified"
+          "test": "scripts/sales-v2-invoice-index-tests.ts; scripts/sales-v2-invoice-browser-tests.cjs; scripts/sales-v2-live-browser-tests.cjs",
+          "status": "implemented-deviates",
+          "evidence": "/private/tmp/threadflo-sales-v2-qa/invoices/invoice-index-all-390.png",
+          "verificationScope": "Native header/fonts/44px search/filter/88px rows/123px footer, source filters before paging, populated/empty/loading/error/retry and actual browser/API/PG reads. Owner expressly removed proposed Other actions. Full role/history/large-record state families remain unverified; no blanket parity certification."
         },
         {
           "id": "2475:9134",
           "name": "REVIEW · I02 · Sales invoices · outstanding filter",
           "reviewerOnly": false,
           "route": "/sales/history",
-          "component": "SalesHome / SalesCollection / InvoiceShare",
-          "api": "/api/sales/{home,visits}; source-linked party_account_read",
+          "component": "SalesInvoiceIndex / TaskHeader / SearchInput / Button",
+          "api": "/api/sales/home?records=invoices; sales_v2_invoice_index",
           "guard": "immutable invoice; authoritative due; actual receipts; replay-safe payment",
-          "test": "scripts/sales-v2-finance-tests.ts",
-          "status": "unverified"
+          "test": "scripts/sales-v2-invoice-index-tests.ts; scripts/sales-v2-invoice-browser-tests.cjs; scripts/sales-v2-live-browser-tests.cjs",
+          "status": "implemented-deviates",
+          "evidence": "/private/tmp/threadflo-sales-v2-qa/invoices/invoice-index-outstanding-390.png",
+          "verificationScope": "Approved Outstanding filter with server-side source due before pagination; native measurements and error recovery tested. Historic source exceptions/complete role matrix not certified."
         },
         {
           "id": "2475:9172",
           "name": "REVIEW · I03 · Sales invoices · paid filter",
           "reviewerOnly": false,
           "route": "/sales/history",
-          "component": "SalesHome / SalesCollection / InvoiceShare",
-          "api": "/api/sales/{home,visits}; source-linked party_account_read",
+          "component": "SalesInvoiceIndex / TaskHeader / SearchInput / Button",
+          "api": "/api/sales/home?records=invoices; sales_v2_invoice_index",
           "guard": "immutable invoice; authoritative due; actual receipts; replay-safe payment",
-          "test": "scripts/sales-v2-finance-tests.ts",
-          "status": "unverified"
+          "test": "scripts/sales-v2-invoice-index-tests.ts; scripts/sales-v2-invoice-browser-tests.cjs; scripts/sales-v2-live-browser-tests.cjs",
+          "status": "implemented-deviates",
+          "evidence": "/private/tmp/threadflo-sales-v2-qa/invoices/invoice-index-paid-390.png",
+          "verificationScope": "Approved Paid filter reads zero remaining source due, not payment-by-assumption. Actual persisted SI search tested with real API/PG; remaining source/role variants not certified."
         },
         {
           "id": "2475:9210",
@@ -1838,18 +1844,20 @@
           "test": "scripts/sales-v2-finance-tests.ts; scripts/sales-v2-invoice-browser-tests.cjs; scripts/sales-v2-invoice-display-tests.ts",
           "status": "implemented-deviates",
           "evidence": "/private/tmp/threadflo-sales-v2-qa/invoices/wholesale-issued-390.png",
-          "verificationScope": "Actual issued route with fictional HTTP UI fixtures; native SQL independently verifies source money. Original source split event retained, no fabricated RC number. Details still opens the existing tax sheet rather than native I05."
+          "verificationScope": "Actual issued route with fictional HTTP UI fixtures; native SQL independently verifies source money. Original source split event retained, no fabricated RC number. Details now opens native I05; receipt detail/share and legacy action entry remain incomplete."
         },
         {
           "id": "2475:9248",
           "name": "REVIEW · I05 · SI-2056 · immutable items and tax",
           "reviewerOnly": false,
-          "route": "/sales/history",
-          "component": "SalesHome / SalesCollection / InvoiceShare",
-          "api": "/api/sales/{home,visits}; source-linked party_account_read",
+          "route": "/sales/record-sale?visit=<id> -> Details",
+          "component": "SalesWorkspace / InvoiceDetails / InvoiceDetailsFooter / TaskHeader",
+          "api": "/api/sales/visits; original issued line and tax snapshot",
           "guard": "immutable invoice; authoritative due; actual receipts; replay-safe payment",
-          "test": "scripts/sales-v2-finance-tests.ts",
-          "status": "unverified"
+          "test": "scripts/sales-v2-invoice-display-tests.ts; scripts/sales-v2-invoice-browser-tests.cjs",
+          "status": "implemented-deviates",
+          "evidence": "/private/tmp/threadflo-sales-v2-qa/invoices/invoice-details-390.png",
+          "verificationScope": "Native full-page I05 instead of tax sheet, original gross/settled source amounts, original discount and total, no tax recomputation, preview destinations/back/no writes. Native compare at390; all missing-snapshot/legal/role variants not fully certified."
         },
         {
           "id": "2475:9286",
