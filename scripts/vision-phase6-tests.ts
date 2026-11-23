@@ -22,7 +22,7 @@ async function main() {
   assert.deepEqual(rows["product-3"].conflicts.map(item => item.id), ["d3", "d4"]);
   assert.equal(view.links.unlinked.length, 1);
   assert.deepEqual(view.commerce.totals, {
-    productCount: 2, invoices: 2, grossLineValue: 10500, recordedUnits: 2, unitNotRecorded: false,
+    productCount: 2, invoices: 2, grossLineValue: 10500, recordedUnits: 2, unitNotRecorded: { saleLines: 0, stockUnits: 0, records: [] },
     quantities: [
       { unit: "m", sold: 1.5, returned: 0, net: 1.5, available: 12.25, held: 0 },
       { unit: "pcs", sold: 3, returned: 1, net: 2, available: 3, held: 1 },
@@ -81,12 +81,36 @@ async function main() {
     { unit: "kg", sold: 1.2, returned: 0, net: 1.2, available: 0, held: 0 },
     { unit: "m", sold: 3.5, returned: 0.5, net: 3, available: 40, held: 0 },
     { unit: "pcs", sold: 2, returned: 0, net: 2, available: 0, held: 0 },
-    { unit: null, sold: 7, returned: 0, net: 7, available: 5, held: 0 },
   ]);
-  assert.deepEqual([units.totals.recordedUnits, units.totals.unitNotRecorded, units.totals.grossLineValue], [3, true, 600]);
+  assert.deepEqual([units.totals.recordedUnits, units.totals.grossLineValue, units.totals.unitNotRecorded.saleLines, units.totals.unitNotRecorded.stockUnits], [3, 600, 1, 1]);
   assert.equal(units.products.p2.quantities.length, 2, "one product sold in metres and kilograms keeps both rows");
   assert.equal("soldQuantity" in units.totals, false, "there is no single cross-unit quantity");
   console.log("PASS quantities are kept per unit, incompatible units never add, and missing units are explicit");
+
+  // Missing units on products that are really in different units (sarees in pieces, fabric in metres): nothing is summed or compared.
+  const missing = summarizeCommerce(["saree", "fabric"], {
+    sales: [{ id: "inv", status: "confirmed", sale_date: "2026-01-05", sales_visit_id: "v", total: 1000, invoice_number: "SI-77" }],
+    lines: [
+      { id: "s-saree", visit_id: "v", product_id: "saree", quantity: 2, returned: 1, total: 600, snapshot: {} },
+      { id: "s-fabric", visit_id: "v", product_id: "fabric", quantity: 4.5, returned: 0, total: 400, snapshot: { unit: "  " } },
+    ],
+  }, [
+    { id: "k-saree", product_id: "saree", status: "in_stock", quantity: 3, location_id: "shop", metadata: null },
+    { id: "k-fabric", product_id: "fabric", status: "in_stock", quantity: 10, location_id: "shop", metadata: { reservation: { order: "o" } } },
+  ]);
+  assert.deepEqual(missing.totals.quantities, [], "no comparable quantity row exists without a unit");
+  assert.deepEqual(missing.totals.unitNotRecorded, { saleLines: 2, stockUnits: 2, records: [
+    { source: "sale_line", id: "s-saree", productId: "saree", invoiceId: "inv", invoiceNumber: "SI-77", quantity: 2, returned: 1 },
+    { source: "stock_unit", id: "k-saree", productId: "saree", locationId: "shop", quantity: 3, held: false },
+    { source: "sale_line", id: "s-fabric", productId: "fabric", invoiceId: "inv", invoiceNumber: "SI-77", quantity: 4.5, returned: 0 },
+    { source: "stock_unit", id: "k-fabric", productId: "fabric", locationId: "shop", quantity: 10, held: true },
+  ] });
+  assert.equal(/\b6\.5\b|\b13\b|\b5\.5\b/.test(JSON.stringify(missing.totals)), false, "no sum of unknown-unit sales or stock (6.5, 13) and no sales-vs-stock difference appears");
+  assert.deepEqual([missing.totals.invoices, missing.totals.grossLineValue, missing.coverage.status], [1, 1000, "complete"], "invoice counts, money and reconciliation are unchanged");
+  assert.deepEqual([missing.products.saree.quantities, missing.products.saree.unitNotRecorded.length, missing.products.fabric.unitNotRecorded.length], [[], 2, 2]);
+  const duplicated = summarizeCommerce(["saree", "fabric"], null, [{ id: "k-saree", product_id: "saree", status: "in_stock", quantity: 3, location_id: "shop" }, { id: "k-saree", product_id: "saree", status: "in_stock", quantity: 3, location_id: "shop" }]);
+  assert.deepEqual([duplicated.totals.unitNotRecorded.stockUnits, duplicated.totals.unitNotRecorded.saleLines], [1, 0], "repeated unknown-unit records are listed once, and sales records are absent when sales are not permitted");
+  console.log("PASS records without a unit are listed individually with provenance, never summed or set against each other");
 
   // Conflict after merge: needs_review stays out of totals; a single later decision resolves it and keeps the originals in history.
   const linksWithConflict = syntheticProductLinks();

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Crop } from "@/components/vision/motif-identities/MotifIdentities";
-import type { LinkState, ProductLinkRow, UnitQuantity, summarizeCommerce } from "@/lib/vision/motif-commerce";
+import type { LinkState, ProductLinkRow, UnitQuantity, UnknownUnitRecord, summarizeCommerce } from "@/lib/vision/motif-commerce";
 import type { RegionGeometry } from "@/lib/vision/region-geometry";
 import "@/components/vision/motif-identities/motif-identities.css";
 
@@ -37,19 +37,34 @@ function daysAgo(days: number) {
 }
 
 const number = (value: number | null | undefined) => value === null || value === undefined ? "Not shown" : value.toLocaleString("en-IN");
-const unitLabel = (unit: string | null) => unit ?? "Unit not recorded";
+
+// Each record without a unit is shown on its own and labelled; these quantities are never totalled or compared.
+function UnknownUnits({ records, sales, stock, title }: { records: UnknownUnitRecord[]; sales: boolean; stock: boolean; title: string }) {
+  const shown = records.filter(item => item.source === "sale_line" ? sales : stock);
+  if (!shown.length) return null;
+  return (
+    <div className="gpc-note" role="note">
+      <p>{title}: {shown.length} record{shown.length === 1 ? "" : "s"} with no recorded unit. Each quantity is in an unknown unit, so they are not added together or compared with sales or stock.</p>
+      <ul>
+        {shown.map(item => <li key={`${item.source}-${item.id}`}>{item.source === "sale_line"
+          ? `Sale line on invoice ${item.invoiceNumber || item.invoiceId}: ${number(item.quantity)} (unit unknown), returned ${number(item.returned)} (unit unknown)`
+          : `Stock record ${item.id.slice(0, 8)}: ${number(item.quantity)} (unit unknown), ${item.held ? "held" : "available"}`}</li>)}
+      </ul>
+    </div>
+  );
+}
 
 // One row per recorded unit. Quantities in different units are never added together.
 function UnitTable({ rows, caption, sales, stock }: { rows: UnitQuantity[]; caption: string; sales: boolean; stock: boolean }) {
-  if (!rows.length) return <p className="gpc-note">No quantities recorded for {caption.toLowerCase()}.</p>;
+  if (!rows.length) return <p className="gpc-note">No quantities with a recorded unit for {caption.toLowerCase()}.</p>;
   return (
     <table className="mid-units">
       <caption>{caption}</caption>
       <thead><tr><th scope="col">Unit</th>{sales ? <><th scope="col">Sold</th><th scope="col">Returned</th><th scope="col">Net</th></> : null}{stock ? <><th scope="col">Available</th><th scope="col">Held</th></> : null}</tr></thead>
       <tbody>
         {rows.map(row => (
-          <tr key={row.unit ?? "unrecorded"}>
-            <th scope="row">{unitLabel(row.unit)}</th>
+          <tr key={row.unit}>
+            <th scope="row">{row.unit}</th>
             {sales ? <><td>{number(row.sold)}</td><td>{number(row.returned)}</td><td>{number(row.net)}</td></> : null}
             {stock ? <><td>{number(row.available)}</td><td>{number(row.held)}</td></> : null}
           </tr>
@@ -166,7 +181,7 @@ export function MotifCommerce({ entityId = "", identityId = "", preview = null }
             {stockShown ? null : <p className="gpc-note">Your role cannot view stock in this branch.</p>}
             {totals && (salesShown || stockShown) ? <UnitTable rows={totals.quantities} caption={`Quantities by unit${lowerBound && salesShown ? " (sales are a lower bound)" : ""}`} sales={salesShown} stock={stockShown} /> : null}
             {totals && totals.recordedUnits > 1 ? <p className="gpc-note">These products are recorded in {totals.recordedUnits} different units, so there is no single quantity total.</p> : null}
-            {totals?.unitNotRecorded ? <p className="gpc-note">Some sale lines or stock have no recorded unit. They are listed separately and not added to any unit.</p> : null}
+            {totals ? <UnknownUnits records={totals.unitNotRecorded.records} sales={salesShown} stock={stockShown} title="Unit not recorded" /> : null}
             {stockShown ? <p className="gpc-note">Available means in stock in this branch now with no reservation or condition hold; held is reserved or condition-flagged.</p> : null}
           </section>
 
@@ -187,6 +202,7 @@ export function MotifCommerce({ entityId = "", identityId = "", preview = null }
                     {row.status === "effective" && figures ? <>
                       <p className="gpc-note">Invoices {salesShown && lowerBound ? "at least " : ""}{number(figures.invoices)}.</p>
                       <UnitTable rows={figures.quantities} caption={`${row.product?.title || "Product"} by unit`} sales={salesShown} stock={stockShown} />
+                      <UnknownUnits records={figures.unitNotRecorded} sales={salesShown} stock={stockShown} title={`${row.product?.title || "Product"}, unit not recorded`} />
                     </> : null}
                     <div className="gpc-actions">
                       {ACTIONS.filter(([state]) => row.status === "needs_review" ? state !== "withdrawn" : state !== row.decision?.state && (state !== "withdrawn" || row.decision?.state === "approved" || row.decision?.state === "proposed")).map(([state, label]) => (

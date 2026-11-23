@@ -115,9 +115,14 @@ const qty = (value: number) => Math.round(value * 1000) / 1000;
 // Units are compared as recorded (trimmed). "pcs" and "pieces" stay separate rather than being guessed equal.
 const unitOf = (value: unknown) => typeof value === "string" && value.trim() ? value.trim() : null;
 
-// One quantity row per recorded unit; `unit: null` collects quantities with no recorded unit and is never added to any other row.
-export type UnitQuantity = { unit: string | null; sold: number | null; returned: number | null; net: number | null; available: number | null; held: number | null };
-export type ProductCommerce = { invoices: number | null; grossLineValue: number | null; quantities: UnitQuantity[] };
+// One quantity row per recorded unit. Records with no unit never enter these rows.
+export type UnitQuantity = { unit: string; sold: number | null; returned: number | null; net: number | null; available: number | null; held: number | null };
+// A source record with no recorded unit, kept individually. Its quantity is not comparable with any other record, so it is never summed,
+// and unknown-unit sales are never set against unknown-unit stock.
+export type UnknownUnitRecord =
+  | { source: "sale_line"; id: string; productId: string; invoiceId: string; invoiceNumber: string | null; quantity: number; returned: number }
+  | { source: "stock_unit"; id: string; productId: string; locationId: string | null; quantity: number; held: boolean };
+export type ProductCommerce = { invoices: number | null; grossLineValue: number | null; quantities: UnitQuantity[]; unitNotRecorded: UnknownUnitRecord[] };
 export type SalesCoverage = {
   // complete: every issued invoice in the period reconciles to product lines. incomplete: figures cover reconciled invoices only (a lower bound).
   status: "complete" | "incomplete" | "not_permitted";
@@ -135,15 +140,19 @@ type Bucket = { sold: number; returned: number; available: number; held: number 
 // are kept per unit.
 export function summarizeCommerce(productIds: string[], sales: { sales: SaleEntry[]; lines: SaleLine[] } | null, stock: StockUnit[] | null) {
   const wanted = new Set(productIds);
-  const perProduct = new Map<string, { invoices: Set<string>; value: number; units: Map<string | null, Bucket> }>();
-  const bucket = (productId: string, unit: string | null) => {
+  const perProduct = new Map<string, { invoices: Set<string>; value: number; units: Map<string, Bucket>; unknown: UnknownUnitRecord[] }>();
+  const productOf = (productId: string) => {
     let found = perProduct.get(productId);
-    if (!found) perProduct.set(productId, found = { invoices: new Set(), value: 0, units: new Map() });
+    if (!found) perProduct.set(productId, found = { invoices: new Set(), value: 0, units: new Map(), unknown: [] });
+    return found;
+  };
+  const bucket = (productId: string, unit: string) => {
+    const found = productOf(productId);
     let item = found.units.get(unit);
     if (!item) found.units.set(unit, item = { sold: 0, returned: 0, available: 0, held: 0 });
     return { product: found, item };
   };
-  for (const id of wanted) if (!perProduct.has(id)) perProduct.set(id, { invoices: new Set(), value: 0, units: new Map() });
+  for (const id of wanted) productOf(id);
   const invoices = new Set<string>();
   const reasons = { legacyWithoutVisit: 0, noProductLines: 0, lineWithoutProduct: 0, linesDoNotReconcile: 0 };
   let reconciled = 0;
@@ -169,12 +178,17 @@ export function summarizeCommerce(productIds: string[], sales: { sales: SaleEntr
       for (const line of group) {
         if (!wanted.has(line.product_id!)) continue;
         const quantity = Number(line.quantity);
-        const { product, item } = bucket(line.product_id!, unitOf(line.snapshot?.unit));
+        const returnedQuantity = Math.min(Math.max(Number(line.returned) || 0, 0), quantity);
+        const product = productOf(line.product_id!);
+        // Invoice counts and money do not depend on the unit; quantities do.
         product.invoices.add(sale.id);
         invoices.add(sale.id);
         product.value += cents(line.total);
+        const unit = unitOf(line.snapshot?.unit);
+        if (!unit) { product.unknown.push({ source: "sale_line", id: line.id, productId: line.product_id!, invoiceId: sale.id, invoiceNumber: sale.invoice_number || null, quantity: qty(quantity), returned: qty(returnedQuantity) }); continue; }
+        const { item } = bucket(line.product_id!, unit);
         item.sold += quantity;
-        item.returned += Math.min(Math.max(Number(line.returned) || 0, 0), quantity);
+        item.returned += returnedQuantity;
       }
     }
   }
@@ -185,24 +199,29 @@ export function summarizeCommerce(productIds: string[], sales: { sales: SaleEntr
       seenUnits.add(unit.id);
       const quantity = Number(unit.quantity);
       if (unit.status !== "in_stock" || !(quantity > 0)) continue;
-      const { item } = bucket(unit.product_id, unitOf(unit.metadata?.unit));
       // Same availability rule as the existing unsold report: reserved or condition-flagged stock is held, not available.
-      if (unit.metadata?.reservation || unit.metadata?.condition) item.held += quantity;
+      const held = Boolean(unit.metadata?.reservation || unit.metadata?.condition);
+      const recorded = unitOf(unit.metadata?.unit);
+      if (!recorded) { productOf(unit.product_id).unknown.push({ source: "stock_unit", id: unit.id, productId: unit.product_id, locationId: unit.location_id, quantity: qty(quantity), held }); continue; }
+      const { item } = bucket(unit.product_id, recorded);
+      if (held) item.held += quantity;
       else item.available += quantity;
     }
   }
-  const quantities = (units: Map<string | null, Bucket>): UnitQuantity[] => [...units]
-    .sort(([a], [b]) => a === null ? 1 : b === null ? -1 : a.localeCompare(b))
+  const quantities = (units: Map<string, Bucket>): UnitQuantity[] => [...units]
+    .sort(([a], [b]) => a.localeCompare(b))
     .map(([unit, item]) => ({
       unit,
       sold: sales ? qty(item.sold) : null, returned: sales ? qty(item.returned) : null, net: sales ? qty(item.sold - item.returned) : null,
       available: stock ? qty(item.available) : null, held: stock ? qty(item.held) : null,
     }));
   const products: Record<string, ProductCommerce> = {};
-  const allUnits = new Map<string | null, Bucket>();
+  const allUnits = new Map<string, Bucket>();
+  const unknown: UnknownUnitRecord[] = [];
   let value = 0;
   for (const [id, product] of perProduct) {
-    products[id] = { invoices: sales ? product.invoices.size : null, grossLineValue: sales ? product.value / 100 : null, quantities: quantities(product.units) };
+    products[id] = { invoices: sales ? product.invoices.size : null, grossLineValue: sales ? product.value / 100 : null, quantities: quantities(product.units), unitNotRecorded: product.unknown };
+    unknown.push(...product.unknown);
     value += product.value;
     for (const [unit, item] of product.units) {
       const sum = allUnits.get(unit) || { sold: 0, returned: 0, available: 0, held: 0 };
@@ -219,8 +238,9 @@ export function summarizeCommerce(productIds: string[], sales: { sales: SaleEntr
       // Money is added across units: every line total is in the business's single recorded currency (INR); quantities never are.
       grossLineValue: sales ? value / 100 : null,
       quantities: totalQuantities,
-      recordedUnits: totalQuantities.filter(row => row.unit !== null).length,
-      unitNotRecorded: totalQuantities.some(row => row.unit === null),
+      recordedUnits: totalQuantities.length,
+      // Counts and the individual records only: no quantity total exists for records without a unit.
+      unitNotRecorded: { saleLines: unknown.filter(item => item.source === "sale_line").length, stockUnits: unknown.filter(item => item.source === "stock_unit").length, records: unknown },
     },
     coverage: {
       status: sales ? (unattributed ? "incomplete" : "complete") : "not_permitted",
@@ -237,7 +257,7 @@ export const COMMERCE_RULES = [
   "Returned quantity is the quantity recorded as returned on those invoice lines. Net quantity is sold minus returned.",
   "Gross line value is the recorded line total including tax, before returns, in the business currency (INR). It may be added across products and units because it is money; it is not cash, profit or margin.",
   "An invoice is attributed to products only when it has product lines, every line names a product, and the line totals reconcile to the invoice total, the same rule as the existing category and unsold reports. Other invoices (including imported or legacy ones) are reported as missing coverage with a reason. While any are missing, figures are a lower bound from reconciled invoices only, never zero sales.",
-  "Quantities are kept per recorded unit (pieces, metres, kilograms and so on) and never added across units. Lines or stock without a recorded unit are shown as unit not recorded.",
+  "Quantities are kept per recorded unit (pieces, metres, kilograms and so on) and never added across units. Sale lines or stock without a recorded unit are listed one by one as unit unknown; they are never added together or compared with each other.",
   "Available stock is this branch's in-stock units with positive quantity and no reservation or condition hold.",
   "Each invoice, line and stock unit is counted once, however many crops, regions or motif decisions point at the product.",
   "If decisions recorded under motifs that were later merged disagree about a product, the product needs review and is not joined until a manager records one decision.",
