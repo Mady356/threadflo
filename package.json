@@ -53,6 +53,8 @@
     "test:vision-phase4": "node --import tsx scripts/vision-phase4-tests.ts && node scripts/vision-motif-identity-migration-tests.mjs",
     "test:vision-phase4:concurrency": "node scripts/vision-motif-identity-concurrency-tests.mjs",
     "test:vision-phase5": "node --import tsx scripts/vision-phase5-tests.ts && node scripts/vision-evaluation-migration-tests.mjs",
+    "test:vision-phase5b": "node --import tsx scripts/vision-phase5b-tests.ts && node scripts/vision-phase5b-migration-tests.mjs",
+    "test:vision-phase5b": "node --import tsx scripts/vision-phase5b-tests.ts && node scripts/vision-phase5b-migration-tests.mjs",
     "test:ops-security": "esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs",
     "test:observability": "node --import tsx scripts/observability-tests.ts",
     "test:observability-db": "node --import tsx scripts/observability-db-tests.ts",
