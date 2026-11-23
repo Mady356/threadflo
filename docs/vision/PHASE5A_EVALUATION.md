@@ -10,31 +10,35 @@ The baseline pin is `threadflo.dinov2-vits14-384@1.0.0`, preprocessing `imagenet
 
 ## Dataset
 
-`datasetManifest` builds `threadflo.eval-dataset.v1`. An item needs an authorized, human-reviewed source. Keyless items are excluded from splits. Mixing keyless and authorized items is refused. The same design family stays in one split. The same source photograph stays in one split even when two family ids share it. The assignment is a SHA-256 bucket of the cluster, so adding a new family does not move an old one. The manifest checksum is the SHA-256 of the pin, the gallery snapshot, the threshold, and every item's id, family, source, split, expected id, and novel flag.
+`datasetManifest` builds `threadflo.eval-dataset.v1`. A caller flag such as `authorized` is not trusted. Keyless rows and rows without an observation, reference, revision, and vector hash are `fixture`. Rows that carry those fields are `declared`. This migration cannot write a verified class. Mixing keyless and declared rows is refused.
+
+The first split hashes the smallest family id in a connected group, not the list of crop ids. Adding a crop does not move the family. The result is a version-1 registry. A later manifest passes that registry: a published family keeps its split, and a family that later shares a photograph is excluded instead of entering the published holdout. Two published groups that become connected keep a holdout family where it is and exclude the other side.
+
+The checksum covers provenance, authorization provenance, source asset, observation, reference id and revision, vector hash, label source and revision, design family, source group, split, condition, cannot-assess, expected id, novel flag, model pin, gallery snapshot, and threshold. The same checksum may occur in two businesses. The manifest id includes the business id, so the second insert does not collide. A changed label revision changes the checksum.
 
 ## Retrieval report
 
-`evaluateRetrieval` scores the holdout. Development and validation are returned as diagnostics. The report has Recall@1, Recall@5, top-1 false matches, novel-motif abstention, coverage, per-condition robustness, and p50/p95 latency from timings the caller supplies. This phase does not run a model to collect those timings.
+`rankedIds` are gallery reference ids from Phase 3B. `expectedId` may be a Phase 4 motif identity only after `labelsFromAssociations` has mapped it. A query whose two id spaces differ is `unmapped` and is not a recall hit or a false match. The report separates assessable coverage, model answer coverage, abstention, accuracy on answered queries, Recall@1, Recall@5, and false matches, including a novel motif that received a ranking. Worker timings and fixture timings are separate. Fixture latency is not a worker measurement.
 
 Keyless example, not a saree result:
 
 ```json
-{"sareeAccuracy":"NOT_EVALUATED — insufficient independently reviewed real-garment evidence","engineeringOnly":true,"holdout":{"hit":1,"total":1},"falseMatches":{"count":1,"total":3},"novelAbstention":{"abstained":1,"total":1},"latencyMs":{"p50":18,"p95":40}}
+{"sareeAccuracy":"NOT_EVALUATED — insufficient independently reviewed real-garment evidence","engineeringOnly":true,"recallAt1":{"hit":1,"total":1},"falseMatches":{"count":1,"total":3},"unmapped":1,"latencyMs":{"workerP95":18,"fixtureP95":40}}
 ```
 
 ## Registry and promotion
 
-A model card records the checkpoint, whether it was verified, preprocessing, recipe, dimension, dataset checksum, gallery snapshot id and checksum, and threshold. Comparison requires the same dataset, snapshot, preprocessing, recipe, and dimension. The candidate checkpoint must have been verified. The threshold is recorded and is not an identity probability.
+`register_model_card` stores `checkpoint_verified` false. A client value of true is not an attestation. Comparison accepts a checkpoint only when `checkpointAttestation` is `worker-execution`, which this phase does not issue.
 
-`record_promotion` decides. The caller cannot submit the decision. A keyless manifest is refused. An authorized manifest needs 30 answered holdout items and 5 holdout families, a named approver, compatible cards, and a rollback card. Those floors open a research review only. The stored row is `research_only`, does not activate production, and keeps `attributes_accepted` and `motif_identity_accepted` false. Manifests, cards, and promotion events are insert-only.
+`record_promotion` always stores `refused` with `verification_unavailable`. An approver must be the calling owner, admin, or manager, and must not be the person who registered the candidate. A rollback card must exist in the same business and match the candidate's dataset, snapshot, preprocessing, recipe, and dimension. A missing or foreign rollback id is `rollback_incompatible`. The stored row does not activate production and does not accept attributes. Manifests, cards, and promotion events are insert-only.
 
 ## Phase 4 interface
 
-`labelsFromAssociations` accepts confirmed association rows the caller already loaded. Only an uncontested `accepted` row with a confirmer sets `expectedId` to the identity id. Proposed, uncertain, rejected, and removed rows do nothing. This module does not query `vision_motif_identities` or `vision_motif_identity_associations`.
+`adaptPhase4Association` returns a row only when the identity status is `confirmed`, the association is `accepted`, it is not superseded, the evidence is eligible, and the revision and vector hash are present. `labelsFromAssociations` clears `expectedId` unless that row is uncontested and matches the item's revision and vector. `confirmedBy` alone does not label a crop. This module does not query migration `109`.
 
 ## Tests
 
-`npm run test:vision-phase5` runs the keyless mechanics and migration `110` on PGlite. The contract fixture that reaches `research_approved` still stores the `NOT_EVALUATED` saree sentence.
+`npm run test:vision-phase5` runs the mechanics and migration `110` on PGlite. No fixture reaches `research_approved`. Saree accuracy stays `NOT_EVALUATED`.
 
 ## Still required before an empirical claim
 

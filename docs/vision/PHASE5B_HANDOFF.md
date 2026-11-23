@@ -4,15 +4,13 @@ Phase 5A is the evaluation and governance contract. Phase 4 owns motif identitie
 
 ## What to connect
 
-Load current accepted associations from Phase 4. Pass them to `labelsFromAssociations` in `lib/vision/evaluation.ts`. A row counts only when `state` is `accepted`, `confirmedBy` is set, and no second accepted identity claims the same reference. Map it as:
+Load the current association from Phase 4 and pass the stored row through `adaptPhase4Association` in `lib/vision/evaluation.ts`. It returns null unless the identity status is `confirmed`, the association state is `accepted`, `supersededAt` is null, the crop is still eligible evidence, and the reference revision and vector hash are present. Then pass the result to `labelsFromAssociations`. A second accepted identity for the same reference clears the label. Do not copy a caller-supplied `expectedId`.
 
-```ts
-{ identityId, referenceId, referenceRevision, vectorSha256, state: "accepted", confirmedBy }
-```
+The verification contract is `threadflo.evidence-verification.v1`. Phase 5B may satisfy it only from those stored rows plus a worker execution record whose checkpoint hash matches the model card. Until both exist, `record_promotion` keeps returning `verification_unavailable`. Do not add a client boolean that sets `checkpoint_verified` or `research_approved`.
 
 Use the association's evidence pin, not a fresh embedding. Do not import Phase 4 tables into this module. The caller loads the rows.
 
-Then build a dataset with `datasetManifest`. Items must be authorized, human-reviewed, and `evidenceClass: "authorized"`. The splitter keeps a design family and a source photograph in one of development, validation, or holdout. Score retrieval with `evaluateRetrieval` on the holdout only. Keep the development numbers as diagnostics.
+Build the dataset with `datasetManifest`, passing the previous split registry. Items that carry an observation, reference, revision, and vector hash are `declared`. They are not verified by that fact alone. Score retrieval only after the expected id and `rankedIds` use the same id space. Phase 3B rankings are gallery reference ids. Map them through the confirmed association before comparing them with a motif identity. Keep development numbers as diagnostics.
 
 ## What not to change
 
@@ -25,4 +23,4 @@ Then build a dataset with `datasetManifest`. Items must be authorized, human-rev
 
 ## Promotion
 
-Call `record_promotion` only after a person approves. The function recounts the stored holdout and compares the two model cards. A client-supplied decision is not an argument. `THREADFLO_VISION_EVALUATION` stays off until that call is deliberately enabled for a research run.
+A later change may allow `research_approved` only after the verification contract is true, the approver is an owner, admin, or manager other than the card's author, and the rollback card is a baseline in the same business with the same dataset, snapshot, preprocessing, recipe, and dimension. This branch does not open that path. `THREADFLO_VISION_EVALUATION` stays off.
