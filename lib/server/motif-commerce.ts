@@ -4,7 +4,7 @@ import { intelligenceDB } from "./intelligence-database";
 import { scope } from "./intelligence-workspace";
 import type { OperationalActor } from "./operational/authz";
 import { readMotifIdentities } from "./motif-identities";
-import { identityView } from "@/lib/vision/motif-identities";
+import { identityView, motifIdentitiesEnabled } from "@/lib/vision/motif-identities";
 import { COMMERCE_RULES, motifCommerceEnabled, productLinks, summarizeCommerce, type ProductLinks } from "@/lib/vision/motif-commerce";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -12,7 +12,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const STATES = ["proposed", "approved", "rejected", "unknown", "withdrawn"];
 
 function enabled() {
-  if (!motifCommerceEnabled()) throw new AuthError("Motif commercial links are not enabled.", 404);
+  // Links decide on Phase 4 associations, so they are available only with motif identities.
+  if (!motifCommerceEnabled() || !motifIdentitiesEnabled()) throw new AuthError("Motif commercial links are not enabled.", 404);
 }
 
 function fail(error: { message?: string } | null) {

@@ -57,6 +57,7 @@
     "test:vision-phase6": "node --import tsx scripts/vision-phase6-tests.ts && node --import tsx scripts/vision-phase6-db-tests.ts",
     "test:vision-phase6b": "node --import tsx scripts/vision-phase6b-tests.ts && node --import tsx scripts/vision-phase6b-integration-tests.ts",
     "test:vision-real-schema": "node --import tsx scripts/vision-real-schema-tests.ts",
+    "test:vision-flags": "node --import tsx scripts/vision-flag-tests.ts",
     "test:ops-security": "esbuild scripts/ops-security-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.ops-security.bundle.cjs && node scripts/.ops-security.bundle.cjs",
     "test:observability": "node --import tsx scripts/observability-tests.ts",
     "test:observability-db": "node --import tsx scripts/observability-db-tests.ts",

@@ -1,6 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {AuthError} from "./auth";
 import {captureActor, captureAsset, captureDB, captureTarget, clothingProfile, type CaptureTarget} from "./smart-capture";
+import {guidedCaptureEnabled} from "@/lib/vision/guided-capture";
 import {
   acceptCoverage, coverageApplicable, decideSubmission, exceptionAuthority, missingRequiredViews, nextFoldPrompt, processingState, taskEligibility,
   VIEW_ROLES, type CaptureProtocol, type CoverageAssessment, type SessionAsset, type VisionView,
@@ -71,7 +72,13 @@ async function assetsOf(row: SessionRow): Promise<SessionAsset[]> {
   });
 }
 
+// Sessions exist only for guided capture, and submitting one enqueues worker jobs, so they share its server-side flag.
+function enabled() {
+  if (!guidedCaptureEnabled()) throw new AuthError("Specialist capture is not enabled.", 404);
+}
+
 export async function sessionStatus(actor: Awaited<ReturnType<typeof captureActor>>, id: string) {
+  enabled();
   const row = await load(actor, id);
   const assets = await assetsOf(row);
   const job = row.pipeline_run_id
@@ -93,6 +100,7 @@ export async function sessionStatus(actor: Awaited<ReturnType<typeof captureActo
 }
 
 export async function openSession(actor: Awaited<ReturnType<typeof captureActor>>, body: CaptureTarget & {idempotencyKey?: string; profileId?: string | null}) {
+  enabled();
   if (!body.idempotencyKey || !KEY.test(body.idempotencyKey)) throw new AuthError("Choose a stable idempotency key.", 400);
   await captureTarget(actor, {...body, mode: "product"});
   if (body.profileId) {
@@ -109,6 +117,7 @@ export async function openSession(actor: Awaited<ReturnType<typeof captureActor>
 }
 
 export async function attachSessionAsset(actor: Awaited<ReturnType<typeof captureActor>>, id: string, revision: number, assetId: string, view: string) {
+  enabled();
   if (!VIEW_ROLES.includes(view as VisionView)) throw new AuthError("Choose a supported view.", 400);
   const row = await load(actor, id);
   if (row.user_id !== actor.userId) throw new AuthError("Session or photograph is outside this branch.", 404);
@@ -122,6 +131,7 @@ export async function attachSessionAsset(actor: Awaited<ReturnType<typeof captur
 }
 
 export async function correctSession(actor: Awaited<ReturnType<typeof captureActor>>, id: string, revision: number, code: string) {
+  enabled();
   if (code !== "potential_fold") throw new AuthError("Only an uncertain fold has a correction prompt in this phase.", 400);
   const row = await load(actor, id);
   if (row.user_id !== actor.userId) throw new AuthError("Session or photograph is outside this branch.", 404);
@@ -136,6 +146,7 @@ export async function correctSession(actor: Awaited<ReturnType<typeof captureAct
 }
 
 export async function exceptSession(actor: Awaited<ReturnType<typeof captureActor>>, id: string, revision: number, reason: string) {
+  enabled();
   if (!exceptionAuthority(actor.role)) throw new AuthError("This action needs an owner, admin, or manager.", 403);
   await load(actor, id);
   await call("except_vision_capture", {p_business: actor.businessId, p_actor: actor.userId, p_role: actor.role, p_session: id, p_revision: revision, p_reason: reason});
@@ -143,6 +154,7 @@ export async function exceptSession(actor: Awaited<ReturnType<typeof captureActo
 }
 
 export async function reviewSession(actor: Awaited<ReturnType<typeof captureActor>>, id: string, revision: number, review: string, reviewed: CoverageAssessment[]) {
+  enabled();
   if (!exceptionAuthority(actor.role) || !["reviewed", "rejected", "needs_review"].includes(review)) throw new AuthError("This action needs an owner, admin, or manager.", 403);
   await load(actor, id);
   const accepted = reviewed.map(entry => acceptCoverage(entry, "human"));
@@ -152,6 +164,7 @@ export async function reviewSession(actor: Awaited<ReturnType<typeof captureActo
 }
 
 export async function abandonSession(actor: Awaited<ReturnType<typeof captureActor>>, id: string, revision: number) {
+  enabled();
   const row = await load(actor, id);
   if (row.user_id !== actor.userId) throw new AuthError("Session or photograph is outside this branch.", 404);
   await call("abandon_vision_capture", {p_business: actor.businessId, p_actor: actor.userId, p_session: id, p_revision: revision});
@@ -159,6 +172,7 @@ export async function abandonSession(actor: Awaited<ReturnType<typeof captureAct
 }
 
 export async function submitSession(actor: Awaited<ReturnType<typeof captureActor>>, id: string, revision: number) {
+  enabled();
   const row = await load(actor, id);
   if (row.user_id !== actor.userId) throw new AuthError("Session or photograph is outside this branch.", 404);
   await call<SessionRow>("submit_vision_capture", {p_business: actor.businessId, p_actor: actor.userId, p_session: id, p_revision: revision});
