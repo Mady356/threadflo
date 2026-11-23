@@ -1,6 +1,8 @@
 import { bridgeRoute } from "@/lib/bridge/routes";
 import { BridgeError, createPrintJob } from "@/lib/bridge/service";
-import { requireVisit, salesActor } from "@/lib/server/sales-workspace";
+import { requireVisit, salesActor, visitDetails, UUID } from "@/lib/server/sales-workspace";
+import { salesReceiptLines } from "@/lib/server/share/sales-receipt";
+import type {CollectionDocument} from '@/lib/threadflo/sales-visit';
 import { salesDatabase } from "@/lib/server/sales-database";
 import { productionAccess, productionJobDetail } from "@/lib/server/production-workspace";
 import { shareActor, authorizeShare } from "@/lib/server/share/access";
@@ -18,7 +20,15 @@ export const POST = bridgeRoute(async (ctx, body, _params, request) => {
   if (!/^[a-f0-9-]{36}$/i.test(id) || !/^[a-f0-9-]{36}$/i.test(String(body.requestId || ""))) throw new BridgeError("A record and stable print request identifier are required.");
   let document: BridgeDocument;
   let revision: number;
-  if (body.source === "sale") {
+  if(body.source==='sales_receipt'){
+    const actor=await salesActor();if(actor.businessId!==ctx.businessId)throw new BridgeError('Business mismatch',403);
+    if(!UUID.test(String(body.receiptId||'')))throw new BridgeError('A saved receipt is required.');
+    const row=await visitDetails(actor,id),receipt=row.collections.find((c:CollectionDocument)=>c.event_id===body.receiptId) as CollectionDocument|undefined;
+    if(!receipt)throw new BridgeError('Receipt not found on this authorised invoice.',404);
+    if(!row.sale_id)throw new BridgeError('The linked issued invoice is unavailable.',409);
+    await authorizeShare({userId:actor.userId,businessGroupId:actor.businessGroupId,role:actor.role,deviceLocal:false,operational:actor},'sale',row.sale_id,'document');
+    revision=1;document={version:1,paper:body.paper==='A5'?'A5':'A4',title:`Payment receipt · ${receipt.reference}`,lines:salesReceiptLines(receipt)};
+  } else if (body.source === "sale") {
     const actor = await salesActor();
     if (actor.businessId !== ctx.businessId) throw new BridgeError("Business mismatch",403);
     const row = await requireVisit(actor,id);

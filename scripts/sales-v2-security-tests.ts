@@ -7,6 +7,7 @@ async function main() {
     const tables = [
       "production_plan_allocations",
       "sales_amount_adjustments",
+      "sales_collection_documents",
       "sales_adjustment_credit_grants",
       "sales_adjustment_credit_allocations",
       "sales_order_reservations",
@@ -44,6 +45,7 @@ async function main() {
         );
     }
     const signatures = [
+      "sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
       "sales_v2_adjust_amount(uuid,uuid,uuid,uuid,uuid,uuid,jsonb,jsonb)",
       "sales_v2_financial_state(uuid,uuid,uuid,uuid,uuid)",
       "sales_v2_customer_credits(uuid,uuid,uuid,uuid,uuid)",
@@ -78,6 +80,7 @@ async function main() {
       );
     }
     for (const signature of [
+      "sales_visit_before_v2_collections(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
       "sales_visit_before_v2_finance(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
       "sales_order_before_v2_references(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
     ])

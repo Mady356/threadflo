@@ -24,6 +24,7 @@ import { customerMobile, optionalCustomerPhone } from "@/lib/threadflo/customer-
 import { requireDeferredRefundLedger } from "./sales-refund-capability";
 import {salesFinancialState} from './sales-finance';
 import {invoiceBalance} from '@/lib/threadflo/sales-finance';
+import {collectionAllocation,collectionToday} from '@/lib/threadflo/sales-collection';
 
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -100,7 +101,7 @@ export async function requireVisit(actor: OperationalActor, id: string) {
 export async function visitDetails(actor: OperationalActor, id: string) {
   const row = await requireVisit(actor, id),
     db = salesDatabase();
-  const [receipts, lines, events, credits] = await Promise.all([
+  const [receipts, lines, events, credits, collections] = await Promise.all([
     db
       .from("sales_receipts")
       .select("*")
@@ -113,7 +114,14 @@ export async function visitDetails(actor: OperationalActor, id: string) {
       .eq("visit_id", id)
       .order("created_at"),
     db.from("sales_return_resolutions").select("*").eq("visit_id", id),
+    db.from("sales_collection_documents")
+      .select("event_id,reference,accounting_date,amount,due_before,due_after,actual_received_total,snapshot,created_at")
+      .eq("visit_id", id).eq("business_id",actor.businessId).eq("company_entity_id",row.company_entity_id).order("created_at"),
   ]);
+  // Old deployments retain read access to their original invoices. Collections
+  // fail closed below until the forward receipt-document migration is present.
+  const missingCollections = collections.error && /42P01|PGRST205/.test(collections.error.code || "");
+  if (collections.error && !missingCollections) throw new AuthError("Could not load linked collection records",503);
   if ([receipts, lines, events, credits].some((r) => r.error))
     throw new AuthError("Could not load the full sale record", 503);
   const ids = (lines.data || [])
@@ -144,6 +152,11 @@ export async function visitDetails(actor: OperationalActor, id: string) {
     ...await (async()=>{const finance=await salesFinancialState(actor,row);return finance?{adjusted:finance.adjusted,balance_due:finance.balanceDue,amountCorrections:finance.adjustments}:{};})(),
     invoice_number: row.document?.document?.h?.issued_invoice_number,
     receipts: receipts.data,
+    collections: (collections.data || []).map(c=>({...c,
+      accounting_date:c.accounting_date instanceof Date?`${c.accounting_date.getFullYear()}-${String(c.accounting_date.getMonth()+1).padStart(2,'0')}-${String(c.accounting_date.getDate()).padStart(2,'0')}`:String(c.accounting_date),
+      amount:Number(c.amount),due_before:Number(c.due_before),due_after:Number(c.due_after),actual_received_total:Number(c.actual_received_total),
+    })),
+    collectionDocumentsAvailable: !missingCollections,
     lines: (lines.data || []).map((l) => ({
       ...l,
       alterationStatus: legacy.data?.find((t) => t.id === l.task_id)?.status || null,
@@ -661,20 +674,27 @@ export async function salesCommand(
       throw new AuthError("Choose an alteration item and valid status", 400);
     if (payload.accountingDate !== undefined) {
       const date=String(payload.accountingDate);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date>new Date().toISOString().slice(0,10)||date<String(record.document.document.h.date)) throw new AuthError("Choose an accounting date on or after the invoice and no later than today",400);
-      if (date<new Date().toISOString().slice(0,10)&&!["owner","admin"].includes(actor.role))throw new AuthError("An owner or admin must authorise a backdated entry",403);
+      const today=action==='payment'?collectionToday():new Date().toISOString().slice(0,10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date>today||date<String(record.document.document.h.date)) throw new AuthError("Choose an accounting date on or after the invoice and no later than today",400);
+      if (date<today&&!["owner","admin"].includes(actor.role))throw new AuthError("An owner or admin must authorise a backdated entry",403);
     }
     if (action === "payment") {
+      const capability = await db.from("sales_collection_documents").select("event_id").eq("visit_id",id).limit(1);
+      if(capability.error)throw new AuthError("Collections require the linked receipt migration before recording payment.",503);
       const amounts = payload.payments as SalesVisit["payments"];
       if (
         !Array.isArray(amounts) ||
         !amounts.length ||
-        amounts.some((p) => !Number.isFinite(p.amount) || p.amount < 0)
+        amounts.length > 4 ||
+        new Set(amounts.map(p=>p.mode)).size !== amounts.length ||
+        amounts.some((p) => !Number.isFinite(p.amount) || p.amount < 0 || (p.reference!==undefined && (typeof p.reference!=="string" || p.reference.length>200)))
       )
         throw new AuthError("Enter valid receipts", 400);
+      const remaining = invoiceBalance({...record,...await (async()=>{const finance=await salesFinancialState(actor,record);return finance?{balance_due:finance.balanceDue}:{};})()});
+      try{collectionAllocation(amounts,remaining);}catch(e){throw new AuthError(e instanceof Error?e.message:'Check the actual amounts received.',400);}
       payload.payments = paymentAllocation(
         amounts,
-        invoiceBalance({...record,...await (async()=>{const finance=await salesFinancialState(actor,record);return finance?{balance_due:finance.balanceDue}:{};})()}),
+        remaining,
       ).allocations.filter((p) => p.amount > 0);
       if (!(payload.payments as unknown[]).length)
         throw new AuthError("Enter an amount received", 400);

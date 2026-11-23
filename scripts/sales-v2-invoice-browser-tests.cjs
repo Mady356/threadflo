@@ -506,11 +506,13 @@ function record(n, wholesale) {
     await page
       .getByRole("button", { name: "Record payment", exact: true })
       .click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.locator('.sales-v2-collection-task')).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Record payment", exact: true }),
     ).toBeVisible();
-    await page.keyboard.press("Escape");
+    await expect(page.getByLabel('Amount received',{exact:true})).toHaveValue('');
+    await expect(page.getByRole('button',{name:'Review ₹0 payment',exact:true})).toBeDisabled();
+    await page.getByRole('button',{name:'Back to invoice',exact:true}).click();
     assert.equal(
       writes.length,
       0,

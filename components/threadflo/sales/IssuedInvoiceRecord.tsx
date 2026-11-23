@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { Receipt, VisitRecord } from "@/lib/threadflo/sales-visit";
+import type { CollectionDocument, Receipt, VisitRecord } from "@/lib/threadflo/sales-visit";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
 import {
   invoiceDate,
@@ -16,27 +16,32 @@ import { Button, money } from "../ui";
 export function InvoiceReceiptEvents({
   receipts,
   history,
+  collections = [],
+  onReceipt,
 }: {
   receipts: Receipt[];
   history?: () => void;
+  collections?: CollectionDocument[];
+  onReceipt?: (id:string)=>void;
 }) {
   return (
     <div className="sales-v2-receipt-events">
       {receiptEvents(receipts).map((event) => {
+        const document=collections.find(c=>c.event_id===event.id);
         const title = event.rows
           .map((row) => `${row.mode} ${money(Number(row.amount))}`)
           .join(" + ");
         const contents = (
           <>
             <span>
-              <strong>{title}</strong>
+              <strong>{document?`${document.reference} · ${title}`:title}</strong>
               <b>{money(event.amount)}</b>
             </span>
             <small>
-              {invoiceDate(event.rows[0].created_at)} · recorded by staff
+              {invoiceDate(document?.accounting_date||event.rows[0].created_at)} · recorded by staff
             </small>
             <small>
-              {history
+              {document&&onReceipt ? "View payment receipt ›" : history
                 ? "Tap to view full payment history ›"
                 : event.rows
                     .map((row) => row.status.replaceAll("_", " "))
@@ -45,11 +50,11 @@ export function InvoiceReceiptEvents({
             </small>
           </>
         );
-        return history ? (
+        return history || document&&onReceipt ? (
           <button
             type="button"
             key={event.id}
-            onClick={history}
+            onClick={document&&onReceipt?()=>onReceipt(document.event_id):history}
             className="sales-v2-receipt-event"
           >
             {contents}
@@ -74,6 +79,7 @@ export function IssuedInvoiceRecord({
   showHistory,
   details,
   share,
+  onReceipt,
 }: {
   record: VisitRecord;
   issuer: string;
@@ -82,6 +88,7 @@ export function IssuedInvoiceRecord({
   showHistory: () => void;
   details: () => void;
   share: () => void;
+  onReceipt?: (id:string)=>void;
 }) {
   const visit = record.document,
     h = visit.document.h,
@@ -137,7 +144,7 @@ export function IssuedInvoiceRecord({
         </div>
         <h3>Payment history</h3>
         {events.length ? (
-          <InvoiceReceiptEvents receipts={receipts.received} />
+          <InvoiceReceiptEvents receipts={receipts.received} collections={record.collections} onReceipt={onReceipt}/>
         ) : (
           <p className="sales-v2-caption">
             No money received against this invoice.

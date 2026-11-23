@@ -49,6 +49,8 @@ import {SalesNavigator} from './SalesNavigator';
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
 import { IssuedInvoiceRecord, InvoiceCollectionFooter } from "./IssuedInvoiceRecord";
 import { InvoiceDetails, InvoiceDetailsFooter } from "./InvoiceDetails";
+import { RecordInvoicePayment } from "./RecordInvoicePayment";
+import { PaymentReceipt } from "./PaymentReceipt";
 import { InvoiceShare } from "./InvoiceShare";
 import { ServiceInvoiceRecord } from "./ServiceInvoiceRecord";
 import { CustomerProfile } from "./CustomerProfile";
@@ -162,6 +164,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     openedAction = useRef(false),
     returnToCollection = useRef(false);
   const [collection, setCollection] = useState<Record<string, number>>({});
+  const [receiptId,setReceiptId]=useState<string|null>(params.get('receipt'));
   const workspace = useSalesWorkspace(),
     auth = useAuth(),
     router = useRouter(),
@@ -193,9 +196,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     [message, setMessage] = useState(""),
     [request, setRequest] = useState(""),
     [split, setSplit] = useState(false),
-    [lineDraft, setLineDraft] = useState<VoucherLine | null>(null),
-    [followPayments, setFollowPayments] = useState<SalesVisit["payments"]>([]),
-    [paymentDate,setPaymentDate]=useState(accountingToday());
+    [lineDraft, setLineDraft] = useState<VoucherLine | null>(null);
   const [pieceLineId,setPieceLineId]=useState<string|null>(null),[scannedPiece,setScannedPiece]=useState<RetailPiece>(),[resumeChanges,setResumeChanges]=useState<{id:string;changes:string[]}|null>(null);
   useEffect(()=>setReviewPayment(false),[sheet]);
   const sheetHistory = useRef(false);
@@ -462,16 +463,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   function showPayment() {
     setMessage("");
     if (issued) {
-      setFollowPayments([
-        {
-          id: crypto.randomUUID(),
-          mode: "Cash",
-          amount: Math.max(
-            0,
-            recordedDue,
-          ),
-        },
-      ]);
+      state.clearCompletedOperation();
       setSheet("collect-payment");
     } else {
       // Entering checkout is not evidence of payment. Cash/UPI/etc. are
@@ -533,16 +525,6 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       else setSheet("handover");
     } else if (requested === "payment") {
       openedAction.current = true;
-      setFollowPayments([
-        {
-          id: crypto.randomUUID(),
-          mode: "Cash",
-          amount: Math.max(
-            0,
-            recordedDue,
-          ),
-        },
-      ]);
       setSheet("collect-payment");
     }
   }, [params, state.ready, issued, record, recordedDue, custodyId, router]);
@@ -617,6 +599,16 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     }
   }
   if (!state.ready) return <Empty title="Opening visit…" />;
+  const receipt=record?.collections?.find(c=>c.event_id===receiptId);
+  if(receipt&&record)return <PaymentReceipt collection={receipt} visitId={record.id} onBack={()=>setReceiptId(null)} onInvoice={()=>{setReceiptId(null);setInvoicePanel({id:visit.id,view:'invoice'});}}/>;
+  if(issued&&record&&sheet==='collect-payment')return <RecordInvoicePayment
+    key={`${scope}:${visit.id}`} record={record} scope={scope}
+    location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}
+    canBackdate={['owner','admin'].includes(auth.user?.role||'')} busy={state.busy} error={state.error} uncertain={state.uncertain}
+    completedOperation={state.completedOperation}
+    onBack={()=>setSheet(returnToCollection.current?'handover':null)}
+    onHistory={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'history'});}}
+    onConfirm={payload=>state.command('payment',payload)} onReconcile={state.reconcile} onRetry={state.retry}/>;
   const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><User size={20}/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><ChevronRight size={18}/></button>{!issued&&hasOtherDrafts?<button className="wf-text-action" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push('/sales/drafts');}}>Draft sales ›</button>:null}</div>;
   return (
     <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined} aria-hidden={checkoutBackgroundHidden ? true : undefined}>
@@ -698,6 +690,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         )}
         <div className="sv-bill-scroll">
           {invoiceDetails && record ? <InvoiceDetails record={record} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}/> : issuedService && record ? <ServiceInvoiceRecord record={record} issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} collect={showPayment} tax={()=>setSheet('tax')}/> : issued && record ? <IssuedInvoiceRecord
+            onReceipt={setReceiptId}
             record={record}
             issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''}
             location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}
@@ -1372,28 +1365,16 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
               </>
             )}
             {sheet==='payment'&&reviewPayment?<InvoiceReview visit={visit} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} credit={creditApplied} busy={state.busy} needsTaxReview={needsTaxReview} back={()=>setReviewPayment(false)} confirm={()=>void action(visit.exchange?'exchange':'confirm',{})}/>:null}
-            {(sheet === "payment" && !reviewPayment || sheet === "collect-payment") &&
+            {(sheet === "payment" && !reviewPayment) &&
               (() => {
-                const payments = issued ? followPayments : visit.payments,
-                  amount = issued
-                    ? Math.max(
-                        0,
-                        recordedDue,
-                      )
-                    : Math.max(0, totals.net - creditApplied);
+                const payments = visit.payments,
+                  amount = Math.max(0, totals.net - creditApplied);
                 let allocation:
                   ReturnType<typeof paymentAllocation> | undefined;
                 try {
                   allocation = paymentAllocation(payments, amount);
                 } catch {}
-                const change = (fn: (p: SalesVisit["payments"]) => void) =>
-                  issued
-                    ? setFollowPayments((p) => {
-                        const next = structuredClone(p);
-                        fn(next);
-                        return next;
-                      })
-                    : update((v) => fn(v.payments));
+                const change = (fn: (p: SalesVisit["payments"]) => void) => update((v) => fn(v.payments));
                 return (
                   <>
                     <div className="retail-payment-scroll">
@@ -1409,7 +1390,6 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                           : "GST included · nothing received yet"}
                       </small>
                     </div>
-                    {issued&&["owner","admin"].includes(auth.user?.role||"")?<label>Payment date<input aria-label="Customer payment date" type="date" min={String(visit.document.h.date)} max={accountingToday()} value={paymentDate} onChange={e=>setPaymentDate(e.target.value)}/></label>:null}
                     {payments.map((p, i) => (
                       <div key={p.id}>
                         <label>
@@ -1618,13 +1598,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                     <Button
                       variant="primary"
                       disabled={state.busy || !allocation || (!issued && needsTaxReview)}
-                      onClick={() =>
-                        issued ? void action('payment',{payments:followPayments,...(['owner','admin'].includes(auth.user?.role||'')?{accountingDate:paymentDate}:{})}) : setReviewPayment(true)
-                      }
+                      onClick={() => setReviewPayment(true)}
                     >
-                      {issued
-                        ? `Record ${money(allocation?.paid || 0)} payment`
-                        : "Review invoice"}
+                      Review invoice
                     </Button>
                   </>
                 );

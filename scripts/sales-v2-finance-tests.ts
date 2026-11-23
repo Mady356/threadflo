@@ -232,6 +232,7 @@ async function main() {
       mode: string,
       revision: number,
       event = randomUUID(),
+      collector = id(9),
     ) {
       const payload = {
         requestHash: event,
@@ -244,7 +245,7 @@ async function main() {
           [
             id(1),
             id(2),
-            id(9),
+            collector,
             document.id,
             revision,
             event,
@@ -256,10 +257,25 @@ async function main() {
         )
       ).rows[0].result;
     }
-    const cash = randomUUID();
-    await collect(8000, "Cash", 2, cash);
+    let cash = randomUUID();
+    if(db.native){
+      const second= randomUUID();await db.query('insert into user_profiles values($1,$2,\'owner\')',[id(203),id(1)]);
+      const raced=await Promise.allSettled([collect(8000,'Cash',2,cash),collect(8000,'Cash',2,second,id(203))]);
+      assert.equal(raced.filter(result=>result.status==='fulfilled').length,1,'Two actors with the same reviewed revision can collect only once');
+      assert.match(String((raced.find(result=>result.status==='rejected') as PromiseRejectedResult).reason),/revision_conflict/);
+      if(raced[1].status==='fulfilled')cash=second;
+    }else await collect(8000, "Cash", 2, cash);
     assert.equal((await state()).balanceDue, 11900);
-    await collect(8000, "Cash", 2, cash);
+    const receiptBeforeReplay=(await db.query<any>('select * from sales_collection_documents where event_id=$1',[cash])).rows[0];
+    assert.equal(Number(receiptBeforeReplay.amount),8000);
+    assert.equal(Number(receiptBeforeReplay.due_before),19900);
+    assert.equal(Number(receiptBeforeReplay.due_after),11900);
+    assert.equal(Number(receiptBeforeReplay.actual_received_total),20000);
+    assert.match(receiptBeforeReplay.reference,/^RC\/2627\/000001$/);
+    assert.deepEqual(receiptBeforeReplay.snapshot.methods,[{mode:'Cash',amount:8000,reference:''}]);
+    const collector=(await db.query<any>('select actor_id from sales_visit_events where id=$1',[cash])).rows[0].actor_id;
+    await collect(8000, "Cash", 2, cash,collector);
+    assert.deepEqual((await db.query<any>('select * from sales_collection_documents where event_id=$1',[cash])).rows[0],receiptBeforeReplay,'Replay retains the identical immutable receipt number/date/balance snapshot');
     assert.equal(
       (await state()).balanceDue,
       11900,
@@ -270,6 +286,13 @@ async function main() {
       /payment_exceeds_corrected_balance/,
     );
     await collect(11900, "Bank transfer", 3);
+    const receiptDocuments=(await db.query<any>('select * from sales_collection_documents where visit_id=$1 order by reference',[document.id])).rows;
+    assert.equal(receiptDocuments.length,2,'No invented document for the historical initial receipt or failed overcollection');
+    assert.equal(Number(receiptDocuments[1].due_before),11900);
+    assert.equal(Number(receiptDocuments[1].due_after),0);
+    assert.equal(Number(receiptDocuments[1].actual_received_total),31900);
+    await assert.rejects(db.query('update sales_collection_documents set amount=1 where event_id=$1',[cash]),/immutable/);
+    await assert.rejects(db.query('delete from sales_collection_documents where event_id=$1',[cash]),/immutable/);
     assert.equal((await state()).balanceDue, 0);
     assert.equal(await balance(), 0);
     assert.equal(

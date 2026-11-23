@@ -86,6 +86,16 @@ export const canonicalComponents = {
     frames: ["2475:9248"],
     rule: "Full-page immutable issued-line projection, native 18px gutters and 123px record-task footer. Reads the original source amounts and tax statement; Preview and Back do not issue, recalculate tax, pay or move stock.",
   },
+  InvoiceCollections: {
+    file: 'components/threadflo/sales/RecordInvoicePayment.tsx',
+    frames:['2475:9324','2475:9362','2475:9400','2475:9476','2475:9514','2475:9552'],
+    rule:'Native 74px TaskHeader, explicit received amounts, existing selection controls and 430px shared Sheet review. No automatic full Cash. Source-adjusted due, versioned scoped drafts, and exact committed operation identity open the immutable RC record. Single-bank reference reuses the receiving-info row. Quiet split entry and larger split/error states preserve required behavior; they are documented differences, not invented global button variants.',
+  },
+  PaymentReceipt: {
+    file:'components/threadflo/sales/PaymentReceipt.tsx',
+    frames:['2475:9628','2475:9666','2475:9704'],
+    rule:'Immutable collection snapshot only, shared TaskHeader/Sheet/Action V2/native option rows. Preview, authorised PDF and explicit stable Bridge print retain the same event. Share cancellation is not sending success. RC numbering uses the existing entity/FY sequence, never a fixture number or UUID. Tenant-configured non-SI series and full PDF visual approval remain open.',
+  },
   SalesInvoiceIndex: {
     file: "components/threadflo/sales/SalesInvoiceIndex.tsx",
     frames: ["2475:9096", "2475:9134", "2475:9172"],

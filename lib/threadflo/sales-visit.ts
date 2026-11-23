@@ -14,6 +14,7 @@ export type SalePayment = {
   id: string;
   mode: "Cash" | "UPI" | "Card" | "Bank transfer";
   amount: number;
+  reference?: string;
 };
 export type SalesVisit = {
   id: string;
@@ -81,8 +82,31 @@ export type VisitRecord = {
   returned: number;
   fulfilled: boolean;
   receipts?: Receipt[];
+  collections?: CollectionDocument[];
+  collectionDocumentsAvailable?: boolean;
   lines?: FulfilmentLine[];
   events?: { kind: string; created_at: string }[];
+};
+export type CollectionDocument = {
+  event_id: string;
+  reference: string;
+  accounting_date: string;
+  amount: number;
+  due_before: number;
+  due_after: number;
+  actual_received_total: number;
+  created_at: string;
+  snapshot: {
+    invoice: string | null;
+    customer: string | null;
+    customerPhone?: string | null;
+    issuer?: string;
+    recordedBy?: string;
+    locationId: string;
+    location: string;
+    methods: {mode: string; amount: number; reference: string}[];
+    verification: "staff_recorded";
+  };
 };
 export type Receipt = {
   id: string;

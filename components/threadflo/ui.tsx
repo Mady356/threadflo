@@ -75,12 +75,14 @@ export function IconButton({
   icon,
   label,
   surface = "solid",
+  iconSrc,
   className = "",
   ...props
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   icon: "plus" | "minus" | "scan" | "return-close" | "filter" | "sort";
   label: string;
   surface?: "solid" | "inset";
+  iconSrc?: string;
 }) {
   return (
     <button
@@ -91,7 +93,7 @@ export function IconButton({
       data-figma-component="1736:271"
       data-tf-surface={surface}
     >
-      <img src={`/approved/icons/${icon}.svg`} width="20" height="20" alt="" />
+      <img src={iconSrc || `/approved/icons/${icon}.svg`} width="20" height="20" alt="" />
     </button>
   );
 }
@@ -419,6 +421,7 @@ export function Sheet({
   compact = false,
   onBack,
   headerAction,
+  closeIconSrc,
 }: {
   title: string;
   children: ReactNode;
@@ -427,6 +430,7 @@ export function Sheet({
   compact?: boolean;
   onBack?: () => void;
   headerAction?: ReactNode;
+  closeIconSrc?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -521,6 +525,7 @@ export function Sheet({
           {headerAction || (
             <IconButton
               icon="return-close"
+              iconSrc={closeIconSrc}
               label={compact ? "Close filters" : "Close"}
               disabled={paused}
               onClick={onClose}

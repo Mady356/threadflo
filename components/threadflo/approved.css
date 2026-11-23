@@ -18,6 +18,10 @@ body:has(.tf-approved){background:#f6f4f2}
   text-align: center; text-decoration: none; cursor: pointer;
 }
 .tf-app .tf-button.tf-primary { background: var(--tf-primary); }
+/* I07 native payment choice is the existing selection-control family, not a
+   feature-owned override of primary/secondary action appearance. */
+.tf-app .sales-v2-collection-methods .tf-button { min-height:45px; height:45px; padding:8px 4px; border:1px solid var(--tf-border); border-radius:11px; font:400 11px/19px var(--tf-font); background:var(--tf-card); }
+.tf-app .sales-v2-collection-methods .tf-button[aria-pressed=true] { background:var(--tf-primary-soft); font-weight:600; }
 .tf-app .tf-button.tf-danger { background: var(--tf-warning-soft); color: var(--tf-warning); border-color: var(--tf-warning); }
 .tf-app .tf-action-contextual { min-height: 44px; border-radius: 10px; border-color: var(--tf-primary); }
 .tf-app .tf-action-navigation { min-height: 44px; padding: 8px 0; border-radius: 0; background: transparent; }

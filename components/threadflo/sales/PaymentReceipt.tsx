@@ -1,0 +1,256 @@
+"use client";
+import { useState } from "react";
+import type { CollectionDocument } from "@/lib/threadflo/sales-visit";
+import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
+import { fileSafe } from "@/lib/share/filename";
+import { handOff } from "@/lib/share/native";
+import { PrintDocumentButton } from "@/components/bridge/PrintDocumentButton";
+import { Button, TaskHeader, Sheet, money } from "../ui";
+
+export function PaymentReceipt({
+  collection: c,
+  visitId,
+  onBack,
+  onInvoice,
+}: {
+  collection: CollectionDocument;
+  visitId: string;
+  onBack: () => void;
+  onInvoice: () => void;
+}) {
+  const [preview, setPreview] = useState(false),
+    [share, setShare] = useState(false),
+    [message, setMessage] = useState(""),
+    [prepared, setPrepared] = useState<File | null>(null),
+    [preparing, setPreparing] = useState(false);
+  const endpoint = `/api/sales/visits/${visitId}/receipts/${c.event_id}`;
+  async function prepare() {
+    setPreparing(true);
+    setMessage("");
+    try {
+      const r = await fetch(endpoint, { cache: "no-store" });
+      if (!r.ok) throw Error((await r.json()).error);
+      setPrepared(
+        new File([await r.blob()], `Receipt-${fileSafe(c.reference)}.pdf`, {
+          type: "application/pdf",
+        }),
+      );
+    } catch (e) {
+      setMessage(
+        e instanceof Error
+          ? e.message
+          : "Receipt unavailable. Retry without recording again.",
+      );
+    } finally {
+      setPreparing(false);
+    }
+  }
+  function openShare() {
+    setShare(true);
+    if (!prepared) void prepare();
+  }
+  function nativeShare() {
+    if (!prepared) return;
+    void handOff(
+      { title: c.reference, files: [prepared] },
+      { withText: false },
+    ).then((result) =>
+      setMessage(
+        result.status === "shared"
+          ? "Share options opened. Sending isn't verified by threadflo."
+          : result.status === "cancelled"
+            ? "Share cancelled."
+            : result.reason,
+      ),
+    );
+  }
+  const modes = c.snapshot.methods
+    .map((p) => (p.mode === "Bank transfer" ? "Bank" : p.mode))
+    .join(" + ");
+  return (
+    <section
+      className="sales-v2-collection-task"
+      data-figma-node={preview ? "2475:9704" : "2475:9628"}
+    >
+      <TaskHeader
+        title={preview ? "Receipt preview" : "Payment receipt"}
+        onBack={preview ? () => setPreview(false) : onBack}
+        backLabel="Back"
+        backIcon="invoice-wholesale"
+      />
+      {preview ? (
+        <div className="sales-v2-collection-scroll sales-v2-receipt-preview">
+          <article>
+            <h2>{c.snapshot.issuer || "Business name not recorded"}</h2>
+            <small>PAYMENT RECEIPT</small>
+            <hr />
+            <h3>{c.reference}</h3>
+            <small>{invoiceDate(c.accounting_date)}</small>
+            <p>Received from · {c.snapshot.customer || "Walk-in"}</p>
+            <hr />
+            <div className="sales-v2-receipt-table-head">
+              <span>DESCRIPTION</span>
+              <span>AMOUNT</span>
+            </div>
+            <div>
+              <span>Payment method</span>
+              <strong>{modes}</strong>
+            </div>
+            <div>
+              <span>Amount received</span>
+              <strong>{money(c.amount)}</strong>
+            </div>
+            <div>
+              <span>Applied to {c.snapshot.invoice || "linked invoice"}</span>
+              <strong>{money(c.amount)}</strong>
+            </div>
+            <hr />
+            <div className="sales-v2-receipt-total">
+              <span>Total</span>
+              <strong>{money(c.amount)}</strong>
+            </div>
+            <p>Balance after receipt · {money(c.due_after)} due</p>
+            <small>Acknowledges funds received; not a tax sales invoice.</small>
+          </article>
+        </div>
+      ) : (
+        <div className="sales-v2-collection-scroll sales-v2-receipt-detail">
+          <header>
+            <h2>{c.reference}</h2>
+            <span>Recorded</span>
+          </header>
+          <p>
+            {c.snapshot.customer || "Walk-in"}
+            {c.snapshot.customerPhone
+              ? ` · •••• ${c.snapshot.customerPhone.slice(-4)}`
+              : ""}
+          </p>
+          <h3>Received {money(c.amount)}</h3>
+          <dl>
+            {[
+              ["Receipt number", c.reference],
+              ["Sales invoice", c.snapshot.invoice || "Linked invoice"],
+              ["Received date", invoiceDate(c.accounting_date)],
+              ["Payment method", modes],
+              [
+                "Method details",
+                c.snapshot.methods
+                  .map(
+                    (p) =>
+                      p.reference ||
+                      (p.mode === "Cash" ? "Cash counted" : "Staff-confirmed"),
+                  )
+                  .join(" + ") +
+                  (c.snapshot.location ? ` · ${c.snapshot.location}` : ""),
+              ],
+              ["Recorded by", c.snapshot.recordedBy || "Staff-recorded"],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <aside>
+            <small>Outstanding after payment</small>
+            <strong>{money(c.due_after)}</strong>
+          </aside>
+          <button
+            type="button"
+            className="sales-v2-record-option"
+            onClick={onInvoice}
+          >
+            <span>
+              View linked sales invoice · {c.snapshot.invoice || "Invoice"}
+            </span>
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+      )}
+      <footer className="sales-v2-service-record-footer sales-v2-record-task-footer">
+        <strong>
+          {c.reference} · {preview ? "read-only receipt" : money(c.amount)}
+        </strong>
+        <Button variant="primary" onClick={openShare}>
+          {preview ? "Share / print receipt" : "Share payment receipt"}
+        </Button>
+        <small>
+          {preview
+            ? "Preview only · no customer communication or printing occurs here"
+            : "Funds received and recorded against the linked invoice."}
+        </small>
+      </footer>
+      {share ? (
+        <div className="sales-v2-receipt-share">
+          <Sheet
+            title="Share receipt"
+            closeIconSrc="/approved/icons/collection-close.svg"
+            onClose={() => setShare(false)}
+          >
+            <p>
+              {c.reference} · {c.snapshot.customer || "Walk-in"}
+            </p>
+            <aside>
+              <strong>Receipt {c.reference}</strong>
+              <small>
+                {modes} {money(c.amount)} received · {c.snapshot.invoice}
+              </small>
+            </aside>
+            <button
+              type="button"
+              className="sales-v2-record-option"
+              onClick={() => {
+                setShare(false);
+                setPreview(true);
+              }}
+            >
+              <span>Preview receipt</span>
+              <span aria-hidden="true">›</span>
+            </button>
+            <PrintDocumentButton
+              source="sales_receipt"
+              id={visitId}
+              receiptId={c.event_id}
+              className="sales-v2-record-option"
+              label="Print via Bridge"
+            />
+            <a
+              className="sales-v2-record-option"
+              href={`${endpoint}?download=1`}
+              download
+            >
+              <span>Save receipt PDF</span>
+              <span aria-hidden="true">›</span>
+            </a>
+            <button
+              type="button"
+              className="sales-v2-record-option"
+              disabled={!prepared}
+              onClick={nativeShare}
+            >
+              <span>
+                {preparing ? "Preparing receipt…" : "Share with customer"}
+              </span>
+              <span aria-hidden="true">›</span>
+            </button>
+            {message ? (
+              <p role="status">
+                {message}
+                {!prepared ? (
+                  <Button onClick={() => void prepare()}>
+                    Retry preparing receipt
+                  </Button>
+                ) : null}
+              </p>
+            ) : null}
+            <p>
+              Choose an option explicitly. Nothing is sent to the customer
+              automatically. Native share and print depend on device
+              integration.
+            </p>
+          </Sheet>
+        </div>
+      ) : null}
+    </section>
+  );
+}
