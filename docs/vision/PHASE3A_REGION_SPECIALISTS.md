@@ -15,6 +15,8 @@ A saved region is evidence. Superseded, removed, invoice, or inactive photograph
 
 # Phase 3B
 
+The handoff for the next phase is `docs/vision/PHASE3B_HANDOFF.md`.
+
 Do not treat the keyless fixture as saree recognition accuracy.
 
 Phase 3B can add a human review queue for these evidence rows, a business-owned reference gallery with its own version pin, and a measured check that the live DINOv2 crop matches the pinned preprocess on authorized photographs. Pattern and border geometry stay unsupported until a separate model is pinned and tested. Calibration of fabric colour is a different task. None of this should write product attributes, stock, purchases, or sales.
