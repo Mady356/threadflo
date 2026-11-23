@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 
 import Link from "next/link";
 import {
@@ -224,16 +225,18 @@ export function SearchInput({
   placeholder = "Search",
   autoFocus = false,
   density = "standard",
+  iconSrc,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   autoFocus?: boolean;
   density?: "standard" | "directory" | "item";
+  iconSrc?: string;
 }) {
   return (
     <label className={`tf-search tf-search-${density}`}>
-      <Search />
+      {iconSrc ? <Image src={iconSrc} width={20} height={20} alt="" unoptimized/> : <Search />}
       <input
         aria-label={placeholder}
         placeholder={placeholder}

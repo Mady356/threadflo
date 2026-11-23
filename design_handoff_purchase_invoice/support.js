@@ -182,20 +182,21 @@
           entry.subs.delete(sub);
         };
       }, []);
-      const defaults = React.useMemo(() => {
-        const d = {};
-        for (const k in entry.propsMeta || {}) {
-          const v = entry.propsMeta?.[k]?.default;
-          if (v !== void 0) d[k] = v;
-        }
-        return d;
-      }, [entry.propsMeta]);
+      // The registry is mutable and notifies this root via its subscription.
+      // Read the current small defaults map on each notification/render.
+      const defaults = {};
+      for (const k in entry.propsMeta || {}) {
+        const v = entry.propsMeta?.[k]?.default;
+        if (v !== void 0) defaults[k] = v;
+      }
       return h(Root, { ...defaults, ...entry.propOverrides || {} });
     }
     const ReactDOM = getReactDOM();
-    if (ReactDOM.createRoot)
-      ReactDOM.createRoot(hostEl).render(h(StandaloneRoot));
-    else ReactDOM.render(h(StandaloneRoot), hostEl);
+    // This bundle loads React DOM 18.3.1 (REACT_DOM_URL below). Do not fall
+    // back to the removed legacy root API when a host supplies an older build.
+    if (typeof ReactDOM.createRoot !== "function")
+      throw new Error("dc-runtime: React DOM 18 createRoot is required");
+    ReactDOM.createRoot(hostEl).render(h(StandaloneRoot));
     return rootName;
   }
 
@@ -1212,13 +1213,13 @@
           filename: url,
           presets: ["react", "typescript"]
         }).code : src;
-        const module = { exports: {} };
+        const externalModule = { exports: {} };
         const before = new Set(Object.keys(window));
         //! nosemgrep: eval-and-function-constructor
         new Function("React", "module", "exports", "require", code)(
           getReact(),
-          module,
-          module.exports,
+          externalModule,
+          externalModule.exports,
           () => ({})
         );
         const globals = {};
@@ -1227,12 +1228,12 @@
             globals[k] = window[k];
           }
         }
-        cache.set(url, { mod: module.exports, globals });
+        cache.set(url, { mod: externalModule.exports, globals });
         console.info(
           "[dc-runtime] x-import: loaded",
           url,
           "\u2014 exports:",
-          Object.keys(module.exports),
+          Object.keys(externalModule.exports),
           "window globals:",
           Object.keys(globals)
         );

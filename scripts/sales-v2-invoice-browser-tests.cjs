@@ -1,7 +1,7 @@
 /* Actual issued route with fictional HTTP sources. SQL/API money and replay
  * persistence are tested separately; this suite never claims mocked writes as DB evidence.
  * Browser plugin not available; regular Playwright and installed Chrome. */
-const { chromium, expect } = require("@playwright/test");
+const { chromium, expect: playwrightExpect } = require("@playwright/test");
 const assert = require("node:assert/strict");
 const { mkdirSync, writeFileSync } = require("node:fs");
 const {
@@ -12,6 +12,7 @@ const {
   locations,
 } = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198";
+const expect = playwrightExpect.configure({ timeout: 30000 }); // Local Next routes may compile on first entry.
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 const out = "/private/tmp/threadflo-sales-v2-qa/invoices";
 mkdirSync(out, { recursive: true });
@@ -198,6 +199,8 @@ function record(n, wholesale) {
       consoleErrors = [],
       writes = [],
       measurements = {};
+    let homeFailure = false,
+      homeDelay = 0;
     page.setDefaultTimeout(30000);
     page.setDefaultNavigationTimeout(120000);
     page.on("pageerror", (e) => errors.push(e.message));
@@ -241,6 +244,77 @@ function record(n, wholesale) {
       }
       if (url.pathname === "/api/sales/credits")
         return route.fulfill({ json: { version: 1, credits: [] } });
+      if (url.pathname === "/api/sales/home") {
+        assert.equal(url.searchParams.get("records"), "invoices");
+        if (homeDelay)
+          await new Promise((resolve) => setTimeout(resolve, homeDelay));
+        if (homeFailure)
+          return route.fulfill({
+            status: 503,
+            json: { error: "Fictional invoice history interrupted" },
+          });
+        const filter = url.searchParams.get("filter"),
+          query = (url.searchParams.get("q") || "").toLowerCase(),
+          offset = Number(url.searchParams.get("cursor") || 0);
+        const matching = [...records.values()]
+          .map((record) => ({
+            id: record.id,
+            invoice_number: record.invoice_number,
+            total: record.total,
+            paid: record.paid,
+            returned: record.returned,
+            adjusted: record.adjusted || 0,
+            balance_due: record.balance_due,
+            customer_name: record.document.document.h.customer_name,
+            sale_type: record.document.document.h.sale_type,
+            date: record.document.document.h.date,
+            due_date: record.document.document.h.due_date,
+            quantity: record.document.document.lines.reduce(
+              (sum, line) => sum + Number(line.qty),
+              0,
+            ),
+            payment_modes: [
+              ...new Set(
+                record.receipts
+                  .filter((receipt) =>
+                    ["Cash", "UPI", "Card", "Bank transfer"].includes(
+                      receipt.mode,
+                    ),
+                  )
+                  .map((receipt) => receipt.mode),
+              ),
+            ]
+              .sort()
+              .join(" + "),
+          }))
+          .filter((row) => JSON.stringify(row).toLowerCase().includes(query));
+        const selected = matching.filter(
+          (row) =>
+            filter === "All" ||
+            (filter === "Outstanding"
+              ? row.balance_due > 0
+              : row.balance_due <= 0),
+        );
+        return route.fulfill({
+          json: {
+            version: 1,
+            invoices: selected.slice(offset, offset + 20),
+            total: selected.length,
+            legacy: [],
+            legacyTotal: 0,
+            pageSize: 20,
+            counts: {
+              All: matching.length,
+              Outstanding: matching.filter((row) => row.balance_due > 0).length,
+              Paid: matching.filter((row) => row.balance_due <= 0).length,
+            },
+            outstandingTotal: matching.reduce(
+              (sum, row) => sum + row.balance_due,
+              0,
+            ),
+          },
+        });
+      }
       if (url.pathname === "/api/sales/customers")
         return route.fulfill({ json: { customers: [], next: null } });
       if (url.pathname.startsWith("/api/erp/"))
@@ -249,6 +323,33 @@ function record(n, wholesale) {
     });
     async function shot(name) {
       await page.evaluate(() => document.fonts.ready);
+      assert(
+        await page.evaluate(() =>
+          [...document.fonts].some(
+            (font) => font.family === "Manrope" && font.status === "loaded",
+          ),
+        ),
+        "Actual Manrope font must be loaded, not just declared",
+      );
+      const typography = await page
+        .locator(".tf-task-header h1")
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const css = getComputedStyle(element);
+            return {
+              font: css.fontFamily,
+              size: css.fontSize,
+              weight: css.fontWeight,
+              tracking: css.letterSpacing,
+            };
+          }),
+        );
+      for (const heading of typography) {
+        assert.match(heading.font, /Manrope/);
+        assert.equal(heading.size, "18px");
+        assert.equal(heading.weight, "600");
+        assert.equal(heading.tracking, "normal");
+      }
       await page
         .locator(".tf-app img")
         .evaluateAll((images) =>
@@ -274,6 +375,11 @@ function record(n, wholesale) {
             ".sales-v2-receipt-event",
             ".sales-v2-service-record-footer",
             ".tf-back img",
+            ".sales-v2-index-scroll h2",
+            ".sales-v2-index-scroll .tf-search",
+            ".sales-v2-index-filters",
+            ".sales-v2-index-row",
+            ".sales-v2-immutable-tax",
           ].flatMap((s) => {
             const e = document.querySelector(s);
             if (!e) return [];
@@ -351,9 +457,47 @@ function record(n, wholesale) {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Details ›", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Tax details", exact: true }),
+      page.getByRole("heading", {
+        name: "Invoice details",
+        exact: true,
+        level: 1,
+      }),
     ).toBeVisible();
-    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("region", { name: "Immutable invoice details" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Preview issued document", exact: true }),
+    ).toHaveAttribute("href", `/print/sales-visit/${wholesale.id}`);
+    await expect(
+      page.getByRole("link", {
+        name: "Preview original issued tax invoice",
+        exact: true,
+      }),
+    ).toHaveAttribute("href", `/print/sales-visit/${wholesale.id}`);
+    assert.equal(
+      await page.getByRole("dialog").count(),
+      0,
+      "Details is native I05, not the legacy tax sheet",
+    );
+    assert.equal(
+      await page
+        .locator(".sales-v2-immutable-lines")
+        .getByText("₹20,000", { exact: true })
+        .count(),
+      1,
+    );
+    assert.equal(
+      await page
+        .locator(".sales-v2-immutable-lines")
+        .getByText("₹12,600", { exact: true })
+        .count(),
+      1,
+    );
+    await shot("invoice-details-390");
+    await page
+      .getByRole("button", { name: "Back to invoice", exact: true })
+      .click();
     assert.equal(
       writes.length,
       0,
@@ -372,6 +516,114 @@ function record(n, wholesale) {
       0,
       "Opening a payment draft does not attest or post a receipt",
     );
+    await page.goto(`${base}/sales/history`);
+    await expect(
+      page.getByText("2 recent invoices", { exact: true }),
+    ).toBeVisible();
+    await shot("invoice-index-all-390");
+    const indexGeometry = await page
+      .locator(".sales-v2-index-row")
+      .first()
+      .boundingBox();
+    assert.equal(indexGeometry.x, 18);
+    assert.equal(indexGeometry.width, 354);
+    assert.equal(indexGeometry.height, 88);
+    assert(Math.abs(indexGeometry.y - 312) <= 1);
+    const searchGeometry = await page
+      .locator(".sales-v2-index-scroll .tf-search")
+      .boundingBox();
+    assert.equal(searchGeometry.height, 44);
+    assert.equal(
+      await page
+        .locator(".sales-v2-index-scroll h2")
+        .evaluate((element) => getComputedStyle(element).fontSize),
+      "19px",
+    );
+    assert.equal(
+      await page.getByText("Other actions", { exact: true }).count(),
+      0,
+      "Owner rejected the proposed extra entry",
+    );
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Scan invoice reference", exact: true })
+        .count(),
+      0,
+    );
+    assert.equal(
+      await page
+        .getByRole("link", { name: "Draft sales", exact: true })
+        .count(),
+      0,
+    );
+    assert.equal(await page.locator(".tf-tabbar:visible").count(), 0);
+    await expect(
+      page.getByRole("heading", { name: "Invoices", level: 1, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /SI-2056 · Meera Textiles/ }),
+    ).toHaveAttribute("href", `/sales/record-sale?visit=${wholesale.id}`);
+    await page
+      .getByRole("button", { name: "Show outstanding", exact: true })
+      .click();
+    await expect(
+      page.getByText("1 invoice needs collection", { exact: true }),
+    ).toBeVisible();
+    await shot("invoice-index-outstanding-390");
+    assert.equal(await page.locator(".sales-v2-index-row").count(), 1);
+    await page.getByRole("button", { name: "Paid", exact: true }).click();
+    await expect(
+      page.getByText("1 paid invoice", { exact: true }).first(),
+    ).toBeVisible();
+    await shot("invoice-index-paid-390");
+    await page
+      .getByRole("button", { name: "View all invoices", exact: true })
+      .click();
+    await expect(
+      page.getByText("2 recent invoices", { exact: true }),
+    ).toBeVisible();
+    const search = page.getByRole("textbox", {
+      name: "Search invoice, customer or reference",
+      exact: true,
+    });
+    await search.fill("not-a-real-invoice");
+    await expect(
+      page.getByText(
+        "No matching invoices. Try another invoice, customer or reference.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await shot("invoice-index-empty-390");
+    homeDelay = 1500;
+    await search.fill("Meera");
+    await expect(
+      page.getByText("Loading invoices…", { exact: true }),
+    ).toBeVisible();
+    await shot("invoice-index-loading-390");
+    await expect(
+      page.getByText("1 recent invoice", { exact: true }),
+    ).toBeVisible();
+    homeDelay = 0;
+    homeFailure = true;
+    await search.fill("Aditi");
+    await expect(
+      page.locator(".sales-v2-index-feedback[role=alert]"),
+    ).toContainText("Fictional invoice history interrupted");
+    await shot("invoice-index-error-390");
+    homeFailure = false;
+    await page.getByRole("button", { name: "Retry", exact: true }).click();
+    await expect(
+      page.getByText("1 recent invoice", { exact: true }),
+    ).toBeVisible();
+    assert.equal(
+      writes.length,
+      0,
+      "Invoice filters, search and retry are read-only",
+    );
+    await page.goto(`${base}/sales/record-sale?visit=${wholesale.id}`);
+    await expect(
+      page.getByRole("region", { name: "Issued invoice", exact: true }),
+    ).toBeVisible();
     const adjusted = structuredClone(wholesale);
     adjusted.adjusted = 100;
     adjusted.balance_due = 19900;

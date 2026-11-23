@@ -375,6 +375,35 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
       replay = await replayResponse.json();
     assert.equal(replayResponse.status, 200, JSON.stringify(replay));
     assert.equal(replay.sale_id, record.sale_id);
+    // Real read API and native index UI, not a mocked list of this write.
+    await page.goto(`${base}/sales/history`);
+    await expect(
+      page.getByRole("heading", { name: "Invoices", level: 1, exact: true }),
+    ).toBeVisible({ timeout: 30000 });
+    await page
+      .getByRole("textbox", {
+        name: "Search invoice, customer or reference",
+        exact: true,
+      })
+      .fill(visitId);
+    await expect(
+      page.locator(
+        `.sales-v2-index-row[href="/sales/record-sale?visit=${visitId}"]`,
+      ),
+    ).toBeVisible({ timeout: 30000 });
+    await shot("real-source-invoice-index-390");
+    await page.getByRole("button", { name: "Paid", exact: true }).click();
+    await expect(page.locator(".sales-v2-index-row")).toHaveCount(1);
+    await page
+      .getByRole("button", { name: "Outstanding", exact: true })
+      .click();
+    await expect(
+      page.getByText(
+        "No matching invoices. Try another invoice, customer or reference.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await shot("real-source-invoice-not-outstanding-390");
     assert.equal(
       (
         await db.query(
@@ -396,7 +425,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
           issues: issues.length,
           actualUpi: 1050,
           errors,
-          screenshots: 5,
+          screenshots: 8,
         },
         null,
         2,

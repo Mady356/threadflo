@@ -365,7 +365,7 @@ export function InvoiceCollectionFooter({
       String(record.document.document.h.issued_invoice_number || "Invoice"),
     date = invoiceDate(record.document.document.h.due_date);
   return (
-    <footer className="sales-v2-service-record-footer sales-v2-invoice-collection-footer">
+    <footer className="sales-v2-service-record-footer sales-v2-record-task-footer sales-v2-invoice-collection-footer">
       <strong>
         {history
           ? `${reference} · ${money(due)} outstanding`

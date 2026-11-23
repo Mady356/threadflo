@@ -79,7 +79,17 @@ export const canonicalComponents = {
     file: "components/threadflo/sales/IssuedInvoiceRecord.tsx",
     frames: ["2455:7609", "2475:9210", "2475:9286"],
     navigationInstance: "2475:10906",
-    rule: "Native retail/wholesale and payment-history projections on the existing issued route. Uses TaskHeader, Action V2, shared source rows and InvoiceShare. White outlined payment-history option is an approved Navigation instance, not a new Secondary button. Actual money excludes credit/advance allocations; a receipt event joins split methods only by its persisted event ID. Original missing amounts remain unknown. Legacy action-entry and tax-details deviations remain documented, not certified parity.",
+    rule: "Native retail/wholesale and payment-history projections on the existing issued route. Uses TaskHeader, Action V2, shared source rows and InvoiceShare. White outlined payment-history option is an approved Navigation instance, not a new Secondary button. Actual money excludes credit/advance allocations; a receipt event joins split methods only by its persisted event ID. Original missing amounts remain unknown. Legacy action-entry deviations remain documented, not certified parity.",
+  },
+  InvoiceDetails: {
+    file: "components/threadflo/sales/InvoiceDetails.tsx",
+    frames: ["2475:9248"],
+    rule: "Full-page immutable issued-line projection, native 18px gutters and 123px record-task footer. Reads the original source amounts and tax statement; Preview and Back do not issue, recalculate tax, pay or move stock.",
+  },
+  SalesInvoiceIndex: {
+    file: "components/threadflo/sales/SalesInvoiceIndex.tsx",
+    frames: ["2475:9096", "2475:9134", "2475:9172"],
+    rule: "Shared TaskHeader, 44px SearchInput with exact native search asset, approved All/Outstanding/Paid selection instances and 88px invoice rows. Server filters before pagination, original sources are separate from drafts. Owner rejected the proposed Other actions entry; no extra scan or draft navigation is added to the normal frame.",
   },
   SourceItemMatch: {
     file: "components/threadflo/sales/SourceItemMatch.tsx",

@@ -1777,7 +1777,7 @@
   height: 100dvh;
   background: var(--tf-card);
 }
-.tf-app :is(.sales-v2-issued-service, .sales-v2-issued-record) > .tf-task-header {
+.tf-app :is(.sales-v2-issued-service, .sales-v2-issued-record, .sales-v2-invoice-index) > .tf-task-header {
   height: 74px;
   min-height: 74px;
   padding: 15px;
@@ -1908,6 +1908,248 @@
   font-size: 11px;
   color: var(--tf-muted);
   margin-top: 3px;
+}
+/* I01–I06 use the same native 123px record-task footer, without a second nav. */
+.tf-app .sales-v2-record-task-footer {
+  gap: 4px;
+  padding: 10px 18px 0;
+}
+.tf-app .sales-v2-record-task-footer > strong {
+  font: 600 15px/24px var(--tf-font);
+}
+.tf-app .sales-v2-record-task-footer > small {
+  font: 400 10px/normal var(--tf-font);
+  margin-top: 8px;
+}
+.tf-app .sales-v2-invoice-index {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  background: var(--tf-card);
+  font: 400 13px/normal var(--tf-font);
+}
+.tf-app .sales-v2-index-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 18px 24px;
+  overflow: auto;
+}
+.tf-app .sales-v2-index-scroll > header {
+  min-height: 80px;
+  padding-top: 9px;
+}
+.tf-app .sales-v2-index-scroll > header p {
+  font: 400 10px/normal var(--tf-font);
+  min-height: 18px;
+  color: var(--tf-muted);
+  margin: 0;
+}
+.tf-app .sales-v2-index-scroll h2 {
+  font: 600 19px/normal var(--tf-font);
+  min-height: 29px;
+  margin: 2px 0 0;
+}
+.tf-app .sales-v2-index-scroll > .tf-search {
+  height: 44px;
+  min-height: 44px;
+  border-radius: 11px;
+  gap: 12px;
+}
+.tf-app .sales-v2-index-scroll > .tf-search input {
+  font: 400 12px/normal var(--tf-font);
+}
+.tf-app .sales-v2-index-scroll > .tf-search img {
+  flex: none;
+}
+.tf-app .sales-v2-index-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 16px 2px 0 0;
+}
+.tf-app .sales-v2-index-filters button {
+  height: 44px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+  font: 400 11px/normal var(--tf-font);
+  padding: 8px 2px;
+  color: var(--tf-ink);
+}
+.tf-app .sales-v2-index-filters [aria-pressed="true"] {
+  background: var(--tf-primary-soft);
+  font-weight: 600;
+}
+.tf-app .sales-v2-index-count {
+  font: 600 13px/normal var(--tf-font);
+  min-height: 22px;
+  margin: 16px 0 15px;
+}
+.tf-app .sales-v2-index-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.tf-app .sales-v2-index-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px;
+  gap: 5px 8px;
+  align-content: start;
+  min-height: 88px;
+  padding: 8px 11px;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-card);
+  background: var(--tf-card);
+  color: var(--tf-ink);
+  text-decoration: none;
+}
+.tf-app .sales-v2-index-row strong {
+  font: 600 13px/normal var(--tf-font);
+  min-height: 20px;
+  overflow-wrap: anywhere;
+}
+.tf-app .sales-v2-index-row b {
+  font: 600 12px/normal var(--tf-font);
+  padding-top: 1px;
+  overflow-wrap: anywhere;
+}
+.tf-app .sales-v2-index-row small {
+  grid-column: 1 / -1;
+  font: 400 11px/normal var(--tf-font);
+  color: var(--tf-muted);
+  min-height: 19px;
+  overflow-wrap: anywhere;
+}
+.tf-app .sales-v2-index-row small:last-child { min-height: 18px; }
+.tf-app .sales-v2-index-note {
+  font: 400 10px/normal var(--tf-font);
+  color: var(--tf-muted);
+  min-height: 39px;
+  margin: 121px 0 0;
+}
+.tf-app .sales-v2-index-outstanding .sales-v2-index-note { margin-top: 20px; }
+.tf-app .sales-v2-index-feedback,
+.tf-app .sales-v2-index-empty { margin: 16px 0; }
+.tf-app .sales-v2-index-feedback p { margin: 0 0 12px; }
+.tf-app .sales-v2-index-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+.tf-app .sales-v2-index-recovery {
+  margin-top: 16px;
+  font: 400 12px/normal var(--tf-font);
+}
+.tf-app .sales-v2-index-recovery :is(a, .tf-button) {
+  display: flex;
+  margin-top: 10px;
+  align-items: center;
+}
+.tf-app .sales-v2-index-recovery a { min-height: 44px; }
+.tf-app .sales-v2-invoice-detail-view .sv-bill-scroll {
+  padding: 0 18px 24px;
+}
+.tf-app .sales-v2-invoice-details {
+  font: 400 12px/normal var(--tf-font);
+}
+.tf-app .sales-v2-invoice-details > header {
+  min-height: 90px;
+  padding-top: 16px;
+  border-bottom: 1px solid var(--tf-border);
+}
+.tf-app .sales-v2-invoice-details h2 {
+  min-height: 23px;
+  font: 600 15px/normal var(--tf-font);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.tf-app .sales-v2-invoice-details header p {
+  font: 400 11px/normal var(--tf-font);
+  min-height: 28px;
+  color: var(--tf-muted);
+  margin: 6px 0 0;
+}
+.tf-app .sales-v2-invoice-details h3 {
+  font: 600 16px/normal var(--tf-font);
+  min-height: 23px;
+  margin: 15px 0 21px;
+}
+.tf-app .sales-v2-immutable-lines > div,
+.tf-app .sales-v2-immutable-discount {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 99px;
+  gap: 12px;
+  min-height: 62px;
+  align-content: start;
+}
+.tf-app .sales-v2-immutable-lines span,
+.tf-app .sales-v2-immutable-discount span {
+  min-height: 26px;
+  overflow-wrap: anywhere;
+}
+.tf-app .sales-v2-immutable-discount {
+  min-height: 26px;
+}
+.tf-app .sales-v2-immutable-lines strong,
+.tf-app .sales-v2-immutable-discount strong {
+  font: 600 12px/normal var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .sales-v2-immutable-tax {
+  margin-top: 50px;
+  min-height: 105px;
+  border-radius: 12px;
+  padding: 11px 12px 6px;
+  background: var(--tf-primary-soft);
+}
+.tf-app .sales-v2-immutable-tax strong {
+  display: block;
+  min-height: 20px;
+  font: 600 12px/normal var(--tf-font);
+}
+.tf-app .sales-v2-immutable-tax p {
+  font: 400 11px/normal var(--tf-font);
+  color: var(--tf-muted);
+  margin: 9px 0 0;
+}
+.tf-app .sales-v2-immutable-total {
+  display: flex;
+  flex-direction: column;
+  min-height: 67px;
+  padding: 9px 11px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  margin-top: 19px;
+}
+.tf-app .sales-v2-immutable-total span {
+  font: 400 11px/normal var(--tf-font);
+  color: var(--tf-muted);
+  min-height: 20px;
+}
+.tf-app .sales-v2-immutable-total strong {
+  font: 600 18px/normal var(--tf-font);
+}
+.tf-app .sales-v2-record-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 51px;
+  padding: 11px 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  background: var(--tf-card);
+  color: var(--tf-ink);
+  font: 400 12px/normal var(--tf-font);
+  text-decoration: none;
+  margin-top: 12px;
+}
+.tf-app .sales-v2-record-option > span:last-child {
+  font: 400 18px/normal var(--tf-font);
+  color: var(--tf-muted);
 }
 /* Issued merchandise 2455:7609; wholesale/ledger 2475:9210/9286.
    The same TaskHeader, source rows and Action V2 are used by service invoices. */

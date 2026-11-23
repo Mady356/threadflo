@@ -10,7 +10,7 @@
 body:has(.tf-app) { background: var(--tf-background); color: var(--tf-ink); }
 .tf-app :is(h1,h2,h3), .tf-app .pe-design :is(h1,h2), .tf-app .sv-header h1,
 .tf-app .sv-reference h1, .tf-app .pr-workspace h1:not(.pr-reference), .tf-app .pr-workspace h2 {
-  font-family: var(--tf-font); color: var(--tf-ink); font-weight: 600; letter-spacing: -.02em;
+  font-family: var(--tf-font); color: var(--tf-ink); font-weight: 600; letter-spacing: normal;
 }
 .tf-app h1, .tf-app .pe-design h1, .tf-app .pr-workspace h1:not(.pr-reference) { font-size: 22px; line-height: 1.3; }
 .tf-app h2, .tf-app .pe-design h2, .tf-app .pr-workspace h2 { font-size: 18px; line-height: 1.35; }

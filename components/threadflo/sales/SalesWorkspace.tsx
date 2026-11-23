@@ -48,6 +48,7 @@ import { SalesCatalogue } from "./SalesCatalogue";
 import {SalesNavigator} from './SalesNavigator';
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
 import { IssuedInvoiceRecord, InvoiceCollectionFooter } from "./IssuedInvoiceRecord";
+import { InvoiceDetails, InvoiceDetailsFooter } from "./InvoiceDetails";
 import { InvoiceShare } from "./InvoiceShare";
 import { ServiceInvoiceRecord } from "./ServiceInvoiceRecord";
 import { CustomerProfile } from "./CustomerProfile";
@@ -215,9 +216,10 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   const recordedDue=record?invoiceBalance(record):0;
   const custodyId=String(visit.document.lines.find(line=>line.serviceOnly)?.sourceCustodyId||'');
   const issuedService = issued && Boolean(record) && visit.document.lines.length === 1 && Boolean(visit.document.lines[0].serviceOnly);
-  const [invoicePanel, setInvoicePanel] = useState<{id: string; history: boolean}>({id: "", history: false}),
+  const [invoicePanel, setInvoicePanel] = useState<{id: string; view: "invoice" | "history" | "details"}>({id: "", view: "invoice"}),
     [sharedInvoiceId, setSharedInvoiceId] = useState<string | null>(null);
-  const invoiceHistory = invoicePanel.id === visit.id && invoicePanel.history,
+  const invoiceHistory = invoicePanel.id === visit.id && invoicePanel.view === "history",
+    invoiceDetails = invoicePanel.id === visit.id && invoicePanel.view === "details",
     wholesaleRecord = issued && !issuedService && String(visit.document.h.sale_type).toLowerCase() === "wholesale";
   function leaveCheckout(){if(custodyId)router.push(`/sales/services?id=${custodyId}`);else{setCheckoutOpen(false);setCartOpen(true);}}
   const needsTaxReview = Boolean(previewTax?.issues.length && visit.document.lines.length);
@@ -617,8 +619,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   if (!state.ready) return <Empty title="Opening visit…" />;
   const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><User size={20}/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><ChevronRight size={18}/></button>{!issued&&hasOtherDrafts?<button className="wf-text-action" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push('/sales/drafts');}}>Draft sales ›</button>:null}</div>;
   return (
-    <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined} aria-hidden={checkoutBackgroundHidden ? true : undefined}>
-      {issued ? <TaskHeader title={invoiceHistory ? "Payment history" : "Invoice"} back="/sales/history" onBack={invoiceHistory ? () => setInvoicePanel({id: visit.id, history: false}) : undefined} backLabel={invoiceHistory ? "Back to invoice" : "Back"} backIcon={issuedService ? "people" : wholesaleRecord ? "invoice-wholesale" : "invoice"}/> : visit.view==='items'?<><HomeHeader title="Sales" action={<div className="sv-header-actions"><button className="tf-button final-new-sale" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales?visit=${crypto.randomUUID()}`);}}>New sale</button></div>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>update(v=>{v.view='items';})}><ChevronLeft/></button><h1>Cart</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
+    <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined} aria-hidden={checkoutBackgroundHidden ? true : undefined}>
+      {issued ? <TaskHeader title={invoiceDetails ? "Invoice details" : invoiceHistory ? "Payment history" : "Invoice"} back="/sales/history" onBack={invoiceHistory || invoiceDetails ? () => setInvoicePanel({id: visit.id, view: "invoice"}) : undefined} backLabel={invoiceHistory || invoiceDetails ? "Back to invoice" : "Back"} backIcon={invoiceDetails || wholesaleRecord ? "invoice-wholesale" : issuedService ? "people" : "invoice"}/> : visit.view==='items'?<><HomeHeader title="Sales" action={<div className="sv-header-actions"><button className="tf-button final-new-sale" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales?visit=${crypto.randomUUID()}`);}}>New sale</button></div>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>update(v=>{v.view='items';})}><ChevronLeft/></button><h1>Cart</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
       {!issued&&visit.view==='bill'?customerControl:null}
       {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts.</p>}
       {(state.error || message) && (
@@ -695,16 +697,16 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
           </div>
         )}
         <div className="sv-bill-scroll">
-          {issuedService && record ? <ServiceInvoiceRecord record={record} issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} collect={showPayment} tax={()=>setSheet('tax')}/> : issued && record ? <IssuedInvoiceRecord
+          {invoiceDetails && record ? <InvoiceDetails record={record} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}/> : issuedService && record ? <ServiceInvoiceRecord record={record} issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} collect={showPayment} tax={()=>setSheet('tax')}/> : issued && record ? <IssuedInvoiceRecord
             record={record}
             issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''}
             location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}
             history={invoiceHistory}
-            showHistory={() => setInvoicePanel({id: visit.id, history: true})}
-            details={() => setSheet("tax")}
+            showHistory={() => setInvoicePanel({id: visit.id, view: "history"})}
+            details={() => setInvoicePanel({id: visit.id, view: "details"})}
             share={() => setSharedInvoiceId(visit.id)}
           />:null}
-          {issued && !issuedService && !invoiceHistory && (
+          {issued && !issuedService && !invoiceHistory && !invoiceDetails && (
             <details className="sales-v2-invoice-actions"><summary>Invoice actions</summary><div className="sv-issued-actions">
               {custodyId?<Link className="wf-text-action" href={`/sales/services?id=${custodyId}`}>Customer garment custody / handover ›</Link>:<><Link className="wf-text-action" href={`/sales/sales-returns?visit=${visit.id}`}>Return goods ›</Link>
               <Link className="wf-text-action" href={`/sales/sales-returns?visit=${visit.id}&mode=exchange`}>Exchange item ›</Link></>}
@@ -769,8 +771,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
           )}
         </div>
       </div>
-      {wholesaleRecord && record ? <InvoiceCollectionFooter record={record} history={invoiceHistory} collect={showPayment} share={()=>setSharedInvoiceId(visit.id)} busy={state.busy}/> : null}
-      {issued&&record?<InvoiceShare record={record} onDone={setMessage} serviceOnly={issuedService} hideFooter={wholesaleRecord} open={issuedService ? undefined : sharedInvoiceId === visit.id} onOpenChange={issuedService ? undefined : open => setSharedInvoiceId(open ? visit.id : null)}/>:null}
+      {invoiceDetails && record ? <InvoiceDetailsFooter record={record}/> : wholesaleRecord && record ? <InvoiceCollectionFooter record={record} history={invoiceHistory} collect={showPayment} share={()=>setSharedInvoiceId(visit.id)} busy={state.busy}/> : null}
+      {issued&&record?<InvoiceShare record={record} onDone={setMessage} serviceOnly={issuedService} hideFooter={wholesaleRecord || invoiceDetails} open={issuedService ? undefined : sharedInvoiceId === visit.id} onOpenChange={issuedService ? undefined : open => setSharedInvoiceId(open ? visit.id : null)}/>:null}
       {customerProfile&&visit.document.h.party?<CustomerProfile entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} onClose={()=>setCustomerProfile(false)} onUpdated={contact=>{if(!issued)update(visit=>{visit.document.h.customer_name=contact.name;visit.document.h.mobile=contact.phone;});}}/>:null}
       {addedMessage?<div className="sales-v2-added" role="status" aria-live="polite">{addedMessage}</div>:null}
       {!readOnly&&visit.document.lines.length?<footer className="sv-footer"><Button variant="primary" disabled={state.busy} onClick={()=>setCartOpen(true)}>{visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pcs · View cart · {money(totals.net)}</Button></footer>:null}
