@@ -9,8 +9,9 @@ import {runPersistentModel} from '@/lib/server/model-process';
 
 const PYTHON = process.env.THREADFLO_VISION_PYTHON || path.join(process.cwd(), ".venv-vision", "bin", "python");
 const WORKER = path.join(process.cwd(), "scripts", "vision_pretrained.py");
-const DINO_MODEL = "threadflo.dinov2-vits14-384";
-const DINO_VERSION = "1.0.0";
+export const DINO_MODEL = "threadflo.dinov2-vits14-384";
+export const DINO_VERSION = "1.0.0";
+export const DINO_PREPROCESS = "imagenet-resize-224-bicubic@1.0.0";
 
 type Prompt = { id: string; label: string | null; level: Embedding["level"]; box: Region["bboxOriginal"]; sam: boolean; dino: boolean };
 type WorkerPayload = {
@@ -191,6 +192,31 @@ export async function refineMask(image: Buffer, extension: string, box: Region["
     return { ok: true as const, bbox: mask.bbox, runs: mask.runs, width: 0, height: 0 };
   } catch (error) {
     return { ok: false as const, error: error instanceof Error ? error.message : "The outline could not be updated." };
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+/** One crop through the existing frozen DINOv2 worker. Missing weights or Python return null. */
+export async function embedPinnedRegion(image: Buffer, box: Region["bboxOriginal"]) {
+  const directory = await mkdtemp(path.join(tmpdir(), "threadflo-region-dino-"));
+  const imagePath = path.join(directory, "input.png");
+  const requestPath = path.join(directory, "request.json");
+  const outputPath = path.join(directory, "output.json");
+  try {
+    await writeFile(imagePath, image);
+    await writeFile(requestPath, JSON.stringify({
+      image: imagePath, skipSam: true,
+      prompts: [{ id: "region", label: null, level: "component", box, sam: false, dino: true }],
+    }));
+    const { code } = await runWorker(requestPath, outputPath);
+    if (code !== 0) return null;
+    const payload = JSON.parse(await readFile(outputPath, "utf8")) as WorkerPayload;
+    const vector = payload.dino?.embeddings?.[0]?.vector;
+    if (!payload.dino?.ok || !vector || vector.length !== 384 || vector.some(value => !Number.isFinite(value)) || !Math.hypot(...vector)) return null;
+    return { vector, modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, source: "dinov2-worker" as const, device: payload.dino.device || null };
+  } catch {
+    return null;
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
