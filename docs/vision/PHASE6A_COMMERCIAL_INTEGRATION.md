@@ -61,18 +61,37 @@ Every other row is labelled, and none of them joins records:
 | `rejected`, `unknown`, `withdrawn` | The latest human decision says so. |
 | `stale` | The evidence changed after the decision. Split, revocation, a new region revision, a replaced photograph or an unmerge all cause this. |
 | `unconfirmed` | Photographed for the product, with no product-level decision yet. |
+| `needs_review` | More than one current decision for this canonical identity and product, with different states. This usually happens when two identities that each had a decision are merged. The newest decision is not chosen by timestamp. |
 
 Crops that do not bind to any product are listed separately as unlinked.
 
 Merge redirects carry links with the identity. A reversed merge returns them. Decisions made under several members of one merged identity are one question per product.
 
+### Resolving `needs_review` (6A.1)
+
+Current decisions that agree, for example two approvals, are not a conflict. Disagreeing ones stay in the ledger unchanged and contribute nothing to the figures. To resolve them, record a new decision through the same `decide_product_motif_link` ledger:
+- it needs owner, admin or manager (`link_denied` otherwise, even for states purchase staff may normally record);
+- it needs a reason (`rationale_required`);
+- it passes the newest current decision as `expectedDecisionId`, so a reviewer acting on an older view is refused (`link_conflict`);
+- the new row supersedes every disagreeing decision and lists them in `previous_ids`. The originals keep their state, reviewer and reason.
+
+The page lists each disagreeing decision with its motif, role, date and reason, and offers "Resolve" actions only once a reason is entered.
+
 ## Aggregation rules
 
 These are also shown on the page:
 - **Recorded sales:** issued invoices (`confirmed` or `returned`) dated in the period. Sales orders, drafts, cancelled bills and payments are excluded. An unpaid invoice is still a recorded sale.
-- **Returns:** the line's recorded `returned` quantity. Net = sold − returned. Gross line value includes tax and is taken before returns. It is not cash or profit.
-- **Imported or legacy invoices** without product lines are reported as missing coverage, never as zero sales.
-- **Available stock:** this branch's `inventory_units` that are `in_stock`, with positive quantity and no reservation or condition hold. Units that are held are shown separately.
+- **Sales coverage (6A.1):** an invoice is attributed to products only when it passes the same reconciliation the existing category and unsold reports use (`lib/server/intelligence-reports.ts`). Each failing invoice is counted once, under the first reason that applies:
+  - `legacyWithoutVisit`: imported or legacy, with no sales visit;
+  - `noProductLines`: has a visit but no lines;
+  - `lineWithoutProduct`: a line names no product;
+  - `linesDoNotReconcile`: line totals do not add up to the invoice total, to the paisa.
+
+  Lines on a failing invoice never count, even when they name a linked product. Coverage is `complete`, `incomplete` or `not_permitted`. When it is `incomplete`, sales figures come from reconciled invoices only and the page labels them "at least". Unattributed activity is never shown as zero sales.
+- **Units (6A.1):** quantities are kept per recorded unit: sale lines use `sales_visit_lines.snapshot.unit` and stock uses `inventory_units.metadata.unit`. Units are compared as recorded (trimmed), so `pcs` and `pieces` stay separate rather than being guessed equal. Quantities in different units are never added together, and there is no single cross-unit quantity field. Lines or stock with no unit go in an explicit `unit: null` row ("Unit not recorded"), which is never merged into another row. Quantities are rounded to 3 decimals.
+- **Money:** gross line value is added across products and units because it is money. It assumes the business records all line totals in one currency (INR), as the existing reports already do. It includes tax, is taken before returns, and is not cash or profit.
+- **Returns:** the line's recorded `returned` quantity, per unit. Net = sold − returned.
+- **Available stock:** this branch's `inventory_units` that are `in_stock`, with positive quantity and no reservation or condition hold. Held units are shown separately, per unit.
 - **No double counting:** every invoice, line and stock unit is counted once by ID. Many crops, regions, identities or decisions on one product collapse into one product row. A product shared by two motifs appears under each motif with the same figures.
 - **Moves:** a product moved to another branch is flagged, and only this branch's records are shown.
 - **No causal claim:** a shared motif is association in records, not a cause of sales.
@@ -86,12 +105,12 @@ These are also shown on the page:
   - recorded activity for the chosen period, with missing coverage stated;
   - each product's status, decision provenance and actions, behind a confirmation step;
   - the counting rules.
-- `?preview=1` renders a labelled synthetic view built with the real join and aggregation code. The screenshot is `docs/vision/phase6/preview-recorded-activity.jpg`.
+- `?preview=1` renders a labelled synthetic view built with the real join and aggregation code. Screenshots: `docs/vision/phase6/preview-recorded-activity.jpg` and, for 6A.1, `docs/vision/phase6/preview-units-and-coverage.jpg`.
 - If a role cannot read sales or stock, that section says so and its figures are null, never zero.
 
 ## Tests
 
-- `npm run test:vision-phase6`:
+- `npm run test:vision-phase6` (6A.1 adds unit checks for coverage reasons, mixed and missing units, and merged-decision conflicts, plus database section 7 for merge conflict and resolution):
   - Unit tests: flag; one row per product; totals; duplicate inputs; hidden figures; stale cases; no writes or scores in the code path.
   - PGlite test with migrations 108, 109 and 111 and the unmodified `intelligence_report_source` from 035. It runs the milestone end to end: binding, approval and authority, wrong product, branch and business refusals, the commercial join, location and branch moves, two motifs on one product, merge and unmerge, split, revocation, rejected evidence, history immutability, grants, isolation, and an unchanged snapshot of every commercial table.
 - The server permission wiring and the signed-in API were not run. Local test mode has no operational backend, and the API returns 503 there.
@@ -102,7 +121,10 @@ None. Phase 6A does not read migration 110 or any Phase 5 contract. Retrieval qu
 
 ## Integration blockers
 
-- Hosted migrations 105–111 must be applied in order. 110 belongs to Phase 5, and 111 references tables from 105–109.
+- Hosted migrations 105–111 must be applied in order. 111 was edited in 6A.1 (conflict resolution rule); it has never been applied anywhere hosted.
+- Real sales and inventory permissions (`scope(actor, entity, "sales" | "inventory")`) have not been exercised with real grants or a signed-in user.
+- Branches whose sale lines do not record `snapshot.unit` will show quantities under "Unit not recorded". Whether units are recorded consistently is unverified against real data.
+- Branches with many imported or unreconciled invoices will show sales only as lower bounds until those invoices have reconcilable lines. 110 belongs to Phase 5, and 111 references tables from 105–109.
 - A signed-in browser and API pass needs a database with real sales, stock and permission grants.
 - `intelligence_report_source` caps each period at 20,000 records and refuses larger ones. Phase 6 passes that refusal on and returns no partial total.
 - There is no product-version table, so decisions are product-level only.

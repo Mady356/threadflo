@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Crop } from "@/components/vision/motif-identities/MotifIdentities";
-import type { LinkState, ProductLinkRow, summarizeCommerce } from "@/lib/vision/motif-commerce";
+import type { LinkState, ProductLinkRow, UnitQuantity, summarizeCommerce } from "@/lib/vision/motif-commerce";
 import type { RegionGeometry } from "@/lib/vision/region-geometry";
 import "@/components/vision/motif-identities/motif-identities.css";
 
@@ -22,7 +22,14 @@ type Pending = { summary: string; body: Record<string, unknown>; key: string };
 const STATUS: Record<ProductLinkRow["status"], string> = {
   effective: "Approved product link", proposed: "Proposed, awaiting approval", rejected: "Rejected", unknown: "Marked unknown", withdrawn: "Withdrawn",
   stale: "Evidence changed since the decision. Re-review needed", unconfirmed: "Photographed for this product, not yet reviewed at product level",
+  needs_review: "Needs review: decisions recorded under motifs that were later merged disagree. Not counted until a manager records one decision",
 };
+const REASONS: [keyof NonNullable<CommerceView["commerce"]["coverage"]["reasons"]>, string][] = [
+  ["legacyWithoutVisit", "imported or legacy, with no product lines"],
+  ["noProductLines", "have a sales visit but no product lines"],
+  ["lineWithoutProduct", "have a line that names no product"],
+  ["linesDoNotReconcile", "have line totals that do not add up to the invoice total"],
+];
 const ACTIONS: [LinkState, string][] = [["approved", "Approve link"], ["proposed", "Propose link"], ["rejected", "Reject"], ["unknown", "Mark unknown"], ["withdrawn", "Withdraw"]];
 
 function daysAgo(days: number) {
@@ -30,6 +37,27 @@ function daysAgo(days: number) {
 }
 
 const number = (value: number | null | undefined) => value === null || value === undefined ? "Not shown" : value.toLocaleString("en-IN");
+const unitLabel = (unit: string | null) => unit ?? "Unit not recorded";
+
+// One row per recorded unit. Quantities in different units are never added together.
+function UnitTable({ rows, caption, sales, stock }: { rows: UnitQuantity[]; caption: string; sales: boolean; stock: boolean }) {
+  if (!rows.length) return <p className="gpc-note">No quantities recorded for {caption.toLowerCase()}.</p>;
+  return (
+    <table className="mid-units">
+      <caption>{caption}</caption>
+      <thead><tr><th scope="col">Unit</th>{sales ? <><th scope="col">Sold</th><th scope="col">Returned</th><th scope="col">Net</th></> : null}{stock ? <><th scope="col">Available</th><th scope="col">Held</th></> : null}</tr></thead>
+      <tbody>
+        {rows.map(row => (
+          <tr key={row.unit ?? "unrecorded"}>
+            <th scope="row">{unitLabel(row.unit)}</th>
+            {sales ? <><td>{number(row.sold)}</td><td>{number(row.returned)}</td><td>{number(row.net)}</td></> : null}
+            {stock ? <><td>{number(row.available)}</td><td>{number(row.held)}</td></> : null}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
 
 export function MotifCommerce({ entityId = "", identityId = "", preview = null }: { entityId?: string; identityId?: string; preview?: CommerceView | null }) {
   const [view, setView] = useState<CommerceView | null>(preview);
@@ -67,7 +95,7 @@ export function MotifCommerce({ entityId = "", identityId = "", preview = null }
     if (!evidence || !view) return;
     const name = row.product?.title || row.productId.slice(0, 8);
     setPending({
-      summary: `${ACTIONS.find(([value]) => value === state)![1]} for "${name}" and motif "${view.identity.workingName}". This records a research decision only. It does not change the product, stock, sales or accounting.`,
+      summary: `${ACTIONS.find(([value]) => value === state)![1]} for "${name}" and motif "${view.identity.workingName}". ${row.status === "needs_review" ? " This replaces all the disagreeing decisions, which stay in the history." : ""} This records a research decision only. It does not change the product, stock, sales or accounting.`,
       body: { entityId, state, productId: row.productId, identityId: view.identity.id, associationId: evidence.association_id, expectedDecisionId: row.decision?.id, rationale: rationale || undefined },
       key: crypto.randomUUID(),
     });
@@ -95,6 +123,10 @@ export function MotifCommerce({ entityId = "", identityId = "", preview = null }
 
   const crop = view?.identity.representative[0];
   const totals = view?.commerce.totals;
+  const coverage = view?.commerce.coverage;
+  const lowerBound = coverage?.status === "incomplete";
+  const salesShown = view?.access.sales === "permitted";
+  const stockShown = view?.access.stock === "permitted";
   return (
     <main className="gpc mid">
       <header className="gpc-top"><p className="gpc-kicker">Motif in records</p><h1>{view ? view.identity.workingName : "Motif products and recorded sales"}</h1></header>
@@ -118,21 +150,30 @@ export function MotifCommerce({ entityId = "", identityId = "", preview = null }
               <label>To <input type="date" value={to} min={from} onChange={event => setTo(event.target.value)} /></label>
             </div>
             <p className="gpc-note">Across {totals?.productCount || 0} approved product{totals?.productCount === 1 ? "" : "s"}, {view.period.from} to {view.period.to}, as of {new Date(view.asOf).toLocaleString()}.</p>
-            {view.access.sales === "not_permitted" ? <p className="gpc-note">Your role cannot view sales in this branch.</p> : (
+            {coverage?.status === "incomplete" && coverage.reasons ? (
+              <div className="gpc-note" role="note">
+                <p><strong>Sales coverage is incomplete.</strong> {coverage.unattributedInvoices} issued invoice{coverage.unattributedInvoices === 1 ? "" : "s"} in this period cannot be attributed to products, so sales below are at least these figures, from {coverage.reconciledInvoices} reconciled invoice{coverage.reconciledInvoices === 1 ? "" : "s"} only. Missing activity is not counted as zero.</p>
+                <ul>{REASONS.filter(([key]) => coverage.reasons![key]).map(([key, label]) => <li key={key}>{coverage.reasons![key]} {label}</li>)}</ul>
+              </div>
+            ) : null}
+            {coverage?.status === "complete" ? <p className="gpc-note">Sales coverage is complete: every issued invoice in this period reconciles to its product lines.</p> : null}
+            {salesShown ? (
               <ul>
-                <li>Issued invoices with these products: {number(totals?.invoices)}</li>
-                <li>Quantity on those invoices: {number(totals?.soldQuantity)}, returned {number(totals?.returnedQuantity)}, net {number(totals?.netQuantity)}</li>
-                <li>Gross recorded line value incl. tax, before returns: {totals?.grossLineValue === null || totals?.grossLineValue === undefined ? "Not shown" : `₹${totals.grossLineValue.toLocaleString("en-IN")}`}</li>
+                <li>Issued invoices with these products: {lowerBound ? "at least " : ""}{number(totals?.invoices)}</li>
+                <li>Gross recorded line value incl. tax, before returns: {totals?.grossLineValue === null || totals?.grossLineValue === undefined ? "Not shown" : `${lowerBound ? "at least " : ""}₹${totals.grossLineValue.toLocaleString("en-IN")}`}</li>
               </ul>
-            )}
-            {view.commerce.coverage.legacyInvoicesWithoutLines ? <p className="gpc-note">{view.commerce.coverage.legacyInvoicesWithoutLines} invoice{view.commerce.coverage.legacyInvoicesWithoutLines === 1 ? " has" : "s have"} no product lines in this period (imported or legacy). Product-level sales may be incomplete; they are not counted as zero.</p> : null}
-            {view.access.stock === "not_permitted" ? <p className="gpc-note">Your role cannot view stock in this branch.</p> : <p className="gpc-note">Available in this branch now: {number(totals?.availableQuantity)}. Held (reserved or condition-flagged): {number(totals?.heldQuantity)}.</p>}
+            ) : <p className="gpc-note">Your role cannot view sales in this branch.</p>}
+            {stockShown ? null : <p className="gpc-note">Your role cannot view stock in this branch.</p>}
+            {totals && (salesShown || stockShown) ? <UnitTable rows={totals.quantities} caption={`Quantities by unit${lowerBound && salesShown ? " (sales are a lower bound)" : ""}`} sales={salesShown} stock={stockShown} /> : null}
+            {totals && totals.recordedUnits > 1 ? <p className="gpc-note">These products are recorded in {totals.recordedUnits} different units, so there is no single quantity total.</p> : null}
+            {totals?.unitNotRecorded ? <p className="gpc-note">Some sale lines or stock have no recorded unit. They are listed separately and not added to any unit.</p> : null}
+            {stockShown ? <p className="gpc-note">Available means in stock in this branch now with no reservation or condition hold; held is reserved or condition-flagged.</p> : null}
           </section>
 
           <section aria-labelledby="commerce-products">
             <h2 id="commerce-products">Products photographed with this motif</h2>
             {!view.links.rows.length ? <p className="gpc-note">No accepted crop of this motif was captured for a product in this branch.</p> : null}
-            <label>Reason (required to reject or withdraw) <input value={rationale} maxLength={280} onChange={event => setRationale(event.target.value)} /></label>
+            <label>Reason (required to reject, withdraw or resolve a disagreement) <input value={rationale} maxLength={280} onChange={event => setRationale(event.target.value)} /></label>
             <ul>
               {view.links.rows.map(row => {
                 const figures = view.commerce.products[row.productId];
@@ -140,11 +181,16 @@ export function MotifCommerce({ entityId = "", identityId = "", preview = null }
                   <li key={row.productId}>
                     <h3>{row.product?.title || "Product unavailable"}{row.product?.internal_code ? ` · ${row.product.internal_code}` : ""}</h3>
                     <p className="gpc-note">{STATUS[row.status]}. Product ID {row.productId}. {row.evidence.length} reviewed crop{row.evidence.length === 1 ? "" : "s"} captured for it.{row.movedFromBranch ? " This product is now held by another branch; only this branch's records are shown." : ""}</p>
-                    {row.decision ? <p className="gpc-note">Decision {row.decision.state} by {row.decision.decided_role} on {new Date(row.decision.decided_at).toLocaleString()}{row.decision.rationale ? `. ${row.decision.rationale}` : ""}. Product version: not tracked.</p> : null}
-                    {row.status === "effective" && figures ? <p className="gpc-note">Invoices {number(view.access.sales === "permitted" ? figures.invoices : null)}, net quantity {number(view.access.sales === "permitted" ? figures.netQuantity : null)}, available {number(figures.availableQuantity)}.</p> : null}
+                    {row.status === "needs_review" ? (
+                      <ul>{row.conflicts.map(item => <li key={item.id} className="gpc-note">{item.state} by {item.decided_role} on {new Date(item.decided_at).toLocaleString()}, under motif &quot;{item.proposed_value.workingName}&quot;{item.rationale ? `. ${item.rationale}` : ""}</li>)}</ul>
+                    ) : row.decision ? <p className="gpc-note">Decision {row.decision.state} by {row.decision.decided_role} on {new Date(row.decision.decided_at).toLocaleString()}{row.decision.rationale ? `. ${row.decision.rationale}` : ""}. Product version: not tracked.</p> : null}
+                    {row.status === "effective" && figures ? <>
+                      <p className="gpc-note">Invoices {salesShown && lowerBound ? "at least " : ""}{number(figures.invoices)}.</p>
+                      <UnitTable rows={figures.quantities} caption={`${row.product?.title || "Product"} by unit`} sales={salesShown} stock={stockShown} />
+                    </> : null}
                     <div className="gpc-actions">
-                      {ACTIONS.filter(([state]) => state !== row.decision?.state && (state !== "withdrawn" || row.decision?.state === "approved" || row.decision?.state === "proposed")).map(([state, label]) => (
-                        <button key={state} type="button" disabled={!row.evidence.length || ((state === "rejected" || state === "withdrawn") && !rationale.trim())} onClick={() => ask(row, state)}>{label}</button>
+                      {ACTIONS.filter(([state]) => row.status === "needs_review" ? state !== "withdrawn" : state !== row.decision?.state && (state !== "withdrawn" || row.decision?.state === "approved" || row.decision?.state === "proposed")).map(([state, label]) => (
+                        <button key={state} type="button" disabled={!row.evidence.length || ((row.status === "needs_review" || state === "rejected" || state === "withdrawn") && !rationale.trim())} onClick={() => ask(row, state)}>{row.status === "needs_review" ? `Resolve: ${label.toLowerCase()}` : label}</button>
                       ))}
                     </div>
                   </li>

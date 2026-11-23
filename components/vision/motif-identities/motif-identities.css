@@ -14,3 +14,7 @@
 .mid button:focus-visible, .mid select:focus-visible, .mid input:focus-visible { outline: 2px solid var(--tf-primary-dark); outline-offset: 2px; }
 .mid .gpc-region-list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .mid .mid-confirm { border-color: var(--tf-primary-dark); background: var(--tf-primary-soft); box-shadow: 0 6px 24px rgba(26, 26, 46, 0.12); }
+.mid-units { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.mid-units caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
+.mid-units th, .mid-units td { padding: 6px 8px; border-bottom: 1px solid var(--tf-border); text-align: right; }
+.mid-units th[scope="row"], .mid-units thead th:first-child { text-align: left; }

@@ -16,7 +16,7 @@ const purchaser = id(11);
 const entity = id(20);
 const otherEntity = id(21);
 const P1 = id(301), P2 = id(302), P3 = id(303), FOREIGN = id(309);
-const refs = { A1: id(70), A2: id(71), B1: id(72), E1: id(73), F1: id(74), D1: id(75) };
+const refs = { A1: id(70), A2: id(71), B1: id(72), E1: id(73), F1: id(74), D1: id(75), K1: id(76), K2: id(77) };
 let keyCounter = 0;
 
 const q = async (sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows as Record<string, any>[];
@@ -75,22 +75,31 @@ async function main() {
      ('${P3}','${group}','Synthetic saree three','SYN-3',null,'Saree','${entity}','{}'),('${FOREIGN}','${otherGroup}','Other business saree','OTH-1',null,'Saree','${entity}','{}');`);
   for (const sql of await migrationSql()) await db.exec(sql);
   await db.exec(await readFile(new URL("../supabase/migrations/111_vision_product_motif_links.sql", import.meta.url), "utf8"));
-  const targets: Record<string, string> = { A1: P1, A2: P1, B1: P2, E1: P3, F1: P1, D1: FOREIGN };
+  const targets: Record<string, string> = { A1: P1, A2: P1, B1: P2, E1: P3, F1: P1, D1: FOREIGN, K1: P1, K2: P1 };
   let base = 2000;
   for (const [name, ref] of Object.entries(refs)) { await seedReference((sql: string, params: unknown[]) => db.query(sql, params), { ref, base, business, entity, owner: purchaser, targetId: targets[name] }); base += 10; }
   // Commercial fixture: one confirmed (unpaid) invoice with two motif products, a returned invoice, a cancelled one, a legacy imported one,
-  // another branch's invoice, an open sales order, moved and reserved stock, and a unit held by another branch.
+  // another branch's invoice, an open sales order, moved and reserved stock, and a unit held by another branch. Coverage gaps: a visit with
+  // no lines, a line without a product, and line totals that do not reconcile. P1 is sold and stocked in pieces, P2 in metres, and one
+  // P1 stock unit has no recorded unit.
   await db.exec(`
-    insert into sales_visits values ('${id(401)}','${business}','${entity}','confirmed',null),('${id(402)}','${business}','${entity}','confirmed',null),('${id(403)}','${business}','${entity}','cancelled',null),('${id(405)}','${business}','${otherEntity}','confirmed',null);
+    insert into sales_visits values ('${id(401)}','${business}','${entity}','confirmed',null),('${id(402)}','${business}','${entity}','confirmed',null),('${id(403)}','${business}','${entity}','cancelled',null),('${id(405)}','${business}','${otherEntity}','confirmed',null),
+     ('${id(406)}','${business}','${entity}','confirmed',null),('${id(407)}','${business}','${entity}','confirmed',null),('${id(408)}','${business}','${entity}','confirmed',null);
     insert into sale_entries values ('${id(501)}','${group}','${entity}','confirmed','2026-01-05',8000,'SI-1','${id(401)}','A'),('${id(502)}','${group}','${entity}','returned','2026-01-06',2500,'SI-2','${id(402)}','B'),
      ('${id(503)}','${group}','${entity}','cancelled','2026-01-07',9000,'SI-3','${id(403)}','C'),('${id(504)}','${group}','${entity}','confirmed','2026-01-08',1200,'TALLY-9',null,'D'),
-     ('${id(505)}','${group}','${otherEntity}','confirmed','2026-01-09',4000,'SI-5','${id(405)}','E'),('${id(506)}','${group}','${entity}','confirmed','2025-11-01',4000,'SI-OLD','${id(401)}','F');
-    insert into sales_visit_lines values ('${id(601)}','${id(401)}','${P1}','{}',2,5000,2,0),('${id(602)}','${id(401)}','${P2}','{}',1,3000,1,0),('${id(603)}','${id(402)}','${P1}','{}',1,2500,1,1),
-     ('${id(604)}','${id(403)}','${P2}','{}',5,9000,0,0),('${id(605)}','${id(405)}','${P1}','{}',4,4000,4,0);
+     ('${id(505)}','${group}','${otherEntity}','confirmed','2026-01-09',4000,'SI-5','${id(405)}','E'),('${id(506)}','${group}','${entity}','confirmed','2025-11-01',4000,'SI-OLD','${id(401)}','F'),
+     ('${id(507)}','${group}','${entity}','confirmed','2026-01-10',700,'SI-7','${id(406)}','G'),('${id(508)}','${group}','${entity}','confirmed','2026-01-11',1000,'SI-8','${id(407)}','H'),
+     ('${id(509)}','${group}','${entity}','confirmed','2026-01-12',2000,'SI-9','${id(408)}','I');
+    insert into sales_visit_lines values ('${id(601)}','${id(401)}','${P1}','{"unit":"pcs"}',2,5000,2,0),('${id(602)}','${id(401)}','${P2}','{"unit":"m"}',1,3000,1,0),('${id(603)}','${id(402)}','${P1}','{"unit":"pcs"}',1,2500,1,1),
+     ('${id(604)}','${id(403)}','${P2}','{"unit":"m"}',5,9000,0,0),('${id(605)}','${id(405)}','${P1}','{"unit":"pcs"}',4,4000,4,0),
+     ('${id(611)}','${id(407)}','${P1}','{"unit":"pcs"}',1,500,1,0),('${id(612)}','${id(407)}',null,'{"unit":"pcs"}',1,500,1,0),('${id(613)}','${id(408)}','${P1}','{"unit":"pcs"}',9,1500,9,0);
     insert into sales_returns values ('${id(701)}','${id(502)}','${P1}',1,'posted');
     insert into sales_orders values ('${id(801)}','${business}','${entity}','open','{"lines":[{"productId":"${P1}","quantity":10}]}');
     insert into inventory_units values ('${id(901)}','${P1}','${entity}','${id(950)}','in_stock',3,'{}'),('${id(902)}','${P1}','${entity}','${id(951)}','in_stock',1,'{"reservation":{"order":"x"}}'),
-     ('${id(903)}','${P2}','${entity}','${id(950)}','sold',1,'{}'),('${id(904)}','${P2}','${otherEntity}','${id(952)}','in_stock',2,'{}'),('${id(905)}','${P1}','${entity}','${id(950)}','in_stock',1,'{"condition":"damaged"}');`);
+     ('${id(903)}','${P2}','${entity}','${id(950)}','sold',1,'{}'),('${id(904)}','${P2}','${otherEntity}','${id(952)}','in_stock',2,'{}'),('${id(905)}','${P1}','${entity}','${id(950)}','in_stock',1,'{"condition":"damaged"}'),
+     ('${id(906)}','${P2}','${entity}','${id(950)}','in_stock',7.5,'{"unit":"m"}'),('${id(907)}','${P1}','${entity}','${id(950)}','in_stock',2,'{}');
+    update inventory_units set metadata=metadata||'{"unit":"pcs"}' where id in ('${id(901)}','${id(902)}','${id(905)}');
+    update inventory_units set metadata=metadata||'{"unit":"m"}' where id in ('${id(903)}','${id(904)}');`);
   await db.exec(`${STUB_GRANTS} grant all on public.company_entities, public.sale_entries, public.sales_visits, public.sales_visit_lines, public.inventory_units, public.sales_orders, public.sales_returns, public.sales_receipts to service_role; set role service_role;`);
   const before = await commercialSnapshot();
 
@@ -129,15 +138,18 @@ async function main() {
   assert.deepEqual(view.joined.rows.filter(row => row.status === "effective").map(row => row.productId).sort(), [P1, P2].sort());
   const totals = view.commerce.totals;
   assert.equal(totals.invoices, 2, "SI-1 carries two motif products and is one invoice");
-  assert.equal(totals.soldQuantity, 4, "cancelled SI-3, other-branch SI-5, out-of-period SI-OLD and the open sales order are excluded");
-  assert.equal(totals.returnedQuantity, 1);
-  assert.equal(totals.netQuantity, 3);
   assert.equal(totals.grossLineValue, 10500);
-  assert.equal(view.commerce.coverage.legacyInvoicesWithoutLines, 1, "the imported invoice without lines is missing coverage, not zero sales");
-  assert.equal(totals.availableQuantity, 3, "reserved and damaged units are held; another branch's unit is not here");
-  assert.equal(totals.heldQuantity, 2);
+  assert.deepEqual(totals.quantities, [
+    { unit: "m", sold: 1, returned: 0, net: 1, available: 7.5, held: 0 },
+    // Cancelled SI-3, other-branch SI-5, out-of-period SI-OLD, the open sales order and the unreconciled SI-8/SI-9 lines are excluded.
+    { unit: "pcs", sold: 3, returned: 1, net: 2, available: 3, held: 2 },
+    { unit: null, sold: 0, returned: 0, net: 0, available: 2, held: 0 },
+  ], "pieces and metres stay separate; reserved and damaged pieces are held; stock with no unit is its own row");
+  assert.deepEqual([totals.recordedUnits, totals.unitNotRecorded], [2, true]);
+  assert.deepEqual(view.commerce.coverage, { status: "incomplete", reasons: { legacyWithoutVisit: 1, noProductLines: 1, lineWithoutProduct: 1, linesDoNotReconcile: 1 }, unattributedInvoices: 4, reconciledInvoices: 2 },
+    "imported, lineless, unnamed-line and unreconciled invoices are missing coverage, not zero sales");
   assert.equal(view.commerce.products[P1].invoices, 2);
-  assert.equal(view.commerce.products[P1].soldQuantity, 3, "two crops of P1 do not double its sales");
+  assert.equal(view.commerce.products[P1].quantities.find(row => row.unit === "pcs")!.sold, 3, "two crops of P1 do not double its sales");
   console.log("PASS recorded sales, returns, legacy coverage and stock are counted once per invoice, line and unit");
 
   // 4. Location moves and branch transfer: same unit counted once; a product held by another branch is flagged, not re-counted.
@@ -146,9 +158,9 @@ async function main() {
   await db.query(`update products set current_entity_id='${otherEntity}' where id='${P2}'`);
   await db.query("set role service_role");
   view = await views(Y);
-  assert.equal(view.commerce.totals.availableQuantity, 3);
+  assert.equal(view.commerce.totals.quantities.find(row => row.unit === "pcs")!.available, 3);
   assert.equal(view.joined.rows.find(row => row.productId === P2)!.movedFromBranch, true);
-  assert.equal(view.commerce.products[P2].availableQuantity, 0);
+  assert.equal(view.commerce.products[P2].quantities.find(row => row.unit === "m")!.available, 7.5, "the 2 m held by the other branch are not counted here");
   await db.query("reset role");
   await db.query(`update inventory_units set location_id='${id(950)}' where id='${id(901)}'`);
   await db.query(`update products set current_entity_id='${entity}' where id='${P2}'`);
@@ -160,8 +172,8 @@ async function main() {
   await link({ state: "approved", productId: P1, identityId: W, associationId: (await current(W, refs.F1)).id });
   const lotus = await views(W);
   assert.deepEqual(lotus.joined.rows.map(row => row.productId), [P1]);
-  assert.equal(lotus.commerce.totals.soldQuantity, 3);
-  assert.equal((await views(Y)).commerce.totals.soldQuantity, 4);
+  assert.deepEqual(lotus.commerce.totals.quantities.map(row => [row.unit, row.sold]), [["pcs", 3], [null, 0]]);
+  assert.deepEqual((await views(Y)).commerce.totals.quantities.map(row => [row.unit, row.sold]), [["m", 1], ["pcs", 3], [null, 0]]);
   console.log("PASS two motifs on one product keep separate decisions and identical, uninflated product figures");
 
   // 6. Merge and its reversal move product links with the identity; split and revocation make a pinned decision stale.
@@ -192,7 +204,33 @@ async function main() {
   await assert.rejects(link({ state: "proposed", productId: P1, identityId: W, associationId: (await current(W, refs.A2)).id }), /link_evidence|link_identity/);
   console.log("PASS merge and unmerge carry links with the identity; split and revoked evidence make pinned approvals stale");
 
-  // 7. History, isolation, permissions and zero operational mutation.
+  // 7. Two separately confirmed identities with disagreeing decisions on P1 are merged: the product needs review, stays out of figures,
+  // and only a governor with a reason resolves it through the same ledger.
+  const K = await confirmedFrom(refs.K1, "Synthetic paisley");
+  const L = await confirmedFrom(refs.K2, "Synthetic paisley, second shop");
+  const kApproved = await link({ state: "approved", productId: P1, identityId: K, associationId: (await current(K, refs.K1)).id });
+  const lRejected = await link({ state: "rejected", productId: P1, identityId: L, associationId: (await current(L, refs.K2)).id, rationale: "Different border" }, { role: "purchase", actor: purchaser });
+  assert.equal((await views(K)).joined.rows.find(row => row.productId === P1)!.status, "effective", "before the merge each identity has its own answer");
+  await decide("merge", { identityId: L, targetIdentityId: K, expectedRevision: await revision(L), targetExpectedRevision: await revision(K), rationale: "Same paisley" });
+  view = await views(K);
+  const conflicted = view.joined.rows.find(row => row.productId === P1)!;
+  assert.equal(conflicted.status, "needs_review");
+  assert.deepEqual(conflicted.conflicts.map(item => item.id).sort(), [kApproved.id, lRejected.id].sort());
+  assert.deepEqual([view.commerce.totals.productCount, view.commerce.products[P1]], [0, undefined], "an unresolved conflict contributes nothing");
+  const resolveInput = { state: "approved", productId: P1, identityId: K, associationId: (await current(K, refs.K1)).id, expectedDecisionId: conflicted.decision!.id };
+  await assert.rejects(link({ ...resolveInput, state: "proposed", rationale: "Looks same" }, { role: "purchase", actor: purchaser }), /link_denied/, "purchase staff cannot settle a disagreement");
+  await assert.rejects(link(resolveInput), /rationale_required/);
+  const settled = await link({ ...resolveInput, rationale: "Checked both shops: same paisley" });
+  assert.deepEqual([...settled.previous_ids].sort(), [kApproved.id, lRejected.id].sort());
+  const originals = await q("select id, state, superseded_by from vision_product_motif_decisions where id = any($1::uuid[]) order by state", [[kApproved.id, lRejected.id]]);
+  assert.deepEqual(originals.map(row => [row.state, row.superseded_by]), [["approved", settled.id], ["rejected", settled.id]], "both originals stay in history");
+  view = await views(K);
+  assert.equal(view.joined.rows.find(row => row.productId === P1)!.status, "effective");
+  assert.deepEqual(view.commerce.totals.quantities.map(row => [row.unit, row.sold]), [["pcs", 3], [null, 0]], "resolved once, counted once");
+  await assert.rejects(link({ ...resolveInput, expectedDecisionId: kApproved.id, rationale: "again" }), /link_conflict/, "a reviewer acting on the old conflict is refused");
+  console.log("PASS conflicting decisions from merged identities need review, stay out of figures, and are settled by one authorized decision");
+
+  // 8. History, isolation, permissions and zero operational mutation.
   const history = await q("select state, superseded_at is not null as closed from vision_product_motif_decisions where product_id=$1 and identity_id=$2 order by decided_at", [P1, Y]);
   assert.deepEqual(history.map(row => [row.state, row.closed]), [["proposed", true], ["approved", false]]);
   await db.query("reset role");

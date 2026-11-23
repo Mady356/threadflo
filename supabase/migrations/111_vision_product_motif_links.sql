@@ -130,10 +130,15 @@ begin
   and public.motif_identity_canonical(p_business, d.identity_id) = canonical.id
  order by d.decided_at desc, d.id desc limit 1 for update;
  if latest.id is distinct from nullif(input->>'expectedDecisionId', '')::uuid then raise exception 'link_conflict'; end if;
- if latest.state is not distinct from next_state or (next_state = 'withdrawn' and latest.state is distinct from 'approved' and latest.state is distinct from 'proposed') then raise exception 'link_conflict'; end if;
  select coalesce(array_agg(d.id), '{}') into previous from public.vision_product_motif_decisions d
  where d.product_id=v_product and d.attribute_type='motif_identity' and d.superseded_at is null and d.business_id=p_business
   and public.motif_identity_canonical(p_business, d.identity_id) = canonical.id;
+ -- Disagreeing current decisions (typically recorded under identities later merged) are settled only by a governor with a reason.
+ -- The new row supersedes every one of them and keeps their ids in previous_ids.
+ if (select count(distinct d.state) from public.vision_product_motif_decisions d where d.id = any(previous)) > 1 then
+  if not governs then raise exception 'link_denied'; end if;
+  if v_rationale is null then raise exception 'rationale_required'; end if;
+ elsif latest.state is not distinct from next_state or (next_state = 'withdrawn' and latest.state is distinct from 'approved' and latest.state is distinct from 'proposed') then raise exception 'link_conflict'; end if;
  update public.vision_product_motif_decisions set superseded_at=now(), superseded_by=new_id where id = any(previous) and superseded_at is null;
 
  insert into public.vision_product_motif_decisions(id,business_id,entity_id,product_id,product_version_id,attribute_type,identity_id,proposed_value,evidence_association_id,reference_id,evidence,state,rationale,decided_by,decided_role,previous_ids,idempotency_key,request_sha256)

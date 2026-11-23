@@ -18,22 +18,89 @@ async function main() {
   assert.equal(rows["product-1"].status, "effective");
   assert.equal(rows["product-1"].evidence.length, 2, "crop A via merged identity x and crop B both support product-1 in one row");
   assert.equal(rows["product-2"].movedFromBranch, true);
-  assert.equal(rows["product-3"].status, "proposed");
+  assert.equal(rows["product-3"].status, "needs_review", "d3 (proposed under y) and d4 (rejected under merged x) disagree");
+  assert.deepEqual(rows["product-3"].conflicts.map(item => item.id), ["d3", "d4"]);
   assert.equal(view.links.unlinked.length, 1);
-  assert.deepEqual(view.commerce.totals, { productCount: 2, invoices: 2, soldQuantity: 4, returnedQuantity: 1, netQuantity: 3, grossLineValue: 10500, availableQuantity: 3, heldQuantity: 1 });
-  assert.equal(view.commerce.coverage.legacyInvoicesWithoutLines, 1);
+  assert.deepEqual(view.commerce.totals, {
+    productCount: 2, invoices: 2, grossLineValue: 10500, recordedUnits: 2, unitNotRecorded: false,
+    quantities: [
+      { unit: "m", sold: 1.5, returned: 0, net: 1.5, available: 12.25, held: 0 },
+      { unit: "pcs", sold: 3, returned: 1, net: 2, available: 3, held: 1 },
+    ],
+  });
+  assert.deepEqual(view.commerce.coverage, { status: "incomplete", reasons: { legacyWithoutVisit: 1, noProductLines: 0, lineWithoutProduct: 0, linesDoNotReconcile: 0 }, unattributedInvoices: 1, reconciledInvoices: 2 });
   console.log("PASS one row per product, only approved links join, and the synthetic totals follow the counting rules");
 
   const sources = syntheticCommerceSources();
   const doubled = summarizeCommerce(["product-1", "product-2", "product-1"], { sales: [...sources.sales, ...sources.sales], lines: [...sources.lines, ...sources.lines] }, [...sources.stock, ...sources.stock]);
   assert.deepEqual(doubled.totals, view.commerce.totals);
+  assert.deepEqual(doubled.coverage, view.commerce.coverage);
   console.log("PASS repeated products, invoices, lines and stock units never inflate the figures");
 
   const hidden = summarizeCommerce(["product-1"], null, null);
-  assert.deepEqual([hidden.totals.invoices, hidden.totals.soldQuantity, hidden.totals.availableQuantity, hidden.coverage.salesComplete], [null, null, null, null]);
+  assert.deepEqual([hidden.totals.invoices, hidden.totals.grossLineValue, hidden.totals.quantities, hidden.coverage.status, hidden.coverage.unattributedInvoices], [null, null, [], "not_permitted", null]);
+  const stockOnly = summarizeCommerce(["product-1"], null, sources.stock);
+  assert.deepEqual(stockOnly.totals.quantities, [{ unit: "pcs", sold: null, returned: null, net: null, available: 3, held: 1 }]);
   const empty = summarizeCommerce([], sources, sources.stock);
-  assert.deepEqual([empty.totals.productCount, empty.totals.invoices, empty.totals.soldQuantity], [0, 0, 0]);
+  assert.deepEqual([empty.totals.productCount, empty.totals.invoices, empty.totals.quantities], [0, 0, []]);
   console.log("PASS figures a role may not see are null, never zero, and no approved product means no commercial join");
+
+  // Coverage: every issued invoice must reconcile to named product lines before it contributes; each gap has one reason.
+  const gaps = summarizeCommerce(["product-1"], {
+    sales: [
+      { id: "ok", status: "confirmed", sale_date: "2026-01-05", sales_visit_id: "v-ok", total: 1000 },
+      { id: "no-lines", status: "confirmed", sale_date: "2026-01-05", sales_visit_id: "v-empty", total: 700 },
+      { id: "no-product", status: "confirmed", sale_date: "2026-01-05", sales_visit_id: "v-unnamed", total: 900 },
+      { id: "off", status: "returned", sale_date: "2026-01-05", sales_visit_id: "v-off", total: 2000 },
+      { id: "legacy", status: "confirmed", sale_date: "2026-01-05", sales_visit_id: null, total: 300 },
+    ],
+    lines: [
+      { id: "a", visit_id: "v-ok", product_id: "product-1", quantity: 1, returned: 0, total: 1000, snapshot: { unit: "pcs" } },
+      { id: "b", visit_id: "v-unnamed", product_id: "product-1", quantity: 1, returned: 0, total: 500, snapshot: { unit: "pcs" } },
+      { id: "c", visit_id: "v-unnamed", product_id: null, quantity: 1, returned: 0, total: 400, snapshot: { unit: "pcs" } },
+      { id: "d", visit_id: "v-off", product_id: "product-1", quantity: 4, returned: 0, total: 1500, snapshot: { unit: "pcs" } },
+    ],
+  }, null);
+  assert.deepEqual(gaps.coverage, { status: "incomplete", reasons: { legacyWithoutVisit: 1, noProductLines: 1, lineWithoutProduct: 1, linesDoNotReconcile: 1 }, unattributedInvoices: 4, reconciledInvoices: 1 });
+  assert.deepEqual([gaps.totals.invoices, gaps.totals.grossLineValue, gaps.totals.quantities[0].sold], [1, 1000, 1], "lines on unattributable invoices never count, even when they name the product");
+  const whole = summarizeCommerce(["product-1"], { sales: [{ id: "ok", status: "confirmed", sale_date: "2026-01-05", sales_visit_id: "v-ok", total: 1000 }], lines: [{ id: "a", visit_id: "v-ok", product_id: "product-1", quantity: 1, returned: 0, total: 1000, snapshot: { unit: "pcs" } }] }, null);
+  assert.equal(whole.coverage.status, "complete");
+  console.log("PASS invoices without lines, with unnamed lines, with unreconciled totals or imported without visits are missing coverage, not zero sales");
+
+  // Units: incompatible units stay separate and missing units are their own explicit row.
+  const units = summarizeCommerce(["p1", "p2"], {
+    sales: [{ id: "s", status: "confirmed", sale_date: "2026-01-05", sales_visit_id: "v", total: 600 }],
+    lines: [
+      { id: "1", visit_id: "v", product_id: "p1", quantity: 2, returned: 0, total: 100, snapshot: { unit: "pcs" } },
+      { id: "2", visit_id: "v", product_id: "p2", quantity: 3.5, returned: 0.5, total: 200, snapshot: { unit: "m" } },
+      { id: "3", visit_id: "v", product_id: "p2", quantity: 1.2, returned: 0, total: 200, snapshot: { unit: "kg" } },
+      { id: "4", visit_id: "v", product_id: "p1", quantity: 7, returned: 0, total: 100, snapshot: {} },
+    ],
+  }, [{ id: "u", product_id: "p2", status: "in_stock", quantity: 40, location_id: null, metadata: { unit: " m " } }, { id: "w", product_id: "p1", status: "in_stock", quantity: 5, location_id: null, metadata: {} }]);
+  assert.deepEqual(units.totals.quantities, [
+    { unit: "kg", sold: 1.2, returned: 0, net: 1.2, available: 0, held: 0 },
+    { unit: "m", sold: 3.5, returned: 0.5, net: 3, available: 40, held: 0 },
+    { unit: "pcs", sold: 2, returned: 0, net: 2, available: 0, held: 0 },
+    { unit: null, sold: 7, returned: 0, net: 7, available: 5, held: 0 },
+  ]);
+  assert.deepEqual([units.totals.recordedUnits, units.totals.unitNotRecorded, units.totals.grossLineValue], [3, true, 600]);
+  assert.equal(units.products.p2.quantities.length, 2, "one product sold in metres and kilograms keeps both rows");
+  assert.equal("soldQuantity" in units.totals, false, "there is no single cross-unit quantity");
+  console.log("PASS quantities are kept per unit, incompatible units never add, and missing units are explicit");
+
+  // Conflict after merge: needs_review stays out of totals; a single later decision resolves it and keeps the originals in history.
+  const linksWithConflict = syntheticProductLinks();
+  linksWithConflict.decisions.push({ ...linksWithConflict.decisions[0], id: "d5", identity_id: "x", evidence_association_id: "ax", state: "rejected", rationale: "Pallu differs", decided_at: "2026-01-01T00:00:00.000Z" });
+  const conflicted = productLinks(syntheticIdentityCatalogue(), linksWithConflict, "y", SYNTHETIC_ENTITY).rows.find(row => row.productId === "product-1")!;
+  assert.equal(conflicted.status, "needs_review", "an older rejection is not overridden by a newer approval");
+  const agreeing = syntheticProductLinks();
+  agreeing.decisions.push({ ...agreeing.decisions[0], id: "d6", identity_id: "x", evidence_association_id: "ax", decided_at: "2026-01-01T00:00:00.000Z" });
+  assert.equal(productLinks(syntheticIdentityCatalogue(), agreeing, "y", SYNTHETIC_ENTITY).rows.find(row => row.productId === "product-1")!.status, "effective", "two approvals agree");
+  const resolved = syntheticProductLinks();
+  resolved.decisions = [...linksWithConflict.decisions.map(item => item.product_id === "product-1" ? { ...item, superseded_at: "2026-02-01T00:00:00.000Z" } : item),
+    { ...linksWithConflict.decisions[0], id: "d7", state: "approved", rationale: "Same drawing on both", decided_at: "2026-02-01T00:00:00.000Z" }];
+  assert.equal(productLinks(syntheticIdentityCatalogue(), resolved, "y", SYNTHETIC_ENTITY).rows.find(row => row.productId === "product-1")!.status, "effective");
+  console.log("PASS disagreeing decisions after a merge need review and stay out of totals until one human decision resolves them");
 
   const catalogue = syntheticIdentityCatalogue();
   const unmerged = { ...catalogue, identities: catalogue.identities.map(identity => identity.id === "x" ? { ...identity, status: "confirmed" as const, canonical_id: null } : identity) };
