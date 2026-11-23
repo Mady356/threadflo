@@ -56,6 +56,7 @@ export async function resolveSalesTax(actor: OperationalActor, doc: VoucherDocum
     line.tax_profile = profile ? JSON.stringify(profile) : undefined;
     if (!profile || profile.status !== "approved")
       throw new AuthError(`${line.name}: review its tax classification in Item Master before issuing this invoice.`, 422);
+    if(line.serviceOnly && profile.form!=='service')throw new AuthError(`${line.name}: select a reviewed service SAC, not a goods classification.`,422);
     // The ordinary checkout issues a domestic tax invoice. Other treatments require the corresponding legal document.
     if (profile.treatment !== "standard") throw new AuthError(`${line.name}: ${profile.treatment} requires a reviewed document outside this checkout.`, 422);
     if (line.unit !== line.reviewed_unit) throw new AuthError(`${line.name}: use the configured Item Master unit.`, 422);

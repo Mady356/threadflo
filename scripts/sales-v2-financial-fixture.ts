@@ -1,0 +1,61 @@
+import { readFile } from "node:fs/promises";
+import type { PGlite } from "@electric-sql/pglite";
+import { productionFixtureDB } from "./production-fixture-db";
+import {
+  retailPurchaseFixture,
+  addRetailSalesFixture,
+  id,
+} from "./retail-test-fixture";
+export { id };
+/** The same SQL runs in PGlite and an explicitly named empty native Postgres.
+ * Never connects to hosted Supabase and never erases an existing database. */
+export async function salesV2FinancialFixture() {
+  const db = await productionFixtureDB();
+  try {
+    await retailPurchaseFixture(db as unknown as PGlite);
+    await addRetailSalesFixture(db as unknown as PGlite);
+    await db.exec(`alter table customers add column metadata jsonb default '{}',add column location text;
+   create table operational_idempotency_keys(business_id uuid,operation text,idempotency_key text,request_hash text,status text,response_snapshot jsonb,updated_at timestamptz,unique(business_id,operation,idempotency_key));
+   alter table external_parties add column supplier_code text;alter table purchase_entries add column created_at timestamptz default now();
+   alter table sale_entries add column created_at timestamptz default now();
+   alter table sales_visits add column home_search text not null default '';
+   alter table capture_assets add column removal_requested_at timestamptz;
+   alter table production_jobs add column company_entity_id uuid,add column workspace jsonb;
+   create table job_receive_records(id uuid primary key,job_id uuid references production_jobs(id),workspace_lines jsonb);
+   create table purchase_returns(id uuid primary key,purchase_entry_id uuid,total_amount numeric,status text,accounting_date date,created_at timestamptz);
+   create table purchase_payments(id uuid primary key,business_id uuid,company_entity_id uuid,supplier_id uuid,purchase_id uuid,amount numeric,mode text,accounting_date date,created_at timestamptz);`);
+    const workflows=await readFile('supabase/migrations/059_record_context_workflows.sql','utf8');
+    const definition=(name:string)=>{const start=workflows.indexOf(`create or replace function public.${name}(`);if(start<0)throw Error('Missing historical read definition');return workflows.slice(start,workflows.indexOf('$$;',start)+3);};
+    await db.exec(definition('sales_workflow_state'));
+    const home=definition('sales_home_page');
+    await db.exec(home.replace("v.status='active' and (","v.status='active' and false and ("));
+    await db.exec(home.replace('public.sales_home_page(','public.sales_home_page_for_actor(p_actor uuid,').replace("v.status='active' and (","v.status='active' and v.created_by=p_actor and ("));
+    for (const name of [
+      "087_reviewed_gst",
+      "090_sales_return_owner_disposition",
+      "091_sales_wip_custody_eligibility",
+      "092_sales_order_demand",
+      "082_production_planning",
+      "093_sales_order_production_planning",
+      "20261122052434_production_planning_allocations",
+      "20261123084953_sales_v2_production_junction",
+      "096_customer_profiles_notes",
+      "101_shared_customer_master",
+      "102_source_linked_party_accounts",
+      "103_deferred_sales_refunds",
+      "20261123085926_sales_v2_financial_events",
+      "20261123085927_sales_v2_fulfilment_events",
+      "20261123085928_sales_v2_customer_custody",
+      "20261123085929_sales_v2_reference_versions",
+    ])
+      await db.exec(await readFile(`supabase/migrations/${name}.sql`, "utf8"));
+    await db.query(
+      "insert into customers(id,business_group_id,name,phone) values($1,$2,'Meera Textiles','')",
+      [id(200), id(2)],
+    );
+    return db;
+  } catch (e) {
+    await db.close();
+    throw e;
+  }
+}

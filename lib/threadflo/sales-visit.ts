@@ -44,6 +44,8 @@ export type SalesVisit = {
   view: "items" | "bill";
   scroll: number;
   payments: SalePayment[];
+  credits?: {id:string;kind:'return'|'adjustment';amount:number}[];
+  advanceAllocations?: {id:string;amount:number}[];
   noPurchaseReason: string;
   exchange?: {
     residual?: 'Store credit'|'Refund';
@@ -61,6 +63,9 @@ export type SalesVisit = {
   };
 };
 export type VisitRecord = {
+  adjusted?: number;
+  balance_due?: number;
+  amountCorrections?: {id:string;reference:string;amount:number;date:string;reason:string;settlement:string}[];
   lifecycle?: "In progress" | "Completed";
   invoice_number?: string;
   id: string;

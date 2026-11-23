@@ -22,6 +22,26 @@ export async function GET(request: Request) {
       status = params.get("discarded") === "1" ? "discarded" : "active";
     if (!Number.isSafeInteger(offset) || offset < 0)
       throw new AuthError("Invalid page.", 400);
+    if (params.get("exists") === "1") {
+      const exclude = params.get("exclude") || "";
+      if (!UUID.test(exclude))
+        throw new AuthError("Invalid current draft.", 400);
+      const result = await salesDatabase()
+        .from("sales_visits")
+        .select("id")
+        .eq("business_id", actor.businessId)
+        .eq("business_group_id", actor.businessGroupId)
+        .eq("company_entity_id", entity)
+        .eq("created_by", actor.userId)
+        .eq("status", "active")
+        .neq("id", exclude)
+        .limit(1);
+      if (result.error) throw new AuthError("Draft sales unavailable.", 503);
+      return NextResponse.json(
+        { hasDrafts: Boolean(result.data?.length) },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
     const result = await salesDatabase()
       .from("sales_visits")
       .select("id,revision,status,document,updated_at,created_at")

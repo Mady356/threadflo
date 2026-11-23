@@ -10,6 +10,7 @@ import { validateProfile } from "@/lib/smart-capture/validation";
 import { resolveProductKnowledge } from "@/lib/passport/resolved";
 import { number } from "@/lib/threadflo/voucher-config";
 import {actualVariantFacts,filterCatalogueCandidates,variantOptions,type CatalogueFacets,type VariantFacts} from '@/lib/threadflo/catalogue-filters';
+import {salesPublicProduct} from '@/lib/threadflo/sales-public-product';
 
 /**
  * Bounded Record Sale catalogue. Products are read and filtered next to the
@@ -187,7 +188,7 @@ async function describe(actor: OperationalActor, products: Row[], location: stri
     const photo = media.find((m) => m.product_id === p.id && m.media_type === "image"
       && ["product_photo", "catalog", "inward_photo"].includes(m.purpose))?.media_url;
     return {
-      product: p,
+      product: salesPublicProduct(p),
       variants:(mine.length?mine:[null]).map(u=>{const facts=actualVariantFacts({...p,colour:u?.metadata?.pieceColour||p.colour||p.color,size:u?.metadata?.pieceSize||u?.metadata?.size||p.size},master);const source=atLocation.find(s=>{const own=actualVariantFacts({...p,colour:s.metadata?.pieceColour||p.colour||p.color,size:s.metadata?.pieceSize||s.metadata?.size||p.size},master);return own.colour===facts.colour&&own.size===facts.size;});const raw=master?.gst_inclusive_retail_rate??source?.selling_price??p.metadata?.gst_inclusive_retail_rate??p.price;return {...facts,price:raw==null||raw===''||!Number.isFinite(Number(raw))?null:Number(raw),stock:u&&sellable(u)?{[u.location_id]:number(u.quantity)}:{}};}),
       line: {
         name: p.title,

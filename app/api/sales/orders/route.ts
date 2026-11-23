@@ -51,8 +51,27 @@ export async function GET(request: Request) {
         .range(0, 99);
       if (revisions.error)
         throw new AuthError("Could not load order history.", 503);
+      const overview = await db.rpc("sales_v2_order_overview", {
+        p_business: actor.businessId,
+        p_group: actor.businessGroupId,
+        p_entity: entity,
+        p_actor: actor.userId,
+        p_order: id,
+      });
+      if (
+        overview.error &&
+        !["PGRST202", "42883"].includes(overview.error.code || "")
+      )
+        throw new AuthError(
+          "Could not verify linked order work. Nothing changed.",
+          503,
+        );
       return NextResponse.json(
-        { order: data.document, revisions: revisions.data },
+        {
+          order: data.document,
+          revisions: revisions.data,
+          overview: overview.error ? null : overview.data,
+        },
         { headers },
       );
     }
@@ -120,7 +139,7 @@ export async function POST(request: Request) {
     if (
       !UUID.test(body.entity) ||
       !UUID.test(body.operation) ||
-      !["save", "cancel"].includes(body.action)
+      !["save", "cancel", "preview"].includes(body.action)
     )
       throw new AuthError("Invalid Sales Order identity.", 400);
     if (!(await allowedEntities(actor)).includes(body.entity))
@@ -132,6 +151,39 @@ export async function POST(request: Request) {
     }
     if (body.order.entity !== body.entity)
       throw new AuthError("Order belongs to a different store.", 403);
+    if (
+      body.order.lines.some(
+        (line: { size?: string; referenceAssets?: string[] }) =>
+          line.size || line.referenceAssets?.length,
+      )
+    ) {
+      const protocol = await salesDatabase().rpc(
+        "sales_v2_reference_version",
+        {},
+      );
+      if (protocol.error || protocol.data !== 1)
+        throw new AuthError(
+          "Reference photos and size need the reviewed Sales V2 database update. Nothing saved.",
+          503,
+        );
+    }
+    if (body.action === "preview") {
+      const impact = await salesDatabase().rpc("sales_v2_order_impact", {
+        p_business: actor.businessId,
+        p_group: actor.businessGroupId,
+        p_entity: body.entity,
+        p_actor: actor.userId,
+        p_document: body.order,
+      });
+      if (impact.error)
+        throw new AuthError(
+          /revision_changed/.test(impact.error.message)
+            ? "Order changed. Reload before reviewing Production impact."
+            : "Could not verify linked Production plans. Nothing saved.",
+          409,
+        );
+      return NextResponse.json({ impacts: impact.data }, { headers });
+    }
     const { data, error } = await salesDatabase().rpc("sales_order_command", {
       p_business: actor.businessId,
       p_group: actor.businessGroupId,
@@ -143,6 +195,16 @@ export async function POST(request: Request) {
     });
     if (error) {
       const known: Record<string, string> = {
+        manage_customer_garment_through_custody:
+          "Manage this customer-owned garment from Alteration services. It cannot be edited, cancelled or planned as merchant stock.",
+        quantity_below_existing_production_allocation:
+          "Quantity cannot fall below existing Production allocations. Review that work in Production; issued instructions stay unchanged.",
+        production_impact_review_required:
+          "Review the affected Production allocations before saving. Issued work is not changed automatically.",
+        original_reference_photo_required:
+          "A reference photo is not saved or does not belong to this exact order line. Keep the original and retry its upload.",
+        invalid_reference_details:
+          "Review the size and saved reference photos.",
         order_revision_changed: "The order changed. Reload before editing.",
         order_operation_changed:
           "The original operation has different contents. Resolve that request first.",

@@ -1,6 +1,6 @@
 import { resolveSalesTax } from "./sales-tax";
 import { assertDraftVisible, visibleSalesVisit } from "./store-record-visibility";
-import {saleableUnit} from "@/lib/threadflo/retail-workflow";
+import {saleableForOrderLine} from "@/lib/threadflo/retail-workflow";
 import { AuthError } from "./auth";
 import {
   requireOperationalActor,
@@ -22,6 +22,8 @@ import {
 import { number } from "@/lib/threadflo/voucher-config";
 import { customerMobile, optionalCustomerPhone } from "@/lib/threadflo/customer-details";
 import { requireDeferredRefundLedger } from "./sales-refund-capability";
+import {salesFinancialState} from './sales-finance';
+import {invoiceBalance} from '@/lib/threadflo/sales-finance';
 
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -139,6 +141,7 @@ export async function visitDetails(actor: OperationalActor, id: string) {
     throw new AuthError("Could not check existing alteration readiness", 503);
   return {
     ...row,
+    ...await (async()=>{const finance=await salesFinancialState(actor,row);return finance?{adjusted:finance.adjusted,balance_due:finance.balanceDue,amountCorrections:finance.adjustments}:{};})(),
     invoice_number: row.document?.document?.h?.issued_invoice_number,
     receipts: receipts.data,
     lines: (lines.data || []).map((l) => ({
@@ -389,6 +392,11 @@ export async function salesCommand(
         productIds = Array.from(
           new Set(lines.map((l) => l.pid).filter(Boolean)),
         );
+      if(lines.some(l=>l.sourceSalesOrderId)){
+        const capability=await db.rpc('sales_v2_fulfilment_version',{});
+        if(capability.error||capability.data!==1)throw new AuthError('SO fulfilment needs its reviewed database update. Nothing issued.',503);
+        if(lines.some(l=>l.sourceSalesOrderId&&(!UUID.test(String(l.sourceSalesOrderId))||!UUID.test(String(l.sourceSalesOrderLineId))||!Number.isInteger(Number(l.sourceSalesOrderRevision)))))throw new AuthError('Reload the original Sales Order allocation.',400);
+      }
       if (
         new Set(lines.map((l) => l.id)).size !== lines.length ||
         lines.some((l) => !UUID.test(l.id))
@@ -412,6 +420,11 @@ export async function salesCommand(
         throw new AuthError("Could not validate Item Master pricing", 503);
       for (const line of lines) {
         const product = products.data?.find((p) => p.id === line.pid);
+        if(line.serviceOnly===true){
+          const source=await db.rpc('sales_v2_custody_read',{p_business:actor.businessId,p_group:actor.businessGroupId,p_entity:entity,p_actor:actor.userId,p_id:String(line.sourceCustodyId||'')});
+          const custody=source.data?.custody;
+          if(source.error||source.data?.version!==1||!custody||custody.stage!=='ready'||source.data.invoice||custody.customer_id!==visit.document.h.party||custody.location_id!==loc||custody.revision!==line.sourceCustodyRevision||Number(line.qty)!==1||!product)throw new AuthError('Customer garment custody changed. Reload the service before billing.',409);
+        }
         if (!line.pid) {
           if (!adminRole(actor.role) || !line.custom)
             throw new AuthError("Custom orders require a manager", 403);
@@ -421,10 +434,10 @@ export async function salesCommand(
           stock.data?.filter(
             (u) =>
               u.product_id === line.pid &&
-              saleableUnit(u),
+              saleableForOrderLine(u,line),
           ) || [];
         if (
-          line.pid &&
+          line.pid && !line.serviceOnly &&
           units.reduce((n, u) => n + number(u.quantity), 0) <
             lines
               .filter((l) => l.pid === line.pid)
@@ -442,7 +455,7 @@ export async function salesCommand(
             .reduce((n, l) => n + number(l.qty), 0) > 1
         )
           throw new AuthError("A unique piece cannot be billed twice", 409);
-        if (Number(visit.document.h.retail_workflow_version)===1 && line.pid) {
+        if (Number(visit.document.h.retail_workflow_version)===1 && line.pid && !line.serviceOnly) {
           const selected=units.find(u=>u.id===line.stockId);
           if(!selected || Number(line.qty)>Number(selected.quantity)) throw new AuthError(`${line.name}: select its exact available piece or lot.`,409);
           if(String(selected.metadata?.physicalIdentityVersion)==='1' && (Number(line.qty)!==1 || selected.barcode!==line.stockBarcode || Number(selected.metadata?.pieceRevision||0)!==Number(line.stockRevision))) throw new AuthError(`${line.name}: this piece changed. Select it again.`,409);
@@ -451,7 +464,7 @@ export async function salesCommand(
         }
         const wholesale = visit.document.h.sale_type === "Wholesale";
         const master = masters.data?.find((m) => m.id === product?.item_master_id);
-        line.reviewed_unit = master?.default_unit || product?.metadata?.unit || "pcs";
+        line.reviewed_unit = master?.default_unit || product?.metadata?.unit || (line.serviceOnly ? 'service' : "pcs");
         const wholesaleRate = master?.wholesale_rate ?? product?.wholesale_rate;
         const standard = (wholesale ? wholesaleRate : null) ??
           masters.data?.find((m) => m.id === product?.item_master_id)
@@ -527,7 +540,28 @@ export async function salesCommand(
         if (!Number.isFinite(t.net) || t.net < 0)
           throw new AuthError("Invalid sale total", 400);
         let creditAmount = 0;
+        delete payload.advanceAmount;
+        if(visit.advanceAllocations?.length){
+          if(visit.exchange||visit.document.h.apply_return_credit||!visit.document.h.party||visit.advanceAllocations.length>100||new Set(visit.advanceAllocations.map(a=>a.id)).size!==visit.advanceAllocations.length)throw new AuthError('Review the source advances for this order.',400);
+          const sources=[...new Set(lines.map(l=>String(l.sourceSalesOrderId||'')).filter(Boolean))],available:{id:string;remaining:number}[]=[];
+          for(const order of sources){const source=await db.rpc('sales_v2_order_fulfilment',{p_business:actor.businessId,p_group:actor.businessGroupId,p_entity:entity,p_actor:actor.userId,p_order:order});if(source.error||source.data?.version!==1||source.data.order.customer.id!==visit.document.h.party)throw new AuthError('Could not verify the original advance receipt.',409);available.push(...source.data.advances);}
+          for(const claim of visit.advanceAllocations){const original=available.find(a=>a.id===claim.id);if(!original||!Number.isFinite(claim.amount)||claim.amount<=0||Math.abs(claim.amount*100-Math.round(claim.amount*100))>1e-6||claim.amount>Number(original.remaining))throw new AuthError('This advance changed or was already applied. Review its original receipt.',409);creditAmount=cash(creditAmount+claim.amount);}
+        }
+        delete payload.adjustmentCredits;delete payload.creditAmounts;delete payload.creditAllocations;
         payload.creditIds = [];
+        if(visit.credits?.length){
+          if(visit.exchange||visit.document.h.apply_return_credit||!UUID.test(String(visit.document.h.party||'')))throw new AuthError('Choose one customer credit path for this invoice.',400);
+          if(visit.credits.length>100||new Set(visit.credits.map(c=>c.id)).size!==visit.credits.length)throw new AuthError('Review the selected credits.',400);
+          const available=await db.rpc('sales_v2_customer_credits',{p_business:actor.businessId,p_group:actor.businessGroupId,p_entity:entity,p_actor:actor.userId,p_customer:visit.document.h.party});
+          if(available.error||available.data?.version!==1)throw new AuthError('Could not verify customer credit. Nothing issued.',503);
+          for(const allocation of visit.credits){
+            const source=(available.data.credits as {id:string;kind:string;remaining:number}[]).find(c=>c.id===allocation.id&&c.kind===allocation.kind);
+            if(!source||!Number.isFinite(allocation.amount)||allocation.amount<=0||Math.abs(allocation.amount*100-Math.round(allocation.amount*100))>1e-6||allocation.amount>Number(source.remaining))throw new AuthError('Customer credit changed or was already spent. Review its source.',409);
+            creditAmount=cash(creditAmount+allocation.amount);
+          }
+          if(creditAmount>t.net)throw new AuthError('Credit exceeds this invoice.',400);
+          payload.creditAllocations=visit.credits;
+        }
         if (
           visit.document.h.apply_return_credit &&
           visit.document.h.return_source_visit_id
@@ -605,6 +639,11 @@ export async function salesCommand(
       // refund receipt. Fail closed until the atomic 103 extension is present.
       await requireDeferredRefundLedger(parameters => db.rpc("sales_refund_state", parameters), actor, record);
     }
+    if(action==='return'&&payload.actualRefund){
+      await salesFinancialState(actor,record,true);
+      const payment=payload.actualRefund as {sent?:boolean;reference?:string};
+      if(payload.outcome!=='Refund'||payload.refundPayableVersion!==1||payment.sent!==true||typeof payment.reference!=='string'||!payment.reference.trim()||payment.reference.length>200)throw new AuthError('Confirm the actual refund and its payment reference.',400);
+    }
     if(action==='return'&&(payload.lines as Record<string,unknown>[]).some(line=>!['Unworn, tags on','Worn','Damaged','Sellable','Repair'].includes(String(line.condition))||!['Hold for check','Back to sale'].includes(String(line.disposition))))
       throw new AuthError('Choose a condition and disposition for every returned item.',400);
     if(action==='return'&&actor.role!=='owner'&&Array.isArray(payload.lines)&&(payload.lines as Record<string,unknown>[]).some(line=>line.disposition==='Back to sale'&&['Worn','Damaged','Repair'].includes(String(line.condition))))
@@ -635,7 +674,7 @@ export async function salesCommand(
         throw new AuthError("Enter valid receipts", 400);
       payload.payments = paymentAllocation(
         amounts,
-        cash(record.total - record.returned - record.paid),
+        invoiceBalance({...record,...await (async()=>{const finance=await salesFinancialState(actor,record);return finance?{balance_due:finance.balanceDue}:{};})()}),
       ).allocations.filter((p) => p.amount > 0);
       if (!(payload.payments as unknown[]).length)
         throw new AuthError("Enter an amount received", 400);

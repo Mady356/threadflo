@@ -1,0 +1,119 @@
+import { NextResponse } from "next/server";
+import { AuthError, authErrorResponse } from "@/lib/server/auth";
+import {
+  allowedEntities,
+  salesActor,
+  UUID,
+} from "@/lib/server/sales-workspace";
+import { salesDatabase } from "@/lib/server/sales-database";
+import { boundedBody } from "@/lib/server/vision-storage";
+const headers = { "Cache-Control": "private, no-store" };
+async function scope(entity: string, order: string, write = false) {
+  const actor = await salesActor(write);
+  if (!UUID.test(entity) || !UUID.test(order))
+    throw new AuthError("Choose a saved Sales Order.", 400);
+  if (!(await allowedEntities(actor)).includes(entity))
+    throw new AuthError("Store not authorised.", 403);
+  return actor;
+}
+export async function GET(request: Request) {
+  try {
+    const q = new URL(request.url).searchParams,
+      entity = q.get("entity") || "",
+      order = q.get("order") || "",
+      operation = q.get("operation"),
+      actor = await scope(entity, order);
+    const db = salesDatabase();
+    if(q.has('candidates')){
+      const line=q.get('candidates')||'';
+      if(!UUID.test(line))throw new AuthError('Choose the source order line.',400);
+      const result=await db.rpc('sales_v2_purchase_candidates',{p_business:actor.businessId,p_group:actor.businessGroupId,p_entity:entity,p_actor:actor.userId,p_order:order,p_line:line});
+      if(result.error||result.data?.version!==1)throw new AuthError('Received Purchase items unavailable. Reload the source order.',503);
+      return NextResponse.json(result.data,{headers});
+    }
+    if (operation) {
+      if (!UUID.test(operation))
+        throw new AuthError("Keep the original operation.", 400);
+      const prior = await db
+        .from("sales_order_fulfilment_operations")
+        .select("actor_id,result,order_id")
+        .eq("business_id", actor.businessId)
+        .eq("id", operation)
+        .maybeSingle();
+      if (prior.error)
+        throw new AuthError("Could not check the original operation.", 503);
+      if (
+        prior.data &&
+        (prior.data.actor_id !== actor.userId || prior.data.order_id !== order)
+      )
+        throw new AuthError("Operation not authorised.", 403);
+      return NextResponse.json(
+        { result: prior.data?.result || null, confirmedAbsent: !prior.data },
+        { headers },
+      );
+    }
+    const state = await db.rpc("sales_v2_order_fulfilment", {
+      p_business: actor.businessId,
+      p_group: actor.businessGroupId,
+      p_entity: entity,
+      p_actor: actor.userId,
+      p_order: order,
+    });
+    if (state.error || state.data?.version !== 1)
+      throw new AuthError(
+        "Order fulfilment unavailable. Check the Sales V2 database update.",
+        503,
+      );
+    return NextResponse.json(state.data, { headers });
+  } catch (e) {
+    return authErrorResponse(e);
+  }
+}
+export async function POST(request: Request) {
+  try {
+    if (
+      request.headers.get("origin") &&
+      request.headers.get("origin") !== new URL(request.url).origin
+    )
+      throw new AuthError("Request not allowed.", 403);
+    const body = await (await boundedBody(request, 65536)).json(),
+      actor = await scope(body.entity, body.order, true);
+    if (
+      !UUID.test(body.operation || "") ||
+      !body.request ||
+      !["reserve", "release", "preference", "advance", "matchPurchase"].includes(
+        body.request.action,
+      ) ||
+      !Number.isInteger(body.request.orderRevision) ||
+      !Number.isInteger(body.request.revision)
+    )
+      throw new AuthError("Review this fulfilment request.", 400);
+    const result = await salesDatabase().rpc("sales_v2_fulfilment_command", {
+      p_business: actor.businessId,
+      p_group: actor.businessGroupId,
+      p_entity: body.entity,
+      p_actor: actor.userId,
+      p_order: body.order,
+      p_operation: body.operation,
+      p_request: body.request,
+    });
+    if (result.error) {
+      const known =
+        /order_not_open|order_revision_changed|exact_.*required|wrong_order|source_match_required|already_held|changed_or_reserved|sales_scope_denied|invalid_delivery/.test(
+          result.error.message,
+        );
+      return NextResponse.json(
+        {
+          error: known
+            ? result.error.message.replaceAll("_", " ")
+            : "Fulfilment status unknown. Check the original request.",
+          outcome: known ? "not_applied" : "unknown",
+        },
+        { status: known ? 409 : 503, headers },
+      );
+    }
+    return NextResponse.json(result.data, { headers });
+  } catch (e) {
+    return authErrorResponse(e);
+  }
+}
