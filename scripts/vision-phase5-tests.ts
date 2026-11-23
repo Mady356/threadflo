@@ -52,7 +52,24 @@ const labeled = labelsFromAssociations([
 ]);
 assert.equal(labeled[0].expectedId, null);
 assert.equal(labeled[1].expectedId, null);
+assert.equal(labeled[1].labelSource, null);
+const pins = { identityId: "identity-1", referenceId: "ref-1", referenceRevision: 1, vectorSha256: "abc", state: "accepted" as const, confirmedBy: "reviewer-1", identityConfirmed: true, associationActive: true, evidenceEligible: true };
+const pinned = item({ id: "crop-ok", sourceAssetId: "photo-1", designFamilyId: "family-a", referenceId: "ref-1", referenceRevision: 1, vectorSha256: "abc", expectedId: "caller-label" });
+const [kept] = labelsFromAssociations([pinned], [pins]);
+assert.equal(kept.expectedId, "identity-1");
+assert.equal(kept.labelSource, "confirmed-association");
+for (const patch of [{ referenceRevision: null }, { vectorSha256: null }, { referenceRevision: 2 }, { vectorSha256: "nope" }] as const) {
+  const [row] = labelsFromAssociations([item({ ...pinned, ...patch })], [pins]);
+  assert.equal(row.expectedId, null);
+  assert.equal(row.labelSource, null);
+}
+for (const link of [{ ...pins, associationActive: false }, { ...pins, identityConfirmed: false }]) {
+  const [row] = labelsFromAssociations([pinned], [link]);
+  assert.equal(row.expectedId, null);
+  assert.equal(row.labelSource, null);
+}
 assert.equal(adaptPhase4Association({ identityId: "identity-1", identityStatus: "proposed", referenceId: "ref-1", associationState: "accepted", supersededAt: null, referenceRevision: 1, vectorSha256: "abc", evidenceEligible: true, confirmedBy: "reviewer-1" }), null);
+assert.equal(adaptPhase4Association({ identityId: "identity-1", identityStatus: "confirmed", referenceId: "ref-1", associationState: "accepted", supersededAt: "2026-01-01T00:00:00Z", referenceRevision: 1, vectorSha256: "abc", evidenceEligible: true, confirmedBy: "reviewer-1" }), null);
 console.log("PASS a caller label is cleared unless the association is confirmed and uncontested");
 
 const keylessQueries: EvalQuery[] = [
