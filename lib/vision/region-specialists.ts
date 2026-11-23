@@ -69,7 +69,7 @@ export type SpecialistReport = {
   refused: null | "stale" | "tenant" | "removed" | "scope";
   region: RegionSource | null;
   colour: { task: "photographic_colour"; status: "observed" | "not_run" | "unknown"; physicalFabricColour: "unknown"; method: string; preprocessing: string; lab: { L: number; a: number; b: number } | null; displayHex: string | null; calibration: null; reason: string | null };
-  feature: { status: "cached" | "extracted" | "not_run"; modelId: string; modelVersion: string; preprocessing: string; dimension: number | null; source: RegionEmbedding["source"] | null; cacheKey: string | null; reason: string | null };
+  feature: { status: "cached" | "extracted" | "not_run"; modelId: string; modelVersion: string; preprocessing: string; dimension: number | null; source: RegionEmbedding["source"] | null; vectorSha256: string | null; checkpointVerified: false; cacheKey: string | null; reason: string | null };
   motif: { task: "motif_similarity"; status: "no_reliable_match" | "provisional_ranking" | "not_run"; identityAccepted: false; galleryId: string; galleryVersion: string; validatedGallery: boolean; candidates: { id: string; label: string; cosine: number; provisional: true }[]; reason: string | null };
   pattern: { task: "pattern"; status: "unsupported"; reason: string };
   border: { task: "border_geometry"; status: "unsupported"; reason: string };
@@ -148,7 +148,7 @@ function empty(region: RegionSource | null, refused: SpecialistReport["refused"]
   return {
     schema: EVIDENCE_SCHEMA, attributesAccepted: false, motifIdentityAccepted: false, modifiesOperations: false, refused, region,
     colour: { task: "photographic_colour", status: "not_run", physicalFabricColour: "unknown", method: COLOUR_METHOD, preprocessing: COLOUR_PREPROCESS, lab: null, displayHex: null, calibration: null, reason: refused ? "The region is not current evidence." : null },
-    feature: { status: "not_run", modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, dimension: null, source: null, cacheKey: null, reason: featureReason },
+    feature: { status: "not_run", modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, dimension: null, source: null, vectorSha256: null, checkpointVerified: false, cacheKey: null, reason: featureReason },
     motif: { task: "motif_similarity", status: motifStatus, identityAccepted: false, galleryId: GALLERY_ID, galleryVersion: GALLERY_VERSION, validatedGallery: false, candidates: [], reason: motifReason },
     pattern: { task: "pattern", status: "unsupported", reason: "No validated pattern specialist is pinned." },
     border: { task: "border_geometry", status: "unsupported", reason: "No validated border-geometry specialist is pinned." },
@@ -224,7 +224,7 @@ export async function analyseRegion(input: {
     report.motif.reason = report.feature.reason;
     return report;
   }
-  report.feature = { status: cacheHit ? "cached" : "extracted", modelId: embedding.modelId, modelVersion: embedding.modelVersion, preprocessing: embedding.preprocessing, dimension: 384, source: embedding.source, cacheKey: identity.key, reason: null };
+  report.feature = { status: cacheHit ? "cached" : "extracted", modelId: embedding.modelId, modelVersion: embedding.modelVersion, preprocessing: embedding.preprocessing, dimension: 384, source: embedding.source, vectorSha256: createHash("sha256").update(JSON.stringify(embedding.vector)).digest("hex"), checkpointVerified: false, cacheKey: identity.key, reason: null };
   if (input.region.regionType !== "motif") {
     report.motif.reason = "Motif similarity uses a motif region. This region remains photographic evidence only.";
     return report;
@@ -244,8 +244,21 @@ export async function analyseRegion(input: {
   return report;
 }
 
+/** Cache status and request text are not part of the saved scientific identity. */
+export function evidenceIdentity(report: SpecialistReport) {
+  const region = report.region;
+  return {
+    schema: report.schema, attributesAccepted: false, motifIdentityAccepted: false, modifiesOperations: false, refused: report.refused,
+    region: region ? { observationId: region.observationId, revision: region.revision, regionType: region.regionType, geometry: region.geometry, assetId: region.assetId, generation: region.generation, version: region.version, originalSha256: region.originalSha256, orientation: region.orientation } : null,
+    colour: { status: report.colour.status, physicalFabricColour: report.colour.physicalFabricColour, method: report.colour.method, preprocessing: report.colour.preprocessing, lab: report.colour.lab, displayHex: report.colour.displayHex, calibration: null },
+    feature: { modelId: report.feature.modelId, modelVersion: report.feature.modelVersion, preprocessing: report.feature.preprocessing, dimension: report.feature.dimension, source: report.feature.source, vectorSha256: report.feature.vectorSha256, checkpointVerified: false },
+    motif: { status: report.motif.status, galleryId: report.motif.galleryId, galleryVersion: report.motif.galleryVersion, validatedGallery: report.motif.validatedGallery, candidates: report.motif.candidates },
+    pattern: report.pattern.status, border: report.border.status,
+  };
+}
+
 export function evidenceHash(report: SpecialistReport) {
-  return createHash("sha256").update(JSON.stringify(report)).digest("hex");
+  return createHash("sha256").update(JSON.stringify(evidenceIdentity(report))).digest("hex");
 }
 
 export function regionCropBox(region: RegionSource) {

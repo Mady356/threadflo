@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { AuthError } from "./auth";
 import { captureAsset, captureDB, captureTarget, sourceBytes } from "./smart-capture";
 import { captureActor } from "./vision-capture-session";
-import { embedPinnedRegion } from "@/lib/visual-decomposition/pretrained";
+import { enqueueMotifFeature } from "./motif-feature-job";
 import { exceptionAuthority } from "@/lib/vision/capture-session";
 import {
-  DINO_MODEL, DINO_VERSION, GALLERY_ID, GALLERY_VERSION, analyseRegion, evidenceHash, regionCropBox, regionSpecialistsEnabled,
+  DINO_MODEL, DINO_VERSION, GALLERY_ID, GALLERY_VERSION, analyseRegion, evidenceHash, regionSpecialistsEnabled,
   type RegionSource, type SpecialistReport,
 } from "@/lib/vision/region-specialists";
 
@@ -65,7 +65,6 @@ export async function runRegionSpecialist(actor: Awaited<ReturnType<typeof captu
   const report = await analyseRegion({
     businessId: actor.businessId, region, image,
     gallery: { id: GALLERY_ID, version: GALLERY_VERSION, validated: false, entries: [] },
-    embed: image ? async () => embedPinnedRegion(image, regionCropBox(region)) : undefined,
   });
   if (report.refused || report.attributesAccepted || report.motifIdentityAccepted || report.modifiesOperations) throw new AuthError("This specialist result does not match the saved region.", 409);
   const { data: saved, error: saveError } = await captureDB().rpc("save_vision_region_specialist", {
@@ -75,5 +74,6 @@ export async function runRegionSpecialist(actor: Awaited<ReturnType<typeof captu
     p_evidence_sha: evidenceHash(report), p_evidence: report,
   });
   fail(saveError);
-  return saved as SpecialistReport;
+  const featureJob = image && region.regionType === "motif" ? await enqueueMotifFeature(actor, session.id, region) : null;
+  return { evidence: saved as SpecialistReport, featureJob };
 }

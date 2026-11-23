@@ -53,6 +53,8 @@ async function main() {
   assert.equal(body.border.status, "unsupported");
   const again = await analyseRegion({ businessId: business, region: region(), image: bytes, gallery: keylessGallery(business, vector), embed: () => { calls += 1; return embedding(); } });
   assert.equal(again.feature.status, "cached");
+  assert.notEqual(body.feature.status, again.feature.status);
+  assert.equal(evidenceHash(body), evidenceHash(again));
   assert.equal(calls, 1);
   console.log("PASS colour proposal, duplicate cache, and unsupported pattern and border tasks");
 

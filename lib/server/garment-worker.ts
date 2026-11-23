@@ -118,6 +118,7 @@ export async function workOneGarment(worker=`${process.pid}:${randomUUID()}`,opt
   if(job.job_input.kind==='invoice'){const {runInvoice}=await import('./invoice-worker');await runInvoice(job,ctx);}
   else if(job.job_input.kind==='capture'){const {runCaptureGarment}=await import('./garment-capture');await runCaptureGarment(job,ctx);}
   else if(job.job_input.kind==='vision_capture_session'){const {visionCaptureProposal}=await import('@/lib/vision/capture-session');await ctx.publish(`${job.claim_token}:complete`,{status:'needs_review',stages:[],output:visionCaptureProposal(job.job_input)});}
+  else if(job.job_input.kind==='motif_feature'){const {runMotifFeatureJob}=await import('./motif-feature-job');await runMotifFeatureJob(job,ctx);}
   else await runVisualGarment(job,ctx);
  },options);return true;
 }

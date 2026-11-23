@@ -8,7 +8,7 @@ The private Google handoff was not readable (HTTP 401). This file is the handoff
 
 One saved human region can produce a reviewable evidence row. The row cites the capture asset, original SHA-256, generation, asset version, orientation, and geometry. Body, border, and pallu regions get an observed CIELAB value from the existing photographic extractor. A motif region gets a provisional candidate list or an explicit abstention. Pattern and border geometry are separate tasks and both return `unsupported`.
 
-Nothing in that row accepts a product attribute, a motif name, stock, a purchase, or a sale. `attributesAccepted` and `motifIdentityAccepted` are forced false. Migration `107` only stores this evidence. The garment worker and `visual_pipeline_runs` are unchanged.
+Nothing in that row accepts a product attribute, a motif name, stock, a purchase, or a sale. `attributesAccepted` and `motifIdentityAccepted` are forced false. Migration `107` only stores this evidence.
 
 ## Pins
 
@@ -21,18 +21,8 @@ Nothing in that row accepts a product attribute, a motif name, stock, a purchase
 
 A synthetic 48×72 red rectangle produced observed Lab `L 38.69, a 56.4, b 28.817`, display `#b02030`, physical fabric colour unknown. The motif task returned `no_reliable_match`. The top keyless candidate, `fixture-near`, had cosine `0.9998` and `identityAccepted: false`. The vector source was `keyless-fixture`, not a live DINOv2 crop of a saree.
 
-## What Phase 3B should do
+## What this branch does
 
-1. Add a human review queue for `vision_region_specialist_evidence`. Review can confirm or reject the evidence. It must not write product attributes.
-2. Replace the empty production gallery with a business-owned reference set. Give that set its own version pin. Keep the keyless fixture for regression tests only.
-3. Run the pinned DINOv2 crop on an authorized stored photograph and check that the vector length, model id, model version, and preprocess match the pins above. Record `not_run` when the worker is absent.
-4. Leave pattern and border geometry `unsupported` until a separate model is pinned and tested.
-5. Leave fabric colour uncalibrated. A later calibration task has to record the illuminant and the target. Do not infer a physical dye colour from the photograph.
+The evidence hash ignores cache status, so a retry of the same crop returns the saved row. DINOv2 runs inside the existing garment worker under job kind `motif_feature`. The HTTP request only queues that job. A reviewed product-target crop can enter a checksummed gallery snapshot. Draft crops stay with the employee who captured them. Search returns an uncalibrated top-K list and does not accept an identity. Real-saree retrieval is `NOT_EVALUATED — insufficient independently reviewed real-garment evidence`. The next handoff is `docs/vision/PHASE4_HANDOFF.md`.
 
-## Do not do
-
-- Do not start Phase 4.
-- Do not claim motif recognition accuracy from the keyless cosine.
-- Do not add another worker, queue, or image bucket.
-- Do not let a similarity score set `motifIdentityAccepted`.
-- Do not apply migration `107` to hosted Supabase until a reviewer accepts it.
+Pattern, border geometry, and fabric calibration stay as Phase 3A left them. Migration `108` is unapplied. Do not apply `105`, `106`, `107`, or `108` to hosted Supabase. `THREADFLO_MOTIF_GALLERY` defaults off.

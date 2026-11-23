@@ -19,8 +19,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   try {
     const actor = await captureActor(request);
     const { id } = await context.params;
-    const evidence = await runRegionSpecialist(actor, id, await captureBody(request));
-    return NextResponse.json({ evidence }, { headers: { "Cache-Control": "no-store" } });
+    const result = await runRegionSpecialist(actor, id, await captureBody(request));
+    return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return captureError(error);
   }
