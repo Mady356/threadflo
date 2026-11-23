@@ -51,7 +51,7 @@ export async function productionFixtureDB(): Promise<ProductionFixtureDB> {
     native: true,
     exec: (sql) =>
       pool.query(
-        sql.replace(
+        /if not exists\(select 1 from pg_roles/.test(sql) ? sql : sql.replace(
           /create role (anon|authenticated|service_role);/gi,
           (_, role: string) =>
             `do $$begin if not exists(select 1 from pg_roles where rolname='${role.toLowerCase()}') then create role ${role.toLowerCase()};end if;end$$;`,
