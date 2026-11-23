@@ -1,0 +1,16 @@
+/* Scoped to Phase 4 so the shared gpc stylesheet owned by earlier phases stays untouched. */
+.mid { display: grid; gap: 16px; padding: 16px; max-width: 760px; margin: 0 auto; color: var(--tf-ink); }
+.mid section { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--tf-border); border-radius: var(--tf-radius-card); background: var(--tf-surface); }
+.mid h2 { font-size: 16px; font-weight: 600; }
+.mid h3 { font-size: 14px; font-weight: 600; margin-top: 6px; }
+.mid .gpc-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mid button, .mid select, .mid input:not([type="checkbox"]) { min-height: 44px; padding: 0 14px; border: 1px solid var(--tf-border); border-radius: var(--tf-radius-input); background: #fff; color: var(--tf-ink); font: inherit; font-size: 14px; }
+.mid input:not([type="checkbox"]) { width: 100%; }
+.mid label { display: grid; gap: 4px; font-size: 13px; }
+.mid li label { display: inline-flex; align-items: center; gap: 8px; }
+.mid ul { display: grid; gap: 8px; padding: 0; list-style: none; }
+.mid button.gpc-primary, .mid button[aria-pressed="true"] { background: var(--tf-primary-dark); border-color: var(--tf-primary-dark); color: #fff; }
+.mid button:disabled { opacity: 0.45; cursor: not-allowed; }
+.mid button:focus-visible, .mid select:focus-visible, .mid input:focus-visible { outline: 2px solid var(--tf-primary-dark); outline-offset: 2px; }
+.mid .gpc-region-list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.mid .mid-confirm { border-color: var(--tf-primary-dark); background: var(--tf-primary-soft); box-shadow: 0 6px 24px rgba(26, 26, 46, 0.12); }
