@@ -71,6 +71,7 @@ assert.equal(verifyStoredLabel({ businessId: business, entityId: entity, referen
 assert.equal(verifyStoredLabel({ businessId: business, entityId: entity, reference: reference({ sessionAbandoned: true }), identities: identities(), associations: [association()], review: independent, item: { referenceRevision: 1, vectorSha256: "abc" } }).expectedId, null);
 assert.equal(verifyStoredLabel({ businessId: business, entityId: entity, reference: reference({ photoCurrent: false }), identities: identities(), associations: [association()], review: independent, item: { referenceRevision: 1, vectorSha256: "abc" } }).expectedId, null);
 assert.equal(verifyStoredLabel({ businessId: business, entityId: entity, reference: reference({ regionCurrent: false }), identities: identities(), associations: [association()], review: independent, item: { referenceRevision: 1, vectorSha256: "abc" } }).expectedId, null);
+assert.equal(verifyStoredLabel({ businessId: business, entityId: entity, reference: reference({ assetId: "photo-a" }), identities: identities(), associations: [association()], review: independent, item: { referenceRevision: 1, vectorSha256: "abc", sourceAssetId: "photo-b" } }).reasons.includes("photograph_mismatch"), true);
 const mergedLabel = verifyStoredLabel({ businessId: business, entityId: entity, reference: reference(), identities: [{ id: identity, businessId: business, entityId: entity, status: "merged", canonicalId: survivor, confirmedBy: "reviewer" }, { id: survivor, businessId: business, entityId: entity, status: "confirmed", canonicalId: null, confirmedBy: "reviewer" }], associations: [association()], review: independent, item: { referenceRevision: 1, vectorSha256: "abc" } });
 assert.equal(mergedLabel.expectedId, survivor);
 const reversed = verifyStoredLabel({ businessId: business, entityId: entity, reference: reference(), identities: identities(), associations: [association({ identityId: survivor, supersededAt: "2026-01-02" }), association()], review: independent, item: { referenceRevision: 1, vectorSha256: "abc" } });
@@ -93,36 +94,64 @@ assert.equal(mapped.collapsed.length, 1);
 assert.equal(mapped.unmapped.length, 2);
 assert.equal(mapRankedReferences([], links, business, entity).abstained, true);
 const manifest = stored(first.manifest);
-const execution = attestWorkerExecution({ id: "job-1", businessId: business, output: { status: "extracted", checkpointVerified: true, checkpointSha256: pin } }, reference({ checkpointVerified: true, checkpointSha256: pin }));
+const pinned = reference({ assetId: "photo-shared", observationId: "obs-1", originalSha256: "sha-1", revision: 1, vectorSha256: "abc", checkpointVerified: true, checkpointSha256: pin });
+const execution = attestWorkerExecution({ id: "job-1", businessId: business, observationId: "obs-1", revision: 1, assetSha256: "sha-1", vectorSha256: "abc", output: { status: "extracted", checkpointVerified: true, checkpointSha256: pin, latencyMs: 18 } }, pinned);
 assert.equal(execution.available, true);
 assert.equal(execution.latency, "unavailable");
-assert.equal(attestWorkerExecution({ id: "job-2", businessId: business, output: { status: "extracted", checkpointVerified: true, checkpointSha256: "f".repeat(64) } }, reference({ checkpointVerified: true, checkpointSha256: "f".repeat(64) })).available, false);
-const report = runVerifiedEvaluation({
-  manifest, snapshot: { id: gallery.snapshotId, checksum: gallery.checksum, modelId: "threadflo.dinov2-vits14-384", modelVersion: "1.0.0", preprocessing: "imagenet-resize-224-bicubic@1.0.0", recipe: "bbox-crop-v1", dimension: 384 },
-  links, execution,
-  queries: [
-    { id: "q1", split: "holdout", familyId: "family-a", condition: "colour", novel: false, cannotAssess: false, expectedId: identity, candidates: [{ referenceId: "ref-1", cosine: 0.9 }, { referenceId: "ref-2", cosine: 0.8 }], latencyMs: 12, latencySource: "fixture" },
-    { id: "q2", split: "holdout", familyId: "family-b", condition: "novel", novel: true, cannotAssess: false, expectedId: identity, candidates: [{ referenceId: "ref-1", cosine: 0.2 }], latencyMs: 20, latencySource: "fixture" },
-    { id: "q3", split: "holdout", familyId: "family-c", condition: "blur", novel: true, cannotAssess: false, expectedId: identity, candidates: [], latencyMs: 4, latencySource: "fixture" },
-    { id: "q4", split: "holdout", familyId: "family-d", condition: "lighting", novel: false, cannotAssess: false, expectedId: identity, candidates: [{ referenceId: "ref-9", cosine: 0.4 }], latencyMs: 8, latencySource: "fixture" },
-    { id: "q5", split: "development", familyId: "family-a", condition: "colour", novel: false, cannotAssess: true, expectedId: identity, candidates: [], latencyMs: 1, latencySource: "fixture" },
-  ],
-});
+assert.equal(attestWorkerExecution({ id: "job-1", businessId: business, observationId: "obs-1", revision: 1, assetSha256: "sha-1", vectorSha256: "abc", output: { status: "extracted", checkpointVerified: true, checkpointSha256: pin } }, reference({ ...pinned, observationId: "obs-2", originalSha256: "sha-2" })).reason, "lineage_unavailable");
+const rosterItems = [
+  { ...item("hit", "family-hit", "photo-shared"), expectedId: identity, referenceId: "hit" },
+  { ...item("novel-false", "family-false", "photo-shared"), novel: true, expectedId: null, referenceId: "novel-false" },
+  { ...item("novel-empty", "family-empty", "photo-shared"), novel: true, expectedId: null, referenceId: "novel-empty" },
+  { ...item("unresolved", "family-open", "photo-shared"), expectedId: identity, referenceId: "unresolved" },
+  { ...item("skipped", "family-skip", "photo-shared"), cannotAssess: true, expectedId: identity, referenceId: "skipped" },
+  { ...item("missing", "family-missing", "photo-shared"), expectedId: identity, referenceId: "missing" },
+];
+const roster = stored(preparePublication({ businessId: business, entityId: entity, items: rosterItems, gallery, prior: null }).manifest);
+const split = roster.document.items?.[0].split || "holdout";
+if (split !== "development" && split !== "validation" && split !== "holdout") throw new Error("roster");
+const verdict = (expected: string | null) => verifyStoredLabel({ businessId: business, entityId: entity, reference: reference(), identities: identities(), associations: [association({ identityId: expected || identity })], review: independent, item: { referenceRevision: 1, vectorSha256: "abc" } });
+const labels = [
+  { itemId: "hit", verdict: { ...verdict(identity), expectedId: identity } },
+  { itemId: "novel-false", verdict: { ...verdict(null), expectedId: null, eligible: false } },
+  { itemId: "novel-empty", verdict: { ...verdict(null), expectedId: null, eligible: false } },
+  { itemId: "unresolved", verdict: { ...verdict(identity), expectedId: identity } },
+  { itemId: "missing", verdict: { ...verdict(identity), expectedId: identity } },
+];
+const retrievals = [
+  { itemId: "hit", candidates: [{ referenceId: "ref-1", cosine: 0.9 }, { referenceId: "ref-2", cosine: 0.8 }] },
+  { itemId: "novel-false", candidates: [{ referenceId: "ref-1", cosine: 0.2 }] },
+  { itemId: "novel-empty", candidates: [] },
+  { itemId: "unresolved", candidates: [{ referenceId: "ref-9", cosine: 0.4 }] },
+];
+const snapshot = { id: gallery.snapshotId, checksum: gallery.checksum, businessId: business, entityId: entity, modelId: "threadflo.dinov2-vits14-384", modelVersion: "1.0.0", preprocessing: "imagenet-resize-224-bicubic@1.0.0", recipe: "bbox-crop-v1", dimension: 384 };
+const report = runVerifiedEvaluation({ manifest: roster, snapshot, retrievals, labels, links, execution });
+const scored = report.metrics[split];
 assert.equal(report.sareeAccuracy, "NOT_EVALUATED — insufficient independently reviewed real-garment evidence");
 assert.equal(report.empiricalTesting, "NOT_RUN");
 assert.equal(report.researchApproval.decision, "refused");
 assert.equal(report.researchApproval.reasons.includes("verification_unavailable"), true);
 assert.equal(report.researchApproval.activatesProduction, false);
-assert.equal(report.metrics.holdout.recallAt1.hit, 1);
-assert.equal(report.metrics.holdout.falseMatches.count, 1);
-assert.equal(report.metrics.holdout.novelAbstention.abstained, 1);
-assert.equal(report.exclusions.some(row => row.id === "q4" && row.reason === "unmapped_candidates"), true);
-assert.equal(report.metrics.holdout.latencyMs.workerP95, null);
-assert.equal(report.metrics.holdout.latencyMs.fixtureP95, 20);
-const again = runVerifiedEvaluation({ manifest, snapshot: { id: gallery.snapshotId, checksum: gallery.checksum, modelId: "threadflo.dinov2-vits14-384", modelVersion: "1.0.0", preprocessing: "imagenet-resize-224-bicubic@1.0.0", recipe: "bbox-crop-v1", dimension: 384 }, links, execution, queries: report.metrics ? [
-  { id: "q1", split: "holdout", familyId: "family-a", condition: "colour", novel: false, cannotAssess: false, expectedId: identity, candidates: [{ referenceId: "ref-1", cosine: 0.9 }, { referenceId: "ref-2", cosine: 0.8 }], latencyMs: 12, latencySource: "fixture" },
-] : [] });
+assert.equal(scored.recallAt1.hit, 1);
+assert.equal(scored.recallAt1.total, 2);
+assert.equal(scored.falseMatches.count, 2);
+assert.equal(scored.novelAbstention.abstained, 1);
+assert.equal(scored.novelAbstention.total, 2);
+assert.equal(report.unresolved.some(row => row.id === "unresolved"), true);
+assert.equal(report.exclusions.some(row => row.id === "skipped" && row.reason === "cannot_assess"), true);
+assert.equal(report.exclusions.some(row => row.id === "missing" && row.reason === "retrieval_missing"), true);
+assert.equal(scored.latencyMs.workerP95, null);
+assert.equal(scored.latencyMs.fixtureP95, null);
+const forged = runVerifiedEvaluation({ manifest: roster, snapshot, retrievals, labels: labels.map(row => row.itemId === "hit" ? { ...row, verdict: { ...row.verdict, expectedId: "forged-identity" } } : row), links, execution });
+assert.equal(forged.exclusions.some(row => row.id === "hit" && row.reason === "label_stale"), true);
+assert.equal(forged.metrics[split].recallAt1.hit, 0);
+const again = runVerifiedEvaluation({ manifest: roster, snapshot, retrievals, labels, links, execution });
 assert.equal(again.dataset.checksum, report.dataset.checksum);
-assert.throws(() => runVerifiedEvaluation({ manifest, snapshot: { id: "other", checksum: gallery.checksum, modelId: "threadflo.dinov2-vits14-384", modelVersion: "1.0.0", preprocessing: "imagenet-resize-224-bicubic@1.0.0", recipe: "bbox-crop-v1", dimension: 384 }, links, execution, queries: [] }), /snapshot_refused/);
-console.log("PASS gallery references resolve to one identity, and research approval stays refused");
-console.log(`EXAMPLE ${JSON.stringify({ sareeAccuracy: report.sareeAccuracy, empiricalTesting: report.empiricalTesting, researchApproval: report.researchApproval.decision, recallAt1: report.metrics.holdout.recallAt1, falseMatches: report.metrics.holdout.falseMatches, exclusions: report.exclusions.map(row => row.reason), workerLatency: execution.latency })}`);
+assert.equal(again.metrics[split].recallAt1.hit, report.metrics[split].recallAt1.hit);
+assert.throws(() => runVerifiedEvaluation({ manifest: roster, snapshot, retrievals: [...retrievals, { itemId: "extra", candidates: [] }], labels, links, execution }), /roster_refused/);
+const moved = structuredClone(roster);
+const movedHit = moved.document.items?.find(row => row.id === "hit");
+if (movedHit) movedHit.split = movedHit.split === "holdout" ? "development" : "holdout";
+assert.throws(() => runVerifiedEvaluation({ manifest: moved, snapshot, retrievals, labels, links, execution }), /roster_refused/);
+console.log("PASS the stored manifest owns the roster, and a novel motif is scored without an identity");
+console.log(`EXAMPLE ${JSON.stringify({ sareeAccuracy: report.sareeAccuracy, empiricalTesting: report.empiricalTesting, researchApproval: report.researchApproval.decision, recallAt1: scored.recallAt1, falseMatches: scored.falseMatches, novelAbstention: scored.novelAbstention, exclusions: report.exclusions.map(row => row.reason), unresolved: report.unresolved.length, workerLatency: execution.latency })}`);

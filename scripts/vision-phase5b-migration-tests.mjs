@@ -3,12 +3,13 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
-import { STUB_SCHEMA } from "./vision-motif-identity-fixture.mjs";
+import { STUB_SCHEMA, id, seedReference } from "./vision-motif-identity-fixture.mjs";
 
-const names = (await readdir(new URL("../supabase/migrations/", import.meta.url))).filter(name => /^1(0[5-9]|1[0-2])_/.test(name)).sort();
+const names = (await readdir(new URL("../supabase/migrations/", import.meta.url))).filter(name => /^1(0[5-9]|1[0-3])_/.test(name)).sort();
 assert.deepEqual(names, [
   "105_vision_capture_sessions.sql", "106_vision_region_observations.sql", "107_vision_region_specialist_evidence.sql",
-  "108_vision_motif_reference_gallery.sql", "109_vision_motif_identities.sql", "110_vision_evaluation_learning.sql", "112_vision_verified_evaluation.sql",
+  "108_vision_motif_reference_gallery.sql", "109_vision_motif_identities.sql", "110_vision_evaluation_learning.sql",
+  "112_vision_verified_evaluation.sql", "113_vision_verified_evaluation_trust.sql",
 ]);
 const business = "00000000-0000-4000-8000-000000000001";
 const other = "00000000-0000-4000-8000-000000000002";
@@ -31,9 +32,16 @@ const db = new PGlite({ extensions: { pgcrypto } });
 await db.waitReady;
 try {
   await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; ${STUB_SCHEMA}`);
-  for (const name of ["108_vision_motif_reference_gallery.sql", "109_vision_motif_identities.sql", "110_vision_evaluation_learning.sql", "112_vision_verified_evaluation.sql"]) {
+  for (const name of ["108_vision_motif_reference_gallery.sql", "109_vision_motif_identities.sql", "110_vision_evaluation_learning.sql", "112_vision_verified_evaluation.sql", "113_vision_verified_evaluation_trust.sql"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${name}`, import.meta.url), "utf8"));
   }
+  const galleryChecksum = "a".repeat(64);
+  await db.query("insert into vision_motif_gallery_snapshots(id,business_id,checksum,document,created_by) values ($1,$2,$3,$4::jsonb,$5)", ["gallery-fixed", business, galleryChecksum, JSON.stringify({ entityId: entity, checksum: galleryChecksum }), actor]);
+  await db.query("insert into vision_motif_gallery_snapshots(id,business_id,checksum,document,created_by) values ($1,$2,$3,$4::jsonb,$5)", ["gallery-two", business, "b".repeat(64), JSON.stringify({ entityId: entity, checksum: "b".repeat(64) }), actor]);
+  await db.query("insert into vision_motif_gallery_snapshots(id,business_id,checksum,document,created_by) values ($1,$2,$3,$4::jsonb,$5)", ["gallery-foreign", other, "c".repeat(64), JSON.stringify({ entityId: entity, checksum: "c".repeat(64) }), actor]);
+  const seeded = await seedReference((sql, params) => db.query(sql, params), { ref: id(70), base: 3000, business, entity, owner: actor });
+  await db.query("update vision_capture_sessions set workflow='abandoned' where id=$1", [seeded.session]);
+  await db.query("insert into visual_pipeline_runs(id,business_id,pipeline_version,status,job_key,job_input,output) values ($1,$2,'motif','needs_review',$3,$4::jsonb,$5::jsonb)", [id(3010), business, "motif-feature:other:1:threadflo.dinov2-vits14-384@1.0.0:imagenet-resize-224-bicubic@1.0.0:bbox-crop-v1", JSON.stringify({ observationId: "other", sha256: "other", revision: "1" }), JSON.stringify({ status: "extracted", checkpointVerified: true, vectorSha256: "other" })]);
   await db.exec("set role service_role;");
   const families = { "family-a": "holdout", "family-b": "development" };
   const saved = (await db.query("select public.publish_verified_manifest($1,$2,$3,'manager',null,$4::jsonb) as row", [business, entity, actor, JSON.stringify(document(families, [crop("a1", "family-a", "photo-1", "holdout"), crop("b1", "family-b", "photo-2", "development")]))])).rows[0].row;
@@ -52,14 +60,41 @@ try {
   const merged = (await db.query("select public.publish_verified_manifest($1,$2,$3,'manager',$4,$5::jsonb) as row", [business, entity, actor, saved.id, JSON.stringify(connected)])).rows[0].row;
   assert.equal(merged.document.registry.families["family-a"], "holdout");
   assert.equal(merged.document.registry.families["family-b"], undefined);
-  const report = { sareeAccuracy: "NOT_EVALUATED — insufficient independently reviewed real-garment evidence", researchApproval: { decision: "refused" }, registryChecksum: saved.document.registryChecksum, manifestChecksum: saved.checksum };
-  const recorded = (await db.query("select public.record_eval_report($1,$2,$3,$4,'manager',$5,$6::jsonb) as row", ["00000000-0000-4000-8000-0000000000e1", business, entity, reviewer, saved.id, JSON.stringify(report)])).rows[0].row;
+  const sneaked = (await db.query("select public.save_eval_manifest($1,$2,'manager',$3::jsonb) as row", [business, actor, JSON.stringify(document({ "family-z": "holdout" }, [crop("z1", "family-z", "photo-z", "holdout")]))])).rows[0].row;
+  await assert.rejects(db.query("select public.load_verified_registry($1,$2)", [business, sneaked.id]), /registry_refused/);
+  const otherGallery = document({ "family-n": "development" }, [crop("n1", "family-n", "photo-n", "development")]);
+  otherGallery.gallerySnapshotId = "gallery-two";
+  otherGallery.galleryChecksum = "b".repeat(64);
+  const second = (await db.query("select public.publish_verified_manifest($1,$2,$3,'manager',null,$4::jsonb) as row", [business, entity, actor, JSON.stringify(otherGallery)])).rows[0].row;
+  assert.equal(second.document.gallerySnapshotId, "gallery-two");
+  const foreignGallery = document({ "family-f": "holdout" }, [crop("f1", "family-f", "photo-f", "holdout")]);
+  foreignGallery.gallerySnapshotId = "gallery-foreign";
+  foreignGallery.galleryChecksum = "c".repeat(64);
+  await assert.rejects(db.query("select public.publish_verified_manifest($1,$2,$3,'manager',null,$4::jsonb)", [business, entity, actor, JSON.stringify(foreignGallery)]), /snapshot_refused/);
+  const recorded = (await db.query("select public.record_eval_report($1,$2,$3,$4,'manager',$5) as row", ["00000000-0000-4000-8000-0000000000e1", business, entity, reviewer, saved.id])).rows[0].row;
   assert.equal(recorded.document.researchApproval.decision, "refused");
-  await assert.rejects(db.query("select public.record_eval_report($1,$2,$3,$4,'manager',$5,$6::jsonb)", ["00000000-0000-4000-8000-0000000000e2", business, entity, reviewer, saved.id, JSON.stringify({ ...report, researchApproval: { decision: "research_approved" } })]), /research_refused/);
+  assert.equal(recorded.document.metrics, null);
+  assert.equal(recorded.document.sareeAccuracy, "NOT_EVALUATED — insufficient independently reviewed real-garment evidence");
+  await assert.rejects(db.query("insert into vision_eval_reports(id,business_id,entity_id,manifest_id,checksum,document,created_by) values ($1,$2,$3,$4,'forged',$5::jsonb,$6)", ["00000000-0000-4000-8000-0000000000e2", business, entity, saved.id, JSON.stringify({ metrics: { recallAt1: { hit: 1, total: 1 } }, researchApproval: { decision: "research_approved" } }), actor]), /permission denied/);
+  const bundle = (await db.query("select public.load_verified_evaluation($1,$2,$3,'manager',$4) as row", [business, entity, actor, saved.id])).rows[0].row;
+  assert.equal(bundle.blocker, null);
+  assert.equal(bundle.snapshot.id, "gallery-fixed");
+  assert.equal(bundle.retrievals.length, saved.document.items.length);
+  assert.equal(bundle.retrievals.every(row => Array.isArray(row.candidates)), true);
+  assert.equal(bundle.evidence.every(row => row.reference === null), true);
+  assert.equal(bundle.catalogue.length, 1);
+  assert.equal(bundle.catalogue[0].reference.id, id(70));
+  assert.equal(bundle.catalogue[0].reference.sessionAbandoned, true);
+  assert.equal(bundle.catalogue[0].review.labelIndependence, "unrecorded");
+  const loadedEvidence = (await db.query("select public.load_reference_evidence($1,$2,$3) as row", [business, entity, id(70)])).rows[0].row;
+  assert.equal(loadedEvidence.found, true);
+  assert.equal(loadedEvidence.sessionAbandoned, true);
+  assert.equal(loadedEvidence.job, null);
+  assert.equal((await db.query("select public.load_reference_evidence($1,$2,$3) as row", [other, entity, id(70)])).rows[0].row.found, false);
   await db.query("reset role");
   await assert.rejects(db.query("update vision_eval_reports set checksum='tampered' where id=$1", ["00000000-0000-4000-8000-0000000000e1"]), /eval_immutable/);
-  console.log("PASS migration 112 keeps the published registry and refuses a rewritten holdout");
-  console.log("NOTE migrations 105-107 are present but reference hosted business and auth tables, so this disposable run starts from the Phase 4 stub of those tables, then applies 108, 109, 110 and 112. Migration 111 is Phase 6 and is not in this branch.");
+  console.log("PASS a direct manifest save is not a trusted registry, and a stored report cannot carry caller metrics");
+  console.log("NOTE migrations 105-107 are present but reference hosted business and auth tables, so this disposable run starts from the Phase 4 stub of those tables, then applies 108, 109, 110, 112 and 113. Migration 111 is Phase 6 and is not in this branch.");
 } catch (error) {
   console.error(error);
   process.exit(1);
