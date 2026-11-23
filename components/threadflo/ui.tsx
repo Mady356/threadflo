@@ -422,6 +422,7 @@ export function Sheet({
   onBack,
   headerAction,
   closeIconSrc,
+  initialFocus = "first",
 }: {
   title: string;
   children: ReactNode;
@@ -431,6 +432,7 @@ export function Sheet({
   onBack?: () => void;
   headerAction?: ReactNode;
   closeIconSrc?: string;
+  initialFocus?: "first" | "container";
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -449,7 +451,7 @@ export function Sheet({
           'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]',
         ) || [],
       );
-    focusable()[0]?.focus();
+    if(initialFocus === "container")root?.focus();else focusable()[0]?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !pausedRef.current) closeRef.current();
       if (e.key === "Tab") {
@@ -477,7 +479,7 @@ export function Sheet({
       document.removeEventListener("keydown", key);
       previous?.focus({ preventScroll: true });
     };
-  }, []);
+  }, [initialFocus]);
   useEffect(() => {
     const root = ref.current;
     if (root && !root.contains(document.activeElement)) {

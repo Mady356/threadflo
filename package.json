@@ -21,6 +21,8 @@
     "test:sales:v2:api": "node --import tsx scripts/sales-v2-api-tests.ts",
     "test:sales:v2:live-browser": "node --import tsx scripts/sales-v2-live-browser-tests.cjs",
     "test:sales:v2:registry": "node scripts/sales-v2-registry-tests.mjs",
+    "test:sales:v2:worklist": "node --import tsx scripts/sales-v2-cart-tests.ts && node --import tsx scripts/sales-v2-worklist-tests.ts && node --import tsx scripts/sales-v2-draft-worklist-tests.ts && node --import tsx scripts/sales-v2-variant-tests.ts",
+    "test:sales:v2:worklist:browser": "node scripts/sales-v2-worklist-browser-tests.cjs",
     "test:workspace-navigation": "node --import tsx scripts/last-screen-tests.ts && node --import tsx scripts/inline-transfer-tests.ts",
     "test:implementation-package": "node --import tsx scripts/implementation-package-tests.ts && node --import tsx scripts/sales-order-tests.ts && node scripts/implementation-coverage.mjs",
     "test:implementation-browser": "node scripts/implementation-package-browser-tests.cjs",

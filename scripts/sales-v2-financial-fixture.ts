@@ -37,6 +37,7 @@ export async function salesV2FinancialFixture() {
       "092_sales_order_demand",
       "082_production_planning",
       "093_sales_order_production_planning",
+      "095_sales_draft_management",
       "20261122052434_production_planning_allocations",
       "20261123084953_sales_v2_production_junction",
       "096_customer_profiles_notes",
@@ -50,6 +51,8 @@ export async function salesV2FinancialFixture() {
       "20261123122428_sales_v2_purchase_candidate_paging",
       "20261123195359_sales_v2_invoice_index",
       "20261123203427_sales_v2_collection_documents",
+      "20261123215819_sales_v2_order_worklist",
+      "20261123223154_sales_v2_exact_variant_checkout",
     ])
       await db.exec(await readFile(`supabase/migrations/${name}.sql`, "utf8"));
     await db.query(

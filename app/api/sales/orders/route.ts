@@ -9,6 +9,7 @@ import { salesDatabase, salesLocalDB } from "@/lib/server/sales-database";
 import { boundedBody } from "@/lib/server/vision-storage";
 import { customerSearchPattern } from "@/lib/threadflo/customer-details";
 import { validateSalesOrder } from "@/lib/threadflo/sales-order";
+import {emptyOrderWorkFilters,validOrderWorkFilters} from "@/lib/threadflo/sales-order-worklist";
 const headers = { "Cache-Control": "no-store" };
 export async function GET(request: Request) {
   try {
@@ -74,6 +75,14 @@ export async function GET(request: Request) {
         },
         { headers },
       );
+    }
+    if (params.get("worklist") === "1") {
+      let filters: unknown;
+      try {filters=JSON.parse(params.get("filters")||JSON.stringify(emptyOrderWorkFilters));} catch {throw new AuthError("Invalid order filters.",400);}
+      if(!validOrderWorkFilters(filters) || (params.get("q")||"").length>100)throw new AuthError("Invalid order filters.",400);
+      const result=await db.rpc("sales_v2_order_worklist",{p_business:actor.businessId,p_group:actor.businessGroupId,p_entity:entity,p_actor:actor.userId,p_query:q,p_filters:filters,p_offset:offset});
+      if(result.error)throw new AuthError("Could not verify the order worklist. The reviewed Sales worklist update must be installed; your orders are unchanged.",503);
+      return NextResponse.json(result.data,{headers});
     }
     const local = salesLocalDB();
     let rows: { document: unknown }[];

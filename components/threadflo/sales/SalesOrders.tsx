@@ -20,8 +20,7 @@ import {
   type OrderOverview,
 } from "./SalesOrderDetails";
 import { SalesCustomer } from "./SalesCustomer";
-import { HomeHeader } from "../foundation";
-import { SalesNavigator } from "./SalesNavigator";
+import { SalesOrderWorklist } from "./SalesOrderWorklist";
 import { ApprovedIcon } from "../ApprovedIcon";
 import { salesOrderFromCart } from "@/lib/threadflo/sales-order-from-cart";
 import "./sales-v2.css";
@@ -48,136 +47,7 @@ export function SalesOrders() {
       id={id}
     />
   ) : (
-    <SalesOrderList key={scope} entity={entity} />
-  );
-}
-function SalesOrderList({ entity }: { entity: string }) {
-  const router = useRouter();
-  const params = useSearchParams(),
-    from = params.get("fromVisit") || "",
-    sellHref = /^[0-9a-f-]{36}$/i.test(from)
-      ? `/sales?visit=${from}`
-      : "/sales";
-  const [orders, setOrders] = useState<SalesOrder[]>([]),
-    [query, setQuery] = useState(""),
-    [offset, setOffset] = useState(0),
-    [next, setNext] = useState<number | null>(null),
-    [loading, setLoading] = useState(false),
-    [error, setError] = useState(""),
-    [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (!entity) return;
-    const controller = new AbortController();
-    setLoading(true);
-    setError("");
-    const timer = setTimeout(
-      () =>
-        void readJSON(
-          `/api/sales/orders?${new URLSearchParams({ entity, q: query, offset: String(offset) })}`,
-          controller.signal,
-        )
-          .then((body) => {
-            if (controller.signal.aborted) return;
-            setOrders((old) =>
-              offset
-                ? [
-                    ...old,
-                    ...body.orders.filter(
-                      (o: SalesOrder) =>
-                        !old.some((prior) => prior.id === o.id),
-                    ),
-                  ]
-                : body.orders,
-            );
-            setNext(body.next);
-          })
-          .catch((e) => {
-            if (!controller.signal.aborted) setError(e.message);
-          })
-          .finally(() => {
-            if (!controller.signal.aborted) setLoading(false);
-          }),
-      query ? 200 : 0,
-    );
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [entity, query, offset, attempt]);
-  return (
-    <section
-      className="so-screen final-sales-orders sales-v2"
-      data-figma-node="2464:13711"
-    >
-      <HomeHeader
-        title="Sales"
-        action={
-          <button
-            className="tf-button final-new-sale"
-            onClick={() => router.push(`/sales?visit=${crypto.randomUUID()}`)}
-          >
-            New sale
-          </button>
-        }
-      />
-      <SalesNavigator active="orders" sellHref={sellHref} />
-      <div className="so-body so-worklist">
-        <div className="tf-approved-context-search">
-          <ApprovedIcon name="search" />
-          <input
-            className="so-search"
-            aria-label="Search order or customer"
-            placeholder="Search order or customer"
-            value={query}
-            onChange={(e) => {
-              setOrders([]);
-              setQuery(e.target.value);
-              setOffset(0);
-            }}
-          />
-        </div>
-        {error ? (
-          <div role="alert">
-            {error}
-            <Button onClick={() => setAttempt((n) => n + 1)}>Retry</Button>
-          </div>
-        ) : null}
-        {orders.map((order) => {
-          const quantities = orderQuantities(order);
-          return (
-            <Link
-              className="so-order-row"
-              href={`/sales/orders?id=${order.id}`}
-              key={order.id}
-            >
-              <div>
-                <strong>{order.customer.name}</strong>
-                <span>{order.reference} ›</span>
-              </div>
-              <small>
-                {quantities.ordered} ordered · {quantities.invoiced} invoiced ·{" "}
-                {quantities.remaining} remaining
-              </small>
-            </Link>
-          );
-        })}
-        {loading ? (
-          <p role="status">Loading Sales Orders…</p>
-        ) : !error && !orders.length ? (
-          <p>No open Sales Orders.</p>
-        ) : null}
-        {next !== null ? (
-          <Button disabled={loading} onClick={() => setOffset(next)}>
-            Load more orders
-          </Button>
-        ) : null}
-      </div>
-      <footer className="sales-v2-orders-footer">
-        <Link className="tf-button tf-primary" href="/sales/orders?new=1">
-          New Sales Order
-        </Link>
-      </footer>
-    </section>
+    <SalesOrderWorklist key={scope} entity={entity} scope={scope} />
   );
 }
 type Operation = {

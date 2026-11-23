@@ -60,6 +60,29 @@ export const canonicalComponents = {
     node: "2455:7165",
     rule: "Persisted SalesVisit rendered in shared Sheet; quantity changes preserve exact identities. No add-to-cart scrim.",
   },
+  SalesDrafts: {
+    file: 'components/threadflo/sales/DraftSales.tsx',
+    frames: ['2440:6615','2445:6604','2445:6617','2445:6630','2445:6854','2446:6930','2448:7118'],
+    rule: 'Shared TaskHeader/SearchInput/Sheet and native 104px draft rows. Only deliberately parked work counts; active autosave is not a second draft. Rename never changes customer identity. Source-scoped paging and retained local recovery remain separate.',
+  },
+  SalesSaleGuard: {
+    file: 'components/threadflo/sales/SalesSaleGuard.tsx',
+    frames: ['2440:7809','2445:6643'],
+    rule: '372px shared Sheet; save-first new/resume transitions keep the active cart and exact operation identity until retained. Cancel never changes the active sale.',
+  },
+  SalesProductDetails: {
+    file:'components/threadflo/sales/SalesProductDetails.tsx',frames:['2440:6893'],
+    rule:'Full operational task page, not legacy sheet. Actual authorised photos/count and real colour/size combinations; no fabricated views or cross-location substitution. Existing quantity is not added twice.',
+  },
+  SalesOrderWorklist: {
+    file:'components/threadflo/sales/SalesOrderWorklist.tsx',frames:['2440:6579','2440:6597','2445:6581','2446:6874','2448:6999'],
+    rule:'Native staged filter/sort Sheets. Source-derived readiness and required work filter before server paging. No stock, money or demand writes while filtering.',
+  },
+  NativeOutlinedNavigation: {
+    file:'components/threadflo/ui.tsx',frames:['2441:6765','2446:7034','2446:6927'],
+    stylesheet:'components/threadflo/approved.css',
+    rule:'Existing Button navigation role with tf-native-outline for these approved white, bordered native actions. Not a new Action V2 variant: Secondary 1736:216 is explicitly Ajrakh-soft and cannot match these native cancel/reset instances. Shared appearance is defined once, not in each feature.',
+  },
   SalesCheckout: {
     file: "components/threadflo/sales/SalesCheckout.tsx",
     frames: ["2455:7457", "2455:7611"],

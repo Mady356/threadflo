@@ -1,6 +1,8 @@
 import { resolveSalesTax } from "./sales-tax";
 import { assertDraftVisible, visibleSalesVisit } from "./store-record-visibility";
 import {saleableForOrderLine} from "@/lib/threadflo/retail-workflow";
+import {actualVariantFacts} from '@/lib/threadflo/catalogue-filters';
+import {pieceMatchesRequested} from '@/lib/threadflo/sales-variant';
 import { AuthError } from "./auth";
 import {
   requireOperationalActor,
@@ -405,6 +407,10 @@ export async function salesCommand(
         productIds = Array.from(
           new Set(lines.map((l) => l.pid).filter(Boolean)),
         );
+      if(lines.some(line=>line.requestedColour||line.requestedSize)){
+        const capability=await db.rpc('sales_v2_variant_version',{});
+        if(capability.error||capability.data!==1)throw new AuthError('Exact colour and size checkout needs the reviewed database update. Your cart is retained; nothing issued.',503);
+      }
       if(lines.some(l=>l.sourceSalesOrderId)){
         const capability=await db.rpc('sales_v2_fulfilment_version',{});
         if(capability.error||capability.data!==1)throw new AuthError('SO fulfilment needs its reviewed database update. Nothing issued.',503);
@@ -473,6 +479,8 @@ export async function salesCommand(
           if(!selected || Number(line.qty)>Number(selected.quantity)) throw new AuthError(`${line.name}: select its exact available piece or lot.`,409);
           if(String(selected.metadata?.physicalIdentityVersion)==='1' && (Number(line.qty)!==1 || selected.barcode!==line.stockBarcode || Number(selected.metadata?.pieceRevision||0)!==Number(line.stockRevision))) throw new AuthError(`${line.name}: this piece changed. Select it again.`,409);
           if(selected.metadata?.pieceColour && selected.metadata.pieceColour!==line.pieceColour)throw new AuthError(`${line.name}: its recorded colour changed. Reload this piece.`,409);
+          const facts=actualVariantFacts(product||{},masters.data?.find(m=>m.id===product?.item_master_id));
+          if(!pieceMatchesRequested(line,{colour:String(selected.metadata?.pieceColour||facts.colour),size:String(selected.metadata?.pieceSize||selected.metadata?.size||facts.size)},String(line.pieceColour||'')))throw new AuthError(`${line.name}: the selected stock does not match its colour and size. Select matching stock again.`,409);
           if(lines.filter(l=>l.stockId===line.stockId).reduce((n,l)=>n+number(l.qty),0)>Number(selected.quantity))throw new AuthError('The same piece or lot is allocated more than once.',409);
         }
         const wholesale = visit.document.h.sale_type === "Wholesale";
@@ -482,7 +490,7 @@ export async function salesCommand(
         const standard = (wholesale ? wholesaleRate : null) ??
           masters.data?.find((m) => m.id === product?.item_master_id)
             ?.gst_inclusive_retail_rate ??
-          units.find((u) => u.selling_price != null)?.selling_price ??
+          units.find((u) => u.id===line.stockId)?.selling_price ??
           product?.metadata?.gst_inclusive_retail_rate ??
           product?.price;
         if (

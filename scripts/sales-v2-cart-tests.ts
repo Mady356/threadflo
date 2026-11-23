@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { groupCartLines } from "../lib/threadflo/sales-cart";
 import type { VoucherLine } from "../lib/threadflo/voucher-config";
+import {addSaleLine,type SalesVisit} from '../lib/threadflo/sales-visit';
+import {stagePiece} from '../lib/threadflo/retail-workflow';
 const base: VoucherLine = {
   id: "line1",
   pid: "product1",
@@ -33,6 +35,18 @@ assert.deepEqual(
   groups[0].map((l) => l.stockBarcode),
   ["BAR1", "BAR2"],
 );
+const visit={document:{h:{},lines:[]}} as unknown as SalesVisit;
+const unbound={...base,stockId:undefined,stockBarcode:undefined,pieceColour:undefined,pieceSize:undefined,requestedColour:'Navy',requestedSize:'M',variant:'Navy · M',disc:0};
+addSaleLine(visit,unbound);addSaleLine(visit,{...unbound,id:'same'});
+assert.equal(visit.document.lines.length,1);assert.equal(visit.document.lines[0].qty,2);
+for(const change of [{id:'large',requestedSize:'L',variant:'Navy · L'},{id:'red',requestedColour:'Red',variant:'Red · M'},{id:'price',rate:1100},{id:'discount',disc:5},{id:'source',sourceSalesOrderId:'SO2',sourceSalesOrderLineId:'demand2'},{id:'later',handover:'Collect later'}])addSaleLine(visit,{...unbound,...change});
+assert.equal(visit.document.lines.length,7,'Different variant, price, discount, source demand and handover never merge');
+const piece={id:'exact',barcode:'EXACT',quantity:1,unit:'pcs',colour:'Navy',size:'M',serialized:true,revision:1};
+assert.equal(stagePiece(unbound,piece,[]).pieceSize,'M');
+assert.throws(()=>stagePiece(unbound,{...piece,size:'L'},[]),/does not match/);
+assert.throws(()=>stagePiece(unbound,{...piece,size:undefined},[]),/does not match/,'An unknown size cannot silently satisfy M');
+assert.throws(()=>stagePiece(unbound,{...piece,colour:'Red'},[]),/does not match/);
+assert.throws(()=>stagePiece(unbound,{...piece,unit:'m'},[]),/different unit/);
 assert.equal(groups[1][0].pieceSize, "L");
 assert.equal(groups.flat().length, lines.length);
 assert.deepEqual(

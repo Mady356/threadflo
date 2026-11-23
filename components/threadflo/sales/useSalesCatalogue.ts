@@ -22,24 +22,28 @@ export function channelItem(item: CatalogueItem, channel: unknown): CatalogueIte
 type Page = { items: CatalogueItem[]; total: number; catalogueSize: number; next: number | null; categories?: string[];facets?:FacetOptions };
 
 /** A new bill line for this item; each call gets its own line identity. */
+export function catalogueSelection(item: CatalogueItem) {
+  const choices = [...new Map((item.variants || []).map(v => [JSON.stringify([v.colour,v.size]),v])).values()];
+  const chosen = choices.length === 1 ? choices[0] : null;
+  return {pid:item.product.id,unit:item.line.unit,variant:item.line.variant,
+    requestedColour:chosen?.colour || undefined,requestedSize:chosen?.size || undefined};
+}
 export function catalogueLine(item: CatalogueItem): VoucherLine {
-  const { line, product } = item;
+  const { line } = item;
   return {
     id: crypto.randomUUID(),
-    pid: product.id,
     name: line.name,
     code: line.code,
     photo: line.photo,
     itemMasterId: line.itemMasterId,
     category: line.category,
     qty: 1,
-    unit: line.unit,
     rate: line.rate,
     disc: 0,
     hsn: line.hsn,
     tax_profile: line.tax_profile,
     note: "",
-    variant: line.variant,
+    ...catalogueSelection(item),
     priceOrigin: line.priceOrigin,
   } as VoucherLine;
 }

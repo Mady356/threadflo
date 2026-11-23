@@ -147,3 +147,18 @@ Use an empty explicitly named native fixture database with `THREADFLO_PRODUCTION
 Real API tests require a new local copy of the initialized fixture, a non-production Next server with hosted Supabase environment values blank, and the loopback Sales test adapter/token. The API seeder refuses to reseed its fictional business. The live-browser test adds fresh uniquely identified fictional stock/visit records and never clears earlier evidence. Staging requires the separate schema/history reconciliation in [migrations.md](migrations.md).
 
 Remaining blockers and unsupported combinations are listed in [acceptance.md](acceptance.md). No failed gate is skipped, relabelled green or treated as full-system parity.
+
+## Continuing full-state verification — worklist checkpoint, not a final handoff
+
+The first 26 native Sales states now have individual captures and exercised operational-route journeys in `/private/tmp/threadflo-sales-v2-qa/worklist-states`. All 26 references were inspected from native Figma contexts, not reconstructed prototype pages. The browser suite additionally exercises loading, zero results, retained local drafts during a503, explicit403 cache privacy, retry, and320px layout. Successful journeys have zero console warnings/errors and zero uncaught exceptions. The error journeys contain only their deliberately injected403/503 HTTP resource messages. This does **not** certify the remaining360 merchant states or turn the whole registry green.
+
+Executed on the current worklist changes:
+
+- `npm run test:sales:v2:worklist`: PASS cart identity/variant/price separation; source-derived order filters before40-row paging; private parked drafts25/7 paging/count/replay/rename/restore; exact-variant checkout rollback/replay. `logs/worklist-all.log`.
+- `scripts/sales-v2-worklist-browser-tests.cjs`: PASS26 native-state captures plus loading/outage/privacy/retry states. `logs/worklist-browser.log` and `worklist-states/results.json`.
+- Native PostgreSQL17 fresh `threadflo_production_fixture_sales_variant_20261123a`: PASS wrong size/unit rolls back invoice, receipt, stock and visit; successful exact issue and immutable same-event replay after source metadata changes. `logs/worklist-variant-native.log`.
+- Existing finance/fulfilment/security suites: PASS against the full ten-file forward chain in fresh PGlite fixtures. `logs/worklist-finance-regression.log`, `worklist-fulfilment-regression.log`, `worklist-security.log`.
+- Existing actual-route browser regression: PASS nonblocking cart, quantities, exact-piece gate, reviewed-tax fail-closed, together/partial and320px overflow. `logs/worklist-baseline-regression.log`.
+- TypeScript: PASS. Build: PASS (`.next-state-build`, isolated from running dev servers). Full lint: zero errors,139 warnings; native unoptimized icon-image warnings and pre-existing hook warnings are not hidden. `logs/worklist-tsc-final.log`, `worklist-build.log`, `worklist-full-lint.log`.
+
+Measured first-family corrections include the approved77px cart dock/button46px at appy701, removal of the legacy hardcoded80px navigation subtraction,104px draft rows,372/358px safeguard/rename sheets,582/410px filter/sort sheets, and350×280px product photo. Native outlined cancel/reset instances reuse the navigation role; the Ajrakh-soft Secondary component remains unchanged. Every financial claim above belongs to its SQL/native suite, not mocked browser HTTP.

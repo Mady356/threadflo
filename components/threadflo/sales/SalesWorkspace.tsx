@@ -16,8 +16,9 @@ import {ContactPermission} from '../retail/ContactPermission';
 import {SavedItems} from '../retail/SavedItems';
 import {SavedVisits} from '../retail/SavedVisits';
 import {stagePiece,type RetailPiece} from '@/lib/threadflo/retail-workflow';
+import {sameSaleVariant} from '@/lib/threadflo/sales-variant';
 import {ShoppingBag,ChevronRight} from 'lucide-react';
-import { PassportButton } from '@/components/passport/PassportButton';
+import { SalesProductDetails } from './SalesProductDetails';
 import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -26,9 +27,7 @@ import {
   ChevronLeft,
   ChevronDown,
   MoreHorizontal,
-  User,
   ScanLine,
-  Heart,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useAuth } from "@/lib/auth";
@@ -46,6 +45,8 @@ import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { Button, Sheet, Photo, Empty, TaskHeader, money } from "../ui";
 import { SalesCatalogue } from "./SalesCatalogue";
 import {SalesNavigator} from './SalesNavigator';
+import {SalesSaleGuard, SalesNewAction} from './SalesSaleGuard';
+import {localParkedDrafts,unconfirmedParkedDrafts} from '@/lib/threadflo/sales-drafts';
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
 import { IssuedInvoiceRecord, InvoiceCollectionFooter } from "./IssuedInvoiceRecord";
 import { InvoiceDetails, InvoiceDetailsFooter } from "./InvoiceDetails";
@@ -105,6 +106,8 @@ export function SalesWorkspace() {
       if (!fresh && old && old.document.h.company_entity_id===data.activeEntityId && (!wanted || old.id === wanted)) return;
       const document = newSaleDocument(data, userId);
       document.id = fresh || wanted || newId.current!;
+      document.h.draft_state='active';
+      if(!fresh&&!wanted)try{const active=localStorage.getItem(`threadflo:sales:active:v1:${context}`);if(active&&/^[0-9a-f-]{36}$/i.test(active))document.id=active;}catch{/* An unavailable pointer never replaces an explicit route. */}
       document.h.tax_inclusive = true;
       if (exchange) document.h.return_source_visit_id = exchange;
       try{const key=`threadflo:retail:attach:${auth.user?.businessId}:${userId}:${document.id}`,raw=sessionStorage.getItem(key);if(raw){const pending=JSON.parse(raw);if(pending.entity===data.activeEntityId&&Date.now()-pending.at<300000){Object.assign(document.h,{party:pending.customer.id,customer_name:pending.customer.name,mobile:pending.customer.phone,customer_context:pending.customer.context,customer_verification_id:pending.customer.verificationId||'',customer_contact_permission:JSON.stringify(pending.customer.consent||{allowed:false,scope:'saved_items_and_visits',at:new Date().toISOString()})});}sessionStorage.removeItem(key);}}catch{/* The operator may select the customer again. */}
@@ -170,18 +173,44 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     router = useRouter(),
     state = useSalesVisit(initial, scope),
     { visit, record, update } = state;
-  const [productQty, setProductQty] = useState(1);
-  const [hasOtherDrafts, setHasOtherDrafts] = useState(false);
+  const [draftCount, setDraftCount] = useState<number | null>(null);
+  const activeClaimed=useRef('');
+  const [saleGuard, setSaleGuard] = useState<{id?:string;name?:string}|null>(null),[guardBusy,setGuardBusy]=useState(false),[guardError,setGuardError]=useState('');
   const draftEntity = String(visit.document.h.company_entity_id || '');
+  useEffect(()=>{
+    if(!state.ready||state.accessDenied)return;
+    const pointer=`threadflo:sales:active:v1:${scope}`;
+    try{if(visit.status==='active')localStorage.setItem(pointer,visit.id);else if(localStorage.getItem(pointer)===visit.id)localStorage.removeItem(pointer);}catch{/* The server record and exact route remain available. */}
+    if(visit.status==='active'&&!state.busy&&activeClaimed.current!==visit.id){activeClaimed.current=visit.id;if(visit.document.h.draft_state!=='active')update(v=>{v.document.h.draft_state='active';});}
+  },[scope,state.ready,state.accessDenied,state.busy,visit.id,visit.status,visit.document.h.draft_state,update]);
   useEffect(() => {
     const controller = new AbortController();
-    setHasOtherDrafts(false);
-    void fetch(`/api/sales/drafts?${new URLSearchParams({entity:draftEntity,exists:'1',exclude:visit.id})}`, {cache:'no-store',signal:controller.signal})
+    setDraftCount(null);
+    const local=localParkedDrafts(scope,draftEntity,visit.id);
+    void fetch(`/api/sales/drafts?${new URLSearchParams({entity:draftEntity,exists:'1',exclude:visit.id,retained:local.map(row=>row.id).join(',')})}`, {cache:'no-store',signal:controller.signal})
       .then(async response => {if(!response.ok)throw Error();return response.json();})
-      .then(body => {if(!controller.signal.aborted)setHasOtherDrafts(body.hasDrafts === true);})
+      .then(body => {if(!controller.signal.aborted)setDraftCount((Number.isSafeInteger(body.count)?body.count:body.hasDrafts?1:0)+unconfirmedParkedDrafts(local,body.retained||[]).length);})
       .catch(() => {/* Draft sales remains accessible through More if the lightweight lookup fails. */});
     return () => controller.abort();
-  }, [draftEntity, visit.id]);
+  }, [draftEntity, visit.id,scope]);
+  const resumeTarget=params.get('resumeDraft'),resumeName=params.get('resumeName')||'this customer',startNew=params.get('startNew')==='1';
+  useEffect(()=>{
+    if(state.ready&&!state.accessDenied&&resumeTarget&&/^[0-9a-f-]{36}$/i.test(resumeTarget)&&resumeTarget!==visit.id&&visit.status==='active'){
+      if(visit.document.lines.length)setSaleGuard({id:resumeTarget,name:resumeName});else router.replace(`/sales?visit=${resumeTarget}`);
+    }
+    else if(state.ready&&!state.accessDenied&&startNew&&visit.status==='active'&&visit.document.lines.length)setSaleGuard({});
+  },[state.ready,state.accessDenied,resumeTarget,resumeName,startNew,visit.id,visit.status,visit.document.lines.length,router]);
+  async function leaveForSale(target?:{id?:string;name?:string}) {
+    if(state.busy||guardBusy)return;
+    if(visit.document.lines.length&&!target){setSaleGuard({});setGuardError('');return;}
+    setGuardBusy(true);setGuardError('');
+    try {
+      if(visit.status==='active')update(v=>{v.document.h.draft_state='parked';});
+      if(!await state.resumeLater()){setGuardError('Your current sale could not be retained. Keep this screen open and retry.');return;}
+      router.push(`/sales?visit=${target?.id||crypto.randomUUID()}`);
+    } finally {setGuardBusy(false);}
+  }
+  function closeSaleGuard(){if(!guardBusy){setSaleGuard(null);setGuardError('');if(resumeTarget||startNew)router.replace(`/sales?visit=${visit.id}`);}}
   const [cartOpen,setCartOpen]=useState(false),[checkoutOpen,setCheckoutOpen]=useState(false),[addedMessage,setAddedMessage]=useState('');
   const restoredCheckout=useRef(false);
   useEffect(()=>{if(!state.ready||visit.status!=='active'||restoredCheckout.current)return;restoredCheckout.current=true;if(params.get('checkout')==='1')setCheckoutOpen(true);else if(visit.view==='bill')setCartOpen(true);if(visit.view==='bill')update(v=>{v.view='items';});},[state.ready,visit.status,visit.view,params,update]);
@@ -198,6 +227,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     [split, setSplit] = useState(false),
     [lineDraft, setLineDraft] = useState<VoucherLine | null>(null);
   const [pieceLineId,setPieceLineId]=useState<string|null>(null),[scannedPiece,setScannedPiece]=useState<RetailPiece>(),[resumeChanges,setResumeChanges]=useState<{id:string;changes:string[]}|null>(null);
+  const [variantError,setVariantError]=useState(''),[variantLoading,setVariantLoading]=useState(false),[variantAttempt,setVariantAttempt]=useState(0);
   useEffect(()=>setReviewPayment(false),[sheet]);
   const sheetHistory = useRef(false);
   const productProfiles=useCatalogueProfiles(String(visit.document.h.company_entity_id),product?[product.product.id]:[]);
@@ -224,7 +254,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     wholesaleRecord = issued && !issuedService && String(visit.document.h.sale_type).toLowerCase() === "wholesale";
   function leaveCheckout(){if(custodyId)router.push(`/sales/services?id=${custodyId}`);else{setCheckoutOpen(false);setCartOpen(true);}}
   const needsTaxReview = Boolean(previewTax?.issues.length && visit.document.lines.length);
-  const checkoutBackgroundHidden = checkoutOpen && !readOnly && !sheet && !pieceLineId && !scan && !customerProfile;
+  const checkoutBackgroundHidden = (checkoutOpen && !readOnly && !sheet && !pieceLineId && !scan && !customerProfile) || sheet==='product';
   const catalogueData = useSalesCatalogue(scope, String(visit.document.h.company_entity_id), loc, visit);
   const editLine = sheet?.startsWith("line:")
     ? lineDraft?.id === sheet.slice(5)
@@ -237,13 +267,15 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     (sheet === "product" ? product?.line.itemMasterId : editLine?.itemMasterId) || "",
   );
   useEffect(() => {
-    if (!variantMaster || variants.master === variantMaster) return;
+    if (!variantMaster) return;
     let live = true;
+    setVariantLoading(true);setVariantError('');
     void lookupVariants({ master: variantMaster })
       .then((items) => { if (live) setVariants({ master: variantMaster, items }); })
-      .catch(() => undefined);
+      .catch(() => {if(live)setVariantError('Could not check other variants. The current selection is retained.');})
+      .finally(()=>{if(live)setVariantLoading(false);});
     return () => { live = false; };
-  }, [variantMaster, variants.master, lookupVariants]);
+  }, [variantMaster, lookupVariants,variantAttempt]);
   const variantItems = variants.master === variantMaster ? variants.items : [];
   useEffect(() => {
     setLineDraft(
@@ -315,7 +347,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         Math.max(
           250,
           (window.visualViewport?.height || window.innerHeight) -
-            (root.current?.getBoundingClientRect().top || 0) - 80,
+            (root.current?.getBoundingClientRect().top || 0) -
+            (document.querySelector('.tf-tabbar')?.getBoundingClientRect().height || 76),
         ),
       );
     measure();
@@ -386,6 +419,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         throw Error("Set a selling price in the item details before adding this item.");
       if (visit.document.h.sale_type === "Wholesale" && item.line.wholesaleRate == null && !canOverride)
         throw Error("Wholesale price is not set. A manager must approve the retail fallback.");
+      if (new Set((item.variants||[]).map(v=>JSON.stringify([v.colour,v.size]))).size>1) {
+        setProduct(item);setSheet('product');return;
+      }
       const draft = structuredClone(visit);
       const p = item.product,
         line = catalogueLine(item),
@@ -399,7 +435,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         throw Error("Enter a valid quantity for this item.");
       if (
         draft.document.lines
-          .filter((l) => l.pid === p.id)
+          .filter((l) => sameSaleVariant(l,line))
           .reduce((n, l) => n + number(l.qty), 0) +
           quantity >
         stock.here
@@ -599,6 +635,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     }
   }
   if (!state.ready) return <Empty title="Opening visit…" />;
+  if(state.accessDenied)return <section className="sales-v2 sales-v2-drafts"><TaskHeader title="Sale unavailable" back="/sales"/><div className="sales-v2-drafts-body"><p role="alert">{state.error}</p><Button onClick={()=>router.push('/sales?visit='+crypto.randomUUID())}>Back to Sales</Button></div></section>;
   const receipt=record?.collections?.find(c=>c.event_id===receiptId);
   if(receipt&&record)return <PaymentReceipt collection={receipt} visitId={record.id} onBack={()=>setReceiptId(null)} onInvoice={()=>{setReceiptId(null);setInvoicePanel({id:visit.id,view:'invoice'});}}/>;
   if(issued&&record&&sheet==='collect-payment')return <RecordInvoicePayment
@@ -609,10 +646,10 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     onBack={()=>setSheet(returnToCollection.current?'handover':null)}
     onHistory={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'history'});}}
     onConfirm={payload=>state.command('payment',payload)} onReconcile={state.reconcile} onRetry={state.retry}/>;
-  const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><User size={20}/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><ChevronRight size={18}/></button>{!issued&&hasOtherDrafts?<button className="wf-text-action" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push('/sales/drafts');}}>Draft sales ›</button>:null}</div>;
+  const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><img src="/approved/icons/sales-customer.svg" width="17" height="17" alt=""/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><img src="/approved/icons/sales-customer-chevron.svg" width="16" height="16" alt=""/></button>{!issued&&draftCount!==null&&draftCount>0?<Button variant="contextual" className="sales-v2-drafts-button" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales/drafts?fromVisit=${visit.id}`);}}>Drafts{draftCount!==null?` (${draftCount})`:''}</Button>:null}</div>;
   return (
     <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined} aria-hidden={checkoutBackgroundHidden ? true : undefined}>
-      {issued ? <TaskHeader title={invoiceDetails ? "Invoice details" : invoiceHistory ? "Payment history" : "Invoice"} back="/sales/history" onBack={invoiceHistory || invoiceDetails ? () => setInvoicePanel({id: visit.id, view: "invoice"}) : undefined} backLabel={invoiceHistory || invoiceDetails ? "Back to invoice" : "Back"} backIcon={invoiceDetails || wholesaleRecord ? "invoice-wholesale" : issuedService ? "people" : "invoice"}/> : visit.view==='items'?<><HomeHeader title="Sales" action={<div className="sv-header-actions"><button className="tf-button final-new-sale" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales?visit=${crypto.randomUUID()}`);}}>New sale</button></div>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>update(v=>{v.view='items';})}><ChevronLeft/></button><h1>Cart</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
+      {issued ? <TaskHeader title={invoiceDetails ? "Invoice details" : invoiceHistory ? "Payment history" : "Invoice"} back="/sales/history" onBack={invoiceHistory || invoiceDetails ? () => setInvoicePanel({id: visit.id, view: "invoice"}) : undefined} backLabel={invoiceHistory || invoiceDetails ? "Back to invoice" : "Back"} backIcon={invoiceDetails || wholesaleRecord ? "invoice-wholesale" : issuedService ? "people" : "invoice"}/> : visit.view==='items'?<><HomeHeader title="Sales" action={<SalesNewAction busy={state.busy||guardBusy} onClick={()=>void leaveForSale()}/>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>update(v=>{v.view='items';})}><ChevronLeft/></button><h1>Cart</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
       {!issued&&visit.view==='bill'?customerControl:null}
       {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts.</p>}
       {(state.error || message) && (
@@ -664,7 +701,6 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
               details={(p) => {
                 update(v=>retailVisitEvent(v,'viewed',p.product.id));
                 setProduct(p);
-                setProductQty(1);
                 setSheet("product");
               }}
               customerControl={customerControl}
@@ -766,12 +802,13 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       </div>
       {invoiceDetails && record ? <InvoiceDetailsFooter record={record}/> : wholesaleRecord && record ? <InvoiceCollectionFooter record={record} history={invoiceHistory} collect={showPayment} share={()=>setSharedInvoiceId(visit.id)} busy={state.busy}/> : null}
       {issued&&record?<InvoiceShare record={record} onDone={setMessage} serviceOnly={issuedService} hideFooter={wholesaleRecord || invoiceDetails} open={issuedService ? undefined : sharedInvoiceId === visit.id} onOpenChange={issuedService ? undefined : open => setSharedInvoiceId(open ? visit.id : null)}/>:null}
+      {saleGuard?<SalesSaleGuard visit={visit} location={workspace.data?.locations.find(place=>place.id===loc)?.name||''} resumeName={saleGuard.name} busy={guardBusy} error={guardError} close={closeSaleGuard} confirm={()=>void leaveForSale(saleGuard)}/>:null}
       {customerProfile&&visit.document.h.party?<CustomerProfile entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} onClose={()=>setCustomerProfile(false)} onUpdated={contact=>{if(!issued)update(visit=>{visit.document.h.customer_name=contact.name;visit.document.h.mobile=contact.phone;});}}/>:null}
       {addedMessage?<div className="sales-v2-added" role="status" aria-live="polite">{addedMessage}</div>:null}
       {!readOnly&&visit.document.lines.length?<footer className="sv-footer"><Button variant="primary" disabled={state.busy} onClick={()=>setCartOpen(true)}>{visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pcs · View cart · {money(totals.net)}</Button></footer>:null}
       {cartOpen&&!readOnly?<SalesCartSheet visit={visit} busy={state.busy} update={update} onClose={()=>{setCartOpen(false);if(visit.view==='bill')update(v=>{v.view='items';});}} onCheckout={showPayment} onPiece={id=>{setCartOpen(false);setScannedPiece(undefined);setPieceLineId(id);}} onOrder={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}`);}} onCustom={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}&custom=1`);}}/>:null}
       {checkoutOpen&&!readOnly?<SalesCheckout visit={visit} busy={state.busy} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} credit={creditApplied} needsTaxReview={needsTaxReview} error={state.error||message} uncertain={state.uncertain} update={update} onBack={leaveCheckout} onCart={()=>{setCheckoutOpen(false);setCartOpen(true);}} onCustomer={()=>setSheet('customer')} onLocation={()=>setSheet('location')} onCharges={()=>setSheet('charges')} onTax={()=>setSheet('tax')} onPiece={id=>{setScannedPiece(undefined);setPieceLineId(id);}} onChannel={channel=>void changeChannel(channel)} onConfirm={()=>void action(visit.exchange?'exchange':'confirm',{})} onReconcile={()=>void state.reconcile()} onRetry={()=>void state.retry()}/>:null}
-      {sheet && (
+      {sheet && sheet!=='product' && (
         <Sheet
           title={
             reviewPayment ? `Review ${String(visit.document.h.sale_type||'retail').toLowerCase()} invoice` : editLine
@@ -933,73 +970,6 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                 <Button variant="primary" onClick={close}>
                   Show items
                 </Button>
-              </>
-            )}
-            {sheet === "product" && product && (
-              <>
-                <div className="sv-detail-photo">
-                  <Photo src={productProfiles[0]?.photoUrl || product.line.photo} />
-                </div>
-                <h2>{product.product.title}</h2>
-                <PassportButton productId={product.product.id} returnLabel="Choose variant and quantity"/>
-                <p>{product.product.business_product_code}</p>
-                <strong>
-                  {product.line.priceKnown === false ? "Price not set" : `${money(Number(product.line.rate))} incl. GST`}
-                </strong>
-                {product.line.priceKnown === false ? <p>Set a selling price in the item details before adding this item.</p> : null}
-                <p>{product.stock.label}</p>
-                {field(
-                  "Quantity",
-                  productQty,
-                  (value) => setProductQty(Number(value)),
-                  "number",
-                )}
-                <label>
-                  Variant
-                  <select
-                    value={product.product.id}
-                    onChange={(e) => {
-                      const next = variantItems.find((item) => item.product.id === e.target.value);
-                      if (next) {
-                        setProduct(next);
-                        setProductQty(1);
-                      }
-                    }}
-                  >
-                    <option value={product.product.id}>
-                      {product.product.title} ·{" "}
-                      {product.product.color_note || "Current variant"}
-                    </option>
-                    {variantItems
-                      .filter((item) => item.product.id !== product.product.id)
-                      .map((item) => (
-                        <option key={item.product.id} value={item.product.id}>
-                          {item.product.title} · {item.product.color_note}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                <div className="sv-actions">
-                  <Button
-                    onClick={() =>
-                      update((v) => {
-                        v.reactions[product.product.id] = "like";
-                      })
-                    }
-                  >
-                    <Heart />
-                    Save to likes
-                  </Button>
-                  <Button
-                    variant="primary"
-                    disabled={!product.stock.here || product.line.priceKnown === false}
-                    onClick={() => {
-                      if (add(product, productQty)) close();
-                    }}
-                  >
-                    Add to sale
-                  </Button>
-                </div>
               </>
             )}
             {editLine && (
@@ -1757,6 +1727,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
           </div>
         </Sheet>
       )}
+      {sheet==='product'&&product?<SalesProductDetails key={product.product.id} item={product} variants={variantItems} location={loc} locationName={workspace.data?.locations.find(l=>l.id===loc)?.name||''} visit={visit} busy={state.busy} loading={variantLoading} error={variantError} retry={()=>setVariantAttempt(n=>n+1)} photo={productProfiles[0]?.photoUrl} close={close} use={candidate=>{const choice=catalogueLine(candidate),selected=visit.document.lines.some(l=>!l.service&&!l.reference&&sameSaleVariant(l,choice));return selected||Boolean(add(candidate));}}/>:null}
       {pieceLineId&&visit.document.lines.find(l=>l.id===pieceLineId)?<PiecePicker key={pieceLineId} line={visit.document.lines.find(l=>l.id===pieceLineId)!} entity={String(visit.document.h.company_entity_id)} location={loc} existing={visit.document.lines} initialPiece={scannedPiece} onSelect={resolvePiece} onScan={()=>{setPieceLineId(null);setScannedPiece(undefined);setScan(true);}} onClose={()=>{setPieceLineId(null);setScannedPiece(undefined);}}/>:null}
       {scan ? (
         <ProductCodeScannerDialog

@@ -5,6 +5,7 @@ import {
   type VoucherDocument,
   type VoucherLine,
 } from "./voucher-config";
+import {saleLineMergeKey} from './sales-variant';
 
 export const VISIT_OPTIONS = {
   buyingFor: ["Self", "Daughter", "Other family", "Unknown / not shared"],
@@ -226,15 +227,14 @@ export function addSaleLine(v: SalesVisit, line: VoucherLine, unique = false): V
   if (line.stockId && existingPiece(v,line)) throw Error("This piece is already in the cart.");
   if (matching.length && unique && !line.stockId)
     throw Error("This uniquely tracked piece is already on the bill.");
+  const added: VoucherLine = {...line,
+    handover: line.handover || String(v.document.h.defaultHandover || "Take now"),
+    handoverExplicit: line.handoverExplicit ?? false};
+  const key = saleLineMergeKey(added);
   const existing = v.document.lines.find(
-    (l) => l.pid === line.pid && l.unit === line.unit && !l.service && !l.reference && !line.service && !line.reference && !l.stockId && !line.stockId,
+    (l) => saleLineMergeKey(l) === key && !l.service && !l.reference && !line.service && !line.reference && !l.stockId && !line.stockId,
   );
   if (existing) { existing.qty = number(existing.qty) + 1; return existing; }
-  const added: VoucherLine = {
-      ...line,
-      handover: String(v.document.h.defaultHandover || "Take now"),
-      handoverExplicit: false,
-    };
   v.document.lines.push(added);
   return added;
 }

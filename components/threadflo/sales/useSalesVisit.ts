@@ -13,7 +13,8 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
     [status, setStatus] = useState("Saving"),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),[accessDenied,setAccessDenied]=useState(false);
+  const denied=useRef(false);
   const current = useRef(initial),
     revision = useRef(initial.revision),
     queue = useRef<Promise<unknown>>(Promise.resolve()),
@@ -88,9 +89,12 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
             revision.current = local.revision;
           }
           setStatus(local ? "Saved on this device" : "");
-        } else throw Error(body.error || "Could not load visit");
+        } else throw Object.assign(Error(body.error || "Could not load visit"),{status:response.status});
       } catch (e) {
         if (!live) return;
+        if([401,403].includes((e as {status?:number}).status||0)){
+          denied.current=true;setAccessDenied(true);setStatus('Unavailable');setError((e as Error).message);setReady(true);return;
+        }
         if (local) {
           current.current = local;
           setVisit(local);
@@ -119,7 +123,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       // the newer local visit, which is then saved again. Commands and
       // unresolved saves still block edits until reconciled.
       if (
-        lock.current ||
+        denied.current || lock.current ||
         (pending.current && !autosaving.current) ||
         current.current.status !== "active"
       )
@@ -138,6 +142,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       const job = queue.current
         .catch(() => undefined)
         .then(async () => {
+          if(denied.current)throw Error('This visit is not authorised. Nothing submitted.');
           if (
             snapshot.status !== "active" ||
             !meaningfulVisit(snapshot) ||
@@ -323,6 +328,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
   }
   return {
     visit,
+    accessDenied,
     record,
     ready,
     busy,

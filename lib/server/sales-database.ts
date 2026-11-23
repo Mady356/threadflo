@@ -174,6 +174,10 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
         !custodyRpc &&
         ![
           "sales_v2_purchase_candidates",
+          "sales_v2_order_worklist",
+          "sales_v2_order_work_state",
+          "sales_v2_draft_worklist",
+          "sales_v2_variant_version",
           "sales_v2_purchase_candidates_page",
           "sales_v2_fulfilment_version",
           "sales_v2_order_fulfilment",

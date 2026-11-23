@@ -18,6 +18,7 @@ body:has(.tf-approved){background:#f6f4f2}
   text-align: center; text-decoration: none; cursor: pointer;
 }
 .tf-app .tf-button.tf-primary { background: var(--tf-primary); }
+.tf-app .tf-filter-tool { position:relative; display:inline-flex; flex:none; }
 /* I07 native payment choice is the existing selection-control family, not a
    feature-owned override of primary/secondary action appearance. */
 .tf-app .sales-v2-collection-methods .tf-button { min-height:45px; height:45px; padding:8px 4px; border:1px solid var(--tf-border); border-radius:11px; font:400 11px/19px var(--tf-font); background:var(--tf-card); }
@@ -25,6 +26,7 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app .tf-button.tf-danger { background: var(--tf-warning-soft); color: var(--tf-warning); border-color: var(--tf-warning); }
 .tf-app .tf-action-contextual { min-height: 44px; border-radius: 10px; border-color: var(--tf-primary); }
 .tf-app .tf-action-navigation { min-height: 44px; padding: 8px 0; border-radius: 0; background: transparent; }
+.tf-app .tf-action-navigation.tf-native-outline { background:var(--tf-card); border:1px solid var(--tf-border); border-radius:12px; }
 /* Native contextual/navigation instance, custody intake 2548:13510. */
 .tf-app .sales-v2-reference-photos.compact > .tf-action-navigation { font-size: 12px; }
 /* Fixed O07/O29 footers share the canonical 48px Action V2 instance. */
@@ -83,6 +85,15 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .tf-overlay{background:#15132240}
 .tf-app.tf-approved .tf-sheet-head h2{font:600 21px/29px var(--tf-font)}
 .tf-app.tf-approved .tf-grab{width:42px;height:4px;background:var(--tf-border)}
+.tf-app.tf-approved :is(.sales-v2-draft-rename,.sales-v2-sale-guard) .tf-sheet-head h2{font:400 18px/28px var(--tf-font)}
+.tf-app.tf-approved :is(.sales-v2-draft-rename,.sales-v2-sale-guard) .tf-sheet>.tf-button{height:46px;min-height:44px;font:500 13px/18px var(--tf-font)}
+.tf-app.tf-approved :is(.sales-v2-draft-rename,.sales-v2-sale-guard) .tf-sheet>.tf-button:last-child{height:44px;font:400 12px/18px var(--tf-font);border-radius:12px}
+.tf-app.tf-approved .sales-v2 .sales-v2-drafts-button{font:400 13px/18px var(--tf-font);background:var(--tf-primary-soft);border:1px solid var(--tf-primary);border-radius:10px;color:var(--tf-ink)}
+.tf-app.tf-approved .sales-v2-order-options .tf-sheet-head h2{font:400 18px/26px var(--tf-font)}
+.tf-app.tf-approved .sales-v2-order-options-footer .tf-button{height:46px;min-height:44px;font:500 13px/18px var(--tf-font)}
+.tf-app.tf-approved .sales-v2-order-options-footer .tf-button:not(.tf-primary){font:400 12px/18px var(--tf-font);border-radius:12px}
+.tf-app.tf-approved .sales-v2-product-footer .tf-button{height:48px;min-height:44px;font:500 13px/18px var(--tf-font)}
+.tf-app.tf-approved .sales-v2 .sv-footer>.tf-button{height:46px;min-height:44px}
 .tf-app.tf-approved .tf-top h1,.tf-app.tf-approved .pr-flow-header h2{font:600 18px/26px var(--tf-font)}
 .tf-app.tf-approved .tf-safe-top{height:env(safe-area-inset-top,0px)}
 .tf-app.tf-approved .ph-home{background:#faf8fa}

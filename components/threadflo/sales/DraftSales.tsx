@@ -1,350 +1,143 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
-import {
-  visitLabel,
-  visitTotals,
-  type SalesVisit,
-} from "@/lib/threadflo/sales-visit";
+import { visitLabel, visitTotals, type SalesVisit } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
-import { Button, Sheet, money } from "../ui";
+import {localParkedDrafts,unconfirmedParkedDrafts} from "@/lib/threadflo/sales-drafts";
+import { Button, IconButton, Sheet, TaskHeader, money } from "../ui";
+import "./sales-v2.css";
 type Draft = {
-  id: string;
-  revision: number;
-  status: "active" | "discarded";
-  document: SalesVisit;
-  updated_at: string;
+  id: string; revision: number; status: "active" | "discarded";
+  document: SalesVisit; updated_at: string; localOnly?:boolean;
 };
 type Operation = {
-  entity: string;
-  id: string;
-  revision: number;
-  operation: string;
-  action: "rename" | "discard" | "restore";
-  name: string;
+  entity: string; id: string; revision: number; operation: string;
+  action: "rename" | "discard" | "restore"; name: string;
 };
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function savedTime(value:string){
+  if(Date.now()-Date.parse(value)>=0&&Date.now()-Date.parse(value)<60000)return "Saved just now";
+  const parts=new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"}).formatToParts(new Date(value)),part=(key:string)=>parts.find(p=>p.type===key)?.value||"";
+  return `Saved ${part('day')} ${part('month')}, ${part('hour')}:${part('minute')} ${part('dayPeriod').toUpperCase()}`;
+}
 export function DraftSales() {
-  const auth = useAuth(),
-    boot = useWorkspaceBootstrap(),
+  const auth = useAuth(), boot = useWorkspaceBootstrap(), router = useRouter(), params = useSearchParams(),
     entity = boot.data?.activeEntityId || "",
-    router = useRouter(),
     scope = `${auth.user?.businessId}:${auth.user?.id}:${entity}`,
-    cache = `threadflo:sales-draft-operation:v1:${scope}`;
-  const [rows, setRows] = useState<Draft[]>([]),
-    [removed, setRemoved] = useState<Draft[]>([]),
-    [offset, setOffset] = useState(0),
-    [next, setNext] = useState<number | null>(null),
-    [removedOffset, setRemovedOffset] = useState(0),
-    [removedNext, setRemovedNext] = useState<number | null>(null),
-    [error, setError] = useState(""),
-    [loading, setLoading] = useState(true),
-    [busy, setBusy] = useState(false),
-    [pending, setPending] = useState<Operation | null>(null),
-    [attempt, setAttempt] = useState(0),
-    [rename, setRename] = useState<Draft | null>(null),
-    [name, setName] = useState(""),
-    [discard, setDiscard] = useState<Draft | null>(null),
+    cache = `threadflo:sales-draft-operation:v1:${scope}`,
+    from = params.get("fromVisit") || "",
+    currentId = uuid.test(from) ? from : "";
+  const [rows, setRows] = useState<Draft[]>([]), [removed, setRemoved] = useState<Draft[]>([]),
+    [query, setQuery] = useState(""), [count, setCount] = useState(0),
+    [offset, setOffset] = useState(0), [next, setNext] = useState<number | null>(null),
+    [removedOffset, setRemovedOffset] = useState(0), [removedNext, setRemovedNext] = useState<number | null>(null),
+    [error, setError] = useState(""), [loading, setLoading] = useState(true),
+    [busy, setBusy] = useState(false), [pending, setPending] = useState<Operation | null>(null),
+    [attempt, setAttempt] = useState(0), [rename, setRename] = useState<Draft | null>(null),
+    [name, setName] = useState(""), [discard, setDiscard] = useState<Draft | null>(null),
     lock = useRef(false);
   useEffect(() => {
-    setRows([]);
-    setRemoved([]);
-    setOffset(0);
-    setRemovedOffset(0);
+    setRows([]); setRemoved([]); setOffset(0); setRemovedOffset(0); setCount(0);
     try {
-      setPending(JSON.parse(localStorage.getItem(cache) || "null"));
-    } catch {
-      setError("Recovery storage unavailable.");
-    }
-  }, [cache]);
+      const value = JSON.parse(localStorage.getItem(cache) || "null");
+      if (value && (value.entity !== entity || !uuid.test(value.id || "") || !uuid.test(value.operation || "") || !["rename","discard","restore"].includes(value.action) || typeof value.name !== "string")) {
+        setPending(null); setError("The retained draft action could not be verified. Nothing submitted.");
+      } else setPending(value);
+    } catch { setPending(null); setError("Recovery storage unavailable."); }
+  }, [cache, entity]);
   useEffect(() => {
     if (!entity) return;
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
+    setLoading(true); setError("");
+    const local=localParkedDrafts(scope,entity,currentId,query);
     const read = async (discarded: boolean, start: number) => {
-      const response = await fetch(
-          `/api/sales/drafts?${new URLSearchParams({ entity, offset: String(start), discarded: discarded ? "1" : "0" })}`,
-          { cache: "no-store", signal: controller.signal },
-        ),
-        body = await response.json();
-      if (!response.ok) throw Error(body.error || "Draft sales unavailable");
+      const values = new URLSearchParams({entity,offset:String(start),discarded:discarded?"1":"0"});
+      if (!discarded) { if (query) values.set("q",query); if (currentId) values.set("exclude",currentId); if(local.length)values.set("retained",local.map(row=>row.id).join(",")); }
+      const response = await fetch("/api/sales/drafts?" + values, {cache:"no-store",signal:controller.signal}), body = await response.json();
+      if (!response.ok) throw Object.assign(Error(body.error || "Draft sales unavailable."),{status:response.status});
       return body;
     };
-    void Promise.all([read(false, offset), read(true, removedOffset)])
-      .then(([active, recent]) => {
+    const timer = setTimeout(() => {
+      void Promise.all([read(false,offset), read(true,removedOffset)]).then(([active,recent]) => {
         if (controller.signal.aborted) return;
-        const merge = (old: Draft[], added: Draft[], start: number) =>
-          start
-            ? [
-                ...old,
-                ...added.filter(
-                  (row) => !old.some((prior) => prior.id === row.id),
-                ),
-              ]
-            : added;
-        setRows((old) => merge(old, active.drafts, offset));
-        setRemoved((old) => merge(old, recent.drafts, removedOffset));
-        setNext(active.next);
-        setRemovedNext(recent.next);
-      })
-      .catch((reason) => {
-        if (!controller.signal.aborted) setError(reason.message);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [entity, offset, removedOffset, attempt]);
-  async function run(row: Draft, action: Operation["action"], label = "") {
+        const merge = (old:Draft[], added:Draft[], start:number) => start ? [...old,...added.filter(row=>!old.some(prior=>prior.id===row.id))] : added;
+        const unconfirmed=unconfirmedParkedDrafts(local,active.retained||[]);
+        setRows(old=>merge(old,[...active.drafts,...unconfirmed.filter(row=>!active.drafts.some((source:Draft)=>source.id===row.id))],offset)); setRemoved(old=>merge(old,recent.drafts,removedOffset));
+        setCount((Number.isSafeInteger(active.count) ? active.count : active.drafts.length)+unconfirmed.length);
+        setNext(active.next); setRemovedNext(recent.next);
+      }).catch(reason=>{if(!controller.signal.aborted){
+        setError(reason.message);
+        // An outage must not hide explicitly parked local work. An auth denial
+        // is different: never present retained customer data as authorised.
+        if(![401,403].includes(reason.status)){setRows(local);setCount(local.length);setNext(null);}
+        else {setRows([]);setRemoved([]);setCount(0);setNext(null);}
+      }})
+        .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
+    }, query ? 200 : 0);
+    return ()=>{clearTimeout(timer);controller.abort();};
+  }, [entity,scope,query,currentId,offset,removedOffset,attempt]);
+  async function run(row:Draft, action:Operation["action"], label="") {
     if (lock.current) return;
-    const request = pending || {
-      entity,
-      id: row.id,
-      revision: row.revision,
-      operation: crypto.randomUUID(),
-      action,
-      name: label,
-    };
+    const request = pending || {entity,id:row.id,revision:row.revision,operation:crypto.randomUUID(),action,name:label};
+    if (request.entity !== entity || !uuid.test(request.id)) {setError("Draft action belongs to another workspace.");return;}
+    try {localStorage.setItem(cache,JSON.stringify(request));}
+    catch {setError("Could not retain the request. Nothing submitted.");return;}
+    setPending(request);lock.current=true;setBusy(true);setError("");
     try {
-      localStorage.setItem(cache, JSON.stringify(request));
-    } catch {
-      setError("Could not retain the request. Nothing submitted.");
-      return;
-    }
-    setPending(request);
-    lock.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      const response = await fetch("/api/sales/drafts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(request),
-        }),
-        body = await response.json();
-      if (!response.ok) {
-        if ([400, 401, 403, 409].includes(response.status)) {
-          setPending(null);
-          localStorage.removeItem(cache);
-        }
+      const response = await fetch("/api/sales/drafts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)}),body=await response.json();
+      if(!response.ok) {
+        if([400,401,403,409].includes(response.status)){setPending(null);localStorage.removeItem(cache);}
         throw Error(body.error || "Draft action not confirmed.");
       }
-      localStorage.removeItem(cache);
-      setPending(null);
-      setRename(null);
-      setDiscard(null);
-      const localKey = `threadflo:sales:v3:${scope}:${row.id}`;
-      if (!localStorage.getItem(localKey + ":operation"))
-        localStorage.removeItem(localKey);
-      setOffset(0);
-      setRemovedOffset(0);
-      setAttempt((value) => value + 1);
-    } catch (reason) {
-      setError((reason as Error).message);
-    } finally {
-      setBusy(false);
-      lock.current = false;
-    }
+      localStorage.removeItem(cache);setPending(null);setRename(null);setDiscard(null);
+      const localKey=`threadflo:sales:v3:${scope}:${request.id}`;
+      if(!localStorage.getItem(localKey+":operation"))localStorage.removeItem(localKey);
+      setOffset(0);setRemovedOffset(0);setAttempt(value=>value+1);
+    } catch(reason){setError((reason as Error).message);}
+    finally {setBusy(false);lock.current=false;}
   }
-  const locked = busy || Boolean(pending);
-  return (
-    <section
-      className="wf-master-screen wf-drafts"
-      data-figma-node="2188:13488"
-    >
-      <header className="wf-task-header">
-        <Link className="wf-back" href="/sales" aria-label="Back to Sales">
-          <img src="/approved/icons/back.svg" width="20" height="20" alt="" />
-        </Link>
-        <div>
-          <h1>Draft sales</h1>
-          <small>Drafts</small>
-        </div>
-      </header>
-      <div className="wf-master-body">
-        {error ? (
-          <p role="alert">
-            {error}
-            <Button onClick={() => setAttempt((value) => value + 1)}>
-              Reload drafts
-            </Button>
-          </p>
-        ) : null}
-        {pending ? (
-          <section className="wf-review-card" role="status">
-            <p>
-              Save status is uncertain. Check the original request before
-              changing this draft.
-            </p>
-            <Button
-              disabled={busy}
-              onClick={() =>
-                void run(
-                  { id: pending.id } as Draft,
-                  pending.action,
-                  pending.name,
-                )
-              }
-            >
-              Check / retry original request
-            </Button>
-          </section>
-        ) : null}
-        {rows.map((row) => {
-          const visit = row.document,
-            quantity = visit.document.lines.reduce(
-              (sum, line) => sum + number(line.qty),
-              0,
-            );
-          return (
-            <section key={row.id} className="wf-review-card">
-              <strong>
-                {visitLabel(visit)} ·{" "}
-                {new Date(row.updated_at).toLocaleDateString("en-IN", {
-                  day: "numeric",
-                  month: "short",
-                })}
-              </strong>
-              <small>
-                Saved · {quantity} pieces ·{" "}
-                {boot.data?.locations.find(
-                  (place) => place.id === visit.document.h.godown,
-                )?.name || "Godown not set"}
-              </small>
-              <p>
-                {visit.document.lines
-                  .map((line) => `${line.name} × ${line.qty}`)
-                  .join(" + ") || "No items selected yet"}
-              </p>
-              <small>
-                {visit.document.h.sale_type || "Retail"} ·{" "}
-                {money(visitTotals(visit).net)}
-              </small>
-              <Button
-                disabled={locked}
-                onClick={() => router.push(`/sales?visit=${row.id}`)}
-              >
-                Resume draft
-              </Button>
-              <Button
-                disabled={locked}
-                onClick={() => {
-                  setRename(row);
-                  setName(
-                    String(visit.document.h.draft_name || visitLabel(visit)),
-                  );
-                }}
-              >
-                Rename draft
-              </Button>
-              <button
-                className="wf-text-action"
-                disabled={locked}
-                onClick={() => setDiscard(row)}
-              >
-                Discard draft
-              </button>
-            </section>
-          );
-        })}
-        {!loading && !error && !rows.length ? (
-          <p>No unfinished sales.</p>
-        ) : null}
-        {next !== null ? (
-          <Button disabled={loading} onClick={() => setOffset(next)}>
-            Load more drafts
-          </Button>
-        ) : null}
-        {removed.length ? (
-          <section className="wf-review-card">
-            <strong>Recently discarded</strong>
-            {removed.map((row) => (
-              <div className="wf-discarded-row" key={row.id}>
-                <small>{visitLabel(row.document)}</small>
-                <Button
-                  disabled={locked}
-                  onClick={() => void run(row, "restore")}
-                >
-                  Restore draft
-                </Button>
-              </div>
-            ))}
-            {removedNext !== null ? (
-              <Button
-                disabled={loading}
-                onClick={() => setRemovedOffset(removedNext)}
-              >
-                Earlier discarded drafts
-              </Button>
-            ) : null}
-          </section>
-        ) : null}
-        {loading ? <p role="status">Loading draft sales…</p> : null}
-        <p className="wf-caption">
-          A draft name is not a customer identity. Resume preserves the selected
-          customer, items and selling context. No stock is reserved.
-        </p>
+  const locked=busy||Boolean(pending), back=currentId?`/sales?visit=${currentId}`:"/sales";
+  const resume=(row:Draft)=>{
+    if(currentId && currentId!==row.id) {
+      const values=new URLSearchParams({visit:currentId,resumeDraft:row.id,resumeName:visitLabel(row.document)});
+      router.push("/sales?"+values);
+    } else router.push(`/sales?visit=${row.id}`);
+  };
+  return <section className="sales-v2 sales-v2-drafts" data-figma-node="2440:6615">
+    <TaskHeader title="Draft Sales" back={back} backLabel="Back to Sales"/>
+    <div className="sales-v2-drafts-body">
+      <div className="tf-approved-context-search">
+        <img src="/approved/icons/sales-draft-search.svg" width="20" height="20" alt=""/>
+        <input aria-label="Search draft or customer" placeholder="Search draft or customer" maxLength={100} value={query} onChange={event=>{setQuery(event.target.value);setOffset(0);}}/>
       </div>
-      <footer className="wf-action-bar">
-        <Button
-          variant="primary"
-          disabled={locked}
-          onClick={() => router.push(`/sales?visit=${crypto.randomUUID()}`)}
-        >
-          New shopper
-        </Button>
-      </footer>
-      {rename ? (
-        <Sheet
-          title="Rename draft"
-          onClose={() => {
-            if (!busy) setRename(null);
-          }}
-        >
-          <label className="pr-field">
-            Draft name
-            <input
-              maxLength={120}
-              disabled={locked}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
-          <Button
-            variant="primary"
-            disabled={locked || !name.trim()}
-            onClick={() => void run(rename, "rename", name.trim())}
-          >
-            Save name
-          </Button>
-        </Sheet>
-      ) : null}
-      {discard ? (
-        <Sheet
-          title="Discard draft"
-          onClose={() => {
-            if (!busy) setDiscard(null);
-          }}
-        >
-          <p>
-            This keeps the draft in Recently discarded. No invoice, stock
-            movement or payment is recorded.
-          </p>
-          <Button
-            variant="danger"
-            disabled={locked}
-            onClick={() => void run(discard, "discard")}
-          >
-            Discard draft
-          </Button>
-          <Button disabled={busy} onClick={() => setDiscard(null)}>
-            Keep draft
-          </Button>
-        </Sheet>
-      ) : null}
-    </section>
-  );
+      <p className="sales-v2-drafts-count" role="status">{loading&&!rows.length?"Loading draft sales…":query?`${count} matching ${count===1?"draft":"drafts"}`:count?`${count} saved ${count===1?"draft":"drafts"}`:"0 parked drafts"}</p>
+      {error?<div role="alert">{error}<Button onClick={()=>setAttempt(value=>value+1)}>Reload drafts</Button></div>:null}
+      {pending?<div role="status"><p>Save status is uncertain. Check the original request before changing this draft.</p><Button disabled={busy} onClick={()=>void run({id:pending.id} as Draft,pending.action,pending.name)}>Check / retry original request</Button></div>:null}
+      {rows.map(row=>{
+        const visit=row.document,count=visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0);
+        return <article className="sales-v2-draft-row" key={row.id}>
+          <button type="button" className="sales-v2-draft-resume" disabled={locked} onClick={()=>resume(row)} aria-label={`Resume ${visitLabel(visit)}`}>
+            <span className="sales-v2-draft-name">{visitLabel(visit)}</span>
+            <small>{visit.document.h.draft_name&&visit.document.h.customer_name?`Customer: ${visit.document.h.customer_name} · ${count} pcs`:`${count} ${count===1?"piece":"pieces"} · ${money(visitTotals(visit).net)}`}</small>
+            <time dateTime={row.updated_at}>{row.localOnly?'On this device · ':''}{savedTime(row.updated_at)}</time>
+            <img className="sales-v2-draft-chevron" src="/approved/icons/sales-draft-resume.svg" width="17" height="17" alt=""/>
+          </button>
+          <IconButton icon="plus" iconSrc="/approved/icons/sales-draft-rename.svg" label={`Rename ${visitLabel(visit)}`} disabled={locked||row.localOnly} onClick={()=>{setRename(row);setName(String(visit.document.h.draft_name||visitLabel(visit)));}}/>
+        </article>;
+      })}
+      {!loading&&!error&&!rows.length?<div className="sales-v2-drafts-empty"><h2>{query?"No matching drafts":"No saved drafts yet"}</h2><p>{query?"Try a different draft label or customer.":"Your active sale is automatically preserved. Drafts appear here when you deliberately set a sale aside."}</p></div>:null}
+      {next!==null?<Button disabled={loading} onClick={()=>setOffset(next)}>Load more drafts</Button>:null}
+      {removed.length?<details className="sales-v2-drafts-recovery"><summary>Recently discarded</summary>{removed.map(row=><div key={row.id}><span>{visitLabel(row.document)}</span><Button disabled={locked} onClick={()=>void run(row,"restore")}>Restore draft</Button></div>)}{removedNext!==null?<Button disabled={loading} onClick={()=>setRemovedOffset(removedNext)}>Earlier discarded drafts</Button>:null}</details>:null}
+    </div>
+    {rename?<div className="sales-v2-draft-rename"><Sheet title="Rename draft" onClose={()=>{if(!busy)setRename(null);}} paused={busy} initialFocus="container" headerAction={<span aria-hidden="true"/>}>
+      <p>This changes the draft label, not the customer record.</p>
+      <label>Draft name<input aria-label="Draft name" maxLength={120} disabled={locked} value={name} onChange={event=>setName(event.target.value)}/></label>
+      {error?<p role="alert">{error}</p>:null}
+      <Button variant="primary" loading={busy} disabled={locked||!name.trim()} onClick={()=>void run(rename,"rename",name.trim())}>Save name</Button>
+      <Button variant="navigation" className="tf-native-outline" disabled={busy} onClick={()=>setRename(null)}>Cancel</Button>
+    </Sheet></div>:null}
+    {discard?<Sheet title="Discard draft" onClose={()=>{if(!busy)setDiscard(null);}}><p>This keeps the draft in Recently discarded. No invoice, stock movement or payment is recorded.</p><Button variant="danger" disabled={locked} onClick={()=>void run(discard,"discard")}>Discard draft</Button><Button disabled={busy} onClick={()=>setDiscard(null)}>Keep draft</Button></Sheet>:null}
+  </section>;
 }

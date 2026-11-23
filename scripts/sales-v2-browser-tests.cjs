@@ -192,6 +192,7 @@ mkdirSync(out, { recursive: true });
                     barcode: stock.barcode,
                     quantity: 10,
                     colour: stock.metadata.pieceColour,
+                    size: stock.metadata.pieceSize,
                     revision: 0,
                     unit: "pcs",
                     serialized: false,
