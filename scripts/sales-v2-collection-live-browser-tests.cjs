@@ -222,11 +222,21 @@ mkdirSync(out, { recursive: true });
     );
     const page = await context.newPage(),
       errors = [],
+      consoleErrors = [],
       commands = [];
     let lose = true;
     page.setDefaultTimeout(30000);
     page.setDefaultNavigationTimeout(120000);
     page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (message) => {
+      if (
+        message.type() === "error" &&
+        !/Failed to load resource: net::ERR_CONNECTION_RESET/.test(
+          message.text(),
+        )
+      )
+        consoleErrors.push(message.text());
+    });
     await page.route("**/*", async (route) => {
       const req = route.request(),
         u = new URL(req.url());
@@ -243,6 +253,23 @@ mkdirSync(out, { recursive: true });
         });
       if (u.pathname === "/api/visual-decomposition/profiles")
         return route.fulfill({ json: { profiles: [] } });
+      // The global naming hook is unrelated to immutable invoice/receipt codes.
+      // This minimal Sales database does not host Capture's naming-rule API.
+      if (u.pathname === "/api/item-naming" && req.method() === "GET")
+        return route.fulfill({
+          json: {
+            rule: {
+              version: 2,
+              fields: ["who", "product", "design", "colour", "size"],
+              separator: "-",
+              supplierLabels: {},
+              productLabels: {},
+              colourLabels: {},
+            },
+            revision: 0,
+            editable: false,
+          },
+        });
       if (u.pathname === "/api/bridge/erp/financial-status")
         return route.fulfill({ json: { configured: false, items: [] } });
       if (
@@ -350,12 +377,12 @@ mkdirSync(out, { recursive: true });
     await page.getByLabel("Amount received", { exact: true }).fill("250");
     await page.getByRole("button", { name: "Bank", exact: true }).click();
     await page.getByLabel("Bank payment reference").fill("FICTIONAL-FINAL-250");
-    await page.getByLabel('Bank payment reference').blur();
-    await page.screenshot({path:`${out}/final-bank-entry-390.png`});
+    await page.getByLabel("Bank payment reference").blur();
+    await page.screenshot({ path: `${out}/final-bank-entry-390.png` });
     await page
       .getByRole("button", { name: "Review final payment", exact: true })
       .click();
-    await page.screenshot({path:`${out}/final-bank-review-390.png`});
+    await page.screenshot({ path: `${out}/final-bank-review-390.png` });
     await page
       .getByRole("button", { name: "Confirm final payment", exact: true })
       .click();
@@ -415,6 +442,7 @@ mkdirSync(out, { recursive: true });
       "One original UPI + split cash/bank + final bank; replay creates none",
     );
     assert.deepEqual(errors, []);
+    assert.deepEqual(consoleErrors, []);
     writeFileSync(
       `${out}/results.json`,
       JSON.stringify(
@@ -430,6 +458,7 @@ mkdirSync(out, { recursive: true });
           due: 0,
           pdfAuthorised: true,
           errors,
+          consoleErrors,
         },
         null,
         2,

@@ -158,6 +158,7 @@ mkdirSync(out, { recursive: true });
     };
     const page = await context.newPage(),
       errors = [],
+      consoleErrors = [],
       writes = [],
       prints = [],
       geometry = {};
@@ -166,6 +167,15 @@ mkdirSync(out, { recursive: true });
     page.setDefaultTimeout(30000);
     page.setDefaultNavigationTimeout(120000);
     page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (message) => {
+      if (
+        message.type() === "error" &&
+        !/Failed to load resource: the server responded with a status of 503/.test(
+          message.text(),
+        )
+      )
+        consoleErrors.push(message.text());
+    });
     await page.route("**/*", async (route) => {
       const req = route.request(),
         url = new URL(req.url());
@@ -318,6 +328,7 @@ mkdirSync(out, { recursive: true });
     assert.equal(geometry.amount.x, 18);
     assert.equal(geometry.amount.width, 354);
     assert.equal(geometry.amount.height, 52);
+    assert.equal(geometry.amount.y, 299);
     assert.equal(geometry.header.height, 74);
     assert.equal(geometry.footer.height, 123);
     assert.equal(
@@ -365,6 +376,16 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review ₹8,000 payment", exact: true })
       .click();
     geometry.review = await page.getByRole("dialog").boundingBox();
+    assert.equal(geometry.review.y, 414);
+    assert.equal(geometry.review.height, 430);
+    const close = page.getByRole("dialog").locator("img");
+    await expect(close).toHaveAttribute(
+      "src",
+      "/approved/icons/collection-close.svg",
+    );
+    const closeBox = await close.boundingBox();
+    assert.equal(closeBox.width, 20);
+    assert.equal(closeBox.height, 20);
     await shot("review-390");
     await page
       .getByRole("button", { name: "Confirm ₹8,000 received", exact: true })
@@ -473,6 +494,7 @@ mkdirSync(out, { recursive: true });
       false,
     );
     assert.deepEqual(errors, []);
+    assert.deepEqual(consoleErrors, []);
     writeFileSync(
       `${out}/results.json`,
       JSON.stringify(
@@ -482,6 +504,7 @@ mkdirSync(out, { recursive: true });
           printRequests: prints.length,
           geometry,
           errors,
+          consoleErrors,
         },
         null,
         2,

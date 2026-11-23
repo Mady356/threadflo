@@ -1,6 +1,27 @@
 # Sales V2 verification results — 23 November 2026
 
-Latest functional commit: **`4c661db04ef4f379dcf26081e969f5c8a3508580`** (native invoice index/details, approved removal of Other actions and lint fixes). Earlier **`bea5e2c5730bfac2a542a856789919217e4131a7`** and **`5529ac46c08d0fc2077f575e76a9ed898449280b`** evidence remains scoped below. Documentation/evidence is committed afterward. Main baseline `8a84da0cf467e9940937805f78420a1aab0f3da0`; Production dependency `fe7cf6d6dcd611307e7bc79a4dcfda2c7269bc7c` (PR #23). This is a draft implementation, not a release declaration. No earlier failure is treated as a final pass.
+Latest functional commit: **`48e92b52fdf8cb91e6fc217579a78eae73a9a939`** (native Collections, immutable linked receipts, protected export/print). Earlier `4c661db` invoice-index/details/lint evidence and earlier `bea5e2c` / `5529ac4` evidence remain scoped below. Documentation/evidence is committed afterward. Main baseline `8a84da0cf467e9940937805f78420a1aab0f3da0` was checked again; Production dependency `fe7cf6d6dcd611307e7bc79a4dcfda2c7269bc7c` (PR #23). This is a draft implementation, not a release declaration. No earlier failure is treated as a final pass.
+
+## Collections follow-up at48e92b5
+
+| Command / scope | Result and local log |
+| --- | --- |
+| `npm run build` at the functional commit | PASS, `collections-build-tested-commit.log` |
+| `tsc --noEmit --pretty false` | PASS, `collections-tsc-freeze.log` |
+| `npm run lint` | PASS,0 errors /134 warnings, `collections-lint-freeze.log` |
+| `npm run test:sales:v2:collections` | PASS, `collections-suite-verified.log`: actual-money unit/PDF checks, PGlite finance and privilege regressions |
+| Finance on fresh native PG fixture `_collections_o` | PASS, `collections-finance-native-o.log`: Meera32000−100−12000−8000−11900=0, actual receipts31900; two authorised collectors race at the same reviewed revision, one commits, stale loser leaves no receipt/sequence; unchanged replay returns the same immutable receipt; no original-invoice/stock rewrite |
+| Privileges on fresh native PG fixture `_collections_n` | PASS, `collections-security-native-n.log`: RLS/default-deny, immutable source, no service-role legacy bypass; no hosted advisor claim |
+| Mocked-HTTP actual UI browser | PASS, `collections-browser-freeze.log` plus stronger `collections-browser-console.log`,390×844/320×720; explicit amounts, overcollection gate, split/ref draft retention, review cancel with no write, reload after lost committed response opens the exact RC, receipt/detail/share/preview/history, stable explicit Bridge print retry, native-share cancellation; exact asset/field/review geometry and console-health assertions. **Not** database persistence evidence |
+| Actual browser → real Next API → native PostgreSQL | PASS, `collections-live-freeze.log` plus strict-console `collections-live-console-verified.log`: named1050 invoice + actual initialUPI200, Cash/Bank600 collection, Bank250 final; dropped committed response + exact replay;2 RC documents,4 real method rows, due0; one original sale/stock exhaustion; real PDF, absent receipt404 and unauthorised401. Bootstrap/optional photo/naming-rule/ERP status reads alone are fixtures |
+| Existing invoice browser | PASS, `collections-invoice-regression.log`; old payment-sheet expectation deliberately replaced with native full-page/blank actual amount/disabled-zero/back/no-write assertions, not weakened |
+| `npm run test:sales:v2:invoice-display` | PASS, `collections-display-regression.log` |
+| `npm run test:design-fidelity` | PASS, `collections-design-tested-commit.log`; static shared-control checks and existing final-redesign/Production SQL; not all-screen parity |
+| Registry | PASS, `collections-registry.log`:37 merchant representatives with documented deviations,349 unverified,10 reviewer-only exclusions; zero fully certified merchant states |
+
+Reference/App screenshots add9 comparison pairs (24 total) in `visual-review.md`. New layouts reuse canonical shared controls and exact native assets. Measured amount field x18/y299/w354/h52, header74, footer y721/h123, review y414/h430. No hosted migration/deployment, Figma/Drive write, external accounting send or model call.
+
+Earlier failed attempts are retained, not relabeled: `collections-live-first.log` caught an omitted fixture customer phone (fixed fixture, unchanged customer guard); `collections-browser-focused-first.log` matched both page and section headings (scoped locator); `collections-browser-final.log` / `collections-browser-debug.log` caught a real grouped-currency focus/editing bug (fixed without changing expected8000); initial PDF subset render dropped glyphs despite valid extracted text; the Indic-only run exposed the missing already-installed generator runtime. Full fonts/runtime fix were rerendered, including Hindi/long references. PDF light-axis/static-weight template fidelity remains explicitly open, not passed by text extraction. Staging restoration, real phone share, physical paired printer, role/load matrix and the remaining349 states remain unverified.
 
 Full command logs: `/private/tmp/threadflo-sales-v2-qa/logs/`. “Passed” is limited to each test's assertions. A successful build/static inventory is not visual parity. No hosted credentials, documents, migration writes or model requests were used.
 
