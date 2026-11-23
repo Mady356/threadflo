@@ -31,6 +31,10 @@ type Account = {
   next: number | null;
   refundPayables?: RefundPayable[];
   refundNext?: number | null;
+  adjustmentNext?: number | null;
+  advanceNext?: number | null;
+  amountCorrections?: Entry[];
+  advances?:{id:string;order_id:string;reference:string;amount:number;method:string;payment_reference:string;accounting_date:string;remaining:number}[];
 };
 const labels: Record<string, string> = {
   invoice: "Original invoice",
@@ -42,6 +46,8 @@ const labels: Record<string, string> = {
   supplier_payment: "Payment recorded",
   purchase_return: "Supplier adjustment",
   legacy_invoice: "Earlier sales invoice",
+  amount_correction: "Amount correction",
+  advance_applied: "Prior advance applied · no new money",
 };
 const dateLabel = (value: string | null) =>
   value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
@@ -129,6 +135,8 @@ function ScopedPartyAccount({
                         ),
                     ),
                   ],
+                  amountCorrections: [...(old.amountCorrections || []), ...(body.amountCorrections || []).filter((entry: Entry) => !old.amountCorrections?.some(row => row.key === entry.key))],
+                  advances:[...(old.advances||[]),...(body.advances||[]).filter((entry:{id:string})=>!old.advances?.some(row=>row.id===entry.id))],
                 }
               : body,
           );
@@ -218,6 +226,9 @@ function ScopedPartyAccount({
             ) : null}
             {kind === "customer" ? (
               <>
+                {summary.actualCollected !== undefined ? <PeopleDatum label="Money received" value={money(summary.actualCollected)} /> : null}
+                {summary.amountCorrections > 0 ? <PeopleDatum label="Amount corrections · not money received" value={money(summary.amountCorrections)} /> : null}
+                {summary.unappliedAdvance>0?<PeopleDatum label="Unapplied advance" value={money(summary.unappliedAdvance)}/>:null}
                 <PeopleDatum
                   label="Return credit"
                   value={money(summary.returnCredit)}
@@ -317,14 +328,16 @@ function ScopedPartyAccount({
                 />
               </Link>
             ))}
+            {account.amountCorrections?.map(entry => <Link key={entry.key} className="wf-people-record" href={`/sales/corrections?visit=${entry.invoice_id}&adjustment=${entry.source_id}`}><span><strong>Amount correction</strong><small>{entry.reference} · {money(entry.amount)} · {entry.mode}</small></span><span aria-hidden="true">›</span></Link>)}
+            {account.advances?.map(advance=><Link key={advance.id} className="wf-people-record" href={`/sales/orders/fulfilment?id=${advance.order_id}&entity=${entity}`}><span><strong>Advance received · {advance.method}</strong><small>{advance.reference} · {money(advance.amount)} · {money(advance.remaining)} unapplied</small></span><span aria-hidden="true">›</span></Link>)}
             {!account.entries.length ? (
               <p>No recorded transactions in this branch.</p>
             ) : null}
-            {account.next !== null || account.refundNext != null ? (
+            {account.next !== null || account.refundNext != null || account.adjustmentNext != null || account.advanceNext != null ? (
               <Button
                 disabled={loading}
                 onClick={() => {
-                  const next = account.next ?? account.refundNext;
+                  const next = account.next ?? account.refundNext ?? account.adjustmentNext ?? account.advanceNext;
                   if (next != null) setOffset(next);
                 }}
               >

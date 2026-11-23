@@ -15,6 +15,7 @@ export function InvoiceReview({
   needsTaxReview,
   back,
   confirm,
+  compact = false,
 }: {
   visit: SalesVisit;
   location: string;
@@ -23,6 +24,7 @@ export function InvoiceReview({
   needsTaxReview: boolean;
   back: () => void;
   confirm: () => void;
+  compact?: boolean;
 }) {
   const totals = visitTotals(visit),
     quantity = visit.document.lines.reduce(
@@ -40,20 +42,20 @@ export function InvoiceReview({
     <div
       className="wf-invoice-review"
       data-figma-node={
-        visit.document.h.sale_type === "Wholesale" ? "2188:22169" : "2188:22031"
+        visit.document.h.sale_type === "Wholesale" ? "2455:7908" : "2455:7519"
       }
     >
       <p className="wf-caption">
-        {String(visit.document.h.sale_type || "Retail")} ·{" "}
+        {visit.document.lines.every(line=>line.serviceOnly)?'Service':String(visit.document.h.sale_type || "Retail")} ·{" "}
         {String(visit.document.h.customer_name || "Walk-in")}
-        {visit.document.h.mobile ? ` · ${String(visit.document.h.mobile)}` : ""}
+        {visit.document.h.mobile ? ` · •••• ${String(visit.document.h.mobile).slice(-4)}` : ""}
       </p>
       <section className="wf-review-card">
         <strong>
           {quantity}{" "}
           {visit.document.lines.every((line) => line.unit === "pcs")
             ? "pieces"
-            : "units"}{" "}
+            : visit.document.lines.every(line=>line.serviceOnly) ? 'service' : "units"}{" "}
           · {visit.document.lines.length} products
         </strong>
         <small>Selling from {location || "Choose godown"}</small>
@@ -78,12 +80,13 @@ export function InvoiceReview({
           <strong>Grand total</strong>
           <strong>{money(totals.net)}</strong>
         </div>
-        {credit > 0 ? (
+        {credit-(visit.advanceAllocations||[]).reduce((n,a)=>n+a.amount,0) > 0 ? (
           <div className="wf-review-row">
             <span>Customer credit applied</span>
-            <strong>{money(credit)}</strong>
+            <strong>{money(credit-(visit.advanceAllocations||[]).reduce((n,a)=>n+a.amount,0))}</strong>
           </div>
         ) : null}
+        {visit.advanceAllocations?.length?<div className="wf-review-row"><span>Prior advance applied</span><strong>{money(visit.advanceAllocations.reduce((n,a)=>n+a.amount,0))}</strong></div>:null}
         {allocation?.allocations.map((payment) => (
           <div className="wf-review-row" key={payment.id}>
             <span>Received · {payment.mode}</span>
@@ -131,9 +134,9 @@ export function InvoiceReview({
               ? "Confirm exchange"
               : "Finalize invoice"}
         </Button>
-        <Button disabled={busy} onClick={back}>
+        {!compact ? <Button disabled={busy} onClick={back}>
           Back to edit
-        </Button>
+        </Button> : null}
       </footer>
     </div>
   );

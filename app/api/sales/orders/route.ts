@@ -195,6 +195,8 @@ export async function POST(request: Request) {
     });
     if (error) {
       const known: Record<string, string> = {
+        allocated_order_customer_immutable: 'Customer cannot change after an advance, reservation, invoice or Production allocation. Original customer obligations stay linked.',
+        planned_order_unit_immutable: 'A planned item must keep its original unit. Review the existing work in Production before creating different demand.',
         manage_customer_garment_through_custody:
           "Manage this customer-owned garment from Alteration services. It cannot be edited, cancelled or planned as merchant stock.",
         quantity_below_existing_production_allocation:

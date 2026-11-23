@@ -35,7 +35,6 @@
 }
 
 .tf-retail{font:500 15px/1.55 var(--font-body);font-variant-numeric:tabular-nums}
-.tf-retail button,.tf-retail input,.tf-retail select,.tf-retail textarea{font-family:var(--font-body);font-size:15px;line-height:1.5}
 .tf-retail :focus-visible{outline:2px solid var(--border-focus);outline-offset:3px}
 .tf-retail .tf-sheet{background:var(--bg);border-radius:16px 16px 0 0;max-height:90dvh;scroll-padding-bottom:96px}
 .tf-retail .tf-overlay{background:var(--overlay-scrim)}
@@ -74,8 +73,7 @@
 .retail-sales-brand{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 16px 16px;flex-shrink:0}
 .retail-sales-brand+.sv-header>button:first-child{display:none}.retail-sales-brand+.sv-header>button:last-child{display:none}
 .retail-sales-brand button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--border);background:var(--surface);border-radius:10px;color:var(--fg);max-width:48%;overflow-wrap:anywhere;font-size:13px}
-.tf-retail .sv-context{padding:0 16px 16px}.tf-retail .sv-customer{min-height:64px;border:0;border-radius:0;border-bottom:1px solid var(--border);padding:8px 6px;background:none;color:var(--brand-accent)}
-.tf-retail .sv-customer strong{font-size:15px;font-weight:500}.tf-retail .sv-customer>svg:first-child{width:32px;height:32px;border-radius:50%;padding:7px;background:var(--info-tint)}
+.tf-retail .sv-context{padding:0 16px 16px}
 .retail-customer-links{display:flex;justify-content:space-between;gap:8px}.retail-customer-links .tf-link{font-size:13px;min-height:44px}
 .tf-retail .sv-columns{display:flex;flex:1;min-height:0}.tf-retail .sv-catalog-scroll,.tf-retail .sv-bill-scroll{padding:0 16px 16px}
 .tf-retail .sv-search-row{gap:0;margin-bottom:8px;border:1px solid var(--border);background:var(--surface);border-radius:10px;overflow:hidden;min-height:48px}

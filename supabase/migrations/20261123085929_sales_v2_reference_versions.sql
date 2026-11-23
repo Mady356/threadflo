@@ -40,8 +40,8 @@ begin
  from production_plan_allocations a join lateral jsonb_array_elements(p_document->'lines') l on l.value->>'id'=a.sales_order_line_id::text
  join lateral jsonb_array_elements(source.document->'lines') old on old.value->>'id'=a.sales_order_line_id::text
  where a.sales_order_id=source.id and a.business_id=p_business and a.company_entity_id=p_entity
-  and jsonb_build_array(old.value->>'instructions',old.value->>'colour',coalesce(old.value->>'size',''),old.value->>'code',old.value->>'fulfilment',coalesce(old.value->'referenceAssets','[]'),old.value->'quantity')
-   is distinct from jsonb_build_array(l.value->>'instructions',l.value->>'colour',coalesce(l.value->>'size',''),l.value->>'code',l.value->>'fulfilment',coalesce(l.value->'referenceAssets','[]'),l.value->'quantity');
+  and jsonb_build_array(old.value->>'instructions',old.value->>'colour',coalesce(old.value->>'size',''),old.value->>'code',old.value->>'fulfilment',coalesce(old.value->'referenceAssets','[]'),old.value->'quantity',old.value->>'kind',old.value->>'productId',old.value->>'unit')
+   is distinct from jsonb_build_array(l.value->>'instructions',l.value->>'colour',coalesce(l.value->>'size',''),l.value->>'code',l.value->>'fulfilment',coalesce(l.value->'referenceAssets','[]'),l.value->'quantity',l.value->>'kind',l.value->>'productId',l.value->>'unit');
  return result;
 end $$;
 alter function public.sales_order_command(uuid,uuid,uuid,uuid,uuid,text,jsonb) rename to sales_order_before_v2_references;
@@ -57,11 +57,13 @@ begin
  select * into source from sales_orders where id=(p_document->>'id')::uuid and business_id=p_business and company_entity_id=p_entity for update;
  if exists(select 1 from sales_customer_custody where order_id=source.id) then raise exception 'manage_customer_garment_through_custody';end if;
  if p_action='save' then
+  if source.id is not null and source.customer_id::text is distinct from p_document#>>'{customer,id}' and (exists(select 1 from sales_order_advances where order_id=source.id) or exists(select 1 from production_plan_allocations where sales_order_id=source.id)) then raise exception 'allocated_order_customer_immutable';end if;
   impacts:=sales_v2_order_impact(p_business,p_group,p_entity,p_actor,p_document);
   if jsonb_array_length(impacts)>0 and ((p_document#>>'{productionImpactReview,revision}')::integer is distinct from source.revision or
    (select jsonb_agg(value order by value) from jsonb_array_elements_text(coalesce(p_document#>'{productionImpactReview,allocationIds}','[]')))
     is distinct from (select jsonb_agg(value->>'allocationId' order by value->>'allocationId') from jsonb_array_elements(impacts))) then raise exception 'production_impact_review_required';end if;
   for line in select value from jsonb_array_elements(p_document->'lines') loop
+   if exists(select 1 from production_plan_allocations a join lateral jsonb_array_elements(source.document->'lines') old on old.value->>'id'=a.sales_order_line_id::text where a.sales_order_id=source.id and a.sales_order_line_id=(line->>'id')::uuid and old.value->>'unit' is distinct from line->>'unit') then raise exception 'planned_order_unit_immutable';end if;
    if (line->>'quantity')::numeric < coalesce((select sum(quantity) from production_plan_allocations where sales_order_id=source.id and sales_order_line_id=(line->>'id')::uuid),0) then raise exception 'quantity_below_existing_production_allocation';end if;
    if length(coalesce(line->>'size',''))>100 or jsonb_typeof(coalesce(line->'referenceAssets','[]'))<>'array' or jsonb_array_length(coalesce(line->'referenceAssets','[]'))>8 then raise exception 'invalid_reference_details';end if;
    for asset in select value::uuid from jsonb_array_elements_text(coalesce(line->'referenceAssets','[]')) loop

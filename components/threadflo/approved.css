@@ -21,12 +21,24 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app .tf-button.tf-danger { background: var(--tf-warning-soft); color: var(--tf-warning); border-color: var(--tf-warning); }
 .tf-app .tf-action-contextual { min-height: 44px; border-radius: 10px; border-color: var(--tf-primary); }
 .tf-app .tf-action-navigation { min-height: 44px; padding: 8px 0; border-radius: 0; background: transparent; }
+/* Native contextual/navigation instance, custody intake 2548:13510. */
+.tf-app .sales-v2-reference-photos.compact > .tf-action-navigation { font-size: 12px; }
+/* Fixed O07/O29 footers share the canonical 48px Action V2 instance. */
+.tf-app .sales-v2-order-details-footer > .tf-button { min-height: 48px; height: 48px; }
 .tf-app.tf-approved .tf-button:disabled { opacity: .42; cursor: not-allowed; }
 .tf-app.tf-approved .tf-button[aria-busy=true] { opacity: .72; }
 .tf-app .tf-button svg { width: 16px; height: 16px; flex: none; }
 .tf-app .tf-button.tf-new-action { width: 90px; min-width: 90px; height: 44px; min-height: 44px; flex: none; }
+.tf-app .tf-tertiary-action{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0;border:0;background:transparent;color:var(--tf-ink);cursor:pointer;}
+.tf-app .tf-tertiary-action>span{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:178px;height:36px;padding:0 11px;background:var(--tf-card);border:1px solid var(--tf-border);border-radius:9px;font:500 13px/18px var(--tf-font);}
+.tf-app .tf-tertiary-action:disabled{opacity:.42;cursor:not-allowed;}
 .tf-app .tf-icon-action { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 8px 12px; border: 0; border-radius: 11px; background: var(--tf-primary-soft); color: var(--tf-ink); flex: none; }
 .tf-app .tf-icon-action:disabled { opacity: .42; cursor: not-allowed; }
+/* Approved Sell add surface 2440:8129: 36px surface inside a 44px hit area.
+   Generic Filter/Sort use the existing solid 44px variant. */
+.tf-app .tf-icon-action[data-tf-surface="inset"] { position:relative; background:transparent; }
+.tf-app .tf-icon-action[data-tf-surface="inset"]::before { content:''; position:absolute; inset:4px; border-radius:9px; background:var(--tf-primary-soft); }
+.tf-app .tf-icon-action[data-tf-surface="inset"] img { position:relative; width:17px; height:17px; }
 .tf-app .tf-task-header { display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 16px 16px 14px; flex: none; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); }
 .tf-app .tf-task-header.tf-directory-header { min-height: 82px; }
 .tf-directory-list { display: flex; flex-direction: column; width: 100%; }
@@ -160,10 +172,7 @@ body:has(.tf-approved){background:#f6f4f2}
 /* Shared operational headers/search and a bottom primary action, like Purchase. */
 .tf-app.tf-approved .sv-workspace>.tf-approved-home-header{height:74px;min-height:74px;align-items:center;padding:12px 20px}
 .sv-header-actions{display:flex;align-items:center;gap:8px}
-.tf-app.tf-approved .sv-catalog-scroll{padding:24px 20px 16px}
 .tf-app.tf-approved .sv-catalogue>.tf-approved-context-search{margin-bottom:12px}
-.tf-app.tf-approved .sv-catalogue .sv-context{padding:0;margin-bottom:12px}
-.tf-app.tf-approved .sv-customer{min-height:48px;border:1px solid var(--tf-border);border-radius:12px;background:#fff;padding:10px 12px;font-size:13px;color:var(--tf-ink)}
 .tf-app.tf-approved .sv-footer{background:#fff;border-top:1px solid var(--tf-border);padding:10px 20px}
 .tf-app.tf-approved .sv-footer .retail-actions{display:flex;gap:8px}
 .tf-app.tf-approved .sv-footer .tf-button{flex:1;min-width:0}

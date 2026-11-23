@@ -41,11 +41,49 @@ export const canonicalComponents = {
     referenceFrame: "2188:12371",
     rule: "90×44 compact + New in directory header; not an icon-only action or a bottom CTA.",
   },
+  TertiaryAction: {
+    file: "components/threadflo/ui.tsx",
+    node: "1764:209",
+    instances: ["2455:7299"],
+    stylesheet: "components/threadflo/approved.css",
+    rule: "Native neutral tertiary component: 36px visible affordance inside a 44px hit target and exact 15px icon. Existing Action V2 cannot express that nested visual; no new Button variant.",
+  },
   IconButton: {
     file: "components/threadflo/ui.tsx",
     node: "1736:271",
     variants: ["plus", "minus", "scan", "return-close", "filter", "sort"],
-    rule: "44×44 target, approved native SVG, accessible verb label. Disabled blocks interaction.",
+    surfaces: { solid: "1736:271", inset: "2440:8129" },
+    rule: "44×44 target, approved native SVG, accessible verb label. Solid for filter/sort; inset preserves the approved Sell quantity control's 36px visible surface within its 44px hit area. Disabled blocks interaction.",
+  },
+  SalesCartSheet: {
+    file: "components/threadflo/sales/SalesCartSheet.tsx",
+    node: "2455:7165",
+    rule: "Persisted SalesVisit rendered in shared Sheet; quantity changes preserve exact identities. No add-to-cart scrim.",
+  },
+  SalesCheckout: {
+    file: "components/threadflo/sales/SalesCheckout.tsx",
+    frames: ["2455:7457", "2455:7611"],
+    rule: "TaskHeader, canonical actions and one review; stock and legal tax independently revalidated by the server.",
+  },
+  CustomerCustody: {
+    file: "components/threadflo/sales/CustomerCustody.tsx",
+    frames: ["2548:13510", "2548:13536", "2548:13562", "2548:13588"],
+    rule: "Customer-owned service custody, never merchant stock. Explicit physical transitions and separate legal invoice and handover.",
+  },
+  SourceItemMatch: {
+    file: "components/threadflo/sales/SourceItemMatch.tsx",
+    frames: ["2464:14390", "2464:14422"],
+    rule: "Native received-item selection and original-reference/actual-article confirmation; no plan or draft is stock.",
+  },
+  SalesOrderDetails: {
+    file: "components/threadflo/sales/SalesOrderDetails.tsx",
+    frames: ["2464:14074", "2464:14122", "2464:15066"],
+    rule: "Original demand, authoritative allocation progress and one primary footer. Order-actions destination does not invent an entry/overflow the owner declined.",
+  },
+  OrderReferencePhotos: {
+    file: "components/threadflo/sales/OrderReferencePhotos.tsx",
+    frames: ["2464:13915", "2548:13510"],
+    rule: "Private original reference uploads only, no model or merchant item. Uses shared navigation action; custody’s native 12px label is owned by approved.css.",
   },
   TaskHeader: {
     file: "components/threadflo/ui.tsx",

@@ -1,0 +1,822 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/lib/auth";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
+import { accountingToday } from "@/lib/threadflo/accounting-date";
+import type { SalesVisit } from "@/lib/threadflo/sales-visit";
+import type { TaxProfile } from "@/lib/tax/classification";
+import { TaskHeader, Button, Sheet, NewAction, Photo, money } from "../ui";
+import { SalesCustomer } from "./SalesCustomer";
+import {
+  OrderReferencePhotos,
+  orderReferenceUrl,
+} from "./OrderReferencePhotos";
+import "./sales-v2.css";
+type Custody = {
+  id: string;
+  order_id: string;
+  service_line_id: string;
+  customer_id: string;
+  location_id: string;
+  garment: string;
+  instructions: string;
+  quote: number;
+  stage: "received" | "with_karigar" | "ready" | "handed_over";
+  revision: number;
+};
+type State = {
+  version: number;
+  custody: Custody;
+  customer: { id: string; name: string; phone: string };
+  reference: string;
+  events: { id: string; action: string; at: string }[];
+  invoice: { visitId: string; reference: string } | null;
+  referenceAssets?: string[];
+};
+type Intent = {
+  entity: string;
+  id: string;
+  operation: string;
+  request: Record<string, unknown>;
+};
+type Service = {
+  id: string;
+  name: string;
+  code: string;
+  unit: string;
+  profile: TaxProfile;
+};
+const labels = {
+  received: "Received from customer",
+  with_karigar: "With karigar",
+  ready: "Work ready",
+  handed_over: "Handed over",
+};
+export function CustomerCustody() {
+  const auth = useAuth(),
+    boot = useWorkspaceBootstrap(),
+    params = useSearchParams();
+  return (
+    <CustomerCustodyWorkspace
+      key={`${auth.user?.businessId}:${auth.user?.id}:${boot.data?.activeEntityId}:${params.get("id") || params.get("new") || "list"}`}
+    />
+  );
+}
+function CustomerCustodyWorkspace() {
+  const params = useSearchParams(),
+    router = useRouter(),
+    auth = useAuth(),
+    boot = useWorkspaceBootstrap(),
+    entity = boot.data?.activeEntityId || "",
+    id = params.get("id") || "",
+    isNew = params.get("new") === "1";
+  const key = `threadflo:customer-custody:v1:${auth.user?.businessId}:${auth.user?.id}:${entity}:${id || "new"}`;
+  const [state, setState] = useState<State | null>(null),
+    [list, setList] = useState<Custody[]>([]),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [loaded, setLoaded] = useState(false),
+    [attempt, setAttempt] = useState(0),
+    [pending, setPending] = useState<Intent | null>(null);
+  const [draft, setDraft] = useState({
+      id: "",
+      serviceLineId: "",
+      referenceAssets: [] as string[],
+      customer: { id: "", name: "", phone: "" },
+      garment: "",
+      instructions: "",
+      quote: "",
+      location: "",
+    }),
+    [sheet, setSheet] = useState<
+      "customer" | "issue" | "receive" | "handover" | "invoice" | null
+    >(null),
+    [workers, setWorkers] = useState<{ id: string; name: string }[]>([]),
+    [worker, setWorker] = useState(""),
+    [services, setServices] = useState<Service[]>([]),
+    [service, setService] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false),
+    [editingQuote, setEditingQuote] = useState(false);
+  const lock = useRef(false),
+    alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!entity || !auth.user) return;
+    const controller = new AbortController();
+    setState(null);
+    setList([]);
+    setError("");
+    setLoaded(false);
+    setPending(null);
+    setSheet(null);
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (saved?.pending) {
+        if (saved.pending.entity !== entity)
+          throw Error("Recovery store changed");
+        setPending(saved.pending);
+      }
+      if (isNew)
+        setDraft(
+          saved?.draft
+            ? {
+                ...saved.draft,
+                serviceLineId: saved.draft.serviceLineId || crypto.randomUUID(),
+                referenceAssets: saved.draft.referenceAssets || [],
+              }
+            : {
+                id: crypto.randomUUID(),
+                serviceLineId: crypto.randomUUID(),
+                referenceAssets: [],
+                customer: { id: "", name: "", phone: "" },
+                garment: "",
+                instructions: "",
+                quote: "",
+                location:
+                  boot.data?.locations.find(
+                    (l) => l.company_entity_id === entity,
+                  )?.id || "",
+              },
+        );
+    } catch {
+      setError(
+        "Could not recover the original service request. Resolve device storage before submitting.",
+      );
+      return;
+    }
+    if (isNew) {
+      setLoaded(true);
+      return;
+    }
+    void fetch(
+      `/api/sales/custody?${new URLSearchParams({ entity, ...(id ? { id } : {}) })}`,
+      { cache: "no-store", signal: controller.signal },
+    )
+      .then(async (r) => {
+        const b = await r.json();
+        if (!r.ok) throw Error(b.error);
+        if (!controller.signal.aborted) {
+          if (id) setState(b);
+          else setList(b.items || []);
+        }
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) setError(e.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoaded(true);
+      });
+    return () => controller.abort();
+  }, [entity, id, isNew, auth.user, key, attempt, boot.data]);
+  useEffect(() => {
+    if (!loaded || !isNew) return;
+    try {
+      localStorage.setItem(key, JSON.stringify({ draft, pending }));
+    } catch {
+      setError(
+        "Device storage unavailable. Keep this draft open and do not submit.",
+      );
+    }
+  }, [loaded, isNew, key, draft, pending]);
+  useEffect(() => {
+    if (!entity || !["issue", "invoice"].includes(sheet || "")) return;
+    const controller = new AbortController();
+    const kind = sheet === "issue" ? "workers" : "services";
+    setError("");
+    setWorkers([]);
+    setServices([]);
+    setWorker("");
+    setService("");
+    void fetch(
+      `/api/sales/custody?${new URLSearchParams({ entity, [kind]: "1" })}`,
+      { cache: "no-store", signal: controller.signal },
+    )
+      .then(async (r) => {
+        const b = await r.json();
+        if (!r.ok) throw Error(b.error);
+        if (!controller.signal.aborted) {
+          setWorkers(b.workers || []);
+          setServices(b.items || []);
+        }
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) setError(e.message);
+      });
+    return () => controller.abort();
+  }, [sheet, entity]);
+  async function send(intent: Intent) {
+    const r = await fetch("/api/sales/custody", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(intent),
+      }),
+      body = await r.json();
+    if (!alive.current) return;
+    if (!r.ok) {
+      if (body.outcome === "not_applied") {
+        setPending(null);
+        localStorage.setItem(key, JSON.stringify({ draft }));
+      }
+      throw Error(body.error || "Check the original service operation.");
+    }
+    localStorage.removeItem(key);
+    setPending(null);
+    setState(body);
+    setSheet(null);
+    router.replace(`/sales/services?id=${intent.id}`);
+  }
+  async function commit(request: Record<string, unknown>) {
+    if (lock.current || pending) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const intent = {
+        entity,
+        id: state?.custody.id || draft.id,
+        operation: crypto.randomUUID(),
+        request,
+      };
+      localStorage.setItem(key, JSON.stringify({ draft, pending: intent }));
+      setPending(intent);
+      await send(intent);
+    } catch (e) {
+      setSheet(null);
+      setError((e as Error).message);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  async function recover(retry = false) {
+    if (!pending || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await fetch(
+          `/api/sales/custody?${new URLSearchParams({ entity, id: pending.id, operation: pending.operation })}`,
+          { cache: "no-store" },
+        ),
+        body = await r.json();
+      if (!alive.current) return;
+      if (!r.ok) throw Error(body.error);
+      if (body.result) {
+        localStorage.removeItem(key);
+        setPending(null);
+        setState(body.result);
+        router.replace(`/sales/services?id=${pending.id}`);
+      } else if (retry && body.confirmedAbsent) await send(pending);
+      else
+        setError(
+          "No committed result found. Retry preserves this same service request.",
+        );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  function checkout() {
+    if (!state || !auth.user || lock.current) return;
+    const selected = services.find((s) => s.id === service);
+    if (!selected) return;
+    try {
+      const visitId = crypto.randomUUID(),
+        now = new Date().toISOString(),
+        c = state.custody;
+      const visit: SalesVisit = {
+        id: visitId,
+        revision: 0,
+        status: "active",
+        createdAt: now,
+        updatedAt: now,
+        operator: auth.user.id,
+        document: {
+          id: visitId,
+          form: "si",
+          h: {
+            date: accountingToday(),
+            acc_date: accountingToday(),
+            company_entity_id: entity,
+            godown: c.location_id,
+            party: state.customer.id,
+            customer_name: state.customer.name,
+            mobile: state.customer.phone,
+            seller_gstin:
+              boot.data?.entities.find((e) => e.id === entity)?.gstin || "",
+            tax_inclusive: true,
+            supply_mode: "pickup",
+            retail_workflow_version: 1,
+            sale_type: "Retail",
+            custody_reference: state.reference,
+          },
+          lines: [
+            {
+              id: crypto.randomUUID(),
+              pid: selected.id,
+              name: selected.name,
+              code: selected.code,
+              qty: 1,
+              unit: selected.unit,
+              rate: Number(c.quote),
+              custom: true,
+              serviceOnly: true,
+              sourceCustodyId: c.id,
+              sourceCustodyRevision: c.revision,
+              custodyGarment: c.garment,
+              tax_profile: JSON.stringify(selected.profile),
+              handover: "Collect later",
+              handoverExplicit: true,
+            },
+          ],
+          conf: {},
+          history: [],
+        },
+        context: { buyingFor: "", age: "", occasion: "", budget: "" },
+        reactions: {},
+        requests: [],
+        filters: {
+          query: "",
+          category: "",
+          occasion: "",
+          liked: false,
+          maxPrice: "",
+        },
+        view: "items",
+        scroll: 0,
+        payments: [],
+        noPurchaseReason: "",
+      };
+      localStorage.setItem(
+        `threadflo:sales:v3:${auth.user.businessId}:${auth.user.id}:${entity}:${visitId}`,
+        JSON.stringify(visit),
+      );
+      router.push(`/sales?visit=${visitId}&checkout=1`);
+    } catch {
+      setError("Could not retain the service checkout. Nothing invoiced.");
+    }
+  }
+  const c = state?.custody,
+    locked = busy || photoBusy || Boolean(pending),
+    location =
+      boot.data?.locations.find(
+        (l) => l.id === (c?.location_id || draft.location),
+      )?.name || "Choose godown";
+  return (
+    <section
+      className="sales-v2-custody"
+      data-figma-node={
+        isNew
+          ? "2548:13510"
+          : c?.stage === "with_karigar"
+            ? "2548:13562"
+            : c?.stage === "ready"
+              ? "2548:13588"
+              : "2548:13536"
+      }
+    >
+      <TaskHeader
+        title={
+          isNew
+            ? "Alteration intake"
+            : c
+              ? labels[c.stage]
+              : "Alteration services"
+        }
+        context={
+          state ? `${state.reference} · ${state.customer.name}` : undefined
+        }
+        back={id || isNew ? "/sales/services" : "/more"}
+        action={
+          !id && !isNew ? (
+            <NewAction onClick={() => router.push("/sales/services?new=1")} />
+          ) : undefined
+        }
+      />
+      <div className="sales-v2-custody-scroll">
+        {error ? (
+          <div role="alert" className="sales-v2-warning">
+            {error}
+            {!loaded || (!state && !isNew) ? (
+              <Button onClick={() => setAttempt((n) => n + 1)}>Retry</Button>
+            ) : null}
+          </div>
+        ) : null}
+        {pending ? (
+          <div className="sales-v2-warning">
+            <Button disabled={busy} onClick={() => void recover()}>
+              Check saved result
+            </Button>
+            <Button disabled={busy} onClick={() => void recover(true)}>
+              Retry same operation
+            </Button>
+          </div>
+        ) : null}
+        {!loaded && !error ? (
+          <p role="status">Opening customer garment services…</p>
+        ) : null}
+        {loaded && isNew ? (
+          <>
+            <h2>Customer alteration</h2>
+            <p className="sales-v2-custody-subtitle">Customer-owned garment</p>
+            <button
+              className="sales-v2-custody-field"
+              disabled={locked}
+              onClick={() => setSheet("customer")}
+            >
+              <small>Customer</small>
+              <strong>
+                {draft.customer.name || "Choose customer"}
+                {draft.customer.phone
+                  ? ` · •••• ${draft.customer.phone.slice(-4)}`
+                  : ""}
+              </strong>
+            </button>
+            <label className="sales-v2-custody-field">
+              <small>Garment</small>
+              <input
+                value={draft.garment}
+                maxLength={500}
+                disabled={locked}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, garment: e.target.value }))
+                }
+              />
+            </label>
+            <label className="sales-v2-custody-field">
+              <small>Work</small>
+              <input
+                value={draft.instructions}
+                maxLength={10000}
+                disabled={locked}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, instructions: e.target.value }))
+                }
+              />
+            </label>
+            <label className="sales-v2-custody-field">
+              <small>Quoted service</small>
+              <input
+                value={
+                  editingQuote
+                    ? draft.quote
+                    : draft.quote
+                      ? money(Number(draft.quote))
+                      : ""
+                }
+                type="text"
+                inputMode="decimal"
+                onFocus={() => setEditingQuote(true)}
+                onBlur={() => setEditingQuote(false)}
+                disabled={locked}
+                onChange={(e) =>
+                  setDraft((d) => ({
+                    ...d,
+                    quote: e.target.value.replace(/[₹,]/g, ""),
+                  }))
+                }
+              />
+            </label>
+            <label className="sales-v2-custody-field">
+              <small>Receive at</small>
+              <select
+                value={draft.location}
+                disabled={locked}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, location: e.target.value }))
+                }
+              >
+                {boot.data?.locations
+                  .filter((l) => l.company_entity_id === entity)
+                  .map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <OrderReferencePhotos
+              entity={entity}
+              order={draft.id}
+              line={draft.serviceLineId}
+              assets={draft.referenceAssets}
+              compact
+              label="Add garment photo ›"
+              disabled={busy || Boolean(pending)}
+              onBusyChange={setPhotoBusy}
+              onChange={(referenceAssets) =>
+                setDraft((d) => ({ ...d, referenceAssets }))
+              }
+            />
+            <p className="sales-v2-custody-footnote">
+              Customer-owned · not available for sale
+            </p>
+          </>
+        ) : c && state ? (
+          <>
+            <div className="sales-v2-custody-context">
+              <h2>{state.reference}</h2>
+              <small>
+                {labels[c.stage]} · {location}
+              </small>
+              <p>
+                {state.customer.name}
+                {state.customer.phone
+                  ? ` · •••• ${state.customer.phone.slice(-4)}`
+                  : ""}
+              </p>
+            </div>
+            <h3>Customer garment</h3>
+            <div className="sales-v2-custody-field">
+              <small>Description</small>
+              <strong>{c.garment} · 1 piece</strong>
+            </div>
+            <div className="sales-v2-custody-work">
+              <small>Work requested</small>
+              <strong>{c.instructions}</strong>
+            </div>
+            {state.referenceAssets?.length ? (
+              <div className="sales-v2-reference-photos">
+                <div>
+                  {state.referenceAssets.map((asset) => (
+                    <a
+                      key={asset}
+                      href={orderReferenceUrl(
+                        entity,
+                        c.order_id,
+                        c.service_line_id,
+                        asset,
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="Open original garment photo"
+                    >
+                      <Photo
+                        src={orderReferenceUrl(
+                          entity,
+                          c.order_id,
+                          c.service_line_id,
+                          asset,
+                        )}
+                      />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            <h3>Custody</h3>
+            {(["intake", "issue", "receive", "handover"] as const).map(
+              (action) => {
+                const event = state.events.find((e) => e.action === action);
+                return (
+                  <p
+                    key={action}
+                    className={`sales-v2-custody-event${event ? "" : " pending"}`}
+                  >
+                    {event
+                      ? `${new Date(event.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · `
+                      : ""}
+                    {action === "intake"
+                      ? "Received from customer"
+                      : action === "issue"
+                        ? event
+                          ? "Sent to karigar"
+                          : "Not yet sent to karigar"
+                        : action === "receive"
+                          ? event
+                            ? "Received back from karigar"
+                            : "Not yet returned"
+                          : event
+                            ? "Handed to customer"
+                            : "Handover pending"}
+                  </p>
+                );
+              },
+            )}
+            <div className="sales-v2-custody-quote">
+              Quoted service · {money(c.quote)}
+            </div>
+            {state.invoice ? (
+              <Link
+                className="sales-v2-text"
+                href={`/sales?visit=${state.invoice.visitId}`}
+              >
+                {state.invoice.reference} · Service invoice ›
+              </Link>
+            ) : null}
+          </>
+        ) : !isNew && loaded ? (
+          <>
+            {list.map((item) => (
+              <Link
+                className="so-order-row"
+                key={item.id}
+                href={`/sales/services?id=${item.id}`}
+              >
+                <strong>{item.garment}</strong>
+                <small>
+                  {labels[item.stage]} · {money(item.quote)} ›
+                </small>
+              </Link>
+            ))}
+            {!list.length && !error ? (
+              <p>No customer garments in custody.</p>
+            ) : null}
+            <Link
+              className="sales-v2-text"
+              href="/sales?view=alteration-pending"
+            >
+              Existing sale alterations ›
+            </Link>
+          </>
+        ) : null}
+      </div>
+      {isNew || c ? (
+        <footer className="sales-v2-custody-footer">
+          <strong>
+            {isNew
+              ? `1 customer garment · ${money(Number(draft.quote) || 0)} quote`
+              : c?.stage === "with_karigar"
+                ? "1 piece with karigar"
+                : c?.stage === "ready"
+                  ? "1 garment ready for handover"
+                  : c?.stage === "handed_over"
+                    ? "Custody closed"
+                    : "1 piece in custody · no stock sale"}
+          </strong>
+          {isNew ? (
+            <Button
+              variant="primary"
+              disabled={
+                locked ||
+                !loaded ||
+                !draft.customer.id ||
+                !draft.garment.trim() ||
+                !draft.instructions.trim() ||
+                !draft.location ||
+                !draft.quote ||
+                !Number.isFinite(Number(draft.quote)) ||
+                Number(draft.quote) < 0
+              }
+              onClick={() =>
+                void commit({
+                  action: "intake",
+                  revision: 0,
+                  customer: draft.customer.id,
+                  location: draft.location,
+                  garment: draft.garment,
+                  instructions: draft.instructions,
+                  quote: Number(draft.quote),
+                  received: true,
+                  serviceLineId: draft.serviceLineId,
+                  referenceAssets: draft.referenceAssets,
+                })
+              }
+            >
+              Receive &amp; save service
+            </Button>
+          ) : c && c.stage !== "handed_over" ? (
+            <Button
+              variant="primary"
+              disabled={locked}
+              onClick={() =>
+                setSheet(
+                  c.stage === "received"
+                    ? "issue"
+                    : c.stage === "with_karigar"
+                      ? "receive"
+                      : state?.invoice
+                        ? "handover"
+                        : "invoice",
+                )
+              }
+            >
+              {c.stage === "received"
+                ? "Send to karigar"
+                : c.stage === "with_karigar"
+                  ? "Record work received"
+                  : state?.invoice
+                    ? "Confirm customer handover"
+                    : "Invoice service"}
+            </Button>
+          ) : null}
+        </footer>
+      ) : null}
+      {sheet ? (
+        <Sheet
+          title={
+            sheet === "customer"
+              ? "Choose customer"
+              : sheet === "issue"
+                ? "Send customer garment"
+                : sheet === "receive"
+                  ? "Receive customer garment"
+                  : sheet === "handover"
+                    ? "Customer handover"
+                    : "Service classification"
+          }
+          paused={busy}
+          onClose={() => setSheet(null)}
+        >
+          {sheet === "customer" ? (
+            <SalesCustomer
+              entity={entity}
+              select={(customer) => {
+                setDraft((d) => ({ ...d, customer }));
+                setSheet(null);
+              }}
+            />
+          ) : sheet === "invoice" ? (
+            <>
+              <p>
+                Select the existing reviewed service SAC. No merchandise is
+                sold.
+              </p>
+              <select
+                aria-label="Reviewed service"
+                value={service}
+                onChange={(e) => setService(e.target.value)}
+              >
+                <option value="">Choose service</option>
+                {services.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} · SAC {s.profile.hsn}
+                  </option>
+                ))}
+              </select>
+              {!services.length ? (
+                <p>
+                  No reviewed service classification. An authorised user must
+                  configure it in Item Master.
+                </p>
+              ) : null}
+              <Button
+                variant="primary"
+                disabled={!service || locked}
+                onClick={checkout}
+              >
+                Continue to service checkout
+              </Button>
+            </>
+          ) : (
+            <>
+              {sheet === "issue" ? (
+                <select
+                  aria-label="Karigar"
+                  value={worker}
+                  onChange={(e) => setWorker(e.target.value)}
+                >
+                  <option value="">Choose job worker</option>
+                  {workers.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.name}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+              <p>
+                {sheet === "issue"
+                  ? "Confirm this customer garment has physically been sent to the selected worker."
+                  : sheet === "receive"
+                    ? `Confirm the garment has physically returned at ${location}.`
+                    : "Confirm this garment has physically been handed to the customer. This is not a money receipt."}
+              </p>
+              <Button
+                variant="primary"
+                disabled={locked || (sheet === "issue" && !worker)}
+                onClick={() =>
+                  void commit({
+                    action: sheet,
+                    revision: c?.revision,
+                    confirmed: true,
+                    ...(sheet === "issue"
+                      ? { karigar: worker }
+                      : sheet === "receive"
+                        ? { location: c?.location_id }
+                        : {}),
+                  })
+                }
+              >
+                Confirm{" "}
+                {sheet === "issue"
+                  ? "sent to karigar"
+                  : sheet === "receive"
+                    ? "work received"
+                    : "handover"}
+              </Button>
+            </>
+          )}
+        </Sheet>
+      ) : null}
+    </section>
+  );
+}

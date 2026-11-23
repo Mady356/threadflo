@@ -24,14 +24,14 @@ export function SalesNavigator({
           aria-current={active === "orders" ? "page" : undefined}
           onClick={onOrders}
         >
-          Orders
+          Sales Orders
         </button>
       ) : (
         <Link
           href={ordersHref}
           aria-current={active === "orders" ? "page" : undefined}
         >
-          Orders
+          Sales Orders
         </Link>
       )}
     </nav>

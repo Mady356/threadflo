@@ -90,6 +90,9 @@ async function main() {
       )
     ).rows[0].result;
     assert.equal(impacts.length, 1);
+    await db.query('insert into customers(id,business_group_id,name,phone) values($1,$2,\'Another fictional customer\',\'\')',[id(1410),id(2)]);
+    await assert.rejects(save({...first.order,customer:{id:id(1410)}}),/allocated_order_customer_immutable/);
+    await assert.rejects(save({...first.order,lines:[{...first.order.lines[0],unit:'mtr'}],productionImpactReview:{revision:1,allocationIds:impacts.map((x:any)=>x.allocationId)}}),/planned_order_unit_immutable/);
     await assert.rejects(
       save({
         ...first.order,

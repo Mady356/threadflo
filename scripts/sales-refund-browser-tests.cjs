@@ -10,7 +10,7 @@ assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
@@ -271,20 +271,17 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     };
     await page.goto(base + "/sales/sales-returns?visit=" + source.id);
     await expect(
-      page.getByRole("heading", { name: "Fictional Meera", exact: true }),
+      page.getByRole("heading", { name: "Return goods", exact: true }),
     ).toBeVisible();
-    await page.getByLabel("Return quantity", { exact: true }).fill("1");
+    await page.getByRole('button',{name:'Add to return',exact:true}).click();
+    await expect(page.getByLabel(/^Return quantity ·/)).toHaveValue('1','Add selects one original unit, never the full original line');
+    await page.getByRole('button',{name:'Not saleable',exact:true}).click();
+    await expect(page.getByRole('button',{name:'Not saleable',exact:true})).toHaveAttribute('aria-pressed','true');
     await page
-      .getByRole("combobox", { name: /^Condition/ })
-      .selectOption("Damaged");
-    await page
-      .getByRole("combobox", { name: /^Financial resolution/ })
-      .selectOption("Refund");
-    await page
-      .getByRole("button", { name: "Review return · ₹1,050", exact: true })
+      .getByRole("button", { name: "Review return", exact: true })
       .click();
     let sheet = page.getByRole("dialog", {
-      name: "Return settlement",
+      name: "Review return",
       exact: true,
     });
     await expect(sheet).toBeVisible();
@@ -311,41 +308,23 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await expect(sheet).toHaveCount(0);
     assert.equal(writes.length, 0);
     await page
-      .getByRole("button", { name: "Review return · ₹1,050", exact: true })
+      .getByRole("button", { name: /Payment Later/ })
       .click();
-    sheet = page.getByRole("dialog", {
-      name: "Return settlement",
-      exact: true,
-    });
-    await sheet.getByRole("button", { name: "Credit", exact: true }).click();
-    let credit = page.getByRole("dialog", {
-      name: "Return settlement",
-      exact: true,
-    });
+    await page.getByRole('button',{name:'Store credit',exact:true}).click();
+    await page.getByRole('button',{name:'Review return',exact:true}).click();
+    let credit=page.getByRole('dialog',{name:'Review return',exact:true});
     await expect(
-      credit.getByText("Not a cash refund", { exact: true }),
+      credit.getByText("Customer credit, not a cash refund.", { exact: true }),
     ).toBeVisible();
     await capture("return-credit-review-390.png");
-    assert.equal(
-      await credit
-        .locator("header img")
-        .evaluate(
-          (img) =>
-            img.complete &&
-            img.naturalWidth === 21 &&
-            img.getBoundingClientRect().width === 21 &&
-            img.getBoundingClientRect().height === 21,
-        ),
-      true,
-      "Approved 21px Back asset is exact",
-    );
+    await expect(credit.getByText('QC hold',{exact:true})).toBeVisible();
     assert.equal(writes.length, 0);
-    await credit
-      .getByRole("button", { name: "Change settlement", exact: true })
-      .first()
-      .click();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:/Payment Store credit/}).click();
+    await page.getByRole('button',{name:'Later',exact:true}).click();
+    await page.getByRole('button',{name:'Review return',exact:true}).click();
     sheet = page.getByRole("dialog", {
-      name: "Return settlement",
+      name: "Review return",
       exact: true,
     });
     await sheet
@@ -535,7 +514,7 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await expect(
       page.getByRole("button", { name: "Retry same return", exact: true }),
     ).toBeDisabled();
-    await expect(page.locator(".sv-return").getByRole("alert")).toContainText(
+    await expect(page.locator(".sales-v2-return").getByRole("alert")).toContainText(
       "Could not recover the previous return",
     );
     assert.equal(

@@ -65,14 +65,21 @@ export function NewAction(
     </Button>
   );
 }
+/** Native 1764:209: a 36px affordance inside a 44px hit target. It is not
+ * another Action V2 colour/size variant; the Figma component is distinct. */
+export function TertiaryAction({children,className='',...props}:ButtonHTMLAttributes<HTMLButtonElement>){
+  return <button type="button" {...props} className={`tf-tertiary-action ${className}`} data-figma-node="1764:209"><span><img src="/approved/icons/tertiary-plus.svg" width="15" height="15" alt=""/>{children}</span></button>;
+}
 export function IconButton({
   icon,
   label,
+  surface = "solid",
   className = "",
   ...props
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   icon: "plus" | "minus" | "scan" | "return-close" | "filter" | "sort";
   label: string;
+  surface?: "solid" | "inset";
 }) {
   return (
     <button
@@ -81,6 +88,7 @@ export function IconButton({
       className={`tf-icon-action ${className}`}
       aria-label={label}
       data-figma-component="1736:271"
+      data-tf-surface={surface}
     >
       <img src={`/approved/icons/${icon}.svg`} width="20" height="20" alt="" />
     </button>
@@ -456,7 +464,7 @@ export function Sheet({
     return () => {
       document.body.style.overflow = overflow;
       document.removeEventListener("keydown", key);
-      previous?.focus();
+      previous?.focus({ preventScroll: true });
     };
   }, []);
   useEffect(() => {
