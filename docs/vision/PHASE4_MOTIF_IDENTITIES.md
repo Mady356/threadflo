@@ -48,7 +48,7 @@ The server checks branch access with `captureScope(actor, entity, "product")` be
 
 ## Concurrency and idempotency
 
-- Every association change also raises the identity's revision.
+- Every association change also raises the identity's revision. That includes a link closed by the system when its crop is revoked. The revocation trigger locks in the same order as decisions: the revoked reference first, then identities in UUID order, then associations.
 - Every identity-changing action carries `expectedRevision`. Merge and split also carry the target's revision. Association changes carry `expectedAssociationId`, which is the current row a reviewer saw.
 - Each decision runs as a single transaction and takes its locks in this order:
   1. A `FOR SHARE` lock on every crop it relies on, together with that crop's session, region, photograph and link rows (`motif_identity_lock_evidence`).
@@ -78,7 +78,8 @@ Screenshots from local test mode, which has no database, so crops show as unavai
 
 - The catalogue read is not paged.
 - The eligibility rule copies the migration 108 policy and the `save_motif_reference` source checks, so a change to either must be made in both places.
-- Reversal is strict. Once either side changes, a merge or split can only be corrected with a new decision, never undone automatically.
+- Reversal is strict. Once either side changes, including a crop revocation, a merge or split cannot be undone automatically. A merged identity then stays merged.
+- Future work: an explicitly reviewed correction operation that restores a merged or split identity after intervening changes, with its own authority, rationale and history. It is out of scope for Phase 4 and is not implemented.
 - No hosted database or real Supabase auth was exercised. The browser check used local test mode with the synthetic preview.
 - There is no promotion into product attributes. That needs a separate, authorized workflow.
 

@@ -448,14 +448,18 @@ end $$;
 -- Revoking a crop in Phase 3B closes any live identity link to it, with an explicit system event.
 create or replace function public.vision_motif_identity_evidence_revoked()
 returns trigger language plpgsql security invoker set search_path=public as $$
-declare live public.vision_motif_identity_associations; revoked_event uuid; replacement uuid;
+declare live public.vision_motif_identity_associations; revoked_event uuid; replacement uuid; revision_after integer;
 begin
  if old.removed_at is null and new.removed_at is not null then
-  for live in select * from public.vision_motif_identity_associations where reference_id=new.id and superseded_at is null and state in ('proposed','uncertain','accepted') for update loop
+  -- Same order as decide_motif_identity: the reference (evidence) is already locked by this update, then identities in UUID order, then associations.
+  perform 1 from public.vision_motif_identities i where i.id in (select a.identity_id from public.vision_motif_identity_associations a where a.reference_id=new.id and a.superseded_at is null and a.state in ('proposed','uncertain','accepted')) order by i.id for update;
+  for live in select * from public.vision_motif_identity_associations where reference_id=new.id and superseded_at is null and state in ('proposed','uncertain','accepted') order by identity_id for update loop
    revoked_event := gen_random_uuid();
    replacement := public.motif_identity_write_association(live.business_id,live.entity_id,live.identity_id,new.id,'removed','evidence_revoked',null,'system',revoked_event,live.id);
+   -- A system-closed link still changes the identity, so automatic merge or split reversal sees it through the revision.
+   update public.vision_motif_identities set revision=revision+1, updated_at=now() where id=live.identity_id returning revision into revision_after;
    insert into public.vision_motif_identity_events(id,business_id,entity_id,actor_id,actor_role,kind,identity_id,reference_id,association_ids,superseded_association_ids,before,after,rationale)
-   values(revoked_event,live.business_id,live.entity_id,null,'system','evidence_revoked',live.identity_id,new.id,array[replacement],array[live.id],jsonb_build_object('state',live.state),jsonb_build_object('state','removed'),'evidence_revoked');
+   values(revoked_event,live.business_id,live.entity_id,null,'system','evidence_revoked',live.identity_id,new.id,array[replacement],array[live.id],jsonb_build_object('state',live.state),jsonb_build_object('state','removed','identityRevision',revision_after),'evidence_revoked');
   end loop;
  end if;
  return new;

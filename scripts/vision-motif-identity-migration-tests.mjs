@@ -13,7 +13,7 @@ const purchaser = id(11);
 const secondManager = id(12);
 const entity = id(20);
 const otherEntity = id(21);
-const refs = { A: id(70), B: id(71), C: id(72), D: id(73), unreviewed: id(74), draft: id(75), foreign: id(76), split: id(77), E: id(78), F: id(79), G: id(80), H: id(81) };
+const refs = { A: id(70), B: id(71), C: id(72), D: id(73), unreviewed: id(74), draft: id(75), foreign: id(76), split: id(77), E: id(78), F: id(79), G: id(80), H: id(81), I: id(82), J: id(83), K: id(84), L: id(85) };
 const sources = {};
 let keyCounter = 0;
 
@@ -259,6 +259,35 @@ try {
   await assert.rejects(decide("unsplit", { identityId: Q, splitEventId: qSplit.eventId, expectedRevision: (await identity(Q)).revision, rationale: "undo" }), /reversal_conflict/);
   assert.equal((await db.query("select count(*)::int as c from vision_motif_identity_events where kind in ('merge_reversed','split_reversed') and identity_id = any($1)", [[P, Q, R]])).rows[0].c, 0);
   console.log("PASS split reversal is refused after the target or source changed, with no partial reversal");
+
+  // 14. A system-driven revocation is an identity change too, so automatic reversal must refuse afterwards.
+  const confirmedFrom = async (referenceId, name) => {
+    const made = (await decide("propose", { referenceId, name })).identity.id;
+    await decide("confirm", { identityId: made, expectedRevision: 1 });
+    await decide("associate", { identityId: made, referenceId, state: "accepted", expectedAssociationId: (await current(made, referenceId)).id });
+    return made;
+  };
+  const M1 = await confirmedFrom(refs.I, "Synthetic kalka source");
+  const M2 = await confirmedFrom(refs.J, "Synthetic kalka survivor");
+  await decide("merge", { identityId: M1, targetIdentityId: M2, expectedRevision: (await identity(M1)).revision, targetExpectedRevision: (await identity(M2)).revision, rationale: "Same kalka" });
+  const m1Merged = (await identity(M1)).revision;
+  await db.query("select public.revoke_motif_reference($1,$2,'manager',$3)", [business, manager, refs.I]);
+  assert.equal((await identity(M1)).revision, m1Merged + 1);
+  const revokedEvent = (await db.query("select after from vision_motif_identity_events where kind='evidence_revoked' and reference_id=$1", [refs.I])).rows[0].after;
+  assert.equal(revokedEvent.identityRevision, m1Merged + 1);
+  await assert.rejects(decide("unmerge", { identityId: M1, expectedRevision: (await identity(M1)).revision, rationale: "undo" }), /reversal_conflict/);
+  assert.equal((await identity(M1)).status, "merged");
+
+  const S1 = await confirmedFrom(refs.K, "Synthetic chakra");
+  await decide("associate", { identityId: S1, referenceId: refs.L, state: "accepted" });
+  const sSplit = await decide("split", { identityId: S1, expectedRevision: (await identity(S1)).revision, associationIds: [(await current(S1, refs.L)).id], name: "Synthetic chakra, open", rationale: "Open variant" });
+  const S2 = sSplit.relatedIdentity.id;
+  await db.query("select public.revoke_motif_reference($1,$2,'manager',$3)", [business, manager, refs.L]);
+  assert.equal((await identity(S2)).revision, sSplit.relatedIdentity.revision + 1);
+  assert.equal((await current(S2, refs.L)).rationale, "evidence_revoked");
+  await assert.rejects(decide("unsplit", { identityId: S1, splitEventId: sSplit.eventId, expectedRevision: (await identity(S1)).revision, rationale: "undo" }), /reversal_conflict/);
+  assert.equal((await identity(S2)).status, "confirmed");
+  console.log("PASS revoking a crop after a merge or split raises the identity revision and blocks automatic reversal");
 } catch (error) {
   console.error(error);
   process.exit(1);
