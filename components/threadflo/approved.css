@@ -25,6 +25,9 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app .sales-v2-reference-photos.compact > .tf-action-navigation { font-size: 12px; }
 /* Fixed O07/O29 footers share the canonical 48px Action V2 instance. */
 .tf-app .sales-v2-order-details-footer > .tf-button { min-height: 48px; height: 48px; }
+/* Native T17 neutral navigation row; reuses NavigationRow, not another button role. */
+.tf-app .sales-v2-service-handover .tf-navigation-row { min-height:49px; padding:10px 12px; border-radius:11px; }
+.tf-app .sales-v2-service-handover .tf-navigation-row strong { font:400 12px/21px var(--tf-font); }
 .tf-app.tf-approved .tf-button:disabled { opacity: .42; cursor: not-allowed; }
 .tf-app.tf-approved .tf-button[aria-busy=true] { opacity: .72; }
 .tf-app .tf-button svg { width: 16px; height: 16px; flex: none; }

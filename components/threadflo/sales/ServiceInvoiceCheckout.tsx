@@ -203,7 +203,7 @@ export function ServiceInvoiceCheckout({
         </Sheet>
       ) : null}
       {review ? (
-        <div className="sales-v2-review">
+        <div className="sales-v2-service-review">
           <Sheet
             title="Review service invoice"
             paused={busy}

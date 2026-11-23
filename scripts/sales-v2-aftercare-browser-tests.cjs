@@ -1,6 +1,10 @@
 /* Actual operational components with fictional HTTP fixtures. Native SQL and
  * real HTTP financial assertions are separate suites, not implied here. */
 const { chromium, expect } = require("@playwright/test");
+const { saleTax } = require("tsx/cjs/api").require(
+  "../lib/tax/sales.ts",
+  __filename,
+);
 const assert = require("node:assert/strict"),
   { mkdirSync, writeFileSync } = require("node:fs");
 const {
@@ -196,9 +200,26 @@ mkdirSync(out, { recursive: true });
           });
         const b = request.postDataJSON(),
           action = b.request.action;
-        if(action==='intake'){
-          custody={...custody,custody:{id:b.id,order_id:b.id,service_line_id:b.request.serviceLineId,customer_id:b.request.customer,location_id:b.request.location,garment:b.request.garment,instructions:b.request.instructions,quote:b.request.quote,stage:'received',revision:1},referenceAssets:b.request.referenceAssets,events:[{id:b.operation,action,at:new Date().toISOString()}],invoice:null};
-          return route.fulfill({json:custody});
+        if (action === "intake") {
+          custody = {
+            ...custody,
+            custody: {
+              id: b.id,
+              order_id: b.id,
+              service_line_id: b.request.serviceLineId,
+              customer_id: b.request.customer,
+              location_id: b.request.location,
+              garment: b.request.garment,
+              instructions: b.request.instructions,
+              quote: b.request.quote,
+              stage: "received",
+              revision: 1,
+            },
+            referenceAssets: b.request.referenceAssets,
+            events: [{ id: b.operation, action, at: new Date().toISOString() }],
+            invoice: null,
+          };
+          return route.fulfill({ json: custody });
         }
         custody = {
           ...custody,
@@ -337,10 +358,134 @@ mkdirSync(out, { recursive: true });
     await expect(
       page.getByRole("dialog", { name: "Review service invoice", exact: true }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Issue service invoice", exact: true }),
+    ).toBeEnabled();
+    const reviewBox = await page
+      .getByRole("dialog", { name: "Review service invoice", exact: true })
+      .boundingBox();
+    assert.equal(
+      Math.round(reviewBox.height),
+      391,
+      "Service review uses the native compact sheet, not merchandise review",
+    );
+    assert.equal(
+      await page.getByText("No money received", { exact: true }).count(),
+      0,
+    );
     await shot("service-review-390");
     await page.setViewportSize({ width: 320, height: 720 });
     await shot("service-review-320");
     await page.setViewportSize({ width: 390, height: 844 });
+    await page
+      .getByRole("dialog", { name: "Review service invoice", exact: true })
+      .getByRole("button", { name: "Close", exact: true })
+      .click();
+    const visitId = new URL(page.url()).searchParams.get("visit");
+    await expect
+      .poll(() => visits.get(visitId)?.document.payments[0]?.amount)
+      .toBe(1200);
+    // Read fixture only: issuing/tax/receipt persistence is exercised separately
+    // through native SQL and real HTTP, never asserted from a mocked POST.
+    const saved = structuredClone(visits.get(visitId)),
+      tax = saleTax(saved.document.document);
+    assert.deepEqual(tax.issues, []);
+    saved.status = "confirmed";
+    saved.invoice_number = "SI-SERVICE-FIXTURE";
+    saved.total = 1200;
+    saved.paid = 1200;
+    saved.balance_due = 0;
+    saved.document.status = "confirmed";
+    saved.document.document.taxSnapshot = tax.snapshot;
+    saved.lines = saved.document.document.lines.map((line) => ({
+      id: line.id,
+      snapshot: line,
+      quantity: 1,
+      total: 1200,
+      handed: 0,
+      returned: 0,
+      task_id: null,
+    }));
+    saved.receipts = [
+      {
+        id: id(998),
+        mode: "UPI",
+        amount: 1200,
+        status: "received",
+        created_at: "2026-11-23T12:00:00Z",
+      },
+    ];
+    visits.set(visitId, saved);
+    custody.invoice = { visitId, reference: saved.invoice_number };
+    await page.goto(`${base}/sales?visit=${visitId}`);
+    await expect(
+      page.getByRole("region", { name: "Issued service invoice", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "SI-SERVICE-FIXTURE", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Received · UPI", { exact: true }),
+    ).toBeVisible();
+    assert.equal(
+      await page.getByRole("navigation", { name: "Main navigation" }).count(),
+      0,
+      "Issued task does not show underlying tabs",
+    );
+    assert.equal(
+      await page
+        .getByRole("link", { name: /Return goods|Exchange item/ })
+        .count(),
+      0,
+      "Customer garment never enters merchandise returns",
+    );
+    await shot("service-issued-390");
+    const recordWrites = writes.length;
+    await page.getByRole("button", { name: "Share", exact: true }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Share invoice", exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("dialog", { name: "Share invoice", exact: true })
+      .getByRole("button", { name: "Close", exact: true })
+      .click();
+    assert.equal(
+      writes.length,
+      recordWrites,
+      "Opening invoice/share never reissues or moves the garment",
+    );
+    await page.setViewportSize({ width: 320, height: 720 });
+    await shot("service-issued-320");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page
+      .getByRole("link", { name: "Record garment handover", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Work ready", exact: true }),
+    ).toBeVisible();
+    assert.equal(
+      custody.custody.stage,
+      "ready",
+      "Viewing the handover destination does not hand over",
+    );
+    await page
+      .getByRole("button", { name: "Confirm customer handover", exact: true })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Customer handover", exact: true })
+      .getByRole("button", { name: "Confirm handover", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Handed over", exact: true }),
+    ).toBeVisible();
+    assert.equal(
+      writes.filter(
+        (w) =>
+          w.path === "/api/sales/custody" &&
+          w.body.request.action === "handover",
+      ).length,
+      1,
+    );
     await page.goto(`${base}/sales/services?new=1`);
     await expect(
       page.getByRole("heading", { name: "Alteration intake", exact: true }),
@@ -348,7 +493,9 @@ mkdirSync(out, { recursive: true });
     await shot("custody-intake-empty-390");
     await page.getByRole("button", { name: /Choose customer/ }).click();
     await page.getByRole("button", { name: /Meera Shah/ }).click();
-    await page.getByRole('button',{name:'Use this customer',exact:true}).click();
+    await page
+      .getByRole("button", { name: "Use this customer", exact: true })
+      .click();
     await page
       .getByLabel("Garment", { exact: true })
       .fill("Blue silk blouse · 1 piece");
@@ -364,12 +511,38 @@ mkdirSync(out, { recursive: true });
       page.getByRole("button", { name: "Add garment photo ›", exact: true }),
     ).toBeVisible();
     await shot("custody-intake-390");
-    assert.equal(await page.getByRole('navigation',{name:'Main navigation'}).count(),0,'Native custody task never hides its action behind bottom tabs');
-    const receive=page.getByRole('button',{name:'Receive & save service',exact:true});
-    assert(await receive.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'Primary action is actually reachable, not covered by navigation');
+    assert.equal(
+      await page.getByRole("navigation", { name: "Main navigation" }).count(),
+      0,
+      "Native custody task never hides its action behind bottom tabs",
+    );
+    const receive = page.getByRole("button", {
+      name: "Receive & save service",
+      exact: true,
+    });
+    assert(
+      await receive.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(
+          document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
+        );
+      }),
+      "Primary action is actually reachable, not covered by navigation",
+    );
     await receive.click();
-    await expect(page.getByRole('heading',{name:'Received from customer',exact:true})).toBeVisible();
-    assert.equal(writes.filter(w=>w.path==='/api/sales/custody'&&w.body.request.action==='intake').length,1);
+    await expect(
+      page.getByRole("heading", {
+        name: "Received from customer",
+        exact: true,
+      }),
+    ).toBeVisible();
+    assert.equal(
+      writes.filter(
+        (w) =>
+          w.path === "/api/sales/custody" && w.body.request.action === "intake",
+      ).length,
+      1,
+    );
     assert.deepEqual(errors, []);
     assert(
       writes
@@ -387,7 +560,7 @@ mkdirSync(out, { recursive: true });
             path: w.path,
             action: w.body.action || w.body.request?.action,
           })),
-          screenshots: 11,
+          screenshots: 13,
         },
         null,
         2,

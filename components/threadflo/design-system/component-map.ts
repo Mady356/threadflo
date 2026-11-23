@@ -70,6 +70,11 @@ export const canonicalComponents = {
     frames: ["2548:13510", "2548:13536", "2548:13562", "2548:13588"],
     rule: "Customer-owned service custody, never merchant stock. Explicit physical transitions and separate legal invoice and handover.",
   },
+  ServiceInvoice: {
+    file: "components/threadflo/sales/ServiceInvoiceRecord.tsx",
+    frames: ["2548:13614", "2548:13640", "2548:13683"],
+    rule: "Service checkout, compact shared Sheet review and read-only issued source projection. Uses TaskHeader, NavigationRow and InvoiceShare; physical garment handover is separate. T17's 49px neutral row is a native NavigationRow instance, not a new action variant.",
+  },
   SourceItemMatch: {
     file: "components/threadflo/sales/SourceItemMatch.tsx",
     frames: ["2464:14390", "2464:14422"],

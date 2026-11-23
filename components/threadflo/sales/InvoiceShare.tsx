@@ -9,9 +9,11 @@ import { Button, Sheet, money } from "../ui";
 export function InvoiceShare({
   record,
   onDone,
+  serviceOnly = false,
 }: {
   record: VisitRecord;
   onDone: (message: string) => void;
+  serviceOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false),
     reference =
@@ -19,14 +21,24 @@ export function InvoiceShare({
       String(record.document.document.h.issued_invoice_number || "Invoice");
   return (
     <>
-      <footer className="wf-action-bar wf-invoice-share">
+      <footer
+        className={
+          serviceOnly
+            ? "sales-v2-service-record-footer"
+            : "wf-action-bar wf-invoice-share"
+        }
+      >
         <strong>
           {reference} · {money(record.total)}
         </strong>
         <Button variant="primary" onClick={() => setOpen(true)}>
           Share
         </Button>
-        <small>Document, print and sharing options</small>
+        <small>
+          {serviceOnly
+            ? "Recorded once · receipts linked to this invoice"
+            : "Document, print and sharing options"}
+        </small>
       </footer>
       {open ? (
         <Sheet title="Share invoice" onClose={() => setOpen(false)}>

@@ -45,6 +45,81 @@ export function InvoiceReview({
     (!visit.document.h.party ||
       !["owner", "admin", "manager"].includes(auth.user?.role || "")),
   );
+  const serviceOnly =
+    visit.document.lines.length === 1 && visit.document.lines[0].serviceOnly;
+  if (serviceOnly)
+    return (
+      <div
+        className="sales-v2-service-review-content"
+        data-figma-node="2548:13640"
+      >
+        <section className="sales-v2-service-review-details">
+          <strong className="sales-v2-service-review-customer">
+            {String(visit.document.h.customer_name || "Customer")}
+            {visit.document.h.mobile
+              ? ` · •••• ${String(visit.document.h.mobile).slice(-4)}`
+              : ""}
+          </strong>
+          <div className="sales-v2-service-review-item">
+            <span>{visit.document.lines[0].name}</span>
+            <strong>{money(totals.net)}</strong>
+          </div>
+          {allocation?.allocations.length ? (
+            allocation.allocations.map((payment) => (
+              <div className="sales-v2-service-review-payment" key={payment.id}>
+                <span>Received · {payment.mode}</span>
+                <strong>{money(payment.amount)}</strong>
+              </div>
+            ))
+          ) : (
+            <div className="sales-v2-service-review-payment">
+              <span>No money received</span>
+              <strong>{money(0)}</strong>
+            </div>
+          )}
+          <div className="sales-v2-service-review-outstanding">
+            <strong>Outstanding</strong>
+            <strong>{money(allocation?.remaining ?? totals.net)}</strong>
+          </div>
+          {allocation?.allocations.some((payment) => payment.change > 0) ? (
+            <div className="sales-v2-service-review-payment">
+              <span>Cash change</span>
+              <strong>
+                {money(
+                  allocation.allocations.reduce(
+                    (sum, payment) => sum + payment.change,
+                    0,
+                  ),
+                )}
+              </strong>
+            </div>
+          ) : null}
+        </section>
+        {needsTaxReview || creditApprovalRequired ? (
+          <p role="alert" className="sales-v2-caption">
+            {needsTaxReview
+              ? "Review the service SAC and place of supply before issue."
+              : "Record the actual payment, or obtain manager approval for this customer’s outstanding amount."}
+          </p>
+        ) : null}
+        <Button
+          variant="primary"
+          disabled={
+            busy ||
+            !allocation ||
+            needsTaxReview ||
+            creditApprovalRequired ||
+            !location
+          }
+          onClick={confirm}
+        >
+          {busy ? "Recording…" : "Issue service invoice"}
+        </Button>
+        <p className="sales-v2-caption">
+          Issue only after verified service tax details.
+        </p>
+      </div>
+    );
   return (
     <div
       className="wf-invoice-review"
