@@ -2,11 +2,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+import { STUB_GRANTS, STUB_SCHEMA, id, migrationSql, seedReference } from "./vision-motif-identity-fixture.mjs";
 
-// Synthetic fixture only. These crops are not business photographs and prove nothing about DINOv2 accuracy on real sarees.
 const db = new PGlite({ extensions: { pgcrypto } });
 await db.waitReady;
-const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const business = id(1);
 const otherBusiness = id(2);
 const manager = id(10);
@@ -14,7 +13,8 @@ const purchaser = id(11);
 const secondManager = id(12);
 const entity = id(20);
 const otherEntity = id(21);
-const refs = { A: id(70), B: id(71), C: id(72), D: id(73), unreviewed: id(74), draft: id(75), foreign: id(76), split: id(77) };
+const refs = { A: id(70), B: id(71), C: id(72), D: id(73), unreviewed: id(74), draft: id(75), foreign: id(76), split: id(77), E: id(78), F: id(79), G: id(80), H: id(81) };
+const sources = {};
 let keyCounter = 0;
 
 async function decide(action, input, { actor = manager, role = "manager", key = `phase4-key-${++keyCounter}`, ent = entity, biz = business } = {}) {
@@ -36,37 +36,20 @@ async function asSuper(fn) {
 }
 
 try {
-  await db.exec(`
-    create role anon; create role authenticated; create role service_role bypassrls;
-    create table public.vision_capture_sessions(id uuid primary key,business_id uuid,user_id uuid,entity_id uuid,target_type text,target_id text,line_id text,workflow text);
-    create table public.capture_assets(id uuid primary key,business_id uuid,user_id uuid,entity_id uuid,mode text,target_type text,target_id text,line_id text,status text,version integer,metadata jsonb,removal_requested_at timestamptz);
-    create table public.vision_capture_session_assets(id uuid primary key,session_id uuid,business_id uuid,asset_id uuid,generation integer,asset_version integer,original_sha256 text,active boolean);
-    create table public.vision_region_observations(id uuid primary key,business_id uuid,session_id uuid,asset_id uuid,generation integer,asset_version integer,original_sha256 text,region_type text,review_status text,revision integer,geometry jsonb);
-    create table public.visual_pipeline_runs(id uuid primary key,business_id uuid,image_id uuid,capture_run_id uuid,pipeline_version text,status text,lease_protocol integer,job_key text,job_input jsonb,output jsonb);
-    -- Operational sentinels: Phase 4 must never touch these.
-    create table public.products(id uuid primary key,business_id uuid,name text,attributes jsonb);
-    create table public.purchases(id uuid primary key,business_id uuid,total numeric);
+  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; ${STUB_SCHEMA}
     insert into public.products values ('${id(900)}','${business}','Peacock saree','{"attributesAccepted":false,"motifIdentityAccepted":false}');
-    insert into public.purchases values ('${id(901)}','${business}',1200);
-  `);
-  await db.exec(await readFile(new URL("../supabase/migrations/108_vision_motif_reference_gallery.sql", import.meta.url), "utf8"));
-  await db.exec(await readFile(new URL("../supabase/migrations/109_vision_motif_identities.sql", import.meta.url), "utf8"));
+    insert into public.purchases values ('${id(901)}','${business}',1200);`);
+  for (const sql of await migrationSql()) await db.exec(sql);
   const operationalBefore = (await db.query("select (select jsonb_agg(to_jsonb(p)) from products p) as p, (select jsonb_agg(to_jsonb(x)) from purchases x) as x")).rows[0];
 
-  // Synthetic worker-pinned references, inserted as the fixture owner.
-  let n = 100;
+  let base = 1000;
   for (const [name, ref] of Object.entries(refs)) {
-    const ownerEntity = name === "foreign" ? otherEntity : entity;
-    const targetType = name === "draft" ? "draft" : "product";
-    await db.query(`insert into vision_motif_references(id,business_id,entity_id,owner_id,session_id,target_type,observation_id,revision,asset_id,generation,asset_version,original_sha256,geometry,crop_sha256,vector,vector_sha256,model_id,model_version,preprocessing,recipe,dimension,source,checkpoint_verified,idempotency_key,created_by)
-      values($1,$2,$3,$4,$5,$6,$7,1,$8,1,1,$9,'{"kind":"rectangle","x":0.1,"y":0.1,"width":0.2,"height":0.2}','crop-'||$9,'[0.1]','vec-'||$9,'threadflo.dinov2-vits14-384','1.0.0','imagenet-resize-224-bicubic@1.0.0','bbox-crop-v1',384,'dinov2-worker',false,'fixture-'||$9,$4)`,
-      [ref, business, ownerEntity, purchaser, id(n++), targetType, id(n++), id(n++), `synthetic-${name}`]);
-    if (name !== "unreviewed") {
-      await db.query("insert into vision_motif_review_events(id,business_id,actor_id,reference_id,kind,decision) values($1,$2,$3,$4,'usability','usable')", [id(n++), business, purchaser, ref]);
-      await db.query("insert into vision_motif_review_events(id,business_id,actor_id,reference_id,kind,decision) values($1,$2,$3,$4,'inclusion','include')", [id(n++), business, purchaser, ref]);
-    }
+    sources[name] = await seedReference((sql, params) => db.query(sql, params), {
+      ref, base, business, owner: purchaser, entity: name === "foreign" ? otherEntity : entity, targetType: name === "draft" ? "draft" : "product", reviewed: name !== "unreviewed",
+    });
+    base += 10;
   }
-  await db.exec("grant all on public.vision_capture_sessions, public.capture_assets, public.vision_capture_session_assets, public.vision_region_observations, public.visual_pipeline_runs, public.products, public.purchases to service_role; set role service_role;");
+  await db.exec(`${STUB_GRANTS} set role service_role;`);
 
   // 1. Reviewed reference A -> proposed identity X, confirmed by a manager.
   const proposed = await decide("propose", { referenceId: refs.A, name: "Peacock drawing 1" }, { actor: purchaser, role: "purchase", key: "phase4-propose-x" });
@@ -219,6 +202,63 @@ try {
     assert.deepEqual(tables, { a: false, b: false });
   });
   console.log("PASS anon and authenticated roles cannot call identity functions or read identity tables");
+
+  // 11. Stale source evidence blocks new decisions without being revoked, and leaves earlier decisions intact.
+  const staleCases = [
+    ["region re-annotated", `update vision_region_observations set review_status='superseded' where id='${sources.G.observation}'`, `update vision_region_observations set review_status='saved' where id='${sources.G.observation}'`],
+    ["region revision moved", `update vision_region_observations set revision=2 where id='${sources.G.observation}'`, `update vision_region_observations set revision=1 where id='${sources.G.observation}'`],
+    ["photograph removal requested", `update capture_assets set removal_requested_at=now() where id='${sources.G.asset}'`, `update capture_assets set removal_requested_at=null where id='${sources.G.asset}'`],
+    ["photograph replaced", `update capture_assets set version=2 where id='${sources.G.asset}'`, `update capture_assets set version=1 where id='${sources.G.asset}'`],
+    ["authoritative hash changed", `update capture_assets set metadata='{"original":{"sha256":"other"}}' where id='${sources.G.asset}'`, `update capture_assets set metadata='{"original":{"sha256":"synthetic-${refs.G}"}}' where id='${sources.G.asset}'`],
+    ["session link inactive", `update vision_capture_session_assets set active=false where id='${sources.G.link}'`, `update vision_capture_session_assets set active=true where id='${sources.G.link}'`],
+    ["source generation moved", `update vision_capture_session_assets set generation=2 where id='${sources.G.link}'`, `update vision_capture_session_assets set generation=1 where id='${sources.G.link}'`],
+    ["session abandoned", `update vision_capture_sessions set workflow='abandoned' where id='${sources.G.session}'`, `update vision_capture_sessions set workflow='capturing' where id='${sources.G.session}'`],
+  ];
+  for (const [label, breakSql, restoreSql] of staleCases) {
+    await db.query(breakSql);
+    await assert.rejects(decide("propose", { referenceId: refs.G, name: `Stale ${label}` }), /evidence_ineligible/, label);
+    await db.query(restoreSql);
+  }
+  const P = (await decide("propose", { referenceId: refs.G, name: "Synthetic jaal" })).identity.id;
+  await decide("confirm", { identityId: P, expectedRevision: 1 });
+  await decide("associate", { identityId: P, referenceId: refs.G, state: "accepted", expectedAssociationId: (await current(P, refs.G)).id });
+  await decide("associate", { identityId: P, referenceId: refs.H, state: "accepted" });
+  await db.query(`update vision_region_observations set review_status='superseded' where id='${sources.H.observation}'`);
+  assert.equal((await current(P, refs.H)).state, "accepted");
+  assert.equal((await catalogue()).associations.find(row => row.identity_id === P && row.reference_id === refs.H && !row.superseded_at).evidence_eligible, false);
+  await assert.rejects(decide("split", { identityId: P, expectedRevision: (await identity(P)).revision, associationIds: [(await current(P, refs.H)).id], name: "stale", rationale: "stale source" }), /evidence_ineligible/);
+  console.log("PASS a re-annotated region, replaced or removed photograph, inactive link, moved generation or abandoned session blocks new decisions and keeps history");
+
+  // 12. A merge cannot be reversed after the survivor changed.
+  const Q = (await decide("propose", { referenceId: refs.E, name: "Synthetic buta" })).identity.id;
+  await decide("confirm", { identityId: Q, expectedRevision: 1 });
+  const R = (await decide("propose", { referenceId: refs.F, name: "Synthetic buta, larger" })).identity.id;
+  await decide("confirm", { identityId: R, expectedRevision: 1 });
+  await decide("merge", { identityId: R, targetIdentityId: Q, expectedRevision: (await identity(R)).revision, targetExpectedRevision: (await identity(Q)).revision, rationale: "Same buta at another scale" });
+  await decide("rename", { identityId: Q, expectedRevision: (await identity(Q)).revision, name: "Synthetic buta, any scale" });
+  await assert.rejects(decide("unmerge", { identityId: R, expectedRevision: (await identity(R)).revision, rationale: "undo" }), /reversal_conflict/);
+  const stillMerged = await identity(R);
+  assert.equal(stillMerged.status, "merged");
+  assert.equal(stillMerged.canonical_id, Q);
+  console.log("PASS merge reversal is refused after the survivor changed and both UUIDs stay intact");
+
+  // 13. A split cannot be reversed after the target changed, including by a new association.
+  const pPrior = await identity(P);
+  const pSplit = await decide("split", { identityId: P, expectedRevision: pPrior.revision, associationIds: [(await current(P, refs.G)).id], name: "Synthetic jaal, dense", rationale: "Two drawings" });
+  const T = pSplit.relatedIdentity.id;
+  await db.query(`update vision_region_observations set review_status='saved' where id='${sources.H.observation}'`);
+  await decide("associate", { identityId: P, referenceId: refs.H, state: "removed", expectedAssociationId: (await current(P, refs.H)).id, rationale: "Move to the dense jaal" });
+  await decide("associate", { identityId: T, referenceId: refs.H, state: "accepted" });
+  await assert.rejects(decide("unsplit", { identityId: P, splitEventId: pSplit.eventId, expectedRevision: (await identity(P)).revision, rationale: "undo" }), /reversal_conflict/);
+  assert.equal((await current(T, refs.G)).state, "accepted");
+  assert.equal((await current(T, refs.H)).state, "accepted");
+  // A source-side change also blocks it.
+  await decide("associate", { identityId: Q, referenceId: refs.E, state: "accepted", expectedAssociationId: (await current(Q, refs.E)).id });
+  const qSplit = await decide("split", { identityId: Q, expectedRevision: (await identity(Q)).revision, associationIds: [(await current(Q, refs.E)).id], name: "Synthetic buta, outline", rationale: "Outline variant" });
+  await decide("rename", { identityId: Q, expectedRevision: (await identity(Q)).revision, name: "Synthetic buta, filled" });
+  await assert.rejects(decide("unsplit", { identityId: Q, splitEventId: qSplit.eventId, expectedRevision: (await identity(Q)).revision, rationale: "undo" }), /reversal_conflict/);
+  assert.equal((await db.query("select count(*)::int as c from vision_motif_identity_events where kind in ('merge_reversed','split_reversed') and identity_id = any($1)", [[P, Q, R]])).rows[0].c, 0);
+  console.log("PASS split reversal is refused after the target or source changed, with no partial reversal");
 } catch (error) {
   console.error(error);
   process.exit(1);

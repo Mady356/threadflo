@@ -155,13 +155,26 @@ drop trigger if exists vision_motif_alias_guard on public.vision_motif_identity_
 create trigger vision_motif_alias_guard before update or delete on public.vision_motif_identity_aliases
 for each row execute function public.vision_motif_append_only_guard();
 
--- Mirrors the migration 108 snapshot policy: shared, live, worker-pinned, latest usable and included, and no reviewer disagreement.
+-- Mirrors the migration 108 snapshot policy (shared, live, worker-pinned, latest usable and included, no reviewer disagreement)
+-- and the save_motif_reference source checks: the session, saved region revision, stored photograph version and active session link must all still match.
 create or replace function public.motif_identity_evidence_eligible(p_business uuid, p_entity uuid, p_reference uuid)
 returns boolean language sql stable security invoker set search_path=public as $$
  select exists(
   select 1 from public.vision_motif_references r
   where r.id=p_reference and r.business_id=p_business and r.entity_id=p_entity and r.target_type is distinct from 'draft' and r.removed_at is null
    and r.source='dinov2-worker' and r.model_id='threadflo.dinov2-vits14-384' and r.model_version='1.0.0' and r.preprocessing='imagenet-resize-224-bicubic@1.0.0' and r.recipe='bbox-crop-v1'
+   and exists(
+    select 1 from public.vision_capture_sessions s
+    join public.vision_region_observations o on o.id=r.observation_id and o.business_id=p_business and o.session_id=s.id
+    join public.capture_assets a on a.id=r.asset_id and a.business_id=p_business
+    join public.vision_capture_session_assets l on l.session_id=s.id and l.asset_id=a.id
+    where s.id=r.session_id and s.business_id=p_business and s.entity_id=r.entity_id and s.workflow is distinct from 'abandoned' and s.target_type is distinct from 'draft'
+     and o.asset_id=r.asset_id and o.revision=r.revision and o.review_status='saved' and o.region_type='motif' and o.geometry=r.geometry
+     and o.generation=r.generation and o.asset_version=r.asset_version and o.original_sha256=r.original_sha256
+     and a.status='stored' and a.mode='product' and a.removal_requested_at is null and a.version=r.asset_version and a.metadata->'original'->>'sha256'=r.original_sha256
+     and a.entity_id=s.entity_id and a.target_type=s.target_type and a.target_id=s.target_id and a.line_id is not distinct from s.line_id
+     and l.active and l.generation=r.generation and l.asset_version=r.asset_version and l.original_sha256=r.original_sha256
+   )
    and (select e.decision from public.vision_motif_review_events e where e.business_id=p_business and e.reference_id=r.id and e.kind='usability' order by e.created_at desc limit 1) = 'usable'
    and (select e.decision from public.vision_motif_review_events e where e.business_id=p_business and e.reference_id=r.id and e.kind='inclusion' order by e.created_at desc limit 1) = 'include'
    and not exists(
@@ -173,6 +186,20 @@ returns boolean language sql stable security invoker set search_path=public as $
    )
  )
 $$;
+
+-- Revocation and source edits update these rows. A share lock makes them wait for this decision, or this decision wait for them, so an
+-- association can never be accepted against evidence revoked in an overlapping transaction. Call it before reading eligibility.
+create or replace function public.motif_identity_lock_evidence(p_business uuid, p_reference uuid)
+returns void language plpgsql security invoker set search_path=public as $$
+declare ref public.vision_motif_references;
+begin
+ select * into ref from public.vision_motif_references where id=p_reference and business_id=p_business for share;
+ if not found then return; end if;
+ perform 1 from public.vision_capture_sessions where id=ref.session_id and business_id=p_business for share;
+ perform 1 from public.vision_region_observations where id=ref.observation_id and business_id=p_business for share;
+ perform 1 from public.capture_assets where id=ref.asset_id and business_id=p_business for share;
+ perform 1 from public.vision_capture_session_assets where session_id=ref.session_id and asset_id=ref.asset_id for share;
+end $$;
 
 create or replace function public.motif_identity_write_association(p_business uuid, p_entity uuid, p_identity uuid, p_reference uuid, p_state text, p_rationale text, p_actor uuid, p_role text, p_event uuid, p_previous uuid)
 returns uuid language plpgsql security invoker set search_path=public as $$
@@ -227,6 +254,17 @@ begin
   select * into related_event from public.vision_motif_identity_events where id=(input->>'splitEventId')::uuid and business_id=p_business and entity_id=p_entity and kind='identity_split';
   if not found then raise exception 'split_conflict'; end if;
  end if;
+ -- Evidence first, identities second. Revocation locks the reference and its trigger then touches identity rows, so the same order cannot deadlock.
+ for reference in
+  select distinct x from unnest(
+   array_remove(array[(input->>'referenceId')::uuid], null)
+   || coalesce((select array_agg(a.reference_id) from public.vision_motif_identity_associations a where a.business_id=p_business
+       and (a.id in (select value::uuid from jsonb_array_elements_text(case when jsonb_typeof(input->'associationIds')='array' then input->'associationIds' else '[]'::jsonb end) value) or a.id = any(related_event.association_ids))), '{}')
+  ) x order by x
+ loop
+  perform public.motif_identity_lock_evidence(p_business, reference);
+ end loop;
+ reference := null;
  -- Lock every identity this decision touches in a stable order so two reviewers serialize instead of deadlocking.
  lock_ids := array_remove(array[(input->>'identityId')::uuid, (input->>'targetIdentityId')::uuid, (input->>'otherIdentityId')::uuid, related_event.related_identity_id], null);
  if p_action = 'unmerge' then
@@ -272,6 +310,8 @@ begin
   if current_row.state is not distinct from next_state or (next_state = 'removed' and current_row.id is null) then raise exception 'association_conflict'; end if;
   if next_state = 'accepted' and exists(select 1 from public.vision_motif_identity_associations a where a.reference_id=reference and a.state='accepted' and a.superseded_at is null and a.identity_id<>ident.id) then raise exception 'association_contradiction'; end if;
   ids := array[public.motif_identity_write_association(p_business,p_entity,ident.id,reference,next_state,v_rationale,p_actor,p_role,v_event,current_row.id)];
+  -- An association change is a change to the identity, so a later merge or split reversal sees it through the revision.
+  update public.vision_motif_identities set revision=revision+1, updated_at=now() where id=ident.id returning * into ident;
   if current_row.id is not null then
    old_ids := array[current_row.id];
    before_doc := jsonb_build_object('associationId', current_row.id, 'state', current_row.state);
@@ -322,6 +362,8 @@ begin
    and not exists(select 1 from public.vision_motif_identity_events r where r.reverses_event_id=e.id) order by e.created_at desc limit 1;
   if not found then raise exception 'identity_state'; end if;
   select * into other from public.vision_motif_identities where id=ident.canonical_id;
+  -- Reverse only from the state the merge left: any later change to either identity needs a person to correct it explicitly.
+  if ident.revision is distinct from (related_event.after->'identity'->>'revision')::integer or other.revision is distinct from (related_event.after->'relatedIdentity'->>'revision')::integer or other.status <> 'confirmed' then raise exception 'reversal_conflict'; end if;
   before_doc := jsonb_build_object('status', ident.status, 'canonicalId', ident.canonical_id);
   update public.vision_motif_identities set status=related_event.before->>'status', canonical_id=null, revision=revision+1, updated_at=now() where id=ident.id returning * into ident;
   update public.vision_motif_identities set revision=revision+1, updated_at=now() where id=other.id returning * into other;
@@ -361,10 +403,13 @@ begin
   if related_event.identity_id <> ident.id or exists(select 1 from public.vision_motif_identity_events r where r.reverses_event_id=related_event.id) then raise exception 'split_conflict'; end if;
   if ident.status <> 'confirmed' then raise exception 'identity_state'; end if;
   select * into other from public.vision_motif_identities where id=related_event.related_identity_id;
+  -- Reverse only from the state the split left: a later rename, association change, merge or split on either side blocks it.
+  if ident.revision is distinct from (related_event.after->'identity'->>'revision')::integer or other.revision is distinct from (related_event.after->'relatedIdentity'->>'revision')::integer or other.status <> 'confirmed' then raise exception 'reversal_conflict'; end if;
   foreach association in array related_event.association_ids loop
    select * into current_row from public.vision_motif_identity_associations where id=association and identity_id=other.id and state='accepted' and superseded_at is null for update;
    -- A moved crop changed again after the split; a person must resolve it rather than this reversal guessing.
    if not found then raise exception 'split_conflict'; end if;
+   if not public.motif_identity_evidence_eligible(p_business, p_entity, current_row.reference_id) then raise exception 'evidence_ineligible'; end if;
    old_ids := old_ids || current_row.id;
    ids := ids || public.motif_identity_write_association(p_business,p_entity,ident.id,current_row.reference_id,'accepted',v_rationale,p_actor,p_role,v_event,current_row.id);
   end loop;
@@ -440,9 +485,9 @@ end $$;
 
 revoke all on function public.vision_motif_identity_guard(), public.vision_motif_supersede_guard(), public.vision_motif_append_only_guard(), public.vision_motif_identity_evidence_revoked(),
  public.motif_identity_evidence_eligible(uuid,uuid,uuid), public.motif_identity_write_association(uuid,uuid,uuid,uuid,text,text,uuid,text,uuid,uuid),
- public.decide_motif_identity(uuid,uuid,text,uuid,text,text,jsonb), public.read_motif_identities(uuid,uuid,text,uuid) from public, anon, authenticated;
+ public.motif_identity_lock_evidence(uuid,uuid), public.decide_motif_identity(uuid,uuid,text,uuid,text,text,jsonb), public.read_motif_identities(uuid,uuid,text,uuid) from public, anon, authenticated;
 grant execute on function public.decide_motif_identity(uuid,uuid,text,uuid,text,text,jsonb), public.read_motif_identities(uuid,uuid,text,uuid),
- public.motif_identity_evidence_eligible(uuid,uuid,uuid), public.motif_identity_write_association(uuid,uuid,uuid,uuid,text,text,uuid,text,uuid,uuid) to service_role;
+ public.motif_identity_evidence_eligible(uuid,uuid,uuid), public.motif_identity_write_association(uuid,uuid,uuid,uuid,text,text,uuid,text,uuid,uuid), public.motif_identity_lock_evidence(uuid,uuid) to service_role;
 
 notify pgrst, 'reload schema';
 commit;

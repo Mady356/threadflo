@@ -21,6 +21,7 @@ No photograph, crop, or vector is copied. Associations point at `vision_motif_re
 - An identity/reference pair has one current row. A change closes it and opens a new row.
 - A reference can be accepted by at most one identity at a time (partial unique index plus an explicit `association_contradiction` check).
 - `proposed`, `uncertain` and `accepted` need eligible evidence. That means a shared, live, worker-pinned crop whose latest usability is `usable` and latest inclusion is `include`, with no reviewer disagreement. This mirrors the migration 108 snapshot policy.
+- The crop's source must also still be current. Its capture session must not be abandoned. Its region must still be the saved observation at the same revision, geometry and photograph hash. Its photograph must still be stored at the same version and authoritative hash, with no removal requested. Its session link must be active at the same generation and version. A re-annotated region, replaced photograph or deactivated link blocks new decisions even when the crop itself was never revoked. Earlier decisions are left as recorded and shown as "no longer eligible evidence".
 - `rejected` and `removed` need a reason.
 - Draft crops and crops from another branch or business are refused and never appear in the catalogue read.
 - When a crop is revoked in Phase 3B, a trigger closes every live link to it and writes an `evidence_revoked` system event. A later review that makes a crop ineligible does not close the link. The catalogue marks the link "no longer eligible evidence" so a person can remove it.
@@ -40,15 +41,19 @@ The server checks branch access with `captureScope(actor, entity, "product")` be
 ## Merge and split
 
 - **Merge** (`merge`): the source becomes `merged` with `canonical_id` pointing at a confirmed survivor. Both UUIDs stay. Associations are not moved, so the source's crops count toward the survivor while the merge stands. The survivor must be a confirmed root, which prevents cycles. A merge is refused while a `confirmed_distinct` relation joins the pair.
-- **Reverse merge** (`unmerge`): restores the source's earlier status, clears the redirect, and retracts the `superseded_by` relation.
+- **Reverse merge** (`unmerge`): allowed only while both identities are still at the exact revisions the merge event recorded. Any later rename, association change, merge or split on either side refuses it with `reversal_conflict`, so a person must correct it with a new decision. If it is allowed, it restores the source's earlier status, clears the redirect, and retracts the `superseded_by` relation.
 - **Split** (`split`): only the listed accepted associations move. Each is closed on the source and reopened on the target, which is an existing confirmed identity or a new identity created by the split. Unlisted crops stay.
-- **Reverse split** (`unsplit`): moves the same crops back, but only if none changed after the split. Otherwise it is refused with `split_conflict`. A target created by the split is archived if nothing else is linked to it.
+- **Reverse split** (`unsplit`): allowed only while the source and target are still at the revisions the split event recorded, every moved crop is still accepted on the target, and every moved crop's evidence is still eligible. Otherwise it is refused with `reversal_conflict`, `split_conflict` or `evidence_ineligible`. A target created by the split is archived if nothing else is linked to it.
 - Historical UUIDs resolve through `resolveIdentity` along the redirect chain.
 
 ## Concurrency and idempotency
 
+- Every association change also raises the identity's revision.
 - Every identity-changing action carries `expectedRevision`. Merge and split also carry the target's revision. Association changes carry `expectedAssociationId`, which is the current row a reviewer saw.
-- Identities touched by one decision are row-locked in UUID order, and each decision is a single transaction.
+- Each decision runs as a single transaction and takes its locks in this order:
+  1. A `FOR SHARE` lock on every crop it relies on, together with that crop's session, region, photograph and link rows (`motif_identity_lock_evidence`).
+  2. Row locks on the identities it touches, in UUID order.
+- A revocation or source edit that overlaps an accept therefore waits for it, and its trigger then closes the new link. An accept that overlaps an uncommitted revocation waits for it, and then refuses the crop. Taking the locks in the same order as revocation avoids deadlocks.
 - Every request carries an idempotency key. A replay with the same body returns the saved result. A replay with a different body or actor is refused. Two simultaneous first uses of one key fail the second request with a 409, and retrying it replays the result.
 
 ## Interface
@@ -66,12 +71,14 @@ Screenshots from local test mode, which has no database, so crops show as unavai
 - `scripts/vision-phase4-tests.ts`: flag, role matrix, UUID resolution and cycle guard, identity view, suggestions never accept, and no operational or score paths in decisions.
 - `scripts/vision-motif-identity-migration-tests.mjs`: applies 108 and 109 to a disposable PGlite database and runs the milestone. Reference A proposes identity X, which is confirmed. B is accepted into X by mistake and then corrected into Y. X is renamed, merged into Y, and the merge is reversed. A split of Y is made and reversed. A crop is revoked. The test then inspects history, grants, private drafts, cross-branch and cross-business refusals, stale revisions, and unchanged product and purchase sentinels.
 
-Concurrency is tested with stale revisions and stale association IDs on one connection. True parallel transactions were not run.
+- The PGlite suite also covers each kind of stale source evidence, a merge reversal refused after the survivor changed, and a split reversal refused after the target or source changed.
+- `npm run test:vision-phase4:concurrency` (`scripts/vision-motif-identity-concurrency-tests.mjs`) starts a throwaway local PostgreSQL cluster and runs two overlapping transactions: a revocation against an accept, in both orders. Without `motif_identity_lock_evidence`, the first case fails, which confirms the test detects the race. The test reports BLOCKED if `initdb` is not available.
 
 ## Limitations
 
 - The catalogue read is not paged.
-- The eligibility rule copies the migration 108 policy, so a change to that policy must be made in both places.
+- The eligibility rule copies the migration 108 policy and the `save_motif_reference` source checks, so a change to either must be made in both places.
+- Reversal is strict. Once either side changes, a merge or split can only be corrected with a new decision, never undone automatically.
 - No hosted database or real Supabase auth was exercised. The browser check used local test mode with the synthetic preview.
 - There is no promotion into product attributes. That needs a separate, authorized workflow.
 

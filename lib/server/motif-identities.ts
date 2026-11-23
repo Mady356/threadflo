@@ -22,6 +22,7 @@ function fail(error: { message?: string } | null) {
   if (/evidence_ineligible/.test(message)) throw new AuthError("This crop is not reviewed, shared, and current, so it cannot support an identity.", 409);
   if (/revision_conflict|association_conflict|split_conflict|duplicate key/.test(message)) throw new AuthError("Someone changed this identity after you opened it. Reload and review again.", 409);
   if (/association_contradiction/.test(message)) throw new AuthError("This crop is already accepted under another identity. Remove that association first.", 409);
+  if (/reversal_conflict/.test(message)) throw new AuthError("One of these identities changed after the merge or split, so it cannot be reversed automatically. Correct it with a new decision.", 409);
   if (/relation_conflict/.test(message)) throw new AuthError("These identities were confirmed as distinct motifs.", 409);
   if (/identity_state|identity_in_use|alias_exists|relation_exists/.test(message)) throw new AuthError("This identity cannot take that change in its current state.", 409);
   if (/idempotency_conflict/.test(message)) throw new AuthError("This identity request was already saved with different details.", 409);
