@@ -166,7 +166,7 @@ begin
  checkpoint := feature_job.output->>'checkpointSha256';
  if verified and checkpoint is distinct from 'b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9' then raise exception 'model_rejected'; end if;
  if not verified then checkpoint := null; end if;
- crop_sha := encode(digest(convert_to(observation.original_sha256||'|'||observation.geometry::text, 'utf8'), 'sha256'), 'hex');
+ crop_sha := encode(digest(convert_to(observation.original_sha256||'|'||observation.geometry::text, 'utf8'), 'sha256'), 'hex'); -- Source hash plus geometry. Not a digest of rendered crop pixels.
  insert into public.vision_motif_references(id,business_id,entity_id,owner_id,session_id,target_type,observation_id,revision,asset_id,generation,asset_version,original_sha256,geometry,crop_sha256,vector,vector_sha256,model_id,model_version,preprocessing,recipe,dimension,source,checkpoint_sha256,checkpoint_verified,description,idempotency_key,created_by)
  values(p_id,p_business,session_row.entity_id,session_row.user_id,p_session,session_row.target_type,observation.id,observation.revision,observation.asset_id,observation.generation,observation.asset_version,observation.original_sha256,observation.geometry,crop_sha,vector,vector_sha,'threadflo.dinov2-vits14-384','1.0.0','imagenet-resize-224-bicubic@1.0.0','bbox-crop-v1',384,'dinov2-worker',checkpoint,verified,nullif(p_description,''),p_key,p_actor);
  select to_jsonb(r) - 'vector' into saved from public.vision_motif_references r where r.id=p_id;
@@ -257,6 +257,9 @@ begin
  if not found then
   return jsonb_build_object('snapshotId', snapshot_row.id, 'checksum', snapshot_row.checksum, 'status', 'not_run', 'identityAccepted', false, 'scoreInterpretation', 'uncalibrated_ranking', 'candidates', '[]'::jsonb, 'reason', 'The query feature is missing or the saved photograph changed.');
  end if;
+ if session_row.target_type = 'draft' and session_row.user_id is distinct from p_actor then
+  return jsonb_build_object('snapshotId', snapshot_row.id, 'checksum', snapshot_row.checksum, 'status', 'not_run', 'identityAccepted', false, 'scoreInterpretation', 'uncalibrated_ranking', 'candidates', '[]'::jsonb, 'reason', 'The query feature is missing or the saved photograph changed.');
+ end if;
  select * into observation from public.vision_region_observations where id=p_observation and business_id=p_business and session_id=p_session;
  if not found or observation.review_status is distinct from 'saved' then
   return jsonb_build_object('snapshotId', snapshot_row.id, 'checksum', snapshot_row.checksum, 'status', 'not_run', 'identityAccepted', false, 'scoreInterpretation', 'uncalibrated_ranking', 'candidates', '[]'::jsonb, 'reason', 'The query feature is missing or the saved photograph changed.');
@@ -278,7 +281,7 @@ begin
   select value->>'id' as id from jsonb_array_elements(snapshot_row.document->'references') value
  ), scored as (
   select r.id as reference_id,
-   (select case when g.decision='group_add' then g.group_id else null end from public.vision_motif_review_events g where g.reference_id=r.id and g.kind='group' order by g.created_at desc limit 1) as group_id,
+   (select case when g.decision='group_add' then g.group_id else null end from public.vision_motif_review_events g where g.reference_id=r.id and g.kind='group' order by g.created_at desc limit 1) as group_id, -- Live label. A group edit does not change the stored snapshot.
    (select sum((q.value::float8)*(g.value::float8)) from jsonb_array_elements_text(query_vector) with ordinality q(value, n) join jsonb_array_elements_text(r.vector) with ordinality g(value, n) on g.n=q.n)
     / nullif(sqrt((select sum(power(value::float8, 2)) from jsonb_array_elements_text(query_vector) value)) * sqrt((select sum(power(value::float8, 2)) from jsonb_array_elements_text(r.vector) value)), 0) as cosine
   from public.vision_motif_references r

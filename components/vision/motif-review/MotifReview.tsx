@@ -3,7 +3,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { sourcePhotoUrl } from "@/lib/vision/guided-flow";
-import { reviewKind, type ReviewEvent } from "@/lib/vision/motif-gallery";
 
 type SavedReview = { id: string; reference_id?: string; referenceId?: string; decision: string };
 
@@ -21,15 +20,15 @@ type Crop = {
 };
 
 const DECISIONS = [
-  ["usable", "Usable"],
-  ["unusable", "Unusable"],
-  ["cannot_assess", "Cannot assess"],
-  ["include", "Include in research gallery"],
-  ["reject_inclusion", "Reject inclusion"],
-  ["same_shape", "Same motif shape"],
-  ["different_motif", "Different motifs"],
-  ["insufficient_evidence", "Insufficient evidence"],
-  ["group_remove", "Remove group link"],
+  ["usable", "Usable", "usability"],
+  ["unusable", "Unusable", "usability"],
+  ["cannot_assess", "Cannot assess", "usability"],
+  ["include", "Include in research gallery", "inclusion"],
+  ["reject_inclusion", "Reject inclusion", "inclusion"],
+  ["same_shape", "Same motif shape", "pair"],
+  ["different_motif", "Different motifs", "pair"],
+  ["insufficient_evidence", "Insufficient evidence", "pair"],
+  ["group_remove", "Remove group link", "group"],
 ] as const;
 
 function Overlay({ crop }: { crop: Crop }) {
@@ -79,9 +78,8 @@ export function MotifReview({ preview = false, entityId = "" }: { preview?: bool
 
   useEffect(() => { if (!preview && entityId) void load(); }, [preview, entityId, load]);
 
-  async function choose(decision: string) {
+  async function choose(decision: string, kind: string) {
     if (preview || !crop) return;
-    const kind = reviewKind(decision as ReviewEvent["decision"]);
     const response = await fetch("/api/vision/motif-gallery", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ action: "review", referenceId: crop.id, kind, decision, otherReferenceId: kind === "pair" ? neighbour?.id : null, groupId: decision === "group_add" ? groupId : null }),
@@ -116,9 +114,9 @@ export function MotifReview({ preview = false, entityId = "" }: { preview?: bool
       {crop ? <p className="gpc-note">Model {crop.model_id}@{crop.model_version}. Preprocessing {crop.preprocessing}. Checkpoint {crop.checkpoint_verified ? crop.checkpoint_sha256 : "not verified"}. DINOv2 has not isolated the motif from the surrounding cloth.</p> : null}
       <div className="gpc-actions">
         {crops.map(item => <button key={item.id} type="button" className={item.id === crop?.id ? "gpc-primary" : ""} onClick={() => setSelected(item.id)}>Crop {item.revision}</button>)}
-        {DECISIONS.map(([value, label]) => <button key={value} type="button" disabled={!crop || ((value === "same_shape" || value === "different_motif" || value === "insufficient_evidence") && !neighbour)} onClick={() => void choose(value)}>{label}</button>)}
+        {DECISIONS.map(([value, label, kind]) => <button key={value} type="button" disabled={!crop || (kind === "pair" && !neighbour)} onClick={() => void choose(value, kind)}>{label}</button>)}
         <input aria-label="Provisional group" value={groupId} onChange={event => setGroupId(event.target.value)} placeholder="Provisional group" />
-        <button type="button" disabled={!crop || !groupId} onClick={() => void choose("group_add")}>Add group link</button>
+        <button type="button" disabled={!crop || !groupId} onClick={() => void choose("group_add", "group")}>Add group link</button>
       </div>
       <section>
         <h2>Saved decision</h2>

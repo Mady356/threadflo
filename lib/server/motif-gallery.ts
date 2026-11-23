@@ -62,7 +62,11 @@ export async function publishMotifSnapshot(actor: OperationalActor, entityId: st
 
 export async function retrieveMotifSnapshot(actor: OperationalActor, body: { entityId: string; snapshotId: string; sessionId: string; observationId: string }) {
   enabled();
-  await captureScope(actor, body.entityId, "product");
+  const { data: session, error: sessionError } = await captureDB().from("vision_capture_sessions").select("id,user_id,entity_id,target_type,target_id,line_id").eq("id", body.sessionId).eq("business_id", actor.businessId).maybeSingle();
+  fail(sessionError);
+  if (!session || session.entity_id !== body.entityId || (session.target_type === "draft" && session.user_id !== actor.userId)) throw new AuthError("This motif evidence does not match the saved photograph.", 409);
+  if (session.target_type === "product") await captureTarget(actor, { entity: session.entity_id, mode: "product", targetType: "product", targetId: session.target_id, lineId: session.line_id || undefined });
+  else await captureScope(actor, body.entityId, "product");
   const { data, error } = await captureDB().rpc("retrieve_motif_snapshot", {
     p_business: actor.businessId, p_actor: actor.userId, p_role: actor.role, p_entity: body.entityId, p_snapshot: body.snapshotId, p_session: body.sessionId, p_observation: body.observationId,
   });

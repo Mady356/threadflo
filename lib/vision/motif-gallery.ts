@@ -108,7 +108,7 @@ export function snapshotFrom(businessId: string, entityId: string, references: M
     .filter(reference => reference.businessId === businessId && reference.entityId === entityId && reference.targetType !== "draft" && referenceState(reference, events).eligible)
     .map(reference => ({ id: reference.id, revision: reference.revision, vectorSha256: createHash("sha256").update(JSON.stringify(reference.vector)).digest("hex"), cropSha256: reference.cropSha256 }))
     .sort((a, b) => a.id < b.id ? -1 : 1);
-  // Group labels are omitted. A group edit does not change which crops are searched.
+  // cropSha256 identifies the source hash and geometry. It is not a digest of rendered crop pixels. Group labels are omitted: they are live review events, and a group edit does not change which crops are searched.
   const checksum = createHash("sha256").update([entityId, businessId, GALLERY_POLICY, DINO_MODEL, DINO_VERSION, DINO_PREPROCESS, MOTIF_RECIPE, "384", included.map(item => `${item.id}:${item.revision}:${item.vectorSha256}:${item.cropSha256}`).join(",")].join("|")).digest("hex");
   const snapshot: GallerySnapshot = { id: `gallery-${checksum.slice(0, 16)}`, businessId, entityId, checksum, createdAt, policy: GALLERY_POLICY, modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, recipe: MOTIF_RECIPE, dimension: 384, references: included };
   return snapshot;
