@@ -1,6 +1,6 @@
 # Sales V2 acceptance ledger
 
-**Not release-ready.** Checked rows below describe only the named tests, not full native screen parity or staging approval. All records are fictional, isolated local fixtures. Current merchant-screen count: 386; reviewer utilities: 10; 396 total. Twenty-one named merchant states have representative implementation evidence but remain `implemented-deviates`; the others remain unverified.
+**Not release-ready.** Checked rows below describe only the named tests, not full native screen parity or staging approval. All records are fictional, isolated local fixtures. Current merchant-screen count: 386; reviewer utilities: 10; 396 total. Twenty-four named merchant states have representative implementation evidence but remain `implemented-deviates`; the other362 remain unverified.
 
 ## Demonstrated operational cases
 
@@ -15,6 +15,7 @@
 - [x] Exact barcode conflict between two actors, no duplicate stock sale/SO consumption; original operation retry. Native fulfilment tests.
 - [x] Anonymous retail 1,050 UPI invoice through actual browser/API/native PG; dropped committed response → original SI recovery → exact replay; one SI, one UPI receipt and one stock exhaustion. `sales-v2-live-browser-tests.cjs`. This is a real browser write, not an HTTP mock.
 - [x] Split actual collections; immutable SI; Meera 32,000 − ADJ100 − 12,000 − Cash8,000 − Bank11,900 = 0; cash31,900. `sales-v2-finance-tests.ts`.
+- [x] Issued retail/wholesale and payment-history source projections, actual split event grouping, advance/credit distinct from received cash, original saved gross vs settled bill-discount basis, missing original amount remains unknown, Share/details/history/payment draft no writes. `sales-v2-invoice-display-tests.ts`, `sales-v2-invoice-browser-tests.cjs`. Named native layouts are compared, **not** full Collections parity.
 - [x] Paid 2,100 correction → ADJ100, exclusive refund due/store credit/actual verified payout; no stock effect. Native finance tests. Successive corrections use invoice revision order, including equal timestamps/reverse UUIDs.
 - [x] Original sold item return, default +Add quantity1, saleable once; unsaleable held and owner-only release. Existing refund/package SQL and updated stronger V2 browser assertions.
 - [x] Refund later is a payable, not paid cash; real payout requires method/reference/sent; atomic rollback and idempotent recovery. Finance/refund SQL + browser tests.
@@ -26,7 +27,7 @@
 
 ## Still incomplete — not reported as implemented
 
-- [ ] Full 396-state native visual/interaction verification; remaining legacy issued invoice, Collections, exchange/replacement, histories and exceptions.
+- [ ] Full 396-state native visual/interaction verification; issued-invoice action entry and native I05 details, individual receipt details/share, More invoice list, Collections entry/review/results, exchange/replacement and remaining histories/exceptions.
 - [ ] Owner-approved entry to Order actions. The approved destination exists, but the earlier explicit refusal to add a header overflow is honored.
 - [ ] Production-impact resolution UI/commands and actual issued-JI reconciliation; current revision is flagged and original issued snapshots remain unchanged.
 - [ ] Two-SO batch through actual Job Issue/Job Receive UI and both resulting customer invoices. Allocation SQL and separate Production receipt suites are not equivalent evidence.

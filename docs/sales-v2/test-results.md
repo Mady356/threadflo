@@ -1,8 +1,44 @@
 # Sales V2 verification results — 23 November 2026
 
-Tested functional commit: **`5529ac46c08d0fc2077f575e76a9ed898449280b`** (received-item server search/paging), following **`bb8f858e2eadd28115badb710c0494b417b877b9`** (final dependency/evidence safeguards), **`0a1b222bc29c224ce9e2feaa93b220d6ceec8315`** (native service UI) and **`5c720d7a4c541a56daaee83a309a0180e54dd40a`** (explicit receipts/credit guard). Documentation/evidence is committed afterward. Main baseline `8a84da0cf467e9940937805f78420a1aab0f3da0`; Production dependency `fe7cf6d6dcd611307e7bc79a4dcfda2c7269bc7c` (PR #23). This is a draft implementation, not a release declaration. Final build/tsc/Sales browser results and six-migration native paging/HTTP/live-browser checks are recorded below. Earlier unchanged native operational results identify their specific fixture. No earlier failure is treated as a final pass.
+Latest tested functional commit: **`bea5e2c5730bfac2a542a856789919217e4131a7`** (issued-invoice/payment-history source projections). The earlier **`5529ac46c08d0fc2077f575e76a9ed898449280b`** received-item paging/native-API run and prior dependency/service/payment checks remain explicitly scoped below. Documentation/evidence is committed afterward. Main baseline `8a84da0cf467e9940937805f78420a1aab0f3da0`; Production dependency `fe7cf6d6dcd611307e7bc79a4dcfda2c7269bc7c` (PR #23). This is a draft implementation, not a release declaration. No earlier failure is treated as a final pass.
 
 Full command logs: `/private/tmp/threadflo-sales-v2-qa/logs/`. “Passed” is limited to each test's assertions. A successful build/static inventory is not visual parity. No hosted credentials, documents, migration writes or model requests were used.
+
+## Drive-authority / issued-invoice follow-up
+
+The owner supplied the accessible Drive Brain to replace unavailable Notion.
+Relevant native sources were read; `AGENTS.md` and [source-authority.md](source-authority.md)
+now record that choice and scoped V1/V2 precedence. No remote Brain edit occurred.
+
+| Command / boundary | Actual result | Log |
+| --- | --- | --- |
+| `npm run build` at `bea5e2c` | PASS, including TypeScript; existing warnings only | `build-drive-invoices-tested.log` |
+| `node node_modules/typescript/bin/tsc --noEmit --pretty false` | PASS after correcting missing fields in the new test fixture | `tsc-drive-invoices-final.log` |
+| `npm run test:sales:v2:invoice-display` | PASS; source gross vs settled bill-discount basis, no current-rate substitution, unknown original stays unknown; actual money/credit/advance/refund separation, persisted-event grouping and paise sums | `invoice-display.log` |
+| `node scripts/sales-v2-invoice-browser-tests.cjs` | PASS at final code; 390/320px, native assets/geometry, split event, adjusted due, advance application distinct from cash, unpaid/long name, preserved Return/Correct links, no writes on view/history/Share/details/payment draft | `invoice-browser-final.log` |
+| `npm run test:sales:v2:live-browser` | PASS at committed snapshot; actual browser→API→native PG, one SI/UPI/stock deduction, dropped committed response and exact original-operation recovery | `live-browser-drive-tested.log` |
+| `npm run test:sales:v2` | PASS during follow-up; unchanged local SQL/security suites, all six migration sources; display helper has its separate final test above | `sales-v2-drive.log` |
+| `npm run test:sales:v2:browser` | PASS all four suites during follow-up. The invoice suite was rerun after final bill-discount/source-fixture refinements; other three do not exercise that new wholesale-only helper | `sales-v2-browser-drive.log`, `invoice-browser-final.log` |
+| `npm run test:design-fidelity` | PASS, including final-redesign and actual Production SQL assertions | `design-fidelity-drive-tested.log` |
+| `npm run test:sales:v2:registry` | PASS;24 implemented-deviates,362 unverified,10 reviewer-only exclusions; no merchant certified parity | `registry-drive.log` |
+| Focused ESLint on changed invoice/helper/tests | PASS, no errors; shared UI still has its existing native-image warnings | `lint-drive-changed-files.log` |
+| `npm run lint` | FAIL, same two pre-existing support.js errors and136 warnings | `lint-drive-invoices.log` |
+
+One first real-browser attempt timed out at its existing5s Checkout assertion
+while the development server was opening/compiling; no invoice was issued by
+that failed attempt. The unchanged test passed on a warm rerun and again against
+the committed snapshot. Initial failure remains in `live-browser-drive.log`;
+rerun in `live-browser-drive-rerun.log`. No assertion was removed or weakened.
+The new browser initially could not launch Chrome inside the sandbox; the
+permitted local execution passed afterward. These environment failures are not
+presented as successful runs.
+
+Three additional native/app pairs are in [visual-review.md](visual-review.md).
+The retained action disclosure, native I05 details, receipt detail/share and
+remaining Collections states remain incomplete. No new migration, hosted
+schema/data write, inference, merge or deployment was performed in this follow-up.
+
+## Earlier operational baseline (retained evidence)
 
 | Exact command | Result | Log |
 | --- | --- | --- |

@@ -420,12 +420,13 @@
           "name": "REVIEW · C05 · Retail · invoice issued",
           "reviewerOnly": false,
           "route": "/sales",
-          "component": "SalesWorkspace / SalesBill / InvoiceReview / InvoiceShare",
+          "component": "SalesWorkspace / IssuedInvoiceRecord / InvoiceShare",
           "api": "/api/sales/visits; sales_visit_command",
           "guard": "reviewed tax; exact stock; actual receipts; stable event fingerprint",
-          "test": null,
-          "candidateTest": "scripts/sales-v2-checkout-tests.ts",
-          "status": "unverified"
+          "test": "scripts/sales-v2-invoice-browser-tests.cjs; scripts/sales-v2-invoice-display-tests.ts",
+          "status": "implemented-deviates",
+          "evidence": "/private/tmp/threadflo-sales-v2-qa/invoices/retail-issued-390.png",
+          "verificationScope": "Native issued retail source projection and Share tested; compact retained invoice-actions entry remains a documented visual difference. Not full-family approval."
         },
         {
           "id": "2455:7611",
@@ -1830,12 +1831,14 @@
           "id": "2475:9210",
           "name": "REVIEW · I04 · SI-2056 · wholesale partially paid",
           "reviewerOnly": false,
-          "route": "/sales/history",
-          "component": "SalesHome / SalesCollection / InvoiceShare",
-          "api": "/api/sales/{home,visits}; source-linked party_account_read",
+          "route": "/sales/record-sale?visit=<id>",
+          "component": "SalesWorkspace / IssuedInvoiceRecord / InvoiceCollectionFooter / InvoiceShare",
+          "api": "/api/sales/visits; source-derived balance_due and original receipts",
           "guard": "immutable invoice; authoritative due; actual receipts; replay-safe payment",
-          "test": "scripts/sales-v2-finance-tests.ts",
-          "status": "unverified"
+          "test": "scripts/sales-v2-finance-tests.ts; scripts/sales-v2-invoice-browser-tests.cjs; scripts/sales-v2-invoice-display-tests.ts",
+          "status": "implemented-deviates",
+          "evidence": "/private/tmp/threadflo-sales-v2-qa/invoices/wholesale-issued-390.png",
+          "verificationScope": "Actual issued route with fictional HTTP UI fixtures; native SQL independently verifies source money. Original source split event retained, no fabricated RC number. Details still opens the existing tax sheet rather than native I05."
         },
         {
           "id": "2475:9248",
@@ -1852,12 +1855,14 @@
           "id": "2475:9286",
           "name": "REVIEW · I06 · SI-2056 · payment history",
           "reviewerOnly": false,
-          "route": "/sales/history",
-          "component": "SalesHome / SalesCollection / InvoiceShare",
-          "api": "/api/sales/{home,visits}; source-linked party_account_read",
+          "route": "/sales/record-sale?visit=<id> -> View payment history",
+          "component": "SalesWorkspace / IssuedInvoiceRecord / InvoiceReceiptEvents / InvoiceCollectionFooter",
+          "api": "/api/sales/visits; original sales_receipts.event_id and source balance_due",
           "guard": "immutable invoice; authoritative due; actual receipts; replay-safe payment",
-          "test": "scripts/sales-v2-finance-tests.ts",
-          "status": "unverified"
+          "test": "scripts/sales-v2-finance-tests.ts; scripts/sales-v2-invoice-browser-tests.cjs; scripts/sales-v2-invoice-display-tests.ts",
+          "status": "implemented-deviates",
+          "evidence": "/private/tmp/threadflo-sales-v2-qa/invoices/payment-history-390.png",
+          "verificationScope": "Read-only native payment history, exact event grouping and back/payment-draft navigation tested. Individual receipt-detail/share destinations remain incomplete, not fake links."
         },
         {
           "id": "2475:9324",
