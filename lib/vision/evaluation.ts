@@ -184,9 +184,8 @@ export function adaptPhase4Association(source: Phase4AssociationSource): Confirm
 
 function usable(link: ConfirmedMotifAssociation, item: DatasetItem) {
   if (link.state !== "accepted" || !link.identityConfirmed || !link.associationActive || !link.evidenceEligible || !link.confirmedBy || !link.referenceRevision || !link.vectorSha256) return false;
-  if (item.referenceRevision && item.referenceRevision !== link.referenceRevision) return false;
-  if (item.vectorSha256 && item.vectorSha256 !== link.vectorSha256) return false;
-  return true;
+  if (item.referenceRevision == null || !item.vectorSha256) return false;
+  return item.referenceRevision === link.referenceRevision && item.vectorSha256 === link.vectorSha256;
 }
 
 export function labelsFromAssociations(items: DatasetItem[], associations: ConfirmedMotifAssociation[]) {

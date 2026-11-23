@@ -30,11 +30,11 @@ Keyless example, not a saree result:
 
 `register_model_card` stores `checkpoint_verified` false. A client value of true is not an attestation. Comparison accepts a checkpoint only when `checkpointAttestation` is `worker-execution`, which this phase does not issue.
 
-`record_promotion` always stores `refused` with `verification_unavailable`. An approver must be the calling owner, admin, or manager, and must not be the person who registered the candidate. A rollback card must exist in the same business and match the candidate's dataset, snapshot, preprocessing, recipe, and dimension. A missing or foreign rollback id is `rollback_incompatible`. The stored row does not activate production and does not accept attributes. Manifests, cards, and promotion events are insert-only.
+`record_promotion` always stores `refused` with `verification_unavailable`. A declared manifest still records `insufficient_evidence` when fewer than 30 assessable holdout items, or fewer than 5 assessable holdout families, are stored. `cannotAssess` rows are left out of both counts. An approver must be the calling owner, admin, or manager, and must not be the person who registered the candidate. A rollback card must exist in the same business and match the candidate's dataset, snapshot, preprocessing, recipe, and dimension. A missing or foreign rollback id is `rollback_incompatible`. The stored row does not activate production and does not accept attributes. Manifests, cards, and promotion events are insert-only.
 
 ## Phase 4 interface
 
-`adaptPhase4Association` returns a row only when the identity status is `confirmed`, the association is `accepted`, it is not superseded, the evidence is eligible, and the revision and vector hash are present. `labelsFromAssociations` clears `expectedId` unless that row is uncontested and matches the item's revision and vector. `confirmedBy` alone does not label a crop. This module does not query migration `109`.
+`adaptPhase4Association` returns a row only when the identity status is `confirmed`, the association is `accepted`, it is not superseded, the evidence is eligible, and the revision and vector hash are present. `labelsFromAssociations` clears `expectedId` and `labelSource` unless that row is uncontested and the item's reference revision and vector hash are both present and equal the association. `confirmedBy` alone does not label a crop. This module does not query migration `109`.
 
 ## Tests
 

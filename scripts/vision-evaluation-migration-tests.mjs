@@ -52,6 +52,30 @@ try {
   const foreign = (await db.query("select public.record_promotion($1,$2,$3,'manager',$4,$5,$6,$7,$8) as row", ["00000000-0000-4000-8000-0000000000e2", business, actor, saved.id, candidate, baseline, actor, "00000000-0000-4000-8000-0000000000ff"])).rows[0].row;
   assert.equal(foreign.reasons.includes("rollback_incompatible"), true);
   assert.equal(foreign.decision, "refused");
+  function holdout(count, families, cannot = new Set()) {
+    return Array.from({ length: count }, (_, index) => ({ id: `h-${count}-${families}-${index}`, designFamilyId: `family-${index % families}`, sourceAssetId: `photo-${count}-${families}-${index}`, observationId: `obs-${index}`, referenceId: `ref-${index}`, referenceRevision: 1, vectorSha256: "abc", labelSource: "self-declared", labelRevision: 1, sourceGroupId: `family-${index % families}`, split: "holdout", condition: "colour", expectedId: "motif-a", novel: false, evidenceClass: "declared", cannotAssess: cannot.has(index) }));
+  }
+  async function promote(id, items) {
+    const manifest = (await db.query("select public.save_eval_manifest($1,$2,'manager',$3::jsonb) as row", [business, actor, document(items)])).rows[0].row;
+    return (await db.query("select public.record_promotion($1,$2,$3,'manager',$4,$5,$6,$7,$8) as row", [id, business, reviewer, manifest.id, candidate, baseline, reviewer, baseline])).rows[0].row;
+  }
+  const belowCount = await promote("00000000-0000-4000-8000-0000000000e3", holdout(29, 5));
+  const meetsFloor = await promote("00000000-0000-4000-8000-0000000000e4", holdout(30, 5));
+  const belowFamilies = await promote("00000000-0000-4000-8000-0000000000e5", holdout(30, 4));
+  const cannotAssess = await promote("00000000-0000-4000-8000-0000000000e6", holdout(30, 5, new Set([0])));
+  const hiddenFamily = holdout(30, 4).concat([{ ...holdout(1, 1)[0], id: "hidden", designFamilyId: "family-hidden", sourceAssetId: "photo-hidden", cannotAssess: true }]);
+  const excludedFamily = await promote("00000000-0000-4000-8000-0000000000e7", hiddenFamily);
+  const spare = await promote("00000000-0000-4000-8000-0000000000e8", holdout(31, 5, new Set([0])));
+  for (const row of [belowCount, meetsFloor, belowFamilies, cannotAssess, excludedFamily, spare]) {
+    assert.equal(row.decision, "refused");
+    assert.equal(row.reasons.includes("verification_unavailable"), true);
+  }
+  assert.equal(belowCount.reasons.includes("insufficient_evidence"), true);
+  assert.equal(meetsFloor.reasons.includes("insufficient_evidence"), false);
+  assert.equal(belowFamilies.reasons.includes("insufficient_evidence"), true);
+  assert.equal(cannotAssess.reasons.includes("insufficient_evidence"), true);
+  assert.equal(excludedFamily.reasons.includes("insufficient_evidence"), true);
+  assert.equal(spare.reasons.includes("insufficient_evidence"), false);
   await db.query("reset role");
   await assert.rejects(db.query("update vision_model_cards set checkpoint_verified=true where id=$1", [baseline]), /eval_immutable/);
   console.log("PASS a self-declared manifest cannot be research-approved, and two businesses keep distinct ids");
