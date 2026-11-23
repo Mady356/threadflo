@@ -539,7 +539,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       ]);
       setSheet("collect-payment");
     }
-  }, [params, state.ready, issued, record, custodyId, router]);
+  }, [params, state.ready, issued, record, recordedDue, custodyId, router]);
   const field = (
     label: string,
     value: string | number,

@@ -62,14 +62,14 @@ export function ServiceInvoiceRecord({
         </span>
       </div>
       {visit.document.lines.map((line) => {
+        const snapshotLine = visit.document.taxSnapshot?.lines.find(
+          (item) => item.id === line.id,
+        );
         const amount =
           record.lines?.find((item) => item.id === line.id)?.total ??
-          (visit.document.taxSnapshot?.lines.find((item) => item.id === line.id)
-            ?.amount === undefined
+          (snapshotLine?.amount === undefined
             ? undefined
-            : visit.document.taxSnapshot.lines.find(
-                (item) => item.id === line.id,
-              )!.amount / 100);
+            : snapshotLine.amount / 100);
         return (
           <div key={line.id} className="sales-v2-service-record-line">
             <strong>{line.name}</strong>

@@ -342,7 +342,7 @@ function SalesOrderEditor({
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [entity, id, key, attempt]);
+  }, [entity, id, key, attempt, fromVisit]);
   function change(fn: (draft: SalesOrder) => void) {
     if (!order || pending || busy || order.status !== "open") return;
     const draft = structuredClone(order);
