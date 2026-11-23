@@ -1,8 +1,9 @@
 begin;
 
--- Phase 5B.1. A manifest is a trusted registry only after publish_verified_manifest writes this row.
+-- Phase 5B.2. A manifest is a trusted registry only after publish_verified_manifest writes this row.
 -- save_eval_manifest from migration 110 is unchanged and cannot create that row.
--- Reports are written by record_eval_report. Callers cannot insert metric documents.
+-- Migration 113 belongs to Phase 6B. This file is 114 so the two can both be applied.
+-- Reports are written by record_eval_report from the server calculation. Callers cannot insert metric documents.
 
 create table if not exists public.vision_eval_publications (
  manifest_id text primary key references public.vision_eval_manifests(id),
@@ -25,7 +26,7 @@ for each row execute function public.vision_eval_immutable();
 
 create or replace function public.publish_verified_manifest(p_business uuid, p_entity uuid, p_actor uuid, p_role text, p_prior text, p_document jsonb)
 returns jsonb language plpgsql security definer set search_path=public,extensions as $$
-declare prior_row public.vision_eval_manifests; snapshot_row public.vision_motif_gallery_snapshots; family record; registry_body text; saved jsonb; entry jsonb;
+declare prior_row public.vision_eval_manifests; snapshot_row public.vision_motif_gallery_snapshots; family record; registry_body text; saved jsonb; stored_document jsonb; entry jsonb;
 begin
  if p_role not in ('owner', 'admin', 'manager') then raise exception 'eval_denied'; end if;
  select * into snapshot_row from public.vision_motif_gallery_snapshots where id = p_document->>'gallerySnapshotId' and business_id = p_business;
@@ -53,6 +54,9 @@ begin
   raise exception 'registry_required';
  end if;
  saved := public.save_eval_manifest(p_business, p_actor, p_role, p_document);
+ -- The checksum ignores registry, branch and the other publication fields. An older row with the same checksum must not be stamped.
+ stored_document := saved->'document';
+ if (stored_document - 'checksum' - 'evidenceClass' - 'sareeAccuracy') is distinct from p_document then raise exception 'registry_refused'; end if;
  insert into public.vision_eval_publications(manifest_id, business_id, entity_id, registry_checksum, snapshot_id, created_by)
  values(saved->>'id', p_business, p_entity, saved->'document'->>'registryChecksum', snapshot_row.id, p_actor);
  return saved;
@@ -122,7 +126,7 @@ begin
  loop
   source := jsonb_build_object('found', false);
   shaped := null; assocs := '[]'::jsonb;
-  retrieved := jsonb_build_object('candidates', '[]'::jsonb, 'status', 'not_run');
+  retrieved := jsonb_build_object('candidates', '[]'::jsonb, 'status', 'not_run', 'reason', 'The query feature is missing or the saved photograph changed.', 'identityAccepted', false, 'scoreInterpretation', 'uncalibrated_ranking');
   if entry->>'referenceId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
    ref_id := (entry->>'referenceId')::uuid;
    select value into shaped from jsonb_array_elements(catalogue) value where value->'reference'->>'id' = ref_id::text;
@@ -135,39 +139,37 @@ begin
    end if;
   end if;
   evidence := evidence || jsonb_build_array(jsonb_build_object('itemId', entry->>'id', 'reference', shaped, 'identities', identities, 'associations', assocs, 'review', case when shaped is null then null else jsonb_build_object('labelIndependence', 'unrecorded', 'acceptedSuggestion', false) end, 'job', case when shaped is null then null else (select public.load_reference_evidence(p_business, p_entity, (shaped->>'id')::uuid)->'job') end));
-  retrievals := retrievals || jsonb_build_array(jsonb_build_object('itemId', entry->>'id', 'candidates', coalesce(retrieved->'candidates', '[]'::jsonb)));
+  retrievals := retrievals || jsonb_build_array(jsonb_build_object('itemId', entry->>'id', 'status', coalesce(retrieved->>'status', 'not_run'), 'reason', retrieved->>'reason', 'identityAccepted', coalesce(retrieved->'identityAccepted', 'false'::jsonb), 'scoreInterpretation', coalesce(retrieved->>'scoreInterpretation', 'uncalibrated_ranking'), 'candidates', coalesce(retrieved->'candidates', '[]'::jsonb)));
  end loop;
  return jsonb_build_object('blocker', null, 'snapshot', jsonb_build_object('id', snapshot_row.id, 'checksum', snapshot_row.checksum, 'businessId', snapshot_row.business_id, 'entityId', snapshot_row.document->>'entityId', 'modelId', snapshot_row.document->>'modelId', 'modelVersion', snapshot_row.document->>'modelVersion', 'preprocessing', snapshot_row.document->>'preprocessing', 'recipe', snapshot_row.document->>'recipe', 'dimension', snapshot_row.document->'dimension'), 'evidence', evidence, 'catalogue', catalogue, 'retrievals', retrievals);
 end $$;
 
 drop function if exists public.record_eval_report(uuid, uuid, uuid, uuid, text, text, jsonb);
+drop function if exists public.record_eval_report(uuid, uuid, uuid, uuid, text, text);
 
-create or replace function public.record_eval_report(p_id uuid, p_business uuid, p_entity uuid, p_actor uuid, p_role text, p_manifest text)
+create or replace function public.record_eval_report(p_id uuid, p_business uuid, p_entity uuid, p_actor uuid, p_role text, p_manifest text, p_report jsonb)
 returns jsonb language plpgsql security definer set search_path=public,extensions as $$
-declare manifest_row public.vision_eval_manifests; roster text; saved jsonb;
+declare manifest_row public.vision_eval_manifests; saved jsonb;
 begin
  if p_role not in ('owner', 'admin', 'manager') then raise exception 'eval_denied'; end if;
  select * into manifest_row from public.vision_eval_manifests where id = p_manifest and business_id = p_business;
  if not found or manifest_row.document->>'entityId' is distinct from p_entity::text then raise exception 'registry_refused'; end if;
  if not exists(select 1 from public.vision_eval_publications published where published.manifest_id = manifest_row.id and published.business_id = p_business and published.entity_id = p_entity) then raise exception 'registry_refused'; end if;
- select coalesce(string_agg(item->>'id' || '|' || coalesce(item->>'split','') || '|' || coalesce(item->>'designFamilyId','') || '|' || coalesce(item->>'sourceGroupId','') || '|' || coalesce(item->>'sourceAssetId','') || '|' || coalesce(item->>'observationId','') || '|' || coalesce(item->>'referenceId','') || '|' || coalesce(item->>'referenceRevision','') || '|' || coalesce(item->>'vectorSha256','') || '|' || coalesce(item->>'expectedId','') || '|' || case when item->>'novel' = 'true' then '1' else '0' end || '|' || case when item->>'cannotAssess' = 'true' then '1' else '0' end, ',' order by item->>'id'), '') into roster
- from jsonb_array_elements(manifest_row.document->'items') item;
+ if p_report->>'schema' is distinct from 'threadflo.eval-report.v1' or p_report->'engineeringOnly' is distinct from 'true'::jsonb or p_report->>'empiricalTesting' is distinct from 'NOT_RUN' or p_report->>'sareeAccuracy' is distinct from 'NOT_EVALUATED — insufficient independently reviewed real-garment evidence' or coalesce(p_report->>'evidenceDigest', '') !~ '^[0-9a-f]{64}$' or jsonb_typeof(p_report->'metrics') is distinct from 'object' or jsonb_typeof(p_report->'counts') is distinct from 'object' then raise exception 'report_refused'; end if;
+ if p_report->'researchApproval'->>'decision' is distinct from 'refused' or p_report->'researchApproval'->'activatesProduction' is distinct from 'false'::jsonb then raise exception 'research_refused'; end if;
+ if p_report->'dataset'->>'id' is distinct from manifest_row.id or p_report->'dataset'->>'checksum' is distinct from manifest_row.checksum or p_report->>'registryChecksum' is distinct from manifest_row.document->>'registryChecksum' then raise exception 'registry_refused'; end if;
+ if p_report->'gallerySnapshot'->>'id' is distinct from manifest_row.document->>'gallerySnapshotId' or p_report->'gallerySnapshot'->>'checksum' is distinct from manifest_row.document->>'galleryChecksum' then raise exception 'snapshot_refused'; end if;
  insert into public.vision_eval_reports(id, business_id, entity_id, manifest_id, checksum, document, created_by)
- values(p_id, p_business, p_entity, manifest_row.id, manifest_row.checksum, jsonb_build_object(
-  'schema', 'threadflo.eval-report.v1', 'engineeringOnly', true, 'empiricalTesting', 'NOT_RUN', 'metrics', null,
-  'sareeAccuracy', 'NOT_EVALUATED — insufficient independently reviewed real-garment evidence',
-  'researchApproval', jsonb_build_object('decision', 'refused', 'reasons', jsonb_build_array('verification_unavailable'), 'activatesProduction', false, 'attributesAccepted', false, 'motifIdentityAccepted', false),
-  'manifestChecksum', manifest_row.checksum, 'registryChecksum', manifest_row.document->>'registryChecksum', 'rosterChecksum', encode(digest(convert_to(roster, 'utf8'), 'sha256'), 'hex')
- ), p_actor);
+ values(p_id, p_business, p_entity, manifest_row.id, manifest_row.checksum, p_report || jsonb_build_object('runId', p_id, 'schema', 'threadflo.eval-report.v1', 'engineeringOnly', true, 'empiricalTesting', 'NOT_RUN', 'sareeAccuracy', 'NOT_EVALUATED — insufficient independently reviewed real-garment evidence'), p_actor);
  select to_jsonb(r) into saved from public.vision_eval_reports r where r.id = p_id;
  return saved;
 end $$;
 
 revoke all on function public.publish_verified_manifest(uuid, uuid, uuid, text, text, jsonb) from public, anon, authenticated;
-revoke all on function public.record_eval_report(uuid, uuid, uuid, uuid, text, text) from public, anon, authenticated;
+revoke all on function public.record_eval_report(uuid, uuid, uuid, uuid, text, text, jsonb) from public, anon, authenticated;
 revoke all on function public.load_verified_evaluation(uuid, uuid, uuid, text, text) from public, anon, authenticated;
 grant execute on function public.publish_verified_manifest(uuid, uuid, uuid, text, text, jsonb) to service_role;
-grant execute on function public.record_eval_report(uuid, uuid, uuid, uuid, text, text) to service_role;
+grant execute on function public.record_eval_report(uuid, uuid, uuid, uuid, text, text, jsonb) to service_role;
 grant execute on function public.load_reference_evidence(uuid, uuid, uuid) to service_role;
 grant execute on function public.load_verified_evaluation(uuid, uuid, uuid, text, text) to service_role;
 
