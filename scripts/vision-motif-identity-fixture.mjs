@@ -22,11 +22,11 @@ export async function migrationSql() {
 
 // Seeds one worker-pinned reference with its whole source chain (session, stored photograph, active link, saved region) and, unless
 // unreviewed, a usable + include review. Each reference gets its own rows so a test can make one source stale without touching others.
-export async function seedReference(query, { ref, base, business, entity, owner, targetType = "product", reviewed = true }) {
+export async function seedReference(query, { ref, base, business, entity, owner, targetType = "product", targetId = `target-${ref}`, reviewed = true }) {
   const [session, asset, link, observation] = [id(base), id(base + 1), id(base + 2), id(base + 3)];
   const sha = `synthetic-${ref}`;
-  await query("insert into vision_capture_sessions values ($1,$2,$3,$4,$5,$6,'line-1','capturing')", [session, business, owner, entity, targetType, `target-${ref}`]);
-  await query("insert into capture_assets values ($1,$2,$3,$4,'product',$5,$6,'line-1','stored',1,$7::jsonb,null)", [asset, business, owner, entity, targetType, `target-${ref}`, JSON.stringify({ original: { sha256: sha } })]);
+  await query("insert into vision_capture_sessions values ($1,$2,$3,$4,$5,$6,'line-1','capturing')", [session, business, owner, entity, targetType, targetId]);
+  await query("insert into capture_assets values ($1,$2,$3,$4,'product',$5,$6,'line-1','stored',1,$7::jsonb,null)", [asset, business, owner, entity, targetType, targetId, JSON.stringify({ original: { sha256: sha } })]);
   await query("insert into vision_capture_session_assets values ($1,$2,$3,$4,1,1,$5,true)", [link, session, business, asset, sha]);
   await query(`insert into vision_region_observations values ($1,$2,$3,$4,1,1,$5,'motif','saved',1,'${GEOMETRY}'::jsonb)`, [observation, business, session, asset, sha]);
   await query(`insert into vision_motif_references(id,business_id,entity_id,owner_id,session_id,target_type,observation_id,revision,asset_id,generation,asset_version,original_sha256,geometry,crop_sha256,vector,vector_sha256,model_id,model_version,preprocessing,recipe,dimension,source,checkpoint_verified,idempotency_key,created_by)

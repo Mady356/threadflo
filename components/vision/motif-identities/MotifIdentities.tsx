@@ -20,7 +20,7 @@ const EVENT_LABEL: Record<string, string> = {
 };
 
 // shortcut: duplicates the Phase 3B overlay instead of exporting it from MotifReview, which another agent owns; share it once PR #25 lands.
-function Crop({ assetId, geometry, label }: { assetId: string; geometry: RegionGeometry; label: string }) {
+export function Crop({ assetId, geometry, label }: { assetId: string; geometry: RegionGeometry; label: string }) {
   const [missing, setMissing] = useState(false);
   if (missing) return <figure><p className="gpc-note">The source photograph is unavailable.</p><figcaption>{label}</figcaption></figure>;
   return (
