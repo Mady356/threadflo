@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { evaluationEnabled, type DatasetItem } from "../lib/vision/evaluation";
 import { motifIdentitiesEnabled } from "../lib/vision/motif-identities";
 import { assertEvaluationEnabled } from "../lib/server/verified-evaluation";
-import { attestWorkerExecution, mapRankedReferences, preparePublication, publicationDocument, registryChecksum, requireStoredRegistry, runVerifiedEvaluation, verifyStoredLabel, type StoredAssociation, type StoredIdentity, type StoredManifest, type StoredReference } from "../lib/vision/verified-evaluation";
+import { assembleVerifiedEvaluation, attestWorkerExecution, mapRankedReferences, preparePublication, publicationDocument, registryChecksum, requireStoredRegistry, runVerifiedEvaluation, verifyStoredLabel, type StoredAssociation, type StoredIdentity, type StoredManifest, type StoredReference } from "../lib/vision/verified-evaluation";
 
 delete process.env.THREADFLO_VISION_EVALUATION;
 delete process.env.THREADFLO_MOTIF_IDENTITIES;
@@ -160,5 +160,28 @@ const unavailable = runVerifiedEvaluation({ manifest: unavailableManifest, snaps
 assert.equal(unavailable.exclusions.some(row => row.id === "novel-down" && row.reason === "retrieval_unavailable"), true);
 assert.equal(unavailable.metrics[unavailableSplit].novelAbstention.total, 0);
 assert.equal(unavailable.metrics[unavailableSplit].novelAbstention.abstained, 0);
+const digestManifest = stored(preparePublication({ businessId: business, entityId: entity, items: [{ ...item("q1", "family-digest", "photo-d"), expectedId: identity, referenceId: "ref-1" }], gallery, prior: null }).manifest);
+const digestJob = { id: "job-1", businessId: business, observationId: "obs-1", revision: 1, assetSha256: "sha-1", vectorSha256: "abc", output: { status: "extracted", checkpointVerified: true, checkpointSha256: pin } };
+function digestInput(patch: Partial<StoredReference> = {}, retrieval: { status: "candidates" | "no_reliable_match" | "not_run"; reason: string; candidates: { referenceId: string; cosine: number }[] } = { status: "candidates", reason: "Uncalibrated ranking. A similar crop is not an accepted motif identity.", candidates: [{ referenceId: "ref-1", cosine: 0.9 }] }) {
+  const source = reference({ id: "ref-1", assetId: "photo-d", ...patch });
+  return { published: true as const, manifest: digestManifest, snapshot, evidence: [{ itemId: "q1", reference: source, identities: identities(), associations: [association()], review: independent, job: digestJob }], catalogue: [{ reference: source, identities: identities(), associations: [association()], review: independent }], retrievals: [{ itemId: "q1", ...retrieval }] };
+}
+const firstDigest = assembleVerifiedEvaluation(digestInput());
+const repeatedDigest = assembleVerifiedEvaluation(digestInput());
+assert.equal(repeatedDigest.evidenceDigest, firstDigest.evidenceDigest);
+assert.equal(repeatedDigest.researchApproval.decision, "refused");
+assert.equal(repeatedDigest.sareeAccuracy, "NOT_EVALUATED — insufficient independently reviewed real-garment evidence");
+const revokedDigest = assembleVerifiedEvaluation(digestInput({ removedAt: "2026-01-01" }));
+assert.notEqual(revokedDigest.evidenceDigest, firstDigest.evidenceDigest);
+assert.equal(firstDigest.evidenceDigest, repeatedDigest.evidenceDigest);
+const reranked = assembleVerifiedEvaluation(digestInput({}, { status: "candidates", reason: "Uncalibrated ranking. A similar crop is not an accepted motif identity.", candidates: [{ referenceId: "ref-9", cosine: 0.4 }, { referenceId: "ref-1", cosine: 0.9 }] }));
+assert.notEqual(reranked.evidenceDigest, firstDigest.evidenceDigest);
+const reversedRanking = assembleVerifiedEvaluation(digestInput({}, { status: "candidates", reason: "Uncalibrated ranking. A similar crop is not an accepted motif identity.", candidates: [{ referenceId: "ref-1", cosine: 0.9 }, { referenceId: "ref-9", cosine: 0.4 }] }));
+assert.notEqual(reversedRanking.evidenceDigest, reranked.evidenceDigest);
+const failedRetrieval = assembleVerifiedEvaluation(digestInput({}, { status: "not_run", reason: "The query feature is missing or the saved photograph changed.", candidates: [] }));
+const abstained = assembleVerifiedEvaluation(digestInput({}, { status: "no_reliable_match", reason: "No compatible reviewed reference is available for this query.", candidates: [] }));
+assert.notEqual(failedRetrieval.evidenceDigest, abstained.evidenceDigest);
+assert.equal(failedRetrieval.exclusions.some(row => row.reason === "retrieval_unavailable"), true);
+console.log("PASS the same inputs keep one evidence digest, and a changed source or retrieval does not");
 console.log("PASS the stored manifest owns the roster, and a novel motif is scored without an identity");
 console.log(`EXAMPLE ${JSON.stringify({ sareeAccuracy: report.sareeAccuracy, empiricalTesting: report.empiricalTesting, researchApproval: report.researchApproval.decision, recallAt1: scored.recallAt1, falseMatches: scored.falseMatches, novelAbstention: scored.novelAbstention, exclusions: report.exclusions.map(row => row.reason), unresolved: report.unresolved.length, workerLatency: execution.latency })}`);
