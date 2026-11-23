@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Crop } from "@/components/vision/motif-identities/MotifIdentities";
 import type { LinkState, ProductLinkRow, UnitQuantity, UnknownUnitRecord, summarizeCommerce } from "@/lib/vision/motif-commerce";
 import type { RegionGeometry } from "@/lib/vision/region-geometry";
+import { MotifPromotion } from "@/components/vision/motif-promotion/MotifPromotion";
+import { syntheticPromotionView } from "@/lib/vision/motif-promotion-fixture";
 import "@/components/vision/motif-identities/motif-identities.css";
 
 export type CommerceView = {
@@ -74,7 +76,8 @@ function UnitTable({ rows, caption, sales, stock }: { rows: UnitQuantity[]; capt
   );
 }
 
-export function MotifCommerce({ entityId = "", identityId = "", preview = null }: { entityId?: string; identityId?: string; preview?: CommerceView | null }) {
+// promotion: Phase 6B, shown only when its server flag is on ("preview" uses synthetic data).
+export function MotifCommerce({ entityId = "", identityId = "", preview = null, promotion = "off" }: { entityId?: string; identityId?: string; preview?: CommerceView | null; promotion?: "off" | "live" | "preview" }) {
   const [view, setView] = useState<CommerceView | null>(preview);
   const [from, setFrom] = useState(preview?.period.from || daysAgo(90));
   const [to, setTo] = useState(preview?.period.to || daysAgo(0));
@@ -209,6 +212,7 @@ export function MotifCommerce({ entityId = "", identityId = "", preview = null }
                         <button key={state} type="button" disabled={!row.evidence.length || ((row.status === "needs_review" || state === "rejected" || state === "withdrawn") && !rationale.trim())} onClick={() => ask(row, state)}>{row.status === "needs_review" ? `Resolve: ${label.toLowerCase()}` : label}</button>
                       ))}
                     </div>
+                    {promotion !== "off" && row.status === "effective" && row.decision ? <MotifPromotion entityId={entityId} productId={row.productId} decisionId={row.decision.id} productName={row.product?.title || row.productId} preview={promotion === "preview" ? syntheticPromotionView(row.productId) : null} /> : null}
                   </li>
                 );
               })}

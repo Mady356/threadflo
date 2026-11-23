@@ -18,3 +18,13 @@
 .mid-units caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
 .mid-units th, .mid-units td { padding: 6px 8px; border-bottom: 1px solid var(--tf-border); text-align: right; }
 .mid-units th[scope="row"], .mid-units thead th:first-child { text-align: left; }
+.mid-promotion { display: grid; gap: 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--tf-border); }
+.mid-promotion h4 { font-size: 14px; font-weight: 600; }
+.mid-promotion-form { display: grid; gap: 10px; }
+.mid-promotion fieldset { display: flex; flex-wrap: wrap; gap: 6px 14px; border: 0; padding: 0; margin: 0; }
+.mid-promotion fieldset legend { font-size: 13px; margin-bottom: 4px; }
+.mid-promotion fieldset label { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 13px; }
+.mid-promotion-compare { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 13px; }
+.mid-promotion-compare dt { color: var(--tf-muted); }
+.mid-promotion-compare dd { margin: 0; font-weight: 600; }
+.mid-promotion-history { display: grid; gap: 2px; padding-left: 18px; }
