@@ -3,9 +3,7 @@ import { passportDatabase } from "./passport-database";
 import { passportAccess, passportProfile } from "./shared-passport";
 import type { OperationalActor } from "./operational/authz";
 import { validateProfile } from "@/lib/smart-capture/validation";
-import { motifIdentitiesEnabled } from "@/lib/vision/motif-identities";
-import { motifCommerceEnabled } from "@/lib/vision/motif-commerce";
-import { PROMOTABLE, motifPromotionEnabled, promotableValues, promotionStatus, type Promotion } from "@/lib/vision/motif-promotion";
+import { PROMOTABLE, motifPromotionAvailable, promotableValues, promotionStatus, promotionTarget, type Promotion } from "@/lib/vision/motif-promotion";
 import { PromotionInputError, currentAccepted, promotionReview, reversalReview, validatePromotion } from "@/lib/vision/motif-promotion-review";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -14,7 +12,7 @@ const GOVERNORS = ["owner", "admin", "manager"];
 
 function enabled() {
   // Phase 6B reads Phase 4 identities and Phase 6A links, so all three must be on.
-  if (!motifPromotionEnabled() || !motifCommerceEnabled() || !motifIdentitiesEnabled()) throw new AuthError("Motif attribute promotion is not enabled.", 404);
+  if (!motifPromotionAvailable()) throw new AuthError("Motif attribute promotion is not enabled.", 404);
 }
 
 function fail(error: { message?: string } | null) {
@@ -49,17 +47,21 @@ async function readPromotion(actor: OperationalActor, entityId: string, promotio
   return rows[0];
 }
 
+// entityId may be empty when opened from the Product Passport: the product's current branch is used.
 export async function readMotifPromotions(actor: OperationalActor, query: { entityId: string; productId: string }) {
   enabled();
-  if (!UUID.test(query.entityId) || !UUID.test(query.productId)) throw new AuthError("Open a branch and a product first.", 400);
+  if ((query.entityId && !UUID.test(query.entityId)) || !UUID.test(query.productId)) throw new AuthError("Open a branch and a product first.", 400);
   const { product, canEdit } = await passportAccess(actor, query.productId);
-  if (product.current_entity_id !== query.entityId) throw new AuthError("This product is now held by another branch. Promote it from that branch.", 409);
+  if (query.entityId && product.current_entity_id !== query.entityId) throw new AuthError("This product is now held by another branch. Promote it from that branch.", 409);
+  query = { ...query, entityId: product.current_entity_id };
+  const documents = new Map<string, ReturnType<typeof validateProfile>>();
   const rows = await passportDatabase().from("clothing_profiles").select("id,line_id,revision,document")
     .eq("business_id", actor.businessId).eq("entity_id", query.entityId).eq("target_type", "product").eq("target_id", query.productId).order("id").limit(101);
   if (rows.error) throw new AuthError("Passport profiles could not be read.", 503);
   if ((rows.data || []).length > 100) throw new AuthError("Too many scoped profiles for this product.", 409);
   const profiles = (rows.data || []).map((row: { id: string; line_id: string; revision: number; document: unknown }) => {
     const profile = validateProfile(row.document);
+    documents.set(row.id, profile);
     const components = profile.components.map(component => ({ component_id: component.component_id, category: component.category, role: component.role, regions: component.region_slots.map(region => ({ region_id: region.region_id, kind: region.kind })) }));
     const accepted = components.flatMap(component => [null, ...component.regions.map(region => region.region_id)].flatMap(regionId => PROMOTABLE.map(attribute => {
       const current = currentAccepted(profile, { component_id: component.component_id, region_id: regionId }, attribute);
@@ -68,8 +70,13 @@ export async function readMotifPromotions(actor: OperationalActor, query: { enti
     return { id: row.id, line: row.line_id, revision: row.revision, subject: { scope: profile.subject.scope, variant: profile.subject.variant_id, lot: profile.subject.lot_id, piece: profile.subject.piece_id }, components, accepted };
   });
   const promotions = (await rpc("read_motif_attribute_promotions", { p_business: actor.businessId, p_group: actor.businessGroupId, p_actor: actor.userId, p_role: actor.role, p_entity: query.entityId, p_product: query.productId, p_promotion: null }) as Promotion[])
-    .map(promotion => ({ ...promotion, derived: promotionStatus(promotion) }));
+    .map(promotion => {
+      const document = documents.get(promotion.profile_id);
+      const accepted_observation_now = document ? currentAccepted(document, promotionTarget(promotion), promotion.attribute_key)?.observationId ?? null : undefined;
+      return { ...promotion, accepted_observation_now, derived: promotionStatus({ ...promotion, accepted_observation_now }) };
+    });
   return {
+    entityId: query.entityId,
     profiles,
     promotions,
     attributes: PROMOTABLE.map(key => ({ key, values: promotableValues(key) })),

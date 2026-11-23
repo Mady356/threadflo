@@ -3,12 +3,12 @@ import { captureBody, captureError } from "@/lib/server/capture-http";
 import { AuthError } from "@/lib/server/auth";
 import { decideMotifPromotion, readMotifPromotions, requestMotifPromotion } from "@/lib/server/motif-promotions";
 import { captureActor } from "@/lib/server/vision-capture-session";
-import { motifPromotionEnabled } from "@/lib/vision/motif-promotion";
+import { motifPromotionAvailable } from "@/lib/vision/motif-promotion";
 
 export const runtime = "nodejs";
 
 function enabled() {
-  if (!motifPromotionEnabled()) throw new AuthError("Motif attribute promotion is not enabled.", 404);
+  if (!motifPromotionAvailable()) throw new AuthError("Motif attribute promotion is not enabled.", 404);
 }
 
 export async function GET(request: Request) {

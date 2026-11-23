@@ -53,15 +53,27 @@ async function main() {
   assert.throws(() => reversalReview(changed, promotion({ prior_observation_id: "obs_motif" }), promotedId, "manager", "2026-11-06T00:00:00Z"), /Reconcile it in the Passport/);
   console.log("PASS approval and reversal are ordinary Passport reviews: staff-observed, attributable, replay-safe, and reversal refuses a field that changed since");
 
-  const event = (state: Promotion["events"][number]["state"], reason: string | null = null) => ({ ...promotion().events[0], id: state, sequence: 2, state, reason });
+  const event = (state: Promotion["events"][number]["state"], reason: string | null = null, observation_id: string | null = null) => ({ ...promotion().events[0], id: state, sequence: 2, state, reason, observation_id });
+  const appliedEvents = [...promotion().events, event("applied", null, "obs-promoted")];
   assert.deepEqual(promotionStatus(promotion()), { status: "requested", reason: null });
   assert.deepEqual(promotionStatus(promotion({ profile_revision_now: 2 })), { status: "stale", reason: "passport_changed" });
   assert.deepEqual(promotionStatus(promotion({ link_check: "link_needs_review" })), { status: "stale", reason: "link_needs_review" });
-  assert.deepEqual(promotionStatus(promotion({ events: [...promotion().events, event("applied")], profile_revision_now: 2 })), { status: "applied", reason: null });
-  assert.deepEqual(promotionStatus(promotion({ events: [...promotion().events, event("applied")], link_check: "evidence_ineligible" })), { status: "needs_review", reason: "evidence_ineligible" });
+  assert.deepEqual(promotionStatus(promotion({ events: appliedEvents, profile_revision_now: 7, accepted_observation_now: "obs-promoted" })), { status: "applied", reason: null }, "unrelated Passport revisions do not matter");
+  assert.deepEqual(promotionStatus(promotion({ events: appliedEvents, accepted_observation_now: "obs-later" })), { status: "superseded", reason: "changed_since_promotion" });
+  assert.deepEqual(promotionStatus(promotion({ events: appliedEvents, accepted_observation_now: null })), { status: "superseded", reason: "cleared_since_promotion" });
+  assert.deepEqual(promotionStatus(promotion({ events: appliedEvents, accepted_observation_now: "obs-promoted", link_check: "evidence_ineligible" })), { status: "needs_review", reason: "evidence_ineligible" });
+  assert.deepEqual(promotionStatus(promotion({ events: appliedEvents, accepted_observation_now: "obs-later", link_check: "evidence_ineligible" })), { status: "superseded", reason: "changed_since_promotion" }, "a value people already replaced is not reported as applied");
+  assert.deepEqual(promotionStatus(promotion({ events: appliedEvents })), { status: "needs_review", reason: "passport_unavailable" }, "an unreadable Passport never confirms an applied value");
   assert.deepEqual(promotionStatus(promotion({ events: [...promotion().events, event("rejected", "Not the same")] })), { status: "rejected", reason: "Not the same" });
   assert.deepEqual(promotionStatus(promotion({ events: [...promotion().events, event("reversed", "Wrong")], link_check: "evidence_ineligible" })), { status: "reversed", reason: null });
-  console.log("PASS status shows pending requests going stale and applied values whose evidence changed as needing review, without changing them");
+  // The same field through the real Passport projection: an unrelated edit keeps it, a replacement or a clear supersedes it.
+  const promotedNow = currentAccepted(applied.document, body, "motif.family")!.observationId;
+  const unrelated = applyPassportReview(applied.document, { operationId: "70000000-0000-4000-8000-000000000004", revision: applied.document.revision, edits: [{ action: "accept", target: { component_id: "saree", region_id: "pallu" }, attribute: "pattern.family", observationId: "obs_pallu" }] }, "manager", "2026-11-05T00:00:00Z").document;
+  const replaced = applyPassportReview(applied.document, { operationId: "70000000-0000-4000-8000-000000000005", revision: applied.document.revision, edits: [{ action: "accept", target: body, attribute: "motif.family", observationId: "obs_motif" }] }, "manager", "2026-11-05T00:00:00Z").document;
+  const cleared = applyPassportReview(applied.document, { operationId: "70000000-0000-4000-8000-000000000006", revision: applied.document.revision, edits: [{ action: "clear", target: body, attribute: "motif.family" }] }, "manager", "2026-11-05T00:00:00Z").document;
+  const statusAfter = (document: typeof unrelated) => promotionStatus(promotion({ events: [...promotion().events, event("applied", null, promotedNow)], profile_revision_now: document.revision, accepted_observation_now: currentAccepted(document, body, "motif.family")?.observationId ?? null })).status;
+  assert.deepEqual([statusAfter(unrelated), statusAfter(replaced), statusAfter(cleared)], ["applied", "superseded", "superseded"]);
+  console.log("PASS status follows the Passport's accepted value: unrelated edits keep it applied, a replacement or clear supersedes it, and stale evidence on a still-accepted value needs review");
 
   const files = ["../lib/vision/motif-promotion.ts", "../lib/vision/motif-promotion-review.ts", "../lib/server/motif-promotions.ts", "../app/api/vision/motif-promotions/route.ts", "../components/vision/motif-promotion/MotifPromotion.tsx"];
   for (const file of files) {

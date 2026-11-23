@@ -181,6 +181,14 @@ begin
  return public.motif_promotion_view(v_id) || jsonb_build_object('replayed', false);
 end $$;
 
+-- True when p_new is p_old with exactly p_count elements appended and every existing element unchanged, in order.
+create or replace function public.motif_promotion_appended(p_new jsonb, p_old jsonb, p_count integer)
+returns boolean language sql immutable security invoker set search_path=public as $$
+ select jsonb_typeof(coalesce(p_new, 'null'::jsonb)) = 'array'
+  and jsonb_array_length(p_new) = jsonb_array_length(coalesce(p_old, '[]'::jsonb)) + p_count
+  and coalesce((select jsonb_agg(e order by i) from jsonb_array_elements(p_new) with ordinality t(e, i) where i <= jsonb_array_length(coalesce(p_old, '[]'::jsonb))), '[]'::jsonb) = coalesce(p_old, '[]'::jsonb)
+$$;
+
 -- approve: independent governor; revalidates everything, then writes the Passport value and the promotion result in this one transaction.
 -- reject: independent governor, with a reason.
 -- reverse: governor; a compensating Passport review, only while the field still holds the promoted value.
@@ -203,6 +211,7 @@ declare
  new_event jsonb;
  current_event jsonb;
  v_observation text;
+ v_evidence jsonb;
 begin
  if p_role not in ('owner','admin','manager') or p_actor is null then raise exception 'promotion_denied'; end if;
  if p_key is null or length(p_key) not between 8 and 160 or v_action not in ('approve','reject','reverse') or v_rationale is null or length(v_rationale) > 280
@@ -245,14 +254,25 @@ begin
   select e into new_event from jsonb_array_elements(coalesce(doc->'review_events', '[]'::jsonb)) e
   where e->>'decision_id' like 'passport:' || h.id::text || ':%' and e->>'action' = 'accept';
   v_observation := new_event->>'observation_id';
+  -- Whole-document check: apart from the revision and exactly one appended source note, observation and accept event, the document must
+  -- equal the stored Passport. Assets, analysis runs, existing evidence, observations, reviews and every other section are unchanged.
+  v_evidence := doc->'evidence'->-1;
   if doc is null or (doc->>'revision')::integer is distinct from h.profile_revision + 1 or new_event is null
+     or (doc - 'revision' - 'evidence' - 'observations' - 'review_events') is distinct from (profile.document - 'revision' - 'evidence' - 'observations' - 'review_events')
+     or not public.motif_promotion_appended(doc->'evidence', profile.document->'evidence', 1)
+     or not public.motif_promotion_appended(doc->'observations', profile.document->'observations', 1)
+     or not public.motif_promotion_appended(doc->'review_events', profile.document->'review_events', 1)
+     or doc->'review_events'->-1 is distinct from new_event
      or new_event->'target'->>'component_id' is distinct from h.target_component_id or new_event->'target'->>'region_id' is distinct from h.target_region_id
      or new_event->>'attribute_key' is distinct from h.attribute_key or new_event->>'actor_user_id' is distinct from p_actor::text
-     or jsonb_array_length(doc->'review_events') <> jsonb_array_length(profile.document->'review_events') + 1
-     or jsonb_array_length(doc->'observations') <> jsonb_array_length(profile.document->'observations') + 1
-     or doc->'subject' is distinct from profile.document->'subject' or doc->'components' is distinct from profile.document->'components'
-     or not exists(select 1 from jsonb_array_elements(doc->'observations') o where o->>'observation_id' = v_observation and o->'value' = h.proposed_value
-       and o->>'attribute_key' = h.attribute_key and o->'producer'->>'kind' = 'user' and o->'producer'->>'actor_id' = p_actor::text and o->>'basis' = 'staff_observed')
+     or v_evidence->>'kind' is distinct from 'staff_note' or v_evidence->>'actor_user_id' is distinct from p_actor::text
+     -- Fails closed: any missing field makes this false, never NULL.
+     or not coalesce((
+       (doc->'observations'->-1)->>'observation_id' = v_observation and (doc->'observations'->-1)->'value' = h.proposed_value
+       and (doc->'observations'->-1)->>'attribute_key' = h.attribute_key and (doc->'observations'->-1)->'target' = new_event->'target'
+       and (doc->'observations'->-1)->>'availability' = 'value' and (doc->'observations'->-1)->>'basis' = 'staff_observed'
+       and (doc->'observations'->-1)->'producer' = jsonb_build_object('kind', 'user', 'actor_id', p_actor::text)
+       and (doc->'observations'->-1)->'evidence_ids' = jsonb_build_array(v_evidence->>'evidence_id')), false)
   then raise exception 'promotion_document'; end if;
   v_op := (split_part(new_event->>'decision_id', ':', 2))::uuid;
   insert into public.vision_attribute_promotion_events(id,promotion_id,business_id,sequence,state,reason,actor_id,actor_role,profile_revision_before,idempotency_key,request_sha256)
@@ -276,16 +296,17 @@ begin
  if current_event is null or current_event->>'action' <> 'accept' or current_event->>'observation_id' is distinct from applied.observation_id then raise exception 'promotion_reconcile'; end if;
  select e into new_event from jsonb_array_elements(coalesce(doc->'review_events', '[]'::jsonb)) e
  where e->>'decision_id' like 'passport:' || coalesce(input->>'operationId', '-') || ':%';
+ -- Whole-document check: only the revision and exactly one appended correcting review event may differ from the stored Passport.
  if doc is null or (doc->>'revision')::integer is distinct from profile.revision + 1 or new_event is null
+    or (doc - 'revision' - 'review_events') is distinct from (profile.document - 'revision' - 'review_events')
+    or not public.motif_promotion_appended(doc->'review_events', profile.document->'review_events', 1)
+    or doc->'review_events'->-1 is distinct from new_event
     or new_event->'target'->>'component_id' is distinct from h.target_component_id or new_event->'target'->>'region_id' is distinct from h.target_region_id
     or new_event->>'attribute_key' is distinct from h.attribute_key or new_event->>'actor_user_id' is distinct from p_actor::text
-    or jsonb_array_length(doc->'review_events') <> jsonb_array_length(profile.document->'review_events') + 1
-    or jsonb_array_length(doc->'observations') <> jsonb_array_length(profile.document->'observations')
-    or doc->'subject' is distinct from profile.document->'subject' or doc->'components' is distinct from profile.document->'components'
-    or not ((h.prior_observation_id is not null and exists(select 1 from jsonb_array_elements(profile.document->'observations') o where o->>'observation_id' = h.prior_observation_id)
+    or not coalesce((h.prior_observation_id is not null and exists(select 1 from jsonb_array_elements(profile.document->'observations') o where o->>'observation_id' = h.prior_observation_id)
              and new_event->>'action' = 'accept' and new_event->>'observation_id' = h.prior_observation_id)
          or ((h.prior_observation_id is null or not exists(select 1 from jsonb_array_elements(profile.document->'observations') o where o->>'observation_id' = h.prior_observation_id))
-             and new_event->>'action' = 'clear'))
+             and new_event->>'action' = 'clear' and new_event->'observation_id' = 'null'::jsonb), false)
  then raise exception 'promotion_document'; end if;
  if not public.save_clothing_profile(p_business, h.profile_id, profile.revision, doc) then raise exception 'promotion_conflict'; end if;
  insert into public.vision_attribute_promotion_events(id,promotion_id,business_id,sequence,state,reason,actor_id,actor_role,profile_revision_before,profile_revision_after,passport_operation_id,observation_id,idempotency_key,request_sha256)
@@ -305,10 +326,10 @@ begin
   where p.business_id=p_business and p.entity_id=p_entity and (p_product is null or p.product_id=p_product) and (p_promotion is null or p.id=p_promotion)), '[]'::jsonb);
 end $$;
 
-revoke all on function public.motif_promotion_link_check(uuid,uuid,uuid,uuid,uuid,uuid), public.motif_promotion_lock(uuid,uuid), public.motif_promotion_view(uuid),
+revoke all on function public.motif_promotion_link_check(uuid,uuid,uuid,uuid,uuid,uuid), public.motif_promotion_lock(uuid,uuid), public.motif_promotion_view(uuid), public.motif_promotion_appended(jsonb,jsonb,integer),
  public.request_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb), public.decide_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb),
  public.read_motif_attribute_promotions(uuid,uuid,uuid,text,uuid,uuid,uuid) from public, anon, authenticated;
-grant execute on function public.motif_promotion_link_check(uuid,uuid,uuid,uuid,uuid,uuid), public.motif_promotion_lock(uuid,uuid), public.motif_promotion_view(uuid),
+grant execute on function public.motif_promotion_link_check(uuid,uuid,uuid,uuid,uuid,uuid), public.motif_promotion_lock(uuid,uuid), public.motif_promotion_view(uuid), public.motif_promotion_appended(jsonb,jsonb,integer),
  public.request_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb), public.decide_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb),
  public.read_motif_attribute_promotions(uuid,uuid,uuid,text,uuid,uuid,uuid) to service_role;
 

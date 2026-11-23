@@ -8,6 +8,11 @@ import type { Target } from "@/lib/smart-capture/generated/clothing-profile";
 export function motifPromotionEnabled() {
   return process.env.THREADFLO_MOTIF_ATTRIBUTE_PROMOTION === "1";
 }
+
+// Phase 6B reads Phase 4 identities and Phase 6A links, so it is usable only when all three flags are on.
+export function motifPromotionAvailable() {
+  return motifPromotionEnabled() && process.env.THREADFLO_MOTIF_COMMERCE === "1" && process.env.THREADFLO_MOTIF_IDENTITIES === "1";
+}
 // Visual pattern and motif-shape fields that accept a staff_observed basis and apply to every garment category and region.
 // Not promotable: motif.layout and motif.density (arrangement and density vary by garment region and cut, not by the drawing), work.*
 // (appearance is not technique), colour (needs calibration), dimensions, fibre, supplier specifications, prices and stock settings.
@@ -29,12 +34,16 @@ export type Promotion = {
   evidence: Record<string, unknown>; target_component_id: string; target_region_id: string | null; attribute_key: PromotableAttribute; proposed_value: string[];
   prior_observation_id: string | null; prior_value: unknown; profile_revision: number; requested_by: string; requested_role: string; rationale: string; requested_at: string;
   events: PromotionEvent[]; link_check: string; profile_revision_now: number | null;
+  // The observation the Passport accepts today for this exact profile, part, region and attribute (server-derived with acceptedProjection).
+  // null: nothing accepted; undefined: the profile could not be read, so an applied value cannot be confirmed.
+  accepted_observation_now?: string | null;
 };
 
-export type PromotionStatus = "requested" | "rejected" | "stale" | "applied" | "needs_review" | "reversed";
+export type PromotionStatus = "requested" | "rejected" | "stale" | "applied" | "needs_review" | "superseded" | "reversed";
 
 /** The recorded state, plus what has changed since: a pending request whose evidence or Passport moved on is stale (approval records it);
- *  an applied value whose evidence is no longer valid needs review. Neither is ever rolled back automatically. */
+ *  an applied value that a person later replaced or cleared is superseded; an applied value still accepted but whose evidence is no
+ *  longer valid needs review. Nothing is ever restored or removed automatically. */
 export function promotionStatus(promotion: Promotion): { status: PromotionStatus; reason: string | null } {
   const latest = promotion.events.at(-1);
   if (!latest) return { status: "stale", reason: "history_missing" };
@@ -43,7 +52,13 @@ export function promotionStatus(promotion: Promotion): { status: PromotionStatus
     if (promotion.profile_revision_now !== promotion.profile_revision) return { status: "stale", reason: "passport_changed" };
     return { status: "requested", reason: null };
   }
-  if (latest.state === "applied" && promotion.link_check !== "eligible") return { status: "needs_review", reason: promotion.link_check };
+  if (latest.state === "applied") {
+    // Only this field matters: unrelated Passport revisions leave the promoted observation accepted.
+    if (promotion.accepted_observation_now === undefined) return { status: "needs_review", reason: "passport_unavailable" };
+    if (promotion.accepted_observation_now !== latest.observation_id) return { status: "superseded", reason: promotion.accepted_observation_now === null ? "cleared_since_promotion" : "changed_since_promotion" };
+    if (promotion.link_check !== "eligible") return { status: "needs_review", reason: promotion.link_check };
+    return { status: "applied", reason: null };
+  }
   if (latest.state === "approved") return { status: "stale", reason: "history_incomplete" };
   return { status: latest.state, reason: latest.state === "stale" || latest.state === "rejected" ? latest.reason : null };
 }

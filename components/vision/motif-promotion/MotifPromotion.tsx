@@ -10,6 +10,7 @@ type ProfileSummary = {
   accepted: { componentId: string; regionId: string | null; attribute: string; observationId: string; value: unknown }[];
 };
 export type PromotionView = {
+  entityId: string;
   profiles: ProfileSummary[];
   promotions: (Promotion & { derived: { status: PromotionStatus; reason: string | null } })[];
   attributes: { key: string; values: string[] }[];
@@ -22,8 +23,9 @@ const STATUS: Record<PromotionStatus, string> = {
   requested: "Waiting for an independent reviewer",
   stale: "Stale: the evidence or the Passport changed after the request. It cannot be approved",
   rejected: "Rejected",
-  applied: "Accepted into the Passport",
-  needs_review: "In the Passport, but its motif evidence has since changed. Review the value in the Passport",
+  applied: "Accepted into the Passport and still the accepted value",
+  needs_review: "Still the accepted Passport value, but its motif evidence has changed since. Review it: reverse it here or correct it in the Passport. Nothing was removed automatically",
+  superseded: "No longer the accepted value: a person changed this field in the Passport after the promotion. Nothing was restored or removed automatically",
   reversed: "Reversed by a correcting Passport review",
 };
 const EVENT: Record<string, string> = { requested: "requested", approved: "approved", applied: "applied to the Passport", rejected: "rejected", stale: "found stale", reversed: "reversed" };
@@ -31,7 +33,9 @@ const words = (value: unknown) => Array.isArray(value) ? value.map(item => Strin
 const scope = (componentId: string, regionId: string | null) => regionId ? `${componentId} · ${regionId.replace(/_/g, " ")}` : `${componentId} · whole part`;
 const profileLabel = (profile: ProfileSummary) => `${profile.subject.scope}${profile.subject.variant ? ` ${profile.subject.variant}` : ""}${profile.subject.lot ? ` · lot ${profile.subject.lot}` : ""}${profile.subject.piece ? ` · piece ${profile.subject.piece}` : ""} (${profile.line})`;
 
-export function MotifPromotion({ entityId, productId, decisionId, productName, preview = null }: { entityId: string; productId: string; decisionId: string; productName: string; preview?: PromotionView | null }) {
+// requestable: the Phase 6A link is effective now. Otherwise only earlier promotions are shown, still reviewable and correctable.
+// standalone: opened from the Product Passport for one product, outside any motif row.
+export function MotifPromotion({ entityId = "", productId, decisionId, productName, requestable, standalone = false, preview = null }: { entityId?: string; productId: string; decisionId: string | null; productName: string; requestable: boolean; standalone?: boolean; preview?: PromotionView | null }) {
   const [view, setView] = useState<PromotionView | null>(preview);
   const [loading, setLoading] = useState(!preview);
   const [message, setMessage] = useState("");
@@ -49,7 +53,7 @@ export function MotifPromotion({ entityId, productId, decisionId, productName, p
     if (preview) return;
     setLoading(true);
     try {
-      const response = await fetch(`/api/vision/motif-promotions?entity=${encodeURIComponent(entityId)}&product=${encodeURIComponent(productId)}`);
+      const response = await fetch(`/api/vision/motif-promotions?${entityId ? `entity=${encodeURIComponent(entityId)}&` : ""}product=${encodeURIComponent(productId)}`);
       const payload = await response.json();
       if (!response.ok) { setView(null); setMessage(payload.error || "Passport promotions could not be read."); return; }
       setView(payload);
@@ -85,35 +89,39 @@ export function MotifPromotion({ entityId, productId, decisionId, productName, p
     }
   }
 
-  if (loading) return <p className="gpc-note" role="status">Loading Passport profiles.</p>;
+  if (loading) return requestable || standalone ? <p className="gpc-note" role="status">Loading Passport profiles.</p> : null;
   if (!view) return message ? <p className="gpc-note" role="status">{message}</p> : null;
   const profile = view.profiles.find(item => item.id === profileId) || null;
   const [componentId, regionId] = part ? JSON.parse(part) as [string, string | null] : ["", null];
   const current = profile?.accepted.find(item => item.componentId === componentId && item.regionId === regionId && item.attribute === attribute) || null;
   const options = view.attributes.find(item => item.key === attribute)?.values || [];
   const promotions = view.promotions.filter(item => item.product_id === productId);
+  // A row whose link is not effective stays quiet unless it has promotion history to review.
+  if (!requestable && !standalone && !promotions.length) return null;
+  const canRequest = requestable && Boolean(decisionId) && view.viewer.canRequest;
 
   function ask() {
     if (!profile || !componentId || !values.length || !rationale.trim()) return;
     setPending({
       summary: `Request that ${ATTRIBUTE[attribute]} for "${productName}", ${scope(componentId, regionId)}, becomes "${words(values)}" (currently: ${words(current?.value ?? null)}). An owner, admin or manager other than you and the link approver must approve it before the Passport changes.`,
-      body: { action: "request", entityId, decisionId, productId, profileId: profile.id, target: { componentId, regionId }, attribute, value: values, rationale },
+      body: { action: "request", entityId: view!.entityId, decisionId, productId, profileId: profile.id, target: { componentId, regionId }, attribute, value: values, rationale },
       key: crypto.randomUUID(),
     });
   }
   function decide(promotion: Promotion, action: "approve" | "reject" | "reverse") {
     if (!rationale.trim()) return;
     const verb = action === "approve" ? `Approve and write "${words(promotion.proposed_value)}" to the Passport` : action === "reject" ? "Reject this request" : "Reverse this promotion with a correcting Passport review";
-    setPending({ summary: `${verb}. ${ATTRIBUTE[promotion.attribute_key]}, ${scope(promotion.target_component_id, promotion.target_region_id)}. It changes no stock, sales, accounting or product code.`, body: { action, entityId, promotionId: promotion.id, expectedEventId: promotion.events.at(-1)?.id, rationale }, key: crypto.randomUUID() });
+    setPending({ summary: `${verb}. ${ATTRIBUTE[promotion.attribute_key]}, ${scope(promotion.target_component_id, promotion.target_region_id)}. It changes no stock, sales, accounting or product code.`, body: { action, entityId: view!.entityId, promotionId: promotion.id, expectedEventId: promotion.events.at(-1)?.id, rationale }, key: crypto.randomUUID() });
   }
 
   return (
     <div className="mid-promotion">
       <h4>Product Passport attribute</h4>
-      <p className="gpc-note">Choose an existing Passport value that this reviewed motif supports. The motif link is evidence, not the value: a person chooses the value, and a second reviewer must accept it.</p>
+      {requestable ? <p className="gpc-note">Choose an existing Passport value that this reviewed motif supports. The motif link is evidence, not the value: a person chooses the value, and a second reviewer must accept it.</p> : null}
       {message ? <p className="gpc-note" role="status">{message}</p> : null}
       {!view.profiles.length ? <p className="gpc-note">This product has no Passport profile in this branch yet.</p> : null}
-      {view.viewer.canRequest && view.profiles.length ? (
+      {!requestable ? <p className="gpc-note">New requests need a currently effective, approved motif link for this product. Earlier promotions stay below for review and correction.</p> : null}
+      {canRequest && view.profiles.length ? (
         <div className="mid-promotion-form">
           <label>Passport profile
             <select value={profileId} onChange={event => { setProfileId(event.target.value); setPart(""); }}>
@@ -145,9 +153,9 @@ export function MotifPromotion({ entityId, productId, decisionId, productName, p
           </fieldset>
           {componentId ? <dl className="mid-promotion-compare"><dt>Current accepted value</dt><dd>{words(current?.value ?? null)}</dd><dt>Proposed value</dt><dd>{values.length ? words(values) : "Choose at least one"}</dd></dl> : null}
         </div>
-      ) : view.profiles.length && !view.viewer.canRequest ? <p className="gpc-note">Your role cannot request Passport changes in this branch.</p> : null}
+      ) : requestable && view.profiles.length && !view.viewer.canRequest ? <p className="gpc-note">Your role cannot request Passport changes in this branch.</p> : null}
       <label>Reason (required for every request and review) <input value={rationale} maxLength={280} onChange={event => setRationale(event.target.value)} /></label>
-      {view.viewer.canRequest && view.profiles.length ? <div className="gpc-actions"><button type="button" disabled={!profile || !componentId || !values.length || !rationale.trim()} onClick={ask}>Request promotion</button></div> : null}
+      {canRequest && view.profiles.length ? <div className="gpc-actions"><button type="button" disabled={!profile || !componentId || !values.length || !rationale.trim()} onClick={ask}>Request promotion</button></div> : null}
 
       {promotions.length ? <ul>
         {promotions.map(item => {
@@ -169,6 +177,7 @@ export function MotifPromotion({ entityId, productId, decisionId, productName, p
                 {view.viewer.canReview && (item.derived.status === "applied" || item.derived.status === "needs_review") ? <button type="button" disabled={!rationale.trim()} onClick={() => decide(item, "reverse")}>Reverse</button> : null}
               </div>
               {item.derived.status === "requested" && mine ? <p className="gpc-note">You requested this, so someone else must review it.</p> : null}
+              {item.derived.status === "superseded" || item.derived.status === "needs_review" ? <p className="gpc-note"><a href={`/products/${item.product_id}/passport`}>Open the Product Passport</a> to see or correct the current value.</p> : null}
             </li>
           );
         })}

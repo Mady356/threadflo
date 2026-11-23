@@ -212,7 +212,7 @@ export function MotifCommerce({ entityId = "", identityId = "", preview = null, 
                         <button key={state} type="button" disabled={!row.evidence.length || ((row.status === "needs_review" || state === "rejected" || state === "withdrawn") && !rationale.trim())} onClick={() => ask(row, state)}>{row.status === "needs_review" ? `Resolve: ${label.toLowerCase()}` : label}</button>
                       ))}
                     </div>
-                    {promotion !== "off" && row.status === "effective" && row.decision ? <MotifPromotion entityId={entityId} productId={row.productId} decisionId={row.decision.id} productName={row.product?.title || row.productId} preview={promotion === "preview" ? syntheticPromotionView(row.productId) : null} /> : null}
+                    {promotion !== "off" ? <MotifPromotion entityId={entityId} productId={row.productId} decisionId={row.decision?.id ?? null} requestable={row.status === "effective" && Boolean(row.decision)} productName={row.product?.title || row.productId} preview={promotion === "preview" ? syntheticPromotionView(row.productId) : null} /> : null}
                   </li>
                 );
               })}

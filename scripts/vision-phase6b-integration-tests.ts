@@ -188,6 +188,7 @@ async function main() {
   await reviewSharedPassport(actor(reviewer, "manager"), P1, PROFILE_A, { operationId: randomUUID(), revision: human.revision, edits: [{ action: "accept", target: { component_id: "saree", region_id: "pallu" }, attribute: "pattern.family", observationId: "obs_pallu" }] });
   const staleView = await readMotifPromotions(actor(reviewer, "manager"), { entityId: entity, productId: P1 });
   assert.deepEqual(staleView.promotions.find(item => item.id === second.id)!.derived, { status: "stale", reason: "passport_changed" });
+  assert.equal(staleView.promotions.find(item => item.id === first.id)!.derived.status, "applied", "an unrelated pallu change keeps the body promotion applied");
   const recorded = await decide(actor(reviewer, "manager"), second, "approve");
   assert.deepEqual([recorded.events.at(-1).state, recorded.events.at(-1).reason], ["stale", "passport_changed"]);
   assert.equal((await accepted(PROFILE_A, "pattern.family", { component_id: "saree", region_id: "pallu" }))!.observation_id, "obs_pallu", "the newer human value is kept");
@@ -213,10 +214,22 @@ async function main() {
     forge(doc => { doc.observations.push({ ...doc.observations.at(-1), observation_id: "smuggled", attribute_key: "colour.primary", value: "red" }); }),
     forge(doc => { doc.subject.item_id = P2; }),
     forge(doc => { doc.review_events.at(-1).actor_user_id = requester; }),
+    // Same observation, review and evidence counts, but an unrelated section changed: the whole document must match.
+    forge(doc => { doc.evidence[0] = { ...doc.evidence[0], tampered: true }; }),
+    forge(doc => { doc.analysis_runs[0].status = "failed"; }),
+    forge(doc => { doc.catalogue_kind = "lehenga_set"; }),
+    forge(doc => { doc.vocabulary_version = "tampered"; }),
+    forge(doc => { doc.photo_selection = { active_ids: [], main_id: null }; }),
+    forge(doc => { doc.assets[0].component_ids = []; }),
+    forge(doc => { doc.observations[0].value = "tampered"; }),
+    forge(doc => { doc.review_events[0].actor_user_id = requester; }),
+    forge(doc => { doc.evidence.at(-1).kind = "record_field"; }),
   ];
+  const untouched = JSON.stringify([await profileRow(PROFILE_A), await q("select count(*)::int as n from vision_attribute_promotion_events")]);
   for (const document of forgeries)
     await assert.rejects(q("select public.decide_motif_attribute_promotion($1,$2,$3,'manager',$4,$5,$6::jsonb)", [business, group, reviewer, entity, key("forged"), JSON.stringify({ promotionId: guarded.id, action: "approve", expectedEventId: guarded.events[0].id, rationale: "forged", document })]), /promotion_document/);
   await assert.rejects(q("select public.decide_motif_attribute_promotion($1,$2,$3,'manager',$4,$5,$6::jsonb)", [business, group, reviewer, entity, key("forged"), JSON.stringify({ promotionId: guarded.id, action: "approve", expectedEventId: guarded.events[0].id, rationale: "no document" })]), /promotion_document/);
+  assert.equal(JSON.stringify([await profileRow(PROFILE_A), await q("select count(*)::int as n from vision_attribute_promotion_events")]), untouched, "refused forgeries change neither the Passport nor the promotion ledger");
   await decide(actor(secondReviewer, "admin"), guarded, "reject");
   console.log("PASS a changed Passport, a removed photograph or a completed review stops approval, records why, and never replaces a newer value");
   console.log("PASS the database refuses any approval document other than exactly this promotion's human-accepted value");
@@ -230,6 +243,29 @@ async function main() {
   const appliedB = await decide(actor(reviewer, "manager"), withPrior, "approve");
   assert.deepEqual((await accepted(PROFILE_B))!.value, ["bird", "floral"]);
   await status(400, decide(actor(reviewer, "manager"), appliedB, "reverse", { rationale: " " }));
+  // Reversal documents must also equal the stored Passport except for one correcting review event.
+  const { reversalReview } = await import("../lib/vision/motif-promotion-review");
+  const appliedBView = (await readMotifPromotions(actor(reviewer, "manager"), { entityId: entity, productId: P1 })).promotions.find(item => item.id === withPrior.id)!;
+  const storedB = await profileRow(PROFILE_B);
+  const reversalOp = randomUUID();
+  const honestReversal = reversalReview(storedB.document, appliedBView, appliedB.events.at(-1).observation_id, secondReviewer, new Date().toISOString(), reversalOp).document as any;
+  const untouchedB = JSON.stringify([storedB, await q("select count(*)::int as n from vision_attribute_promotion_events")]);
+  const reversalForgeries: ((doc: any) => void)[] = [
+    doc => { doc.observations[0].value = "tampered"; },
+    doc => { doc.observations.push({ ...doc.observations.at(-1), observation_id: "smuggled" }); },
+    doc => { doc.evidence.push({ ...doc.evidence[0], evidence_id: "smuggled" }); },
+    doc => { doc.assets[0].component_ids = []; },
+    doc => { doc.analysis_runs[0].status = "failed"; },
+    doc => { doc.catalogue_kind = "lehenga_set"; },
+    doc => { doc.review_events.at(-1).observation_id = appliedB.events.at(-1).observation_id; },
+  ];
+  for (const mutate of reversalForgeries) {
+    const document = structuredClone(honestReversal);
+    mutate(document);
+    await assert.rejects(q("select public.decide_motif_attribute_promotion($1,$2,$3,'admin',$4,$5,$6::jsonb)", [business, group, secondReviewer, entity, key("forged-reversal"),
+      JSON.stringify({ promotionId: withPrior.id, action: "reverse", expectedEventId: appliedB.events.at(-1).id, rationale: "forged", document, operationId: reversalOp, documentRevision: storedB.revision })]), /promotion_document/);
+  }
+  assert.equal(JSON.stringify([await profileRow(PROFILE_B), await q("select count(*)::int as n from vision_attribute_promotion_events")]), untouchedB, "refused reversal forgeries change nothing");
   const reversed = await decide(actor(secondReviewer, "admin"), appliedB, "reverse", { rationale: "Floral was not in the crop" });
   assert.equal(reversed.events.at(-1).state, "reversed");
   assert.equal((await accepted(PROFILE_B))!.observation_id, "obs_motif", "the earlier accepted value is restored through a Passport review");
@@ -242,16 +278,36 @@ async function main() {
   assert.equal((await accepted(PROFILE_A))!.observation_id, "obs_motif", "a later human change is never blindly undone");
   console.log("PASS reversal is an authorized compensating Passport review that restores the prior value, and is refused once the field has changed");
 
-  // 6. Evidence revoked after application flags the promotion for review; the accepted value stays until a person acts.
+  // 6. After application: a person clearing the field supersedes the promotion; a revoked photograph flags a still-accepted value for
+  // review. Nothing is restored or removed automatically, history stays readable, and a permitted correction still works.
   const applied4 = await request(actor(requester, "purchase"), { attribute: "pattern.family", value: ["figurative"], target: { componentId: "saree", regionId: "border_1" } }) as any;
   const done4 = await decide(actor(reviewer, "manager"), applied4, "approve");
   assert.equal(done4.events.at(-1).state, "applied");
+  const applied5 = await request(actor(requester, "purchase"), { profileId: PROFILE_B, attribute: "pattern.family", value: ["figurative"], target: { componentId: "saree", regionId: "pallu" } }) as any;
+  assert.equal((await decide(actor(reviewer, "manager"), applied5, "approve")).events.at(-1).state, "applied");
+  const humanB = (await profileRow(PROFILE_B)).document;
+  await reviewSharedPassport(actor(reviewer, "manager"), P1, PROFILE_B, { operationId: randomUUID(), revision: humanB.revision, edits: [{ action: "clear", target: { component_id: "saree", region_id: "pallu" }, attribute: "pattern.family" }] });
+  let promotions = (await readMotifPromotions(actor(reviewer, "manager"), { entityId: entity, productId: P1 })).promotions;
+  const cleared5 = promotions.find(item => item.id === applied5.id)!;
+  assert.deepEqual(cleared5.derived, { status: "superseded", reason: "cleared_since_promotion" });
+  assert.deepEqual(promotions.find(item => item.id === first.id)!.derived, { status: "superseded", reason: "changed_since_promotion" }, "the body value a person replaced in section 5");
+  await assert.rejects(decide(actor(secondReviewer, "admin"), cleared5, "reverse"), /Reconcile it in the Passport/);
+  assert.equal(await accepted(PROFILE_B, "pattern.family", { component_id: "saree", region_id: "pallu" }), undefined, "the cleared field stays cleared");
+
   await q("select public.revoke_motif_reference($1,$2,'manager',$3)", [business, linkApprover, refs.A1]);
-  const flagged = (await readMotifPromotions(actor(reviewer, "manager"), { entityId: entity, productId: P1 })).promotions.find(item => item.id === applied4.id)!;
-  assert.equal(flagged.derived.status, "needs_review");
+  promotions = (await readMotifPromotions(actor(reviewer, "manager"), { entityId: entity, productId: P1 })).promotions;
+  const flagged = promotions.find(item => item.id === applied4.id)!;
+  assert.deepEqual(flagged.derived, { status: "needs_review", reason: "evidence_changed" });
+  assert.equal(promotions.find(item => item.id === applied5.id)!.derived.status, "superseded", "a value people already changed is not re-flagged by the revocation");
+  assert.deepEqual(flagged.events.map(item => item.state), ["requested", "approved", "applied"], "the original approval history is still readable");
   assert.deepEqual((await accepted(PROFILE_A, "pattern.family", { component_id: "saree", region_id: "border_1" }))!.value, ["figurative"], "no automatic rollback");
   await status(409, request(actor(requester, "purchase"), { profileId: PROFILE_B, value: ["leaf"] }));
-  console.log("PASS evidence revoked after application flags the promotion for review without touching the accepted value, and blocks new requests");
+  const productHistory = await readMotifPromotions(actor(reviewer, "manager"), { entityId: "", productId: P1 });
+  assert.deepEqual([productHistory.entityId, productHistory.promotions.length], [entity, promotions.length], "the Passport's product-scoped path shows the same history without a motif");
+  const corrected = await decide(actor(secondReviewer, "admin"), flagged, "reverse", { rationale: "Photograph withdrawn; removing the promoted pattern" });
+  assert.equal(corrected.events.at(-1).state, "reversed");
+  assert.equal(await accepted(PROFILE_A, "pattern.family", { component_id: "saree", region_id: "border_1" }), undefined, "the reviewer's correction clears the field, since nothing was accepted before");
+  console.log("PASS after application, clearing supersedes and a revoked photograph flags review; history stays visible, nothing changes automatically, and a reviewer can still correct it");
 
   // 7. History, grants and noninterference.
   const states = await q("select p.attribute_key, array_agg(e.state order by e.sequence) as states from vision_attribute_promotions p join vision_attribute_promotion_events e on e.promotion_id=p.id where p.id=$1 group by p.id", [first.id]);
