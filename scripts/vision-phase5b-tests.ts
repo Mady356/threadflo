@@ -162,9 +162,10 @@ assert.equal(unavailable.metrics[unavailableSplit].novelAbstention.total, 0);
 assert.equal(unavailable.metrics[unavailableSplit].novelAbstention.abstained, 0);
 const digestManifest = stored(preparePublication({ businessId: business, entityId: entity, items: [{ ...item("q1", "family-digest", "photo-d"), expectedId: identity, referenceId: "ref-1" }], gallery, prior: null }).manifest);
 const digestJob = { id: "job-1", businessId: business, observationId: "obs-1", revision: 1, assetSha256: "sha-1", vectorSha256: "abc", output: { status: "extracted", checkpointVerified: true, checkpointSha256: pin } };
-function digestInput(patch: Partial<StoredReference> = {}, retrieval: { status: "candidates" | "no_reliable_match" | "not_run"; reason: string; candidates: { referenceId: string; cosine: number }[] } = { status: "candidates", reason: "Uncalibrated ranking. A similar crop is not an accepted motif identity.", candidates: [{ referenceId: "ref-1", cosine: 0.9 }] }) {
+function digestInput(patch: Partial<StoredReference> = {}, retrieval: { status: "candidates" | "no_reliable_match" | "not_run"; reason: string; candidates: { referenceId: string; cosine: number }[] } = { status: "candidates", reason: "Uncalibrated ranking. A similar crop is not an accepted motif identity.", candidates: [{ referenceId: "ref-1", cosine: 0.9 }] }, labels: { identities?: StoredIdentity[]; association?: Partial<StoredAssociation> } = {}) {
   const source = reference({ id: "ref-1", assetId: "photo-d", ...patch });
-  return { published: true as const, manifest: digestManifest, snapshot, evidence: [{ itemId: "q1", reference: source, identities: identities(), associations: [association()], review: independent, job: digestJob }], catalogue: [{ reference: source, identities: identities(), associations: [association()], review: independent }], retrievals: [{ itemId: "q1", ...retrieval }] };
+  const known = labels.identities ?? identities();
+  return { published: true as const, manifest: digestManifest, snapshot, evidence: [{ itemId: "q1", reference: source, identities: known, associations: [association(labels.association)], review: independent, job: digestJob }], catalogue: [{ reference: source, identities: known, associations: [association(labels.association)], review: independent }], retrievals: [{ itemId: "q1", ...retrieval }] };
 }
 const firstDigest = assembleVerifiedEvaluation(digestInput());
 const repeatedDigest = assembleVerifiedEvaluation(digestInput());
@@ -182,6 +183,24 @@ const failedRetrieval = assembleVerifiedEvaluation(digestInput({}, { status: "no
 const abstained = assembleVerifiedEvaluation(digestInput({}, { status: "no_reliable_match", reason: "No compatible reviewed reference is available for this query.", candidates: [] }));
 assert.notEqual(failedRetrieval.evidenceDigest, abstained.evidenceDigest);
 assert.equal(failedRetrieval.exclusions.some(row => row.reason === "retrieval_unavailable"), true);
+// Integration audit: every label input that can change scoring is part of the digest, so a changed result never keeps the old digest.
+const ranking = { status: "candidates" as const, reason: "Uncalibrated ranking. A similar crop is not an accepted motif identity.", candidates: [{ referenceId: "ref-1", cosine: 0.9 }] };
+const labelChanges = {
+  deconfirmed: { identities: [{ ...identities()[0], status: "proposed" }] },
+  redirected: { identities: [{ ...identities()[0], canonicalId: survivor }, { id: survivor, businessId: business, entityId: entity, status: "confirmed", canonicalId: null, confirmedBy: "reviewer" }] },
+  confirmedByOther: { identities: [{ ...identities()[0], confirmedBy: "another-reviewer" }] },
+  ineligible: { association: { evidenceEligible: false } },
+  decidedByOther: { association: { decidedBy: "another-reviewer" } },
+};
+const digests = new Set([firstDigest.evidenceDigest]);
+for (const [name, change] of Object.entries(labelChanges)) {
+  const changed = assembleVerifiedEvaluation(digestInput({}, ranking, change));
+  assert.ok(!digests.has(changed.evidenceDigest), `${name} must change the evidence digest`);
+  digests.add(changed.evidenceDigest);
+}
+const scoredDifferently = (change: object) => JSON.stringify(assembleVerifiedEvaluation(digestInput({}, ranking, change)).metrics) !== JSON.stringify(firstDigest.metrics) || JSON.stringify(assembleVerifiedEvaluation(digestInput({}, ranking, change)).exclusions) !== JSON.stringify(firstDigest.exclusions);
+assert.ok(scoredDifferently(labelChanges.deconfirmed) && scoredDifferently(labelChanges.redirected) && scoredDifferently(labelChanges.ineligible), "these label changes alter the scored result, which is why the digest must cover them");
 console.log("PASS the same inputs keep one evidence digest, and a changed source or retrieval does not");
+console.log("PASS identity status, canonical redirect, confirmation and decision provenance, and association eligibility are all in the evidence digest");
 console.log("PASS the stored manifest owns the roster, and a novel motif is scored without an identity");
 console.log(`EXAMPLE ${JSON.stringify({ sareeAccuracy: report.sareeAccuracy, empiricalTesting: report.empiricalTesting, researchApproval: report.researchApproval.decision, recallAt1: scored.recallAt1, falseMatches: scored.falseMatches, novelAbstention: scored.novelAbstention, exclusions: report.exclusions.map(row => row.reason), unresolved: report.unresolved.length, workerLatency: execution.latency })}`);
