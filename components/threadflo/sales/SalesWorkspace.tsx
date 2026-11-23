@@ -466,16 +466,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       ]);
       setSheet("collect-payment");
     } else {
-      if (!visit.payments.length)
-        update((v) => {
-          v.payments = [
-            {
-              id: crypto.randomUUID(),
-              mode: "Cash",
-              amount: Math.max(0, totals.net - creditApplied),
-            },
-          ];
-        });
+      // Entering checkout is not evidence of payment. Cash/UPI/etc. are
+      // explicit staff choices, reviewed before the actual receipt is posted.
       setCartOpen(false);setSheet(null);setCheckoutOpen(true);
     }
   }

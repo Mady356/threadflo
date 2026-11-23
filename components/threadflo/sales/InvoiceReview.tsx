@@ -6,6 +6,7 @@ import {
 } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
 import { Button, money } from "../ui";
+import { useAuth } from "@/lib/auth";
 
 export function InvoiceReview({
   visit,
@@ -26,6 +27,7 @@ export function InvoiceReview({
   confirm: () => void;
   compact?: boolean;
 }) {
+  const auth = useAuth();
   const totals = visitTotals(visit),
     quantity = visit.document.lines.reduce(
       (sum, line) => sum + number(line.qty),
@@ -38,6 +40,11 @@ export function InvoiceReview({
       Math.max(0, totals.net - credit),
     );
   } catch {}
+  const creditApprovalRequired = Boolean(
+    allocation?.remaining &&
+    (!visit.document.h.party ||
+      !["owner", "admin", "manager"].includes(auth.user?.role || "")),
+  );
   return (
     <div
       className="wf-invoice-review"
@@ -46,16 +53,22 @@ export function InvoiceReview({
       }
     >
       <p className="wf-caption">
-        {visit.document.lines.every(line=>line.serviceOnly)?'Service':String(visit.document.h.sale_type || "Retail")} ·{" "}
-        {String(visit.document.h.customer_name || "Walk-in")}
-        {visit.document.h.mobile ? ` · •••• ${String(visit.document.h.mobile).slice(-4)}` : ""}
+        {visit.document.lines.every((line) => line.serviceOnly)
+          ? "Service"
+          : String(visit.document.h.sale_type || "Retail")}{" "}
+        · {String(visit.document.h.customer_name || "Walk-in")}
+        {visit.document.h.mobile
+          ? ` · •••• ${String(visit.document.h.mobile).slice(-4)}`
+          : ""}
       </p>
       <section className="wf-review-card">
         <strong>
           {quantity}{" "}
           {visit.document.lines.every((line) => line.unit === "pcs")
             ? "pieces"
-            : visit.document.lines.every(line=>line.serviceOnly) ? 'service' : "units"}{" "}
+            : visit.document.lines.every((line) => line.serviceOnly)
+              ? "service"
+              : "units"}{" "}
           · {visit.document.lines.length} products
         </strong>
         <small>Selling from {location || "Choose godown"}</small>
@@ -80,13 +93,32 @@ export function InvoiceReview({
           <strong>Grand total</strong>
           <strong>{money(totals.net)}</strong>
         </div>
-        {credit-(visit.advanceAllocations||[]).reduce((n,a)=>n+a.amount,0) > 0 ? (
+        {credit -
+          (visit.advanceAllocations || []).reduce((n, a) => n + a.amount, 0) >
+        0 ? (
           <div className="wf-review-row">
             <span>Customer credit applied</span>
-            <strong>{money(credit-(visit.advanceAllocations||[]).reduce((n,a)=>n+a.amount,0))}</strong>
+            <strong>
+              {money(
+                credit -
+                  (visit.advanceAllocations || []).reduce(
+                    (n, a) => n + a.amount,
+                    0,
+                  ),
+              )}
+            </strong>
           </div>
         ) : null}
-        {visit.advanceAllocations?.length?<div className="wf-review-row"><span>Prior advance applied</span><strong>{money(visit.advanceAllocations.reduce((n,a)=>n+a.amount,0))}</strong></div>:null}
+        {visit.advanceAllocations?.length ? (
+          <div className="wf-review-row">
+            <span>Prior advance applied</span>
+            <strong>
+              {money(
+                visit.advanceAllocations.reduce((n, a) => n + a.amount, 0),
+              )}
+            </strong>
+          </div>
+        ) : null}
         {allocation?.allocations.map((payment) => (
           <div className="wf-review-row" key={payment.id}>
             <span>Received · {payment.mode}</span>
@@ -116,6 +148,12 @@ export function InvoiceReview({
       <p className="wf-caption">
         Finalize records the invoice and confirmed receipts together.
       </p>
+      {creditApprovalRequired ? (
+        <p className="wf-tax-callout">
+          Record the actual payment, or choose an identified customer with
+          manager approval for the outstanding amount.
+        </p>
+      ) : null}
       <footer className="wf-action-bar">
         <Button
           variant="primary"
@@ -123,6 +161,7 @@ export function InvoiceReview({
             busy ||
             !allocation ||
             needsTaxReview ||
+            creditApprovalRequired ||
             !visit.document.lines.length ||
             !location
           }
@@ -134,9 +173,11 @@ export function InvoiceReview({
               ? "Confirm exchange"
               : "Finalize invoice"}
         </Button>
-        {!compact ? <Button disabled={busy} onClick={back}>
-          Back to edit
-        </Button> : null}
+        {!compact ? (
+          <Button disabled={busy} onClick={back}>
+            Back to edit
+          </Button>
+        ) : null}
       </footer>
     </div>
   );

@@ -115,7 +115,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
       },
       view: "items",
       scroll: 0,
-      payments: [{ id: randomUUID(), mode: "UPI", amount: 1050 }],
+      payments: [],
       noPurchaseReason: "",
     };
     const headers = {
@@ -279,6 +279,29 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
       page.getByRole("button", { name: "Review invoice", exact: true }),
     ).toBeEnabled({ timeout: 30000 });
     await shot("real-checkout-390");
+    await expect(
+      page.getByText("Received · ₹0", { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Review invoice", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Finalize invoice", exact: true }),
+    ).toBeDisabled();
+    await expect(
+      page.getByText(
+        /Record the actual payment, or choose an identified customer/,
+      ),
+    ).toBeVisible();
+    await shot("real-anonymous-unpaid-blocked-390");
+    await page
+      .getByRole("dialog", { name: "Review retail invoice", exact: true })
+      .getByRole("button", { name: "Close", exact: true })
+      .click();
+    await page.getByRole("button", { name: "UPI", exact: true }).click();
+    await expect(
+      page.getByText("Received · ₹1,050", { exact: true }),
+    ).toBeVisible();
     await page
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
@@ -369,7 +392,7 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
           issues: issues.length,
           actualUpi: 1050,
           errors,
-          screenshots: 4,
+          screenshots: 5,
         },
         null,
         2,
