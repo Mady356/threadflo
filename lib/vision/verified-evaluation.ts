@@ -33,6 +33,7 @@ export type StoredReference = {
 };
 export type StoredReview = { labelIndependence: "independent" | "model-influenced" | "unrecorded"; acceptedSuggestion: boolean };
 export type RankedReference = { referenceId: string; cosine: number };
+export type StoredRetrieval = { itemId: string; status?: "not_run" | "no_reliable_match" | "candidates"; reason?: string | null; candidates: RankedReference[]; identityAccepted?: boolean; scoreInterpretation?: string };
 
 export function registryCanonical(registry: SplitRegistry) {
   const body = Object.keys(registry.families).sort().map(family => `${family}:${registry.families[family]}`).join(",");
@@ -162,7 +163,7 @@ function sameId(left: string | null | undefined, right: string | null | undefine
 export function runVerifiedEvaluation(input: {
   manifest: StoredManifest;
   snapshot: { id: string; checksum: string; businessId: string; entityId: string; modelId: string; modelVersion: string; preprocessing: string; recipe: string; dimension: number };
-  retrievals: { itemId: string; candidates: RankedReference[] }[];
+  retrievals: StoredRetrieval[];
   labels: { itemId: string; verdict: ReturnType<typeof verifyStoredLabel> }[];
   links: { referenceId: string; canonicalIdentityId: string; eligible: boolean; businessId: string; entityId: string }[];
   execution: ReturnType<typeof attestWorkerExecution>;
@@ -178,13 +179,14 @@ export function runVerifiedEvaluation(input: {
   const snapshot = input.snapshot;
   if (snapshot.businessId !== input.manifest.businessId || snapshot.entityId !== input.manifest.entityId || snapshot.id !== input.manifest.document.gallerySnapshotId || snapshot.checksum !== input.manifest.document.galleryChecksum) throw new Error("snapshot_refused");
   if (snapshot.modelId !== BASELINE_PIN.modelId || snapshot.modelVersion !== BASELINE_PIN.modelVersion || snapshot.preprocessing !== BASELINE_PIN.preprocessing || snapshot.recipe !== BASELINE_PIN.recipe || snapshot.dimension !== BASELINE_PIN.dimension) throw new Error("snapshot_refused");
-  const exclusions: { id: string; reason: string }[] = [];
+  const exclusions: { id: string; reason: string; detail?: string | null }[] = [];
   const unresolved: { id: string; referenceIds: string[] }[] = [];
   const scored: EvalQuery[] = [];
   for (const item of items) {
     if (item.cannotAssess) { exclusions.push({ id: item.id, reason: "cannot_assess" }); continue; }
     const retrieval = input.retrievals.find(row => row.itemId === item.id);
     if (!retrieval) { exclusions.push({ id: item.id, reason: "retrieval_missing" }); continue; }
+    if (retrieval.status !== "candidates" && retrieval.status !== "no_reliable_match") { exclusions.push({ id: item.id, reason: "retrieval_unavailable", detail: retrieval.reason ?? null }); continue; }
     const label = input.labels.find(row => row.itemId === item.id);
     if (!label) { exclusions.push({ id: item.id, reason: "evidence_unavailable" }); continue; }
     if (item.novel) {
@@ -213,7 +215,7 @@ export function runVerifiedEvaluation(input: {
     sareeAccuracy: EMPIRICAL_GAP, researchApproval: { decision: approval.decision, reasons: approval.reasons, activatesProduction: false, attributesAccepted: false, motifIdentityAccepted: false },
     dataset: { id: input.manifest.id, checksum: input.manifest.checksum, evidenceClass: input.manifest.evidenceClass },
     gallerySnapshot: { id: snapshot.id, checksum: snapshot.checksum }, model: BASELINE_PIN, registry, registryChecksum: registryChecksum(registry),
-    execution: input.execution, exclusions, unresolved, metrics, rankedIdSpace: "motif-identity" as const,
+    execution: input.execution, exclusions, unresolved, counts: { scored: scored.length, excluded: exclusions.length, unresolved: unresolved.length }, metrics, rankedIdSpace: "motif-identity" as const,
     summary: `Engineering fixture only. ${metrics.holdout.recallAt1.hit} of ${metrics.holdout.recallAt1.total} scored holdout queries placed the confirmed identity first. ${exclusions.length} queries were excluded. ${unresolved.length} rankings did not resolve to an identity. Research approval is refused. Real-saree accuracy is not evaluated.`,
   };
 }
@@ -224,7 +226,7 @@ export function assembleVerifiedEvaluation(input: {
   published: boolean;
   evidence: { itemId: string; reference: StoredReference | null; identities: StoredIdentity[]; associations: StoredAssociation[]; review: StoredReview | null; job: Parameters<typeof attestWorkerExecution>[0] }[];
   catalogue: { reference: StoredReference | null; identities: StoredIdentity[]; associations: StoredAssociation[]; review: StoredReview | null }[];
-  retrievals: { itemId: string; candidates: RankedReference[] }[];
+  retrievals: StoredRetrieval[];
 }) {
   if (!input.published) throw new Error("registry_refused");
   if (input.evidence.some(row => !input.manifest.document.items?.some(item => item.id === row.itemId))) throw new Error("evidence_unavailable");
@@ -238,5 +240,6 @@ export function assembleVerifiedEvaluation(input: {
   });
   const executions = input.evidence.map(row => row.reference ? attestWorkerExecution(row.job, row.reference) : { available: false as const, checkpointAttestation: "unavailable" as const, latency: "unavailable" as const, reason: "lineage_unavailable" });
   const execution = executions.length > 0 && executions.every(row => row.available) ? executions[0] : { available: false as const, checkpointAttestation: "unavailable" as const, latency: "unavailable" as const, reason: executions.find(row => !row.available)?.reason ?? "lineage_unavailable" };
-  return runVerifiedEvaluation({ manifest: input.manifest, snapshot: input.snapshot, retrievals: input.retrievals, labels, links, execution });
+  const evidenceDigest = createHash("sha256").update(input.evidence.map(row => [row.itemId, row.reference?.revision ?? "", row.reference?.vectorSha256 ?? "", row.associations.map(association => [association.referenceId, association.identityId, association.state, association.referenceRevision, association.vectorSha256, association.supersededAt ?? ""].join(":")).join(",")].join("|")).sort().join("\n")).digest("hex");
+  return { ...runVerifiedEvaluation({ manifest: input.manifest, snapshot: input.snapshot, retrievals: input.retrievals, labels, links, execution }), evidenceDigest };
 }

@@ -119,10 +119,10 @@ const labels = [
   { itemId: "missing", verdict: { ...verdict(identity), expectedId: identity } },
 ];
 const retrievals = [
-  { itemId: "hit", candidates: [{ referenceId: "ref-1", cosine: 0.9 }, { referenceId: "ref-2", cosine: 0.8 }] },
-  { itemId: "novel-false", candidates: [{ referenceId: "ref-1", cosine: 0.2 }] },
-  { itemId: "novel-empty", candidates: [] },
-  { itemId: "unresolved", candidates: [{ referenceId: "ref-9", cosine: 0.4 }] },
+  { itemId: "hit", status: "candidates" as const, candidates: [{ referenceId: "ref-1", cosine: 0.9 }, { referenceId: "ref-2", cosine: 0.8 }] },
+  { itemId: "novel-false", status: "candidates" as const, candidates: [{ referenceId: "ref-1", cosine: 0.2 }] },
+  { itemId: "novel-empty", status: "no_reliable_match" as const, reason: "No compatible reviewed reference is available for this query.", candidates: [] },
+  { itemId: "unresolved", status: "candidates" as const, candidates: [{ referenceId: "ref-9", cosine: 0.4 }] },
 ];
 const snapshot = { id: gallery.snapshotId, checksum: gallery.checksum, businessId: business, entityId: entity, modelId: "threadflo.dinov2-vits14-384", modelVersion: "1.0.0", preprocessing: "imagenet-resize-224-bicubic@1.0.0", recipe: "bbox-crop-v1", dimension: 384 };
 const report = runVerifiedEvaluation({ manifest: roster, snapshot, retrievals, labels, links, execution });
@@ -153,5 +153,12 @@ const moved = structuredClone(roster);
 const movedHit = moved.document.items?.find(row => row.id === "hit");
 if (movedHit) movedHit.split = movedHit.split === "holdout" ? "development" : "holdout";
 assert.throws(() => runVerifiedEvaluation({ manifest: moved, snapshot, retrievals, labels, links, execution }), /roster_refused/);
+const unavailableManifest = stored(preparePublication({ businessId: business, entityId: entity, items: [{ ...item("novel-down", "family-down", "photo-down"), novel: true, expectedId: null }], gallery, prior: null }).manifest);
+const unavailableSplit = unavailableManifest.document.items?.[0].split || "holdout";
+if (unavailableSplit !== "development" && unavailableSplit !== "validation" && unavailableSplit !== "holdout") throw new Error("roster");
+const unavailable = runVerifiedEvaluation({ manifest: unavailableManifest, snapshot, retrievals: [{ itemId: "novel-down", status: "not_run", reason: "The query feature is missing or the saved photograph changed.", candidates: [] }], labels: [{ itemId: "novel-down", verdict: { ...verdict(null), expectedId: null, eligible: false } }], links, execution });
+assert.equal(unavailable.exclusions.some(row => row.id === "novel-down" && row.reason === "retrieval_unavailable"), true);
+assert.equal(unavailable.metrics[unavailableSplit].novelAbstention.total, 0);
+assert.equal(unavailable.metrics[unavailableSplit].novelAbstention.abstained, 0);
 console.log("PASS the stored manifest owns the roster, and a novel motif is scored without an identity");
 console.log(`EXAMPLE ${JSON.stringify({ sareeAccuracy: report.sareeAccuracy, empiricalTesting: report.empiricalTesting, researchApproval: report.researchApproval.decision, recallAt1: scored.recallAt1, falseMatches: scored.falseMatches, novelAbstention: scored.novelAbstention, exclusions: report.exclusions.map(row => row.reason), unresolved: report.unresolved.length, workerLatency: execution.latency })}`);

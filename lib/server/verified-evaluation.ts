@@ -13,7 +13,7 @@ export function assertEvaluationEnabled() {
 
 function refused(error: { message?: string } | null, fallback: string) {
   if (!error) return;
-  if (/registry_refused|registry_required|snapshot_refused/.test(error.message || "")) throw new AuthError("The published evaluation registry does not match this dataset.", 409);
+  if (/registry_refused|registry_required|snapshot_refused|report_refused|research_refused/.test(error.message || "")) throw new AuthError("The published evaluation registry does not match this dataset.", 409);
   throw new AuthError(fallback, 503);
 }
 
@@ -47,7 +47,7 @@ export async function evaluateVerifiedManifest(actor: OperationalActor, entityId
     manifest: { id: manifestId, businessId: actor.businessId, entityId, checksum: loaded.data.checksum, evidenceClass: loaded.data.evidenceClass, document: loaded.data.document },
     snapshot: sources.data.snapshot, published: true, evidence: sources.data.evidence, catalogue: sources.data.catalogue, retrievals: sources.data.retrievals,
   });
-  const stored = await captureDB().rpc("record_eval_report", { p_id: randomUUID(), p_business: actor.businessId, p_entity: entityId, p_actor: actor.userId, p_role: actor.role, p_manifest: manifestId });
+  const stored = await captureDB().rpc("record_eval_report", { p_id: randomUUID(), p_business: actor.businessId, p_entity: entityId, p_actor: actor.userId, p_role: actor.role, p_manifest: manifestId, p_report: report });
   refused(stored.error, "The evaluation report could not be stored.");
   return { report, stored: stored.data };
 }
