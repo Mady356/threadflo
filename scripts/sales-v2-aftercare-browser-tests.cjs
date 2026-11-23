@@ -139,6 +139,10 @@ mkdirSync(out, { recursive: true });
       errors = [],
       writes = [],
       visits = new Map();
+    let pagedCandidates = false,
+      failedCandidatePage = false;
+    const candidateReads = [],
+      lateActual = { ...actual, id: id(1300) };
     page.setDefaultTimeout(30000);
     page.setDefaultNavigationTimeout(120000);
     page.on("pageerror", (e) => errors.push(e.message));
@@ -240,6 +244,54 @@ mkdirSync(out, { recursive: true });
         };
         return route.fulfill({ json: custody });
       }
+      if (
+        url.pathname === "/api/sales/fulfilment" &&
+        url.searchParams.has("candidates") &&
+        pagedCandidates
+      ) {
+        const query = url.searchParams.get("query") || "",
+          after = url.searchParams.get("after");
+        candidateReads.push({ query, after });
+        if (query)
+          return route.fulfill({
+            json: {
+              version: 1,
+              pieces: query === "EX-LH48" ? [lateActual] : [],
+              hasMore: false,
+              nextCursor: null,
+            },
+          });
+        if (after) {
+          if (!failedCandidatePage) {
+            failedCandidatePage = true;
+            return route.fulfill({
+              status: 503,
+              json: { error: "Fictional interrupted page. Retry." },
+            });
+          }
+          return route.fulfill({
+            json: {
+              version: 1,
+              pieces: [lateActual],
+              hasMore: false,
+              nextCursor: null,
+            },
+          });
+        }
+        return route.fulfill({
+          json: {
+            version: 1,
+            pieces: Array.from({ length: 100 }, (_, i) => ({
+              ...actual,
+              id: id(1100 + i),
+              code: `RECEIVED-${i}`,
+              name: `Fictional received ${i}`,
+            })),
+            hasMore: true,
+            nextCursor: id(1199),
+          },
+        });
+      }
       if (url.pathname === "/api/sales/fulfilment")
         return route.fulfill({
           json: url.searchParams.has("candidates")
@@ -297,6 +349,44 @@ mkdirSync(out, { recursive: true });
       writes.length,
       0,
       "Reference review alone never reserves or invoices",
+    );
+    pagedCandidates = true;
+    await page.goto(
+      `${base}/sales/orders/fulfilment?id=${order.id}&entity=${entity}&view=source&line=${order.lines[0].id}`,
+    );
+    await expect(page.locator(".sales-v2-source-option")).toHaveCount(100);
+    await page
+      .getByRole("button", { name: "Show more received items", exact: true })
+      .click();
+    await expect(
+      page.locator(".sales-v2-source-match").getByRole("alert"),
+    ).toContainText("Fictional interrupted page");
+    await page
+      .locator(".sales-v2-source-match")
+      .getByRole("alert")
+      .getByRole("button", { name: "Retry", exact: true })
+      .click();
+    await expect(page.locator(".sales-v2-source-option")).toHaveCount(101);
+    await page
+      .getByLabel("Search Item Master", { exact: true })
+      .fill("EX-LH48");
+    await expect(page.locator(".sales-v2-source-option")).toHaveCount(1);
+    assert(
+      candidateReads.some((r) => r.query === "EX-LH48" && !r.after),
+      "Search is server-side across received stock, not the loaded page",
+    );
+    await shot("source-remote-search-390");
+    await page
+      .getByLabel("Search Item Master", { exact: true })
+      .fill("nothing matched");
+    await expect(
+      page.getByText("No matching received items.", { exact: true }),
+    ).toBeVisible();
+    await shot("source-search-empty-390");
+    assert.equal(
+      writes.length,
+      0,
+      "Page retry and remote searches never reserve, invoice or create another operation",
     );
     await page.goto(`${base}/sales/services?id=${custody.custody.id}`);
     await expect(
@@ -560,7 +650,7 @@ mkdirSync(out, { recursive: true });
             path: w.path,
             action: w.body.action || w.body.request?.action,
           })),
-          screenshots: 13,
+          screenshots: 15,
         },
         null,
         2,

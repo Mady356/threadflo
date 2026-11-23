@@ -11,7 +11,8 @@ const configured = process.env.THREADFLO_SALES_TEST_DATABASE_URL || "",
 assert(
   ["127.0.0.1", "localhost"].includes(url.hostname) &&
     url.port === "55498" &&
-    (url.pathname === "/threadflo_sales_20261001" || /^\/threadflo_sales_v2_test_[a-z0-9_]+$/.test(url.pathname)),
+    (url.pathname === "/threadflo_sales_20261001" ||
+      /^\/threadflo_sales_v2_test_[a-z0-9_]+$/.test(url.pathname)),
   "Only the isolated Sales V2 API fixture on port 55498 is allowed",
 );
 const base = process.env.SALES_API_TEST_BASE || "http://localhost:3199";
@@ -281,7 +282,7 @@ async function main() {
           quantity: 1,
           unit: "pcs",
           estimatedRate: 8000,
-          fulfilment: "Later",
+          fulfilment: "Source",
           instructions: "Floor length",
           instructionVersion: 1,
           invoiced: 0,
@@ -301,6 +302,20 @@ async function main() {
         .status,
       200,
     );
+    const candidatesPath = `/api/sales/fulfilment?entity=${entity}&order=${demand.id}&candidates=${demand.lines[0].id}`;
+    const candidates = await get(candidatesPath + "&query=older%20receipt");
+    assert.equal(candidates.status, 200, JSON.stringify(candidates.body));
+    assert.deepEqual(
+      candidates.body,
+      { version: 1, pieces: [], hasMore: false, nextCursor: null },
+      "Candidate search is real scoped SQL, with no fake received stock",
+    );
+    assert.equal((await get(candidatesPath + "&after=not-a-uuid")).status, 400);
+    assert.equal(
+      (await get(candidatesPath + "&query=" + "x".repeat(121))).status,
+      400,
+    );
+    assert.equal((await get(candidatesPath, false)).status, 401);
     const noCustomer = structuredClone(demand);
     noCustomer.id = randomUUID();
     noCustomer.customer.id = "";
@@ -351,6 +366,7 @@ async function main() {
           "changed payload denied",
           "cross-entity denied",
           "SO demand save/customer guard",
+          "scoped received-item server search, cursor validation and unauthorized read denial",
           "custody intake exact replay",
         ],
       }),

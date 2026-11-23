@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { SalesOrder, SalesOrderLine } from "@/lib/threadflo/sales-order";
 import { Button, TaskHeader } from "../ui";
 type Actual = {
@@ -37,23 +37,54 @@ export function SourceItemMatch({
     [loading, setLoading] = useState(true),
     [attempt, setAttempt] = useState(0),
     [search, setSearch] = useState(""),
-    [bounded, setBounded] = useState(false);
+    [query, setQuery] = useState(""),
+    [next, setNext] = useState<string | null>(null),
+    [moreBusy, setMoreBusy] = useState(false);
+  const pageRequest = useRef<AbortController | null>(null),
+    pageLock = useRef(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(search.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+  const readPage = useCallback(
+    async (signal: AbortSignal, after?: string) => {
+      const r = await fetch(
+          `/api/sales/fulfilment?${new URLSearchParams({ entity: order.entity, order: order.id, candidates: line.id, query, ...(after ? { after } : {}) })}`,
+          { cache: "no-store", signal },
+        ),
+        b = await r.json();
+      if (!r.ok)
+        throw Error(
+          b.error || "Received items unavailable. Retry this search.",
+        );
+      if (
+        !Array.isArray(b.pieces) ||
+        b.pieces.length > 100 ||
+        (b.hasMore && !b.nextCursor)
+      )
+        throw Error("Received-item search needs its reviewed database update.");
+      return {
+        pieces: b.pieces as Actual[],
+        next: b.hasMore ? String(b.nextCursor) : null,
+      };
+    },
+    [order.entity, order.id, line.id, query],
+  );
   useEffect(() => {
     const controller = new AbortController();
+    pageRequest.current?.abort();
+    pageLock.current = false;
     setLoading(true);
+    setMoreBusy(false);
     setError("");
     setItems([]);
     setSelected("");
-    void fetch(
-      `/api/sales/fulfilment?${new URLSearchParams({ entity: order.entity, order: order.id, candidates: line.id })}`,
-      { cache: "no-store", signal: controller.signal },
-    )
-      .then(async (r) => {
-        const b = await r.json();
-        if (!r.ok) throw Error(b.error);
+    setNext(null);
+    void readPage(controller.signal)
+      .then((b) => {
         if (!controller.signal.aborted) {
-          setItems(b.pieces || []);
-          setBounded(Boolean(b.hasMore));
+          setItems(b.pieces);
+          setNext(b.next);
         }
       })
       .catch((e) => {
@@ -62,8 +93,44 @@ export function SourceItemMatch({
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
       });
-    return () => controller.abort();
-  }, [order.entity, order.id, line.id, attempt]);
+    return () => {
+      controller.abort();
+      pageRequest.current?.abort();
+    };
+  }, [readPage, attempt]);
+  async function more() {
+    if (
+      !next ||
+      locked ||
+      pageLock.current ||
+      loading ||
+      query !== search.trim()
+    )
+      return;
+    const controller = new AbortController();
+    pageRequest.current = controller;
+    pageLock.current = true;
+    setMoreBusy(true);
+    setError("");
+    try {
+      const b = await readPage(controller.signal, next);
+      if (!controller.signal.aborted) {
+        setItems((items) => [
+          ...new Map(
+            [...items, ...b.pieces].map((item) => [item.id, item]),
+          ).values(),
+        ]);
+        setNext(b.next);
+      }
+    } catch (e) {
+      if (!controller.signal.aborted) setError((e as Error).message);
+    } finally {
+      if (!controller.signal.aborted) {
+        pageLock.current = false;
+        setMoreBusy(false);
+      }
+    }
+  }
   const actual = items.find((p) => p.id === selected),
     place = (p: Actual) =>
       locations.find((l) => l.id === p.location_id)?.name || "Recorded godown";
@@ -121,7 +188,12 @@ export function SourceItemMatch({
               <small>Search Item Master</small>
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                maxLength={120}
+                disabled={locked}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setSelected("");
+                }}
                 placeholder="Code, design or barcode"
               />
             </label>
@@ -130,39 +202,51 @@ export function SourceItemMatch({
             ) : error ? (
               <div role="alert">
                 {error}
-                <Button onClick={() => setAttempt((n) => n + 1)}>Retry</Button>
+                <Button
+                  onClick={() =>
+                    items.length && next
+                      ? void more()
+                      : setAttempt((n) => n + 1)
+                  }
+                >
+                  Retry
+                </Button>
               </div>
             ) : null}
-            {items
-              .filter((p) =>
-                `${p.name} ${p.code} ${p.barcode || ""}`
-                  .toLowerCase()
-                  .includes(search.trim().toLowerCase()),
-              )
-              .map((item) => (
-                <button
-                  key={item.id}
-                  className="sales-v2-source-option"
-                  aria-pressed={item.id === selected}
-                  disabled={locked}
-                  onClick={() => setSelected(item.id)}
-                >
-                  <strong>
-                    {item.code} · {item.name}
-                  </strong>
-                  <small>
-                    {item.quantity} available · {place(item)} · received
-                  </small>
-                </button>
-              ))}
+            {items.map((item) => (
+              <button
+                key={item.id}
+                className="sales-v2-source-option"
+                aria-pressed={item.id === selected}
+                disabled={locked || loading || query !== search.trim()}
+                onClick={() => setSelected(item.id)}
+              >
+                <strong>
+                  {item.code} · {item.name}
+                </strong>
+                <small>
+                  {item.quantity} available · {place(item)} · received
+                </small>
+              </button>
+            ))}
             {!loading && !error && !items.length ? (
-              <p>No eligible Purchase receipts yet.</p>
-            ) : null}
-            {bounded ? (
               <p>
-                First 100 received items shown. Review the Purchase receipt
-                before continuing.
+                {query
+                  ? "No matching received items."
+                  : "No eligible Purchase receipts yet."}
               </p>
+            ) : null}
+            {next ? (
+              <Button
+                disabled={
+                  locked || loading || moreBusy || query !== search.trim()
+                }
+                onClick={() => void more()}
+              >
+                {moreBusy
+                  ? "Opening more received items…"
+                  : "Show more received items"}
+              </Button>
             ) : null}
             <aside>
               <strong>Only actual received stock is eligible</strong>
@@ -177,7 +261,7 @@ export function SourceItemMatch({
       <footer className="sales-v2-source-footer">
         <Button
           variant="primary"
-          disabled={locked || !actual}
+          disabled={locked || loading || query !== search.trim() || !actual}
           onClick={() => (review && actual ? commit(actual) : setReview(true))}
         >
           {busy

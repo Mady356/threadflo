@@ -24,12 +24,30 @@ export async function GET(request: Request) {
       operation = q.get("operation"),
       actor = await scope(entity, order);
     const db = salesDatabase();
-    if(q.has('candidates')){
-      const line=q.get('candidates')||'';
-      if(!UUID.test(line))throw new AuthError('Choose the source order line.',400);
-      const result=await db.rpc('sales_v2_purchase_candidates',{p_business:actor.businessId,p_group:actor.businessGroupId,p_entity:entity,p_actor:actor.userId,p_order:order,p_line:line});
-      if(result.error||result.data?.version!==1)throw new AuthError('Received Purchase items unavailable. Reload the source order.',503);
-      return NextResponse.json(result.data,{headers});
+    if (q.has("candidates")) {
+      const line = q.get("candidates") || "";
+      if (!UUID.test(line))
+        throw new AuthError("Choose the source order line.", 400);
+      const after = q.get("after") || "",
+        query = q.get("query") || "";
+      if ((after && !UUID.test(after)) || query.length > 120)
+        throw new AuthError("Review the received-item search.", 400);
+      const result = await db.rpc("sales_v2_purchase_candidates_page", {
+        p_business: actor.businessId,
+        p_group: actor.businessGroupId,
+        p_entity: entity,
+        p_actor: actor.userId,
+        p_order: order,
+        p_line: line,
+        p_after: after || null,
+        p_query: query,
+      });
+      if (result.error || result.data?.version !== 1)
+        throw new AuthError(
+          "Received Purchase items unavailable. Reload the source order.",
+          503,
+        );
+      return NextResponse.json(result.data, { headers });
     }
     if (operation) {
       if (!UUID.test(operation))
@@ -81,9 +99,13 @@ export async function POST(request: Request) {
     if (
       !UUID.test(body.operation || "") ||
       !body.request ||
-      !["reserve", "release", "preference", "advance", "matchPurchase"].includes(
-        body.request.action,
-      ) ||
+      ![
+        "reserve",
+        "release",
+        "preference",
+        "advance",
+        "matchPurchase",
+      ].includes(body.request.action) ||
       !Number.isInteger(body.request.orderRevision) ||
       !Number.isInteger(body.request.revision)
     )

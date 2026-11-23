@@ -250,6 +250,10 @@ const id = (n) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
         });
       if (u.pathname.startsWith("/api/visual-decomposition/"))
         return route.fulfill({ json: { profiles: [] } });
+      // Optional external-ERP connection status is out of this local financial
+      // fixture; invoice/receipt/balance/stock endpoints below stay real.
+      if (u.pathname === "/api/bridge/erp/financial-status")
+        return route.fulfill({ json: { configured: false, items: [] } });
       if (
         u.pathname === "/api/sales/visits" &&
         req.method() === "POST" &&

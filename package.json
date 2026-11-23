@@ -12,7 +12,7 @@
     "test:customer-accounts:browser": "node scripts/customer-account-browser-tests.cjs",
     "test:sales-refunds": "node --import tsx scripts/sales-refund-tests.ts",
     "test:sales-refunds:browser": "node scripts/sales-refund-browser-tests.cjs",
-    "test:sales:v2": "node --import tsx scripts/sales-v2-cart-tests.ts && node --import tsx scripts/sales-v2-planning-tests.ts && node --import tsx scripts/sales-v2-finance-tests.ts && node --import tsx scripts/sales-v2-fulfilment-tests.ts && node --import tsx scripts/sales-v2-custody-tests.ts && node --import tsx scripts/sales-v2-reference-tests.ts && node --import tsx scripts/sales-v2-reference-upload-tests.ts && node --import tsx scripts/sales-v2-security-tests.ts",
+    "test:sales:v2": "node --import tsx scripts/sales-v2-cart-tests.ts && node --import tsx scripts/sales-v2-planning-tests.ts && node --import tsx scripts/sales-v2-finance-tests.ts && node --import tsx scripts/sales-v2-fulfilment-tests.ts && node --import tsx scripts/sales-v2-custody-tests.ts && node --import tsx scripts/sales-v2-reference-tests.ts && node --import tsx scripts/sales-v2-reference-upload-tests.ts && node --import tsx scripts/sales-v2-security-tests.ts && node --import tsx scripts/sales-v2-candidate-paging-tests.ts",
     "test:sales:v2:browser": "node scripts/sales-v2-browser-tests.cjs && node scripts/sales-v2-aftercare-browser-tests.cjs && node scripts/sales-v2-order-browser-tests.cjs",
     "test:sales:v2:api": "node --import tsx scripts/sales-v2-api-tests.ts",
     "test:sales:v2:live-browser": "node --import tsx scripts/sales-v2-live-browser-tests.cjs",

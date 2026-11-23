@@ -52,6 +52,7 @@ async function main() {
       "sales_v2_custody_command(uuid,uuid,uuid,uuid,uuid,uuid,jsonb)",
       "sales_v2_custody_read(uuid,uuid,uuid,uuid,uuid)",
       "sales_v2_order_overview(uuid,uuid,uuid,uuid,uuid)",
+      "sales_v2_purchase_candidates_page(uuid,uuid,uuid,uuid,uuid,uuid,uuid,text)",
       "sales_order_command(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
     ];
     for (const signature of signatures) {
