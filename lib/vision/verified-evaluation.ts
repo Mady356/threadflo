@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { BASELINE_PIN, EMPIRICAL_GAP, EVAL_SCHEMA, VERIFICATION_SCHEMA, adaptPhase4Association, compareModels, datasetManifest, evaluateRetrieval, labelsFromAssociations, promotionGate, type DatasetItem, type EvalQuery, type EvidenceClass, type ModelCard, type SplitRegistry } from "./evaluation";
+import { BASELINE_PIN, EMPIRICAL_GAP, EVAL_SCHEMA, VERIFICATION_SCHEMA, adaptPhase4Association, compareModels, datasetManifest, evaluateRetrieval, labelsFromAssociations, manifestCanonical, promotionGate, type AssignedItem, type DatasetItem, type EvalQuery, type EvidenceClass, type ModelCard, type SplitRegistry } from "./evaluation";
 
 export const REPORT_SCHEMA = "threadflo.eval-report.v1";
 export const REGISTRY_SCHEMA = "threadflo.eval-registry.v1";
@@ -16,7 +16,7 @@ export type StoredManifest = {
     gallerySnapshotId?: string;
     galleryChecksum?: string;
     entityId?: string;
-    items?: DatasetItem[];
+    items?: AssignedItem[];
   };
 };
 
@@ -26,7 +26,8 @@ export type StoredAssociation = {
   supersededAt: string | null; referenceRevision: number; vectorSha256: string; decidedBy: string | null; evidenceEligible: boolean;
 };
 export type StoredReference = {
-  id: string; businessId: string; entityId: string; removedAt: string | null; revision: number; vectorSha256: string;
+  id: string; businessId: string; entityId: string; assetId?: string; observationId?: string; originalSha256?: string;
+  removedAt: string | null; revision: number; vectorSha256: string;
   sessionAbandoned: boolean; linkActive: boolean; photoCurrent: boolean; regionCurrent: boolean; source: string;
   checkpointVerified: boolean; checkpointSha256: string | null;
 };
@@ -105,11 +106,12 @@ function blankItem(referenceId: string, revision: number | null, vectorSha256: s
 
 export function verifyStoredLabel(input: {
   businessId: string; entityId: string; reference: StoredReference | null; identities: StoredIdentity[]; associations: StoredAssociation[]; review: StoredReview | null;
-  item: { referenceRevision: number | null; vectorSha256: string | null };
+  item: { referenceRevision: number | null; vectorSha256: string | null; sourceAssetId?: string };
 }) {
   const reasons: string[] = [];
   const reference = input.reference;
   if (!reference || reference.businessId !== input.businessId || reference.entityId !== input.entityId) reasons.push("source_scope");
+  if (reference?.assetId && input.item.sourceAssetId && reference.assetId !== input.item.sourceAssetId) reasons.push("photograph_mismatch");
   if (!reference || reference.removedAt || reference.sessionAbandoned || !reference.linkActive || !reference.photoCurrent || !reference.regionCurrent) reasons.push("source_stale");
   const current = input.associations.filter(row => reference && row.referenceId === reference.id && !row.supersededAt && row.businessId === input.businessId && row.entityId === input.entityId);
   const accepted = current.filter(row => row.state === "accepted");
@@ -143,37 +145,59 @@ export function mapRankedReferences(candidates: RankedReference[], links: { refe
   return { rankedIdentityIds, unmapped, collapsed, abstained: candidates.length === 0 };
 }
 
-export function attestWorkerExecution(job: { id: string; businessId: string; output: { status?: string; checkpointVerified?: boolean; checkpointSha256?: string; latencyMs?: number } | null } | null, reference: Pick<StoredReference, "businessId" | "source" | "checkpointVerified" | "checkpointSha256">) {
+export function attestWorkerExecution(job: { id: string; businessId: string; observationId?: string; revision?: number; assetSha256?: string; vectorSha256?: string; output: { status?: string; checkpointVerified?: boolean; checkpointSha256?: string; latencyMs?: number } | null } | null, reference: Pick<StoredReference, "businessId" | "source" | "checkpointVerified" | "checkpointSha256" | "observationId" | "revision" | "originalSha256" | "vectorSha256">) {
+  const linked = Boolean(job && reference.observationId && reference.originalSha256 && job.observationId === reference.observationId && job.revision === reference.revision && job.assetSha256 === reference.originalSha256 && job.vectorSha256 === reference.vectorSha256 && job.businessId === reference.businessId);
+  if (!linked) return { available: false, checkpointAttestation: "unavailable" as const, latency: "unavailable" as const, reason: "lineage_unavailable" };
   const hash = job?.output?.checkpointSha256;
-  const verified = Boolean(job && job.businessId === reference.businessId && reference.source === "dinov2-worker" && reference.checkpointVerified && job.output?.status === "extracted" && job.output.checkpointVerified === true && hash === BASELINE_PIN.checkpointSha256 && reference.checkpointSha256 === hash);
+  const verified = Boolean(reference.source === "dinov2-worker" && reference.checkpointVerified && job?.output?.status === "extracted" && job.output.checkpointVerified === true && hash === BASELINE_PIN.checkpointSha256 && reference.checkpointSha256 === hash);
   if (!verified) return { available: false, checkpointAttestation: "unavailable" as const, latency: "unavailable" as const, reason: "checkpoint_unverified" };
-  // The feature job records the checkpoint digest. It does not record a model-only latency, so queue timestamps are not used.
+  // A latencyMs field on the job is ignored. The worker does not record a model-only duration, and queue timestamps are not a substitute.
   return { available: true, executionId: job?.id, checkpointSha256: hash, checkpointAttestation: "worker-execution" as const, latency: "unavailable" as const, reason: "worker_latency_not_recorded" };
+}
+
+function sameId(left: string | null | undefined, right: string | null | undefined) {
+  return (left || null) === (right || null);
 }
 
 export function runVerifiedEvaluation(input: {
   manifest: StoredManifest;
-  snapshot: { id: string; checksum: string; modelId: string; modelVersion: string; preprocessing: string; recipe: string; dimension: number };
-  queries: { id: string; split: EvalQuery["split"]; familyId: string; condition: EvalQuery["condition"]; novel: boolean; cannotAssess: boolean; expectedId: string | null; candidates: RankedReference[]; latencyMs: number | null; latencySource: "worker" | "fixture" | "unavailable" }[];
+  snapshot: { id: string; checksum: string; businessId: string; entityId: string; modelId: string; modelVersion: string; preprocessing: string; recipe: string; dimension: number };
+  retrievals: { itemId: string; candidates: RankedReference[] }[];
+  labels: { itemId: string; verdict: ReturnType<typeof verifyStoredLabel> }[];
   links: { referenceId: string; canonicalIdentityId: string; eligible: boolean; businessId: string; entityId: string }[];
   execution: ReturnType<typeof attestWorkerExecution>;
 }) {
   const registry = requireStoredRegistry(input.manifest.document);
+  const items = input.manifest.document.items;
+  if (!items?.length) throw new Error("roster_refused");
+  const canonical = manifestCanonical({ evidenceClass: input.manifest.evidenceClass, gallerySnapshotId: input.manifest.document.gallerySnapshotId || "", galleryChecksum: input.manifest.document.galleryChecksum || "", threshold: null, items });
+  if (createHash("sha256").update(canonical).digest("hex") !== input.manifest.checksum) throw new Error("roster_refused");
+  if (new Set(items.map(item => item.id)).size !== items.length) throw new Error("roster_refused");
+  if (new Set(input.retrievals.map(row => row.itemId)).size !== input.retrievals.length || input.retrievals.some(row => !items.some(item => item.id === row.itemId))) throw new Error("roster_refused");
+  if (new Set(input.labels.map(row => row.itemId)).size !== input.labels.length || input.labels.some(row => !items.some(item => item.id === row.itemId))) throw new Error("roster_refused");
   const snapshot = input.snapshot;
-  if (snapshot.id !== input.manifest.document.gallerySnapshotId || snapshot.checksum !== input.manifest.document.galleryChecksum) throw new Error("snapshot_refused");
+  if (snapshot.businessId !== input.manifest.businessId || snapshot.entityId !== input.manifest.entityId || snapshot.id !== input.manifest.document.gallerySnapshotId || snapshot.checksum !== input.manifest.document.galleryChecksum) throw new Error("snapshot_refused");
   if (snapshot.modelId !== BASELINE_PIN.modelId || snapshot.modelVersion !== BASELINE_PIN.modelVersion || snapshot.preprocessing !== BASELINE_PIN.preprocessing || snapshot.recipe !== BASELINE_PIN.recipe || snapshot.dimension !== BASELINE_PIN.dimension) throw new Error("snapshot_refused");
   const exclusions: { id: string; reason: string }[] = [];
+  const unresolved: { id: string; referenceIds: string[] }[] = [];
   const scored: EvalQuery[] = [];
-  for (const query of input.queries) {
-    if (query.cannotAssess) { exclusions.push({ id: query.id, reason: "cannot_assess" }); continue; }
-    const mapped = mapRankedReferences(query.candidates, input.links, input.manifest.businessId, input.manifest.entityId);
-    if (!mapped.abstained && mapped.rankedIdentityIds.length === 0) { exclusions.push({ id: query.id, reason: "unmapped_candidates" }); continue; }
-    if (!query.expectedId) { exclusions.push({ id: query.id, reason: "label_unavailable" }); continue; }
-    const workerUnmeasured = query.latencySource !== "fixture" || query.latencyMs === null;
+  for (const item of items) {
+    if (item.cannotAssess) { exclusions.push({ id: item.id, reason: "cannot_assess" }); continue; }
+    const retrieval = input.retrievals.find(row => row.itemId === item.id);
+    if (!retrieval) { exclusions.push({ id: item.id, reason: "retrieval_missing" }); continue; }
+    const label = input.labels.find(row => row.itemId === item.id);
+    if (!label) { exclusions.push({ id: item.id, reason: "evidence_unavailable" }); continue; }
+    if (item.novel) {
+      if (item.expectedId || label.verdict.expectedId) { exclusions.push({ id: item.id, reason: "label_stale" }); continue; }
+    } else if (!sameId(label.verdict.expectedId, item.expectedId)) { exclusions.push({ id: item.id, reason: "label_stale" }); continue; }
+    else if (!item.expectedId) { exclusions.push({ id: item.id, reason: "label_unavailable" }); continue; }
+    const mapped = mapRankedReferences(retrieval.candidates, input.links, input.manifest.businessId, input.manifest.entityId);
+    const unresolvedRanking = retrieval.candidates.length > 0 && mapped.rankedIdentityIds.length === 0;
+    if (unresolvedRanking) unresolved.push({ id: item.id, referenceIds: mapped.unmapped.map(candidate => candidate.referenceId) });
     scored.push({
-      id: query.id, split: query.split, familyId: query.familyId, condition: query.condition, expectedId: query.expectedId, expectedIdSpace: "motif-identity",
-      novel: query.novel, cannotAssess: false, rankedIds: mapped.rankedIdentityIds, rankedIdSpace: "motif-identity",
-      latencyMs: workerUnmeasured ? 0 : query.latencyMs ?? 0, latencySource: workerUnmeasured ? "worker" : "fixture",
+      id: item.id, split: item.split || "excluded", familyId: item.designFamilyId, condition: item.condition, expectedId: item.novel ? null : item.expectedId, expectedIdSpace: "motif-identity",
+      novel: item.novel, cannotAssess: false, rankedIds: retrieval.candidates.length === 0 ? [] : unresolvedRanking ? ["unresolved-ranking"] : mapped.rankedIdentityIds, rankedIdSpace: "motif-identity",
+      latencyMs: 0, latencySource: "worker",
     });
   }
   const metrics = evaluateRetrieval(scored, input.manifest.evidenceClass);
@@ -189,7 +213,30 @@ export function runVerifiedEvaluation(input: {
     sareeAccuracy: EMPIRICAL_GAP, researchApproval: { decision: approval.decision, reasons: approval.reasons, activatesProduction: false, attributesAccepted: false, motifIdentityAccepted: false },
     dataset: { id: input.manifest.id, checksum: input.manifest.checksum, evidenceClass: input.manifest.evidenceClass },
     gallerySnapshot: { id: snapshot.id, checksum: snapshot.checksum }, model: BASELINE_PIN, registry, registryChecksum: registryChecksum(registry),
-    execution: input.execution, exclusions, metrics, rankedIdSpace: "motif-identity" as const,
-    summary: `Engineering fixture only. ${metrics.holdout.recallAt1.hit} of ${metrics.holdout.recallAt1.total} scored holdout queries placed the confirmed identity first. ${exclusions.length} queries were excluded. Research approval is refused. Real-saree accuracy is not evaluated.`,
+    execution: input.execution, exclusions, unresolved, metrics, rankedIdSpace: "motif-identity" as const,
+    summary: `Engineering fixture only. ${metrics.holdout.recallAt1.hit} of ${metrics.holdout.recallAt1.total} scored holdout queries placed the confirmed identity first. ${exclusions.length} queries were excluded. ${unresolved.length} rankings did not resolve to an identity. Research approval is refused. Real-saree accuracy is not evaluated.`,
   };
+}
+
+export function assembleVerifiedEvaluation(input: {
+  manifest: StoredManifest;
+  snapshot: { id: string; checksum: string; businessId: string; entityId: string; modelId: string; modelVersion: string; preprocessing: string; recipe: string; dimension: number };
+  published: boolean;
+  evidence: { itemId: string; reference: StoredReference | null; identities: StoredIdentity[]; associations: StoredAssociation[]; review: StoredReview | null; job: Parameters<typeof attestWorkerExecution>[0] }[];
+  catalogue: { reference: StoredReference | null; identities: StoredIdentity[]; associations: StoredAssociation[]; review: StoredReview | null }[];
+  retrievals: { itemId: string; candidates: RankedReference[] }[];
+}) {
+  if (!input.published) throw new Error("registry_refused");
+  if (input.evidence.some(row => !input.manifest.document.items?.some(item => item.id === row.itemId))) throw new Error("evidence_unavailable");
+  const labels = input.evidence.map(row => {
+    const item = input.manifest.document.items?.find(entry => entry.id === row.itemId);
+    return { itemId: row.itemId, verdict: verifyStoredLabel({ businessId: input.manifest.businessId, entityId: input.manifest.entityId, reference: row.reference, identities: row.identities, associations: row.associations, review: row.review, item: { referenceRevision: item?.referenceRevision ?? null, vectorSha256: item?.vectorSha256 ?? null, sourceAssetId: item?.sourceAssetId } }) };
+  });
+  const links = input.catalogue.flatMap(row => {
+    const verdict = verifyStoredLabel({ businessId: input.manifest.businessId, entityId: input.manifest.entityId, reference: row.reference, identities: row.identities, associations: row.associations, review: row.review, item: { referenceRevision: row.reference?.revision ?? null, vectorSha256: row.reference?.vectorSha256 ?? null, sourceAssetId: row.reference?.assetId } });
+    return verdict.expectedId && row.reference ? [{ referenceId: row.reference.id, canonicalIdentityId: verdict.expectedId, eligible: true, businessId: input.manifest.businessId, entityId: input.manifest.entityId }] : [];
+  });
+  const executions = input.evidence.map(row => row.reference ? attestWorkerExecution(row.job, row.reference) : { available: false as const, checkpointAttestation: "unavailable" as const, latency: "unavailable" as const, reason: "lineage_unavailable" });
+  const execution = executions.length > 0 && executions.every(row => row.available) ? executions[0] : { available: false as const, checkpointAttestation: "unavailable" as const, latency: "unavailable" as const, reason: executions.find(row => !row.available)?.reason ?? "lineage_unavailable" };
+  return runVerifiedEvaluation({ manifest: input.manifest, snapshot: input.snapshot, retrievals: input.retrievals, labels, links, execution });
 }

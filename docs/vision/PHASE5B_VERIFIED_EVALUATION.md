@@ -16,11 +16,23 @@ Those three commits are the previously reviewed Phase 5A work. They are not new 
 
 The pull request targets Phase 4. That is the parent that contains migration `109`. Targeting Phase 5A would omit the identity catalogue. Phase 6 HEAD is `ec5970e30b3f544725b8a758b5abe157b47804d2` and owns migration `111`. This branch does not contain it.
 
+## Trusted pathway
+
+`evaluateVerifiedManifest` in `lib/server/verified-evaluation.ts` is the run path. It checks both flags, checks branch access, and then reads only through SQL:
+
+1. `load_verified_registry` accepts a manifest only when `vision_eval_publications` has a row written by `publish_verified_manifest`. A direct `save_eval_manifest` row, even with a matching registry checksum, is refused.
+2. The gallery snapshot row must exist for that business, with the same checksum and branch.
+3. `load_verified_evaluation` reads each manifest item's reference, session, photograph, region, and feature job. Eligibility booleans come from those rows and `motif_identity_evidence_eligible`. It calls `retrieve_motif_snapshot` for candidates. It has no argument for rankings, labels, or metrics.
+4. `assembleVerifiedEvaluation` derives labels with `verifyStoredLabel`, `adaptPhase4Association`, and `labelsFromAssociations`, then `runVerifiedEvaluation` scores the manifest roster.
+5. `record_eval_report` writes the append-only report itself. Its document has `metrics: null`, the gap sentence, and `refused`. Service role cannot insert a report row. A caller cannot supply recall numbers.
+
+If a required read fails, the server returns the refusal and does not fill in a fixture.
+
 ## What this phase adds
 
 `lib/vision/verified-evaluation.ts` is the research pipeline. `lib/server/verified-evaluation.ts` is the only server entry. Both flags, `THREADFLO_VISION_EVALUATION` and `THREADFLO_MOTIF_IDENTITIES`, must be on or the server returns 404. A caller-supplied split registry is refused before any database call.
 
-Migration `112_vision_verified_evaluation.sql` adds `publish_verified_manifest`, `load_verified_registry`, and append-only `vision_eval_reports`. It does not alter migrations `105`–`111`.
+Migration `112_vision_verified_evaluation.sql` adds the first publication and report functions. Migration `113_vision_verified_evaluation_trust.sql` replaces those functions and adds `vision_eval_publications`. A manifest is trusted only when that table has the publication row. Migration `110` is not modified, and migrations `105`–`111` are not modified.
 
 ## Evidence contract
 
@@ -36,20 +48,22 @@ The first publication is computed with `assignSplits` and stored on the manifest
 
 ## Reference to identity
 
-Phase 3B candidates stay gallery reference ids. `mapRankedReferences` resolves each one through an eligible association in the same business and branch to one canonical identity. A second reference for the same identity is collapsed and is not a second hit. A reference with no eligible association, a revoked reference, or another business's reference is `unmapped_candidates`. That is not an abstention. An empty candidate list is an abstention. The similarity value is kept as ranking context and is not an identity probability. Development, validation, and holdout use the same mapping.
+The query roster is the manifest item list. `runVerifiedEvaluation` recomputes the manifest checksum and refuses the run if a split, family, label, or item id was changed. An extra or duplicate retrieval id is refused. A missing retrieval or a label that no longer matches the stored expected identity is an exclusion with a reason, and the item stays in that list.
+
+Phase 3B candidates stay gallery reference ids. `mapRankedReferences` resolves each one through an eligible association in the same business and branch to one canonical identity. A second reference for the same identity is collapsed and is not a second hit. A novel manifest item has `expectedId: null`. An empty ranking is novel-motif abstention. A ranking that resolves to an identity is a false match. A nonempty ranking that resolves to no identity stays in the recall and false-match denominators and is listed under `unresolved`. It is not an abstention and it is not dropped. The same rules apply to development, validation, and holdout. The similarity value stays a ranking score.
 
 ## Worker provenance
 
-`save_motif_reference` already copies `checkpointVerified` and the checkpoint digest from the feature job after checking the pinned SHA-256. `attestWorkerExecution` reports that record only when the job status is `extracted`, the source is `dinov2-worker`, and both the job and the reference carry the pinned digest. A caller flag is ignored. The feature job does not record a model-only latency, and queue timestamps are not used as one. Worker latency stays `unavailable` (`worker_latency_not_recorded`). This does not update a model card and does not change `record_promotion`.
+`load_reference_evidence` loads the feature job by the reference's own observation id and revision. `attestWorkerExecution` then requires that job's observation, revision, photograph hash, and vector hash to match that reference. A pinned job for another photograph returns `checkpointAttestation: "unavailable"` with `lineage_unavailable`. A caller flag is ignored. The job does not record a model-only latency. A `latencyMs` field and queue timestamps are ignored. Worker latency stays `unavailable`. This does not update a model card and does not change `record_promotion`.
 
 ## Report
 
-`threadflo.eval-report.v1` carries the manifest id and checksum, the registry and its checksum, the gallery snapshot, the model pin, exclusions and reasons, Recall@1, Recall@5, false matches, novel abstention, coverage, accuracy on answered queries, condition robustness, and separate fixture and worker latency. `record_eval_report` rejects any document whose decision is not `refused` or whose saree sentence is not the gap sentence.
+The response from `evaluateVerifiedManifest` carries the manifest id and checksum, the registry and its checksum, the gallery snapshot, the model pin, exclusions and reasons, Recall@1, Recall@5, false matches, novel abstention, coverage, accuracy on answered queries, condition robustness, and separate fixture and worker latency. `record_eval_report` takes no metrics document. The stored row keeps the manifest checksum, the registry checksum, a roster checksum, `metrics: null`, the gap sentence, and `refused`. The numbers above are recomputed from the stored sources on each run. They are not saved from the caller.
 
 Engineering fixture from the test, not a saree result:
 
 ```json
-{"sareeAccuracy":"NOT_EVALUATED — insufficient independently reviewed real-garment evidence","empiricalTesting":"NOT_RUN","researchApproval":"refused","recallAt1":{"hit":1,"total":1},"falseMatches":{"count":1,"total":3},"exclusions":["unmapped_candidates","cannot_assess"],"workerLatency":"unavailable"}
+{"sareeAccuracy":"NOT_EVALUATED — insufficient independently reviewed real-garment evidence","empiricalTesting":"NOT_RUN","researchApproval":"refused","recallAt1":{"hit":1,"total":2},"falseMatches":{"count":2,"total":4},"novelAbstention":{"abstained":1,"total":2},"exclusions":["cannot_assess","retrieval_missing"],"unresolved":1,"workerLatency":"unavailable"}
 ```
 
 Real-saree accuracy stays `NOT_EVALUATED — insufficient independently reviewed real-garment evidence`. Empirical testing is `NOT_RUN`.
