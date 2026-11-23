@@ -9,6 +9,7 @@
 - [x] Original reference assets/size, versioned specs, explicit affected-plan acknowledgement, immutable original PRD, durable pending Production review, no deletion of saved originals. `sales-v2-reference-tests.ts`; `sales-v2-order-browser-tests.cjs`.
 - [x] Native Make/Source/Later custom request controls, draft-only editing, original same-op recovery. Order browser tests. Current native-action entry limitation is below.
 - [x] Actual Purchase receipt/line/physical item required for REF-LH12 → EX-LH48 matching; no Production duplication or implicit hold. `sales-v2-fulfilment-tests.ts`. Purchase inward is real SQL; receipt bridge fixture is explicit, not full Purchase UI E2E.
+- [x] Received-item search includes older articles beyond the initial 100. A genuine 205-piece Purchase fixture pages 100/100/5; bound barcode search, eligibility/scope, HTTP cursor validation and browser page-failure retry/no-results have concrete tests (`sales-v2-candidate-paging-tests.ts`, API and aftercare browser suites). No inventory-sized client snapshot or search stock write.
 - [x] Together 3/5 blocked, explicit exact holds, partial invoice 3 then 2; source line allocations, unrelated extra merchandise, separate handover, variant/revision/location guards. Native fulfilment tests; component browser flows.
 - [x] Actual 3,000 advance applied 2,000+1,000, counted as cash once, remaining liability visible. Native fulfilment tests. Dedicated unapplied refund/transfer remains open.
 - [x] Exact barcode conflict between two actors, no duplicate stock sale/SO consumption; original operation retry. Native fulfilment tests.
@@ -30,7 +31,7 @@
 - [ ] Production-impact resolution UI/commands and actual issued-JI reconciliation; current revision is flagged and original issued snapshots remain unchanged.
 - [ ] Two-SO batch through actual Job Issue/Job Receive UI and both resulting customer invoices. Allocation SQL and separate Production receipt suites are not equivalent evidence.
 - [ ] Price correction/return combination: apply correction only to units kept. Both directions currently fail closed for Accounts reconciliation; this is an implementation gap, **not an unanswered business rule**.
-- [ ] Dedicated unapplied-advance refund/transfer; partial-lot reservation splitting; large Purchase receipt candidate pagination/server search; per-event configurable numbering beyond current entity/FY sequence.
+- [ ] Dedicated unapplied-advance refund/transfer; partial-lot reservation splitting; per-event configurable numbering beyond current entity/FY sequence. Received-item paging/search is implemented/tested; production-scale load verification is not.
 - [ ] Custody photo hosted-storage integration, printable worker-custody slip/reference, partial garment returns and all service review/issued-document states. Representative native review/issued screens have separate 390/320px interaction evidence, not full-family approval.
 - [ ] Full role-by-route browser matrix, restored real-schema migration/backfill rehearsal, staging history/schema reconciliation, performance/load verification and final owner visual approval.
 - [ ] App-wide `implementation:acceptance`: pre-existing ledger still 606 unverified / 22 missing / 2 partial out of 630 app states. No status laundering.
