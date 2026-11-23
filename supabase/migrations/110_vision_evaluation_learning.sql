@@ -119,7 +119,7 @@ end $$;
 
 create or replace function public.record_promotion(p_id uuid, p_business uuid, p_actor uuid, p_role text, p_manifest text, p_candidate uuid, p_baseline uuid, p_approval uuid, p_rollback uuid)
 returns jsonb language plpgsql security invoker set search_path=public as $$
-declare manifest public.vision_eval_manifests; candidate public.vision_model_cards; baseline public.vision_model_cards; rollback public.vision_model_cards; rollback_found boolean := false; reasons jsonb := '["verification_unavailable"]'::jsonb; saved jsonb;
+declare manifest public.vision_eval_manifests; candidate public.vision_model_cards; baseline public.vision_model_cards; rollback public.vision_model_cards; rollback_found boolean := false; reasons jsonb := '["verification_unavailable"]'::jsonb; saved jsonb; holdout_answered integer; holdout_families integer;
 begin
  if p_role not in ('owner', 'admin', 'manager') then raise exception 'eval_denied'; end if;
  select * into manifest from public.vision_eval_manifests where id = p_manifest and business_id = p_business;
@@ -135,7 +135,8 @@ begin
  if p_approval is distinct from p_actor then reasons := reasons || jsonb_build_array('approval_unverified'); end if;
  if p_actor = candidate.created_by then reasons := reasons || jsonb_build_array('approval_not_independent'); end if;
  if not candidate.checkpoint_verified then reasons := reasons || jsonb_build_array('checkpoint_unverified'); end if;
- if manifest.evidence_class is distinct from 'declared' then reasons := reasons || jsonb_build_array('insufficient_evidence'); end if;
+ select count(*), count(distinct item->>'designFamilyId') into holdout_answered, holdout_families from jsonb_array_elements(manifest.document->'items') item where item->>'split' = 'holdout' and coalesce(item->>'cannotAssess', 'false') <> 'true';
+ if manifest.evidence_class is distinct from 'declared' or holdout_answered < 30 or holdout_families < 5 then reasons := reasons || jsonb_build_array('insufficient_evidence'); end if;
  insert into public.vision_promotion_events(id, business_id, manifest_id, candidate_id, baseline_id, decision, reasons, rollback_model_card_id, research_only, activates_production, attributes_accepted, motif_identity_accepted, saree_accuracy, created_by)
  values(p_id, p_business, manifest.id, candidate.id, baseline.id, 'refused', reasons, case when rollback_found then rollback.id else null end, true, false, false, false, 'NOT_EVALUATED — insufficient independently reviewed real-garment evidence', p_actor);
  select to_jsonb(e) into saved from public.vision_promotion_events e where e.id = p_id;
