@@ -1,6 +1,6 @@
 # Sales V2 acceptance ledger
 
-**Not release-ready.** Checked rows below describe only the named tests, not full native screen parity or staging approval. All records are fictional, isolated local fixtures. Current merchant-screen count: 386; reviewer utilities: 10; 396 total. Twenty-eight named merchant states have representative implementation evidence but remain `implemented-deviates`; the other358 remain unverified.
+**Not release-ready.** Checked rows below describe only the named tests, not full native screen parity or staging approval. All records are fictional, isolated local fixtures. Current merchant-screen count: 386; reviewer utilities: 10; 396 total. Thirty-seven named merchant states have representative implementation evidence but remain `implemented-deviates`; the other349 remain unverified.
 
 ## Demonstrated operational cases
 
@@ -38,7 +38,7 @@
 - [ ] Custody photo hosted-storage integration, printable worker-custody slip/reference, partial garment returns and all service review/issued-document states. Representative native review/issued screens have separate 390/320px interaction evidence, not full-family approval.
 - [ ] Full role-by-route browser matrix, restored real-schema migration/backfill rehearsal, staging history/schema reconciliation, performance/load verification and final owner visual approval.
 - [ ] App-wide `implementation:acceptance`: pre-existing ledger still 606 unverified / 22 missing / 2 partial out of 630 app states. No status laundering.
-- [x] App-wide lint errors fixed without suppressing checks: React18 createRoot, preserved CommonJS module loading, notification-current default props in `design_handoff_purchase_invoice/support.js`. `npm run lint` exits0 with0 errors /135 remaining warnings. Separate network-isolated browser runtime regression passes.
+- [x] App-wide lint errors fixed without suppressing checks: React18 createRoot, preserved CommonJS module loading, notification-current default props in `design_handoff_purchase_invoice/support.js`. `npm run lint` exits0 with0 errors /134 remaining warnings. Separate network-isolated browser runtime regression passes.
 - [ ] Existing implementation browser test stops at its pre-existing Purchase-heading expectation before Sales; broad parity acceptance remains open.
 
 ## Owner review paths

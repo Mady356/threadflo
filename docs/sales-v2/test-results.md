@@ -23,6 +23,8 @@ Reference/App screenshots add9 comparison pairs (24 total) in `visual-review.md`
 
 Earlier failed attempts are retained, not relabeled: `collections-live-first.log` caught an omitted fixture customer phone (fixed fixture, unchanged customer guard); `collections-browser-focused-first.log` matched both page and section headings (scoped locator); `collections-browser-final.log` / `collections-browser-debug.log` caught a real grouped-currency focus/editing bug (fixed without changing expected8000); initial PDF subset render dropped glyphs despite valid extracted text; the Indic-only run exposed the missing already-installed generator runtime. Full fonts/runtime fix were rerendered, including Hindi/long references. PDF light-axis/static-weight template fidelity remains explicitly open, not passed by text extraction. Staging restoration, real phone share, physical paired printer, role/load matrix and the remaining349 states remain unverified.
 
+The stricter `collections-live-console.log` run also exposed two503 responses from the optional global `/api/item-naming` read outside the minimal Sales fixture. That exact GET now has an explicit naming-rule fixture; no real Sales response or console error is blanket-suppressed. `collections-live-console-verified.log` is the final passing run with `consoleErrors: []`.
+
 Full command logs: `/private/tmp/threadflo-sales-v2-qa/logs/`. “Passed” is limited to each test's assertions. A successful build/static inventory is not visual parity. No hosted credentials, documents, migration writes or model requests were used.
 
 ## Native invoice-index/details and lint follow-up
