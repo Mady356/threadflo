@@ -29,6 +29,7 @@ CHECKPOINT_SHA256 = "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb3
 CHECKPOINT_URL = "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt"
 SAM_CONFIG = "configs/sam2.1/sam2.1_hiera_t.yaml"
 SAM_REVISION = "2b90b9f5ceec907a1c18123530e92e794ad901a4"
+DINO_CHECKPOINT_SHA256 = "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9"
 DINO_PREPROCESS = {
     "id": "imagenet-resize-224-bicubic",
     "version": "1.0.0",
@@ -223,7 +224,7 @@ def dino_model(requested):
     weights = Path(os.environ.get('THREADFLO_DINO_CHECKPOINT', str(Path(torch.hub.get_dir()) / 'checkpoints' / 'dinov2_vits14_pretrain.pth')))
     if not source.is_dir() or not weights.is_file():
         raise RuntimeError('DINO source/checkpoint missing; provision offline before starting the worker')
-    if sha256_file(weights) != 'b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9':
+    if sha256_file(weights) != DINO_CHECKPOINT_SHA256:
         raise RuntimeError('DINO checkpoint checksum mismatch')
     if source_digest(source) != DINO_SOURCE_SHA256:
         raise RuntimeError('DINO source checksum mismatch; use the approved offline source tree')
@@ -295,6 +296,9 @@ def run_dino(image: Image.Image, prompts: list[dict]) -> dict:
         "error": None,
         "dimension": 384,
         "preprocessing": DINO_PREPROCESS,
+        "checkpointSha256": DINO_CHECKPOINT_SHA256,
+        "checkpointVerified": True,
+        "recipe": "bbox-crop-v1",
         "embeddings": embeddings,
     }
 

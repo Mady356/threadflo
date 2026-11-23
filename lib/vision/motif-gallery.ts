@@ -53,6 +53,7 @@ export type ReviewEvent = {
 export type GallerySnapshot = {
   id: string;
   businessId: string;
+  entityId: string;
   checksum: string;
   createdAt: string;
   policy: typeof GALLERY_POLICY;
@@ -61,7 +62,7 @@ export type GallerySnapshot = {
   preprocessing: string;
   recipe: typeof MOTIF_RECIPE;
   dimension: 384;
-  references: { id: string; revision: number }[];
+  references: { id: string; revision: number; vectorSha256: string; cropSha256: string }[];
 };
 
 const KIND: Record<ReviewEvent["decision"], ReviewEvent["kind"]> = {
@@ -102,13 +103,14 @@ export function visibleReviews(events: ReviewEvent[], actorId: string) {
   return events.filter(event => event.actorId === actorId || answered.has(`${event.referenceId}:${event.kind}`));
 }
 
-export function snapshotFrom(businessId: string, references: MotifReference[], events: ReviewEvent[], createdAt: string): GallerySnapshot {
+export function snapshotFrom(businessId: string, entityId: string, references: MotifReference[], events: ReviewEvent[], createdAt: string): GallerySnapshot {
   const included = references
-    .filter(reference => reference.businessId === businessId && reference.targetType !== "draft" && referenceState(reference, events).eligible)
-    .map(reference => ({ id: reference.id, revision: reference.revision }))
+    .filter(reference => reference.businessId === businessId && reference.entityId === entityId && reference.targetType !== "draft" && referenceState(reference, events).eligible)
+    .map(reference => ({ id: reference.id, revision: reference.revision, vectorSha256: createHash("sha256").update(JSON.stringify(reference.vector)).digest("hex"), cropSha256: reference.cropSha256 }))
     .sort((a, b) => a.id < b.id ? -1 : 1);
-  const checksum = createHash("md5").update([businessId, GALLERY_POLICY, DINO_MODEL, DINO_VERSION, DINO_PREPROCESS, MOTIF_RECIPE, "384", included.map(item => `${item.id}:${item.revision}`).join(",")].join("|")).digest("hex");
-  const snapshot: GallerySnapshot = { id: `gallery-${checksum.slice(0, 16)}`, businessId, checksum, createdAt, policy: GALLERY_POLICY, modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, recipe: MOTIF_RECIPE, dimension: 384, references: included };
+  // Group labels are omitted. A group edit does not change which crops are searched.
+  const checksum = createHash("sha256").update([entityId, businessId, GALLERY_POLICY, DINO_MODEL, DINO_VERSION, DINO_PREPROCESS, MOTIF_RECIPE, "384", included.map(item => `${item.id}:${item.revision}:${item.vectorSha256}:${item.cropSha256}`).join(",")].join("|")).digest("hex");
+  const snapshot: GallerySnapshot = { id: `gallery-${checksum.slice(0, 16)}`, businessId, entityId, checksum, createdAt, policy: GALLERY_POLICY, modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, recipe: MOTIF_RECIPE, dimension: 384, references: included };
   return snapshot;
 }
 

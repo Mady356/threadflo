@@ -1,8 +1,8 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { AuthError } from "./auth";
 import { captureAsset, captureDB, sourceBytes } from "./smart-capture";
 import type { GarmentJob } from "./garment-queue";
-import type { WorkerContext } from "./garment-worker";
+import { LostGarmentLease, type WorkerContext } from "./garment-worker";
 import { embedPinnedRegion } from "@/lib/visual-decomposition/pretrained";
 import { acceptWorkerEmbedding, featureJobKey, motifGalleryEnabled } from "@/lib/vision/motif-gallery";
 import { regionCropBox, type RegionSource } from "@/lib/vision/region-specialists";
@@ -55,25 +55,37 @@ export async function enqueueMotifFeature(actor: OperationalActor, sessionId: st
 }
 
 /** Integrated path. The HTTP request only queues this; the leased garment worker runs it. */
+function assertOwned(ctx: WorkerContext) {
+  if (ctx.signal.aborted) throw new LostGarmentLease();
+}
+
 export async function runMotifFeatureJob(job: GarmentJob, ctx: WorkerContext, embed: typeof embedPinnedRegion = embedPinnedRegion, load: typeof loadAuthorizedSource = loadAuthorizedSource) {
   const input = inputOf(job);
-  const unavailable = { status: "not_run" as const, checkpointVerified: false, vector: null, reason: "DINOv2 ViT-S/14 did not run. No synthetic feature was substituted." };
+  const unavailable = { status: "not_run" as const, checkpointVerified: false, checkpointSha256: null, vector: null, vectorCanonical: null, reason: "DINOv2 ViT-S/14 did not run. No synthetic feature was substituted." };
+  assertOwned(ctx);
   let bytes: Buffer | null;
   try { bytes = await load(input); } catch { bytes = null; }
+  assertOwned(ctx);
   if (!bytes) {
     await ctx.publish(`${job.claim_token}:complete`, { status: "needs_review", stages: [], output: { ...unavailable, reason: "The saved region changed before the model ran." } });
     return;
   }
   const embedding = await embed(bytes, input.box);
+  assertOwned(ctx);
   let stillCurrent = false;
   try { stillCurrent = Boolean(await load(input)); } catch { stillCurrent = false; }
   const verified = stillCurrent ? acceptWorkerEmbedding(embedding?.vector) : null;
-  if (!verified) {
+  if (!verified || !embedding) {
     await ctx.publish(`${job.claim_token}:complete`, { status: "needs_review", stages: [], output: unavailable });
     return;
   }
+  const vectorCanonical = JSON.stringify(embedding.vector);
   await ctx.publish(`${job.claim_token}:complete`, {
     status: "needs_review", stages: [],
-    output: { ...verified, status: "extracted", checkpointSha256: null, vector: embedding?.vector, reason: "Declared model pin. The loaded checkpoint checksum was not verified." },
+    output: {
+      ...verified, status: "extracted", vector: embedding.vector, vectorCanonical, vectorSha256: createHash("sha256").update(vectorCanonical).digest("hex"),
+      checkpointSha256: embedding.checkpointVerified ? embedding.checkpointSha256 : null, checkpointVerified: embedding.checkpointVerified === true, box: input.box,
+      reason: embedding.checkpointVerified ? "The loaded DINOv2 checkpoint matched the pinned checksum." : "The model pin was declared. The checkpoint file was not loaded, so it is not verified.",
+    },
   });
 }

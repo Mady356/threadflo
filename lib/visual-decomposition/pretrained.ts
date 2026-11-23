@@ -12,6 +12,7 @@ const WORKER = path.join(process.cwd(), "scripts", "vision_pretrained.py");
 export const DINO_MODEL = "threadflo.dinov2-vits14-384";
 export const DINO_VERSION = "1.0.0";
 export const DINO_PREPROCESS = "imagenet-resize-224-bicubic@1.0.0";
+export const DINO_CHECKPOINT_SHA256 = "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9";
 
 type Prompt = { id: string; label: string | null; level: Embedding["level"]; box: Region["bboxOriginal"]; sam: boolean; dino: boolean };
 type WorkerPayload = {
@@ -23,7 +24,7 @@ type WorkerPayload = {
   };
   dino?: {
     ok?: boolean; device?: string | null; requestedDevice?: string | null; initMs?: number | null; inferMs?: number | null; cpuMs?: number | null;
-    peakMemoryBytes?: number | null; fallbackReason?: string | null; error?: string | null; dimension?: number;
+    peakMemoryBytes?: number | null; fallbackReason?: string | null;     error?: string | null; dimension?: number; checkpointSha256?: string | null; checkpointVerified?: boolean;
     preprocessing?: Record<string, unknown>;
     embeddings?: { id: string; level: Embedding["level"]; vector: number[]; box: Region["bboxOriginal"] }[];
   };
@@ -214,7 +215,8 @@ export async function embedPinnedRegion(image: Buffer, box: Region["bboxOriginal
     const payload = JSON.parse(await readFile(outputPath, "utf8")) as WorkerPayload;
     const vector = payload.dino?.embeddings?.[0]?.vector;
     if (!payload.dino?.ok || !vector || vector.length !== 384 || vector.some(value => !Number.isFinite(value)) || !Math.hypot(...vector)) return null;
-    return { vector, modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, source: "dinov2-worker" as const, device: payload.dino.device || null };
+    const checkpointVerified = payload.dino.checkpointVerified === true && payload.dino.checkpointSha256 === DINO_CHECKPOINT_SHA256;
+    return { vector, modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, source: "dinov2-worker" as const, device: payload.dino.device || null, checkpointSha256: checkpointVerified ? DINO_CHECKPOINT_SHA256 : null, checkpointVerified };
   } catch {
     return null;
   } finally {

@@ -57,9 +57,11 @@ async function main() {
   const disagreed = referenceState(near, [...events, review({ id: "other-include", actorId: "reviewer-2", kind: "inclusion", decision: "reject_inclusion", at: "2026-01-01T00:04:00.000Z" })]);
   assert.equal(disagreed.disagreement, true);
   assert.equal(disagreed.eligible, false);
-  const snapshot = snapshotFrom(business, [near, far, reference({ id: "draft-1", targetType: "draft", ownerId: "owner-2", assetId: "asset-3", originalSha256: "sha-3", observationId: "observation-3" })], events, "2026-01-02T00:00:00.000Z");
+  const snapshot = snapshotFrom(business, "entity-1", [near, far, reference({ id: "draft-1", targetType: "draft", ownerId: "owner-2", assetId: "asset-3", originalSha256: "sha-3", observationId: "observation-3" })], events, "2026-01-02T00:00:00.000Z");
   assert.deepEqual(snapshot.references.map(item => item.id), ["reference-1", "reference-2"]);
-  const again = snapshotFrom(business, [near, far], events, "2026-01-03T00:00:00.000Z");
+  const groupedSnapshot = snapshotFrom(business, "entity-1", [near, far], [...events, review({ id: "group-1", kind: "group", decision: "group_add", groupId: "group-a", at: "2026-01-01T00:02:00.000Z" })], "2026-01-02T00:00:00.000Z");
+  assert.equal(groupedSnapshot.checksum, snapshot.checksum);
+  const again = snapshotFrom(business, "entity-1", [near, far], events, "2026-01-03T00:00:00.000Z");
   assert.equal(again.checksum, snapshot.checksum);
   const query = { businessId: business, entityId: "entity-1", ownerId: "owner-1", assetId: "query-asset", originalSha256: "sha-1", observationId: "query-1", vector: unitVector(3), modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, recipe: "bbox-crop-v1" };
   const found = retrieveReferences(query, snapshot, [near, far], events);
@@ -88,10 +90,14 @@ async function main() {
   assert.equal(published[0].output?.status, "not_run");
   assert.equal(published[0].output?.vector, null);
   let reads = 0;
-  await runMotifFeatureJob(job, context, async () => ({ vector: unitVector(4), modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, source: "dinov2-worker", device: "cpu" }), async () => { reads += 1; return reads === 1 ? Buffer.from("photograph") : null; });
+  await runMotifFeatureJob(job, context, async () => ({ vector: unitVector(4), modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, source: "dinov2-worker", device: "cpu", checkpointSha256: null, checkpointVerified: false }), async () => { reads += 1; return reads === 1 ? Buffer.from("photograph") : null; });
   assert.equal(published[1].output?.status, "not_run");
   assert.equal(published[1].output?.vector, null);
-  await runMotifFeatureJob(job, context, async () => ({ vector: unitVector(4), modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, source: "dinov2-worker", device: "cpu" }), async () => Buffer.from("photograph"));
+  await runMotifFeatureJob(job, context, async () => ({ vector: unitVector(4), modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, source: "dinov2-worker", device: "cpu", checkpointSha256: null, checkpointVerified: false }), async () => Buffer.from("photograph"));
+  const aborted = new AbortController();
+  aborted.abort();
+  await assert.rejects(runMotifFeatureJob(job, { ...context, signal: aborted.signal }, async () => ({ vector: unitVector(4), modelId: DINO_MODEL, modelVersion: DINO_VERSION, preprocessing: DINO_PREPROCESS, source: "dinov2-worker", device: "cpu", checkpointSha256: null, checkpointVerified: false }), async () => Buffer.from("photograph")));
+  assert.equal(published.length, 3);
   assert.equal(published[2].output?.status, "extracted");
   assert.equal(published[2].output?.checkpointVerified, false);
   assert.equal(published[2].output?.vector?.length, 384);
@@ -109,12 +115,34 @@ async function main() {
   const html = renderToStaticMarkup(react.createElement(module.exports.MotifReview, { preview: true }));
   assert.match(html, /Synthetic review fixture/);
   assert.match(html, /does not accept a product attribute/);
-  assert.match(html, /Include in research gallery/);
-  assert.match(html, /stays hidden until you record a decision/);
   const page = await readFile(new URL("../app/purchase/motif-review/page.tsx", import.meta.url), "utf8");
+  const reviewSource = await readFile(new URL("../components/vision/motif-review/MotifReview.tsx", import.meta.url), "utf8");
   assert.equal(page.includes("onClose"), false);
-  assert.match(page, /motifGalleryEnabled/);
+  assert.match(page, /preview === "1"/);
+  assert.match(reviewSource, /\/api\/vision\/motif-gallery/);
+  assert.match(reviewSource, /sourcePhotoUrl/);
+  assert.match(reviewSource, /stays hidden until you record one/);
   console.log("PASS review screen renders the source, crop, and decision contract");
+  const { GET } = await import("../app/api/vision/motif-gallery/route");
+  delete process.env.THREADFLO_MOTIF_GALLERY;
+  const off = await GET(new Request("http://127.0.0.1/api/vision/motif-gallery?entity=00000000-0000-4000-8000-000000000020"));
+  assert.equal(off.status, 404);
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const loopback = Boolean(supabaseUrl) && ["localhost", "127.0.0.1"].includes(new URL(supabaseUrl).hostname);
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    process.env.THREADFLO_MOTIF_GALLERY = "1";
+    const denied = await GET(new Request("http://127.0.0.1/api/vision/motif-gallery?entity=00000000-0000-4000-8000-000000000020"));
+    assert.equal(denied.status, 503);
+    delete process.env.THREADFLO_MOTIF_GALLERY;
+    console.log("PASS gallery HTTP refuses work when the operational backend is not configured");
+  } else if (!loopback) {
+    console.log("BLOCKED authenticated gallery HTTP: Supabase URL is not loopback");
+  } else {
+    process.env.THREADFLO_MOTIF_GALLERY = "1";
+    const response = await GET(new Request("http://127.0.0.1/api/vision/motif-gallery?entity=00000000-0000-4000-8000-000000000020"));
+    delete process.env.THREADFLO_MOTIF_GALLERY;
+    console.log(`AUTH gallery HTTP status ${response.status}`);
+  }
 
   const db = new PGlite();
   const businessId = "00000000-0000-4000-8000-000000000001";
