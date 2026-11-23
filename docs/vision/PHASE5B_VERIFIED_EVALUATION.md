@@ -24,7 +24,7 @@ The pull request targets Phase 4. That is the parent that contains migration `10
 2. The gallery snapshot row must exist for that business, with the same checksum and branch.
 3. `load_verified_evaluation` reads each manifest item's reference, session, photograph, region, and feature job. Eligibility booleans come from those rows and `motif_identity_evidence_eligible`. It calls `retrieve_motif_snapshot` and keeps that function's `status`, `reason`, and `candidates`. It has no argument for rankings, labels, or metrics.
 4. `assembleVerifiedEvaluation` derives labels with `verifyStoredLabel`, `adaptPhase4Association`, and `labelsFromAssociations`, then `runVerifiedEvaluation` scores the manifest roster. A Phase 3B `not_run` result is an exclusion. `no_reliable_match` is an abstention. A completed ranking that resolves to no identity stays in the denominators.
-5. `record_eval_report` stores the report the server just calculated. It checks the manifest, registry, gallery, schema, evidence digest, and `refused` decision, then appends the row with its run id. Service role cannot insert a report row. A later change to a source row does not rewrite that run. A new run gets a new id.
+5. `record_eval_report` stores the report the server just calculated. It checks the manifest, registry, gallery, schema, evidence digest, and `refused` decision, then appends the row with its run id. Service role cannot insert a report row. A later change to a source row does not rewrite that run. A new run gets a new id. The evidence digest is `threadflo.eval-evidence.v1`. It covers the manifest and gallery pins, each reference's revision, vector, removal, session, link, photograph and region eligibility, association decisions, recorded review independence, worker lineage and checkpoint attestation, and each query's retrieval status, reason, and candidate order. It does not copy photographs.
 
 If a required read fails, the server returns the refusal and does not fill in a fixture.
 
@@ -59,6 +59,8 @@ Phase 3B candidates stay gallery reference ids. `mapRankedReferences` resolves e
 ## Report
 
 The stored run carries the manifest id and checksum, the registry checksum, the gallery snapshot, the evidence digest, worker provenance, scored, excluded and unresolved counts, the metrics and their denominators, `threadflo.eval-report.v1`, the run id and timestamp, `engineeringOnly`, `empiricalTesting: NOT_RUN`, `researchApproval: refused`, and the gap sentence. The server calculates that document. The database refuses a report whose decision is not `refused`, whose manifest does not match the published row, or whose metrics are missing. These numbers are an engineering record. They are not real-saree accuracy.
+
+`record_eval_report` does not recompute the scores. A service-role caller is trusted to pass the report the server calculated, after the closed fields are checked. That is an internal engineering assumption. A service-role-submitted report is not an independent database attestation of the metrics. Direct insert by any role is still denied, and anon and authenticated cannot execute the function.
 
 Engineering fixture from the test, not a saree result:
 

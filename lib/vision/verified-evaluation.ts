@@ -240,6 +240,49 @@ export function assembleVerifiedEvaluation(input: {
   });
   const executions = input.evidence.map(row => row.reference ? attestWorkerExecution(row.job, row.reference) : { available: false as const, checkpointAttestation: "unavailable" as const, latency: "unavailable" as const, reason: "lineage_unavailable" });
   const execution = executions.length > 0 && executions.every(row => row.available) ? executions[0] : { available: false as const, checkpointAttestation: "unavailable" as const, latency: "unavailable" as const, reason: executions.find(row => !row.available)?.reason ?? "lineage_unavailable" };
-  const evidenceDigest = createHash("sha256").update(input.evidence.map(row => [row.itemId, row.reference?.revision ?? "", row.reference?.vectorSha256 ?? "", row.associations.map(association => [association.referenceId, association.identityId, association.state, association.referenceRevision, association.vectorSha256, association.supersededAt ?? ""].join(":")).join(",")].join("|")).sort().join("\n")).digest("hex");
-  return { ...runVerifiedEvaluation({ manifest: input.manifest, snapshot: input.snapshot, retrievals: input.retrievals, labels, links, execution }), evidenceDigest };
+  const report = runVerifiedEvaluation({ manifest: input.manifest, snapshot: input.snapshot, retrievals: input.retrievals, labels, links, execution });
+  return { ...report, evidenceDigest: evaluationEvidenceDigest({ manifest: input.manifest, snapshot: input.snapshot, evidence: input.evidence.map((row, index) => ({ ...row, attested: executions[index] })), catalogue: input.catalogue, retrievals: input.retrievals, exclusions: report.exclusions, unresolved: report.unresolved }) };
+}
+
+const DIGEST_SCHEMA = "threadflo.eval-evidence.v1";
+
+function bit(value: boolean | null | undefined) {
+  return value === undefined || value === null ? "" : value ? "1" : "0";
+}
+
+function associationCanonical(rows: StoredAssociation[]) {
+  return rows.slice().sort((left, right) => `${left.referenceId}\0${left.identityId}\0${left.state}\0${left.referenceRevision}`.localeCompare(`${right.referenceId}\0${right.identityId}\0${right.state}\0${right.referenceRevision}`)).map(row => [row.referenceId, row.identityId, row.state, row.referenceRevision, row.vectorSha256, row.supersededAt ?? ""].join(":")).join(",");
+}
+
+function sourceCanonical(reference: StoredReference | null, review: StoredReview | null, job: Parameters<typeof attestWorkerExecution>[0], attested: ReturnType<typeof attestWorkerExecution>, associations: StoredAssociation[]) {
+  return [
+    reference?.id ?? "", reference?.revision ?? "", reference?.vectorSha256 ?? "", reference?.removedAt ?? "",
+    bit(reference?.sessionAbandoned), bit(reference?.linkActive), bit(reference?.photoCurrent), bit(reference?.regionCurrent),
+    review?.labelIndependence ?? "", bit(review?.acceptedSuggestion),
+    job?.id ?? "", job?.observationId ?? "", job?.revision ?? "", job?.assetSha256 ?? "", job?.vectorSha256 ?? "", job?.output?.status ?? "",
+    attested.checkpointAttestation, "checkpointSha256" in attested ? attested.checkpointSha256 ?? "" : "", bit(attested.available), attested.reason ?? "",
+    associationCanonical(associations),
+  ].join("|");
+}
+
+function evaluationEvidenceDigest(input: {
+  manifest: StoredManifest;
+  snapshot: { id: string; checksum: string; modelId: string; modelVersion: string; preprocessing: string; recipe: string; dimension: number };
+  evidence: { itemId: string; reference: StoredReference | null; review: StoredReview | null; job: Parameters<typeof attestWorkerExecution>[0]; associations: StoredAssociation[]; attested: ReturnType<typeof attestWorkerExecution> }[];
+  catalogue: { reference: StoredReference | null; review: StoredReview | null; associations: StoredAssociation[] }[];
+  retrievals: StoredRetrieval[];
+  exclusions: { id: string; reason: string; detail?: string | null }[];
+  unresolved: { id: string; referenceIds: string[] }[];
+}) {
+  const lines = [
+    DIGEST_SCHEMA,
+    ["manifest", input.manifest.id, input.manifest.checksum, input.manifest.evidenceClass].join("|"),
+    ["gallery", input.snapshot.id, input.snapshot.checksum, input.snapshot.modelId, input.snapshot.modelVersion, input.snapshot.preprocessing, input.snapshot.recipe, input.snapshot.dimension].join("|"),
+    ...input.evidence.slice().sort((left, right) => left.itemId.localeCompare(right.itemId)).map(row => ["query", row.itemId, sourceCanonical(row.reference, row.review, row.job, row.attested, row.associations)].join("|")),
+    ...input.catalogue.slice().sort((left, right) => (left.reference?.id ?? "").localeCompare(right.reference?.id ?? "")).map(row => ["catalogue", sourceCanonical(row.reference, row.review, null, { available: false, checkpointAttestation: "unavailable", latency: "unavailable", reason: "" }, row.associations)].join("|")),
+    ...input.retrievals.slice().sort((left, right) => left.itemId.localeCompare(right.itemId)).map(row => ["retrieval", row.itemId, row.status ?? "", row.reason ?? "", row.candidates.map(candidate => `${candidate.referenceId}:${candidate.cosine}`).join(",")].join("|")),
+    ...input.exclusions.slice().sort((left, right) => left.id.localeCompare(right.id)).map(row => ["exclusion", row.id, row.reason, row.detail ?? ""].join("|")),
+    ...input.unresolved.slice().sort((left, right) => left.id.localeCompare(right.id)).map(row => ["unresolved", row.id, row.referenceIds.join(",")].join("|")),
+  ];
+  return createHash("sha256").update(lines.join("\n")).digest("hex");
 }
