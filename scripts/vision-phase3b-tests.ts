@@ -108,11 +108,11 @@ async function main() {
   const require = createRequire(import.meta.url);
   const react = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
-  const module: { exports: { MotifReview?: (props: { preview?: boolean }) => unknown } } = { exports: {} };
+  const compiledModule: { exports: { MotifReview?: (props: { preview?: boolean }) => unknown } } = { exports: {} };
   const factory = new Function("exports", "require", "module", "React", compiled.code);
-  factory(module.exports, require, module, react);
-  if (!module.exports.MotifReview) throw new Error("review screen did not compile");
-  const html = renderToStaticMarkup(react.createElement(module.exports.MotifReview, { preview: true }));
+  factory(compiledModule.exports, require, compiledModule, react);
+  if (!compiledModule.exports.MotifReview) throw new Error("review screen did not compile");
+  const html = renderToStaticMarkup(react.createElement(compiledModule.exports.MotifReview, { preview: true }));
   assert.match(html, /Synthetic review fixture/);
   assert.match(html, /does not accept a product attribute/);
   const page = await readFile(new URL("../app/purchase/motif-review/page.tsx", import.meta.url), "utf8");
