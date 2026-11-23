@@ -33,7 +33,7 @@ try {
     create table public.capture_assets(id uuid primary key,business_id uuid,user_id uuid,entity_id uuid,mode text,target_type text,target_id text,line_id text,status text,version integer,metadata jsonb,removal_requested_at timestamptz);
     create table public.vision_capture_session_assets(id uuid primary key,session_id uuid,business_id uuid,asset_id uuid,generation integer,asset_version integer,original_sha256 text,active boolean);
     create table public.vision_region_observations(id uuid primary key,business_id uuid,session_id uuid,asset_id uuid,generation integer,asset_version integer,original_sha256 text,region_type text,review_status text,revision integer);
-    create table public.visual_pipeline_runs(id uuid primary key,business_id uuid,image_id uuid,capture_run_id uuid,pipeline_version text,status text,lease_protocol integer,job_key text,job_input jsonb);
+    create table public.visual_pipeline_runs(id uuid primary key,business_id uuid,image_id uuid,capture_run_id uuid,pipeline_version text,status text,lease_protocol integer,job_key text,job_input jsonb,output jsonb);
   `);
   await db.exec(await readFile(new URL("../supabase/migrations/108_vision_motif_reference_gallery.sql", import.meta.url), "utf8"));
   await db.exec(`insert into businesses values ('${business}'),('${other}');
@@ -43,6 +43,10 @@ try {
     insert into vision_region_observations values ('${observation}','${business}','${session}','${asset}',1,1,'sha-motif','motif','saved',1);`);
   await db.exec("grant all on public.vision_motif_references, public.vision_motif_review_events, public.vision_motif_gallery_snapshots, public.vision_capture_sessions, public.capture_assets, public.vision_capture_session_assets, public.vision_region_observations, public.visual_pipeline_runs, public.businesses to service_role; set role service_role;");
 
+  const jobKey = `motif-feature:${observation}:1:threadflo.dinov2-vits14-384@1.0.0:imagenet-resize-224-bicubic@1.0.0:bbox-crop-v1`;
+  const jobInput = { kind: "motif_feature", observationId: observation, revision: 1, sha256: "sha-motif" };
+  await db.query("select public.enqueue_motif_feature_job($1,$2,$3,$4,$5::jsonb)", ["00000000-0000-4000-8000-000000000080", business, session, jobKey, JSON.stringify(jobInput)]);
+  await db.query("update visual_pipeline_runs set output=$2::jsonb where job_key=$1", [jobKey, JSON.stringify({ status: "extracted", vectorSha256: "c".repeat(64), checkpointVerified: false })]);
   const saved = (await save(reference, "motif-ref-1")).rows[0].row;
   assert.equal(saved.checkpoint_verified, false);
   assert.equal(saved.description, "working name");
@@ -52,16 +56,16 @@ try {
   await assert.rejects(save("00000000-0000-4000-8000-000000000073", "motif-cross", referenceBody, other), /session_not_found/);
   await assert.rejects(save("00000000-0000-4000-8000-000000000074", "motif-model", { ...referenceBody, modelVersion: "9.9.9" }), /model_rejected/);
   await assert.rejects(save("00000000-0000-4000-8000-000000000075", "motif-synthetic", { ...referenceBody, source: "keyless-fixture" }), /model_rejected/);
+  await assert.rejects(save("00000000-0000-4000-8000-000000000078", "motif-forged-vector", { ...referenceBody, vectorSha256: "e".repeat(64) }), /model_rejected/);
   await assert.rejects(save("00000000-0000-4000-8000-000000000076", "motif-draft", referenceBody, business, stranger, "manager", draftSession), /reference_denied|session_not_found/);
   await db.query("insert into vision_region_observations values ('00000000-0000-4000-8000-000000000051','" + business + "','" + draftSession + "','" + asset + "',1,1,'sha-motif','motif','saved',1)");
+  await db.query("insert into visual_pipeline_runs(id,business_id,pipeline_version,status,lease_protocol,job_key,job_input,output) values ('00000000-0000-4000-8000-000000000083',$1,'garment-worker-v1','needs_review',1,$2,$3::jsonb,$4::jsonb)", [business, `motif-feature:00000000-0000-4000-8000-000000000051:1:threadflo.dinov2-vits14-384@1.0.0:imagenet-resize-224-bicubic@1.0.0:bbox-crop-v1`, JSON.stringify({ sha256: "sha-motif" }), JSON.stringify({ status: "extracted", vectorSha256: "c".repeat(64), checkpointVerified: false })]);
   const draftReference = "00000000-0000-4000-8000-000000000077";
   await save(draftReference, "motif-owner-draft", { ...referenceBody, observationId: "00000000-0000-4000-8000-000000000051" }, business, actor, "purchase", draftSession);
   const draftList = (await db.query("select public.list_motif_gallery($1,$2,'manager') as gallery", [business, stranger])).rows[0].gallery;
   assert.equal(draftList.references.some(row => row.id === draftReference), false);
   console.log("PASS reference save, replay, forged model, synthetic source, and draft privacy");
 
-  const jobInput = { kind: "motif_feature", observationId: observation, revision: 1, sha256: "sha-motif" };
-  const jobKey = `motif-feature:${observation}:1:threadflo.dinov2-vits14-384@1.0.0:imagenet-resize-224-bicubic@1.0.0:bbox-crop-v1`;
   const queued = (await db.query("select public.enqueue_motif_feature_job($1,$2,$3,$4,$5::jsonb) as id", ["00000000-0000-4000-8000-000000000080", business, session, jobKey, JSON.stringify(jobInput)])).rows[0].id;
   const queuedAgain = (await db.query("select public.enqueue_motif_feature_job($1,$2,$3,$4,$5::jsonb) as id", ["00000000-0000-4000-8000-000000000081", business, session, jobKey, JSON.stringify(jobInput)])).rows[0].id;
   assert.equal(queuedAgain, queued);

@@ -113,7 +113,7 @@ end $$;
 
 create or replace function public.save_motif_reference(p_id uuid,p_business uuid,p_actor uuid,p_role text,p_session uuid,p_key text,p_reference jsonb)
 returns jsonb language plpgsql security invoker set search_path=public as $$
-declare session_row public.vision_capture_sessions; observation public.vision_region_observations; asset public.capture_assets; existing public.vision_motif_references; vector jsonb; saved jsonb;
+declare session_row public.vision_capture_sessions; observation public.vision_region_observations; asset public.capture_assets; existing public.vision_motif_references; feature_job public.visual_pipeline_runs; vector jsonb; saved jsonb;
 begin
  if p_role not in ('owner','admin','manager','purchase') then raise exception 'reference_denied'; end if;
  if p_reference->>'source' is distinct from 'dinov2-worker' or p_reference->>'recipe' is distinct from 'bbox-crop-v1' or p_reference->>'modelId' is distinct from 'threadflo.dinov2-vits14-384' or p_reference->>'modelVersion' is distinct from '1.0.0' or p_reference->>'preprocessing' is distinct from 'imagenet-resize-224-bicubic@1.0.0' then raise exception 'model_rejected'; end if;
@@ -131,6 +131,8 @@ begin
   if existing.vector_sha256 is distinct from p_reference->>'vectorSha256' or existing.observation_id is distinct from observation.id or existing.revision is distinct from observation.revision then raise exception 'idempotency_conflict'; end if;
   return to_jsonb(existing);
  end if;
+ select * into feature_job from public.visual_pipeline_runs where business_id=p_business and lease_protocol=1 and job_key='motif-feature:'||observation.id::text||':'||observation.revision::text||':threadflo.dinov2-vits14-384@1.0.0:imagenet-resize-224-bicubic@1.0.0:bbox-crop-v1';
+ if not found or feature_job.job_input->>'sha256' is distinct from observation.original_sha256 or feature_job.output->>'status' is distinct from 'extracted' or feature_job.output->>'vectorSha256' is distinct from p_reference->>'vectorSha256' or coalesce((feature_job.output->>'checkpointVerified')::boolean, true) then raise exception 'model_rejected'; end if;
  insert into public.vision_motif_references(id,business_id,entity_id,owner_id,session_id,target_type,observation_id,revision,asset_id,generation,asset_version,original_sha256,geometry,crop_sha256,vector,vector_sha256,model_id,model_version,preprocessing,recipe,dimension,source,checkpoint_sha256,checkpoint_verified,description,idempotency_key,created_by)
  values(p_id,p_business,session_row.entity_id,session_row.user_id,p_session,session_row.target_type,observation.id,observation.revision,observation.asset_id,observation.generation,observation.asset_version,observation.original_sha256,p_reference->'geometry',p_reference->>'cropSha256',vector,p_reference->>'vectorSha256',p_reference->>'modelId',p_reference->>'modelVersion',p_reference->>'preprocessing',p_reference->>'recipe',384,p_reference->>'source',p_reference->>'checkpointSha256',coalesce((p_reference->>'checkpointVerified')::boolean,false),p_reference->>'description',p_key,p_actor);
  select to_jsonb(r) into saved from public.vision_motif_references r where r.id=p_id;
