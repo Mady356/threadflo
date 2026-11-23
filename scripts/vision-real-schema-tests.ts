@@ -381,6 +381,50 @@ async function main() {
     assert.deepEqual([was.steps.wrongToken.ok, was.steps.imagePublish.ok, was.steps.imageRepublish.ok, was.steps.capturePublish.ok, was.steps.stalePublish.ok], [false, true, true, true, false]);
     assert.equal(was.profile.revision, 2);
     console.log("PASS 7: legacy product-image and capture-run garment jobs (enqueue, replay, scope refusals, claim, publish, replay, wrong token, Passport save, stale source) give identical results before and after 105-115");
+
+    // 8. The 20,000-source reporting limit refuses instead of returning a partial total.
+    await q(`insert into sale_entries(id, business_group_id, company_entity_id, invoice_number, sale_date, total, status)
+      select gen_random_uuid(), $1, $2, 'BULK-' || n, '2026-02-01', 1, 'confirmed' from generate_series(1, 20001) n`, [G, E]);
+    await assert.rejects(q("select public.intelligence_report_source($1,$2,$3,'sales','2026-01-01','2026-03-31')", [B, G, E]), /report_scope_too_large/);
+    console.log("PASS 8: a sales period with 20,002 source invoices is refused with report_scope_too_large; no partial total is returned");
+
+    // 9. Gallery scale, measured on this machine (not a production throughput claim): bulk reviewed references, then snapshot and retrieval.
+    const SCALE = 2000;
+    await q(`insert into vision_motif_references(id,business_id,entity_id,owner_id,session_id,target_type,observation_id,revision,asset_id,generation,asset_version,original_sha256,geometry,crop_sha256,vector,vector_sha256,model_id,model_version,preprocessing,recipe,dimension,source,checkpoint_verified,idempotency_key,created_by)
+      select gen_random_uuid(), business_id, entity_id, owner_id, session_id, target_type, gen_random_uuid(), revision, gen_random_uuid(), generation, asset_version, 'bulk-' || n, geometry, 'crop-' || n,
+       (select jsonb_agg(round((sin(n * 0.37 + i * 0.31) + 1.2)::numeric, 4)) from generate_series(0, 383) i), 'vec-' || n, model_id, model_version, preprocessing, recipe, dimension, source, false, 'bulk-' || n, created_by
+      from vision_motif_references, generate_series(1, $2) n where id = $1`, [reference.id, SCALE]);
+    await q(`insert into vision_motif_review_events(id, business_id, actor_id, reference_id, kind, decision)
+      select gen_random_uuid(), business_id, $1, id, k, case k when 'usability' then 'usable' else 'include' end from vision_motif_references, unnest(array['usability','inclusion']) k where idempotency_key like 'bulk-%'`, [MANAGER]);
+    const timed = async <T>(work: () => Promise<T>) => { const started = performance.now(); const value = await work(); return { value, ms: Math.round(performance.now() - started) }; };
+    const big = await timed(() => one(q, "select public.publish_motif_gallery_snapshot($1,$2,'manager',$3) as g", [B, MANAGER, E]).then(row => row.g));
+    // Audit finding P1-4: the snapshot and retrieval read review state and removed_at only, so these references, which have no live
+    // photograph or region, are admitted and ranked. Every acceptance step downstream re-checks liveness and refuses them.
+    assert.equal(big.value.references.length, SCALE);
+    const bulk = (await one(q, "select id from vision_motif_references where idempotency_key = 'bulk-1'")).id;
+    assert.equal((await one(q, "select public.motif_identity_evidence_eligible($1,$2,$3) as ok", [B, E, bulk])).ok, false);
+    await assert.rejects(decide("propose", { referenceId: bulk, name: "Stale crop" }), /evidence_ineligible/, "a stale-source reference cannot start or join an identity");
+    const bigGallery = big.value.id as string;
+    const search = await timed(() => one(q, "select public.retrieve_motif_snapshot($1,$2,'purchase',$3,$4,$5,$6) as r", [B, PURCHASER, E, bigGallery, S2.id, queryRegion.id]).then(row => row.r));
+    assert.equal(search.value.status, "candidates");
+    const catalogueRead = await timed(() => q("select public.read_motif_identities($1,$2,'manager',$3)", [B, MANAGER, E]));
+    const promotionRead = await timed(() => readMotifPromotions(actor(ADMIN, "admin"), { entityId: "", productId: P1 }));
+    console.log(`PASS 9 stale-source references are refused by identities (but admitted to snapshots: finding P1-4). MEASURED (${SCALE} reviewed references, this machine): snapshot ${big.ms} ms, one retrieval ${search.ms} ms, identity catalogue read ${catalogueRead.ms} ms, one product's promotion history ${promotionRead.ms} ms`);
+
+    // 10. The real pinned DINOv2 ViT-S/14 worker on one synthetic crop, where the checkpoint is installed locally.
+    const { existsSync } = await import("node:fs");
+    const { embedPinnedRegion } = await import("../lib/visual-decomposition/pretrained");
+    if (!existsSync(process.env.THREADFLO_VISION_PYTHON || ".venv-vision/bin/python")) console.log("NOT RUN 10: no .venv-vision Python here, so the pinned DINOv2 worker was not executed");
+    else {
+      const sharp = (await import("sharp")).default;
+      const crop = await sharp({ create: { width: 224, height: 224, channels: 3, background: { r: 180, g: 40, b: 60 } } }).composite([{ input: Buffer.from('<svg width="224" height="224"><circle cx="112" cy="112" r="60" fill="gold"/></svg>') }]).png().toBuffer();
+      const run = await timed(() => embedPinnedRegion(crop, { x: 0, y: 0, width: 224, height: 224 }));
+      if (!run.value) console.log("NOT RUN 10: the pinned DINOv2 worker returned no feature (weights or Python unavailable); nothing was substituted");
+      else {
+        assert.deepEqual([run.value.vector.length, run.value.modelId, run.value.source, run.value.checkpointVerified], [384, "threadflo.dinov2-vits14-384", "dinov2-worker", true]);
+        console.log(`PASS 10: the pinned DINOv2 ViT-S/14 worker produced a 384-dimension feature with a verified checkpoint (${run.value.device ?? "device unknown"}, ${run.ms} ms wall time including process start; not a latency benchmark)`);
+      }
+    }
   } finally {
     const { passportLocalDB } = await import("../lib/server/passport-database");
     if (process.env.THREADFLO_PASSPORT_TEST_DATABASE_URL) await passportLocalDB()?.end();
