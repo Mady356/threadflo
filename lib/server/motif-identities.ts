@@ -1,6 +1,8 @@
 import { AuthError } from "./auth";
 import { captureDB, captureScope } from "./smart-capture";
 import type { OperationalActor } from "./operational/authz";
+import { retrieveMotifSnapshot } from "./motif-gallery";
+import { motifGalleryEnabled } from "@/lib/vision/motif-gallery";
 import { IDENTITY_ACTIONS, motifIdentitiesEnabled, suggestIdentities, type IdentityAction, type IdentityCatalogue } from "@/lib/vision/motif-identities";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -78,17 +80,15 @@ export async function decideMotifIdentity(actor: OperationalActor, body: Record<
   return data;
 }
 
-// Read-only: reuses the Phase 3B snapshot search and maps neighbours to identities a person already accepted.
+// Read-only: goes through the Phase 3B retrieval so its draft-owner and product-target checks apply here too.
 export async function suggestMotifIdentities(actor: OperationalActor, entityId: string, referenceId: string) {
   const catalogue = await readMotifIdentities(actor, entityId);
   const reference = catalogue.references.find(item => item.id === referenceId);
   if (!reference) throw new AuthError("This motif reference is outside your branch.", 404);
+  if (!motifGalleryEnabled()) return { status: "not_run", reason: "Gallery search is off, so no similar identity can be suggested.", suggestions: [], identityAccepted: false };
   const { data: snapshot, error: snapshotError } = await captureDB().from("vision_motif_gallery_snapshots").select("id").eq("business_id", actor.businessId).eq("document->>entityId", entityId).order("created_at", { ascending: false }).limit(1).maybeSingle();
   fail(snapshotError);
   if (!snapshot) return { status: "not_run", reason: "No gallery snapshot has been published for this branch.", suggestions: [], identityAccepted: false };
-  const { data, error } = await captureDB().rpc("retrieve_motif_snapshot", {
-    p_business: actor.businessId, p_actor: actor.userId, p_role: actor.role, p_entity: entityId, p_snapshot: snapshot.id, p_session: reference.session_id, p_observation: reference.observation_id,
-  });
-  fail(error);
-  return { status: data?.status || "not_run", reason: data?.reason || "", snapshotId: snapshot.id, suggestions: suggestIdentities(catalogue, data?.candidates || []), identityAccepted: false };
+  const result = await retrieveMotifSnapshot(actor, { entityId, snapshotId: snapshot.id, sessionId: reference.session_id, observationId: reference.observation_id });
+  return { status: result?.status || "not_run", reason: result?.reason || "", snapshotId: snapshot.id, suggestions: suggestIdentities(catalogue, result?.candidates || []), identityAccepted: false };
 }

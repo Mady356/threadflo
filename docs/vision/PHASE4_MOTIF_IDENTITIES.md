@@ -1,6 +1,6 @@
 # Phase 4: human-reviewed motif identity catalogue
 
-Base: `codex/vision-phase3b-motif-gallery` at `bcb6ab736a276747c0b3f12f8f3bedc10f809bd5`. Migration `109` depends on unapplied migrations 105–108. Nothing is applied to hosted Supabase. The flag `THREADFLO_MOTIF_IDENTITIES` is off by default and separate from `THREADFLO_MOTIF_GALLERY`.
+Base: `codex/vision-phase3b-motif-gallery` at `5efab032a9a657e8ac74a59d0c654b099a9b5a74` (rebased from `bcb6ab7` after PR #25 advanced). Migration `109` depends on unapplied migrations 105–108. Nothing is applied to hosted Supabase. The flag `THREADFLO_MOTIF_IDENTITIES` is off by default and separate from `THREADFLO_MOTIF_GALLERY`.
 
 A motif identity names one recurring drawing. It is not a SKU, colourway, supplier article, product variant, or complete saree design. Real-saree retrieval quality stays `NOT_EVALUATED — insufficient independently reviewed real-garment evidence`.
 
