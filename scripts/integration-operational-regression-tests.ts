@@ -26,7 +26,7 @@ async function main() {
    if(code!==0)process.exitCode=1;
    results.push({command:`npm run ${script}`,code,status:code===0?'PASS':'FAIL',environment:baseline?'PR29 baseline, disposable PostgreSQL17':'full canonical chain, disposable PostgreSQL17'});
   }
-  await writeFile(`/private/tmp/threadflo-phase7-operational${baseline?'-baseline':''}-results.json`,JSON.stringify(results,null,2));
+  await writeFile(process.env.POST_PHASE7_OPERATIONAL_RESULTS_PATH || `/private/tmp/threadflo-phase7-operational${baseline?'-baseline':''}-results.json`,JSON.stringify(results,null,2));
  } finally {await c.stop();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

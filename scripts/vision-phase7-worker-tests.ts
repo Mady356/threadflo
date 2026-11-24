@@ -83,7 +83,8 @@ async function main() {
       photograph: { filename, sha256: createHash("sha256").update(bytes).digest("hex"), authorization: "checked-in engineering fixture" },
       measuredAt: new Date().toISOString(), subprocessIncludingStartupMs: performance.now() - started, modelExecution: actual.modelExecution,
       note: "Actual pinned DINOv2 forward pass on the checked-in kurta fixture. Not a real-saree evaluation, camera test, employee journey or production benchmark." };
-    await writeFile("docs/vision/phase7-worker-fixture-measurement.json", JSON.stringify(evidence, null, 2) + "\n");
+    const outputPath = process.argv.find(arg => arg.startsWith("--output="))?.slice("--output=".length) || "docs/vision/phase7-worker-fixture-measurement.json";
+    await writeFile(outputPath, JSON.stringify(evidence, null, 2) + "\n");
     console.log(`PASS actual pinned worker fixture: ${actual.modelExecution.elapsedMs!.toFixed(3)} ms model-only on ${actual.modelExecution.device}; empirical evaluation NOT RUN`);
   }
 }

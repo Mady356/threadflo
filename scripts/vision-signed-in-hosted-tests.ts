@@ -7,9 +7,11 @@
  * node --env-file=.env.disposable.local --import tsx scripts/vision-signed-in-hosted-tests.ts
  * (needs `next dev -p 3150` started with the same env file). Writes docs/vision/p1-5-signed-in-evidence.json and,
  * for the browser pass, the git-ignored .env.p15-ui.local (test accounts for this disposable project only).
+ * POST_PHASE7_AUTH_ACCEPTANCE=1 permits only the exact local acceptance Supabase/PG pair,
+ * uses .env.auth-acceptance.local for workers, and writes separate integration evidence/ignored UI credentials.
  */
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { promisify } from "node:util";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -20,14 +22,31 @@ import { sareeSessionRequest } from "../lib/vision/guided-flow";
 import { acceptedProjection, targetKey } from "../lib/smart-capture/validation";
 import { promotionStatus } from "../lib/vision/motif-promotion";
 import { passportFixture } from "./passport-tests";
+import { phase7AuthenticatedReview } from "./vision-phase7-authenticated-review";
 
 const DISPOSABLE = "ddteqtrpqmsmfklgbrov";
 const BASE = process.env.P15_BASE_URL || "http://localhost:3150";
 const VIEWS = ["overview", "body_detail", "border_detail", "pallu_detail", "motif_detail"];
 const PHOTOS = "design_handoff_threadflo_mobile/assets/products";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-if (new URL(url).hostname !== `${DISPOSABLE}.supabase.co`) throw new Error("Refusing: not the disposable project");
-if (!String(process.env.DATABASE_URL).includes(`postgres.${DISPOSABLE}`)) throw new Error("Refusing: DATABASE_URL is not the disposable project");
+const LOCAL_ACCEPTANCE = process.env.POST_PHASE7_AUTH_ACCEPTANCE === "1";
+if (LOCAL_ACCEPTANCE) {
+  if (new URL(url).href !== "http://127.0.0.1:55561/") throw new Error("Refusing: local acceptance requires exactly http://127.0.0.1:55561");
+  const database = new URL(process.env.DATABASE_URL || "");
+  if (!["postgres:", "postgresql:"].includes(database.protocol) || database.hostname !== "127.0.0.1" || database.port !== "55562" || database.pathname !== "/postgres" || database.username !== "postgres" || database.search || database.hash) throw new Error("Refusing: local acceptance requires postgres on 127.0.0.1:55562/postgres without connection overrides");
+  const app = new URL(BASE);
+  if (app.protocol !== "http:" || !["localhost", "127.0.0.1"].includes(app.hostname) || app.username || app.password || app.search || app.hash || app.pathname !== "/") throw new Error("Refusing: local acceptance requires a loopback Next app");
+} else {
+  if (new URL(url).hostname !== `${DISPOSABLE}.supabase.co`) throw new Error("Refusing: not the disposable project");
+  if (!String(process.env.DATABASE_URL).includes(`postgres.${DISPOSABLE}`)) throw new Error("Refusing: DATABASE_URL is not the disposable project");
+}
+const PROJECT = LOCAL_ACCEPTANCE ? "post-phase7-local-auth" : DISPOSABLE;
+const EVIDENCE_PATH = LOCAL_ACCEPTANCE ? "docs/integration/evidence/authenticated-vision-acceptance.json" : "docs/vision/p1-5-signed-in-evidence.json";
+const SOURCE_PROVENANCE = LOCAL_ACCEPTANCE ? {
+  commit: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+  sourceSha256: Object.fromEntries(["scripts/vision-signed-in-hosted-tests.ts", "scripts/vision-phase7-authenticated-review.ts", "scripts/garment-worker.ts"].map(file => [file, createHash("sha256").update(readFileSync(file)).digest("hex")])),
+  interpretation: "Commit plus exact working-tree source hashes; local guard/helper changes may not yet be committed.",
+} : undefined;
 const admin = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY || "", { auth: { persistSession: false, autoRefreshToken: false } });
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
@@ -38,6 +57,12 @@ const pass = (id: string, actor: string, scope: string, entry: string, expected:
 };
 const redact = (value: unknown): unknown => Array.isArray(value) ? value.map(redact)
   : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, /token|secret|signed|password/i.test(k) ? "[redacted]" : redact(v)])) : value;
+function fail(error: unknown): never {
+  const message = error instanceof Error ? error.message : String(error);
+  writeFileSync(EVIDENCE_PATH, JSON.stringify({ project: PROJECT, at: new Date().toISOString(), provenance: SOURCE_PROVENANCE, evidence, failure: message.slice(0, 1500) }, null, 2) + "\n");
+  console.error(`FAIL ${message.slice(0, 1500)}`);
+  process.exit(1);
+}
 
 type Res = { status: number; json: any };
 async function api(token: string | null, path: string, body?: unknown): Promise<Res> {
@@ -75,7 +100,7 @@ async function user(role: string, business: string, tag: string, run: string) {
 
 // Async so idle keep-alive sockets are noticed as closed while the worker runs.
 async function worker(jobId: string) {
-  await promisify(execFile)(process.execPath, ["--env-file=.env.disposable.local", "--import", "tsx", "scripts/garment-worker.ts", "--once"], {
+  await promisify(execFile)(process.execPath, [`--env-file=${LOCAL_ACCEPTANCE ? ".env.auth-acceptance.local" : ".env.disposable.local"}`, "--import", "tsx", "scripts/garment-worker.ts", "--once"], {
     env: { ...process.env, THREADFLO_GARMENT_JOB_ID: jobId, THREADFLO_WORKER_KIND: "garment" }, timeout: 300_000, maxBuffer: 1 << 20,
   }).catch(error => { throw new Error(`worker ${jobId}: ${String(error.stderr || error.message).slice(-400)}`); });
 }
@@ -137,7 +162,8 @@ async function checksums(db: pg.Client) {
 
 async function main() {
   const run = randomUUID().slice(0, 8);
-  const db = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+  const db = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: LOCAL_ACCEPTANCE ? false : { rejectUnauthorized: false } });
+  db.on("error", fail);
   await db.connect();
   // --- Seed (service role, as provisioning does): Business A with two branches, Business B, products, sales and stock.
   const B = randomUUID(), B2 = randomUUID(), G = randomUUID(), G2 = randomUUID(), E = randomUUID(), E2 = randomUUID(), E3 = randomUUID();
@@ -152,6 +178,9 @@ async function main() {
   const purchaser = await user("purchase", B, "purchaser", run), photographer = await user("inventory", B, "photographer", run);
   const sales = await user("sales", B, "sales", run), denied = await user("manager", B, "denied", run), branch2 = await user("purchase", B, "branch2", run);
   const ownerB = await user("owner", B2, "ownerB", run), purchaserB = await user("purchase", B2, "purchaserB", run);
+  const blindOne = LOCAL_ACCEPTANCE ? await user("manager", B, "blindOne", run) : null;
+  const blindTwo = LOCAL_ACCEPTANCE ? await user("manager", B, "blindTwo", run) : null;
+  const branchDenied = LOCAL_ACCEPTANCE ? await user("inventory", B, "branchDenied", run) : null;
   must(await admin.from("entity_access").insert([
     { user_id: purchaser.id, company_entity_id: E, permissions: { view: true, item_master_edit: true } },
     { user_id: photographer.id, company_entity_id: E, permissions: { view: true } },
@@ -159,6 +188,7 @@ async function main() {
     { user_id: denied.id, company_entity_id: E, permissions: { view: true, item_master_edit: false } },
     { user_id: branch2.id, company_entity_id: E2, permissions: { view: true } },
     { user_id: purchaserB.id, company_entity_id: E3, permissions: { view: true } },
+    ...(branchDenied ? [{ user_id: branchDenied.id, company_entity_id: E2, permissions: { view: true } }] : []),
   ]), "entity_access");
   const visit = randomUUID();
   must(await admin.from("sales_visits").insert({ id: visit, business_id: B, business_group_id: G, company_entity_id: E, location_id: LOC, created_by: owner.id, document: {}, status: "confirmed" }), "visit");
@@ -166,9 +196,10 @@ async function main() {
   must(await admin.from("sales_visit_lines").insert({ id: randomUUID(), visit_id: visit, product_id: P1, snapshot: { unit: "pcs" }, quantity: 2, total: 5000, handed: 2 }), "line");
   must(await admin.from("inventory_units").insert({ id: randomUUID(), product_id: P1, company_entity_id: E, location_id: LOC, status: "in_stock", quantity: 3, metadata: { unit: "pcs" } }), "stock");
   const ctx = (actor: { tag: string; role: string }, scope = "A/Shop") => [`${actor.tag} (${actor.role})`, scope] as const;
-  pass("SEED-1", "service role", "A,B", "Supabase Auth admin + PostgREST", "10 synthetic users sign in with real passwords through Supabase Auth",
-    "10 sessions issued: owner, admin, manager, purchaser (item-master edit), photographer (inventory), sales, item-edit-denied manager, other-branch purchaser, B owner, B purchaser");
+  pass("SEED-1", "service role", "A,B", "Supabase Auth admin + PostgREST", `${LOCAL_ACCEPTANCE ? 13 : 10} synthetic users sign in with real passwords through Supabase Auth`,
+    "10 routine sessions issued: owner, admin, manager, purchaser (item-master edit), photographer (inventory), sales, item-edit-denied manager, other-branch purchaser, B owner, B purchaser" + (LOCAL_ACCEPTANCE ? "; plus two fresh unexposed blind reviewers and an E2-only inventory actor" : ""));
   const before = await checksums(db);
+  if (LOCAL_ACCEPTANCE) console.log("INFO Vision operational baseline captured; defer unrelated database mutations until ISO-1 completes");
 
   // --- SEC: direct database access and forged sessions.
   const asMember = createClient(url, anonKey, { auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${purchaser.token}` } } });
@@ -215,6 +246,13 @@ async function main() {
   pass("D1-1", ...ctx(photographer), "POST /api/capture/assets → Storage signed URL → POST /api/vision/sessions/:id/assets",
     "product session bound to P1; 5 originals in private Storage with matching sha256; reopen returns the same session; sales, other-branch and B refused; anon cannot download",
     `session ${one.session.id} target product/${P1.slice(0, 8)}; 5 hashes match; reopen same id`, { session: one.session.id });
+  if (branchDenied) {
+    const read = await api(branchDenied.token, `/api/vision/sessions/${one.session.id}`);
+    assert.ok([403, 404].includes(read.status), `full branch denial: ${show(read)}`);
+    await refused(branchDenied.token, "/api/vision/sessions", one.request, [403, 404], "inventory actor has no access to E");
+    await refused(branch2.token, "/api/vision/motif-identities/reviews", { action: "begin", entityId: E, referenceId: randomUUID(), idempotencyKey: `branch-denied-${run}` }, [403, 404], "otherwise review-authorized purchaser has no access to E");
+    pass("BRANCH-1", "E2-only inventory and E2-only purchaser Auth JWTs", "A/E2 only → A/Shop", "GET/POST Vision sessions; POST independent review", "actors otherwise able to capture/review have no branch access to E and cannot read or write E", "all refused 403/404; no E entity_access grant");
+  }
 
   // --- D2. Regions: create, edit (supersede), remove, stale rejection.
   const [, body, border, pallu, motif] = one.shots;
@@ -322,6 +360,7 @@ async function main() {
   const pair = await pairOf(Y, ref.D.id);
   assert.equal(pair.state, "accepted");
   pass("D7-1", ...ctx(manager), "POST /api/vision/motif-identities", "purchaser proposes, purchaser cannot confirm, manager confirms and accepts D; identity carries no product/SKU; B refused", `identity ${Y.slice(0, 8)} confirmed`, { identity: Y });
+  if (blindOne && blindTwo) await phase7AuthenticatedReview({ api, db, pass, base: BASE, businessId: B, entityId: E, referenceId: ref.D.id, identityId: Y, identityName: "P1-5 peacock", productId: P1, reviewerOne: blindOne, reviewerTwo: blindTwo, adjudicator: owner, denied: sales, run });
 
   const link = (token: string, input: object) => api(token, "/api/vision/motif-commerce", { entityId: E, idempotencyKey: `lnk-${run}-${++k}`, ...input });
   assert.ok([403, 409].includes((await link(manager.token, { state: "approved", productId: P2, identityId: Y, associationId: pair.id })).status), "unphotographed product refused");
@@ -431,6 +470,12 @@ async function main() {
   pass("D5-4/D6-1", ...ctx(manager), "POST /api/vision/motif-gallery (revoke)",
     "sales, B and other branch cannot revoke; manager revokes; repeat has no second effect; D leaves snapshots and ranking; identity association ended; crop leaves the review list; promotion needs_review; Passport stays r2 with bird; revoked evidence backs no new link; control E and F still ranked",
     `repeat → ${again.status}; ranked = E,F`);
+  if (LOCAL_ACCEPTANCE) {
+    const provenance = await ok(owner.token, `/api/vision/motif-identities/reviews?entity=${E}&reference=${ref.D.id}`);
+    assert.deepEqual([provenance.eligible, provenance.reason, provenance.decisions.length], [false, "source_stale", 2]);
+    assert.ok(provenance.adjudicationId, "revocation retains the prior adjudication audit record");
+    pass("P7-4", ...ctx(owner), "GET independent review after real reference revoke", "source revocation invalidates eligibility and retains both independent decisions and adjudication", "eligible=false; source_stale; two decisions and prior adjudication retained");
+  }
 
   // --- Operational isolation over the whole journey.
   const after = await checksums(db);
@@ -441,19 +486,16 @@ async function main() {
     `changed: ${changed.join(", ")}`);
 
   // --- Fixture for the browser pass: a fresh crop F is still live for the Revoke button; accounts stay local.
-  writeFileSync(".env.p15-ui.local", Object.entries({
+  writeFileSync(LOCAL_ACCEPTANCE ? ".env.phase7-auth-ui.local" : ".env.p15-ui.local", Object.entries({
     P15_RUN: run, P15_ENTITY: E, P15_PRODUCT: P1, P15_SESSION: one.session.id, P15_REF_F: ref.F.id, P15_REF_E: ref.E.id,
     P15_MANAGER_EMAIL: accounts.manager.email, P15_MANAGER_PASSWORD: accounts.manager.password,
     P15_PHOTOGRAPHER_EMAIL: accounts.photographer.email, P15_PHOTOGRAPHER_PASSWORD: accounts.photographer.password,
     P15_SALES_EMAIL: accounts.sales.email, P15_SALES_PASSWORD: accounts.sales.password,
+    ...(LOCAL_ACCEPTANCE ? { P7_REVIEWER_ONE_EMAIL: accounts.blindOne.email, P7_REVIEWER_ONE_PASSWORD: accounts.blindOne.password, P7_REVIEWER_TWO_EMAIL: accounts.blindTwo.email, P7_REVIEWER_TWO_PASSWORD: accounts.blindTwo.password } : {}),
   }).map(([a, b]) => `${a}=${b}`).join("\n") + "\n");
-  writeFileSync("docs/vision/p1-5-signed-in-evidence.json", JSON.stringify({ project: DISPOSABLE, base: BASE, at: new Date().toISOString(), run, business: { A: B, B: B2 }, evidence }, null, 2) + "\n");
+  writeFileSync(EVIDENCE_PATH, JSON.stringify({ project: PROJECT, base: BASE, at: new Date().toISOString(), provenance: SOURCE_PROVENANCE, run, business: { A: B, B: B2 }, evidence, fixtureOnly: true, cameraHardware: "BLOCKED — no actual device", empiricalTesting: "NOT_RUN", sareeAccuracy: "NOT_EVALUATED" }, null, 2) + "\n");
   await db.end();
-  console.log(`PASS signed-in Vision journey on ${DISPOSABLE} (${evidence.length} checks)`);
+  console.log(`PASS signed-in Vision journey on ${PROJECT} (${evidence.length} checks)`);
 }
 
-main().catch(error => {
-  writeFileSync("docs/vision/p1-5-signed-in-evidence.json", JSON.stringify({ project: DISPOSABLE, at: new Date().toISOString(), evidence, failure: String(error?.message || error).slice(0, 1500) }, null, 2) + "\n");
-  console.error(`FAIL ${String(error?.message || error).slice(0, 1500)}`);
-  process.exit(1);
-});
+main().catch(fail);
