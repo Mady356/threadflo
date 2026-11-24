@@ -186,11 +186,6 @@
 .purchase-captured-page > div > .tf-button {
   flex: 1;
 }
-.tf-app .purchase-captured-page > div > .tf-button {
-  height: 44px;
-  min-height: 44px;
-  border-radius: 16px;
-}
 .purchase-invoice-camera:not(.purchase-invoice-paused) > .tf-primary-action-bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -202,11 +197,6 @@
   grid-template-columns: repeat(2, minmax(0, 170px));
   padding: 8px 16px max(16px, env(safe-area-inset-bottom));
   gap: 10px;
-}
-.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar > .tf-button {
-  height: 44px;
-  min-height: 44px;
-  border-radius: 16px;
 }
 @media (max-width: 383px) {
   .tf-app.tf-approved .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar {

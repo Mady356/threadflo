@@ -402,7 +402,3 @@
   font-weight: 400;
   opacity: 1;
 }
-.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled { background:var(--tf-background); color:var(--tf-muted); border:1px solid var(--tf-border); opacity:1; }
-.tf-app.tf-approved .purchase-return-workspace[data-figma-node="2387:9277"]:not(:has(.purchase-receipt-card)) > .tf-primary-action-bar .tf-primary:disabled {
-  opacity: .4;
-}

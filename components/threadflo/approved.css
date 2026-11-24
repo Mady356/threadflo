@@ -213,3 +213,19 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-camera-shutter:disabled { opacity:.55; }
 .tf-inline-add-action {display:inline-flex;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:0 4px;border:0;background:transparent;color:var(--tf-primary);font:500 13px/18px var(--tf-font);text-align:left;cursor:pointer;}
 .tf-inline-add-action:disabled {opacity:.5;cursor:default;}
+
+/* Purchase state-specific action appearance stays with the canonical owner. */
+.tf-app .purchase-captured-page > div > .tf-button {
+  height: 44px;
+  min-height: 44px;
+  border-radius: 16px;
+}
+.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar > .tf-button {
+  height: 44px;
+  min-height: 44px;
+  border-radius: 16px;
+}
+.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled { background:var(--tf-background); color:var(--tf-muted); border:1px solid var(--tf-border); opacity:1; }
+.tf-app.tf-approved .purchase-return-workspace[data-figma-node="2387:9277"]:not(:has(.purchase-receipt-card)) > .tf-primary-action-bar .tf-primary:disabled {
+  opacity: .4;
+}
