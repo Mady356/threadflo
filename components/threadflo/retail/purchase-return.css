@@ -25,12 +25,12 @@
 .purchase-return-workspace[data-figma-node="2387:9277"] > .purchase-return-content > small {
   font: 400 11px/15px var(--tf-font);
 }
-.tf-app .purchase-return-workspace[data-figma-node="2387:9882"] > .purchase-return-content > .tf-action-navigation > span:first-child,
-.tf-app .purchase-return-workspace[data-figma-node="2387:9882"] > .purchase-return-content > .tf-action-row > span:first-child {
+.tf-app .purchase-return-workspace[data-figma-node="2387:9810"] > .purchase-return-content > .tf-action-navigation > span:first-child,
+.tf-app .purchase-return-workspace[data-figma-node="2387:9810"] > .purchase-return-content > .tf-action-row > span:first-child {
   font: 400 14px/20px var(--tf-font);
 }
-.tf-app .purchase-return-workspace[data-figma-node="2387:9882"] > .purchase-return-content > .tf-action-navigation > span:last-child,
-.tf-app .purchase-return-workspace[data-figma-node="2387:9882"] > .purchase-return-content > .tf-action-row > span:last-child {
+.tf-app .purchase-return-workspace[data-figma-node="2387:9810"] > .purchase-return-content > .tf-action-navigation > span:last-child,
+.tf-app .purchase-return-workspace[data-figma-node="2387:9810"] > .purchase-return-content > .tf-action-row > span:last-child {
   font: 500 13px/18px var(--tf-font);
 }
 .purchase-return-focused {
