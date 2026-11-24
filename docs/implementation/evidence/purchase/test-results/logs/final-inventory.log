@@ -1,0 +1,8 @@
+> satvaseekr-os@0.1.0 test:inventory
+> esbuild scripts/inventory-integrity-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.inventory-test.bundle.cjs && node scripts/.inventory-test.bundle.cjs
+
+
+  scripts/.inventory-test.bundle.cjs  18.4kb
+
+⚡ Done in 7ms
+{"ok":true,"transferOwned":15,"saleOwned":12,"receiveOwned":4,"repurchaseOwned":19,"returnOwned":9,"restoredOwned":5}

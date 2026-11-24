@@ -1,0 +1,168 @@
+{
+  "supplierMigration": {
+    "utc": "2026-11-24T07:31:08.784559+00:00",
+    "target": {
+      "kind": "local",
+      "host": "127.0.0.1",
+      "port": 55422
+    },
+    "reviewClearance": "Root independent review cleared isolated local application only",
+    "newMigration": "20261124072348_purchase_supplier_creation.sql",
+    "migrationSha256": "4ef6faead9de37c4940c25edc67e58629441c70101d689bcceab86500ac4e7cd",
+    "originalSevenUnchanged": [
+      {
+        "file": "supabase/migrations/20261120194245_purchase_receiving_completion.sql",
+        "gitBlob": "b4cc4917563dfdf5784b0844e0bbb1042036822f"
+      },
+      {
+        "file": "supabase/migrations/20261120195352_purchase_return_batches.sql",
+        "gitBlob": "a6a1663f19be2952e8c8a6319710e04a29093ba8"
+      },
+      {
+        "file": "supabase/migrations/20261120202305_purchase_financial_adjustments.sql",
+        "gitBlob": "dc775452197141c7062a8f6b8c92399c760a4530"
+      },
+      {
+        "file": "supabase/migrations/20261120221005_purchase_supplier_design_grouping.sql",
+        "gitBlob": "660c67f704382c1abb55db0a26dd4cf489c53d92"
+      },
+      {
+        "file": "supabase/migrations/20261120222635_purchase_retained_unit_financial_basis.sql",
+        "gitBlob": "1d1c6a41e11fb6f82c0d1b074f813b3eef265ba3"
+      },
+      {
+        "file": "supabase/migrations/20261120230039_purchase_amount_accounting_export.sql",
+        "gitBlob": "c633c7c8256b594ecc672782bfbda2dcf7657a20"
+      },
+      {
+        "file": "supabase/migrations/20261120233720_purchase_item_details_and_colours.sql",
+        "gitBlob": "2e9517983846938e445802fe34a894dd36cd1b65"
+      }
+    ],
+    "command": [
+      "node",
+      "/Users/maadhavangupta/.npm/_npx/aa8e5c70f9d8d161/node_modules/supabase/dist/supabase.js",
+      "--workdir",
+      "/private/tmp/threadflo-purchase-figma",
+      "migration",
+      "up"
+    ],
+    "exitCode": 0
+  },
+  "creditTargetMigrationInitialApplication": {
+    "utc": "2026-11-24T07:35:46.766580+00:00",
+    "target": {
+      "kind": "local",
+      "host": "127.0.0.1",
+      "port": 55422
+    },
+    "reviewClearance": "Root independent review cleared isolated local application only",
+    "newMigration": "20261124073226_purchase_credit_evidence_targets.sql",
+    "migrationSha256": "83767c29eb81181a7b3af583749f22f6865e8bd2599752eeb3503cca2810fb48",
+    "originalSevenUnchanged": [
+      {
+        "file": "supabase/migrations/20261120194245_purchase_receiving_completion.sql",
+        "gitBlob": "b4cc4917563dfdf5784b0844e0bbb1042036822f"
+      },
+      {
+        "file": "supabase/migrations/20261120195352_purchase_return_batches.sql",
+        "gitBlob": "a6a1663f19be2952e8c8a6319710e04a29093ba8"
+      },
+      {
+        "file": "supabase/migrations/20261120202305_purchase_financial_adjustments.sql",
+        "gitBlob": "dc775452197141c7062a8f6b8c92399c760a4530"
+      },
+      {
+        "file": "supabase/migrations/20261120221005_purchase_supplier_design_grouping.sql",
+        "gitBlob": "660c67f704382c1abb55db0a26dd4cf489c53d92"
+      },
+      {
+        "file": "supabase/migrations/20261120222635_purchase_retained_unit_financial_basis.sql",
+        "gitBlob": "1d1c6a41e11fb6f82c0d1b074f813b3eef265ba3"
+      },
+      {
+        "file": "supabase/migrations/20261120230039_purchase_amount_accounting_export.sql",
+        "gitBlob": "c633c7c8256b594ecc672782bfbda2dcf7657a20"
+      },
+      {
+        "file": "supabase/migrations/20261120233720_purchase_item_details_and_colours.sql",
+        "gitBlob": "2e9517983846938e445802fe34a894dd36cd1b65"
+      }
+    ],
+    "command": [
+      "node",
+      "/Users/maadhavangupta/.npm/_npx/aa8e5c70f9d8d161/node_modules/supabase/dist/supabase.js",
+      "--workdir",
+      "/private/tmp/threadflo-purchase-figma",
+      "migration",
+      "up"
+    ],
+    "exitCode": 0
+  },
+  "creditTargetFinalFunctionRefresh": {
+    "utc": "2026-11-24T07:44:13.070945+00:00",
+    "target": {
+      "kind": "local",
+      "host": "127.0.0.1",
+      "port": 55422
+    },
+    "reviewClearance": "Root independent review cleared final finite-numeric guard and isolated function refresh only",
+    "migrationFile": "supabase/migrations/20261124073226_purchase_credit_evidence_targets.sql",
+    "migrationFileSha256": "f2e35535e3f895019520906fe14ca1e6e9669a366f5ff45f53736ceea3db8f3f",
+    "executedSqlSha256": "b186f9708d6af7dc8a08a3699ea8be76d44d4b8716969f2ad1a32cd5398b119d",
+    "originalSevenUnchanged": [
+      {
+        "file": "supabase/migrations/20261120194245_purchase_receiving_completion.sql",
+        "gitBlob": "b4cc4917563dfdf5784b0844e0bbb1042036822f"
+      },
+      {
+        "file": "supabase/migrations/20261120195352_purchase_return_batches.sql",
+        "gitBlob": "a6a1663f19be2952e8c8a6319710e04a29093ba8"
+      },
+      {
+        "file": "supabase/migrations/20261120202305_purchase_financial_adjustments.sql",
+        "gitBlob": "dc775452197141c7062a8f6b8c92399c760a4530"
+      },
+      {
+        "file": "supabase/migrations/20261120221005_purchase_supplier_design_grouping.sql",
+        "gitBlob": "660c67f704382c1abb55db0a26dd4cf489c53d92"
+      },
+      {
+        "file": "supabase/migrations/20261120222635_purchase_retained_unit_financial_basis.sql",
+        "gitBlob": "1d1c6a41e11fb6f82c0d1b074f813b3eef265ba3"
+      },
+      {
+        "file": "supabase/migrations/20261120230039_purchase_amount_accounting_export.sql",
+        "gitBlob": "c633c7c8256b594ecc672782bfbda2dcf7657a20"
+      },
+      {
+        "file": "supabase/migrations/20261120233720_purchase_item_details_and_colours.sql",
+        "gitBlob": "2e9517983846938e445802fe34a894dd36cd1b65"
+      }
+    ],
+    "command": [
+      "docker",
+      "exec",
+      "-i",
+      "supabase_db_threadflo-purchase-local-review",
+      "psql",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-X",
+      "-f",
+      "-"
+    ],
+    "inputSqlFile": "reviewed-local-credit-function-refresh.sql",
+    "exitCode": 0
+  },
+  "metadata": {
+    "migrationCount": 113,
+    "latestVersion": "20261124073226",
+    "readOnlyQuery": "final-local-security-metadata.sql",
+    "output": "logs/final-local-security-metadata.log"
+  }
+}

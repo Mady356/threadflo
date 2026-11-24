@@ -1,0 +1,1 @@
+PASS supplier credit evidence targets: canonical original/return/correction, exact replay, changed/mismatched target denial, private-file target matching, legacy return/reference rules, cancellation recovery, role/entity ACL and unchanged stock/accounting/purchase/supplier balance.

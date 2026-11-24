@@ -1,0 +1,178 @@
+version                                       
+-------------------------------------------------------------------------------------
+ PostgreSQL 17.12 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit
+(1 row)
+
+    version     
+----------------
+ 001
+ 002
+ 003
+ 004
+ 005
+ 006
+ 007
+ 008
+ 009
+ 010
+ 011
+ 012
+ 013
+ 014
+ 015
+ 016
+ 017
+ 018
+ 019
+ 020
+ 021
+ 022
+ 023
+ 024
+ 025
+ 026
+ 027
+ 028
+ 029
+ 030
+ 031
+ 032
+ 033
+ 034
+ 035
+ 036
+ 037
+ 038
+ 039
+ 040
+ 041
+ 042
+ 043
+ 044
+ 045
+ 046
+ 047
+ 048
+ 049
+ 050
+ 051
+ 052
+ 053
+ 054
+ 055
+ 056
+ 057
+ 058
+ 059
+ 060
+ 061
+ 062
+ 063
+ 064
+ 065
+ 066
+ 067
+ 068
+ 069
+ 070
+ 071
+ 072
+ 073
+ 074
+ 075
+ 076
+ 077
+ 078
+ 079
+ 080
+ 081
+ 082
+ 083
+ 084
+ 085
+ 086
+ 087
+ 088
+ 089
+ 090
+ 091
+ 092
+ 093
+ 094
+ 095
+ 096
+ 097
+ 098
+ 099
+ 100
+ 101
+ 102
+ 103
+ 104
+ 20261120194245
+ 20261120195352
+ 20261120202305
+ 20261120221005
+ 20261120222635
+ 20261120230039
+ 20261120233720
+ 20261124072348
+ 20261124073226
+(113 rows)
+
+             relname              | relrowsecurity | anon_direct | authenticated_direct 
+----------------------------------+----------------+-------------+----------------------
+ purchase_amount_adjustments      | t              | f           | f
+ purchase_financial_cancellations | t              | f           | f
+ purchase_receiving_cancellations | t              | f           | f
+ purchase_receiving_events        | t              | f           | f
+ purchase_return_batches          | t              | f           | f
+ purchase_return_cancellations    | t              | f           | f
+ purchase_supplier_credit_files   | t              | f           | f
+ purchase_supplier_credit_notes   | t              | f           | f
+(8 rows)
+
+              proname               | prosecdef | anon_execute | authenticated_execute | service_execute 
+------------------------------------+-----------+--------------+-----------------------+-----------------
+ bridge_capture_purchase_adjustment | t         | f            | f                     | t
+ purchase_amount_accounting_states  | f         | f            | f                     | t
+ purchase_amount_correct            | f         | f            | f                     | t
+ purchase_create_supplier           | f         | f            | f                     | t
+ purchase_financial_resolve         | f         | f            | f                     | t
+ purchase_financial_state           | f         | f            | f                     | t
+ purchase_item_colours              | f         | f            | f                     | t
+ purchase_receive_remaining         | f         | f            | f                     | t
+ purchase_receiving_resolve         | f         | f            | f                     | t
+ purchase_return_availability       | f         | f            | f                     | t
+ purchase_return_batch              | f         | f            | f                     | t
+ purchase_return_eligible_ids       | f         | f            | f                     | t
+ purchase_return_resolve            | f         | f            | f                     | t
+ purchase_supplier_credit_link      | f         | f            | f                     | t
+(14 rows)
+
+ installed_migrations | latest_migration 
+----------------------+------------------
+                  113 | 20261124073226
+(1 row)
+
+ finite_numeric_guard_installed 
+--------------------------------
+ t
+(1 row)
+
+           table_name           |   column_name   | is_nullable 
+--------------------------------+-----------------+-------------
+ purchase_supplier_credit_files | adjustment_id   | YES
+ purchase_supplier_credit_files | return_batch_id | YES
+ purchase_supplier_credit_notes | adjustment_id   | YES
+ purchase_supplier_credit_notes | return_batch_id | YES
+(4 rows)
+
+                      conname                      |                               definition                               
+---------------------------------------------------+------------------------------------------------------------------------
+ purchase_credit_file_single_target                | CHECK (((return_batch_id IS NULL) OR (adjustment_id IS NULL)))
+ purchase_credit_single_target                     | CHECK (((return_batch_id IS NULL) OR (adjustment_id IS NULL)))
+ purchase_supplier_credit_files_adjustment_id_fkey | FOREIGN KEY (adjustment_id) REFERENCES purchase_amount_adjustments(id)
+ purchase_supplier_credit_notes_adjustment_id_fkey | FOREIGN KEY (adjustment_id) REFERENCES purchase_amount_adjustments(id)
+(4 rows)
+

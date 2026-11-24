@@ -1,0 +1,11 @@
+{
+  "file": "design_handoff_purchase_invoice/support.js",
+  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "headGitBlob": "cb009b69ec6b5e00f48c6287a587fe7e0c6c421b",
+  "workingTreeGitBlob": "cb009b69ec6b5e00f48c6287a587fe7e0c6c421b",
+  "unchanged": true,
+  "errors": [
+    "198:10 react/no-deprecated ReactDOM.render",
+    "1215:9 @next/next/no-assign-module-variable"
+  ]
+}

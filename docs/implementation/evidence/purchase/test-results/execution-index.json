@@ -1,0 +1,1429 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-11-24T07:58:36.044908+00:00",
+  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "branch": "codex/purchase-consolidated-figma",
+  "environment": {
+    "node": "22.22.0",
+    "npm": "10.9.4",
+    "platform": "macOS arm64",
+    "localSupabaseApi": "http://127.0.0.1:55421",
+    "localSupabaseDatabase": "127.0.0.1:55422",
+    "privateNativeShareFixture": "127.0.0.1:55494",
+    "optimizedApplication": "http://127.0.0.1:3195",
+    "data": "Fictional local fixtures only",
+    "hostedDatabaseOrLiveErp": "Not used",
+    "credentials": "Not included; default disposable database URL passwords redacted"
+  },
+  "interpretation": "Exact source checkpoints and outputs are recorded per command. Superseded passes are historical. Legacy source assertions remain failed. Passing domain/build/e2e tests do not certify any unobserved Figma state.",
+  "finalAcceptance": {
+    "utc": "2026-11-24T07:58:35.964159+00:00",
+    "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+    "currentCommittedRevision": "7f6b402f7d8536ed9a040a50c72e5454c9e7017a",
+    "applicationSourceManifestSha256": "6af2de856503f685d9604854871be895004e8448059dbf880bb67c4440e5b121",
+    "buildManifestMatchesCurrentApplication": true,
+    "e2eTestScriptMatchesExecutedVersion": true,
+    "finalE2eSourceManifestSha256": "6f898f806e21ed7f2fd4598cd8f7b779f97b08e72e691231918050f634ffd76a",
+    "finalE2eScriptSha256": "3d121aad2c67e45f0e128bc59d32b4f4dc331a6bf8b3d9fc61072b6a1d79c346",
+    "finalBuild": "final-closed-production-build",
+    "finalE2e": "final-closed-local-e2e",
+    "committedApplicationContentEqualsExecutedBuild": true,
+    "executionRevisionInterpretation": "Tests actually executed from baseCommit plus the recorded dirty source manifests; currentCommittedRevision was subsequently verified byte-equivalent for all1436 built application/assets files. No command was retrospectively attributed to the later commit."
+  },
+  "commands": [
+    {
+      "suite": "accounting",
+      "command": [
+        "npm",
+        "run",
+        "test:accounting"
+      ],
+      "startUtc": "2026-11-24T06:50:05.312723+00:00",
+      "finishUtc": "2026-11-24T06:50:05.952984+00:00",
+      "seconds": 0.64,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "accounting",
+      "result": "PASS",
+      "output": "logs/accounting.log",
+      "outputSha256": "77c00477dbb5a660dea0310a091facab2ad2bd6c0c8d75934e1aed87f48d402e"
+    },
+    {
+      "suite": "bridge",
+      "command": [
+        "npm",
+        "run",
+        "test:bridge"
+      ],
+      "startUtc": "2026-11-24T06:50:05.315484+00:00",
+      "finishUtc": "2026-11-24T06:50:11.531555+00:00",
+      "seconds": 6.22,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "bridge",
+      "result": "PASS",
+      "output": "logs/bridge.log",
+      "outputSha256": "54f56cd49eac034fe3355561160ee7ca51f46dd1f0ef8bbee57a06abbaf68cb5"
+    },
+    {
+      "command": [
+        "python3",
+        "/private/tmp/threadflo-purchase-strict-tests/run-local-server.py"
+      ],
+      "utc": "2026-11-24T07:49:23.816162+00:00",
+      "exitCode": 1,
+      "result": "SOURCE_GUARD_REFUSAL",
+      "builtManifest": "94cdc9a4b0c89533e255aac0f4a1e8056371ad3b22347423949897c37d36244e",
+      "currentManifest": "2c4db2f3d255183712339c27ef93b989c8fd1e49b7d27770d93232452b3a1c34",
+      "id": "density-server-fingerprint-refusal",
+      "followedBy": "final-copy-production-build"
+    },
+    {
+      "suite": "design-fidelity",
+      "command": [
+        "npm",
+        "run",
+        "test:design-fidelity"
+      ],
+      "startUtc": "2026-11-24T06:49:57.599307+00:00",
+      "finishUtc": "2026-11-24T06:49:59.210733+00:00",
+      "seconds": 1.61,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "design-fidelity",
+      "result": "PASS",
+      "output": "logs/design-fidelity.log",
+      "outputSha256": "b5dd6298dd57d3e03c80cc974aa3178912e191b1e1b99de697a8cfb2ce25bfde"
+    },
+    {
+      "suite": "entry-pdf",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-entry-pdf-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:50:05.333779+00:00",
+      "finishUtc": "2026-11-24T06:50:09.521613+00:00",
+      "seconds": 4.19,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "entry-pdf",
+      "result": "PASS",
+      "output": "logs/entry-pdf.log",
+      "outputSha256": "7165fc18a41ef1f55e893d72b0148184a2da505cdd1c8ae8ac453ee40747bb61"
+    },
+    {
+      "suite": "extra-branch",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-branch-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.694653+00:00",
+      "finishUtc": "2026-11-24T06:54:53.341619+00:00",
+      "seconds": 0.65,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-branch",
+      "result": "PASS",
+      "output": "logs/extra-branch.log",
+      "outputSha256": "24e6bbaa51f865e587e53ddfb1b531055ee3ce1baab84484fdf88207a0750e1e"
+    },
+    {
+      "suite": "extra-display-regression",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-display-regression-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.696919+00:00",
+      "finishUtc": "2026-11-24T06:54:53.327174+00:00",
+      "seconds": 0.63,
+      "exitCode": 1,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-display-regression",
+      "result": "FAIL",
+      "failureClassification": "Retained legacy source-text assertion; not deleted or weakened",
+      "output": "logs/extra-display-regression.log",
+      "outputSha256": "22dad337768a9cb081f8dc1ca80f3158340ed8466794ea4a4e4b6ab8febdfe72"
+    },
+    {
+      "suite": "extra-duplicate",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-duplicate-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.696074+00:00",
+      "finishUtc": "2026-11-24T06:54:54.908542+00:00",
+      "seconds": 2.21,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-duplicate",
+      "result": "PASS",
+      "output": "logs/extra-duplicate.log",
+      "outputSha256": "c655df9ae2d9ff89ff4ce844d23cb39ba3b1f5a688adc95e693877a1ad31c6c9"
+    },
+    {
+      "suite": "extra-flow",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-flow-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.694420+00:00",
+      "finishUtc": "2026-11-24T06:54:53.372889+00:00",
+      "seconds": 0.68,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-flow",
+      "result": "PASS",
+      "output": "logs/extra-flow.log",
+      "outputSha256": "847d976b1eb89bf60041076f2986c073857587468be749ac631d2954f4576b4c"
+    },
+    {
+      "suite": "extra-home",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-home-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.695126+00:00",
+      "finishUtc": "2026-11-24T06:54:53.327094+00:00",
+      "seconds": 0.63,
+      "exitCode": 1,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-home",
+      "result": "FAIL",
+      "failureClassification": "Retained legacy source-text assertion; not deleted or weakened",
+      "output": "logs/extra-home.log",
+      "outputSha256": "9b605020478f04597cbf82a9d6689262dfe9dc018d4c1df31602ac033631e9b7"
+    },
+    {
+      "suite": "extra-invoice-upload",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-invoice-upload-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.695190+00:00",
+      "finishUtc": "2026-11-24T06:54:53.440907+00:00",
+      "seconds": 0.75,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-invoice-upload",
+      "result": "PASS",
+      "output": "logs/extra-invoice-upload.log",
+      "outputSha256": "574058ce6225e4eabd86ec4fbd25c5199183080e452b44711a0cdc864d175075"
+    },
+    {
+      "suite": "extra-journey",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-journey-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.695092+00:00",
+      "finishUtc": "2026-11-24T06:54:53.354260+00:00",
+      "seconds": 0.66,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-journey",
+      "result": "PASS",
+      "output": "logs/extra-journey.log",
+      "outputSha256": "ce50ee2746abf4520cd56090486ef4f5f1f40d223912d73b5d039e98216c3983"
+    },
+    {
+      "suite": "extra-partition",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-partition-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.695629+00:00",
+      "finishUtc": "2026-11-24T06:54:55.046189+00:00",
+      "seconds": 2.35,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-partition",
+      "result": "PASS",
+      "output": "logs/extra-partition.log",
+      "outputSha256": "9a17edbb6a76996e2f374b037297f569800c5029c374b547fb3129b3c90e43a7"
+    },
+    {
+      "suite": "extra-record-lifecycle",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-record-lifecycle-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.706697+00:00",
+      "finishUtc": "2026-11-24T06:54:54.915869+00:00",
+      "seconds": 2.21,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-record-lifecycle",
+      "result": "PASS",
+      "output": "logs/extra-record-lifecycle.log",
+      "outputSha256": "8cbfe1edd9682bbf2e470997052e6543a00fa1d749b418149695616f822f3a49"
+    },
+    {
+      "suite": "extra-return-safety",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-return-safety-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.730758+00:00",
+      "finishUtc": "2026-11-24T06:54:54.769576+00:00",
+      "seconds": 2.04,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-return-safety",
+      "result": "PASS",
+      "output": "logs/extra-return-safety.log",
+      "outputSha256": "166c1a5443b09b2a445e8b381703dc04d640882c6727c7e04417df476fccb562"
+    },
+    {
+      "suite": "extra-reversal-plan",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-reversal-plan-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.760862+00:00",
+      "finishUtc": "2026-11-24T06:54:53.330579+00:00",
+      "seconds": 0.57,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-reversal-plan",
+      "result": "PASS",
+      "output": "logs/extra-reversal-plan.log",
+      "outputSha256": "157bd669885286f6741ca99f0edd3f0708cb04c908f1b5a7f63f6430eccb65eb"
+    },
+    {
+      "suite": "extra-worklist-summary",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-worklist-summary-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:54:52.726179+00:00",
+      "finishUtc": "2026-11-24T06:54:54.779218+00:00",
+      "seconds": 2.05,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "extra-worklist-summary",
+      "result": "PASS",
+      "output": "logs/extra-worklist-summary.log",
+      "outputSha256": "0d7a4f4fd4039c54ccd866c107e68c8cfe8a47839f6740312f0070822f500c1d"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/private/tmp/threadflo-purchase-figma",
+      "startUtc": "2026-11-24T07:22:29.071723+00:00",
+      "finishUtc": "2026-11-24T07:23:41.184996+00:00",
+      "seconds": 72.11,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "workingTreeCodeDiffSha256": "e0ac372e8e3b2725ff2976410de5c7493d4fffcf738611322f234234ba9f619d",
+      "applicationSourceManifestSha256": "ad94f612c473fc0d7fe656a3be47cf60eb12c9e70cb3ffa5908d9ebc7c7d8cfb",
+      "applicationCodeDiffSha256": "93a233f358f3474ff8f2e8a317bd4895ad492b4f6ca24f2eb31060adf7911ccb",
+      "environment": "local Supabase API127.0.0.1:55421 / DB127.0.0.1:55422 only; NEXT_DIST_DIR=.next-purchase-production; NODE_ENV=production; ACCOUNTING_USE_MEMORY=1; inherited hosted/provider/ERP credentials removed",
+      "id": "final-acceptance-build",
+      "result": "PASS",
+      "acceptanceScope": "SUPERSEDED_INTERMEDIATE",
+      "supersededBy": "final-closed-production-build",
+      "output": "logs/final-acceptance-build.log",
+      "outputSha256": "3b88b1f1319c24f0c33773b913f7c3000ac7a3ef37d48ea85a35155f2e924022"
+    },
+    {
+      "suite": "final-accounting",
+      "command": [
+        "npm",
+        "run",
+        "test:accounting"
+      ],
+      "startUtc": "2026-11-24T07:17:15.844373+00:00",
+      "finishUtc": "2026-11-24T07:17:17.391693+00:00",
+      "seconds": 1.55,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-accounting",
+      "result": "PASS",
+      "output": "logs/final-accounting.log",
+      "outputSha256": "806c1a7e2c73f951c1b106a0c45bdd44fa1861fae9c23786997c5a261bc29104"
+    },
+    {
+      "suite": "final-bridge",
+      "command": [
+        "npm",
+        "run",
+        "test:bridge"
+      ],
+      "startUtc": "2026-11-24T07:17:15.847865+00:00",
+      "finishUtc": "2026-11-24T07:17:24.553579+00:00",
+      "seconds": 8.71,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-bridge",
+      "result": "PASS",
+      "output": "logs/final-bridge.log",
+      "outputSha256": "54f56cd49eac034fe3355561160ee7ca51f46dd1f0ef8bbee57a06abbaf68cb5"
+    },
+    {
+      "suite": "final-browser-form-local-e2e",
+      "command": [
+        "env",
+        "SUPABASE_LOCAL_CLI=/Users/maadhavangupta/.npm/_npx/aa8e5c70f9d8d161/node_modules/supabase/dist/supabase.js",
+        "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-local-e2e.ts"
+      ],
+      "startUtc": "2026-11-24T07:50:38.149455+00:00",
+      "finishUtc": "2026-11-24T07:50:56.386260+00:00",
+      "seconds": 18.24,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "d13802421aa39c902127677c08702e66ae5e756ff88b8888afda52d11349d6a2",
+      "workingTreeCodeDiffSha256": "8de7e0d236fdfd2a6873f36c131689cf39444beb317b58dad89c4904bcdf5a2d",
+      "id": "final-browser-form-local-e2e",
+      "result": "PASS",
+      "acceptanceScope": "SUPERSEDED_INTERMEDIATE",
+      "supersededBy": "final-closed-local-e2e",
+      "output": "logs/final-browser-form-local-e2e.log",
+      "outputSha256": "4d0db684197e64127f0179dd89024bd3363aa950e1e37eee6d84dab0d2ae4d48"
+    },
+    {
+      "suite": "final-closed-local-e2e",
+      "command": [
+        "env",
+        "SUPABASE_LOCAL_CLI=/Users/maadhavangupta/.npm/_npx/aa8e5c70f9d8d161/node_modules/supabase/dist/supabase.js",
+        "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-local-e2e.ts"
+      ],
+      "startUtc": "2026-11-24T07:54:48.062559+00:00",
+      "finishUtc": "2026-11-24T07:55:04.221794+00:00",
+      "seconds": 16.16,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "6f898f806e21ed7f2fd4598cd8f7b779f97b08e72e691231918050f634ffd76a",
+      "workingTreeCodeDiffSha256": "5e16c3006c386cdbeeaab34cc0dfb3ec869a745dd88df722c628df71064e8616",
+      "id": "final-closed-local-e2e",
+      "result": "PASS",
+      "output": "logs/final-closed-local-e2e.log",
+      "outputSha256": "4d0db684197e64127f0179dd89024bd3363aa950e1e37eee6d84dab0d2ae4d48"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/private/tmp/threadflo-purchase-figma",
+      "startUtc": "2026-11-24T07:52:50.240375+00:00",
+      "finishUtc": "2026-11-24T07:54:17.757416+00:00",
+      "seconds": 87.52,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "workingTreeCodeDiffSha256": "5e16c3006c386cdbeeaab34cc0dfb3ec869a745dd88df722c628df71064e8616",
+      "applicationSourceManifestSha256": "6af2de856503f685d9604854871be895004e8448059dbf880bb67c4440e5b121",
+      "applicationCodeDiffSha256": "97161703fd7b9236ecb3cce57fd13865e9e09675d63eb6488df80f48d5dd0b4d",
+      "environment": "local Supabase API127.0.0.1:55421 / DB127.0.0.1:55422 only; NEXT_DIST_DIR=.next-purchase-production; NODE_ENV=production; ACCOUNTING_USE_MEMORY=1; inherited hosted/provider/ERP credentials removed",
+      "id": "final-closed-production-build",
+      "result": "PASS",
+      "output": "logs/final-closed-production-build.log",
+      "outputSha256": "c671ca1f1e714cc92f344cadb70f8311541aee3b38f034b8ee3a5cb30801413c"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/private/tmp/threadflo-purchase-figma",
+      "startUtc": "2026-11-24T07:49:13.920806+00:00",
+      "finishUtc": "2026-11-24T07:50:08.572447+00:00",
+      "seconds": 54.65,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "workingTreeCodeDiffSha256": "8de7e0d236fdfd2a6873f36c131689cf39444beb317b58dad89c4904bcdf5a2d",
+      "applicationSourceManifestSha256": "2c4db2f3d255183712339c27ef93b989c8fd1e49b7d27770d93232452b3a1c34",
+      "applicationCodeDiffSha256": "82815acf2fc25907cf81181d99476cf8ba4dd95c25623ee220e7bda691912105",
+      "environment": "local Supabase API127.0.0.1:55421 / DB127.0.0.1:55422 only; NEXT_DIST_DIR=.next-purchase-production; NODE_ENV=production; ACCOUNTING_USE_MEMORY=1; inherited hosted/provider/ERP credentials removed",
+      "id": "final-copy-production-build",
+      "result": "PASS",
+      "acceptanceScope": "SUPERSEDED_INTERMEDIATE",
+      "supersededBy": "final-closed-production-build",
+      "output": "logs/final-copy-production-build.log",
+      "outputSha256": "77ef11d3e5f4391d556b502f705d328db4f6047094e2e385b2453bc366697624"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/private/tmp/threadflo-purchase-figma",
+      "startUtc": "2026-11-24T07:46:44.680277+00:00",
+      "finishUtc": "2026-11-24T07:47:23.487489+00:00",
+      "seconds": 38.81,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "workingTreeCodeDiffSha256": "4ff65fce55de74d63ff0fd751f45b6109211da2bc2e756694a5538abe0f36639",
+      "applicationSourceManifestSha256": "94cdc9a4b0c89533e255aac0f4a1e8056371ad3b22347423949897c37d36244e",
+      "applicationCodeDiffSha256": "e57fa0e374ee9d3701b7551cd07638f223c22d678055bc275448e469aa5b252d",
+      "environment": "local Supabase API127.0.0.1:55421 / DB127.0.0.1:55422 only; NEXT_DIST_DIR=.next-purchase-production; NODE_ENV=production; ACCOUNTING_USE_MEMORY=1; inherited hosted/provider/ERP credentials removed",
+      "id": "final-density-production-build",
+      "result": "PASS",
+      "acceptanceScope": "SUPERSEDED_INTERMEDIATE",
+      "supersededBy": "final-closed-production-build",
+      "output": "logs/final-density-production-build.log",
+      "outputSha256": "ec9736c41eefa14887c1e1b31161a43190bd82681e9f700ba311a9b6edab44cb"
+    },
+    {
+      "suite": "final-design-fidelity-assets",
+      "command": [
+        "npm",
+        "run",
+        "test:design-fidelity"
+      ],
+      "startUtc": "2026-11-24T07:19:25.208713+00:00",
+      "finishUtc": "2026-11-24T07:19:27.440684+00:00",
+      "seconds": 2.23,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "69f092bdff2f844edfd2aeb333c851941b57f1f36d8bd234a9d643fb9ce6fd3d",
+      "workingTreeCodeDiffSha256": "f8eda4ec922ef6c5c3f1713b3d400efc135d15999930b041a16811a760782164",
+      "id": "final-design-fidelity-assets",
+      "result": "PASS",
+      "output": "logs/final-design-fidelity-assets.log",
+      "outputSha256": "89b91001f4a498e60002aa953208c70e48f4339498d2f056119c1f91ecb2755d"
+    },
+    {
+      "suite": "final-design-fidelity",
+      "command": [
+        "npm",
+        "run",
+        "test:design-fidelity"
+      ],
+      "startUtc": "2026-11-24T07:17:15.843896+00:00",
+      "finishUtc": "2026-11-24T07:17:21.487726+00:00",
+      "seconds": 5.64,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-design-fidelity",
+      "result": "PASS",
+      "output": "logs/final-design-fidelity.log",
+      "outputSha256": "89b91001f4a498e60002aa953208c70e48f4339498d2f056119c1f91ecb2755d"
+    },
+    {
+      "suite": "final-entry-pdf",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-entry-pdf-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:17:15.874500+00:00",
+      "finishUtc": "2026-11-24T07:17:22.537040+00:00",
+      "seconds": 6.66,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-entry-pdf",
+      "result": "PASS",
+      "output": "logs/final-entry-pdf.log",
+      "outputSha256": "7165fc18a41ef1f55e893d72b0148184a2da505cdd1c8ae8ac453ee40747bb61"
+    },
+    {
+      "suite": "final-finance-concurrency",
+      "command": [
+        "env",
+        "THREADFLO_PURCHASE_FINANCE_TEST_DATABASE_URL=postgresql://postgres:<local-password>@127.0.0.1:55422/threadflo_purchase_finance_isolated_20261120",
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-financial-concurrency-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:17:56.631235+00:00",
+      "finishUtc": "2026-11-24T07:17:57.422452+00:00",
+      "seconds": 0.79,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "49d79a59e8bfda9e22b6d41f10f75477487b0984bff7f3402c67702ad2244f0c",
+      "workingTreeCodeDiffSha256": "9915113e89680052d6c2529d801ad547e082d5d8aa427ec42eb3550c8d16dec0",
+      "id": "final-finance-concurrency",
+      "result": "PASS",
+      "output": "logs/final-finance-concurrency.log",
+      "outputSha256": "88017a0e89964fb3d3957e2f1202a2d55290175930ab03d4115c5374cf4b303f"
+    },
+    {
+      "suite": "final-financial-adjustment",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-financial-adjustment-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:17:15.870116+00:00",
+      "finishUtc": "2026-11-24T07:17:20.461196+00:00",
+      "seconds": 4.59,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-financial-adjustment",
+      "result": "PASS",
+      "output": "logs/final-financial-adjustment.log",
+      "outputSha256": "a6d0dc5b33e18979744d49c889534891fb6b792af6b8e706137987980d275b9b"
+    },
+    {
+      "suite": "final-identity-concurrency",
+      "command": [
+        "env",
+        "THREADFLO_PURCHASE_IDENTITY_TEST_DATABASE_URL=postgresql://postgres:<local-password>@127.0.0.1:55422/threadflo_purchase_identity_isolated_20261120",
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-design-identity-concurrency-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:17:57.625343+00:00",
+      "finishUtc": "2026-11-24T07:17:58.199897+00:00",
+      "seconds": 0.57,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "49d79a59e8bfda9e22b6d41f10f75477487b0984bff7f3402c67702ad2244f0c",
+      "workingTreeCodeDiffSha256": "9915113e89680052d6c2529d801ad547e082d5d8aa427ec42eb3550c8d16dec0",
+      "id": "final-identity-concurrency",
+      "result": "PASS",
+      "output": "logs/final-identity-concurrency.log",
+      "outputSha256": "3d17e599dd360e01a152d377450f7ea12c5f13490969c8982aa4fd6e8f4b7994"
+    },
+    {
+      "suite": "final-inventory",
+      "command": [
+        "npm",
+        "run",
+        "test:inventory"
+      ],
+      "startUtc": "2026-11-24T07:17:15.844869+00:00",
+      "finishUtc": "2026-11-24T07:17:17.280117+00:00",
+      "seconds": 1.43,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-inventory",
+      "result": "PASS",
+      "output": "logs/final-inventory.log",
+      "outputSha256": "827f350fbcd5b117dee9d25d248b51d93f52d4ffdb44c17b3be98875ad482975"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/private/tmp/threadflo-purchase-figma",
+      "startUtc": "2026-11-24T07:06:02.952769+00:00",
+      "finishUtc": "2026-11-24T07:08:18.541438+00:00",
+      "seconds": 135.59,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "workingTreeCodeDiffSha256": "aaca3fb109fd58c57620962cf1b4e523952d33364df1caabc475806175504331",
+      "environment": "local Supabase API127.0.0.1:55421 / DB127.0.0.1:55422 only; NEXT_DIST_DIR=.next-purchase-production; NODE_ENV=production; ACCOUNTING_USE_MEMORY=1; inherited hosted/provider/ERP credentials removed",
+      "id": "final-local-build",
+      "result": "PASS",
+      "acceptanceScope": "SUPERSEDED_INTERMEDIATE",
+      "supersededBy": "final-closed-production-build",
+      "output": "logs/final-local-build.log",
+      "outputSha256": "6e815cd8b0b13aeb76cfed5ddb88010872b2b32f47315b10ab1d05e114b1ac30"
+    },
+    {
+      "suite": "final-purchase-concurrency",
+      "command": [
+        "env",
+        "THREADFLO_PURCHASE_TEST_DATABASE_URL=postgresql://postgres:<local-password>@127.0.0.1:55422/threadflo_purchase_isolated_20261120",
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-consolidated-concurrency-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:17:57.502329+00:00",
+      "finishUtc": "2026-11-24T07:17:58.142786+00:00",
+      "seconds": 0.64,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "49d79a59e8bfda9e22b6d41f10f75477487b0984bff7f3402c67702ad2244f0c",
+      "workingTreeCodeDiffSha256": "9915113e89680052d6c2529d801ad547e082d5d8aa427ec42eb3550c8d16dec0",
+      "id": "final-purchase-concurrency",
+      "result": "PASS",
+      "output": "logs/final-purchase-concurrency.log",
+      "outputSha256": "f2c122e588701458ce94c7833e0aa2bd9f4a3bd569e9027284b0705c7a702368"
+    },
+    {
+      "suite": "final-purchase-source",
+      "command": [
+        "npm",
+        "run",
+        "test:purchase-source"
+      ],
+      "startUtc": "2026-11-24T07:17:15.843966+00:00",
+      "finishUtc": "2026-11-24T07:17:17.736907+00:00",
+      "seconds": 1.89,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-purchase-source",
+      "result": "PASS",
+      "output": "logs/final-purchase-source.log",
+      "outputSha256": "3cf5ff6ccc552378caf4641b0b004b57245578572867bc8afbcf75585a30ac22"
+    },
+    {
+      "suite": "final-receiving",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-receiving-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:17:15.858305+00:00",
+      "finishUtc": "2026-11-24T07:17:20.319492+00:00",
+      "seconds": 4.46,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-receiving",
+      "result": "PASS",
+      "output": "logs/final-receiving.log",
+      "outputSha256": "4a115fbaf0ad6c762a889bb7b7774f2917755eb2ba5c4e2fd9694fb23704d852"
+    },
+    {
+      "suite": "final-retail-concurrency",
+      "command": [
+        "env",
+        "THREADFLO_RETAIL_TEST_DATABASE_URL=postgresql://postgres:<local-password>@127.0.0.1:55422/threadflo_retail_20261024",
+        "npm",
+        "run",
+        "test:retail:concurrency"
+      ],
+      "startUtc": "2026-11-24T07:17:57.617392+00:00",
+      "finishUtc": "2026-11-24T07:17:58.317266+00:00",
+      "seconds": 0.7,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "49d79a59e8bfda9e22b6d41f10f75477487b0984bff7f3402c67702ad2244f0c",
+      "workingTreeCodeDiffSha256": "9915113e89680052d6c2529d801ad547e082d5d8aa427ec42eb3550c8d16dec0",
+      "id": "final-retail-concurrency",
+      "result": "PASS",
+      "output": "logs/final-retail-concurrency.log",
+      "outputSha256": "1a2a812370ca38c799a6d0fe4bac14683a7f3b9b438909bbce101c8931d7bb0d"
+    },
+    {
+      "suite": "final-retail",
+      "command": [
+        "npm",
+        "run",
+        "test:retail"
+      ],
+      "startUtc": "2026-11-24T07:17:15.843967+00:00",
+      "finishUtc": "2026-11-24T07:17:23.671512+00:00",
+      "seconds": 7.83,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-retail",
+      "result": "PASS",
+      "output": "logs/final-retail.log",
+      "outputSha256": "50bac2c8b5f2930497c3e1fb1bc08acadb7f42345baa7fc0cd415cce76fd3ad7"
+    },
+    {
+      "suite": "final-return-batch",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-return-batch-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:17:15.856640+00:00",
+      "finishUtc": "2026-11-24T07:17:20.410656+00:00",
+      "seconds": 4.55,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-return-batch",
+      "result": "PASS",
+      "output": "logs/final-return-batch.log",
+      "outputSha256": "63d082f9ecffde8f32dd32e015d1c3610466cdacf9d67c75778ab4314f015096"
+    },
+    {
+      "suite": "final-reviewed-local-e2e",
+      "command": [
+        "env",
+        "SUPABASE_LOCAL_CLI=/Users/maadhavangupta/.npm/_npx/aa8e5c70f9d8d161/node_modules/supabase/dist/supabase.js",
+        "CHROMIUM_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-local-e2e.ts"
+      ],
+      "startUtc": "2026-11-24T07:45:31.218563+00:00",
+      "finishUtc": "2026-11-24T07:45:45.385761+00:00",
+      "seconds": 14.17,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "045f526a9a5d72a7dbfd58c5c95f0d6ff1d12b7c9e0c4830ee804c8f96cd5d50",
+      "workingTreeCodeDiffSha256": "a5c0b135d9dcea09d72a620fb9ac5e91d521ecbab8994907748eb7e11f709529",
+      "id": "final-reviewed-local-e2e",
+      "result": "PASS",
+      "acceptanceScope": "SUPERSEDED_INTERMEDIATE",
+      "supersededBy": "final-closed-local-e2e",
+      "output": "logs/final-reviewed-local-e2e.log",
+      "outputSha256": "899f797d7c63dde0a5e2f29e52552e299520cdbc2ccc17c9a5bfb495a8bb8372"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/private/tmp/threadflo-purchase-figma",
+      "startUtc": "2026-11-24T07:44:16.803684+00:00",
+      "finishUtc": "2026-11-24T07:44:58.562003+00:00",
+      "seconds": 41.76,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "workingTreeCodeDiffSha256": "a5c0b135d9dcea09d72a620fb9ac5e91d521ecbab8994907748eb7e11f709529",
+      "applicationSourceManifestSha256": "0e988018bddd6a7e26651159777d4f2ba225c005e091cf8a4023fa85cc3d60b0",
+      "applicationCodeDiffSha256": "b5a2c8e90d2a3b556a48fd987fb3f1cb26ef10d27ffd1f64c3285c86318e30e3",
+      "environment": "local Supabase API127.0.0.1:55421 / DB127.0.0.1:55422 only; NEXT_DIST_DIR=.next-purchase-production; NODE_ENV=production; ACCOUNTING_USE_MEMORY=1; inherited hosted/provider/ERP credentials removed",
+      "id": "final-reviewed-production-build",
+      "result": "PASS",
+      "acceptanceScope": "SUPERSEDED_INTERMEDIATE",
+      "supersededBy": "final-closed-production-build",
+      "output": "logs/final-reviewed-production-build.log",
+      "outputSha256": "7d9916fc2cd582a500256af281df535fdab2e91cfb8539e64f60091c994bbefc"
+    },
+    {
+      "suite": "final-share",
+      "command": [
+        "npm",
+        "run",
+        "test:share"
+      ],
+      "startUtc": "2026-11-24T07:17:24.996957+00:00",
+      "finishUtc": "2026-11-24T07:17:27.129835+00:00",
+      "seconds": 2.13,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-share",
+      "result": "PASS",
+      "output": "logs/final-share.log",
+      "outputSha256": "ce0e2e7958cf8b1e0b84f27ae5de7fe591e05942cc59fae5a502dfab1c6bc8f0"
+    },
+    {
+      "suite": "final-smart-capture",
+      "command": [
+        "npm",
+        "run",
+        "test:smart-capture"
+      ],
+      "startUtc": "2026-11-24T07:17:15.842487+00:00",
+      "finishUtc": "2026-11-24T07:17:20.440962+00:00",
+      "seconds": 4.6,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "fd02ba8b94e5649c24e4f74282c6a0572f5abc82521183f1bf9bd3f1bd021e9d",
+      "workingTreeCodeDiffSha256": "66c5061e5dbf997626249cad7045a61a09334ce62a5f089aa3aae01a2ea619d8",
+      "id": "final-smart-capture",
+      "result": "PASS",
+      "output": "logs/final-smart-capture.log",
+      "outputSha256": "6c743bf247ffaa3ec5a1f126586cd46bd16fb1ac6c75fa133f434cdd646d42c3"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/private/tmp/threadflo-purchase-figma",
+      "startUtc": "2026-11-24T07:20:52.906994+00:00",
+      "finishUtc": "2026-11-24T07:21:40.087431+00:00",
+      "seconds": 47.18,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "workingTreeCodeDiffSha256": "e2a7829d5ac06d08c178049d27492cff3e66c7e39583d181f7deef78bb94d20a",
+      "applicationSourceManifestSha256": "2e65b59a84e8bec85cbb5d01d6ace492d17ac7c3ab6f5bc1bce42a6943e021f6",
+      "applicationCodeDiffSha256": "4eb0fdde11fbbaa85cc1fc0a1c2484e28a84c4e756940a8284388e818811e8d9",
+      "environment": "local Supabase API127.0.0.1:55421 / DB127.0.0.1:55422 only; NEXT_DIST_DIR=.next-purchase-production; NODE_ENV=production; ACCOUNTING_USE_MEMORY=1; inherited hosted/provider/ERP credentials removed",
+      "id": "final-stable-build",
+      "result": "PASS",
+      "acceptanceScope": "SUPERSEDED_INTERMEDIATE",
+      "supersededBy": "final-closed-production-build",
+      "output": "logs/final-stable-build.log",
+      "outputSha256": "92bcbb504ca426fd4b73d129f69faf99740a9dd43d70dcbe77256d42fb36da61"
+    },
+    {
+      "suite": "finance-concurrency",
+      "command": [
+        "env",
+        "THREADFLO_PURCHASE_FINANCE_TEST_DATABASE_URL=postgresql://postgres:<local-password>@127.0.0.1:55422/threadflo_purchase_finance_isolated_20261120",
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-financial-concurrency-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:51:51.614818+00:00",
+      "finishUtc": "2026-11-24T06:51:52.383236+00:00",
+      "seconds": 0.77,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "finance-concurrency",
+      "result": "PASS",
+      "output": "logs/finance-concurrency.log",
+      "outputSha256": "88017a0e89964fb3d3957e2f1202a2d55290175930ab03d4115c5374cf4b303f"
+    },
+    {
+      "suite": "financial-adjustment",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-financial-adjustment-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:50:05.348236+00:00",
+      "finishUtc": "2026-11-24T06:50:08.052981+00:00",
+      "seconds": 2.7,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "financial-adjustment",
+      "result": "PASS",
+      "output": "logs/financial-adjustment.log",
+      "outputSha256": "a6d0dc5b33e18979744d49c889534891fb6b792af6b8e706137987980d275b9b"
+    },
+    {
+      "suite": "identity-concurrency",
+      "command": [
+        "env",
+        "THREADFLO_PURCHASE_IDENTITY_TEST_DATABASE_URL=postgresql://postgres:<local-password>@127.0.0.1:55422/threadflo_purchase_identity_isolated_20261120",
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-design-identity-concurrency-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:51:51.963238+00:00",
+      "finishUtc": "2026-11-24T06:51:52.434398+00:00",
+      "seconds": 0.47,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "identity-concurrency",
+      "result": "PASS",
+      "output": "logs/identity-concurrency.log",
+      "outputSha256": "3d17e599dd360e01a152d377450f7ea12c5f13490969c8982aa4fd6e8f4b7994"
+    },
+    {
+      "suite": "inventory",
+      "command": [
+        "npm",
+        "run",
+        "test:inventory"
+      ],
+      "startUtc": "2026-11-24T06:50:05.313222+00:00",
+      "finishUtc": "2026-11-24T06:50:05.801388+00:00",
+      "seconds": 0.49,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "inventory",
+      "result": "PASS",
+      "output": "logs/inventory.log",
+      "outputSha256": "0c5824850e42d97365cf3c3a97b3acbbe91bf564c92919a5ee34f1b8dd502b56"
+    },
+    {
+      "suite": "purchase-concurrency",
+      "command": [
+        "env",
+        "THREADFLO_PURCHASE_TEST_DATABASE_URL=postgresql://postgres:<local-password>@127.0.0.1:55422/threadflo_purchase_isolated_20261120",
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-consolidated-concurrency-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:51:51.913874+00:00",
+      "finishUtc": "2026-11-24T06:51:52.475956+00:00",
+      "seconds": 0.56,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "purchase-concurrency",
+      "result": "PASS",
+      "output": "logs/purchase-concurrency.log",
+      "outputSha256": "f2c122e588701458ce94c7833e0aa2bd9f4a3bd569e9027284b0705c7a702368"
+    },
+    {
+      "suite": "purchase-source",
+      "command": [
+        "npm",
+        "run",
+        "test:purchase-source"
+      ],
+      "startUtc": "2026-11-24T06:50:05.299368+00:00",
+      "finishUtc": "2026-11-24T06:50:05.999264+00:00",
+      "seconds": 0.7,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "purchase-source",
+      "result": "PASS",
+      "output": "logs/purchase-source.log",
+      "outputSha256": "3cf5ff6ccc552378caf4641b0b004b57245578572867bc8afbcf75585a30ac22"
+    },
+    {
+      "suite": "receiving",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-receiving-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:50:05.330592+00:00",
+      "finishUtc": "2026-11-24T06:50:07.911064+00:00",
+      "seconds": 2.58,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "receiving",
+      "result": "PASS",
+      "output": "logs/receiving.log",
+      "outputSha256": "4a115fbaf0ad6c762a889bb7b7774f2917755eb2ba5c4e2fd9694fb23704d852"
+    },
+    {
+      "suite": "retail-concurrency",
+      "command": [
+        "env",
+        "THREADFLO_RETAIL_TEST_DATABASE_URL=postgresql://postgres:<local-password>@127.0.0.1:55422/threadflo_retail_20261024",
+        "npm",
+        "run",
+        "test:retail:concurrency"
+      ],
+      "startUtc": "2026-11-24T06:51:52.312454+00:00",
+      "finishUtc": "2026-11-24T06:51:52.883430+00:00",
+      "seconds": 0.57,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "retail-concurrency",
+      "result": "PASS",
+      "output": "logs/retail-concurrency.log",
+      "outputSha256": "1a2a812370ca38c799a6d0fe4bac14683a7f3b9b438909bbce101c8931d7bb0d"
+    },
+    {
+      "suite": "retail",
+      "command": [
+        "npm",
+        "run",
+        "test:retail"
+      ],
+      "startUtc": "2026-11-24T06:50:05.301838+00:00",
+      "finishUtc": "2026-11-24T06:50:10.563217+00:00",
+      "seconds": 5.26,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "retail",
+      "result": "PASS",
+      "output": "logs/retail.log",
+      "outputSha256": "50bac2c8b5f2930497c3e1fb1bc08acadb7f42345baa7fc0cd415cce76fd3ad7"
+    },
+    {
+      "suite": "retained-display-source-assertion",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-display-regression-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:49:30.053990+00:00",
+      "finishUtc": "2026-11-24T07:49:30.559605+00:00",
+      "seconds": 0.51,
+      "exitCode": 1,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "d13802421aa39c902127677c08702e66ae5e756ff88b8888afda52d11349d6a2",
+      "workingTreeCodeDiffSha256": "8de7e0d236fdfd2a6873f36c131689cf39444beb317b58dad89c4904bcdf5a2d",
+      "id": "retained-display-source-assertion",
+      "result": "FAIL",
+      "failureClassification": "Retained legacy source-text assertion; not deleted or weakened",
+      "output": "logs/retained-display-source-assertion.log",
+      "outputSha256": "22dad337768a9cb081f8dc1ca80f3158340ed8466794ea4a4e4b6ab8febdfe72"
+    },
+    {
+      "suite": "retained-home-source-assertion",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-home-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:49:30.054131+00:00",
+      "finishUtc": "2026-11-24T07:49:30.572872+00:00",
+      "seconds": 0.52,
+      "exitCode": 1,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "d13802421aa39c902127677c08702e66ae5e756ff88b8888afda52d11349d6a2",
+      "workingTreeCodeDiffSha256": "8de7e0d236fdfd2a6873f36c131689cf39444beb317b58dad89c4904bcdf5a2d",
+      "id": "retained-home-source-assertion",
+      "result": "FAIL",
+      "failureClassification": "Retained legacy source-text assertion; not deleted or weakened",
+      "output": "logs/retained-home-source-assertion.log",
+      "outputSha256": "9b605020478f04597cbf82a9d6689262dfe9dc018d4c1df31602ac033631e9b7"
+    },
+    {
+      "suite": "return-batch",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-return-batch-tests.ts"
+      ],
+      "startUtc": "2026-11-24T06:50:05.344447+00:00",
+      "finishUtc": "2026-11-24T06:50:07.904492+00:00",
+      "seconds": 2.56,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "return-batch",
+      "result": "PASS",
+      "output": "logs/return-batch.log",
+      "outputSha256": "63d082f9ecffde8f32dd32e015d1c3610466cdacf9d67c75778ab4314f015096"
+    },
+    {
+      "suite": "reviewed-credit-evidence-targets",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-credit-evidence-target-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:40:34.818853+00:00",
+      "finishUtc": "2026-11-24T07:40:36.337264+00:00",
+      "seconds": 1.52,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "3f162db777a4cac26f648814c940d0c8253376d008ff1b97dbaaf7489c0ccce2",
+      "workingTreeCodeDiffSha256": "3d06c378ff0936dd97237c76e37dbf85ede2c40f5b8473fef375b305d843ae11",
+      "id": "reviewed-credit-evidence-targets",
+      "result": "PASS",
+      "output": "logs/reviewed-credit-evidence-targets.log",
+      "outputSha256": "289df34df9257e6b4a7a3f695ea2e56a9e46affdfc15415bbbff80c7ccdb4ec4"
+    },
+    {
+      "suite": "reviewed-supplier-creation",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-supplier-creation-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:39:35.435060+00:00",
+      "finishUtc": "2026-11-24T07:39:37.565705+00:00",
+      "seconds": 2.13,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "a7c37733d8704ccfc9d8600664d0bfa08546a88cf06312d31112e4131e31406e",
+      "workingTreeCodeDiffSha256": "9bf55c07859b11e2463e2df769ce9f43316aa7b111a727a3008476e40909f398",
+      "id": "reviewed-supplier-creation",
+      "result": "PASS",
+      "output": "logs/reviewed-supplier-creation.log",
+      "outputSha256": "9775eb8bcb47550978c832863d5727feb05ff624317c7b005fe6661dd04877cd"
+    },
+    {
+      "suite": "share-escalated",
+      "command": [
+        "npm",
+        "run",
+        "test:share"
+      ],
+      "startUtc": "2026-11-24T06:51:06.268821+00:00",
+      "finishUtc": "2026-11-24T06:51:09.121679+00:00",
+      "seconds": 2.85,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "share-escalated",
+      "result": "PASS",
+      "output": "logs/share-escalated.log",
+      "outputSha256": "ce0e2e7958cf8b1e0b84f27ae5de7fe591e05942cc59fae5a502dfab1c6bc8f0"
+    },
+    {
+      "suite": "share",
+      "command": [
+        "npm",
+        "run",
+        "test:share"
+      ],
+      "startUtc": "2026-11-24T06:50:05.319227+00:00",
+      "finishUtc": "2026-11-24T06:50:07.126963+00:00",
+      "seconds": 1.81,
+      "exitCode": 1,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "share",
+      "result": "ENVIRONMENT_FAILURE",
+      "followedBy": "share-escalated",
+      "output": "logs/share.log",
+      "outputSha256": "3ecc5853f9636056804e2ee1c4e3f5b72290cf637f95b69274c0ca528d232b8b"
+    },
+    {
+      "suite": "smart-capture",
+      "command": [
+        "npm",
+        "run",
+        "test:smart-capture"
+      ],
+      "startUtc": "2026-11-24T06:50:05.303673+00:00",
+      "finishUtc": "2026-11-24T06:50:07.742806+00:00",
+      "seconds": 2.44,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "id": "smart-capture",
+      "result": "PASS",
+      "output": "logs/smart-capture.log",
+      "outputSha256": "6c743bf247ffaa3ec5a1f126586cd46bd16fb1ac6c75fa133f434cdd646d42c3"
+    },
+    {
+      "suite": "supplier-concurrency-wait",
+      "command": [
+        "env",
+        "THREADFLO_PURCHASE_SUPPLIER_TEST_DATABASE_URL=postgresql://postgres:<local-password>@127.0.0.1:55422/threadflo_purchase_supplier_isolated_20261124",
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-supplier-concurrency-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:35:14.169672+00:00",
+      "finishUtc": "2026-11-24T07:35:14.916148+00:00",
+      "seconds": 0.75,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "794bd93ae091382a0fac1845d4e95e776cd3365afda3c6cd6e18cbc5a179e6a1",
+      "workingTreeCodeDiffSha256": "6e988f6d10645e97bec4f2b571c001b9f5957628537cc1d39d3500efdfb69f41",
+      "id": "supplier-concurrency-wait",
+      "result": "PASS",
+      "output": "logs/supplier-concurrency-wait.log",
+      "outputSha256": "9562836c9dc00351f5858f77b808dca688f79fed766b06436e9aeee1fb58add3"
+    },
+    {
+      "suite": "supplier-concurrency",
+      "command": [
+        "env",
+        "THREADFLO_PURCHASE_SUPPLIER_TEST_DATABASE_URL=postgresql://postgres:<local-password>@127.0.0.1:55422/threadflo_purchase_supplier_isolated_20261124",
+        "node",
+        "--import",
+        "tsx",
+        "scripts/purchase-supplier-concurrency-tests.ts"
+      ],
+      "startUtc": "2026-11-24T07:31:37.129510+00:00",
+      "finishUtc": "2026-11-24T07:31:37.703375+00:00",
+      "seconds": 0.57,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "9c1d3729d1981ce43fbc94a83e2937084c5f383909a3d174d4af62e7dd49dd2b",
+      "workingTreeCodeDiffSha256": "51e21785c27e38735f516e469da14c2ba33f492c8983ad8dca077dfb786e2ab8",
+      "id": "supplier-concurrency",
+      "result": "PASS",
+      "output": "logs/supplier-concurrency.log",
+      "outputSha256": "6ea7276d9d6f2546c3d216ad4e5010531f0d95297f2c179e2b0b935d30d47384"
+    },
+    {
+      "suite": "supplier-test-lint-wait",
+      "command": [
+        "node",
+        "node_modules/eslint/bin/eslint.js",
+        "scripts/purchase-supplier-concurrency-tests.ts",
+        "scripts/purchase-local-e2e.ts"
+      ],
+      "startUtc": "2026-11-24T07:34:58.130475+00:00",
+      "finishUtc": "2026-11-24T07:34:59.166754+00:00",
+      "seconds": 1.04,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "794bd93ae091382a0fac1845d4e95e776cd3365afda3c6cd6e18cbc5a179e6a1",
+      "workingTreeCodeDiffSha256": "6e988f6d10645e97bec4f2b571c001b9f5957628537cc1d39d3500efdfb69f41",
+      "id": "supplier-test-lint-wait",
+      "result": "PASS",
+      "output": "logs/supplier-test-lint-wait.log",
+      "outputSha256": "c4d7a724ad72baab36b16cca0317fbabfe7ce8221648569ecb596f5cfc2bad5c"
+    },
+    {
+      "suite": "supplier-test-lint",
+      "command": [
+        "npx",
+        "eslint",
+        "scripts/purchase-supplier-concurrency-tests.ts",
+        "scripts/purchase-local-e2e.ts"
+      ],
+      "startUtc": "2026-11-24T07:28:08.116023+00:00",
+      "finishUtc": "2026-11-24T07:28:09.445382+00:00",
+      "seconds": 1.33,
+      "exitCode": 0,
+      "codeRevision": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+      "sourceManifestSha256": "6a3bd1e93b4795b094d07ef0cd577156d051d0bcbd359d671897afa6c74a0a3a",
+      "workingTreeCodeDiffSha256": "302dcc216800fabdf029ecaa40b4c9f66cd5a2eb49a919aa133e1d0c42f91804",
+      "id": "supplier-test-lint",
+      "result": "PASS",
+      "output": "logs/supplier-test-lint.log",
+      "outputSha256": "914f2876da24fd74aaef838e2540f8dd7a691e9451096d24c124e955c81511cd"
+    }
+  ],
+  "coordinatorChecks": [
+    {
+      "command": [
+        "node",
+        "scripts/purchase-consolidated-browser-tests.cjs"
+      ],
+      "environment": {
+        "CHROMIUM_PATH": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "RETAIL_TEST_URL": "http://localhost:3194",
+        "RETAIL_TEST_OUTPUT": "/private/tmp/threadflo-purchase-strict-final"
+      },
+      "exitCode": 0,
+      "log": "/private/tmp/threadflo-purchase-strict-tests/consolidated-browser-final.log",
+      "output": "logs/coordinator-consolidated-browser-final.log",
+      "outputSha256": "da4b46897d89bd56a0cdd40c760b5a05be4731bfda011035e135296fed953f2b",
+      "evidenceSource": "Coordinator directly observed exit status; exact command/env retained; no inferred timestamps"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/retail-purchase-browser-tests.cjs"
+      ],
+      "environment": {
+        "CHROMIUM_PATH": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "RETAIL_TEST_URL": "http://localhost:3194",
+        "RETAIL_TEST_OUTPUT": "/private/tmp/threadflo-purchase-strict-final"
+      },
+      "exitCode": 0,
+      "log": "/private/tmp/threadflo-purchase-strict-tests/retail-purchase-browser-final.log",
+      "output": "logs/coordinator-retail-purchase-browser-final.log",
+      "outputSha256": "68f5e40e3a2b8a0c82941765c20f81864ae1ff7c82b7c3b53d6e4cf9a17aefed",
+      "evidenceSource": "Coordinator directly observed exit status; exact command/env retained; no inferred timestamps"
+    },
+    {
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit",
+        "--pretty",
+        "false"
+      ],
+      "exitCode": 0,
+      "log": "/private/tmp/threadflo-purchase-strict-tsc-final.log",
+      "output": "logs/coordinator-threadflo-purchase-strict-tsc-final.log",
+      "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidenceSource": "Coordinator directly observed exit status; exact command/env retained; no inferred timestamps"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "exitCode": 1,
+      "log": "/private/tmp/threadflo-purchase-strict-lint-final.log",
+      "failure": "2 unchanged archived support.js errors;157 warnings",
+      "output": "logs/coordinator-threadflo-purchase-strict-lint-final.log",
+      "outputSha256": "9e765940bd60cd199e5c7d79448d541650ae33d27e82fa16c80686461437cffc",
+      "evidenceSource": "Coordinator directly observed exit status; exact command/env retained; no inferred timestamps"
+    },
+    {
+      "command": [
+        "npx",
+        "eslint",
+        "app/api/purchase-invoices/credit-file/route.ts",
+        "app/api/purchase-invoices/linked-records/route.ts",
+        "app/api/purchase-invoices/masters/route.ts",
+        "app/api/purchase-invoices/supplier-credit/route.ts",
+        "app/api/purchase-invoices/worklist/route.ts",
+        "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx",
+        "components/threadflo/purchase-entry/InvoiceReading.tsx",
+        "components/threadflo/purchase-entry/PurchaseCamera.tsx",
+        "components/threadflo/purchase-entry/PurchaseHome.tsx",
+        "components/threadflo/retail/AmountCorrection.tsx",
+        "components/threadflo/retail/PurchaseCreditEvidence.tsx",
+        "components/threadflo/retail/PurchaseLinkedHistory.tsx",
+        "components/threadflo/retail/PurchaseLinkedShare.tsx",
+        "components/threadflo/retail/PurchasePreparation.tsx",
+        "components/threadflo/retail/PurchaseReturn.tsx",
+        "components/threadflo/retail/PurchaseReview.tsx",
+        "components/threadflo/retail/ReceivedItems.tsx",
+        "components/threadflo/retail/RecordedPurchase.tsx",
+        "components/threadflo/retail/SupplierCreditNote.tsx",
+        "lib/server/purchase-credit-evidence.ts",
+        "lib/threadflo/purchase-entry-pdf.ts",
+        "lib/threadflo/purchase-linked-history.ts",
+        "lib/threadflo/purchase-receiving.ts",
+        "next-env.d.ts",
+        "scripts/purchase-browser-evidence.cjs",
+        "scripts/purchase-consolidated-browser-tests.cjs",
+        "scripts/purchase-credit-evidence-target-tests.ts",
+        "scripts/purchase-entry-pdf-tests.ts",
+        "scripts/purchase-local-e2e.ts",
+        "scripts/purchase-receiving-tests.ts",
+        "scripts/purchase-return-batch-tests.ts",
+        "scripts/purchase-supplier-concurrency-tests.ts",
+        "scripts/purchase-supplier-creation-tests.ts",
+        "scripts/purchase-visual-evidence.mjs",
+        "scripts/retail-purchase-browser-tests.cjs"
+      ],
+      "exitCode": 0,
+      "log": "/private/tmp/threadflo-purchase-focused-lint-final.log",
+      "warnings": 21,
+      "output": "logs/coordinator-threadflo-purchase-focused-lint-final.log",
+      "outputSha256": "53e9c09cd8eb6c11d08544d94c89332038bebdfdf6e625b68874c7459b2ac363",
+      "evidenceSource": "Coordinator directly observed exit status; exact command/env retained; no inferred timestamps"
+    },
+    {
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit",
+        "--pretty",
+        "false"
+      ],
+      "exitCode": 0,
+      "log": "/private/tmp/threadflo-purchase-strict-tsc-restored.log",
+      "checkpoint": "After coordinator stopped only verified fixture3194 and restored generated tsconfig.json/next-env.d.ts to original HEAD; both git diffs clean; optimized application sources unchanged",
+      "verification": "Coordinator directly observed process41123 exit0",
+      "output": "logs/coordinator-threadflo-purchase-strict-tsc-restored.log",
+      "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "evidenceSource": "Coordinator directly observed exit status; exact command/env retained; no inferred timestamps"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+PASS native PostgreSQL: simultaneous colour receipts share one supplier/design item, distinct Blue/Red quantities, immutable invoice rows and replay without duplicate stock or accounting.
