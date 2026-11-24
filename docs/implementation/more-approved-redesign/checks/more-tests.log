@@ -1,0 +1,5 @@
+
+> satvaseekr-os@0.1.0 test:more
+> node --import tsx scripts/more-redesign-tests.ts
+
+PASS More: GST tri-state and legacy unknowns; connection thresholds; atomic business details/CAS/replay/actor/branch fences; exact available stock; immutable movement sources; separate production-output branch; register search; no inventory mutation.

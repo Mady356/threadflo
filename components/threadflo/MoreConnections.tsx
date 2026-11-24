@@ -1,0 +1,130 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useAuth } from "@/lib/auth";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
+import {
+  connectionPresentation,
+  type MoreConnection,
+} from "@/lib/threadflo/more-connections";
+import { Button } from "./ui";
+
+export function useMoreConnections() {
+  const auth = useAuth(),
+    workspace = useWorkspaceBootstrap();
+  const scope = `${auth.user?.businessId}:${auth.user?.id}:${workspace.data?.activeEntityId}`;
+  const [state, setState] = useState<{
+    scope: string;
+    rows: MoreConnection[];
+    loading: boolean;
+    error: string;
+  }>({ scope, rows: [], loading: true, error: "" });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ scope, rows: [], loading: true, error: "" });
+    void fetch("/api/bridge/status", {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const body = await response.json();
+        if (!response.ok)
+          throw Error(
+            response.status === 403
+              ? "Connections are not available to your role."
+              : body.error || "Connection status unavailable.",
+          );
+        if (!Array.isArray(body.connections))
+          throw Error("Connection status unavailable. Refresh to retry.");
+        if (!controller.signal.aborted)
+          setState({
+            scope,
+            rows: body.connections,
+            loading: false,
+            error: "",
+          });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setState({ scope, rows: [], loading: false, error: error.message });
+      });
+    return () => controller.abort();
+  }, [scope, attempt]);
+  return {
+    ...(state.scope === scope ? state : { rows: [], loading: true, error: "" }),
+    retry: () => setAttempt((n) => n + 1),
+  };
+}
+export function ConnectionRows({
+  rows,
+  back,
+}: {
+  rows: MoreConnection[];
+  back?: string;
+}) {
+  return (
+    <>
+      {rows.map((row) => (
+        <Link
+          key={row.id}
+          className="more-connection-row"
+          href={`/more/integrations/${encodeURIComponent(row.id)}${back ? `?return=${encodeURIComponent(back)}` : ""}`}
+        >
+          <span>
+            <strong>{row.name}</strong>
+            <small>
+              {[row.company, row.statusLabel].filter(Boolean).join(" · ") ||
+                "Status not recorded"}
+            </small>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      ))}
+    </>
+  );
+}
+export function InlineConnections() {
+  const connections = useMoreConnections();
+  const [expanded, setExpanded] = useState(false);
+  const mode = connectionPresentation(connections.rows.length);
+  if (mode === "directory")
+    return (
+      <Link className="tf-row" href="/more/integrations">
+        <span className="tf-grow tf-name">Connections</span>
+        <span aria-hidden="true">›</span>
+      </Link>
+    );
+  return (
+    <>
+      <button
+        className="tf-row"
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((value) => !value)}
+      >
+        <span className="tf-grow tf-name">Connections</span>
+        <span aria-hidden="true">{expanded ? "⌃" : "⌄"}</span>
+      </button>
+      {expanded ? (
+        <div className="more-inline-connections">
+          {connections.loading ? (
+            <p role="status">Checking connections…</p>
+          ) : connections.error ? (
+            <div role="alert">
+              {connections.error}
+              <Button onClick={connections.retry}>Retry</Button>
+            </div>
+          ) : mode === "empty" ? (
+            <p>No connections configured.</p>
+          ) : (
+            <ConnectionRows rows={connections.rows} />
+          )}
+          <Link className="more-connection-manage" href="/more/settings/bridge">
+            Manage Threadflo Bridge
+          </Link>
+        </div>
+      ) : null}
+    </>
+  );
+}

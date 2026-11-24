@@ -148,6 +148,13 @@ export async function catalogueContext(
     p_entity: product.current_entity_id,
     p_product: id,
   });
+  if (!passportLocalDB()) {
+    // Optional during migration rollout: an unavailable projection is never zero.
+    const facts = await passportDatabase().rpc('more_variant_facts', {p_group:actor.businessGroupId,p_entity:product.current_entity_id,p_product:id});
+    if (!facts.error && Array.isArray(facts.data)) data.variants = data.variants.map((variant:{id:string}) => ({...variant,...facts.data.find((fact:{id:string})=>fact.id===variant.id)}));
+  }
+  const parent = product.parent_product_id || product.metadata?.catalogue_family_id;
+  data.parentId = parent && parent !== id && data.variants.some((variant:{id:string}) => variant.id === parent) ? parent : null;
   data.price.editable =
     data.price.editable &&
     canEdit &&

@@ -1,4 +1,5 @@
 "use client";
+import {safeMoreReturn} from "@/lib/threadflo/more-stock";
 import { SalesTransportEvidence } from "./SalesTransportEvidence";
 import { gstStates } from "@/lib/tax/states";
 import { saleTax } from "@/lib/tax/sales";
@@ -63,7 +64,7 @@ function newSaleDocument(workspace: Bootstrap, userId: string): VoucherDocument 
   const date = new Date(),
     localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
     entity = workspace.entities.find((e) => e.id === workspace.activeEntityId),
-    location = workspace.locations.find((l) => l.company_entity_id === workspace.activeEntityId);
+    location = workspace.locations.find((l) => l.company_entity_id === workspace.activeEntityId && l.id === entity?.default_godown_id) || workspace.locations.find((l) => l.company_entity_id === workspace.activeEntityId);
   return {
     id: crypto.randomUUID(),
     form: "si",
@@ -599,7 +600,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><User size={20}/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><ChevronRight size={18}/></button>{!issued?<button className="wf-text-action" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push('/sales/drafts');}}>Draft sales ›</button>:null}</div>;
   return (
     <section className="sv-workspace" ref={root} style={{ height }}>
-      {!issued&&visit.view==='items'?<><HomeHeader title="Sales" action={<div className="sv-header-actions"><button className="tf-button final-new-sale" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales?visit=${crypto.randomUUID()}`);}}>New sale</button></div>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>{if(!issued&&visit.view==='bill')update(v=>{v.view='items';});else router.push('/sales/history');}}><ChevronLeft/></button><h1>{issued?'Invoice':'Cart'}</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
+      {!issued&&visit.view==='items'?<><HomeHeader title="Sales" action={<div className="sv-header-actions"><button className="tf-button final-new-sale" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales?visit=${crypto.randomUUID()}`);}}>New sale</button></div>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>{if(!issued&&visit.view==='bill')update(v=>{v.view='items';});else { const sourceReturn=params.get('return')||'';router.push(/^\/sales\/history(?:\?[^#]*)?$/.test(sourceReturn)?sourceReturn:safeMoreReturn(sourceReturn,'/sales/history')); }}}><ChevronLeft/></button><h1>{issued?'Invoice':'Cart'}</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
       {!issued&&visit.view==='bill'?customerControl:null}
       {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts.</p>}
       {(state.error || message) && (

@@ -329,6 +329,7 @@ export function ItemCatalog() {
             }}
           >
             <SharedPassport
+                presentation="more"
               key={`${s.activeEntityId}:${selected}`}
               productId={selected}
               onClose={() => setParam("product", "")}
@@ -368,6 +369,7 @@ export function ItemDetail({ id }: { id: string }) {
   if (/^[0-9a-f-]{36}$/i.test(id))
     return (
       <SharedPassport
+                presentation="more"
         key={id}
         productId={id}
         onClose={() =>

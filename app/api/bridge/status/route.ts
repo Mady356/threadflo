@@ -6,6 +6,11 @@ export const GET = bridgeRoute(async (ctx) => {
   const [o, devices] = await Promise.all([getOverview(ctx), listDevices(ctx)]);
   return {
     online: o.bridgeOnline,
+    connections: (o.erpConnections || []).map(connection => ({
+      id: connection.id, name: connection.provider === 'tally' ? 'TallyPrime' : connection.provider === 'zoho_books' ? 'Zoho Books' : connection.name,
+      provider: connection.provider, status: connection.status, statusLabel: connection.statusLabel,
+      company: typeof connection.config.company === 'string' ? connection.config.company : null, deviceName: connection.deviceName,
+    })),
     serverTime: new Date().toISOString(),
     printers: o.printers,
     devices: o.devices,

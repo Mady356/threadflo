@@ -20,6 +20,7 @@ import {ApprovedIcon} from '../ApprovedIcon';
 import './purchase-entry.css';
 import './purchase-home.css';
 import './purchase-journey.css';
+import '../more.css';
 const ReversePurchaseDialog=dynamic(()=>import('./PurchaseListActions').then(m=>m.ReversePurchaseDialog));
 const ProductCodeScannerDialog=dynamic(()=>import('@/components/os/ProductCodeScannerDialog').then(m=>m.ProductCodeScannerDialog));
 type Stage='draft'|'received'|'posted';
@@ -31,7 +32,7 @@ export function PurchaseHome({recordsOnly=false}:{recordsOnly?:boolean}){
 }
 function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
  const auth=useAuth(),bootstrap=useWorkspaceBootstrap(),router=useRouter(),workspace=bootstrap.data!;
- const entity=workspace.activeEntityId,scope=`${workspace.business.id}:${workspace.user.id}:${entity}`,base=`threadflo:draft:v1:${scope}:pe`,uiKey=`threadflo:purchase-home:${scope}`;
+ const entity=workspace.activeEntityId,scope=`${workspace.business.id}:${workspace.user.id}:${entity}`,base=`threadflo:draft:v1:${scope}:pe`,uiKey=`threadflo:${recordsOnly?"purchase-records":"purchase-home"}:${scope}`;
  const [filter,setFilter]=useState<Stage>('draft'),[offset,setOffset]=useState(0),[next,setNext]=useState<number|null>(null),[records,setRecords]=useState<PurchaseRecord[]>([]),[counts,setCounts]=useState<Partial<Record<Stage,number>>>({});
  const [loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0),[menu,setMenu]=useState<string|null>(null),[discard,setDiscard]=useState<PurchaseRecord|null>(null);
  const [ready,setReady]=useState(false);
@@ -44,14 +45,14 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
  const removed=useRef(new Set<string>()),navigating=useRef(false),scroll=useRef(0),restoreScroll=useRef(false),container=useRef<HTMLElement>(null);
  const canWrite=getFunctionsForUser(auth.user?.role).includes('purchase_entry');
  const [opening,setOpening]=useState('');
- useEffect(()=>{try{const state=JSON.parse(sessionStorage.getItem(uiKey)||'null');if(state){if(['draft','received','posted'].includes(state.filter))setFilter(state.filter);scroll.current=Number(state.scroll)||0;restoreScroll.current=true;}}catch{/* An invalid view preference must not block purchases. */}setReady(true);},[uiKey]);
- useEffect(()=>{if(!ready)return;try{sessionStorage.setItem(uiKey,JSON.stringify({filter,scroll:scroll.current}));}catch{/* Preferences are optional. */}},[uiKey,filter,ready]);
- function navigate(href:string){if(navigating.current)return;navigating.current=true;setOpening(href.includes('source=photo')?'Opening camera…':href.includes('source=document')?'Opening upload…':'Opening purchase…');const pane=container.current?.closest('.tf-main') as HTMLElement|null;try{sessionStorage.setItem(uiKey,JSON.stringify({filter,scroll:pane?.scrollTop||window.scrollY}));}catch{}router.push(href);}
+ useEffect(()=>{try{const state=JSON.parse(sessionStorage.getItem(uiKey)||'null');if(state){if(['draft','received','posted'].includes(state.filter))setFilter(state.filter);if(recordsOnly)setSearch(new URLSearchParams(window.location.search).get('q')||state.search||'');scroll.current=Number(state.scroll)||0;restoreScroll.current=true;}}catch{/* An invalid view preference must not block purchases. */}if(recordsOnly&&new URLSearchParams(window.location.search).has('q'))setSearch(new URLSearchParams(window.location.search).get('q')||'');setReady(true);},[uiKey,recordsOnly]);
+ useEffect(()=>{if(!ready)return;try{sessionStorage.setItem(uiKey,JSON.stringify({filter,search,scroll:scroll.current}));}catch{/* Preferences are optional. */}},[uiKey,filter,search,ready]);
+ function navigate(href:string){if(navigating.current)return;navigating.current=true;setOpening(href.includes('source=photo')?'Opening camera…':href.includes('source=document')?'Opening upload…':'Opening purchase…');const pane=container.current?.closest('.tf-main') as HTMLElement|null;try{sessionStorage.setItem(uiKey,JSON.stringify({filter,search,scroll:pane?.scrollTop||window.scrollY}));}catch{}router.push(recordsOnly?`${href}${href.includes("?")?"&":"?"}return=${encodeURIComponent(`/more/purchases${search?`?${new URLSearchParams({q:search})}`:""}`)}`:href);}
  useEffect(()=>{if(!opening)return;const timer=setTimeout(()=>{navigating.current=false;setOpening('');setNotice('Still on Purchase. Tap again to retry opening.');},12000);return()=>clearTimeout(timer);},[opening]);
  useStoreRecordRefresh(ready&&!offset&&!returnPicker,()=>{if(!loading&&!navigating.current&&!deletePending&&!reversing)setRefresh(n=>n+1);});
  const removeRecord=useCallback((id:string)=>{removed.current.add(id);setRecords(rows=>rows.filter(r=>r.id!==id));setCounts(values=>({...values,draft:undefined}));},[]);
  useEffect(()=>{if(!ready)return;let active=true;const controller=new AbortController();setLoading(true);setError('');let local:PurchaseRecord[]=[];
-  try{local=savedPurchases(localStorage,base).map(d=>({id:d.doc.id,key:d.key,doc:d.doc,stage:'draft' as const,savedAt:d.savedAt,href:d.href,local:true})).filter(r=>!removed.current.has(r.id));if(!offset)setRecords(local);}catch{setError('Device drafts unavailable.');}
+  try{local=(recordsOnly?[]:savedPurchases(localStorage,base)).map(d=>({id:d.doc.id,key:d.key,doc:d.doc,stage:'draft' as const,savedAt:d.savedAt,href:d.href,local:true})).filter(r=>!removed.current.has(r.id));if(!offset)setRecords(local);}catch{setError('Device drafts unavailable.');}
   // First page: show the last result for this branch at once, then refresh.
   const cacheKey=!offset?`purchase-home:v9:${scope}:${recordsOnly?'records':'unfinished'}:${query}`:'';
   const applyBody=(b:any)=>{
@@ -80,10 +81,10 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
  },[runIds,refresh]);
  const done=useCallback(()=>{if(discard)removeRecord(discard.id);setDiscard(null);setMenu(null);},[discard,removeRecord]);
  const rows=records.filter(r=>(recordsOnly?r.stage!=='draft':r.stage==='draft')&&(!query||[r.doc.h.supplier_name,r.doc.h.bill_no,r.doc.h.vchr,r.id,...r.doc.lines.flatMap(l=>[l.name,l.code,l.supplierCode])].join(' ').toLowerCase().includes(query.toLowerCase()))).sort((a,b)=>b.savedAt-a.savedAt);
- return <section ref={container} className="pe-home pe-design ph-home final-purchase">
+ return <section ref={container} className={`pe-home pe-design ph-home final-purchase ${recordsOnly?"more-screen more-purchase-records":""}`}>
   <header className="final-task-header"><button aria-label="Back" onClick={()=>router.push('/more')}><img src="/approved/icons/people-back.svg" width="20" height="20" alt=""/></button><h1>{recordsOnly?'Purchase records':'Purchases'}</h1></header>
-  <label className="final-purchase-search"><span>Search purchases</span><input aria-label="Search purchase records" placeholder="Supplier, invoice or code" value={search} maxLength={100} onChange={e=>setSearch(e.target.value)}/></label>
-  {recordsOnly&&canWrite?<button className="wf-text-action final-return" onClick={()=>navigate('/purchase/purchase-returns')}>Return goods</button>:null}
+  <label className="final-purchase-search"><span>Search purchases</span><input aria-label="Search purchase records" placeholder="Supplier, invoice or code" value={search} maxLength={100} onChange={e=>{setSearch(e.target.value);if(recordsOnly){const url=new URL(window.location.href);if(e.target.value)url.searchParams.set("q",e.target.value);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search);}}}/></label>
+  {recordsOnly?<p className="more-caption">Recorded purchases</p>:null}
   {opening?<div className="ph-opening" role="status"><LoaderCircle className="pe-spin"/>{opening}</div>:null}
   {error?<div className="ph-empty" role="alert">Couldn’t load purchases.<button className="pe-link" onClick={()=>setRefresh(n=>n+1)}>Retry</button></div>:null}
   {notice?<p role="status" className="pe-notice">{notice}</p>:null}
@@ -94,7 +95,7 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
   <RecordList label="Purchases" className="pe-records">{rows.map(r=>{const h=r.doc.h,processing=r.stage==='draft'&&h.capture_run&&h.capture_run!==h.capture_applied_run,run=runs[String(h.capture_run)],progress=invoiceProgressLabel(run),checks=r.doc.reviewHolds?.length||0;return <article role="listitem" className={`pe-record ${processing?'ph-processing':''}`} key={r.id}>
    {processing&&progress.busy?<LoaderCircle aria-label="Invoice processing" className="ph-spinner" size={24}/>:null}
    <button disabled={deletePending&&discard?.id===r.id} className="pe-record-main" onClick={()=>navigate(r.href)}><strong>{processing?progress.label:String(h.supplier_name||'Supplier not selected')}</strong><small>{processing?<>{run?.asset_ids?.length?`${run.asset_ids.length} source${run.asset_ids.length===1?'':'s'} · `:''}{run?.started_at?`Started ${new Date(run.started_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`:'Invoice photo added'}</>:<>{String(h.bill_no||(r.doc.sourceUrl?'Invoice photo added':'Invoice not added'))}{r.doc.lines.length?` · ${r.itemCount??r.doc.lines.length} items`:''} · {recordsOnly?'received':'edited'} {new Date(r.savedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</>}</small></button>
-   <button className="ph-open" aria-label={`Open ${h.bill_no||'purchase'}`} onClick={()=>navigate(r.href)}><ChevronRight size={18}/></button>{canWrite?<button disabled={deletePending} className="ph-row-actions" aria-label="Purchase actions" onClick={()=>setMenu(menu===r.id?null:r.id)}><MoreVertical size={16}/></button>:null}
+   <button className="ph-open" aria-label={`Open ${h.bill_no||'purchase'}`} onClick={()=>navigate(r.href)}><ChevronRight size={18}/></button>{canWrite&&!recordsOnly?<button disabled={deletePending} className="ph-row-actions" aria-label="Purchase actions" onClick={()=>setMenu(menu===r.id?null:r.id)}><MoreVertical size={16}/></button>:null}
    {menu===r.id&&!deletePending?<div className="pe-record-menu"><button onClick={()=>navigate(r.href)}>Open purchase</button>{r.doc.sourceUrl?<a href={r.doc.sourceUrl} target="_blank" rel="noreferrer">View invoice</a>:null}{r.stage==='draft'&&r.key&&canWrite?<button className="pe-destructive" onClick={()=>setDiscard(r)}>Delete draft</button>:r.stage!=='draft'&&canWrite?<button className="pe-destructive" onClick={()=>{setReversing(String(r.doc.recordId||h.purchase_id||r.href.split('/').pop()||r.id));setMenu(null);}}>Cancel / reverse invoice</button>:null}</div>:null}
   </article>;})}</RecordList>
   {next!==null?<button className="pe-link" disabled={loading} onClick={()=>setOffset(next)}>Load more purchases</button>:null}

@@ -98,7 +98,7 @@ export function GodownEditor({
         }),
         body = await response.json();
       if (!response.ok) {
-        if ([400, 403, 404, 409].includes(response.status)) {
+        if ([400, 404, 409].includes(response.status)) {
           setPending(null);
           localStorage.removeItem(cache);
         }

@@ -67,6 +67,11 @@ async function handleGET(request: Request) {
       group = groupRow.data;
     }
     if (!entities.length) throw new AuthError("No authorised branch is available", 403);
+    // An unapplied additive settings migration must not take core operations down.
+    if (!productionLocal) {
+      const defaults = await salesDatabase().from("company_entities").select("id,default_godown_id").in("id", entities.map(entity => entity.id));
+      if (!defaults.error) entities = entities.map(entity => ({ ...entity, default_godown_id: (defaults.data || []).find(row => row.id === entity.id && locations.some(location => location.id === row.default_godown_id && location.company_entity_id === entity.id))?.default_godown_id || null }));
+    }
     return NextResponse.json({
       user: { id: actor.userId, role: actor.role },
       business: group || { id: actor.businessGroupId, name: "Business", is_demo: actor.isDemo },

@@ -6,6 +6,7 @@ import type { CatalogueContext } from "@/lib/item-master-contract";
 import { Code128Svg } from "@/components/os/ProductPassportLabel";
 import { PrintLabelsButton } from "@/components/bridge/PrintLabelsButton";
 import { Sheet } from "@/components/threadflo/ui";
+import { PermanentLabels } from "@/components/threadflo/PermanentLabels";
 
 export const catalogueMoney = (n: number | null | undefined) =>
   n == null
@@ -196,155 +197,8 @@ export function CataloguePricing({
     </>
   );
 }
-export function CatalogueCodes({
-  data,
-  title,
-}: {
-  data: CatalogueContext;
-  title: string;
-}) {
-  const [printing, setPrinting] = useState(false),
-    [correction, setCorrection] = useState(false),
-    [count, setCount] = useState(1);
-  const key = useRef("");
-  const valid = Boolean(
-    data.code && data.barcode && /^[\x20-\x7e]+$/.test(data.barcode),
-  );
-  return (
-    <>
-      <section className="im-panel">
-        <header>
-          <h2>Codes & labels</h2>
-          <span className="im-tag">
-            {data.code ? "Assigned" : "Code pending"}
-          </span>
-        </header>
-        <div className="im-panel-body">
-          <p className="im-muted">Canonical internal code</p>
-          <strong>{data.code || "Code pending"}</strong>
-          {valid ? (
-            <div className="im-label">
-              <b>{title}</b>
-              <Code128Svg value={data.barcode!} />
-              <small>{data.barcode}</small>
-            </div>
-          ) : (
-            <p className="im-notice">
-              No printable canonical barcode is available. Opening this page
-              never allocates a code.
-            </p>
-          )}
-          {valid ? (
-            <button
-              className="tf-button tf-primary"
-              onClick={() => {
-                key.current = crypto.randomUUID();
-                setPrinting(true);
-              }}
-            >
-              Print / reprint labels
-            </button>
-          ) : null}
-        </div>
-      </section>
-      <section className="im-panel">
-        <header>
-          <h2>Supplier aliases</h2>
-        </header>
-        <div className="im-panel-body">
-          {data.aliases.length ? (
-            data.aliases.map((a) => (
-              <div className="im-data-row" key={`${a.supplierId}:${a.code}`}>
-                <b>{a.code}</b>
-                <small>
-                  {a.source}
-                  {a.supplierId ? ` · Supplier ${a.supplierId}` : ""}
-                </small>
-              </div>
-            ))
-          ) : (
-            <p className="im-muted">No supplier alias recorded.</p>
-          )}
-          <p className="im-muted">
-            Supplier references remain separate from the internal code. Add or
-            match them through Purchase.
-          </p>
-        </div>
-      </section>
-      <button className="im-link-row" onClick={() => setCorrection(true)}>
-        Code correction safeguards
-      </button>
-      {correction ? (
-        <Sheet
-          title="Protected code correction"
-          onClose={() => setCorrection(false)}
-        >
-          <p className="im-notice">
-            This code may appear on printed labels and historical records.
-            Direct editing is disabled.
-          </p>
-          <p>
-            A correction requires the canonical code service to validate
-            uniqueness and retain old aliases. That correction workflow is not
-            yet available here; no change has been submitted.
-          </p>
-          <button className="tf-button" onClick={() => setCorrection(false)}>
-            Keep existing code
-          </button>
-        </Sheet>
-      ) : null}
-      {printing ? (
-        <Sheet title="Print labels" onClose={() => setPrinting(false)}>
-          <div className="im-label">
-            <b>{title}</b>
-            <Code128Svg value={data.barcode!} />
-            <small>{data.code}</small>
-          </div>
-          <label className="im-field">
-            Number of copies
-            <input
-              type="number"
-              min="1"
-              max="100"
-              value={count}
-              onChange={(e) => {
-                key.current = crypto.randomUUID();
-                setCount(Number(e.target.value));
-              }}
-            />
-          </label>
-          <p className="im-notice">
-            Reuses the existing barcode. This does not receive stock or create a
-            product.
-          </p>
-          {Number.isInteger(count) && count > 0 && count <= 100 ? (
-            <PrintLabelsButton
-              request={() => ({
-                idempotencyKey: `catalogue:${data.id}:${key.current}`,
-                title,
-                entityType: "product",
-                entityId: data.id,
-                templateKind: "product",
-                labels: [
-                  {
-                    copies: count,
-                    fields: {
-                      barcode: data.barcode!,
-                      sku: data.code,
-                      item_name: title,
-                      product_id: data.id,
-                    },
-                  },
-                ],
-              })}
-            />
-          ) : (
-            <p role="alert">Choose 1–100 copies.</p>
-          )}
-        </Sheet>
-      ) : null}
-    </>
-  );
+export function CatalogueCodes({data,title,entity}:{data:CatalogueContext;title:string;entity:string}) {
+ return <><div className="more-fact"><span>Business display code</span><strong>{data.code||'Code not set'}</strong></div><PermanentLabels product={data.id} entity={entity} title={title} code={data.code||''}/><section className="im-panel"><header><h2>Supplier aliases</h2></header><div className="im-panel-body">{data.aliases.length?data.aliases.map(alias=><div className="im-data-row" key={`${alias.supplierId}:${alias.code}`}><strong>{alias.code}</strong><small>{alias.source}</small></div>):<p className="im-muted">No supplier alias recorded.</p>}<p className="im-muted">Supplier references, display codes and permanent stock barcodes retain their own identities.</p></div></section></>;
 }
 export function CatalogueVariants({
   data,

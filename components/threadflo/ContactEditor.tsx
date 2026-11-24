@@ -2,12 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useOSStore } from "@/lib/os-store";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import type { ExternalParty } from "@/lib/os-types";
 import { gstStates } from "@/lib/tax/states";
+import { contactGstStatus, validateContactGst, type ContactGstStatus } from "@/lib/threadflo/contact-gst";
 import { Button } from "./ui";
 import { ProductionFlow } from "./production/ProductionFlow";
 type Form = {
   id: string;
+  operationId: string;
   entity: string;
   expected: string;
   name: string;
@@ -15,6 +18,8 @@ type Form = {
   type: string;
   state: string;
   gstin: string;
+  gstStatus: ContactGstStatus;
+  duplicateIds?: string[];
   location: string;
   note: string;
   customerType: string;
@@ -32,10 +37,12 @@ export function ContactEditor({
 }) {
   const s = useOSStore(),
     auth = useAuth(),
-    entity = s.activeEntityId,
+    boot = useWorkspaceBootstrap(),
+    entity = boot.data?.activeEntityId || s.activeEntityId,
     cache = `threadflo:contact-save:v1:${auth.user?.businessId}:${auth.user?.id}:${entity}:${party?.id || kind + ":new"}`;
   const [form, setForm] = useState<Form>({
       id: party?.id || crypto.randomUUID(),
+      operationId: crypto.randomUUID(),
       entity,
       expected: "",
       name: party?.name || "",
@@ -49,6 +56,7 @@ export function ContactEditor({
             : "karigar"),
       state: String(party?.metadata?.stateCode || ""),
       gstin: party?.gstin || "",
+      gstStatus: contactGstStatus(party?.metadata),
       location: party?.location || "",
       note: party?.notes || "",
       customerType: String(party?.metadata?.customerType || "Retail"),
@@ -61,14 +69,17 @@ export function ContactEditor({
     [ready, setReady] = useState(!party),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
+    [duplicates, setDuplicates] = useState<{id:string;name:string;phone:string|null;supplier_code:string|null}[]>([]),
+    [duplicatesReviewed, setDuplicatesReviewed] = useState(false),
+    [duplicateBusy, setDuplicateBusy] = useState(false),
     lock = useRef(false);
   useEffect(() => {
     let live = true;
     try {
       const retained = JSON.parse(localStorage.getItem(cache) || "null");
       if (retained?.entity === entity) {
-        setForm(retained);
-        setPending(retained);
+        setForm({...retained,gstStatus:retained.gstStatus || "Not set"});
+        setPending({...retained,gstStatus:retained.gstStatus || "Not set"});
         setReady(true);
         return;
       }
@@ -90,6 +101,7 @@ export function ContactEditor({
               name: body.name,
               phone: body.phone || "",
               gstin: body.gstin || "",
+              gstStatus: contactGstStatus(body.metadata),
               location: body.location || "",
               note: body.notes || "",
               state: String(body.metadata?.stateCode || ""),
@@ -109,10 +121,24 @@ export function ContactEditor({
   }, [cache, entity, party]);
   function patch(value: Partial<Form>) {
     setForm((old) => ({ ...old, ...value }));
+    if ((value.name !== undefined && value.name !== form.name) || (value.phone !== undefined && value.phone !== form.phone) || (value.gstin !== undefined && value.gstin !== form.gstin)) { setDuplicates([]); setDuplicatesReviewed(false); }
   }
   async function save() {
     if (lock.current || !ready) return;
-    const request = pending || form;
+    if (!pending) {
+      const issue = validateContactGst(form.gstStatus, form.gstin.trim().toUpperCase(), form.state, party?.gstin || "");
+      if (issue) { setError(issue); return; }
+      if (!party && !duplicatesReviewed) {
+        setDuplicateBusy(true); setError(""); lock.current=true;
+        try {
+          const response=await fetch(`/api/workspace/contacts?${new URLSearchParams({entity,duplicates:'1',name:form.name,phone:form.phone,gstin:form.gstin,type:form.type})}`,{cache:'no-store'});
+          const body=await response.json();if(!response.ok)throw Error(body.error||'Duplicate check unavailable.');
+          if(body.candidates?.length){setDuplicates(body.candidates);return;}
+        } catch(reason) { setError((reason as Error).message);return; }
+        finally { setDuplicateBusy(false);lock.current=false; }
+      }
+    }
+    const request = pending || {...form,duplicateIds:duplicatesReviewed?duplicates.map(row=>row.id):[]};
     try {
       localStorage.setItem(cache, JSON.stringify(request));
     } catch {
@@ -131,7 +157,8 @@ export function ContactEditor({
         }),
         body = await response.json();
       if (!response.ok) {
-        if ([400, 403, 404, 409].includes(response.status)) {
+        if (body.candidates) { setDuplicates(body.candidates);setDuplicatesReviewed(false); }
+        if ([400, 404, 409].includes(response.status)) {
           setPending(null);
           localStorage.removeItem(cache);
         }
@@ -169,7 +196,7 @@ export function ContactEditor({
         </h1>
       </header>
       <div className="wf-master-body wf-master-form">
-        <fieldset disabled={busy || Boolean(pending) || !ready}>
+        <fieldset disabled={busy || duplicateBusy || Boolean(pending) || !ready}>
           <label>
             {supplier ? "Business name *" : "Name"}
             <input
@@ -203,8 +230,9 @@ export function ContactEditor({
                   ))}
                 </select>
               </label>
-              <label>
-                GSTIN (optional)
+              <label>GST status<select aria-label="GST status" value={form.gstStatus} onChange={event=>patch({gstStatus:event.target.value as ContactGstStatus,gstin:''})}><option>Not set</option><option>Registered</option><option>Unregistered</option></select></label>
+              {form.gstStatus === 'Registered' ? <label>
+                GSTIN *
                 <input
                   maxLength={15}
                   value={form.gstin}
@@ -212,11 +240,8 @@ export function ContactEditor({
                     patch({ gstin: event.target.value.toUpperCase() })
                   }
                 />
-              </label>
-              <small>
-                GST registration ·{" "}
-                {form.gstin ? "Registered · not verified" : "Unregistered"}
-              </small>
+              </label> : null}
+              <small>GST registration · {form.gstStatus}{form.gstStatus==='Registered'?' · Not verified':''}</small>
             </>
           ) : worker ? (
             <>
@@ -274,6 +299,7 @@ export function ContactEditor({
           </label>
         </fieldset>
         {error ? <p role="alert">{error}</p> : null}
+        {duplicates.length&&!pending?<section aria-label="Possible duplicate contacts"><h2>Review similar contacts</h2><p>These records already exist. Check their identities before creating another contact.</p>{duplicates.map(row=><a className="wf-people-record" key={row.id} href={`/more/parties/${row.id}`}><span><strong>{row.name}</strong><small>{[row.phone,row.supplier_code].filter(Boolean).join(' · ')}</small></span></a>)}<label><input type="checkbox" checked={duplicatesReviewed} onChange={event=>setDuplicatesReviewed(event.target.checked)}/> This is a different contact</label></section>:null}
         {pending ? (
           <p role="status">
             Save status not confirmed. Check the original request before
@@ -284,7 +310,7 @@ export function ContactEditor({
       <footer className="wf-action-bar">
         <Button
           variant="primary"
-          disabled={!ready || busy || !form.name.trim()}
+          disabled={!ready || busy || duplicateBusy || !form.name.trim() || Boolean(duplicates.length&&!duplicatesReviewed&&!pending)}
           onClick={() => void save()}
         >
           {busy

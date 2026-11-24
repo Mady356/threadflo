@@ -20,6 +20,7 @@ import { getFunctionAccessForPerson } from "@/lib/person-layout";
 import type { FunctionKey } from "@/lib/function-access";
 import type { ExternalParty, InventoryLocation } from "@/lib/os-types";
 import { F } from "@/lib/threadflo/voucher-config";
+import { contactGstStatus } from "@/lib/threadflo/contact-gst";
 import { GodownEditor } from "./GodownEditor";
 import { ContactEditor } from "./ContactEditor";
 import {
@@ -330,13 +331,6 @@ export function ContactMasterDetail({ id }: { id: string }) {
   const docs = recordDocuments(s).filter((d) => d.h.party === p.id),
     customer = kind === "customers",
     supplier = kind === "suppliers";
-  const due = customer
-    ? s.saleEntries
-        .filter((r) => r.customer_id === p.id)
-        .reduce((a, r) => a + Math.max(0, r.total - (r.payment_amount || 0)), 0)
-    : s.purchases
-        .filter((r) => r.supplier_id === p.id)
-        .reduce((a, r) => a + r.total, 0);
   const canEdit = access.functionAccess.includes("manage_people"),
     canAct = access.functionAccess.includes(
       customer ? "sales_entry" : supplier ? "purchase_entry" : "job_issue",
@@ -396,20 +390,6 @@ export function ContactMasterDetail({ id }: { id: string }) {
           </p>
         ) : null}
       </MasterIdentity>
-      <MasterSummary
-        items={[
-          {
-            label: customer
-              ? "Balance due"
-              : supplier
-                ? "Purchases"
-                : "Worker type",
-            value: customer || supplier ? money(due) : human(p.party_type),
-          },
-          { label: "Saved vouchers", value: docs.length },
-          { label: "Phone", value: p.phone ? "On file" : "Not set" },
-        ]}
-      />
       <MasterTabs
         tabs={["Overview", "Records", "Details"]}
         current={tab}
@@ -434,6 +414,7 @@ export function ContactMasterDetail({ id }: { id: string }) {
                 ["Phone", p.phone],
                 ["City", p.location],
                 ["GSTIN", p.gstin],
+                ...(supplier ? [["GST status", contactGstStatus(p.metadata)], ...(p.gstin?[["GST verification", "Not verified"]]:[])] as [string,string][] : []),
                 ["Type", human(p.party_type)],
               ]}
             />

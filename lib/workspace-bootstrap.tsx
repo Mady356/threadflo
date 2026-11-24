@@ -6,7 +6,7 @@ import { readCache, writeCache } from "@/lib/client-cache";
 export type Bootstrap = {
   user: { id: string; role: string };
   business: { id: string; name: string; is_demo?: boolean };
-  entities: Array<{ id: string; name: string; entity_type?: string; gstin?: string }>;
+  entities: Array<{ id: string; name: string; entity_type?: string; gstin?: string; default_godown_id?: string | null }>;
   locations: Array<{ id: string; name: string; company_entity_id: string; location_type?: string }>;
   activeEntityId: string;
 };

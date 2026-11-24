@@ -1,0 +1,89 @@
+{
+  "result": "PASS",
+  "environment": "http://localhost:3195",
+  "viewports": [
+    390,
+    320,
+    768,
+    1280
+  ],
+  "browser": "Browser plugin not available; repository Playwright used",
+  "writes": [
+    {
+      "path": "/api/workspace/business-details",
+      "operationId": "d2165104-7a98-47e6-9502-ccae63211a00"
+    },
+    {
+      "path": "/api/workspace/business-details",
+      "operationId": "d2165104-7a98-47e6-9502-ccae63211a00"
+    },
+    {
+      "path": "/api/item-naming",
+      "operationId": "f1c5f6fb-89d9-45e4-9aaa-de4c9acfe9bc"
+    },
+    {
+      "path": "/api/workspace/contacts",
+      "operationId": "44b1c2a8-36a6-467d-b068-2fbd41ef3eaf"
+    },
+    {
+      "path": "/api/workspace/contacts",
+      "operationId": "3c9cbee8-35c9-45ba-817b-a280b773f9ca"
+    },
+    {
+      "path": "/api/purchase-invoices/worklist"
+    },
+    {
+      "path": "/api/purchase-invoices/worklist"
+    },
+    {
+      "path": "/api/purchase-invoices/worklist"
+    },
+    {
+      "path": "/api/purchase-invoices/worklist"
+    },
+    {
+      "path": "/api/purchase-invoices/worklist"
+    },
+    {
+      "path": "/api/purchase-invoices/worklist"
+    },
+    {
+      "path": "/api/purchase-invoices/worklist"
+    },
+    {
+      "path": "/api/purchase-invoices/worklist"
+    }
+  ],
+  "errors": [],
+  "unauthenticated": [
+    {
+      "path": "/api/workspace/business-details",
+      "status": 401
+    },
+    {
+      "path": "/api/workspace/stock",
+      "status": 401
+    },
+    {
+      "path": "/api/workspace/contacts",
+      "status": 401
+    },
+    {
+      "path": "/api/workspace/employees/history",
+      "status": 401
+    },
+    {
+      "path": "/api/workspace/worker-records",
+      "status": 401
+    },
+    {
+      "path": "/api/workspace/production-records",
+      "status": 401
+    },
+    {
+      "path": "/api/sales/invoices",
+      "status": 401
+    }
+  ],
+  "screenshots": "/private/tmp/threadflo-more-qa"
+}

@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { Button, SearchInput } from "./ui";
 import { ProductionFlow } from "./production/ProductionFlow";
+import { EmployeeWorkHistory } from "./EmployeeWorkHistory";
 type Employee = {
   id: string;
   company_entity_id: string;
@@ -134,7 +135,7 @@ export function Employees() {
         }),
         body = await response.json();
       if (!response.ok) {
-        if ([400, 403, 404, 409].includes(response.status)) {
+        if ([400, 404, 409].includes(response.status)) {
           localStorage.removeItem(cache);
           setPending(null);
         }
@@ -154,7 +155,7 @@ export function Employees() {
     }
   }
   return (
-    <section className="wf-master-screen" data-figma-node="2188:12359">
+    <section className="wf-master-screen more-employee-screen" data-figma-node="2629:6107">
       <header className="wf-task-header">
         <Link className="wf-back" href="/more" aria-label="Back to More">
           <img src="/approved/icons/back.svg" width="20" height="20" alt="" />
@@ -244,28 +245,20 @@ export function Employees() {
                 alt=""
               />
             </button>
-            <h1>Employee</h1>
+            <h1>Employee details</h1><Button aria-label="Edit employee" disabled={!manage} onClick={()=>edit(detail)}>Edit</Button>
           </header>
           <div className="wf-master-body">
-            <h2>{detail.name}</h2>
-            <small>{detail.code}</small>
-            <section className="wf-review-card">
-              <span>{detail.role_label || "Role not set"}</span>
-              <span>
-                {boot.data?.entities.find(
-                  (branch) => branch.id === detail.company_entity_id,
-                )?.name || "Current branch"}
-              </span>
-              <span>{detail.status}</span>
-              <span>{detail.phone || "Phone not added"}</span>
-            </section>
+            <div className="more-identity"><span className="wf-initials">{detail.name.split(/\s+/).map(part=>part[0]).slice(0,2).join('')}</span><span><h2>{detail.name}</h2><small>{detail.code}</small></span></div>
+            <div className="more-fact"><span>Work profile</span><strong>{[detail.role_label,boot.data?.entities.find(branch=>branch.id===detail.company_entity_id)?.name].filter(Boolean).join(' · ')||'Not set'}</strong></div>
+            <div className="more-fact"><span>Status</span><strong>{detail.status==='active'?'Active':'Inactive'}</strong></div>
+            <div className="more-fact"><span>Phone</span><strong>{detail.phone||'Not added'}</strong></div>
+            <div className="more-fact"><span>App login</span><strong>Not linked</strong></div>
             <p className="wf-caption">
               An employee record does not grant app access. Login users and
               permissions are managed separately.
             </p>
-            <Button disabled={!manage} onClick={() => edit(detail)}>
-              Edit employee
-            </Button>
+            <EmployeeWorkHistory key={detail.id} id={detail.id} entity={entity}/>
+
           </div>
         </ProductionFlow>
       ) : null}

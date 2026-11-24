@@ -52,7 +52,7 @@ export function ProductionOrders({
   onIssue: (order: ProductionOrder) => void;
 }) {
   const params = useSearchParams(),
-    wanted = params.get("sourceOrder") || "";
+    wanted = params.get("sourceOrder") || "", recorded = params.get("recordOrder") || "";
   const [orders, setOrders] = useState<ProductionOrder[]>([]),
     [pending, setPending] = useState<Pending[]>([]),
     [query, setQuery] = useState(""),
@@ -154,6 +154,11 @@ export function ProductionOrders({
     },
     [entity],
   );
+  useEffect(() => {
+    if (!recorded || opened.current === recorded || loading) return;
+    const existing = orders.find(order => order.id === recorded);
+    if (existing) { opened.current = recorded; setDraft(existing); setView('detail'); }
+  }, [recorded,loading,orders]);
   useEffect(() => {
     if (!wanted || opened.current === wanted || loading) return;
     const row = pending.find(

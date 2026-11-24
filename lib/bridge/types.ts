@@ -506,6 +506,7 @@ export type ErpConnectionView = {
 };
 
 export type OverviewView = {
+  erpConnections?: ErpConnectionView[];
   bridgeOnline: boolean;
   headline: string;
   attention: number;

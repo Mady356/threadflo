@@ -1,4 +1,5 @@
 "use client";
+import {safeMoreReturn} from "@/lib/threadflo/more-stock";
 import { PassportButton } from '@/components/passport/PassportButton';
 import { AskThreadfloLink } from '../intelligence/AskThreadfloLink';
 import Link from "next/link";
@@ -214,7 +215,12 @@ export function ProductionWorkspace({
     if (!parent && preset) {
       next.worker = preset.id;
       next.process = workerProcess(preset, workType);
-      if (data?.locations.length === 1) next.source = data.locations[0].id;
+    }
+    if (!parent) {
+      const defaultGodown=workspace.data?.entities.find(branch=>branch.id===entity)?.default_godown_id;
+      const defaultLocation=data?.locations.find(location=>location.company_entity_id===entity&&location.id===defaultGodown);
+      if(defaultLocation)next.source=defaultLocation.id;
+      else if (data?.locations.length === 1) next.source = data.locations[0].id;
     }
     if (!parent && entry === "new" && data) {
       const ids = (params.get("stocks") || "").split(",").filter(Boolean),
@@ -474,6 +480,8 @@ export function ProductionWorkspace({
     }
     if (job?.status === "draft" && dirty && !(await saveDraft())) return;
     if (api.uncertain) return;
+    const sourceReturn=safeMoreReturn(params.get("return"),"");
+    if(sourceReturn){router.push(sourceReturn);return;}
     if (window.history.state?.productionView === "job") { window.history.back(); return; }
     setJob(null);
     setDirty(false);

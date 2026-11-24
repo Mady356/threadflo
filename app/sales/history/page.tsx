@@ -1,2 +1,3 @@
 import {SalesHome} from '@/components/threadflo/sales/SalesHome';
-export default function Page(){return <SalesHome/>;}
+import {SalesInvoices} from '@/components/threadflo/SalesInvoices';
+export default async function Page({searchParams}:{searchParams:Promise<{issued?:string}>}){const params=await searchParams;return params.issued==='1'?<SalesInvoices/>:<SalesHome/>;}

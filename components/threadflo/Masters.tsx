@@ -9,9 +9,10 @@ import { ItemCatalog, ItemDetail } from "./ItemMasterV2";
 import { MasterDirectory, ContactMasterDetail } from "./MasterRecords";
 import { Employees } from "./Employees";
 import { NewMasterItem } from "./NewMasterItem";
+import { Contacts,ContactDetails } from "./Contacts";
 const Customers = dynamic(() => import("./Customers").then(module => module.Customers));
 export function MasterList({ kind }: { kind: string }) {
-  return kind === "customers" ? <Customers/> : kind === "staff" ? <Employees/> : kind === "products" ? (
+  return kind === "suppliers"||kind === "karigars" ? <Contacts kind={kind}/> : kind === "customers" ? <Customers/> : kind === "staff" ? <Employees/> : kind === "products" ? (
     <ItemCatalog />
   ) : (
     <MasterDirectory key={kind} kind={kind} />
@@ -21,7 +22,7 @@ export function ProductPage({ id }: { id: string }) {
   return <ItemDetail id={id} />;
 }
 export function PartyPage({ id }: { id: string }) {
-  return <ContactMasterDetail key={id} id={id} />;
+  return <ContactDetails key={id} id={id} />;
 }
 export function ItemEditor({ id }: { id?: string }) {
   return id ? <EditItem id={id} /> : <NewMasterItem />;

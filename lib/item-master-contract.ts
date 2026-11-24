@@ -16,6 +16,7 @@ export type CatalogueDirectory = {
   canCreate: boolean;
 };
 export type CatalogueContext = {
+  parentId?: string | null;
   id: string;
   code: string;
   barcode: string | null;
@@ -23,7 +24,7 @@ export type CatalogueContext = {
   unit: string | null;
   branch: string;
   aliases: { code: string; supplierId: string | null; source: string }[];
-  variants: { id: string; title: string; code: string; selected: boolean }[];
+  variants: { id: string; title: string; code: string; selected: boolean;colour?:string;size?:string;unit?:string;available?:number }[];
   price: {
     amount: number | null;
     source: string;
