@@ -23,6 +23,8 @@ PUBLIC and inherited privileges matter: revoking only PUBLIC does not remove the
 
 Staging was inactive: read-only inspection returned `INVALID_ARGUMENT`. Its security state is **BLOCKED**, not proven safe by an empty advisor list.
 
+The [final metadata-only recheck](evidence/production-final-readonly-security.json), after reconfirming the exact production identity, at `2026-11-24T07:48:59.312275Z` still shows S1/S2 client privileges, no invoker view options and no recorded remediation version. Production remains unremediated. No function invocation or merchant-row query was performed.
+
 ## Consumers and minimal correction
 
 Source inspection covered main and PR #36 head `4367e0cff402768e4b8448490491e7b14fff107e`. No active `app/` or `lib/` TypeScript caller directly invokes the leaf stock function or selects either view. `services/inventoryService.ts` retains legacy browser readers for the views, but those reader functions have no callers; the existing full application audit describes the legacy backend as unused. If an external or retired client still depends on those reads, it will receive a permission error after this fix; restoring anonymous/authenticated access is not the remedy.
