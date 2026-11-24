@@ -27,7 +27,7 @@ async function main(){
  assert.equal(new URL(url).href,'http://127.0.0.1:55561/');assert.equal(base,'http://localhost:3209');
  const parsed=new URL(database);assert(['postgres:','postgresql:'].includes(parsed.protocol));assert.equal(parsed.hostname,'127.0.0.1');assert.equal(parsed.port,'55562');assert.equal(parsed.pathname,'/postgres');assert.equal(parsed.username,'postgres');assert(!parsed.search&&!parsed.hash);
  for(const k of ['THREADFLO_SALES_TEST_DATABASE_URL','THREADFLO_PRODUCTION_TEST_DATABASE_URL','THREADFLO_INTELLIGENCE_TEST_DATABASE_URL','THREADFLO_SALES_TEST_TOKEN'])assert(!process.env[k],`No actor-adapter variable ${k}`);
- assert.equal(process.env.SATVASEEKR_OPERATIONAL_BACKEND,'supabase');assert(anonKey&&serviceKey);
+ assert.equal(process.env.SATVASEEKR_OPERATIONAL_BACKEND,'supabase');assert.equal(process.env.NEXT_PUBLIC_OPERATIONAL_BACKEND,'supabase','Real browser acceptance requires the public Supabase operational backend');assert(anonKey&&serviceKey);
  for(const [key,role] of [[anonKey,'anon'],[serviceKey,'service_role']]){const claims=JSON.parse(Buffer.from(key.split('.')[1],'base64url'));assert.equal(claims.role,role);assert.equal(claims.iss,'supabase-demo');}
  const run=randomUUID().slice(0,8),out=`/private/tmp/threadflo-sales-auth-acceptance/${run}`;mkdirSync(out,{recursive:true});
  Object.assign(state,{base,supabase:url,run,screenshotDirectory:out,commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),viewports:['390x844','1280x900']});
