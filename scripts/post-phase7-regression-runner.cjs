@@ -24,7 +24,7 @@ const checks = [
   ['npm', ['run', 'test:vision-phase7-worker-db', '--', '--output=docs/integration/evidence/final-regression/worker-native-measurement.json']],
   ['npm', ['run', 'test:vision-phase7:flags']],
   ['npm', ['run', 'test:vision-worker-stage']],
-  ['npm', ['run', 'test:garment-leases']],
+  ['node', ['--import', 'tsx', 'scripts/post-phase7-garment-lease-tests.ts']],
   ['npm', ['run', 'test:observability']],
   ['npm', ['run', 'test:vision-flags']],
   ['npx', ['tsc', '--noEmit']],
@@ -63,7 +63,7 @@ async function main() {
     });
     await new Promise(resolve => output.end(resolve));
     const body = readFileSync(path.join(directory, evidence), 'utf8');
-    const status = execution.exitCode === 0 ? 'PASS' : execution.exitCode === 2 ? 'BLOCKED' : 'FAIL';
+    const status = execution.exitCode === 0 ? 'PASS' : execution.exitCode === 2 && /^BLOCKED(?:\s|:)/m.test(body) ? 'BLOCKED' : 'FAIL';
     results.push({command, commit, startedAt, durationMs: Math.round(performance.now() - start), ...execution, status, evidence, failureReason: status === 'PASS' ? null : body.trim().split('\n').slice(-12).join('\n'), independentlyRerun: true});
     if (operational && existsSync(operationalPath)) {
       for (const nested of JSON.parse(readFileSync(operationalPath, 'utf8'))) results.push({...nested, commit, startedAt, evidence, nestedUnder: command, independentlyRerun: true});
