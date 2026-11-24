@@ -15,6 +15,7 @@ export type { CatalogueItem };
 export function channelItem(item: CatalogueItem, channel: unknown): CatalogueItem {
   const wholesale = channel === "Wholesale";
   return { ...item, line: { ...item.line,
+    pricingChannel: wholesale ? "Wholesale" : "Retail",
     rate: item.line.priceKnown!==undefined?item.line.rate:wholesale ? item.line.wholesaleRate ?? item.line.retailRate ?? item.line.rate : item.line.retailRate ?? item.line.rate,
     priceOrigin: wholesale ? item.line.wholesaleRate == null ? "Retail fallback · manager approval required" : "Wholesale price · GST included" : item.line.priceOrigin,
   } };
@@ -30,6 +31,7 @@ export function catalogueSelection(item: CatalogueItem) {
 }
 export function catalogueLine(item: CatalogueItem): VoucherLine {
   const { line } = item;
+  const prices=(item.variants||[]).map(v=>v.price),preset=prices.length&&prices.every(p=>p!==null&&p===prices[0])?prices[0]:undefined;
   return {
     id: crypto.randomUUID(),
     name: line.name,
@@ -44,6 +46,10 @@ export function catalogueLine(item: CatalogueItem): VoucherLine {
     tax_profile: line.tax_profile,
     note: "",
     ...catalogueSelection(item),
+    presetRate:preset??undefined,
+    priceBinding:"catalogue",
+    pricingChannel:line.pricingChannel || "Retail",
+    priceKnown:line.priceKnown ?? true,
     priceOrigin: line.priceOrigin,
   } as VoucherLine;
 }

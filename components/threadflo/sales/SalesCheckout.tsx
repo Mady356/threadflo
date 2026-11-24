@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { TaskHeader, Button, Sheet, money } from "../ui";
 import { InvoiceReview } from "./InvoiceReview";
@@ -8,15 +8,25 @@ import {
   visitTotals,
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
-import { number } from "@/lib/threadflo/voucher-config";
+import { number, type VoucherLine } from "@/lib/threadflo/voucher-config";
+import { groupCartLines, checkoutItemTotals } from "@/lib/threadflo/sales-cart";
+import { useAuth } from "@/lib/auth";
+import {
+  CheckoutRateEditor,
+  CheckoutAdjustments,
+  CheckoutPaymentBreakdown,
+} from "./SalesCheckoutEditors";
 import { CheckoutCredit } from "./CheckoutCredit";
 import { CheckoutAdvance } from "./CheckoutAdvance";
 import { ServiceInvoiceCheckout } from "./ServiceInvoiceCheckout";
+import { SalesCheckoutException } from "./SalesCheckoutException";
+import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
 
 export function SalesCheckout({
   visit,
   busy,
   location,
+  locations,
   credit,
   needsTaxReview,
   error,
@@ -26,17 +36,18 @@ export function SalesCheckout({
   onCustomer,
   onCart,
   onLocation,
-  onCharges,
   onTax,
   onPiece,
   onChannel,
   onConfirm,
   onReconcile,
   onRetry,
+  onKeepDraft,
 }: {
   visit: SalesVisit;
   busy: boolean;
   location: string;
+  locations: { id: string; name: string }[];
   credit: number;
   needsTaxReview: boolean;
   error: string;
@@ -53,10 +64,20 @@ export function SalesCheckout({
   onConfirm: () => void;
   onReconcile: () => void;
   onRetry: () => void;
+  onKeepDraft: () => void;
 }) {
   const [host, setHost] = useState<Element | null>(null),
     [review, setReview] = useState(false),
-    [split, setSplit] = useState(false);
+    [split, setSplit] = useState(false),
+    [editor, setEditor] = useState<"charges" | null>(null),
+    [rateLines, setRateLines] = useState<VoucherLine[] | null>(null),
+    [exception, setException] = useState<"stock" | "tax" | null>(null);
+  const auth = useAuth(),
+    canOverride = ["owner", "admin", "manager"].includes(auth.user?.role || ""),
+    groups = useMemo(
+      () => groupCartLines(visit.document.lines),
+      [visit.document.lines],
+    );
   useEffect(() => {
     setHost(document.querySelector(".tf-app"));
   }, []);
@@ -65,7 +86,18 @@ export function SalesCheckout({
   useEffect(() => {
     if (uncertain || error) setReview(false);
   }, [uncertain, error]);
+  useEffect(() => {
+    if (
+      error &&
+      !uncertain &&
+      /stock changed|insufficient_stock|select its exact available|this piece changed|variant_changed|recorded colour changed/i.test(
+        error,
+      )
+    )
+      setException("stock");
+  }, [error, uncertain]);
   const totals = visitTotals(visit),
+    items = checkoutItemTotals(visit),
     quantity = visit.document.lines.reduce((n, l) => n + number(l.qty), 0);
   let allocation: ReturnType<typeof paymentAllocation> | undefined;
   try {
@@ -77,6 +109,7 @@ export function SalesCheckout({
   const unresolved = visit.document.lines.find(
     (l) => l.pid && !l.serviceOnly && !l.stockId,
   );
+  const pendingPrice = visit.document.lines.find((l) => l.priceKnown === false);
   const customer = String(visit.document.h.customer_name || "Walk-in"),
     wholesale = visit.document.h.sale_type === "Wholesale";
   function method(mode: SalesVisit["payments"][number]["mode"]) {
@@ -92,6 +125,24 @@ export function SalesCheckout({
     setSplit(false);
   }
   if (!host) return null;
+  if (exception)
+    return createPortal(
+      <SalesCheckoutException
+        kind={exception}
+        visit={visit}
+        location={location}
+        locations={locations}
+        busy={busy}
+        error={error}
+        back={() => setException(null)}
+        edit={() => {
+          setException(null);
+          exception === "tax" ? onTax() : onCart();
+        }}
+        keepDraft={onKeepDraft}
+      />,
+      host,
+    );
   if (visit.document.lines.length === 1 && visit.document.lines[0].serviceOnly)
     return createPortal(
       <ServiceInvoiceCheckout
@@ -111,11 +162,16 @@ export function SalesCheckout({
     );
   return createPortal(
     <section
-      className="sales-v2-task sales-v2-checkout"
+      className={`sales-v2-task sales-v2-checkout${wholesale ? " sales-v2-wholesale-checkout" : ""}`}
       aria-label="Invoice checkout"
       data-figma-node={wholesale ? "2455:7611" : "2455:7457"}
     >
-      <TaskHeader title="Checkout" onBack={onBack} disabled={busy} />
+      <TaskHeader
+        title="Checkout"
+        onBack={onBack}
+        backIcon="invoice"
+        disabled={busy}
+      />
       <div className="sales-v2-checkout-scroll">
         <div
           className="sales-v2-channel"
@@ -148,7 +204,7 @@ export function SalesCheckout({
               ? `Phone · •••• ${String(visit.document.h.mobile).slice(-4)}`
               : visit.document.h.party
                 ? "Customer selected"
-                : "No customer selected"}
+                : "Guest sale · no customer selected"}
           </small>
           {wholesale ? (
             <small>GSTIN / billing details saved in Customer Master</small>
@@ -163,32 +219,48 @@ export function SalesCheckout({
           </button>
         </div>
         <div className="sales-v2-checkout-items">
-          {visit.document.lines.map((line) => (
-            <button
-              className="sales-v2-checkout-line"
-              key={line.id}
-              disabled={busy}
-              onClick={() => onPiece(line.id)}
-            >
-              <span>
-                <strong>{line.name}</strong>
-                <small>
-                  {[
-                    line.pieceColour || line.variant,
-                    `${number(line.qty)} × ${money(number(line.rate))}`,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </small>
-              </span>
-              <b>
-                {money(totals.lines.find((l) => l.id === line.id)?.amount || 0)}
-              </b>
-            </button>
-          ))}
+          {groups.map((lines) => {
+            const line = lines[0],
+              qty = lines.reduce((n, l) => n + number(l.qty), 0);
+            return (
+              <button
+                className="sales-v2-checkout-line"
+                key={line.id}
+                disabled={busy}
+                onClick={() => setRateLines(lines)}
+              >
+                <span>
+                  <strong>{line.name}</strong>
+                  <small>
+                    {[
+                      line.pieceColour || line.variant,
+                      line.priceKnown === false
+                        ? "Price pending"
+                        : `${qty} × ${money(number(line.rate))}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                </span>
+                <b>
+                  {line.priceKnown === false
+                    ? "Price pending"
+                    : money(
+                        lines.reduce(
+                          (n, l) =>
+                            n +
+                            (items.lines.find((t) => t.id === l.id)?.amount ||
+                              0),
+                          0,
+                        ),
+                      )}
+                </b>
+              </button>
+            );
+          })}
         </div>
         <button
-          className="sales-v2-inline-row"
+          className="sales-v2-inline-row sales-v2-source-location"
           onClick={onLocation}
           disabled={busy}
         >
@@ -202,11 +274,11 @@ export function SalesCheckout({
                 Items (GST{" "}
                 {visit.document.h.tax_inclusive ? "inclusive" : "exclusive"})
               </span>
-              <b>{money(totals.lines.reduce((n, l) => n + l.amount, 0))}</b>
+              <b>{money(items.items)}</b>
             </div>
-            <button onClick={onCharges} disabled={busy}>
+            <button onClick={() => setEditor("charges")} disabled={busy}>
               <span>Bill discount</span>
-              <b>−{money(totals.disc)}</b>
+              <b>−{money(number(visit.document.h.discount_ch))}</b>
             </button>
             <div>
               <strong>Total</strong>
@@ -220,13 +292,17 @@ export function SalesCheckout({
         ) : (
           <button
             className="sales-v2-checkout-line sales-v2-price-row"
-            onClick={onCharges}
+            onClick={() => setEditor("charges")}
             disabled={busy}
           >
             <span>
-              <strong>Items · {money(totals.net)}</strong>
+              <strong>Items · {money(items.items)}</strong>
               <small>
-                Discount {totals.disc ? money(totals.disc) : "—"} · GST{" "}
+                Discount{" "}
+                {number(visit.document.h.discount_ch)
+                  ? money(number(visit.document.h.discount_ch))
+                  : "—"}{" "}
+                · GST{" "}
                 {visit.document.h.tax_inclusive ? "inclusive" : "exclusive"}
               </small>
             </span>
@@ -243,10 +319,18 @@ export function SalesCheckout({
           >
             <span>
               <strong>
-                Received {money(allocation?.paid || 0)} · Credit{" "}
-                {money(allocation?.remaining || 0)}
+                {allocation?.paid ? (
+                  <>
+                    Received {money(allocation.paid)} · Credit{" "}
+                    {money(allocation.remaining)}
+                  </>
+                ) : (
+                  <>
+                    On credit · {money(allocation?.remaining || 0)} outstanding
+                  </>
+                )}
               </strong>
-              <span>Edit ›</span>
+              {allocation?.paid ? <span>Edit ›</span> : null}
             </span>
             <small>
               {visit.payments
@@ -254,9 +338,12 @@ export function SalesCheckout({
                   (p) =>
                     `${p.mode === "Bank transfer" ? "Bank" : p.mode} ${money(p.amount)}`,
                 )
-                .join(" + ") || "No money received"}
-              {visit.document.h.due_date
-                ? ` · Due ${visit.document.h.due_date}`
+                .join(" + ") ||
+                (visit.document.h.due_date
+                  ? `Due ${invoiceDate(visit.document.h.due_date)}`
+                  : "No money received")}
+              {visit.payments.length && visit.document.h.due_date
+                ? ` · Due ${invoiceDate(visit.document.h.due_date)}`
                 : ""}
             </small>
           </button>
@@ -386,7 +473,9 @@ export function SalesCheckout({
           busy={busy}
           update={update}
         />
-        {allocation && allocation.remaining > 0 ? (
+        {allocation &&
+        allocation.remaining > 0 &&
+        (!visit.document.h.party || !canOverride) ? (
           <p className="sales-v2-caption">
             Outstanding {money(allocation.remaining)} · identified customer and
             manager approval required.
@@ -405,6 +494,23 @@ export function SalesCheckout({
             Select exact piece · {unresolved.name}
           </button>
         ) : null}
+        {pendingPrice ? (
+          <button
+            className="sales-v2-warning"
+            onClick={() =>
+              setRateLines(
+                groups.find((lines) =>
+                  lines.some((l) => l.id === pendingPrice.id),
+                ) || [pendingPrice],
+              )
+            }
+          >
+            Price pending · {pendingPrice.name}
+            {canOverride
+              ? " · Set invoice price"
+              : " · Manager review required"}
+          </button>
+        ) : null}
         {error ? (
           <div role="alert" className="sales-v2-warning">
             {error}
@@ -419,134 +525,75 @@ export function SalesCheckout({
       </div>
       <footer className="sales-v2-checkout-footer">
         <strong>
-          {quantity} pcs · {money(totals.net)}
+          {quantity} pcs · {pendingPrice ? "Price pending" : money(totals.net)}
         </strong>
         <Button
           variant="primary"
           disabled={
-            busy || !quantity || !allocation || !location || Boolean(unresolved)
+            busy ||
+            !quantity ||
+            !allocation ||
+            !location ||
+            Boolean(unresolved) ||
+            Boolean(pendingPrice)
           }
-          onClick={() => setReview(true)}
+          onClick={() =>
+            needsTaxReview ? setException("tax") : setReview(true)
+          }
         >
           Review invoice
         </Button>
         <small>
-          {visit.payments.length
-            ? visit.payments
-                .map((p) => `${p.mode} · ${money(p.amount)}`)
-                .join(" + ")
-            : "No money received"}
-          {allocation?.remaining
+          {wholesale
+            ? allocation?.paid
+              ? `${money(allocation.paid)} received · ${money(allocation.remaining)} outstanding`
+              : `No payment received · ${money(allocation?.remaining || 0)} due`
+            : visit.payments.length
+              ? visit.payments
+                  .map((p) => `${p.mode} · ${money(p.amount)}`)
+                  .join(" + ")
+              : "No money received"}
+          {!wholesale && allocation?.remaining
             ? ` · ${money(allocation.remaining)} outstanding`
-            : credit > 0
+            : !wholesale && credit > 0
               ? " · balance settled with credit"
-              : " · full receipt"}
+              : wholesale
+                ? ""
+                : " · full receipt"}
         </small>
       </footer>
       {wholesale && split ? (
-        <Sheet title="Payment" paused={busy} onClose={() => setSplit(false)}>
-          <div className="sales-v2-split">
-            {visit.payments.map((payment, i) => (
-              <div className="sales-v2-payment-input" key={payment.id}>
-                <select
-                  aria-label={`Payment method ${i + 1}`}
-                  value={payment.mode}
-                  disabled={busy}
-                  onChange={(e) =>
-                    update((v) => {
-                      v.payments[i].mode = e.target
-                        .value as typeof payment.mode;
-                    })
-                  }
-                >
-                  {["Cash", "UPI", "Bank transfer", "Card"].map((mode) => (
-                    <option key={mode}>{mode}</option>
-                  ))}
-                </select>
-                <input
-                  aria-label={`Amount received ${i + 1}`}
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  step="0.01"
-                  value={payment.amount}
-                  disabled={busy}
-                  onChange={(e) =>
-                    update((v) => {
-                      v.payments[i].amount = Number(e.target.value);
-                    })
-                  }
-                />
-                <Button
-                  variant="navigation"
-                  disabled={busy}
-                  onClick={() =>
-                    update((v) => {
-                      v.payments.splice(i, 1);
-                    })
-                  }
-                >
-                  Remove
-                </Button>
-              </div>
-            ))}
-            <Button
-              variant="navigation"
-              disabled={busy || visit.payments.length >= 4}
-              onClick={() =>
-                update((v) => {
-                  v.payments.push({
-                    id: crypto.randomUUID(),
-                    mode: "Cash",
-                    amount: allocation?.remaining || 0,
-                  });
-                })
-              }
-            >
-              Add receipt
-            </Button>
-            <Button
-              variant="navigation"
-              disabled={busy}
-              onClick={() =>
-                update((v) => {
-                  v.payments = [];
-                })
-              }
-            >
-              Fully on credit
-            </Button>
-            <label>
-              Due date
-              <input
-                type="date"
-                value={String(visit.document.h.due_date || "")}
-                disabled={busy}
-                onChange={(e) =>
-                  update((v) => {
-                    v.document.h.due_date = e.target.value;
-                  })
-                }
-              />
-            </label>
-            <small>
-              Only enter money actually received. An unpaid balance is not a
-              receipt.
-            </small>
-            <Button
-              variant="primary"
-              disabled={busy || !allocation}
-              onClick={() => setSplit(false)}
-            >
-              Done
-            </Button>
-          </div>
-        </Sheet>
+        <CheckoutPaymentBreakdown
+          visit={visit}
+          credit={credit}
+          busy={busy}
+          update={update}
+          close={() => setSplit(false)}
+        />
+      ) : null}
+      {rateLines ? (
+        <CheckoutRateEditor
+          visit={visit}
+          lines={rateLines}
+          busy={busy}
+          canOverride={canOverride}
+          update={update}
+          close={() => setRateLines(null)}
+        />
+      ) : null}
+      {editor === "charges" ? (
+        <CheckoutAdjustments
+          visit={visit}
+          busy={busy}
+          canOverride={canOverride}
+          update={update}
+          close={() => setEditor(null)}
+        />
       ) : null}
       {review ? (
         <div className="sales-v2-review">
           <Sheet
-            title={`Review ${wholesale ? "wholesale" : "retail"} invoice`}
+            title={`Review ${wholesale ? "sales" : "retail"} invoice`}
             paused={busy}
             onClose={() => setReview(false)}
           >

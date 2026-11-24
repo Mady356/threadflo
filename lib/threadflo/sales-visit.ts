@@ -176,6 +176,7 @@ export function validateVisit(v: SalesVisit, complete = false) {
   )
     throw Error("Invalid sales visit");
   if (complete) {
+    if(v.document.lines.some(l=>l.priceKnown===false))throw Error("A selected receipt has no selling price. An authorised manager must set this invoice's price before issue.");
     const errors = validateVoucher(v.document);
     if (errors.length) throw Error(errors.join(" "));
     if (v.document.lines.some((l) => number(l.qty) <= 0 || !l.name.trim()))

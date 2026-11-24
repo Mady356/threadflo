@@ -3,6 +3,7 @@ import { assertDraftVisible, visibleSalesVisit } from "./store-record-visibility
 import {saleableForOrderLine} from "@/lib/threadflo/retail-workflow";
 import {actualVariantFacts} from '@/lib/threadflo/catalogue-filters';
 import {pieceMatchesRequested} from '@/lib/threadflo/sales-variant';
+import {receiptSellingPrice,knownSellingPrice} from '@/lib/threadflo/sales-pricing';
 import { AuthError } from "./auth";
 import {
   requireOperationalActor,
@@ -487,12 +488,8 @@ export async function salesCommand(
         const master = masters.data?.find((m) => m.id === product?.item_master_id);
         line.reviewed_unit = master?.default_unit || product?.metadata?.unit || (line.serviceOnly ? 'service' : "pcs");
         const wholesaleRate = master?.wholesale_rate ?? product?.wholesale_rate;
-        const standard = (wholesale ? wholesaleRate : null) ??
-          masters.data?.find((m) => m.id === product?.item_master_id)
-            ?.gst_inclusive_retail_rate ??
-          units.find((u) => u.id===line.stockId)?.selling_price ??
-          product?.metadata?.gst_inclusive_retail_rate ??
-          product?.price;
+        const retailStandard=receiptSellingPrice(units.find(u=>u.id===line.stockId),product||{},master);
+        const standard = (wholesale ? knownSellingPrice(wholesaleRate) : null) ?? retailStandard;
         if (
           !adminRole(actor.role) &&
           ((wholesale && wholesaleRate == null) || standard == null ||
@@ -733,6 +730,12 @@ export async function salesCommand(
           ? "Apply migration 027 before using Sales v3."
           : /item_tax_profile_changed/.test(msg)
             ? "The tax profile changed before confirmation. Reload the product and review GST."
+          : /selected_receipt_price_changed/.test(msg)
+            ? "The selected receipt's preset price changed. Select that piece again or ask a manager to review this invoice price. Your cart is retained."
+          : /selected_receipt_price_pending/.test(msg)
+            ? "The selected receipt has no selling price. A manager must set this invoice price before issue. Your cart is retained."
+          : /invoice_price_override_permission_required/.test(msg)
+            ? "A manager must approve this invoice price. No stock or money was recorded."
           : /insufficient_stock/.test(msg)
             ? "Stock changed before confirmation. Your draft is retained."
             : msg,

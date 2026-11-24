@@ -10,6 +10,7 @@ import {
   validateSalesOrderLine,
   type SalesOrder,
   type SalesOrderLine,
+  type OrderProductionImpact,
 } from "@/lib/threadflo/sales-order";
 import type { CatalogueItem } from "@/lib/server/sales-catalogue";
 import { Button, Sheet, TaskHeader, money } from "../ui";
@@ -23,6 +24,9 @@ import { SalesCustomer } from "./SalesCustomer";
 import { SalesOrderWorklist } from "./SalesOrderWorklist";
 import { ApprovedIcon } from "../ApprovedIcon";
 import { salesOrderFromCart } from "@/lib/threadflo/sales-order-from-cart";
+import { InitialOrderAdvance } from "./InitialOrderAdvance";
+import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
+import { SalesOrderRevisionFlow } from "./SalesOrderRevisionFlow";
 import "./sales-v2.css";
 
 async function readJSON(url: string, signal: AbortSignal) {
@@ -77,24 +81,23 @@ function SalesOrderEditor({
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [pending, setPending] = useState<Operation | null>(null),
-    [sheet, setSheet] = useState<"customer" | "catalogue" | "cancel" | null>(
-      null,
-    ),
+    [sheet, setSheet] = useState<
+      "customer" | "catalogue" | "cancel" | "advance" | null
+    >(null),
     [line, setLine] = useState<SalesOrderLine | null>(null),
     [history, setHistory] = useState<
       { revision: number; action: string; document: SalesOrder }[]
     >([]),
     [attempt, setAttempt] = useState(0);
+  const [readyExpanded, setReadyExpanded] = useState(false);
+  const [revisionSource, setRevisionSource] = useState<SalesOrder | null>(null);
+  const [revisionStage, setRevisionStage] = useState<
+    "edit" | "review" | "saved"
+  >("edit");
   const lock = useRef(false),
     alive = useRef(true);
   const [productionImpacts, setProductionImpacts] = useState<
-      {
-        allocationId: string;
-        productionOrderId: string;
-        lineId: string;
-        original: { instructions: string };
-        requested: { instructions: string };
-      }[]
+      OrderProductionImpact[]
     >([]),
     [reviewImpact, setReviewImpact] = useState(false);
   const openedCustom = useRef(false);
@@ -302,9 +305,12 @@ function SalesOrderEditor({
         }),
         body = await response.json();
       if (!response.ok) {
+        // A later validation/permission failure cannot disprove an older
+        // ambiguous receipt. Keep its exact operation identity on recovery.
         if (
-          body.outcome === "not_applied" ||
-          [400, 401, 403].includes(response.status)
+          !pending &&
+          (body.outcome === "not_applied" ||
+            [400, 401, 403].includes(response.status))
         ) {
           localStorage.setItem(key, JSON.stringify({ draft: request.order }));
           if (alive.current) setPending(null);
@@ -315,6 +321,11 @@ function SalesOrderEditor({
       if (!alive.current) return;
       setPending(null);
       setOrder(body.order);
+      if (revisionSource && productionImpacts.length) setRevisionStage("saved");
+      else if (revisionSource) {
+        setRevisionSource(null);
+        router.replace(`/sales/orders?id=${body.order.id}`);
+      }
       setEditing(false);
       setReviewImpact(false);
       setSheet(null);
@@ -338,13 +349,118 @@ function SalesOrderEditor({
       ) || 0;
   const location =
     boot.data?.locations.find((l) => l.company_entity_id === entity)?.id || "";
+  const readyLines = order?.lines.filter((l) => l.kind === "ready") || [],
+    readyQuantity = readyLines.reduce((n, l) => n + l.quantity, 0);
+  async function reviewRevision() {
+    if (!order || lock.current || pending) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      validateSalesOrder(order);
+      const response = await fetch("/api/sales/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entity,
+          operation: crypto.randomUUID(),
+          action: "preview",
+          order,
+        }),
+      });
+      const body = await response.json();
+      if (!response.ok || !Array.isArray(body.impacts))
+        throw Error(
+          body.error || "Could not verify linked work. Nothing saved.",
+        );
+      setProductionImpacts(body.impacts);
+      setRevisionStage("review");
+    } catch (e) {
+      if (alive.current) setError((e as Error).message);
+    } finally {
+      lock.current = false;
+      if (alive.current) setBusy(false);
+    }
+  }
+  if (revisionSource && order)
+    return (
+      <>
+        <SalesOrderRevisionFlow
+          source={revisionSource}
+          order={order}
+          stage={revisionStage}
+          impacts={productionImpacts}
+          busy={busy}
+          pending={Boolean(pending)}
+          error={error}
+          update={(id, instructions) =>
+            change((d) => {
+              const item = d.lines.find((l) => l.id === id);
+              if (item) item.instructions = instructions;
+            })
+          }
+          media={(line) => setLine(structuredClone(line))}
+          review={() => void reviewRevision()}
+          confirm={() =>
+            void submit("save", {
+              revision: order.revision,
+              allocationIds: productionImpacts.map((i) => i.allocationId),
+            })
+          }
+          recover={() => void submit(pending?.action || "save")}
+          back={() => {
+            if (revisionStage === "review") setRevisionStage("edit");
+            else if (revisionStage === "saved") {
+              setRevisionSource(null);
+              router.replace(`/sales/orders?id=${order.id}`);
+            } else {
+              setOrder(structuredClone(revisionSource));
+              localStorage.removeItem(key);
+              setEditing(false);
+              setRevisionSource(null);
+              setError("");
+            }
+          }}
+          discard={() => {
+            setOrder(structuredClone(revisionSource));
+            localStorage.removeItem(key);
+            setEditing(false);
+            setRevisionSource(null);
+            setError("");
+          }}
+        />
+        {line ? (
+          <OrderCustomItemSheet
+            entity={entity}
+            order={order.id}
+            line={line}
+            setLine={setLine}
+            onClose={() => setLine(null)}
+            onSave={() => {
+              change((d) => {
+                const i = d.lines.findIndex((l) => l.id === line.id);
+                if (i >= 0) d.lines[i] = line;
+              });
+              setLine(null);
+            }}
+          />
+        ) : null}
+      </>
+    );
   return (
     <section
       className="so-screen sales-v2-order-editor"
-      data-figma-node="2464:13831"
+      data-figma-node={fromVisit ? "2464:13787" : "2464:13734"}
     >
       <TaskHeader
-        title={order?.revision && !editing ? "Order details" : "Sales order"}
+        title={
+          order?.revision && !editing
+            ? "Order details"
+            : fromVisit && !id
+              ? "New Sales Order"
+              : "Sales order"
+        }
+        backIcon="invoice"
         back={
           params.get("actions") === "1"
             ? `/sales/orders?id=${id}`
@@ -356,7 +472,12 @@ function SalesOrderEditor({
           <SalesOrderActions
             order={order}
             overview={overview}
-            onEdit={() => setEditing(true)}
+            onEdit={() => {
+              setRevisionSource(structuredClone(order));
+              setRevisionStage("edit");
+              setProductionImpacts([]);
+              setEditing(true);
+            }}
             onCancel={() => setSheet("cancel")}
           />
         ) : (
@@ -432,7 +553,7 @@ function SalesOrderEditor({
                   <strong>{order.customer.name || "Choose customer"}</strong>
                   <span>
                     {order.customer.phone
-                      ? `•••• ${order.customer.phone.slice(-4)}`
+                      ? `${fromVisit ? "Phone · " : ""}•••• ${order.customer.phone.slice(-4)}`
                       : "Phone optional"}
                   </span>
                 </div>
@@ -442,6 +563,9 @@ function SalesOrderEditor({
               </div>
               <label className="so-date">
                 <span>NEEDED BY</span>
+                <span className="so-date-value">
+                  {invoiceDate(order.neededBy) || "Choose date"}
+                </span>
                 <input
                   type="date"
                   aria-label="Needed by"
@@ -458,37 +582,69 @@ function SalesOrderEditor({
                 <h2>Items</h2>
                 <span>{quantities?.ordered || 0} pieces</span>
               </div>
-              {order.lines.map((item) => (
+              {readyLines.length ? (
                 <button
-                  className="so-line"
-                  key={item.id}
+                  className="so-line so-ready-group"
                   disabled={locked}
-                  onClick={() => setLine(structuredClone(item))}
+                  aria-expanded={readyExpanded}
+                  onClick={() => setReadyExpanded(!readyExpanded)}
                 >
-                  <span className="so-neutral-preview">
-                    {item.kind === "ready" ? item.quantity : "REF"}
-                  </span>
+                  <span className="so-neutral-preview">{readyQuantity}</span>
                   <span className="so-line-description">
-                    <strong>{item.name}</strong>
+                    <strong>Ready-made</strong>
                     <small>
-                      {item.colour ? `${item.colour} · ` : ""}
-                      {item.quantity} {item.unit}
-                    </small>
-                    <small>
-                      {item.fulfilment}
-                      {item.code ? ` · ${item.code}` : ""}
+                      {new Set(readyLines.map((l) => l.productId)).size} designs
+                      · {readyQuantity} pieces
                     </small>
                   </span>
                   <span>
-                    <strong>{money(item.quantity * item.estimatedRate)}</strong>
-                    <small>
-                      {editing
-                        ? "Edit ›"
-                        : `${item.invoiced} invoiced · ${item.quantity - item.invoiced - item.cancelled} remaining`}
-                    </small>
+                    <strong>
+                      {money(
+                        readyLines.reduce(
+                          (n, l) => n + l.quantity * l.estimatedRate,
+                          0,
+                        ),
+                      )}
+                    </strong>
+                    <small>{readyExpanded ? "Done" : "Edit ›"}</small>
                   </span>
                 </button>
-              ))}
+              ) : null}
+              {order.lines
+                .filter((item) => item.kind !== "ready" || readyExpanded)
+                .map((item) => (
+                  <button
+                    className="so-line"
+                    key={item.id}
+                    disabled={locked}
+                    onClick={() => setLine(structuredClone(item))}
+                  >
+                    <span className="so-neutral-preview">
+                      {item.kind === "ready" ? item.quantity : "REF"}
+                    </span>
+                    <span className="so-line-description">
+                      <strong>{item.name}</strong>
+                      <small>
+                        {item.colour ? `${item.colour} · ` : ""}
+                        {item.quantity} {item.unit}
+                      </small>
+                      <small>
+                        {item.fulfilment}
+                        {item.code ? ` · ${item.code}` : ""}
+                      </small>
+                    </span>
+                    <span>
+                      <strong>
+                        {money(item.quantity * item.estimatedRate)}
+                      </strong>
+                      <small>
+                        {editing
+                          ? "Edit ›"
+                          : `${item.invoiced} invoiced · ${item.quantity - item.invoiced - item.cancelled} remaining`}
+                      </small>
+                    </span>
+                  </button>
+                ))}
               {editing ? (
                 <div className="so-add-row">
                   <button
@@ -521,10 +677,20 @@ function SalesOrderEditor({
                   </button>
                 </div>
               ) : null}
-              <p className="so-caption">
-                Saving demand does not reserve stock. Estimated amounts are not
-                an issued invoice.
-              </p>
+              {order.revision === 0 ? (
+                <button
+                  className="so-advance-row"
+                  disabled={locked}
+                  onClick={() => setSheet("advance")}
+                >
+                  <span>Advance</span>
+                  <span>
+                    {order.initialAdvance
+                      ? `${money(order.initialAdvance.amount)} · ${order.initialAdvance.method}`
+                      : "None · Add ›"}
+                  </span>
+                </button>
+              ) : null}
               {order.revision > 0 && order.status === "open" ? (
                 <Button
                   variant="danger"
@@ -566,21 +732,40 @@ function SalesOrderEditor({
           >
             {busy ? "Saving…" : "Save sales order"}
           </Button>
-          <small>Demand only · no stock reservation or invoice</small>
+          <small>
+            {order.initialAdvance
+              ? `Saves demand and one verified ${money(order.initialAdvance.amount)} advance; no inventory is sold`
+              : fromVisit
+                ? "Saving confirms customer demand; no inventory is sold yet"
+                : "Production can be started from the saved order"}
+          </small>
         </footer>
       ) : null}
+      {sheet === "advance" && order ? (
+        <InitialOrderAdvance
+          value={order.initialAdvance}
+          busy={busy}
+          close={() => setSheet(null)}
+          stage={(value) =>
+            change((d) => {
+              if (value) d.initialAdvance = value;
+              else delete d.initialAdvance;
+            })
+          }
+        />
+      ) : null}
       {sheet === "customer" ? (
-        <Sheet title="Choose customer" onClose={() => setSheet(null)}>
-          <SalesCustomer
-            entity={entity}
-            select={(customer) => {
-              change((d) => {
-                d.customer = customer;
-              });
-              setSheet(null);
-            }}
-          />
-        </Sheet>
+        <SalesCustomer
+          entity={entity}
+          current={order?.customer.id}
+          close={() => setSheet(null)}
+          select={(customer) => {
+            change((d) => {
+              d.customer = customer;
+            });
+            setSheet(null);
+          }}
+        />
       ) : null}
       {sheet === "catalogue" ? (
         <Sheet title="From catalogue" onClose={() => setSheet(null)}>

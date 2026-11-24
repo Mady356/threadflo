@@ -94,6 +94,12 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .sales-v2-order-options-footer .tf-button:not(.tf-primary){font:400 12px/18px var(--tf-font);border-radius:12px}
 .tf-app.tf-approved .sales-v2-product-footer .tf-button{height:48px;min-height:44px;font:500 13px/18px var(--tf-font)}
 .tf-app.tf-approved .sales-v2 .sv-footer>.tf-button{height:46px;min-height:44px}
+.tf-app.tf-approved .sales-v2-checkout-editor .tf-sheet>.tf-primary{min-height:48px;height:48px;font:500 13px/18px var(--tf-font)}
+.tf-app.tf-approved .sales-v2-customer-sheet .tf-primary{min-height:48px;height:48px;font:500 13px/18px var(--tf-font)}
+.tf-app.tf-approved .sales-v2-added > .tf-button{height:44px;min-height:44px;padding:8px 6px;border-radius:10px;font:400 12px/18px var(--tf-font)}
+.tf-app.tf-approved .sales-v2-review .wf-action-bar>.tf-button{height:48px;min-height:48px;font:500 13px/18px var(--tf-font)}
+.tf-app.tf-approved .sales-v2-breakdown-editor .tf-sheet-head h2{font:600 20px/28px var(--tf-font)}
+.tf-app.tf-approved .sales-v2-breakdown-editor .sales-v2-add-payment{height:44px;min-height:44px;font:500 12px/24px var(--tf-font);border-radius:10px;padding:8px 12px}
 .tf-app.tf-approved .tf-top h1,.tf-app.tf-approved .pr-flow-header h2{font:600 18px/26px var(--tf-font)}
 .tf-app.tf-approved .tf-safe-top{height:env(safe-area-inset-top,0px)}
 .tf-app.tf-approved .ph-home{background:#faf8fa}

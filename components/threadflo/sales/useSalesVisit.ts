@@ -266,6 +266,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     payload: Record<string, unknown> = {},
   ) {
     if (lock.current) return false;
+    const recovering=Boolean(pending.current);
     lock.current = true;
     setBusy(true);
     setError("");
@@ -294,7 +295,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       });
       const body = await response.json();
       if (!response.ok) {
-        if (response.status >= 400 && response.status < 500) {
+        if (!recovering && response.status >= 400 && response.status < 500) {
           pending.current = null;
           localStorage.removeItem(`${key}:operation`);
         }

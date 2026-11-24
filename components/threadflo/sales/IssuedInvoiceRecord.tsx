@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import type { CollectionDocument, Receipt, VisitRecord } from "@/lib/threadflo/sales-visit";
+import type {
+  CollectionDocument,
+  Receipt,
+  VisitRecord,
+} from "@/lib/threadflo/sales-visit";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
 import {
   invoiceDate,
@@ -12,6 +16,7 @@ import {
   receiptLabel,
 } from "@/lib/threadflo/sales-invoice-display";
 import { Button, money } from "../ui";
+import { groupCartLines } from "@/lib/threadflo/sales-cart";
 
 export function InvoiceReceiptEvents({
   receipts,
@@ -22,39 +27,52 @@ export function InvoiceReceiptEvents({
   receipts: Receipt[];
   history?: () => void;
   collections?: CollectionDocument[];
-  onReceipt?: (id:string)=>void;
+  onReceipt?: (id: string) => void;
 }) {
   return (
     <div className="sales-v2-receipt-events">
       {receiptEvents(receipts).map((event) => {
-        const document=collections.find(c=>c.event_id===event.id);
+        const document = collections.find((c) => c.event_id === event.id);
         const title = event.rows
           .map((row) => `${row.mode} ${money(Number(row.amount))}`)
           .join(" + ");
         const contents = (
           <>
             <span>
-              <strong>{document?`${document.reference} · ${title}`:title}</strong>
+              <strong>
+                {document ? `${document.reference} · ${title}` : title}
+              </strong>
               <b>{money(event.amount)}</b>
             </span>
             <small>
-              {invoiceDate(document?.accounting_date||event.rows[0].created_at)} · recorded by staff
+              {invoiceDate(
+                document?.accounting_date || event.rows[0].created_at,
+              )}{" "}
+              · recorded by staff
             </small>
             <small>
-              {document&&onReceipt ? "View payment receipt ›" : history
-                ? "Tap to view full payment history ›"
-                : event.rows
-                    .map((row) => row.status.replaceAll("_", " "))
-                    .filter((value, index, all) => all.indexOf(value) === index)
-                    .join(" · ")}
+              {document && onReceipt
+                ? "View payment receipt ›"
+                : history
+                  ? "Tap to view full payment history ›"
+                  : event.rows
+                      .map((row) => row.status.replaceAll("_", " "))
+                      .filter(
+                        (value, index, all) => all.indexOf(value) === index,
+                      )
+                      .join(" · ")}
             </small>
           </>
         );
-        return history || document&&onReceipt ? (
+        return history || (document && onReceipt) ? (
           <button
             type="button"
             key={event.id}
-            onClick={document&&onReceipt?()=>onReceipt(document.event_id):history}
+            onClick={
+              document && onReceipt
+                ? () => onReceipt(document.event_id)
+                : history
+            }
             className="sales-v2-receipt-event"
           >
             {contents}
@@ -80,6 +98,7 @@ export function IssuedInvoiceRecord({
   details,
   share,
   onReceipt,
+  postIssue = false,
 }: {
   record: VisitRecord;
   issuer: string;
@@ -88,7 +107,8 @@ export function IssuedInvoiceRecord({
   showHistory: () => void;
   details: () => void;
   share: () => void;
-  onReceipt?: (id:string)=>void;
+  onReceipt?: (id: string) => void;
+  postIssue?: boolean;
 }) {
   const visit = record.document,
     h = visit.document.h,
@@ -96,6 +116,7 @@ export function IssuedInvoiceRecord({
       record.invoice_number || String(h.issued_invoice_number || "Invoice"),
     due = invoiceBalance(record),
     wholesale = String(h.sale_type).toLowerCase() === "wholesale",
+    accountView = wholesale && !postIssue,
     receipts = invoiceReceipts(record),
     received = receipts.received.reduce(
       (sum, row) => sum + Number(row.amount),
@@ -144,7 +165,11 @@ export function IssuedInvoiceRecord({
         </div>
         <h3>Payment history</h3>
         {events.length ? (
-          <InvoiceReceiptEvents receipts={receipts.received} collections={record.collections} onReceipt={onReceipt}/>
+          <InvoiceReceiptEvents
+            receipts={receipts.received}
+            collections={record.collections}
+            onReceipt={onReceipt}
+          />
         ) : (
           <p className="sales-v2-caption">
             No money received against this invoice.
@@ -159,9 +184,11 @@ export function IssuedInvoiceRecord({
     );
   return (
     <section
-      className={`sales-v2-invoice-record ${wholesale ? "sales-v2-wholesale-record" : ""}`}
+      className={`sales-v2-invoice-record ${accountView ? "sales-v2-wholesale-record" : ""}`}
       aria-label="Issued invoice"
-      data-figma-node={wholesale ? "2475:9210" : "2455:7609"}
+      data-figma-node={
+        accountView ? "2475:9210" : wholesale ? "2455:7988" : "2455:7609"
+      }
     >
       <header className="sales-v2-service-record-heading">
         <div>
@@ -173,18 +200,18 @@ export function IssuedInvoiceRecord({
           {h.mobile ? ` · •••• ${String(h.mobile).slice(-4)}` : ""}
         </p>
         <small>
-          {wholesale
+          {accountView
             ? [date, "Wholesale", location].filter(Boolean).join(" · ")
             : `Issued ${date}`}
         </small>
-        {wholesale ? (
+        {accountView ? (
           <small className="sales-v2-invoice-issued-note">
             Invoice issued
             {record.customer_id || h.party ? " · customer linked" : ""}
           </small>
         ) : null}
       </header>
-      {wholesale ? (
+      {accountView ? (
         <div className="sales-v2-invoice-balance" aria-label="Invoice balance">
           <div>
             <strong>{money(record.total)}</strong>
@@ -201,8 +228,8 @@ export function IssuedInvoiceRecord({
         </div>
       ) : null}
       <div className="sales-v2-service-record-items">
-        <h3>{wholesale ? "Invoice items" : "Items"}</h3>
-        {wholesale ? (
+        <h3>{accountView ? "Invoice items" : "Items"}</h3>
+        {accountView ? (
           <button
             type="button"
             className="sales-v2-inline-action"
@@ -216,38 +243,37 @@ export function IssuedInvoiceRecord({
           </span>
         )}
       </div>
-      {visit.document.lines.map((line) => {
-        const issued = record.lines?.find((item) => item.id === line.id),
-          snapshot = visit.document.taxSnapshot?.lines.find(
-            (item) => item.id === line.id,
-          ),
+      {groupCartLines(visit.document.lines).map((group) => {
+        const line = group[0],
+          qty = group.reduce((sum, l) => sum + Number(l.qty), 0),
           rate =
             line.rate !== undefined &&
             line.rate !== "" &&
             Number.isFinite(Number(line.rate))
               ? money(Number(line.rate))
               : "Rate not recorded",
-          amount = wholesale
-            ? invoiceLineDisplay(record, line).amount
-            : (issued?.total ??
-              (snapshot?.amount === undefined
-                ? undefined
-                : snapshot.amount / 100));
+          amounts = group.map((l) => invoiceLineDisplay(record, l).amount),
+          amount = amounts.some((a) => a === undefined)
+            ? undefined
+            : amounts.reduce<number>(
+                (n, a) => n + Math.round(Number(a) * 100),
+                0,
+              ) / 100;
         return (
           <div key={line.id} className="sales-v2-service-record-line">
             <strong>
               {line.name}
-              {wholesale ? ` ×${line.qty}` : ""}
+              {accountView ? ` ×${qty}` : ""}
             </strong>
             <b>{amount === undefined ? "—" : money(amount)}</b>
             <small>
               {String(line.variant || line.code || "")}
-              {wholesale ? "" : ` · ${line.qty} × ${rate}`}
+              {accountView ? "" : ` · ${qty} × ${rate}`}
             </small>
           </div>
         );
       })}
-      {wholesale ? (
+      {accountView ? (
         <>
           <p className="sales-v2-invoice-discount">
             {Number(h.discount_ch) > 0
@@ -285,20 +311,38 @@ export function IssuedInvoiceRecord({
         </>
       ) : (
         <>
+          {Number(h.discount_ch) > 0 ? (
+            <div className="sales-v2-service-record-line">
+              <strong>Bill discount</strong>
+              <b>−{money(Number(h.discount_ch))}</b>
+              <small>
+                {separateBillDiscount
+                  ? "Applied once to this invoice"
+                  : "Included in the saved invoice total"}
+              </small>
+            </div>
+          ) : null}
           <div className="sales-v2-service-record-row">
             <span>Invoice total</span>
             <strong>{money(record.total)}</strong>
           </div>
-          {receipts.received.map((receipt) => (
-            <div className="sales-v2-service-record-row" key={receipt.id}>
-              <span>{receiptLabel(receipt)}</span>
-              <strong>{money(Number(receipt.amount))}</strong>
+          {receipts.received.length ? (
+            receipts.received.map((receipt) => (
+              <div className="sales-v2-service-record-row" key={receipt.id}>
+                <span>{receiptLabel(receipt)}</span>
+                <strong>{money(Number(receipt.amount))}</strong>
+              </div>
+            ))
+          ) : (
+            <div className="sales-v2-service-record-row">
+              <span>Received</span>
+              <strong>{money(0)}</strong>
             </div>
-          ))}
+          )}
         </>
       )}
       <InvoiceApplications record={record} />
-      {!wholesale ? (
+      {!accountView ? (
         <>
           <div className="sales-v2-service-record-row">
             <span>Outstanding</span>
@@ -306,8 +350,9 @@ export function IssuedInvoiceRecord({
           </div>
           <div className="sales-v2-service-record-source">
             <button type="button" onClick={details}>
-              Retail sale ·{" "}
-              {visit.document.lines.map((line) => line.name).join(", ")}
+              {wholesale && h.due_date
+                ? `Due ${invoiceDate(h.due_date)}`
+                : `Retail sale · ${new Set(visit.document.lines.map((line) => JSON.stringify([line.pid || line.id, line.requestedColour || line.pieceColour || line.variant, line.requestedSize || line.pieceSize]))).size} products`}
             </button>
             <span>{[issuer, location].filter(Boolean).join(" · ")}</span>
           </div>

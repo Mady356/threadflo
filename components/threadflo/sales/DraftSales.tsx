@@ -23,9 +23,15 @@ function savedTime(value:string){
   return `Saved ${part('day')} ${part('month')}, ${part('hour')}:${part('minute')} ${part('dayPeriod').toUpperCase()}`;
 }
 export function DraftSales() {
-  const auth = useAuth(), boot = useWorkspaceBootstrap(), router = useRouter(), params = useSearchParams(),
-    entity = boot.data?.activeEntityId || "",
-    scope = `${auth.user?.businessId}:${auth.user?.id}:${entity}`,
+  const auth=useAuth(),boot=useWorkspaceBootstrap(),entity=boot.data?.activeEntityId||'',scope=`${auth.user?.businessId}:${auth.user?.id}:${entity}`;
+  if(boot.error)return <section className="sales-v2 sales-v2-drafts"><TaskHeader title="Draft Sales" back="/sales"/><div className="sales-v2-drafts-body"><p role="alert">{boot.error}</p><Button onClick={boot.retry}>Reload workspace</Button></div></section>;
+  if(!auth.user||!entity)return <section className="sales-v2 sales-v2-drafts"><TaskHeader title="Draft Sales" back="/sales"/><div className="sales-v2-drafts-body"><p role="status">{boot.loading?'Opening draft sales…':'No authorised selling branch is available.'}</p></div></section>;
+  // A business/employee/branch switch remounts all private rows, sheets and
+  // retained commands before the new scope can render the old customer's name.
+  return <DraftSalesForScope key={scope} entity={entity} scope={scope}/>;
+}
+function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
+  const router=useRouter(),params=useSearchParams(),
     cache = `threadflo:sales-draft-operation:v1:${scope}`,
     from = params.get("fromVisit") || "",
     currentId = uuid.test(from) ? from : "";

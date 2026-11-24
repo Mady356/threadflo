@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { groupCartLines } from "../lib/threadflo/sales-cart";
+import { groupCartLines,checkoutItemTotals } from "../lib/threadflo/sales-cart";
 import type { VoucherLine } from "../lib/threadflo/voucher-config";
 import {addSaleLine,type SalesVisit} from '../lib/threadflo/sales-visit';
 import {stagePiece} from '../lib/threadflo/retail-workflow';
@@ -54,6 +54,8 @@ assert.deepEqual(
   base,
   "Presentation does not mutate exact physical or source facts",
 );
+const draft={document:{form:'si',h:{tax_inclusive:true,discount_ch:600,freight:100,packing:50,other_ch:25},lines:[{...base,qty:2,rate:1000},{...same,id:'kid',qty:1,rate:630}],conf:{},history:[]}} as unknown as SalesVisit;
+const original=structuredClone(draft);assert.equal(checkoutItemTotals(draft).items,2630);assert.deepEqual(draft,original,'A display-only before-bill subtotal never edits draft money or source snapshots');
 console.log(
   "PASS cart presentation keeps exact identities and separate size, SO-demand allocation and handover groups; same variant can display quantity two without duplicating a barcode.",
 );

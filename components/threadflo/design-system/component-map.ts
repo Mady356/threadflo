@@ -51,7 +51,7 @@ export const canonicalComponents = {
   IconButton: {
     file: "components/threadflo/ui.tsx",
     node: "1736:271",
-    variants: ["plus", "minus", "scan", "return-close", "filter", "sort"],
+    variants: ["plus", "minus", "scan", "return-close", "customer-close", "filter", "sort"],
     surfaces: { solid: "1736:271", inset: "2440:8129" },
     rule: "44×44 target, approved native SVG, accessible verb label. Solid for filter/sort; inset preserves the approved Sell quantity control's 36px visible surface within its 44px hit area. Disabled blocks interaction.",
   },
@@ -87,6 +87,27 @@ export const canonicalComponents = {
     file: "components/threadflo/sales/SalesCheckout.tsx",
     frames: ["2455:7457", "2455:7611"],
     rule: "TaskHeader, canonical actions and one review; stock and legal tax independently revalidated by the server.",
+  },
+  SalesCheckoutEditors: {
+    file:'components/threadflo/sales/SalesCheckoutEditors.tsx',
+    frames:['2455:7672','2455:7752','2455:7834'],
+    rule:'Native578/599/605px shared Sheets with staged transaction-only rate, adjustments and actual receipt allocations. Escape/Close discards unsaved edits. Canonical Back/Close SVGs match the native hashes and dimensions. No invented receiving account, automatic cash receipt or Item Master price mutation; server authorisation and reviewed tax remain independent gates.',
+  },
+  SalesCustomer: {
+    file:'components/threadflo/sales/SalesCustomer.tsx',frames:['2455:8043','2455:8127'],
+    rule:'620px lookup and 504px contact-only creation compose Sheet, TertiaryAction and the existing recoverable CustomerEditor. The final native overlaid Close entry uses its exact22px customer-close SVG at16px from the top; it supersedes the covered20px control in these two frames. No extra walk-in footer, duplicated dialog, invented verification or auto customer-type switch.',
+  },
+  SalesCheckoutException: {
+    file:'components/threadflo/sales/SalesCheckoutException.tsx',frames:['2455:8246','2455:8280'],
+    rule:'White operational TaskHeader/123px canonical-action task. Honest scoped current stock and verified tax issues; no invented available quantities, GST rate or hidden reservation. Correct or retain a parked draft, never force issue.',
+  },
+  InlineCartConfirmation: {
+    file:'components/threadflo/sales/SalesWorkspace.tsx',frames:['2459:8349','2459:7476','2459:7843','2460:7922'],
+    rule:'76px nonmodal native confirmation, exact20px success SVG,34px success surface, existing Secondary View cart action and44px Keep browsing hit target. It creates no hold, invoice or receipt and cannot block browsing.',
+  },
+  InitialOrderAdvance: {
+    file:'components/threadflo/sales/InitialOrderAdvance.tsx',frames:['2455:7990','2464:13734','2464:13787'],
+    rule:'Approved Advance row opens a composition of existing Sheet/Field/checkbox/Action V2 controls, not a new button variant. Local staged actual amount/method/reference/date/staff confirmation is clearly not a receipt yet. New-order confirmation commits demand and that explicit liability atomically; unknown responses retain the original operation.',
   },
   CustomerCustody: {
     file: "components/threadflo/sales/CustomerCustody.tsx",
@@ -201,6 +222,11 @@ export const canonicalComponents = {
     node: "2251:197",
     selectedNode: "2251:263",
     rule: "Selection is not an action-button variant; retained existing issue IDs, destination and review workflow.",
+  },
+  SalesOrderRevision: {
+    file: "components/threadflo/sales/SalesOrderRevisionFlow.tsx",
+    nodes: ["2464:14490", "2464:14523", "2464:14557"],
+    rule: "Native full-page edit/review/saved task, 74px header and 123px two-action footer. Linked original JI references/versions are scoped server facts; never disclose worker costs or replace issued instructions. No invented Order-header entry.",
   },
 } as const;
 

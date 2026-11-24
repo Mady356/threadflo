@@ -27,7 +27,7 @@ export function SalesCartSheet({
 }) {
   const totals = visitTotals(visit);
   const groups = useMemo(
-    () => groupCartLines(visit.document.lines),
+    () => groupCartLines(visit.document.lines, false),
     [visit.document.lines],
   );
   const quantity = visit.document.lines.reduce((n, l) => n + number(l.qty), 0);
@@ -54,7 +54,9 @@ export function SalesCartSheet({
     });
   }
   return (
-    <div className="sales-v2-cart">
+    <div
+      className={`sales-v2-cart${groups.length > 1 ? " sales-v2-cart-multiple" : ""}`}
+    >
       <Sheet
         title="Cart"
         onClose={onClose}
@@ -103,7 +105,11 @@ export function SalesCartSheet({
                         .join(" · ")}
                     </small>
                     <div className="sales-v2-cart-quantity">
-                      <span>{money(amount)}</span>
+                      <span>
+                        {lines.some((l) => l.priceKnown === false)
+                          ? "Price pending"
+                          : money(amount)}
+                      </span>
                       <IconButton
                         icon="minus"
                         label={`Decrease ${line.name}`}
@@ -143,7 +149,11 @@ export function SalesCartSheet({
         </Button>
         <div className="sales-v2-subtotal">
           <span>Estimated subtotal</span>
-          <strong>{money(totals.net)}</strong>
+          <strong>
+            {visit.document.lines.some((l) => l.priceKnown === false)
+              ? "Price pending"
+              : money(totals.net)}
+          </strong>
         </div>
         <Button
           variant="primary"

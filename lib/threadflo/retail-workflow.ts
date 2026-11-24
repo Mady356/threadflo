@@ -2,6 +2,7 @@ import { number, type VoucherDocument, type VoucherLine } from './voucher-config
 import type {StockIdentity} from '@/lib/inventory/stock-identity';
 import {partitionErrors,partitionIntent} from './receipt-partitions';
 import {pieceMatchesRequested} from './sales-variant';
+import {bindReceiptPrice} from './sales-pricing';
 
 export const RETAIL_IDENTITY_VERSION = 3;
 export const countableGarment = (unit: unknown) => ['pc','pcs','piece','pieces'].includes(String(unit || 'pcs').trim().toLowerCase());
@@ -43,13 +44,13 @@ export function purchaseIntent(doc: VoucherDocument) {
     lines: doc.lines.map(line => ({...Object.fromEntries(lineKeys.map(k => [k, line[k] ?? null])),...(line.receivingLocation?{receivingLocation:line.receivingLocation}:{}),...(partitionIntent(line).length?{receiptPartitions:partitionIntent(line)}:{})})) };
 }
 
-export type RetailPiece = { id: string; barcode: string | null; quantity: number; colour: string; size?: string; revision: number; unit: string; serialized: boolean; identity?: StockIdentity };
+export type RetailPiece = { id: string; barcode: string | null; quantity: number; colour: string; size?: string; revision: number; unit: string; serialized: boolean; identity?: StockIdentity; retailPreset?:number|null; wholesalePreset?:number|null };
 export function stagePiece(line: VoucherLine, piece: RetailPiece, existing: VoucherLine[], colour?: string): VoucherLine {
   if (!piece.id || piece.quantity <= 0) throw Error('This piece is unavailable.');
   if (!pieceMatchesRequested(line,piece,colour)) throw Error('This piece does not match the selected colour and size. Choose matching stock or change the cart selection.');
   if (piece.unit && line.unit && piece.unit !== line.unit) throw Error('This lot uses a different unit. Review the cart selection.');
   if (piece.serialized && existing.some(l => l.stockBarcode === piece.barcode || l.stockId === piece.id)) throw Error('This piece is already in the cart.');
-  return { ...line, qty: piece.serialized ? 1 : line.qty, stockId: piece.id, stockBarcode: piece.barcode || '',
+  return { ...bindReceiptPrice(line,piece), qty: piece.serialized ? 1 : line.qty, stockId: piece.id, stockBarcode: piece.barcode || '',
     stockRevision: piece.revision, pieceSerialized: piece.serialized, pieceColour: piece.colour || colour || '',
     colourWasKnown: Boolean(piece.colour), pieceSize: piece.size || '', unit: piece.unit || line.unit };
 }

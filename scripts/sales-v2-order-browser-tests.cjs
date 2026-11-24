@@ -91,11 +91,12 @@ mkdirSync(out, { recursive: true });
       ],
     };
     const writes = [],
-      errors = [],
+      errors = [], consoleErrors = [],
       page = await context.newPage();
     page.setDefaultTimeout(30000);
     page.setDefaultNavigationTimeout(120000);
     page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console",m=>{if(["error","warning"].includes(m.type()))consoleErrors.push(m.text());});
     await page.route("**/*", async (route) => {
       const req = route.request(),
         u = new URL(req.url());
@@ -137,20 +138,22 @@ mkdirSync(out, { recursive: true });
                 {
                   allocationId: id(1504),
                   productionOrderId: id(1505),
+                  productionReference: "PRD-FICTIONAL-330",
                   lineId: id(1503),
-                  original: { instructions: order.lines[1].instructions },
+                  original: { instructions: order.lines[1].instructions, instructionVersion: 1 },
                   requested: { instructions: body.order.lines[1].instructions },
+                  issues: [{id:id(1506),reference:"JI-FICTIONAL-630",version:1,status:"active"}],
                 },
               ],
             },
           });
-        order = { ...body.order, revision: order.revision + 1 };
+        order = { ...body.order, revision: order.revision + 1, lines:body.order.lines.map(l=>({...l,instructionVersion:l.id===id(1503)?2:l.instructionVersion})) };
         return route.fulfill({ json: { order, operation: body.operation } });
       }
       return route.fulfill({ json: {} });
     });
     async function shot(name) {
-      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => {if(document.activeElement instanceof HTMLElement)document.activeElement.blur();return document.fonts.ready;});
       await page
         .locator(".tf-app img")
         .evaluateAll((imgs) =>
@@ -165,6 +168,15 @@ mkdirSync(out, { recursive: true });
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
+      const task=page.locator('.sales-v2-order-revision');
+      if(await task.count()){
+        await expect(page.getByRole('navigation',{name:'Main navigation',exact:true})).toBeHidden();
+        assert.match(await task.evaluate(e=>getComputedStyle(e).fontFamily),/Manrope/);
+        const header=await task.locator('> .tf-task-header').boundingBox(),footer=await task.locator('> footer').boundingBox();
+        assert.equal(header.y,0);assert.equal(header.height,74);assert.equal(footer.height,123);assert.equal(footer.y, page.viewportSize().height-123);
+        for(const action of await task.locator('footer > .tf-button').all()){assert.equal((await action.boundingBox()).height,48);}
+        assert.equal((await task.locator('.sales-v2-source-context').boundingBox()).width,page.viewportSize().width-36);
+      }
     }
     await page.goto(`${base}/sales/orders?id=${order.id}`);
     await expect(
@@ -190,9 +202,11 @@ mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Change instructions", exact: true })
       .click();
+    await expect(page.getByRole("heading", {name:"Edit instructions",exact:true})).toBeVisible();
+    await page.getByLabel("New instruction",{exact:true}).fill("Change sleeves to 3/4 length");
+    await shot("2464-14490-edit-instructions-390");
     await page
-      .locator(".so-line")
-      .filter({ hasText: "Custom lehenga" })
+      .getByRole("button", {name:"Add new photo or measurements ›",exact:true})
       .click();
     await expect(
       page.getByRole("dialog", { name: "Custom item", exact: true }),
@@ -224,27 +238,28 @@ mkdirSync(out, { recursive: true });
       "Editing draft custom specs does not start Production or reserve anything",
     );
     await page
-      .getByRole("button", { name: "Save sales order", exact: true })
+      .getByRole("button", { name: "Review work impact", exact: true })
       .click();
     await expect(
-      page.getByRole("dialog", {
-        name: "Review Production impact",
+      page.getByRole("heading", {
+        name: "Review changes",
         exact: true,
       }),
     ).toBeVisible();
     await expect(
-      page.getByText(/Existing Job Issues will not be changed/),
+      page.getByText("JI-FICTIONAL-630 · sent to karigar", {exact:true}),
     ).toBeVisible();
     await shot("production-impact-review-390");
     await page
       .getByRole("button", {
-        name: "Save revision for Production review",
+        name: "Save revision & flag work",
         exact: true,
       })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Order details", exact: true }),
+      page.getByRole("heading", { name: "Revision saved", exact: true }),
     ).toBeVisible();
+    await shot("2464-14557-revision-saved-390");
     assert.equal(writes.filter((w) => w.action === "save").length, 1);
     assert.deepEqual(
       writes.find((w) => w.action === "save").order.productionImpactReview,
@@ -275,6 +290,7 @@ mkdirSync(out, { recursive: true });
     await page.setViewportSize({ width: 320, height: 720 });
     await shot("named-customer-guard-320");
     assert.deepEqual(errors, []);
+    assert.deepEqual(consoleErrors, []);
     writeFileSync(
       `${out}/results.json`,
       JSON.stringify(

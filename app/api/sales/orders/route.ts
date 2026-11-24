@@ -10,6 +10,7 @@ import { boundedBody } from "@/lib/server/vision-storage";
 import { customerSearchPattern } from "@/lib/threadflo/customer-details";
 import { validateSalesOrder } from "@/lib/threadflo/sales-order";
 import {emptyOrderWorkFilters,validOrderWorkFilters} from "@/lib/threadflo/sales-order-worklist";
+import { describeOrderImpacts } from "@/lib/server/sales-order-impact";
 const headers = { "Cache-Control": "no-store" };
 export async function GET(request: Request) {
   try {
@@ -191,19 +192,23 @@ export async function POST(request: Request) {
             : "Could not verify linked Production plans. Nothing saved.",
           409,
         );
-      return NextResponse.json({ impacts: impact.data }, { headers });
+      return NextResponse.json({ impacts: await describeOrderImpacts(actor,body.entity,impact.data || []) }, { headers });
     }
-    const { data, error } = await salesDatabase().rpc("sales_order_command", {
+    if(body.order.initialAdvance&&body.action!=='save')throw new AuthError('An initial advance belongs only to a new order save.',400);
+    if(body.order.initialAdvance){const version=await salesDatabase().rpc('sales_v2_initial_advance_version',{});if(version.error||version.data!==1)throw new AuthError('The reviewed order-and-advance update must be installed. Nothing saved; your original draft is retained.',503);}
+    const { data, error } = await salesDatabase().rpc(body.order.initialAdvance?'sales_v2_order_with_initial_advance':"sales_order_command", {
       p_business: actor.businessId,
       p_group: actor.businessGroupId,
       p_actor: actor.userId,
       p_entity: body.entity,
       p_operation: body.operation,
-      p_action: body.action,
+      ...(body.order.initialAdvance?{}:{p_action: body.action}),
       p_document: body.order,
     });
     if (error) {
       const known: Record<string, string> = {
+        initial_advance_new_order_only: 'Initial advance must belong to a new order. Use the saved order advance ledger for later receipts.',
+        verify_actual_advance_receipt: 'Verify the advance amount, method, reference and actual receipt date. Neither order nor advance was saved.',
         allocated_order_customer_immutable: 'Customer cannot change after an advance, reservation, invoice or Production allocation. Original customer obligations stay linked.',
         planned_order_unit_immutable: 'A planned item must keep its original unit. Review the existing work in Production before creating different demand.',
         manage_customer_garment_through_custody:

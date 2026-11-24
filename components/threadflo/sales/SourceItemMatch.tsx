@@ -140,6 +140,7 @@ export function SourceItemMatch({
       data-figma-node={review ? "2464:14422" : "2464:14390"}
     >
       <TaskHeader
+        backIcon="invoice"
         title={review ? "Confirm actual item" : "Choose an item"}
         onBack={review ? () => setReview(false) : onBack}
         disabled={busy}

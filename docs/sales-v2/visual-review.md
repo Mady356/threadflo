@@ -63,3 +63,11 @@ Figma's first 32px are preview-only device chrome. They are absent from the app.
 - Browser plugin was unavailable; the recorded fallback was Playwright with the already-installed Chrome. No external customer sites/cloud requests were permitted by those browser fixtures.
 
 Continue the earlier broad parity audit separately. This Sales-specific registry does not turn the existing 630-state app-wide acceptance ledger green.
+
+## Current continuation comparisons (not a full-family sign-off)
+
+`/private/tmp/threadflo-sales-v2-qa/comparisons/*-native-left-app-right.png` contains unscaled side-by-side references for O17/O18/O19 and the mixed issued invoice C36. Original native and application PNGs remain separately available under `native-continuation`, `orders` and `worklist-and-checkout`. Native32px preview status chrome is retained on the left, not inserted into the running app. Content measurements therefore compare top anchors minus that32px; bottom actions compare against the viewport bottom. No screenshot was stretched to manufacture a match.
+
+Checkout now uses the actual compact rate/adjustment/payment/customer sheets and separate retail/wholesale review projections. C01–C36 each have a working-route capture and interaction assertions in the62-state suite. Source and money claims are separately backed by native SQL/HTTP tests. Missing-price/stock/tax and response-loss recovery have additional captures. Dynamic customer/product/date/reference/price/image data differ intentionally; long fixture references are not substituted with Figma's example invoice numbers.
+
+O17/O18/O19 now follow the approved full task pages rather than returning to the general order form and modal. Actual issued-job status/version comes from the exact source allocation; a merely planned job is not called issued. No private worker agreements or invented Order-header entry is exposed. The74px header,354px content at390px width,123px two-action footer and48px actions are measured by the browser test. Other O states, multimedia details, fulfilment/after-sales/records families and device-level proof remain in active verification. This paragraph does not certify all386 merchant states.

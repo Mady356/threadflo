@@ -79,7 +79,7 @@ export function IconButton({
   className = "",
   ...props
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
-  icon: "plus" | "minus" | "scan" | "return-close" | "filter" | "sort";
+  icon: "plus" | "minus" | "scan" | "return-close" | "customer-close" | "filter" | "sort";
   label: string;
   surface?: "solid" | "inset";
   iconSrc?: string;
@@ -93,7 +93,7 @@ export function IconButton({
       data-figma-component="1736:271"
       data-tf-surface={surface}
     >
-      <img src={iconSrc || `/approved/icons/${icon}.svg`} width="20" height="20" alt="" />
+      <img src={iconSrc || `/approved/icons/${icon}.svg`} width={icon==='customer-close'?22:20} height={icon==='customer-close'?22:20} alt="" />
     </button>
   );
 }
@@ -422,6 +422,7 @@ export function Sheet({
   onBack,
   headerAction,
   closeIconSrc,
+  closeIcon = "return-close",
   initialFocus = "first",
 }: {
   title: string;
@@ -432,6 +433,7 @@ export function Sheet({
   onBack?: () => void;
   headerAction?: ReactNode;
   closeIconSrc?: string;
+  closeIcon?: "return-close" | "customer-close";
   initialFocus?: "first" | "container";
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -526,7 +528,7 @@ export function Sheet({
           <h2 id={titleId}>{title}</h2>
           {headerAction || (
             <IconButton
-              icon="return-close"
+              icon={closeIcon}
               iconSrc={closeIconSrc}
               label={compact ? "Close filters" : "Close"}
               disabled={paused}

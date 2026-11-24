@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SearchInput, Button } from "../ui";
+import { Button, Sheet, TertiaryAction } from "../ui";
 import {
   customerMobile,
   optionalCustomerPhone,
@@ -11,9 +11,13 @@ type Customer = { id: string; name: string; phone: string };
 export function SalesCustomer({
   select,
   entity,
+  close = () => {},
+  current,
 }: {
   select: (customer: Customer) => void;
   entity: string;
+  close?: () => void;
+  current?: string;
 }) {
   const [customers, setCustomers] = useState<Customer[]>([]),
     [query, setQuery] = useState(""),
@@ -23,7 +27,9 @@ export function SalesCustomer({
     [newForm, setNewForm] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [selected, setSelected] = useState<Customer | null>(null);
+    [selected, setSelected] = useState<Customer | null>(null),
+    [loading, setLoading] = useState(true),
+    [next, setNext] = useState<number | null>(null);
   const identity = useRef("");
   const auth = useAuth(),
     cacheKey = `threadflo:customer-create:v1:${auth.user?.businessId}:${auth.user?.id}`;
@@ -75,26 +81,55 @@ export function SalesCustomer({
     searchGeneration.current++;
   }, []);
   const load = useCallback(
-    async (search: string) => {
+    async (search: string, offset = 0) => {
       const generation = ++searchGeneration.current;
       setError("");
+      setLoading(true);
       try {
         const r = await fetch(
-            `/api/sales/customers?q=${encodeURIComponent(search)}`,
+            `/api/sales/customers?q=${encodeURIComponent(search)}&offset=${offset}`,
           ),
           b = await r.json();
-        if (!r.ok) throw Error(b.error);
+        if (!r.ok) {
+          if (
+            [401, 403].includes(r.status) &&
+            currentScope.current === cacheKey &&
+            generation === searchGeneration.current
+          ) {
+            setCustomers([]);
+            setSelected(null);
+            setNext(null);
+          }
+          throw Error(b.error);
+        }
         if (
           currentScope.current === cacheKey &&
           generation === searchGeneration.current
-        )
-          setCustomers(b.customers);
+        ) {
+          setCustomers((old) =>
+            offset
+              ? [
+                  ...old,
+                  ...b.customers.filter(
+                    (c: Customer) => !old.some((o) => o.id === c.id),
+                  ),
+                ]
+              : b.customers,
+          );
+          setNext(b.next ?? null);
+        }
       } catch (e) {
         if (
           currentScope.current === cacheKey &&
           generation === searchGeneration.current
         )
           setError(e instanceof Error ? e.message : "Could not load customers");
+      } finally {
+        if (
+          currentScope.current === cacheKey &&
+          generation === searchGeneration.current
+        )
+          setLoading(false);
       }
     },
     [cacheKey],
@@ -106,6 +141,12 @@ export function SalesCustomer({
       invalidateSearch();
     };
   }, [query, load, invalidateSearch]);
+  useEffect(() => {
+    if (!selected && current) {
+      const match = customers.find((c) => c.id === current);
+      if (match) setSelected(match);
+    }
+  }, [current, customers, selected]);
   async function create() {
     if (inFlight.current.has(cacheKey) || !recoveryReady) return;
     let normalized: string;
@@ -148,12 +189,8 @@ export function SalesCustomer({
             b.customer,
             ...c.filter((x) => x.id !== b.customer.id),
           ]);
-        if (r.status >= 400 && r.status < 500 && r.status !== 408) {
-          localStorage.removeItem(cacheKey);
-          pending.current = null;
-          identity.current = "";
-          setUncertain(false);
-        }
+        // This may replay an older ambiguous save. A later denial is not proof
+        // that its original write was absent; never manufacture a new identity.
         throw Error(b.error);
       }
       localStorage.removeItem(cacheKey);
@@ -168,103 +205,142 @@ export function SalesCustomer({
       if (currentScope.current === cacheKey) setBusy(false);
     }
   }
+  if (newForm)
+    return (
+      <CustomerEditor
+        key={entity}
+        entity={entity}
+        appearance="sales-contact"
+        initial={/^[+\d\s-]+$/.test(query) ? { phone: query } : { name: query }}
+        onClose={() => setNewForm(false)}
+        onSaved={(customer) => {
+          setNewForm(false);
+          select(customer);
+        }}
+      />
+    );
   const matches = customers;
   return (
-    <div className="sv-sheet-content">
-      <SearchInput
-        placeholder="Search by name or phone"
-        value={query}
-        onChange={setQuery}
-      />
-      {error && (
-        <p role="alert">
-          {error}
-          <Button onClick={() => void load(query)}>Retry search</Button>
-        </p>
-      )}
-      <div className="sv-customer-results">
-        {matches.slice(0, 30).map((c) => (
-          <button
-            key={c.id}
-            aria-pressed={selected?.id === c.id}
-            onClick={() => setSelected(c)}
-          >
-            <strong>{c.name}</strong>
-            <small>{c.phone ? `Phone · ${c.phone}` : "No phone added"}</small>
-          </button>
-        ))}
-      </div>
-      {!matches.length && <p>No matching customers.</p>}
-      {!creating ? (
-        <Button
-          onClick={() => {
-            setNewForm(true);
-          }}
-        >
-          Add new customer
-        </Button>
-      ) : (
-        <>
-          <label>
-            Name
-            <input
-              disabled={busy || uncertain}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
-          <label>
-            Phone (optional)
-            <input
-              type="tel"
-              disabled={busy || uncertain}
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
-          </label>
-          {customers.some(
-            (c) => c.name.toLowerCase() === name.trim().toLowerCase(),
-          ) && (
-            <p>
-              A customer with this name exists. Check before adding another.
-            </p>
-          )}
-          <Button
-            variant="primary"
-            disabled={
-              !recoveryReady ||
-              busy ||
-              !name.trim() ||
-              (Boolean(phone.trim()) && !customerMobile(phone))
-            }
-            onClick={create}
-          >
-            {busy
-              ? "Saving…"
-              : uncertain
-                ? "Check original customer save"
-                : "Save customer"}
+    <div className="sales-v2-customer-sheet" data-figma-node="2455:8043">
+      <Sheet
+        title={creating ? "Recover customer save" : "Choose customer"}
+        onClose={close}
+        paused={busy}
+        initialFocus="container"
+        closeIcon="customer-close"
+      >
+        <label className="sales-v2-customer-search">
+          <span>Search by name or phone</span>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoComplete="off"
+          />
+        </label>
+        {error && (
+          <p role="alert">
+            {error}
+            <Button onClick={() => void load(query)}>Retry search</Button>
+          </p>
+        )}
+        <h3 className="sales-v2-customer-matches">MATCHES</h3>
+        <div className="sv-customer-results" aria-busy={loading}>
+          {matches.map((c) => (
+            <button
+              key={c.id}
+              aria-pressed={selected?.id === c.id}
+              onClick={() => setSelected(c)}
+            >
+              <strong>{c.name}</strong>
+              <small>
+                {c.phone
+                  ? `Phone · •••• ${c.phone.slice(-4)}`
+                  : "No phone added"}
+              </small>
+              {selected?.id === c.id ? <span aria-hidden="true">✓</span> : null}
+            </button>
+          ))}
+        </div>
+        {loading ? (
+          <p role="status">Loading customers…</p>
+        ) : !matches.length && !error ? (
+          <p>No matching customers.</p>
+        ) : null}
+        {next !== null ? (
+          <Button disabled={loading} onClick={() => void load(query, next)}>
+            Load more customers
           </Button>
-        </>
-      )}
-      {!creating ? (
-        <footer className="tf-customer-choice-footer">
-          <strong>
-            {selected ? `Selected · ${selected.name}` : "Choose a customer"}
-          </strong>
-          <Button
-            variant="primary"
-            disabled={!selected}
+        ) : null}
+        {!creating ? (
+          <TertiaryAction
             onClick={() => {
-              if (selected) select(selected);
+              setNewForm(true);
             }}
           >
-            Use this customer
-          </Button>
-          <small>Customer name required · phone optional</small>
-        </footer>
-      ) : null}
-      {newForm ? <CustomerEditor key={entity} entity={entity} initial={/^[+\d\s-]+$/.test(query) ? { phone: query } : { name: query }} onClose={() => setNewForm(false)} onSaved={customer => { setNewForm(false); select(customer); }} /> : null}
+            Add new customer
+          </TertiaryAction>
+        ) : (
+          <>
+            <label>
+              Name
+              <input
+                disabled={busy || uncertain}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <label>
+              Phone (optional)
+              <input
+                type="tel"
+                disabled={busy || uncertain}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </label>
+            {customers.some(
+              (c) => c.name.toLowerCase() === name.trim().toLowerCase(),
+            ) && (
+              <p>
+                A customer with this name exists. Check before adding another.
+              </p>
+            )}
+            <Button
+              variant="primary"
+              disabled={
+                !recoveryReady ||
+                busy ||
+                !name.trim() ||
+                (Boolean(phone.trim()) && !customerMobile(phone))
+              }
+              onClick={create}
+            >
+              {busy
+                ? "Saving…"
+                : uncertain
+                  ? "Check original customer save"
+                  : "Save customer"}
+            </Button>
+          </>
+        )}
+        {!creating ? (
+          <footer className="tf-customer-choice-footer">
+            <strong>
+              {selected ? `Selected · ${selected.name}` : "Choose a customer"}
+            </strong>
+            <Button
+              variant="primary"
+              disabled={!selected}
+              onClick={() => {
+                if (selected) select(selected);
+              }}
+            >
+              Use this customer
+            </Button>
+            <small>Customer name required · phone optional</small>
+          </footer>
+        ) : null}
+      </Sheet>
     </div>
   );
 }

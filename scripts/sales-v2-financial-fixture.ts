@@ -20,7 +20,7 @@ export async function salesV2FinancialFixture() {
    alter table sale_entries add column created_at timestamptz default now();
    alter table sales_visits add column home_search text not null default '';
    alter table capture_assets add column removal_requested_at timestamptz;
-   alter table production_jobs add column company_entity_id uuid,add column workspace jsonb;
+   alter table production_jobs add column company_entity_id uuid,add column business_group_id uuid,add column workspace jsonb;
    create table job_receive_records(id uuid primary key,job_id uuid references production_jobs(id),workspace_lines jsonb);
    create table purchase_returns(id uuid primary key,purchase_entry_id uuid,total_amount numeric,status text,accounting_date date,created_at timestamptz);
    create table purchase_payments(id uuid primary key,business_id uuid,company_entity_id uuid,supplier_id uuid,purchase_id uuid,amount numeric,mode text,accounting_date date,created_at timestamptz);`);
@@ -53,6 +53,9 @@ export async function salesV2FinancialFixture() {
       "20261123203427_sales_v2_collection_documents",
       "20261123215819_sales_v2_order_worklist",
       "20261123223154_sales_v2_exact_variant_checkout",
+      "20261123233955_sales_v2_initial_order_advance",
+      "20261124002517_sales_v2_receipt_price_binding",
+      "20261124004435_sales_v2_initial_receipt_date_boundary",
     ])
       await db.exec(await readFile(`supabase/migrations/${name}.sql`, "utf8"));
     await db.query(

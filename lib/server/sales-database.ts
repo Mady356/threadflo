@@ -40,6 +40,7 @@ const tables = new Set([
   "sales_visit_events",
   "sales_return_resolutions",
   "production_jobs",
+  "production_orders",
   "inventory_locations",
   "products",
   "inventory_units",
@@ -96,7 +97,7 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
         return builder;
       },
       contains: (f: string, v: Record<string, unknown>) => {
-        if (f !== "metadata") throw Error("Unsupported JSON field");
+        if (f !== "metadata" && !(table === "production_jobs" && f === "workspace")) throw Error("Unsupported JSON field");
         filters.push({ field: f, op: "@>", value: JSON.stringify(v) });
         return builder;
       },
@@ -178,6 +179,8 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
           "sales_v2_order_work_state",
           "sales_v2_draft_worklist",
           "sales_v2_variant_version",
+          "sales_v2_initial_advance_version",
+          "sales_v2_order_with_initial_advance",
           "sales_v2_purchase_candidates_page",
           "sales_v2_fulfilment_version",
           "sales_v2_order_fulfilment",
@@ -200,6 +203,7 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
           "sales_manual_alterations_version",
           "retail_colour_command",
           "retail_stock_rows",
+          "retail_stock_rows_v2",
           "retail_sales_version",
           "retail_customer_version",
           "retail_workflow_version",

@@ -196,6 +196,7 @@ mkdirSync(out, { recursive: true });
                     revision: 0,
                     unit: "pcs",
                     serialized: false,
+                    retailPreset: stock.selling_price,
                   },
                 ]
               : [],
@@ -297,7 +298,7 @@ mkdirSync(out, { recursive: true });
       0,
       "Add never opens a scrim/modal",
     );
-    await page.getByRole("button", { name: /View cart/ }).click();
+    await page.locator('.sv-footer').getByRole("button", { name: /View cart/ }).click();
     await expect(
       page.getByRole("heading", { name: "Cart", exact: true }),
     ).toBeVisible();
@@ -314,7 +315,7 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Add Kids shirt", exact: true })
       .click();
     assert.equal(await page.getByRole("dialog").count(), 0);
-    await page.getByRole("button", { name: /View cart/ }).click();
+    await page.locator('.sv-footer').getByRole("button", { name: /View cart/ }).click();
     await shot("cart-mixed-390");
     await page
       .getByRole("button", {
@@ -359,14 +360,14 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Review retail invoice", exact: true }),
+      page.getByRole("heading", { name: "Invoice needs details", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Finalize invoice", exact: true }),
-    ).toBeDisabled();
+    ).toHaveCount(0);
     await shot("review-missing-tax-blocked-390");
     measurements.checkout = await page
-      .locator(".sales-v2-checkout")
+      .locator(".sales-v2-checkout-exception")
       .evaluate((el) => {
         const c = getComputedStyle(el);
         return { width: el.getBoundingClientRect().width, font: c.fontFamily };

@@ -18,6 +18,13 @@ export type SalesOrderLine = {
   cancelled: number;
 };
 export type SalesOrder = {
+  initialAdvance?: {
+    amount: number;
+    method: "Cash" | "UPI" | "Bank transfer" | "Card";
+    reference: string;
+    date: string;
+    received: true;
+  };
   productionImpactReview?: { revision: number; allocationIds: string[] };
   id: string;
   entity: string;
@@ -28,8 +35,39 @@ export type SalesOrder = {
   neededBy: string;
   lines: SalesOrderLine[];
 };
+export type OrderProductionImpact = {
+  allocationId: string;
+  productionOrderId: string;
+  productionItemId?: string;
+  productionReference?: string;
+  lineId: string;
+  original: Partial<SalesOrderLine>;
+  requested: Partial<SalesOrderLine>;
+  issues?: { id: string; reference: string; version: number; status: string }[];
+};
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function validateSalesOrder(order: SalesOrder) {
+  if (order?.initialAdvance) {
+    const a = order.initialAdvance;
+    if (
+      order.revision !== 0 ||
+      !Number.isFinite(a.amount) ||
+      a.amount <= 0 ||
+      a.amount > 9999999999.99 ||
+      Math.abs(a.amount * 100 - Math.round(a.amount * 100)) > 1e-6 ||
+      !["Cash", "UPI", "Bank transfer", "Card"].includes(a.method) ||
+      typeof a.reference !== "string" ||
+      !a.reference.trim() ||
+      a.reference.length > 200 ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(a.date) ||
+      !Number.isFinite(Date.parse(a.date)) ||
+      new Date(a.date).toISOString().slice(0, 10) !== a.date ||
+      a.received !== true
+    )
+      throw Error(
+        "Verify the actual initial advance, method, reference and date.",
+      );
+  }
   if (
     !order ||
     !uuid.test(order.id) ||
