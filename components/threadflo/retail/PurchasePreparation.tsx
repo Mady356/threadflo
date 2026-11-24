@@ -296,6 +296,7 @@ export function PurchaseSupplier({
               <EditableField label={label} key={key}>
                 <input
                   aria-label={label}
+                  placeholder={key === "supplier_gstin" ? "Add GSTIN" : undefined}
                   value={String(doc.h[key] || "")}
                   disabled={
                     busy || Boolean(doc.h.purchase_supplier_create_request)
