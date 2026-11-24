@@ -1,0 +1,149 @@
+/* Consolidated 2387:9266/9277/9714/9810. Controls use approved shared owners. */
+.purchase-return-workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--tf-background);
+}
+.purchase-return-search {
+  padding: 26px 20px 11px;
+  flex: none;
+}
+.purchase-return-content {
+  padding: 8px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.purchase-return-focused {
+  padding: 20px;
+  background: var(--tf-card);
+  border-radius: 24px 24px 0 0;
+}
+.purchase-return-content p {
+  margin: 0;
+  font: 400 14px/20px var(--tf-font);
+}
+.purchase-return-content > strong {
+  font: 600 14px/20px var(--tf-font);
+}
+.purchase-return-content small {
+  color: var(--tf-muted);
+  font: 400 12px/17px var(--tf-font);
+}
+.purchase-return-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--tf-border);
+  border-radius: 18px;
+  background: var(--tf-card);
+  flex: none;
+}
+.purchase-return-summary > strong {
+  font: 500 13px/18px var(--tf-font);
+}
+.purchase-return-summary > .tf-button {
+  width: 100%;
+}
+.purchase-return-source,
+.purchase-return-reason {
+  background: var(--tf-card);
+  border: 1px solid var(--tf-border);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: none;
+  font: 400 12px/17px var(--tf-font);
+}
+.purchase-return-source > div,
+.purchase-return-item-actions,
+.purchase-financial-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.purchase-return-source > div > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.purchase-return-source > div > .tf-button {
+  flex: none;
+}
+.purchase-return-source small {
+  font-size: 11px;
+}
+.purchase-return-reason > span {
+  font-size: 11px;
+  color: var(--tf-muted);
+}
+.tf-app .purchase-return-reason select {
+  padding: 0;
+  min-height: 24px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: 500 14px/20px var(--tf-font);
+}
+.purchase-financial-row {
+  min-height: 20px;
+  font: 400 14px/20px var(--tf-font);
+}
+.purchase-financial-row > :last-child {
+  flex: none;
+  color: var(--tf-muted);
+  font: 500 13px/18px var(--tf-font);
+}
+.purchase-return-item-actions {
+  min-height: 28px;
+}
+.purchase-return-workspace > .tf-primary-action-bar {
+  padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 7px;
+}
+.purchase-return-workspace > .tf-primary-action-bar > strong {
+  font-size: 12px;
+}
+.purchase-return-workspace > .tf-primary-action-bar > small {
+  font-size: 11px;
+  color: var(--tf-muted);
+}
+.purchase-correction-rates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.purchase-credit-note-form {
+  display: grid;
+  gap: 10px;
+}
+.purchase-credit-note-form > small {
+  color: var(--tf-muted);
+  font: 400 12px/17px var(--tf-font);
+}
+.purchase-preparation-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+.purchase-preparation-photo {
+  display: flex;
+  gap: 10px;
+}
+.purchase-preparation-photo > .purchase-photo-slot {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+}
+.purchase-preparation-photo > .tf-editable-field {
+  flex: 1;
+}

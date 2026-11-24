@@ -47,6 +47,11 @@ export function validatePurchaseAction(doc: VoucherDocument, action: 'receive' |
   if (action === 'post' && invoiceMismatch(doc)) errors.push('Settle the supplier invoice total before posting.');
   if (errors.length) throw new Error(errors.join(' '));
 }
+/** An empty serialized array is not an attached supplier invoice. */
+export function hasPurchaseSource(doc:VoucherDocument):boolean {
+  if(doc.sourceUrl)return true;
+  try{const pages=JSON.parse(String(doc.h.capture_pages||'[]'));return Array.isArray(pages)&&pages.length>0;}catch{return false;}
+}
 export function amountInWords(amount: number): string {
   const ones = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
   const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];

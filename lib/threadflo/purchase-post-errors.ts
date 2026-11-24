@@ -5,6 +5,7 @@ export function purchasePostFailure(error: { code?: string; message: string }, i
   if (/duplicate_supplier_invoice/.test(message)) return failure('duplicate_invoice', 'This supplier invoice is already recorded. Open the existing purchase.');
   if (/supplier_identity_changed/.test(message)) return failure('supplier_identity_changed', 'The supplier GSTIN does not match the saved supplier. Choose the correct supplier before recording.');
   if (/business_code_in_use/.test(message)) return failure('business_code_in_use', 'This business code belongs to another design. Review the naming rule or supplier design code, then retry this draft. Existing items have not been renamed.');
+  if (/same_article_selection_conflict/.test(message)) return failure('same_article_selection_conflict', 'Choose the same saved item for every line with this supplier article. Add colours as variants of that item, not separate products.');
   if (/mapping_changed|selected_design_changed|mapped_design_unavailable|item_unit_changed/.test(message)) return failure('design_changed', 'The saved design mapping or unit has changed. Retry item lookup and review the selected design before recording.');
   if (/ambiguous_design|supplier_design_needs_catalogue_review/.test(message)) return failure('design_review_required', 'More than one existing design matches this supplier code. Choose the correct design before recording.');
   if (/physical_receipt_required/.test(message)) return failure('receipt_confirmation_required', 'Confirm the goods physically received before recording.');

@@ -4,7 +4,11 @@ import {partitionErrors,partitionIntent} from './receipt-partitions';
 
 export const RETAIL_IDENTITY_VERSION = 3;
 export const countableGarment = (unit: unknown) => ['pc','pcs','piece','pieces'].includes(String(unit || 'pcs').trim().toLowerCase());
-export const designKey = (line: VoucherLine) => line.pid ? `product:${line.pid}` : `invoice:${String(line.supplierCode || '').trim().toUpperCase()}:${String(line.category || '').trim().toLowerCase()}`;
+/** Supplier scope belongs to the purchase document. Within it, the printed article
+ * identifies the design; colour, size and OCR descriptions never create a new one.
+ * Match the database's item_identity_key normalization without altering the code.
+ */
+export const designKey = (line: VoucherLine) => line.pid ? `product:${line.pid}` : `invoice:${String(line.supplierCode || '').trim().replace(/\s+/g, ' ').toLowerCase()}`;
 /** One representative capture per new design; an ambiguous match is never treated as new. */
 export function newDesignPhotoIndices(lines: VoucherLine[]) {
   const seen = new Set<string>();
@@ -39,7 +43,7 @@ export function purchaseIntent(doc: VoucherDocument) {
   const headerKeys = ['party','company_entity_id','godown','bill_no','date','supplier_name','supplier_gstin','freight','packing','other_ch','tcs','tds','discount_ch','discount_percent','round_off','reverse','tax_treatment','freight_gst','packing_gst','other_ch_gst','physical_receipt_confirmed'];
   const lineKeys = ['id','supplierCode','name','category','qty','unit','rate','disc','gst','hsn','receivedQty','heldQty','selectedProductId'];
   return { id: doc.id, h: Object.fromEntries(headerKeys.map(k => [k, doc.h[k] ?? null])), sourceTotal: doc.sourceTotal ?? null,
-    lines: doc.lines.map(line => ({...Object.fromEntries(lineKeys.map(k => [k, line[k] ?? null])),...(line.receivingLocation?{receivingLocation:line.receivingLocation}:{}),...(partitionIntent(line).length?{receiptPartitions:partitionIntent(line)}:{})})) };
+    lines: doc.lines.map(line => ({...Object.fromEntries(lineKeys.map(k => [k, line[k] ?? null])),...(line.receiptVariantPlan?{receiptVariantPlan:line.receiptVariantPlan}:{}),...(line.receivingLocation?{receivingLocation:line.receivingLocation}:{}),...(partitionIntent(line).length?{receiptPartitions:partitionIntent(line)}:{})})) };
 }
 
 export type RetailPiece = { id: string; barcode: string | null; quantity: number; colour: string; revision: number; unit: string; serialized: boolean; identity?: StockIdentity };

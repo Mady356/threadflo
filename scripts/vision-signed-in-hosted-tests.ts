@@ -51,7 +51,7 @@ async function refused(token: string | null, path: string, body: unknown, codes:
   assert.ok(codes.includes(res.status), `${step}: expected ${codes} got ${res.status} ${JSON.stringify(redact(res.json)).slice(0, 300)}`);
   return res.status;
 }
-const must = <T>(r: { data: T | null; error: { message: string } | null }, what: string): T => { if (r.error) throw new Error(`${what}: ${r.error.message}`); return r.data as T; };
+const must = <T>(r: { data: T | null; error: { message: string } | null } | { data: any; error: any }, what: string): T => { if (r.error) throw new Error(`${what}: ${r.error.message}`); return r.data as T; };
 
 async function user(role: string, business: string, tag: string) {
   const email = `p15-${tag}-${randomUUID().slice(0, 8)}@example.com`, password = randomBytes(18).toString("base64url");

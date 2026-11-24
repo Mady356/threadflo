@@ -66,10 +66,20 @@ export function NewAction(
     </Button>
   );
 }
-/** Native 1764:209: a 36px affordance inside a 44px hit target. It is not
- * another Action V2 colour/size variant; the Figma component is distinct. */
-export function TertiaryAction({children,className='',...props}:ButtonHTMLAttributes<HTMLButtonElement>){
-  return <button type="button" {...props} className={`tf-tertiary-action ${className}`} data-figma-node="1764:209"><span><img src="/approved/icons/tertiary-plus.svg" width="15" height="15" alt=""/>{children}</span></button>;
+/** Figma 2335:18315: lightweight inline allocation mutation, not document navigation. */
+export function InlineAddAction(
+  props: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+    children: ReactNode;
+  },
+) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`tf-inline-add-action ${props.className || ""}`}
+      data-figma-component="2335:18315"
+    />
+  );
 }
 export function IconButton({
   icon,
@@ -106,6 +116,7 @@ export function TaskHeader({
   onBack,
   context,
   disabled = false,
+  backDisabled = false,
   backIcon = "people",
 }: {
   title: string;
@@ -116,6 +127,7 @@ export function TaskHeader({
   onBack?: () => void;
   context?: string;
   disabled?: boolean;
+  backDisabled?: boolean;
   backIcon?: "people" | "invoice" | "invoice-wholesale";
 }) {
   const backAsset = `/approved/icons/${backIcon}-back.svg`,
@@ -125,7 +137,7 @@ export function TaskHeader({
       className={`tf-task-header ${directory ? "tf-directory-header" : ""}`}
       data-figma-component="554:166"
     >
-      {onBack ? <button type="button" className="tf-back" aria-label={backLabel} disabled={disabled} onClick={onBack}><img src={backAsset} width={backSize} height={backSize} alt=""/></button> : back ? (
+      {onBack ? <button type="button" className="tf-back" aria-label={backLabel} disabled={disabled || backDisabled} onClick={onBack}><img src={backAsset} width={backSize} height={backSize} alt=""/></button> : back ? (
         <Link className="tf-back" href={back} aria-label={backLabel}>
           <img
             src={backAsset}
@@ -135,9 +147,57 @@ export function TaskHeader({
           />
         </Link>
       ) : null}
-      {context ? <div className="tf-task-context-title"><h1>{title}</h1><p>{context}</p></div> : <h1>{title}</h1>}
+      {context ? <div className="tf-task-context-title tf-task-identity"><h1>{title}</h1><p>{context}</p></div> : <h1>{title}</h1>}
       {action}
     </header>
+  );
+}
+/** Approved editable label/value field (Figma 8:10), shared by task forms. */
+export function EditableField({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className="tf-editable-field" data-figma-component="8:10">
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+/** Same approved editable field, with its complete 62px area as the selector. */
+export function EditableActionField({
+  label,
+  value,
+  ...props
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "value"> & {
+  label: string;
+  value: string;
+}) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className="tf-editable-field tf-editable-action"
+      data-figma-component="8:10"
+    >
+      <small>{label}</small>
+      <span>{value}</span>
+    </button>
+  );
+}
+/** Navigation row arrangement; appearance and hit area remain the shared variant. */
+export function NavigationAction(
+  props: Omit<ComponentProps<typeof Button>, "variant">,
+) {
+  return (
+    <Button
+      {...props}
+      variant="navigation"
+      className={`tf-action-row ${props.className || ""}`}
+    />
   );
 }
 export function NavigationRow({
@@ -228,6 +288,7 @@ export function SearchInput({
   autoFocus = false,
   density = "standard",
   iconSrc,
+  onScan,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -235,10 +296,11 @@ export function SearchInput({
   autoFocus?: boolean;
   density?: "standard" | "directory" | "item";
   iconSrc?: string;
+  onScan?: () => void;
 }) {
   return (
     <label className={`tf-search tf-search-${density}`}>
-      {iconSrc ? <Image src={iconSrc} width={20} height={20} alt="" unoptimized/> : <Search />}
+      {iconSrc ? <Image src={iconSrc} width={20} height={20} alt="" unoptimized/> : <img src="/approved/icons/search.svg" width="19" height="19" alt="" />}
       <input
         aria-label={placeholder}
         placeholder={placeholder}
@@ -246,7 +308,33 @@ export function SearchInput({
         onChange={(e) => onChange(e.target.value)}
         autoFocus={autoFocus}
       />
+      {onScan ? (
+        <button
+          type="button"
+          className="tf-search-scan"
+          aria-label="Scan invoice item"
+          onClick={onScan}
+        >
+          <img src="/approved/icons/scan.svg" width="22" height="22" alt="" />
+        </button>
+      ) : null}
     </label>
+  );
+}
+/** Figma 1764:239: 36px visible affordance inside a 44px target. */
+export function TertiaryAction({
+  children,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`tf-tertiary-action ${props.className || ""}`}
+      data-figma-component="1764:239"
+    >
+      <span>{children}</span>
+    </button>
   );
 }
 export function directoryInitials(name: string) {

@@ -5,9 +5,18 @@ import { AuthError,authErrorResponse } from '@/lib/server/auth';
 import { assertOperationRole,requireOperationalActor } from '@/lib/server/operational/authz';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { boundedBody } from '@/lib/server/vision-storage';
+import { assertCaptureAccess } from '@/lib/server/capture-access';
+import { UUID } from '@/lib/server/sales-workspace';
 const kinds=['supplier','agent','transporter'];
 async function handleGET(request:Request){
- try{const actor=await requireOperationalActor();const kind=new URL(request.url).searchParams.get('kind')||'';if(!kinds.includes(kind))throw new AuthError('Invalid master kind',400);
+ try{const actor=await requireOperationalActor();const params=new URL(request.url).searchParams,kind=params.get('kind')||'';
+  if(kind==='item-colours'){
+   assertOperationRole(actor.role,'purchase_inward');const entity=params.get('entity')||'',product=params.get('product')||'';if(!UUID.test(entity)||!UUID.test(product))throw new AuthError('Choose an original item and branch.',400);
+   const db=createSupabaseAdminClient();await assertCaptureAccess(db,actor,entity,'invoice');
+   const result=await db.rpc('purchase_item_colours',{p_business:actor.businessId,p_group:actor.businessGroupId,p_actor:actor.userId,p_entity:entity,p_product:product});if(result.error)throw new AuthError('Saved colour choices unavailable. You can still enter a colour explicitly.',503);
+   const choices=Array.isArray(result.data)?result.data:[];return NextResponse.json({colours:choices.slice(0,100),hasMore:choices.length>100},{headers:{'Cache-Control':'private, no-store'}});
+  }
+  if(!kinds.includes(kind))throw new AuthError('Invalid master kind',400);
   let page:ReturnType<typeof listPage>;try{page=listPage(new URL(request.url).searchParams);}catch{throw new AuthError('Invalid page',400);}
   let query=createSupabaseAdminClient().from('external_parties').select('id,name,gstin,phone,location').eq('business_group_id',actor.businessGroupId).order('name').order('id');
   query=kind==='supplier'?query.in('party_type',['supplier','manufacturer']):query.contains('metadata',{invoice_master_kind:kind});
@@ -20,9 +29,12 @@ export async function POST(request:Request){
   const actor=await requireOperationalActor({write:true});assertOperationRole(actor.role,'purchase_inward');
   const body=await(await boundedBody(request,8192)).json();
   if(!kinds.includes(body.kind)||typeof body.name!=='string'||!body.name.trim()||body.name.length>160||typeof body.id!=='string'||! /^[0-9a-f-]{36}$/i.test(body.id))throw new AuthError('Enter a valid name',400);
-  const db=createSupabaseAdminClient();const row={id:body.id,business_group_id:actor.businessGroupId,name:body.name.trim(),party_type:body.kind==='supplier'?'supplier':'other',metadata:{invoice_master_kind:body.kind},notes:'Created explicitly from purchase invoice review'};
+  const details={phone:String(body.phone||'').trim(),gstin:String(body.gstin||'').trim().toUpperCase(),location:String(body.address||'').trim()};
+  if(details.phone.length>40||details.location.length>1000||details.gstin&&!/^\d{2}[A-Z0-9]{13}$/.test(details.gstin))throw new AuthError('Verify the supplier phone, address and GSTIN.',400);
+  const db=createSupabaseAdminClient();const row={id:body.id,business_group_id:actor.businessGroupId,name:body.name.trim(),party_type:body.kind==='supplier'?'supplier':'other',...details,metadata:{invoice_master_kind:body.kind},notes:'Created explicitly from purchase invoice review'};
   const {error}=await db.from('external_parties').upsert(row,{onConflict:'id',ignoreDuplicates:true});if(error)throw new AuthError('Could not create master record',503);
   const {data,error:readError}=await db.from('external_parties').select('id,name,gstin,phone,location').eq('id',body.id).eq('business_group_id',actor.businessGroupId).single();if(readError||!data)throw new AuthError('Record unavailable',404);
+  if(data.name!==row.name||String(data.gstin||'')!==details.gstin||String(data.phone||'')!==details.phone||String(data.location||'')!==details.location)throw new AuthError('This master identity belongs to a different saved request. Reload the saved supplier.',409);
   return NextResponse.json(data,{headers:{'Cache-Control':'no-store'}});
  }catch(e){return e instanceof AuthError?authErrorResponse(e):NextResponse.json({error:'Could not save master'},{status:400});}
 }

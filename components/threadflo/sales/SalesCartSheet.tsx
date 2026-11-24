@@ -131,6 +131,7 @@ export function SalesCartSheet({
           disabled={busy}
           onClick={onCustom}
         >
+          <img src="/approved/icons/tertiary-plus.svg" width="15" height="15" alt="" />
           Add custom item
         </TertiaryAction>
         <Button

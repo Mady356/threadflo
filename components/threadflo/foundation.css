@@ -41,6 +41,7 @@ body:has(.tf-app) { background: var(--tf-background); color: var(--tf-ink); }
   background: var(--tf-card); color: var(--tf-ink); border-top: 1px solid var(--tf-border); flex-shrink: 0;
 }
 .tf-has-navigation .tf-primary-action-bar { padding-bottom: 12px; }
+.tf-app .tf-primary-action-bar.tf-action-bar-flow { position:relative; bottom:auto; }
 .tf-app .tf-search { min-height: 48px; border-radius: var(--tf-radius-input); background: var(--tf-card); }
 .tf-app .tf-search:focus-within { border-color: var(--tf-primary); box-shadow: none; }
 .tf-app .tf-search input, .tf-app .tf-field input { font-size: 16px; }
@@ -66,7 +67,7 @@ body:has(.tf-app) { background: var(--tf-background); color: var(--tf-ink); }
 .tf-app .pe-primary:not(:disabled), .tf-app.tf-retail .pe-primary:not(:disabled), .tf-app.tf-retail .ph-start-primary:not(:disabled) { background: var(--tf-primary); color: var(--tf-card); border-color: var(--tf-primary); }
 .tf-app .pe-footer { bottom: var(--tf-nav-offset); max-width: var(--tf-app-width); background: var(--tf-card); }
 .tf-app .pe-review-scroll { padding-bottom: 16px; }
-.tf-app .pe-entry .retail-purchase { overflow: visible; }
+.tf-app .pe-entry .retail-purchase:not(.purchase-review-content) { overflow: visible; }
 .tf-app .retail-purchase-dock { position: relative; bottom: auto; }
 .tf-app .ph-home { padding-bottom: 212px; }
 .tf-app .ph-home .ph-start-actions { bottom: var(--tf-nav-offset); max-width: var(--tf-app-width); background: var(--tf-card); }

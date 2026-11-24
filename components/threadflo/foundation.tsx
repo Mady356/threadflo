@@ -22,8 +22,8 @@ export function AppHeader({ entity, onChange, disabled = false, action, storeCon
     {action}
   </header>;
 }
-export function PrimaryActionBar({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <footer className={`tf-primary-action-bar ${className}`}>{children}</footer>;
+export function PrimaryActionBar({ children, className = "", flow=false }: { children: ReactNode; className?: string; flow?:boolean }) {
+  return <footer className={`tf-primary-action-bar ${flow?'tf-action-bar-flow':''} ${className}`}>{children}</footer>;
 }
 export function RecordList({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
   return <div className={`tf-record-list ${className}`} role="list" aria-label={label}>{children}</div>;
