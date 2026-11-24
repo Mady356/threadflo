@@ -396,6 +396,12 @@
 .tf-app .purchase-manual-item-content .tf-editable-field { min-height:54px; padding:6px 12px; }
 .tf-app .purchase-manual-item-content .tf-editable-field > input { min-height:20px; }
 .purchase-preparation-required { color:var(--tf-warning); font:400 12px/17px var(--tf-font); }
+.tf-app .purchase-return-content[data-figma-node="2387:5612"] input::placeholder,
+.tf-app .purchase-return-focused[data-figma-node="2387:2153"] input[aria-label="GSTIN · if available"]::placeholder {
+  color: var(--tf-ink);
+  font-weight: 400;
+  opacity: 1;
+}
 .tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled { background:var(--tf-background); color:var(--tf-muted); border:1px solid var(--tf-border); opacity:1; }
 .tf-app.tf-approved .purchase-return-workspace[data-figma-node="2387:9277"]:not(:has(.purchase-receipt-card)) > .tf-primary-action-bar .tf-primary:disabled {
   opacity: .4;
