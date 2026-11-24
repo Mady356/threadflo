@@ -31,6 +31,7 @@ Ready/disabled/loading are states, not feature-owned variants. Disabled blocks t
 - **Compact `+ New` `2188:12375` wins** over the former oversized Workers plus and former Godowns bottom Add godown action. Godowns' older example header says New/secondary; the latest cross-directory compact creation instruction intentionally standardizes it to `+ New`/primary.
 - **Sales `2251:296` + latest real-data request win** over fixed-height example cards and assumptions that every item has a photo and price. Dynamic names, missing values, source stock and prices are never replaced with Figma sample data.
 - **Action V2 `1736:234` wins** over old per-feature button fonts/colours/heights, including Purchase home's older 44px illustration. Shared primary is 48px.
+- **Native Sales Orders home instances `2548:13347` / `2548:13486`** use the later approved 46px primary dock, owned by `approved.css`; the generic 48px rule does not override these two explicitly mapped instances. This is the existing primary role, not a new Button variant. T08 `2548:13433` is a validated source-invoice account context; SC09 `2527:12386` keeps its separate next-sale action.
 - **Device status `588:190` is preview-only**. The 32px clock/status strip and outer phone-outline are not application content. Exports retain them visibly for honest comparison; the browser does not fabricate them.
 
 ## Audit scope

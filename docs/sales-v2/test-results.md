@@ -1,5 +1,91 @@
 # Sales V2 verification results — 23 November 2026
 
+## Latest completion evidence — 24 November
+
+Start with [completion-delivery-2026-11-24.md](completion-delivery-2026-11-24.md),
+the exact-state [matrix](state-matrix.md), the [comparison index](evidence/artifact-index.json)
+and [tested operational bytes](evidence/tested-code-manifest.json).
+The earlier uncommitted checkpoints below remain historical, not the current
+coverage or release verdict.
+
+| Current check | Verified local scope / log under `/private/tmp/threadflo-sales-v2-qa/logs` |
+| --- | --- |
+| Full Sales V2 + completion hooks | PASS `current-final-sales-v2-with-completion-1.log`; seven-test completion hook including recovery also rerun separately in `current-final-completion-chain-3.log` and `current-final-advance-recovery-pure.log` |
+| Canonical schema + connected Sales | PASS `current-final-connected-native-2.log`; actual152-file current migration chain in fresh PostgreSQL17.11, then connected authorization/customer/branch, invoice, bank collection, exchange, exact-stock/custody/concurrency assertions. Platform Auth/Storage scaffold and pgvector stand-in are explicit; not real JWT/PostgREST/vector/hosted acceptance |
+| Fresh combined Sales/Production schema | PASS `current-final-combined-fixture-b.log`; all current forward dependencies, no workflow/API-business seed/reset/history repair |
+| Core actual Sales API | PASS `current-final-sales-api-b-1.log`; real Next→native PG, exact SI/tax/replay/changed payload, received-item search/scope, custody. Dedicated newly seeded fixture only |
+| Manage Advance native + strict DTO | PASS PGlite and fresh native d; `advance/backend-current-results.json` records exact transaction/role/source/replay/concurrency assertions and no-deadlock competing operations. Non-demo native assertions include actual refund accounting-transaction totals |
+| Manage Advance actual API | PASS `current-final-advance-management-api-b-2.log`;500+500 actual receipts,600 transfer across both, root trace/retransfer, due versus paid, partial/atomic actual payouts, concurrent payout200/409, source immutability, malformed uppercase identity rejected before write |
+| Existing advance aftercare | PASS `current-final-advance-aftercare-api-a.log`; genuine SC, actual partial/split RF and race; no cash duplication from transferred funding |
+| Partly paid returns | PASS `current-final-return-balance-first-api-b.log` plus native2 and four mixed browser states; due-first/excess, zero-excess rollback, immutable full SR/SI and original-operation recovery. Demo API fixtures are not posted-journal/export proof |
+| Source/Make lots | PASS `current-source-lot-native-3.log` and actual `current-source-lot-api-1.log`; explicit3/20 hold, invoice1/release2, parent/child cross-order rejection, actual Purchase/JR lineage, serialized-piece integrity and native competing-reservation race |
+| Immutable worker-custody PDF | PASS `current-final-custody-worker-api-a.log`; real source/auth/immutable facts, inline/download, exact replay, no read-side money/stock/custody/sequence write; all six long-document pages visually inspected separately |
+| Full Sell/checkout browser | PASS `current-completion-sc-functional-browser-5.log`;62 exact native states/84 total captures, strict image decode/Manrope/geometry and actual state/control assertions. Earlier HMR failure retained, not hidden |
+| Manage Advance native UI | PASS `current-advance-management-browser-8.log`;29 native frames/15 supplemental cases,390×844 and narrow/long-data/error/permission/recovery assertions. All29 independently reviewed against native exports; actual source dates/references remain truthful |
+| Manage Advance real browser/API | PASS `current-final-advance-management-live-clean-5.log`; actual100 original UPI receipt,50 deferred refund/lost response/reload/check-original operation,50 actual Cash payout,50 eligible same-customer transfer; immutable receipt, no SI/stock effects, exactly three commands/no page errors. Only bootstrap and optional profile/naming/ERP reads mocked |
+| Shared design browser | PASS `current-final-shared-design-browser-2.log`; existing operational directories, Settings and staged filter interactions. Named fixture contracts, not full-app state acceptance |
+| Global lint | PASS `current-final-global-lint-3.log`:0 errors/137 warnings; no suppressed checks or dependency update |
+| Final optimized build / direct types | PASS `current-final-optimized-build-1.log` and `current-final-baseline-types-3.log`; tested functional commit `d9c53e653677e11062d5ef556dc520c467860b17`, task-generated Next metadata restored. Manifest hashes the unchanged operational bytes |
+| Collections geometry/interaction | PASS `current-completion-collections-browser-2.log` and `current-completion-account-collections-browser-2.log`; decoded Close assets, source scroll reset, account-return/immutable-source assertions |
+
+Browser fixture packets prove their named UI assertions only; actual backend
+proof is separate. The final ADV comparison/browser, clean real-browser journey,
+build/lint/type commands and tested commit are recorded in the completion delivery.
+Prior failed runs remain in the local log archive; missing evidence is never PASS.
+
+## Current final local handoff — 24 November 2026
+
+The [final verification report](final-verification-2026-11-24.md) is the current entry point:385 active runtime states independently visually triaged, I27 source-only, final regression commands and explicit exceptions. The sections below preserve older snapshots and failed attempts; they are not the current count of unreviewed states. Current work remains uncommitted after6680ad5; no hosted deployment or main push is implied.
+
+Receipt-font packaging approval follow-up: the owner approved only the existing
+generated Manrope400/600 files. No binary or application behavior changed in this
+follow-up. `approved-receipt-font-collection-tests.log` passes static400/600
+OS/2 weights, no unresolved variable axes, actual-money and immutable receipt
+guards, Hindi glyph generation and long-reference pagination.
+`approved-receipt-font-render-tests.log` passes Poppler bounds, copyable original
+Indic text, unchanged balance and pagination across four pages. All four freshly
+rendered pages were visually inspected; no clipped/dropped glyphs or overlapping
+text found. Existing OFL attribution remains alongside the source and instances.
+Physical printer/device delivery remains a separate gate; nothing was committed,
+pushed or deployed by this approval.
+
+## Latest 24 November continuation — current candidate, uncommitted
+
+Base commit `6680ad5f33fe7671dd740887f3ddbdff6af21fa4` is not a claim that later working-tree edits are committed. Logs below are under `/private/tmp/threadflo-sales-v2-qa/logs`. No main push, hosted migration/history write, deployment, merchant upload or external inference occurred.
+
+| Check | Named result / scope |
+| --- | --- |
+| Full app lint | PASS `current-entire-app-lint-3.log`:0 errors/137 warnings. No suppressions; two in-scope hook warnings fixed. |
+| Full Sales domain chain | PASS `current-entire-sales-domain-3.log`, including records/account projection, financial/source/stock guards and full-glyph receipt tests. Later UI-only corrections receive separate browser checks. |
+| Global TypeScript | PASS `current-types-all-after-summaries-3.log`; final current rerun/build separately recorded. |
+| Invoice register/search | PASS10 `current-invoice-navigation-owner-decisions-4.log`: actual More entry, source links, correct primary/secondary search controls, latest simple empty state, filters and Back; zero writes/errors. |
+| Customer/More navigation | PASS16 `current-customer-navigation-final-10.log`: exact identity selection, ambiguity, failure/privacy,320px reachability; no customer/payment mutation. |
+| Account-origin Collections | PASS6 native states plus returned account, `current-account-collections-6.log`: two reviewed receipts, immutable invoice/stock, correct receipt/invoice/account destinations. Ordinary Collections regression also PASS `current-collections-standard-after-account-7.log`. |
+| Original checkout recovery | PASS24 `current-invoice-recovery-clear-secondary-5.log`: strict scoped successful responses, unavailable/foreign/malformed reads, later403 visible while exact original request remains, one actual intercepted confirmation on exact retry. |
+| Receipt PDF rendering | PASS `current-receipt-render-final-1.log`: Poppler four-page bounds, original Indic ActualText, unchanged money and long-reference pagination; PNGs inspected separately. Full400/600 Manrope static receipt fonts are derived from the existing OFL variable source; old font limitations below are historical. |
+| Reviewed Production/Sales integration | PASS18 `production-reviewed-connected-1.log`: actual local browser→API→native PostgreSQL, two SOs/one batch PRD/one JI/two JRs/two SIs/two handovers, five exact sold identities,0 available produced,15m raw,₹5,250 actual receipts. Optional missing naming/photo-profile fixture integrations are explicitly classified, not called successful. |
+| Reviewed output proof / collisions | PASS hardened native `production-output-reviewed-native-3.log`, PGlite `production-output-reviewed-pglite-4.log`, HTTP `production-reviewed-api-2.log`: prepare no effects, strict scope, changed proof, collision, CAS, concurrent/exact replay. |
+
+Earlier failed runs are retained, including missing installed-default Chromium (rerun with existing Chrome), hot-update/Next manifest failures, stale fixture assertions and the real C32/C33/Keep-draft interaction bugs they exposed. They are not relabelled as passes. The complete current S/C and Order/multimedia reruns and optimized build remain distinct final gates. Screenshot count is not unique native-state count.
+
+## Current uncommitted fulfilment/source-history continuation — after6680ad5
+
+`6680ad5` is the last committed checkpoint, not a tested commit for all current working-tree changes. This batch adds local-only files20–26 and operational F-family/I31/I32 components. It is still being verified; no new build has passed, TypeScript errors are being corrected, and current browser/native reruns remain ongoing. Historical passes below retain their original scope. No main push, hosted migration/history write, deployment, merchant-document upload or external inference occurred.
+
+| Recorded boundary | Actual result and limit |
+| --- | --- |
+| Full `npm run test:sales:v2` domain chain | PASS at the recorded uncommitted snapshot, `current-sales-v2-domain-suite.log`, including the appended fulfilment overview/selection/conflict/source-picker/I31/handover/projection/F30/reservation/I32 subchain. Later changes still need their final rerun; this is not visual or hosted acceptance. |
+| Native26-file quantity/reservation fixture | PASS before the later fractional-plural guard refinement, `current-unit-reservations-native.log`. It does not establish correctness of that subsequent SQL edit. Previous reservation/ledger native logs exercise earlier23/24-file snapshots and remain separate. |
+| Actual local HTTP/native PG source/reservation/ledger | `reservation-ledger-actual-api.log` passes its25-file snapshot:3000 advance, partial invoice with2000 prior advance plus1150 actual UPI, legitimate remaining hold, original invoice chronology and explicit handover/cancellation/replay/source checks. This is not a final26-file API pass or a full physical Production UI journey. |
+| Individual operational browser fixtures | Recorded direct-script passes exist for overview, selection, handover, held delivery, conflicts, I31 and I32. Their QA `results.json` files identify fictional HTTP/actual React-route scope; current regression reruns and final comparisons are ongoing. Earlier scripts do not automatically certify later shared/source changes. |
+| Combined browser command | `current-fulfilment-browser-suite.log` failed while launching Chrome with an environment EPERM, before product assertions. It is not a passing run; permitted direct-script reruns are recorded separately. |
+| Latest recorded lint snapshot |0 errors /140 warnings, `current-fulfilment-ledger-lint.log`; no suppression or dependency change. Not a substitute for the current TypeScript/build gate. |
+| Current TypeScript/build | TypeScript found errors being corrected; no passing result claimed for the final current tree. No new build passed for this batch. Earlier checkpoint build/type results remain historical. |
+
+Current local screenshot folders: `fulfilment-overview`, `piece-selection`, `physical-handover`, `held-delivery`, `fulfilment-conflicts`, `order-invoices`, `order-advance`. Pure/domain/native API assertions, mocked-HTTP browser behavior and native screenshot comparison remain distinct evidence. Source shortages, malformed/unavailable reads, original-operation recovery after an uncertain response/later403, bounded paging and no-write draft actions are tested only where the named script actually asserts them. Device-level scanning/sharing/printing, all Production bridges, final role/load/restore checks and every remaining Sales state are not inferred from those results.
+
+The registry is unchanged:39 curated merchant `implemented-deviates`,347 unverified and10 reviewer-only exclusions; zero merchant states are certified `verified`. The separate630-state/27-point app audit remains open.
+
 ## Cancellation and delivery continuation after local0a7bd67 — in progress
 
 Cancellation PGlite/native19-file chain passes (`cancellation-final-domain.log`, `cancellation-native.log`). Actual local HTTP (`cancellation-api-4.log`) creates the SO/3000 advance, explicitly permits Partial delivery, invoices3 with2000 advance+1150 real recorded UPI, holds1 remaining ready unit and cancels only2 open units. It proves1000 still unapplied, exact hold release, original SI/PRD/invoiced quantities/cash/stock history unchanged and one durable Production-review obligation. No hosted writes. Early fixture failures correctly enforced current customer mobile, Together delivery and separate handover; those guardrails were not weakened.
@@ -216,3 +302,25 @@ This is an intermediate evidence checkpoint, not completion of386 merchant state
 - TypeScript: PASS. Production build `.next-sales-state-build`: PASS. Full lint: zero errors,140 warnings (existing hook/native image warnings remain visible; no suppressions). `logs/latest-tsc.log`, `logs/latest-state-build.log`, `logs/latest-full-lint.log`.
 
 The new tests do not establish hosted storage, real device sharing/printing, every remaining SO/aftercare/custody state or the full physical multi-SO Production journey. These remain in the active acceptance work, not silently certified from mocked screenshots.
+
+## Current aftercare and exact-source verification — 24 November local continuation
+
+All paths below are under `/private/tmp/threadflo-sales-v2-qa/logs`; records are fictional. UI3198 and actual API3201 are different validation surfaces. A dev-server auto-restart interrupted Exchange run9; that failed run is retained, not reported as passing. Own UI server was restarted with a4096MB limit, then the full expanded Exchange run10 passed.
+
+| Check | Actual result / scope | Log |
+| --- | --- | --- |
+| Invoice display unit projection | PASS; original fully paid receipts remain Paid after return/ADJ; underpaid balance cleared only by return/ADJ remains Settled; credit/advance never new cash | `node --import tsx scripts/sales-v2-invoice-display-tests.ts` |
+| Paged exact selection | PASS16 captures;100/100/5, eligible alternatives, stale page/Reload,390×844 and320×568 | `current-paged-selection-browser-3.log` |
+| Exact conflict + resume | PASS11 captures; real Drafts→Resume→Cart→Checkout, own holds and original price,205 pool, beyond-page barcode, known409 acknowledge, unknown503→later403→reload same operation | `current-paged-conflict-browser-6.log` |
+| I31 source invoices | PASS9 captures; strict linked-source DTO, paging/navigation and zero writes | `current-paged-invoice-browser.log` |
+| Draft recovery | PASS6 captures; known rejection unlock vs unknown→later403 retention, corrupt cache locked/preserved,320px | `current-draft-recovery-browser.log` |
+| X01–X30 Exchange | PASS30 native +21 supplemental captures,6 fictional atomic requests; real rendered route/geometry/Manrope/394–408px sheets, missing price/tax/source, known conflict, retained unknown/reload,320px/short height; not DB persistence | `current-exchange-browser-10.log` |
+| SR/RF prospective documents | PASS fresh native PG and PGlite, same financial suite; actual source totals, methods, immutable references, exchange links from both invoices, historical replay does not number missing history | `aftercare-documents-finance-native-final.log`, `aftercare-documents-finance-pglite-final.log` |
+| Actual SR/RF HTTP | PASS actual API/PG; Cash/UPI/Bank optional refs, same operation/replay;31 deferred returns page30/1, unchanged read-side counters and exact original units | `aftercare-documents-api-final.log` |
+| SC + immutable ADJ history | PASS fresh PGlite and native PG through30; real grant/document/target SI allocations and current remaining balances, exact references and source snapshots, no history backfill, RLS/default-deny/immutable table checks; historical ADJ19900 remains19900 after later collections | `store-credit-documents-finance-pglite-4.log`, `store-credit-documents-finance-native-final.log` |
+| Actual SC HTTP | PASS actual API/PG; held original→SC1050→SI1950 with1050 credit+900 UPI, zero available, exact replay, spent-credit409/no writes, correct entity/customer/source scope and read-only history | `store-credit-documents-api-1.log` |
+| Customer-account continuation | PASS pure exact customer/store/contact and meaningful-draft checks; no injected money/credit/permission | `scripts/sales-v2-customer-continuation-tests.ts` |
+
+A34/M29 current screenshot manifests and SC/Production follow-ups are recorded in `visual-review.md`; final current full lint/type/build results remain a separate gate. Failed/in-progress runs are not replaced by their predecessors' PASS results. The tested commit remains the last named checkpoint until a new commit is explicitly recorded.
+
+Latest current domain rerun `current-sales-v2-full-credit-chain.log`: **PASS**, including30-file finance/source documents, exact-piece paging/conflict/recovery and strict aftercare/credit/contact helpers. Latest full lint `current-sales-full-lint-aftercare.log`: **exit0,0 errors,141 warnings**. No rule was suppressed; existing native-image/hook warnings remain visible. This supersedes the older140-warning snapshot only for this named run, not later edits or visual acceptance. Fresh current type run `current-credit-continuation-types.log` also exits0. A new final build remains pending.

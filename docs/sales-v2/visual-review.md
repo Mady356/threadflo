@@ -1,4 +1,59 @@
-# Native Figma comparison — review in progress
+# Native Figma comparison — current review and exceptions
+
+The current [completion delivery](completion-delivery-2026-11-24.md) and
+[exact-state matrix](state-matrix.md) supersede the checkpoint notes below.
+The inventory is425 references/415 merchant-facing. It includes all29 newly
+approved Manage Advance frames, independently compared at390×844 after the
+final visual corrections. There are413 current runtime captures plus the
+explicitly historical, superseded I32 pair:414 comparison references, not414
+distinct current workflows. I27 remains source-only. The portable
+[comparison index](evidence/artifact-index.json) links the exact unscaled images
+and hashes; visual results are recorded individually, not inferred from captures.
+
+Manage Advance uses native Manrope weights,104px summary/83px event cards,
+48px fields/actions and the approved322/430/434px compact sheets. All29 native
+states plus15 supplemental cases passed the final browser check; independent
+review closed summary drift, last-line input alignment, the Cash-only footer
+hint, unfocused native capture and footer text-baseline defects. Real dates,
+immutable references and source/payment facts remain truthful. Separate real
+API/native PostgreSQL proof is not inferred from fictional UI screenshots.
+
+The older [verification checkpoint](final-verification-2026-11-24.md) and local
+gallery preserve earlier findings. Full-system, owner, hosted and device
+acceptance remain separate; the per-state matrix still records genuine failures.
+
+## Latest inspected continuation — 24 November
+
+Original Figma exports and working-route captures are kept unscaled at390×844.
+The main reviewer inspected the final N23–N28 account-collection pairs,
+C32/C33 warning pairs, O44 selection pair and F34/F37 bridge pairs, in addition
+to the earlier SC/M/I/T representative comparisons named below. Other native
+states have individual delegated review/evidence; representative inspection is
+not called whole-system acceptance.
+
+| Exact proof | Location under `/private/tmp/threadflo-sales-v2-qa` |
+| --- | --- |
+| N23–N28 account-origin form/review/results | `account-collections/N23-comparison.png` through `N28-comparison.png`; actual RC references remain source-faithful, same-account return and linked-invoice actions tested. |
+| C32/C33 initial stock/tax warnings | `checkout-recovery/C32-comparison.png`, `C33-comparison.png`; restored distinct first screen, fixed text-box baselines/context divider/header border, primary/secondary actions preserve the original draft. T22/T24 remain subsequent recovery states, not substituted screenshots. |
+| O44 grouped invoice selection | `order-invoice-quantities/O44-native-app.png`; source89px/header76px, grouped77px rows, note51px, footer123px, primary48px; exact selection/quote/location guards tested. |
+| F33–F39 Production bridge | `production-bridge/comparisons/*-final.png`; separate actual held/handed source traversals, real proof-based future identities and exact save/recovery. |
+| Latest owner invoice-search resolution | `invoice-navigation/`; Open invoice primary, Clear search secondary; Section7 simple empty message supersedes N21/I39 bordered cards. Exact canonical/superseded nodes are in source-authority/component map. |
+
+Known deliberate differences are explicit: actual longer immutable references
+and full UF barcodes may wrap/grow; no sample labels are fabricated. A missing
+real work type requires the already-approved explicit chooser. A nonexistent
+Job Issue is not made clickable, and undefined PRD Edit semantics are not
+invented. Valid tax is not labelled missing; bank payments stay staff-recorded,
+not falsely provider-verified. Quiet split access and supplemental physical
+handover/aggregate controls preserve required capabilities absent from some
+single-method illustrations. These are review differences, not a claim of
+pixel-identical sample data or full merchant/device acceptance.
+
+The historical notes below apply to their own checkpoints. Later exact
+evidence supersedes a limitation only for the named state/workflow. Earlier
+full-font PDF limitations are superseded by the current Manrope400/600 static
+receipt render/Indic/pagination evidence; physical printer delivery remains
+unverified. The separate27-point full-app parity checklist is unchanged.
 
 Latest cancellation comparisons: `2464-14591-native-left-app-right.png` and `2464-14630-native-left-app-right.png` under `/private/tmp/threadflo-sales-v2-qa/comparisons`. Actual390×844 operational review/result, same fictional native counts, exact74px header/18px gutters/123px footer/48px actions. Primary colour, text-row baselines and12px Back radius were corrected after viewing the pair. Short long-name, unknown/stale/custody/zero-advance and recovery states are separate captures. Dedicated advance aftercare and the declined Order actions entry remain open; these pairs are not a claim of full workflow approval.
 
@@ -56,7 +111,7 @@ Figma's first 32px are preview-only device chrome. They are absent from the app.
 - Receipt I15–I17 now use original collection snapshots, native319px detail card,51px options and536px share sheet; preview paper542px. New RC references are real entity/FY references and naturally longer than the Figma examples. The mocked Meera UI shows corrected due19,900→11,900 after8,000; the native reference without ADJ shows20,000→12,000. Final-bank shots are **actual API/Postgres** amounts250, not a hardcoded12,000. Those are source-data differences, not an excuse to alter layout.
 - Deliberate functional differences still need review: quiet Split payment access (required capability but absent from these single-method illustrations), larger split/error/long-reference layouts, optional reference editing and authorised date editing. The form begins blank rather than attesting full Cash. Bank text says staff-recorded, not falsely provider-verified. Paid-after-ADJ is called Settled, not cash equal to original gross. Source-missing staff/issuer names are not invented.
 - Full receipt PDFs were rendered with Poppler, including Hindi and long references. Subsetting visibly dropped glyph outlines despite passing text extraction, so full fonts are embedded and the existing Indic generator runtime is loaded. The existing variable Manrope file defaults to its light axis; a fully approved static-weight A4 receipt template remains an **open document-parity issue**. No font file was added/changed. App UI uses the approved400/500/600 weights. A real paired Bridge printer and native phone share delivery are not verified; browser tests assert only explicit calls, cancellation and stable print IDs.
-- Amount-correction and remaining history/exception families still need native verification. The remaining349 merchant states stay unverified;37 representatives are `implemented-deviates`, not a claim of whole-system parity. The separate27-point audit remains open.
+- Amount-correction and remaining history/exception families still need native verification. The registry currently retains347 unverified merchant states and39 curated `implemented-deviates` representatives, not a claim of whole-system parity or a count of every newly executed check. The separate27-point audit remains open.
 
 ## Artifact locations and scope
 
@@ -84,3 +139,23 @@ Six additional unscaled pairs are under `/private/tmp/threadflo-sales-v2-qa/comp
 The planning task now uses its own shared full-screen shell,76px header,350px content cards,102px footer/46px primary,72px selection footer/44px primary, native exact Back and24px selection-circle assets. Native source/inline links keep44px hit targets without stretching compact rows. Full-screen styles were initially missing and were fixed after viewing the failing screenshot. Action appearance lives in approved.css; no alternate global button variant was added. Individual customer specifications stay in separate cards and immutable allocations. Combining identical-spec cards visually, direct O09 worker/date controls and all remaining O states still need completion; these six captures are not claimed as exact full-family parity.
 
 Actual real-API retained-correction and zero-value-return screenshots are in `kept-correction-live/`. They prove interactions/accounting linkage and expose no new cash/payable on a zero-value return, but their remaining legacy result layout is not an approved visual-parity claim. The386-state registry and earlier27-point app audit stay separate.
+
+## Uncommitted fulfilment and source-history comparisons
+
+The current continuation after `6680ad5` has individual operational-route captures under the local QA root in `fulfilment-overview`, `piece-selection`, `physical-handover`, `held-delivery`, `fulfilment-conflicts`, `order-invoices` and `order-advance`. Their `results.json` files explicitly distinguish fictional HTTP records from database evidence. Current reruns and final native/app comparison review are still ongoing; these artifacts are not a completed-family or release sign-off.
+
+The native references are F01/F05–F08/F11–F15/F18–F22/F25–F32 and I31 `2475:10236` / I32 `2475:10274`, as applicable to each named component. They reuse the shared74px task header,18px gutters,123px footer and native79px selection/83px history rows; sheets retain their native411px geometry. Different original source quantities, prices, reference lengths and timestamps are not replaced with Figma fixture values. All measurements must still be checked against the exact state, with the preview-only32px chrome excluded from app top anchors.
+
+## 24 November: measured aftercare and receipt continuation
+
+The later named evidence supersedes the older “current” caveats only for its exact states. A34 native states plus12 supplemental states, M20 native form states plus8 SC core states/8 supplemental states, M9 native source states plus11 supplemental states, X30 native states plus21 supplemental states, and the remaining15 SC states plus15 supplemental states now have individual runtime captures and interaction assertions. These are fictional source-backed HTTP browser fixtures; real SQL/API persistence is independently logged, not inferred from screenshots.
+
+The main agent independently inspected unscaled final SC09/13/14/16 and M07 pairs, plus representative M/A/X pairs. SC09 uses135px balance/68px activity; SC13 uses392px review; SC16 uses339px unavailable sheet. The native32px device preview chrome is excluded from application top anchors; bottom sheets/docks stay anchored to the actual viewport. SC14’s genuine source link is511px in the app versus543px minus32 in Figma. M07 now preserves Paid from actual original receipts, without the redundant context-specific Invoice actions disclosure. Actual original names/issuers/references remain dynamic.
+
+SC09’s CTA starts a real customer sale, not the prototype’s example. It preserves an existing meaningful draft first. Selecting credit never reduces an actual recorded tender; stale grants cannot issue another invoice. Native baseline fixes keep the supplied fixed-box metrics instead of stretching their line heights. New local prospective RC capture removes the source-data gap for future initial checkout receipts; missing historical RC references remain truthful, not invented.
+
+I25/I26/I40 have fresh native context reads and new operational captures under `collections/`. The original full native screenshots and application captures are retained separately. I25 preserves the original payment through unavailable rechecks, a later403, reload and same-identity recovery. I26 appears only after a known first denial, not after an unknown write. I40 displays actual split methods from its immutable source document. Larger receipt/reference and corrupted-source states remain separate from the native frame.
+
+Do not treat these named comparisons as completion of all386 merchant states or of the separate630-state/27-point system audit. Remaining I/N/T/Production bridge checks and final release gates continue.
+
+Supplemental handover method/recipient and aggregate-lot quantity controls do not have their own approved native frames and are documented differences. The partial-held release entry, F-family checkout/Production bridges, complete multi-SO physical journey, large pools, missing-source/role/recovery combinations and remaining after-sales/record families are not certified. A recent fresh F29 design-context request failed while metadata/screenshot retrieval remained available; that failure must not be represented as a successful fresh code-context read. No merchant registry status was promoted by these captures.

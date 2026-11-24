@@ -6,6 +6,16 @@ Folder metadata and its complete direct-child listing were read through the
 connected account. The folder contains 15 native documents; it is not a code or
 deployment approval. No Brain document was edited.
 
+## Latest explicit owner packaging decision — 24 November 2026
+
+The owner approved inclusion of exactly two generated static instances of the
+existing Manrope font: receipt Regular400 and SemiBold600. This supersedes the
+handoff's general no-font-binary rule only for these two files. Existing UI fonts
+and typography remain unchanged; no new font download, commit, push or deployment
+is authorized by this packaging answer. Provenance, hashes, regeneration commands
+and the adjacent OFL attribution are in
+`public/fonts/threadflo/RECEIPT-FONTS.md`.
+
 ## Sources actually read
 
 | Native document | Relevant scope read |
@@ -20,6 +30,31 @@ Read revisions are retained in the connected-document session, not copied as
 raw private Brain contents into the repository. The source remains the live
 native document; this is a scoped implementation reconciliation, not a Brain
 rewrite or legal certification.
+
+## Superseding Manage Advance approval — 24 November 2026
+
+The owner's latest explicit instruction approves the complete new Manage Advance
+workflow beginning at [ADV01 `2761:13788`](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7?node-id=2761-13788).
+This **supersedes the earlier instruction to leave the advance ledger unchanged**
+while its settlement design was missing. The29 approved frames are inventoried
+in `manage-advance-source.json`; they extend the396-frame historical inventory
+to425 references (415 merchant-facing,10 reviewer utilities). Their inclusion
+does not itself certify implementation or parity.
+
+Use the existing operational order-advance destination and compact shared sheets;
+do not add a source-receipt chooser or another navigation destination. Refunds
+may be recorded as due or as actually paid. Transfers may fund another eligible
+Sales Order of the same customer and entity. Transfers are neither another cash
+receipt nor a store-credit grant. Preserve the original receipts, per-source
+allocation trace, authorization, reviewed revisions, atomic posting and original
+operation recovery. Exact current evidence belongs to the state matrix and test
+report, not this approval record.
+
+The owner also approved **unpaid invoice balance first** for a partly paid
+physical return. Only the excess is refundable/creditable. This supersedes the
+earlier unresolved allocation gate, not the original immutable invoice or full
+physical-return/tax record. It does not approve a new mixed-unpaid Exchange
+settlement design or automatic payout.
 
 ## Precedence and consequences
 
@@ -53,3 +88,13 @@ claim compliance or send documents to a government portal.
 No change to main, hosted Supabase, Figma, Drive or deployment is authorized by
 the source-folder substitution. Existing owner refusal of an invented Order
 actions overflow remains in force.
+
+## Latest owner search decisions — 24 November continuation
+
+For a single matching invoice, **Open invoice** is primary and **Clear search**
+remains secondary. This supersedes N20 `2488:15733`'s primary Clear search.
+For an empty search, use Section 7 T09's simple **No matching invoices** message;
+the bordered explanatory cards in N21 `2488:15762` and I39 `2476:9753` are
+superseded. These explicit replies resolve conflicting reference states, not
+permission to alter filtering, invoice sources or financial commands. Search,
+clear, filter and Back remain read-only.

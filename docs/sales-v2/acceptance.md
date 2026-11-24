@@ -1,6 +1,28 @@
 # Sales V2 acceptance ledger
 
-**Not release-ready.** Checked rows below describe only the named tests, not full native screen parity or staging approval. All records are fictional, isolated local fixtures. Current merchant-screen count: 386; reviewer utilities: 10; 396 total. Thirty-nine named merchant states have representative implementation evidence but remain `implemented-deviates`; the other347 remain unverified.
+**Local evidence is not hosted release approval.** Checked rows describe their named tests only. All records are fictional, isolated local fixtures. Historical inventory:386 merchant screens and10 reviewer utilities; the29 newly approved ADV states extend it to415 merchant references/425 total. Historical registry classifications are not converted to acceptance by inference. Current executed coverage is deduplicated by exact node, not by adding screenshot counts. The [completion delivery](completion-delivery-2026-11-24.md) and [state matrix](state-matrix.md) are the latest exact verdicts.
+
+## Latest demonstrated continuation
+
+- [x] Current inventory425/415 includes29 newly approved Manage Advance frames. All29 have independently reviewed native/app comparisons and passing named UI assertions;413 current runtime captures and one historical/superseded I32 pair are distinguished in the matrix. I27 remains source-only. This does not promote the historical registry or separate full-app audit to accepted parity.
+- [x] Actual local Manage Advance API/native transaction tests cover same-customer transfers, immutable source receipts/root tracing, due versus actual payout, partial/atomic payouts, competing actors, replay and lost-response recovery. No invented receipt, invoice or stock movement; hosted Auth/deployment remain unverified.
+- [x] Owner-approved single-result/empty invoice-search choices; actual source navigation, secondary Clear search, filters and Back, no writes.
+- [x] N23–N28 account-origin partial/final payments; two explicitly reviewed receipts, correct remaining balance and same-account return, real linked-invoice action, original invoice/stock unchanged.
+- [x] Real local two-SO batch → JI → incremental partial/final JR → both SIs → both handovers. Prepared and persisted physical UUID/barcodes match; actual variants, explicit selling prices, reviewed tax and actual money remain distinct from SO quotes.
+- [x] O40 prospective private execution attachments through real local upload/plan claims, exact replay and old-schema fail-closed guards. Original SO/issued work and stock/accounting/job state are unchanged by evidence uploads. Hosted storage and device codecs remain separate gates.
+- [x] O44 grouped invoice selection uses the actual eligible stock/variant/location/source and source quote, with paging, unavailable items and no draft-selection side effects; existing F exact-piece flow retained.
+- [x] Full Sales domain chain and full app lint pass at their named current snapshots. Latest completed lint:0 errors/137 warnings, without suppression. Final optimized build and current complete browser rerun are recorded independently in `test-results.md`.
+
+## Authority and external acceptance still separate
+
+- Owner explicitly declined an invented Order-actions entry. Do not add one to make a route count look complete.
+- Native linked-PRD Edit has no approved editable fields/revision semantics; do not introduce a destructive or history-dropping implementation. Native No-Job-Issue links cannot open nonexistent records.
+- Production-impact resolution beyond the recorded review obligation, the absent approved entry for later additional advance collection, restored hosted schema/history, physical printers/native shares, device codecs, production load and the full role-by-route matrix remain separate gates. Approved advance refund/transfer is now implemented and locally verified as named above. No hosted migration/deployment is authorized by this local design task.
+- Earlier27-point/full-app parity audit remains a separate checklist; no630-state status is promoted by Sales screenshots.
+
+## Historical checkpoint ledger
+
+The rows below retain earlier evidence boundaries; later exact packets supersede only the cases they actually verify.
 
 ## Demonstrated operational cases
 
@@ -37,11 +59,11 @@
 - [ ] Production-impact resolution UI/commands and actual issued-JI reconciliation; current revision is flagged and original issued snapshots remain unchanged.
 - [ ] Two-SO batch through actual Job Issue/Job Receive UI and both resulting customer invoices. Allocation SQL and separate Production receipt suites are not equivalent evidence.
 - [x] Price correction/return retained-unit basis implemented and tested in both directions: successive corrections, later physical returns at corrected values, full zero-value physical returns, tax/paise/classification preservation, race/replay and original SI unchanged. Actual browser/API/native PostgreSQL verifies correction review/eligibility, dropped committed response/reload recovery and two fully credited units returned with no new payment/payable or result-screen crash. This does not certify all34 correction frames or mixed partially paid return allocation.
-- [ ] Dedicated unapplied-advance refund/transfer; partial-lot reservation splitting; per-event configurable numbering beyond current entity/FY sequence. Received-item paging/search is implemented/tested; production-scale load verification is not.
+- [ ] Dedicated unapplied-advance refund/transfer; partial custom Source/Make lot holds; per-event configurable numbering beyond current entity/FY sequence. Explicit partial ready-lot holds are implemented in the current continuation with quantity/source conservation, not fabricated pieces; final current-snapshot verification is still ongoing. Received-item paging/search is implemented/tested, but the fulfilment pool remains bounded200 rows without its own full paging and production-scale load verification is not complete.
 - [ ] Custody photo hosted-storage integration, printable worker-custody slip/reference, partial garment returns and all service review/issued-document states. Representative native review/issued screens have separate 390/320px interaction evidence, not full-family approval.
 - [ ] Full role-by-route browser matrix, restored real-schema migration/backfill rehearsal, staging history/schema reconciliation, performance/load verification and final owner visual approval.
 - [ ] App-wide `implementation:acceptance`: pre-existing ledger still 606 unverified / 22 missing / 2 partial out of 630 app states. No status laundering.
-- [x] App-wide lint errors fixed without suppressing checks: React18 createRoot, preserved CommonJS module loading, notification-current default props in `design_handoff_purchase_invoice/support.js`. `npm run lint` exits0 with0 errors /134 remaining warnings. Separate network-isolated browser runtime regression passes.
+- [x] App-wide lint errors fixed without suppressing checks: React18 createRoot, preserved CommonJS module loading, notification-current default props in `design_handoff_purchase_invoice/support.js`. The latest recorded lint snapshot exits0 with0 errors /140 remaining warnings;134 belongs to the earlier Collections checkpoint. Separate network-isolated browser runtime regression passes at its named snapshot.
 - [ ] Existing implementation browser test stops at its pre-existing Purchase-heading expectation before Sales; broad parity acceptance remains open.
 
 ## Owner review paths
@@ -57,3 +79,9 @@
 Local test mode is not a production deployment or a substitute for staging approval. Never apply all historical migrations merely because staging's migration history is empty.
 
 Continuation evidence:62 Sell/checkout states have fresh operational-route captures and browser regressions; native O05 private evidence and O07/O08/O10–12/O23 details have additional source-safe state tests. O25/O26/O27/O28/O30/O31 now execute actual planning selection/partial quantities/review/creation/draft recovery controls. Their frontend fixtures, native allocation tests and cross-module real HTTP tests remain distinct. Direct O09 assignment/date layout, identical-spec aggregate batch presentation, other Order states and all still-open acceptance rows remain unfinished. The registry's39 curated representative mappings are not an up-to-date count of executed assertions or a full-state certification.
+
+## Current uncommitted continuation — not an acceptance sign-off
+
+The working tree after `6680ad5` adds source-faithful F-family overview/selection/conflict/handover/held-delivery components and I31/I32 source-history screens, plus local-only forward files20–26. The full default Sales V2 domain chain passed at its recorded snapshot. Current browser reruns are ongoing; TypeScript found errors being corrected, and no new build has passed for this batch. Native26-file quantity/reservation checks passed before a later fractional-plural guard change, so that result does not certify the subsequent edit.
+
+The ready-lot reservation balance and split cases, chronological advance/source-invoice projections, explicit handover identity and original-operation recovery have named tests in `test-results.md`. Those results are not blanket native visual parity. Supplemental method/recipient/aggregate-quantity forms, historical orphan-reservation reconciliation, custom partial-lot holds, final comparison review, Production bridges and all still-open families remain incomplete. No merchant registry status is changed by this documentation update.

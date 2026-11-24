@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "scope": "Read-only attribution of exactly eight existing locally passing, explicitly asserted native UI states. This reconciliation is not a new browser run, current tested-commit certification, merchant sign-off, persistence or hosted proof.",
+  "reviewer": "/root/coverage_inventory",
+  "errors": [],
+  "unexpectedConsole": [],
+  "expectedConsoleDiagnostics": {
+    "rawPacket": "/private/tmp/threadflo-sales-v2-qa/demand-planning/results.json",
+    "preservedRawValues": [
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    ],
+    "classification": "Both are deliberate mocked lost-response/permission-recovery requests in the existing passing suite; the original packet is preserved unchanged. The suite asserts no page errors and filters only these exact expected diagnostic classes before asserting no other console errors.",
+    "assertionSource": {
+      "path": "scripts/sales-v2-demand-planning-browser-tests.cjs",
+      "lines": [
+        354,
+        363
+      ]
+    },
+    "noFreshRunClaim": true
+  },
+  "states": [
+    {
+      "functionalStatus": "PASS",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      },
+      "state": "O25",
+      "node": "2464:14959",
+      "capture": "2464-14959-unselected-390",
+      "interaction": "On the actual Production orders route, open New Production Order → From Sales Orders; assert the Select Sales Orders dialog is visible and Continue with 0 lines is disabled. This is source selection only, not a production command.",
+      "browserScript": "scripts/sales-v2-demand-planning-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-demand-planning-browser-tests.cjs",
+        "lines": [
+          195,
+          209
+        ],
+        "sha256": "9c7f50242de450c115cfbf3b268bb8f5743d68bb60371e6d81bc7c9a76dc9222"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2/docs/sales-v2/evidence/owned-functional-attribution.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/demand-planning/results.json",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/demand-planning-canonical-browser.log"
+    },
+    {
+      "functionalStatus": "PASS",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      },
+      "state": "O26",
+      "node": "2464:14982",
+      "capture": "2464-14982-two-selected-390",
+      "interaction": "Select the actual compatible SO-214 line after SO-213; assert a different lehenga candidate is rejected with a compatibility alert and aria-pressed=false, then the compatible second selection removes the alert. Later deselection restores Continue with 1 line.",
+      "browserScript": "scripts/sales-v2-demand-planning-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-demand-planning-browser-tests.cjs",
+        "lines": [
+          217,
+          241
+        ],
+        "sha256": "9c7f50242de450c115cfbf3b268bb8f5743d68bb60371e6d81bc7c9a76dc9222"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2/docs/sales-v2/evidence/owned-functional-attribution.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/demand-planning/results.json",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/demand-planning-canonical-browser.log"
+    },
+    {
+      "functionalStatus": "PASS",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      },
+      "state": "O30",
+      "node": "2464:15100",
+      "capture": "2464-15100-one-selected-390",
+      "interaction": "Select the actual SO-213 Blue kurta source line and assert Continue with 1 line becomes enabled. Native O30 is the one-selected source list, not the later partial-quantity dialog.",
+      "browserScript": "scripts/sales-v2-demand-planning-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-demand-planning-browser-tests.cjs",
+        "lines": [
+          210,
+          216
+        ],
+        "sha256": "9c7f50242de450c115cfbf3b268bb8f5743d68bb60371e6d81bc7c9a76dc9222"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2/docs/sales-v2/evidence/owned-functional-attribution.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/demand-planning/results.json",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/demand-planning-canonical-browser.log"
+    },
+    {
+      "functionalStatus": "PASS",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      },
+      "state": "O31",
+      "node": "2464:15123",
+      "capture": "2464-15123-single-plan-390",
+      "interaction": "Deselect the second source, continue with one actual line, assert the Production Order editor opens, and fill the existing Work type field with Embroidery. Native O31 is the single-plan editor. Subsequent scoped assertions independently require explicit confirmation before POST; no automatic Job Issue is inferred.",
+      "browserScript": "scripts/sales-v2-demand-planning-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-demand-planning-browser-tests.cjs",
+        "lines": [
+          235,
+          249
+        ],
+        "sha256": "9c7f50242de450c115cfbf3b268bb8f5743d68bb60371e6d81bc7c9a76dc9222"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2/docs/sales-v2/evidence/owned-functional-attribution.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/demand-planning/results.json",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/demand-planning-canonical-browser.log"
+    },
+    {
+      "functionalStatus": "PASS",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      },
+      "state": "T04",
+      "node": "2548:13324",
+      "capture": "T04",
+      "interaction": "Open the actual customer account with the original issued-invoice source; assert saved outstanding ₹19,900, ₹100 adjusted, immutable −₹100 correction and actual 20 pieces · kurta source detail. Record payment is the actual due-state action. These are read-only fictional HTTP assertions, not recomputed ledger balances.",
+      "browserScript": "scripts/sales-v2-customer-account-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-customer-account-browser-tests.cjs",
+        "lines": [
+          353,
+          390
+        ],
+        "sha256": "7f859f80bb8a7b182bb3f3fa714765694a63945adec7ec1966a8f59abf940120"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/customer-accounts/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/customer-accounts/results.json",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/current-customer-account-details-2.log"
+    },
+    {
+      "functionalStatus": "PASS",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      },
+      "state": "T39",
+      "node": "2551:14239",
+      "capture": "T39",
+      "interaction": "Open the actual source-linked customer account after the saved collection; assert outstanding ₹11,900, the retained ₹100 adjustment and immutable −₹100 event, with Record payment still the due-state action. Original source navigation and no-write guards remain separately asserted by the same run.",
+      "browserScript": "scripts/sales-v2-customer-account-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-customer-account-browser-tests.cjs",
+        "lines": [
+          353,
+          390
+        ],
+        "sha256": "7f859f80bb8a7b182bb3f3fa714765694a63945adec7ec1966a8f59abf940120"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/customer-accounts/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/customer-accounts/results.json",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/current-customer-account-details-2.log"
+    },
+    {
+      "functionalStatus": "PASS",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      },
+      "state": "T44",
+      "node": "2553:13901",
+      "capture": "T44",
+      "interaction": "Open the actual zero-due source-linked account; assert retained ₹100 adjustment, immutable −₹100 event and View issued invoice rather than Record payment. Assert exactly three actual payment-receipt links RC-8198/RC-8201/RC-8202 totaling ₹31,900; the adjustment is not counted as paid cash.",
+      "browserScript": "scripts/sales-v2-customer-account-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-customer-account-browser-tests.cjs",
+        "lines": [
+          353,
+          390
+        ],
+        "sha256": "7f859f80bb8a7b182bb3f3fa714765694a63945adec7ec1966a8f59abf940120"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/customer-accounts/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/customer-accounts/results.json",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/current-customer-account-details-2.log"
+    },
+    {
+      "functionalStatus": "PASS",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      },
+      "state": "T28",
+      "node": "2548:14072",
+      "capture": "T28",
+      "interaction": "A definite correction read denial shows exact native Permission required. Assert Back to invoices has the canonical 46px height, click it to /sales/history, and assert POST count is unchanged: no approval or correction is submitted. Later uncertain-operation 403 recovery is tested separately and is not treated as this definite-denial state.",
+      "browserScript": "scripts/sales-v2-amount-correction-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-amount-correction-browser-tests.cjs",
+        "lines": [
+          823,
+          846
+        ],
+        "sha256": "6d8b50eeb1628359ac6b1cd18985fe4bb3370c0faab17c4609bd306c61d5d472"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/amount-corrections/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/amount-corrections/results.json",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/current-amount-correction-nowrap-final-2.log"
+    }
+  ]
+}

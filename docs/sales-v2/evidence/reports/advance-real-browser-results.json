@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "scope": "Actual browser/API/native PG; bootstrap and optional profile/naming/ERP reads mocked; advance reads/writes/recovery real",
+  "source": "8a910a69-84cd-46e1-ae3d-03b4594d5854",
+  "target": "f7a946e4-2d8a-419e-b42b-5f87b3387ce6",
+  "commands": [
+    {
+      "operation": "a7e34662-33f1-481d-8ab8-2582b0ce7fb4",
+      "action": "refund_due",
+      "amount": 50
+    },
+    {
+      "operation": "c46e5ef7-26df-4840-a867-976f113c864d",
+      "action": "refund_payment",
+      "amount": 50
+    },
+    {
+      "operation": "a6ab65be-7250-4f11-91f5-ec1fcff87c73",
+      "action": "transfer",
+      "amount": 50
+    }
+  ],
+  "actualRefunded": 50,
+  "transferred": 50,
+  "originalReceiptUnchanged": true,
+  "stockAndInvoicesUnchanged": true,
+  "errors": []
+}

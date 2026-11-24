@@ -1,0 +1,691 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "reviewer": "/root/browser_regression",
+  "scope": "Read-only reconciliation of22 previously executed explicitly named states and assertions. No tests rerun, no source/generator edits, no promotion from screenshot count, URL similarity or adjacent-node appearance. PASS is bounded to the stated assertions; listed unasserted details are not certified.",
+  "sourceHashCheck": "All three current script SHA256 values exactly equal the script hashes already attached to these packets in the preexisting state matrix.",
+  "noFreshRunClaim": true,
+  "testedCommit": null,
+  "errors": [],
+  "unexpectedConsole": [],
+  "packetQualifications": [
+    "Customer navigation allows only existing Sales visit save autosaves; no customer-master creation/merge or money mutations are claimed.",
+    "Invoice navigation packet reports zero writes/errors/unclassified console-health entries.",
+    "T01/02/09 legacy captures have explicit state names but null node fields; canonical node IDs are reconciled from approved registry plus exact named shot calls. They are not claimed as data-figma-node assertions.",
+    "Collection packet has9 explicitly mocked HTTP financial writes, expected injected network/permission diagnostics and zero runtime/unexpected console errors. Persistence/provider proof is separate.",
+    "No visual statuses are modified, including known T35/T41 split-entry mismatch.",
+    "No current build/tested-commit or full-system parity certification is inferred from historical passing logs."
+  ],
+  "supplementalPacket": {
+    "path": "/private/tmp/threadflo-sales-v2-qa/invoice-recovery/result.json",
+    "sha256": "c279d6acc0645aa61455b7564adc3d71e991361f451d88d8c09f6ea76a08b276",
+    "facts": {
+      "captures": 25,
+      "commits": 1,
+      "writes": 2,
+      "errors": []
+    }
+  },
+  "states": [
+    {
+      "state": "N01",
+      "node": "2487:9556",
+      "capture": "N01",
+      "functionalStatus": "PASS",
+      "interaction": "With the explicit withItems=true visit fixture, wait for the customer context control, capture the walk-in cart state, click that control, and assert the Choose customer dialog opens. This tests the actual entry, not a screenshot-only open.",
+      "browserScript": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "lines": [
+          270,
+          288
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "e17a4a652f1a8645986d83cef9c323f5361266230f3bddd9899b4923274a6527"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "packetSHA256": "33c983695b307300c3303fa0aac4136dda9c5809991813db9d5fa347951d0262",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-customer-navigation-final-10.log",
+      "limitation": "No separate assertion of every catalogue/cart figure in this named state.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "N02",
+      "node": "2487:9669",
+      "capture": "N02",
+      "functionalStatus": "PASS",
+      "interaction": "Search Meera with an active cart, assert exactly two results, select the first result and assert the native Use action is enabled; select the other ambiguous identity and assert Confirm customer identity and Selected Meera Shah. Returning to verify the original Meera Textiles, explicit Use updates the exact party ID while retaining the original two-unit cart line.",
+      "browserScript": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "lines": [
+          299,
+          334
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "e17a4a652f1a8645986d83cef9c323f5361266230f3bddd9899b4923274a6527"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "packetSHA256": "33c983695b307300c3303fa0aac4136dda9c5809991813db9d5fa347951d0262",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-customer-navigation-final-10.log",
+      "limitation": "Only the explicitly asserted identity-selection/cart-preservation chain is claimed; not a customer merge.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "N09",
+      "node": "2487:10193",
+      "capture": "N09",
+      "functionalStatus": "PASS",
+      "interaction": "Assert the More heading and exact Records link labels Sales invoices/Purchase records/Production records; capture N09, click Customers and assert the Customers heading opens.",
+      "browserScript": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "lines": [
+          235,
+          259
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "e17a4a652f1a8645986d83cef9c323f5361266230f3bddd9899b4923274a6527"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "packetSHA256": "33c983695b307300c3303fa0aac4136dda9c5809991813db9d5fa347951d0262",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-customer-navigation-final-10.log",
+      "limitation": "The named N09 chain does not click Sales invoices; direct invoice-entry activation is NOT claimed for this row. Its tested functional scope is Records composition plus actual Customers navigation.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "N10",
+      "node": "2487:10261",
+      "capture": "N10",
+      "functionalStatus": "PASS",
+      "interaction": "Navigate from More to Customers, search Meera Textiles, assert exactly one directory row with the original CUS-778 masked phone suffix, then open compact + New, assert the Name field is visible, Escape and assert no POST occurred.",
+      "browserScript": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "lines": [
+          256,
+          269
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "e17a4a652f1a8645986d83cef9c323f5361266230f3bddd9899b4923274a6527"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "packetSHA256": "33c983695b307300c3303fa0aac4136dda9c5809991813db9d5fa347951d0262",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-customer-navigation-final-10.log",
+      "limitation": "The empty editor is not submitted; no customer creation or persistence claimed.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "N11",
+      "node": "2487:10273",
+      "capture": "N11",
+      "functionalStatus": "PASS",
+      "interaction": "On a cart-bearing Sell visit, search Aditi, assert exactly one result, explicitly Use Aditi Sharma, then assert the visible customer context and persisted fictional visit party ID match Aditi before the exact N11 capture.",
+      "browserScript": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "lines": [
+          346,
+          353
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "e17a4a652f1a8645986d83cef9c323f5361266230f3bddd9899b4923274a6527"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "packetSHA256": "33c983695b307300c3303fa0aac4136dda9c5809991813db9d5fa347951d0262",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-customer-navigation-final-10.log",
+      "limitation": "The mock supplies zero balance, but no dedicated assertion of the no-outstanding amount/copy exists; that detail remains visual-only.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "N12",
+      "node": "2487:10386",
+      "capture": "N12",
+      "functionalStatus": "PASS",
+      "interaction": "Click the alternate ambiguous Meera candidate; assert Confirm customer identity and Selected Meera Shah; assert zero customer-master POSTs. Verify Meera Textiles instead, explicitly Use it, assert dialog closes, exact party ID changes and the existing cart line survives.",
+      "browserScript": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "lines": [
+          304,
+          334
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "e17a4a652f1a8645986d83cef9c323f5361266230f3bddd9899b4923274a6527"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "packetSHA256": "33c983695b307300c3303fa0aac4136dda9c5809991813db9d5fa347951d0262",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-customer-navigation-final-10.log",
+      "limitation": "Existing fictional visit autosaves may occur; no customer-master merge or new financial transaction.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "N13",
+      "node": "2487:10499",
+      "capture": "N13",
+      "functionalStatus": "PASS",
+      "interaction": "Through More, activate Sales invoices and assert 2 recent invoices before exact N13 capture.",
+      "browserScript": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "lines": [
+          428,
+          434
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "ca0b32b6de809b401595dbe1af57fae789fa0a4dc846176ee1eb57ce6c03c900"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/invoice-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/invoice-navigation/results.json",
+      "packetSHA256": "1ed67d59325d65cd11f58fa40537cd4919a045cadafaa64ee50b5e7417bd4b86",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-invoice-navigation-owner-decisions-4.log",
+      "limitation": "Read-only register entry is tested; no persistence/write claim.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "N18",
+      "node": "2488:15675",
+      "capture": "N18",
+      "functionalStatus": "PASS",
+      "interaction": "Click Show outstanding; assert 1 invoice needs collection and exactly one invoice row before N18 capture.",
+      "browserScript": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "lines": [
+          435,
+          439
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "ca0b32b6de809b401595dbe1af57fae789fa0a4dc846176ee1eb57ce6c03c900"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/invoice-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/invoice-navigation/results.json",
+      "packetSHA256": "1ed67d59325d65cd11f58fa40537cd4919a045cadafaa64ee50b5e7417bd4b86",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-invoice-navigation-owner-decisions-4.log",
+      "limitation": "Read/filter behavior only, not collection/payment.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "N19",
+      "node": "2488:15704",
+      "capture": "N19",
+      "functionalStatus": "PASS",
+      "interaction": "Click Paid; assert 1 paid invoice and that the resulting row belongs to Aditi Sharma before N19 capture.",
+      "browserScript": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "lines": [
+          440,
+          444
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "ca0b32b6de809b401595dbe1af57fae789fa0a4dc846176ee1eb57ce6c03c900"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/invoice-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/invoice-navigation/results.json",
+      "packetSHA256": "1ed67d59325d65cd11f58fa40537cd4919a045cadafaa64ee50b5e7417bd4b86",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-invoice-navigation-owner-decisions-4.log",
+      "limitation": "Read/filter behavior only; no inferred new payment.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "N20",
+      "node": "2488:15733",
+      "capture": "N20",
+      "functionalStatus": "PASS",
+      "interaction": "Return to all, search SI-2056, assert one row and enabled primary Open invoice plus visible44px Clear search. Clear restores2 rows; repeat search and Open invoice asserts the exact original visit URL and Invoice heading.",
+      "browserScript": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "lines": [
+          445,
+          460
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "ca0b32b6de809b401595dbe1af57fae789fa0a4dc846176ee1eb57ce6c03c900"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/invoice-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/invoice-navigation/results.json",
+      "packetSHA256": "1ed67d59325d65cd11f58fa40537cd4919a045cadafaa64ee50b5e7417bd4b86",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-invoice-navigation-owner-decisions-4.log",
+      "limitation": "Exact source-navigation behavior is explicitly asserted, not inferred from an adjacent capture.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "N21",
+      "node": "2488:15762",
+      "capture": "N21",
+      "functionalStatus": "PASS",
+      "interaction": "Search SI-9999; assert No matching invoices and zero rows. Clear restores2 rows, Back returns to More, then assert no writes/runtime errors/unclassified console health.",
+      "browserScript": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "lines": [
+          461,
+          471
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "ca0b32b6de809b401595dbe1af57fae789fa0a4dc846176ee1eb57ce6c03c900"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/invoice-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/invoice-navigation/results.json",
+      "packetSHA256": "1ed67d59325d65cd11f58fa40537cd4919a045cadafaa64ee50b5e7417bd4b86",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-invoice-navigation-owner-decisions-4.log",
+      "limitation": "Uses latest owner-approved simple empty state; no extra recovery/create action invented.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "N33",
+      "node": "2490:10112",
+      "capture": "N33",
+      "functionalStatus": "PASS",
+      "interaction": "Open chooser from explicit empty-cart fixture, search Meera, assert two candidates and select first; the capture helper asserts the native Use action is enabled. Assert chooser y250/height594 and exercise Escape.",
+      "browserScript": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-customer-navigation-browser-tests.cjs",
+        "lines": [
+          290,
+          298
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "e17a4a652f1a8645986d83cef9c323f5361266230f3bddd9899b4923274a6527"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/customer-navigation/results.json",
+      "packetSHA256": "33c983695b307300c3303fa0aac4136dda9c5809991813db9d5fa347951d0262",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-customer-navigation-final-10.log",
+      "limitation": "No explicit post-Escape hidden-dialog assertion or subsequent customer-use submission in this named empty-cart step; those are NOT claimed.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "T01",
+      "node": "2548:13218",
+      "capture": "T01",
+      "functionalStatus": "PASS",
+      "interaction": "Open actual invoice register, assert2 recent invoices; after deliberately testing loading and clearing it, assert2 recent invoices and exact corrected balance ₹19,900 outstanding with ADJ-2056 applied, then capture T01 and assert no writes.",
+      "browserScript": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "lines": [
+          476,
+          502
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "ca0b32b6de809b401595dbe1af57fae789fa0a4dc846176ee1eb57ce6c03c900"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/invoice-recovery/captures.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/invoice-recovery/captures.json",
+      "packetSHA256": "301704f97b0bde192f000cefaa4f4348ac4ddcbd90ead315c256dbde0c3265fa",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/invoice-recovery-browser-7.log",
+      "limitation": "Named T01 capture is explicit; its canonical node comes from approved registry. This legacy script does not assert a data-figma-node attribute.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "T02",
+      "node": "2548:13248",
+      "capture": "T02",
+      "functionalStatus": "PASS",
+      "interaction": "Search Meera; assert1 matching invoice and exactly one row; exact T02 capture; activate Open invoice and assert the exact original wholesale visit URL and SI-2056 source text.",
+      "browserScript": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "lines": [
+          503,
+          520
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "ca0b32b6de809b401595dbe1af57fae789fa0a4dc846176ee1eb57ce6c03c900"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/invoice-recovery/captures.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/invoice-recovery/captures.json",
+      "packetSHA256": "301704f97b0bde192f000cefaa4f4348ac4ddcbd90ead315c256dbde0c3265fa",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/invoice-recovery-browser-7.log",
+      "limitation": "Fictional read-only source navigation, not invoice/payment creation. Canonical node binding is registry-to-explicit-state-name, not URL inference.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "T09",
+      "node": "2548:13456",
+      "capture": "T09",
+      "functionalStatus": "PASS",
+      "interaction": "Search Unmatched invoice; assert No matching invoices, zero rows and0 invoices footer before exact T09 capture. Clear search and assert empty query plus2 recent invoices restored.",
+      "browserScript": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-invoice-recovery-browser-tests.cjs",
+        "lines": [
+          521,
+          544
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "ca0b32b6de809b401595dbe1af57fae789fa0a4dc846176ee1eb57ce6c03c900"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/invoice-recovery/captures.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/invoice-recovery/captures.json",
+      "packetSHA256": "301704f97b0bde192f000cefaa4f4348ac4ddcbd90ead315c256dbde0c3265fa",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/invoice-recovery-browser-7.log",
+      "limitation": "Read-only clear/recovery interaction; legacy script does not assert a data-figma-node attribute.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "T35",
+      "node": "2551:14061",
+      "capture": "T35",
+      "functionalStatus": "PASS",
+      "interaction": "Open corrected invoice payment entry, assert amount initially blank and zero writes; zero review disabled; entering20000 shows overcollection against19900 due. Enter8000, set explicit receipt date, assert projected11900 and native entry geometry before exact T35 capture.",
+      "browserScript": "scripts/sales-v2-collection-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-collection-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-collection-browser-tests.cjs",
+        "lines": [
+          652,
+          707
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "62a95490f1556d511aec655d0bee2c37c9f843d518940a34b2125508c7d80ca5"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "packetSHA256": "5b25d9f6ea5c742f0a4353a500b5b5366480fa17ba7c1eb9ad445cbe6fa1e314",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-completion-collections-browser-2.log",
+      "limitation": "Functional behavior is PASS within HTTP fixtures; separate visual retained-Split-entry difference is not changed by this attribution.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "T36",
+      "node": "2551:14102",
+      "capture": "T36",
+      "functionalStatus": "PASS",
+      "interaction": "Remove UPI split, explicitly review8000 Cash; assert original source scroll returns to0 and430px review geometry before T36. Double-confirm produces exactly one original command and enters uncertain status instead of false Payment recorded.",
+      "browserScript": "scripts/sales-v2-collection-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-collection-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-collection-browser-tests.cjs",
+        "lines": [
+          731,
+          779
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "62a95490f1556d511aec655d0bee2c37c9f843d518940a34b2125508c7d80ca5"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "packetSHA256": "5b25d9f6ea5c742f0a4353a500b5b5366480fa17ba7c1eb9ad445cbe6fa1e314",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-completion-collections-browser-2.log",
+      "limitation": "Mocked lost-response/replay behavior only; real DB concurrency is independently tested elsewhere.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "T37",
+      "node": "2551:14162",
+      "capture": "T37",
+      "functionalStatus": "PASS",
+      "interaction": "After a lost committed response, reload the page; assert Payment recorded and exactly one collection, capture T37, then activate the actual RC/2627/000001 receipt entry.",
+      "browserScript": "scripts/sales-v2-collection-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-collection-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-collection-browser-tests.cjs",
+        "lines": [
+          786,
+          803
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "62a95490f1556d511aec655d0bee2c37c9f843d518940a34b2125508c7d80ca5"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "packetSHA256": "5b25d9f6ea5c742f0a4353a500b5b5366480fa17ba7c1eb9ad445cbe6fa1e314",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-completion-collections-browser-2.log",
+      "limitation": "No second collection is inferred/created; this named step does not separately assert every result balance label.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "T40",
+      "node": "2551:14262",
+      "capture": "T40",
+      "functionalStatus": "PASS",
+      "interaction": "Activate the exact saved RC/2627/000001 receipt entry; assert Payment receipt heading, capture T40, open Share payment receipt and assert Share receipt dialog with zero print requests before explicit print selection.",
+      "browserScript": "scripts/sales-v2-collection-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-collection-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-collection-browser-tests.cjs",
+        "lines": [
+          798,
+          817
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "62a95490f1556d511aec655d0bee2c37c9f843d518940a34b2125508c7d80ca5"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "packetSHA256": "5b25d9f6ea5c742f0a4353a500b5b5366480fa17ba7c1eb9ad445cbe6fa1e314",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-completion-collections-browser-2.log",
+      "limitation": "Native/example RC-8201 is not fabricated; actual RC identity and UI navigation are the asserted scope.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "T41",
+      "node": "2553:13754",
+      "capture": "T41",
+      "functionalStatus": "PASS",
+      "interaction": "Restore the corrected invoice after its first payment, enter11900 remaining, choose Bank, supply UTR-8202 and actual date, assert projected outstanding0, capture T41 and activate Review final payment.",
+      "browserScript": "scripts/sales-v2-collection-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-collection-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-collection-browser-tests.cjs",
+        "lines": [
+          1269,
+          1288
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "62a95490f1556d511aec655d0bee2c37c9f843d518940a34b2125508c7d80ca5"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "packetSHA256": "5b25d9f6ea5c742f0a4353a500b5b5366480fa17ba7c1eb9ad445cbe6fa1e314",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-completion-collections-browser-2.log",
+      "limitation": "Functional behavior is PASS within HTTP fixtures; separate retained-Split-entry visual difference remains untouched.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "T42",
+      "node": "2553:13795",
+      "capture": "T42",
+      "functionalStatus": "PASS",
+      "interaction": "Activate Review final payment for the exact11900 Bank request, capture T42, assert original source scroll0, explicitly Confirm final payment and assert Payment recorded.",
+      "browserScript": "scripts/sales-v2-collection-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-collection-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-collection-browser-tests.cjs",
+        "lines": [
+          1286,
+          1305
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "62a95490f1556d511aec655d0bee2c37c9f843d518940a34b2125508c7d80ca5"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "packetSHA256": "5b25d9f6ea5c742f0a4353a500b5b5366480fa17ba7c1eb9ad445cbe6fa1e314",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-completion-collections-browser-2.log",
+      "limitation": "Final fixture money/original-document assertions at1316–1323 support the same explicit operation chain; no backend persistence claim.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    },
+    {
+      "state": "T45",
+      "node": "2555:13854",
+      "capture": "T45",
+      "functionalStatus": "PASS",
+      "interaction": "Open the actual saved payment receipt after final confirmation; assert Share payment receipt is available and UTR-8202 with original location is visible. Capture T45; assert cumulative paid31900, balance_due0, adjustment100 and original issued invoice lines unchanged; assert no runtime/console errors.",
+      "browserScript": "scripts/sales-v2-collection-browser-tests.cjs",
+      "sourceEvidence": {
+        "path": "scripts/sales-v2-collection-browser-tests.cjs",
+        "absolutePath": "/private/tmp/threadflo-sales-v2/scripts/sales-v2-collection-browser-tests.cjs",
+        "lines": [
+          1306,
+          1325
+        ],
+        "lineInterpretation": "inclusive range",
+        "sha256": "62a95490f1556d511aec655d0bee2c37c9f843d518940a34b2125508c7d80ca5"
+      },
+      "packet": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "rawPacket": "/private/tmp/threadflo-sales-v2-qa/collections/results.json",
+      "packetSHA256": "5b25d9f6ea5c742f0a4353a500b5b5366480fa17ba7c1eb9ad445cbe6fa1e314",
+      "runLog": "/private/tmp/threadflo-sales-v2-qa/logs/current-completion-collections-browser-2.log",
+      "limitation": "HTTP fixture projection/assertions, not external banking/provider verification or hosted merchant proof.",
+      "acceptance": {
+        "merchant": false,
+        "hosted": false,
+        "device": false,
+        "allRoleRoutes": false,
+        "fullSystemParity": false
+      }
+    }
+  ]
+}
