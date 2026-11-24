@@ -45,10 +45,12 @@ begin
  select * into previous from external_parties where id=p_id and business_group_id=p_group for update;
  if found then
   if previous.party_type<>p_type or nullif(p_expected,'') is null or previous.updated_at is distinct from p_expected::timestamptz then raise exception 'contact_revision_changed';end if;
+  if p_patch#>>'{metadata,gstRegistration}'='Not set' and nullif(p_patch->>'gstin','') is distinct from nullif(previous.gstin,'') then raise exception 'contact_invalid_gst';end if;
   update external_parties set name=trim(p_patch->>'name'),phone=nullif(p_patch->>'phone',''),gstin=nullif(p_patch->>'gstin',''),location=nullif(p_patch->>'location',''),notes=p_patch->>'notes',
   metadata=coalesce(metadata,'{}')||coalesce(p_patch->'metadata','{}'),updated_at=clock_timestamp() where id=p_id and business_group_id=p_group returning * into saved;
  else
   if nullif(p_expected,'') is not null then raise exception 'contact_not_found';end if;
+  if p_patch#>>'{metadata,gstRegistration}'='Not set' and nullif(p_patch->>'gstin','') is not null then raise exception 'contact_invalid_gst';end if;
   candidates:=more_contact_candidates(p_group,p_patch->>'name',p_patch->>'phone',p_patch->>'gstin');
   if exists(select 1 from jsonb_array_elements(candidates) candidate where not(coalesce(p_reviewed,'[]') @> jsonb_build_array(candidate->>'id'))) then raise exception 'contact_duplicates';end if;
   insert into external_parties(id,business_group_id,party_type,name,phone,gstin,location,notes,metadata,supplier_code)

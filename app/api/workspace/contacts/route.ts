@@ -164,8 +164,7 @@ export async function POST(request: Request) {
       { actor, db } = await masterAccess(request, body.entity, true),
       name = typeof body.name === "string" ? body.name.trim() : "",
       phone = typeof body.phone === "string" ? body.phone.trim() : "",
-      gstin =
-        typeof body.gstin === "string" ? body.gstin.trim().toUpperCase() : "",
+      submittedGstin = typeof body.gstin === "string" ? body.gstin : "",
       state = typeof body.state === "string" ? body.state : "",
       note = typeof body.note === "string" ? body.note.trim() : "",
       location = typeof body.location === "string" ? body.location.trim() : "";
@@ -207,11 +206,20 @@ export async function POST(request: Request) {
     if (before.error)
       throw new AuthError("Contact save status unavailable.", 503);
     const gstStatus = body.gstStatus ?? contactGstStatus(before.data?.metadata);
+    // Unknown historical text stays byte-for-byte unchanged. The atomic RPC
+    // checks it against the original row after replay/CAS, so an old retained
+    // request can still recover after a later writer changes GST details.
+    const gstin =
+      gstStatus === "Not set"
+        ? submittedGstin
+        : submittedGstin.trim().toUpperCase();
     const gstIssue = validateContactGst(
       gstStatus,
       gstin,
       state,
-      before.data?.gstin || "",
+      gstStatus === "Not set" && body.expected
+        ? gstin
+        : before.data?.gstin || "",
     );
     if (gstIssue) throw new AuthError(gstIssue, 400);
     if (!body.expected && !before.data) {
@@ -292,6 +300,11 @@ export async function POST(request: Request) {
       p_reviewed: body.duplicateIds || [],
     });
     if (result.error) {
+      if (/contact_invalid_gst/.test(result.error.message))
+        throw new AuthError(
+          "Unreviewed GST text cannot be changed. Choose an explicit GST status to update it.",
+          400,
+        );
       if (/contact_duplicates/.test(result.error.message))
         return NextResponse.json(
           {

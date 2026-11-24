@@ -519,6 +519,77 @@ async function main() {
     assert.equal(audit[1].actor_id, id(5));
     assert.equal(audit[1].before_value.name, "Fixture supplier");
     assert.equal(audit[1].result.name, "Renamed supplier");
+    const legacyId = id(64),
+      legacyText = "legacy Unreviewed text";
+    const legacy = (
+      await db.query<any>(
+        "insert into external_parties(id,business_group_id,party_type,name,gstin,metadata,updated_at) values($1,$2,'supplier','Legacy fixture',$3,'{}',clock_timestamp()) returning *",
+        [legacyId, id(2), legacyText],
+      )
+    ).rows[0];
+    const legacyPatch = {
+        ...contactPatch,
+        name: "Legacy note edit",
+        gstin: legacyText,
+        metadata: { gstRegistration: "Not set" },
+      },
+      legacyOp = randomUUID();
+    const legacySave = async (
+      patch = legacyPatch,
+      expected = new Date(legacy.updated_at).toISOString(),
+      operation = legacyOp,
+    ) =>
+      (
+        await db.query<any>(
+          "select save_more_contact($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) r",
+          [
+            id(1),
+            id(2),
+            id(3),
+            id(5),
+            operation,
+            legacyId,
+            expected,
+            "supplier",
+            patch,
+            null,
+            "[]",
+          ],
+        )
+      ).rows[0].r;
+    const legacySaved = await legacySave();
+    assert.equal(legacySaved.gstin, legacyText);
+    const reviewedLegacy = await legacySave(
+      {
+        ...legacyPatch,
+        gstin: "",
+        metadata: { gstRegistration: "Unregistered" },
+      },
+      legacySaved.updated_at,
+      randomUUID(),
+    );
+    assert.deepEqual(
+      await legacySave(),
+      legacySaved,
+      "An original unconfirmed legacy edit can be recovered after a later GST review",
+    );
+    assert.equal(
+      (
+        await db.query<any>("select gstin from external_parties where id=$1", [
+          legacyId,
+        ])
+      ).rows[0].gstin,
+      null,
+      "Replay must not overwrite the later review",
+    );
+    await assert.rejects(
+      legacySave(
+        { ...legacyPatch, gstin: "different unreviewed text" },
+        reviewedLegacy.updated_at,
+        randomUUID(),
+      ),
+      /contact_invalid_gst/,
+    );
     await db.query("insert into employee_records values($1,$2,$3)", [
       id(90),
       id(2),

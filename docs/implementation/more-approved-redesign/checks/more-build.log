@@ -8,7 +8,7 @@
 Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
   npx update-browserslist-db@latest
   Why you should do it regularly: https://github.com/browserslist/update-db#readme
- ✓ Compiled successfully in 37.4s
+ ✓ Compiled successfully in 2.5min
    Linting and checking validity of types ...
 
 ./app/accounting/page.tsx
@@ -599,7 +599,7 @@ Route (app)                                                     Size  First Load
 ├ ƒ /master                                                  16.9 kB         277 kB
 ├ ƒ /materials                                                 196 B         276 kB
 ├ ƒ /messages                                                4.16 kB         264 kB
-├ ƒ /more                                                    3.66 kB         272 kB
+├ ƒ /more                                                     3.7 kB         272 kB
 ├ ƒ /more/audit                                                227 B         294 kB
 ├ ƒ /more/communications                                       891 B         105 kB
 ├ ƒ /more/communications/automations                           891 B         105 kB
@@ -635,7 +635,7 @@ Route (app)                                                     Size  First Load
 ├ ƒ /more/products/stock-move                                2.54 kB         194 kB
 ├ ƒ /more/purchases                                            168 B         205 kB
 ├ ƒ /more/return-approvals                                   2.96 kB         185 kB
-├ ƒ /more/settings                                           1.64 kB         183 kB
+├ ƒ /more/settings                                           1.64 kB         184 kB
 ├ ƒ /more/settings/bridge                                     2.3 kB         184 kB
 ├ ƒ /more/settings/bridge/shop                               2.32 kB         189 kB
 ├ ƒ /more/settings/bridge/zoho                               6.21 kB         188 kB

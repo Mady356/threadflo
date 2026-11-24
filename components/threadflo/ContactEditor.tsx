@@ -126,7 +126,7 @@ export function ContactEditor({
   async function save() {
     if (lock.current || !ready) return;
     if (!pending) {
-      const issue = validateContactGst(form.gstStatus, form.gstin.trim().toUpperCase(), form.state, party?.gstin || "");
+      const issue = validateContactGst(form.gstStatus, form.gstStatus === "Not set" ? form.gstin : form.gstin.trim().toUpperCase(), form.state, party?.gstin || "");
       if (issue) { setError(issue); return; }
       if (!party && !duplicatesReviewed) {
         setDuplicateBusy(true); setError(""); lock.current=true;

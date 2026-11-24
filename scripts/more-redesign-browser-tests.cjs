@@ -66,7 +66,7 @@ const supplier = {
   party_type: "supplier",
   supplier_code: "FT",
   phone: "",
-  gstin: null,
+  gstin: "legacy Unreviewed text",
   location: "Maharashtra",
   metadata: {},
   notes: "",
@@ -1344,6 +1344,18 @@ let browser;
   await shot("supplier-tax-unknown");
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   let editor = page.getByRole("dialog", { name: "Edit supplier", exact: true });
+  await editor
+    .getByRole("button", { name: "Save changes", exact: true })
+    .click();
+  await expect(editor).toHaveCount(0);
+  assert.equal(
+    writes.filter((row) => row.path === "/api/workspace/contacts").at(-1).body
+      .gstin,
+    "legacy Unreviewed text",
+    "An unrelated save preserves unknown GST text without uppercasing it",
+  );
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  editor = page.getByRole("dialog", { name: "Edit supplier", exact: true });
   await editor
     .getByLabel("GST status", { exact: true })
     .selectOption("Registered");
