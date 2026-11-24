@@ -1,0 +1,6 @@
+scripts/security-closeout-operator-tests.ts(33,36): error TS2339: Property 'connect' does not exist on type 'string | Cluster'.
+  Property 'connect' does not exist on type 'string'.
+scripts/security-closeout-operator.ts(131,27): error TS2345: Argument of type 'Record<string, any> | undefined' is not assignable to parameter of type 'Record<string, any>'.
+  Type 'undefined' is not assignable to type 'Record<string, any>'.
+scripts/security-closeout-operator.ts(132,18): error TS18048: 'auth' is possibly 'undefined'.
+scripts/security-closeout-operator.ts(133,64): error TS18048: 'auth' is possibly 'undefined'.

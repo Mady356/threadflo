@@ -1,0 +1,541 @@
+{
+  "sourceHead": "f86ad2a6ffb747bc9dac945044dcb9111cbefc26",
+  "method": "Static text inventory, not a complete SQL parser or behavioral acceptance. Includes CREATE OR REPLACE declarations and dynamic grant hints. Existing candidate-first reconciliation and disposable runtime proofs remain required.",
+  "futureMigrationFilesWithFunctionDeclarations": 35,
+  "functionDeclarationCount": 154,
+  "files": [
+    {
+      "migration": "105_vision_capture_sessions.sql",
+      "sha256": "32ac4c5ca789c50845a2ae397695fd3a28eaacad870d86df9248107ec22bb608",
+      "functionDeclarations": [
+        "public.protect_vision_capture_session",
+        "public.open_vision_capture_session",
+        "public.attach_vision_capture_asset",
+        "public.correct_vision_capture",
+        "public.except_vision_capture",
+        "public.review_vision_capture",
+        "public.abandon_vision_capture",
+        "public.submit_vision_capture",
+        "public.bind_vision_capture_job",
+        "public.enqueue_garment_job",
+        "public.publish_garment_job"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.open_vision_capture_session(uuid,uuid,uuid,uuid,text,text,text,uuid,text) to service_role;",
+        "grant execute on function public.attach_vision_capture_asset(uuid,uuid,uuid,integer,uuid,text) to service_role;",
+        "grant execute on function public.correct_vision_capture(uuid,uuid,uuid,integer,jsonb) to service_role;",
+        "grant execute on function public.except_vision_capture(uuid,uuid,text,uuid,integer,text) to service_role;",
+        "grant execute on function public.review_vision_capture(uuid,uuid,text,uuid,integer,text,jsonb) to service_role;",
+        "grant execute on function public.abandon_vision_capture(uuid,uuid,uuid,integer) to service_role;",
+        "grant execute on function public.submit_vision_capture(uuid,uuid,uuid,integer) to service_role;",
+        "grant execute on function public.bind_vision_capture_job(uuid,uuid,uuid) to service_role;",
+        "grant execute on function public.enqueue_garment_job(uuid,uuid,uuid,uuid,text,jsonb) to service_role;",
+        "grant execute on function public.publish_garment_job(uuid,uuid,text,text,text,jsonb,jsonb,text,integer,jsonb) to service_role;"
+      ],
+      "containsDynamicGrant": true
+    },
+    {
+      "migration": "106_vision_region_observations.sql",
+      "sha256": "2a7cd2db8b6755b3272a37413b4e1d9984dc493683aa2ea89b2ba46e6632af78",
+      "functionDeclarations": [
+        "public.vision_region_geometry_ok",
+        "public.protect_vision_region_observation",
+        "public.supersede_regions_for_inactive_view",
+        "public.save_vision_region",
+        "public.remove_vision_region",
+        "public.list_vision_regions"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.vision_region_geometry_ok(jsonb) to service_role;",
+        "grant execute on function public.save_vision_region(uuid,uuid,uuid,text,uuid,uuid,integer,integer,text,text,jsonb,integer,integer,integer,text,uuid,integer,text) to service_role;",
+        "grant execute on function public.remove_vision_region(uuid,uuid,text,uuid,uuid,integer) to service_role;",
+        "grant execute on function public.list_vision_regions(uuid,uuid,text,uuid) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "107_vision_region_specialist_evidence.sql",
+      "sha256": "a9103bb5815bce3069283909129d518b210cfbbd1c8dabcefd10e66de643dce2",
+      "functionDeclarations": [
+        "public.protect_vision_region_specialist_evidence",
+        "public.save_vision_region_specialist",
+        "public.list_vision_region_specialists"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.save_vision_region_specialist(uuid,uuid,uuid,text,uuid,uuid,integer,text,text,text,text,text,text,jsonb) to service_role;",
+        "grant execute on function public.list_vision_region_specialists(uuid,uuid,text,uuid) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "108_vision_motif_reference_gallery.sql",
+      "sha256": "53dd9a7933b9158bdbd908c1b09c4c1ad0710a1161f9e540255484fd997aad42",
+      "functionDeclarations": [
+        "public.vision_motif_reference_guard",
+        "public.vision_motif_review_guard",
+        "public.enqueue_motif_feature_job",
+        "public.vision_motif_snapshot_guard",
+        "public.save_motif_reference",
+        "public.append_motif_review",
+        "public.revoke_motif_reference",
+        "public.list_motif_gallery",
+        "public.publish_motif_gallery_snapshot",
+        "public.retrieve_motif_snapshot"
+      ],
+      "literalExecuteGrantStatements": [],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "109_vision_motif_identities.sql",
+      "sha256": "9aecf11d130ae0fcb96ae598edaa484c4e793adac218959339e3a92000d72aac",
+      "functionDeclarations": [
+        "public.vision_motif_identity_guard",
+        "public.vision_motif_supersede_guard",
+        "public.vision_motif_append_only_guard",
+        "public.motif_identity_evidence_eligible",
+        "public.motif_identity_lock_evidence",
+        "public.motif_identity_write_association",
+        "public.decide_motif_identity",
+        "public.vision_motif_identity_evidence_revoked",
+        "public.read_motif_identities"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.decide_motif_identity(uuid,uuid,text,uuid,text,text,jsonb), public.read_motif_identities(uuid,uuid,text,uuid),\n public.motif_identity_evidence_eligible(uuid,uuid,uuid), public.motif_identity_write_association(uuid,uuid,uuid,uuid,text,text,uuid,text,uuid,uuid), public.motif_identity_lock_evidence(uuid,uuid) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "110_vision_evaluation_learning.sql",
+      "sha256": "691bfcacec72ed2c9c98bb49d63a6acc226ab22c7649565049750ca15860da86",
+      "functionDeclarations": [
+        "public.vision_eval_immutable",
+        "public.save_eval_manifest",
+        "public.register_model_card",
+        "public.record_promotion"
+      ],
+      "literalExecuteGrantStatements": [],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "111_vision_product_motif_links.sql",
+      "sha256": "54028cb1ceee0da11e0c81ede72395602fb139b7597d185ee6fbcf86dffe46f5",
+      "functionDeclarations": [
+        "public.motif_identity_chain",
+        "public.motif_identity_canonical",
+        "public.decide_product_motif_link",
+        "public.read_product_motif_links"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.motif_identity_chain(uuid,uuid), public.motif_identity_canonical(uuid,uuid), public.decide_product_motif_link(uuid,uuid,uuid,text,uuid,text,jsonb), public.read_product_motif_links(uuid,uuid,uuid,text,uuid) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "112_vision_verified_evaluation.sql",
+      "sha256": "e1765b92590fb0fdac7ee460da21a337ef88da85503d7d7d464d264955b02621",
+      "functionDeclarations": [
+        "public.publish_verified_manifest",
+        "public.load_verified_registry",
+        "public.record_eval_report"
+      ],
+      "literalExecuteGrantStatements": [],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "113_vision_attribute_promotions.sql",
+      "sha256": "a1e880facc0bf731c277d283659eff7b40a22088f74a6609cfce6ec8e40436e1",
+      "functionDeclarations": [
+        "public.motif_promotion_link_check",
+        "public.motif_promotion_lock",
+        "public.motif_promotion_view",
+        "public.request_motif_attribute_promotion",
+        "public.motif_promotion_appended",
+        "public.decide_motif_attribute_promotion",
+        "public.read_motif_attribute_promotions"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.motif_promotion_link_check(uuid,uuid,uuid,uuid,uuid,uuid), public.motif_promotion_lock(uuid,uuid), public.motif_promotion_view(uuid), public.motif_promotion_appended(jsonb,jsonb,integer),\n public.request_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb), public.decide_motif_attribute_promotion(uuid,uuid,uuid,text,uuid,text,jsonb),\n public.read_motif_attribute_promotions(uuid,uuid,uuid,text,uuid,uuid,uuid) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "114_vision_verified_evaluation_trust.sql",
+      "sha256": "6e46944c448c7bd140bfa6f0d92ef93988b9e28d239816b40ad8eac7ac7854eb",
+      "functionDeclarations": [
+        "public.publish_verified_manifest",
+        "public.load_verified_registry",
+        "public.load_reference_evidence",
+        "public.load_verified_evaluation",
+        "public.record_eval_report"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.publish_verified_manifest(uuid, uuid, uuid, text, text, jsonb) to service_role;",
+        "grant execute on function public.record_eval_report(uuid, uuid, uuid, uuid, text, text, jsonb) to service_role;",
+        "grant execute on function public.load_reference_evidence(uuid, uuid, uuid) to service_role;",
+        "grant execute on function public.load_verified_evaluation(uuid, uuid, uuid, text, text) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "116_vision_live_gallery_eligibility.sql",
+      "sha256": "993abe5f72c9b0763ccdb04629e58e1e49ab19e8e942c2487550cb065a9de55b",
+      "functionDeclarations": [
+        "public.publish_motif_gallery_snapshot",
+        "public.retrieve_motif_snapshot"
+      ],
+      "literalExecuteGrantStatements": [],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "118_vision_snapshot_review_join.sql",
+      "sha256": "343de66a67cba6697c8ea86f1061da492e1d80bd9f84a585affcfa0cc090f441",
+      "functionDeclarations": [
+        "public.publish_motif_gallery_snapshot"
+      ],
+      "literalExecuteGrantStatements": [],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261120194245_purchase_receiving_completion.sql",
+      "sha256": "fae78645547338fcf9a6bbc1430697e392086d544f3c97a1b6faab7c39849d05",
+      "functionDeclarations": [
+        "public.purchase_receiving_validate_variants",
+        "public.share_post_purchase",
+        "public.purchase_receive_remaining",
+        "public.purchase_receiving_resolve",
+        "public.purchase_receiving_completion_version"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.purchase_receiving_validate_variants(jsonb,jsonb) to service_role;",
+        "grant execute on function public.share_post_purchase(uuid,uuid,uuid,jsonb,jsonb,boolean) to service_role;",
+        "grant execute on function public.purchase_receive_remaining(uuid,uuid,uuid,uuid,uuid,integer,jsonb) to service_role;",
+        "grant execute on function public.purchase_receiving_resolve(uuid,uuid,uuid,uuid,uuid) to service_role;",
+        "grant execute on function public.purchase_receiving_completion_version() to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261120195352_purchase_return_batches.sql",
+      "sha256": "470aa0731fb602c9f04c524067650ebd23224b6acf9f87bf8d15b7cb4a5b57bb",
+      "functionDeclarations": [
+        "public.purchase_return_availability",
+        "public.purchase_return_eligible_ids",
+        "public.purchase_return_batch",
+        "public.purchase_return_resolve"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.purchase_return_availability(uuid,uuid,uuid,uuid) to service_role;",
+        "grant execute on function public.purchase_return_eligible_ids(uuid,uuid,uuid,uuid[]) to service_role;",
+        "grant execute on function public.purchase_return_batch(uuid,uuid,uuid,uuid,uuid,date,text,jsonb,boolean,jsonb) to service_role;",
+        "grant execute on function public.purchase_return_resolve(uuid,uuid,uuid,uuid,uuid) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261120202305_purchase_financial_adjustments.sql",
+      "sha256": "0b87beb96ef655ac3ad14c60ca3af1804eaf07615c32a90ae9595a5d3310c449",
+      "functionDeclarations": [
+        "public.purchase_amount_correct",
+        "public.purchase_supplier_credit_link",
+        "public.purchase_financial_resolve"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.purchase_amount_correct(uuid,uuid,uuid,uuid,uuid,integer,jsonb,jsonb,jsonb),public.purchase_supplier_credit_link(uuid,uuid,uuid,uuid,uuid,uuid,jsonb) to service_role;",
+        "grant execute on function public.purchase_financial_resolve(uuid,uuid,uuid,uuid,uuid,text,uuid) to service_role;"
+      ],
+      "containsDynamicGrant": true
+    },
+    {
+      "migration": "20261120221005_purchase_supplier_design_grouping.sql",
+      "sha256": "b29aea1b93b89bd5e213ad34f69c87bdf037b638175cbeedcb89df6e25fea2ec",
+      "functionDeclarations": [
+        "public.preview_retail_purchase"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.preview_retail_purchase(uuid,uuid,jsonb)\n  to service_role;",
+        "grant execute on function public.preview_retail_purchase_before_article_grouping(uuid,uuid,jsonb)\n  to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261120222635_purchase_retained_unit_financial_basis.sql",
+      "sha256": "7d287a59bbe52bd53ae86f543c36227489350e444107927f1da2c66497d4c12a",
+      "functionDeclarations": [
+        "public.purchase_financial_state"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.purchase_financial_state(uuid,uuid,uuid,uuid) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261120230039_purchase_amount_accounting_export.sql",
+      "sha256": "2b02e32cd3c425c19058e44a9b03ab5c2a68a9ca0df9adf12aea44adf6bfcf1b",
+      "functionDeclarations": [
+        "public.bridge_capture_purchase_adjustment",
+        "public.purchase_amount_accounting_states"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.purchase_amount_accounting_states(uuid,uuid,uuid,uuid) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261120233720_purchase_item_details_and_colours.sql",
+      "sha256": "dc40e488651780dde3c753951c1ffb15dcad1445571ee0ccca8563247b95b736",
+      "functionDeclarations": [
+        "public.purchase_item_colours"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.purchase_item_colours(uuid,uuid,uuid,uuid,uuid) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261122052428_production_incremental_receipts.sql",
+      "sha256": "7f7778ceb8c6a5afe3ae6dedb57b84646b2f2b4bb8f3e29f9908f48c34fe4baa",
+      "functionDeclarations": [
+        "public.commit_production_workspace",
+        "public.production_incremental_receive_version"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.commit_production_workspace(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb) to service_role;",
+        "grant execute on function public.production_incremental_receive_version() to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261122052434_production_planning_allocations.sql",
+      "sha256": "f0177716de1ac8d57f161686db4e61d6378c75e3bc052dabf1128c419d7a7601",
+      "functionDeclarations": [
+        "public.production_planned_quantity",
+        "public.production_unplanned_quantity",
+        "public.production_unplanned_demand",
+        "public.plan_production_lines",
+        "public.production_line_planning_version"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.production_planned_quantity(uuid,uuid,uuid,uuid) to service_role;",
+        "grant execute on function public.production_unplanned_quantity(uuid,uuid,uuid,jsonb) to service_role;",
+        "grant execute on function public.production_unplanned_demand(uuid,uuid,uuid) to service_role;",
+        "grant execute on function public.plan_production_lines(uuid,uuid,uuid,uuid,uuid,text,text,text,jsonb) to service_role;",
+        "grant execute on function public.production_line_planning_version() to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261122053021_production_transfer_completion.sql",
+      "sha256": "dbd0d18e3e5b26ebfb4d70d768107ffac64c43dccd6f2db0cfbf965c89d37088",
+      "functionDeclarations": [
+        "public.production_transfer_completion_version"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.production_transfer_completion_version() to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261123084953_sales_v2_production_junction.sql",
+      "sha256": "85532cf4dbb563eca2221cddec547be914792526ce845d2fd145a8357287d245",
+      "functionDeclarations": [
+        "public.production_planned_quantity",
+        "public.production_unplanned_quantity",
+        "public.production_plan_allocation_guard",
+        "public.sales_v2_lineage_version"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.production_plan_allocation_guard() to service_role;",
+        "grant execute on function public.sales_v2_lineage_version() to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261123085926_sales_v2_financial_events.sql",
+      "sha256": "0d5e444980269654d2b20c79e10d61b0181a0fa19b9a61438aed545b2cab0c68",
+      "functionDeclarations": [
+        "public.sales_v2_adjusted_amount",
+        "public.sales_v2_due",
+        "public.sales_v2_financial_state",
+        "public.sales_v2_adjust_amount",
+        "public.sales_v2_customer_credits",
+        "public.sales_visit_command",
+        "public.party_account_read",
+        "public.sales_customer_balance",
+        "public.sales_v2_finance_version"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.sales_customer_balance(uuid,uuid,uuid,uuid) to service_role;",
+        "grant execute on function public.'||signature||' to service_role';"
+      ],
+      "containsDynamicGrant": true
+    },
+    {
+      "migration": "20261123085927_sales_v2_fulfilment_events.sql",
+      "sha256": "b6437aec9a79cfb0187b64c999153e385d5e8247890a6bdcda4412cc1f896906",
+      "functionDeclarations": [
+        "public.sales_v2_order_fulfilment",
+        "public.sales_v2_purchase_candidates",
+        "public.sales_v2_fulfilment_command",
+        "public.sales_visit_command",
+        "public.sales_order_command",
+        "public.party_account_read",
+        "public.sales_v2_fulfilment_version"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.sales_order_command(uuid,uuid,uuid,uuid,uuid,text,jsonb) to service_role;",
+        "grant execute on function public.party_account_read(uuid,uuid,uuid,uuid,uuid,text,integer) to service_role;",
+        "grant execute on function public.'||signature||' to service_role';"
+      ],
+      "containsDynamicGrant": true
+    },
+    {
+      "migration": "20261123085928_sales_v2_customer_custody.sql",
+      "sha256": "0436f6712ca34c6ac0a089a0ee14fcc71aa232b6b8005807fabf63504306e7a5",
+      "functionDeclarations": [
+        "public.sales_v2_custody_read",
+        "public.sales_v2_custody_command",
+        "public.sales_v2_service_items",
+        "public.sales_visit_command"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.'||signature||' to service_role';"
+      ],
+      "containsDynamicGrant": true
+    },
+    {
+      "migration": "20261123085929_sales_v2_reference_versions.sql",
+      "sha256": "1968ba6264db0a8f663039cc36d9e48fb542d92ea94cbd9ca300e573368ba2ee",
+      "functionDeclarations": [
+        "public.sales_v2_order_impact",
+        "public.sales_order_command",
+        "public.keep_sales_reference_original",
+        "public.sales_v2_reference_version",
+        "public.sales_v2_order_overview"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.'||signature||' to service_role';"
+      ],
+      "containsDynamicGrant": true
+    },
+    {
+      "migration": "20261123122428_sales_v2_purchase_candidate_paging.sql",
+      "sha256": "472121d60671c16d9669a2e62652e0172293db22262c4b51455fa247286dab54",
+      "functionDeclarations": [
+        "public.sales_v2_purchase_candidates_page"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.sales_v2_purchase_candidates_page(uuid,uuid,uuid,uuid,uuid,uuid,uuid,text) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261123195359_sales_v2_invoice_index.sql",
+      "sha256": "b42f93187ab15d485361a389d74da5cb4728e9581bf3bd42c61cbec2444dd726",
+      "functionDeclarations": [
+        "public.sales_v2_invoice_index"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.sales_v2_invoice_index(uuid,uuid,uuid,uuid,text,text,integer,integer) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261123203427_sales_v2_collection_documents.sql",
+      "sha256": "4ab9f4016bca9e94a241451e3cffa808a86154bc9c0c7e957381a19b57e5226d",
+      "functionDeclarations": [
+        "public.sales_collection_reject_mutation",
+        "public.sales_visit_command"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261123220000_sales_v2_order_link_guards.sql",
+      "sha256": "8970f565338c03b2cb4a3ab37202f1ce195641e62a6d773182d07f538b593d73",
+      "functionDeclarations": [
+        "public.sales_v2_unit_family",
+        "public.sales_v2_order_invoice_whole_pieces",
+        "public.sales_v2_source_match_unit",
+        "public.sales_v2_protect_order_link"
+      ],
+      "literalExecuteGrantStatements": [],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261123221000_sales_v2_unit_vocabulary.sql",
+      "sha256": "0e88e03fabf83b4a6b0c24e035de180f44d4b37fa8ad21b755ccda33209c7d5b",
+      "functionDeclarations": [
+        "public.sales_v2_unit_family",
+        "public.sales_v2_unit_kind",
+        "public.sales_v2_order_invoice_whole_pieces",
+        "public.sales_v2_source_match_unit"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.sales_v2_unit_kind(text),public.sales_v2_unit_family(text) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261123222000_sales_v2_ready_barcode_lookup.sql",
+      "sha256": "8747bc0c23b6f9e2b6ead526a7d7c06c23620823f12e976df5bae452fcb49c35",
+      "functionDeclarations": [
+        "public.sales_v2_ready_piece_status",
+        "public.sales_v2_ready_barcode_lookup",
+        "public.sales_v2_ready_reservation_guard"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.sales_v2_ready_piece_status(public.sales_orders,jsonb,public.inventory_units),public.sales_v2_ready_barcode_lookup(uuid,uuid,uuid,uuid,uuid,uuid,text) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    },
+    {
+      "migration": "20261123223000_vision_independent_review_dataset.sql",
+      "sha256": "ba45bc1cc8d8cf826b6b4af248912e9ac91ce44ae6c88621c50ce4348582b563",
+      "functionDeclarations": [
+        "public.motif_review_source_pin",
+        "public.read_eval_source_authorization",
+        "public.eval_source_authorization_for_item",
+        "public.record_motif_suggestion_exposure",
+        "public.retrieve_motif_snapshot",
+        "public.read_motif_identities",
+        "public.motif_reviewer_prior_label_visible",
+        "public.list_blinded_motif_references",
+        "public.begin_blinded_motif_review",
+        "public.decide_blinded_motif_review",
+        "public.read_motif_review_provenance",
+        "public.read_motif_review_for_reviewer",
+        "public.adjudicate_motif_review",
+        "public.record_real_garment_source",
+        "public.load_real_garment_dataset_sources",
+        "public.load_verified_evaluation",
+        "public.publish_verified_manifest"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function %s to service_role',fn.sig);"
+      ],
+      "containsDynamicGrant": true
+    },
+    {
+      "migration": "20261123224000_vision_worker_execution_evidence.sql",
+      "sha256": "1bf851c3e88dd660f5ed888474830c3f76e0d1a0f45a7cd0d1c71257298d66bf",
+      "functionDeclarations": [
+        "public.reject_model_execution_mutation",
+        "public.append_worker_model_execution",
+        "public.load_reference_evidence"
+      ],
+      "literalExecuteGrantStatements": [
+        "grant execute on function public.load_reference_evidence(uuid,uuid,uuid) to service_role;"
+      ],
+      "containsDynamicGrant": false
+    }
+  ],
+  "implications": [
+    "Global postgres PUBLIC EXECUTE default removed for future functions in every schema.",
+    "Existing function ACLs (including CREATE OR REPLACE) remain unchanged.",
+    "Explicit schema-local grants are additive; postgres storage and supabase_admin defaults are preserved.",
+    "Future intended client-callable functions require deliberate reviewed EXECUTE grants; RLS helper grants cannot be assumed from PUBLIC.",
+    "Current CI workflows do not run hosted migration or deployment commands; review-time exclusion remains required."
+  ]
+}

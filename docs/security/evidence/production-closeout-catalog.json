@@ -1,0 +1,975 @@
+{
+  "projectId": "hedaspnaeqwekzdeuukd",
+  "identityVerifiedBeforeQuery": true,
+  "scope": "Catalog metadata only; no merchant rows or function calls",
+  "audit": {
+    "at": "2026-11-24T08:05:26.880935+00:00",
+    "roles": [
+      {
+        "name": "anon",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "authenticated",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "authenticator",
+        "login": true,
+        "inherit": false,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "dashboard_user",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_checkpoint",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_create_subscription",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_database_owner",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_execute_server_program",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_maintain",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_monitor",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_read_all_data",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_read_all_settings",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_read_all_stats",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_read_server_files",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_signal_backend",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_stat_scan_tables",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_use_reserved_connections",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_write_all_data",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pg_write_server_files",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "pgbouncer",
+        "login": true,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "postgres",
+        "login": true,
+        "inherit": true,
+        "bypassRls": true,
+        "superuser": false
+      },
+      {
+        "name": "service_role",
+        "login": false,
+        "inherit": true,
+        "bypassRls": true,
+        "superuser": false
+      },
+      {
+        "name": "supabase_admin",
+        "login": true,
+        "inherit": true,
+        "bypassRls": true,
+        "superuser": true
+      },
+      {
+        "name": "supabase_auth_admin",
+        "login": true,
+        "inherit": false,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "supabase_etl_admin",
+        "login": true,
+        "inherit": true,
+        "bypassRls": true,
+        "superuser": false
+      },
+      {
+        "name": "supabase_privileged_role",
+        "login": false,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "supabase_read_only_user",
+        "login": true,
+        "inherit": true,
+        "bypassRls": true,
+        "superuser": false
+      },
+      {
+        "name": "supabase_realtime_admin",
+        "login": false,
+        "inherit": false,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "supabase_replication_admin",
+        "login": true,
+        "inherit": true,
+        "bypassRls": false,
+        "superuser": false
+      },
+      {
+        "name": "supabase_storage_admin",
+        "login": true,
+        "inherit": false,
+        "bypassRls": false,
+        "superuser": false
+      }
+    ],
+    "stock": {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "bodyMd5": "c7fa1b6127200d495808b6e7fb565331",
+      "definer": true,
+      "signature": "apply_stock_delta(uuid,uuid,uuid,numeric,text[],text,uuid,text,text,numeric)",
+      "anonExecute": true,
+      "definitionMd5": "28f09885289d5b0957194864e65163ee",
+      "publicExecute": false,
+      "serviceExecute": true,
+      "authenticatedExecute": true
+    },
+    "views": [
+      {
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "kind": "v",
+        "name": "product_current_status_view",
+        "owner": "postgres",
+        "columns": [
+          {
+            "acl": null,
+            "name": "product_id",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "title",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "status",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "current_entity_id",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "current_entity_name",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "current_location_id",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "current_location_name",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "latest_movement_id",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "latest_movement_type",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "latest_movement_at",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          }
+        ],
+        "options": null,
+        "anonSelect": true,
+        "publicSelect": false,
+        "definitionMd5": "78d73e5d8e8f99862a648cb457482c52",
+        "serviceSelect": true,
+        "anonAnyColumnSelect": true,
+        "authenticatedSelect": true,
+        "authenticatedAnyColumnSelect": true
+      },
+      {
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "kind": "v",
+        "name": "stock_by_location_view",
+        "owner": "postgres",
+        "columns": [
+          {
+            "acl": null,
+            "name": "location_id",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "location_name",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "location_type",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "company_entity_id",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "product_count",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "total_quantity",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          },
+          {
+            "acl": null,
+            "name": "warning_count",
+            "anonSelect": true,
+            "serviceSelect": true,
+            "authenticatedSelect": true
+          }
+        ],
+        "options": null,
+        "anonSelect": true,
+        "publicSelect": false,
+        "definitionMd5": "96dba379109448c9c8d76c558f3e2ad8",
+        "serviceSelect": true,
+        "anonAnyColumnSelect": true,
+        "authenticatedSelect": true,
+        "authenticatedAnyColumnSelect": true
+      }
+    ],
+    "history": [
+      {
+        "name": "090_sales_return_owner_disposition",
+        "version": "20261119065257",
+        "statementsMd5": "40837047d736f3d9b8974816cc5eb83e",
+        "statementsCount": 1
+      },
+      {
+        "name": "091_sales_wip_custody_eligibility",
+        "version": "20261119065303",
+        "statementsMd5": "4496e486e4b3eca13209ef51a2a632d3",
+        "statementsCount": 1
+      },
+      {
+        "name": "092_sales_order_demand",
+        "version": "20261119065311",
+        "statementsMd5": "5ba4e54b2ceddc3f29cf20bfb4958174",
+        "statementsCount": 1
+      },
+      {
+        "name": "093_sales_order_production_planning",
+        "version": "20261119065317",
+        "statementsMd5": "838170c14098690277e3a448abe5010c",
+        "statementsCount": 1
+      },
+      {
+        "name": "094_independent_employees_location_details",
+        "version": "20261119065324",
+        "statementsMd5": "6881fbd05afbf89978e1f997f87362e9",
+        "statementsCount": 1
+      },
+      {
+        "name": "095_sales_draft_management",
+        "version": "20261119065343",
+        "statementsMd5": "3cf0d78b916b06e84328d4d58ee60b17",
+        "statementsCount": 1
+      },
+      {
+        "name": "096_customer_profiles_notes",
+        "version": "20261119065350",
+        "statementsMd5": "e6106f3b7f6686034d20984a1556353e",
+        "statementsCount": 1
+      },
+      {
+        "name": "097_godown_transfer_lifecycle",
+        "version": "20261119065356",
+        "statementsMd5": "5c61f4b5134265472a656c28a86673a0",
+        "statementsCount": 1
+      },
+      {
+        "name": "098_master_business_code_creation",
+        "version": "20261119065403",
+        "statementsMd5": "7131683ca31a54a826b18738f71f2bbe",
+        "statementsCount": 1
+      },
+      {
+        "name": "099_group_code_rules",
+        "version": "20261119065410",
+        "statementsMd5": "7fadf98eaceca0b2e1fa361175159e43",
+        "statementsCount": 1
+      },
+      {
+        "name": "100_receipt_size_allocations",
+        "version": "20261119065423",
+        "statementsMd5": "100207e10d0f82be20f42beefb56ce3b",
+        "statementsCount": 1
+      },
+      {
+        "name": "101_shared_customer_master",
+        "version": "20261119065430",
+        "statementsMd5": "56e72ee167c550165647cf6105e25c23",
+        "statementsCount": 1
+      },
+      {
+        "name": "102_source_linked_party_accounts",
+        "version": "20261119065436",
+        "statementsMd5": "69721df41c638f0fb5a347370296d76e",
+        "statementsCount": 1
+      },
+      {
+        "name": "103_deferred_sales_refunds",
+        "version": "20261119065442",
+        "statementsMd5": "4befeeb0f9276dd0a32c7c482077fd1d",
+        "statementsCount": 1
+      },
+      {
+        "name": "104_production_receive_batch",
+        "version": "20261119065449",
+        "statementsMd5": "74a08887125e679c8258c9856eb5d6af",
+        "statementsCount": 1
+      },
+      {
+        "name": "021_repair_product_knowledge",
+        "version": "20261119065544",
+        "statementsMd5": "91df9f33e144c76fd6f53d13b69e13a9",
+        "statementsCount": 1
+      }
+    ],
+    "database": "postgres",
+    "defaults": [
+      {
+        "acl": "{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}",
+        "type": "S",
+        "owner": "supabase_admin",
+        "schema": "public"
+      },
+      {
+        "acl": "{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+        "type": "f",
+        "owner": "supabase_admin",
+        "schema": "public"
+      },
+      {
+        "acl": "{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}",
+        "type": "r",
+        "owner": "supabase_admin",
+        "schema": "public"
+      },
+      {
+        "acl": "{postgres=r*w*U*/supabase_admin}",
+        "type": "S",
+        "owner": "supabase_admin",
+        "schema": "extensions"
+      },
+      {
+        "acl": "{postgres=X*/supabase_admin}",
+        "type": "f",
+        "owner": "supabase_admin",
+        "schema": "extensions"
+      },
+      {
+        "acl": "{postgres=a*r*w*d*D*x*t*m*/supabase_admin}",
+        "type": "r",
+        "owner": "supabase_admin",
+        "schema": "extensions"
+      },
+      {
+        "acl": "{postgres=rwU/supabase_admin,dashboard_user=rwU/supabase_admin}",
+        "type": "S",
+        "owner": "supabase_admin",
+        "schema": "realtime"
+      },
+      {
+        "acl": "{postgres=X/supabase_admin,dashboard_user=X/supabase_admin}",
+        "type": "f",
+        "owner": "supabase_admin",
+        "schema": "realtime"
+      },
+      {
+        "acl": "{postgres=a*r*wdDxtm/supabase_admin,dashboard_user=arwdDxtm/supabase_admin}",
+        "type": "r",
+        "owner": "supabase_admin",
+        "schema": "realtime"
+      },
+      {
+        "acl": "{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}",
+        "type": "S",
+        "owner": "supabase_admin",
+        "schema": "graphql_public"
+      },
+      {
+        "acl": "{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+        "type": "f",
+        "owner": "supabase_admin",
+        "schema": "graphql_public"
+      },
+      {
+        "acl": "{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}",
+        "type": "r",
+        "owner": "supabase_admin",
+        "schema": "graphql_public"
+      },
+      {
+        "acl": "{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}",
+        "type": "S",
+        "owner": "supabase_admin",
+        "schema": "graphql"
+      },
+      {
+        "acl": "{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+        "type": "f",
+        "owner": "supabase_admin",
+        "schema": "graphql"
+      },
+      {
+        "acl": "{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}",
+        "type": "r",
+        "owner": "supabase_admin",
+        "schema": "graphql"
+      },
+      {
+        "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",
+        "type": "S",
+        "owner": "postgres",
+        "schema": "public"
+      },
+      {
+        "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+        "type": "f",
+        "owner": "postgres",
+        "schema": "public"
+      },
+      {
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "type": "r",
+        "owner": "postgres",
+        "schema": "public"
+      },
+      {
+        "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",
+        "type": "S",
+        "owner": "postgres",
+        "schema": "storage"
+      },
+      {
+        "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+        "type": "f",
+        "owner": "postgres",
+        "schema": "storage"
+      },
+      {
+        "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+        "type": "r",
+        "owner": "postgres",
+        "schema": "storage"
+      },
+      {
+        "acl": "{postgres=rwU/supabase_auth_admin,dashboard_user=rwU/supabase_auth_admin}",
+        "type": "S",
+        "owner": "supabase_auth_admin",
+        "schema": "auth"
+      },
+      {
+        "acl": "{postgres=X/supabase_auth_admin,dashboard_user=X/supabase_auth_admin}",
+        "type": "f",
+        "owner": "supabase_auth_admin",
+        "schema": "auth"
+      },
+      {
+        "acl": "{postgres=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",
+        "type": "r",
+        "owner": "supabase_auth_admin",
+        "schema": "auth"
+      }
+    ],
+    "executor": "postgres",
+    "wrappers": [
+      {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres",
+        "config": [
+          "search_path=public"
+        ],
+        "bodyMd5": "a72847368f82bc4938ce1ce4f9ba4040",
+        "definer": true,
+        "signature": "commit_godown_transfer(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb)",
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      },
+      {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres",
+        "config": [
+          "search_path=public"
+        ],
+        "bodyMd5": "a915a2db57b9aea62ea5d20d0cd1bf79",
+        "definer": true,
+        "signature": "commit_godown_transfer(uuid,uuid,uuid,uuid,uuid,uuid,numeric,text)",
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      },
+      {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres",
+        "config": [
+          "search_path=public"
+        ],
+        "bodyMd5": "b38a8e5bf307bf1c1823959a2fe91df1",
+        "definer": true,
+        "signature": "commit_job_issue(uuid,uuid,uuid,uuid,uuid,uuid,numeric,text,uuid,text,text,date,text,text,text,numeric)",
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      },
+      {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres",
+        "config": [
+          "search_path=public"
+        ],
+        "bodyMd5": "ec5df049b92b8df5bad9a9a38348774e",
+        "definer": true,
+        "signature": "commit_job_receive(uuid,uuid,uuid,uuid,uuid,uuid,numeric,uuid,date,numeric,text,numeric,numeric,text)",
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      },
+      {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres",
+        "config": [
+          "search_path=public"
+        ],
+        "bodyMd5": "8e5e870542c07310624961e848502d7c",
+        "definer": true,
+        "signature": "commit_production_workspace(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)",
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      },
+      {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres",
+        "config": [
+          "search_path=public"
+        ],
+        "bodyMd5": "d4a96ea965934ee59f1e82e5af68a561",
+        "definer": true,
+        "signature": "commit_purchase_inward(uuid,uuid,uuid,uuid,text,date,numeric,numeric,numeric,boolean,jsonb)",
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      },
+      {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres",
+        "config": [
+          "search_path=public"
+        ],
+        "bodyMd5": "72e550e465c51f559f11f708e7f4e452",
+        "definer": true,
+        "signature": "commit_purchase_return(uuid,uuid,uuid,uuid,uuid,numeric,uuid,uuid,text,numeric,boolean)",
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      },
+      {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres",
+        "config": [
+          "search_path=public"
+        ],
+        "bodyMd5": "45aa03eb244ce442bd17d551d9c0b60f",
+        "definer": true,
+        "signature": "commit_sale(uuid,uuid,uuid,text,text,date,numeric,boolean,jsonb)",
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      },
+      {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "owner": "postgres",
+        "config": [
+          "search_path=public"
+        ],
+        "bodyMd5": "10ae2aadbdc7b035a02ae42cf03e3c94",
+        "definer": true,
+        "signature": "commit_sales_return(uuid,uuid,uuid,uuid,uuid,numeric,uuid,text,text,numeric,boolean)",
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      }
+    ],
+    "memberships": [
+      {
+        "role": "pg_monitor",
+        "member": "postgres",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": true,
+        "inheritOption": true
+      },
+      {
+        "role": "pg_monitor",
+        "member": "supabase_etl_admin",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": true
+      },
+      {
+        "role": "pg_monitor",
+        "member": "supabase_read_only_user",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": true
+      },
+      {
+        "role": "pg_read_all_settings",
+        "member": "pg_monitor",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": true
+      },
+      {
+        "role": "pg_read_all_stats",
+        "member": "pg_monitor",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": true
+      },
+      {
+        "role": "pg_stat_scan_tables",
+        "member": "pg_monitor",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": true
+      },
+      {
+        "role": "pg_signal_backend",
+        "member": "postgres",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": true,
+        "inheritOption": true
+      },
+      {
+        "role": "pg_read_all_data",
+        "member": "postgres",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": true,
+        "inheritOption": true
+      },
+      {
+        "role": "pg_read_all_data",
+        "member": "supabase_etl_admin",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": true
+      },
+      {
+        "role": "pg_read_all_data",
+        "member": "supabase_read_only_user",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": true
+      },
+      {
+        "role": "pg_create_subscription",
+        "member": "postgres",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": true,
+        "inheritOption": true
+      },
+      {
+        "role": "anon",
+        "member": "postgres",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": true,
+        "inheritOption": true
+      },
+      {
+        "role": "anon",
+        "member": "authenticator",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": false
+      },
+      {
+        "role": "authenticated",
+        "member": "postgres",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": true,
+        "inheritOption": true
+      },
+      {
+        "role": "authenticated",
+        "member": "authenticator",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": false
+      },
+      {
+        "role": "service_role",
+        "member": "postgres",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": true,
+        "inheritOption": true
+      },
+      {
+        "role": "service_role",
+        "member": "authenticator",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": false
+      },
+      {
+        "role": "authenticator",
+        "member": "postgres",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": true,
+        "inheritOption": true
+      },
+      {
+        "role": "authenticator",
+        "member": "supabase_storage_admin",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": false
+      },
+      {
+        "role": "supabase_privileged_role",
+        "member": "postgres",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": true
+      },
+      {
+        "role": "supabase_privileged_role",
+        "member": "supabase_etl_admin",
+        "grantor": "supabase_admin",
+        "setOption": true,
+        "adminOption": false,
+        "inheritOption": true
+      }
+    ],
+    "policyCount": 79,
+    "sessionUser": "postgres",
+    "serverVersion": "17.6",
+    "historyColumns": [
+      {
+        "name": "version",
+        "type": "text",
+        "default": null,
+        "notNull": true
+      },
+      {
+        "name": "statements",
+        "type": "text[]",
+        "default": null,
+        "notNull": false
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "default": null,
+        "notNull": false
+      },
+      {
+        "name": "created_by",
+        "type": "text",
+        "default": null,
+        "notNull": false
+      },
+      {
+        "name": "idempotency_key",
+        "type": "text",
+        "default": null,
+        "notNull": false
+      },
+      {
+        "name": "rollback",
+        "type": "text[]",
+        "default": null,
+        "notNull": false
+      }
+    ],
+    "publicTableCount": 228,
+    "serverVersionNum": "170006",
+    "candidateRecorded": false,
+    "policyFingerprint": "5384829affdd6399431f9a44767e289f",
+    "historyConstraints": [
+      "UNIQUE (idempotency_key)",
+      "PRIMARY KEY (version)"
+    ],
+    "functionFingerprint": "2ae89b89c47be9650668ae96e99615c5",
+    "historyInsertAllowed": true,
+    "publicRlsFingerprint": "80196eb75a029a8f51eba5d7e399d453"
+  }
+}

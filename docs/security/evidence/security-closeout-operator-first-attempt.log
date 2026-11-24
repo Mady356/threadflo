@@ -1,0 +1,23 @@
+PASS exact candidate SHA and only pinned outer BEGIN/COMMIT extraction
+error: column "product_id" of relation "stock_by_location_view" does not exist
+    at /Users/maadhavangupta/Downloads/CS/threadflo/node_modules/pg/lib/client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async main (/private/tmp/threadflo-security/scripts/security-closeout-operator-tests.ts:21:39) {
+  length: 138,
+  severity: 'ERROR',
+  code: '42703',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'aclchk.c',
+  line: '1618',
+  routine: 'expand_col_privileges'
+}

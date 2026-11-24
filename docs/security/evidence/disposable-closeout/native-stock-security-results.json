@@ -1,0 +1,47 @@
+{
+  "testedAt": "2026-11-24T08:05:22.130Z",
+  "baseCommit": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+  "command": "PATH=/opt/homebrew/opt/postgresql@17/bin:$PATH npm run test:security:stock-db",
+  "environment": "Self-created disposable local PostgreSQL17; synthetic tenants and records; no Supabase JWT/HTTP claim",
+  "hostedMutation": false,
+  "merchantRowsRead": false,
+  "before": {
+    "clientExecute": {
+      "anon": true,
+      "authenticated": true,
+      "service": true
+    },
+    "anonymousViewsExposeForeignBusinessAndDeniedBranch": true,
+    "successfulFixtureOnlyCrossTenantDebit": true,
+    "rollbackPreservesAllRows": true,
+    "stockBodyMd5": "c7fa1b6127200d495808b6e7fb565331"
+  },
+  "after": {
+    "nativePostgresql": "17.11 (Homebrew)",
+    "numberedBaseMigrations": 104,
+    "targetStockBodyMd5Preserved": "c7fa1b6127200d495808b6e7fb565331",
+    "allPublicTablesRowHashed": 232,
+    "policiesPreserved": 78,
+    "functionsPreserved": 236,
+    "clientExecute": {
+      "anon": false,
+      "authenticated": false,
+      "service": true
+    },
+    "viewsInvoker": true,
+    "viewClientSelect": false,
+    "purchaseProductionSalesSql": "PASS",
+    "productionIdempotency": "PASS",
+    "invalidOperationsAtomic": "PASS",
+    "actualServerBranchScope": "PASS",
+    "futurePostgresObjectDefaults": "PASS",
+    "supabaseAdminDefaults": "UNMODIFIED; separate platform-owner review required",
+    "negativeMutationChecks": [
+      "stock EXECUTE restored -> denial test fails",
+      "view SELECT restored -> direct-access refusal fails",
+      "invoker removed with accidental SELECT -> cross-tenant assertion fails"
+    ],
+    "isolatedPostgREST": "BLOCKED: no authorized isolated Supabase endpoint supplied; native role checks are not hosted JWT acceptance",
+    "hostedApplied": false
+  }
+}

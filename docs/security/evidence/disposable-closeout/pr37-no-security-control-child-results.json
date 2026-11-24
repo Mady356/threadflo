@@ -1,0 +1,8 @@
+[
+  {
+    "command": "npm run test:sales:catalogue",
+    "sourceHead": "c8078ee0f60afc73ada66d843009653688c5ab99",
+    "status": "FAIL",
+    "code": 1
+  }
+]

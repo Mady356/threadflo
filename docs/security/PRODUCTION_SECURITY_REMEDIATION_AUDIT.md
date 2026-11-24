@@ -1,5 +1,7 @@
 # Production stock security remediation audit
 
+> Latest milestone: [P0 security closeout and owner review packet](P0_SECURITY_CLOSEOUT.md). It supersedes the earlier readiness snapshot below with fresh PostgreSQL tests, production catalog evidence, complete CI/storage findings, an independently reviewed executable operator proposal, and explicit owner blockers. The candidate SQL bytes/hash remain unchanged. Production exposure remains OPEN; execution is not authorized.
+
 Status: **CONDITIONAL — security correction implemented and independently rerun on disposable PostgreSQL 17; hosted production remains exposed until separately authorized remediation and verification.**
 
 The independent security-only review is [draft PR #37](https://github.com/Mady356/threadflo/pull/37), based on main `8a84da0cf467e9940937805f78420a1aab0f3da0`. The tested implementation commit is `569883cca0e95ecb4033f13441628478376b6e5e`; later commits document its evidence without changing the SQL. Its new migration is `20261124064921_production_stock_security_remediation.sql` (SHA-256 `aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930`). It does not depend on PR #36, the 142-migration feature chain, its blanket client-role baseline, or a migration-history repair. No hosted database grant, object, row, migration or feature flag was changed; no manual application deployment/promotion was initiated. Automatic Vercel visibility is qualified below. No privileged stock function was invoked against a hosted environment and no merchant rows were retrieved for this audit.
