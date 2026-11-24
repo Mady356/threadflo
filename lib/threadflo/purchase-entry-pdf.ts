@@ -323,43 +323,67 @@ export async function purchaseEntryPdf(
     lowerPage = page;
   label("HSN-WISE TAX SUMMARY", left, y, 270);
   y += 16;
-  const tx = [34, 62, 112, 150, 188, 225],
-    tw = [26, 48, 36, 36, 35, 79],
-    headers = [
+  // D01 uses five compact columns, not a spare column between SGST and tax.
+  // Whole rupees match the approved summary; paise are retained when present.
+  const summaryMoney = (value: number) =>
+    `₹${(Math.abs(value) < 0.005 ? 0 : value).toLocaleString("en-IN", {
+      minimumFractionDigits: Number.isInteger(Math.round(value * 100) / 100) ? 0 : 2,
+      maximumFractionDigits: 2,
+    })}`;
+  const summaryRows = groups.map((group) => [
+    group.hsn,
+    summaryMoney(group.taxable),
+    summaryMoney(inter ? group.tax : group.tax / 2),
+    ...(inter ? [] : [summaryMoney(group.tax / 2)]),
+    summaryMoney(group.tax),
+  ]);
+  const summaryTotal = [
+    "Total",
+    summaryMoney(t.taxable),
+    summaryMoney(inter ? t.igst : t.cgst),
+    ...(inter ? [] : [summaryMoney(t.sgst)]),
+    summaryMoney(t.cgst + t.sgst + t.igst),
+  ];
+  const headers = [
       "HSN",
       "TAXABLE",
       inter ? "IGST" : "CGST",
-      inter ? "" : "SGST",
-      "",
+      ...(inter ? [] : ["SGST"]),
       "TOTAL TAX",
-    ];
-  headers.forEach((value, i) =>
-    text(value, tx[i], y, tw[i], 7, 11, muted, i ? "right" : "left"),
+    ],
+    minimumWidths = inter ? [24, 33, 28, 39] : [24, 33, 28, 30, 39],
+    tw = headers.map((header, i) => Math.max(
+      minimumWidths[i],
+      normal.widthOfTextAtSize(header, 8),
+      ...[...summaryRows, summaryTotal].map((row) =>
+        normal.widthOfTextAtSize(row[i], 9),
+      ),
+    )),
+    available = 270 - (headers.length - 1) * 6,
+    required = tw.reduce((sum, column) => sum + column, 0);
+  // Large values and charge descriptions may wrap, but columns never overlap
+  // the adjacent financial totals. The ordinary fixture keeps D01's density.
+  if (required > available) {
+    const factor = available / required;
+    tw.forEach((column, i) => { tw[i] = column * factor; });
+  }
+  const tx = tw.map((_, i) =>
+    left + tw.slice(0, i).reduce((sum, column) => sum + column, 0) + i * 6,
   );
-  y += 14;
-  for (const group of groups) {
-    const values = [
-        group.hsn,
-        money(group.taxable),
-        money(inter ? group.tax : group.tax / 2),
-        inter ? "" : money(group.tax / 2),
-        "",
-        money(group.tax),
-      ],
-      height =
-        Math.max(...values.map((v, i) => wrap(v, tw[i], 8).length)) * 12 + 2;
+  headers.forEach((value, i) =>
+    text(value, tx[i], y, tw[i], 8, 11, muted, i ? "right" : "left"),
+  );
+  y += Math.max(...headers.map((value, i) => wrap(value, tw[i], 8).length)) * 11 + 3;
+  for (const values of [...summaryRows, summaryTotal]) {
+    const height =
+      Math.max(...values.map((value, i) => wrap(value, tw[i], 9).length)) * 13;
     ensure(height);
     values.forEach((value, i) =>
-      text(value, tx[i], y, tw[i], 8, 12, ink, i ? "right" : "left"),
+      text(value, tx[i], y, tw[i], 9, 13, ink, i ? "right" : "left"),
     );
     y += height;
   }
-  text("Total", left, y, 26, 8, 12);
-  text(money(t.taxable), 62, y, 48, 8, 12, ink, "right");
-  text(money(inter ? t.igst : t.cgst), 112, y, 36, 8, 12, ink, "right");
-  if (!inter) text(money(t.sgst), 150, y, 36, 8, 12, ink, "right");
-  text(money(t.cgst + t.sgst + t.igst), 225, y, 79, 8, 12, ink, "right");
-  y += 20;
+  y += 7;
   ensure(75);
   label("AMOUNT IN WORDS", left, y, 270);
   y += 15;

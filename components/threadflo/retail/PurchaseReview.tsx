@@ -14,6 +14,7 @@ import {
 import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";
 import {
   receiptSummary,
+  receiptInvoicedSummary,
   receivingAllocations,
 } from "@/lib/threadflo/purchase-receiving";
 import {
@@ -208,6 +209,12 @@ export function RetailPurchaseReview({
             </button>
             {original && (hasOriginal || hasPurchaseSource(doc)) ? (
               <Button variant="navigation" onClick={original}>
+                <img
+                  src="/approved/icons/purchase-document.svg"
+                  width="18"
+                  height="18"
+                  alt=""
+                />
                 View invoice{" "}
                 <img
                   src="/approved/icons/filter-chevron.svg"
@@ -349,27 +356,28 @@ export function RetailPurchaseReview({
               <div className="purchase-product-value">
                 <small>
                   {number(item.qty)} {String(item.unit || "pcs")} ·{" "}
-                  {money(number(item.rate))}/{String(item.unit || "pcs")}
+                  {money(number(item.rate))}/{item.unit === 'pcs' || !item.unit ? 'pc' : String(item.unit)}
                 </small>
                 <strong>{money(t.lines[index].taxable)}</strong>
               </div>
               {groups.length ? (
                 <div className="purchase-product-variants">
-                  {groups.map((row) => (
+                  {[...new Set(groups.map(row => row.colour))].map((colour) => (
                     <button
                       type="button"
                       className="purchase-identity-action"
-                      key={row.id}
+                      key={colour || 'unresolved-colour'}
                       onClick={() => {
                         setAddingColour(false);
                         setColours(item.id);
                       }}
                     >
-                      <span>{row.colour || "Colour not set"}</span>
+                      <span className="purchase-colour-label">
+                        {['navy', 'white'].includes(String(colour || '').trim().toLowerCase()) ? <img src={`/approved/icons/purchase-${String(colour).trim().toLowerCase()}-colour.svg`} width="12" height="12" alt="" /> : <span className="purchase-colour-marker-space" aria-hidden="true" />}
+                        {colour || "Colour not set"}
+                      </span>
                       <small>
-                        {[row.size, `${row.quantity} ${item.unit || "pcs"}`]
-                          .filter(Boolean)
-                          .join(" · ")}
+                        {groups.filter(row => row.colour === colour).map(row => row.size ? `${row.size} ${row.quantity}` : `${row.quantity} ${item.unit || 'pcs'}`).join(' · ')}
                       </small>
                     </button>
                   ))}
@@ -484,9 +492,7 @@ export function RetailPurchaseReview({
       <PrimaryActionBar flow className="purchase-review-footer">
         <strong>
           {money(t.net)} ·{" "}
-          {doc.lines
-            .map((item) => `${number(item.qty)} ${item.unit || "pcs"}`)
-            .join(" + ")}{" "}
+          {receiptInvoicedSummary(doc)}{" "}
           · {doc.lines.length} items
         </strong>
         <Button
@@ -555,7 +561,7 @@ export function RetailPurchaseReview({
         />
       ) : null}
       {notes ? (
-        <Sheet compact title="Item note" onClose={() => setNotes(null)}>
+        <div className="purchase-item-note-overlay"><Sheet compact title="Item note" onClose={() => setNotes(null)}>
           <small>
             {doc.lines.find((item) => item.id === notes)?.name} · Supplier
             article {doc.lines.find((item) => item.id === notes)?.supplierCode}
@@ -583,7 +589,7 @@ export function RetailPurchaseReview({
           <Button variant="navigation" onClick={() => setNotes(null)}>
             Cancel
           </Button>
-        </Sheet>
+        </Sheet></div>
       ) : null}
       {scan ? (
         <Scanner

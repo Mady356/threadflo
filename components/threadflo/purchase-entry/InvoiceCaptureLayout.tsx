@@ -139,7 +139,7 @@ export function InvoiceCaptureLayout({
         </small>
         {error ? <p role="alert">{error}</p> : null}
         {hint ? (
-          <small role={unsaved ? "alert" : "status"}>{hint}</small>
+          <small className={!unsaved && !reading && pages.length && !pendingPhoto ? 'sr-only' : undefined} role={unsaved ? "alert" : "status"}>{hint}</small>
         ) : null}
         {unsaved ? (
           <div className="purchase-capture-recovery">

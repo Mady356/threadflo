@@ -35,6 +35,29 @@
   color: var(--tf-muted);
   font: 400 12px/17px var(--tf-font);
 }
+.tf-app.tf-approved .purchase-return-note-overlay .tf-sheet {
+  height: min(314px, calc(100dvh - 16px));
+  padding-top: 14px;
+}
+.purchase-return-note-overlay .tf-sheet > small {
+  color: var(--tf-muted);
+  font: 400 11px/17px var(--tf-font);
+}
+.tf-app .purchase-return-note-overlay .tf-editable-field > textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font: 400 14px/20px var(--tf-font);
+  resize: none;
+}
+.tf-app .purchase-return-note-overlay .tf-sheet > .tf-action-navigation {
+  justify-content: flex-start;
+  text-align: left;
+}
 .purchase-return-summary {
   display: flex;
   flex-direction: column;
@@ -147,3 +170,11 @@
 .purchase-preparation-photo > .tf-editable-field {
   flex: 1;
 }
+/* The consolidated manual-line instance uses the source's compact field
+   density. Shared EditableField remains 62px in other flows. */
+.purchase-manual-item-content { gap:8px; background:var(--tf-card); }
+.purchase-manual-item-content > .purchase-return-summary { padding:12px; }
+.tf-app .purchase-manual-item-content .tf-editable-field { min-height:54px; padding:6px 12px; }
+.tf-app .purchase-manual-item-content .tf-editable-field > input { min-height:20px; }
+.purchase-preparation-required { color:var(--tf-warning); font:400 12px/17px var(--tf-font); }
+.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled { background:var(--tf-background); color:var(--tf-muted); border:1px solid var(--tf-border); opacity:1; }

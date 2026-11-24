@@ -2,32 +2,14 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import {
-  requireOperationalActor,
-  assertOperationRole,
-} from "@/lib/server/operational/authz";
-import { assertCaptureAccess } from "@/lib/server/capture-access";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+  purchaseCreditTarget,
+  requirePurchaseCreditContext,
+  assertPurchaseCreditTarget,
+} from "@/lib/server/purchase-credit-evidence";
 import { boundedBody, EVIDENCE_BUCKET } from "@/lib/server/vision-storage";
 import { sniffedMime } from "@/lib/server/invoice-upload";
 import { UUID } from "@/lib/server/sales-workspace";
 export const runtime = "nodejs";
-async function access(purchaseId: string, write: boolean) {
-  const actor = await requireOperationalActor({ write });
-  assertOperationRole(actor.role, "purchase_return");
-  if (!UUID.test(purchaseId))
-    throw new AuthError("Invalid original purchase.", 400);
-  const db = createSupabaseAdminClient(),
-    p = await db
-      .from("purchase_entries")
-      .select("company_entity_id")
-      .eq("id", purchaseId)
-      .eq("business_group_id", actor.businessGroupId)
-      .maybeSingle();
-  if (p.error || !p.data)
-    throw new AuthError("Original purchase unavailable.", 404);
-  await assertCaptureAccess(db, actor, p.data.company_entity_id, "invoice");
-  return { db, actor };
-}
 export async function POST(request: Request) {
   try {
     if (
@@ -39,12 +21,15 @@ export async function POST(request: Request) {
         await boundedBody(request, 11 * 1024 * 1024)
       ).formData(),
       purchaseId = String(form.get("purchaseId") || ""),
-      batchId = String(form.get("batchId") || ""),
+      target = purchaseCreditTarget({
+        batchId: form.get("batchId"),
+        adjustmentId: form.get("adjustmentId"),
+      }),
+      { batchId, adjustmentId } = target,
       id = String(form.get("id") || ""),
       file = form.get("file");
     if (
       !UUID.test(id) ||
-      !UUID.test(batchId) ||
       !(file instanceof File) ||
       !file.size ||
       file.size > 10 * 1024 * 1024
@@ -53,16 +38,9 @@ export async function POST(request: Request) {
         "Choose a supplier credit photo or PDF up to 10 MB.",
         400,
       );
-    const { db, actor } = await access(purchaseId, true),
-      batch = await db
-        .from("purchase_return_batches")
-        .select("id")
-        .eq("id", batchId)
-        .eq("business_id", actor.businessId)
-        .eq("purchase_id", purchaseId)
-        .maybeSingle();
-    if (batch.error || !batch.data)
-      throw new AuthError("Recorded return unavailable.", 404);
+    const context = await requirePurchaseCreditContext(purchaseId, true);
+    await assertPurchaseCreditTarget(context, purchaseId, target);
+    const { db, actor } = context;
     const bytes = Buffer.from(await file.arrayBuffer()),
       mime = sniffedMime(bytes);
     if (
@@ -73,7 +51,7 @@ export async function POST(request: Request) {
     )
       throw new AuthError("Choose a JPEG, PNG, WebP or PDF.", 400);
     const hash = createHash("sha256").update(bytes).digest("hex"),
-      path = `business/${actor.businessId}/purchase_credit_notes/${batchId}/${id}`,
+      path = `business/${actor.businessId}/purchase_credit_notes/${batchId || adjustmentId || purchaseId}/${id}`,
       existing = await db
         .from("purchase_supplier_credit_files")
         .select("*")
@@ -85,7 +63,8 @@ export async function POST(request: Request) {
       if (
         existing.data.business_id !== actor.businessId ||
         existing.data.purchase_id !== purchaseId ||
-        existing.data.return_batch_id !== batchId ||
+        (existing.data.return_batch_id || null) !== batchId ||
+        (existing.data.adjustment_id || null) !== adjustmentId ||
         existing.data.sha256 !== hash
       )
         throw new AuthError(
@@ -111,28 +90,45 @@ export async function POST(request: Request) {
           503,
         );
     }
-    const saved = await db
-      .from("purchase_supplier_credit_files")
-      .insert({
-        id,
-        business_id: actor.businessId,
-        purchase_id: purchaseId,
-        return_batch_id: batchId,
-        actor_id: actor.userId,
-        object_path: path,
-        sha256: hash,
-        mime,
-        bytes: file.size,
-      });
+    const saved = await db.from("purchase_supplier_credit_files").insert({
+      id,
+      business_id: actor.businessId,
+      purchase_id: purchaseId,
+      return_batch_id: batchId,
+      adjustment_id: adjustmentId,
+      actor_id: actor.userId,
+      object_path: path,
+      sha256: hash,
+      mime,
+      bytes: file.size,
+    });
     if (saved.error && saved.error.code !== "23505")
       throw new AuthError(
         "Document bytes retained; retry to finish linking this file.",
         503,
       );
-    if(saved.error?.code==='23505'){
-      const canonical=await db.from('purchase_supplier_credit_files').select('business_id,purchase_id,return_batch_id,sha256').eq('id',id).maybeSingle();
-      if(canonical.error||!canonical.data)throw new AuthError('Could not verify the retained document. Retry the same file.',503);
-      if(canonical.data.business_id!==actor.businessId||canonical.data.purchase_id!==purchaseId||canonical.data.return_batch_id!==batchId||canonical.data.sha256!==hash)throw new AuthError('This document identity belongs to another retained file.',409);
+    if (saved.error?.code === "23505") {
+      const canonical = await db
+        .from("purchase_supplier_credit_files")
+        .select("business_id,purchase_id,return_batch_id,adjustment_id,sha256")
+        .eq("id", id)
+        .maybeSingle();
+      if (canonical.error || !canonical.data)
+        throw new AuthError(
+          "Could not verify the retained document. Retry the same file.",
+          503,
+        );
+      if (
+        canonical.data.business_id !== actor.businessId ||
+        canonical.data.purchase_id !== purchaseId ||
+        (canonical.data.return_batch_id || null) !== batchId ||
+        (canonical.data.adjustment_id || null) !== adjustmentId ||
+        canonical.data.sha256 !== hash
+      )
+        throw new AuthError(
+          "This document identity belongs to another retained file.",
+          409,
+        );
     }
     return NextResponse.json(
       { id },
@@ -148,7 +144,7 @@ export async function GET(request: Request) {
       purchaseId = q.get("purchase") || "",
       id = q.get("id") || "";
     if (!UUID.test(id)) throw new AuthError("Document unavailable.", 404);
-    const { db, actor } = await access(purchaseId, false),
+    const { db, actor } = await requirePurchaseCreditContext(purchaseId, false),
       file = await db
         .from("purchase_supplier_credit_files")
         .select("*")

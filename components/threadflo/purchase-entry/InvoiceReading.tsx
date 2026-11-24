@@ -110,8 +110,6 @@ export function InvoiceReading({
               </p>
             ) : null}
             <Button onClick={() => setReview(true)}>Review saved pages</Button>
-            {error ? <p role="alert">{error}</p> : null}
-            {diagnostics}
           </div>
           <PrimaryActionBar flow>
             <Button variant="primary" disabled={offline} onClick={onRetry}>
@@ -148,6 +146,7 @@ export function InvoiceReading({
       )}
       {review ? (
         <Sheet title="Saved invoice pages" onClose={() => setReview(false)}>
+          {error ? <p role="status">Reading did not finish. Review the saved pages before retrying or entering the details manually.</p> : null}
           <div className="purchase-saved-page-review">
             {pages.length
               ? pages.map((page, index) => (
@@ -160,6 +159,7 @@ export function InvoiceReading({
                 ))
               : source}
           </div>
+          {diagnostics}
           <Button
             variant="navigation"
             onClick={() => {

@@ -92,9 +92,11 @@ async function main() {
       useSystemFonts: true,
     }).promise;
     const texts = [];
+    const entries: Array<{ text: string; x: number; y: number; width: number; size: number; page: number }> = [];
     for (let i = 1; i <= result.numPages; i++) {
       const page = await result.getPage(i),
         content = await page.getTextContent();
+      assert.deepEqual(page.view, [0, 0, 595, 842], "A4 document geometry");
       for (const item of content.items) {
         if ("str" in item) {
           assert(
@@ -106,10 +108,11 @@ async function main() {
             "Text stays within A4 vertical bounds",
           );
           texts.push(item.str);
+          if (item.str.trim()) entries.push({ text: item.str, x: item.transform[4], y: item.transform[5], width: item.width, size: item.height, page: i });
         }
       }
     }
-    return { pages: result.numPages, text: texts.join(" ") };
+    return { pages: result.numPages, text: texts.join(" "), entries };
   };
   const rendered = await read(pdf);
   assert.equal(rendered.pages, 1);
@@ -128,6 +131,22 @@ async function main() {
     rendered.text.includes("6,300.00") && rendered.text.includes("2,940.00"),
     "Item amounts include the actual source GST",
   );
+  const summaryTaxable = rendered.entries.find((entry) => entry.text === "₹6,000");
+  assert(summaryTaxable, "D01 summary uses compact whole rupees");
+  const summaryRow = rendered.entries.filter((entry) => entry.y === summaryTaxable.y);
+  assert.deepEqual(summaryRow.map((entry) => entry.text), ["6206", "₹6,000", "₹150", "₹150", "₹300"]);
+  assert(summaryRow.every((entry) => entry.size === 9), "D01 summary body typography");
+  assert(Math.max(...summaryRow.map((entry) => entry.x + entry.width)) <= 216,
+    "D01 five-column HSN summary retains the approved compact geometry");
+  for (let i = 1; i < summaryRow.length; i++) {
+    assert(summaryRow[i].x >= summaryRow[i - 1].x + summaryRow[i - 1].width + 4,
+      "Tax summary columns keep separate readable values");
+  }
+  const fractional = structuredClone(doc);
+  fractional.lines = [{ ...doc.lines[0], qty: 1, rate: 123.45, receiptPartitions: undefined }];
+  const fractionalText = (await read(await purchaseEntryPdf(fractional, manrope, indic, medium))).text;
+  assert(fractionalText.includes("₹123.45") && fractionalText.includes("₹3.09"),
+    "Compact HSN formatting preserves paise rather than rounding financial values to rupees");
   const freight=structuredClone(doc);Object.assign(freight.h,{tax_treatment:'igst',freight:1100,freight_gst:5,discount_percent:5,round_off:0.5});freight.lines[0]={...freight.lines[0],qty:11,rate:9900,receiptPartitions:undefined};freight.lines[1]={...freight.lines[1],qty:1,rate:12500,receiptPartitions:undefined};
   const freightText=(await read(await purchaseEntryPdf(freight,manrope,indic,medium))).text;
   for(const amount of ['1,100.00','6,070.00','1,16,430.00','5,821.50','1,22,252.00'])assert(freightText.includes(amount),`Independent freight/discount/GST: ${amount}`);

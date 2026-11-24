@@ -5,8 +5,12 @@ import {retailPurchaseFixture,addRetailSalesFixture,id} from './retail-test-fixt
 import {calculate,type VoucherDocument} from '../lib/threadflo/voucher-config';
 import {purchaseIntent} from '../lib/threadflo/retail-workflow';
 import {hashPayload} from '../lib/server/operational/authz';
+import {purchaseReturnReason} from '../lib/threadflo/purchase-linked-history';
 
 async function main(){
+ assert.equal(purchaseReturnReason({reason:'Incorrect goods',lines:[]}),'Incorrect goods','Current object requests expose the actual saved reason in linked history');
+ assert.equal(purchaseReturnReason([id(1),'2026-10-01','Legacy return reason',[]]),'Legacy return reason','Previously recorded RPC-array requests retain their reason');
+ assert.equal(purchaseReturnReason({reason:{text:'not a valid saved reason'}}),'','Malformed request metadata never becomes a fictional event detail');
  const db=await retailPurchaseFixture();
  try{
   await addRetailSalesFixture(db);

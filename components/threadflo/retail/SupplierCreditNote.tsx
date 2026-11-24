@@ -7,6 +7,7 @@ import { Button, Sheet, EditableField, NavigationAction, money } from "../ui";
 export function SupplierCreditNote({
   purchaseId,
   batchId,
+  adjustmentId,
   invoice,
   supplier,
   expected,
@@ -14,17 +15,20 @@ export function SupplierCreditNote({
   onLinked,
 }: {
   purchaseId: string;
-  batchId: string;
+  batchId?: string;
+  adjustmentId?: string;
   invoice: string;
   supplier: string;
-  expected: number;
+  expected?: number;
   onClose: () => void;
   onLinked: (note: any) => void;
 }) {
   const workspace = useWorkspaceBootstrap(),
     [reference, setReference] = useState(""),
     [date, setDate] = useState(accountingToday()),
-    [amount, setAmount] = useState(String(expected)),
+    [amount, setAmount] = useState(
+      expected === undefined ? "" : String(expected),
+    ),
     [file, setFile] = useState<File | null>(null),
     [fileId, setFileId] = useState(""),
     [error, setError] = useState(""),
@@ -34,7 +38,7 @@ export function SupplierCreditNote({
     lock = useRef(false),
     input = useRef<HTMLInputElement>(null);
   const scope = workspace.data
-      ? `${workspace.data.business.id}:${workspace.data.user.id}:${purchaseId}:${batchId}`
+      ? `${workspace.data.business.id}:${workspace.data.user.id}:${purchaseId}:${batchId || (adjustmentId ? `adjustment:${adjustmentId}` : "original")}`
       : "",
     key = `threadflo:purchase-credit-note:v1:${scope}`;
   useEffect(() => {
@@ -66,7 +70,8 @@ export function SupplierCreditNote({
         const form = new FormData();
         form.set("id", id);
         form.set("purchaseId", purchaseId);
-        form.set("batchId", batchId);
+        if (batchId) form.set("batchId", batchId);
+        if (adjustmentId) form.set("adjustmentId", adjustmentId);
         form.set("file", file);
         const response = await fetch("/api/purchase-invoices/credit-file", {
             method: "POST",
@@ -79,7 +84,8 @@ export function SupplierCreditNote({
       const request = pending || {
         id: crypto.randomUUID(),
         purchaseId,
-        batchId,
+        ...(batchId ? { batchId } : {}),
+        ...(adjustmentId ? { adjustmentId } : {}),
         reference: reference.trim(),
         date,
         amount: Number(amount),
@@ -112,7 +118,13 @@ export function SupplierCreditNote({
     try {
       const result = await captureJSON(
         "/api/purchase-invoices/supplier-credit",
-        { action: "resolve", purchaseId, batchId, id: pending.id },
+        {
+          action: "resolve",
+          purchaseId,
+          ...(batchId ? { batchId } : {}),
+          ...(adjustmentId ? { adjustmentId } : {}),
+          id: pending.id,
+        },
         30000,
       );
       if (result.status === "committed") {
@@ -171,7 +183,13 @@ export function SupplierCreditNote({
           />
         </EditableField>
         <small>
-          Expected from return: {money(expected)} · verify supplier document
+          {expected === undefined ? (
+            "Documentary evidence only · enter the amount shown by the supplier. No extra credit, refund or stock movement is recorded."
+          ) : (
+            <>
+              Expected from return: {money(expected)} · verify supplier document
+            </>
+          )}
         </small>
         <input
           hidden
@@ -211,7 +229,8 @@ export function SupplierCreditNote({
             !reference.trim() ||
             !Number.isFinite(Number(amount)) ||
             Number(amount) <= 0 ||
-            Math.abs(Number(amount) - expected) > 0.01
+            (expected !== undefined &&
+              Math.abs(Number(amount) - expected) > 0.01)
           }
           loading={busy}
           onClick={() => void link()}

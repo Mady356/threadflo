@@ -1,0 +1,10 @@
+/* Consolidated 2387:8218 / 10074. Shared headers, actions and targets retain ownership. */
+.purchase-history-content {flex:1;min-height:0;overflow:auto;padding:8px 20px 20px;display:flex;flex-direction:column;gap:12px;background:var(--tf-background);}
+.purchase-history-summary {flex:none;padding:16px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--tf-border);border-radius:18px;background:var(--tf-card);}
+.purchase-history-summary > strong {font:500 13px/18px var(--tf-font);}
+.purchase-history-summary > small {font:400 12px/17px var(--tf-font);color:var(--tf-muted);}
+.purchase-history-summary > p {margin:0;font:400 14px/20px var(--tf-font);overflow-wrap:anywhere;}
+.purchase-history-summary > p + p {margin-top:-10px;}
+.purchase-history-content > .purchase-history-link {flex:none;gap:8px;}
+.purchase-history-link > :first-child {min-width:0;overflow-wrap:anywhere;text-align:left;}
+.purchase-history-link > :last-child {flex:none;text-align:right;}

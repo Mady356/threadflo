@@ -2,9 +2,10 @@
  * Auth/Postgres/private Storage → response UI. No request interception/mocks. */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { chromium, expect as baseExpect } from "@playwright/test";
+import { chromium, expect as baseExpect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { Client } from "pg";
 import { purchaseAdjustment } from "../lib/threadflo/purchase-adjustment";
@@ -43,8 +44,21 @@ async function main() {
         reducedMotion: "reduce",
       }),
       page = await ctx.newPage(),
-      errors: string[] = [];
+      errors: string[] = [],
+      consoleErrors: string[] = [];
+    const provenanceOutput = "/private/tmp/threadflo-purchase-strict-tests/local-e2e-screenshots";
+    await mkdir(provenanceOutput, { recursive: true });
+    const { installPurchaseEvidence } = createRequire(import.meta.url)("./purchase-browser-evidence.cjs") as {
+      installPurchaseEvidence: (page: Page, options: { out: string; fixtureIdentity: string }) => void;
+    };
+    installPurchaseEvidence(page, {
+      out: provenanceOutput,
+      fixtureIdentity: "Actual isolated local Auth/Postgres/private Storage with fictional data; no substituted API responses",
+    });
     page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") consoleErrors.push(message.text().split("\n")[0]);
+    });
     // Refuse unrelated networks without substituting any local API response.
     await page.route("**/*", (route) => {
       const u = new URL(route.request().url());
@@ -91,6 +105,142 @@ async function main() {
     const user = me.user;
     assert(user?.id && user.businessId, "Actual authenticated owner");
     assert.equal(user.businessName, "Local Purchase Review · Fictional");
+    acceptanceStage = "supplier creation, duplicate detection and exact replay";
+    const supplierToken = randomUUID().replaceAll("-", "").toUpperCase();
+    const newSupplier = {
+      id: randomUUID(),
+      kind: "supplier",
+      name: `Local supplier creation ${supplierToken} · Fictional`,
+      gstin: `19${supplierToken.slice(0, 10)}1Z5`,
+      phone: "9000000000",
+      address: "Fictional local acceptance address",
+    };
+    const createdSupplier = await post("/api/purchase-invoices/masters", newSupplier);
+    assert.equal(createdSupplier.id, newSupplier.id);
+    assert.equal(createdSupplier.name, newSupplier.name);
+    assert.equal(createdSupplier.gstin, newSupplier.gstin);
+    assert.deepEqual(
+      await post("/api/purchase-invoices/masters", newSupplier),
+      createdSupplier,
+      "An exact retry keeps the original supplier identity",
+    );
+    assert.deepEqual(
+      await post("/api/purchase-invoices/masters", {
+        ...newSupplier,
+        id: newSupplier.id.toUpperCase(),
+      }),
+      createdSupplier,
+      "An uppercase UUID retry resolves the same canonical supplier identity",
+    );
+    assert.equal(
+      (
+        await ctx.request.post(base + "/api/purchase-invoices/masters", {
+          data: { ...newSupplier, id: "0".repeat(36) },
+        })
+      ).status(),
+      400,
+      "A malformed 36-character request identity is rejected before the RPC",
+    );
+    const historicalSupplierId = randomUUID();
+    await db.query(
+      "insert into external_parties(id,business_group_id,name,party_type,gstin,phone,location,metadata) select $1,business_group_id,name,party_type,gstin,phone,location,metadata from external_parties where id=$2",
+      [historicalSupplierId, newSupplier.id],
+    );
+    assert.deepEqual(
+      await post("/api/purchase-invoices/masters", newSupplier),
+      createdSupplier,
+      "Historical overlapping suppliers cannot block replay of the original exact request",
+    );
+    const rejectedSupplierIds: string[] = [];
+    for (const duplicate of [
+      { ...newSupplier, name: `${newSupplier.name} changed` },
+      { ...newSupplier, id: randomUUID(), name: `${newSupplier.name} renamed` },
+      { ...newSupplier, id: randomUUID(), gstin: "" },
+    ]) {
+      const rejected = await ctx.request.post(base + "/api/purchase-invoices/masters", {
+        data: duplicate,
+      });
+      assert.equal(rejected.status(), 409);
+      const rejectedBody = await rejected.json();
+      assert.equal(typeof rejectedBody.error, "string");
+      if (duplicate.id !== newSupplier.id) {
+        assert.equal(rejectedBody.code, "supplier_duplicate");
+        rejectedSupplierIds.push(duplicate.id);
+      }
+    }
+    assert.deepEqual(
+      (
+        await db.query(
+          "select id,name,gstin,phone,location from external_parties where id=$1 and business_group_id=$2",
+          [newSupplier.id, user.businessId],
+        )
+      ).rows[0],
+      createdSupplier,
+      "Rejected duplicate requests never rewrite the existing supplier",
+    );
+    assert.equal(
+      (
+        await db.query("select id from external_parties where id=any($1::uuid[])", [
+          rejectedSupplierIds,
+        ])
+      ).rowCount,
+      0,
+      "A different request ID cannot create another matching supplier",
+    );
+    const searchedSuppliers = await get(
+      `/api/purchase-invoices/masters?kind=supplier&q=${encodeURIComponent(supplierToken)}`,
+    );
+    assert.deepEqual(
+      searchedSuppliers.records.map((record: any) => record.id).sort(),
+      [newSupplier.id, historicalSupplierId].sort(),
+      "Historical ambiguity remains explicit; duplicate detection never merges saved suppliers",
+    );
+    const namedSuppliers = await get(
+      `/api/purchase-invoices/masters?kind=supplier&q=${encodeURIComponent(newSupplier.name)}`,
+    );
+    assert.deepEqual(
+      namedSuppliers.records.map((record: any) => record.id).sort(),
+      [newSupplier.id, historicalSupplierId].sort(),
+      "A supplier name containing punctuation remains searchable after duplicate recovery",
+    );
+    async function supplierCreateRace(requests: typeof newSupplier[]) {
+      const results = await Promise.all(
+        requests.map(async (request) => {
+          const response = await ctx.request.post(base + "/api/purchase-invoices/masters", {
+            data: request,
+          });
+          return { request, status: response.status(), body: await response.json() };
+        }),
+      );
+      assert.deepEqual(results.map((result) => result.status).sort(), [200, 409]);
+      const winner = results.find((result) => result.status === 200)!;
+      const loser = results.find((result) => result.status === 409)!;
+      assert.equal(winner.body.id, winner.request.id);
+      assert.equal(loser.body.code, "supplier_duplicate");
+      assert.deepEqual(
+        await post("/api/purchase-invoices/masters", winner.request),
+        winner.body,
+        "A concurrent supplier winner replays the exact original identity",
+      );
+      assert.deepEqual(
+        (
+          await db.query("select id from external_parties where id=any($1::uuid[]) order by id", [
+            requests.map((request) => request.id),
+          ])
+        ).rows,
+        [{ id: winner.request.id }],
+        "Concurrent requests create one supplier and leave no losing identity",
+      );
+    }
+    const raceToken = randomUUID().replaceAll("-", "").toUpperCase();
+    await supplierCreateRace([
+      { ...newSupplier, id: randomUUID(), name: `Race supplier A ${raceToken}`, gstin: `19${raceToken.slice(0, 10)}1Z5` },
+      { ...newSupplier, id: randomUUID(), name: `Race supplier B ${raceToken}`, gstin: `19${raceToken.slice(0, 10)}1Z5` },
+    ]);
+    await supplierCreateRace([
+      { ...newSupplier, id: randomUUID(), name: `Name-only race ${raceToken}`, gstin: "" },
+      { ...newSupplier, id: randomUUID(), name: `Name-only race ${raceToken}`, gstin: "" },
+    ]);
     const supplier = (
       await db.query(
         "select id from external_parties where business_group_id=$1 and name='Example Textiles · Fictional'",
@@ -222,6 +372,36 @@ async function main() {
       ).rows;
     const initial = await pieces(purchase);
     assert.equal(initial.length, 2);
+    const originalReceipt = (
+      await db.query(
+        "select stage,received_at from purchase_invoice_receipts where purchase_id=$1",
+        [purchase],
+      )
+    ).rows[0];
+    assert(originalReceipt);
+    assert.notEqual(
+      new Date(originalReceipt.received_at).toISOString().slice(0, 10),
+      first.h.date,
+      "The fixture separates original invoice date from physical receipt date",
+    );
+    const returnWorklist = await post("/api/purchase-invoices/worklist", {
+      entity,
+      stage: originalReceipt.stage,
+      offset: 0,
+      localIds: [],
+      search: String(first.h.bill_no),
+      returnsOnly: true,
+    });
+    const originalReturnChoice = returnWorklist.receipts.find(
+      (receipt: any) => receipt.purchase_id === purchase,
+    );
+    assert(originalReturnChoice, "The partially received purchase is return-eligible");
+    assert.equal(originalReturnChoice.document.h.date, first.h.date);
+    assert.equal(
+      Number(originalReturnChoice.document.sourceTotal),
+      525,
+      "Return selection shows the original full invoice liability despite partial stock",
+    );
     assert(
       initial.every(
         (row) =>
@@ -312,6 +492,30 @@ async function main() {
       "Cotton",
       "New-item attributes persist, while later purchases do not overwrite the Item Master",
     );
+    const differentSupplier = doc("Blue", 1, 1);
+    Object.assign(differentSupplier.h, {
+      party: createdSupplier.id,
+      supplier_name: createdSupplier.name,
+      supplier_gstin: createdSupplier.gstin,
+    });
+    await save(differentSupplier);
+    const separateSupplierPurchase = await post("/api/purchase-invoices/share-post", {
+      document: differentSupplier,
+    });
+    assert.notEqual(
+      separateSupplierPurchase.document.lines[0].pid,
+      record.document.lines[0].pid,
+      "Different suppliers using the same printed article keep separate item identities",
+    );
+    assert.equal(
+      (
+        await db.query("select supplier_id from purchase_entries where id=$1", [
+          separateSupplierPurchase.purchaseId,
+        ])
+      ).rows[0].supplier_id,
+      createdSupplier.id,
+    );
+    assert.equal((await pieces(separateSupplierPurchase.purchaseId)).length, 1);
     async function giveBack(quantity: number) {
       const plan = await get(`/api/purchase-invoices/reversal?id=${purchase}`),
         item = plan.items.find(
@@ -383,6 +587,45 @@ async function main() {
       (await giveBack(1)).value.total,
       84,
       "Later return uses corrected source price and GST",
+    );
+    acceptanceStage = "linked original purchase and actual return history";
+    const linkedHistory = await get(
+      `/api/purchase-invoices/linked-records?purchase=${purchase}`,
+    );
+    assert.equal(linkedHistory.purchase.id, purchase);
+    assert.equal(linkedHistory.purchase.invoice, first.h.bill_no);
+    assert.equal(linkedHistory.purchase.date, first.h.date);
+    assert.equal(linkedHistory.purchase.total, 525);
+    assert.equal(linkedHistory.purchase.supplierId, supplier);
+    assert.equal(linkedHistory.purchase.document.id, record.document.id);
+    assert.equal(linkedHistory.purchase.document.lines[0].supplierCode, article);
+    assert.equal(
+      linkedHistory.purchase.document.lines[0].pid,
+      record.document.lines[0].pid,
+    );
+    assert.equal(linkedHistory.purchase.document.lines[0].qty, 5);
+    assert.equal(
+      linkedHistory.purchase.document.lines[0].rate,
+      100,
+      "History preserves the original invoice price after a kept-unit correction",
+    );
+    assert.equal(
+      linkedHistory.events.find((event: any) => event.id === returned.body.id)?.detail,
+      returned.body.reason,
+      "History serializes the actual saved return reason",
+    );
+    assert.equal(
+      linkedHistory.events.find((event: any) => event.id === correction.id)?.href,
+      `/purchase/purchase-returns?purchase=${purchase}&mode=correction&event=${correction.id}`,
+    );
+    assert.equal(
+      (
+        await ctx.request.get(
+          `${base}/api/purchase-invoices/linked-records?purchase=${randomUUID()}`,
+        )
+      ).status(),
+      404,
+      "An unknown purchase cannot expose linked history",
     );
     // Real label API and queue. The fictional device has no agent/token or physical
     // printer, so nothing can be sent outside this isolated local business.
@@ -550,8 +793,8 @@ async function main() {
     assert.deepEqual(await downloaded.body(), file);
     const accounting = (
       await db.query(
-        "select * from accounting_transactions where related_entity_id=$1 or related_entity_id in(select id from purchase_returns where purchase_entry_id=$1) order by id",
-        [purchase],
+        "select * from accounting_transactions where business_group_id=$1 or company_entity_id=$2 order by id",
+        [user.businessId, entity],
       )
     ).rows;
     const credit = {
@@ -568,12 +811,127 @@ async function main() {
     assert.deepEqual(
       (
         await db.query(
-          "select * from accounting_transactions where related_entity_id=$1 or related_entity_id in(select id from purchase_returns where purchase_entry_id=$1) order by id",
-          [purchase],
+          "select * from accounting_transactions where business_group_id=$1 or company_entity_id=$2 order by id",
+          [user.businessId, entity],
         )
       ).rows,
       accounting,
     );
+    acceptanceStage = "original and correction supplier evidence targets";
+    const evidenceStockBefore = await pieces(purchase);
+    const financialSnapshot = async () => ({
+      accounting: (await db.query(
+        "select * from accounting_transactions where business_group_id=$1 or company_entity_id=$2 order by id",
+        [user.businessId, entity],
+      )).rows,
+      original: (await db.query("select * from purchase_entries where id=$1", [purchase])).rows,
+      payments: (await db.query("select * from purchase_payments where business_id=$1 order by id", [user.businessId])).rows,
+      stockUnits: (await db.query("select * from inventory_units where company_entity_id=$1 order by id", [entity])).rows,
+      stockMovements: (await db.query("select * from inventory_movements where business_group_id=$1 or from_entity_id=$2 or to_entity_id=$2 order by id", [user.businessId, entity])).rows,
+      financialOutbox: (await db.query("select * from bridge_financial_outbox where business_id=$1 order by id", [user.businessId])).rows,
+      supplierAccount: (await db.query("select party_account_read($1,$1,$2,$3,$4,'supplier',0) r", [user.businessId, entity, user.id, supplier])).rows,
+      corrections: (await db.query("select * from purchase_amount_adjustments where purchase_id=$1 order by id", [purchase])).rows,
+      returns: (await db.query("select * from purchase_returns where purchase_entry_id=$1 order by id", [purchase])).rows,
+    });
+    const evidenceFinancialBefore = await financialSnapshot();
+    const fileHash = createHash("sha256").update(file).digest("hex");
+    async function retainEvidence(target: { adjustmentId?: string }, label: string, amount: number) {
+      const attachmentId = randomUUID();
+      const multipart = {
+        id: attachmentId,
+        purchaseId: purchase,
+        ...target,
+        file: { name: `fictional-${label}-credit.pdf`, mimeType: "application/pdf", buffer: file },
+      };
+      assert.deepEqual(await json(await ctx.request.post(base + "/api/purchase-invoices/credit-file", { multipart })), { id: attachmentId });
+      assert.deepEqual(await json(await ctx.request.post(base + "/api/purchase-invoices/credit-file", { multipart })), { id: attachmentId });
+      const request = {
+        id: randomUUID(), purchaseId: purchase, ...target,
+        reference: `FICTIONAL-${label}-${randomUUID().slice(0, 8)}`,
+        date: "2026-11-20", amount, attachmentId,
+      };
+      const saved = await post("/api/purchase-invoices/supplier-credit", request);
+      assert.equal(saved.id, request.id);
+      assert.equal(saved.purchase_id, purchase);
+      assert.equal(saved.return_batch_id, null);
+      assert.equal(saved.adjustment_id, target.adjustmentId || null);
+      assert.equal(saved.attachment_id, attachmentId);
+      assert.equal(Number(saved.amount), amount);
+      assert.deepEqual(await post("/api/purchase-invoices/supplier-credit", request), saved);
+      const resolved = await post("/api/purchase-invoices/supplier-credit", {
+        action: "resolve", id: request.id, purchaseId: purchase, ...target,
+      });
+      assert.equal(resolved.status, "committed");
+      assert.equal(resolved.record.id, request.id);
+      const query = new URLSearchParams({ purchase });
+      if (target.adjustmentId) query.set("adjustment", target.adjustmentId);
+      const reload = await get(`/api/purchase-invoices/supplier-credit?${query}`);
+      assert.deepEqual(reload.notes.map((note: any) => note.id), [request.id]);
+      const downloadedFile = await ctx.request.get(`${base}/api/purchase-invoices/credit-file?purchase=${purchase}&id=${attachmentId}`);
+      assert(downloadedFile.ok());
+      assert.equal(downloadedFile.headers()["cache-control"], "private, no-store");
+      assert.equal(createHash("sha256").update(await downloadedFile.body()).digest("hex"), fileHash);
+      assert.deepEqual(await downloadedFile.body(), file);
+      const retained = (await db.query(
+        "select purchase_id,return_batch_id,adjustment_id,sha256,bytes from purchase_supplier_credit_files where id=$1",
+        [attachmentId],
+      )).rows[0];
+      assert.deepEqual(retained, {
+        purchase_id: purchase, return_batch_id: null, adjustment_id: target.adjustmentId || null,
+        sha256: fileHash, bytes: file.length,
+      });
+      const changedTarget = target.adjustmentId ? {} : { adjustmentId: correction.id };
+      assert.equal((await ctx.request.post(base + "/api/purchase-invoices/credit-file", {
+        multipart: { ...multipart, adjustmentId: target.adjustmentId ? "" : correction.id },
+      })).status(), 409, "A retained file identity cannot be moved to another evidence target");
+      assert.equal((await ctx.request.post(base + "/api/purchase-invoices/credit-file", {
+        multipart: { ...multipart, file: { ...multipart.file, buffer: Buffer.concat([file, Buffer.from("\n% changed fixture bytes\n")]) } },
+      })).status(), 409, "A retained file identity cannot adopt different bytes");
+      const { adjustmentId: _adjustmentId, ...originalRequest } = request;
+      void _adjustmentId;
+      for (const action of [undefined, "resolve"]) {
+        assert.equal((await ctx.request.post(base + "/api/purchase-invoices/supplier-credit", {
+          data: { ...originalRequest, ...changedTarget, ...(action ? { action } : {}) },
+        })).status(), 409, "A credit request or resolve cannot adopt a different original/correction target");
+      }
+      return { request, saved, attachmentId };
+    }
+    const originalEvidence = await retainEvidence({}, "ORIGINAL", 31.5);
+    const correctionEvidence = await retainEvidence({ adjustmentId: correction.id }, "CORRECTION", 14.7);
+    assert.deepEqual(
+      (await get(`/api/purchase-invoices/supplier-credit?purchase=${purchase}&batch=${returned.body.id}`)).notes.map((note: any) => note.id),
+      [credit.id],
+      "Return evidence stays separately linked after original/correction evidence is added",
+    );
+    const invalidEvidenceTargets: Record<string, string>[] = [
+      { adjustmentId: randomUUID() },
+      { batchId: returned.body.id, adjustmentId: correction.id },
+    ];
+    for (const invalidTarget of invalidEvidenceTargets) {
+      const expectedStatus = invalidTarget.batchId ? 400 : 404;
+      assert.equal((await ctx.request.post(base + "/api/purchase-invoices/supplier-credit", {
+        data: { ...originalEvidence.request, id: randomUUID(), ...invalidTarget },
+      })).status(), expectedStatus);
+      assert.equal((await ctx.request.post(base + "/api/purchase-invoices/credit-file", {
+        multipart: { id: randomUUID(), purchaseId: purchase, ...invalidTarget, file: upload.file },
+      })).status(), expectedStatus);
+    }
+    assert.equal((await ctx.request.post(base + "/api/purchase-invoices/supplier-credit", {
+      data: { ...correctionEvidence.request, id: randomUUID(), attachmentId: originalEvidence.attachmentId },
+    })).status(), 409, "A correction cannot attach an original-purchase evidence file");
+    assert.equal((await ctx.request.post(base + "/api/purchase-invoices/supplier-credit", {
+      data: { ...originalEvidence.request, id: randomUUID(), reference: credit.reference },
+    })).status(), 409, "The supplier/reference uniqueness guard remains across all target kinds");
+    assert.equal((await ctx.request.post(base + "/api/purchase-invoices/supplier-credit", {
+      data: { ...originalEvidence.request, id: randomUUID(), purchaseId: other.purchaseId, adjustmentId: correction.id },
+    })).status(), 404, "A real correction from another Purchase cannot be linked to this Purchase");
+    const evidenceHistory = await get(`/api/purchase-invoices/linked-records?purchase=${purchase}`);
+    const originalEvidenceHref = evidenceHistory.events.find((event: any) => event.id === originalEvidence.request.id)?.href;
+    const correctionEvidenceHref = evidenceHistory.events.find((event: any) => event.id === correctionEvidence.request.id)?.href;
+    assert.equal(originalEvidenceHref, `/r/${purchase}?creditNote=${originalEvidence.request.id}`);
+    assert.equal(correctionEvidenceHref, `/purchase/purchase-returns?purchase=${purchase}&mode=correction&event=${correction.id}&creditNote=${correctionEvidence.request.id}`);
+    assert.deepEqual(await financialSnapshot(), evidenceFinancialBefore, "Document links do not mutate source, returns, corrections, business accounting/payments, inventory/movements, financial outbox or supplier account");
+    assert.deepEqual(await pieces(purchase), evidenceStockBefore, "Evidence-only links do not move or reprice inventory");
     const anonymous = await browser.newContext();
     const denied = await anonymous.request.get(
       `${base}/api/purchase-invoices/credit-file?purchase=${purchase}&id=${fileId}`,
@@ -582,6 +940,10 @@ async function main() {
       [401, 307].includes(denied.status()) ||
         new URL(denied.url()).pathname === "/login",
     );
+    for (const attachmentId of [originalEvidence.attachmentId, correctionEvidence.attachmentId]) {
+      const inaccessible = await anonymous.request.get(`${base}/api/purchase-invoices/credit-file?purchase=${purchase}&id=${attachmentId}`);
+      assert([401, 307].includes(inaccessible.status()) || new URL(inaccessible.url()).pathname === "/login");
+    }
     await anonymous.close();
     assert.equal(
       (
@@ -635,18 +997,98 @@ async function main() {
       403,
       "Read-only staff cannot inspect financial correction internals",
     );
+    assert.equal(
+      (
+        await ctx.request.get(
+          `${base}/api/purchase-invoices/linked-records?purchase=${purchase}`,
+          {
+            headers: {
+              authorization: `Bearer ${session.data.session!.access_token}`,
+            },
+          },
+        )
+      ).status(),
+      403,
+      "Read-only staff cannot inspect linked Purchase history",
+    );
+    for (const path of [
+      `/api/purchase-invoices/supplier-credit?purchase=${purchase}`,
+      `/api/purchase-invoices/supplier-credit?purchase=${purchase}&adjustment=${correction.id}`,
+      `/api/purchase-invoices/credit-file?purchase=${purchase}&id=${originalEvidence.attachmentId}`,
+      `/api/purchase-invoices/credit-file?purchase=${purchase}&id=${correctionEvidence.attachmentId}`,
+    ]) {
+      assert.equal((await ctx.request.get(base + path, {
+        headers: { authorization: `Bearer ${session.data.session!.access_token}` },
+      })).status(), 403, "Read-only staff cannot inspect private supplier evidence");
+    }
+    async function linkEvidenceThroughUI(adjustmentId: string | undefined, label: string, amount: number) {
+      acceptanceStage = `actual ${label} supplier evidence form`;
+      await page.getByRole("dialog", { name: "Supplier credit note", exact: true }).getByRole("button", { name: "Link another supplier credit note", exact: true }).click();
+      const form = page.getByRole("dialog", { name: "Supplier credit note", exact: true });
+      await expect(form.getByLabel("Credit note amount", { exact: true })).toHaveValue("");
+      const reference = `FICTIONAL-UI-${label}-${randomUUID().slice(0, 8)}`;
+      await form.getByLabel("Credit note number", { exact: true }).fill(reference);
+      await form.getByLabel("Credit note date", { exact: true }).fill("2026-11-20");
+      await form.getByLabel("Credit note amount", { exact: true }).fill(String(amount));
+      await form.locator('input[type="file"]').setInputFiles({ name: `fictional-ui-${label}.pdf`, mimeType: "application/pdf", buffer: file });
+      const uploading = page.waitForResponse((response) => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/credit-file");
+      const linking = page.waitForResponse((response) => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/supplier-credit");
+      await form.getByRole("button", { name: "Link credit note", exact: true }).click();
+      const uploaded = await json(await uploading);
+      const linked = await json(await linking);
+      assert.equal(linked.reference, reference);
+      assert.equal(linked.purchase_id, purchase);
+      assert.equal(linked.return_batch_id, null);
+      assert.equal(linked.adjustment_id, adjustmentId || null);
+      assert.equal(linked.attachment_id, uploaded.id);
+      assert.equal(Number(linked.amount), amount);
+      assert.equal(linked.request.purchaseId, purchase);
+      assert.equal(linked.request.adjustmentId, adjustmentId);
+      assert.equal(linked.request.batchId, undefined);
+      await expect(page.getByText(reference, { exact: true })).toBeVisible();
+      const pendingKey = `threadflo:purchase-credit-note:v1:${user.businessId}:${user.id}:${purchase}:${adjustmentId ? `adjustment:${adjustmentId}` : "original"}`;
+      assert.equal(await page.evaluate((key) => localStorage.getItem(key), pendingKey), null, "The acknowledged UI link clears its own scoped pending request");
+      await page.reload();
+      await expect(page.getByText(reference, { exact: true })).toBeVisible();
+      const attachmentHref = `/api/purchase-invoices/credit-file?purchase=${purchase}&id=${uploaded.id}`;
+      await expect(page.locator(`a[href="${attachmentHref}"]`)).toBeVisible();
+      const retained = await ctx.request.get(base + attachmentHref);
+      assert(retained.ok());
+      assert.equal(retained.headers()["cache-control"], "private, no-store");
+      assert.equal(createHash("sha256").update(await retained.body()).digest("hex"), fileHash);
+      assert.deepEqual(await retained.body(), file);
+      const savedFile = (await db.query("select return_batch_id,adjustment_id,sha256 from purchase_supplier_credit_files where id=$1", [uploaded.id])).rows[0];
+      assert.deepEqual(savedFile, { return_batch_id: null, adjustment_id: adjustmentId || null, sha256: fileHash });
+      return { id: linked.id, attachmentId: uploaded.id, reference };
+    }
+    acceptanceStage = "reloaded original supplier document UI";
+    await page.goto(base + originalEvidenceHref);
+    await expect(page.getByText(originalEvidence.request.reference, { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "View attached supplier document" })).toHaveAttribute("href", `/api/purchase-invoices/credit-file?purchase=${purchase}&id=${originalEvidence.attachmentId}`);
+    await page.reload();
+    await expect(page.getByText(originalEvidence.request.reference, { exact: true })).toBeVisible();
+    const originalFormEvidence = await linkEvidenceThroughUI(undefined, "ORIGINAL", 21.25);
+    await page.screenshot({ path: `${output}/local-original-credit-evidence-390.png` });
     acceptanceStage = "More history and recorded correction navigation";
     await page.goto(`${base}/more/purchases`);await expect(page.getByRole('heading',{name:'Purchase records',exact:true})).toBeVisible();await page.getByRole('textbox',{name:'Search supplier or invoice'}).fill(String(first.h.bill_no));
     await page.getByRole('button',{name:new RegExp(String(first.h.bill_no))}).click();await page.waitForURL(url=>url.pathname===`/r/${purchase}`);await expect(page.getByRole('heading',{name:'Purchase recorded',exact:true})).toBeVisible();await page.screenshot({path:`${output}/local-reopened-record-390.png`});
     await page.goto(
-      `${base}/purchase/purchase-returns?purchase=${purchase}&mode=correction&event=${correction.id}`,
+      base + correctionEvidenceHref,
     );
     await expect(
       page.getByRole("heading", { name: "Amount correction recorded" }),
     ).toBeVisible();
-    await page.screenshot({
-      path: `${output}/local-correction-recorded-390.png`,
-    });
+    await expect(page.getByText(correctionEvidence.request.reference, { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "View attached supplier document" })).toHaveAttribute("href", `/api/purchase-invoices/credit-file?purchase=${purchase}&id=${correctionEvidence.attachmentId}`);
+    await page.reload();
+    await expect(page.getByText(correctionEvidence.request.reference, { exact: true })).toBeVisible();
+    const correctionFormEvidence = await linkEvidenceThroughUI(correction.id, "CORRECTION", 7.35);
+    await page.screenshot({ path: `${output}/local-correction-credit-evidence-390.png` });
+    assert.deepEqual(await financialSnapshot(), evidenceFinancialBefore, "Actual original/correction browser form uploads and links leave all source, stock, accounting, payments, outbox and supplier balance records unchanged");
+    assert.deepEqual(await pieces(purchase), evidenceStockBefore);
+    await page.getByRole("dialog", { name: "Supplier credit note", exact: true }).getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Supplier credit note", exact: true })).toHaveCount(0);
+    await page.screenshot({ path: `${output}/local-correction-recorded-390.png` });
     for (const width of [320, 360, 430, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       assert(
@@ -656,23 +1098,26 @@ async function main() {
       );
     }
     assert.deepEqual(errors, []);
+    assert.deepEqual(consoleErrors, [], "The actual production UI has no browser console errors");
     await writeFile(
       ".threadflo-local/purchase-e2e.json",
       JSON.stringify(
         {
           purchase,
           other: other.purchaseId,
+          differentSupplier: separateSupplierPurchase.purchaseId,
           returnId: returned.body.id,
           correction: correction.id,
+          evidence: { original: originalEvidence.request.id, correction: correctionEvidence.request.id, return: credit.id, browserForms: { original: originalFormEvidence, correction: correctionFormEvidence }, fileSha256: fileHash },
           checks:
-            "real Auth, database, Storage, receipt/replay/variants/returns/kept-unit correction/credit/role/CSRF/responsive",
+            "real Auth, database, Storage, supplier creation/duplicate detection/exact replay, receipt/replay/variants/returns/kept-unit correction/original+correction+return evidence replay, private byte hashes and browser form upload/link/reload/role/CSRF/responsive",
         },
         null,
         2,
       ),
     );
     console.log(
-      "PASS real local full stack: login, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage round-trip + separate credit evidence, role/CSRF/stale guards and responsive actual UI.",
+      "PASS real local full stack: login, supplier creation/duplicate detection/exact replay, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage hashes + separate original/correction/return evidence replay and actual browser form upload/link/reload, role/CSRF/stale guards and responsive actual UI.",
     );
   } finally {
     await browser.close();

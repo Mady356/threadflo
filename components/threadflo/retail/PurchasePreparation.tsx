@@ -12,6 +12,7 @@ import {
   TaskHeader,
   EditableField,
   EditableActionField,
+  NavigationAction,
   money,
 } from "../ui";
 import { PrimaryActionBar } from "../foundation";
@@ -103,7 +104,6 @@ export function ManualPurchaseDetails({
         ) : null}
       </div>
       <PrimaryActionBar flow>
-        <small>Draft</small>
         <Button
           variant="primary"
           disabled={
@@ -154,7 +154,7 @@ export function PurchaseSupplier({
       timer = setTimeout(() => {
         setLoading(true);
         void fetch(
-          `/api/purchase-invoices/masters?kind=supplier&search=${encodeURIComponent(query)}&offset=${offset}`,
+          `/api/purchase-invoices/masters?kind=supplier&q=${encodeURIComponent(query)}&offset=${offset}`,
           { signal: controller.signal, cache: "no-store" },
         )
           .then(async (response) => {
@@ -248,6 +248,13 @@ export function PurchaseSupplier({
       onCreated();
     } catch (failure) {
       setError((failure as Error).message);
+      if ((failure as { status?: number }).status === 409) {
+        // The server rejected the request without creating a new supplier.
+        // Return to selection without locking this draft into retrying it.
+        update((value) => { delete value.h.purchase_supplier_create_request; });
+        setQuery(String(doc.h.supplier_name || ""));
+        setAdding(false);
+      }
     } finally {
       setBusy(false);
     }
@@ -524,6 +531,17 @@ export function PurchaseItemPreparation({
         placeholder={
           (
             {
+              name: "Enter item name",
+              code: "Generated from completed fields",
+              category: "Choose type",
+              supplierCode: "Enter article",
+              colour: "Enter colour",
+              size: "Enter size",
+              hsn: "Enter HSN",
+              qty: "Enter quantity",
+              rate: "Enter rate",
+              disc: "0%",
+              occasion: "Add occasion",
               fabric: "Add fabric",
               work: "Add work",
               pattern: "Add pattern",
@@ -549,6 +567,7 @@ export function PurchaseItemPreparation({
       />
     </EditableField>
   );
+  const incomplete = !line.name.trim() || !String(line.category || '').trim() || !String(line.supplierCode || '').trim() || !String(line.hsn || '').trim() || number(line.qty) <= 0 || Boolean(doc.h.purchase_manual_entry && (line.rate === '' || line.rate === undefined || !Number.isFinite(Number(line.rate)) || Number(line.rate) < 0));
   if (details)
     return (
       <ProductionFlow
@@ -586,12 +605,12 @@ export function PurchaseItemPreparation({
         title="New item"
         context={
           doc.h.purchase_manual_entry
-            ? "Manual purchase"
+            ? "Manual invoice line"
             : `From invoice: ${line.name || line.supplierCode || "New item"}`
         }
         onBack={onClose}
       />
-      <div className="purchase-return-content" data-figma-node="2387:2166">
+      <div className={`purchase-return-content${doc.h.purchase_manual_entry ? ' purchase-manual-item-content' : ''}`} data-figma-node={doc.h.purchase_manual_entry ? '2387:5845' : '2387:2166'}>
         <section className="purchase-return-summary">
           <div className="purchase-preparation-photo">
             <button
@@ -614,7 +633,7 @@ export function PurchaseItemPreparation({
                 </>
               )}
             </button>
-            {field("name", "Item name · suggested")}
+            {field("name", doc.h.purchase_manual_entry ? "Item name *" : "Item name · suggested")}
           </div>
           {field("code", "Business code")}
         </section>
@@ -625,29 +644,37 @@ export function PurchaseItemPreparation({
           {field("size", "Size")}
           {field("hsn", "HSN *")}
           {field("qty", `Quantity (${line.unit || "pcs"}) *`, "number")}
+          {doc.h.purchase_manual_entry ? <>
+            {field("rate", "Purchase rate (₹ / pc) *", "number")}
+            {field("disc", "Item discount", "number")}
+          </> : null}
         </div>
         {field("occasion", "Occasion · optional")}
         <small>
-          Actual code follows business naming rules. No stock is recorded before
-          confirmation.
+          Business code follows the saved naming rule.
         </small>
-        <Button
-          variant="navigation"
-          onClick={() => setDetails((value) => !value)}
-        >
-          More item details
-        </Button>
+        {doc.h.purchase_manual_entry ? (
+          <NavigationAction
+            aria-label="More item details · optional"
+            onClick={() => setDetails(true)}
+          >
+            <span>More item details · optional</span>
+            <span>Open</span>
+          </NavigationAction>
+        ) : (
+          <Button
+            variant="navigation"
+            onClick={() => setDetails(true)}
+          >
+            More item details
+          </Button>
+        )}
       </div>
       <PrimaryActionBar flow>
+        {doc.h.purchase_manual_entry && incomplete ? <small className="purchase-preparation-required">Complete the required item fields to continue.</small> : null}
         <Button
           variant="primary"
-          disabled={
-            !line.name.trim() ||
-            !String(line.category || "").trim() ||
-            !String(line.supplierCode || "").trim() ||
-            !String(line.hsn || "").trim() ||
-            number(line.qty) <= 0
-          }
+          disabled={incomplete}
           onClick={onClose}
         >
           Add item to purchase

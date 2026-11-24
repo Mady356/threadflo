@@ -27,7 +27,9 @@ export function receivingAllocations(
 ): ReceiptPartition[] {
   const rows = receiptPartitions(line).map((row) => ({
     ...row,
-    location: row.location || String(line.receivingLocation || defaultLocation),
+    // An explicit blank is a pending user choice (for example Add location).
+    // Only legacy rows without a location inherit the default.
+    location: row.location ?? String(line.receivingLocation || defaultLocation),
   }));
   if (!rows.length)
     return [
@@ -112,9 +114,7 @@ export function receivingErrors(
         `${line.name}: location and variant quantities must equal received quantity.`,
       );
     if (
-      rows.some(
-        (row) => row.quantity > 0 && !locationIds.includes(row.location),
-      )
+      rows.some((row) => !locationIds.includes(row.location))
     )
       errors.push(`${line.name}: choose an available receiving location.`);
     if (number(line.heldQty) > 0)
@@ -191,4 +191,71 @@ export function receiptSummary(doc: VoucherDocument) {
         `${value.received} of ${value.invoiced} ${unit} received`,
     )
     .join(" · ");
+}
+
+/** Invoiced quantities stay independent from the physical receipt edits. */
+export function receiptInvoicedSummary(doc: VoucherDocument) {
+  const units = new Map<string, number>();
+  for (const line of doc.lines) {
+    const unit = String(line.unit || "pcs");
+    units.set(unit, round((units.get(unit) || 0) + number(line.qty)));
+  }
+  return [...units].map(([unit, quantity]) => `${quantity} ${unit}`).join(" + ");
+}
+
+export function receiptProgressSummary(doc: VoucherDocument) {
+  const units = new Map<string, { received: number; pending: number }>();
+  for (const line of doc.lines) {
+    const unit = String(line.unit || "pcs"),
+      value = units.get(unit) || { received: 0, pending: 0 };
+    value.received = round(value.received + receiptQuantity(line));
+    value.pending = round(
+      value.pending + Math.max(0, number(line.qty) - receiptQuantity(line)),
+    );
+    units.set(unit, value);
+  }
+  return [...units]
+    .map(([unit, value]) => {
+      const suffix = units.size > 1 ? ` ${unit}` : "";
+      return `${value.received}${suffix} received${value.pending > 0 ? ` · ${value.pending}${suffix} pending` : ""}`;
+    })
+    .join(" · ");
+}
+
+/** Summarise the invoiced variant plan, never infer a partial receipt split. */
+export function receiptVariantSummary(line: VoucherLine) {
+  let rows: Pick<ReceiptPartition, "colour" | "size" | "quantity">[] =
+    receiptPartitions(line);
+  const plan = receivingVariantPlan(line);
+  if (plan) {
+    try {
+      const parsed = JSON.parse(plan);
+      if (Array.isArray(parsed)) rows = parsed;
+    } catch {
+      // The editor's existing validation reports a malformed saved plan.
+    }
+  }
+  if (!rows.length)
+    return [line.colour, line.size].filter(Boolean).join(" · ");
+  const colours = new Map<string, Map<string, number>>();
+  for (const row of rows) {
+    if (!row || (!row.colour && !row.size)) continue;
+    const sizes = colours.get(row.colour || "") || new Map<string, number>(),
+      size = row.size || "";
+    sizes.set(size, round((sizes.get(size) || 0) + number(row.quantity)));
+    colours.set(row.colour || "", sizes);
+  }
+  const count = [...colours.values()].reduce((sum, sizes) => sum + sizes.size, 0);
+  return [...colours]
+    .map(([colour, sizes]) =>
+      [
+        colour,
+        ...[...sizes].map(([size, quantity]) =>
+          count > 1 ? [size, String(quantity)].filter(Boolean).join(" ") : size,
+        ),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    )
+    .join(" / ");
 }

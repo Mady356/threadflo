@@ -16,7 +16,7 @@ import {
 } from "@/lib/smart-capture/photo-quality";
 import type { VoucherLine } from "@/lib/threadflo/voucher-config";
 import type { CaptureTarget } from "@/lib/server/smart-capture";
-import { money, Button, TaskHeader, Sheet } from "../ui";
+import { money, Button, TaskHeader, Sheet, NavigationAction } from "../ui";
 import { PrimaryActionBar } from "../foundation";
 import type { CapturePurpose } from "@/lib/smart-capture/photo-quality";
 import { InvoiceCaptureLayout } from "./InvoiceCaptureLayout";
@@ -717,19 +717,18 @@ export function PurchaseCamera({
             <p role="status">{qualityHint(issue, true)}</p>
           ) : null}
           {shown && allowDetail && !detailMode ? (
-            <Button
-              variant="navigation"
+            <NavigationAction
               disabled={waiting}
               onClick={() => void keep(true)}
             >
-              Add detail / another angle{" "}
+              <span>Add detail / another angle</span>
               <img
                 src="/approved/icons/plus.svg"
                 width="18"
                 height="18"
                 alt=""
               />
-            </Button>
+            </NavigationAction>
           ) : null}
         </div>
         <PrimaryActionBar flow>

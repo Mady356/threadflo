@@ -155,6 +155,9 @@
   width: 100%;
   font-size: 12px;
 }
+.purchase-colour-label { display:flex; align-items:center; gap:8px; }
+.purchase-colour-label > img, .purchase-colour-marker-space { width:12px; height:12px; flex:none; }
+.purchase-product-variants > button > small { padding-left:20px; }
 .purchase-product-card > .tf-tertiary-action {
   width: 178px;
 }
@@ -163,6 +166,9 @@
 }
 .purchase-product-tax {
   border-top: 1px solid var(--tf-border);
+}
+.tf-app .purchase-product-tax > button {
+  font: 400 12px/17px var(--tf-font);
 }
 .purchase-charge-card {
   font-size: 12px;
@@ -271,6 +277,14 @@
   font: 400 13px/18px var(--tf-font);
 }
 .purchase-preview-receiving-summary {font:400 14px/20px var(--tf-font);margin:0 0 12px;}
+.tf-app.tf-approved .purchase-item-note-overlay .tf-sheet {
+  height: min(586px, calc(100dvh - 16px));
+  padding-top: 14px;
+}
+.purchase-item-note-overlay .tf-sheet > .tf-action-navigation {
+  justify-content: flex-start;
+  text-align: left;
+}
 .purchase-item-match-context > :last-child {
   flex: 0 1 60%;
   min-width: 0;

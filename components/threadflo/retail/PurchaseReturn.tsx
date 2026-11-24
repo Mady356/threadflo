@@ -17,7 +17,10 @@ import {
   Sheet,
   ActionLink,
   NavigationAction,
+  EditableField,
+  InlineAddAction,
   money,
+  taxMoney,
 } from "../ui";
 import { PrimaryActionBar } from "../foundation";
 import { ModuleNavigation } from "../ModuleNavigation";
@@ -93,6 +96,8 @@ const dateLabel = (value: string) =>
     year: "numeric",
   });
 const rounded = (value: number) => Math.round(value * 1000) / 1000;
+const returnMoney = (value: number) =>
+  Math.round(value * 100) % 100 === 0 ? money(value) : taxMoney(value);
 
 export function PurchaseReturn() {
   const params = useSearchParams();
@@ -123,6 +128,7 @@ function PurchaseReturnFlow() {
     ),
     [notes, setNotes] = useState<Record<string, string>>({}),
     [noteItem, setNoteItem] = useState<string | null>(null),
+    [noteDraft, setNoteDraft] = useState(""),
     [reason, setReason] = useState("Incorrect goods"),
     [search, setSearch] = useState(""),
     [scan, setScan] = useState(false),
@@ -828,8 +834,7 @@ function PurchaseReturnFlow() {
                           ) : null}
                         </div>
                       ))}
-                      <Button
-                        variant="navigation"
+                      <InlineAddAction
                         disabled={
                           Boolean(intent) ||
                           rows.length >= item.availability.length
@@ -859,13 +864,16 @@ function PurchaseReturnFlow() {
                           alt=""
                         />
                         Add location
-                      </Button>
+                      </InlineAddAction>
                     </div>
                     <div className="purchase-return-item-actions">
                       <Button
                         variant="navigation"
                         disabled={Boolean(intent)}
-                        onClick={() => setNoteItem(item.id)}
+                        onClick={() => {
+                          setNoteDraft(notes[item.id] || "");
+                          setNoteItem(item.id);
+                        }}
                       >
                         {notes[item.id] ? "Edit note" : "+ Add note"}
                       </Button>
@@ -983,7 +991,7 @@ function PurchaseReturnFlow() {
                         .join(" · ")}
                     </small>
                     {parts.find((line) => line.note)?.note ? (
-                      <small>{parts.find((line) => line.note)?.note}</small>
+                      <><br /><small>{parts.find((line) => line.note)?.note}</small></>
                     ) : null}
                   </div>
                 );
@@ -992,11 +1000,11 @@ function PurchaseReturnFlow() {
                 <>
                   <div className="purchase-financial-row">
                     <span>Original invoice</span>
-                    <span>{money(plan.total)}</span>
+                    <span>{returnMoney(plan.total)}</span>
                   </div>
                   <div className="purchase-financial-row">
                     <span>Return value</span>
-                    <span>{money(total)}</span>
+                    <span>{returnMoney(total)}</span>
                   </div>
                   <div className="purchase-financial-row">
                     <span>Original purchase</span>
@@ -1032,7 +1040,7 @@ function PurchaseReturnFlow() {
                           }[row.key]
                         }
                       </span>
-                      <span>{money(row.value)}</span>
+                      <span>{returnMoney(row.value)}</span>
                     </div>
                   ))
               )}
@@ -1087,7 +1095,7 @@ function PurchaseReturnFlow() {
       {mode === "return" ? (
         <PrimaryActionBar flow>
           <strong>
-            {quantity} selected · source {plan?.invoice}
+            {validationIssue ? 'Check return quantity' : `${quantity} selected · source ${plan?.invoice || ''}`}
           </strong>
           <Button
             variant="primary"
@@ -1096,7 +1104,7 @@ function PurchaseReturnFlow() {
           >
             Review return
           </Button>
-          <small>Only original-purchase pieces can be returned.</small>
+          <small>{validationIssue || 'Only original-purchase pieces can be returned.'}</small>
         </PrimaryActionBar>
       ) : mode === "review" ? (
         <PrimaryActionBar flow>
@@ -1149,7 +1157,7 @@ function PurchaseReturnFlow() {
             <small>{linked.accounting_date}</small>
             <div className="purchase-financial-row">
               <span>Credit amount</span>
-              <span>{money(linked.amount)}</span>
+              <span>{returnMoney(linked.amount)}</span>
             </div>
             <small>
               Linked supplier evidence · no refund settlement is recorded by
@@ -1177,24 +1185,32 @@ function PurchaseReturnFlow() {
         />
       ) : null}
       {noteItem ? (
-        <Sheet title="Return item note" onClose={() => setNoteItem(null)}>
-          <label>
-            Optional note
+        <div className="purchase-return-note-overlay" data-figma-node="2387:9427">
+        <Sheet compact title="Item note" onClose={() => setNoteItem(null)} headerAction={<IconButton icon="return-close" label="Close note" onClick={() => setNoteItem(null)} />}>
+          <small>
+            {plan?.items.find((item) => item.id === noteItem)?.name} · Supplier article{" "}
+            {plan?.items.find((item) => item.id === noteItem)?.supplierCode || "Not set"}
+          </small>
+          <EditableField label="Note">
             <textarea
+              aria-label="Return item note"
+              rows={1}
               maxLength={1000}
-              value={notes[noteItem] || ""}
-              onChange={(event) =>
-                setNotes((current) => ({
-                  ...current,
-                  [noteItem]: event.target.value,
-                }))
-              }
+              value={noteDraft}
+              onChange={(event) => setNoteDraft(event.target.value)}
             />
-          </label>
-          <Button variant="primary" onClick={() => setNoteItem(null)}>
-            Done
+          </EditableField>
+          <Button variant="primary" onClick={() => {
+            setNotes((current) => ({ ...current, [noteItem]: noteDraft }));
+            setNoteItem(null);
+          }}>
+            Save note
+          </Button>
+          <Button variant="navigation" onClick={() => setNoteItem(null)}>
+            Cancel
           </Button>
         </Sheet>
+        </div>
       ) : null}
       {scan ? (
         <Scanner

@@ -23,7 +23,15 @@ export async function POST(request: Request) {
     const result = search.trim()?{data:await searchPurchaseWorklist(db,actor,entity,stage,search,offset),error:null}:await db.rpc('purchase_worklist_page', {p_business: actor.businessId, p_actor: actor.userId, p_entity: entity, p_stage: stage, p_offset: offset, p_local_ids: localIds});
     if (result.error) throw new AuthError('Purchase summaries unavailable. Apply migration 049 and retry. Device drafts are retained.', 503);
     if(returnsOnly){
-      const receipts=result.data.receipts||[],eligible=receipts.length?await db.rpc('purchase_return_eligible_ids',{p_business:actor.businessId,p_group:actor.businessGroupId,p_actor:actor.userId,p_ids:receipts.map((receipt:any)=>receipt.purchase_id)}):{data:[],error:null};if(eligible.error)throw new AuthError('Eligible return purchases unavailable. Install the reviewed Purchase return migration.',503);return NextResponse.json({...result.data,receipts:receipts.filter((receipt:any)=>(eligible.data||[]).includes(receipt.purchase_id))},{headers:{'Cache-Control':'private, no-store'}});
+      const receipts=result.data.receipts||[],eligible=receipts.length?await db.rpc('purchase_return_eligible_ids',{p_business:actor.businessId,p_group:actor.businessGroupId,p_actor:actor.userId,p_ids:receipts.map((receipt:any)=>receipt.purchase_id)}):{data:[],error:null};if(eligible.error)throw new AuthError('Eligible return purchases unavailable. Install the reviewed Purchase return migration.',503);
+      const rows=receipts.filter((receipt:any)=>(eligible.data||[]).includes(receipt.purchase_id));
+      // The lightweight worklist intentionally omits invoice details. Enrich
+      // return cards from the original purchase, never from its receipt date
+      // or an absent source-total coerced to zero.
+      const originals=rows.length?await db.from('purchase_entries').select('id,invoice_date,total').eq('business_group_id',actor.businessGroupId).eq('company_entity_id',entity).in('id',rows.map((receipt:any)=>receipt.purchase_id)):{data:[],error:null};
+      if(originals.error)throw new AuthError('Original purchase details unavailable. Retry loading eligible purchases.',503);
+      const byId=new Map((originals.data||[]).map((purchase:any)=>[purchase.id,purchase]));
+      return NextResponse.json({...result.data,receipts:rows.map((receipt:any)=>{const original=byId.get(receipt.purchase_id) as {invoice_date:string;total:number|string}|undefined;return original?{...receipt,document:{...receipt.document,h:{...receipt.document.h,date:original.invoice_date},sourceTotal:original.total==null?undefined:Number(original.total)}}:receipt;})},{headers:{'Cache-Control':'private, no-store'}});
     }
     return NextResponse.json(result.data, {headers: {'Cache-Control': 'private, no-store'}});
   } catch (error) { return authErrorResponse(error); }

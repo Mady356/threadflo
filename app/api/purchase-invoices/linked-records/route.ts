@@ -7,6 +7,7 @@ import {
 import { assertCaptureAccess } from "@/lib/server/capture-access";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { UUID } from "@/lib/server/sales-workspace";
+import { purchaseReturnReason } from "@/lib/threadflo/purchase-linked-history";
 export async function GET(request: Request) {
   try {
     const actor = await requireOperationalActor();
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
     const db = createSupabaseAdminClient(),
       purchase = await db
         .from("purchase_entries")
-        .select("company_entity_id")
+        .select("id,company_entity_id,supplier_id,invoice_number,invoice_date,total,created_at")
         .eq("id", id)
         .eq("business_group_id", actor.businessGroupId)
         .maybeSingle();
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
       purchase.data.company_entity_id,
       "invoice",
     );
-    const [receipts, returns, adjustments, credits] = await Promise.all([
+    const [receipts, returns, adjustments, credits, original, locations] = await Promise.all([
       db
         .from("purchase_receiving_events")
         .select("id,created_at,revision,response")
@@ -49,18 +50,38 @@ export async function GET(request: Request) {
         .order("created_at"),
       db
         .from("purchase_supplier_credit_notes")
-        .select("id,created_at,reference,amount,return_batch_id")
+        .select("id,created_at,reference,amount,return_batch_id,adjustment_id")
         .eq("business_id", actor.businessId)
         .eq("purchase_id", id)
         .order("created_at"),
+      db
+        .from("purchase_invoice_receipts")
+        .select("document")
+        .eq("business_id", actor.businessId)
+        .eq("purchase_id", id)
+        .maybeSingle(),
+      db
+        .from("inventory_locations")
+        .select("id,name")
+        .eq("company_entity_id", purchase.data.company_entity_id),
     ]);
-    if (receipts.error || returns.error || adjustments.error || credits.error)
+    if (receipts.error || returns.error || adjustments.error || credits.error || original.error || locations.error)
       throw new AuthError(
         "Linked Purchase history unavailable. Install the reviewed Purchase migrations before using linked events.",
         503,
       );
     return NextResponse.json(
       {
+        purchase: {
+          id,
+          invoice: purchase.data.invoice_number,
+          date: purchase.data.invoice_date,
+          createdAt: purchase.data.created_at,
+          total: Number(purchase.data.total),
+          supplierId: purchase.data.supplier_id,
+          document: original.data?.document || null,
+          locations: locations.data || [],
+        },
         events: [
           ...(receipts.data || []).map((row) => ({
             id: row.id,
@@ -73,7 +94,7 @@ export async function GET(request: Request) {
             id: row.id,
             at: row.created_at,
             title: "Purchase return recorded",
-            detail: row.request[2],
+            detail: purchaseReturnReason(row.request),
             href: `/purchase/purchase-returns?purchase=${id}&event=${row.id}`,
           })),
           ...(adjustments.data || []).map((row) => ({
@@ -88,7 +109,7 @@ export async function GET(request: Request) {
             at: row.created_at,
             title: "Supplier credit note linked",
             detail: `${row.reference} · ₹${row.amount} · refund not settled by this link`,
-            href: `/purchase/purchase-returns?purchase=${id}&event=${row.return_batch_id}`,
+            href: row.return_batch_id ? `/purchase/purchase-returns?purchase=${id}&event=${row.return_batch_id}` : row.adjustment_id ? `/purchase/purchase-returns?purchase=${id}&mode=correction&event=${row.adjustment_id}&creditNote=${row.id}` : `/r/${id}?creditNote=${row.id}`,
           })),
         ].sort((a, b) => a.at.localeCompare(b.at)),
       },

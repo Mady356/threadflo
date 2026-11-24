@@ -38,25 +38,7 @@ let browser;
   });
   const page = await context.newPage(),
     errors = [];
-  const screenshot = page.screenshot.bind(page);
-  page.screenshot = async (options) => {
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      await Promise.all(
-        [...document.images]
-          .filter((img) =>
-            new URL(img.src, location.href).pathname.startsWith("/approved/"),
-          )
-          .map((img) => img.decode()),
-      );
-      if (document.activeElement instanceof HTMLElement)
-        document.activeElement.blur();
-      await new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      );
-    });
-    return screenshot(options);
-  };
+  require("./purchase-browser-evidence.cjs").installPurchaseEvidence(page, { out, fixtureIdentity: "purchase-consolidated-browser-tests · fictional API fixtures" });
   page.setDefaultTimeout(30000);
   page.setDefaultNavigationTimeout(120000);
   page.on("pageerror", (error) => errors.push(error.message));
@@ -243,6 +225,16 @@ let browser;
       h: { ...document.h, purchase_stage: "posted" },
     },
   };
+  const returnReceipts = [receipt, ...[
+    ["Kalpnaa Handicraft Sarees", "26-27/00184", "2026-10-15", 18500],
+    ["Meera Fabrics", "MF-2381", "2026-11-01", 6800],
+  ].map(([supplierName, invoice, date, total], index) => {
+    const originalId = randomUUID();
+    return { ...receipt, draft_id: randomUUID(), purchase_id: originalId,
+      received_at: new Date(Date.now() - (index + 1) * 86400000).toISOString(),
+      document: { ...receipt.document, id: randomUUID(), recordId: originalId, sourceTotal: total,
+        h: { ...receipt.document.h, supplier_name: supplierName, bill_no: invoice, date } } };
+  })];
   let returnIntent = null,
     returnCalls = 0,
     credit = null,
@@ -275,7 +267,7 @@ let browser;
     return r.fulfill({
       json: {
         drafts: body.stage === "draft" ? drafts : [],
-        receipts: body.stage === "posted" ? [receipt] : [],
+        receipts: body.stage === "posted" ? returnReceipts : [],
         discarded: [],
         resolved: [],
         next: null,
@@ -307,6 +299,13 @@ let browser;
   await page.route("**/api/item-naming**", (r) =>
     r.fulfill({ json: { rule, revision: 0, editable: true } }),
   );
+  // This deterministic fixture explicitly uses matching reviewed master tax
+  // values. Failure/uncertainty remains a separate production state.
+  await page.route("**/api/purchase-invoices/tax-review", (r) => {
+    const request = r.request().postDataJSON();
+    assert.ok(request.entity && request.date && Array.isArray(request.lines));
+    return r.fulfill({ json: { warnings: {} } });
+  });
   await page.route("**/api/capture/profiles**", (r) =>
     r.fulfill({ json: { profiles: [] } }),
   );
@@ -426,6 +425,7 @@ let browser;
       },
     });
   });
+  await page.route("**/api/purchase-invoices/supplier-credit?**", r => r.fulfill({json:{notes:[]}}));
   await page.route("**/api/purchase-invoices/supplier-credit", (r) => {
     const body = r.request().postDataJSON();
     credit = {
@@ -487,6 +487,9 @@ let browser;
   await expect(page.locator(".purchase-home-records article")).toHaveCount(2);
   assert.equal(await page.locator(".tf-tabbar .tf-tab").count(), 4);
   await page.screenshot({ path: out + "/home-populated-390.png" });
+  await page.getByPlaceholder("Search supplier or invoice").fill("EX-1042");
+  await expect(page.locator(".purchase-home-records article")).toHaveCount(2);
+  await page.screenshot({ path: out + "/home-search-390.png" });
   await page.getByPlaceholder("Search supplier or invoice").fill("not-present");
   await expect(page.locator(".purchase-home-records article")).toHaveCount(0);
   await page.screenshot({ path: out + "/home-no-matches-390.png" });
@@ -495,25 +498,50 @@ let browser;
     .getByRole("button", { name: "Purchase return", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Continue", exact: true }),
+    page.getByRole("button", { name: "Continue return", exact: true }),
   ).toBeDisabled();
-  await expect(page.locator(".purchase-home-records article")).toHaveCount(1);
+  await expect(page.locator(".purchase-home-records article")).toHaveCount(3);
   await page.screenshot({ path: out + "/return-picker-none-390.png" });
-  await page.locator(".purchase-home-records article button").click();
+  await page.getByPlaceholder("Search supplier or invoice").fill("not-eligible");
+  await expect(page.locator(".purchase-home-records article")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Continue return", exact: true })).toBeDisabled();
+  await page.screenshot({ path: out + "/return-picker-empty-390.png" });
+  await page.getByPlaceholder("Search supplier or invoice").fill("");
+  await expect(page.locator(".purchase-home-records article")).toHaveCount(3);
+  await page.locator(".purchase-home-records article button").first().click();
   await expect(
-    page.getByRole("button", { name: "Continue", exact: true }),
+    page.getByRole("button", { name: "Continue return", exact: true }),
   ).toBeEnabled();
-  await page.locator(".purchase-home-records article button").click();
+  await page.locator(".purchase-home-records article button").first().click();
   await expect(
-    page.getByRole("button", { name: "Continue", exact: true }),
+    page.getByRole("button", { name: "Continue return", exact: true }),
   ).toBeDisabled();
-  await page.locator(".purchase-home-records article button").click();
+  for (const [index, state] of [[1, "second"], [2, "third"]]) {
+    await page.locator(".purchase-home-records article button").nth(index).click();
+    await expect(page.locator('.purchase-home-records button[aria-pressed="true"]')).toHaveCount(1);
+    await page.screenshot({ path: out + `/return-picker-${state}-390.png` });
+  }
+  await page.locator(".purchase-home-records article button").first().click();
+  const homeSelectionGeometry = await page.locator('.purchase-home-records button[aria-pressed="true"]').evaluate(row => {
+    const circle = row.querySelector(".ph-return-selection"), identity = circle?.nextElementSibling;
+    const mode = document.querySelector(".purchase-return-mode[data-selecting=true]");
+    const heading = mode?.querySelector("span"), close = mode?.querySelector("button");
+    const style = getComputedStyle(row);
+    return { circleWidth: circle?.getBoundingClientRect().width, identityLeft: identity?.getBoundingClientRect().left, headingLeft: heading?.getBoundingClientRect().left, closeRight: close?.getBoundingClientRect().right, background: style.backgroundColor, border: style.borderTopColor };
+  });
+  assert.equal(homeSelectionGeometry.circleWidth, 28, "The return selector remains a compact 28px wrapper instead of flexing across its row");
+  assert(Math.abs(homeSelectionGeometry.identityLeft - 74) <= 3, "The return purchase identity stays aligned beside its selector");
+  assert(Math.abs(homeSelectionGeometry.headingLeft - 20) <= 1 && Math.abs(homeSelectionGeometry.closeRight - 370) <= 1, "Return-mode heading and Close retain opposite approved 20px gutters");
+  assert.equal(homeSelectionGeometry.background, "rgb(226, 231, 239)", "A selected Purchase has the approved soft fill");
+  assert.equal(homeSelectionGeometry.border, "rgb(139, 158, 196)", "A selected Purchase has the approved accent outline");
   await page.screenshot({ path: out + "/return-picker-selected-390.png" });
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Continue return", exact: true }).click();
   await page
     .getByRole("heading", { name: "Return goods", exact: true })
     .waitFor();
   assert(new URL(page.url()).searchParams.get("purchase") === purchase);
+  await expect(page.getByRole("button", { name: "Review return", exact: true })).toBeDisabled();
+  await page.screenshot({ path: out + "/return-no-items-390.png" });
   await page
     .getByRole("button", { name: "+ Add", exact: true })
     .first()
@@ -529,9 +557,26 @@ let browser;
   ).toContainText("cannot exceed");
   assert.equal(returnCalls, 0);
   await page.screenshot({ path: out + "/return-invalid-390.png" });
+  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar small')).toContainText('cannot exceed');
+  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText('Check return quantity');
+  assert.ok((await page.locator('.purchase-return-workspace > .tf-primary-action-bar small').boundingBox()).y < 844, 'Invalid quantity guidance remains in the visible bottom action area');
   await page
     .getByLabel("Return Cotton kurta Navy M", { exact: true })
     .fill("2");
+  await page.getByRole("button", { name: "+ Add note", exact: true }).click();
+  const returnNote = page.getByRole("dialog", { name: "Item note", exact: true });
+  await returnNote.getByLabel("Return item note", { exact: true }).fill("Check stitching before display");
+  await page.screenshot({ path: out + "/return-item-note-390.png" });
+  await returnNote.getByRole("button", { name: "Save note", exact: true }).click();
+  await page.getByRole("button", { name: "Edit note", exact: true }).click();
+  await expect(returnNote.getByLabel("Return item note", { exact: true })).toHaveValue("Check stitching before display");
+  await returnNote.getByLabel("Return item note", { exact: true }).fill("This return note edit is cancelled");
+  await returnNote.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Edit note", exact: true }).click();
+  await expect(returnNote.getByLabel("Return item note", { exact: true })).toHaveValue("Check stitching before display");
+  await returnNote.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.locator(".purchase-return-content").evaluate(element => { element.scrollTop = 0; });
+  await page.screenshot({ path: out + "/return-one-item-390.png" });
   await page.getByRole("button", { name: "Add location", exact: true }).click();
   await page
     .getByLabel("Cotton kurta return allocation 1", { exact: true })
@@ -540,6 +585,7 @@ let browser;
     .getByLabel("Cotton kurta return allocation 2", { exact: true })
     .fill("1");
   await page.getByRole("button", { name: "+ Add", exact: true }).click();
+  await page.locator(".purchase-return-content").evaluate(element => { element.scrollTop = 0; });
   await page.screenshot({
     path: out + "/return-multiple-items-locations-390.png",
   });
@@ -557,6 +603,8 @@ let browser;
     page.locator('.purchase-return-workspace [role="alert"]'),
   ).toContainText("lost acknowledgment");
   assert.equal(returnIntent.lines.length, 3);
+  assert.equal(returnIntent.lines.filter(line => line.itemId === items[0].id).length, 2, "The first item retains both explicitly reviewed return locations");
+  assert.equal(returnIntent.lines.filter(line => line.itemId === items[0].id).every(line => line.note === "Check stitching before display"), true, "Saved item note belongs only to the intended returned item and survives the complete atomic request");
   assert.equal(
     returnIntent.lines.reduce((sum, line) => sum + line.credit, 0),
     1417.5,
@@ -636,6 +684,30 @@ let browser;
     .waitFor();
   assert.equal(correctionCalls, 2);
   await page.screenshot({ path: out + "/correction-recorded-390.png" });
+  await page.getByRole("button", { name: "Share adjustment", exact: true }).click();
+  const adjustmentShare = page.getByRole("dialog", { name: "Share adjustment", exact: true });
+  await expect(adjustmentShare.getByRole("button", { name: "Share selected files", exact: true })).toBeEnabled();
+  await page.screenshot({ path: out + "/share-adjustment-390.png" });
+  await adjustmentShare.getByRole("button", { name: "Back", exact: true }).click();
+  // History includes only events on this correction's source Purchase.
+  // The goods return above belongs to a different Purchase and cannot be linked here.
+  await page.route("**/api/purchase-invoices/linked-records?**", route => {
+    const id = new URL(route.request().url()).searchParams.get("purchase");
+    assert.equal(id, correctionPurchase, "Linked history queries the correction's actual source Purchase");
+    return route.fulfill({ json: { purchase: { id: correctionPurchase, invoice: document.h.bill_no, date: document.h.date, createdAt: "2026-10-01T10:00:00Z", total: 9240, supplierId: supplier, document, locations }, events: [
+      { id: correctionIntent.id, at: "2026-11-23T10:00:00Z", title: "Amount correction", detail: "₹252 reduction · stock unchanged", href: `/purchase/purchase-returns?purchase=${correctionPurchase}&mode=correction&event=${correctionIntent.id}` },
+    ] } });
+  });
+  await page.getByRole("button", { name: "History & linked records Open", exact: true }).click();
+  const correctionHistory = page.getByRole("dialog", { name: "Purchase history", exact: true });
+  await expect(correctionHistory.getByRole("link")).toHaveCount(4);
+  await expect(correctionHistory.locator(".purchase-history-summary")).toContainText("Purchase recorded");
+  await expect(correctionHistory.locator(".purchase-history-summary")).toContainText(document.h.bill_no);
+  await expect(correctionHistory.locator(".purchase-history-summary")).toContainText("Main Godown");
+  await expect(correctionHistory.getByRole("link", { name: /Supplier ·/ })).toHaveAttribute("href", `/more/parties/${supplier}`);
+  await expect(correctionHistory.getByRole("link", { name: /Amount correction/ })).toHaveAttribute("href", `/purchase/purchase-returns?purchase=${correctionPurchase}&mode=correction&event=${correctionIntent.id}`);
+  await page.screenshot({ path: out + "/purchase-linked-history-390.png" });
+  await correctionHistory.locator(".tf-primary-action-bar").getByRole("button", { name: "Back to purchase", exact: true }).click();
   for (const width of [320, 360, 390, 430, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.waitForTimeout(150);
@@ -682,10 +754,15 @@ let browser;
   await page
     .getByRole("button", { name: "Choose supplier", exact: true })
     .click();
+  await expect(page.getByLabel("Supplier name search", { exact: true })).toHaveValue("");
+  await expect(page.getByRole("dialog", { name: "Supplier", exact: true }).getByRole("button", { name: /Example Textiles/ })).toHaveCount(1);
+  await page.screenshot({ path: out + "/manual-supplier-search-390.png" });
   await page
     .getByRole("dialog", { name: "Supplier", exact: true })
     .getByRole("button", { name: /Example Textiles/ })
     .click();
+  await expect(page.getByRole("button", { name: "Choose supplier", exact: true })).toContainText(plan.supplier);
+  await page.screenshot({ path: out + "/manual-supplier-selected-390.png" });
   await page
     .getByRole("button", { name: "Add invoice item", exact: true })
     .click();
@@ -696,19 +773,28 @@ let browser;
   await page
     .getByRole("button", { name: "+ Add new item", exact: true })
     .click();
+  await expect(page.getByLabel("Supplier article *", { exact: true })).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Add item to purchase", exact: true })).toBeDisabled();
+  await page.screenshot({ path: out + "/manual-new-item-empty-390.png" });
+  assert.equal(await page.getByLabel('Product type *', {exact:true}).locator('..').evaluate(element => element.getBoundingClientRect().height),54,'Manual item field uses the consolidated54px density');
   await page
-    .getByLabel("Item name · suggested", { exact: true })
+    .getByLabel("Item name *", { exact: true })
     .fill("Manual kurta");
   await page.getByLabel("Product type *", { exact: true }).fill("kurta");
   await page.getByLabel("Supplier article *", { exact: true }).fill("MANUAL-1");
   await page.getByLabel("HSN *", { exact: true }).fill("6204");
   await page.getByLabel("Quantity (pcs) *", { exact: true }).fill("3");
+  await expect(page.getByRole("button", { name: "Add item to purchase", exact: true })).toBeDisabled();
+  await page.getByLabel("Purchase rate (₹ / pc) *", { exact: true }).fill("500");
+  await page.getByLabel("Item discount", { exact: true }).fill("0");
+  await expect(page.getByRole("button", { name: "Add item to purchase", exact: true })).toBeEnabled();
   await page
-    .getByRole("button", { name: "More item details", exact: true })
+    .getByRole("button", { name: "More item details · optional", exact: true })
     .click();
   await page.getByLabel("Fabric / material", { exact: true }).fill("Cotton");
   await page.screenshot({ path: out + "/more-item-details-390.png" });
   await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.locator(".purchase-return-content").evaluate(element => { element.scrollTop = 0; });
   await page.screenshot({ path: out + "/manual-new-item-390.png" });
   await page
     .getByRole("button", { name: "Add item to purchase", exact: true })
@@ -725,6 +811,10 @@ let browser;
     "Manual item preparation never posts a return or purchase",
   );
   await page.screenshot({ path: out + "/review-collapsed-items-390.png" });
+  await expect.poll(() => page.evaluate(id => {
+    const key = Object.keys(localStorage).find(key => key.endsWith(`:pe:${id}`));
+    return key ? JSON.parse(localStorage.getItem(key)).doc.lines[0]?.fabric : null;
+  }, manual.id)).toBe("Cotton");
   await page
     .getByRole("button", { name: "Edit Manual kurta", exact: true })
     .click();
@@ -891,10 +981,10 @@ let browser;
     .getByRole("button", { name: "Add colour", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: /Blue M · 1 pcs/ }),
+    page.getByRole("button", { name: "Blue M 1", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /Red M · 2 pcs/ }),
+    page.getByRole("button", { name: "Red M 2", exact: true }),
   ).toBeVisible();
   await expect
     .poll(() =>
@@ -920,6 +1010,67 @@ let browser;
     ],
   );
   await page.screenshot({ path: out + "/same-design-colours-390.png" });
+  // Received cards retain the invoiced variants while staff explicitly allocate
+  // partial stock or split the physical receipt between locations.
+  async function openDraftReceiving() {
+    const receivingDraft = structuredClone(document);
+    receivingDraft.id = randomUUID();
+    delete receivingDraft.recordId;
+    receivingDraft.confirmed = false;
+    receivingDraft.h.purchase_stage = "draft";
+    receivingDraft.h.physical_receipt_confirmed = false;
+    receivingDraft.lines[0].receiptPartitions = JSON.stringify([
+      { id: "navy-m", colour: "Navy", size: "M", quantity: 8, location: main },
+      { id: "navy-l", colour: "Navy", size: "L", quantity: 4, location: main },
+    ]);
+    const key = `threadflo:draft:v1:bg-main:u-owner:${entity}:pe:${receivingDraft.id}`;
+    retainedDrafts.set(key, { savedAt: Date.now(), doc: receivingDraft });
+    await page.evaluate(({ key, doc }) => localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), doc })), { key, doc: receivingDraft });
+    await page.goto(base + "/purchase/purchase-entry?draft=" + receivingDraft.id);
+    await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
+    await page.locator(".purchase-receiving-action").click();
+    await page.getByRole("dialog", { name: "Received items", exact: true }).waitFor();
+    return key;
+  }
+  await openDraftReceiving();
+  await expect(page.locator(".purchase-receiving-count")).toHaveText("2 items · 20 pcs invoiced");
+  await expect(page.locator(".purchase-receipt-top small").first()).toHaveText("Navy · M 8 · L 4");
+  await expect(page.locator(".purchase-receiving-summary")).toHaveText("20 received");
+  await page.screenshot({ path: out + "/received-full-390.png" });
+  await page.getByLabel("Received Cotton kurta", { exact: true }).fill("8");
+  await expect(page.getByLabel("Cotton kurta Navy M quantity at location 1", { exact: true })).toHaveValue("8");
+  await expect(page.getByLabel("Cotton kurta Navy L quantity at location 1", { exact: true })).toHaveValue("4");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.locator(".purchase-receiving-content [role=alert]")).toContainText("must equal received quantity");
+  await page.getByLabel("Cotton kurta Navy L quantity at location 1", { exact: true }).fill("0");
+  await expect(page.locator(".purchase-receiving-summary")).toHaveText("16 received · 4 pending");
+  await expect(page.locator(".purchase-receipt-top small").first()).toHaveText("Navy · M 8 · L 4");
+  await page.screenshot({ path: out + "/received-partial-explicit-390.png" });
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Received items", exact: true })).toHaveCount(0);
+  const multiLocationKey = await openDraftReceiving();
+  await page.getByRole("button", { name: "Add location", exact: true }).first().click();
+  await expect(page.getByLabel("Cotton kurta location 2", { exact: true })).toHaveValue("");
+  await page.getByLabel("Cotton kurta location 2", { exact: true }).selectOption(showroom);
+  await page.getByLabel("Cotton kurta Navy M quantity at location 2", { exact: true }).fill("5");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.locator(".purchase-receiving-content [role=alert]")).toContainText("must equal received quantity");
+  await page.getByLabel("Cotton kurta Navy M quantity at location 1", { exact: true }).fill("3");
+  await expect(page.getByLabel("Cotton kurta allocation 1", { exact: true })).toHaveValue("7");
+  await expect(page.getByLabel("Cotton kurta allocation 2", { exact: true })).toHaveValue("5");
+  await expect(page.locator(".purchase-receiving-summary")).toHaveText("20 received");
+  await page.screenshot({ path: out + "/received-extra-location-explicit-390.png" });
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Received items", exact: true })).toHaveCount(0);
+  await expect.poll(() => page.evaluate(({ key, location }) => JSON.parse(JSON.parse(localStorage.getItem(key)).doc.lines[0].receiptPartitions).find(row => row.location === location && row.size === "M")?.quantity, { key: multiLocationKey, location: showroom })).toBe(5);
+  const allocatedLine = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).doc.lines[0], multiLocationKey);
+  assert.equal(allocatedLine.qty, 12, "Receiving never changes the original invoiced quantity");
+  assert.equal(allocatedLine.rate, 500, "Receiving never changes invoice liability");
+  assert.deepEqual(JSON.parse(allocatedLine.receiptPartitions).filter(row => row.quantity > 0).map(({ colour, size, quantity, location }) => ({ colour, size, quantity, location })), [
+    { colour: "Navy", size: "M", quantity: 3, location: main },
+    { colour: "Navy", size: "L", quantity: 4, location: main },
+    { colour: "Navy", size: "M", quantity: 5, location: showroom },
+  ]);
   // Saved receipts use a dedicated read-only refresh path, never the draft editor.
   const partial = structuredClone(document);
   partial.id = randomUUID();
@@ -974,6 +1125,7 @@ let browser;
   await expect(
     page.getByRole("button", { name: /^Received items/ }),
   ).toContainText("16 of 20");
+  await page.screenshot({ path: out + "/recorded-partial-390.png" });
   await page.getByRole("button", { name: /^Received items/ }).click();
   await page.screenshot({ path: out + "/received-existing-16-of-20-390.png" });
   await page.getByLabel("Received Cotton kurta", { exact: true }).fill("12");
@@ -1052,6 +1204,36 @@ let browser;
   await expect(
     page.getByRole("button", { name: "Review captured page 2", exact: true }),
   ).toBeVisible();
+  await page.getByLabel("Invoice document file", { exact: true }).setInputFiles({
+    name: "fictional-page-three.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(imageBytes, "base64"),
+  });
+  await expect(page.getByRole("button", { name: "Review captured page 3", exact: true })).toBeVisible();
+  await page.screenshot({ path: out + "/camera-three-pages-390.png" });
+  const scanOrder = () => page.evaluate(async target => {
+    const db = await new Promise((resolve, reject) => { const request = indexedDB.open("threadflo-purchase-photos-v1", 1); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const rows = await new Promise((resolve, reject) => { const request = db.transaction("photos").objectStore("photos").getAll(); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    return rows.find(row => row.target.targetId === target && row.invoiceScan?.role === "session" && !row.invoiceScan.finalized)?.invoiceScan.order || [];
+  }, cameraId);
+  const originalPageOrder = await scanOrder();
+  assert.equal(originalPageOrder.length, 3, "All three captured page identities are durably retained");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Review captured page 3", exact: true })).toBeVisible();
+  assert.deepEqual(await scanOrder(), originalPageOrder, "Reload restores the same three ordered source page identities");
+  await page.getByRole("button", { name: "Review captured page 1", exact: true }).click();
+  const scannedPages = page.getByRole("dialog", { name: "Scanned pages", exact: true });
+  await expect(scannedPages.getByText("1 / 3", { exact: true })).toBeVisible();
+  await scannedPages.getByRole("button", { name: "Move later", exact: true }).click();
+  await expect(scannedPages.getByText("2 / 3", { exact: true })).toBeVisible();
+  assert.deepEqual(await scanOrder(), [originalPageOrder[1], originalPageOrder[0], originalPageOrder[2]], "Moving a page reorders its actual retained identity");
+  await scannedPages.getByRole("button", { name: "Move earlier", exact: true }).click();
+  await expect(scannedPages.getByText("1 / 3", { exact: true })).toBeVisible();
+  assert.deepEqual(await scanOrder(), originalPageOrder, "Moving the source back preserves its original identity and order");
+  await page.screenshot({ path: out + "/camera-pages-review-390.png" });
+  await scannedPages.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("button", { name: "Remove", exact: true }).last().click();
+  await expect(page.getByRole("button", { name: "Review captured page 3", exact: true })).toHaveCount(0);
   await page
     .getByRole("button", { name: "Remove", exact: true })
     .last()
@@ -1064,6 +1246,8 @@ let browser;
     .getByRole("heading", { name: "Invoice reading paused", exact: true })
     .waitFor();
   await page.screenshot({ path: out + "/reading-paused-390.png" });
+  await expect(page.getByText("Unmocked test request blocked", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Upload diagnostics", { exact: true })).toHaveCount(0);
   await page
     .getByRole("button", { name: "Review saved pages", exact: true })
     .click();
@@ -1073,6 +1257,58 @@ let browser;
       .getByText("Page 1 of 1", { exact: true }),
   ).toBeVisible();
   await page.screenshot({ path: out + "/reading-original-retained-390.png" });
+  await page.getByRole("dialog", { name: "Saved invoice pages", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "Enter manually", exact: true }).click();
+  await page.getByRole("heading", { name: "Purchase details", exact: true }).waitFor();
+  await expect(page.getByText("Saved supplier invoice retained with this draft.", { exact: true })).toBeVisible();
+  await page.screenshot({ path: out + "/manual-retained-invoice-390.png" });
+  const retainedOriginals = await page.evaluate(async target => {
+    const db = await new Promise((resolve, reject) => { const request = indexedDB.open("threadflo-purchase-photos-v1", 1); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const rows = await new Promise((resolve, reject) => { const request = db.transaction("photos").objectStore("photos").getAll(); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    return rows.filter(row => row.target.targetId === target && row.lineId === "__invoice__").reduce((count, row) => count + (row.invoiceFiles?.length || 0), 0);
+  }, cameraId);
+  assert.equal(retainedOriginals, 1, "Manual continuation retains the saved original invoice file without creating another original");
+  // Explicitly reviewed synthetic photo fixture, not an OCR/provider result.
+  // Its source is the same actual fictional PNG uploaded above, served unchanged.
+  const reviewedPhoto = structuredClone(document);
+  reviewedPhoto.id = randomUUID();
+  delete reviewedPhoto.recordId;
+  reviewedPhoto.confirmed = false;
+  reviewedPhoto.source = "photo";
+  reviewedPhoto.sourceUrl = `${base}/api/purchase-invoices/fictional-source/${reviewedPhoto.id}.png`;
+  reviewedPhoto.h = { ...reviewedPhoto.h, purchase_stage: "draft", purchase_manual_entry: false, purchase_photo_review: true };
+  const reviewedPhotoKey = `threadflo:draft:v1:bg-main:u-owner:${entity}:pe:${reviewedPhoto.id}`;
+  const reviewedPhotoBytes = Buffer.from(imageBytes, "base64");
+  await page.route(reviewedPhoto.sourceUrl, route => route.fulfill({ contentType: "image/png", body: reviewedPhotoBytes }));
+  retainedDrafts.set(reviewedPhotoKey, { savedAt: Date.now(), doc: reviewedPhoto });
+  await page.evaluate(({ key, doc }) => localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), doc })), { key: reviewedPhotoKey, doc: reviewedPhoto });
+  await page.goto(base + "/purchase/purchase-entry?draft=" + reviewedPhoto.id);
+  await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
+  await expect(page.locator(".purchase-items-heading")).toContainText("Items · 2");
+  await expect(page.getByRole("button", { name: "Edit Cotton kurta", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit Kids shirt", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^View invoice/ })).toBeEnabled();
+  await expect.poll(() => page.locator('img[src="/approved/icons/purchase-navy-colour.svg"]').first().evaluate(image => image.complete && image.naturalWidth === 12 && image.getBoundingClientRect().width === 12)).toBe(true);
+  await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
+  await expect.poll(() => page.locator('img[src="/approved/icons/purchase-document.svg"]').evaluate(image => {
+    const bounds = image.getBoundingClientRect();
+    return image.complete && image.naturalWidth === 18 && bounds.width === 18 && bounds.height === 18;
+  })).toBe(true);
+  await page.locator(".purchase-review-content").evaluate(element => { element.scrollTop = 0; });
+  await page.screenshot({ path: out + "/review-photo-items-390.png" });
+  await page.getByRole("button", { name: "Edit Cotton kurta", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Edit Cotton kurta", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("spinbutton", { name: "Cotton kurta Quantity · pcs", exact: true })).toHaveValue("12");
+  await page.locator(".purchase-review-content").evaluate(element => { element.scrollTop = 0; });
+  await page.screenshot({ path: out + "/review-photo-expanded-390.png" });
+  await page.getByRole("button", { name: "Edit Cotton kurta", exact: true }).click();
+  const sourceResponse = page.waitForResponse(response => response.url() === reviewedPhoto.sourceUrl && response.request().resourceType() === "image");
+  await page.getByRole("button", { name: /^View invoice/ }).click();
+  const originalInvoice = page.getByRole("dialog", { name: "Original supplier invoice", exact: true });
+  await expect.poll(() => originalInvoice.getByRole("img", { name: "Original invoice page 1", exact: true }).evaluate(image => image.complete && image.naturalWidth === 800)).toBe(true);
+  assert.deepEqual(await (await sourceResponse).body(), reviewedPhotoBytes, "View original displays the actual retained fictional source bytes unchanged");
+  await page.screenshot({ path: out + "/original-invoice-viewer-390.png" });
+  await originalInvoice.locator(".wf-action-bar").getByRole("button", { name: "Back to purchase", exact: true }).click();
   assert.deepEqual(errors, []);
   writeFileSync(
     out + "/results.json",

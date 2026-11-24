@@ -9,11 +9,12 @@ import {
   type VoucherLine,
 } from "@/lib/threadflo/voucher-config";
 import {
-  receiptQuantity,
   receivingAllocations,
   receivingErrors,
   setReceivingQuantity,
-  receiptSummary,
+  receiptInvoicedSummary,
+  receiptProgressSummary,
+  receiptVariantSummary,
   receivingVariantPlan,
 } from "@/lib/threadflo/purchase-receiving";
 import type { ReceiptPartition } from "@/lib/threadflo/receipt-partitions";
@@ -76,35 +77,17 @@ export function ReceivedItems({
       />
       <div className="purchase-receiving-content" data-figma-node="2387:4277">
         <p className="purchase-receiving-count">
-          {doc.lines.length} items ·{" "}
-          {doc.lines
-            .map((line) => `${number(line.qty)} ${line.unit || "pcs"}`)
-            .join(" + ")}{" "}
-          invoiced
+          {doc.lines.length} {doc.lines.length === 1 ? "item" : "items"} ·{" "}
+          {receiptInvoicedSummary(doc)} invoiced
         </p>
         {doc.lines.map((line) => {
-          const rows = receivingAllocations(line, defaultLocation),
-            received = receiptQuantity(line),
-            pending = Math.max(
-              0,
-              Math.round((number(line.qty) - received) * 1000) / 1000,
-            ),
-            variants = [
-              ...new Set(
-                rows
-                  .map((row) =>
-                    [row.colour, row.size].filter(Boolean).join(" · "),
-                  )
-                  .filter(Boolean),
-              ),
-            ];
           return (
             <article key={line.id} className="purchase-receipt-card">
               <div className="purchase-receipt-top">
                 <div>
                   <strong>{line.name}</strong>
                   <small>
-                    {variants.join(" / ") ||
+                    {receiptVariantSummary(line) ||
                       String(line.supplierCode || line.code || "")}
                   </small>
                 </div>
@@ -136,7 +119,6 @@ export function ReceivedItems({
                 <b>
                   {number(line.qty)} {String(line.unit || "pcs")}
                 </b>
-                {pending > 0 ? <small>{pending} pending</small> : null}
               </div>
               <ReceiptAllocations
                 line={line}
@@ -148,7 +130,7 @@ export function ReceivedItems({
             </article>
           );
         })}
-        <p>{receiptSummary(doc)}</p>
+        <p className="purchase-receiving-summary">{receiptProgressSummary(doc)}</p>
         {error ? <p role="alert">{error}</p> : null}
         {error && recovery ? (
           <Button variant="navigation" disabled={busy} onClick={recovery}>

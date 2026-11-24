@@ -35,25 +35,7 @@ let browser;
   const page = await c.newPage(),
     errors = [],
     drafts = new Map();
-  const screenshot = page.screenshot.bind(page);
-  page.screenshot = async (options) => {
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      await Promise.all(
-        [...document.images]
-          .filter((img) =>
-            new URL(img.src, location.href).pathname.startsWith("/approved/"),
-          )
-          .map((img) => img.decode()),
-      );
-      if (document.activeElement instanceof HTMLElement)
-        document.activeElement.blur();
-      await new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      );
-    });
-    return screenshot(options);
-  };
+  require("./purchase-browser-evidence.cjs").installPurchaseEvidence(page, { out, fixtureIdentity: "retail-purchase-browser-tests · fictional API fixtures" });
   page.setDefaultTimeout(30000);
   page.setDefaultNavigationTimeout(120000);
   page.on("pageerror", (e) => errors.push(e.message));
@@ -164,6 +146,7 @@ let browser;
       },
     }),
   );
+  await page.route("**/api/purchase-invoices/supplier-credit?**", r => r.fulfill({json:{notes:[]}}));
   await page.route("**/api/purchase-invoices/source?**", (r) =>
     r.fulfill({
       json: {
@@ -359,7 +342,7 @@ let browser;
     .fill("R1-CORRECTED");
   await editor.getByLabel("Product type *", { exact: true }).fill("lehenga");
   await editor
-    .getByLabel("Item name · suggested", { exact: true })
+    .getByLabel("Item name *", { exact: true })
     .fill("Corrected design");
   await expect(
     editor.getByLabel("Business code", { exact: true }),

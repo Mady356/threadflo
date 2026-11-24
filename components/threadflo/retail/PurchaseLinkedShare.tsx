@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button, TaskHeader, money } from "../ui";
+import { Button, TaskHeader, money, NavigationAction } from "../ui";
 import { PrimaryActionBar } from "../foundation";
 import { ProductionFlow } from "../production/ProductionFlow";
 import { purchaseLinkedPDF } from "@/lib/threadflo/purchase-linked-pdf";
@@ -145,13 +145,12 @@ export function PurchaseLinkedShare({
         <small>
           Each selected document and photo is shared as its own file.
         </small>
-        <Button
-          variant="navigation"
+        <NavigationAction
           disabled={!file}
           onClick={() => file && downloadFiles([file])}
         >
-          Print / Save PDF
-        </Button>
+          <span>Print / Save PDF</span><span>Open</span>
+        </NavigationAction>
         {!file && !error ? <p role="status">Preparing saved record…</p> : null}
         {error ? (
           <p role="alert">

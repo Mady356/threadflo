@@ -120,26 +120,29 @@
   flex-direction: column;
   gap: 4px;
 }
-.purchase-page-preview {
+.tf-app .purchase-page-preview {
   display: flex;
   gap: 8px;
   align-items: center;
   width: 100%;
   text-align: left;
-  min-height: 48px;
-  padding: 0;
+  min-height: 54px;
+  padding: 4px 6px;
   border: 0;
-  background: transparent;
+  background: var(--tf-background);
+  color: var(--tf-muted);
   font: 400 12px/17px var(--tf-font);
 }
 .purchase-page-preview img {
-  width: 42px;
-  height: 48px;
+  width: 36px;
+  height: 46px;
+  flex: none;
   object-fit: contain;
 }
 .purchase-page-preview span {
   display: grid;
   gap: 2px;
+  min-width: 0;
 }
 .purchase-captured-page > div {
   display: flex;

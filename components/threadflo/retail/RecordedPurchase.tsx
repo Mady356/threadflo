@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
   type VoucherDocument,
@@ -15,7 +14,6 @@ import {
 } from "@/lib/threadflo/purchase-invoice";
 import {
   Button,
-  Sheet,
   money,
   SearchInput,
   ActionLink,
@@ -28,6 +26,7 @@ import { ReceiveRemaining } from "./ReceiveRemaining";
 import type { Place } from "../PlaceSelect";
 import { ModuleNavigation } from "../ModuleNavigation";
 import { PurchaseLinkedHistory } from "./PurchaseLinkedHistory";
+import { PurchaseCreditEvidence } from "./PurchaseCreditEvidence";
 import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
 import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";
 import { receiptSummary } from "@/lib/threadflo/purchase-receiving";
@@ -61,7 +60,6 @@ export function RecordedPurchase({
     [receiving, setReceiving] = useState(false),
     [pendingModule, setPendingModule] = useState<string | null>(null),
     [history, setHistory] = useState(params.get("history") === "1"),
-    [masters, setMasters] = useState(false),
     [query, setQuery] = useState(""),
     [scan, setScan] = useState(false),
     totals = calculate(doc, invoiceInterstate(doc));
@@ -233,6 +231,7 @@ export function RecordedPurchase({
             <span>History &amp; linked records</span>
             <small>View ›</small>
           </Button>
+          {doc.recordId ? <PurchaseCreditEvidence purchaseId={doc.recordId} invoice={String(doc.h.bill_no||"")} supplier={String(doc.h.supplier_name||"")} /> : null}
         </section>
       </div>
       <footer className="wf-action-bar wf-purchase-share">
@@ -288,63 +287,15 @@ export function RecordedPurchase({
           onClose={() => setPrinting(false)}
         />
       ) : null}
-      {masters ? (
-        <Sheet title="Linked masters" onClose={() => setMasters(false)}>
-          <div className="v7-origin-list">
-            {doc.lines
-              .filter((line) => line.pid)
-              .map((line) => (
-                <Link
-                  key={line.id}
-                  href={`/products/${encodeURIComponent(line.pid)}`}
-                >
-                  <strong>{line.name}</strong>
-                  <small>{line.code}</small>
-                </Link>
-              ))}
-            {!doc.lines.some((line) => line.pid) ? (
-              <p>No linked item masters.</p>
-            ) : null}
-            <Link
-              href={`/more/parties/${encodeURIComponent(String(doc.h.party || ""))}`}
-            >
-              Supplier master
-            </Link>
-          </div>
-        </Sheet>
-      ) : null}
       {history ? (
-        <Sheet
-          title="Purchase history & linked records"
+        <PurchaseLinkedHistory
+          purchaseId={doc.recordId || doc.id}
+          document={doc}
+          locationName={locationName}
           onClose={() => setHistory(false)}
-        >
-          <div className="v7-history">
-            <p>
-              {doc.confirmed ? "Recorded" : "Received · accounting pending"} ·{" "}
-              {String(doc.h.bill_no || "")}
-            </p>
-            <Button
-              onClick={() => {
-                setHistory(false);
-                setMasters(true);
-              }}
-            >
-              Linked item and supplier masters
-            </Button>
-            {doc.history.map((event, index) => (
-              <article key={index}>
-                <strong>{event.title}</strong>
-                <p>{event.detail}</p>
-              </article>
-            ))}
-            {doc.recordId ? (
-              <PurchaseLinkedHistory purchaseId={doc.recordId} />
-            ) : null}
-            {doc.recordId ? (
-              <SupplierPayments purchaseId={doc.recordId} />
-            ) : null}
-          </div>
-        </Sheet>
+          original={original ? () => { setHistory(false); original(); } : undefined}
+          extras={doc.recordId ? <SupplierPayments purchaseId={doc.recordId} /> : undefined}
+        />
       ) : null}
     </>
   );

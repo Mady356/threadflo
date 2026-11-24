@@ -22,8 +22,8 @@ import { PrimaryActionBar } from "../foundation";
 import "./purchase-return.css";
 import { PurchaseLinkedShare } from "./PurchaseLinkedShare";
 import { ModuleNavigation } from "../ModuleNavigation";
-import { Sheet } from "../ui";
 import { PurchaseLinkedHistory } from "./PurchaseLinkedHistory";
+import { PurchaseCreditEvidence } from "./PurchaseCreditEvidence";
 type Request = {
   id: string;
   purchaseId: string;
@@ -42,6 +42,14 @@ type Source = {
   hasReturns: boolean;
   financialState?: PurchaseFinancialState;
 };
+const dateLabel = (value: string) =>
+  value
+    ? new Date(`${value}T12:00:00`).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "";
 export function AmountCorrection({
   purchaseId,
   recordId,
@@ -375,7 +383,7 @@ export function AmountCorrection({
               {step === "recorded" ? (
                 <>
                   <small>
-                    {String(record?.accounting_date || "")} · original{" "}
+                    {dateLabel(String(record?.accounting_date || ""))} · original{" "}
                     {String(source.document.h.bill_no || "")}
                   </small>
                   <div className="purchase-financial-row">
@@ -407,9 +415,13 @@ export function AmountCorrection({
                 <span>{money(source.total)}</span>
               </div>
               <div className="purchase-financial-row">
-                <span>Linked adjustment</span>
                 <span>
-                  {adjustment.total < 0 ? "−" : "+"}
+                  {step === "recorded"
+                    ? `Amount ${reduction ? "reduction" : "increase"}`
+                    : "Linked adjustment"}
+                </span>
+                <span>
+                  {step === "recorded" ? "" : adjustment.total < 0 ? "−" : "+"}
                   {money(Math.abs(adjustment.total))}
                 </span>
               </div>
@@ -457,6 +469,7 @@ export function AmountCorrection({
                   <span>History &amp; linked records</span>
                   <span>Open</span>
                 </NavigationAction>
+                {record?.id ? <PurchaseCreditEvidence purchaseId={purchaseId} adjustmentId={record.id} invoice={String(source.document.h.bill_no||"")} supplier={String(source.document.h.supplier_name||"")} /> : null}
               </>
             )}
           </>
@@ -505,9 +518,7 @@ export function AmountCorrection({
         </div>
       ) : null}
       {history ? (
-        <Sheet title="Purchase history" onClose={() => setHistory(false)}>
-          <PurchaseLinkedHistory purchaseId={purchaseId} />
-        </Sheet>
+        <PurchaseLinkedHistory purchaseId={purchaseId} document={source?.document} onClose={() => setHistory(false)} />
       ) : null}
     </section>
   );

@@ -5,7 +5,7 @@ import {retailPurchaseFixture,id} from './retail-test-fixture';
 import {calculate,type VoucherDocument} from '../lib/threadflo/voucher-config';
 import {purchaseIntent} from '../lib/threadflo/retail-workflow';
 import {hashPayload} from '../lib/server/operational/authz';
-import {receivingErrors,setReceivingQuantity,receivingAllocations} from '../lib/threadflo/purchase-receiving';
+import {receivingErrors,setReceivingQuantity,receivingAllocations,receiptInvoicedSummary,receiptProgressSummary,receiptVariantSummary} from '../lib/threadflo/purchase-receiving';
 
 async function main(){
  const db=await retailPurchaseFixture();
@@ -35,6 +35,17 @@ async function main(){
   await assert.rejects(receive(empty.purchaseId,randomUUID(),1,good,id(90)),/not_authorised/);
   const multi=make(420).lines[0];multi.receiptPartitions=JSON.stringify([{id:'m',colour:'Navy',size:'M',quantity:8,location:id(5)},{id:'l',colour:'Navy',size:'L',quantity:12,location:id(5)}]);delete multi.receivedQty;
   const partial=setReceivingQuantity(multi,'16',id(5));assert.equal(receivingAllocations(partial,id(5))[0].quantity,8,'No invented M/L split');assert(receivingErrors([partial],id(5),[id(5)]).some(error=>error.includes('equal')));
+  assert.equal(receiptVariantSummary(multi),'Navy · M 8 · L 12');assert.equal(receiptVariantSummary(partial),'Navy · M 8 · L 12','Partial edits retain the invoiced variant plan in the card');
+  assert.equal(receiptVariantSummary({...doc.lines[0],receiptPartitions:undefined,colour:'Navy',size:'M'}),'Navy · M','Legacy line-level colour and size remain visible without partitions');
+  const addingLocation={...doc.lines[0],receiptPartitions:JSON.stringify([{id:'existing',colour:'Navy',size:'M',quantity:16,location:id(5)},{id:'added',colour:'Navy',size:'M',quantity:0,location:''}])};
+  assert.equal(receivingAllocations(addingLocation,id(5))[1].location,'','Add location stays an explicit pending choice instead of silently merging into the default');
+  assert(receivingErrors([addingLocation],id(5),[id(5)]).some(error=>error.includes('choose an available')),'A pending zero allocation must be chosen or removed before reaching the receipt RPC');
+  const pendingLocation={...addingLocation,receiptPartitions:JSON.stringify([{id:'existing',colour:'Navy',size:'M',quantity:12,location:id(5)},{id:'added',colour:'Navy',size:'M',quantity:4,location:''}])};
+  assert(receivingErrors([pendingLocation],id(5),[id(5)]).some(error=>error.includes('choose an available')),'Positive allocation needs an explicit valid location');
+  const legacyLocation={...doc.lines[0],receiptPartitions:JSON.stringify([{id:'legacy',colour:'Navy',size:'M',quantity:16}])};assert.equal(receivingAllocations(legacyLocation,id(5))[0].location,id(5),'Legacy missing location still inherits the default');
+  assert.equal(receiptInvoicedSummary({...doc,lines:[{...doc.lines[0],qty:12},{...doc.lines[0],qty:8}]}),'20 pcs');
+  assert.equal(receiptProgressSummary({...doc,lines:[{...doc.lines[0],qty:12,receivedQty:8},{...doc.lines[0],qty:8,receivedQty:8}]}),'16 received · 4 pending');
+  const mixed={...doc,lines:[{...doc.lines[0],qty:12,receivedQty:8},{...doc.lines[0],qty:1.5,receivedQty:1.25,unit:'m'}]};assert.equal(receiptInvoicedSummary(mixed),'12 pcs + 1.5 m');assert.equal(receiptProgressSummary(mixed),'8 pcs received · 4 pcs pending · 1.25 m received · 0.25 m pending','Mixed units never combine into a fictional piece count');
   assert(receivingErrors([{...doc.lines[0],receivedQty:21}],id(5),[id(5)]).length);assert(receivingErrors([{...doc.lines[0],receivedQty:1.5}],id(5),[id(5)]).length);
   console.log('PASS consolidated Purchase SQL: full invoice + partial stock, zero initial stock, delta-only same purchase, replay, immutable earlier pieces/costs, no duplicate accounting, stale/role/location/whole-piece guards, atomic rollback and no inferred partial variant split.');
  }finally{await db.close();}
