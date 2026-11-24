@@ -1,0 +1,45 @@
+{
+  "result": "FAIL",
+  "at": "2026-11-24T07:24:04.172Z",
+  "auth": "Actual local Supabase Auth password sessions/JWTs and SSR browser cookies; no development actor adapter",
+  "hostedMutation": false,
+  "merchantData": false,
+  "browserPlugin": "Not available; existing Playwright with system Chrome",
+  "checks": [
+    {
+      "id": "AUTH-1",
+      "result": "PASS",
+      "entry": "Admin provisioning + actual Auth password sign-in + getUser + Next order/fulfilment",
+      "observed": "Nine distinct real Auth identities with authoritative user_profiles; Sales JWT saved demand; exact target absent from initial bounded page"
+    }
+  ],
+  "screenshots": [],
+  "phase": "JWT permission and read-only lookup",
+  "base": "http://localhost:3209",
+  "supabase": "http://127.0.0.1:55561",
+  "run": "d02c1a37",
+  "screenshotDirectory": "/private/tmp/threadflo-sales-auth-acceptance/d02c1a37",
+  "commit": "611b39ac15ffe877f98f60297b3d1b54e9511e05",
+  "viewports": [
+    "390x844",
+    "1280x900"
+  ],
+  "fixture": {
+    "business": "2f308983-e2b6-4a07-bbad-de30aa5c6ca5",
+    "group": "2f308983-e2b6-4a07-bbad-de30aa5c6ca5",
+    "entity": "7631b6c4-1dba-47a8-8f60-e53a2ceb251e",
+    "otherEntity": "bf934983-b3c0-400f-9ced-aeddd7bf43c9",
+    "foreignEntity": "ebf85fa4-72e3-48be-9993-0020a13942cf",
+    "product": "a9c4c471-7470-452e-830b-2ad11f17c9dd",
+    "order": "3c800e8f-43c8-4673-873a-b71402b71743",
+    "correctLine": "182cc3b1-03dd-4cf3-be01-564350d89dd6",
+    "otherLine": "a8d4b3c0-edbd-4d2a-9f0d-13e0f37530bc",
+    "targetStock": "ff3a8c3b-ca7f-48bd-bfbe-52ea7e508fb4",
+    "syntheticReadyPieces": 205
+  },
+  "failure": {
+    "phase": "JWT permission and read-only lookup",
+    "message": "column \"order_id\" does not exist"
+  },
+  "completedAt": "2026-11-24T07:24:05.900Z"
+}

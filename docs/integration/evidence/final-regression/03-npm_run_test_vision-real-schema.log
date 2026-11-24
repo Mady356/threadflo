@@ -1,0 +1,20 @@
+
+> satvaseekr-os@0.1.0 test:vision-real-schema
+> node --import tsx scripts/vision-real-schema-tests.ts
+
+PASS passport projection, review/clear/reject separation, atomic colour batch, original/identity retention, retry replay, stale revision rejection and overlapping stock buckets.
+PASS all 118 real migrations (001-118) apply once, in order, on PostgreSQL 17.11 (Homebrew) with the Supabase platform roles and default privileges
+PASS only enqueue/publish_garment_job are wrapped (bodies kept as *_previous, grants unchanged); no operational trigger, policy or grant changes; 20 Vision tables have RLS; 57 new functions are service-role only; definer functions pin search_path
+PASS A: a product-targeted session reopens idempotently, a retake supersedes earlier regions, submit is retry-safe, and the worker publishes through the wrapped functions
+PASS B: regions reference the current photograph and revision, keep their coordinates on reopening, respect orientation, and refuse other employees and roles
+PASS C: specialist output is stored as evidence only; any claim to accept attributes, identities or operational changes is refused
+PASS D: features come only from the worker job, the draft reference stays out of the gallery, snapshots are reproducible, missing features are not_run, and ranking is uncalibrated and branch-scoped
+PASS E-F: a manager confirms the identity; only the photographed product links, by human approval; a Purchase-camera (draft) reference cannot enter any identity, so it can never link to a product
+PASS G: the commercial view reads the real 035 report source (coverage complete) without writing
+PASS H: a branch purchaser with item-master editing requests, an independent admin approves, and one revision-checked Passport save applies the attribute; sales, denied, other-branch and other-business users are refused
+PASS 5: revoking the source after application marks the promotion needs_review without changing the Passport; of every non-Vision table, only clothing_profiles (the approved attribute) and visual_pipeline_runs (worker jobs) changed
+PASS 6: anon and authenticated database roles cannot call any Vision function (including the definer evidence loader) or read any Vision table
+PASS 7: legacy product-image and capture-run garment jobs (enqueue, replay, scope refusals, claim, publish, replay, wrong token, Passport save, stale source) give identical results before and after 105-116
+PASS 8: a sales period with 20,002 source invoices is refused with report_scope_too_large; no partial total is returned
+PASS 9 stale-source references are left out of new snapshots, not ranked from an older snapshot, and refused by identities (P1-4 fixed). MEASURED (2000 reviewed stale references, this machine): snapshot 41 ms, one retrieval re-checking all 2000 members 33 ms, identity catalogue read 56 ms, one product's promotion history 6 ms
+PASS 10: the pinned DINOv2 ViT-S/14 worker produced a 384-dimension feature with a verified checkpoint (mps, 2177 ms wall time including process start; not a latency benchmark)

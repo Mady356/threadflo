@@ -1,0 +1,25 @@
+{
+  "result": "BLOCKED",
+  "at": "2026-11-24T07:38:33.654Z",
+  "auth": "Actual local Supabase Auth password sessions/JWTs and SSR browser cookies; no development actor adapter",
+  "hostedMutation": false,
+  "merchantData": false,
+  "browserPlugin": "Not available; existing Playwright with system Chrome",
+  "checks": [],
+  "screenshots": [],
+  "phase": "preflight",
+  "base": "http://localhost:3209",
+  "supabase": "http://127.0.0.1:55561",
+  "run": "d4a162c4",
+  "screenshotDirectory": "/private/tmp/threadflo-sales-auth-acceptance/d4a162c4",
+  "commit": "f74ca518e211cda7eda11daf746c22b4e43afd01",
+  "viewports": [
+    "390x844",
+    "1280x900"
+  ],
+  "failure": {
+    "phase": "preflight",
+    "message": "connect EPERM 127.0.0.1:55562 - Local (0.0.0.0:0)"
+  },
+  "completedAt": "2026-11-24T07:38:33.671Z"
+}

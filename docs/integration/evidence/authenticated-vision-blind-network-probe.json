@@ -1,0 +1,287 @@
+{
+  "at": "2026-11-24T07:32:19.602Z",
+  "backend": "supabase",
+  "fixtureOnly": true,
+  "phase": "before human decision",
+  "responses": [
+    {
+      "path": "/api/workspace/bootstrap",
+      "query": "",
+      "status": 200,
+      "topLevelKeys": [
+        "user",
+        "business",
+        "entities",
+        "locations",
+        "activeEntityId"
+      ],
+      "arraySchemas": [
+        {
+          "path": "entities",
+          "count": 2,
+          "firstKeys": [
+            "id",
+            "name",
+            "entity_type",
+            "gstin"
+          ]
+        },
+        {
+          "path": "locations",
+          "count": 1,
+          "firstKeys": [
+            "id",
+            "name",
+            "company_entity_id",
+            "location_type"
+          ]
+        }
+      ],
+      "sourceOrKnownLabelMatches": []
+    },
+    {
+      "path": "/api/workspace/bootstrap",
+      "query": "",
+      "status": 200,
+      "topLevelKeys": [
+        "user",
+        "business",
+        "entities",
+        "locations",
+        "activeEntityId"
+      ],
+      "arraySchemas": [
+        {
+          "path": "entities",
+          "count": 2,
+          "firstKeys": [
+            "id",
+            "name",
+            "entity_type",
+            "gstin"
+          ]
+        },
+        {
+          "path": "locations",
+          "count": 1,
+          "firstKeys": [
+            "id",
+            "name",
+            "company_entity_id",
+            "location_type"
+          ]
+        }
+      ],
+      "sourceOrKnownLabelMatches": []
+    },
+    {
+      "path": "/api/operational/query",
+      "query": "",
+      "status": 200,
+      "topLevelKeys": [
+        "ok",
+        "complete",
+        "limitsHit",
+        "businessId",
+        "businessGroupId",
+        "isDemo",
+        "generatedAt",
+        "data"
+      ],
+      "arraySchemas": [
+        {
+          "path": "data.products",
+          "count": 3,
+          "firstKeys": [
+            "id",
+            "sku",
+            "title",
+            "category",
+            "status",
+            "origin_entity",
+            "current_entity",
+            "current_location",
+            "manufacturer_id",
+            "supplier_id",
+            "parent_product_id",
+            "image_url",
+            "price",
+            "stock",
+            "occasion",
+            "fabric",
+            "color",
+            "created_at",
+            "design_id",
+            "business_group_id",
+            "product_type",
+            "origin_entity_id",
+            "current_entity_id",
+            "current_location_id",
+            "source_type",
+            "advayam_design_ref",
+            "palki_sku",
+            "barcode",
+            "internal_code",
+            "legacy_code",
+            "notes",
+            "metadata",
+            "created_by",
+            "updated_at",
+            "wholesale_rate",
+            "item_master_id"
+          ]
+        },
+        {
+          "path": "data.inventoryUnits",
+          "count": 1,
+          "firstKeys": [
+            "id",
+            "product_id",
+            "sku",
+            "barcode_qr",
+            "location",
+            "status",
+            "cost_price",
+            "selling_price",
+            "received_date",
+            "production_batch_id",
+            "component_id",
+            "company_entity_id",
+            "location_id",
+            "barcode",
+            "quantity",
+            "metadata",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "path": "data.saleEntries",
+          "count": 1,
+          "firstKeys": [
+            "id",
+            "business_group_id",
+            "company_entity_id",
+            "customer_id",
+            "salesperson_id",
+            "invoice_number",
+            "sale_date",
+            "subtotal",
+            "discount_total",
+            "tax_total",
+            "total",
+            "status",
+            "created_at",
+            "updated_at",
+            "customer_name",
+            "created_by",
+            "sales_visit_id"
+          ]
+        },
+        {
+          "path": "data.locations",
+          "count": 1,
+          "firstKeys": [
+            "id",
+            "company_entity_id",
+            "name",
+            "location_type",
+            "business_group_id",
+            "external_party_id",
+            "is_active",
+            "created_at",
+            "location_note",
+            "detail_revision"
+          ]
+        },
+        {
+          "path": "data.companyEntities",
+          "count": 2,
+          "firstKeys": [
+            "id",
+            "name",
+            "legal_name",
+            "entity_type",
+            "gstin",
+            "owner_user_id",
+            "parent_group_id",
+            "created_at",
+            "business_group_id",
+            "address",
+            "phone",
+            "email",
+            "is_active",
+            "updated_at",
+            "reporting_timezone",
+            "gst_registration_review"
+          ]
+        },
+        {
+          "path": "data.users",
+          "count": 13,
+          "firstKeys": [
+            "id",
+            "name",
+            "role",
+            "phone",
+            "email",
+            "default_company_entity_id",
+            "created_at"
+          ]
+        }
+      ],
+      "sourceOrKnownLabelMatches": [
+        {
+          "path": "data.products[2].id",
+          "match": "sourceProductId"
+        }
+      ]
+    },
+    {
+      "path": "/api/vision/motif-identities/reviews",
+      "query": "?entity=a910fcf0-d098-4268-a901-8f14697519b9",
+      "status": 200,
+      "topLevelKeys": [
+        "0",
+        "1"
+      ],
+      "arraySchemas": [
+        {
+          "path": "",
+          "count": 2,
+          "firstKeys": [
+            "revision",
+            "referenceId"
+          ]
+        }
+      ],
+      "sourceOrKnownLabelMatches": []
+    },
+    {
+      "path": "/api/vision/motif-identities/reviews",
+      "query": "",
+      "status": 200,
+      "topLevelKeys": [
+        "saved"
+      ],
+      "arraySchemas": [],
+      "sourceOrKnownLabelMatches": [
+        {
+          "path": "saved.assetId",
+          "match": "sourceAssetId"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    "/private/tmp/threadflo-authenticated-vision-browser/blind-operational-probe-desktop.png"
+  ],
+  "pageErrors": [],
+  "reference": "36a7172e-191a-481f-b24c-b914e75c11da",
+  "sourceProductId": "867dd6ea-f4f7-45ca-a0ab-6ec2e1c3589c",
+  "freshAuthUser": "48e9db93-4abd-42ea-be73-d5d799c364e7",
+  "priorExposure": false,
+  "decisionSaved": false,
+  "result": "OBSERVED",
+  "globalSourceProductExposure": true
+}

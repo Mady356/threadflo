@@ -1,0 +1,7 @@
+
+> satvaseekr-os@0.1.0 test:sales:v2:native-parity
+> node --import tsx scripts/sales-v2-native-parity-tests.ts
+
+PASS Sales V2 unit vocabulary: 10 discrete and 12 continuous tokens, uppercase/whitespace, integer/fractional quantities, null/empty/unknown fail closed, source families retain identity without conversion.
+PASS Sales V2 / Sales A parity: unit + whole-piece + lot-unit guards, remaining and duplicate-lot caps, no silent order detach, stale/second final invoice rejected, matches immutable, read-only scoped barcode lookup, exact lot reserve and invoice beyond the 200-row read page; stale and duplicate selections atomic. Native concurrent final-invoice race passed.
+PASS native Sales parity on PostgreSQL 17.11 (Homebrew): separate scoped actors, different lots, simultaneous final invoice, one explicit rejection, one deduction, zero remaining demand.

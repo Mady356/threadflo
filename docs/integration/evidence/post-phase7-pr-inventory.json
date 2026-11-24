@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-11-24 07:18:52 UTC",
+  "source": "GitHub get_pr_info; fresh all-head git fetch performed at task start",
+  "pullRequests": [
+    {
+      "number": 29,
+      "url": "https://github.com/Mady356/threadflo/pull/29",
+      "base": "codex/production-consolidated-figma",
+      "head": "codex/sales-v2-consolidated",
+      "headSha": "678ea0227d73fbc510e61c5465f2fb6d161c8c82",
+      "state": "open",
+      "merged": false
+    },
+    {
+      "number": 32,
+      "url": "https://github.com/Mady356/threadflo/pull/32",
+      "base": "codex/vision-phase6b-attribute-promotion",
+      "head": "codex/vision-phases1-6-integration-audit",
+      "headSha": "60ddbc634603be1fe05ad645de2a4bb71ba31d99",
+      "state": "open",
+      "merged": false
+    },
+    {
+      "number": 34,
+      "url": "https://github.com/Mady356/threadflo/pull/34",
+      "base": "codex/vision-phases1-6-integration-audit",
+      "head": "integration/vision-p1-5-p1-6",
+      "headSha": "d7ab9fb8c49d8166300717f6a8438544bedad3ca",
+      "state": "open",
+      "merged": false
+    },
+    {
+      "number": 35,
+      "url": "https://github.com/Mady356/threadflo/pull/35",
+      "base": "codex/sales-v2-consolidated",
+      "head": "claude/sales-v2-port-16-guarantees",
+      "headSha": "5344381b8c976ce0765ae44dc52c4ae00e10fc2b",
+      "state": "open",
+      "merged": false
+    },
+    {
+      "number": 36,
+      "url": "https://github.com/Mady356/threadflo/pull/36",
+      "base": "integration/vision-p1-5-p1-6",
+      "head": "codex/vision-phase7-real-garment-validation",
+      "headSha": "4367e0cff402768e4b8448490491e7b14fff107e",
+      "state": "open",
+      "merged": false
+    }
+  ],
+  "main": "8a84da0cf467e9940937805f78420a1aab0f3da0",
+  "securityImplementation": "569883cca0e95ecb4033f13441628478376b6e5e",
+  "originalPhase7Unchanged": true
+}

@@ -1,0 +1,57 @@
+{
+  "executor": {
+    "agent": "/root/vision_worker",
+    "role": "independent final reconciliation rerun",
+    "independentFromSourceAuthor": "/root/sales_parity",
+    "sourceEditsByExecutor": false
+  },
+  "command": "PATH=/opt/homebrew/opt/postgresql@17/bin:$PATH THREADFLO_RECONCILIATION_SECURITY_SQL=/private/tmp/threadflo-security/supabase/migrations/20261124064921_production_stock_security_remediation.sql node --import tsx scripts/post-phase7-reconciliation.ts > docs/integration/evidence/migration-reconciliation-independent.log 2>&1",
+  "cwd": "/private/tmp/threadflo-release-audit",
+  "commit": "58fe93be7ba4e051cc526cf937fd62fff4a06018",
+  "postgres": "postgres (PostgreSQL) 17.11 (Homebrew)",
+  "sourceSha256": "8bf92cf3a65f9a70b63e7692647dae8709e09afaad8f6951d3d0c5b345f9d9dc",
+  "securitySha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930",
+  "startedAt": "2026-11-24T07:30:24.427623+00:00",
+  "status": "PASS",
+  "priorAttempt": "docs/integration/evidence/migration-reconciliation-independent-attempt1.json",
+  "scope": {
+    "disposableLoopbackPostgresOnly": true,
+    "hostedWrites": false,
+    "hostedBusinessRowsRead": false,
+    "cpuModelsRun": false,
+    "buildRun": false
+  },
+  "log": "docs/integration/evidence/migration-reconciliation-independent.log",
+  "durationMs": 16327.989291981794,
+  "finishedAt": "2026-11-24T07:30:40.756714+00:00",
+  "exitCode": 0,
+  "validation": {
+    "migrations": 142,
+    "matchedTimeoutEnvelopes": 16,
+    "productionHistory": 16,
+    "explicitPlatformVectorExceptions": 11,
+    "unmodeledApplicationDifferences": 0,
+    "candidateSteps": 40,
+    "candidateStepsAllPass": true,
+    "featureSteps": 38,
+    "connectedChild": {
+      "command": "npm run test:sales:connected",
+      "status": "PASS",
+      "fixture": "clone of matched application-catalogue reconstruction after security, draft gap patch, and 38 feature steps"
+    },
+    "existingColumnWitnessUnchanged": true,
+    "postconditions": {
+      "anon_stock": false,
+      "authenticated_stock": false,
+      "service_stock": true,
+      "anon_view": false,
+      "authenticated_view": false,
+      "rlsless_tables": 0,
+      "visit_outer_wrapper": true,
+      "visit_inner_wrapper": true
+    },
+    "regeneratedCommit": "58fe93be7ba4e051cc526cf937fd62fff4a06018",
+    "regeneratedPostgres": "17.11 (Homebrew)"
+  },
+  "failure": null
+}

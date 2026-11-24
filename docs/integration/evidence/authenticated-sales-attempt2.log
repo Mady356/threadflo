@@ -1,0 +1,2 @@
+PASS AUTH-1
+column "order_id" does not exist

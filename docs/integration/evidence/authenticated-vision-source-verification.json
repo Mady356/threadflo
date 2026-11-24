@@ -1,0 +1,45 @@
+{
+  "verifiedAt": "2026-11-24T07:40:33.503Z",
+  "result": "PASS",
+  "apiRunCommit": "fc775370e4dd9b3c8cb5797f7a7237cb5d1a6305",
+  "apiSources": [
+    {
+      "path": "scripts/vision-signed-in-hosted-tests.ts",
+      "testedSha256": "49b1cae6ef4e8ac083efbfd5f7757ac2e66faf16319713ac9e02b7155a3565d9",
+      "frozenSha256": "49b1cae6ef4e8ac083efbfd5f7757ac2e66faf16319713ac9e02b7155a3565d9",
+      "equal": true
+    },
+    {
+      "path": "scripts/vision-phase7-authenticated-review.ts",
+      "testedSha256": "c7611fd91c8d700373e21aa265c965a38374133eeca0a5384633fe582bf9ae08",
+      "frozenSha256": "c7611fd91c8d700373e21aa265c965a38374133eeca0a5384633fe582bf9ae08",
+      "equal": true
+    },
+    {
+      "path": "scripts/garment-worker.ts",
+      "testedSha256": "c6048daae1da3b355dbd2a8b933f5c29769191349cca2f02f159bca4a26b9b20",
+      "frozenSha256": "c6048daae1da3b355dbd2a8b933f5c29769191349cca2f02f159bca4a26b9b20",
+      "equal": true
+    }
+  ],
+  "strictBeforeCommit": "58fe93be7ba4e051cc526cf937fd62fff4a06018",
+  "strictBeforeResult": "FAIL",
+  "strictAfterCommit": "f74ca518e211cda7eda11daf746c22b4e43afd01",
+  "strictAfterResult": "PASS",
+  "browserSource": {
+    "path": "scripts/vision-phase7-authenticated-browser-tests.cjs",
+    "beforeSha256": "985065427892293686f31a912139ebc536bc48fe9f1602a5fc1c2886f7b993ac",
+    "afterSha256": "985065427892293686f31a912139ebc536bc48fe9f1602a5fc1c2886f7b993ac",
+    "frozenSha256": "985065427892293686f31a912139ebc536bc48fe9f1602a5fc1c2886f7b993ac",
+    "sameRegressionBeforeAfter": true
+  },
+  "providerChange": {
+    "path": "lib/os-store-provider.tsx",
+    "beforeSha256": "3f76bf0fedb07be4531dfcd8069df65a6ff93580f808a5d59d147606b84b6aa4",
+    "afterSha256": "699e181a7014522530c9d0817f5c3848790c5c14b8e798468482619052acdfc2"
+  },
+  "appChangeScope": [
+    "lib/os-store-provider.tsx",
+    "scripts/vision-phase7-authenticated-browser-tests.cjs"
+  ]
+}

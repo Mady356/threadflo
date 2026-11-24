@@ -1,0 +1,31 @@
+{
+  "actualEntryPoint": true,
+  "noDatabaseOrAuthMutations": true,
+  "noModelsExecuted": true,
+  "results": [
+    {
+      "name": "local target without opt-in",
+      "result": "PASS",
+      "exitCode": 1,
+      "refusal": "Explicit worker project binding required"
+    },
+    {
+      "name": "opt-in cannot reach hosted Supabase",
+      "result": "PASS",
+      "exitCode": 1,
+      "refusal": "Local acceptance requires Supabase"
+    },
+    {
+      "name": "opt-in cannot reach other PostgreSQL port",
+      "result": "PASS",
+      "exitCode": 1,
+      "refusal": "Local acceptance requires PostgreSQL"
+    },
+    {
+      "name": "opt-in cannot bypass Supabase with local queue fixture",
+      "result": "PASS",
+      "exitCode": 1,
+      "refusal": "must use the real Supabase worker RPCs"
+    }
+  ]
+}

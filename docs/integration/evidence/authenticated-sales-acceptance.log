@@ -1,0 +1,7 @@
+PASS AUTH-1
+PASS AUTH-2
+PASS AUTH-3
+PASS AUTH-4
+PASS AUTH-5
+PASS AUTH-6
+PASS actual local Supabase Auth/JWT Sales fulfilment acceptance; no hosted mutation or mocked application endpoints.

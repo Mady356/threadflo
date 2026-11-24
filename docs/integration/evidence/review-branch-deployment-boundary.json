@@ -1,0 +1,28 @@
+{
+  "manualDeploymentCommandExecuted": false,
+  "promotionCommandExecuted": false,
+  "hostedDatabaseMutation": false,
+  "securityPrEarlierHead": "f14aadf5262cddb455cd4666ff45f1b5061ee963",
+  "githubCombinedStatus": {
+    "context": "Vercel",
+    "state": "success",
+    "targetUrl": "https://vercel.com/satvaseekr/satvaseekr-os/FF57PCGPp6YRYocvkxHcYQYBHazD"
+  },
+  "deploymentInspection": {
+    "operation": "GET /v13/deployments/FF57PCGPp6YRYocvkxHcYQYBHazD",
+    "result": "BLOCKED",
+    "httpStatus": 403,
+    "scope": "satvaseekr",
+    "reason": "Connected Vercel identity is not authorized for this team",
+    "inference": "No assertion that no automatic deployment occurred; actual deployment target/state unavailable"
+  },
+  "subsequentPushSafeguard": {
+    "file": "vercel.json",
+    "setting": "git.deploymentEnabled",
+    "exactBranches": ["codex/production-stock-security-remediation", "codex/post-phase7-release-readiness"],
+    "value": false,
+    "validatedRegion": "sin1",
+    "otherBranchesChanged": false,
+    "officialDocumentation": "https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled"
+  }
+}

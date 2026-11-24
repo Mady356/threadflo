@@ -1,0 +1,6 @@
+
+> satvaseekr-os@0.1.0 test:vision-phase7-worker-db
+> node --import tsx scripts/vision-phase7-worker-db-tests.ts --output=docs/integration/evidence/final-regression/worker-native-measurement.json
+
+PASS full-chain native PG17: missing measurements unavailable, failed job recovery appends each attempt, audit rows immutable including TRUNCATE, clients/service cannot insert, cross-business evidence unavailable
+PASS revised or removed source completes not_run/needs_review with original append-only unavailable evidence; stale source cannot publish extracted output

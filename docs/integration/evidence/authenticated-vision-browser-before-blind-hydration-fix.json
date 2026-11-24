@@ -1,0 +1,199 @@
+{
+  "at": "2026-11-24T07:36:31.842Z",
+  "commit": "58fe93be7ba4e051cc526cf937fd62fff4a06018",
+  "sourceSha256": "985065427892293686f31a912139ebc536bc48fe9f1602a5fc1c2886f7b993ac",
+  "base": "http://localhost:3209",
+  "operationalBackend": "supabase",
+  "browserPlugin": "not available; Playwright fallback",
+  "noMocks": true,
+  "realAuthCookies": true,
+  "fixtureOnly": true,
+  "cameraHardware": "BLOCKED — no actual device",
+  "empiricalTesting": "NOT_RUN",
+  "sareeAccuracy": "NOT_EVALUATED",
+  "checks": [
+    {
+      "id": "BROWSER-1",
+      "result": "PASS",
+      "flow": "Real manager login → catalogue → select F crop/private image → leave unassigned",
+      "desktop": [
+        1280,
+        900
+      ],
+      "mobile": [
+        390,
+        844
+      ]
+    }
+  ],
+  "screenshots": [
+    "/private/tmp/threadflo-authenticated-vision-browser/catalogue-desktop.png",
+    "/private/tmp/threadflo-authenticated-vision-browser/catalogue-mobile.png",
+    "/private/tmp/threadflo-authenticated-vision-browser/blind-desktop.png"
+  ],
+  "console": [],
+  "pageErrors": [],
+  "blindPredecision": {
+    "freshAuthUser": "94c1d3bb-0f01-4874-8035-54508209833d",
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "query": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "query": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/workspace/bootstrap",
+        "query": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/workspace/bootstrap",
+        "query": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "query": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/operational/query",
+        "query": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "query": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/vision/motif-identities/reviews",
+        "query": "?entity=a910fcf0-d098-4268-a901-8f14697519b9"
+      },
+      {
+        "method": "GET",
+        "path": "/api/vision/motif-identities/reviews",
+        "query": "?entity=a910fcf0-d098-4268-a901-8f14697519b9"
+      },
+      {
+        "method": "POST",
+        "path": "/api/vision/motif-identities/reviews",
+        "query": ""
+      },
+      {
+        "method": "GET",
+        "path": "/api/capture/assets/37ac111a-ed8e-4426-a1af-e61a39d58ff9",
+        "query": "?view=oriented_source"
+      },
+      {
+        "method": "GET",
+        "path": "/api/item-naming",
+        "query": ""
+      }
+    ],
+    "responses": [
+      {
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "path": "/api/auth/me",
+        "status": 200
+      },
+      {
+        "path": "/api/workspace/bootstrap",
+        "status": 200
+      },
+      {
+        "path": "/api/workspace/bootstrap",
+        "status": 200
+      },
+      {
+        "path": "/api/item-naming",
+        "status": 200
+      },
+      {
+        "path": "/api/item-naming",
+        "status": 200
+      },
+      {
+        "path": "/api/operational/query",
+        "status": 200
+      },
+      {
+        "path": "/api/vision/motif-identities/reviews",
+        "status": 200
+      },
+      {
+        "path": "/api/vision/motif-identities/reviews",
+        "status": 200
+      },
+      {
+        "path": "/api/capture/assets/37ac111a-ed8e-4426-a1af-e61a39d58ff9",
+        "status": 200
+      },
+      {
+        "path": "/api/item-naming",
+        "status": 200
+      }
+    ],
+    "violations": [
+      {
+        "method": "GET",
+        "path": "/api/operational/query",
+        "query": ""
+      }
+    ],
+    "payloadFailures": [],
+    "safePayloads": [
+      {
+        "path": "/api/workspace/bootstrap",
+        "keys": [
+          "activeEntityId",
+          "business",
+          "entities",
+          "locations",
+          "user"
+        ]
+      },
+      {
+        "path": "/api/workspace/bootstrap",
+        "keys": [
+          "activeEntityId",
+          "business",
+          "entities",
+          "locations",
+          "user"
+        ]
+      },
+      {
+        "path": "/api/vision/motif-identities/reviews",
+        "kind": "roster",
+        "count": 2
+      },
+      {
+        "path": "/api/vision/motif-identities/reviews",
+        "kind": "begin",
+        "keys": [
+          "assetId",
+          "geometry",
+          "priorExposure",
+          "referenceId",
+          "revision",
+          "sessionId",
+          "startedAt"
+        ]
+      }
+    ],
+    "focusExercised": true,
+    "decisionSaved": false
+  },
+  "result": "FAIL",
+  "failure": "Predecision blind login/focus/mobile must not request operational snapshots, demo seed, ordinary Vision or review history\n+ actual - expected\n\n+ [\n+   {\n+     method: 'GET',\n+     path: '/api/operational/query',\n+     query: ''\n+   }\n+ ]\n- []\n"
+}

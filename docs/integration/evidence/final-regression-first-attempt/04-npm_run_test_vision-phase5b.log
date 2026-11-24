@@ -1,0 +1,12 @@
+
+> satvaseekr-os@0.1.0 test:vision-phase5b
+> node --import tsx scripts/vision-phase5b-tests.ts && node --import tsx scripts/vision-phase5b-migration-tests.mjs
+
+PASS a published registry reloads, and a missing or rewritten registry is refused
+PASS a label is kept only when the stored evidence, pins, and identity are current
+PASS the same inputs keep one evidence digest, and a changed source or retrieval does not
+PASS identity status, canonical redirect, confirmation and decision provenance, and association eligibility are all in the evidence digest
+PASS the stored manifest owns the roster, and a novel motif is scored without an identity
+EXAMPLE {"sareeAccuracy":"NOT_EVALUATED — insufficient independently reviewed real-garment evidence","empiricalTesting":"NOT_RUN","researchApproval":"refused","recallAt1":{"hit":1,"total":2},"falseMatches":{"count":1,"total":4},"novelAbstention":{"abstained":1,"total":2},"exclusions":["cannot_assess","retrieval_missing"],"unresolved":1,"workerLatency":"unavailable"}
+PASS a direct manifest save is not a trusted registry, and a stored report cannot carry caller metrics
+NOTE migrations 105-107 are present but reference hosted business and auth tables, so this disposable run starts from the Phase 4 stub of those tables, then applies 108, 109, 110, 112 and 114. Migrations 111 and 113 are Phase 6 and are applied with these in the consolidated real-schema test.

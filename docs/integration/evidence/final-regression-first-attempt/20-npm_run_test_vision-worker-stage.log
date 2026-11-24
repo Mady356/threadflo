@@ -1,0 +1,6 @@
+
+> satvaseekr-os@0.1.0 test:vision-worker-stage
+> node --import tsx scripts/garment-stage-tests.ts && node --import tsx scripts/model-process-tests.ts
+
+PASS semantic stage finalization through actual worker: successful and invalid subprocess output, final published preview.
+PASS persistent model protocol: ordered isolated responses, process reuse, abort kills/restarts, crash recovery, pre-aborted work never runs.
