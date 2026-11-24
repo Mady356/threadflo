@@ -1229,8 +1229,18 @@ let browser;
   await page.screenshot({ path: out + "/camera-one-page-390.png" });
   assert.equal(await page.locator('.purchase-invoice-camera > .tf-task-header').evaluate(element=>element.getBoundingClientRect().height),52,'Captured-page header matches the source52px density without an OS strip');
   assert.equal(await page.locator('.purchase-invoice-camera > .tf-task-header .tf-back').evaluate(element=>element.getBoundingClientRect().height),44,'Compact scan header preserves the44px Back target');
+  assert.equal((await page.getByRole('heading',{name:'Scan invoice',exact:true}).boundingBox()).x,70,'One-page capture keeps its distinct source title position');
+  assert.equal((await page.locator('.purchase-invoice-camera > .tf-primary-action-bar').getByRole('button',{name:'Upload',exact:true}).boundingBox()).width,170,'Captured-page footer retains the source170px column');
   assert.equal(await page.locator('.purchase-captured-page').first().evaluate(element=>element.getBoundingClientRect().height),112,'Captured page carousel uses the source112px card height');
   assert.equal(await page.locator('.purchase-captured-page').first().getByRole('button',{name:'Retake',exact:true}).evaluate(element=>element.getBoundingClientRect().height),44,'Captured page secondary action preserves its44px source hit target');
+  for (const width of [320,360]) {
+    await page.setViewportSize({width,height:844});
+    await expect(page.getByRole('heading',{name:'Scan invoice',exact:true})).toBeInViewport();
+    await expect(page.locator('.purchase-invoice-camera > .tf-primary-action-bar').getByRole('button',{name:'Upload',exact:true})).toBeInViewport();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Small capture layout does not create page-level horizontal overflow');
+    await page.screenshot({path:out+`/camera-one-page-${width}.png`});
+  }
+  await page.setViewportSize({width:390,height:844});
   await page
     .getByLabel("Invoice document file", { exact: true })
     .setInputFiles({
@@ -1248,6 +1258,7 @@ let browser;
   });
   await expect(page.getByRole("button", { name: "Review captured page 3", exact: true })).toBeVisible();
   await page.screenshot({ path: out + "/camera-three-pages-390.png" });
+  assert.equal((await page.getByRole('heading',{name:'Scan invoice',exact:true}).boundingBox()).x,48,'Multi-page capture keeps its distinct source title position');
   const scanOrder = () => page.evaluate(async target => {
     const db = await new Promise((resolve, reject) => { const request = indexedDB.open("threadflo-purchase-photos-v1", 1); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const rows = await new Promise((resolve, reject) => { const request = db.transaction("photos").objectStore("photos").getAll(); request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });

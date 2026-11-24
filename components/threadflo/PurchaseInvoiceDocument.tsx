@@ -24,6 +24,8 @@ export type InvoiceParty = {
 type Props = {
   doc: VoucherDocument;
   preview?: boolean;
+  compactPreview?: boolean;
+  singlePagePreview?: boolean;
   supplier?: InvoiceParty;
   buyer?: InvoiceParty;
   location?: string;
@@ -38,6 +40,8 @@ type Props = {
 export function PurchaseInvoiceDocument({
   doc,
   preview = false,
+  compactPreview = false,
+  singlePagePreview = false,
   supplier,
   buyer,
   location,
@@ -51,7 +55,25 @@ export function PurchaseInvoiceDocument({
     inter = invoiceInterstate(doc),
     h = doc.h,
     stage = purchaseStage(doc);
-  const show = (key: string, fallback = "—") => String(h[key] || fallback);
+  const show = (key: string, fallback = "—") => String(compactPreview
+    ? h[key] == null || h[key] === '' ? fallback : h[key]
+    : h[key] || fallback);
+  const date = (value: string) => {
+    const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : null;
+    return parsed && Number.isFinite(parsed.getTime())
+      ? parsed.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric', timeZone:'UTC' })
+      : value;
+  };
+  const summaryMoney = (value: number) => `₹${value.toLocaleString('en-IN', {
+    minimumFractionDigits: Number.isInteger(Math.round(value * 100) / 100) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
+  const quantities = new Map<string, number>();
+  if (compactPreview) for (const line of doc.lines) {
+    const unit = String(line.unit || 'units');
+    quantities.set(unit, (quantities.get(unit) || 0) + number(line.qty));
+  }
+  const compactQuantity = [...quantities].map(([unit, quantity]) => `${Math.round(quantity * 1000) / 1000} ${unit}`).join(' / ');
   const region = (key: string, label: string, children: ReactNode) => (
     <section
       key={key}
@@ -90,7 +112,7 @@ export function PurchaseInvoiceDocument({
   const charge = (label: string, value: number) => (
     <div className="pi-charge" key={label}>
       <span>{label}</span>
-      <span>{taxMoney(value)}</span>
+      <span>{taxMoney(compactPreview && Math.abs(value) < .005 ? 0 : value)}</span>
     </div>
   );
   const variants = (id: string) => {
@@ -125,7 +147,7 @@ export function PurchaseInvoiceDocument({
           </div>
           <h1>{preview ? "Purchase entry" : "Purchase invoice"}</h1>
           <div className="pi-document-stage">
-            <span>{show("vchr", "Draft")}</span>
+            <span>{compactPreview ? h.vchr && h.vchr !== 'Auto on confirmation' ? String(h.vchr) : String(h.bill_no || '') : show("vchr", "Draft")}</span>
             {!preview ? (
               <small>
                 {stage === "draft"
@@ -140,12 +162,13 @@ export function PurchaseInvoiceDocument({
           </div>
         </div>
         <div className="pi-buyer">
-          <label>Bill to · receiver</label>
-          <strong>{buyer?.name || "Your business"}</strong>
-          <p>{buyer?.address || "Address not recorded"}</p>
+          <label>{compactPreview ? 'BILL TO / BUYING BUSINESS' : 'Bill to · receiver'}</label>
+          <strong>{buyer?.name || (compactPreview ? String(h.buyer_name || '') : '') || "Your business"}</strong>
+          <p>{buyer?.address || (compactPreview ? String(h.buyer_address || '') : '') || "Address not recorded"}</p>
           <p>
-            {buyer?.location || ""} · GSTIN{" "}
-            <b>{show("buyer_gstin", buyer?.gstin || "—")}</b>
+            {compactPreview
+              ? [String(h.buyer_phone || buyer?.phone || ''), `GSTIN ${show('buyer_gstin', buyer?.gstin || '—')}`].filter(Boolean).join(' · ')
+              : <>{buyer?.location || ""} · GSTIN <b>{show("buyer_gstin", buyer?.gstin || "—")}</b></>}
           </p>
         </div>
       </header>
@@ -194,10 +217,10 @@ export function PurchaseInvoiceDocument({
             <label>Invoice details</label>
             <dl className="pi-meta">
               {[
-                ["Supplier invoice no.", show("bill_no")],
-                ["Invoice date", show("date")],
+                [compactPreview ? "Supplier invoice" : "Supplier invoice no.", show("bill_no")],
+                ["Invoice date", compactPreview ? date(show("date")) : show("date")],
                 ...(preview
-                  ? [["Entry date", show("entry_date", show("date"))]]
+                  ? [["Entry date", compactPreview ? date(show("entry_date", show("date"))) : show("entry_date", show("date"))]]
                   : []),
                 [
                   "Place of supply",
@@ -290,12 +313,12 @@ export function PurchaseInvoiceDocument({
                 {number(line.qty)}
                 <small>{line.unit || "pcs"}</small>
               </span>
-              <span>{number(line.rate).toLocaleString("en-IN")}</span>
+              <span>{compactPreview ? taxMoney(number(line.rate)) : number(line.rate).toLocaleString("en-IN")}</span>
               <span>
                 {preview ? `${number(line.disc)}%` : line.taxable.toFixed(2)}
               </span>
               <span>{number(line.gst)}%</span>
-              <b>{line.amount.toFixed(2)}</b>
+              <b>{compactPreview ? taxMoney(line.amount) : line.amount.toFixed(2)}</b>
             </div>,
           ),
         )}
@@ -313,14 +336,12 @@ export function PurchaseInvoiceDocument({
           <span />
           <b>Total</b>
           <span />
-          <b>{t.qty}</b>
+          <b>{compactPreview ? compactQuantity : t.qty}</b>
           <span />
-          <b>{t.goodsTaxable.toFixed(2)}</b>
+          <b>{compactPreview ? '' : t.goodsTaxable.toFixed(2)}</b>
           <span />
           <b>
-            {(t.goodsTaxable + t.lines.reduce((n, l) => n + l.tax, 0)).toFixed(
-              2,
-            )}
+            {compactPreview ? taxMoney(t.goodsTaxable + t.lines.reduce((n, l) => n + l.tax, 0)) : (t.goodsTaxable + t.lines.reduce((n, l) => n + l.tax, 0)).toFixed(2)}
           </b>
         </div>
       </div>
@@ -328,8 +349,11 @@ export function PurchaseInvoiceDocument({
         "transport",
         "transport",
         <>
-          <label>Transport</label>
-          <div className="pi-transport">
+          <label>{compactPreview ? 'Transport · if provided' : 'Transport'}</label>
+          {compactPreview ? <div className="pi-preview-transport">
+            <p>{`Transporter: ${show('transporter')}     LR no.: ${show('lr_no')}     LR date: ${date(show('lr_date'))}     Vehicle: ${show('vehicle')}`}</p>
+            <p>{`E-way bill: ${show('eway')}     Packages: ${show('parcels')}     Weight: ${show('weight')}${h.weight ? ' kg' : ''}`}</p>
+          </div> : <div className="pi-transport">
             {[
               ["transporter", "Transporter"],
               ["lr_no", "LR no."],
@@ -344,7 +368,7 @@ export function PurchaseInvoiceDocument({
                 <b>{show(key)}</b>
               </div>
             ))}
-          </div>
+          </div>}
         </>,
       )}
       <div className="pi-lower">
@@ -382,42 +406,42 @@ export function PurchaseInvoiceDocument({
                   {invoiceTaxSummary(doc).map((row) => (
                     <tr key={`${row.hsn}:${row.rate}`}>
                       <td>{row.hsn}</td>
-                      <td>{row.taxable.toFixed(2)}</td>
+                      <td>{compactPreview ? summaryMoney(row.taxable) : row.taxable.toFixed(2)}</td>
                       {!preview ? <td>{row.rate}%</td> : null}
                       {!preview || inter ? (
-                        <td>{(inter ? row.tax : 0).toFixed(2)}</td>
+                        <td>{compactPreview ? summaryMoney(inter ? row.tax : 0) : (inter ? row.tax : 0).toFixed(2)}</td>
                       ) : null}
                       {!preview || !inter ? (
                         <>
-                          <td>{(inter ? 0 : row.tax / 2).toFixed(2)}</td>
-                          <td>{(inter ? 0 : row.tax / 2).toFixed(2)}</td>
+                          <td>{compactPreview ? summaryMoney(inter ? 0 : row.tax / 2) : (inter ? 0 : row.tax / 2).toFixed(2)}</td>
+                          <td>{compactPreview ? summaryMoney(inter ? 0 : row.tax / 2) : (inter ? 0 : row.tax / 2).toFixed(2)}</td>
                         </>
                       ) : null}
-                      <td>{row.tax.toFixed(2)}</td>
+                      <td>{compactPreview ? summaryMoney(row.tax) : row.tax.toFixed(2)}</td>
                     </tr>
                   ))}
                   <tr>
                     <th>Total</th>
-                    <td>{t.taxable.toFixed(2)}</td>
+                    <td>{compactPreview ? summaryMoney(t.taxable) : t.taxable.toFixed(2)}</td>
                     {!preview ? <td /> : null}
-                    {!preview || inter ? <td>{t.igst.toFixed(2)}</td> : null}
+                    {!preview || inter ? <td>{compactPreview ? summaryMoney(t.igst) : t.igst.toFixed(2)}</td> : null}
                     {!preview || !inter ? (
                       <>
-                        <td>{t.cgst.toFixed(2)}</td>
-                        <td>{t.sgst.toFixed(2)}</td>
+                        <td>{compactPreview ? summaryMoney(t.cgst) : t.cgst.toFixed(2)}</td>
+                        <td>{compactPreview ? summaryMoney(t.sgst) : t.sgst.toFixed(2)}</td>
                       </>
                     ) : null}
-                    <td>{(t.igst + t.cgst + t.sgst).toFixed(2)}</td>
+                    <td>{compactPreview ? summaryMoney(t.igst + t.cgst + t.sgst) : (t.igst + t.cgst + t.sgst).toFixed(2)}</td>
                   </tr>
                 </tbody>
               </table>
-              <small>
+              {!compactPreview ? <small>
                 {h.reverse
                   ? "Reverse charge · tax payable by recipient"
                   : inter
                     ? "Inter-state supply · IGST applies"
                     : "Intra-state supply · CGST + SGST applies"}
-              </small>
+              </small> : null}
             </>,
           )}
           <section className="pi-region">
@@ -425,7 +449,7 @@ export function PurchaseInvoiceDocument({
             <p>{amountInWords(t.net)}</p>
           </section>
           {preview ? (
-            <section className="pi-region">
+            <section className={`pi-region${compactPreview ? ' pi-preview-remarks' : ''}`}>
               <label>Remarks</label>
               <p>{show("remarks")}</p>
             </section>
@@ -437,7 +461,7 @@ export function PurchaseInvoiceDocument({
                 ? "Original supplier invoice saved separately"
                 : "No invoice attached"}
             </p>
-            {preview ? <p>Added product photographs · separate files</p> : null}
+            {preview ? <p>{!compactPreview || doc.lines.some(line => line.photo || line.photoUploadId) ? 'Added product photographs · separate files' : 'No product photographs attached'}</p> : null}
           </section>
         </div>
         <div>
@@ -473,6 +497,8 @@ export function PurchaseInvoiceDocument({
                 </>
               )}
               {charge("Round off", t.round)}
+              {compactPreview && t.tcs ? charge('TCS', t.tcs) : null}
+              {compactPreview && t.tds ? charge('TDS', -t.tds) : null}
             </>,
           )}
           {region(
@@ -515,7 +541,7 @@ export function PurchaseInvoiceDocument({
             </>,
           )}
           <p className="pi-due">
-            Payment due · {show("due_date", show("payment_terms", "Immediate"))}
+            Payment due · {compactPreview ? date(show("due_date", show("payment_terms", "Immediate"))) : show("due_date", show("payment_terms", "Immediate"))}
           </p>
         </div>
       </div>
@@ -527,12 +553,14 @@ export function PurchaseInvoiceDocument({
             <div>Approved by: {String(h.approved_by_name || "—")}</div>
           </div>
         ) : null}
-        <div className="pi-footer-line">
+        {compactPreview ? <p className="pi-footer-line pi-preview-footer-line">
+          Threadflo-generated purchase entry summary. {hasPurchaseSource(doc) ? 'The original supplier invoice is preserved separately.' : 'No supplier invoice attached.'} {singlePagePreview ? 'Page 1 of 1.' : 'Full document preview.'}
+        </p> : <div className="pi-footer-line">
           <span>
             Generated by threadflo · Purchase record against supplier invoice
           </span>
           <span>Page 1{doc.lines.length < 9 ? " of 1" : ""}</span>
-        </div>
+        </div>}
       </footer>
     </article>
   );

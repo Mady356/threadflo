@@ -101,6 +101,7 @@ export function InvoiceCaptureLayout({
     <section
       className="purchase-invoice-camera"
       data-figma-node={pages.length ? "2387:1117" : "2387:1047"}
+      data-page-count={pages.length}
     >
       <TaskHeader
         title="Scan invoice"

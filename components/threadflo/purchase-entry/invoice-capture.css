@@ -22,6 +22,12 @@
   background: transparent;
   border-radius: 0;
 }
+.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"][data-page-count="1"] > .tf-task-header {
+  padding-left: 70px;
+}
+.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"][data-page-count="1"] > .tf-task-header > .tf-back {
+  left: 16px;
+}
 .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-task-header > .tf-back > img {
   display: none;
 }

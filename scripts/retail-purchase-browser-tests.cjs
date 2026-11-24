@@ -372,6 +372,8 @@ let browser;
     .getByRole("dialog", { name: "Received items", exact: true })
     .getByRole("button", { name: "Continue", exact: true })
     .click();
+  await page.getByRole('button', {name:'Apply item details',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Edit Corrected design',exact:true})).toHaveAttribute('aria-expanded','false');
   await expect(
     page.getByRole("button", { name: "Review purchase entry", exact: true }),
   ).toBeEnabled();

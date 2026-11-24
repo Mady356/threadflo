@@ -35,6 +35,7 @@ export function PurchaseEntryPreview({
   readOnly?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false),
+    [singlePage, setSinglePage] = useState(false),
     totals = calculate(doc, invoiceInterstate(doc));
   const bootstrap = useWorkspaceBootstrap(),
     buyer = bootstrap.data?.entities.find(
@@ -63,6 +64,7 @@ export function PurchaseEntryPreview({
       // The fit frame follows the complete live document, including long
       // descriptions/remarks. It never clips content into a pretend A4 page.
       element.style.setProperty("--wf-document-height", `${Math.max(842, paper.offsetHeight) * scale}px`);
+      setSinglePage(paper.offsetHeight <= 842);
     };
     resize();
     const observer = new ResizeObserver(resize);
@@ -107,6 +109,8 @@ export function PurchaseEntryPreview({
                   : location
             }
             preview
+            compactPreview
+            singlePagePreview={singlePage}
           />
         </div>
         <button
