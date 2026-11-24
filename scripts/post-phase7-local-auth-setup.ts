@@ -33,6 +33,7 @@ async function main() {
     assert.equal(names.length, 142);
     const apply = async (name: string, path: string) => {
       const sql = await readFile(path, "utf8");
+      if (name === "20261124064921_production_stock_security_remediation.sql") assert.equal(createHash("sha256").update(sql).digest("hex"), "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930", "Only the separately reviewed security candidate is accepted");
       try { await db.query(sql); } catch (error) { throw new Error(`Local acceptance migration ${name}: ${(error as Error).message}`); }
       applied.push({ name, sha256: createHash("sha256").update(sql).digest("hex") });
     };

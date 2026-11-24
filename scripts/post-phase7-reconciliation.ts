@@ -202,6 +202,7 @@ try {
   const securityPath = process.env.THREADFLO_RECONCILIATION_SECURITY_SQL;
   if (!securityPath) throw new Error("THREADFLO_RECONCILIATION_SECURITY_SQL must identify the separately reviewed security-only candidate");
   const securitySql = await readFile(securityPath, "utf8");
+  assert.equal(hash(securitySql), "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930", "Only the separately reviewed security candidate is accepted");
   await target.query(securitySql);
   const securityWitness = await witness();
   if (encode(witnessBefore) !== encode(securityWitness)) throw new Error("security candidate changed synthetic witness rows");
