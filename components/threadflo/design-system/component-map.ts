@@ -228,6 +228,16 @@ export const canonicalComponents = {
     nodes: ["2464:14490", "2464:14523", "2464:14557"],
     rule: "Native full-page edit/review/saved task, 74px header and 123px two-action footer. Linked original JI references/versions are scoped server facts; never disclose worker costs or replace issued instructions. No invented Order-header entry.",
   },
+  SalesOrderInstructions: {
+    file:'components/threadflo/sales/OrderInstructions.tsx',
+    node:'2464:13915',
+    rule:'Shared622px Sheet, Action V2 and exact20px Close asset. Verified private photo/voice/video/measurement originals; edits staged until Save instructions. Native media option row is Navigation, not a new coloured button variant. Long/error/upload states expand and scroll without hiding Save.',
+  },
+  SalesDemandPlanning: {
+    file:'components/threadflo/production/DemandPlanning.tsx',
+    nodes:['2464:14959','2464:14982','2464:15005','2464:15042','2464:15100','2464:15123'],
+    rule:'Operational source-safe planning using existing TaskHeader, Action V2, QuantityInput, Sheet and native neutral TertiaryAction. Selection circles/back are exact existing native SVGs. Source links retain44px hit targets inside compact rows; footer geometry is a native102px/72px instance. Separate per-customer allocations/specifications are never collapsed by matching appearance. Combined identical-spec visual grouping, direct O09 and full family remain unverified.',
+  },
 } as const;
 
 export const designPrecedence = [

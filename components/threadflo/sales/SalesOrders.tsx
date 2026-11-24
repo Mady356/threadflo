@@ -329,7 +329,7 @@ function SalesOrderEditor({
       setEditing(false);
       setReviewImpact(false);
       setSheet(null);
-      if (!id) router.replace(`/sales/orders?id=${body.order.id}`);
+      if (!id) router.replace(`/sales/orders?id=${body.order.id}&saved=1`);
       else setAttempt((n) => n + 1);
     } catch (e) {
       if (alive.current)
@@ -481,7 +481,7 @@ function SalesOrderEditor({
             onCancel={() => setSheet("cancel")}
           />
         ) : (
-          <SalesOrderDetails order={order} overview={overview} />
+          <SalesOrderDetails order={order} overview={overview} justSaved={params.get("saved")==="1"} />
         )
       ) : (
         <div className="so-body">

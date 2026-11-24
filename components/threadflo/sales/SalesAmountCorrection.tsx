@@ -107,7 +107,15 @@ function SalesAmountCorrectionWorkspace() {
         try {
           retained = JSON.parse(localStorage.getItem(key) || "null");
         } catch {}
-        const original = body.record.document.document.lines[0],
+        const original =
+            body.record.document.document.lines.find(
+              (l: { id: string }) =>
+                !body.finance?.lineBasis ||
+                body.finance.lineBasis.some(
+                  (b: { lineId: string; kept: number }) =>
+                    b.lineId === l.id && b.kept > 0,
+                ),
+            ) || body.record.document.document.lines[0],
           draft = retained?.draft;
         if (
           retained?.pending?.visit === visit &&
@@ -185,7 +193,12 @@ function SalesAmountCorrectionWorkspace() {
     return prices;
   }, [finance]);
   const line = record?.document.document.lines.find((l) => l.id === lineId);
+  const retainedLine = finance?.lineBasis?.find((b) => b.lineId === lineId);
+  const reviewAllocation = preview?.preview.allocations?.find(
+    (a) => a.lineId === lineId,
+  );
   let estimate: AmountCorrectionPreview | null = null;
+  let estimateIssue='';
   try {
     if (record && price.trim())
       estimate = amountCorrectionPreview(
@@ -193,8 +206,11 @@ function SalesAmountCorrectionWorkspace() {
         [{ lineId, unitPrice: Number(price) }],
         finance?.adjustments.at(-1)?.snapshot.revised,
         currentPrices,
+        finance?.retainedBasisVersion === 1 ? finance.lineBasis : undefined,
       );
-  } catch {}
+  } catch (error) {
+    if(price.trim()&&Number(price)!==(currentPrices[lineId]??Number(line?.rate)))estimateIssue=(error as Error).message;
+  }
   const due = finance?.balanceDue || 0,
     refund = Math.max(0, (estimate?.amount || 0) - due),
     locked = busy || Boolean(pending) || !canCorrect;
@@ -421,6 +437,7 @@ function SalesAmountCorrectionWorkspace() {
               <small>
                 {line.pieceColour || line.variant} · {Number(line.qty)} pieces
               </small>
+              {retainedLine?.returned?<small>{retainedLine.returned} returned · {retainedLine.kept} kept. Only kept units can be corrected.</small>:null}
               <p>
                 Billed{" "}
                 {money(
@@ -429,6 +446,8 @@ function SalesAmountCorrectionWorkspace() {
                 )}
               </p>
             </div>
+            {retainedLine?.kept===0?<p role="status">All units of this line have been returned. No retained amount remains to correct.</p>:null}
+            {estimateIssue?<p className="sales-v2-warning" role="alert">{estimateIssue}</p>:null}
             <label className="sales-v2-corrected-price">
               <span>Corrected unit price</span>
               <div>
@@ -565,20 +584,29 @@ function SalesAmountCorrectionWorkspace() {
           >
             <div className="sales-v2-correction-summary">
               <strong>
-                {line?.name} · {Number(line?.qty)} pieces
+                {line?.name} · {retainedLine?.kept ?? Number(line?.qty)}{" "}
+                {retainedLine?.returned ? "kept pieces" : "pieces"}
               </strong>
               <p>
                 Original line amount{" "}
                 <b>
                   {money(
-                    Number(line?.qty) *
-                      Number(currentPrices[lineId] ?? line?.rate),
+                    reviewAllocation
+                      ? reviewAllocation.before.amount / 100
+                      : Number(line?.qty) *
+                          Number(currentPrices[lineId] ?? line?.rate),
                   )}
                 </b>
               </p>
               <p>
                 Corrected line amount{" "}
-                <b>{money(Number(line?.qty) * Number(price))}</b>
+                <b>
+                  {money(
+                    reviewAllocation
+                      ? reviewAllocation.after.amount / 100
+                      : Number(line?.qty) * Number(price),
+                  )}
+                </b>
               </p>
               <p>
                 Reduction <b>−{money(preview.preview.amount)}</b>

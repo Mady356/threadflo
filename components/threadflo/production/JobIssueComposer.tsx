@@ -104,6 +104,7 @@ export function JobIssueComposer({
       `/api/production/orders?entity=${encodeURIComponent(entity)}`,
     )
       .then((b) => {
+        if(!Array.isArray(b.orders))throw Error('Production Orders could not be read. Retry before choosing a plan.');
         if (active) setOrders(b.orders);
       })
       .catch((e) => {
@@ -123,6 +124,7 @@ export function JobIssueComposer({
         .then(async (r) => {
           const b = await r.json();
           if (!r.ok) throw Error(b.error);
+          if(!Array.isArray(b.workers))throw Error('Workers could not be read. Retry before confirming a handover.');
           if (!abort.signal.aborted)
             setWorkers((current) =>
               Array.from(

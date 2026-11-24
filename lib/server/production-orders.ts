@@ -22,11 +22,72 @@ export async function listProductionOrders(
   );
   return rows.map((row) => row.document as ProductionOrder);
 }
-export async function getProductionOrder(a:OperationalActor,entity:string,id:string) {
-  await productionAccess(a,entity,'save');
-  if(!UUID.test(id))throw new AuthError('Invalid Production Order',400);
-  const [row]=await productionLimitedRows('production_orders',{id,business_id:a.businessId,company_entity_id:entity},{limit:1});
-  if(!row)throw new AuthError('Production Order unavailable in this store.',404);
+export async function linkedProductionOrders(
+  a: OperationalActor,
+  entity: string,
+  source: string,
+  offset = 0,
+) {
+  await productionAccess(a, entity, "save");
+  if (
+    !UUID.test(source) ||
+    !Number.isSafeInteger(offset) ||
+    offset < 0 ||
+    offset > 100000
+  )
+    throw new AuthError("Choose the original Sales Order and plan page.", 400);
+  const parameters = {
+      p_business: a.businessId,
+      p_group: a.businessGroupId,
+      p_entity: entity,
+      p_actor: a.userId,
+      p_source: source,
+      p_offset: offset,
+    },
+    local = productionLocalDB();
+  try {
+    const result = local
+      ? {
+          data: (
+            await local.query(
+              "select production_source_plan_page($1,$2,$3,$4,$5,$6) result",
+              Object.values(parameters),
+            )
+          ).rows[0].result,
+          error: null,
+        }
+      : await createSupabaseAdminClient().rpc(
+          "production_source_plan_page",
+          parameters,
+        );
+    if (result.error) throw result.error;
+    return result.data;
+  } catch (error) {
+    if ((error as { code?: string }).code === "42501")
+      throw new AuthError(
+        "Linked Production Orders are not available in this store.",
+        403,
+      );
+    throw new AuthError(
+      "Could not verify the linked Production Orders. Nothing changed.",
+      503,
+    );
+  }
+}
+export async function getProductionOrder(
+  a: OperationalActor,
+  entity: string,
+  id: string,
+) {
+  await productionAccess(a, entity, "save");
+  if (!UUID.test(id)) throw new AuthError("Invalid Production Order", 400);
+  const [row] = await productionLimitedRows(
+    "production_orders",
+    { id, business_id: a.businessId, company_entity_id: entity },
+    { limit: 1 },
+  );
+  if (!row)
+    throw new AuthError("Production Order unavailable in this store.", 404);
   return row.document as ProductionOrder;
 }
 /** These are actual persisted customer-work lines, not prototype Sales Orders. */
@@ -38,30 +99,162 @@ export async function productionPendingOrders(
   return readProductionDemand(a, entity);
 }
 /** Caller must authorize its module and branch before this scoped read. */
-export async function readProductionDemand(a: OperationalActor, entity: string) {
-  if (!UUID.test(entity)) throw new AuthError('Invalid planning store', 400);
+export async function readProductionDemand(
+  a: OperationalActor,
+  entity: string,
+) {
+  if (!UUID.test(entity)) throw new AuthError("Invalid planning store", 400);
   const local = productionLocalDB();
   try {
-    if (local) return (await local.query('select production_unplanned_demand($1,$2,$3) result', [a.businessId,a.businessGroupId,entity])).rows[0].result as any[];
-    const {data,error} = await createSupabaseAdminClient().rpc('production_unplanned_demand', {p_business:a.businessId,p_group:a.businessGroupId,p_entity:entity});
+    if (local)
+      return (
+        await local.query(
+          "select production_unplanned_demand($1,$2,$3) result",
+          [a.businessId, a.businessGroupId, entity],
+        )
+      ).rows[0].result as any[];
+    const { data, error } = await createSupabaseAdminClient().rpc(
+      "production_unplanned_demand",
+      {
+        p_business: a.businessId,
+        p_group: a.businessGroupId,
+        p_entity: entity,
+      },
+    );
     if (error) throw error;
     return data as any[];
   } catch {
-    throw new AuthError('Line-level planning requires the approved planning database update. No demand was changed.', 503);
+    throw new AuthError(
+      "Line-level planning requires the approved planning database update. No demand was changed.",
+      503,
+    );
   }
 }
-export async function planProductionLines(a: OperationalActor, body: {entity:string;operationId:string;name:string;workType:string;due:string;planLines:{orderId:string;lineId:string;revision:number;quantity:number}[]}) {
-  await productionAccess(a, body.entity, 'save');
-  if (!UUID.test(body.operationId) || !Array.isArray(body.planLines) || !body.planLines.length || body.planLines.length>100 || body.planLines.some(line=>!UUID.test(line.orderId)||!UUID.test(line.lineId)||!Number.isInteger(line.revision)||line.revision<1||!Number.isFinite(line.quantity)||line.quantity<=0)) throw new AuthError('Review original Sales Order lines and quantities.',400);
-  const args={p_business:a.businessId,p_group:a.businessGroupId,p_entity:body.entity,p_actor:a.userId,p_operation:body.operationId,p_name:body.name,p_work_type:body.workType,p_due:body.due,p_lines:body.planLines};
-  const local=productionLocalDB();
+export async function planProductionLines(
+  a: OperationalActor,
+  body: {
+    entity: string;
+    operationId: string;
+    name: string;
+    workType: string;
+    due: string;
+    planLines: {
+      orderId: string;
+      lineId: string;
+      revision: number;
+      quantity: number;
+      instructions?: string;
+      description?: string;
+    }[];
+  },
+) {
+  await productionAccess(a, body.entity, "save");
+  if (
+    !UUID.test(body.operationId) ||
+    !Array.isArray(body.planLines) ||
+    !body.planLines.length ||
+    body.planLines.length > 100 ||
+    body.planLines.some(
+      (line) =>
+        !UUID.test(line.orderId) ||
+        !UUID.test(line.lineId) ||
+        !Number.isInteger(line.revision) ||
+        line.revision < 1 ||
+        !Number.isFinite(line.quantity) ||
+        line.quantity <= 0,
+    )
+  )
+    throw new AuthError(
+      "Review original Sales Order lines and quantities.",
+      400,
+    );
+  if (
+    typeof body.name !== "string" ||
+    !body.name.trim() ||
+    body.name.length > 200 ||
+    typeof body.workType !== "string" ||
+    !body.workType.trim() ||
+    body.workType.length > 120 ||
+    typeof body.due !== "string" ||
+    body.due.length > 10 ||
+    body.planLines.some(
+      (line) =>
+        (line.instructions !== undefined &&
+          (typeof line.instructions !== "string" ||
+            line.instructions.length > 10000)) ||
+        (line.description !== undefined &&
+          (typeof line.description !== "string" ||
+            !line.description.trim() ||
+            line.description.length > 500)),
+    )
+  )
+    throw new AuthError(
+      "Review the plan name, work type and instructions.",
+      400,
+    );
+  const args = {
+    p_business: a.businessId,
+    p_group: a.businessGroupId,
+    p_entity: body.entity,
+    p_actor: a.userId,
+    p_operation: body.operationId,
+    p_name: body.name,
+    p_work_type: body.workType,
+    p_due: body.due,
+    p_lines: body.planLines,
+  };
+  const local = productionLocalDB();
   try {
-    if(local)return (await local.query('select plan_production_lines($1,$2,$3,$4,$5,$6,$7,$8,$9) result',Object.values(args).map(value=>typeof value==='object'?JSON.stringify(value):value))).rows[0].result;
-    const {data,error}=await createSupabaseAdminClient().rpc('plan_production_lines',args);if(error)throw error;return data;
-  } catch(error) {
-    const message=(error as Error).message||'';
-    const known=/source_changed|demand_already_planned|incompatible_batch_lines|invalid_line_plan|invalid_planned_quantity|line_not_make_demand|source_not_open_in_store/.test(message);
-    throw new AuthError(known?message.includes('incompatible')?'Choose compatible reference items and units for one batch.':'Sales demand changed or the selected quantities are invalid. Reload before planning.':'Planning was not confirmed. Retry the original request; the planning migration must be available.',known?409:503);
+    if (
+      body.planLines.some(
+        (line) =>
+          line.instructions !== undefined || line.description !== undefined,
+      )
+    ) {
+      const capability = local
+        ? {
+            data: (
+              await local.query(
+                "select production_planned_instruction_version() version",
+              )
+            ).rows[0].version,
+            error: null,
+          }
+        : await createSupabaseAdminClient().rpc(
+            "production_planned_instruction_version",
+          );
+      if (capability.error || capability.data !== 1)
+        throw Error("planned_instruction_update_required");
+    }
+    if (local)
+      return (
+        await local.query(
+          "select plan_production_lines($1,$2,$3,$4,$5,$6,$7,$8,$9) result",
+          Object.values(args).map((value) =>
+            typeof value === "object" ? JSON.stringify(value) : value,
+          ),
+        )
+      ).rows[0].result;
+    const { data, error } = await createSupabaseAdminClient().rpc(
+      "plan_production_lines",
+      args,
+    );
+    if (error) throw error;
+    return data;
+  } catch (error) {
+    const message = (error as Error).message || "";
+    const known =
+      /source_changed|demand_already_planned|incompatible_batch_lines|invalid_line_plan|invalid_planned_quantity|invalid_plan_instructions|line_not_make_demand|source_not_open_in_store/.test(
+        message,
+      );
+    throw new AuthError(
+      known
+        ? message.includes("incompatible")
+          ? "Choose compatible reference items and units for one batch."
+          : "Sales demand changed or the selected quantities are invalid. Reload before planning."
+        : "Planning was not confirmed. Retry the original request; the planning migration must be available.",
+      known ? 409 : 503,
+    );
   }
 }
 export async function saveProductionOrder(
@@ -150,7 +343,12 @@ export async function saveProductionOrder(
     if (authorised.length !== jobs.length)
       throw new AuthError("Private instruction source is not authorised", 403);
   }
-  if (order.sourceVisitId || order.sourceOrderId || order.sourceAllocations || order.planningVersion)
+  if (
+    order.sourceVisitId ||
+    order.sourceOrderId ||
+    order.sourceAllocations ||
+    order.planningVersion
+  )
     throw new AuthError(
       "Use the original customer work conversion; source snapshots cannot be replaced",
       409,

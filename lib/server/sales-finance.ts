@@ -3,6 +3,8 @@ import { AuthError } from "./auth";
 import type { OperationalActor } from "./operational/authz";
 export type SalesFinancialState = {
   version: 1;
+  retainedBasisVersion?: 1;
+  lineBasis?: import("@/lib/threadflo/sales-finance").RemainingLineBasis[];
   adjusted: number;
   balanceDue: number;
   adjustments: {
@@ -32,9 +34,12 @@ export async function salesFinancialState(
   });
   // The source read carries its own protocol marker. Avoid a second network
   // round-trip just to ask whether that same function is installed.
-  if(result.error&&['PGRST202','42883'].includes(result.error.code||'')){
-    if(!required)return null;
-    throw new AuthError('Sales V2 finance needs its reviewed database update. Nothing submitted.',503);
+  if (result.error && ["PGRST202", "42883"].includes(result.error.code || "")) {
+    if (!required) return null;
+    throw new AuthError(
+      "Sales V2 finance needs its reviewed database update. Nothing submitted.",
+      503,
+    );
   }
   if (result.error || result.data?.version !== 1)
     throw new AuthError("Could not verify corrected invoice balances.", 503);

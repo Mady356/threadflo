@@ -30,6 +30,9 @@ export async function salesV2FinancialFixture() {
     const home=definition('sales_home_page');
     await db.exec(home.replace("v.status='active' and (","v.status='active' and false and ("));
     await db.exec(home.replace('public.sales_home_page(','public.sales_home_page_for_actor(p_actor uuid,').replace("v.status='active' and (","v.status='active' and v.created_by=p_actor and ("));
+    // Storage metadata/policy scaffold only. No hosted bucket or storage
+    // service is contacted by these SQL fixtures.
+    await db.exec("create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]); create table storage.objects(id uuid primary key,bucket_id text); alter table storage.objects enable row level security;");
     for (const name of [
       "087_reviewed_gst",
       "090_sales_return_owner_disposition",
@@ -56,6 +59,11 @@ export async function salesV2FinancialFixture() {
       "20261123233955_sales_v2_initial_order_advance",
       "20261124002517_sales_v2_receipt_price_binding",
       "20261124004435_sales_v2_initial_receipt_date_boundary",
+      "20261124010020_sales_v2_order_attachments",
+      "20261124010625_sales_v2_optional_receipt_reference",
+      "20261124011425_sales_v2_kept_unit_corrections",
+      "20261124012836_sales_v2_order_plan_overview",
+      "20261124015755_sales_v2_planned_instruction_snapshot",
     ])
       await db.exec(await readFile(`supabase/migrations/${name}.sql`, "utf8"));
     await db.query(

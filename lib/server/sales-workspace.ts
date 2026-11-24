@@ -26,7 +26,7 @@ import { number } from "@/lib/threadflo/voucher-config";
 import { customerMobile, optionalCustomerPhone } from "@/lib/threadflo/customer-details";
 import { requireDeferredRefundLedger } from "./sales-refund-capability";
 import {salesFinancialState} from './sales-finance';
-import {invoiceBalance} from '@/lib/threadflo/sales-finance';
+import {invoiceBalance,allocateKeptPaise} from '@/lib/threadflo/sales-finance';
 import {collectionAllocation,collectionToday} from '@/lib/threadflo/sales-collection';
 
 export const UUID =
@@ -152,7 +152,7 @@ export async function visitDetails(actor: OperationalActor, id: string) {
     throw new AuthError("Could not check existing alteration readiness", 503);
   return {
     ...row,
-    ...await (async()=>{const finance=await salesFinancialState(actor,row);return finance?{adjusted:finance.adjusted,balance_due:finance.balanceDue,amountCorrections:finance.adjustments}:{};})(),
+    ...await (async()=>{const finance=await salesFinancialState(actor,row);return finance?{adjusted:finance.adjusted,balance_due:finance.balanceDue,amountCorrections:finance.adjustments,...(finance.retainedBasisVersion===1?{remainingLineBasis:finance.lineBasis}:{})}:{};})(),
     invoice_number: row.document?.document?.h?.issued_invoice_number,
     receipts: receipts.data,
     collections: (collections.data || []).map(c=>({...c,
@@ -252,12 +252,8 @@ export async function salesCommand(
         "Original sale changed. Review its current receipts and return quantities.",
         409,
       );
-    if (
-      Number(original.total) -
-        Number(original.returned) -
-        Number(original.paid) >
-      0
-    )
+    const originalFinance=await salesFinancialState(actor,original,true);
+    if (Number(originalFinance!.balanceDue)>0)
       throw new AuthError(
         "Original sale has an unpaid balance. Its allocation policy must be resolved before using return value for an exchange; no stock or money has been recorded.",
         409,
@@ -286,7 +282,10 @@ export async function salesCommand(
       )
         throw new AuthError("Return quantities changed", 409);
       seen.add(l.id);
-      value += original.document.document.taxSnapshot
+      const kept=originalFinance?.lineBasis?.find(b=>b.lineId===line.id);
+      value += originalFinance?.adjusted && kept
+        ? allocateKeptPaise(kept.components.amount,l.quantity,kept.kept)/100
+        : original.document.document.taxSnapshot
         ? cash((Number(line.total) * (Number(line.returned) + l.quantity)) / Number(line.quantity))
           - cash((Number(line.total) * Number(line.returned)) / Number(line.quantity))
         : cash((Number(line.total) * l.quantity) / Number(line.quantity));

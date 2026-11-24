@@ -123,6 +123,7 @@ const id = (n) => `99200000-0000-4000-8000-${String(n).padStart(12, "0")}`;
         source.revision++;
         source.lines[0].returned = 1;
         source.events.push({ id: body.eventId, kind: "return" });
+        source.credits=[...(source.credits||[]),{event_id:body.eventId,line_id:source.lines[0].id,amount:1050}];
         payable = {
           id: body.eventId,
           visit_id: source.id,

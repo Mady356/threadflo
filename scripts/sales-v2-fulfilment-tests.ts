@@ -314,8 +314,8 @@ async function main() {
       action: "advance",
       revision: 2,
       amount: 3000,
-      method: "UPI",
-      reference: "FICTIONAL-ADVANCE",
+      method: "Cash",
+      reference: "",
       date: "2026-11-03",
       received: true,
     };

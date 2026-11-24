@@ -118,7 +118,9 @@ async function main() {
     assert.deepEqual(await save(ack, operation), second);
     assert.equal(second.order.lines[0].instructionVersion, 2);
     const overview = (await db.query<any>('select sales_v2_order_overview($1,$2,$3,$4,$5) result',[id(1),id(2),id(3),id(9),order.id])).rows[0].result;
-    assert.deepEqual(overview.plans,[{lineId:order.lines[0].id,quantity:6}]);
+    assert.deepEqual(overview.plans.map((p:any)=>({lineId:p.lineId,quantity:p.quantity})),[{lineId:order.lines[0].id,quantity:6}]);
+    assert.equal(overview.plans[0].productionOrderId,plan.order.id);
+    assert.equal(overview.plans[0].reference,plan.order.reference);
     assert.equal(overview.impacts.length,1);
     assert.equal(overview.advanceReceived,0);
     assert.equal(overview.reserved,0);

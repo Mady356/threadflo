@@ -67,6 +67,7 @@ export type SalesVisit = {
 export type VisitRecord = {
   adjusted?: number;
   balance_due?: number;
+  remainingLineBasis?: import("./sales-finance").RemainingLineBasis[];
   amountCorrections?: {id:string;reference:string;amount:number;date:string;reason:string;settlement:string}[];
   lifecycle?: "In progress" | "Completed";
   invoice_number?: string;
@@ -85,6 +86,7 @@ export type VisitRecord = {
   receipts?: Receipt[];
   collections?: CollectionDocument[];
   collectionDocumentsAvailable?: boolean;
+  credits?: {event_id:string;amount:number|string;line_id?:string}[];
   lines?: FulfilmentLine[];
   events?: { kind: string; created_at: string }[];
 };

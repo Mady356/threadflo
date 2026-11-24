@@ -37,6 +37,7 @@ export function MinimalReturnForm(p: {
   recoveryBlocked?: boolean;
   canReturn: boolean;
   error: string;
+  valueIssue?: string;
   recover: () => void;
   retry: () => void;
   review: boolean;
@@ -55,6 +56,8 @@ export function MinimalReturnForm(p: {
       p.locations.find((l) => l.id === p.location)?.name || "Choose location";
   const valid =
     quantity > 0 &&
+    !p.valueIssue &&
+    !(p.amount === 0 && p.outcome === "Exchange") &&
     selected.every(([id, v]) => {
       const source = available.find((l) => l.id === id);
       return (
@@ -69,7 +72,8 @@ export function MinimalReturnForm(p: {
         v.condition
       );
     }) &&
-    (!p.actualRefund ||
+    (p.amount === 0 ||
+      !p.actualRefund ||
       p.outcome !== "Refund" ||
       (p.refundSent && p.refundReference.trim()));
   const label =
@@ -99,13 +103,33 @@ export function MinimalReturnForm(p: {
             {p.error}
           </div>
         ) : null}
+        {p.valueIssue ? (
+          <p role="alert" className="sales-v2-warning">
+            {p.valueIssue}
+          </p>
+        ) : null}
+        {quantity > 0 && p.amount === 0 && !p.valueIssue ? (
+          <p role="status">
+            These units have already been credited. Their physical return
+            creates no new refund or credit.
+          </p>
+        ) : null}
+        {quantity > 0 && p.amount === 0 && p.outcome === "Exchange" ? (
+          <Button
+            variant="navigation"
+            disabled={locked}
+            onClick={() => p.setOutcome("Refund")}
+          >
+            Record physical return without exchange credit
+          </Button>
+        ) : null}
         {p.locked ? (
           <div className="sales-v2-warning" role="status">
             Check the original return before making another.
             <Button disabled={p.busy} onClick={p.recover}>
               Check saved return
             </Button>
-            <Button disabled={p.busy||p.recoveryBlocked} onClick={p.retry}>
+            <Button disabled={p.busy || p.recoveryBlocked} onClick={p.retry}>
               Retry same return
             </Button>
           </div>
@@ -207,8 +231,19 @@ export function MinimalReturnForm(p: {
             aria-label="Add to return"
             disabled={locked || !available.length}
             onClick={() => {
-              const remaining=available.filter(l=>!p.selected[l.id]?.quantity);
-              if(remaining.length===1)p.setSelected(old=>({...old,[remaining[0].id]:{quantity:1,condition:'',disposition:'Hold for check',checked:false}}));
+              const remaining = available.filter(
+                (l) => !p.selected[l.id]?.quantity,
+              );
+              if (remaining.length === 1)
+                p.setSelected((old) => ({
+                  ...old,
+                  [remaining[0].id]: {
+                    quantity: 1,
+                    condition: "",
+                    disposition: "Hold for check",
+                    checked: false,
+                  },
+                }));
               else setPicking(true);
             }}
           >
@@ -242,18 +277,22 @@ export function MinimalReturnForm(p: {
           </select>
         </label>
         <div className="sales-v2-return-datum">
-          <span>{p.outcome === "Exchange" ? "Return value" : "Refund"}</span>
+          <span>
+            {p.amount === 0 || p.outcome === "Exchange"
+              ? "Return value"
+              : "Refund"}
+          </span>
           <strong>{money(p.amount)}</strong>
         </div>
         <button
           className="sales-v2-return-datum"
-          disabled={locked}
+          disabled={locked || p.amount === 0}
           onClick={() => setPayment(true)}
         >
           <span>Payment</span>
-          <strong>{label} ›</strong>
+          <strong>{p.amount === 0 ? "Not applicable" : `${label} ›`}</strong>
         </button>
-        {p.actualRefund && p.outcome === "Refund" ? (
+        {p.amount > 0 && p.actualRefund && p.outcome === "Refund" ? (
           <>
             <label className="sales-v2-correction-reason">
               <span>Payment reference</span>
@@ -372,11 +411,13 @@ export function MinimalReturnForm(p: {
               </p>
               <p>
                 <span>
-                  {p.actualRefund && p.outcome === "Refund"
-                    ? "Refund recorded"
-                    : p.outcome === "Store credit"
-                      ? "Store credit"
-                      : "Refund due"}
+                  {p.amount === 0
+                    ? "Return value"
+                    : p.actualRefund && p.outcome === "Refund"
+                      ? "Refund recorded"
+                      : p.outcome === "Store credit"
+                        ? "Store credit"
+                        : "Refund due"}
                 </span>
                 <strong>{money(p.amount)}</strong>
               </p>
@@ -389,11 +430,13 @@ export function MinimalReturnForm(p: {
               Confirm return
             </Button>
             <small>
-              {p.outcome === "Store credit"
-                ? "Customer credit, not a cash refund."
-                : p.actualRefund
-                  ? `${p.method} · ${p.refundReference}`
-                  : "Refund can be paid later."}
+              {p.amount === 0
+                ? "Physical return only. No new refund or credit."
+                : p.outcome === "Store credit"
+                  ? "Customer credit, not a cash refund."
+                  : p.actualRefund
+                    ? `${p.method} · ${p.refundReference}`
+                    : "Refund can be paid later."}
             </small>
           </Sheet>
         </div>

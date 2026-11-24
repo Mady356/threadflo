@@ -57,6 +57,14 @@ async function main() {
         )
       ).rows[0];
     validateSalesOrder(order);
+    validateSalesOrder({
+      ...order,
+      initialAdvance: {
+        ...order.initialAdvance!,
+        method: "Cash",
+        reference: "",
+      },
+    });
     assert.throws(
       () =>
         validateSalesOrder({
@@ -217,6 +225,32 @@ async function main() {
       ).rows[0].accounting_day,
       sourceDate.prior_day,
       "Actual initial money may predate committing the new demand; its stated date remains intact",
+    );
+    const cashOrder = {
+        ...order,
+        id: randomUUID(),
+        initialAdvance: {
+          ...order.initialAdvance!,
+          method: "Cash" as const,
+          reference: "",
+        },
+      },
+      cashOperation = randomUUID();
+    const cashReceipt = (await invoke(cashOrder, id(9), cashOperation)).rows[0]
+      .result;
+    assert.deepEqual(
+      (await invoke(cashOrder, id(9), cashOperation)).rows[0].result,
+      cashReceipt,
+    );
+    assert.equal(
+      (
+        await db.query<any>(
+          "select payment_reference from sales_order_advances where order_id=$1",
+          [cashOrder.id],
+        )
+      ).rows[0].payment_reference,
+      "",
+      "Cash creates one actual receipt with no fabricated external reference",
     );
     for (const role of ["anon", "authenticated"]) {
       assert.equal(

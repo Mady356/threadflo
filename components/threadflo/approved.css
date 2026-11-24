@@ -228,3 +228,16 @@ body:has(.tf-approved){background:#f6f4f2}
 .pr-inline-history summary{min-height:44px;cursor:pointer;font-weight:600}
 .pr-inline-history .pr-prototype-row{width:100%;border:0;border-bottom:1px solid var(--tf-border);background:none;display:flex;align-items:center;justify-content:space-between;min-height:64px;font-size:12px}
 .pr-inline-history small{display:block}
+
+/* Native Sales O05/O17–19/O25–31 instances of the shared Action/Navigation
+   components. Appearance has this one owner; feature files own layout only. */
+.tf-app .sales-v2-order-revision .sales-v2-source-footer > .tf-button{height:48px;min-height:48px}
+.tf-app .sales-v2-revision-field > .tf-button{min-height:44px;padding:0;border:0;border-radius:0;background:transparent;font-size:13px;font-weight:500}
+.tf-app .sales-v2-instructions-add .tf-button{padding:0 12px;min-height:46px;font-size:12px;background:transparent;border:0;border-radius:11px}
+.tf-app .sales-v2-instructions-add .tf-button:last-child{font-size:11px}
+.tf-app .sales-v2-instructions-body > .tf-button{min-height:48px}
+.tf-app .demand-source-card .tf-button{min-height:44px;padding:0;font-size:11px}
+.tf-app .demand-instruction-row .tf-button{min-height:44px;font-size:11px;padding:0 0 0 8px}
+.tf-app.tf-approved .demand-planning .demand-planning-dock > .tf-primary{height:46px;min-height:46px}
+.tf-app.tf-approved .demand-planning .demand-selection-dock > .tf-primary{height:44px;min-height:44px}
+.tf-app.tf-approved .demand-planning .demand-planning-dock > .tf-action-navigation{min-height:44px;align-items:flex-start;padding:7px 0 0;color:var(--tf-muted);font-size:11px}

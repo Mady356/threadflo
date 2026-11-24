@@ -1,3 +1,7 @@
+import {
+  validOrderAttachment,
+  type OrderAttachment,
+} from "./sales-order-attachments";
 /** Sales Orders are demand. No inventory, reservation or invoice is created here. */
 export type SalesOrderLine = {
   id: string;
@@ -8,6 +12,7 @@ export type SalesOrderLine = {
   colour: string;
   size?: string;
   referenceAssets?: string[];
+  attachments?: OrderAttachment[];
   quantity: number;
   unit: string;
   estimatedRate: number;
@@ -57,7 +62,6 @@ export function validateSalesOrder(order: SalesOrder) {
       Math.abs(a.amount * 100 - Math.round(a.amount * 100)) > 1e-6 ||
       !["Cash", "UPI", "Bank transfer", "Card"].includes(a.method) ||
       typeof a.reference !== "string" ||
-      !a.reference.trim() ||
       a.reference.length > 200 ||
       !/^\d{4}-\d{2}-\d{2}$/.test(a.date) ||
       !Number.isFinite(Date.parse(a.date)) ||
@@ -95,6 +99,15 @@ export function validateSalesOrder(order: SalesOrder) {
   for (const line of order.lines) validateSalesOrderLine(line);
 }
 export function validateSalesOrderLine(line: SalesOrderLine) {
+  if (
+    line.attachments !== undefined &&
+    (!Array.isArray(line.attachments) ||
+      line.attachments.length > 16 ||
+      new Set(line.attachments.map((a) => a.id)).size !==
+        line.attachments.length ||
+      line.attachments.some((a) => !validOrderAttachment(a)))
+  )
+    throw Error("Choose up to sixteen saved instruction attachments.");
   if (
     line.referenceAssets !== undefined &&
     (!Array.isArray(line.referenceAssets) ||

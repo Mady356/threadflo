@@ -5,6 +5,7 @@ import {
   type SalesVisit,
   type VisitRecord,
 } from "@/lib/threadflo/sales-visit";
+import {salesVisitForDisplay} from '@/lib/threadflo/sales-visit-display';
 export function useSalesVisit(initial: SalesVisit, scope: string) {
   const key = `threadflo:sales:v3:${scope}:${initial.id}`;
   const [visit, setVisit] = useState(initial),
@@ -55,11 +56,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
           if(body.company_entity_id!==initial.document.h.company_entity_id)throw Error('This visit belongs to another store. Switch to that store or open a new visit.');
           setRecord(body);
           revision.current = body.revision;
-          const remote = {
-            ...body.document,
-            revision: body.revision,
-            status: body.status,
-          };
+          const remote = salesVisitForDisplay(body);
           if (
             pending.current &&
             (body.events || []).some(
@@ -242,11 +239,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
   }
   function accept(body: VisitRecord) {
     if(pending.current)setCompletedOperation({id:String(pending.current.eventId),action:String(pending.current.action)});
-    const next = {
-      ...body.document,
-      revision: body.revision,
-      status: body.status,
-    };
+    const next = salesVisitForDisplay(body);
     current.current = next;
     revision.current = body.revision;
     setVisit(next);

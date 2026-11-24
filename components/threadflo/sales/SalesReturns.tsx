@@ -14,7 +14,7 @@ import { Screen, SearchInput, Row, Photo, Button, Empty, money } from "../ui";
 import "./sales.css";
 import "../workflows.css";
 import { ReturnSettlement } from "./ReturnSettlement";
-import { originalReturnValue } from "@/lib/threadflo/sales-refunds";
+import {selectedReturnValue,savedReturnEventValue} from '@/lib/threadflo/sales-return-value';
 import {MinimalReturnForm} from './MinimalReturnForm';
 import {useWorkspaceBootstrap} from '@/lib/workspace-bootstrap';
 export function SalesReturns() {
@@ -51,6 +51,7 @@ function ScopedSalesReturns() {
     [accountingDate,setAccountingDate]=useState(accountingToday()),
     [refundMethod, setRefundMethod] = useState("Cash"),
     [done, setDone] = useState(false),
+    [completedAmount,setCompletedAmount]=useState<number|null>(null),
     [attempt, setAttempt] = useState(0);
   const op = useRef<Record<string, unknown> | null>(null),
     legacyStorageKey = `threadflo:sales:return:${auth.user?.businessId}:${auth.user?.id}`,
@@ -157,6 +158,7 @@ function ScopedSalesReturns() {
       if (!r.ok) throw Error(b.error);
       setRecord(b);
       if (b.events?.some((e: { id: string }) => e.id === op.current?.eventId)) {
+        setCompletedAmount(savedReturnEventValue(b,String(op.current?.eventId)));
         setDone(true);
         clearOperation();
         setError("");
@@ -214,15 +216,9 @@ function ScopedSalesReturns() {
     }
   }
   const lines = Object.entries(selected).filter(([, v]) => v.quantity > 0),
-    amount = lines.reduce((sum, [id, v]) => {
-      const l = record?.lines?.find((l) => l.id === id);
-      return (
-        sum +
-        (l ? originalReturnValue(l, v.quantity, Boolean(record?.document.document.taxSnapshot)) : 0)
-      );
-    }, 0);
+    projection=done&&completedAmount!==null?{amount:completedAmount,issue:''}:selectedReturnValue(record,lines),amount=projection.amount;
   async function confirm() {
-    if (!record || busy || sending.current || recoveryBlocked) return;
+    if (!record || busy || sending.current || recoveryBlocked||(!op.current&&projection.issue)) return;
     sending.current = true;
     const hadPendingRequest = Boolean(op.current);
     setBusy(true);
@@ -235,12 +231,12 @@ function ScopedSalesReturns() {
         action: "return",
         payload: {
           location: receiving || record.document.document.h.godown,
-          outcome,
+          outcome:amount===0?'Refund':outcome,
           reason,
           ...(["owner","admin"].includes(auth.user?.role||"")?{accountingDate}:{}),
           refundMethod,
-          ...(outcome === "Refund" ? { refundPayableVersion: 1 } : {}),
-          ...(outcome==='Refund'&&actualRefund?{actualRefund:{reference:refundReference,sent:refundSent}}:{}),
+          ...(outcome === "Refund"||amount===0 ? { refundPayableVersion: 1 } : {}),
+          ...(outcome==='Refund'&&actualRefund&&amount>0?{actualRefund:{reference:refundReference,sent:refundSent}}:{}),
           lines: lines.map(([id, l]) => ({ id, ...l })),
         },
       };
@@ -260,6 +256,7 @@ function ScopedSalesReturns() {
         throw Error(b.error);
       }
       if (b.id !== op.current?.id || !b.events?.some((event: {id:string}) => event.id === op.current?.eventId)) throw Error("The return acknowledgement could not be verified.");
+      setCompletedAmount(savedReturnEventValue(b,String(op.current.eventId)));
       setRecord(b);
       setDone(true);
       setReview(false);
@@ -280,6 +277,7 @@ function ScopedSalesReturns() {
   }
   function chooseReplacement() {
     if (!record || !auth.user) return;
+    if(projection.issue||amount<=0){setError(projection.issue||'These units have no remaining exchange value. Record their physical return without creating new credit.');return;}
     try {
       const document = newVoucher(s, "si");
       document.id = replacementId.current;
@@ -337,7 +335,7 @@ function ScopedSalesReturns() {
       );
     }
   }
-  if(record&&!done)return <MinimalReturnForm record={record} selected={selected} setSelected={setSelected} locations={(workspace.data?.locations||s.locations).filter(l=>l.company_entity_id===record.document.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} location={receiving||String(record.document.document.h.godown)} setLocation={setReceiving} amount={amount} outcome={outcome} setOutcome={setOutcome} method={refundMethod} setMethod={setRefundMethod} actualRefund={actualRefund} setActualRefund={setActualRefund} refundReference={refundReference} setRefundReference={setRefundReference} refundSent={refundSent} setRefundSent={setRefundSent} busy={busy} locked={uncertain||Boolean(op.current)||recoveryBlocked} recoveryBlocked={recoveryBlocked} canReturn={canReturn} error={error} recover={reconcile} retry={()=>void confirm()} review={review} setReview={setReview} confirm={()=>{if(outcome==='Exchange')chooseReplacement();else void confirm();}}/>;
+  if(record&&!done)return <MinimalReturnForm record={record} selected={selected} setSelected={setSelected} locations={(workspace.data?.locations||s.locations).filter(l=>l.company_entity_id===record.document.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} location={receiving||String(record.document.document.h.godown)} setLocation={setReceiving} amount={amount} outcome={outcome} setOutcome={setOutcome} method={refundMethod} setMethod={setRefundMethod} actualRefund={actualRefund} setActualRefund={setActualRefund} refundReference={refundReference} setRefundReference={setRefundReference} refundSent={refundSent} setRefundSent={setRefundSent} busy={busy} locked={uncertain||Boolean(op.current)||recoveryBlocked} recoveryBlocked={recoveryBlocked} canReturn={canReturn} error={error} valueIssue={projection.issue} recover={reconcile} retry={()=>void confirm()} review={review} setReview={setReview} confirm={()=>{if(outcome==='Exchange')chooseReplacement();else void confirm();}}/>;
   return (
     <div className="sv-return">
       <Screen title="Return" back="/sales" detail>
@@ -428,7 +426,7 @@ function ScopedSalesReturns() {
               <>
                 <h2>Return recorded</h2>
                 <p>
-                  {outcome}. Stock condition and the financial resolution are saved. The original invoice is unchanged.
+                  {amount===0?'Physical return':outcome}. Stock condition and the financial resolution are saved. The original invoice is unchanged.
                 </p>
                 {outcome === "Exchange" && (
                   <Link
@@ -438,13 +436,13 @@ function ScopedSalesReturns() {
                     Choose replacement items
                   </Link>
                 )}
-                {outcome === "Store credit" && (
+                {amount>0&&outcome === "Store credit" && (
                   <p>
                     Return credit retained against this customer. No cash refund
                     was recorded.
                   </p>
                 )}
-                {outcome === "Refund" ? deferred ? <><p>Refund payable recorded. No payment has been recorded by this return.</p><Link className="tf-button tf-primary" href={`/sales/refunds?visit=${record.id}`}>Refund details · record payment when sent</Link></> : <p>This refund was recorded under the earlier payment workflow. Its original receipt is retained on the invoice; it has not been relabelled unpaid.</p> : null}
+                {amount===0?<p>Physical return recorded. No payment or new refund payable was created; earlier corrections remain on the original account.</p>:outcome === "Refund" ? actualRefund?<><p>Staff recorded this refund as actually sent by {refundMethod}. The saved return and payment remain linked.</p><Link className="tf-button tf-primary" href={`/sales/refunds?visit=${record.id}`}>View saved refund details</Link></>:deferred ? <><p>Refund payable recorded. No payment has been recorded by this return.</p><Link className="tf-button tf-primary" href={`/sales/refunds?visit=${record.id}`}>Refund details · record payment when sent</Link></> : <p>This refund was recorded under the earlier payment workflow. Its original receipt is retained on the invoice; it has not been relabelled unpaid.</p> : null}
                 <Link
                   className="tf-button"
                   href={`/sales/record-sale?visit=${record.id}`}

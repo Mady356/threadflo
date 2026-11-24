@@ -7,6 +7,9 @@ import { Button, SearchInput } from "../ui";
 import { PrimaryActionBar, QuantityInput } from "../foundation";
 import { emptyOrder, type ProductionOrder } from "@/lib/production/orders";
 import { ProductionFlow } from "./ProductionFlow";
+import { ProductionSourceEvidence } from "../sales/ProductionSourceEvidence";
+import { DemandPlanning } from './DemandPlanning';
+import type {UnplannedOrder} from '@/lib/production/demand-planning';
 
 export async function orderJSON(url: string, body?: unknown) {
   const response = await fetch(
@@ -24,22 +27,7 @@ export async function orderJSON(url: string, body?: unknown) {
     throw Error(data.error || "Production planning unavailable");
   return data;
 }
-type Pending = {
-  id: string;
-  sourceKind: "order" | "visit";
-  reference?: string;
-  revision: number;
-  customer: string;
-  neededBy?: string;
-  lines: {
-    id: string;
-    name: string;
-    quantity: number;
-    unit: string;
-    instructions?: string;
-    instructionVersion?: number;
-  }[];
-};
+type Pending = UnplannedOrder;
 export function ProductionOrders({
   entity,
   user,
@@ -54,7 +42,12 @@ export function ProductionOrders({
   const params = useSearchParams(),
     wanted = params.get("sourceOrder") || "";
   const wantedPlan=params.get('order')||'';
+  const linkedSource=params.get('sourceOrderFilter')||'';
+  const linkedSourceRef=useRef(linkedSource);linkedSourceRef.current=linkedSource;
+  const [linkedNext,setLinkedNext]=useState<number|null>(null),[linkedLoading,setLinkedLoading]=useState(false);
   const openedPlan=useRef('');
+  const [demandOpen,setDemandOpen]=useState(false),[demandSource,setDemandSource]=useState('');
+  const resumeDemand=useCallback(()=>setDemandOpen(true),[]);
   useEffect(()=>{
     if(!wantedPlan||openedPlan.current===wantedPlan)return;
     try{if(localStorage.getItem(`threadflo:production-order:v1:${user}:${entity}`)){setError('Resolve the retained planning confirmation before opening another record.');return;}}catch{setError('Planning recovery storage unavailable.');return;}
@@ -118,13 +111,15 @@ export function ProductionOrders({
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setOrders([]);setPending([]);setLinkedNext(null);setLinkedLoading(false);
     void orderJSON(
-      `/api/production/orders?entity=${encodeURIComponent(entity)}`,
+      `/api/production/orders?${new URLSearchParams({entity,...(linkedSource?{sourceOrder:linkedSource}:{})})}`,
     )
       .then((body) => {
         if (active) {
           setOrders(body.orders);
           setPending(body.pending);
+          setLinkedNext(body.next??null);
         }
       })
       .catch((reason) => {
@@ -136,9 +131,12 @@ export function ProductionOrders({
     return () => {
       active = false;
     };
-  }, [entity, refresh]);
+  }, [entity, refresh,linkedSource]);
   const plan = useCallback(
     (row: Pending) => {
+      if(row.sourceKind==='order'){
+        setDraft(null);setDemandSource(row.id);setDemandOpen(true);setError('');return;
+      }
       const order = emptyOrder(entity);
       order.name = row.customer;
       order.workType = "Manufacturing";
@@ -273,6 +271,7 @@ export function ProductionOrders({
       : save({ entity, operationId: crypto.randomUUID(), order: draft });
   return (
     <section className="pr-orders">
+      <DemandPlanning entity={entity} user={user} orders={pending} open={demandOpen} initialOrder={demandSource} canWrite={canWrite} onOpen={resumeDemand} onClose={()=>{setDemandOpen(false);setDemandSource('');}} onCreated={()=>setRefresh(value=>value+1)} onIssue={onIssue}/>
       <SearchInput
         value={query}
         onChange={setQuery}
@@ -296,7 +295,7 @@ export function ProductionOrders({
       ) : null}
       {loading ? <p role="status">Loading production plans…</p> : null}
       <div className="pr-orders-list">
-        <h2 className="pr-prototype-heading">Pending Sales Orders</h2>
+        {!linkedSource?<h2 className="pr-prototype-heading">Pending Sales Orders</h2>:null}
         {pending
           .filter((row) =>
             `${row.customer} ${row.reference || ""} ${row.lines.map((line) => line.name).join(" ")}`
@@ -322,7 +321,7 @@ export function ProductionOrders({
               <ChevronRight size={17} />
             </button>
           ))}
-        {!loading && !pending.length ? (
+        {!linkedSource && !loading && !pending.length ? (
           <p className="pr-list-empty">No pending customer orders.</p>
         ) : null}
         <h2 className="pr-prototype-heading">Production Orders</h2>
@@ -366,6 +365,7 @@ export function ProductionOrders({
         {!loading && !orders.length ? (
           <p className="pr-list-empty">No production orders yet.</p>
         ) : null}
+        {linkedNext!==null?<Button variant="navigation" disabled={linkedLoading} onClick={async()=>{const source=linkedSource;setLinkedLoading(true);try{const body=await orderJSON(`/api/production/orders?${new URLSearchParams({entity,sourceOrder:source,offset:String(linkedNext)})}`);if(linkedSourceRef.current===source){setOrders(rows=>[...new Map([...rows,...body.orders].map(row=>[row.id,row])).values()]);setLinkedNext(body.next??null);}}catch(e){if(linkedSourceRef.current===source)setError((e as Error).message);}finally{if(linkedSourceRef.current===source)setLinkedLoading(false);}}}>Earlier linked plans</Button>:null}
       </div>
       <PrimaryActionBar>
         <Button
@@ -410,6 +410,7 @@ export function ProductionOrders({
             {view === "choose" ? (
               <>
                 <h2>Plan from</h2>
+                <Button onClick={()=>{setDraft(null);setDemandSource('');setDemandOpen(true);}}>From Sales Orders</Button>
                 {pending.map((row) => (
                   <Button key={row.id} onClick={() => plan(row)}>
                     {row.customer} · {row.reference || "Earlier customer work"}
@@ -458,6 +459,7 @@ export function ProductionOrders({
                         <p>
                           {item.instructions.text || "No instructions recorded"}
                         </p>
+                        <ProductionSourceEvidence entity={entity} plan={draft.id} item={item}/>
                         {item.instructions.attachmentIds.map((id) => (
                           <a
                             key={id}

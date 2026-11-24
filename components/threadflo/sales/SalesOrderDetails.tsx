@@ -5,7 +5,17 @@ import { ActionLink, Button, Photo, money } from "../ui";
 import { orderReferenceUrl } from "./OrderReferencePhotos";
 export type OrderOverview = {
   version: 1;
-  plans: { lineId: string; quantity: number }[];
+  plans: {
+    lineId: string;
+    quantity: number;
+    allocationId?: string;
+    productionOrderId?: string;
+    productionItemId?: string;
+    reference?: string;
+    status?: string;
+    issued?: boolean;
+  }[];
+  workState?: import("@/lib/threadflo/sales-order-worklist").OrderWorkState;
   reserved: number;
   advanceReceived: number;
   custodyId?: string;
@@ -17,14 +27,40 @@ export type OrderOverview = {
     status: string;
   }[];
 };
+function plannedLineText(
+  line: SalesOrder["lines"][number],
+  plans: OrderOverview["plans"],
+) {
+  const rows = plans.filter((p) => p.lineId === line.id),
+    total = rows.reduce((n, p) => n + Number(p.quantity), 0),
+    remaining = Math.max(0, line.quantity - line.cancelled - total);
+  if (!total) return "Needs Production";
+  if (rows.length === 1 && rows[0].reference && !remaining)
+    return `${rows[0].reference} · Planned`;
+  if (remaining)
+    return `${total} planned${
+      rows.some((p) => p.reference)
+        ? " · " +
+          rows
+            .map((p) => p.reference)
+            .filter(Boolean)
+            .join(" · ")
+        : ""
+    } · ${remaining} to plan`;
+  return rows
+    .map((p) => `${p.quantity} in ${p.reference || "linked plan"}`)
+    .join(" · ");
+}
 /** Native O07/O08 details: one primary next action. Quantities and progress are
  * read from immutable allocations, never inferred from a fulfilment label. */
 export function SalesOrderDetails({
   order,
   overview,
+  justSaved = false,
 }: {
   order: SalesOrder;
   overview: OrderOverview | null;
+  justSaved?: boolean;
 }) {
   const ready = order.lines.filter((l) => l.kind === "ready"),
     custom = order.lines.filter((l) => l.kind === "custom"),
@@ -39,7 +75,9 @@ export function SalesOrderDetails({
           n +
           Math.min(
             l.quantity,
-            overview.plans.find((p) => p.lineId === l.id)?.quantity || 0,
+            overview.plans
+              .filter((p) => p.lineId === l.id)
+              .reduce((sum, p) => sum + Number(p.quantity), 0),
           ),
         0,
       )
@@ -47,12 +85,23 @@ export function SalesOrderDetails({
   const unplanned =
       planned === null
         ? null
-        : Math.max(
+        : (overview?.workState?.unplanned ??
+          Math.max(
             0,
             makeQuantity -
-              planned -
-              customMake.reduce((n, l) => n + l.cancelled, 0),
-          ),
+              customMake.reduce(
+                (n, l) =>
+                  n +
+                  Math.max(
+                    l.invoiced,
+                    overview?.plans
+                      .filter((p) => p.lineId === l.id)
+                      .reduce((sum, p) => sum + Number(p.quantity), 0) || 0,
+                  ) +
+                  l.cancelled,
+                0,
+              ),
+          )),
     remaining = order.lines.reduce(
       (n, l) => n + Math.max(0, l.quantity - l.invoiced - l.cancelled),
       0,
@@ -64,28 +113,56 @@ export function SalesOrderDetails({
   const source = custom.find(
     (l) => l.fulfilment === "Source" && l.quantity > l.invoiced + l.cancelled,
   );
+  const plans = overview?.plans.filter((p) => p.productionOrderId) || [];
+  const planIds = [...new Set(plans.map((p) => p.productionOrderId!))];
+  const fullyPlanned = Boolean(
+    makeQuantity && planned === makeQuantity && unplanned === 0 && plans.length,
+  );
+  const uniqueReference = planIds.length === 1 ? plans[0]?.reference : "";
+  const planDestination =
+    planIds.length === 1
+      ? `/production?section=orders&entity=${order.entity}&order=${planIds[0]}`
+      : `/production?section=orders&entity=${order.entity}&sourceOrderFilter=${order.id}`;
   const destination = overview?.custodyId
     ? `/sales/services?id=${overview.custodyId}`
     : canPlan
       ? production
-      : source
-        ? `${base}&view=source&line=${source.id}`
-        : base;
+      : fullyPlanned
+        ? planDestination
+        : source
+          ? `${base}&view=source&line=${source.id}`
+          : ready.length === order.lines.length
+            ? "/sales/orders"
+            : base;
   const primary = overview?.custodyId
     ? "Open garment custody"
     : canPlan
-      ? "Plan production"
-      : source
-        ? "Match received item"
-        : "Order fulfillment";
+      ? planned
+        ? `Plan remaining ${unplanned} pcs`
+        : justSaved
+          ? "Plan production"
+          : "Create Production Order"
+      : fullyPlanned
+        ? planIds.length === 1
+          ? "Open Production Order"
+          : "View Production Orders"
+        : source
+          ? "Match received item"
+          : ready.length === order.lines.length
+            ? "Back to Sales Orders"
+            : "Order fulfillment";
   return (
     <>
-      <div className="sales-v2-order-details">
+      <div
+        className={`sales-v2-order-details${ready.length === order.lines.length ? " ready-only" : ""}`}
+      >
         <div className="sales-v2-order-reference">
           <h2>{order.reference}</h2>
           <span>
             {order.status === "open"
-              ? "Open"
+              ? fullyPlanned && planIds.length === 1
+                ? "Planned"
+                : "Open"
               : order.status === "completed"
                 ? "Completed"
                 : "Cancelled"}
@@ -147,13 +224,17 @@ export function SalesOrderDetails({
             <div>
               <strong>{l.name}</strong>
               <small>
-                {[l.colour, l.size, `${l.quantity} ${l.unit}`]
+                {[
+                  l.colour,
+                  l.size,
+                  `${l.quantity} ${["pcs", "pc", "piece", "pieces"].includes(l.unit.toLowerCase()) ? (l.quantity === 1 ? "piece" : "pieces") : l.unit}`,
+                ]
                   .filter(Boolean)
                   .join(" · ")}
               </small>
               <span>
                 {l.fulfilment === "Make"
-                  ? "Needs Production"
+                  ? plannedLineText(l, overview?.plans || [])
                   : l.fulfilment === "Source"
                     ? "Source finished goods"
                     : "Plan later"}
@@ -166,7 +247,7 @@ export function SalesOrderDetails({
           <small>INVOICING</small>
           <span>
             {readyQuantity
-              ? `${readyQuantity} ready-made pieces`
+              ? `${ready.reduce((n, l) => n + Math.max(0, l.quantity - l.invoiced - l.cancelled), 0)} ready-made pieces`
               : `${remaining} pieces remaining`}
           </span>
           <b>
@@ -175,7 +256,6 @@ export function SalesOrderDetails({
                 ? `${overview.reserved} reserved`
                 : "Not reserved"
               : "Check availability"}{" "}
-            ›
           </b>
         </Link>
         <div className="sales-v2-order-quote">
@@ -183,9 +263,8 @@ export function SalesOrderDetails({
           <b>{money(total)}</b>
           <Link href={`${base}&view=advance`}>
             {overview
-              ? `Advance · ${money(overview.advanceReceived)}`
-              : "View advance receipts"}{" "}
-            ›
+              ? `Advance · ${overview.advanceReceived ? money(overview.advanceReceived) : "None"}`
+              : "View advance receipts"}
           </Link>
         </div>
         {makeQuantity ? (
@@ -197,16 +276,49 @@ export function SalesOrderDetails({
                 : `${planned} / ${makeQuantity} planned`}
             </small>
             <p>
-              {customMake.map((l) => l.name).join(", ")} ·{" "}
-              {unplanned === null
-                ? "check original plans"
-                : `${unplanned} ${unplanned === 1 ? "piece" : "pieces"} not planned`}
-              .
+              {fullyPlanned ? (
+                planIds.length === 1 ? (
+                  `${customMake.map((l) => l.name).join(", ")} linked to ${uniqueReference || "the original plan"}.`
+                ) : (
+                  plans
+                    .map(
+                      (p) => `${p.quantity} in ${p.reference || "linked plan"}`,
+                    )
+                    .join(" · ") + "."
+                )
+              ) : (
+                <>
+                  {planned
+                    ? `${unplanned} ${customMake.length === 1 ? customMake[0].name.toLowerCase() : "pieces"} remain unplanned.`
+                    : !justSaved && unplanned !== null
+                      ? `${unplanned} custom ${unplanned === 1 ? "piece needs a Production Order" : "pieces need a Production Order"}.`
+                      : `${customMake.map((l) => l.name).join(", ")} · ${unplanned === null ? "check original plans" : `${unplanned} ${unplanned === 1 ? "piece" : "pieces"} not planned`}.`}
+                </>
+              )}
             </p>
-            <em>Planning creates no stock movement.</em>
-            {planned ? (
-              <Link href={production}>View original plans ›</Link>
-            ) : null}
+            <em>
+              {fullyPlanned
+                ? plans.some((p) => p.issued) || planIds.length > 1
+                  ? "Planned does not mean manufactured or received."
+                  : "Plan created; Job Issue has not started."
+                : planned
+                  ? `Existing ${
+                      plans
+                        .map((p) => p.reference)
+                        .filter(Boolean)
+                        .join(" · ") || "Production"
+                    } allocation is preserved.`
+                  : justSaved
+                    ? "Planning creates no stock movement."
+                    : "Ready-made lines are not sent to Production."}
+            </em>
+          </div>
+        ) : ready.length === order.lines.length ? (
+          <div className="sales-v2-order-progress">
+            <span>Ready-made fulfillment</span>
+            <small>{remaining} pcs to match</small>
+            <p>Exact saleable stock must be checked before invoice.</p>
+            <em>Not reserved or sold by saving the order.</em>
           </div>
         ) : null}
         {overview?.impacts.length ? (
@@ -226,13 +338,29 @@ export function SalesOrderDetails({
         <strong>
           {order.reference} ·{" "}
           {unplanned
-            ? `${unplanned} ${unplanned === 1 ? "piece needs" : "pieces need"} work`
-            : `${remaining} remaining`}
+            ? justSaved && !planned
+              ? `${unplanned} ${unplanned === 1 ? "piece needs" : "pieces need"} work`
+              : `${unplanned} ${unplanned === 1 ? "piece" : "pieces"} still to plan`
+            : fullyPlanned
+              ? planIds.length === 1
+                ? `${uniqueReference || "Production"} planned`
+                : `all ${makeQuantity} pieces planned`
+              : `${remaining} ${ready.length === order.lines.length ? "pieces ready to match" : "remaining"}`}
         </strong>
         <ActionLink variant="primary" href={destination}>
           {primary}
         </ActionLink>
-        <small>Sales Order saved · no stock moved</small>
+        <small>
+          {fullyPlanned
+            ? planIds.length > 1 || plans.some((p) => p.issued)
+              ? "Sales Order remains open until fulfilled; planning does not move stock."
+              : "Planning saved · no Job Issue or stock movement"
+            : ready.length === order.lines.length
+              ? "Order saved · stock not reserved or sold"
+              : justSaved
+                ? "Sales Order saved · no stock moved"
+                : "Planning production does not move stock."}
+        </small>
       </footer>
     </>
   );

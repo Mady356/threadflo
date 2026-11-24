@@ -50,6 +50,7 @@ const tables = [
   "job_issue_slips",
   "job_receive_records",
   "production_orders",
+  "production_plan_allocations",
   "godown_transfers",
   "sales_orders",
   "sales_visits",
@@ -268,11 +269,16 @@ export async function productionActor(request: Request) {
       !timingSafeEqual(Buffer.from(actual), Buffer.from(expected))
     )
       throw new AuthError("Local test authentication required", 401);
+    // A combined Sales/Production E2E fixture uses Sales' fixed fictional
+    // scope. The selection comes only from the guarded server database URL,
+    // never from a browser role/actor parameter or a hosted session.
+    const sharedSalesFixture=/^\/threadflo_sales_v2_test_[a-z0-9_]+$/.test(new URL(process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL!).pathname);
+    const productionRole=sharedSalesFixture&&process.env.THREADFLO_PRODUCTION_TEST_ROLE==='production';
     return {
-      userId: "00000000-0000-4000-8000-000000000001",
-      businessId: "00000000-0000-4000-8000-000000000002",
-      businessGroupId: "00000000-0000-4000-8000-000000000003",
-      role: "owner",
+      userId: productionRole?'20000000-0000-4000-8000-000000900001':`${sharedSalesFixture?"2":"0"}0000000-0000-4000-8000-000000000001`,
+      businessId: `${sharedSalesFixture?"2":"0"}0000000-0000-4000-8000-000000000002`,
+      businessGroupId: `${sharedSalesFixture?"2":"0"}0000000-0000-4000-8000-000000000003`,
+      role: productionRole?'production':"owner",
       isDemo: true,
     } as OperationalActor;
   }

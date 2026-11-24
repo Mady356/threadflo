@@ -161,6 +161,10 @@ export async function POST(request: Request) {
     }
     if (body.order.entity !== body.entity)
       throw new AuthError("Order belongs to a different store.", 403);
+    if(body.order.lines.some((line:{attachments?:unknown[]})=>line.attachments?.length)) {
+      const protocol=await salesDatabase().rpc("sales_v2_attachment_version",{});
+      if(protocol.error||protocol.data!==1)throw new AuthError("Instruction attachments need the reviewed Sales database update. Nothing saved; your original draft is retained.",503);
+    }
     if (
       body.order.lines.some(
         (line: { size?: string; referenceAssets?: string[] }) =>
@@ -219,6 +223,10 @@ export async function POST(request: Request) {
           "Review the affected Production allocations before saving. Issued work is not changed automatically.",
         original_reference_photo_required:
           "A reference photo is not saved or does not belong to this exact order line. Keep the original and retry its upload.",
+        original_instruction_attachment_required:
+          "An instruction attachment is not saved or does not belong to this exact order line. Keep the original and finish its upload before retrying.",
+        invalid_order_attachments:
+          "Review the distinct saved instruction attachments. Up to sixteen may belong to one item.",
         invalid_reference_details:
           "Review the size and saved reference photos.",
         order_revision_changed: "The order changed. Reload before editing.",

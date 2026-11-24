@@ -50,7 +50,7 @@ export function OrderAdvanceLedger({
       value > 0 &&
       Math.abs(value * 100 - Math.round(value * 100)) < 1e-6 &&
       received &&
-      reference.trim();
+      reference.length <= 200;
   return (
     <div className="sales-v2-order-advance" data-figma-node="2475:10274">
       <TaskHeader
@@ -158,7 +158,7 @@ export function OrderAdvanceLedger({
             </select>
           </label>
           <label>
-            Payment reference
+            Payment reference (optional)
             <input
               disabled={locked}
               value={reference}

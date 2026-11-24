@@ -24,6 +24,8 @@ export async function closeSalesDB() {
   pool = undefined;
 }
 const tables = new Set([
+  "sales_order_attachments",
+  "sales_order_attachment_claims",
   "sales_order_reference_assets",
   "sales_order_production_impacts",
   "sales_customer_custody",
@@ -97,7 +99,11 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
         return builder;
       },
       contains: (f: string, v: Record<string, unknown>) => {
-        if (f !== "metadata" && !(table === "production_jobs" && f === "workspace")) throw Error("Unsupported JSON field");
+        if (
+          f !== "metadata" &&
+          !(table === "production_jobs" && f === "workspace")
+        )
+          throw Error("Unsupported JSON field");
         filters.push({ field: f, op: "@>", value: JSON.stringify(v) });
         return builder;
       },
@@ -174,6 +180,9 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
       if (
         !custodyRpc &&
         ![
+          "sales_v2_attachment_reserve",
+          "sales_v2_attachment_version",
+          "sales_v2_remaining_basis",
           "sales_v2_purchase_candidates",
           "sales_v2_order_worklist",
           "sales_v2_order_work_state",

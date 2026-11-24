@@ -135,6 +135,7 @@ export async function POST(request: Request) {
     }
     const finance = await salesFinancialState(actor, source, true),
       prices: Record<string, number> = {};
+    if(Number(source.returned)>0&&(finance?.retainedBasisVersion!==1||!Array.isArray(finance.lineBasis)))throw new AuthError("Corrections after returns need the reviewed retained-unit update. Nothing changed; the original invoice and returns are retained.",503);
     for (const adjustment of finance!.adjustments)
       for (const line of adjustment.snapshot.lines)
         prices[line.lineId] = line.newPrice;
@@ -145,6 +146,7 @@ export async function POST(request: Request) {
         body.request.lines,
         finance!.adjustments.at(-1)?.snapshot.revised,
         prices,
+        finance!.retainedBasisVersion===1?finance!.lineBasis:undefined,
       );
     } catch (e) {
       throw new AuthError((e as Error).message, 422);

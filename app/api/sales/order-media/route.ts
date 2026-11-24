@@ -10,17 +10,17 @@ import { EVIDENCE_BUCKET } from "@/lib/server/vision-storage";
 import { salesDatabase } from "@/lib/server/sales-database";
 import { boundedBody } from "@/lib/server/vision-storage";
 import { salesReferenceUpload } from "@/lib/server/sales-reference-uploads";
+import { orderReferenceReader } from "@/lib/server/sales-reference-access";
 export async function GET(request: Request) {
   try {
     const q = new URL(request.url).searchParams,
       entity = q.get("entity") || "",
       order = q.get("order") || "",
       line = q.get("line") || "",
-      asset = q.get("asset") || "",
-      actor = await salesActor();
+      asset = q.get("asset") || "";
+    const {actor,production}=await orderReferenceReader(request,{entity,order,line,asset},"photo");
     if (
-      ![entity, order, line, asset].every((id) => UUID.test(id)) ||
-      !(await allowedEntities(actor)).includes(entity)
+      ![entity, order, line, asset].every((id) => UUID.test(id))
     )
       throw new AuthError("Reference not available.", 404);
     const db = captureDB(),
@@ -44,7 +44,7 @@ export async function GET(request: Request) {
       row.line_id !== line
     )
       throw new AuthError("Reference not available.", 404);
-    if (row.user_id !== actor.userId) {
+    if (!production && row.user_id !== actor.userId) {
       const proof = await salesDatabase()
         .from("sales_order_reference_assets")
         .select("asset_id")

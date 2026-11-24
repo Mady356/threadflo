@@ -12,7 +12,7 @@ const {
 } = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
   out = "/private/tmp/threadflo-sales-v2-qa/orders";
-assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
+  assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 (async () => {
   const browser = await chromium.launch({
@@ -49,7 +49,7 @@ mkdirSync(out, { recursive: true });
     let order = {
       id: id(1500),
       entity,
-      reference: "SO-FIXTURE-2048",
+      reference: "SO-2048",
       revision: 1,
       status: "open",
       customer: { id: id(1501), name: "Aditi Sharma", phone: "0000001234" },
@@ -62,9 +62,9 @@ mkdirSync(out, { recursive: true });
           name: "Ready-made",
           code: "CK18",
           colour: "Navy",
-          quantity: 4,
+          quantity: 2,
           unit: "pcs",
-          estimatedRate: 1170,
+          estimatedRate: 1050,
           fulfilment: "Ready",
           instructions: "",
           instructionVersion: 1,
@@ -90,8 +90,11 @@ mkdirSync(out, { recursive: true });
         },
       ],
     };
-    const writes = [],
-      errors = [], consoleErrors = [],
+    const readyLine=order.lines[0];
+    order.lines.splice(1,0,{...readyLine,id:id(1510),productId:initialStore.products[1]?.id||id(1512),name:"Kids shirt",quantity:1,estimatedRate:630},{...readyLine,id:id(1511),productId:initialStore.products[2]?.id||id(1513),name:"Festive kurta",quantity:1,estimatedRate:1950});
+    let orderOverview={version:1,plans:[],reserved:0,advanceReceived:3000,impacts:[]};
+    const uploads = [], writes = [],
+      errors = [], consoleErrors = [], captures = [],
       page = await context.newPage();
     page.setDefaultTimeout(30000);
     page.setDefaultNavigationTimeout(120000);
@@ -112,6 +115,11 @@ mkdirSync(out, { recursive: true });
             activeEntityId: entity,
           },
         });
+      if(u.pathname==="/api/sales/order-attachments") {
+        if(req.method()==="PUT")return route.fulfill({json:{status:"stored"}});
+        const body=req.postDataJSON();uploads.push(body);
+        return route.fulfill({json:body.action==="reserve"?{id:body.id,status:"uploading",localUploadUrl:"/api/sales/order-attachments?fixture=1"}:{id:body.id,status:"stored"}});
+      }
       if (u.pathname === "/api/sales/orders") {
         if (req.method() === "GET")
           return route.fulfill({
@@ -119,13 +127,7 @@ mkdirSync(out, { recursive: true });
               ? {
                   order,
                   revisions: [],
-                  overview: {
-                    version: 1,
-                    plans: [],
-                    reserved: 0,
-                    advanceReceived: 3000,
-                    impacts: [],
-                  },
+                  overview: orderOverview,
                 }
               : { orders: [order], next: null },
           });
@@ -140,8 +142,8 @@ mkdirSync(out, { recursive: true });
                   productionOrderId: id(1505),
                   productionReference: "PRD-FICTIONAL-330",
                   lineId: id(1503),
-                  original: { instructions: order.lines[1].instructions, instructionVersion: 1 },
-                  requested: { instructions: body.order.lines[1].instructions },
+                  original: { instructions: order.lines.find(l=>l.kind==='custom').instructions, instructionVersion: 1 },
+                  requested: { instructions: body.order.lines.find(l=>l.kind==='custom').instructions },
                   issues: [{id:id(1506),reference:"JI-FICTIONAL-630",version:1,status:"active"}],
                 },
               ],
@@ -153,6 +155,7 @@ mkdirSync(out, { recursive: true });
       return route.fulfill({ json: {} });
     });
     async function shot(name) {
+      captures.push(name);
       await page.evaluate(() => {if(document.activeElement instanceof HTMLElement)document.activeElement.blur();return document.fonts.ready;});
       await page
         .locator(".tf-app img")
@@ -178,7 +181,7 @@ mkdirSync(out, { recursive: true });
         assert.equal((await task.locator('.sales-v2-source-context').boundingBox()).width,page.viewportSize().width-36);
       }
     }
-    await page.goto(`${base}/sales/orders?id=${order.id}`);
+    await page.goto(`${base}/sales/orders?id=${order.id}&saved=1`);
     await expect(
       page.getByRole("heading", { name: "Order details", exact: true }),
     ).toBeVisible();
@@ -192,6 +195,35 @@ mkdirSync(out, { recursive: true });
       1,
     );
     await shot("saved-order-390");
+    const originalOrder=structuredClone(order);
+    await page.goto(`${base}/sales/orders?id=${order.id}`);
+    await expect(page.getByRole("link",{name:"Create Production Order",exact:true})).toBeVisible();
+    await shot("2464-14122-order-needs-planning-390");
+    order.lines.find(l=>l.kind==='custom').quantity=10;
+    order.lines.find(l=>l.kind==='custom').name="Embroidered kurtas";
+    order.lines.find(l=>l.kind==='custom').estimatedRate=2500;
+    order.reference="SO-2055";order.customer={name:"Arjun Textiles",id:id(1520),phone:""};
+    orderOverview={...orderOverview,plans:[{lineId:id(1503),quantity:6,productionOrderId:id(1530),reference:"PRD-103",issued:false}],workState:{unplanned:4}};
+    await page.goto(`${base}/sales/orders?id=${order.id}`);
+    await expect(page.getByRole("link",{name:"Plan remaining 4 pcs",exact:true})).toBeVisible();
+    await expect(page.locator('.sales-v2-order-progress small')).toHaveText('6 / 10 planned');
+    await shot("2464-14260-order-partly-planned-390");
+    orderOverview={...orderOverview,plans:[...orderOverview.plans,{lineId:id(1503),quantity:4,productionOrderId:id(1531),reference:"PRD-108",issued:false}],workState:{unplanned:0}};
+    await page.goto(`${base}/sales/orders?id=${order.id}`);
+    await expect(page.getByRole("link",{name:"View Production Orders",exact:true})).toHaveAttribute('href',`/production?section=orders&entity=${entity}&sourceOrderFilter=${order.id}`);
+    await expect(page.locator('.sales-v2-order-progress small')).toHaveText('10 / 10 planned');
+    await shot("2464-14308-order-fully-planned-390");
+    order=structuredClone(originalOrder);
+    orderOverview={...orderOverview,plans:[{lineId:id(1503),quantity:1,productionOrderId:id(1530),reference:"PRD-310",issued:false}],workState:{unplanned:0}};
+    await page.goto(`${base}/sales/orders?id=${order.id}`);
+    await expect(page.getByRole("link",{name:"Open Production Order",exact:true})).toHaveAttribute('href',`/production?section=orders&entity=${entity}&order=${id(1530)}`);
+    await shot("2464-14212-order-linked-plan-390");
+    order.lines=order.lines.filter(l=>l.kind==='ready');order.reference="SO-2060";
+    orderOverview={...orderOverview,plans:[],advanceReceived:0,workState:{unplanned:0}};
+    await page.goto(`${base}/sales/orders?id=${order.id}`);
+    await expect(page.getByRole('link',{name:'Back to Sales Orders',exact:true})).toHaveAttribute('href','/sales/orders');
+    await shot("2464-14877-order-ready-only-390");
+    order=originalOrder;orderOverview={version:1,plans:[],reserved:0,advanceReceived:3000,impacts:[]};
     assert.equal(
       await page.getByText("Order actions", { exact: true }).count(),
       0,
@@ -224,6 +256,40 @@ mkdirSync(out, { recursive: true });
     await page
       .getByRole("button", { name: "Details & attachments ›", exact: true })
       .click();
+    await expect(page.getByRole("dialog",{name:"Instructions",exact:true})).toBeVisible();
+    await page.getByLabel("What should be different?",{exact:true}).fill("Maroon instead of the reference colour.\nFull sleeves. Floor-length finish.");
+    await shot("2464-13915-instructions-390");
+    const instructions=page.getByRole("dialog",{name:"Instructions",exact:true});
+    assert.equal((await instructions.boundingBox()).height,622);
+    assert.equal((await instructions.getByRole("button",{name:"Save instructions",exact:true}).boundingBox()).y,762);
+    assert.match(await instructions.getByLabel("What should be different?",{exact:true}).evaluate(e=>getComputedStyle(e).fontFamily),/Manrope/);
+    const invalidChooser=page.waitForEvent("filechooser");await instructions.getByRole("button",{name:"＋ Photo",exact:true}).click();await (await invalidChooser).setFiles({name:"not-a-supported-original.txt",mimeType:"text/plain",buffer:Buffer.from("Fictional unsupported attachment")});
+    await expect(instructions.getByRole("alert")).toContainText("supported original");
+    await expect(instructions.getByRole("button",{name:"Save instructions",exact:true})).toBeDisabled();
+    await instructions.getByRole("button",{name:"Retry retained original",exact:true}).click();
+    await expect(instructions.getByRole("alert")).toContainText("supported original");
+    assert.equal(uploads.length,0,"Invalid media is rejected before any upload reservation or inference request");
+    await instructions.getByRole("button",{name:"Discard failed attachment",exact:true}).click();
+    await expect(instructions.getByRole("alert")).toHaveCount(0);
+    const png=await require("sharp")({create:{width:8,height:8,channels:3,background:"#ffffff"}}).png().toBuffer();
+    for(const [label,name,mimeType,buffer] of [
+      ["＋ Photo","fictional-photo.png","image/png",png],
+      ["＋ Voice","fictional-voice.wav","audio/wav",Buffer.from("RIFF0000WAVEfictional")],
+      ["＋ Measurements","fictional-measurements.png","image/png",png],
+      ["＋ Photo","fictional-video.mp4","video/mp4",Buffer.from("0000ftypisomfictional")],
+    ]) {
+      const chooser=page.waitForEvent("filechooser");await instructions.getByRole("button",{name:label,exact:true}).click();await (await chooser).setFiles({name,mimeType,buffer});
+      await expect(instructions.getByRole("button",{name:"Save instructions",exact:true})).toBeEnabled();
+    }
+    assert.deepEqual(uploads.filter(u=>u.action==="reserve").map(u=>u.kind),["photo","voice","measurement","video"]);
+    await expect(instructions.getByText("4 attachments",{exact:true})).toBeVisible();
+    await shot("instructions-four-media-types-390");
+    await page.setViewportSize({width:390,height:500});
+    await instructions.getByRole("button",{name:"Save instructions",exact:true}).scrollIntoViewIfNeeded();
+    await shot("instructions-short-screen-reachable");
+    await page.getByRole("button",{name:"Save instructions",exact:true}).click();
+    await page.setViewportSize({width:390,height:844});
+    await page.getByRole("button",{name:/Reference design.*Edit/}).click();
     await page.getByLabel("Requested size", { exact: true }).fill("L");
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await page
@@ -261,6 +327,7 @@ mkdirSync(out, { recursive: true });
     ).toBeVisible();
     await shot("2464-14557-revision-saved-390");
     assert.equal(writes.filter((w) => w.action === "save").length, 1);
+    assert.deepEqual(writes.find(w=>w.action==="save").order.lines.find(l=>l.kind==='custom').attachments.map(a=>a.kind),["photo","voice","measurement","video"]);
     assert.deepEqual(
       writes.find((w) => w.action === "save").order.productionImpactReview,
       { revision: 1, allocationIds: [id(1504)] },
@@ -298,7 +365,8 @@ mkdirSync(out, { recursive: true });
           scope: "Actual SO UI with fictional HTTP fixtures, not DB E2E",
           errors,
           writes: writes.map((w) => w.action),
-          screenshots: 7,
+          screenshots: captures.length,
+          captures,
         },
         null,
         2,

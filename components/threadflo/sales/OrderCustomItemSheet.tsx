@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { SalesOrderLine } from "@/lib/threadflo/sales-order";
 import { validateSalesOrderLine } from "@/lib/threadflo/sales-order";
 import { Sheet, Button, Photo, IconButton, money } from "../ui";
+import { OrderInstructions } from "./OrderInstructions";
 import {
   OrderReferencePhotos,
   orderReferenceUrl,
@@ -36,9 +37,13 @@ export function OrderCustomItemSheet({
   }
   return (
     <div
-      className="sales-v2-custom-item"
+      className={`sales-v2-custom-item${view === "details" ? " sales-v2-instructions" : ""}`}
       data-figma-node={
-        line.fulfilment === "Source" ? "2464:13990" : "2464:13831"
+        view === "details"
+          ? "2464:13915"
+          : line.fulfilment === "Source"
+            ? "2464:13990"
+            : "2464:13831"
       }
     >
       <Sheet
@@ -48,7 +53,7 @@ export function OrderCustomItemSheet({
             ? "Custom item"
             : view === "reference"
               ? "Reference design"
-              : "Details & attachments"
+              : "Instructions"
         }
         onClose={view === "item" ? onClose : () => setView("item")}
       >
@@ -194,26 +199,6 @@ export function OrderCustomItemSheet({
                 onChange={(e) => setLine({ ...line, code: e.target.value })}
               />
             </label>
-            <OrderReferencePhotos
-              onBusyChange={setUploading}
-              entity={entity}
-              order={order}
-              line={line.id}
-              assets={line.referenceAssets || []}
-              onChange={(referenceAssets) =>
-                setLine({ ...line, referenceAssets })
-              }
-            />
-            <Button
-              variant="primary"
-              disabled={uploading}
-              onClick={() => setView("item")}
-            >
-              Done
-            </Button>
-          </div>
-        ) : (
-          <div className="sales-v2-custom-details">
             <label>
               Colour
               <input
@@ -242,8 +227,8 @@ export function OrderCustomItemSheet({
                 value={line.unit}
                 onChange={(e) => setLine({ ...line, unit: e.target.value })}
               >
-                {["pcs", "set", "m", "mtr", "kg"].map((u) => (
-                  <option key={u}>{u}</option>
+                {["pcs", "set", "m", "mtr", "kg"].map((unit) => (
+                  <option key={unit}>{unit}</option>
                 ))}
               </select>
             </label>
@@ -265,6 +250,17 @@ export function OrderCustomItemSheet({
               Done
             </Button>
           </div>
+        ) : (
+          <OrderInstructions
+            entity={entity}
+            order={order}
+            line={line}
+            onBusyChange={setUploading}
+            onSave={(next) => {
+              setLine(next);
+              setView("item");
+            }}
+          />
         )}
       </Sheet>
     </div>

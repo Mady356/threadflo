@@ -28,7 +28,7 @@ export function InitialOrderAdvance({
       Number(amount) <= 9999999999.99 &&
       Math.abs(Number(amount) * 100 - Math.round(Number(amount) * 100)) <
         1e-6 &&
-      reference.trim().length > 0 &&
+      reference.length <= 200 &&
       received &&
       /^\d{4}-\d{2}-\d{2}$/.test(date) &&
       Number.isFinite(Date.parse(date)) &&
@@ -58,7 +58,7 @@ export function InitialOrderAdvance({
           onChange={(v) => setMethod(v as typeof method)}
         />
         <Field
-          label="Payment reference"
+          label="Payment reference (optional)"
           value={reference}
           onChange={(v) => setReference(String(v))}
         />
