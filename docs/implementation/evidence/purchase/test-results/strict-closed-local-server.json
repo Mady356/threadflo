@@ -1,0 +1,13 @@
+{
+  "command": [
+    "node",
+    "scripts/purchase-local-review.mjs",
+    "--production",
+    "--no-build"
+  ],
+  "launcherPid": 23554,
+  "utc": "2026-11-24T09:32:16.316312+00:00",
+  "applicationSourceManifestSha256": "03ba4a5bc908c95ea71a805337238f0c0a471f168a5678ae00dd6e9a9a6f00e1",
+  "url": "http://127.0.0.1:3195",
+  "environment": "validated local Supabase only; same .next-purchase-production build; no hosted/provider/ERP credentials"
+}

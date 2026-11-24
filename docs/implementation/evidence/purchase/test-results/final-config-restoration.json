@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-11-24T09:53:30.897796+00:00",
+  "revision": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "fixtureListenerPid": 28444,
+  "fixtureStoppedAfterCwdVerification": true,
+  "files": {
+    "tsconfig.json": {
+      "previousSha256": "cf18a5890760c98c2be228fb11928aacb2700e3d411613fb654bc6dded2b42eb",
+      "restoredSha256": "c8234d8fb1046b011ba76c15cd07b118f9981d9f2dc6a4b3dbf5a106f4929995",
+      "matchesHead": true
+    },
+    "next-env.d.ts": {
+      "previousSha256": "cb1a442a2bd2ce6f4b47fe4b254b35836501e70529b74bf0e5d173e26d4cb45b",
+      "restoredSha256": "85ae5aee75f011967cf2d25cbc342f62d69314e9d925f7f4aa3456fc2cffcca6",
+      "matchesHead": true
+    }
+  },
+  "scope": "Restore only Next-generated type/include paths; no application/source change."
+}

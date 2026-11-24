@@ -1,8 +1,8 @@
-# Purchase delivery · strict audit · 23 November 2026
+# Purchase delivery · strict audit · 24 November 2026
 
 This audit supersedes the acceptance statements in the archived 20 November record below. It started from verified PR [#21](https://github.com/Mady356/threadflo/pull/21) head `16c7af60cd6b7690e3587a8d357f1bf4f91c715a` on `codex/purchase-consolidated-figma`, using isolated worktree `/private/tmp/threadflo-purchase-figma`. The live PR head was rechecked before preparing the update. The original dirty experiment checkout and other module branches were not modified.
 
-**Ready for merge: NO.** The current connected Figma page still contains the same142 source-derived states. Many exact states remain unverified, and strict comparison retains confirmed visual failures. No142/142, pixel-perfect or production-readiness claim is made.
+**Ready for merge: NO.** The current connected Figma page still contains the same142 source-derived states. The final matrix has 51 visual PASS states and 91 NOT VERIFIED states; no confirmed visual FAIL remains after the correction pass. No142/142, pixel-perfect or production-readiness claim is made.
 
 - [Exhaustive nine-column matrix](purchase-figma-parity.md) and [structured142-state records](purchase-state-matrix.json).
 - [Changed-files, contract and separate migration review](purchase-completion-review.md).
@@ -10,26 +10,26 @@ This audit supersedes the acceptance statements in the archived 20 November reco
 - [Every unresolved state, route, observed/expected behavior, severity and safe correction](purchase-open-discrepancies.md).
 - [Current comparison manifest](evidence/purchase/comparison-manifest.json), raw screenshots and per-image provenance. Fixture-backed browser captures are distinguished from actual local Auth/API/Postgres/private Storage execution.
 
-The correction pass covers Home search/selection/empty states, original invoice/date/amount identity, compact receiving cards and explicit allocations, manual item rates/details, retained-page recovery, staged notes, linked history, source colour markers, actual document actions and compact A4 HSN columns. Native supplier creation races now use an atomic Purchase-only RPC. Supplier credit-note references and authorized private attachments can link to the actual original Purchase, return or correction; evidence linking adds no financial credit, settlement or stock movement.
+The correction pass also fixes the draft-save/confirmation race, keeps action appearance in the canonical stylesheet, and fixes the flat Purchase Records list using scoped original-record summaries, the empty manual-draft item-matching request, exact expanded inline item editing/Apply behavior, compact capture/return/note/credit layouts and the complete measured HTML A4 fit preview. It covers Home search/selection/empty states, original invoice/date/amount identity, compact receiving cards and explicit allocations, manual item rates/details, retained-page recovery, staged notes, linked history, source colour markers, actual document actions, compact A4 HSN columns, exact table/footer spacing and actual inline page counts. Native supplier creation races now use an atomic Purchase-only RPC. Supplier credit-note references and authorized private attachments can link to the actual original Purchase, return or correction; evidence linking adds no financial credit, settlement or stock movement.
 
 The original seven Purchase migrations remain unchanged. Two additional CLI-generated Purchase-only migrations were separately reviewed before local execution: `20261124072348_purchase_supplier_creation.sql` and `20261124073226_purchase_credit_evidence_targets.sql`. The isolated local chain contains113 versions. These additions require explicit integration/deployment review. No hosted migration, main merge, deployment or live ERP write occurred.
 
-Known repository failures remain visible: full lint has the same two archived support.js errors; aggregate retail browser testing stops in the unchanged legacy Sales `.sv-products` assertion; two older Purchase source-text assertions also fail. Dedicated Purchase/browser/domain/native tests are reported separately without deleting or weakening those assertions. Real camera hardware, physical printing/scanning, OS sharing, hosted OCR and live ERP remain unverified.
+Known repository failures remain visible: full lint has the same two archived support.js errors; aggregate retail browser testing stops in the unchanged legacy Sales `.sv-products` assertion; two older Purchase source-text assertions also fail. Dedicated Purchase/browser/domain/native tests are reported separately without deleting or weakening those assertions. Real camera hardware, physical printing/scanning, OS sharing, hosted OCR and live ERP remain unverified. Remaining gaps also include locally testable exact states such as populated item selection, uncertainty/tax recovery, duplicate states, long/full previews and contextual photo/share/return variants; they are not all external limitations.
 
-The rebuilt local operational app is at `http://127.0.0.1:3195/purchase`, backed only by isolated local Supabase and fictional data. Local-only restart/login instructions appear in the archived record and test report. The fixture-only server on3194 is separate.
+The rebuilt local operational app is at `http://127.0.0.1:3195/purchase`, backed only by isolated local Supabase and fictional data. Local-only restart/login instructions appear in the archived record and test report. The fixture-only server on 3194 was stopped after its final successful checks; the optimized local review app remains on 3195.
 
 
 ## Final readiness verdict
 
 | Category | Result | Evidence boundary |
 |---|---|---|
-| VISUAL PARITY | **FAIL** |32 PASS,9 FAIL,101 NOT VERIFIED across142 mapped states. |
-| FUNCTIONAL PARITY | **NOT VERIFIED** |53 exact/bounded states PASS;89 NOT VERIFIED. Core domain, native race and full local browser/API flows pass. |
+| VISUAL PARITY | **NOT VERIFIED** | 51 PASS, 0 FAIL, 91 NOT VERIFIED across 142 mapped states. |
+| FUNCTIONAL PARITY | **NOT VERIFIED** | 57 exact/bounded states PASS; 85 NOT VERIFIED. Core domain, native race and full local browser/API flows pass. |
 | DATA INTEGRITY | **PASS** |Verified isolated local SQL/API/Storage invariants and unchanged full financial/stock/source snapshots; hosted systems were not tested or modified. |
 | REGRESSION SAFETY | **NOT VERIFIED** |Scoped tests pass; full lint, two legacy source assertions and aggregate Sales browser checks retain reported failures. |
-| READY FOR MERGE | **NO** |Resolve confirmed visual discrepancies and complete remaining acceptance gaps before merging. |
+| READY FOR MERGE | **NO** | Complete remaining exact-state and external acceptance gaps before merging. |
 
-Final implementation commit: `7f6b402f7d8536ed9a040a50c72e5454c9e7017a`. Both original seven migrations and the separate branch boundaries are preserved. The final build’s1436 application/assets files were verified byte-for-byte identical to that committed code. Tests retain their actual execution attribution (`16c7af60` plus source manifests); no result was relabeled as executed on a later commit.
+Application implementation: `84fd8367282a044315b718e7ffed40d28b2cc895`. Final test-harness revision: `26e9d12321c4a111836d6d37c4ae4d7d9496863d`, with one hydration wait before unchanged regression assertions. Its application/assets are byte-identical to the passing optimized build at `84fd8367`, manifest SHA `143c1ff9446c2f1087698b681f0a151fe65457b59f6d3c85de5698a08024aa75`. Build, actual API, fixture and test executions keep their own revisions in the test report. The native PDF generator is unchanged from its passing `a5fd7d52` execution. Both original seven migrations and separate branch boundaries remain preserved.
 
 ---
 

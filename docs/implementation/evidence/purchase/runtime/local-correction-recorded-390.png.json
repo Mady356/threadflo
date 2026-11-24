@@ -2,15 +2,15 @@
   "file": "local-correction-recorded-390.png",
   "state": "local-correction-recorded",
   "figmaNode": null,
-  "route": "/purchase/purchase-returns?purchase=a2b1d662-59e2-42e6-9a50-225052f9dc76&mode=correction&event=261ff9bd-b491-447e-a635-4707fdab18f3&creditNote=60752f99-2af3-4830-82dc-00d914039b46",
+  "route": "/purchase/purchase-returns?purchase=14a8651d-f71e-48a3-bfef-c81c99313778&mode=correction&event=00a84071-d3c7-44cf-a6b8-5986f0dc6fdf&creditNote=aed3eebc-bbe4-4810-be99-bb3474ff34a0",
   "viewport": {
     "width": 390,
     "height": 844
   },
   "fixtureIdentity": "Actual isolated local Auth/Postgres/private Storage with fictional data; no substituted API responses",
-  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
-  "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
-  "capturedAt": "2026-11-24T07:55:04.086Z",
+  "baseCommit": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "sourceFingerprint": "1614093b4102792c6ccb807b2ead1c875fb5c6cb3b4ce2e45670278bb9ac9ba6",
+  "capturedAt": "2026-11-24T09:50:03.773Z",
   "title": "threadflo",
   "headings": [
     "Amount correction recorded"

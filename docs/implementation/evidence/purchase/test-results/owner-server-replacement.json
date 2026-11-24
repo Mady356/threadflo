@@ -1,0 +1,10 @@
+{
+  "utc": "2026-11-24T09:38:02.252082+00:00",
+  "action": "SIGTERM only verified owned launcher23554",
+  "listenerPid": 23579,
+  "port": 3195,
+  "cwd": "/private/tmp/threadflo-purchase-figma",
+  "verifiedCommand": "node scripts/purchase-local-review.mjs --production --no-build",
+  "previousBuild": "strict-closed-production-build",
+  "reason": "Source-frozen action-owner CSS correction rebuild;9708actualPASS retained"
+}

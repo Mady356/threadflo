@@ -1,0 +1,18 @@
+{
+  "baseFailingRevision": "c604174f6c6ef2f926e0bcc84c82b60eca14e10a",
+  "fixedRevision": "9708f5d4645e8e6613b4351b1c78f81190e0e6aa",
+  "redCommandRecord": "strict-purchase-draft-ordering-red",
+  "greenCommandRecord": "strict-purchase-draft-ordering-green",
+  "red": "Expected failure: POST dispatch occurred before held PUT acknowledgement",
+  "green": "Both held-PUT acknowledgement and pending timer while held POST phases passed",
+  "productionFiles": [
+    "components/threadflo/VoucherForm.tsx"
+  ],
+  "regressionScript": "scripts/retail-purchase-browser-tests.cjs",
+  "currentHashes": {
+    "components/threadflo/VoucherForm.tsx": "f7c6071e8b96e186893b8cbf8adb38a0434413f1c7384c687a8aebc7da781941",
+    "scripts/retail-purchase-browser-tests.cjs": "3f113e31f1509879c6acdd34ecc0770e7219e4817042f5e35bec5e1a363a5fe2"
+  },
+  "executionAttribution": "Coordinator directly executed red on c604, green on c604 plus exact reviewed diff later committed9708f5d. Final build/e2e run directly on9708f5d is separate. Source manifests retain actual start revisions and dirty diffs.",
+  "guardBoundary": "Purchase-only queued autosave execution guard and queue ordering fence before share-post/legacy transition. No endpoint/SQL stale guard weakened; prior queue rejection is consumed only as an ordering fence, preserving existing local recovery and retry behavior."
+}

@@ -1,0 +1,46 @@
+{
+  "fileKey": "ecM1Kq4dgHe4s4uuesqtK7",
+  "retrievedAt": "2026-11-24T08:35:46.087113+00:00",
+  "method": "Figma get_design_context with figma-design-to-code and screenshot; exact get_screenshot PNG downloads",
+  "frames": [
+    {
+      "node": "2387:6041",
+      "title": "Manual new supplier",
+      "sourceScreenshot": "figma/2387-6041-2026-11-24.png",
+      "sourcePngSha256": "65edbc83901341f27b38f264f254a14d6bc92cf987e1cc8896f0ec1fd688805e",
+      "metrics": {
+        "width": 390,
+        "height": 844,
+        "deviceChromeHeight": 32,
+        "context": "Manual purchase \u00b7 create supplier",
+        "fieldHeight": 62,
+        "fieldGap": 12,
+        "fieldLabelFont": 12,
+        "fieldValueFont": 14,
+        "contentPadding": 20,
+        "buttonHeight": 44,
+        "helper": "Creates a supplier record and selects it for this draft. This does not record the purchase or add stock."
+      }
+    },
+    {
+      "node": "2387:6054",
+      "title": "Manual newly-created supplier selected",
+      "sourceScreenshot": "figma/2387-6054-2026-11-24.png",
+      "sourcePngSha256": "dd9685e3a0ccb47c01876e3a6691124971d8aad0db99dcd971fbe55e8f049a8f",
+      "metrics": {
+        "width": 390,
+        "height": 844,
+        "deviceChromeHeight": 32,
+        "context": "Manual entry",
+        "fieldHeight": 62,
+        "sourceInvoiceNumber": "Enter number",
+        "sourceInvoiceDate": "Select date",
+        "sourceSupplier": "Milan Textiles",
+        "sourceStandaloneDraftStatus": "Overridden by accepted later handoff D05: drafts not marked Draft",
+        "primaryAction": "Add invoice item",
+        "secondaryAction": "Save draft"
+      }
+    }
+  ],
+  "interpretation": "Source metrics only; functional assertions and independent runtime comparison are separate. No image asset is used in the application."
+}

@@ -1,0 +1,247 @@
+> satvaseekr-os@0.1.0 test:design-fidelity
+> node scripts/design-fidelity-audit.cjs && npm run test:final-redesign
+
+{
+  "cssFiles": 43,
+  "tsxFiles": 547,
+  "literalColours": 243,
+  "fontDeclarations": 495,
+  "importantDeclarations": 193,
+  "actionRules": 143,
+  "nativeButtonsToReview": 1290,
+  "inlineVisualsToReview": 19,
+  "spacingValues": 493,
+  "actionOwnerFailures": [
+    {
+      "file": "components/threadflo/purchase-entry/invoice-capture.css",
+      "selector": ".tf-app .purchase-captured-page > div > .tf-button",
+      "property": "height",
+      "line": 190
+    },
+    {
+      "file": "components/threadflo/purchase-entry/invoice-capture.css",
+      "selector": ".tf-app .purchase-captured-page > div > .tf-button",
+      "property": "min-height",
+      "line": 191
+    },
+    {
+      "file": "components/threadflo/purchase-entry/invoice-capture.css",
+      "selector": ".tf-app .purchase-captured-page > div > .tf-button",
+      "property": "border-radius",
+      "line": 192
+    },
+    {
+      "file": "components/threadflo/purchase-entry/invoice-capture.css",
+      "selector": ".tf-app .purchase-invoice-camera[data-figma-node=\"2387:1117\"] > .tf-primary-action-bar > .tf-button",
+      "property": "height",
+      "line": 207
+    },
+    {
+      "file": "components/threadflo/purchase-entry/invoice-capture.css",
+      "selector": ".tf-app .purchase-invoice-camera[data-figma-node=\"2387:1117\"] > .tf-primary-action-bar > .tf-button",
+      "property": "min-height",
+      "line": 208
+    },
+    {
+      "file": "components/threadflo/purchase-entry/invoice-capture.css",
+      "selector": ".tf-app .purchase-invoice-camera[data-figma-node=\"2387:1117\"] > .tf-primary-action-bar > .tf-button",
+      "property": "border-radius",
+      "line": 209
+    },
+    {
+      "file": "components/threadflo/retail/purchase-return.css",
+      "selector": ".tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled",
+      "property": "background",
+      "line": 405
+    },
+    {
+      "file": "components/threadflo/retail/purchase-return.css",
+      "selector": ".tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled",
+      "property": "color",
+      "line": 405
+    },
+    {
+      "file": "components/threadflo/retail/purchase-return.css",
+      "selector": ".tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled",
+      "property": "border",
+      "line": 405
+    },
+    {
+      "file": "components/threadflo/retail/purchase-return.css",
+      "selector": ".tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled",
+      "property": "opacity",
+      "line": 405
+    },
+    {
+      "file": "components/threadflo/retail/purchase-return.css",
+      "selector": ".tf-app.tf-approved .purchase-return-workspace[data-figma-node=\"2387:9277\"]:not(:has(.purchase-receipt-card)) > .tf-primary-action-bar .tf-primary:disabled",
+      "property": "opacity",
+      "line": 407
+    }
+  ],
+  "legacyFontFailures": [],
+  "supersededFailures": [],
+  "variantFailures": []
+}
+node:assert:150
+  throw new AssertionError(obj);
+  ^
+
+AssertionError [ERR_ASSERTION]: Action appearance has one stylesheet owner
++ actual - expected
+
++ [
++   {
++     file: 'components/threadflo/purchase-entry/invoice-capture.css',
++     line: 190,
++     property: 'height',
++     selector: '.tf-app .purchase-captured-page > div > .tf-button'
++   },
++   {
++     file: 'components/threadflo/purchase-entry/invoice-capture.css',
++     line: 191,
++     property: 'min-height',
++     selector: '.tf-app .purchase-captured-page > div > .tf-button'
++   },
++   {
++     file: 'components/threadflo/purchase-entry/invoice-capture.css',
++     line: 192,
++     property: 'border-radius',
++     selector: '.tf-app .purchase-captured-page > div > .tf-button'
++   },
++   {
++     file: 'components/threadflo/purchase-entry/invoice-capture.css',
++     line: 207,
++     property: 'height',
++     selector: '.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar > .tf-button'
++   },
++   {
++     file: 'components/threadflo/purchase-entry/invoice-capture.css',
++     line: 208,
++     property: 'min-height',
++     selector: '.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar > .tf-button'
++   },
++   {
++     file: 'components/threadflo/purchase-entry/invoice-capture.css',
++     line: 209,
++     property: 'border-radius',
++     selector: '.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar > .tf-button'
++   },
++   {
++     file: 'components/threadflo/retail/purchase-return.css',
++     line: 405,
++     property: 'background',
++     selector: '.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled'
++   },
++   {
++     file: 'components/threadflo/retail/purchase-return.css',
++     line: 405,
++     property: 'color',
++     selector: '.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled'
++   },
++   {
++     file: 'components/threadflo/retail/purchase-return.css',
++     line: 405,
++     property: 'border',
++     selector: '.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled'
++   },
++   {
++     file: 'components/threadflo/retail/purchase-return.css',
++     line: 405,
++     property: 'opacity',
++     selector: '.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled'
++   },
++   {
++     file: 'components/threadflo/retail/purchase-return.css',
++     line: 407,
++     property: 'opacity',
++     selector: '.tf-app.tf-approved .purchase-return-workspace[data-figma-node="2387:9277"]:not(:has(.purchase-receipt-card)) > .tf-primary-action-bar .tf-primary:disabled'
++   }
++ ]
+- []
+
+    at Object.<anonymous> (/private/tmp/threadflo-purchase-figma/scripts/design-fidelity-audit.cjs:163:8)
+    at Module._compile (node:internal/modules/cjs/loader:1706:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1839:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+    at Module._load (node:internal/modules/cjs/loader:1263:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      file: 'components/threadflo/purchase-entry/invoice-capture.css',
+      selector: '.tf-app .purchase-captured-page > div > .tf-button',
+      property: 'height',
+      line: 190
+    },
+    {
+      file: 'components/threadflo/purchase-entry/invoice-capture.css',
+      selector: '.tf-app .purchase-captured-page > div > .tf-button',
+      property: 'min-height',
+      line: 191
+    },
+    {
+      file: 'components/threadflo/purchase-entry/invoice-capture.css',
+      selector: '.tf-app .purchase-captured-page > div > .tf-button',
+      property: 'border-radius',
+      line: 192
+    },
+    {
+      file: 'components/threadflo/purchase-entry/invoice-capture.css',
+      selector: '.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar > .tf-button',
+      property: 'height',
+      line: 207
+    },
+    {
+      file: 'components/threadflo/purchase-entry/invoice-capture.css',
+      selector: '.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar > .tf-button',
+      property: 'min-height',
+      line: 208
+    },
+    {
+      file: 'components/threadflo/purchase-entry/invoice-capture.css',
+      selector: '.tf-app .purchase-invoice-camera[data-figma-node="2387:1117"] > .tf-primary-action-bar > .tf-button',
+      property: 'border-radius',
+      line: 209
+    },
+    {
+      file: 'components/threadflo/retail/purchase-return.css',
+      selector: '.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled',
+      property: 'background',
+      line: 405
+    },
+    {
+      file: 'components/threadflo/retail/purchase-return.css',
+      selector: '.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled',
+      property: 'color',
+      line: 405
+    },
+    {
+      file: 'components/threadflo/retail/purchase-return.css',
+      selector: '.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled',
+      property: 'border',
+      line: 405
+    },
+    {
+      file: 'components/threadflo/retail/purchase-return.css',
+      selector: '.tf-app.tf-approved .purchase-return-workspace > .tf-primary-action-bar .tf-primary:disabled',
+      property: 'opacity',
+      line: 405
+    },
+    {
+      file: 'components/threadflo/retail/purchase-return.css',
+      selector: '.tf-app.tf-approved .purchase-return-workspace[data-figma-node="2387:9277"]:not(:has(.purchase-receipt-card)) > .tf-primary-action-bar .tf-primary:disabled',
+      property: 'opacity',
+      line: 407
+    }
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.0

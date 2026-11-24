@@ -2,15 +2,15 @@
   "file": "return-multiple-items-locations-390.png",
   "state": "return-multiple-items-locations",
   "figmaNode": "2387:9352",
-  "route": "/purchase/purchase-returns?mode=return&purchase=93748b4a-0cb8-427e-b98f-8e1e2a4cc72d",
+  "route": "/purchase/purchase-returns?mode=return&purchase=da1828fc-5582-462d-9658-4c49a2a2efac",
   "viewport": {
     "width": 390,
     "height": 844
   },
   "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
-  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
-  "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
-  "capturedAt": "2026-11-24T07:53:06.833Z",
+  "baseCommit": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "sourceFingerprint": "1614093b4102792c6ccb807b2ead1c875fb5c6cb3b4ce2e45670278bb9ac9ba6",
+  "capturedAt": "2026-11-24T09:50:39.131Z",
   "title": "threadflo",
   "headings": [
     "Return goods"

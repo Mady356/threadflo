@@ -1,0 +1,22 @@
+{
+  "file": "return-credit-linked-390.png",
+  "state": "return-credit-linked",
+  "figmaNode": "2387:10101",
+  "route": "/purchase/purchase-returns?purchase=da1828fc-5582-462d-9658-4c49a2a2efac&event=7fb25fc6-e4ba-4444-a1ed-583adfcc9625",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
+  "baseCommit": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "sourceFingerprint": "1614093b4102792c6ccb807b2ead1c875fb5c6cb3b4ce2e45670278bb9ac9ba6",
+  "capturedAt": "2026-11-24T09:50:43.078Z",
+  "title": "threadflo",
+  "headings": [
+    "Purchase return recorded"
+  ],
+  "nodeAnnotations": [
+    "2387:9810"
+  ],
+  "frameworkOverlay": false
+}

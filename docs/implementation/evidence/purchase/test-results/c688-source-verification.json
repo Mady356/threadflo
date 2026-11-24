@@ -1,0 +1,17 @@
+{
+  "utc": "2026-11-24T09:07:18.932063+00:00",
+  "baseCommit": "c6887c1931ab83a3f6d82c825806daa5296df1ed",
+  "currentCommittedRevision": "c6887c1931ab83a3f6d82c825806daa5296df1ed",
+  "applicationSourceManifestSha256": "a2afe18b2c2517882bd7356d39925afc835de198df7d5ad433a0c3e4615730c4",
+  "buildManifestMatchesCurrentApplication": true,
+  "e2eTestScriptMatchesExecutedVersion": true,
+  "finalE2eSourceManifestSha256": "e4df15a15f7b5d52a65b30e36ceba0506cda2d8b3a985d0802401ec198150143",
+  "finalE2eScriptSha256": "60fc272c4ec7b030f0f7cadcee254351112886de2763a49f5e84f1256a3f079b",
+  "finalBuild": "strict-parity-production-build",
+  "finalE2e": "strict-parity-local-e2e",
+  "untrackedApplicationFiles": [],
+  "applicationWorkingTreeChanges": [],
+  "committedApplicationContentEqualsExecutedBuild": true,
+  "applicationManifestFiles": 1437,
+  "executionRevisionInterpretation": "Commands actually executed from baseCommit plus the recorded source manifests. The current working-tree application/assets match the tested build. Committed equivalence is reported separately and remains false while application changes are uncommitted; no execution is retrospectively attributed to a later commit."
+}

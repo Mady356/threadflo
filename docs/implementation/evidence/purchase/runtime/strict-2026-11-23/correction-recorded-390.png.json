@@ -2,15 +2,15 @@
   "file": "correction-recorded-390.png",
   "state": "correction-recorded",
   "figmaNode": "2387:10041",
-  "route": "/purchase/purchase-returns?purchase=b44568ca-ac61-4ea7-98f8-023ebbf71f9a&mode=correction&event=a0e1b594-eb8f-49e1-a510-1dd6417f309e",
+  "route": "/purchase/purchase-returns?purchase=c0b591d4-1bba-4add-8e9e-782dced9a2e0&mode=correction&event=7395bc00-f693-4165-adfc-ca1c7e25f71e",
   "viewport": {
     "width": 390,
     "height": 844
   },
   "fixtureIdentity": "purchase-consolidated-browser-tests · fictional API fixtures",
-  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
-  "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
-  "capturedAt": "2026-11-24T07:53:13.785Z",
+  "baseCommit": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "sourceFingerprint": "1614093b4102792c6ccb807b2ead1c875fb5c6cb3b4ce2e45670278bb9ac9ba6",
+  "capturedAt": "2026-11-24T09:50:48.595Z",
   "title": "threadflo",
   "headings": [
     "Amount correction recorded"

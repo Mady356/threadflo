@@ -1,0 +1,18 @@
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(home.indexOf('<PurchaseItemSearch')<home.indexOf('<div className="ph-start-actions"'))
+
+    at main (/private/tmp/threadflo-purchase-figma/scripts/purchase-home-tests.ts:14:2) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.22.0

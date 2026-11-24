@@ -1,37 +1,89 @@
 {
   "context": {
     "cwd": "/private/tmp/threadflo-purchase-figma",
-    "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
-    "verification": "Exit status observed directly from tool process completion; no fabricated start timestamp."
+    "checkedAt": "2026-11-24T09:54:05.433662+00:00",
+    "auditBaseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+    "deliveryRevision": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+    "applicationBuildRevision": "84fd8367282a044315b718e7ffed40d28b2cc895",
+    "applicationAssetsSha256": "143c1ff9446c2f1087698b681f0a151fe65457b59f6d3c85de5698a08024aa75",
+    "executionSourceSha256": "b1ea55fdc01c835f1a4536320a89ec76e1a9480c2425ce3fb9d5c5ab9393f68f",
+    "verification": "Actual wrapper exit results. Delivery differs from build only by a test-harness readiness wait; app/assets byte equality is independently checked. Earlier root metadata is retained separately.",
+    "fixtureServerStopped": true,
+    "generatedConfigsRestored": true,
+    "restorationProof": "final-config-restoration.json"
   },
   "results": [
     {
+      "suite": "strict-hydrated-presentation-fixture",
       "command": [
         "node",
         "scripts/purchase-consolidated-browser-tests.cjs"
       ],
+      "startUtc": "2026-11-24T09:50:29.323217+00:00",
+      "finishUtc": "2026-11-24T09:51:34.814015+00:00",
+      "seconds": 65.49,
+      "exitCode": 0,
+      "codeRevision": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+      "sourceManifestSha256": "b1ea55fdc01c835f1a4536320a89ec76e1a9480c2425ce3fb9d5c5ab9393f68f",
+      "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": "/private/tmp/threadflo-purchase-strict-tests/strict-hydrated-presentation-fixture.log",
       "environment": {
         "CHROMIUM_PATH": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
         "RETAIL_TEST_URL": "http://localhost:3194",
-        "RETAIL_TEST_OUTPUT": "/private/tmp/threadflo-purchase-strict-final"
-      },
-      "exitCode": 0,
-      "log": "/private/tmp/threadflo-purchase-strict-tests/consolidated-browser-final.log"
+        "RETAIL_TEST_OUTPUT": "/private/tmp/threadflo-purchase-strict-final",
+        "NODE_ENV": "test",
+        "ACCOUNTING_USE_MEMORY": "1",
+        "inheritedServiceCredentials": "removed by run-suite.py"
+      }
     },
     {
+      "suite": "strict-owner-retail-purchase-browser-hydrated",
       "command": [
         "node",
         "scripts/retail-purchase-browser-tests.cjs"
       ],
+      "startUtc": "2026-11-24T09:49:04.237366+00:00",
+      "finishUtc": "2026-11-24T09:49:23.564776+00:00",
+      "seconds": 19.33,
+      "exitCode": 0,
+      "codeRevision": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+      "sourceManifestSha256": "b1ea55fdc01c835f1a4536320a89ec76e1a9480c2425ce3fb9d5c5ab9393f68f",
+      "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": "/private/tmp/threadflo-purchase-strict-tests/strict-owner-retail-purchase-browser-hydrated.log",
       "environment": {
         "CHROMIUM_PATH": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
         "RETAIL_TEST_URL": "http://localhost:3194",
-        "RETAIL_TEST_OUTPUT": "/private/tmp/threadflo-purchase-strict-final"
-      },
-      "exitCode": 0,
-      "log": "/private/tmp/threadflo-purchase-strict-tests/retail-purchase-browser-final.log"
+        "RETAIL_TEST_OUTPUT": "/private/tmp/threadflo-purchase-strict-final",
+        "NODE_ENV": "test",
+        "ACCOUNTING_USE_MEMORY": "1",
+        "inheritedServiceCredentials": "removed by run-suite.py"
+      }
     },
     {
+      "suite": "strict-hydrated-design-fidelity-browser",
+      "command": [
+        "node",
+        "scripts/design-fidelity-browser-tests.cjs"
+      ],
+      "startUtc": "2026-11-24T09:51:46.261612+00:00",
+      "finishUtc": "2026-11-24T09:53:07.708728+00:00",
+      "seconds": 81.45,
+      "exitCode": 0,
+      "codeRevision": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+      "sourceManifestSha256": "b1ea55fdc01c835f1a4536320a89ec76e1a9480c2425ce3fb9d5c5ab9393f68f",
+      "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": "/private/tmp/threadflo-purchase-strict-tests/strict-hydrated-design-fidelity-browser.log",
+      "environment": {
+        "CHROMIUM_PATH": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "FINAL_TEST_BASE": "http://localhost:3194",
+        "DESIGN_TEST_OUT": "/private/tmp/threadflo-purchase-strict-design-final",
+        "NODE_ENV": "test",
+        "ACCOUNTING_USE_MEMORY": "1",
+        "inheritedServiceCredentials": "removed by run-suite.py"
+      }
+    },
+    {
+      "suite": "strict-hydrated-restored-typescript",
       "command": [
         "npx",
         "tsc",
@@ -39,75 +91,20 @@
         "--pretty",
         "false"
       ],
+      "startUtc": "2026-11-24T09:53:30.985785+00:00",
+      "finishUtc": "2026-11-24T09:53:35.506982+00:00",
+      "seconds": 4.52,
       "exitCode": 0,
-      "log": "/private/tmp/threadflo-purchase-strict-tsc-final.log"
-    },
-    {
-      "command": [
-        "npm",
-        "run",
-        "lint"
-      ],
-      "exitCode": 1,
-      "log": "/private/tmp/threadflo-purchase-strict-lint-final.log",
-      "failure": "2 unchanged archived support.js errors;157 warnings"
-    },
-    {
-      "command": [
-        "npx",
-        "eslint",
-        "app/api/purchase-invoices/credit-file/route.ts",
-        "app/api/purchase-invoices/linked-records/route.ts",
-        "app/api/purchase-invoices/masters/route.ts",
-        "app/api/purchase-invoices/supplier-credit/route.ts",
-        "app/api/purchase-invoices/worklist/route.ts",
-        "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx",
-        "components/threadflo/purchase-entry/InvoiceReading.tsx",
-        "components/threadflo/purchase-entry/PurchaseCamera.tsx",
-        "components/threadflo/purchase-entry/PurchaseHome.tsx",
-        "components/threadflo/retail/AmountCorrection.tsx",
-        "components/threadflo/retail/PurchaseCreditEvidence.tsx",
-        "components/threadflo/retail/PurchaseLinkedHistory.tsx",
-        "components/threadflo/retail/PurchaseLinkedShare.tsx",
-        "components/threadflo/retail/PurchasePreparation.tsx",
-        "components/threadflo/retail/PurchaseReturn.tsx",
-        "components/threadflo/retail/PurchaseReview.tsx",
-        "components/threadflo/retail/ReceivedItems.tsx",
-        "components/threadflo/retail/RecordedPurchase.tsx",
-        "components/threadflo/retail/SupplierCreditNote.tsx",
-        "lib/server/purchase-credit-evidence.ts",
-        "lib/threadflo/purchase-entry-pdf.ts",
-        "lib/threadflo/purchase-linked-history.ts",
-        "lib/threadflo/purchase-receiving.ts",
-        "next-env.d.ts",
-        "scripts/purchase-browser-evidence.cjs",
-        "scripts/purchase-consolidated-browser-tests.cjs",
-        "scripts/purchase-credit-evidence-target-tests.ts",
-        "scripts/purchase-entry-pdf-tests.ts",
-        "scripts/purchase-local-e2e.ts",
-        "scripts/purchase-receiving-tests.ts",
-        "scripts/purchase-return-batch-tests.ts",
-        "scripts/purchase-supplier-concurrency-tests.ts",
-        "scripts/purchase-supplier-creation-tests.ts",
-        "scripts/purchase-visual-evidence.mjs",
-        "scripts/retail-purchase-browser-tests.cjs"
-      ],
-      "exitCode": 0,
-      "log": "/private/tmp/threadflo-purchase-focused-lint-final.log",
-      "warnings": 21
-    },
-    {
-      "command": [
-        "npx",
-        "tsc",
-        "--noEmit",
-        "--pretty",
-        "false"
-      ],
-      "exitCode": 0,
-      "log": "/private/tmp/threadflo-purchase-strict-tsc-restored.log",
-      "checkpoint": "After coordinator stopped only verified fixture3194 and restored generated tsconfig.json/next-env.d.ts to original HEAD; both git diffs clean; optimized application sources unchanged",
-      "verification": "Coordinator directly observed process41123 exit0"
+      "codeRevision": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+      "sourceManifestSha256": "b1ea55fdc01c835f1a4536320a89ec76e1a9480c2425ce3fb9d5c5ab9393f68f",
+      "workingTreeCodeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log": "/private/tmp/threadflo-purchase-strict-tests/strict-hydrated-restored-typescript.log",
+      "environment": {
+        "NODE_ENV": "test",
+        "ACCOUNTING_USE_MEMORY": "1",
+        "inheritedServiceCredentials": "removed by run-suite.py"
+      }
     }
-  ]
+  ],
+  "finalOrderingProof": "/private/tmp/threadflo-purchase-strict-final/purchase-draft-ordering.json"
 }

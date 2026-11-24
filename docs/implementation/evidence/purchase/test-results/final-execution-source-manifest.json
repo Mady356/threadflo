@@ -649,7 +649,7 @@
   },
   {
     "path": "app/api/purchase-invoices/worklist/route.ts",
-    "sha256": "eee3656fac71ae5f1d7e46e9a8a3fcbf6224a2a883804cbca1562dfb5cd0b835"
+    "sha256": "d8c4e6ae1e13723a65d03a0def9169afdd8c1201ac53e838401794dcc93c258f"
   },
   {
     "path": "app/api/retail/colours/route.ts",
@@ -2637,7 +2637,7 @@
   },
   {
     "path": "components/threadflo/PurchaseInvoiceDocument.tsx",
-    "sha256": "7d7a912a9052795ddab4f08a32f723c4cce81ad4385e361fcf28643b34744d8a"
+    "sha256": "749c6a8047bbcc3e87910fd98c9afa6d81a6a572467a201a2f6422265694de10"
   },
   {
     "path": "components/threadflo/PurchaseInvoiceScreen.tsx",
@@ -2693,7 +2693,7 @@
   },
   {
     "path": "components/threadflo/VoucherForm.tsx",
-    "sha256": "d16aaada4dc4939c75e4f75fe7e80dc5c179f42a0f9b8970bdf9b7c2fe2974ec"
+    "sha256": "f7c6071e8b96e186893b8cbf8adb38a0434413f1c7384c687a8aebc7da781941"
   },
   {
     "path": "components/threadflo/WorkflowBrand.tsx",
@@ -2701,7 +2701,7 @@
   },
   {
     "path": "components/threadflo/approved.css",
-    "sha256": "0ef59f16ac24abbbd2a631c28191e5425b9ff3d25a14a226f4adfeaf5cf57b20"
+    "sha256": "c67099d80420f1ae3cf6ee09cd578207094331d1be86543d62de52a71b5ebf00"
   },
   {
     "path": "components/threadflo/colour-inventory.css",
@@ -2877,7 +2877,7 @@
   },
   {
     "path": "components/threadflo/purchase-entry/InvoiceCaptureLayout.tsx",
-    "sha256": "d520d5dd9ae64b1a2d9730615416d4e48db1530a0d486bc8ca2698d46d621667"
+    "sha256": "93da805fecd38565feb7b5a1b5912f41d6d41d5a9ffb1bfd7fb3e35280be99bb"
   },
   {
     "path": "components/threadflo/purchase-entry/InvoicePdfPreview.tsx",
@@ -2905,11 +2905,11 @@
   },
   {
     "path": "components/threadflo/purchase-entry/PurchaseEntry.tsx",
-    "sha256": "e525f5267d2200f9adabaf3f525e7751f73181f48f51c96abebcb18219e172de"
+    "sha256": "f51b3388024608fde460fc85b2f77d57f035b0291e0601321ac876c4d0f28766"
   },
   {
     "path": "components/threadflo/purchase-entry/PurchaseHome.tsx",
-    "sha256": "43c6390ebbde9be7521dd88c103fe054aeb13a5a48548bacabdc74d9141860f4"
+    "sha256": "5628b85648e792a0accd530fa2576bae0176cf941404af51642bebd5cd78c04d"
   },
   {
     "path": "components/threadflo/purchase-entry/PurchaseItemSearch.tsx",
@@ -2945,7 +2945,7 @@
   },
   {
     "path": "components/threadflo/purchase-entry/invoice-capture.css",
-    "sha256": "eb123a7c765cef9ede97949731816bfcc631ebc5cdfb1a549543224ddb55aa51"
+    "sha256": "206f1557fd700d46e55a922e8c7ab98c3d450550a5441ec2dc921f13b275ba15"
   },
   {
     "path": "components/threadflo/purchase-entry/purchase-entry.css",
@@ -2953,7 +2953,7 @@
   },
   {
     "path": "components/threadflo/purchase-entry/purchase-home.css",
-    "sha256": "e0cec98efde278fba1ca4eab8c00726c6293e4d0ea9f5ddb95ad0a23adef8fd4"
+    "sha256": "26a4b5e28df9a678017c43b6718f6d200913f9b4ab9d157e06d826fd4a856450"
   },
   {
     "path": "components/threadflo/purchase-entry/purchase-journey.css",
@@ -3001,7 +3001,7 @@
   },
   {
     "path": "components/threadflo/retail/PurchaseEntryPreview.tsx",
-    "sha256": "df50b9af36c90f3dfee8d951b501c1993baabe1e131a59538b10727dd72b37d1"
+    "sha256": "ae5667b97e273c3899f65abe44e57ba091f1de5e6f1826166d488a5402cf5942"
   },
   {
     "path": "components/threadflo/retail/PurchaseItemMatch.tsx",
@@ -3021,15 +3021,15 @@
   },
   {
     "path": "components/threadflo/retail/PurchasePreparation.tsx",
-    "sha256": "6fed526a369bc7d543cb02c571bc4f1468ead55783931f925acce34338c4619d"
+    "sha256": "814c494cb0de25f73ac130087b33172751df572531457ee489425f6cba5d7e48"
   },
   {
     "path": "components/threadflo/retail/PurchaseReturn.tsx",
-    "sha256": "b2703c7224c1ae5c216911de233647d316da45cb1833dcf4a53eb7010c75024f"
+    "sha256": "b1eb3a4a4b86399957a36ce75851962aa4898997955025b051b935647cea50ea"
   },
   {
     "path": "components/threadflo/retail/PurchaseReview.tsx",
-    "sha256": "4536e1f09bcde0c4c775098d3da5f4f67a97cd33b5cb0018b4c06ba4aef66558"
+    "sha256": "e7edcd76b7129c131fbf925fde99af52e5af15b67bcb95b7cea0aa0a71f7e5dd"
   },
   {
     "path": "components/threadflo/retail/PurchaseTaxDetails.tsx",
@@ -3077,7 +3077,7 @@
   },
   {
     "path": "components/threadflo/retail/SupplierCreditNote.tsx",
-    "sha256": "359e5a9feaeb7d7c4e6d455676ac14e0835e042e6bb46eae8fa66b45d5fc4a75"
+    "sha256": "49cafa3ca8b8a15f9cf7268b796280c13f536661d404efdbad0f6940c4efb96c"
   },
   {
     "path": "components/threadflo/retail/purchase-history.css",
@@ -3093,11 +3093,11 @@
   },
   {
     "path": "components/threadflo/retail/purchase-return.css",
-    "sha256": "eb09b5db3276acf1492bc1583a9c7474101f86094c49b89897c97efd8e664ae0"
+    "sha256": "b37d8c0b40812dee42b2007d5627b3e51761c849e45b06c3824d53bf59a3cedd"
   },
   {
     "path": "components/threadflo/retail/purchase-review.css",
-    "sha256": "942834e7df0924f57baa50f4bdb7f796d0865661a6d94d3c11626c7fc3b906a3"
+    "sha256": "b91267fc1e375b968922cbeb1f265b9ec97e33b927925a8892eaf2669b0189d3"
   },
   {
     "path": "components/threadflo/retail/retail.css",
@@ -4652,6 +4652,10 @@
     "sha256": "9fbf890cd8a15984f74aabbf7b0c748e59f7cfb44e2fead7cf08654da261d955"
   },
   {
+    "path": "lib/server/purchase-records-summary.ts",
+    "sha256": "a24d0e49746717b0c7c889089d59626519ea9fde7bbe452cd6287ceb48a29d26"
+  },
+  {
     "path": "lib/server/purchase-source.ts",
     "sha256": "07f0db5a206d865bfff1e1c66c3c364a1e24da06a20444d3e64fe20519a67570"
   },
@@ -5101,7 +5105,7 @@
   },
   {
     "path": "lib/threadflo/purchase-entry-pdf.ts",
-    "sha256": "3424db8f98ed3c8401d1cb404822daebec6218a30f590de77e311fc33877a057"
+    "sha256": "e579f98d931d1a54909faa13c8bfd36aafad982ad9702f67b394b58a654790aa"
   },
   {
     "path": "lib/threadflo/purchase-entry.ts",
@@ -5185,7 +5189,7 @@
   },
   {
     "path": "lib/threadflo/purchase-worklist.ts",
-    "sha256": "6675ad000b72845047b919cd7660b5b467cbcb87036e791cb818eb892806494d"
+    "sha256": "cabf4c08a79f09e8f9da10658e4764edc6f433dfa868a66350d222047d911d50"
   },
   {
     "path": "lib/threadflo/receipt-partitions.ts",
@@ -6385,11 +6389,11 @@
   },
   {
     "path": "scripts/purchase-browser-evidence.cjs",
-    "sha256": "a6fa0ffc7d2b70166fbb65be93689e691769e6b1cf2ebe2300e1f728f27be10c"
+    "sha256": "b62143bc94cb0602eb79968a589629887f6e3d075c48c148daf676690ed366c2"
   },
   {
     "path": "scripts/purchase-consolidated-browser-tests.cjs",
-    "sha256": "1b2e18cba06de3658901a683e9b97f2b401659ba42547daa379b3fc44e3d5738"
+    "sha256": "7a792103e2a24a87e6abbacf88db0a814439646f64ed3e7d49beb5a05505a00e"
   },
   {
     "path": "scripts/purchase-consolidated-concurrency-tests.ts",
@@ -6413,7 +6417,7 @@
   },
   {
     "path": "scripts/purchase-entry-pdf-tests.ts",
-    "sha256": "191902f413d1d6e1259f51de2b385b77c7232b0f97357d906e879b243054c7ff"
+    "sha256": "c99fffe90d6f7231855c2458886ad47efd8d8dfe88e73fc4314e82f5ee899462"
   },
   {
     "path": "scripts/purchase-entry-tests.ts",
@@ -6453,7 +6457,7 @@
   },
   {
     "path": "scripts/purchase-local-e2e.ts",
-    "sha256": "3d121aad2c67e45f0e128bc59d32b4f4dc331a6bf8b3d9fc61072b6a1d79c346"
+    "sha256": "60fc272c4ec7b030f0f7cadcee254351112886de2763a49f5e84f1256a3f079b"
   },
   {
     "path": "scripts/purchase-local-review.mjs",
@@ -6478,6 +6482,10 @@
   {
     "path": "scripts/purchase-record-lifecycle-tests.ts",
     "sha256": "e23a242c6662f6be869eaf946ec08c4b9aa3fdecbe5606c8c30b76d2c241c0ef"
+  },
+  {
+    "path": "scripts/purchase-records-tests.ts",
+    "sha256": "52c7be219d0123f408f63a5f5d273cd653578b3e3eb01a1045f500dab149badb"
   },
   {
     "path": "scripts/purchase-return-batch-tests.ts",
@@ -6509,7 +6517,7 @@
   },
   {
     "path": "scripts/purchase-visual-evidence.mjs",
-    "sha256": "2dff3e75516a76c8a79c27252bb7203c50dd63f09ff0ccdff7fcccbbde2e10b0"
+    "sha256": "fcd5eb28529cb3be00d3efda818a8e720c95ac50f921dbfb78bf9add2e516ffb"
   },
   {
     "path": "scripts/purchase-worklist-summary-tests.ts",
@@ -6545,7 +6553,7 @@
   },
   {
     "path": "scripts/retail-purchase-browser-tests.cjs",
-    "sha256": "9fed0f04ac26ed9391c3632b5a5c72b434eb43d7b6dcea974af42250c8d17620"
+    "sha256": "42dcd890fafcec642cfa158ba85c1be947189f0a2f61f3d488d97b2b8d5ffe73"
   },
   {
     "path": "scripts/retail-purchase-tests.ts",

@@ -2,15 +2,15 @@
   "file": "local-reopened-record-390.png",
   "state": "local-reopened-record",
   "figmaNode": null,
-  "route": "/r/a2b1d662-59e2-42e6-9a50-225052f9dc76",
+  "route": "/r/14a8651d-f71e-48a3-bfef-c81c99313778",
   "viewport": {
     "width": 390,
     "height": 844
   },
   "fixtureIdentity": "Actual isolated local Auth/Postgres/private Storage with fictional data; no substituted API responses",
-  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
-  "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
-  "capturedAt": "2026-11-24T07:55:00.971Z",
+  "baseCommit": "26e9d12321c4a111836d6d37c4ae4d7d9496863d",
+  "sourceFingerprint": "1614093b4102792c6ccb807b2ead1c875fb5c6cb3b4ce2e45670278bb9ac9ba6",
+  "capturedAt": "2026-11-24T09:50:01.031Z",
   "title": "threadflo",
   "headings": [
     "Purchase recorded"

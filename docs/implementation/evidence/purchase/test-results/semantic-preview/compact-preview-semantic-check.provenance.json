@@ -1,0 +1,32 @@
+{
+  "recordedAt": "2026-11-24T09:09:01.812319+00:00",
+  "execution": "Historical inline node heredoc execution; no rerun performed while retaining these artifacts.",
+  "originalCommand": "node <<'NODE'\nconst assert=require('node:assert/strict');\nconst {readFileSync}=require('node:fs');\nconst {execFileSync}=require('node:child_process');\nconst esbuild=require('esbuild');\nconst React=require('react');\nconst {renderToStaticMarkup}=require('react-dom/server');\nconst root=process.cwd();\nasync function component(source){\n const built=await esbuild.build({stdin:{contents:source,resolveDir:root+'/components/threadflo',sourcefile:'PurchaseInvoiceDocument.tsx',loader:'tsx'},bundle:true,platform:'node',format:'cjs',packages:'external',write:false,alias:{'@':root},loader:{'.css':'empty'},jsx:'automatic',logLevel:'silent'});\n const loaded={exports:{}};\n new Function('require','module','exports',built.outputFiles[0].text)(require,loaded,loaded.exports);\n return loaded.exports.PurchaseInvoiceDocument;\n}\n(async()=>{\n const current=await component(readFileSync('components/threadflo/PurchaseInvoiceDocument.tsx','utf8'));\n const baseline=await component(execFileSync('git',['show','HEAD:components/threadflo/PurchaseInvoiceDocument.tsx'],{encoding:'utf8'}));\n const doc={id:'actual-draft',form:'pe',h:{party:'supplier',bill_no:'REAL-123',supplier_name:'Actual supplier',date:'2026-11-02',entry_date:'2026-11-03',tax_treatment:'cgst_sgst',transporter:'Actual carrier',lr_no:'LR-ACTUAL',lr_date:'2026-11-04',vehicle:'REAL-VEHICLE',eway:'REAL-EWAY',parcels:'7',weight:'15.5',tcs:1,tds:1},lines:[{id:'line1',name:'Real item',supplierCode:'ACTUAL-CODE',qty:3,unit:'pcs',rate:123.45,gst:5,hsn:'6205'},{id:'line2',name:'Real fabric',supplierCode:'ACTUAL-CODE-2',qty:1.25,unit:'m',rate:70,gst:5,hsn:'6206'}],conf:{},history:[]};\n const render=(Component,props)=>renderToStaticMarkup(React.createElement(Component,{doc,...props}));\n assert.equal(render(current,{}),render(baseline,{}),'Regular invoice output unchanged');\n assert.equal(render(current,{preview:true}),render(baseline,{preview:true}),'Existing print preview output unchanged');\n const html=render(current,{preview:true,compactPreview:true,singlePagePreview:true});\n for(const value of ['BILL TO / BUYING BUSINESS','REAL-123','Actual carrier','LR-ACTUAL','04 Nov 2026','REAL-VEHICLE','REAL-EWAY','Packages: 7','Weight: 15.5 kg','02 Nov 2026','03 Nov 2026','\u20b9123.45','3 pcs / 1.25 m','No product photographs attached','Threadflo-generated purchase entry summary.','No supplier invoice attached.','Page 1 of 1.','TCS','TDS'])assert(html.includes(value),value);\n assert(!html.includes('Added product photographs'));\n assert(!html.includes('Intra-state supply'));\n assert(!html.includes('Sample data'));\n assert(!html.includes('>Draft<'));\n const long=render(current,{preview:true,compactPreview:true,singlePagePreview:false});\n assert(long.includes('Full document preview.')&&!long.includes('Page 1 of 1.'),'Long continuous HTML does not invent pagination');\n assert.equal(doc.lines[0].qty,3);\n console.log('PASS compact preview retains actual monetary/date/transport/unit values, truthful absence and measured-page text; regular invoice and existing print markup byte-identical to HEAD.');\n})().catch(error=>{console.error(error);process.exitCode=1});\nNODE\n",
+  "originalCwd": "/private/tmp/threadflo-purchase-figma",
+  "originalExitCode": 0,
+  "stdoutProvenance": "Exact stdout copied from the completed historical exec result (chunk1b64cc). No generated or inferred test output.",
+  "stderr": "",
+  "originalInlineScript": "/private/tmp/threadflo-purchase-strict-tests/compact-preview-semantic-check.original-inline.cjs",
+  "originalInlineScriptSha256": "419f7310434a33cc246d99250fb5b47aca29308bcbaa5ddbe3b005e4b9f3e730",
+  "retainedReproducibleScript": "/private/tmp/threadflo-purchase-strict-tests/compact-preview-semantic-check.cjs",
+  "retainedReproducibleScriptSha256": "f08a47d09df005f2ef592d54c9ac084b606f055650f39f8669abcbceb27fdf9e",
+  "reproductionCommand": "NODE_PATH=./node_modules node /private/tmp/threadflo-purchase-strict-tests/compact-preview-semantic-check.cjs",
+  "baselineRevision": "a5fd7d52de15c5fcafe9874f5bdaad5b3b84c307",
+  "baselineSourceSha256": "7d7a912a9052795ddab4f08a32f723c4cce81ad4385e361fcf28643b34744d8a",
+  "baselineNote": "The original command read HEAD. This component is byte-identical at both neighboring pre-change commits 6a85a1105e02bb4f9e7238085565b34e60b52ff1 and a5fd7d52de15c5fcafe9874f5bdaad5b3b84c307. The reproducible copy pins a5fd7d5, changing only that git-show operand; it has not been rerun.",
+  "testedComponentSourceSha256": "749c6a8047bbcc3e87910fd98c9afa6d81a6a572467a201a2f6422265694de10",
+  "testedSourceNowContainedAtRevision": "c6887c1931ab83a3f6d82c825806daa5296df1ed",
+  "currentHeadWhenRetained": "415a12171fa9bb6c741684f447b94c37baadda96",
+  "assertionScope": "ReactDOMServer markup equivalence for one fictional mixed-unit/transport/financial fixture in both regular and preview=true modes; compact semantic text assertions. Not a browser, visual, event-handler, ResizeObserver, or general all-input equivalence test.",
+  "nodeVersion": "v22.22.0",
+  "packageVersions": {
+    "esbuild": "0.28.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "files": {
+    "/private/tmp/threadflo-purchase-strict-tests/compact-preview-semantic-check.original-inline.cjs": "419f7310434a33cc246d99250fb5b47aca29308bcbaa5ddbe3b005e4b9f3e730",
+    "/private/tmp/threadflo-purchase-strict-tests/compact-preview-semantic-check.cjs": "f08a47d09df005f2ef592d54c9ac084b606f055650f39f8669abcbceb27fdf9e",
+    "/private/tmp/threadflo-purchase-strict-tests/compact-preview-semantic-check.stdout.log": "3165d40cda1e7bc6b6e2dda6621bc32527d6db50da7416fa3fe792e8e34cb6a1"
+  }
+}

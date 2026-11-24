@@ -1,0 +1,26 @@
+{
+  "file": "before-nine-fixes-camera-one-page-390.png",
+  "state": "camera-one-page",
+  "figmaNode": "2387:1117",
+  "route": "/purchase/purchase-entry?source=photo&draft=eddee59a-a795-4d96-9bed-12e9851c056a",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "fixtureIdentity": "purchase-consolidated-browser-tests \u00b7 fictional API fixtures",
+  "baseCommit": "16c7af60cd6b7690e3587a8d357f1bf4f91c715a",
+  "sourceFingerprint": "bbbd74990346fbdf1982d28d09246ee9ae326a0dfd85cda43be6e6e4cc0f6d31",
+  "capturedAt": "2026-11-24T07:53:31.872Z",
+  "title": "threadflo",
+  "headings": [
+    "Scan invoice"
+  ],
+  "nodeAnnotations": [
+    "2387:1117"
+  ],
+  "frameworkOverlay": false,
+  "sourceCommit": "6a85a1105e02bb4f9e7238085565b34e60b52ff1",
+  "originalEvidencePath": "docs/implementation/evidence/purchase/runtime/strict-2026-11-23/camera-one-page-390.png",
+  "sha256": "e72f8f21ede80dd734fc0354d803192c1dc6a9a4ac106115fd23eb30e44b9a91",
+  "scope": "Unaltered earlier committed screenshot before the nine scoped visual fixes."
+}
