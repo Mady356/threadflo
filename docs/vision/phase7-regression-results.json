@@ -325,5 +325,6 @@
     "staging": "BLOCKED",
     "evidence": "phase7-target-security-evidence.json"
   },
-  "logPackaging": "Terminal carriage returns, trailing whitespace and final blank lines normalized for Git; result/error content retained. Original terminal logs remain in the documented private/tmp paths."
+  "logPackaging": "Terminal carriage returns, trailing whitespace and final blank lines normalized for Git; result/error content retained. Original terminal logs remain in the documented private/tmp paths.",
+  "draftPullRequest": "https://github.com/Mady356/threadflo/pull/36"
 }

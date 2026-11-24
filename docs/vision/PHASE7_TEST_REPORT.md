@@ -21,7 +21,7 @@ The final selection executed 35 commands. After the documented Phase 5B expectat
 | `npm run lint` | PASS, exit 0:0 errors /159 warnings | [Final lint log](phase7-evidence/lint-final.log); existing warnings remain |
 | `npx tsc --noEmit` | PASS, exit 0 after complete typed worker-fixture correction | [Final empty-error log](phase7-evidence/typescript-final.log); [earlier TS2352](phase7-evidence/typescript-first-attempt.log) preserved |
 | `npm run build` | PASS, exit 0; compiled in 14.0s; 323 static pages generated | [Final build log](phase7-evidence/build-final.log); earlier interrupted attempt retained below |
-| Tested engineering commit and draft PR | Tested engineering `17372ef04a97c90643db94f624f9136066b80d7a`; draft PR pending | No merge or deployment implied |
+| Tested engineering commit and draft PR | Tested engineering `17372ef04a97c90643db94f624f9136066b80d7a`; [draft PR #36](https://github.com/Mady356/threadflo/pull/36) | No merge or deployment implied |
 
 ## Existing Vision, Passport and operational regression commands
 

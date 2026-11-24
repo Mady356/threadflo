@@ -1,6 +1,6 @@
 # Phase 7 — independent real-garment validation and pilot readiness
 
-Work date: 23 November 2026, America/Los_Angeles. Machine evidence uses UTC. Branch: `codex/vision-phase7-real-garment-validation`, isolated checkout `/private/tmp/threadflo-phase7`. This is engineering implementation and acceptance work. No original PR was merged or changed, hosted migration applied, deployed flag enabled, merchant photograph accessed or live commercial record modified.
+Work date: 23 November 2026, America/Los_Angeles. Machine evidence uses UTC. Branch: `codex/vision-phase7-real-garment-validation`; [draft PR #36](https://github.com/Mady356/threadflo/pull/36) targets `integration/vision-p1-5-p1-6`. Isolated checkout `/private/tmp/threadflo-phase7`. This is engineering implementation and acceptance work. No original PR was merged or changed, hosted migration applied, deployed flag enabled, merchant photograph accessed or live commercial record modified.
 
 ## Decision and scope
 
