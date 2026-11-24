@@ -1,0 +1,2093 @@
+{
+  "version": "17.6",
+  "database": "postgres",
+  "roles": [
+    {
+      "name": "pg_database_owner",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_read_all_data",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_write_all_data",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_monitor",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_read_all_settings",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_read_all_stats",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_stat_scan_tables",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_read_server_files",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_write_server_files",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_execute_server_program",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_signal_backend",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_checkpoint",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_maintain",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_use_reserved_connections",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pg_create_subscription",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "dashboard_user",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "supabase_realtime_admin",
+      "login": false,
+      "inherit": false,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "authenticated",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "anon",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "service_role",
+      "login": false,
+      "inherit": true,
+      "bypassRls": true,
+      "superuser": false
+    },
+    {
+      "name": "supabase_privileged_role",
+      "login": false,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "supabase_admin",
+      "login": true,
+      "inherit": true,
+      "bypassRls": true,
+      "superuser": true
+    },
+    {
+      "name": "postgres",
+      "login": true,
+      "inherit": true,
+      "bypassRls": true,
+      "superuser": false
+    },
+    {
+      "name": "authenticator",
+      "login": true,
+      "inherit": false,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "pgbouncer",
+      "login": true,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "supabase_auth_admin",
+      "login": true,
+      "inherit": false,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "supabase_storage_admin",
+      "login": true,
+      "inherit": false,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "supabase_replication_admin",
+      "login": true,
+      "inherit": true,
+      "bypassRls": false,
+      "superuser": false
+    },
+    {
+      "name": "supabase_etl_admin",
+      "login": true,
+      "inherit": true,
+      "bypassRls": true,
+      "superuser": false
+    },
+    {
+      "name": "supabase_read_only_user",
+      "login": true,
+      "inherit": true,
+      "bypassRls": true,
+      "superuser": false
+    }
+  ],
+  "memberships": [
+    {
+      "role": "pg_read_all_settings",
+      "admin": false,
+      "member": "pg_monitor"
+    },
+    {
+      "role": "pg_read_all_stats",
+      "admin": false,
+      "member": "pg_monitor"
+    },
+    {
+      "role": "pg_stat_scan_tables",
+      "admin": false,
+      "member": "pg_monitor"
+    },
+    {
+      "role": "pg_read_all_data",
+      "admin": false,
+      "member": "supabase_etl_admin"
+    },
+    {
+      "role": "pg_read_all_data",
+      "admin": false,
+      "member": "supabase_read_only_user"
+    },
+    {
+      "role": "anon",
+      "admin": false,
+      "member": "authenticator"
+    },
+    {
+      "role": "authenticated",
+      "admin": false,
+      "member": "authenticator"
+    },
+    {
+      "role": "service_role",
+      "admin": false,
+      "member": "authenticator"
+    },
+    {
+      "role": "authenticator",
+      "admin": false,
+      "member": "supabase_storage_admin"
+    },
+    {
+      "role": "anon",
+      "admin": true,
+      "member": "postgres"
+    },
+    {
+      "role": "authenticated",
+      "admin": true,
+      "member": "postgres"
+    },
+    {
+      "role": "service_role",
+      "admin": true,
+      "member": "postgres"
+    },
+    {
+      "role": "authenticator",
+      "admin": true,
+      "member": "postgres"
+    },
+    {
+      "role": "pg_monitor",
+      "admin": true,
+      "member": "postgres"
+    },
+    {
+      "role": "pg_read_all_data",
+      "admin": true,
+      "member": "postgres"
+    },
+    {
+      "role": "pg_signal_backend",
+      "admin": true,
+      "member": "postgres"
+    },
+    {
+      "role": "pg_monitor",
+      "admin": false,
+      "member": "supabase_etl_admin"
+    },
+    {
+      "role": "pg_monitor",
+      "admin": false,
+      "member": "supabase_read_only_user"
+    },
+    {
+      "role": "pg_create_subscription",
+      "admin": true,
+      "member": "postgres"
+    },
+    {
+      "role": "supabase_privileged_role",
+      "admin": false,
+      "member": "postgres"
+    },
+    {
+      "role": "supabase_privileged_role",
+      "admin": false,
+      "member": "supabase_etl_admin"
+    }
+  ],
+  "defaults": [
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "kind": "f",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",
+      "kind": "S",
+      "owner": "postgres",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}",
+      "kind": "S",
+      "owner": "supabase_admin",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}",
+      "kind": "r",
+      "owner": "supabase_admin",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "kind": "f",
+      "owner": "supabase_admin",
+      "schema": "public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "kind": "r",
+      "owner": "postgres",
+      "schema": "storage"
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "kind": "f",
+      "owner": "postgres",
+      "schema": "storage"
+    },
+    {
+      "acl": "{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_role=rwU/postgres}",
+      "kind": "S",
+      "owner": "postgres",
+      "schema": "storage"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/supabase_auth_admin,dashboard_user=arwdDxtm/supabase_auth_admin}",
+      "kind": "r",
+      "owner": "supabase_auth_admin",
+      "schema": "auth"
+    },
+    {
+      "acl": "{postgres=rwU/supabase_auth_admin,dashboard_user=rwU/supabase_auth_admin}",
+      "kind": "S",
+      "owner": "supabase_auth_admin",
+      "schema": "auth"
+    },
+    {
+      "acl": "{postgres=X/supabase_auth_admin,dashboard_user=X/supabase_auth_admin}",
+      "kind": "f",
+      "owner": "supabase_auth_admin",
+      "schema": "auth"
+    },
+    {
+      "acl": "{postgres=rwU/supabase_admin,dashboard_user=rwU/supabase_admin}",
+      "kind": "S",
+      "owner": "supabase_admin",
+      "schema": "realtime"
+    },
+    {
+      "acl": "{postgres=X/supabase_admin,dashboard_user=X/supabase_admin}",
+      "kind": "f",
+      "owner": "supabase_admin",
+      "schema": "realtime"
+    },
+    {
+      "acl": "{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}",
+      "kind": "S",
+      "owner": "supabase_admin",
+      "schema": "graphql_public"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}",
+      "kind": "r",
+      "owner": "supabase_admin",
+      "schema": "graphql_public"
+    },
+    {
+      "acl": "{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "kind": "f",
+      "owner": "supabase_admin",
+      "schema": "graphql_public"
+    },
+    {
+      "acl": "{postgres=a*r*w*d*D*x*t*m*/supabase_admin}",
+      "kind": "r",
+      "owner": "supabase_admin",
+      "schema": "extensions"
+    },
+    {
+      "acl": "{postgres=X*/supabase_admin}",
+      "kind": "f",
+      "owner": "supabase_admin",
+      "schema": "extensions"
+    },
+    {
+      "acl": "{postgres=r*w*U*/supabase_admin}",
+      "kind": "S",
+      "owner": "supabase_admin",
+      "schema": "extensions"
+    },
+    {
+      "acl": "{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}",
+      "kind": "r",
+      "owner": "supabase_admin",
+      "schema": "graphql"
+    },
+    {
+      "acl": "{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}",
+      "kind": "f",
+      "owner": "supabase_admin",
+      "schema": "graphql"
+    },
+    {
+      "acl": "{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}",
+      "kind": "S",
+      "owner": "supabase_admin",
+      "schema": "graphql"
+    },
+    {
+      "acl": "{postgres=a*r*wdDxtm/supabase_admin,dashboard_user=arwdDxtm/supabase_admin}",
+      "kind": "r",
+      "owner": "supabase_admin",
+      "schema": "realtime"
+    }
+  ],
+  "schemas": [
+    {
+      "acl": "{supabase_admin=UC/supabase_admin,anon=U/supabase_admin,authenticated=U/supabase_admin,service_role=U/supabase_admin,supabase_auth_admin=UC/supabase_admin,dashboard_user=UC/supabase_admin,postgres=U/supabase_admin}",
+      "name": "auth",
+      "owner": "supabase_admin"
+    },
+    {
+      "acl": "{supabase_admin=UC/supabase_admin,postgres=U*/supabase_admin,anon=U/supabase_admin,authenticated=U/supabase_admin,service_role=U/supabase_admin,supabase_storage_admin=U*C*/supabase_admin,dashboard_user=UC/supabase_admin}",
+      "name": "storage",
+      "owner": "supabase_admin"
+    },
+    {
+      "acl": "{pg_database_owner=UC/pg_database_owner,=U/pg_database_owner,postgres=U/pg_database_owner,anon=U/pg_database_owner,authenticated=U/pg_database_owner,service_role=U/pg_database_owner}",
+      "name": "public",
+      "owner": "pg_database_owner"
+    }
+  ],
+  "source": "Read-only production system catalogs supplied by parent audit; no merchant rows or privileged function invocation",
+  "projectRef": "hedaspnaeqwekzdeuukd",
+  "observedAt": "2026-11-24",
+  "functions": [
+    {
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "rls_auto_enable",
+      "owner": "postgres",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "result": "event_trigger",
+      "bodyMd5": "99be20677b456ea8d3be47bdd44fb369",
+      "definer": true,
+      "signature": "rls_auto_enable()",
+      "definition": "CREATE OR REPLACE FUNCTION public.rls_auto_enable()\n RETURNS event_trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n  cmd record;\nBEGIN\n  FOR cmd IN\n    SELECT *\n    FROM pg_event_trigger_ddl_commands()\n    WHERE command_tag IN ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')\n      AND object_type IN ('table','partitioned table')\n  LOOP\n     IF cmd.schema_name IS NOT NULL AND cmd.schema_name IN ('public') AND cmd.schema_name NOT IN ('pg_catalog','information_schema') AND cmd.schema_name NOT LIKE 'pg_toast%' AND cmd.schema_name NOT LIKE 'pg_temp%' THEN\n      BEGIN\n        EXECUTE format('alter table if exists %s enable row level security', cmd.object_identity);\n        RAISE LOG 'rls_auto_enable: enabled RLS on %', cmd.object_identity;\n      EXCEPTION\n        WHEN OTHERS THEN\n          RAISE LOG 'rls_auto_enable: failed to enable RLS on %', cmd.object_identity;\n      END;\n     ELSE\n        RAISE LOG 'rls_auto_enable: skip % (either system schema or not in enforced list: %.)', cmd.object_identity, cmd.schema_name;\n     END IF;\n  END LOOP;\nEND;\n$function$\n",
+      "anonExecute": true,
+      "serviceExecute": true,
+      "authenticatedExecute": true
+    },
+    {
+      "acl": "{=X/postgres,postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "bridge_is_member",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "boolean",
+      "bodyMd5": "bea777d179331682a4f3cc68994e54c1",
+      "definer": true,
+      "signature": "bridge_is_member(uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.bridge_is_member(p_business_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select exists (\n    select 1 from user_profiles up where up.business_id = p_business_id and up.user_id = auth.uid()\n  );\n$function$\n",
+      "anonExecute": true,
+      "serviceExecute": true,
+      "authenticatedExecute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "apply_stock_delta",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "jsonb",
+      "bodyMd5": "c7fa1b6127200d495808b6e7fb565331",
+      "definer": true,
+      "signature": "apply_stock_delta(uuid,uuid,uuid,numeric,text[],text,uuid,text,text,numeric)",
+      "definition": "CREATE OR REPLACE FUNCTION public.apply_stock_delta(p_product_id uuid, p_location_id uuid, p_company_entity_id uuid, p_delta numeric, p_allowed_statuses text[], p_target_status text DEFAULT NULL::text, p_target_location_id uuid DEFAULT NULL::uuid, p_sku text DEFAULT NULL::text, p_barcode text DEFAULT NULL::text, p_cost_price numeric DEFAULT NULL::numeric)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  remaining numeric := abs(p_delta);\n  u record;\n  taken numeric;\n  is_move boolean;\nbegin\n  if p_delta<0 and exists(select 1 from inventory_units where product_id=p_product_id and location_id=p_location_id and quantity>0 and status=any(p_allowed_statuses) and metadata->>'physicalIdentityVersion'='1') then raise exception 'retail_exact_stock_transition_required';end if;\n  if p_delta = 0 then\n    raise exception 'stock_delta_zero';\n  end if;\n\n  is_move := p_target_status is not null\n    and p_target_status not in ('sold', 'returned', 'written_off', 'damaged');\n\n  if p_delta < 0 then\n    for u in\n      select * from inventory_units\n      where product_id = p_product_id\n        and location_id = p_location_id\n        and status = any(p_allowed_statuses)\n        and quantity > 0\n      order by created_at\n      for update\n    loop\n      exit when remaining <= 0;\n      taken := least(u.quantity, remaining);\n      remaining := remaining - taken;\n      if taken = u.quantity then\n        if is_move then\n          -- Full-unit move / stage change: keep quantity under the new status/location.\n          update inventory_units\n          set quantity = taken,\n              status = p_target_status,\n              location_id = coalesce(p_target_location_id, location_id),\n              updated_at = now()\n          where id = u.id;\n        else\n          update inventory_units\n          set quantity = 0,\n              status = coalesce(p_target_status, 'sold'),\n              location_id = coalesce(p_target_location_id, location_id),\n              updated_at = now()\n          where id = u.id;\n        end if;\n      else\n        update inventory_units\n        set quantity = quantity - taken, updated_at = now()\n        where id = u.id;\n        if p_target_status is not null or p_target_location_id is not null then\n          insert into inventory_units (\n            product_id, company_entity_id, location_id, sku, barcode, quantity, status, cost_price, created_at, updated_at\n          ) values (\n            p_product_id,\n            p_company_entity_id,\n            coalesce(p_target_location_id, u.location_id),\n            coalesce(p_sku, u.sku),\n            coalesce(p_barcode, u.barcode),\n            taken,\n            coalesce(p_target_status, u.status),\n            coalesce(p_cost_price, u.cost_price),\n            now(),\n            now()\n          );\n        end if;\n      end if;\n    end loop;\n    if remaining > 0 then\n      raise exception 'insufficient_stock remaining=%', remaining;\n    end if;\n  else\n    select * into u\n    from inventory_units\n    where product_id = p_product_id\n      and location_id = coalesce(p_target_location_id, p_location_id)\n      and status = 'in_stock' and coalesce(metadata->>'physicalIdentityVersion','')<>'1'\n    order by created_at\n    for update\n    limit 1;\n\n    if found then\n      update inventory_units\n      set quantity = quantity + p_delta,\n          cost_price = coalesce(cost_price, p_cost_price),\n          updated_at = now()\n      where id = u.id;\n    else\n      insert into inventory_units (\n        product_id, company_entity_id, location_id, sku, barcode, quantity, status, cost_price, created_at, updated_at\n      ) values (\n        p_product_id,\n        p_company_entity_id,\n        coalesce(p_target_location_id, p_location_id),\n        p_sku,\n        p_barcode,\n        p_delta,\n        coalesce(p_target_status, 'in_stock'),\n        p_cost_price,\n        now(),\n        now()\n      );\n    end if;\n  end if;\n\n  return jsonb_build_object('ok', true, 'product_id', p_product_id, 'delta', p_delta);\nend;\n$function$\n",
+      "anonExecute": true,
+      "serviceExecute": true,
+      "authenticatedExecute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "vision_business_id",
+      "owner": "postgres",
+      "config": [
+        "search_path=\"\""
+      ],
+      "result": "uuid",
+      "bodyMd5": "b2ebe2f2996b3c6aeb05b447b38e1591",
+      "definer": true,
+      "signature": "vision_business_id()",
+      "definition": "CREATE OR REPLACE FUNCTION public.vision_business_id()\n RETURNS uuid\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$ select business_id from public.user_profiles where user_id = auth.uid() $function$\n",
+      "anonExecute": true,
+      "serviceExecute": true,
+      "authenticatedExecute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "current_auth_business_ids",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "SETOF uuid",
+      "bodyMd5": "28b1540295599b70f71b07ac7063a145",
+      "definer": true,
+      "signature": "current_auth_business_ids()",
+      "definition": "CREATE OR REPLACE FUNCTION public.current_auth_business_ids()\n RETURNS SETOF uuid\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select business_id from user_profiles where user_id = auth.uid();\n$function$\n",
+      "anonExecute": true,
+      "serviceExecute": true,
+      "authenticatedExecute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "current_business_group_ids",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "SETOF uuid",
+      "bodyMd5": "2f713426ffc6f0b16808952e74af596b",
+      "definer": true,
+      "signature": "current_business_group_ids()",
+      "definition": "CREATE OR REPLACE FUNCTION public.current_business_group_ids()\n RETURNS SETOF uuid\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select bg.id\n  from business_groups bg\n  where bg.auth_business_id in (select public.current_auth_business_ids())\n     or bg.id in (select public.current_auth_business_ids());\n$function$\n",
+      "anonExecute": true,
+      "serviceExecute": true,
+      "authenticatedExecute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/postgres}",
+      "name": "user_can_access_business_group",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "boolean",
+      "bodyMd5": "68ab4fb6939498ccb90d942f00106f9a",
+      "definer": true,
+      "signature": "user_can_access_business_group(uuid)",
+      "definition": "CREATE OR REPLACE FUNCTION public.user_can_access_business_group(p_business_group_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select p_business_group_id in (select public.current_business_group_ids());\n$function$\n",
+      "anonExecute": true,
+      "serviceExecute": true,
+      "authenticatedExecute": true
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "commit_godown_transfer",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "jsonb",
+      "bodyMd5": "a915a2db57b9aea62ea5d20d0cd1bf79",
+      "definer": true,
+      "signature": "commit_godown_transfer(uuid,uuid,uuid,uuid,uuid,uuid,numeric,text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.commit_godown_transfer(p_business_group_id uuid, p_actor uuid, p_product_id uuid, p_from_location_id uuid, p_to_location_id uuid, p_company_entity_id uuid, p_quantity numeric, p_reason text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  movement_id uuid;\nbegin\n  if p_quantity is null or p_quantity <= 0 then\n    raise exception 'invalid_quantity';\n  end if;\n  if not exists (\n    select 1 from products\n    where id = p_product_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'product_outside_business';\n  end if;\n  if not exists (\n    select 1 from company_entities\n    where id = p_company_entity_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'entity_outside_business';\n  end if;\n\n  perform public.apply_stock_delta(\n    p_product_id, p_from_location_id, p_company_entity_id, -p_quantity,\n    array['in_stock','reserved','in_production'], 'sold', null, null, null, null\n  );\n  perform public.apply_stock_delta(\n    p_product_id, p_to_location_id, p_company_entity_id, p_quantity,\n    array['in_stock'], 'in_stock', null, null, null, null\n  );\n\n  insert into inventory_movements (\n    business_group_id, product_id, from_location_id, to_location_id, to_entity_id,\n    movement_type, quantity, reason, authorized_by, created_by\n  ) values (\n    p_business_group_id, p_product_id, p_from_location_id, p_to_location_id, p_company_entity_id,\n    'transfer', p_quantity, coalesce(p_reason, 'Godown transfer'), p_actor, p_actor\n  ) returning id into movement_id;\n\n  update products\n  set current_location_id = p_to_location_id, updated_at = now()\n  where id = p_product_id;\n\n  return jsonb_build_object('movementId', movement_id, 'productId', p_product_id, 'quantity', p_quantity);\nend;\n$function$\n",
+      "anonExecute": false,
+      "serviceExecute": true,
+      "authenticatedExecute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "commit_sale",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "jsonb",
+      "bodyMd5": "45aa03eb244ce442bd17d551d9c0b60f",
+      "definer": true,
+      "signature": "commit_sale(uuid,uuid,uuid,text,text,date,numeric,boolean,jsonb)",
+      "definition": "CREATE OR REPLACE FUNCTION public.commit_sale(p_business_group_id uuid, p_actor uuid, p_company_entity_id uuid, p_customer_name text, p_invoice_number text, p_sale_date date, p_total numeric, p_is_demo boolean, p_lines jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  sale_id uuid;\n  line record;\nbegin\n  if p_lines is null or jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0 then\n    raise exception 'sale_requires_lines';\n  end if;\n  if not exists (\n    select 1 from company_entities\n    where id = p_company_entity_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'entity_outside_business';\n  end if;\n\n  for line in\n    select * from jsonb_to_recordset(p_lines) as x(\n      product_id uuid, quantity numeric, location_id uuid, rate numeric, discount numeric, line_total numeric\n    )\n  loop\n    if line.quantity is null or line.quantity <= 0 or line.location_id is null then\n      raise exception 'invalid_sale_line';\n    end if;\n    if not exists (\n      select 1 from products\n      where id = line.product_id and business_group_id = p_business_group_id\n    ) then\n      raise exception 'product_outside_business';\n    end if;\n    perform public.apply_stock_delta(\n      line.product_id, line.location_id, p_company_entity_id, -line.quantity,\n      array['in_stock','reserved'], 'sold', null, null, null, null\n    );\n  end loop;\n\n  insert into sale_entries (\n    business_group_id, company_entity_id, invoice_number, sale_date, total, status, customer_name, created_by\n  ) values (\n    p_business_group_id, p_company_entity_id, p_invoice_number, coalesce(p_sale_date, current_date),\n    p_total, 'confirmed', coalesce(p_customer_name, 'Walk-in customer'), p_actor\n  ) returning id into sale_id;\n\n  for line in\n    select * from jsonb_to_recordset(p_lines) as x(\n      product_id uuid, quantity numeric, location_id uuid, rate numeric, discount numeric, line_total numeric\n    )\n  loop\n    insert into sale_line_items (\n      sale_entry_id, product_id, quantity, selling_price, discount, line_total\n    ) values (\n      sale_id, line.product_id, line.quantity, coalesce(line.rate, 0), coalesce(line.discount, 0), coalesce(line.line_total, 0)\n    );\n    insert into inventory_movements (\n      business_group_id, product_id, from_location_id, movement_type, quantity, reason,\n      related_entity_type, related_entity_id, authorized_by, created_by\n    ) values (\n      p_business_group_id, line.product_id, line.location_id, 'sale', line.quantity,\n      'Sale ' || coalesce(p_invoice_number, sale_id::text),\n      'sale_entry', sale_id, p_actor, p_actor\n    );\n  end loop;\n\n  if not coalesce(p_is_demo, false) then\n    insert into accounting_transactions (\n      business_group_id, company_entity_id, transaction_type, related_entity_type, related_entity_id,\n      transaction_date, amount, export_status\n    ) values (\n      p_business_group_id, p_company_entity_id, 'sale', 'sale_entry', sale_id,\n      coalesce(p_sale_date, current_date), p_total, 'not_exported'\n    );\n  end if;\n\n  return jsonb_build_object(\n    'saleId', sale_id,\n    'invoiceNumber', p_invoice_number,\n    'accountingBlocked', coalesce(p_is_demo, false)\n  );\nend;\n$function$\n",
+      "anonExecute": false,
+      "serviceExecute": true,
+      "authenticatedExecute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "commit_job_issue",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "jsonb",
+      "bodyMd5": "b38a8e5bf307bf1c1823959a2fe91df1",
+      "definer": true,
+      "signature": "commit_job_issue(uuid,uuid,uuid,uuid,uuid,uuid,numeric,text,uuid,text,text,date,text,text,text,numeric)",
+      "definition": "CREATE OR REPLACE FUNCTION public.commit_job_issue(p_business_group_id uuid, p_actor uuid, p_product_id uuid, p_from_location_id uuid, p_to_location_id uuid, p_company_entity_id uuid, p_quantity numeric, p_stage text, p_party_id uuid, p_slip_number text, p_instructions text, p_expected_return_date date, p_reason text, p_sku text, p_barcode text, p_rate numeric)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  job_id uuid;\n  slip_id uuid;\nbegin\n  if p_quantity is null or p_quantity <= 0 then\n    raise exception 'invalid_quantity';\n  end if;\n  if not exists (\n    select 1 from products where id = p_product_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'product_outside_business';\n  end if;\n  if not exists (\n    select 1 from company_entities where id = p_company_entity_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'entity_outside_business';\n  end if;\n\n  perform public.apply_stock_delta(\n    p_product_id, p_from_location_id, p_company_entity_id, -p_quantity,\n    array['in_stock','reserved'], 'sold', null, null, null, null\n  );\n\n  insert into inventory_units (\n    product_id, company_entity_id, location_id, sku, barcode, quantity, status, cost_price, metadata\n  ) values (\n    p_product_id, p_company_entity_id, coalesce(p_to_location_id, p_from_location_id),\n    coalesce(p_sku, 'job-' || left(p_product_id::text, 8)), p_barcode, p_quantity, 'in_production', p_rate, '{}'::jsonb\n  );\n\n  insert into production_jobs (\n    business_group_id, product_id, stage, assigned_party_id, status, created_by\n  ) values (\n    p_business_group_id, p_product_id, coalesce(p_stage, 'embroidery'), p_party_id, 'sent', p_actor\n  ) returning id into job_id;\n\n  insert into job_issue_slips (\n    job_id, slip_number, issued_to_party_id, product_id, quantity, instructions,\n    expected_return_date, issued_by, issue_date\n  ) values (\n    job_id, p_slip_number, p_party_id, p_product_id, p_quantity,\n    coalesce(p_instructions, 'Work as instructed.'), p_expected_return_date, p_actor, current_date\n  ) returning id into slip_id;\n\n  insert into inventory_movements (\n    business_group_id, product_id, from_location_id, to_location_id, movement_type, quantity, reason,\n    related_entity_type, related_entity_id, authorized_by, created_by\n  ) values (\n    p_business_group_id, p_product_id, p_from_location_id, coalesce(p_to_location_id, p_from_location_id),\n    'job_issue', p_quantity, coalesce(p_reason, 'Job issue'), 'production_job', job_id, p_actor, p_actor\n  );\n\n  return jsonb_build_object('jobId', job_id, 'slipId', slip_id, 'productId', p_product_id, 'quantity', p_quantity);\nend;\n$function$\n",
+      "anonExecute": false,
+      "serviceExecute": true,
+      "authenticatedExecute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "commit_job_receive",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "jsonb",
+      "bodyMd5": "ec5df049b92b8df5bad9a9a38348774e",
+      "definer": true,
+      "signature": "commit_job_receive(uuid,uuid,uuid,uuid,uuid,uuid,numeric,uuid,date,numeric,text,numeric,numeric,text)",
+      "definition": "CREATE OR REPLACE FUNCTION public.commit_job_receive(p_business_group_id uuid, p_actor uuid, p_product_id uuid, p_received_location_id uuid, p_from_location_id uuid, p_company_entity_id uuid, p_quantity numeric, p_job_id uuid, p_received_date date, p_quantity_rejected numeric, p_quality_status text, p_karigar_quoted_rate numeric, p_owner_agreed_rate numeric, p_notes text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  from_location uuid;\n  receive_id uuid;\nbegin\n  if p_quantity is null or p_quantity <= 0 then\n    raise exception 'invalid_quantity';\n  end if;\n  if not exists (\n    select 1 from products where id = p_product_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'product_outside_business';\n  end if;\n  if p_job_id is not null and not exists (\n    select 1 from production_jobs where id = p_job_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'job_outside_business';\n  end if;\n\n  select location_id into from_location\n  from inventory_units\n  where product_id = p_product_id and status = 'in_production' and quantity > 0\n  order by (location_id = p_from_location_id) desc, created_at desc\n  limit 1\n  for update;\n\n  if from_location is null then\n    raise exception 'no_in_production_stock';\n  end if;\n\n  perform public.apply_stock_delta(\n    p_product_id, from_location, p_company_entity_id, -p_quantity,\n    array['in_production'], 'sold', null, null, null, null\n  );\n  perform public.apply_stock_delta(\n    p_product_id, p_received_location_id, p_company_entity_id, p_quantity,\n    array['in_stock'], 'in_stock', null, null, null, p_owner_agreed_rate\n  );\n\n  insert into job_receive_records (\n    job_id, received_by, received_date, quantity_received, quantity_rejected,\n    quality_status, karigar_quoted_rate, owner_agreed_rate, notes\n  ) values (\n    p_job_id, p_actor, coalesce(p_received_date, current_date), p_quantity, coalesce(p_quantity_rejected, 0),\n    coalesce(p_quality_status, 'needs_review'), coalesce(p_karigar_quoted_rate, 0), coalesce(p_owner_agreed_rate, 0), p_notes\n  ) returning id into receive_id;\n\n  insert into inventory_movements (\n    business_group_id, product_id, to_location_id, movement_type, quantity, reason,\n    related_entity_type, related_entity_id, authorized_by, created_by\n  ) values (\n    p_business_group_id, p_product_id, p_received_location_id, 'job_receive', p_quantity, 'Job receive',\n    'job_receive_record', receive_id, p_actor, p_actor\n  );\n\n  return jsonb_build_object('receiveId', receive_id, 'productId', p_product_id, 'quantity', p_quantity);\nend;\n$function$\n",
+      "anonExecute": false,
+      "serviceExecute": true,
+      "authenticatedExecute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "commit_purchase_inward",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "jsonb",
+      "bodyMd5": "d4a96ea965934ee59f1e82e5af68a561",
+      "definer": true,
+      "signature": "commit_purchase_inward(uuid,uuid,uuid,uuid,text,date,numeric,numeric,numeric,boolean,jsonb)",
+      "definition": "CREATE OR REPLACE FUNCTION public.commit_purchase_inward(p_business_group_id uuid, p_actor uuid, p_company_entity_id uuid, p_supplier_id uuid, p_invoice_number text, p_invoice_date date, p_subtotal numeric, p_tax_total numeric, p_total numeric, p_is_demo boolean, p_lines jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  purchase_id uuid;\n  line record;\n  line_id uuid;\n  line_ids jsonb := '[]'::jsonb;\n  qty_sum numeric := 0;\n  parts jsonb; part jsonb; part_qty numeric; assigned numeric; part_held numeric; part_location uuid; counter numeric; colour text; first_product uuid; received numeric; held numeric; amount numeric; countable boolean; piece uuid; n integer;\nbegin\n  if p_lines is null or jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0 then\n    raise exception 'purchase_requires_lines';\n  end if;\n  if not exists (\n    select 1 from company_entities\n    where id = p_company_entity_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'entity_outside_business';\n  end if;\n\n  insert into purchase_entries (\n    business_group_id, company_entity_id, supplier_id, invoice_number, invoice_date,\n    status, subtotal, tax_total, total, created_by\n  ) values (\n    p_business_group_id, p_company_entity_id, p_supplier_id, p_invoice_number, coalesce(p_invoice_date, current_date),\n    'confirmed', p_subtotal, coalesce(p_tax_total, 0), p_total, p_actor\n  ) returning id into purchase_id;\n\n  for line in\n    select * from jsonb_to_recordset(p_lines) as x(\n      product_id uuid, location_id uuid, quantity numeric, rate numeric, sku text, barcode text,\n      unit text, hsn_code text, gst_rate numeric, line_total numeric, raw_description text,\n      internal_code text, item_master_id text, pending_details boolean, received_quantity numeric, held_quantity numeric, physical_identity boolean, receipt_partitions jsonb\n    )\n  loop\n    if line.quantity is null or line.quantity <= 0 or line.location_id is null then\n      raise exception 'invalid_purchase_line';\n    end if;\n    if not exists (\n      select 1 from products\n      where id = line.product_id and business_group_id = p_business_group_id\n    ) then\n      raise exception 'product_outside_business';\n    end if;\n\n    if not exists(select 1 from inventory_locations where id=line.location_id and company_entity_id=p_company_entity_id) then raise exception 'return_location_mismatch';end if;\n        if first_product is null then\n      first_product := line.product_id;\n    end if;\n    qty_sum := qty_sum + line.quantity;\n\n    insert into purchase_line_items (\n      purchase_entry_id, product_id, raw_description, internal_code, quantity, unit, rate,\n      hsn_code, gst_rate, line_total, metadata\n    ) values (\n      purchase_id, line.product_id, line.raw_description, line.internal_code, line.quantity,\n      coalesce(line.unit, 'pcs'), coalesce(line.rate, 0), line.hsn_code, line.gst_rate,\n      coalesce(line.line_total, line.quantity * coalesce(line.rate, 0)),\n      jsonb_build_object('location_id', line.location_id, 'item_master_id', line.item_master_id)\n    ) returning id into line_id;\n    line_ids := line_ids || to_jsonb(line_id);\n\n    received:=coalesce(line.received_quantity,line.quantity);held:=coalesce(line.held_quantity,0);\n    if received<0 or received>line.quantity or held<0 or held>received then raise exception 'invalid_received_quantity';end if;\n    countable:=coalesce(line.physical_identity,false) and lower(coalesce(line.unit,'pcs')) in ('pc','pcs','piece','pieces');\n    if countable and (received<>trunc(received) or held<>trunc(held) or received>10000) then raise exception 'invalid_piece_quantity';end if;\n\n    parts:=coalesce(line.receipt_partitions,'[]'::jsonb);\n    if jsonb_typeof(parts)<>'array' or jsonb_array_length(parts)>50 then raise exception 'invalid_receipt_partitions';end if;\n    assigned:=0;counter:=0;\n    if (select count(*)<>count(distinct value->>'id') from jsonb_array_elements(parts)) then raise exception 'duplicate_receipt_partition';end if;\n    for part in select value from jsonb_array_elements(parts) loop\n      part_qty:=(part->>'quantity')::numeric;\n      if coalesce(part->>'id','')='' or part_qty is null or part_qty<0 or part_qty<>round(part_qty,3) or length(coalesce(part->>'colour',''))>80 or length(coalesce(part->>'size',''))>80 or (part?'size' and jsonb_typeof(part->'size')<>'string') or countable and part_qty<>trunc(part_qty) then raise exception 'invalid_receipt_partition';end if;\n      part_location:=coalesce(nullif(part->>'location','')::uuid,line.location_id);\n      if not exists(select 1 from inventory_locations where id=part_location and company_entity_id=p_company_entity_id) then raise exception 'return_location_mismatch';end if;\n      assigned:=assigned+part_qty;\n    end loop;\n    if assigned>received then raise exception 'receipt_partition_exceeds_received';end if;\n    parts:=parts||jsonb_build_array(jsonb_build_object('id','unspecified','colour','','quantity',received-assigned,'location',line.location_id));\n    update purchase_line_items set metadata=coalesce(metadata,'{}')||jsonb_build_object('receipt_partitions',parts) where id=line_id;\n    for part in select value from jsonb_array_elements(parts) loop\n      part_qty:=(part->>'quantity')::numeric;if part_qty=0 then continue;end if;\n      part_location:=coalesce(nullif(part->>'location','')::uuid,line.location_id);colour:=trim(coalesce(part->>'colour',''));\n      part_held:=greatest(0,part_qty-greatest(0,received-held-counter));\n      if countable then\n        for n in 1..part_qty::integer loop\n          piece:=gen_random_uuid();\n          insert into inventory_units(id,product_id,location_id,company_entity_id,sku,barcode,quantity,status,cost_price,metadata)\n          values(piece,line.product_id,part_location,p_company_entity_id,coalesce(line.sku,line.product_id::text),'UF-'||piece::text,1,\n            case when n>part_qty-part_held then 'damaged' else 'in_stock' end,line.rate,\n            jsonb_build_object('unit',coalesce(line.unit,'pcs'),'purchaseId',purchase_id,'purchaseLineId',line_id,'physicalIdentityVersion',1,'pieceColour',colour,'pieceSize',trim(coalesce(part->>'size','')),'pieceRevision',0,'receiptPartition',part->>'id')\n            ||case when n>part_qty-part_held then '{\"condition\":\"held\"}'::jsonb when coalesce(line.pending_details,false) then '{\"condition\":\"awaiting_details\"}'::jsonb else '{}'::jsonb end);\n        end loop;\n      else\n        for n in 1..2 loop\n          amount:=case when n=1 then part_qty-part_held else part_held end;if amount<=0 then continue;end if;\n          insert into inventory_units(product_id,location_id,company_entity_id,sku,barcode,quantity,status,cost_price,metadata)\n          values(line.product_id,part_location,p_company_entity_id,coalesce(line.sku,line.product_id::text),line.barcode,amount,case when n=2 then 'damaged' else 'in_stock' end,line.rate,\n            jsonb_build_object('unit',coalesce(line.unit,'pcs'),'purchaseId',purchase_id,'purchaseLineId',line_id,'pieceColour',colour,'pieceSize',trim(coalesce(part->>'size','')),'receiptPartition',part->>'id')\n            ||case when n=2 then '{\"condition\":\"held\"}'::jsonb when coalesce(line.pending_details,false) then '{\"condition\":\"awaiting_details\"}'::jsonb else '{}'::jsonb end);\n        end loop;\n      end if;\n      insert into inventory_movements(business_group_id,product_id,to_entity_id,to_location_id,movement_type,quantity,reason,related_entity_type,related_entity_id,authorized_by,created_by)\n      values(p_business_group_id,line.product_id,p_company_entity_id,part_location,'inward',part_qty,'Purchase '||coalesce(p_invoice_number,purchase_id::text),'purchase_entry',purchase_id,p_actor,p_actor);\n      counter:=counter+part_qty;\n    end loop;\n  end loop;\n\n  if not coalesce(p_is_demo, false) then\n    insert into accounting_transactions (\n      business_group_id, company_entity_id, transaction_type, related_entity_type, related_entity_id,\n      transaction_date, amount, export_status\n    ) values (\n      p_business_group_id, p_company_entity_id, 'purchase', 'purchase_entry', purchase_id,\n      coalesce(p_invoice_date, current_date), p_total, 'not_exported'\n    );\n  end if;\n\n  return jsonb_build_object(\n    'purchaseId', purchase_id,\n    'lineIds', line_ids,\n    'lineCount', jsonb_array_length(p_lines),\n    'productId', first_product,\n    'quantity', qty_sum,\n    'accountingBlocked', coalesce(p_is_demo, false)\n  );\nend;\n$function$\n",
+      "anonExecute": false,
+      "serviceExecute": true,
+      "authenticatedExecute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "commit_purchase_return",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "jsonb",
+      "bodyMd5": "72e550e465c51f559f11f708e7f4e452",
+      "definer": true,
+      "signature": "commit_purchase_return(uuid,uuid,uuid,uuid,uuid,numeric,uuid,uuid,text,numeric,boolean)",
+      "definition": "CREATE OR REPLACE FUNCTION public.commit_purchase_return(p_business_group_id uuid, p_actor uuid, p_product_id uuid, p_location_id uuid, p_company_entity_id uuid, p_quantity numeric, p_purchase_entry_id uuid, p_supplier_id uuid, p_reason text, p_total_amount numeric, p_is_demo boolean)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  return_id uuid;\nbegin\n  if p_quantity is null or p_quantity <= 0 then\n    raise exception 'invalid_quantity';\n  end if;\n  if not exists (\n    select 1 from purchase_entries\n    where id = p_purchase_entry_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'purchase_outside_business';\n  end if;\n  if not exists (\n    select 1 from products where id = p_product_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'product_outside_business';\n  end if;\n\n  perform public.apply_stock_delta(\n    p_product_id, p_location_id, p_company_entity_id, -p_quantity,\n    array['in_stock','reserved','in_production'], 'returned', null, null, null, null\n  );\n\n  insert into purchase_returns (\n    purchase_entry_id, supplier_id, reason, status, total_amount, product_id, quantity\n  ) values (\n    p_purchase_entry_id, p_supplier_id, coalesce(p_reason, 'Purchase return'), 'posted',\n    coalesce(p_total_amount, 0), p_product_id, p_quantity\n  ) returning id into return_id;\n\n  insert into inventory_movements (\n    business_group_id, product_id, from_location_id, movement_type, quantity, reason,\n    related_entity_type, related_entity_id, authorized_by, created_by\n  ) values (\n    p_business_group_id, p_product_id, p_location_id, 'return', p_quantity,\n    coalesce(p_reason, 'Purchase return'), 'purchase_return', return_id, p_actor, p_actor\n  );\n\n  if not coalesce(p_is_demo, false) then\n    insert into accounting_transactions (\n      business_group_id, company_entity_id, transaction_type, related_entity_type, related_entity_id,\n      transaction_date, amount, export_status\n    ) values (\n      p_business_group_id, p_company_entity_id, 'return', 'purchase_return', return_id,\n      current_date, coalesce(p_total_amount, 0), 'not_exported'\n    );\n  end if;\n\n  return jsonb_build_object(\n    'returnId', return_id, 'productId', p_product_id, 'quantity', p_quantity,\n    'accountingBlocked', coalesce(p_is_demo, false)\n  );\nend;\n$function$\n",
+      "anonExecute": false,
+      "serviceExecute": true,
+      "authenticatedExecute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "commit_sales_return",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "jsonb",
+      "bodyMd5": "10ae2aadbdc7b035a02ae42cf03e3c94",
+      "definer": true,
+      "signature": "commit_sales_return(uuid,uuid,uuid,uuid,uuid,numeric,uuid,text,text,numeric,boolean)",
+      "definition": "CREATE OR REPLACE FUNCTION public.commit_sales_return(p_business_group_id uuid, p_actor uuid, p_product_id uuid, p_location_id uuid, p_company_entity_id uuid, p_quantity numeric, p_sale_id uuid, p_reason text, p_condition text, p_refund_amount numeric, p_is_demo boolean)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  return_id uuid;\n  sold_qty numeric;\n  already numeric;\nbegin\n  if p_quantity is null or p_quantity <= 0 then\n    raise exception 'invalid_quantity';\n  end if;\n  if not exists (\n    select 1 from sale_entries\n    where id = p_sale_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'sale_outside_business';\n  end if;\n  if not exists (\n    select 1 from products where id = p_product_id and business_group_id = p_business_group_id\n  ) then\n    raise exception 'product_outside_business';\n  end if;\n\n  select coalesce(sum(quantity), 0) into sold_qty\n  from sale_line_items\n  where sale_entry_id = p_sale_id and product_id = p_product_id;\n  if sold_qty <= 0 then\n    raise exception 'sale_line_missing';\n  end if;\n  select coalesce(sum(quantity), 0) into already\n  from sales_returns\n  where sale_id = p_sale_id and product_id = p_product_id and status = 'posted';\n  if already + p_quantity > sold_qty then\n    raise exception 'return_exceeds_sale';\n  end if;\n\n  insert into sales_returns (\n    business_group_id, sale_id, product_id, company_entity_id, quantity, refund_amount, reason, condition, status\n  ) values (\n    p_business_group_id, p_sale_id, p_product_id, p_company_entity_id, p_quantity,\n    coalesce(p_refund_amount, 0), coalesce(p_reason, 'Sales return'), coalesce(p_condition, 'resellable'), 'posted'\n  ) returning id into return_id;\n\n  perform public.apply_stock_delta(\n    p_product_id, p_location_id, p_company_entity_id, p_quantity,\n    array['in_stock'], 'in_stock', null, null, null, null\n  );\n\n  insert into inventory_movements (\n    business_group_id, product_id, to_location_id, movement_type, quantity, reason,\n    related_entity_type, related_entity_id, authorized_by, created_by\n  ) values (\n    p_business_group_id, p_product_id, p_location_id, 'return', p_quantity,\n    coalesce(p_reason, 'Sales return'), 'sales_return', return_id, p_actor, p_actor\n  );\n\n  if not coalesce(p_is_demo, false) then\n    insert into accounting_transactions (\n      business_group_id, company_entity_id, transaction_type, related_entity_type, related_entity_id,\n      transaction_date, amount, export_status, gst_fields\n    ) values (\n      p_business_group_id, p_company_entity_id, 'return', 'sales_return', return_id,\n      current_date, coalesce(p_refund_amount, 0), 'not_exported',\n      jsonb_build_object(\n        'original_sale_id', p_sale_id,\n        'product_id', p_product_id,\n        'quantity', p_quantity,\n        'reason', coalesce(p_reason, 'Sales return'),\n        'condition', coalesce(p_condition, 'resellable')\n      )\n    );\n  end if;\n\n  return jsonb_build_object(\n    'returnId', return_id, 'productId', p_product_id, 'quantity', p_quantity,\n    'saleId', p_sale_id, 'accountingBlocked', coalesce(p_is_demo, false)\n  );\nend;\n$function$\n",
+      "anonExecute": false,
+      "serviceExecute": true,
+      "authenticatedExecute": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "commit_godown_transfer",
+      "owner": "postgres",
+      "config": [
+        "search_path=public"
+      ],
+      "result": "jsonb",
+      "bodyMd5": "a72847368f82bc4938ce1ce4f9ba4040",
+      "definer": true,
+      "signature": "commit_godown_transfer(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb)",
+      "definition": "CREATE OR REPLACE FUNCTION public.commit_godown_transfer(p_business uuid, p_group uuid, p_entity uuid, p_actor uuid, p_id uuid, p_revision integer, p_operation uuid, p_hash text, p_document jsonb, p_effect jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare old godown_transfers; prior operational_idempotency_keys; physical jsonb; result jsonb; action text; actor_role text;\nbegin\n select role into actor_role from user_profiles where user_id=p_actor and business_id=p_business;\n if actor_role is null or actor_role not in ('owner','admin','manager','production','inventory','purchase') then raise exception 'transfer_scope_denied';end if;\n if not exists(select 1 from business_groups where id=p_group and (id=p_business or auth_business_id=p_business)) or not exists(select 1 from company_entities where id=p_entity and business_group_id=p_group) or exists(select 1 from entity_access where user_id=p_actor and company_entity_id=p_entity and (permissions->>'view'='false' or permissions->>'godown_transfer'='false')) or actor_role not in ('owner','admin','manager') and not exists(select 1 from entity_access where user_id=p_actor and company_entity_id=p_entity and permissions->>'view'='true') then raise exception 'transfer_scope_denied';end if;\n perform pg_advisory_xact_lock(hashtextextended(p_business::text||p_operation::text,97));\n select * into prior from operational_idempotency_keys where business_id=p_business and operation='godown_transfer' and idempotency_key=p_operation::text for update;\n if found then if prior.request_hash is distinct from p_hash then raise exception 'operation_payload_changed' using errcode='40001';end if;return prior.response_snapshot;end if;\n perform pg_advisory_xact_lock(hashtextextended(p_id::text,97));\n select * into old from godown_transfers where id=p_id for update;\n if found and (old.business_id<>p_business or old.company_entity_id<>p_entity or old.revision<>p_revision or old.status='draft' and old.created_by<>p_actor) or not found and p_revision<>0 then raise exception 'transfer_changed' using errcode='40001';end if;\n action:=p_effect#>>'{event,payload,transferAction}';\n if p_document->>'id' is distinct from p_id::text or p_document->>'entity' is distinct from p_entity::text or (p_document->>'revision')::integer is distinct from p_revision+1 or p_effect->>'job' is not null or p_effect#>>'{event,action}' is distinct from 'move' or p_effect#>>'{event,payload,transferId}' is distinct from p_id::text or action is null or action not in ('save','dispatch','arrive') or p_effect?'products' or p_effect?'payment' or p_effect?'receipt' or p_effect?'issue' or p_effect?'worker' then raise exception 'invalid_transfer_effect';end if;\n if action in ('save','dispatch') and old.id is not null and old.status<>'draft' or action='arrive' and (old.id is null or old.status<>'in_transit') then raise exception 'invalid_transfer_transition';end if;\n if action='save' and (p_document->>'status'<>'draft' or jsonb_array_length(p_effect->'stocks')<>0 or jsonb_array_length(p_effect->'movements')<>0) or action='dispatch' and p_document->>'status'<>'in_transit' or action='arrive' and p_document->>'status' not in ('in_transit','arrived') then raise exception 'invalid_transfer_transition';end if;\n if not exists(select 1 from inventory_locations where id=(p_document->>'from')::uuid and company_entity_id=p_entity) or not exists(select 1 from inventory_locations where id=(p_document->>'to')::uuid and company_entity_id=p_entity) then raise exception 'transfer_location_scope';end if;\n physical:=commit_production_workspace(p_business,p_group,p_actor,p_entity,p_id,0,p_operation,p_hash,p_effect);\n insert into godown_transfers(id,business_id,business_group_id,company_entity_id,created_by,status,revision,document) values(p_id,p_business,p_group,p_entity,p_actor,p_document->>'status',p_revision+1,p_document)\n on conflict(id) do update set status=excluded.status,revision=excluded.revision,document=excluded.document,updated_at=now();\n result:=jsonb_build_object('document',p_document,'physical',physical);\n insert into operational_idempotency_keys(business_id,operation,idempotency_key,request_hash,status,response_snapshot) values(p_business,'godown_transfer',p_operation::text,p_hash,'committed',result);\n return result;\nend $function$\n",
+      "anonExecute": false,
+      "serviceExecute": true,
+      "authenticatedExecute": false
+    }
+  ],
+  "views": [
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "name": "stock_by_location_view",
+      "owner": "postgres",
+      "options": null,
+      "anonSelect": true,
+      "definition": " SELECT il.id AS location_id,\n    il.name AS location_name,\n    il.location_type,\n    il.company_entity_id,\n    count(DISTINCT iu.product_id) AS product_count,\n    COALESCE(sum(iu.quantity), 0::numeric) AS total_quantity,\n    count(*) FILTER (WHERE iu.status = ANY (ARRAY['damaged'::text, 'written_off'::text])) AS warning_count\n   FROM inventory_locations il\n     LEFT JOIN inventory_units iu ON iu.location_id = il.id AND (iu.status <> ALL (ARRAY['sold'::text, 'archived'::text]))\n  GROUP BY il.id, il.name, il.location_type, il.company_entity_id;",
+      "serviceSelect": true,
+      "authenticatedSelect": true
+    },
+    {
+      "acl": "{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+      "name": "product_current_status_view",
+      "owner": "postgres",
+      "options": null,
+      "anonSelect": true,
+      "definition": " SELECT p.id AS product_id,\n    p.title,\n    p.status,\n    p.current_entity_id,\n    ce.name AS current_entity_name,\n    p.current_location_id,\n    il.name AS current_location_name,\n    im.id AS latest_movement_id,\n    im.movement_type AS latest_movement_type,\n    im.created_at AS latest_movement_at\n   FROM products p\n     LEFT JOIN company_entities ce ON ce.id = p.current_entity_id\n     LEFT JOIN inventory_locations il ON il.id = p.current_location_id\n     LEFT JOIN LATERAL ( SELECT m.id,\n            m.movement_type,\n            m.created_at\n           FROM inventory_movements m\n          WHERE m.product_id = p.id\n          ORDER BY m.created_at DESC\n         LIMIT 1) im ON true;",
+      "serviceSelect": true,
+      "authenticatedSelect": true
+    }
+  ],
+  "policies": [
+    {
+      "cmd": "SELECT",
+      "qual": "(business_group_id IN ( SELECT current_business_group_ids() AS current_business_group_ids))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "products",
+      "permissive": "PERMISSIVE",
+      "policyname": "ops_products_select",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM products p\n  WHERE ((p.id = inventory_units.product_id) AND (p.business_group_id IN ( SELECT current_business_group_ids() AS current_business_group_ids)))))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "inventory_units",
+      "permissive": "PERMISSIVE",
+      "policyname": "ops_inventory_units_select",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(business_group_id IN ( SELECT current_business_group_ids() AS current_business_group_ids))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "company_entities",
+      "permissive": "PERMISSIVE",
+      "policyname": "ops_company_entities_select",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(business_group_id IN ( SELECT current_business_group_ids() AS current_business_group_ids))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "inventory_locations",
+      "permissive": "PERMISSIVE",
+      "policyname": "ops_inventory_locations_select",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "((id IN ( SELECT current_business_group_ids() AS current_business_group_ids)) OR (auth_business_id IN ( SELECT current_auth_business_ids() AS current_auth_business_ids)))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "business_groups",
+      "permissive": "PERMISSIVE",
+      "policyname": "ops_business_groups_select",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(business_id = vision_business_id())",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "user_profiles",
+      "permissive": "PERMISSIVE",
+      "policyname": "user_profiles_select_same_business",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(user_id = auth.uid())",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "user_profiles",
+      "permissive": "PERMISSIVE",
+      "policyname": "user_profiles_select_self",
+      "schemaname": "public",
+      "with_check": null
+    }
+  ],
+  "migrationVersion": "20261124064921",
+  "inventory": {
+    "remoteFilenamesChecked": 155,
+    "remoteLatest": "20261124033122",
+    "targetVersionsChecked": 16,
+    "targetLatest": "20261119065544",
+    "versionCollision": false
+  },
+  "fullCatalogCounts": {
+    "securityDefinerFunctions": 103,
+    "clientExecutableDefiners": 7,
+    "publicPolicies": 79,
+    "defaultAclEntries": 24,
+    "roles": 30
+  },
+  "securityDefinerInventory": [
+    {
+      "name": "purchase_code_matches",
+      "signature": "purchase_code_matches(uuid,uuid,uuid,text[])",
+      "owner": "postgres",
+      "bodyMd5": "783fd6aa26d8aa57f873599cde956a43",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "share_post_purchase_legacy",
+      "signature": "share_post_purchase_legacy(uuid,uuid,uuid,jsonb,jsonb,boolean)",
+      "owner": "postgres",
+      "bodyMd5": "15ce291bb8895d0c446f78ca07cd2035",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "sales_order_command",
+      "signature": "sales_order_command(uuid,uuid,uuid,uuid,uuid,text,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "f5b1cfc76a4e3f21b60e25301cad1abd",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "passport_stock_summary",
+      "signature": "passport_stock_summary(uuid,uuid,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "ecdefb6a67573418d805396b90a1be44",
+      "config": [
+        "search_path=public, pg_temp"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "snapshot_product_photo_line",
+      "signature": "snapshot_product_photo_line()",
+      "owner": "postgres",
+      "bodyMd5": "bca67a0f9f4140d7cafe897432a07459",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bind_purchase_clothing_profiles",
+      "signature": "bind_purchase_clothing_profiles()",
+      "owner": "postgres",
+      "bodyMd5": "3c0e4f040b4f53a101bf1b7317f2cebf",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "rls_auto_enable",
+      "signature": "rls_auto_enable()",
+      "owner": "postgres",
+      "bodyMd5": "99be20677b456ea8d3be47bdd44fb369",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "anonExecute": true,
+      "authenticatedExecute": true,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_cloud_sale_capture",
+      "signature": "bridge_cloud_sale_capture()",
+      "owner": "postgres",
+      "bodyMd5": "d83327cf9ad366681e373305c9e75201",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_reuse_identity_links",
+      "signature": "bridge_reuse_identity_links(uuid,uuid,uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "e573f133dd8167dba3d6f7a11ee09b53",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_create_reviewed_identity",
+      "signature": "bridge_create_reviewed_identity(uuid,uuid,uuid,text,uuid,text,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "f1e139f6d1a3851fe500cdaaf1dfffef",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_capture_financial_tally",
+      "signature": "bridge_capture_financial_tally(uuid,uuid,text,uuid,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "0608e517d3b2d47fbf527572ed5d745f",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_capture_financial",
+      "signature": "bridge_capture_financial(uuid,uuid,text,uuid,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "628c648d8716d893ae83f6760e7b2379",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_capture_posted_purchase",
+      "signature": "bridge_capture_posted_purchase()",
+      "owner": "postgres",
+      "bodyMd5": "17d6e84c5cbe8da55e8f5c32859b3b8a",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_fence_purchase_automation",
+      "signature": "bridge_fence_purchase_automation()",
+      "owner": "postgres",
+      "bodyMd5": "3759b971fa235a7e9e1810762791695d",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_cloud_claim",
+      "signature": "bridge_cloud_claim(integer,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "a0c3f822989c9d9aa4098276ca6c7074",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_cloud_purchase_capture",
+      "signature": "bridge_cloud_purchase_capture()",
+      "owner": "postgres",
+      "bodyMd5": "83ab9e0f4ff128b9119982bbfcd6aa99",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "commit_safe_purchase_return",
+      "signature": "commit_safe_purchase_return(uuid,uuid,uuid,uuid,uuid,numeric,uuid,uuid,text,numeric,boolean)",
+      "owner": "postgres",
+      "bodyMd5": "700751f7cc74835258f9de2759a3b247",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "hydrate_pending_purchase_photos",
+      "signature": "hydrate_pending_purchase_photos()",
+      "owner": "postgres",
+      "bodyMd5": "fc95a359b6d91002033ba28c75d53963",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "attach_late_purchase_photo",
+      "signature": "attach_late_purchase_photo()",
+      "owner": "postgres",
+      "bodyMd5": "c67a9cfe434f644efb22feaf22bde298",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "ops_note_signal",
+      "signature": "ops_note_signal(text,text,text,text,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "979b1eaa38d7fb1abea65d57a5973663",
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "ops_prune_telemetry",
+      "signature": "ops_prune_telemetry(integer,integer)",
+      "owner": "postgres",
+      "bodyMd5": "a62ebfe39fc89ac06776b5cbd78ebfb5",
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_cloud_capture",
+      "signature": "bridge_cloud_capture(uuid,uuid,text,uuid,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "35a0d10e88bd6461f0ee25b94f668ba0",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_cloud_configure",
+      "signature": "bridge_cloud_configure(uuid,uuid,uuid,uuid,boolean,boolean)",
+      "owner": "postgres",
+      "bodyMd5": "539ef5f0fb4e97e0be13d79d53116a59",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_cloud_begin_write",
+      "signature": "bridge_cloud_begin_write(uuid,uuid,uuid,text,text)",
+      "owner": "postgres",
+      "bodyMd5": "f717b4fe7561a846bc0770bcee8873e1",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_purchase_return_date",
+      "signature": "bridge_purchase_return_date()",
+      "owner": "postgres",
+      "bodyMd5": "e958e36fba7f4c7e85705b7d96f342eb",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_fence_financial_automation",
+      "signature": "bridge_fence_financial_automation()",
+      "owner": "postgres",
+      "bodyMd5": "c0a0e7ae9dd83636c39561b500706bec",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_cloud_retry",
+      "signature": "bridge_cloud_retry(uuid,uuid,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "828bef34e2a8235b8fec5b87c0a91f0b",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_capture_receipt",
+      "signature": "bridge_capture_receipt()",
+      "owner": "postgres",
+      "bodyMd5": "7590d8f29d574b55f7b3979f49963add",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_commit_purchase_return",
+      "signature": "bridge_commit_purchase_return(uuid,uuid,uuid,uuid,uuid,uuid,numeric,uuid,uuid,text,numeric,boolean,date,uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "4083991d1747d26af8a64305af37f87c",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_auto_apply_receipt_v1",
+      "signature": "bridge_auto_apply_receipt_v1(uuid,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "cd317736e3850af2cd63e8ae68bd93ce",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_apply_receipt",
+      "signature": "bridge_apply_receipt(uuid,uuid,uuid,integer,uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "c91f62098716dbe73dabecc887b5b300",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "purchase_duplicate_approved",
+      "signature": "purchase_duplicate_approved(uuid,uuid,uuid,uuid,text,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "90a10dc91096d2581b8e7123b008a10e",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_link_receipt",
+      "signature": "bridge_link_receipt(uuid,uuid,uuid,uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "52593fe736edcd0fdea7366824db5cc2",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_auto_apply_receipt",
+      "signature": "bridge_auto_apply_receipt(uuid,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "1370465eb80101968476bae344dd382b",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_capture_sales_return",
+      "signature": "bridge_capture_sales_return()",
+      "owner": "postgres",
+      "bodyMd5": "7de31babde9e4353a2632c861ef2d7ba",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_capture_purchase_return",
+      "signature": "bridge_capture_purchase_return()",
+      "owner": "postgres",
+      "bodyMd5": "815d90183ed4be585ed3a0621e4c17aa",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_capture_supplier_payment",
+      "signature": "bridge_capture_supplier_payment()",
+      "owner": "postgres",
+      "bodyMd5": "79c54b163a830a2a36910d86622fe284",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_record_supplier_payment",
+      "signature": "bridge_record_supplier_payment(uuid,uuid,uuid,uuid,numeric,text,date)",
+      "owner": "postgres",
+      "bodyMd5": "595c471fee253fdda935534de2ddae49",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_cloud_apply_receipt",
+      "signature": "bridge_cloud_apply_receipt(uuid,uuid,uuid,text,integer)",
+      "owner": "postgres",
+      "bodyMd5": "32e7be301e55c5a69a2beadf4b09a911",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_is_member",
+      "signature": "bridge_is_member(uuid)",
+      "owner": "postgres",
+      "bodyMd5": "bea777d179331682a4f3cc68994e54c1",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": true,
+      "authenticatedExecute": true,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_stage_shop_page",
+      "signature": "bridge_stage_shop_page(uuid,uuid,uuid,text,jsonb,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "0677505a9a36edde023e48b86144c722",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_approve_shop",
+      "signature": "bridge_approve_shop(uuid,uuid,uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "b7828adfa57068205cfb5da3ac089c3d",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_import_shop_master",
+      "signature": "bridge_import_shop_master(uuid,uuid,uuid,text,text,text,uuid,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "1848be32c9c34118b8985a94db90a8af",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_cloud_save_link",
+      "signature": "bridge_cloud_save_link(uuid,uuid,uuid,text,uuid,text,text)",
+      "owner": "postgres",
+      "bodyMd5": "88ab4ef45f499ee73ca3d5e0cea283b6",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_cloud_save_mapping",
+      "signature": "bridge_cloud_save_mapping(uuid,uuid,uuid,text,text,text,text)",
+      "owner": "postgres",
+      "bodyMd5": "cf21afcd6ced68b0a01d5a8b895b97b8",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "item_master_context",
+      "signature": "item_master_context(uuid,uuid,uuid,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "e6f89e108f8a5d79e595239e26d2934f",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "preview_retail_purchase",
+      "signature": "preview_retail_purchase(uuid,uuid,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "f2ab39ce23bcd195edeb7aebe19ba326",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "item_master_directory",
+      "signature": "item_master_directory(uuid,uuid,text,text,integer)",
+      "owner": "postgres",
+      "bodyMd5": "f983c913deb14b7e0c0348be96ef15e6",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "apply_stock_delta",
+      "signature": "apply_stock_delta(uuid,uuid,uuid,numeric,text[],text,uuid,text,text,numeric)",
+      "owner": "postgres",
+      "bodyMd5": "c7fa1b6127200d495808b6e7fb565331",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": true,
+      "authenticatedExecute": true,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_apply_receipt_v1",
+      "signature": "bridge_apply_receipt_v1(uuid,uuid,uuid,integer,uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "5137f3407d0edac7482bad3faf38285a",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "share_post_purchase",
+      "signature": "share_post_purchase(uuid,uuid,uuid,jsonb,jsonb,boolean)",
+      "owner": "postgres",
+      "bodyMd5": "2179a2395444e02bc4a42cff9aa7fa12",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "retail_stock_rows",
+      "signature": "retail_stock_rows(uuid,uuid,uuid,uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "d07364b5a005c494f7e831cedadeff65",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "retail_sales_version",
+      "signature": "retail_sales_version()",
+      "owner": "postgres",
+      "bodyMd5": "95adb6e77a0884d9e50232cb8c5c969d",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_stage_source_records",
+      "signature": "bridge_stage_source_records(uuid,uuid,text,text,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "20152d80906dfa4551177e55855acb65",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_review_source_record",
+      "signature": "bridge_review_source_record(uuid,uuid,uuid,text,uuid,text,text)",
+      "owner": "postgres",
+      "bodyMd5": "8ba93933b9f88fce9575099507424a4a",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_approve_identity_baseline",
+      "signature": "bridge_approve_identity_baseline(uuid,uuid,uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "b31fc2dac9623893c152db9bbd4e85cb",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "retail_colour_command",
+      "signature": "retail_colour_command(uuid,uuid,uuid,uuid,uuid,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "1f540f5c6ea3e31173ac9d2fa8ab7f15",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "commit_production_workspace",
+      "signature": "commit_production_workspace(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "8e5e870542c07310624961e848502d7c",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "retail_customer_challenge",
+      "signature": "retail_customer_challenge(uuid,uuid,uuid,uuid,text,uuid,text,text,text)",
+      "owner": "postgres",
+      "bodyMd5": "7c45bb41527bc206cc9ba94152c11b12",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "vision_business_id",
+      "signature": "vision_business_id()",
+      "owner": "postgres",
+      "bodyMd5": "b2ebe2f2996b3c6aeb05b447b38e1591",
+      "config": [
+        "search_path=\"\""
+      ],
+      "anonExecute": true,
+      "authenticatedExecute": true,
+      "serviceExecute": true
+    },
+    {
+      "name": "current_auth_business_ids",
+      "signature": "current_auth_business_ids()",
+      "owner": "postgres",
+      "bodyMd5": "28b1540295599b70f71b07ac7063a145",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": true,
+      "authenticatedExecute": true,
+      "serviceExecute": true
+    },
+    {
+      "name": "current_business_group_ids",
+      "signature": "current_business_group_ids()",
+      "owner": "postgres",
+      "bodyMd5": "2f713426ffc6f0b16808952e74af596b",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": true,
+      "authenticatedExecute": true,
+      "serviceExecute": true
+    },
+    {
+      "name": "user_can_access_business_group",
+      "signature": "user_can_access_business_group(uuid)",
+      "owner": "postgres",
+      "bodyMd5": "68ab4fb6939498ccb90d942f00106f9a",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": true,
+      "authenticatedExecute": true,
+      "serviceExecute": true
+    },
+    {
+      "name": "retail_verified_customer",
+      "signature": "retail_verified_customer(uuid,uuid,uuid,uuid,uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "85035adaae098763f37c29cb752ed719",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "share_post_purchase_colour_v2",
+      "signature": "share_post_purchase_colour_v2(uuid,uuid,uuid,jsonb,jsonb,boolean)",
+      "owner": "postgres",
+      "bodyMd5": "d9cf299d371a17ed9d001fd9c4a70fd6",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "item_naming_rule",
+      "signature": "item_naming_rule(uuid)",
+      "owner": "postgres",
+      "bodyMd5": "bebd3e1395ef95fe2ac9de67c72cb7ee",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "item_naming_parts",
+      "signature": "item_naming_parts(jsonb,uuid,text,text,text)",
+      "owner": "postgres",
+      "bodyMd5": "6e6e94bec60dfc8f8dc9ec1b1f2c1e50",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "commit_godown_transfer",
+      "signature": "commit_godown_transfer(uuid,uuid,uuid,uuid,uuid,uuid,numeric,text)",
+      "owner": "postgres",
+      "bodyMd5": "a915a2db57b9aea62ea5d20d0cd1bf79",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "create_owner_workspace",
+      "signature": "create_owner_workspace(uuid,text,text,text[],text,text)",
+      "owner": "postgres",
+      "bodyMd5": "5c3bef9eb58409301378b3d879695407",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "purchase_colour_code",
+      "signature": "purchase_colour_code(uuid,uuid,text,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "aaf5914eab2cb67d1737847d79214eda",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "commit_sale",
+      "signature": "commit_sale(uuid,uuid,uuid,text,text,date,numeric,boolean,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "45aa03eb244ce442bd17d551d9c0b60f",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "commit_job_issue",
+      "signature": "commit_job_issue(uuid,uuid,uuid,uuid,uuid,uuid,numeric,text,uuid,text,text,date,text,text,text,numeric)",
+      "owner": "postgres",
+      "bodyMd5": "b38a8e5bf307bf1c1823959a2fe91df1",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "commit_job_receive",
+      "signature": "commit_job_receive(uuid,uuid,uuid,uuid,uuid,uuid,numeric,uuid,date,numeric,text,numeric,numeric,text)",
+      "owner": "postgres",
+      "bodyMd5": "ec5df049b92b8df5bad9a9a38348774e",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "commit_purchase_inward",
+      "signature": "commit_purchase_inward(uuid,uuid,uuid,uuid,text,date,numeric,numeric,numeric,boolean,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "d4a96ea965934ee59f1e82e5af68a561",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "commit_purchase_return",
+      "signature": "commit_purchase_return(uuid,uuid,uuid,uuid,uuid,numeric,uuid,uuid,text,numeric,boolean)",
+      "owner": "postgres",
+      "bodyMd5": "72e550e465c51f559f11f708e7f4e452",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "commit_sales_return",
+      "signature": "commit_sales_return(uuid,uuid,uuid,uuid,uuid,numeric,uuid,text,text,numeric,boolean)",
+      "owner": "postgres",
+      "bodyMd5": "10ae2aadbdc7b035a02ae42cf03e3c94",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "sales_visit_command",
+      "signature": "sales_visit_command(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)",
+      "owner": "postgres",
+      "bodyMd5": "f24a7c9cb757cd5aebed326e8d47d829",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "sales_customer_create",
+      "signature": "sales_customer_create(uuid,uuid,text,text)",
+      "owner": "postgres",
+      "bodyMd5": "0f79b2eb1d6dd287e51f7a9b64892c5d",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "preview_colour_purchase",
+      "signature": "preview_colour_purchase(uuid,uuid,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "6500cc2b69e590e14c81ac5f30191bba",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "colour_inventory_directory",
+      "signature": "colour_inventory_directory(uuid,uuid,uuid,text,uuid,integer)",
+      "owner": "postgres",
+      "bodyMd5": "71d9c4e74eaea62f1cd54aaf8ccbdede",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "create_colour_inventory_item",
+      "signature": "create_colour_inventory_item(uuid,uuid,uuid,uuid,uuid,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "25ae96d0591e58d7bf72b781e404787a",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "colour_inventory_purchases",
+      "signature": "colour_inventory_purchases(uuid,uuid,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "979f8c87a78807c0e380fe583105a840",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "purchase_photo_colour_reads",
+      "signature": "purchase_photo_colour_reads(uuid,uuid,uuid,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "2ae7a70bab51691e6e68cf07de96fda8",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "retail_customer_permission",
+      "signature": "retail_customer_permission(uuid,uuid,uuid,uuid,uuid,uuid,uuid,boolean,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "371a5ad4e57796329b4323fa026e7bbe",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "save_item_naming_rule",
+      "signature": "save_item_naming_rule(uuid,uuid,jsonb,integer)",
+      "owner": "postgres",
+      "bodyMd5": "99ee41040a8be293d563f3b2a932dd00",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "colour_identity_root",
+      "signature": "colour_identity_root(uuid,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "a6cc36dbf20cf58f79a4029e219f4488",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "colour_identity_members",
+      "signature": "colour_identity_members(uuid,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "4a9692bc877bd5db2ea341203f131f5e",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "preview_item_colour_resolution",
+      "signature": "preview_item_colour_resolution(uuid,uuid,uuid,uuid,uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "f6a9e8396fa6fd5a0899f723fbe95c8d",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "resolve_item_colour",
+      "signature": "resolve_item_colour(uuid,uuid,uuid,uuid,uuid,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "baf77062b25e840fa87be2f0f8ed0316",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "colour_inventory_group",
+      "signature": "colour_inventory_group(uuid,uuid,uuid,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "e6d427639fe1609097be581a69f5fa3e",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_capture_confirmed_sale",
+      "signature": "bridge_capture_confirmed_sale()",
+      "owner": "postgres",
+      "bodyMd5": "0050a258635e99cf285a46bf9bbd4648",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "transition_purchase_invoice",
+      "signature": "transition_purchase_invoice(uuid,uuid,uuid,uuid,text,jsonb,jsonb,boolean)",
+      "owner": "postgres",
+      "bodyMd5": "eeee625c23362ba0f90d75cfa727f7f8",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_set_automation",
+      "signature": "bridge_set_automation(uuid,uuid,uuid,text,boolean,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "775149ec3c0fd9d4d3c931be626a1a11",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "bridge_link_receipt_v1",
+      "signature": "bridge_link_receipt_v1(uuid,uuid,uuid,uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "28a47a1d27074456cdcf25eed05e015c",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "append_item_tax_profile",
+      "signature": "append_item_tax_profile(uuid,uuid,jsonb,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "eca699fcdf680f3ff1b1f59f95099fa5",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "number_reviewed_sales_invoice",
+      "signature": "number_reviewed_sales_invoice()",
+      "owner": "postgres",
+      "bodyMd5": "d9494b5cf8feba3d873ffd8ff9ad5145",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "sales_return_disposition_command",
+      "signature": "sales_return_disposition_command(uuid,uuid,uuid,uuid,uuid,uuid,integer,text)",
+      "owner": "postgres",
+      "bodyMd5": "c9ce163130860d4e503129ef1ec472c5",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "commit_godown_transfer",
+      "signature": "commit_godown_transfer(uuid,uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "a72847368f82bc4938ce1ce4f9ba4040",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "item_master_command_before_code",
+      "signature": "item_master_command_before_code(uuid,uuid,uuid,uuid,uuid,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "64e959bf1d76667ade617ee3baa1a371",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": false
+    },
+    {
+      "name": "item_master_command",
+      "signature": "item_master_command(uuid,uuid,uuid,uuid,uuid,jsonb)",
+      "owner": "postgres",
+      "bodyMd5": "d42735ed5a323db5db5bc445b7ea369b",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "save_item_code_rule",
+      "signature": "save_item_code_rule(uuid,uuid,jsonb,integer,uuid)",
+      "owner": "postgres",
+      "bodyMd5": "d29bb6b2af602c6ef026075d49448ab5",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "item_group_code_rule",
+      "signature": "item_group_code_rule(uuid,text)",
+      "owner": "postgres",
+      "bodyMd5": "058fdcb30a3c64be984083c3860800cd",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    },
+    {
+      "name": "find_item_code",
+      "signature": "find_item_code(uuid,uuid,uuid,text,integer)",
+      "owner": "postgres",
+      "bodyMd5": "2cd11009dad8ebcc802bde2f46242c95",
+      "config": [
+        "search_path=public"
+      ],
+      "anonExecute": false,
+      "authenticatedExecute": false,
+      "serviceExecute": true
+    }
+  ],
+  "fullCatalogSha256": "d92997f2cf20a4a9472089e09ad87e032d7c1bec43cf03266863daf828ff7d34"
+}
