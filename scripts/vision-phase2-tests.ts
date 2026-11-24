@@ -75,6 +75,9 @@ async function main() {
   const retailCamera = readFileSync("components/threadflo/purchase-entry/PurchaseCamera.tsx", "utf8");
   const camera = readFileSync("components/vision/GuidedProductCamera.tsx", "utf8").replace(/\s+/g, "");
   const screen = readFileSync("components/vision/saree-capture/SareeCapture.tsx", "utf8");
+  // P1-5 (signed-in browser): the shared .gpc-view img rule is absolute; the annotator photo must stay in flow so the region overlay has height.
+  const annotatorCss = readFileSync("components/vision/saree-capture/saree-capture.css", "utf8").replace(/\s+/g, " ");
+  assert.match(annotatorCss, /\.gpc-stage img \{[^}]*position: static;[^}]*height: auto;/, "the annotator photo sizes its stage");
   const previewPage = readFileSync("app/purchase/saree-capture/page.tsx", "utf8");
   assert.doesNotMatch(previewPage, /onClose=/);
   assert.match(purchase, /specialistOn/);

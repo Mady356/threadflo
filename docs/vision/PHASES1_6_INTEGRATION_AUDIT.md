@@ -2,7 +2,13 @@
 
 Branch `codex/vision-phases1-6-integration-audit`. Audited 2026-11-23. Nothing here was deployed or merged. Staging (`zfxf…`) and production (`heda…`) were not touched. Local database work ran in throwaway PostgreSQL 17 clusters on 127.0.0.1. P1-5 ran on 2026-11-23 against the disposable hosted project `ddteqtrpqmsmfklgbrov` only, with flags enabled in a local dev server pointed at it.
 
-**Verdict: PASS for the backend and the signed-in API journey on a hosted project; the screen click-through and recognition accuracy are not established.**
+**Update 2026-11-23 (integration round 2, `integration/vision-p1-5-p1-6`): CONDITIONAL.** The full integrated acceptance is in [`P1_5_P1_6_INTEGRATION_REPORT.md`](P1_5_P1_6_INTEGRATION_REPORT.md).
+- P1-5 is a CONDITIONAL PASS: 18 signed-in API checks and 10 of 11 browser checks; camera capture NOT TESTED.
+- P1-6 is CONDITIONAL: #16 is BLOCKED on a Sales-authority decision.
+- Three new Vision defects were fixed (V2 region overlay, V3 snapshot timeout at 2,000 references, V4 crop labels), plus Critical shared-schema exposures S1–S3, fixed on the branch and test project only.
+- Pilot: NO-GO pending the owner actions in that report's §10.
+
+**Earlier verdict (kept): PASS for the backend and the signed-in API journey on a hosted project; the screen click-through and recognition accuracy are not established.**
 
 - **Backend:** passes on the real schema. Every migration from 001 to 117 applies in order, locally and on the disposable hosted project. The chain from capture to an approved Product Passport attribute works through the real SQL functions and server code. Nothing operational changes except the approved Passport and the worker queue.
 - **Shipped interface:** the Purchase camera creates draft-scoped references, which are excluded from the gallery onward. P1-3 is now fixed by a product-scoped capture screen opened from the Passport; its endpoints passed signed in on the hosted project (P1-5); the screen itself was not clicked through.
@@ -316,7 +322,42 @@ None found.
 - **Shortcut.** The Passport for P1 was seeded with the service role from the validated fixture, remapped to the uploaded photographs, rather than produced by a full garment profile run.
 - **Not covered.** Clicking the screens signed in; the Purchase-camera draft session over HTTP (covered by §D of the gate); the real-garment accuracy question (section I).
 
+### P1-5, round 2 (2026-11-23): integrated stack, browser, stale sources, scale
+
+Run on `integration/vision-p1-5-p1-6` (#32 + #29/#23 + #21) against `ddteqtrpqmsmfklgbrov`. Details and evidence: `P1_5_P1_6_INTEGRATION_REPORT.md` §5–§7; `p1-5-signed-in-evidence.json`; `p1-5-gallery-scale.json`.
+- **API, 18/18 PASS.** 10 real Auth users (Business A: owner, admin, manager, purchaser, inventory photographer, sales, item-edit-denied manager, other-branch purchaser; Business B: owner, purchaser). Coverage:
+  - direct PostgREST refusal, signed-out, forged-JWT and cross-origin refusal;
+  - private Storage originals;
+  - region create, edit, remove and stale refusals;
+  - 5 real DINOv2 worker jobs with replay and non-re-claim;
+  - the include/exclude review, snapshot and top-5 retrieval;
+  - identity, link and commerce refusals across branch and business;
+  - concurrent independent approvals (exactly one applies);
+  - the four stale-source cases (removal, retake, redraw, revoke) against an older snapshot whose checksum and membership stay unchanged, with control references still ranked;
+  - operational isolation over every non-Vision table.
+- **Browser, 10 PASS / 1 NOT TESTED.**
+  - The photographer signs in on `/login`, opens the Passport, and resumes the product session (the retake and the removal are visible), and the state survives a reload.
+  - Drawing, saving and removing a region work, after fix V2.
+  - The manager's Revoke crop works: cancel sends nothing; confirm sends one POST, and the revocation is durable after refresh.
+  - The identity screen shows eligibility truthfully, and the promotion history shows needs_review with nothing removed.
+  - A sales user is refused, with all controls disabled.
+  - Camera capture is NOT TESTED, because the browser pane blocks the camera.
+- **New defects fixed:**
+  - **V2:** the region overlay collapsed to 0 px in real browsers (`.gpc-view img` absolute).
+  - **V3:** with 2,011 eligible references, snapshot publication took 8.2 s and returned 503 through PostgREST's 8 s timeout. Fixed by `118_vision_snapshot_review_join.sql`: 0.3–0.5 s, identical checksum.
+  - **V4:** every crop was labelled "Crop 1".
+- **Open (scale):** retrieval at 2,001 eligible members is p50 3.6 s / p95 4.7 s in the database, linear in gallery size (JSON cosine per member). This is acceptable for a pilot of about 200 references per branch (about 0.9 s), but needs the proposed `float8[]` + norm change before about 4,000.
+
 ### P1-6. Merge and deployment coordination (OPEN)
+
+**Round 2 (2026-11-23): CONDITIONAL.**
+- `integration/vision-p1-5-p1-6` merges #29 (with #23) and #21 into #32. Conflicts are resolved and explained in its merge commit and in report §3.
+- All 137 migrations apply in canonical order locally (`scripts/integration-migration-chain-tests.ts`) and on the disposable hosted project, recorded in its migration history: 001–117, the timestamped set, the security baseline, and 118, which was written after the timestamped set was already applied.
+- Reproduced conflict: #16's `20261119083811` in its slot makes #29's `20261123085926` abort (`sales_v2_credit_amount_anchor_missing`, a text-anchored patch of `sales_visit_command`). With #16's unapplied migration re-versioned after #29's, everything composes (SQL only). #16's order-details UI competes with #29's, so #16 is BLOCKED on the owner's Sales-authority decision.
+- New: migrations rely on legacy grant-all default privileges; check staging's `pg_default_acl` read-only.
+- Merge plan: report §10.
+
+**Round 1 notes (kept):**
 
 - **Migration ordering (re-checked).** In this branch, 001–117 are contiguous with no duplicates. Open PRs #16 (`20261119083811`) and #23 (three `20261122…` files) add timestamped migrations; #21 and #29 add none. Timestamped versions sort after `117`, so if one reaches the hosted history first, the Supabase CLI refuses 105–117 as out of order unless they are explicitly included. Decide the order and apply 105–117 as one batch. Nothing was merged.
 - **Hosted default privileges (new).** On first apply, the disposable project (created recently) granted tables created by `postgres` only `Dxtm` to `anon`, `authenticated` and `service_role`, with no function `EXECUTE`. That is Supabase's newer default. 114 of 252 tables were then unreadable even by the service role (`permission denied for table businesses`), because roughly 160 migrations rely on the older defaults that grant everything. The test environment was reset and replayed with the legacy defaults, as the local harness models them. Before applying to staging or production, read `pg_default_acl` for role `postgres` in `public` (read-only). If it shows the newer default, the migrations need explicit grants first. Not verified here, because staging was off-limits.
@@ -374,9 +415,9 @@ Synthetic fixtures prove only the contracts. Status stays `NOT_EVALUATED — ins
 | Area | Verdict | Condition |
 |---|---|---|
 | 1. Code integration | **CONDITIONAL GO** | Clean union and all Vision suites green. Merge order with #21 and #29 to be agreed (P1-6). Needs human review of the eight integration commits. |
-| 2. Database migrations | **CONDITIONAL GO** for staging only | 001–117 pass locally and on the disposable hosted project. Ship 115–117 with 105–114. Check staging's default privileges (P1-6) and the timestamped-migration order. Not applied to staging or production. |
-| 3. Authenticated workflow | **CONDITIONAL GO** | Signed-in API journey PASS on a hosted project with 117 (P1-5). The screens have not been clicked signed in. |
-| 4. Controlled pilot | **NO-GO** | Pending: signed-in screen click-through, the P1-6 merge order and the staging default-privilege check (P1-3, P1-4 and P1-5 are fixed or passed) |
+| 2. Database migrations | **CONDITIONAL GO** for staging only | 001–118 plus all #21/#23/#29 migrations plus the security baseline pass locally and on the disposable hosted project (P1-6 round 2). Ship 115–118 with 105–114, before any timestamped migration. Run the read-only staging checks first (report §10.2). Not applied to staging or production. |
+| 3. Authenticated workflow | **CONDITIONAL GO** | Round 2: 18/18 API checks and 10/11 browser checks PASS on the integrated stack. Camera capture is NOT TESTED. |
+| 4. Controlled pilot | **NO-GO** | Pending: (1) read-only staging/production checks for S1–S3 and default privileges; (2) Sales authority decision (#16 vs #29); (3) review and land this branch's fixes (117, 118, security baseline, V2, V4); (4) a camera capture check on a real phone. Retrieval latency is acceptable at pilot gallery sizes (≤ ~200 per branch). |
 | 5. Research evaluation | **NO-GO** | Section I |
 | 6. Production activation | **NO-GO** | All of the above |
 
@@ -392,6 +433,15 @@ Synthetic fixtures prove only the contracts. Status stays `NOT_EVALUATED — ins
 8. **`THREADFLO_VISION_EVALUATION`.** Research only, independent of the operational chain, and never in production.
 
 ## K. Next steps (dependency order)
+
+**Round 2 (2026-11-23).** The integration report §10 supersedes the list below. In short:
+1. Run the read-only staging and production checks for S1–S3 and the default privileges. If they are exposed, ship the security baseline first, on its own.
+2. Decide Sales authority (#16 vs #29).
+3. Review `integration/vision-p1-5-p1-6`, then land #30 → #31 → #32 with 117 and 118 (105–118 as one batch), then #23 → #29, then #21, then the security baseline, then #16.
+4. Do a camera capture pass on a phone.
+5. Before galleries pass ~2,000 references per branch, implement the retrieval vector/norm change.
+
+Round 1 list (kept):
 
 1. Review the integration commits on the stacked PR and decide where 115–117 live: separate migrations, as here, or folded into 108, 110, 112, 113 and 114 before their PRs merge.
 2. Review the P1-3 fix (product-scoped guided capture from the Passport).

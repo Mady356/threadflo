@@ -1,0 +1,122 @@
+{
+  "project": "ddteqtrpqmsmfklgbrov",
+  "at": "2026-11-24T04:18:02.670Z",
+  "runsPerSeries": 15,
+  "note": "Synthetic vectors; timings from a laptop in India to a Supabase project in us-west-2 (pooler) and a local next dev server; not a production SLA.",
+  "results": [
+    {
+      "label": "eligible-10",
+      "workload": "eligible references (all pass live eligibility)",
+      "members": 11,
+      "candidates": 5,
+      "status": "candidates",
+      "dbSnapshotMs": {
+        "cold": 73,
+        "p50": 57,
+        "p95": 72
+      },
+      "dbRetrieveMs": {
+        "cold": 75,
+        "p50": 52,
+        "p95": 53
+      },
+      "apiSnapshotMs": {
+        "cold": 1375,
+        "p50": 461,
+        "p95": 2303
+      },
+      "apiRetrieveMs": {
+        "cold": 551,
+        "p50": 547,
+        "p95": 5534
+      }
+    },
+    {
+      "label": "eligible-200",
+      "workload": "eligible references (all pass live eligibility)",
+      "members": 201,
+      "candidates": 5,
+      "status": "candidates",
+      "dbSnapshotMs": {
+        "cold": 114,
+        "p50": 78,
+        "p95": 81
+      },
+      "dbRetrieveMs": {
+        "cold": 347,
+        "p50": 309,
+        "p95": 413
+      },
+      "apiSnapshotMs": {
+        "cold": 645,
+        "p50": 447,
+        "p95": 1224
+      },
+      "apiRetrieveMs": {
+        "cold": 848,
+        "p50": 856,
+        "p95": 1838
+      }
+    },
+    {
+      "label": "eligible-2000",
+      "workload": "eligible references (all pass live eligibility)",
+      "members": 2001,
+      "candidates": 5,
+      "status": "candidates",
+      "dbSnapshotMs": {
+        "cold": 1058,
+        "p50": 491,
+        "p95": 674
+      },
+      "dbRetrieveMs": {
+        "cold": 3850,
+        "p50": 3627,
+        "p95": 4724
+      },
+      "apiSnapshotMs": {
+        "cold": 1746,
+        "p50": 778,
+        "p95": 1724
+      },
+      "apiRetrieveMs": {
+        "cold": 3083,
+        "p50": 3564,
+        "p95": 5627
+      }
+    },
+    {
+      "label": "stale-2000",
+      "workload": "same 2000 references revoked; old 2000-member snapshot re-checked",
+      "dbRetrieveMs": {
+        "cold": 43,
+        "p50": 41,
+        "p95": 42
+      },
+      "apiRetrieveMs": {
+        "cold": 677,
+        "p50": 557,
+        "p95": 1437
+      },
+      "dbSnapshotMs": {
+        "cold": 93,
+        "p50": 70,
+        "p95": 76
+      }
+    }
+  ],
+  "eligibilityPlan2000": "Aggregate  (cost=1414.72..1414.73 rows=1 width=8) (actual time=313.740..313.741 rows=1 loops=1)\n  Buffers: shared hit=48525\n  ->  Seq Scan on vision_motif_references r  (cost=0.00..1411.39 rows=1330 width=0) (actual time=2.266..313.337 rows=2001 loops=1)\n        Filter: ((business_id = '0f0aac23-0d90-4fa8-adad-9df075ffcc32'::uuid) AND (entity_id = '83a0e9a7-4d0a-453e-bf1a-8c034a35d3c2'::uuid) AND motif_identity_evidence_eligible(business_id, entity_id, id))\n        Rows Removed by Filter: 2042\n        Buffers: shared hit=48525\nPlanning Time: 0.132 ms\nExecution Time: 313.785 ms",
+  "indexes": [
+    "CREATE INDEX vision_motif_reference_business ON public.vision_motif_references USING btree (business_id, observation_id)",
+    "CREATE INDEX vision_motif_review_reference ON public.vision_motif_review_events USING btree (reference_id, created_at)",
+    "CREATE INDEX vision_region_observations_session ON public.vision_region_observations USING btree (session_id, review_status)",
+    "CREATE UNIQUE INDEX vision_capture_one_active_view ON public.vision_capture_session_assets USING btree (session_id, view_role) WHERE active",
+    "CREATE UNIQUE INDEX vision_capture_session_assets_pkey ON public.vision_capture_session_assets USING btree (id)",
+    "CREATE UNIQUE INDEX vision_capture_session_assets_session_id_asset_id_key ON public.vision_capture_session_assets USING btree (session_id, asset_id)",
+    "CREATE UNIQUE INDEX vision_motif_references_business_id_idempotency_key_key ON public.vision_motif_references USING btree (business_id, idempotency_key)",
+    "CREATE UNIQUE INDEX vision_motif_references_pkey ON public.vision_motif_references USING btree (id)",
+    "CREATE UNIQUE INDEX vision_motif_review_events_pkey ON public.vision_motif_review_events USING btree (id)",
+    "CREATE UNIQUE INDEX vision_region_observations_business_id_idempotency_key_key ON public.vision_region_observations USING btree (business_id, idempotency_key)",
+    "CREATE UNIQUE INDEX vision_region_observations_pkey ON public.vision_region_observations USING btree (id)"
+  ]
+}

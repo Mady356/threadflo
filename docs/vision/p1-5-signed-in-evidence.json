@@ -1,20 +1,37 @@
 {
   "project": "ddteqtrpqmsmfklgbrov",
   "base": "http://localhost:3150",
-  "at": "2026-11-24T02:45:16.974Z",
-  "run": "b1324462",
+  "at": "2026-11-24T04:29:45.849Z",
+  "run": "c80803d0",
+  "business": {
+    "A": "4ee2f351-43e9-46fc-806e-a4d9ee4c7972",
+    "B": "2cabf3e2-9c78-49ad-be0f-ca08f6654a58"
+  },
   "evidence": [
     {
-      "step": "seed: 8 real Auth users signed in with passwords (owner, admin, manager, purchaser, sales, item-edit-denied manager, other-branch purchaser, other-business purchaser)",
+      "id": "SEED-1",
+      "actor": "service role",
+      "scope": "A,B",
+      "entry": "Supabase Auth admin + PostgREST",
+      "expected": "10 synthetic users sign in with real passwords through Supabase Auth",
+      "observed": "10 sessions issued: owner, admin, manager, purchaser (item-master edit), photographer (inventory), sales, item-edit-denied manager, other-branch purchaser, B owner, B purchaser",
       "result": "PASS"
     },
     {
-      "step": "0: PostgREST refuses anon and a signed-in member on Vision RPCs (incl. the definer evidence loader) and tables",
+      "id": "SEC-1",
+      "actor": "anon; purchaser JWT",
+      "scope": "A",
+      "entry": "PostgREST /rest/v1 direct",
+      "expected": "Vision RPCs (incl. definer loader), promotion RPC, apply_stock_delta, Vision tables and stock view refused; RLS-less tables now return no rows",
+      "observed": "all 42501; entity_access []",
       "result": "PASS",
-      "detail": [
+      "trace": [
         {
           "who": "authenticated",
           "codes": [
+            "42501",
+            "42501",
+            "42501",
             "42501",
             "42501",
             "42501",
@@ -27,115 +44,191 @@
             "42501",
             "42501",
             "42501",
+            "42501",
+            "42501",
+            "42501",
             "42501"
           ]
         }
       ]
     },
     {
-      "step": "0b: the app requires a session; signed-in purchaser sees guided capture",
-      "result": "PASS",
-      "detail": {
-        "enabled": true,
-        "canReview": false
-      }
-    },
-    {
-      "step": "A: purchaser opens a product session, uploads 5 photographs to private Storage and attaches them; reopening returns the same session; sales, other-branch and other-business users are refused",
-      "result": "PASS",
-      "detail": {
-        "session": "abef019d-8fb5-470d-8bb3-1c4a913f16e8",
-        "revision": 6
-      }
-    },
-    {
-      "step": "B: motif region saved on the current photograph; sales, other-business and mismatched-size and stale-hash saves refused",
-      "result": "PASS",
-      "detail": {
-        "region": "d15d8fc6-8809-427a-ae61-ff6b6d32d5e8"
-      }
-    },
-    {
-      "step": "C-D1: specialist stored as evidence only; the garment worker ran DINOv2 on the stored crop and published the feature",
-      "result": "PASS",
-      "detail": {
-        "job": "67d94a48-ed28-4edf-af8c-85c1e4a78564",
-        "status": "needs_review",
-        "wallMs": 5559
-      }
-    },
-    {
-      "step": "A2: submit is retry-safe (one worker job) and the worker published the coverage proposal",
-      "result": "PASS",
-      "detail": {
-        "job": "9e430be9-8d33-4364-bac6-aeb27384641e",
-        "job_status": "needs_review",
-        "workflow": "submitted",
-        "review": "needs_review"
-      }
-    },
-    {
-      "step": "D2: purchaser saves the crop, manager reviews it, purchaser cannot publish, manager's snapshot holds exactly that reference and is reproducible",
-      "result": "PASS",
-      "detail": {
-        "reference": "649328d4-ffbd-40db-bd7b-f416dfedec47",
-        "snapshot": "gallery-b51a5ac9631e3109",
-        "checksum": "b51a5ac9631e3109e039fda0b99f58c1cccb38f2079c3a2676acd0ed67cc59b2"
-      }
-    },
-    {
-      "step": "D3: retrieval is not_run before the query feature, then ranks the gallery crop with an uncalibrated score; other branch and other business refused",
-      "result": "PASS",
-      "detail": {
-        "cosine": 0.169417439183485
-      }
-    },
-    {
-      "step": "E: purchaser proposes the identity, purchaser cannot confirm, manager confirms and accepts the crop",
-      "result": "PASS",
-      "detail": {
-        "identity": "a88ef6e1-cb59-4237-9527-daa9571b4069"
-      }
-    },
-    {
-      "step": "F: P2 (not photographed) refused; purchaser proposes the P1 link, cannot approve; manager approves with no operational write",
-      "result": "PASS",
-      "detail": {
-        "decision": "6e48af46-fced-46c1-a9af-2cb4d3d6db39"
-      }
-    },
-    {
-      "step": "G: the read-only commercial view lists P1 with its sales and stock",
-      "result": "PASS",
-      "detail": [
-        "identity",
-        "links",
-        "commerce",
-        "access",
-        "period",
-        "asOf",
-        "rules",
-        "retrievalQuality"
-      ]
-    },
-    {
-      "step": "H: sales, item-edit-denied, other-branch and other-business refused; purchaser requests, purchaser and link-approving manager cannot approve, independent admin approves; Passport revision 2 holds motif.family=bird by the admin",
-      "result": "PASS",
-      "detail": {
-        "promotion": "c0265178-90f8-4ac9-9121-0762e62bc6b1"
-      }
-    },
-    {
-      "step": "5/P1-4: manager revokes the crop (sales refused); promotion reads needs_review, Passport stays at revision 2, a new snapshot excludes it and the old snapshot no longer ranks it",
+      "id": "SEC-2",
+      "actor": "signed out; forged JWT",
+      "scope": "-",
+      "entry": "GET /api/vision/guided-capture",
+      "expected": "the app requires a verified session; a foreign Origin is refused even with a valid token",
+      "observed": "401, 401, 403",
       "result": "PASS"
     },
     {
-      "step": "cleanup",
-      "result": "removed 10 stored originals",
-      "detail": {
-        "run": "b1324462",
-        "business": "a0663a93-b3ad-4629-bde5-c2a80006c4c8"
+      "id": "FLAG-1",
+      "actor": "purchaser (purchase)",
+      "scope": "A/Shop",
+      "entry": "GET /api/vision/guided-capture",
+      "expected": "guided capture on for the pilot environment; review authority follows role",
+      "observed": "{\"enabled\":true,\"canReview\":false}",
+      "result": "PASS"
+    },
+    {
+      "id": "D1-1",
+      "actor": "photographer (inventory)",
+      "scope": "A/Shop",
+      "entry": "POST /api/capture/assets → Storage signed URL → POST /api/vision/sessions/:id/assets",
+      "expected": "product session bound to P1; 5 originals in private Storage with matching sha256; reopen returns the same session; sales, other-branch and B refused; anon cannot download",
+      "observed": "session 259025ad-c080-44ab-9ba5-469202a04f6f target product/d57097b1; 5 hashes match; reopen same id",
+      "result": "PASS",
+      "trace": {
+        "session": "259025ad-c080-44ab-9ba5-469202a04f6f"
       }
+    },
+    {
+      "id": "D2-1",
+      "actor": "photographer (inventory)",
+      "scope": "A/Shop",
+      "entry": "POST /api/vision/sessions/:id/regions",
+      "expected": "body/border/pallu/motif regions saved on the current photographs; an edit supersedes, remove removes, re-editing a superseded region, stale hash or generation and sales are refused; stored source hash/geometry exact",
+      "observed": "edit→superseded, remove→removed; refusals 4/4",
+      "result": "PASS",
+      "trace": {
+        "regions": 10
+      }
+    },
+    {
+      "id": "D3-1",
+      "actor": "photographer (inventory)",
+      "scope": "A/Shop",
+      "entry": "POST /api/vision/sessions/:id/specialists → garment worker",
+      "expected": "evidence only, feature jobs bound to business A, real DINOv2 publishes 5 features, retry reuses the job, published job not re-claimable, no Passport written",
+      "observed": "5 jobs needs_review in 32865 ms incl. 5 worker process starts",
+      "result": "PASS",
+      "trace": {
+        "jobs": {
+          "A": "08ea9512-3f8b-4f31-8f42-7ebcbacf123c",
+          "B": "481eab18-b50c-49d0-91bf-035df3b58884",
+          "C": "4d370c54-bedc-4e53-89ea-2c0002c3b374",
+          "D": "4ca2ecc0-ece6-4986-9640-e8fd494731e7",
+          "F": "d98b523a-4a00-4278-84c5-c7991fcf1f4a"
+        }
+      }
+    },
+    {
+      "id": "D4-1",
+      "actor": "manager (manager)",
+      "scope": "A/Shop",
+      "entry": "POST /api/vision/motif-gallery (save/review/snapshot)",
+      "expected": "inventory photographer and a purchaser who did not take the photos cannot save crops (108 rule); manager saves 7; sales cannot review; manager includes 6 and excludes H; purchaser cannot publish; snapshot holds exactly the 6, reproducible checksum; B cannot read A's gallery",
+      "observed": "snapshot gallery-a8e913332fa8f6ea = 6 references, checksum stable",
+      "result": "PASS",
+      "trace": {
+        "snapshot": "gallery-a8e913332fa8f6ea",
+        "checksum": "a8e913332fa8f6ea7d97b0dbf727f260d1f42c7854099a647bafae5492ef6178"
+      }
+    },
+    {
+      "id": "D4-2",
+      "actor": "purchaser (purchase)",
+      "scope": "A/Shop",
+      "entry": "POST /api/vision/motif-gallery (retrieve)",
+      "expected": "not_run before the query feature; then the top 5 of the 6 members ranked (116 limit) with uncalibrated scores; other branch and business B refused",
+      "observed": "not_run → 5 candidates",
+      "result": "PASS",
+      "trace": {
+        "cosine": [
+          0.238,
+          0.199,
+          0.176,
+          0.141,
+          0.117
+        ]
+      }
+    },
+    {
+      "id": "D7-1",
+      "actor": "manager (manager)",
+      "scope": "A/Shop",
+      "entry": "POST /api/vision/motif-identities",
+      "expected": "purchaser proposes, purchaser cannot confirm, manager confirms and accepts D; identity carries no product/SKU; B refused",
+      "observed": "identity 2f899aa5 confirmed",
+      "result": "PASS",
+      "trace": {
+        "identity": "2f899aa5-44f8-49d4-a902-5e2a49c6e857"
+      }
+    },
+    {
+      "id": "D7-2",
+      "actor": "manager (manager)",
+      "scope": "A/Shop",
+      "entry": "POST /api/vision/motif-commerce",
+      "expected": "P2 (not photographed) refused; purchaser proposes P1, cannot approve; manager approves; operational_write=false",
+      "observed": "decision 86b47565",
+      "result": "PASS"
+    },
+    {
+      "id": "D8-1",
+      "actor": "manager (manager)",
+      "scope": "A/Shop",
+      "entry": "GET /api/vision/motif-commerce",
+      "expected": "P1's sales and stock with coverage; B, other branch and an unbounded period are refused, not reported as zero",
+      "observed": "{\"status\":\"complete\",\"reasons\":{\"legacyWithoutVisit\":0,\"noProductLines\":0,\"lineWithoutProduct\":0,\"linesDoNotReconcile\":0",
+      "result": "PASS"
+    },
+    {
+      "id": "D9-1",
+      "actor": "purchaser → owner",
+      "scope": "A/Shop",
+      "entry": "POST /api/vision/motif-promotions",
+      "expected": "sales, denied, photographer, other branch and B refused; invalid attribute 400; replay returns the same request; a second open request 409; requester and link approver refused; of two concurrent independent approvals exactly one applies; duplicate approval 409; Passport r1→r2 with motif.family=bird by the approver; only clothing_profiles changed",
+      "observed": "409/200; revision 2",
+      "result": "PASS",
+      "trace": {
+        "promotion": "01514773-9232-4f37-9f4a-49b1db5a220a"
+      }
+    },
+    {
+      "id": "D5-1",
+      "actor": "service role (state); purchaser, manager",
+      "scope": "A/Shop",
+      "entry": "purchase_photo_cleanup + removal_requested_at (no product-photo user path; direct update refused); retrieve/snapshot APIs",
+      "expected": "removed photo: A leaves new snapshots and old-snapshot ranking; old snapshot unchanged; identity refuses A; others ranked",
+      "observed": "A excluded, 5 ranked",
+      "result": "PASS"
+    },
+    {
+      "id": "D5-2",
+      "actor": "photographer (inventory)",
+      "scope": "A/Shop",
+      "entry": "POST /api/vision/sessions/:id/assets (retake)",
+      "expected": "retake: B leaves new snapshots and ranking; old snapshot unchanged; others ranked",
+      "observed": "B excluded, 4 ranked",
+      "result": "PASS"
+    },
+    {
+      "id": "D5-3",
+      "actor": "photographer (inventory)",
+      "scope": "A/Shop",
+      "entry": "POST /api/vision/sessions/:id/regions (supersede)",
+      "expected": "redraw: C leaves new snapshots and ranking; old snapshot unchanged; others ranked",
+      "observed": "C excluded, 3 ranked",
+      "result": "PASS"
+    },
+    {
+      "id": "D5-4/D6-1",
+      "actor": "manager (manager)",
+      "scope": "A/Shop",
+      "entry": "POST /api/vision/motif-gallery (revoke)",
+      "expected": "sales, B and other branch cannot revoke; manager revokes; repeat has no second effect; D leaves snapshots and ranking; identity association ended; crop leaves the review list; promotion needs_review; Passport stays r2 with bird; revoked evidence backs no new link; control E and F still ranked",
+      "observed": "repeat → 200; ranked = E,F",
+      "result": "PASS"
+    },
+    {
+      "id": "ISO-1",
+      "actor": "all actors",
+      "scope": "A,B",
+      "entry": "md5 of every non-Vision public table before/after",
+      "expected": "only capture records, the worker queue/heartbeat and the approved Passport change; no stock, sales, purchase, production, accounting or Tally table changes",
+      "observed": "changed: capture_assets, clothing_profiles, product_worker_heartbeats, purchase_photo_cleanup, visual_pipeline_runs",
+      "result": "PASS"
     }
   ]
 }

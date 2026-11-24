@@ -125,7 +125,7 @@ export function MotifReview({ preview = false, entityId = "" }: { preview?: bool
       ) : null}
       {crop ? <p className="gpc-note">Model {crop.model_id}@{crop.model_version}. Preprocessing {crop.preprocessing}. Checkpoint {crop.checkpoint_verified ? crop.checkpoint_sha256 : "not verified"}. DINOv2 has not isolated the motif from the surrounding cloth.</p> : null}
       <div className="gpc-actions">
-        {crops.map(item => <button key={item.id} type="button" className={item.id === crop?.id ? "gpc-primary" : ""} onClick={() => setSelected(item.id)}>Crop {item.revision}</button>)}
+        {crops.map((item, index) => <button key={item.id} type="button" className={item.id === crop?.id ? "gpc-primary" : ""} aria-pressed={item.id === crop?.id} onClick={() => setSelected(item.id)}>{`Crop ${index + 1}${item.description ? ` · ${item.description}` : ""}`}</button>)}
         {DECISIONS.map(([value, label, kind]) => <button key={value} type="button" disabled={!crop || (kind === "pair" && !neighbour)} onClick={() => void choose(value, kind)}>{label}</button>)}
         <input aria-label="Provisional group" value={groupId} onChange={event => setGroupId(event.target.value)} placeholder="Provisional group" />
         <button type="button" disabled={!crop || !groupId} onClick={() => void choose("group_add", "group")}>Add group link</button>

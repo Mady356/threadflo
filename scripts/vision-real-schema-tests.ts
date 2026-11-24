@@ -122,12 +122,12 @@ async function main() {
   }
   const q = query(c.client);
   try {
-    // 1. The real chain: 001-104, then 105-117, once each, in order.
+    // 1. The real chain: 001-104, then 105-118, once each, in order.
     const files = await migrationFiles();
     const versions = files.map(file => file.name.slice(0, 3));
     assert.equal(new Set(versions).size, versions.length, "one migration per version");
     const vision = files.filter(file => file.name >= "105_").map(file => file.name);
-    assert.deepEqual(vision.map(name => name.slice(0, 3)), ["105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116", "117"]);
+    assert.deepEqual(vision.map(name => name.slice(0, 3)), ["105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116", "117", "118"]);
     await applyChain(c.client, "105_");
     const before = await catalogue(q);
     for (const file of files.filter(file => file.name >= "105_")) await c.client.query(await migrationText(file));
@@ -397,11 +397,26 @@ async function main() {
     await q(`insert into vision_motif_review_events(id, business_id, actor_id, reference_id, kind, decision)
       select gen_random_uuid(), business_id, $1, id, k, case k when 'usability' then 'usable' else 'include' end from vision_motif_references, unnest(array['usability','inclusion']) k where idempotency_key like 'bulk-%'`, [MANAGER]);
     const timed = async <T>(work: () => Promise<T>) => { const started = performance.now(); const value = await work(); return { value, ms: Math.round(performance.now() - started) }; };
+    // 9b. 118 evaluates 116's review rule set-wise. Oracle: 116's original per-reference query must select exactly the snapshot members,
+    // including a live reference whose two reviewers disagree (excluded by both).
+    const dup = (await one(q, `insert into vision_motif_references(id,business_id,entity_id,owner_id,session_id,target_type,observation_id,revision,asset_id,generation,asset_version,original_sha256,geometry,crop_sha256,vector,vector_sha256,model_id,model_version,preprocessing,recipe,dimension,source,checkpoint_verified,idempotency_key,created_by)
+      select gen_random_uuid(),business_id,entity_id,owner_id,session_id,target_type,observation_id,revision,asset_id,generation,asset_version,original_sha256,geometry,'crop-dis','[1]'::jsonb||vector-0,'vec-dis',model_id,model_version,preprocessing,recipe,dimension,source,false,'disagree-1',created_by
+      from vision_motif_references where id=$1 returning id`, [reference.id])).id;
+    for (const [actor, decision] of [[MANAGER, "include"], [ADMIN, "reject_inclusion"], [ADMIN, "include"], [OWNER, "reject_inclusion"]]) await q("insert into vision_motif_review_events(id,business_id,actor_id,reference_id,kind,decision) values (gen_random_uuid(),$1,$2,$3,'inclusion',$4)", [B, actor, dup, decision]);
+    await q("insert into vision_motif_review_events(id,business_id,actor_id,reference_id,kind,decision) values (gen_random_uuid(),$1,$2,$3,'usability','usable')", [B, MANAGER, dup]);
+    const oracle = new Set((await q(`with latest as (select distinct on (reference_id, kind) reference_id, kind, decision from vision_motif_review_events where business_id=$1 order by reference_id, kind, created_at desc),
+      actor_latest as (select distinct on (reference_id, kind, actor_id) reference_id, kind, decision from vision_motif_review_events where business_id=$1 and kind in ('inclusion','usability') order by reference_id, kind, actor_id, created_at desc),
+      disagreement as (select reference_id from actor_latest group by reference_id, kind having count(distinct decision) > 1)
+      select r.id::text from vision_motif_references r where r.business_id=$1 and r.entity_id=$2 and r.target_type is distinct from 'draft' and r.removed_at is null and r.source='dinov2-worker'
+      and exists(select 1 from latest u where u.reference_id=r.id and u.kind='usability' and u.decision='usable') and exists(select 1 from latest i where i.reference_id=r.id and i.kind='inclusion' and i.decision='include')
+      and not exists(select 1 from disagreement d where d.reference_id=r.id) and public.motif_identity_evidence_eligible($1,$2,r.id)`, [B, E])).map(row => row.id));
     const big = await timed(() => one(q, "select public.publish_motif_gallery_snapshot($1,$2,'manager',$3) as g", [B, MANAGER, E]).then(row => row.g));
     // Audit finding P1-4 (fixed by 116): these references have no live photograph or region, so a new snapshot leaves them out.
     const bulkIds = new Set((await q("select id::text from vision_motif_references where idempotency_key like 'bulk-%'")).map(row => row.id));
     assert.equal(bulkIds.size, SCALE);
     assert.equal(big.value.references.filter((item: { id: string }) => bulkIds.has(item.id)).length, 0, "a new snapshot admits no stale-source reference");
+    assert.deepEqual(new Set(big.value.references.map((item: { id: string }) => item.id)), oracle, "118 selects exactly 116's members");
+    assert.ok(!oracle.has(dup), "a reference whose reviewers disagree stays out");
     const bulk = (await one(q, "select id from vision_motif_references where idempotency_key = 'bulk-1'")).id;
     assert.equal((await one(q, "select public.motif_identity_evidence_eligible($1,$2,$3) as ok", [B, E, bulk])).ok, false);
     await assert.rejects(decide("propose", { referenceId: bulk, name: "Stale crop" }), /evidence_ineligible/, "a stale-source reference cannot start or join an identity");
