@@ -420,6 +420,7 @@
   box-shadow: inset 0 0 0 1px var(--tf-border);
   font: 400 9px/13px var(--tf-font);
 }
+.purchase-entry-document-preview .pi-preview-paper label:not(.pi-field) { color: var(--tf-muted); }
 .purchase-entry-document-preview .pi-region { padding: 0; border-radius: 0; }
 .purchase-entry-document-preview .pi-document-header { gap: 17px; }
 .purchase-entry-document-preview .pi-document-header > div:first-child {
@@ -452,7 +453,7 @@
 .purchase-entry-document-preview .pi-attachments > label { margin-bottom: 5px; font-weight: 500; }
 .purchase-entry-document-preview [data-invoice-region="meta"] .pi-read-view > label { display: none; }
 .purchase-entry-document-preview .pi-meta dt,
-.purchase-entry-document-preview .pi-meta dd { font-weight: 400; }
+.purchase-entry-document-preview .pi-meta dd { color: var(--tf-ink); font-weight: 400; }
 .purchase-entry-document-preview .pi-table-row { line-height: 13px; }
 .purchase-entry-document-preview .pi-table-head { min-height: 36px; line-height: 11px; letter-spacing: 0; border-radius: 0; }
 .purchase-entry-document-preview .pi-table-total { border-radius: 0; font: 400 8px/11px var(--tf-font); }
