@@ -350,7 +350,9 @@ Run on `integration/vision-p1-5-p1-6` (#32 + #29/#23 + #21) against `ddteqtrpqms
 
 ### P1-6. Merge and deployment coordination (OPEN)
 
-**Round 2 (2026-11-23): CONDITIONAL.**
+**Owner decision (2026-11-23): #29 Sales V2 is authoritative; #16 is superseded.** P1-6 is now PASS for the integrated set. #16's remaining guarantees are a gap-port list on V2 (integration report §10.1).
+
+**Round 2 (2026-11-23): CONDITIONAL (before the decision).**
 - `integration/vision-p1-5-p1-6` merges #29 (with #23) and #21 into #32. Conflicts are resolved and explained in its merge commit and in report §3.
 - All 137 migrations apply in canonical order locally (`scripts/integration-migration-chain-tests.ts`) and on the disposable hosted project, recorded in its migration history: 001–117, the timestamped set, the security baseline, and 118, which was written after the timestamped set was already applied.
 - Reproduced conflict: #16's `20261119083811` in its slot makes #29's `20261123085926` abort (`sales_v2_credit_amount_anchor_missing`, a text-anchored patch of `sales_visit_command`). With #16's unapplied migration re-versioned after #29's, everything composes (SQL only). #16's order-details UI competes with #29's, so #16 is BLOCKED on the owner's Sales-authority decision.
@@ -417,7 +419,7 @@ Synthetic fixtures prove only the contracts. Status stays `NOT_EVALUATED — ins
 | 1. Code integration | **CONDITIONAL GO** | Clean union and all Vision suites green. Merge order with #21 and #29 to be agreed (P1-6). Needs human review of the eight integration commits. |
 | 2. Database migrations | **CONDITIONAL GO** for staging only | 001–118 plus all #21/#23/#29 migrations plus the security baseline pass locally and on the disposable hosted project (P1-6 round 2). Ship 115–118 with 105–114, before any timestamped migration. Run the read-only staging checks first (report §10.2). Not applied to staging or production. |
 | 3. Authenticated workflow | **CONDITIONAL GO** | Round 2: 18/18 API checks and 10/11 browser checks PASS on the integrated stack. Camera capture is NOT TESTED. |
-| 4. Controlled pilot | **NO-GO** | Pending: (1) read-only staging/production checks for S1–S3 and default privileges; (2) Sales authority decision (#16 vs #29); (3) review and land this branch's fixes (117, 118, security baseline, V2, V4); (4) a camera capture check on a real phone. Retrieval latency is acceptable at pilot gallery sizes (≤ ~200 per branch). |
+| 4. Controlled pilot | **NO-GO** | Pending: (1) read-only staging/production checks for S1–S3 and default privileges; (2) ~~Sales authority decision~~ decided: #29 authoritative; the #16 → V2 gap port is not a pilot blocker for Vision; (3) review and land this branch's fixes (117, 118, security baseline, V2, V4); (4) a camera capture check on a real phone. Retrieval latency is acceptable at pilot gallery sizes (≤ ~200 per branch). |
 | 5. Research evaluation | **NO-GO** | Section I |
 | 6. Production activation | **NO-GO** | All of the above |
 

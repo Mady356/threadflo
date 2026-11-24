@@ -4,7 +4,7 @@ Tested 2026-11-23 (IST evening; UTC timestamps in the evidence files). Branch `i
 
 **Verdict: CONDITIONAL.**
 - **P1-5 is CONDITIONAL PASS.** The Vision journey passes signed in against real Supabase Auth, PostgREST, Storage and the DINOv2 worker, through the real Next.js API and, for the screens listed in §5, a real browser. Two items stay NOT TESTED in the browser: camera capture (the browser pane blocks the camera), and drawing with the motif-family picker plus the promotion request form (those were driven through the API).
-- **P1-6 is CONDITIONAL.** #32, #23, #29 and #21 integrate and their 137 migrations apply in one order on an isolated hosted database. #16 is **BLOCKED** on an owner decision: its migration and its Sales order UI compete with #29 (§3).
+- **P1-6 is PASS for the integrated set (#32, #23, #29, #21).** Their 137 migrations apply in one order on an isolated hosted database. **Owner decision (2026-11-23): #29 Sales V2 is authoritative; #16 is superseded** and will not land as-is. Its remaining guarantees are listed for porting onto V2 (§10.1). Suite caveats are in §9 (one baseline failure, one not run).
 - **Controlled pilot: NO-GO until the owner actions in §10.** Three Critical/High database exposures were found in the shared schema (S1–S3). They are fixed and verified on the test project only, and staging/production exposure was **NOT TESTED**.
 
 ## 1. Environment
@@ -45,7 +45,7 @@ Every branch forks from main `8a84da0`. The failing `installer`/`isolated-accept
 | `TertiaryAction` defined twice | Real: duplicate export | #21's children-only component kept; #29's single caller passes the same 15 px plus icon as a child (markup unchanged); one registry entry records both Figma nodes |
 | `Shell.tsx` task screens | Real: #21 removed `/purchase` on purpose | #29's added Sales paths without `/purchase` |
 | `approved.css` | Overlapping rules | Union; #21's later tertiary rules win the cascade (**design review** for Sales) |
-| #16 × #29: `SalesOrders.tsx`, `SalesWorkspace.tsx`, `sales-database.ts`, `ui.tsx`, `component-map.ts` | **Competing Sales order implementations** on the same screen (#16 actual-item matching and partial invoicing; #29 overview/preview/collections) | **Not merged. Owner decision required.** The `sales-database.ts` part is mechanical (allowlists); the order-details UI is not |
+| #16 × #29: `SalesOrders.tsx`, `SalesWorkspace.tsx`, `sales-database.ts`, `ui.tsx`, `component-map.ts` | **Competing Sales order implementations** on the same screen (#16 actual-item matching and partial invoicing; #29 overview/preview/collections) | **Not merged. Owner decision 2026-11-23: #29 is authoritative; #16 superseded** (§10.1) |
 | #16 × #29 SQL: `sales_visit_command` | **Real migration conflict, reproduced.** #29's `20261123085926` patches `sales_visit_command` by text anchor, assuming the original body; with #16 in its `20261119` slot it aborts with `sales_v2_credit_amount_anchor_missing` | Tested corrective plan: re-version #16's unapplied migration after #29's. Then everything applies, and the wrapper chain is #16 → V2 collections → custody → fulfilment → finance → original (`integration-migration-chain-tests.ts` §3–§4). This proves SQL composition only; #16's behaviour on top of V2 is **NOT TESTED** |
 
 ## 4. Migration ledger and canonical order
@@ -226,14 +226,28 @@ All on `integration/vision-p1-5-p1-6`, after the fixes. Logs in the session scra
 
 ## 10. P1-6 merge plan
 
-1. **Decide Sales authority (owner).** Either #29 is authoritative and #16's matching/partial-invoicing is re-implemented on V2, or #16 lands after #29 with its migration re-versioned after `20261123203427` (proven SQL-compatible, §3) and its order-details UI reconciled with #29's. Until then, #16 stays out.
+1. **Sales authority: decided 2026-11-23, #29 Sales V2 is authoritative.** #16 is superseded and will not land as-is; its migration `20261119083811` must never be applied. Because V2 implements the same features with its own model, the port is a gap check, not a re-implementation:
+
+   | #16 capability | V2 equivalent | Status |
+   |---|---|---|
+   | Explicit actual-item matching (`sales_order_item_matches`, `sales_order_match_command`) | `sales_order_source_matches`, `sales_v2_fulfilment_command`, "Confirm actual item" in `SourceItemMatch.tsx` | Covered |
+   | Partial and final order invoicing (`sales_order_invoice_lines` / `_links`) | `sales_order_invoice_allocations`, advances and credits | Covered |
+   | Matching does not reserve stock | V2 reserves (`sales_order_reservations`) | **Superseded by V2's design** |
+   | Invoiced order customer/reference locked (`protect_invoiced_order_reference`) | `allocated_order_customer_immutable`, `keep_sales_reference_original`, `saved_sales_reference_must_be_retained` | Mostly covered; match lock after invoicing **to verify** |
+   | Order-linked checkout cannot be silently detached (`protect_sales_order_invoice_source` + API guard) | none found | **To verify / port** |
+   | Invoice may not exceed match or remaining quantity (`order_invoice_exceeds_match` / `_remaining`) | `order_quantity_already_held`, `release_held_pieces_before_reducing_demand` (not equivalent) | **To verify / port** |
+   | Unit-family and whole-piece safety (`sales_order_same_unit`, `whole_order_pieces_required`, `order_match_unit_changed`) | `planned_order_unit_immutable` (partial) | **To verify / port** |
+   | Competing final invoices commit once | advisory lock per operation, not per order | **To verify** |
+   | Exact-lot lookup beyond the first 100 rows | keyset paging (`sales_v2_purchase_candidates_page`) | Covered for purchase sources; order stock lookup **to verify** |
+
+   Method: port #16's isolated SQL and API cases (from its PR's verification list) to run against V2's functions. Where a case fails, add the guard to V2 in a new timestamped migration on #29.
 2. **Read-only checks on staging (owner, no writes):** `select defaclrole::regrole, defaclobjtype, defaclacl from pg_default_acl where defaclnamespace='public'::regnamespace;` and `select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity and has_table_privilege('anon', oid, 'select');` and `select has_function_privilege('anon','public.apply_stock_delta(uuid,uuid,uuid,numeric,text[],text,uuid,text,text,numeric)','execute');`. If any returns rows or `true`, treat S1–S3 as live incidents and ship the security migration first, on its own, through normal review.
 3. **Order of landing:**
    - (a) #30 → #31 → #32 plus this branch's 117 and 118 (Vision; flags default off). Apply 105–118 as one batch **before** any timestamped migration reaches that history.
    - (b) #23 → #29 (stacked; #29 carries #23's files byte-identical, so apply them once).
    - (c) #21, rebased on (b), with the design-system resolutions of §3.
    - (d) `20261123235900` security baseline (or earlier, per step 2).
-   - (e) #16 per step 1.
+   - (e) The #16 → V2 gap port (step 1), as its own PR on #29.
 
    Each PR re-runs `integration-migration-chain-tests.ts` and `test:vision-real-schema`.
 4. **Avoid double application:** #23's three files appear in #29 unchanged, so apply by version and never re-run them. The test project's history is the record (`supabase_migrations.schema_migrations`: 137 rows).
