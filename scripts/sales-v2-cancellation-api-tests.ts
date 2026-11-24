@@ -256,6 +256,28 @@ async function main() {
     );
     assert.equal(fulfilment.status, 200, JSON.stringify(fulfilment));
     assert.equal(fulfilment.body.order.lines[0].invoiced, 3);
+    assert.equal(fulfilment.body.sourceProjectionVersion, 1);
+    assert.equal(fulfilment.body.invoices[0].handed, 0);
+    const ledger=await request(`/api/sales/fulfilment?entity=${id(4)}&order=${doc.id}&view=advance`);
+    assert.equal(ledger.status,200,JSON.stringify(ledger));assert.equal(ledger.body.received,3000);assert.equal(ledger.body.applied,2000);assert.equal(ledger.body.remaining,1000);assert.equal(ledger.body.events.length,2);assert.equal(ledger.body.events[1].visitId,visitId);assert.equal(ledger.body.events[1].invoiceOrdinal,1);assert.equal(ledger.body.events[1].remainingAfter,1000);
+    assert.equal((await request(`/api/sales/fulfilment?entity=${id(4)}&order=${doc.id}&view=advance&offset=-1`)).status,400);
+    assert.equal((await request(`/api/sales/fulfilment?entity=${id(4)}&order=${doc.id}&view=advance`,undefined,false)).status,401);
+    const issuedSource = await request(`/api/sales/visits?id=${visitId}`);
+    assert.equal(issuedSource.status, 200, JSON.stringify(issuedSource));
+    const handover = await request("/api/sales/visits", { id: visitId, revision: issuedSource.body.revision, eventId: randomUUID(), action: "handover", payload: { lines: [{ id: visit.document.lines[0].id, quantity: 1 }], handover: { version: 1, method: "counter", recipient: state.body.order.customer.name } } });
+    assert.equal(handover.status, 200, JSON.stringify(handover));
+    fulfilment = await request(`/api/sales/fulfilment?entity=${id(4)}&order=${doc.id}`);
+    assert.equal(fulfilment.body.invoices[0].handed, 1);
+    const progress = await request(`/api/sales/fulfilment?entity=${id(4)}&order=${doc.id}&view=progress`);
+    assert.equal(progress.status, 200, JSON.stringify(progress));
+    assert.equal(progress.body.total, 3150);
+    assert.equal(progress.body.quantity, 3);
+    assert.equal(progress.body.handed, 1);
+    assert.equal(progress.body.next, null);
+    assert.equal(progress.body.invoices.length, 1);
+    assert.equal(progress.body.invoices[0].advance, 2000);
+    assert.deepEqual(progress.body.invoices[0].methods, [{ method: "UPI", amount: 1150 }]);
+    assert.equal((await request(`/api/sales/fulfilment?entity=${id(4)}&order=${doc.id}&view=progress&offset=-1`)).status, 400);
     const reserve = await request("/api/sales/fulfilment", {
       entity: id(4),
       order: doc.id,

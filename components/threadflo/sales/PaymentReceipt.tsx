@@ -1,7 +1,14 @@
 "use client";
 import { useState } from "react";
-import type { CollectionDocument } from "@/lib/threadflo/sales-visit";
+import type {
+  CollectionDocument,
+  VisitRecord,
+} from "@/lib/threadflo/sales-visit";
 import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
+import {
+  receiptDisplay,
+  receiptNavigation,
+} from "@/lib/threadflo/sales-receipt-display";
 import { fileSafe } from "@/lib/share/filename";
 import { handOff } from "@/lib/share/native";
 import { PrintDocumentButton } from "@/components/bridge/PrintDocumentButton";
@@ -10,11 +17,13 @@ import { Button, TaskHeader, Sheet, money } from "../ui";
 export function PaymentReceipt({
   collection: c,
   visitId,
+  source,
   onBack,
   onInvoice,
 }: {
   collection: CollectionDocument;
   visitId: string;
+  source?: VisitRecord;
   onBack: () => void;
   onInvoice: () => void;
 }) {
@@ -64,9 +73,35 @@ export function PaymentReceipt({
       ),
     );
   }
+  let display: ReturnType<typeof receiptDisplay>;
+  try {
+    display = receiptDisplay(c);
+  } catch {
+    return (
+      <section className="sales-v2-collection-task">
+        <TaskHeader
+          title="Payment receipt"
+          onBack={onBack}
+          backLabel="Back"
+          backIcon="invoice-wholesale"
+        />
+        <div className="sales-v2-collection-scroll">
+          <p role="alert">
+            The original receipt could not be verified. Its saved record is
+            unchanged; do not record the payment again.
+          </p>
+          <Button onClick={onInvoice}>View linked invoice</Button>
+        </div>
+      </section>
+    );
+  }
   const modes = c.snapshot.methods
     .map((p) => (p.mode === "Bank transfer" ? "Bank" : p.mode))
     .join(" + ");
+  const navigation = receiptNavigation(
+    c,
+    source?.id === visitId ? source : undefined,
+  );
   return (
     <section
       className="sales-v2-collection-task"
@@ -131,18 +166,8 @@ export function PaymentReceipt({
               ["Receipt number", c.reference],
               ["Sales invoice", c.snapshot.invoice || "Linked invoice"],
               ["Received date", invoiceDate(c.accounting_date)],
-              ["Payment method", modes],
-              [
-                "Method details",
-                c.snapshot.methods
-                  .map(
-                    (p) =>
-                      p.reference ||
-                      (p.mode === "Cash" ? "Cash counted" : "Staff-confirmed"),
-                  )
-                  .join(" + ") +
-                  (c.snapshot.location ? ` · ${c.snapshot.location}` : ""),
-              ],
+              ["Payment method", display.method],
+              ["Method details", display.details],
               ["Recorded by", c.snapshot.recordedBy || "Staff-recorded"],
             ].map(([label, value]) => (
               <div key={label}>
@@ -171,13 +196,20 @@ export function PaymentReceipt({
         <strong>
           {c.reference} · {preview ? "read-only receipt" : money(c.amount)}
         </strong>
-        <Button variant="primary" onClick={openShare}>
-          {preview ? "Share / print receipt" : "Share payment receipt"}
+        <Button
+          variant="primary"
+          onClick={!preview && navigation.linkedInvoice ? onInvoice : openShare}
+        >
+          {preview
+            ? "Share / print receipt"
+            : navigation.linkedInvoice
+              ? "View linked invoice"
+              : "Share payment receipt"}
         </Button>
         <small>
           {preview
             ? "Preview only · no customer communication or printing occurs here"
-            : "Funds received and recorded against the linked invoice."}
+            : navigation.footer}
         </small>
       </footer>
       {share ? (

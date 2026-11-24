@@ -16,6 +16,7 @@ export function ServiceInvoiceCheckout({
   onConfirm,
   onReconcile,
   onRetry,
+  verifiedOriginal = false,
 }: {
   visit: SalesVisit;
   busy: boolean;
@@ -27,10 +28,26 @@ export function ServiceInvoiceCheckout({
   onTax: () => void;
   onConfirm: () => void;
   onReconcile: () => void;
-  onRetry: () => void;
+  onRetry: () => void | Promise<unknown>;
+  verifiedOriginal?: boolean;
 }) {
   const [review, setReview] = useState(false),
-    [payment, setPayment] = useState(false);
+    [payment, setPayment] = useState(false),
+    [retryingOriginal, setRetryingOriginal] = useState(false);
+  const reviewBusy = verifiedOriginal ? retryingOriginal : busy;
+  async function confirmReviewed() {
+    if (!verifiedOriginal) {
+      onConfirm();
+      return;
+    }
+    if (retryingOriginal) return;
+    setRetryingOriginal(true);
+    try {
+      await onRetry();
+    } finally {
+      setRetryingOriginal(false);
+    }
+  }
   useEffect(() => {
     if (error || uncertain) setReview(false);
   }, [error, uncertain]);
@@ -105,7 +122,7 @@ export function ServiceInvoiceCheckout({
         <p className="sales-v2-custody-footnote">
           Service only · no merchandise or barcode sold
         </p>
-        {error ? (
+        {error && !verifiedOriginal ? (
           <div role="alert" className="sales-v2-warning">
             {error}
             {uncertain ? (
@@ -126,11 +143,14 @@ export function ServiceInvoiceCheckout({
         </strong>
         <Button
           variant="primary"
-          disabled={busy || !allocation}
+          disabled={reviewBusy || !allocation}
           onClick={() => setReview(true)}
         >
           Review service invoice
         </Button>
+        {verifiedOriginal ? (
+          <small>Original request verified · retry with same ID</small>
+        ) : null}
       </footer>
       {payment ? (
         <Sheet
@@ -206,7 +226,7 @@ export function ServiceInvoiceCheckout({
         <div className="sales-v2-service-review">
           <Sheet
             title="Review service invoice"
-            paused={busy}
+            paused={reviewBusy}
             onClose={() => setReview(false)}
           >
             <InvoiceReview
@@ -214,10 +234,10 @@ export function ServiceInvoiceCheckout({
               visit={visit}
               location="Customer-owned garment · service only"
               credit={0}
-              busy={busy}
+              busy={reviewBusy}
               needsTaxReview={needsTaxReview}
               back={() => setReview(false)}
-              confirm={onConfirm}
+              confirm={() => void confirmReviewed()}
             />
           </Sheet>
         </div>

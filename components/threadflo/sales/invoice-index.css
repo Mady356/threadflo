@@ -1,0 +1,172 @@
+.tf-app .sales-v2-invoice-index {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  background: var(--tf-card);
+  font: 400 13px / normal var(--tf-font);
+}
+.tf-app .sales-v2-index-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 18px 24px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+.tf-app .sales-v2-index-scroll > :not(.sales-v2-index-note) {
+  flex-shrink: 0;
+}
+
+.tf-app .sales-v2-index-scroll > header {
+  min-height: 80px;
+  padding-top: 9px;
+}
+.tf-app .sales-v2-index-scroll > header p {
+  font: 400 10px / normal var(--tf-font);
+  min-height: 18px;
+  color: var(--tf-muted);
+  margin: 0;
+}
+.tf-app .sales-v2-index-scroll h2 {
+  font: 600 19px / normal var(--tf-font);
+  min-height: 29px;
+  margin: 2px 0 0;
+}
+.tf-app .sales-v2-index-search {
+  position: relative;
+  min-height: 44px;
+}
+.tf-app .sales-v2-index-search > .tf-search {
+  height: 44px;
+  min-height: 44px;
+  border-radius: 11px;
+  gap: 12px;
+}
+.tf-app .sales-v2-index-search > .tf-search input {
+  font: 400 12px / normal var(--tf-font);
+}
+.tf-app .sales-v2-index-search > .tf-search img {
+  flex: none;
+}
+.tf-app .sales-v2-index-search > .tf-icon-action {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.tf-app .sales-v2-index-search:has(> .tf-icon-action) input {
+  padding-right: 44px;
+}
+.tf-app .sales-v2-index-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 16px 2px 0 0;
+}
+.tf-app .sales-v2-index-filters button {
+  height: 44px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+  font: 400 11px / normal var(--tf-font);
+  padding: 8px 2px;
+  color: var(--tf-ink);
+}
+.tf-app .sales-v2-index-filters [aria-pressed="true"] {
+  background: var(--tf-primary-soft);
+  font-weight: 600;
+}
+.tf-app .sales-v2-index-count {
+  font: 600 13px / normal var(--tf-font);
+  min-height: 22px;
+  margin: 16px 0 15px;
+}
+.tf-app .sales-v2-index-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.tf-app .sales-v2-index-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px;
+  gap: 5px 8px;
+  align-content: start;
+  min-height: 88px;
+  padding: 8px 11px;
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-card);
+  background: var(--tf-card);
+  color: var(--tf-ink);
+  text-decoration: none;
+}
+.tf-app .sales-v2-index-row strong {
+  font: 600 13px / normal var(--tf-font);
+  min-height: 20px;
+  overflow-wrap: anywhere;
+}
+.tf-app .sales-v2-index-row b {
+  font: 600 12px / normal var(--tf-font);
+  padding-top: 1px;
+  overflow-wrap: anywhere;
+}
+.tf-app .sales-v2-index-row small {
+  grid-column: 1 / -1;
+  font: 400 11px / normal var(--tf-font);
+  color: var(--tf-muted);
+  min-height: 19px;
+  overflow-wrap: anywhere;
+}
+.tf-app .sales-v2-index-row small:last-child {
+  min-height: 18px;
+}
+.tf-app .sales-v2-index-note {
+  font: 400 10px / normal var(--tf-font);
+  color: var(--tf-muted);
+  min-height: 39px;
+  margin: auto 0 36px;
+  padding-top: 24px;
+  box-sizing: content-box;
+}
+.tf-app .sales-v2-index-outstanding .sales-v2-index-note {
+  flex: none;
+  margin: 20px 0 0;
+  padding-top: 0;
+}
+.tf-app .sales-v2-index-paid .sales-v2-index-note {
+  flex: none;
+  margin: 121px 0 0;
+  padding-top: 0;
+}
+
+.tf-app .sales-v2-index-feedback,
+.tf-app .sales-v2-index-empty {
+  margin: 16px 0;
+}
+.tf-app .sales-v2-index-feedback p {
+  margin: 0 0 12px;
+}
+.tf-app .sales-v2-index-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+.tf-app .sales-v2-index-recovery {
+  margin-top: 16px;
+  font: 400 12px / normal var(--tf-font);
+}
+.tf-app .sales-v2-index-recovery :is(a, .tf-button) {
+  display: flex;
+  margin-top: 10px;
+  align-items: center;
+}
+.tf-app .sales-v2-index-recovery a {
+  min-height: 44px;
+}
+.tf-app .sales-v2-invoice-index > footer > strong {
+  font: 600 15px/24px var(--tf-font);
+}
+.tf-app .sales-v2-invoice-index > footer > small {
+  font: 400 10px / normal var(--tf-font);
+}

@@ -10,6 +10,7 @@ import { PeopleDatum } from "./Customers";
 import { ProductionFlow } from "./production/ProductionFlow";
 import { Button, money } from "./ui";
 import type { RefundPayable } from "@/lib/threadflo/sales-refunds";
+import { CustomerLinkedAccount } from "./sales/CustomerLinkedAccount";
 type Entry = {
   key: string;
   kind: string;
@@ -34,7 +35,16 @@ type Account = {
   adjustmentNext?: number | null;
   advanceNext?: number | null;
   amountCorrections?: Entry[];
-  advances?:{id:string;order_id:string;reference:string;amount:number;method:string;payment_reference:string;accounting_date:string;remaining:number}[];
+  advances?: {
+    id: string;
+    order_id: string;
+    reference: string;
+    amount: number;
+    method: string;
+    payment_reference: string;
+    accounting_date: string;
+    remaining: number;
+  }[];
 };
 const labels: Record<string, string> = {
   invoice: "Original invoice",
@@ -68,7 +78,13 @@ export function PartyAccount({
   const boot = useWorkspaceBootstrap(),
     auth = useAuth(),
     entity = boot.data?.activeEntityId || "";
-  return (
+  return kind === "customer" ? (
+    <CustomerLinkedAccount
+      key={`${auth.user?.id}:${auth.user?.businessId}:${entity}:${id}`}
+      entity={entity}
+      customer={id}
+    />
+  ) : (
     <ScopedPartyAccount
       key={`${auth.user?.id}:${auth.user?.businessId}:${entity}:${kind}:${id}`}
       entity={entity}
@@ -135,8 +151,22 @@ function ScopedPartyAccount({
                         ),
                     ),
                   ],
-                  amountCorrections: [...(old.amountCorrections || []), ...(body.amountCorrections || []).filter((entry: Entry) => !old.amountCorrections?.some(row => row.key === entry.key))],
-                  advances:[...(old.advances||[]),...(body.advances||[]).filter((entry:{id:string})=>!old.advances?.some(row=>row.id===entry.id))],
+                  amountCorrections: [
+                    ...(old.amountCorrections || []),
+                    ...(body.amountCorrections || []).filter(
+                      (entry: Entry) =>
+                        !old.amountCorrections?.some(
+                          (row) => row.key === entry.key,
+                        ),
+                    ),
+                  ],
+                  advances: [
+                    ...(old.advances || []),
+                    ...(body.advances || []).filter(
+                      (entry: { id: string }) =>
+                        !old.advances?.some((row) => row.id === entry.id),
+                    ),
+                  ],
                 }
               : body,
           );
@@ -226,9 +256,24 @@ function ScopedPartyAccount({
             ) : null}
             {kind === "customer" ? (
               <>
-                {summary.actualCollected !== undefined ? <PeopleDatum label="Money received" value={money(summary.actualCollected)} /> : null}
-                {summary.amountCorrections > 0 ? <PeopleDatum label="Amount corrections · not money received" value={money(summary.amountCorrections)} /> : null}
-                {summary.unappliedAdvance>0?<PeopleDatum label="Unapplied advance" value={money(summary.unappliedAdvance)}/>:null}
+                {summary.actualCollected !== undefined ? (
+                  <PeopleDatum
+                    label="Money received"
+                    value={money(summary.actualCollected)}
+                  />
+                ) : null}
+                {summary.amountCorrections > 0 ? (
+                  <PeopleDatum
+                    label="Amount corrections · not money received"
+                    value={money(summary.amountCorrections)}
+                  />
+                ) : null}
+                {summary.unappliedAdvance > 0 ? (
+                  <PeopleDatum
+                    label="Unapplied advance"
+                    value={money(summary.unappliedAdvance)}
+                  />
+                ) : null}
                 <PeopleDatum
                   label="Return credit"
                   value={money(summary.returnCredit)}
@@ -328,16 +373,52 @@ function ScopedPartyAccount({
                 />
               </Link>
             ))}
-            {account.amountCorrections?.map(entry => <Link key={entry.key} className="wf-people-record" href={`/sales/corrections?visit=${entry.invoice_id}&adjustment=${entry.source_id}`}><span><strong>Amount correction</strong><small>{entry.reference} · {money(entry.amount)} · {entry.mode}</small></span><span aria-hidden="true">›</span></Link>)}
-            {account.advances?.map(advance=><Link key={advance.id} className="wf-people-record" href={`/sales/orders/fulfilment?id=${advance.order_id}&entity=${entity}`}><span><strong>Advance received · {advance.method}</strong><small>{advance.reference} · {money(advance.amount)} · {money(advance.remaining)} unapplied</small></span><span aria-hidden="true">›</span></Link>)}
+            {account.amountCorrections?.map((entry) => (
+              <Link
+                key={entry.key}
+                className="wf-people-record"
+                href={`/sales/corrections?visit=${entry.invoice_id}&adjustment=${entry.source_id}`}
+              >
+                <span>
+                  <strong>Amount correction</strong>
+                  <small>
+                    {entry.reference} · {money(entry.amount)} · {entry.mode}
+                  </small>
+                </span>
+                <span aria-hidden="true">›</span>
+              </Link>
+            ))}
+            {account.advances?.map((advance) => (
+              <Link
+                key={advance.id}
+                className="wf-people-record"
+                href={`/sales/orders/fulfilment?id=${advance.order_id}&entity=${entity}`}
+              >
+                <span>
+                  <strong>Advance received · {advance.method}</strong>
+                  <small>
+                    {advance.reference} · {money(advance.amount)} ·{" "}
+                    {money(advance.remaining)} unapplied
+                  </small>
+                </span>
+                <span aria-hidden="true">›</span>
+              </Link>
+            ))}
             {!account.entries.length ? (
               <p>No recorded transactions in this branch.</p>
             ) : null}
-            {account.next !== null || account.refundNext != null || account.adjustmentNext != null || account.advanceNext != null ? (
+            {account.next !== null ||
+            account.refundNext != null ||
+            account.adjustmentNext != null ||
+            account.advanceNext != null ? (
               <Button
                 disabled={loading}
                 onClick={() => {
-                  const next = account.next ?? account.refundNext ?? account.adjustmentNext ?? account.advanceNext;
+                  const next =
+                    account.next ??
+                    account.refundNext ??
+                    account.adjustmentNext ??
+                    account.advanceNext;
                   if (next != null) setOffset(next);
                 }}
               >

@@ -6,6 +6,7 @@ import {
   type VisitRecord,
 } from "@/lib/threadflo/sales-visit";
 import {salesVisitForDisplay} from '@/lib/threadflo/sales-visit-display';
+import {assertVisitSource,validVisitRecovery,retainedConfirmationVisit} from '@/lib/threadflo/sales-visit-recovery';
 export function useSalesVisit(initial: SalesVisit, scope: string) {
   const key = `threadflo:sales:v3:${scope}:${initial.id}`;
   const [visit, setVisit] = useState(initial),
@@ -15,7 +16,11 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     [busy, setBusy] = useState(false),
     [status, setStatus] = useState("Saving"),
     [error, setError] = useState(""),[accessDenied,setAccessDenied]=useState(false);
-  const denied=useRef(false);
+  const denied=useRef(false),corruptPending=useRef(false),knownFailure=useRef(false);
+  const [lastAttemptRejected,setLastAttemptRejected]=useState(false);
+  const [lastRejection,setLastRejection]=useState<{action:string;status:number}|null>(null),
+    [reconciliation,setReconciliation]=useState<"unchecked"|"not_found"|"unavailable">("unchecked");
+  const reconciliationRead=useRef<"unchecked"|"not_found"|"unavailable">("unchecked");
   const current = useRef(initial),
     revision = useRef(initial.revision),
     queue = useRef<Promise<unknown>>(Promise.resolve()),
@@ -41,18 +46,20 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       let local: SalesVisit | null = null;
       try {
         local = JSON.parse(localStorage.getItem(key) || "null");
-        pending.current = JSON.parse(
-          localStorage.getItem(`${key}:operation`) || "null",
-        );
       } catch {
         /* Malformed local data does not replace server records. */
       }
+      try {
+        const raw=localStorage.getItem(`${key}:operation`);
+        if(raw){const original=JSON.parse(raw);if(!validVisitRecovery(original,initial.id,String(initial.document.h.company_entity_id)))throw Error();retainedConfirmationVisit(original,initial.id,String(initial.document.h.company_entity_id));pending.current=original;}
+      }catch{corruptPending.current=true;setError("The original operation identity could not be recovered. No new operation can be submitted; the stored request has been retained.");}
       if(local&&(local.id!==initial.id||local.document?.h.company_entity_id!==initial.document.h.company_entity_id))local=null;
       try {
         const response = await fetch(`/api/sales/visits?id=${initial.id}`);
         const body = await response.json();
         if (!live) return;
         if (response.ok) {
+          assertVisitSource(body, initial.id, String(initial.document.h.company_entity_id), pending.current);
           if(body.company_entity_id!==initial.document.h.company_entity_id)throw Error('This visit belongs to another store. Switch to that store or open a new visit.');
           setRecord(body);
           revision.current = body.revision;
@@ -67,13 +74,13 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
             pending.current = null;
             localStorage.removeItem(`${key}:operation`);
           }
-          const next =
+          const next = retainedConfirmationVisit(pending.current, initial.id, String(initial.document.h.company_entity_id)) || (
             body.status === "active" &&
             local &&
             local.revision === body.revision &&
             Date.parse(local.updatedAt) > Date.parse(body.updated_at)
               ? local
-              : remote;
+              : remote);
           current.current = next;
           setVisit(next);
           saved.current = next === remote ? JSON.stringify(next) : "";
@@ -102,9 +109,9 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       }
       if (live) {
         setReady(true);
-        if (pending.current) {
+        if (pending.current || corruptPending.current) {
           setBusy(true);
-          setError(
+          if(!corruptPending.current)setError(
             "A previous operation needs reconciliation. Check its result before retrying.",
           );
         }
@@ -120,7 +127,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       // the newer local visit, which is then saved again. Commands and
       // unresolved saves still block edits until reconciled.
       if (
-        denied.current || lock.current ||
+        denied.current || corruptPending.current || lock.current ||
         (pending.current && !autosaving.current) ||
         current.current.status !== "active"
       )
@@ -139,7 +146,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       const job = queue.current
         .catch(() => undefined)
         .then(async () => {
-          if(denied.current)throw Error('This visit is not authorised. Nothing submitted.');
+          if(denied.current||corruptPending.current)throw Error('This visit or its original operation is unavailable. Nothing submitted.');
           if (
             snapshot.status !== "active" ||
             !meaningfulVisit(snapshot) ||
@@ -178,9 +185,11 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
             if (response.status >= 400 && response.status < 500) {
               pending.current = null;
               localStorage.removeItem(`${key}:operation`);
+              knownFailure.current = true;
             }
             throw Error(body.error);
           }
+          assertVisitSource(body, initial.id, String(initial.document.h.company_entity_id), pending.current);
           pending.current = null;
           localStorage.removeItem(`${key}:operation`);
           revision.current = body.revision;
@@ -198,7 +207,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       queue.current = job;
       return job;
     },
-    [cache, key],
+    [cache, key, initial.id, initial.document.h.company_entity_id],
   );
   useEffect(() => {
     if (!ready || busy || visit.status !== "active" || !meaningfulVisit(visit))
@@ -214,11 +223,14 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     return () => clearTimeout(timer);
   }, [visit, ready, busy, persist, cache]);
   async function reconcile() {
+    if(corruptPending.current)return false;
+    reconciliationRead.current="unchecked";setReconciliation("unchecked");
     setBusy(true);
     try {
-      const response = await fetch(`/api/sales/visits?id=${initial.id}`);
+      const response = await fetch(`/api/sales/visits?id=${initial.id}`, {cache:"no-store"});
       const body = await response.json();
       if (!response.ok) throw Error(body.error);
+      assertVisitSource(body, initial.id, String(initial.document.h.company_entity_id), pending.current);
       const committed = (body.events || []).some(
         (e: { id: string }) => e.id === pending.current?.eventId,
       );
@@ -226,11 +238,13 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
         accept(body);
         return true;
       }
+      reconciliationRead.current="not_found";setReconciliation("not_found");
       setError(
         "No completed operation found. Retry uses the same operation ID.",
       );
       return false;
     } catch (e) {
+      reconciliationRead.current="unavailable";setReconciliation("unavailable");
       setError(e instanceof Error ? e.message : "Unable to reconcile");
       return false;
     } finally {
@@ -238,6 +252,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     }
   }
   function accept(body: VisitRecord) {
+    assertVisitSource(body, initial.id, String(initial.document.h.company_entity_id), pending.current);
     if(pending.current)setCompletedOperation({id:String(pending.current.eventId),action:String(pending.current.action)});
     const next = salesVisitForDisplay(body);
     current.current = next;
@@ -251,6 +266,10 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       localStorage.removeItem(`${key}:operation`);
     } catch {}
     setError("");
+    setLastRejection(null);
+    setLastAttemptRejected(false);
+    reconciliationRead.current="unchecked";setReconciliation("unchecked");
+    knownFailure.current = false;
     setStatus("Saved");
     setBusy(false);
   }
@@ -258,11 +277,14 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     action: string,
     payload: Record<string, unknown> = {},
   ) {
-    if (lock.current) return false;
+    if (lock.current||denied.current||corruptPending.current) return false;
     const recovering=Boolean(pending.current);
     lock.current = true;
     setBusy(true);
     setError("");
+    setLastRejection(null);
+    setLastAttemptRejected(false);
+    reconciliationRead.current="unchecked";setReconciliation("unchecked");
     try {
       if (!pending.current) {
         if (current.current.status === "active") await persist(current.current);
@@ -288,9 +310,14 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       });
       const body = await response.json();
       if (!response.ok) {
+        // Display this attempt's actual error without treating a later denial
+        // as proof that the retained original operation never committed.
+        setLastAttemptRejected(true);
         if (!recovering && response.status >= 400 && response.status < 500) {
           pending.current = null;
           localStorage.removeItem(`${key}:operation`);
+          knownFailure.current = true;
+          setLastRejection({action,status:response.status});
         }
         throw Error(body.error || "Operation failed");
       }
@@ -314,15 +341,21 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       await persist(current.current);
       return true;
     } catch (e) {
+      const retained = cache(current.current);
+      setStatus(retained ? "Sync pending" : "Could not save");
       setError(
-        `Saved on this device. ${e instanceof Error ? e.message : "Cloud sync pending"}`,
+        `${retained ? "Saved on this device." : "This draft could not be retained. Keep this screen open."} ${e instanceof Error ? e.message : "Cloud sync pending"}`,
       );
-      return cache(current.current);
+      return retained;
     }
   }
   return {
     visit,
     accessDenied,
+    lastRejection,
+    lastAttemptRejected,
+    reconciliation,
+    pendingAction: pending.current ? String(pending.current.action) : null,
     record,
     ready,
     busy,
@@ -332,12 +365,23 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     command,
     resumeLater,
     reconcile,
+    // A successfully rechecked stock conflict may dismiss only a definitive
+    // rejection. Never erase the identity or error of an ambiguous write.
+    acknowledgeKnownFailure: () => {
+      if (!knownFailure.current || pending.current || lock.current || denied.current || corruptPending.current) return false;
+      knownFailure.current = false;
+      setError("");
+      return true;
+    },
     uncertain: Boolean(pending.current) && Boolean(error) && !lock.current,
     completedOperation,
     clearCompletedOperation:()=>setCompletedOperation(null),
     retry: async () => {
       if (await reconcile()) return true;
-      return command(String(pending.current?.action || "save"));
+      // A denied/unavailable read is not evidence that the original write
+      // failed. Only an authorised fresh absence permits the same request.
+      if(!pending.current || reconciliationRead.current!=="not_found")return false;
+      return command(String(pending.current.action));
     },
   };
 }

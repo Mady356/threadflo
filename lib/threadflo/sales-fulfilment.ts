@@ -1,4 +1,65 @@
-import type { SalesOrderLine } from "./sales-order";
+import type { SalesOrder, SalesOrderLine } from "./sales-order";
+import { sameQuantityUnit } from "./quantity-unit";
+
+export type SalesOrderFulfilmentState = {
+  version: number;
+  sourceProjectionVersion?: number;
+  piecePagingVersion?: number;
+  reservationBalanceVersion?: number;
+  reservationReviewRequired?: boolean;
+  handoverCount?: number;
+  sourceMatches?: import("./sales-source-match").SalesSourceMatch[];
+  order: SalesOrder;
+  preference: "together" | "partial";
+  revision: number;
+  pieces: (FulfilmentPiece & {
+    location_id: string;
+    barcode: string | null;
+    revision: number;
+    name: string;
+    code: string;
+    unit?: string | null;
+    retailPreset?: number | null;
+    serialized?: boolean;
+  })[];
+  hasMore: boolean;
+  reservations: { stock_id: string; line_id: string; quantity: number }[];
+  invoices: {
+    visitId: string;
+    lineId: string;
+    quantity: number;
+    reference: string;
+    invoiceLineId?: string;
+    handed?: number;
+    returned?: number;
+  }[];
+  advances: {
+    id: string;
+    amount: number;
+    remaining: number;
+    method: string;
+    reference: string;
+    date: string;
+  }[];
+  advanceUsage: {
+    id: string;
+    advanceId: string;
+    visitId: string;
+    amount: number;
+    reference: string;
+    date: string;
+  }[];
+  overview?: {
+    plans: {
+      lineId: string;
+      quantity: number;
+      productionOrderId?: string;
+      reference?: string;
+      issued?: boolean;
+    }[];
+    workState?: { unplanned?: number };
+  };
+};
 
 export type FulfilmentPiece = {
   id: string;
@@ -7,6 +68,7 @@ export type FulfilmentPiece = {
   colour: string;
   size?: string;
   allocated_line: string | null;
+  unit?: string | null;
 };
 const normal = (value: string | undefined) =>
   (value || "").trim().toLowerCase();
@@ -15,6 +77,7 @@ export function matchesOrderPiece(
   piece: FulfilmentPiece,
 ) {
   if (line.quantity <= line.invoiced + line.cancelled) return false;
+  if (piece.unit && !sameQuantityUnit(line.unit, piece.unit)) return false;
   if (piece.allocated_line) return piece.allocated_line === line.id;
   return (
     line.kind === "ready" &&

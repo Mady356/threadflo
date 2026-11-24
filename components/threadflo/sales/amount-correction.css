@@ -1,0 +1,607 @@
+/* Native Sales A02–A34 layout. Action appearance remains in approved.css.
+   Separate classes replace the legacy correction form rather than overriding it. */
+.tf-app.tf-approved:has(.tf-amount-correction) {
+  --tf-nav-offset: 0px;
+  padding-bottom: 0;
+}
+.tf-app:has(.tf-amount-correction) > .tf-tabbar {
+  display: none;
+}
+.tf-app .tf-amount-correction {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--tf-background);
+  font: 400 13px/1.45 var(--tf-font);
+}
+.tf-app .tf-amount-correction > .tf-task-header {
+  height: 81px;
+  min-height: 81px;
+  padding: 16px;
+  gap: 10px;
+}
+.tf-app .tf-amount-correction .tf-task-context-title {
+  min-width: 0;
+}
+.tf-app .tf-amount-correction .tf-task-context-title h1 {
+  margin: 0;
+  font: 600 18px/28px var(--tf-font);
+}
+.tf-app .tf-amount-correction .tf-task-context-title p {
+  margin: 4px 0 0;
+  color: var(--tf-muted);
+  font: 400 12px/17px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-amount-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 20px 14px;
+  overscroll-behavior: contain;
+}
+.tf-amount-fields {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tf-app .tf-amount-section-heading {
+  position: relative;
+  min-height: 26px;
+  margin: 0 0 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+}
+.tf-app .tf-amount-section-heading h2 {
+  margin: 0;
+  font: 600 15px/26px var(--tf-font);
+}
+.tf-amount-section-heading select {
+  position: absolute;
+  right: 0;
+  top: -9px;
+  max-width: 55%;
+  min-height: 44px;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  background: var(--tf-card);
+  color: var(--tf-ink);
+  font: 400 12px/20px var(--tf-font);
+}
+.tf-amount-original {
+  min-height: 107px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  background: var(--tf-card);
+  padding: 11px 12px 9px;
+  margin-bottom: 27px;
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-amount-original strong {
+  display: block;
+  font: 600 14px/22px var(--tf-font);
+}
+.tf-app .tf-amount-original small {
+  display: block;
+  margin-top: 7px;
+  color: var(--tf-muted);
+  font: 400 11px/20px var(--tf-font);
+}
+.tf-app .tf-amount-original p {
+  margin: 15px 0 0;
+  color: var(--tf-muted);
+  font: 400 12px/21px var(--tf-font);
+}
+.tf-app .tf-amount-price,
+.tf-app .tf-amount-reason {
+  display: flex;
+  flex-direction: column;
+  font: 600 13px/24px var(--tf-font);
+  gap: 10px;
+  margin: 0;
+}
+.tf-app .tf-amount-price > div {
+  min-height: 67px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+  padding: 5px 11px 6px;
+}
+.tf-app .tf-amount-price small {
+  color: var(--tf-muted);
+  font: 400 10px/20px var(--tf-font);
+}
+.tf-amount-price > div > div {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+  min-width: 0;
+}
+.tf-app .tf-amount-price > div > div > span,
+.tf-app .tf-amount-price input {
+  font: 600 17px/29px var(--tf-font);
+  color: var(--tf-ink);
+}
+.tf-app .tf-amount-price input {
+  width: 100%;
+  min-width: 0;
+  height: 29px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: textfield;
+}
+.tf-amount-price input::-webkit-inner-spin-button,
+.tf-amount-price input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.tf-app .tf-amount-reason {
+  margin-top: 22px;
+  gap: 8px;
+}
+.tf-app .tf-amount-reason input {
+  height: 49px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  padding: 11px;
+  background: var(--tf-card);
+  font: 400 12px/22px var(--tf-font);
+  color: var(--tf-ink);
+}
+.tf-amount-delta {
+  margin-top: 21px;
+  border-top: 1px solid var(--tf-border);
+  min-height: 65px;
+  padding: 14px 0;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tf-app .tf-amount-delta > span {
+  font: 400 12px/24px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-amount-delta > strong {
+  font: 600 17px/29px var(--tf-font);
+}
+.tf-app .tf-amount-settlement {
+  border: 0;
+  border-top: 1px solid var(--tf-border);
+  background: transparent;
+  color: var(--tf-muted);
+  width: 100%;
+  min-height: 49px;
+  padding: 13px 0 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 10px;
+  text-align: left;
+  font: 400 12px/23px var(--tf-font);
+  cursor: pointer;
+}
+.tf-app .tf-amount-settlement strong {
+  color: var(--tf-ink);
+  font: 600 12px/23px var(--tf-font);
+  text-align: right;
+}
+.tf-app .tf-amount-outstanding {
+  cursor: default;
+  min-height: 54px;
+}
+.tf-app .tf-amount-outstanding strong {
+  font-size: 14px;
+}
+.tf-app .tf-amount-reference {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+  min-height: 56px;
+  padding: 5px 10px;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  background: var(--tf-card);
+}
+.tf-app .tf-amount-reference > span {
+  font: 400 10px/20px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-amount-reference input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font: 600 12px/23px var(--tf-font);
+}
+.tf-amount-warning {
+  padding: 12px;
+  margin: 0 0 14px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+  overflow-wrap: anywhere;
+}
+.tf-amount-warning > .tf-button {
+  width: 100%;
+  margin-top: 8px;
+}
+.tf-app .tf-amount-retained {
+  margin: -12px 0 18px;
+  font: 400 11px/18px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-amount-sheet .tf-sheet {
+  max-height: calc(100dvh - 16px);
+  padding: 10px 18px 14px;
+  gap: 0;
+  overflow: auto;
+  border-radius: 18px 18px 0 0;
+}
+.tf-app.tf-approved .tf-amount-sheet > .tf-overlay {
+  background: transparent;
+}
+.tf-amount-sheet .tf-grab {
+  flex: none;
+  margin: 0 auto 4px;
+}
+.tf-app .tf-amount-sheet .tf-sheet-head {
+  height: 44px;
+  min-height: 44px;
+  margin-bottom: 14px;
+  flex: none;
+  align-items: center;
+}
+.tf-app .tf-amount-sheet .tf-sheet-head h2 {
+  font: 600 18px/30px var(--tf-font);
+  margin: 0;
+}
+.tf-app .tf-amount-settlement-sheet .tf-sheet {
+  height: 397px;
+  min-height: 397px;
+}
+.tf-app .tf-amount-method-sheet .tf-sheet {
+  height: 379px;
+  min-height: 379px;
+}
+.tf-amount-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 9px;
+}
+.tf-app .tf-amount-options > button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 68px;
+  min-height: 68px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+  text-align: left;
+  color: var(--tf-ink);
+  cursor: pointer;
+}
+.tf-app .tf-amount-options strong {
+  position: absolute;
+  top: 9px;
+  left: 11px;
+  right: 11px;
+  height: 24px;
+  font: 600 13px / normal var(--tf-font);
+}
+.tf-app .tf-amount-options small {
+  position: absolute;
+  top: 37px;
+  left: 11px;
+  right: 11px;
+  min-height: 24px;
+  font: 400 11px / normal var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-amount-options > button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.tf-app .tf-amount-method-sheet .tf-amount-options {
+  gap: 11px;
+}
+.tf-app .tf-amount-method-sheet .tf-amount-options > button {
+  height: 65px;
+  min-height: 65px;
+}
+.tf-app .tf-amount-method-sheet .tf-amount-options small {
+  top: 34px;
+}
+.tf-app .tf-amount-sheet-note {
+  margin: 28px 0 0;
+  font: 400 11px/22px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-amount-method-sheet .tf-amount-sheet-note {
+  margin-top: 23px;
+  min-height: 24px;
+  font: 400 10px / normal var(--tf-font);
+}
+.tf-app .tf-amount-review-sheet .tf-sheet {
+  min-height: 434px;
+}
+.tf-amount-review-card {
+  min-height: 225px;
+  margin-top: 4px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  padding: 10px 11px 12px;
+  background: var(--tf-card);
+}
+.tf-app .tf-amount-review-card > strong {
+  display: block;
+  min-height: 24px;
+  font: 600 13px/24px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-amount-review-card > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  min-height: 22px;
+}
+.tf-app .tf-amount-review-card > div > span {
+  font: 400 11px/22px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-amount-review-card b {
+  font: 600 12px/23px var(--tf-font);
+  text-align: right;
+}
+.tf-amount-review-card > .tf-amount-review-reduction {
+  margin-top: 9px;
+  padding-top: 7px;
+  min-height: 31px;
+  border-top: 1px solid var(--tf-border);
+}
+.tf-app .tf-amount-review-card > .tf-amount-review-reduction > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tf-ink);
+}
+.tf-app .tf-amount-review-reduction > b {
+  font-size: 13px;
+}
+.tf-amount-review-card > .tf-amount-review-settlement {
+  margin-top: 15px;
+}
+.tf-app .tf-amount-review-settlement b {
+  font-size: 11px;
+  max-width: 68%;
+}
+.tf-app .tf-amount-review-reason {
+  margin: 8px 0 13px;
+  min-height: 21px;
+  font: 400 11px/21px var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.tf-amount-review-sheet .tf-sheet > .tf-primary {
+  width: 100%;
+  flex: none;
+}
+.tf-app .tf-amount-eligibility {
+  margin-top: 8px;
+  color: var(--tf-muted);
+  font: 400 10px/17px var(--tf-font);
+}
+.tf-amount-eligibility summary {
+  cursor: pointer;
+  min-height: 17px;
+}
+.tf-amount-eligibility[open] {
+  padding-bottom: 8px;
+}
+.tf-amount-eligibility p {
+  margin: 8px 0;
+}
+.tf-amount-eligibility label {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  min-height: 44px;
+  margin: 8px 0;
+  font: 400 11px/18px var(--tf-font);
+}
+.tf-amount-eligibility input {
+  margin-top: 3px;
+  flex: none;
+}
+.tf-app .tf-amount-approval-sheet .tf-sheet {
+  height: 261px;
+  min-height: 261px;
+}
+.tf-app .tf-amount-approval-sheet .tf-sheet-head h2 {
+  font-size: 19px;
+}
+.tf-app .tf-amount-approval-sheet .tf-sheet > p {
+  margin: 0 0 37px;
+  min-height: 53px;
+  font: 400 12px/20px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-amount-approval-sheet .tf-sheet > .tf-primary {
+  width: 100%;
+  flex: none;
+}
+.tf-app .tf-amount-recorded {
+  padding-top: 22px;
+}
+.tf-app .tf-amount-customer {
+  margin: 0;
+  font: 600 19px/32px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-amount-issued {
+  margin: 5px 0 31px;
+  font: 400 11px/21px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-amount-record-card {
+  min-height: 224px;
+  padding: 11px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  background: var(--tf-card);
+  margin-top: 12px;
+}
+.tf-amount-record-card:first-of-type {
+  margin-top: 0;
+}
+.tf-app .tf-amount-record-card > strong {
+  display: block;
+  font: 600 13px/22px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-amount-record-card > small {
+  display: block;
+  margin-top: 8px;
+  color: var(--tf-muted);
+  font: 400 11px/21px var(--tf-font);
+}
+.tf-amount-record-card > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 35px;
+}
+.tf-app .tf-amount-record-card > div > span {
+  font: 400 12px/21px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-amount-record-card b {
+  font: 600 12px/21px var(--tf-font);
+  text-align: right;
+}
+.tf-amount-record-card > div:first-of-type {
+  margin-top: 12px;
+  border-top: 1px solid var(--tf-border);
+  padding-top: 11px;
+  min-height: 46px;
+}
+.tf-amount-record-card > .tf-amount-record-reduction {
+  border-top: 1px solid var(--tf-border);
+  padding-top: 12px;
+  min-height: 44px;
+}
+.tf-app .tf-amount-record-card > .tf-amount-record-reduction > span {
+  font-weight: 600;
+  color: var(--tf-ink);
+}
+.tf-app .tf-amount-record-reduction > b {
+  font-size: 13px;
+}
+.tf-app .tf-amount-record-reason {
+  margin: 36px 0 10px;
+  font: 600 13px/22px var(--tf-font);
+}
+.tf-app .tf-amount-reason-text {
+  margin: 0;
+  font: 400 12px/22px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-amount-record-settlement {
+  margin: 28px 0 0;
+  font: 400 12px/22px var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+@media (max-height: 600px) {
+  .tf-app .tf-amount-sheet .tf-sheet {
+    min-height: 0;
+    max-height: calc(100dvh - 12px);
+  }
+  .tf-app .tf-amount-correction > .tf-task-header {
+    height: auto;
+    min-height: 74px;
+  }
+  .tf-amount-scroll {
+    padding-bottom: 24px;
+  }
+}
+/* Source-linked native A01/A10–13/A16/A23–24 instances; the issued invoice's
+   original financial/receipt rows and existing shared action styles stay intact. */
+.tf-app .tf-amount-source-entry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  margin-top: 28px;
+  padding: 10px 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  background: var(--tf-card);
+  text-decoration: none;
+  color: var(--tf-ink);
+}
+.tf-app .sales-v2-wholesale-record .sales-v2-service-record-items a.tf-amount-source-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: auto;
+  min-width: 84px;
+  white-space: nowrap;
+}
+.tf-app .tf-amount-source-entry strong {
+  font: 600 13px/21px var(--tf-font);
+}
+.tf-app .tf-amount-source-entry > span {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  font: 400 18px/30px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-amount-source-links {
+  display: grid;
+  gap: 12px;
+  margin-top: 25px;
+}
+.tf-app .tf-amount-source-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 82px;
+  padding: 9px 12px 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  background: var(--tf-card);
+  text-decoration: none;
+  color: var(--tf-ink);
+}
+.tf-app .tf-amount-source-card strong {
+  font: 600 13px/22px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-amount-source-card small {
+  font: 400 11px/23px var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.tf-amount-source-links-compact {
+  margin-top: 12px;
+}

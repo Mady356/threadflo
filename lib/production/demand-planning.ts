@@ -1,4 +1,7 @@
 import type { SalesOrderLine } from "@/lib/threadflo/sales-order";
+import { quantityUnit } from "@/lib/threadflo/quantity-unit";
+import type { OrderAttachment } from "@/lib/threadflo/sales-order-attachments";
+import { validPlanExecutionAttachments } from "./pending-plan-media";
 
 export type UnplannedOrder = {
   id: string;
@@ -20,6 +23,7 @@ export type DemandSelection = {
   quantity: number;
   instructions?: string;
   description?: string;
+  executionAttachments?: OrderAttachment[];
 };
 export type DemandPlanRequest = {
   entity: string;
@@ -27,6 +31,8 @@ export type DemandPlanRequest = {
   name: string;
   workType: string;
   due: string;
+  /** Optional plan preference. It does not create or assign a physical JI. */
+  preferredWorkerId?: string;
   planLines: DemandSelection[];
 };
 export function demandLineKey(orderId: string, lineId: string) {
@@ -69,6 +75,8 @@ export function validateDemandPlan(
     !request.workType.trim() ||
     request.workType.length > 120 ||
     !/^$|^\d{4}-\d{2}-\d{2}$/.test(request.due) ||
+    (request.preferredWorkerId !== undefined &&
+      !uuid.test(request.preferredWorkerId)) ||
     !request.planLines.length ||
     request.planLines.length > 100
   )
@@ -93,7 +101,9 @@ export function validateDemandPlan(
       (row.description !== undefined &&
         (typeof row.description !== "string" ||
           !row.description.trim() ||
-          row.description.length > 500))
+          row.description.length > 500)) ||
+      (row.executionAttachments !== undefined &&
+        !validPlanExecutionAttachments(row.executionAttachments))
     )
       throw Error("Review original Sales Order lines and quantities.");
     keys.add(key);
@@ -109,9 +119,7 @@ export function validateDemandPlan(
       )
         throw Error("Sales demand changed. Reload before planning.");
       if (
-        !["m", "mtr", "metre", "meter", "kg", "g", "l", "litre"].includes(
-          line.unit.toLowerCase(),
-        ) &&
+        !["m", "kg", "g", "l"].includes(quantityUnit(line.unit)) &&
         !Number.isInteger(row.quantity)
       )
         throw Error("Pieces require whole quantities.");

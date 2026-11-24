@@ -24,10 +24,13 @@ import {
 } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
 import { customerMobile, optionalCustomerPhone } from "@/lib/threadflo/customer-details";
-import { requireDeferredRefundLedger } from "./sales-refund-capability";
+import { requireDeferredRefundLedger, requireOptionalRefundReference } from "./sales-refund-capability";
 import {salesFinancialState} from './sales-finance';
 import {invoiceBalance,allocateKeptPaise} from '@/lib/threadflo/sales-finance';
 import {collectionAllocation,collectionToday} from '@/lib/threadflo/sales-collection';
+import {validHandoverConfirmation} from '@/lib/threadflo/sales-handover';
+import {salesReturnDocuments} from './sales-return-documents';
+import {salesExchangeLinks} from './sales-exchange-links';
 
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -104,7 +107,7 @@ export async function requireVisit(actor: OperationalActor, id: string) {
 export async function visitDetails(actor: OperationalActor, id: string) {
   const row = await requireVisit(actor, id),
     db = salesDatabase();
-  const [receipts, lines, events, credits, collections] = await Promise.all([
+  const [receipts, lines, events, credits, collections, returnHistory, exchangeHistory] = await Promise.all([
     db
       .from("sales_receipts")
       .select("*")
@@ -120,6 +123,8 @@ export async function visitDetails(actor: OperationalActor, id: string) {
     db.from("sales_collection_documents")
       .select("event_id,reference,accounting_date,amount,due_before,due_after,actual_received_total,snapshot,created_at")
       .eq("visit_id", id).eq("business_id",actor.businessId).eq("company_entity_id",row.company_entity_id).order("created_at"),
+    salesReturnDocuments(actor,row),
+    salesExchangeLinks(actor,row),
   ]);
   // Old deployments retain read access to their original invoices. Collections
   // fail closed below until the forward receipt-document migration is present.
@@ -152,7 +157,7 @@ export async function visitDetails(actor: OperationalActor, id: string) {
     throw new AuthError("Could not check existing alteration readiness", 503);
   return {
     ...row,
-    ...await (async()=>{const finance=await salesFinancialState(actor,row);return finance?{adjusted:finance.adjusted,balance_due:finance.balanceDue,amountCorrections:finance.adjustments,...(finance.retainedBasisVersion===1?{remainingLineBasis:finance.lineBasis}:{})}:{};})(),
+    ...await (async()=>{const finance=await salesFinancialState(actor,row);return finance?{adjusted:finance.adjusted,balance_due:finance.balanceDue,amountCorrections:finance.adjustments,...(finance.returnAllocationVersion===1?{returnAllocationVersion:1 as const}:{}),...(finance.retainedBasisVersion===1?{remainingLineBasis:finance.lineBasis}:{})}:{};})(),
     invoice_number: row.document?.document?.h?.issued_invoice_number,
     receipts: receipts.data,
     collections: (collections.data || []).map(c=>({...c,
@@ -160,8 +165,15 @@ export async function visitDetails(actor: OperationalActor, id: string) {
       amount:Number(c.amount),due_before:Number(c.due_before),due_after:Number(c.due_after),actual_received_total:Number(c.actual_received_total),
     })),
     collectionDocumentsAvailable: !missingCollections,
+    returnDocuments: returnHistory.documents,
+    returnDocumentsAvailable: returnHistory.available,
+    returnDocumentsNext: returnHistory.next,
+    exchangeLinks: exchangeHistory.links,
+    exchangeLinksAvailable: exchangeHistory.available,
+    exchangeLinksNext: exchangeHistory.next,
     lines: (lines.data || []).map((l) => ({
       ...l,
+      quantity:Number(l.quantity),handed:Number(l.handed),returned:Number(l.returned),total:Number(l.total),
       alterationStatus: legacy.data?.find((t) => t.id === l.task_id)?.status || null,
       readiness: l.production_job_id
         ? work?.find((j) => j.id === l.production_job_id)?.status ===
@@ -181,6 +193,9 @@ export async function visitDetails(actor: OperationalActor, id: string) {
     events: events.data,
     credits: credits.data,
   };
+}
+async function committedVisitDetails(actor:OperationalActor,id:string){
+  try{return await visitDetails(actor,id);}catch{throw new AuthError("The original Sales operation was submitted, but its saved record could not be verified. Check the original result before retrying.",503);}
 }
 export async function salesCommand(
   actor: OperationalActor,
@@ -225,7 +240,7 @@ export async function salesCommand(
   // Check committed event before mutable stock/pricing checks on an ambiguous retry.
   const { data: committed, error: eventError } = await db
     .from("sales_visit_events")
-    .select("visit_id,business_id,request_hash")
+    .select("visit_id,business_id,actor_id,request_hash")
     .eq("id", eventId)
     .maybeSingle();
   if (eventError)
@@ -234,11 +249,12 @@ export async function salesCommand(
       503,
     );
   if (committed) {
+    if(committed.actor_id!==actor.userId)throw new AuthError("Operation identity belongs to another operator",403);
     if (committed.business_id !== actor.businessId || committed.visit_id !== id)
       throw new AuthError("Operation identity belongs to another visit", 409);
     if (committed.request_hash && committed.request_hash !== requestHash)
       throw new AuthError("Operation identity reused with changed inputs", 409);
-    return visitDetails(actor, id);
+    return committedVisitDetails(actor, id);
   }
   if (action === "exchange") {
     if (!adminRole(actor.role))
@@ -324,8 +340,10 @@ export async function salesCommand(
         returnPayload: returnPrepared.p_payload,
       },
     });
-    if (error) throw new AuthError(error.message, 409);
-    return visitDetails(actor, id);
+    if (error?.code === "42501")
+      throw new AuthError("You are not authorised to save this sale.", 403, "sales_scope_denied");
+    if (error) throw new AuthError(error.message,["P0001","23502","23503","23505","23514","22P02","22003"].includes(String(error.code||""))?409:503);
+    return committedVisitDetails(actor, id);
   }
   if (["save", "confirm", "no_purchase", "discard"].includes(action)) {
     const visit = structuredClone(body.document!);
@@ -412,6 +430,8 @@ export async function salesCommand(
         if(capability.error||capability.data!==1)throw new AuthError('Exact colour and size checkout needs the reviewed database update. Your cart is retained; nothing issued.',503);
       }
       if(lines.some(l=>l.sourceSalesOrderId)){
+        const balance=await db.rpc('sales_v2_reservation_balance_version',{});
+        if(balance.error||balance.data!==1)throw new AuthError('Partial order invoicing requires the reviewed reservation-balance update. Your selection and prices are retained; nothing issued.',503);
         const capability=await db.rpc('sales_v2_fulfilment_version',{});
         if(capability.error||capability.data!==1)throw new AuthError('SO fulfilment needs its reviewed database update. Nothing issued.',503);
         if(lines.some(l=>l.sourceSalesOrderId&&(!UUID.test(String(l.sourceSalesOrderId))||!UUID.test(String(l.sourceSalesOrderLineId))||!Number.isInteger(Number(l.sourceSalesOrderRevision)))))throw new AuthError('Reload the original Sales Order allocation.',400);
@@ -457,6 +477,12 @@ export async function salesCommand(
           ) || [];
         if (
           line.pid && !line.serviceOnly &&
+          // Exact stock is checked below per original stock id, including the
+          // sum of every cart allocation of that id. A source-bound SO line
+          // cannot count another SO's holds in its own eligible pool, so
+          // comparing that pool against all same-product cart demand rejects
+          // otherwise valid combined invoices from distinct order holds.
+          !(Number(visit.document.h.retail_workflow_version)===1 && line.stockId) &&
           units.reduce((n, u) => n + number(u.quantity), 0) <
             lines
               .filter((l) => l.pid === line.pid)
@@ -648,6 +674,14 @@ export async function salesCommand(
       throw new AuthError("Select at least one item", 400);
     if (action === "return" && !adminRole(actor.role))
       throw new AuthError("A manager must authorise returns", 403);
+    if (action === "return" && payload.returnAllocation !== undefined) {
+      const split=payload.returnAllocation as Record<string,unknown>;
+      const moneyKeys=["dueBefore","returnValue","balanceReduction","excess"];
+      if (!split || Array.isArray(split) || split.version!==1 || Object.keys(split).length!==5 || moneyKeys.some(key=>typeof split[key]!=="number"||!Number.isFinite(split[key])||Number(split[key])<0||Math.abs(Number(split[key])*100-Math.round(Number(split[key])*100))>1e-6))
+        throw new AuthError("Review the original invoice balance and return allocation.",400);
+      const source=await salesFinancialState(actor,record,true);
+      if(source?.returnAllocationVersion!==1)throw new AuthError("Unpaid-balance-first returns require their database update. Nothing new was submitted.",503);
+    }
     if (action === "return" && payload.refundPayableVersion !== undefined &&
       (payload.refundPayableVersion !== 1 || payload.outcome !== "Refund" || !["Cash", "UPI", "Card", "Bank transfer"].includes(String(payload.refundMethod))))
       throw new AuthError("Choose a supported planned refund method.", 400);
@@ -659,7 +693,8 @@ export async function salesCommand(
     if(action==='return'&&payload.actualRefund){
       await salesFinancialState(actor,record,true);
       const payment=payload.actualRefund as {sent?:boolean;reference?:string};
-      if(payload.outcome!=='Refund'||payload.refundPayableVersion!==1||payment.sent!==true||typeof payment.reference!=='string'||!payment.reference.trim()||payment.reference.length>200)throw new AuthError('Confirm the actual refund and its payment reference.',400);
+      if(payload.outcome!=='Refund'||payload.refundPayableVersion!==1||payment.sent!==true||typeof payment.reference!=='string'||payment.reference.length>200)throw new AuthError('Confirm the actual refund and review its optional payment reference.',400);
+      if(!payment.reference.trim())await requireOptionalRefundReference(()=>db.rpc('sales_v2_optional_refund_reference_version',{}));
     }
     if(action==='return'&&(payload.lines as Record<string,unknown>[]).some(line=>!['Unworn, tags on','Worn','Damaged','Sellable','Repair'].includes(String(line.condition))||!['Hold for check','Back to sale'].includes(String(line.disposition))))
       throw new AuthError('Choose a condition and disposition for every returned item.',400);
@@ -667,6 +702,17 @@ export async function salesCommand(
       throw new AuthError('Damaged or unsaleable returns need owner approval before becoming available. Receive them on hold.',403);
     // Never trust a client-provided capability flag.
     payload.allowReadinessOverride = false;
+    if (action === "handover") {
+      const lines = payload.lines as {id:string;quantity:number}[];
+      if (lines.length > 150 || new Set(lines.map(l=>l?.id)).size !== lines.length ||
+        lines.some(l=>!l||!UUID.test(l.id)||!Number.isFinite(l.quantity)||l.quantity<=0||Math.abs(l.quantity*1000-Math.round(l.quantity*1000))>1e-6))
+        throw new AuthError("Choose distinct original invoice items and valid handover quantities.",400);
+      if (payload.handover !== undefined) {
+        if (!validHandoverConfirmation(payload.handover)) throw new AuthError("Verify the actual handover method and recipient.",400);
+        const capability=await db.rpc("sales_v2_handover_confirmation_version",{});
+        if(capability.error||capability.data!==1)throw new AuthError("Physical handover confirmation requires its database update. Nothing new was submitted.",503);
+      }
+    }
     if (action === "handover" && payload.override) {
       const reason = String((payload.override as { reason?: unknown }).reason || "").trim();
       if (!adminRole(actor.role)) throw new AuthError("A manager must authorise readiness overrides", 403);
@@ -721,6 +767,14 @@ export async function salesCommand(
   const { error } = await db.rpc("sales_visit_command", parameters);
   if (error) {
     const msg = error.message;
+    // Relevant PR36 follow-up: an explicit PostgreSQL authorization exception
+    // rolls back this RPC. It is not a lost response or an unknown commit.
+    // Do not expose its table, function, SQL or internal scope details.
+    if (error.code === "42501")
+      throw new AuthError("You are not authorised to save this sale.", 403, "sales_scope_denied");
+    // A transport failure may occur after the transaction committed. Only a
+    // PostgreSQL rollback response can make a new financial identity safe.
+    if(!["P0001","23502","23503","23505","23514","22P02","22003"].includes(String(error.code||""))&&!(error.code==='40001'&&/^(review_return_balance_allocation|no_refund_due_review_return)$/.test(msg)))throw new AuthError("The original Sales operation could not be verified. Check its saved result before retrying.",503);
     if (msg.includes("private_draft")) throw new AuthError("Record not found in this account.", 404);
     throw new AuthError(
       /revision_conflict/.test(msg)
@@ -739,8 +793,10 @@ export async function salesCommand(
             ? "Stock changed before confirmation. Your draft is retained."
             : msg,
       409,
-      action === "return" && /revision_conflict|return_exceeds_handed_quantity|return_exceeds_unpaid_balance|return_exceeds_paid_amount/.test(msg) ? "return_not_committed" : undefined,
+      action === "return" && /revision_conflict|return_exceeds_handed_quantity|return_exceeds_unpaid_balance|return_exceeds_paid_amount|review_return_balance_allocation|no_refund_due_review_return|mixed_unpaid_exchange_requires_review/.test(msg) ? "return_not_committed" : undefined,
     );
   }
-  return visitDetails(actor, id);
+  // The write has already been acknowledged. A failed follow-up read (even a
+  // new scope denial) cannot retroactively turn that commit into not-applied.
+  return committedVisitDetails(actor,id);
 }

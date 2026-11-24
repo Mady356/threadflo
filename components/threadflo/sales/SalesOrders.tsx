@@ -82,9 +82,9 @@ function SalesOrderEditor({
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [pending, setPending] = useState<Operation | null>(null),
-    [sheet, setSheet] = useState<
-      "customer" | "catalogue" | "advance" | null
-    >(null),
+    [sheet, setSheet] = useState<"customer" | "catalogue" | "advance" | null>(
+      null,
+    ),
     [line, setLine] = useState<SalesOrderLine | null>(null),
     [history, setHistory] = useState<
       { revision: number; action: string; document: SalesOrder }[]
@@ -330,9 +330,12 @@ function SalesOrderEditor({
       setEditing(false);
       setReviewImpact(false);
       setSheet(null);
-      if (request.action === "cancel") router.replace(`/sales/orders?id=${body.order.id}&cancel=1`);
-      if (!id) router.replace(`/sales/orders?id=${body.order.id}&saved=1`);
-      else setAttempt((n) => n + 1);
+      if (request.action === "cancel")
+        router.replace(`/sales/orders?id=${body.order.id}&cancel=1`);
+      if (!id) {
+        setReady(false);
+        router.replace(`/sales/orders?id=${body.order.id}&saved=1`);
+      } else setAttempt((n) => n + 1);
     } catch (e) {
       if (alive.current)
         setError(e instanceof Error ? e.message : "Save not confirmed.");
@@ -385,7 +388,21 @@ function SalesOrderEditor({
     }
   }
   if (order && (params.get("cancel") === "1" || pending?.action === "cancel"))
-    return <SalesOrderCancellation order={order} ready={ready} pending={Boolean(pending)} busy={busy} error={error} confirm={() => void submit("cancel")} recover={() => void submit("cancel")} back={() => {setError(""); router.replace(`/sales/orders?id=${order.id}`);}} />;
+    return (
+      <SalesOrderCancellation
+        order={order}
+        ready={ready}
+        pending={Boolean(pending)}
+        busy={busy}
+        error={error}
+        confirm={() => void submit("cancel")}
+        recover={() => void submit("cancel")}
+        back={() => {
+          setError("");
+          router.replace(`/sales/orders?id=${order.id}`);
+        }}
+      />
+    );
   if (revisionSource && order)
     return (
       <>
@@ -482,10 +499,16 @@ function SalesOrderEditor({
               setProductionImpacts([]);
               setEditing(true);
             }}
-            onCancel={() => router.replace(`/sales/orders?id=${order.id}&cancel=1`)}
+            onCancel={() =>
+              router.replace(`/sales/orders?id=${order.id}&cancel=1`)
+            }
           />
         ) : (
-          <SalesOrderDetails order={order} overview={overview} justSaved={params.get("saved")==="1"} />
+          <SalesOrderDetails
+            order={order}
+            overview={overview}
+            justSaved={params.get("saved") === "1"}
+          />
         )
       ) : (
         <div className="so-body">
@@ -554,11 +577,16 @@ function SalesOrderEditor({
               <div className="so-customer">
                 <div>
                   <small>CUSTOMER</small>
-                  <strong>{order.customer.name || "Choose customer"}</strong>
+                  <strong>
+                    {order.customer.name ||
+                      (fromVisit ? "Walk-in" : "Choose customer")}
+                  </strong>
                   <span>
                     {order.customer.phone
                       ? `${fromVisit ? "Phone · " : ""}•••• ${order.customer.phone.slice(-4)}`
-                      : "Phone optional"}
+                      : fromVisit && !order.customer.id
+                        ? "No customer selected"
+                        : "Phone optional"}
                   </span>
                 </div>
                 <button disabled={locked} onClick={() => setSheet("customer")}>
@@ -597,7 +625,10 @@ function SalesOrderEditor({
                   <span className="so-line-description">
                     <strong>Ready-made</strong>
                     <small>
-                      {new Set(readyLines.map((l) => l.productId)).size} designs
+                      {new Set(readyLines.map((l) => l.productId)).size}{" "}
+                      {new Set(readyLines.map((l) => l.productId)).size === 1
+                        ? "design"
+                        : "designs"}{" "}
                       · {readyQuantity} pieces
                     </small>
                   </span>
@@ -630,7 +661,14 @@ function SalesOrderEditor({
                       <strong>{item.name}</strong>
                       <small>
                         {item.colour ? `${item.colour} · ` : ""}
-                        {item.quantity} {item.unit}
+                        {item.quantity}{" "}
+                        {["pcs", "pc", "piece", "pieces"].includes(
+                          item.unit.toLowerCase(),
+                        )
+                          ? item.quantity === 1
+                            ? "piece"
+                            : "pieces"
+                          : item.unit}
                       </small>
                       <small>
                         {item.fulfilment}
@@ -699,7 +737,9 @@ function SalesOrderEditor({
                 <Button
                   variant="danger"
                   disabled={busy || Boolean(pending) || !ready}
-                  onClick={() => router.replace(`/sales/orders?id=${order.id}&cancel=1`)}
+                  onClick={() =>
+                    router.replace(`/sales/orders?id=${order.id}&cancel=1`)
+                  }
                 >
                   Cancel remaining demand
                 </Button>
@@ -732,16 +772,26 @@ function SalesOrderEditor({
           <Button
             variant="primary"
             disabled={locked}
-            onClick={() => void submit("save")}
+            onClick={() =>
+              order.customer.id ? void submit("save") : setSheet("customer")
+            }
           >
-            {busy ? "Saving…" : "Save sales order"}
+            {busy
+              ? "Saving…"
+              : order.customer.id
+                ? "Save sales order"
+                : "Choose customer"}
           </Button>
           <small>
-            {order.initialAdvance
-              ? `Saves demand and one verified ${money(order.initialAdvance.amount)} advance; no inventory is sold`
-              : fromVisit
-                ? "Saving confirms customer demand; no inventory is sold yet"
-                : "Production can be started from the saved order"}
+            {!order.customer.id
+              ? "Choose a customer before saving a committed Sales Order."
+              : order.lines.some((line) => line.fulfilment === "Source")
+                ? "Supplier purchase is separate; stock enters on receipt"
+                : order.initialAdvance
+                  ? `Saves demand and one verified ${money(order.initialAdvance.amount)} advance; no inventory is sold`
+                  : fromVisit
+                    ? "Saving confirms customer demand; no inventory is sold yet"
+                    : "Production can be started from the saved order"}
           </small>
         </footer>
       ) : null}

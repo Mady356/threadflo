@@ -29,7 +29,7 @@ export async function GET(request: Request) {
     const rows = local
       ? (
           await local.query(
-            "select id,workspace from production_jobs where business_group_id=$1 and company_entity_id=$2 and workspace->'orderGroups' @> $3::jsonb and workspace->>'status'<>'draft' order by created_at desc,id limit 26 offset $4",
+            "select id,workspace from production_jobs where business_group_id=$1 and company_entity_id=$2 and workspace->'orderGroups' @> $3::jsonb and workspace->>'status'<>'draft' order by id limit 26 offset $4",
             [
               actor.businessGroupId,
               entity,

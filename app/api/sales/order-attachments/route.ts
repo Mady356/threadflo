@@ -11,6 +11,12 @@ import { boundedBody } from "@/lib/server/vision-storage";
 import { validOrderAttachment } from "@/lib/threadflo/sales-order-attachments";
 import { verifyOrderAttachment } from "@/lib/server/sales-order-attachments";
 import { orderReferenceReader } from "@/lib/server/sales-reference-access";
+import {
+  executionAttachmentActor,
+  executionAttachmentCapability,
+  assertExecutionUpload,
+} from "@/lib/server/production-execution-attachments";
+import { productionActor } from "@/lib/server/production-workspace";
 const bucket = "threadflo-sales-private",
   headers = {
     "Cache-Control": "private, no-store",
@@ -30,16 +36,29 @@ async function target(request: Request, write = false) {
     order = q.get("order") || "",
     line = q.get("line") || "",
     asset = q.get("asset") || "";
-  const { actor, production } = write
-    ? { actor: await salesActor(true), production: false }
-    : await orderReferenceReader(
-        request,
-        { entity, order, line, asset },
-        "attachment",
-      );
+  const execution = q.get("productionDemand") === "1" && q.has("revision");
+  if (
+    execution &&
+    (!/^[1-9][0-9]{0,8}$/.test(q.get("revision") || "") ||
+      q.has("productionOrder") ||
+      q.has("productionItem"))
+  )
+    throw new AuthError("Original execution upload not available.", 404);
+  const { actor, production } = execution
+    ? {
+        actor: await executionAttachmentActor(request, entity),
+        production: true,
+      }
+    : write
+      ? { actor: await salesActor(true), production: false }
+      : await orderReferenceReader(
+          request,
+          { entity, order, line, asset },
+          "attachment",
+        );
   if (
     ![entity, order, line, asset].every((id) => UUID.test(id)) ||
-    (write && !(await allowedEntities(actor)).includes(entity))
+    (write && !execution && !(await allowedEntities(actor)).includes(entity))
   )
     throw new AuthError("Attachment not available in this store.", 404);
   const db = salesDatabase(),
@@ -60,6 +79,8 @@ async function target(request: Request, write = false) {
     );
   const row = result.data;
   if (!row) throw new AuthError("Original reservation not found.", 404);
+  if (execution)
+    await assertExecutionUpload(actor, row, Number(q.get("revision")));
   if (!production && row.uploaded_by !== actor.userId) {
     if (write)
       throw new AuthError(
@@ -80,6 +101,27 @@ async function target(request: Request, write = false) {
 }
 export async function GET(request: Request) {
   try {
+    const q = new URL(request.url).searchParams;
+    if (q.get("view") === "capability") {
+      if (
+        q.get("productionDemand") !== "1" ||
+        !UUID.test(q.get("entity") || "") ||
+        [...q.keys()].some(
+          (key) => !["view", "entity", "productionDemand"].includes(key),
+        )
+      )
+        throw new AuthError(
+          "Invalid execution attachment capability scope.",
+          400,
+        );
+      return NextResponse.json(
+        await executionAttachmentCapability(
+          await productionActor(request),
+          q.get("entity")!,
+        ),
+        { headers },
+      );
+    }
     const { row } = await target(request);
     if (row.status !== "stored")
       throw new AuthError("The original is still uploading.", 409);
@@ -117,13 +159,24 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     origin(request);
-    const actor = await salesActor(true),
-      body = await (await boundedBody(request, 8192)).json();
+    const body = await (await boundedBody(request, 8192)).json();
+    const execution = body.productionDemand === true;
+    if (
+      (body.productionDemand !== undefined && !execution) ||
+      (execution &&
+        (!Number.isSafeInteger(body.revision) ||
+          body.revision < 1 ||
+          body.revision > 999999999))
+    )
+      throw new AuthError("Choose the original pending source revision.", 400);
+    const actor = execution
+      ? await executionAttachmentActor(request, body.entity)
+      : await salesActor(true);
     if (
       ![body.entity, body.order, body.line].every(
         (id) => typeof id === "string" && UUID.test(id),
       ) ||
-      !(await allowedEntities(actor)).includes(body.entity)
+      (!execution && !(await allowedEntities(actor)).includes(body.entity))
     )
       throw new AuthError("Attachment upload not authorised.", 403);
     if (
@@ -141,34 +194,52 @@ export async function POST(request: Request) {
         "Choose an original supported attachment up to 25 MB.",
         400,
       );
-    const result = await salesDatabase().rpc("sales_v2_attachment_reserve", {
-      p_business: actor.businessId,
-      p_group: actor.businessGroupId,
-      p_entity: body.entity,
-      p_actor: actor.userId,
-      p_request: {
-        id: body.id,
-        order: body.order,
-        line: body.line,
-        kind: body.kind,
-        mime: body.mime,
-        name: body.name,
-        size: body.size,
-        sha256: body.sha256,
+    const result = await salesDatabase().rpc(
+      execution
+        ? "production_execution_attachment_reserve"
+        : "sales_v2_attachment_reserve",
+      {
+        p_business: actor.businessId,
+        p_group: actor.businessGroupId,
+        p_entity: body.entity,
+        p_actor: actor.userId,
+        p_request: {
+          id: body.id,
+          order: body.order,
+          line: body.line,
+          kind: body.kind,
+          mime: body.mime,
+          name: body.name,
+          size: body.size,
+          sha256: body.sha256,
+          ...(execution ? { revision: body.revision } : {}),
+        },
       },
-    });
+    );
     if (result.error)
       throw new AuthError(
         result.error.message.includes("operation_changed")
           ? "This upload has different contents. Retry the retained original."
           : result.error.message.includes("storage_limit")
             ? "Daily attachment storage limit reached. Keep the original and retry later."
-            : "Attachment reservation could not be verified. Keep the original and retry.",
+            : /execution_source_changed|execution_line_not_pending|execution_source_not_open/.test(
+                  result.error.message,
+                )
+              ? "The original pending Sales Order changed. Reload before attaching execution instructions."
+              : /scope_denied/.test(result.error.message)
+                ? "Execution attachment upload is not authorised in this store."
+                : "Attachment reservation could not be verified. Keep the original and retry.",
         result.error.message.includes("operation_changed")
           ? 409
           : result.error.message.includes("storage_limit")
             ? 429
-            : 503,
+            : /execution_source_changed|execution_line_not_pending|execution_source_not_open/.test(
+                  result.error.message,
+                )
+              ? 409
+              : /scope_denied/.test(result.error.message)
+                ? 403
+                : 503,
       );
     const row = result.data;
     if (row.status === "stored")
@@ -180,7 +251,7 @@ export async function POST(request: Request) {
         {
           id: row.id,
           status: "uploading",
-          localUploadUrl: `/api/sales/order-attachments?${new URLSearchParams({ entity: body.entity, order: body.order, line: body.line, asset: body.id })}`,
+          localUploadUrl: `/api/sales/order-attachments?${new URLSearchParams({ entity: body.entity, order: body.order, line: body.line, asset: body.id, ...(execution ? { productionDemand: "1", revision: String(body.revision) } : {}) })}`,
         },
         { headers },
       );

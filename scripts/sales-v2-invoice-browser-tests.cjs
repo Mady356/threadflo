@@ -54,7 +54,7 @@ function record(n, wholesale) {
     lines = wholesale
       ? [
           line(n + 1, "Cotton kurta", 20, 1000),
-          line(n + 2, "Kids shirt", 20, 630),
+          { ...line(n + 2, "Kids shirt", 20, 630), variant: "" },
         ]
       : [line(n + 1, "Cotton kurta", 2, 1050)];
   const h = {
@@ -167,6 +167,33 @@ function record(n, wholesale) {
       retail = record(1500, false);
     records.set(wholesale.id, wholesale);
     records.set(retail.id, retail);
+    wholesale.collections = [
+      {
+        event_id: wholesale.receipts[0].event_id,
+        reference: "RC-8198",
+        accounting_date: "2026-11-20",
+        amount: 12000,
+        due_before: 32000,
+        due_after: 20000,
+        actual_received_total: 12000,
+        created_at: now,
+        snapshot: {
+          invoice: "SI-2056",
+          customer: "Meera Textiles",
+          customerPhone: "0000007788",
+          issuer: "Fictional Studio",
+          recordedBy: "Staff · Checkout operator",
+          locationId: location,
+          location: "Main Godown",
+          methods: [
+            { mode: "UPI", amount: 10000, reference: "" },
+            { mode: "Bank transfer", amount: 2000, reference: "" },
+          ],
+          verification: "staff_recorded",
+          origin: "invoice_issue",
+        },
+      },
+    ];
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       reducedMotion: "reduce",
@@ -321,7 +348,8 @@ function record(n, wholesale) {
         return route.fulfill({ json: { configured: false, items: [] } });
       return route.fulfill({ json: {} });
     });
-    async function shot(name) {
+    const captures = [];
+    async function shot(name, node) {
       await page.evaluate(() => document.fonts.ready);
       assert(
         await page.evaluate(() =>
@@ -358,6 +386,13 @@ function record(n, wholesale) {
       await page.screenshot({
         path: `${out}/${name}.png`,
         animations: "disabled",
+      });
+      captures.push({
+        name,
+        node: node || null,
+        path: `${out}/${name}.png`,
+        url: page.url(),
+        viewport: page.viewportSize(),
       });
       assert(
         await page.evaluate(
@@ -446,15 +481,27 @@ function record(n, wholesale) {
       page.getByText("Partially paid · 1 receipt event", { exact: true }),
     ).toBeVisible();
     await shot("payment-history-390");
+    await expect(
+      page.getByText("RC-8198 · Split payment", { exact: true }),
+    ).toBeVisible();
+    await shot("I06", "2475:9286");
     await page
       .getByRole("button", { name: "Back to invoice", exact: true })
       .click();
     await page.getByRole("button", { name: "Share ›", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
+    await page
+      .getByRole("button", { name: "Preview issued invoice", exact: true })
+      .click();
     await expect(
-      page.getByRole("link", { name: "Preview invoice ›", exact: true }),
-    ).toHaveAttribute("href", `/print/sales-visit/${wholesale.id}`);
-    await page.keyboard.press("Escape");
+      page.getByRole("region", {
+        name: "Original issued invoice preview",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Back to invoice", exact: true })
+      .click();
     await page.getByRole("button", { name: "Details ›", exact: true }).click();
     await expect(
       page.getByRole("heading", {
@@ -470,11 +517,11 @@ function record(n, wholesale) {
       page.getByRole("link", { name: "Preview issued document", exact: true }),
     ).toHaveAttribute("href", `/print/sales-visit/${wholesale.id}`);
     await expect(
-      page.getByRole("link", {
+      page.getByRole("button", {
         name: "Preview original issued tax invoice",
         exact: true,
       }),
-    ).toHaveAttribute("href", `/print/sales-visit/${wholesale.id}`);
+    ).toBeVisible();
     assert.equal(
       await page.getByRole("dialog").count(),
       0,
@@ -495,6 +542,19 @@ function record(n, wholesale) {
       1,
     );
     await shot("invoice-details-390");
+    await shot("I05", "2475:9248");
+    await page
+      .getByRole("button", {
+        name: "Preview original issued tax invoice",
+        exact: true,
+      })
+      .click();
+    await expect(
+      page.getByRole("region", {
+        name: "Original issued invoice preview",
+        exact: true,
+      }),
+    ).toBeVisible();
     await page
       .getByRole("button", { name: "Back to invoice", exact: true })
       .click();
@@ -506,13 +566,19 @@ function record(n, wholesale) {
     await page
       .getByRole("button", { name: "Record payment", exact: true })
       .click();
-    await expect(page.locator('.sales-v2-collection-task')).toBeVisible();
+    await expect(page.locator(".sales-v2-collection-task")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Record payment", exact: true }),
     ).toBeVisible();
-    await expect(page.getByLabel('Amount received',{exact:true})).toHaveValue('');
-    await expect(page.getByRole('button',{name:'Review ₹0 payment',exact:true})).toBeDisabled();
-    await page.getByRole('button',{name:'Back to invoice',exact:true}).click();
+    await expect(
+      page.getByLabel("Amount received", { exact: true }),
+    ).toHaveValue("");
+    await expect(
+      page.getByRole("button", { name: "Review ₹0 payment", exact: true }),
+    ).toBeDisabled();
+    await page
+      .getByRole("button", { name: "Back to invoice", exact: true })
+      .click();
     assert.equal(
       writes.length,
       0,
@@ -590,10 +656,7 @@ function record(n, wholesale) {
     });
     await search.fill("not-a-real-invoice");
     await expect(
-      page.getByText(
-        "No matching invoices. Try another invoice, customer or reference.",
-        { exact: true },
-      ),
+      page.getByText("No matching invoices", { exact: true }),
     ).toBeVisible();
     await shot("invoice-index-empty-390");
     homeDelay = 1500;
@@ -603,7 +666,7 @@ function record(n, wholesale) {
     ).toBeVisible();
     await shot("invoice-index-loading-390");
     await expect(
-      page.getByText("1 recent invoice", { exact: true }),
+      page.getByText("1 matching invoice", { exact: true }),
     ).toBeVisible();
     homeDelay = 0;
     homeFailure = true;
@@ -615,7 +678,7 @@ function record(n, wholesale) {
     homeFailure = false;
     await page.getByRole("button", { name: "Retry", exact: true }).click();
     await expect(
-      page.getByText("1 recent invoice", { exact: true }),
+      page.getByText("1 matching invoice", { exact: true }),
     ).toBeVisible();
     assert.equal(
       writes.length,
@@ -677,13 +740,14 @@ function record(n, wholesale) {
     onCredit.paid = 0;
     onCredit.balance_due = 32000;
     onCredit.receipts = [];
+    onCredit.collections = [];
     onCredit.document.document.h.customer_name =
       "Fictional wholesale customer with a long business name for narrow-screen wrapping";
     records.set(onCredit.id, onCredit);
     await page.reload();
     await expect(page.getByText("Unpaid", { exact: true })).toBeVisible();
     await expect(
-      page.getByText("No payment received yet.", { exact: true }),
+      page.getByText("No payment recorded", { exact: true }),
     ).toBeVisible();
     await page.setViewportSize({ width: 320, height: 720 });
     await shot("wholesale-credit-long-name-320");
@@ -697,10 +761,10 @@ function record(n, wholesale) {
     await page.getByText("Invoice actions", { exact: true }).click();
     await expect(
       page.getByRole("link", { name: "Return goods ›", exact: true }),
-    ).toHaveAttribute("href", `/sales/sales-returns?visit=${retail.id}`);
+    ).toHaveAttribute("href", `/sales?visit=${retail.id}&context=return`);
     await expect(
       page.getByRole("link", { name: "Correct amount ›", exact: true }),
-    ).toHaveAttribute("href", `/sales/corrections?visit=${retail.id}`);
+    ).toHaveAttribute("href", `/sales?visit=${retail.id}&context=correction`);
     await page.getByText("Invoice actions", { exact: true }).click();
     await page.getByRole("button", { name: "Share", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -728,6 +792,7 @@ function record(n, wholesale) {
           consoleErrors,
           writes,
           measurements,
+          captures,
         },
         null,
         2,

@@ -1,4 +1,5 @@
 import type {IssueOrderGroup} from './orders';
+import {productionOutputVariant} from './output-variant';
 /** One physical handover, append-only events. Planning is separate. */
 export type Material = {
   id: string;
@@ -125,11 +126,14 @@ export type Context = {
     id: string;
     title: string;
     business_product_code?: string;
+    metadata?: Record<string,unknown>;
     piece_serial?: string | null;
   }[];
   locations: string[];
   locationEntities?: Record<string, string>;
   workers: string[];
+  /** Server-verified future output identity; absent for every legacy request. */
+  outputIdentity?: (output:string,location:string,piece:number)=>{id:string;barcode:string};
 };
 export type Effect = {
   job: Job | null;
@@ -147,6 +151,7 @@ export type Effect = {
   payment?: Record<string, unknown>;
   worker?: Record<string, unknown>;
   review?: Record<string, unknown>;
+  outputIdentityReview?: Record<string, unknown>;
   products?: {id:string;title:string;code:string;stage:'wip'|'finished';unit:string;photo?:string}[];
 };
 export function demand(ok: unknown, message: string): asserts ok {
@@ -537,7 +542,7 @@ export function applyProduction(
           new Set(job.inputs.map((m) => m.id)).size === job.inputs.length,
           "Duplicate issue line identity",
         );
-        demand(new Set(job.inputs.map(m=>`${m.orderGroupId||''}:${m.stockId}`)).size===job.inputs.length,'Duplicate stock in the same order section');
+        demand(new Set(job.inputs.map(m=>`${m.orderGroupId||''}:${job!.receiptWorkflowVersion===2 ? `${m.orderItemId||''}:` : ''}${m.stockId}`)).size===job.inputs.length,'Duplicate stock in the same order section');
         // All order sections compete for the same physical source. Validate the
         // total first; the existing deterministic stock-CAS commit protects races.
         const allocated=new Map<string,number>();
@@ -779,6 +784,7 @@ export function applyProduction(
             demand(!(closed||incremental)||line.stage!=='finished'||Boolean(line.productId),'Choose the exact Item Master variant for finished output');
             const linked=line.productId?product(String(line.productId)):null;
             demand(!(closed||incremental)||!linked||Boolean(linked.business_product_code?.trim()),'Set the permanent business code on the selected Item Master before receiving finished output');
+            const receivedVariant=incremental&&linked?productionOutputVariant(linked,{colour:line.colour,size:line.size}):null;
             if(incremental){
               demand(typeof line.orderItemId==='string','Choose the original planned item for this output');
               const group=job.orderGroups!.find(g=>g.id===line.orderGroupId)!,planned=group.snapshot.items.find(i=>i.id===line.orderItemId);
@@ -804,7 +810,8 @@ export function applyProduction(
             demand(!incremental||new Set(sourceOwnership.map(meta=>`${meta.ownership||'business'}:${meta.salesVisit||''}:${meta.salesLine||''}`)).size<=1,'Receive each customer-owned source separately');
             const outputOwner=incremental?(sourceOwnership[0]||{}):owned;
             for(const destination of destinations)for(let piece=0;piece<(serial?destination.quantity:1);piece++){
-              const stockId=uuid(),stock:Stock={id:stockId,product_id:productId,company_entity_id:job.entity,location_id:destination.location,quantity:serial?1:destination.quantity,status:held?'damaged':outputOwner.ownership==='customer'||Boolean(incremental&&plannedItem?.instructions.sourceLineId)?'reserved':'in_stock',sku:code,...(serial?{barcode:`UF-${stockId.replaceAll('-','').toUpperCase()}`}:{}) ,metadata:{unit,productionJob:job.id,receiptId,outputId:output.id,inventoryStage:line.stage,ownership:outputOwner.ownership||'business',...(incremental?{productionOrder:sourceGroup.orderId,productionOrderItem:line.orderItemId,sourceRevision:sourceGroup.orderRevision,...(plannedItem?.instructions.sourceLineId?{salesOrderLine:plannedItem.instructions.sourceLineId,salesOrder:plannedItem.instructions.sourceSnapshot?.sourceOrderId||sourceGroup.snapshot.sourceOrderId,allocationStatus:'customer_allocated'}:{})}:{}),...(held?{condition:'quality_hold'}:{}),...(serial?{physicalIdentityVersion:1,pieceRevision:0,pieceColour:line.colour||''}:{}),...(outputOwner.ownership==='customer'?{salesVisit:outputOwner.salesVisit,salesLine:outputOwner.salesLine}:{}),...(line.photo?{thumbnail_url:String(line.photo)}:{})}};
+              const identity=serial?context.outputIdentity?.(output.id,destination.location,piece):undefined;
+              const stockId=identity?.id||uuid(),stock:Stock={id:stockId,product_id:productId,company_entity_id:job.entity,location_id:destination.location,quantity:serial?1:destination.quantity,status:held?'damaged':outputOwner.ownership==='customer'||Boolean(incremental&&plannedItem?.instructions.sourceLineId)?'reserved':'in_stock',sku:code,...(serial?{barcode:identity?.barcode||`UF-${stockId.replaceAll('-','').toUpperCase()}`}:{}) ,metadata:{unit,productionJob:job.id,receiptId,outputId:output.id,inventoryStage:line.stage,ownership:outputOwner.ownership||'business',...(incremental?{productionOrder:sourceGroup.orderId,productionOrderItem:line.orderItemId,sourceRevision:sourceGroup.orderRevision,...(plannedItem?.instructions.sourceLineId?{salesOrderLine:plannedItem.instructions.sourceLineId,salesOrder:plannedItem.instructions.sourceSnapshot?.sourceOrderId||sourceGroup.snapshot.sourceOrderId,allocationStatus:'customer_allocated'}:{})}:{}),...(held?{condition:'quality_hold'}:{}),...(serial?{physicalIdentityVersion:1,pieceRevision:0,...(incremental?{...(receivedVariant?.colour?{pieceColour:receivedVariant.colour}:{}),...(receivedVariant?.size?{pieceSize:receivedVariant.size}:{})}:{pieceColour:line.colour||''})}:{}),...(outputOwner.ownership==='customer'?{salesVisit:outputOwner.salesVisit,salesLine:outputOwner.salesLine}:{}),...(line.photo?{thumbnail_url:String(line.photo)}:{})}};
               if(shared){stock.metadata.sourceProductionOrders=sourceGroups.map(groupId=>{const group=job!.orderGroups!.find(group=>group.id===groupId)!;return {groupId,orderId:group.orderId,revision:group.orderRevision};});stock.metadata.allocationStatus='unresolved';}
               working.push(stock);save(stock);
             }

@@ -246,6 +246,13 @@ mkdirSync(out, { recursive: true });
       }
       if (
         url.pathname === "/api/sales/fulfilment" &&
+        url.searchParams.get("unavailable") === "1"
+      )
+        return route.fulfill({
+          json: { version: 1, pieces: [], hasMore: false, nextCursor: null },
+        });
+      if (
+        url.pathname === "/api/sales/fulfilment" &&
         url.searchParams.has("candidates") &&
         pagedCandidates
       ) {
@@ -306,6 +313,8 @@ mkdirSync(out, { recursive: true });
                 invoices: [],
                 advances: [],
                 advanceUsage: [],
+                hasMore: false,
+                sourceMatches: [],
               },
         });
       return route.fulfill({ json: {} });
@@ -331,6 +340,13 @@ mkdirSync(out, { recursive: true });
       `${base}/sales/orders/fulfilment?id=${order.id}&entity=${entity}&view=source&line=${order.lines[0].id}`,
     );
     await expect(
+      page.getByRole("button", { name: "Choose received item", exact: true }),
+    ).toBeVisible();
+    await shot("source-awaiting-item-390");
+    await page
+      .getByRole("button", { name: "Choose received item", exact: true })
+      .click();
+    await expect(
       page.getByRole("heading", { name: "Choose an item", exact: true }),
     ).toBeVisible();
     await page
@@ -354,6 +370,9 @@ mkdirSync(out, { recursive: true });
     await page.goto(
       `${base}/sales/orders/fulfilment?id=${order.id}&entity=${entity}&view=source&line=${order.lines[0].id}`,
     );
+    await page
+      .getByRole("button", { name: "Choose received item", exact: true })
+      .click();
     await expect(page.locator(".sales-v2-source-option")).toHaveCount(100);
     await page
       .getByRole("button", { name: "Show more received items", exact: true })

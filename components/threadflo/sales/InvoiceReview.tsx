@@ -19,6 +19,7 @@ export function InvoiceReview({
   back,
   confirm,
   compact = false,
+  taxVerified = false,
 }: {
   visit: SalesVisit;
   location: string;
@@ -28,6 +29,7 @@ export function InvoiceReview({
   back: () => void;
   confirm: () => void;
   compact?: boolean;
+  taxVerified?: boolean;
 }) {
   const auth = useAuth();
   const groups = groupCartLines(visit.document.lines),
@@ -253,6 +255,12 @@ export function InvoiceReview({
       <p className="wf-tax-callout">
         {needsTaxReview ? (
           "Review configured HSN, rate and place of supply before issue."
+        ) : taxVerified ? (
+          <>
+            Item tax and place of supply verified before issue.
+            <br />
+            <span>Item tax and place of supply verified before issue.</span>
+          </>
         ) : wholesale ? (
           <>
             <span>HSN, place of supply and GST must validate.</span>

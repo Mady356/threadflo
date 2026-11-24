@@ -6,16 +6,14 @@ import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { visitLabel, visitTotals, type SalesVisit } from "@/lib/threadflo/sales-visit";
 import { number } from "@/lib/threadflo/voucher-config";
 import {localParkedDrafts,unconfirmedParkedDrafts} from "@/lib/threadflo/sales-drafts";
+import {clearDraftRejection,validDraftOperation,type DraftOperation} from "@/lib/threadflo/sales-draft-recovery";
 import { Button, IconButton, Sheet, TaskHeader, money } from "../ui";
 import "./sales-v2.css";
 type Draft = {
   id: string; revision: number; status: "active" | "discarded";
   document: SalesVisit; updated_at: string; localOnly?:boolean;
 };
-type Operation = {
-  entity: string; id: string; revision: number; operation: string;
-  action: "rename" | "discard" | "restore"; name: string;
-};
+type Operation = DraftOperation;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function savedTime(value:string){
   if(Date.now()-Date.parse(value)>=0&&Date.now()-Date.parse(value)<60000)return "Saved just now";
@@ -40,6 +38,7 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
     [offset, setOffset] = useState(0), [next, setNext] = useState<number | null>(null),
     [removedOffset, setRemovedOffset] = useState(0), [removedNext, setRemovedNext] = useState<number | null>(null),
     [error, setError] = useState(""), [loading, setLoading] = useState(true),
+    [recoveryIssue, setRecoveryIssue] = useState(""),
     [busy, setBusy] = useState(false), [pending, setPending] = useState<Operation | null>(null),
     [attempt, setAttempt] = useState(0), [rename, setRename] = useState<Draft | null>(null),
     [name, setName] = useState(""), [discard, setDiscard] = useState<Draft | null>(null),
@@ -48,10 +47,10 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
     setRows([]); setRemoved([]); setOffset(0); setRemovedOffset(0); setCount(0);
     try {
       const value = JSON.parse(localStorage.getItem(cache) || "null");
-      if (value && (value.entity !== entity || !uuid.test(value.id || "") || !uuid.test(value.operation || "") || !["rename","discard","restore"].includes(value.action) || typeof value.name !== "string")) {
-        setPending(null); setError("The retained draft action could not be verified. Nothing submitted.");
+      if (value && !validDraftOperation(value,entity)) {
+        setPending(null); setRecoveryIssue("The retained draft action could not be verified. Keep this device data; no new draft action can be submitted until the original request is reconciled.");
       } else setPending(value);
-    } catch { setPending(null); setError("Recovery storage unavailable."); }
+    } catch { setPending(null); setRecoveryIssue("The original draft action could not be recovered. Keep this device data; no new draft action can be submitted."); }
   }, [cache, entity]);
   useEffect(() => {
     if (!entity) return;
@@ -85,16 +84,17 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
     return ()=>{clearTimeout(timer);controller.abort();};
   }, [entity,scope,query,currentId,offset,removedOffset,attempt]);
   async function run(row:Draft, action:Operation["action"], label="") {
-    if (lock.current) return;
+    if (lock.current || recoveryIssue) return;
+    const recovering=Boolean(pending);
     const request = pending || {entity,id:row.id,revision:row.revision,operation:crypto.randomUUID(),action,name:label};
-    if (request.entity !== entity || !uuid.test(request.id)) {setError("Draft action belongs to another workspace.");return;}
+    if (!validDraftOperation(request,entity)) {setError("Draft action could not be verified in this workspace. Nothing submitted.");return;}
     try {localStorage.setItem(cache,JSON.stringify(request));}
     catch {setError("Could not retain the request. Nothing submitted.");return;}
     setPending(request);lock.current=true;setBusy(true);setError("");
     try {
       const response = await fetch("/api/sales/drafts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)}),body=await response.json();
       if(!response.ok) {
-        if([400,401,403,409].includes(response.status)){setPending(null);localStorage.removeItem(cache);}
+        if(clearDraftRejection(recovering,response.status)){setPending(null);localStorage.removeItem(cache);}
         throw Error(body.error || "Draft action not confirmed.");
       }
       localStorage.removeItem(cache);setPending(null);setRename(null);setDiscard(null);
@@ -104,7 +104,7 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
     } catch(reason){setError((reason as Error).message);}
     finally {setBusy(false);lock.current=false;}
   }
-  const locked=busy||Boolean(pending), back=currentId?`/sales?visit=${currentId}`:"/sales";
+  const locked=busy||Boolean(pending)||Boolean(recoveryIssue), back=currentId?`/sales?visit=${currentId}`:"/sales";
   const resume=(row:Draft)=>{
     if(currentId && currentId!==row.id) {
       const values=new URLSearchParams({visit:currentId,resumeDraft:row.id,resumeName:visitLabel(row.document)});
@@ -120,7 +120,8 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
       </div>
       <p className="sales-v2-drafts-count" role="status">{loading&&!rows.length?"Loading draft sales…":query?`${count} matching ${count===1?"draft":"drafts"}`:count?`${count} saved ${count===1?"draft":"drafts"}`:"0 parked drafts"}</p>
       {error?<div role="alert">{error}<Button onClick={()=>setAttempt(value=>value+1)}>Reload drafts</Button></div>:null}
-      {pending?<div role="status"><p>Save status is uncertain. Check the original request before changing this draft.</p><Button disabled={busy} onClick={()=>void run({id:pending.id} as Draft,pending.action,pending.name)}>Check / retry original request</Button></div>:null}
+      {recoveryIssue?<p role="alert">{recoveryIssue}</p>:null}
+      {pending?<div role="status"><p>Save status is uncertain. Check the original request before changing this draft.</p><Button disabled={busy||Boolean(recoveryIssue)} onClick={()=>void run({id:pending.id} as Draft,pending.action,pending.name)}>Check / retry original request</Button></div>:null}
       {rows.map(row=>{
         const visit=row.document,count=visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0);
         return <article className="sales-v2-draft-row" key={row.id}>

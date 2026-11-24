@@ -1,0 +1,557 @@
+/* Minimal Return V2 M02–M23. Preview-only device status is not application UI.
+ * This isolated scope replaces the retired sales-v2-return presentation. */
+.tf-app .tf-minimal-return {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  background: var(--tf-background);
+  color: var(--tf-ink);
+  font-family: var(--tf-font);
+}
+.tf-app:has(.tf-minimal-return) > :is(.tf-nav, .tf-tabbar) {
+  display: none;
+}
+.tf-app .tf-minimal-return > .tf-task-header {
+  height: 81px;
+  min-height: 81px;
+  padding: 16px 16px 14px;
+}
+.tf-app .tf-minimal-return .tf-task-context-title {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tf-app .tf-minimal-return .tf-task-context-title h1 {
+  font: 600 18px/28px var(--tf-font);
+  margin: 0;
+}
+.tf-app .tf-minimal-return .tf-task-context-title p {
+  font: 400 12px/17px var(--tf-font);
+  color: var(--tf-muted);
+  margin: 0;
+}
+.tf-app .tf-minimal-return-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 19px 20px 20px;
+}
+.tf-app .tf-minimal-return-scroll h2 {
+  font: 600 15px/24px var(--tf-font);
+  margin: 0 0 14px;
+}
+.tf-app .tf-minimal-return-available {
+  min-height: 104px;
+  padding: 14px 13px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  background: var(--tf-card);
+}
+.tf-app .tf-minimal-return-available + .tf-minimal-return-available {
+  margin-top: 12px;
+}
+.tf-app .tf-minimal-return-available strong {
+  display: block;
+  font: 600 14px/22px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-minimal-return-available small {
+  display: block;
+  margin-top: 9px;
+  color: var(--tf-muted);
+  font: 400 11px/19px var(--tf-font);
+}
+.tf-app .tf-minimal-return-add {
+  margin-top: 13px;
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  padding: 10px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+  font: 600 12px/23px var(--tf-font);
+}
+.tf-app .tf-minimal-return-add-more {
+  margin: 14px 0;
+}
+.tf-app .tf-minimal-return-selected + .tf-minimal-return-selected {
+  margin-top: 20px;
+}
+.tf-app .tf-minimal-return-item {
+  min-height: 124px;
+  position: relative;
+  padding: 27px 97px 44px 13px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  background: var(--tf-card);
+}
+.tf-app .tf-minimal-return-source strong {
+  display: block;
+  font: 600 14px/22px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-minimal-return-source small {
+  display: block;
+  margin-top: 9px;
+  font: 400 11px/19px var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-minimal-return-remove {
+  position: absolute;
+  bottom: 0;
+  left: 7px;
+  min-height: 44px;
+  width: 104px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--tf-muted);
+  font: 400 11px/21px var(--tf-font);
+}
+.tf-app .tf-minimal-return-quantity {
+  position: absolute;
+  right: 13px;
+  top: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  width: 77px;
+  height: 73px;
+  padding: 9px;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+}
+.tf-app .tf-minimal-return-quantity span {
+  color: var(--tf-muted);
+  font: 400 11px/19px var(--tf-font);
+}
+.tf-app .tf-minimal-return-quantity input {
+  min-height: 24px;
+  width: 55px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font: 600 15px/24px var(--tf-font);
+  appearance: textfield;
+}
+.tf-app .tf-minimal-return-quantity input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.tf-app .tf-minimal-return-condition-section {
+  padding: 36px 0 24px;
+  border-bottom: 1px solid var(--tf-border);
+}
+.tf-app .tf-minimal-return-condition-section h3 {
+  margin: 0 0 10px;
+  font: 600 13px/20px var(--tf-font);
+}
+.tf-app .tf-minimal-return-condition {
+  display: flex;
+  gap: 12px;
+}
+.tf-app .tf-minimal-return-condition button {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+  font: 400 12px/20px var(--tf-font);
+}
+.tf-app .tf-minimal-return-condition button[aria-pressed="true"] {
+  font-weight: 600;
+  background: var(--tf-primary-soft);
+}
+.tf-app
+  .tf-minimal-return-needs-condition
+  .tf-minimal-return-condition-section {
+  padding-bottom: 87px;
+}
+.tf-app .tf-minimal-return-datum {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  margin: 0;
+  padding: 20px 0;
+  border: 0;
+  border-bottom: 1px solid var(--tf-border);
+  background: transparent;
+  justify-content: space-between;
+  align-items: flex-start;
+  font: 400 12px/22px var(--tf-font);
+  text-align: left;
+}
+.tf-app .tf-minimal-return-datum > span:first-child {
+  color: var(--tf-muted);
+}
+.tf-app .tf-minimal-return-datum strong {
+  font: 600 12px/22px var(--tf-font);
+  text-align: right;
+}
+.tf-app .tf-minimal-return-location {
+  min-height: 63px;
+  padding-top: 25px;
+  padding-bottom: 15px;
+}
+.tf-app .tf-minimal-return-location-value {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 75%;
+  color: var(--tf-ink);
+  font-weight: 600;
+}
+.tf-app .tf-minimal-return-location-value > span {
+  flex: none;
+}
+.tf-app .tf-minimal-return-location-value select {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background: transparent;
+  color: var(--tf-ink);
+  font: 600 12px/22px var(--tf-font);
+  text-align: right;
+}
+.tf-app .tf-minimal-return-value {
+  min-height: 65px;
+  padding-top: 19px;
+  padding-bottom: 23px;
+}
+.tf-app .tf-minimal-return-payment {
+  height: 71px;
+  min-height: 71px;
+  padding-top: 23px;
+  padding-bottom: 26px;
+  border-bottom: 0;
+}
+.tf-app .tf-minimal-return-payment > span:first-child {
+  color: var(--tf-ink);
+}
+.tf-app .tf-minimal-return-reference {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  height: 53px;
+  margin: 0;
+  padding: 5px 11px;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  background: var(--tf-card);
+}
+.tf-app .tf-minimal-return-reference span {
+  font: 400 10px/18px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-minimal-return-reference input {
+  width: 100%;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font: 600 12px/20px var(--tf-font);
+}
+.tf-app .tf-minimal-return-footer {
+  flex: none;
+  min-height: 128px;
+  padding: 12px 20px max(8px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-top: 1px solid var(--tf-border);
+  background: var(--tf-card);
+}
+.tf-app .tf-minimal-return-footer > strong {
+  font: 600 12px/17px var(--tf-font);
+}
+.tf-app .tf-minimal-return-footer > .tf-primary {
+  width: 100%;
+}
+.tf-app .tf-minimal-return-notice {
+  margin: 0 0 14px;
+  padding: 10px;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  background: var(--tf-card);
+  font: 400 12px/19px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-minimal-return-notice p {
+  margin: 0 0 8px;
+}
+.tf-app .tf-minimal-return-notice .tf-button {
+  margin-top: 8px;
+  width: 100%;
+}
+.tf-app.tf-approved .tf-minimal-return-sheet .tf-overlay {
+  background: transparent;
+}
+.tf-app.tf-approved .tf-minimal-return-sheet .tf-sheet {
+  position: relative;
+  gap: 0;
+  padding: 18px 18px 10px;
+  min-height: 380px;
+  height: 380px;
+  border-radius: 18px 18px 0 0;
+  box-shadow: none;
+}
+.tf-app.tf-approved .tf-minimal-return-sheet .tf-grab {
+  position: absolute;
+  top: 9px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 4px;
+  margin: 0;
+  border-radius: 2px;
+  background: var(--tf-border);
+}
+.tf-app.tf-approved .tf-minimal-return-sheet .tf-sheet-head {
+  height: 44px;
+  min-height: 44px;
+  flex: none;
+  margin: 0;
+}
+.tf-app.tf-approved .tf-minimal-return-sheet .tf-sheet-head h2 {
+  font: 600 19px/29px var(--tf-font);
+  margin: 0;
+}
+.tf-app.tf-approved .tf-minimal-return-sheet .tf-sheet-head .tf-icon-action {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 12px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--tf-primary-soft);
+}
+.tf-app .tf-minimal-return-review-cards {
+  margin-top: 18px;
+}
+.tf-app .tf-minimal-return-review-card {
+  min-height: 194px;
+  padding: 10px 11px 14px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  background: var(--tf-card);
+}
+.tf-app .tf-minimal-return-review-card + .tf-minimal-return-review-card {
+  margin-top: 12px;
+}
+.tf-app .tf-minimal-return-review-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 9px;
+  padding-bottom: 11px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--tf-border);
+}
+.tf-app .tf-minimal-return-review-item > strong {
+  font: 600 13px/22px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-minimal-return-review-item > b {
+  font: 600 12px/22px var(--tf-font);
+}
+.tf-app .tf-minimal-return-review-item > small {
+  grid-column: 1/-1;
+  margin-top: 9px;
+  font: 400 11px/20px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-minimal-return-review-datum {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 33px;
+  font: 400 11px/19px var(--tf-font);
+}
+.tf-app .tf-minimal-return-review-datum span {
+  color: var(--tf-muted);
+}
+.tf-app .tf-minimal-return-review-datum strong {
+  max-width: 70%;
+  text-align: right;
+  font: 600 12px/20px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-minimal-return-review-total span {
+  color: var(--tf-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.tf-app .tf-minimal-return-review-settled .tf-minimal-return-review-total span {
+  font-size: 11px;
+}
+.tf-app .tf-minimal-return-review-total strong {
+  font-size: 13px;
+}
+.tf-app.tf-approved .tf-minimal-return-review .tf-sheet > .tf-primary {
+  flex: none;
+  width: 100%;
+  margin-top: 21px;
+}
+.tf-app .tf-minimal-return-sheet-caption {
+  flex: none;
+  margin: 8px 0 0;
+  color: var(--tf-muted);
+  min-height: 22px;
+  font: 400 11px / normal var(--tf-font);
+}
+.tf-app .tf-minimal-return-review-settled .tf-minimal-return-sheet-caption {
+  font-size: 10px;
+}
+.tf-app
+  .tf-minimal-return-review:has(
+    .tf-minimal-return-review-card + .tf-minimal-return-review-card
+  )
+  .tf-sheet {
+  height: auto;
+  min-height: 380px;
+}
+/* Owner-approved due-first return split reuses the native review rows. Only
+ * this additional actual-money row needs extra intrinsic space. */
+.tf-app.tf-approved .tf-minimal-return-review-allocated .tf-sheet {
+  height: auto;
+  min-height: 413px;
+}
+.tf-app.tf-approved .tf-minimal-return-methods .tf-sheet {
+  height: 434px;
+  min-height: 434px;
+  padding-top: 18px;
+  overflow: auto;
+}
+.tf-app.tf-approved .tf-minimal-return-methods .tf-grab {
+  top: 10px;
+  width: 42px;
+  left: calc(50% - 21px);
+}
+.tf-app .tf-minimal-return-subtitle {
+  margin: -3px 0 10px;
+  height: 25px;
+  color: var(--tf-muted);
+  font: 400 11px / normal var(--tf-font);
+}
+.tf-app .tf-minimal-return-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tf-app .tf-minimal-return-options button {
+  position: relative;
+  height: 56px;
+  min-height: 56px;
+  width: 100%;
+  padding: 7px 24px 4px 11px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+  text-align: left;
+}
+.tf-app .tf-minimal-return-options strong {
+  display: block;
+  height: 20px;
+  font: 600 12px / normal var(--tf-font);
+}
+.tf-app .tf-minimal-return-options small {
+  display: block;
+  height: 21px;
+  margin-top: 1px;
+  color: var(--tf-muted);
+  font: 400 10px / normal var(--tf-font);
+}
+.tf-app .tf-minimal-return-options button > span {
+  position: absolute;
+  right: 11px;
+  top: 13px;
+  color: var(--tf-muted);
+  font: 400 15px/22px var(--tf-font);
+}
+.tf-app .tf-minimal-return-methods .tf-minimal-return-sheet-caption {
+  margin-top: 17px;
+  min-height: 41px;
+  font-size: 10px;
+}
+.tf-app
+  .tf-minimal-return:has(.tf-minimal-return-methods, .tf-minimal-return-review)
+  .tf-minimal-return-remove {
+  visibility: hidden;
+}
+.tf-app .tf-minimal-return-credit-details {
+  padding-top: 9px;
+}
+.tf-app .tf-minimal-return-credit-details p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  min-height: 42px;
+  padding-top: 10px;
+  font: 400 12px/22px var(--tf-font);
+}
+.tf-app .tf-minimal-return-credit-details p span {
+  color: var(--tf-muted);
+}
+.tf-app .tf-minimal-return-credit-details p strong {
+  font-weight: 600;
+}
+.tf-app.tf-approved .tf-minimal-return-settlement .tf-sheet {
+  height: 322px;
+  min-height: 322px;
+}
+.tf-app.tf-approved .tf-minimal-return-settlement .tf-sheet-head h2 {
+  font-size: 18px;
+  line-height: 28px;
+}
+.tf-app .tf-minimal-return-settlement .tf-minimal-return-options {
+  margin-top: 21px;
+  gap: 12px;
+}
+.tf-app .tf-minimal-return-settlement .tf-minimal-return-options button {
+  height: 64px;
+  min-height: 64px;
+  padding-top: 8px;
+  border-radius: 12px;
+}
+.tf-app .tf-minimal-return-settlement .tf-minimal-return-options strong {
+  height: 22px;
+  font-size: 13px;
+  line-height: normal;
+}
+.tf-app .tf-minimal-return-settlement .tf-minimal-return-options small {
+  height: 22px;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: normal;
+}
+.tf-app .tf-minimal-return-settlement .tf-minimal-return-sheet-caption {
+  margin-top: 26px;
+}
+@media (max-height: 650px) {
+  .tf-app .tf-minimal-return-footer {
+    min-height: 96px;
+  }
+  .tf-app.tf-approved .tf-minimal-return-sheet .tf-sheet {
+    min-height: 0;
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+  }
+}

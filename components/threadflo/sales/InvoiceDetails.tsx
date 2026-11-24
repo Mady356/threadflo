@@ -12,9 +12,11 @@ import { money } from "../ui";
 export function InvoiceDetails({
   record,
   location,
+  onPreview,
 }: {
   record: VisitRecord;
   location: string;
+  onPreview?: () => void;
 }) {
   const doc = record.document.document,
     reference =
@@ -83,13 +85,24 @@ export function InvoiceDetails({
         <span>Original invoice total</span>
         <strong>{money(record.total)}</strong>
       </div>
-      <Link
-        className="sales-v2-record-option"
-        href={`/print/sales-visit/${record.id}`}
-      >
-        <span>Preview original issued tax invoice</span>
-        <span aria-hidden="true">›</span>
-      </Link>
+      {onPreview ? (
+        <button
+          type="button"
+          className="sales-v2-record-option"
+          onClick={onPreview}
+        >
+          <span>Preview original issued tax invoice</span>
+          <span aria-hidden="true">›</span>
+        </button>
+      ) : (
+        <Link
+          className="sales-v2-record-option"
+          href={`/print/sales-visit/${record.id}`}
+        >
+          <span>Preview original issued tax invoice</span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      )}
     </section>
   );
 }

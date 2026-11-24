@@ -8,6 +8,7 @@ const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
   out = "/private/tmp/threadflo-sales-v2-qa/demand-planning";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 fs.mkdirSync(out, { recursive: true });
+const captures = [];
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -174,6 +175,7 @@ fs.mkdirSync(out, { recursive: true });
         path: `${out}/${name}.png`,
         animations: "disabled",
       });
+      captures.push(name);
       assert(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -366,6 +368,7 @@ fs.mkdirSync(out, { recursive: true });
           scope:
             "Actual operational route, mocked HTTP; native SQL is separate",
           screenshots: 6,
+          captures,
           viewport: "390x844",
           checks: [
             "selection/deselection",

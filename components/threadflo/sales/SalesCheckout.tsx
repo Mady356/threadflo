@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { TaskHeader, Button, Sheet, money } from "../ui";
 import { InvoiceReview } from "./InvoiceReview";
@@ -16,11 +16,21 @@ import {
   CheckoutAdjustments,
   CheckoutPaymentBreakdown,
 } from "./SalesCheckoutEditors";
-import { CheckoutCredit } from "./CheckoutCredit";
+import { CheckoutCredit, type CreditCheckoutState } from "./CheckoutCredit";
+import { StoreCreditInvoiceReview } from "./StoreCreditInvoiceReview";
 import { CheckoutAdvance } from "./CheckoutAdvance";
 import { ServiceInvoiceCheckout } from "./ServiceInvoiceCheckout";
-import { SalesCheckoutException } from "./SalesCheckoutException";
+import { SalesCheckoutRecovery } from "./SalesCheckoutRecovery";
+import {
+  applyCheckoutRecoveryChoice,
+  checkoutRecoveryBasis,
+  checkoutStockDisplayKey,
+} from "@/lib/threadflo/sales-checkout-stock-recovery";
 import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
+import { FulfilmentStockConflict } from "./FulfilmentStockConflict";
+import { SalesInvoiceSafeguard } from "./SalesInvoiceSafeguard";
+import { OrderInvoiceCheckout } from "./OrderInvoiceCheckout";
+import { orderCheckoutSourceId } from "@/lib/threadflo/order-checkout-presentation";
 
 export function SalesCheckout({
   visit,
@@ -31,6 +41,9 @@ export function SalesCheckout({
   needsTaxReview,
   error,
   uncertain,
+  pendingAction = null,
+  reconciliation = "unchecked",
+  confirmationRejected = false,
   update,
   onBack,
   onCustomer,
@@ -41,8 +54,10 @@ export function SalesCheckout({
   onChannel,
   onConfirm,
   onReconcile,
+  onAcknowledgeKnownFailure,
   onRetry,
   onKeepDraft,
+  onStockReviewed,
 }: {
   visit: SalesVisit;
   busy: boolean;
@@ -52,6 +67,9 @@ export function SalesCheckout({
   needsTaxReview: boolean;
   error: string;
   uncertain: boolean;
+  pendingAction?: string | null;
+  reconciliation?: "unchecked" | "not_found" | "unavailable";
+  confirmationRejected?: boolean;
   update: (fn: (v: SalesVisit) => void) => void;
   onBack: () => void;
   onCustomer: () => void;
@@ -62,16 +80,46 @@ export function SalesCheckout({
   onPiece: (id: string) => void;
   onChannel: (channel: string) => void;
   onConfirm: () => void;
-  onReconcile: () => void;
-  onRetry: () => void;
-  onKeepDraft: () => void;
+  onReconcile: () => void | Promise<unknown>;
+  onAcknowledgeKnownFailure: () => boolean;
+  onRetry: () => void | Promise<unknown>;
+  onKeepDraft: () => void | Promise<boolean>;
+  onStockReviewed?: (displayKey: string) => void;
 }) {
   const [host, setHost] = useState<Element | null>(null),
     [review, setReview] = useState(false),
     [split, setSplit] = useState(false),
     [editor, setEditor] = useState<"charges" | null>(null),
     [rateLines, setRateLines] = useState<VoucherLine[] | null>(null),
-    [exception, setException] = useState<"stock" | "tax" | null>(null);
+    [exception, setException] = useState<"stock" | "tax" | null>(null),
+    [creditState, setCreditState] = useState<CreditCheckoutState | null>(null);
+  const [taxReviewedBasis, setTaxReviewedBasis] = useState("");
+  const [stockReviewedVisit, setStockReviewedVisit] = useState("");
+  const [retryingOriginal, setRetryingOriginal] = useState(false);
+  const [completeOrderCheckout, setCompleteOrderCheckout] = useState("");
+  const orderCheckoutKey = `${visit.id}:${String(visit.document.h.company_entity_id)}:${String(visit.document.h.party || "")}`;
+  const showCompleteOrderCheckout = useCallback(
+    () => setCompleteOrderCheckout(orderCheckoutKey),
+    [orderCheckoutKey],
+  );
+  const originalConfirmation =
+    uncertain && (pendingAction === "confirm" || pendingAction === "exchange");
+  const verifiedOriginal =
+    originalConfirmation && reconciliation === "not_found";
+  const reviewBusy = verifiedOriginal ? retryingOriginal : busy;
+  async function confirmReviewed() {
+    if (!verifiedOriginal) {
+      onConfirm();
+      return;
+    }
+    if (retryingOriginal) return;
+    setRetryingOriginal(true);
+    try {
+      await onRetry();
+    } finally {
+      setRetryingOriginal(false);
+    }
+  }
   const auth = useAuth(),
     canOverride = ["owner", "admin", "manager"].includes(auth.user?.role || ""),
     groups = useMemo(
@@ -90,7 +138,7 @@ export function SalesCheckout({
     if (
       error &&
       !uncertain &&
-      /stock changed|insufficient_stock|select its exact available|this piece changed|variant_changed|recorded colour changed/i.test(
+      /stock changed|insufficient_stock|select its exact available|this piece changed|variant_changed|recorded colour changed|exact_order_piece_changed|order_piece_reserved_elsewhere|selected_piece_unavailable|piece_revision_changed|held_lot_balance_changed|invoice_would_leave_excess_reservations/i.test(
         error,
       )
     )
@@ -112,6 +160,30 @@ export function SalesCheckout({
   const pendingPrice = visit.document.lines.find((l) => l.priceKnown === false);
   const customer = String(visit.document.h.customer_name || "Walk-in"),
     wholesale = visit.document.h.sale_type === "Wholesale";
+  // SC10–13 cover the simple retail credit path. Keep the existing complete
+  // review for advances, exchange, split methods and bill/line adjustments, so
+  // a compact native sheet never hides part of the financial reconciliation.
+  const nativeCredit = Boolean(
+    !wholesale &&
+      !visit.exchange &&
+      !visit.document.h.apply_return_credit &&
+      !visit.advanceAllocations?.length &&
+      groups.length === 1 &&
+      visit.payments.length <= 1 &&
+      visit.document.h.tax_inclusive &&
+      !visit.document.lines.some(
+        (line) => line.serviceOnly || number(line.disc),
+      ) &&
+      !["discount_ch", "freight", "packing", "other_ch"].some((key) =>
+        number(visit.document.h[key]),
+      ) &&
+      creditState &&
+      creditState.entity === String(visit.document.h.company_entity_id) &&
+      creditState.customer === String(visit.document.h.party || "") &&
+      ((creditState.available ?? 0) > 0 ||
+        creditState.applied > 0 ||
+        creditState.unavailable),
+  );
   function method(mode: SalesVisit["payments"][number]["mode"]) {
     update((v) => {
       v.payments = [
@@ -125,21 +197,115 @@ export function SalesCheckout({
     setSplit(false);
   }
   if (!host) return null;
+  if (originalConfirmation && !verifiedOriginal)
+    return createPortal(
+      <SalesInvoiceSafeguard
+        visit={visit}
+        error={error}
+        unavailable={reconciliation === "unavailable" || confirmationRejected}
+        onBack={onBack}
+        onCheck={onReconcile}
+      />,
+      host,
+    );
+  const sourceOrders = [
+    ...new Set(
+      visit.document.lines
+        .map((l) => String(l.sourceSalesOrderId || ""))
+        .filter(Boolean),
+    ),
+  ];
+  if (
+    exception === "stock" &&
+    !uncertain &&
+    sourceOrders.length === 1 &&
+    visit.document.lines.every((l) => l.sourceSalesOrderId === sourceOrders[0])
+  )
+    return createPortal(
+      <FulfilmentStockConflict
+        entity={String(visit.document.h.company_entity_id)}
+        orderId={sourceOrders[0]}
+        expectedRevision={Number(
+          visit.document.lines[0].sourceSalesOrderRevision,
+        )}
+        original={visit.document.lines.map((l) => ({
+          id: String(l.stockId),
+          lineId: String(l.sourceSalesOrderLineId),
+          quantity: number(l.qty),
+          barcode: String(l.stockBarcode || "") || null,
+          revision: Number(l.stockRevision || 0),
+          name: l.name,
+          colour: String(l.pieceColour || ""),
+          size: String(l.pieceSize || ""),
+          unit: typeof l.unit === "string" ? l.unit : "",
+          rate: number(l.rate),
+        }))}
+        mode="invoice"
+        back={() => setException(null)}
+        resume={(_fresh, selection) => {
+          if (!onAcknowledgeKnownFailure()) return;
+          setException(null);
+          const changed = visit.document.lines.find(
+            (l) => !selection[String(l.stockId)],
+          );
+          onPiece((changed || visit.document.lines[0]).id);
+        }}
+      />,
+      host,
+    );
   if (exception)
     return createPortal(
-      <SalesCheckoutException
+      <SalesCheckoutRecovery
         kind={exception}
+        keepDraft={onKeepDraft}
         visit={visit}
         location={location}
         locations={locations}
         busy={busy}
         error={error}
         back={() => setException(null)}
-        edit={() => {
+        cart={() => {
           setException(null);
-          exception === "tax" ? onTax() : onCart();
+          onCart();
         }}
-        keepDraft={onKeepDraft}
+        tax={onTax}
+        changeLocation={() => {
+          setException(null);
+          onLocation();
+        }}
+        choosePiece={(id) => {
+          setException(null);
+          onPiece(id);
+        }}
+        continueStock={(basis, group, choices) => {
+          if (
+            uncertain ||
+            busy ||
+            checkoutRecoveryBasis(visit) !== basis ||
+            !onAcknowledgeKnownFailure()
+          )
+            return false;
+          const next = applyCheckoutRecoveryChoice(
+            visit.document.lines,
+            group,
+            choices,
+          );
+          update((v) => {
+            if (checkoutRecoveryBasis(v) === basis) v.document.lines = next;
+          });
+          setStockReviewedVisit(visit.id);
+          onStockReviewed?.(checkoutStockDisplayKey(visit, next));
+          setException(null);
+          setReview(false);
+          return true;
+        }}
+        reviewTax={() => {
+          if (!needsTaxReview) {
+            setTaxReviewedBasis(JSON.stringify(visit.document));
+            setException(null);
+            setReview(true);
+          }
+        }}
       />,
       host,
     );
@@ -157,14 +323,52 @@ export function SalesCheckout({
         onConfirm={onConfirm}
         onReconcile={onReconcile}
         onRetry={onRetry}
+        verifiedOriginal={verifiedOriginal}
       />,
+      host,
+    );
+  if (
+    !uncertain &&
+    completeOrderCheckout !== orderCheckoutKey &&
+    orderCheckoutSourceId(visit)
+  )
+    return createPortal(
+      <OrderInvoiceCheckout
+        visit={visit}
+        location={location}
+        busy={busy}
+        error={error}
+        credit={credit}
+        canCredit={Boolean(visit.document.h.party) && canOverride}
+        needsTaxReview={needsTaxReview}
+        update={update}
+        onBack={onBack}
+        onPayment={() => setSplit(true)}
+        onMissingTax={() => setException("tax")}
+        onConfirm={onConfirm}
+        onComplexCredit={showCompleteOrderCheckout}
+        review={review}
+        setReview={setReview}
+      >
+        {split ? (
+          <CheckoutPaymentBreakdown
+            visit={visit}
+            credit={credit}
+            busy={busy}
+            update={update}
+            close={() => setSplit(false)}
+          />
+        ) : null}
+      </OrderInvoiceCheckout>,
       host,
     );
   return createPortal(
     <section
-      className={`sales-v2-task sales-v2-checkout${wholesale ? " sales-v2-wholesale-checkout" : ""}`}
+      className={`sales-v2-task sales-v2-checkout${wholesale ? " sales-v2-wholesale-checkout" : ""}${nativeCredit ? " tf-store-credit-checkout" : ""}`}
       aria-label="Invoice checkout"
-      data-figma-node={wholesale ? "2455:7611" : "2455:7457"}
+      data-figma-node={
+        verifiedOriginal ? "2548:13739" : wholesale ? "2455:7611" : "2455:7457"
+      }
     >
       <TaskHeader
         title="Checkout"
@@ -233,7 +437,9 @@ export function SalesCheckout({
                   <strong>{line.name}</strong>
                   <small>
                     {[
-                      line.pieceColour || line.variant,
+                      [line.pieceColour, line.pieceSize]
+                        .filter(Boolean)
+                        .join(" / ") || line.variant,
                       line.priceKnown === false
                         ? "Price pending"
                         : `${qty} × ${money(number(line.rate))}`,
@@ -313,6 +519,11 @@ export function SalesCheckout({
         {wholesale ? (
           <button
             className="sales-v2-wholesale-payment"
+            data-credit-only={
+              allocation && allocation.paid === 0 && allocation.remaining > 0
+                ? "true"
+                : undefined
+            }
             onClick={() => setSplit(true)}
             disabled={busy}
             data-figma-node="2455:7663"
@@ -359,8 +570,9 @@ export function SalesCheckout({
                   key={mode}
                   disabled={busy}
                   aria-pressed={
-                    visit.payments.length === 1 &&
-                    visit.payments[0].mode === mode
+                    (visit.payments.length === 1 &&
+                      visit.payments[0].mode === mode) ||
+                    (nativeCredit && !visit.payments.length && mode === "UPI")
                   }
                   onClick={() => method(mode)}
                 >
@@ -369,10 +581,16 @@ export function SalesCheckout({
               ))}
             </div>
             <div className="sales-v2-inline-row">
-              <strong>Received · {money(allocation?.paid || 0)}</strong>
-              <button disabled={busy} onClick={() => setSplit(!split)}>
-                Split / credit ›
-              </button>
+              <strong>
+                {nativeCredit && !visit.payments.length
+                  ? `To collect · ${money(Math.max(0, totals.net - credit))}`
+                  : `Received · ${money(allocation?.paid || 0)}`}
+              </strong>
+              {!nativeCredit ? (
+                <button disabled={busy} onClick={() => setSplit(!split)}>
+                  Split / credit ›
+                </button>
+              ) : null}
             </div>
             {split ? (
               <div className="sales-v2-split">
@@ -452,7 +670,7 @@ export function SalesCheckout({
             ) : null}
           </div>
         )}
-        {credit > 0 ? (
+        {credit > 0 && !nativeCredit ? (
           <div className="sales-v2-inline-row">
             <span>Customer credit applied</span>
             <strong>{money(credit)}</strong>
@@ -466,6 +684,7 @@ export function SalesCheckout({
           }
           busy={busy}
           update={update}
+          onState={setCreditState}
         />
         <CheckoutAdvance
           visit={visit}
@@ -473,6 +692,12 @@ export function SalesCheckout({
           busy={busy}
           update={update}
         />
+        {!allocation && visit.payments.length ? (
+          <p role="alert" className="sales-v2-warning">
+            Review the recorded payment against the amount due after credit.
+            Credit has not changed the money you recorded as received.
+          </p>
+        ) : null}
         {allocation &&
         allocation.remaining > 0 &&
         (!visit.document.h.party || !canOverride) ? (
@@ -511,7 +736,7 @@ export function SalesCheckout({
               : " · Manager review required"}
           </button>
         ) : null}
-        {error ? (
+        {error && !verifiedOriginal ? (
           <div role="alert" className="sales-v2-warning">
             {error}
             {uncertain ? (
@@ -525,12 +750,13 @@ export function SalesCheckout({
       </div>
       <footer className="sales-v2-checkout-footer">
         <strong>
-          {quantity} pcs · {pendingPrice ? "Price pending" : money(totals.net)}
+          {quantity} {!wholesale && quantity === 1 ? "pc" : "pcs"} ·{" "}
+          {pendingPrice ? "Price pending" : money(totals.net)}
         </strong>
         <Button
           variant="primary"
           disabled={
-            busy ||
+            reviewBusy ||
             !quantity ||
             !allocation ||
             !location ||
@@ -544,22 +770,33 @@ export function SalesCheckout({
           Review invoice
         </Button>
         <small>
-          {wholesale
-            ? allocation?.paid
-              ? `${money(allocation.paid)} received · ${money(allocation.remaining)} outstanding`
-              : `No payment received · ${money(allocation?.remaining || 0)} due`
-            : visit.payments.length
-              ? visit.payments
-                  .map((p) => `${p.mode} · ${money(p.amount)}`)
-                  .join(" + ")
-              : "No money received"}
-          {!wholesale && allocation?.remaining
-            ? ` · ${money(allocation.remaining)} outstanding`
-            : !wholesale && credit > 0
-              ? " · balance settled with credit"
+          {verifiedOriginal
+            ? "Original request verified · retry with same ID"
+            : nativeCredit && creditState
+              ? creditState.applied > 0
+                ? `${money(creditState.applied)} credit${allocation?.paid ? " + " + money(allocation.paid) + " " + visit.payments.map((p) => (p.mode === "Bank transfer" ? "Bank" : p.mode)).join(" + ") : ""}`
+                : `${money(creditState.available || 0)} credit can be applied`
               : wholesale
+                ? allocation?.paid
+                  ? `${money(allocation.paid)} received · ${money(allocation.remaining)} outstanding`
+                  : `No payment received · ${money(allocation?.remaining || 0)} due`
+                : visit.payments.length
+                  ? visit.payments
+                      .map((p) => `${p.mode} · ${money(p.amount)}`)
+                      .join(" + ")
+                  : "No money received"}
+          {!verifiedOriginal &&
+          !nativeCredit &&
+          !wholesale &&
+          allocation?.remaining
+            ? ` · ${money(allocation.remaining)} outstanding`
+            : !verifiedOriginal && !nativeCredit && !wholesale && credit > 0
+              ? " · balance settled with credit"
+              : verifiedOriginal || wholesale || nativeCredit
                 ? ""
-                : " · full receipt"}
+                : stockReviewedVisit === visit.id
+                  ? " · actual receipt"
+                  : " · full receipt"}
         </small>
       </footer>
       {wholesale && split ? (
@@ -590,11 +827,23 @@ export function SalesCheckout({
           close={() => setEditor(null)}
         />
       ) : null}
-      {review ? (
-        <div className="sales-v2-review">
+      {review && nativeCredit && creditState ? (
+        <StoreCreditInvoiceReview
+          visit={visit}
+          location={location}
+          creditState={creditState}
+          busy={reviewBusy}
+          needsTaxReview={needsTaxReview}
+          onClose={() => setReview(false)}
+          onConfirm={() => void confirmReviewed()}
+        />
+      ) : review ? (
+        <div
+          className={`sales-v2-review${stockReviewedVisit === visit.id || taxReviewedBasis === JSON.stringify(visit.document) ? " tf-checkout-recovered-review" : ""}`}
+        >
           <Sheet
             title={`Review ${wholesale ? "sales" : "retail"} invoice`}
-            paused={busy}
+            paused={reviewBusy}
             onClose={() => setReview(false)}
           >
             <InvoiceReview
@@ -602,10 +851,11 @@ export function SalesCheckout({
               visit={visit}
               location={location}
               credit={credit}
-              busy={busy}
+              busy={reviewBusy}
               needsTaxReview={needsTaxReview}
+              taxVerified={taxReviewedBasis === JSON.stringify(visit.document)}
               back={() => setReview(false)}
-              confirm={onConfirm}
+              confirm={() => void confirmReviewed()}
             />
           </Sheet>
         </div>

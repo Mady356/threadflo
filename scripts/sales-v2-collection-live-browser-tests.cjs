@@ -315,10 +315,10 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Confirm ₹600 received", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Check saved result", exact: true }),
+      page.getByRole("button", { name: "Check recorded payments", exact: true }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: "Check saved result", exact: true })
+      .getByRole("button", { name: "Check recorded payments", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {
@@ -329,8 +329,8 @@ mkdirSync(out, { recursive: true });
     ).toBeVisible();
     let receipt = (
       await db.query(
-        "select * from sales_collection_documents where visit_id=$1",
-        [visitId],
+        "select * from sales_collection_documents where visit_id=$1 and event_id=$2",
+        [visitId,commands[0].eventId],
       )
     ).rows[0];
     assert.equal(Number(receipt.amount), 600);
@@ -372,7 +372,7 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: /View invoice · ₹250 due/, exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Record payment", exact: true })
+      .getByRole("button", { name: "Record remaining payment", exact: true })
       .click();
     await page.getByLabel("Amount received", { exact: true }).fill("250");
     await page.getByRole("button", { name: "Bank", exact: true }).click();
@@ -427,7 +427,7 @@ mkdirSync(out, { recursive: true });
           )
         ).rows[0].n,
       ),
-      2,
+      3,
     );
     assert.equal(
       Number(

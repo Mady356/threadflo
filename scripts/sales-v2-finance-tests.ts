@@ -5,8 +5,10 @@ import { saleTax, voucherTotalsFromTax } from "../lib/tax/sales";
 import type { VoucherDocument } from "../lib/threadflo/voucher-config";
 import type { TaxProfile } from "../lib/tax/classification";
 import { amountCorrectionPreview } from "../lib/threadflo/sales-finance";
+import { assertAftercareDocuments } from "./sales-v2-aftercare-document-assertions";
+import { assertStoreCreditDocuments } from "./sales-v2-store-credit-document-assertions";
 async function main() {
-  const db = await salesV2FinancialFixture();
+  const db = await salesV2FinancialFixture({checkoutReceipts:true,readProjections:true});
   try {
     const profile: TaxProfile = {
       id: id(201),
@@ -511,7 +513,7 @@ async function main() {
       correction(paidRefund, "Refund paid", {
         method: "UPI",
         paymentReference: "",
-        paymentSent: true,
+        paymentSent: false,
       }),
       /verify_actual_refund/,
     );
@@ -538,7 +540,7 @@ async function main() {
         outcome: "Refund",
         refundMethod: "UPI",
         accountingDate: "2026-11-05",
-        actualRefund: { sent: true, reference: "FICTIONAL-UPI-RETURN" },
+        actualRefund: { sent: true, reference: "" },
         lines: [
           {
             id: returned.doc.lines[0].id,
@@ -568,7 +570,7 @@ async function main() {
     const invalid = {
       ...returnPayload,
       requestHash: "invalid",
-      actualRefund: { sent: true, reference: "" },
+      actualRefund: { sent: false, reference: "" },
     };
     await assert.rejects(
       physicalReturn(invalid, randomUUID()),
@@ -857,9 +859,48 @@ async function main() {
     console.log(
       "PASS successive price corrections use locked source revision, not timestamp/UUID ordering, and preserve their original tax snapshots.",
     );
+    for (const method of ["Cash", "UPI", "Bank transfer", "Card"]) {
+      const source = await issue();
+      await source.commit();
+      const original = (await db.query<any>("select document,total from sales_visits where id=$1", [source.doc.id])).rows[0];
+      const revision = (await db.query<any>("select revision from sales_visits where id=$1", [source.doc.id])).rows[0].revision;
+      const operation = randomUUID();
+      const value = amountCorrectionPreview(source.doc, [{ lineId: source.doc.lines[0].id, unitPrice: 1000 }]);
+      const req = { ...request, revision, date: "2026-11-04", settlement: "Refund paid", method, paymentReference: "", paymentSent: true };
+      const run = (body = req, event = operation, actor = id(9)) => db.query<any>("select sales_v2_adjust_amount($1,$2,$3,$4,$5,$6,$7,$8) result", [id(1),id(2),id(3),actor,source.doc.id,event,body,value]);
+      const before = Number((await db.query<any>("select count(*) n from inventory_movements")).rows[0].n);
+      for (const bad of [{ ...req, paymentSent: false }, { ...req, method: "Unknown" }, { ...req, paymentReference: null }, { ...req, paymentReference: "x".repeat(201) }])
+        await assert.rejects(run(bad as typeof req, randomUUID()), /verify_actual_refund/);
+      await assert.rejects(run(req, randomUUID(), id(202)), /permission/);
+      const result = (await run()).rows[0].result;
+      assert.deepEqual((await run()).rows[0].result,result);
+      await assert.rejects(run({ ...req, paymentReference: "different" }), /operation_payload_changed/);
+      const payouts = (await db.query<any>("select r.amount,e.payload from sales_receipts r join sales_visit_events e on e.id=r.event_id where r.visit_id=$1 and r.mode='Refund'", [source.doc.id])).rows;
+      assert.equal(payouts.length,1);
+      assert.equal(Number(payouts[0].amount),100);
+      assert.equal(payouts[0].payload.refundReference, "");
+      assert.equal(payouts[0].payload.refundMethod,method);
+      assert.equal(Number((await db.query<any>("select count(*) n from inventory_movements")).rows[0].n), before);
+      assert.deepEqual((await db.query<any>("select document,total from sales_visits where id=$1", [source.doc.id])).rows[0],original);
+    }
+    const capability = (await db.query<any>("select sales_v2_optional_refund_reference_version() n")).rows[0].n;
+    assert.equal(capability,1);
+    for (const role of ["anon","authenticated"]) {
+      await db.exec(`set role ${role}`);
+      try { await assert.rejects(db.query("select sales_v2_optional_refund_reference_version()"), /permission denied/); }
+      finally { await db.exec("reset role"); }
+    }
+    console.log("PASS optional refund references: Cash/UPI/Bank/Card blank external text preserves explicit-sent/type/length/method/actor guards, exact replay, one actual payout, immutable source and no correction stock effect; blank-reference physical return remains atomic and idempotent; capability default-deny.");
+    await assertAftercareDocuments(db);
+    await assertStoreCreditDocuments(db);
     console.log(
       "PASS Sales V2 finance: immutable reviewed source, Meera 32000 - 100 - 12000 - 8000 - 11900 = 0; actual receipts 31900; exact replay, overcollection and permission guards; no physical stock effects.",
     );
+  } catch (error) {
+    // Preserve the actual SQL/assertion cause if the WASM fixture subsequently
+    // fails while shutting down after an exception.
+    console.error("Sales V2 finance failure before fixture shutdown:", error);
+    throw error;
   } finally {
     await db.close();
   }

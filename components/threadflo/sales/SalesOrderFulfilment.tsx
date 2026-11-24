@@ -4,57 +4,40 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
-import { Button, Sheet, TaskHeader, money } from "../ui";
-import type { SalesOrder } from "@/lib/threadflo/sales-order";
-import {
-  matchesOrderPiece,
-  readyOrderQuantities,
-} from "@/lib/threadflo/sales-fulfilment";
+import { Button, TaskHeader } from "../ui";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 import { accountingToday } from "@/lib/threadflo/accounting-date";
 import { lookupCatalogue, catalogueLine } from "./useSalesCatalogue";
-import { OrderAdvanceLedger, type OrderAdvance } from "./OrderAdvanceLedger";
+import { SalesAdvanceManagement } from "./SalesAdvanceManagement";
 import { SourceItemMatch } from "./SourceItemMatch";
 import { DeliveryPreferenceSheet } from "./DeliveryPreferenceSheet";
-import { canClearFulfilmentRejection, validFulfilmentRecovery } from "@/lib/threadflo/sales-fulfilment-recovery";
+import { OrderInvoiceProgress } from "./OrderInvoiceProgress";
+import { OrderPhysicalHandover } from "./OrderPhysicalHandover";
+import { OrderFulfilmentSummary } from "./OrderFulfilmentSummary";
+import { bindReceiptPrice } from "@/lib/threadflo/sales-pricing";
+import { sameQuantityUnit } from "@/lib/threadflo/quantity-unit";
+import {
+  loadOrderPiecePage,
+  appendOrderPiecePage,
+  type OrderPiecePage,
+} from "@/lib/threadflo/sales-order-pieces";
+import { readFulfilmentSource } from "@/lib/threadflo/sales-fulfilment-source";
+import {
+  suggestFulfilmentSelection,
+  validFulfilmentSelection,
+  type FulfilmentSelection,
+} from "@/lib/threadflo/sales-fulfilment-selection";
+import { OrderPieceSelection } from "./OrderPieceSelection";
+import { HeldDeliveryChoice } from "./HeldDeliveryChoice";
+import { FulfilmentStockConflict } from "./FulfilmentStockConflict";
+import type { FulfilmentConflictPiece } from "@/lib/threadflo/sales-fulfilment-conflict";
+import type { SalesOrderFulfilmentState } from "@/lib/threadflo/sales-fulfilment";
+import {
+  canClearFulfilmentRejection,
+  validFulfilmentRecovery,
+} from "@/lib/threadflo/sales-fulfilment-recovery";
 import "./sales-v2.css";
-type Piece = {
-  id: string;
-  product_id: string;
-  location_id: string;
-  barcode: string | null;
-  quantity: number;
-  colour: string;
-  size?: string;
-  revision: number;
-  allocated_line: string | null;
-  name: string;
-  code: string;
-};
-type State = {
-  version: number;
-  order: SalesOrder;
-  preference: "together" | "partial";
-  revision: number;
-  pieces: Piece[];
-  hasMore: boolean;
-  reservations: { stock_id: string; line_id: string; quantity: number }[];
-  invoices: {
-    visitId: string;
-    lineId: string;
-    quantity: number;
-    reference: string;
-  }[];
-  advances: OrderAdvance[];
-  advanceUsage: {
-    id: string;
-    advanceId: string;
-    visitId: string;
-    amount: number;
-    reference: string;
-    date: string;
-  }[];
-};
+type State = SalesOrderFulfilmentState;
 type Intent = {
   entity: string;
   order: string;
@@ -64,6 +47,7 @@ type Intent = {
     orderRevision: number;
     revision: number;
     preference?: string;
+    releaseHeld?: boolean;
     pieces?: {
       stockId: string;
       lineId: string;
@@ -77,6 +61,23 @@ export function SalesOrderFulfilment() {
   const auth = useAuth(),
     boot = useWorkspaceBootstrap(),
     params = useSearchParams();
+  if (params.get("view") === "progress")
+    return (
+      <OrderInvoiceProgress
+        key={`${auth.user?.businessId}:${auth.user?.id}:${params.get("entity") || boot.data?.activeEntityId}:${params.get("id")}`}
+        entity={params.get("entity") || boot.data?.activeEntityId || ""}
+        id={params.get("id") || ""}
+      />
+    );
+  if (params.get("view") === "handover")
+    return (
+      <OrderPhysicalHandover
+        key={`${auth.user?.businessId}:${auth.user?.id}:${params.get("entity") || boot.data?.activeEntityId}:${params.get("id")}:${params.get("visit")}`}
+        entity={params.get("entity") || boot.data?.activeEntityId || ""}
+        id={params.get("id") || ""}
+        visitId={params.get("visit") || ""}
+      />
+    );
   return (
     <SalesOrderFulfilmentWorkspace
       key={`${auth.user?.businessId}:${auth.user?.id}:${params.get("entity") || boot.data?.activeEntityId}:${params.get("id") || ""}`}
@@ -96,11 +97,19 @@ function SalesOrderFulfilmentWorkspace() {
     [busy, setBusy] = useState(false),
     [pending, setPending] = useState<Intent | null>(null),
     [attempt, setAttempt] = useState(0),
-    [sheet, setSheet] = useState<"preference" | "pieces" | "review" | null>(
-      null,
-    ),
-    [selected, setSelected] = useState<Record<string, string>>({}),
+    [sheet, setSheet] = useState<
+      "preference" | "held-preference" | "pieces" | "review" | null
+    >(null),
+    [selected, setSelected] = useState<FulfilmentSelection>({}),
     [purpose, setPurpose] = useState<"reserve" | "invoice">("reserve");
+  const [piecePage, setPiecePage] = useState<OrderPiecePage | null>(null),
+    [pieceLoading, setPieceLoading] = useState(false),
+    [pieceError, setPieceError] = useState("");
+  const pieceRequest = useRef(0);
+  const [conflict, setConflict] = useState<{
+    original: FulfilmentConflictPiece[];
+    revision: number;
+  } | null>(null);
   const lock = useRef(false),
     alive = useRef(true);
   useEffect(() => {
@@ -115,6 +124,10 @@ function SalesOrderFulfilmentWorkspace() {
     setError("");
     setState(null);
     setSelected({});
+    setPiecePage(null);
+    setPieceError("");
+    setPieceLoading(false);
+    pieceRequest.current++;
     try {
       const saved = JSON.parse(localStorage.getItem(key) || "null");
       if (saved) {
@@ -135,25 +148,24 @@ function SalesOrderFulfilmentWorkspace() {
       .then(async (r) => {
         const body = await r.json();
         if (!r.ok) throw Error(body.error);
-        if (!controller.signal.aborted) setState(body);
+        if (!controller.signal.aborted)
+          setState(readFulfilmentSource(body, id, entity));
       })
       .catch((e) => {
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
   }, [entity, id, auth.user, key, attempt]);
+  const pieceState =
+    state && piecePage
+      ? { ...state, pieces: piecePage.pieces, hasMore: piecePage.hasMore }
+      : state;
   const order = state?.order,
-    open =
-      order?.lines.reduce(
-        (n, l) => n + Math.max(0, l.quantity - l.invoiced - l.cancelled),
-        0,
-      ) || 0,
-    ready = order
-      ? Object.values(
-          readyOrderQuantities(order.lines, state?.pieces || []),
-        ).reduce((n, q) => n + q, 0)
-      : 0,
-    locked = busy || Boolean(pending) || order?.status !== "open";
+    locked =
+      busy ||
+      Boolean(pending) ||
+      Boolean(state?.reservationReviewRequired) ||
+      order?.status !== "open";
   async function send(intent: Intent, firstAttempt = false) {
     const response = await fetch("/api/sales/fulfilment", {
         method: "POST",
@@ -168,16 +180,52 @@ function SalesOrderFulfilmentWorkspace() {
       if (canClearFulfilmentRejection(firstAttempt, body.outcome)) {
         localStorage.removeItem(key);
         setPending(null);
+        if (
+          intent.request.action === "reserve" &&
+          /exact piece changed or reserved|wrong order variant|held lot balance changed/i.test(
+            body.error || "",
+          ) &&
+          state
+        ) {
+          setConflict({
+            revision: intent.request.orderRevision,
+            original: (intent.request.pieces || []).flatMap((p) => {
+              const s = pieceState?.pieces.find((s) => s.id === p.stockId),
+                line = state.order.lines.find((l) => l.id === p.lineId);
+              return s && line
+                ? [
+                    {
+                      id: s.id,
+                      lineId: line.id,
+                      quantity: p.quantity,
+                      barcode: p.barcode,
+                      revision: p.revision,
+                      name: s.name,
+                      colour: s.colour,
+                      size: s.size || "",
+                      unit: line.unit,
+                      rate: s.retailPreset ?? null,
+                      location:
+                        boot.data?.locations.find((l) => l.id === s.location_id)
+                          ?.name || "Original recorded godown",
+                    },
+                  ]
+                : [];
+            }),
+          });
+        }
       }
       throw Error(body.error || "Check the original operation.");
     }
+    const confirmed = readFulfilmentSource(body, id, entity);
     localStorage.removeItem(key);
     setPending(null);
-    setState(body);
+    // A match result must be re-read with its saved Purchase provenance before
+    // showing the native matched state; do not flash an unverified empty match.
+    setState(intent.request.action === "matchPurchase" ? null : confirmed);
+    setAttempt((n) => n + 1);
     setSelected({});
     setSheet(null);
-    if (params.get("view") === "source")
-      router.replace(`/sales/orders/fulfilment?id=${id}&entity=${entity}`);
   }
   async function commit(request: Intent["request"]) {
     if (lock.current || !state || pending) return;
@@ -216,10 +264,12 @@ function SalesOrderFulfilmentWorkspace() {
       if (!alive.current) return;
       if (!response.ok) throw Error(body.error);
       if (body.result) {
+        const confirmed = readFulfilmentSource(body.result, id, entity);
         localStorage.removeItem(key);
         setPending(null);
-        setState(body.result);
-      } else if (retry && body.confirmedAbsent) await send(pending);
+        setState(confirmed);
+        setAttempt((n) => n + 1);
+      } else if (retry && body.confirmedAbsent === true) await send(pending);
       else
         setError("No committed result found. Retry keeps this same operation.");
     } catch (e) {
@@ -229,20 +279,81 @@ function SalesOrderFulfilmentWorkspace() {
       setBusy(false);
     }
   }
-  function choose(action: "reserve" | "invoice") {
+  async function choose(action: "reserve" | "invoice") {
     setPurpose(action);
-    setSelected({});
     setSheet("pieces");
+    setPiecePage(null);
+    setPieceError("");
+    if (!state) return;
+    if (state.piecePagingVersion !== 1) {
+      setSelected(suggestFulfilmentSelection(state, action));
+      return;
+    }
+    const token = ++pieceRequest.current;
+    setSelected({});
+    setPieceLoading(true);
+    try {
+      const page = await loadOrderPiecePage(entity, id, {
+        orderRevision: state.order.revision,
+        fulfilmentRevision: state.revision,
+      });
+      if (!alive.current || token !== pieceRequest.current) return;
+      if (page.orderStatus !== "open" || page.reservationReviewRequired)
+        throw Error(
+          "This order allocation requires review before selecting stock.",
+        );
+      setPiecePage(page);
+      setSelected(
+        suggestFulfilmentSelection(
+          { ...state, pieces: page.pieces, hasMore: page.hasMore },
+          action,
+        ),
+      );
+    } catch (e) {
+      if (alive.current && token === pieceRequest.current)
+        setPieceError((e as Error).message);
+    } finally {
+      if (alive.current && token === pieceRequest.current)
+        setPieceLoading(false);
+    }
+  }
+  async function morePieces() {
+    if (!state || !piecePage?.next || pieceLoading) return;
+    const token = ++pieceRequest.current,
+      original = piecePage;
+    setPieceLoading(true);
+    setPieceError("");
+    try {
+      const page = await loadOrderPiecePage(entity, id, {
+        after: original.next!,
+        snapshot: original.snapshot,
+        orderRevision: original.orderRevision,
+        fulfilmentRevision: original.fulfilmentRevision,
+      });
+      if (!alive.current || token !== pieceRequest.current) return;
+      const combined = appendOrderPiecePage(original, page);
+      if (combined.orderStatus !== "open" || combined.reservationReviewRequired)
+        throw Error(
+          "This order allocation requires review before selecting stock.",
+        );
+      setPiecePage(combined);
+    } catch (e) {
+      if (alive.current && token === pieceRequest.current)
+        setPieceError((e as Error).message);
+    } finally {
+      if (alive.current && token === pieceRequest.current)
+        setPieceLoading(false);
+    }
   }
   function selection() {
-    return Object.entries(selected).flatMap(([stockId, lineId]) => {
-      const p = state?.pieces.find((p) => p.id === stockId);
+    return Object.entries(selected).flatMap(([stockId, choice]) => {
+      const p = pieceState?.pieces.find((p) => p.id === stockId);
       return p
         ? [
             {
               stockId,
-              lineId,
-              quantity: Number(p.quantity),
+              lineId: choice.lineId,
+              quantity: choice.quantity,
               barcode: p.barcode,
               revision: p.revision,
             },
@@ -251,12 +362,19 @@ function SalesOrderFulfilmentWorkspace() {
     });
   }
   async function invoice() {
-    if (!state || lock.current) return;
+    const source = pieceState;
+    if (!state || !source || lock.current || pieceLoading || pieceError) return;
+    if (!validFulfilmentSelection(source, selected, "invoice")) {
+      setError(
+        "Review the exact original pieces and remaining quantities before checkout.",
+      );
+      return;
+    }
     const pieces = selection();
     if (!pieces.length) return;
     const locations = new Set(
       pieces.map(
-        (p) => state.pieces.find((s) => s.id === p.stockId)!.location_id,
+        (p) => source.pieces.find((s) => s.id === p.stockId)!.location_id,
       ),
     );
     if (locations.size !== 1) {
@@ -275,7 +393,8 @@ function SalesOrderFulfilmentWorkspace() {
           ids: [
             ...new Set(
               pieces.map(
-                (p) => state.pieces.find((s) => s.id === p.stockId)!.product_id,
+                (p) =>
+                  source.pieces.find((s) => s.id === p.stockId)!.product_id,
               ),
             ),
           ],
@@ -285,14 +404,24 @@ function SalesOrderFulfilmentWorkspace() {
         now = new Date().toISOString();
       if (!alive.current) return;
       const lines = pieces.map((piece) => {
-        const stock = state.pieces.find((p) => p.id === piece.stockId)!,
+        const stock = source.pieces.find((p) => p.id === piece.stockId)!,
           product = products.find((p) => p.product.id === stock.product_id);
-        if (!product || product.line.priceKnown === false)
+        if (!product)
           throw Error(
             `${stock.name}: review its current price in Item Master.`,
           );
+        if (
+          !stock.unit ||
+          !state.order.lines.some(
+            (l) =>
+              l.id === piece.lineId && sameQuantityUnit(l.unit, stock.unit),
+          )
+        )
+          throw Error(
+            `${stock.name}: verify the original received quantity unit before invoicing.`,
+          );
         return {
-          ...catalogueLine(product),
+          ...bindReceiptPrice(catalogueLine(product), stock),
           id: crypto.randomUUID(),
           pid: stock.product_id,
           qty: piece.quantity,
@@ -300,6 +429,10 @@ function SalesOrderFulfilmentWorkspace() {
           stockBarcode: stock.barcode || "",
           stockRevision: stock.revision,
           pieceColour: stock.colour,
+          pieceSize: stock.size || "",
+          requestedColour: stock.colour,
+          requestedSize: stock.size || "",
+          unit: stock.unit,
           handover: "Collect later",
           handoverExplicit: true,
           sourceSalesOrderId: id,
@@ -366,6 +499,28 @@ function SalesOrderFulfilmentWorkspace() {
       setBusy(false);
     }
   }
+  if (!state && params.get("view") === "advance")
+    return (
+      <section className="sales-v2-fulfilment sales-v2-order-invoices">
+        <TaskHeader
+          title="Order advance"
+          back={`/sales/orders/fulfilment?id=${id}&entity=${entity}&view=progress`}
+          backIcon="invoice-wholesale"
+        />
+        <div className="sales-v2-order-invoices-scroll">
+          {error ? (
+            <div role="alert">
+              {error}
+              <Button disabled={busy} onClick={() => setAttempt((n) => n + 1)}>
+                Reload original advance ledger
+              </Button>
+            </div>
+          ) : (
+            <p role="status">Opening original advance ledger…</p>
+          )}
+        </div>
+      </section>
+    );
   if (state && order && params.get("view") === "advance")
     return (
       <section className="sales-v2-fulfilment">
@@ -384,14 +539,15 @@ function SalesOrderFulfilmentWorkspace() {
             </Button>
           </div>
         ) : null}
-        <OrderAdvanceLedger
+        <SalesAdvanceManagement
+          key={`${order.revision}:${state.revision}`}
           order={order}
-          advances={state.advances || []}
-          usage={state.advanceUsage || []}
-          revision={state.revision}
-          locked={locked}
+          locked={
+            busy ||
+            Boolean(pending) ||
+            !["owner", "admin", "manager"].includes(auth.user?.role || "")
+          }
           busy={busy}
-          commit={(request) => commit(request as Intent["request"])}
         />
       </section>
     );
@@ -401,7 +557,72 @@ function SalesOrderFulfilmentWorkspace() {
       l.kind === "custom" &&
       l.fulfilment === "Source",
   );
-  if (state && order && sourceLine && params.get("view") === "source")
+  if (!state && params.get("view") === "source")
+    return (
+      <section className="sales-v2-fulfilment sales-v2-source-match source-order-native">
+        <TaskHeader
+          title="Order details"
+          back={`/sales/orders?id=${id}`}
+          backIcon="invoice"
+        />
+        <div className="source-order-scroll">
+          {error ? (
+            <div role="alert">
+              {error}
+              <Button
+                disabled={busy}
+                onClick={() => setAttempt((value) => value + 1)}
+              >
+                Retry original received-item matches
+              </Button>
+            </div>
+          ) : (
+            <p role="status">Reading original received-item matches…</p>
+          )}
+          {pending ? (
+            <div role="status">
+              Check the original received-item match before another attempt.
+              <Button disabled={busy} onClick={() => void recover()}>
+                Check saved result
+              </Button>
+              <Button disabled={busy} onClick={() => void recover(true)}>
+                Retry same operation
+              </Button>
+            </div>
+          ) : null}
+        </div>
+      </section>
+    );
+  if (conflict)
+    return (
+      <FulfilmentStockConflict
+        entity={entity}
+        orderId={id}
+        expectedRevision={conflict.revision}
+        original={conflict.original}
+        mode="reserve"
+        back={() => {
+          setConflict(null);
+          setAttempt((n) => n + 1);
+        }}
+        resume={(fresh, selection) => {
+          setState(fresh);
+          setConflict(null);
+          setError("");
+          setSelected(selection);
+          setPurpose("reserve");
+          setSheet("pieces");
+        }}
+      />
+    );
+  if (
+    state &&
+    order &&
+    sourceLine &&
+    params.get("view") === "source" &&
+    sheet !== "pieces" &&
+    sheet !== "review"
+  )
     return (
       <section className="sales-v2-fulfilment">
         {error ? (
@@ -420,12 +641,15 @@ function SalesOrderFulfilmentWorkspace() {
           </div>
         ) : null}
         <SourceItemMatch
-          key={sourceLine.id}
+          key={`${sourceLine.id}:${state.revision}`}
           order={order}
           line={sourceLine}
           locations={boot.data?.locations || []}
           busy={busy}
           locked={locked}
+          matches={state.sourceMatches || []}
+          pieces={state.pieces}
+          onInvoice={() => void choose("invoice")}
           onBack={() =>
             router.replace(`/sales/orders/fulfilment?id=${id}&entity=${entity}`)
           }
@@ -445,317 +669,111 @@ function SalesOrderFulfilmentWorkspace() {
       </section>
     );
   return (
-    <section className="sales-v2-fulfilment">
-      <TaskHeader
-        title="Order fulfillment"
-        back={`/sales/orders?id=${id}`}
-        disabled={busy}
-      />
-      <div className="sales-v2-fulfilment-scroll">
-        {error ? (
-          <div role="alert" className="sales-v2-warning">
-            {error}
-            {!state ? (
-              <Button disabled={busy} onClick={() => setAttempt((n) => n + 1)}>
-                Retry
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
-        {pending ? (
-          <div role="status" className="sales-v2-warning">
-            Check the original request.
-            <Button disabled={busy} onClick={() => void recover()}>
-              Check saved result
-            </Button>
-            <Button disabled={busy} onClick={() => void recover(true)}>
-              Retry same operation
-            </Button>
-          </div>
-        ) : null}
-        {!state && !error ? <p role="status">Opening fulfillment…</p> : null}
-        {state && order ? (
-          <>
-            <div className="sales-v2-order-context">
-              <h2>{order.reference}</h2>
-              <small>
-                {order.customer.name} ·{" "}
-                {order.customer.phone
-                  ? `•••• ${order.customer.phone.slice(-4)}`
-                  : "No phone recorded"}
-              </small>
-              <small>
-                {order.neededBy
-                  ? `Needed by ${order.neededBy}`
-                  : "No needed-by date"}
-              </small>
-            </div>
-            <div className="sales-v2-order-metrics">
-              <div>
-                <strong>{open}</strong>
-                <small>Ordered</small>
-              </div>
-              <div>
-                <strong>{ready}</strong>
-                <small>Ready now</small>
-              </div>
-              <div>
-                <strong>{Math.max(0, open - ready)}</strong>
-                <small>Awaiting work</small>
-              </div>
-            </div>
-            <button
-              className="sales-v2-delivery-preference"
-              disabled={locked}
-              onClick={() => setSheet("preference")}
-            >
-              <small>DELIVERY PREFERENCE</small>
-              <span>
-                {state.preference === "together"
-                  ? "Deliver together"
-                  : "Allow partial delivery"}
-                <small>Change ›</small>
-              </span>
-            </button>
-            <div className="sales-v2-section-title">
-              <h2>Fulfilment</h2>
-              <small>{open} pieces</small>
-            </div>
-            {order.lines
-              .filter((l) => l.quantity > l.invoiced + l.cancelled)
-              .map((line) => (
-                <div className="sales-v2-fulfilment-line" key={line.id}>
-                  <span>{line.quantity - line.invoiced - line.cancelled}</span>
-                  <div>
-                    <strong>{line.name}</strong>
-                    <small>
-                      {line.code} · {line.colour}
-                    </small>
-                    {line.fulfilment === "Source" ? (
-                      <Link
-                        className="sales-v2-text"
-                        href={`/sales/orders/fulfilment?id=${id}&entity=${entity}&view=source&line=${line.id}`}
-                      >
-                        Match received item ›
-                      </Link>
-                    ) : null}
-                    <small>
-                      {line.fulfilment === "Ready"
-                        ? "Confirm exact physical pieces"
-                        : line.fulfilment === "Make"
-                          ? "Production · received pieces only"
-                          : line.fulfilment === "Source"
-                            ? "Source through Purchase · match actual received article"
-                            : "Not planned yet"}
-                    </small>
-                  </div>
-                  <b>
-                    {money(
-                      (line.quantity - line.invoiced - line.cancelled) *
-                        line.estimatedRate,
-                    )}
-                  </b>
-                </div>
-              ))}
-            {state.reservations.length ? (
-              <>
-                <p className="sales-v2-caption">
-                  {state.reservations.reduce(
-                    (n, r) => n + Number(r.quantity),
-                    0,
-                  )}{" "}
-                  pieces explicitly reserved.
-                </p>
-                <Button
-                  variant="navigation"
-                  disabled={locked}
-                  onClick={() =>
-                    void commit({
-                      action: "release",
-                      orderRevision: order.revision,
-                      revision: state.revision,
-                    })
-                  }
-                >
-                  Release held pieces
+    <section className="sales-v2-fulfilment sales-v2-fulfilment-overview">
+      {sheet !== "pieces" && sheet !== "review" ? (
+        <OrderFulfilmentSummary
+          state={state}
+          id={id}
+          busy={busy}
+          pending={Boolean(pending)}
+          error={error}
+          retry={() => setAttempt((n) => n + 1)}
+          preference={() =>
+            setSheet(
+              state?.reservations.length && state.preference === "together"
+                ? "held-preference"
+                : "preference",
+            )
+          }
+          choose={(action) => void choose(action)}
+          recovery={
+            pending ? (
+              <div role="status" className="sales-v2-warning">
+                Check the original request.
+                <Button disabled={busy} onClick={() => void recover()}>
+                  Check saved result
                 </Button>
-              </>
-            ) : (
-              <p className="sales-v2-fulfilment-notice">
-                Ready pieces are not reserved yet.
-                <small>Stock is held only after an explicit reservation.</small>
-              </p>
-            )}
-            <Link
-              className="sales-v2-text"
-              href={`/sales/orders/fulfilment?id=${id}&entity=${entity}&view=advance`}
-            >
-              Order advance ·{" "}
-              {money(
-                (state.advances || []).reduce(
-                  (n, a) => n + Number(a.remaining),
-                  0,
-                ),
-              )}{" "}
-              available ›
-            </Link>
-            {state.invoices.map((invoice, i) => (
-              <Link
-                className="sales-v2-text"
-                key={`${invoice.visitId}:${i}`}
-                href={`/sales?visit=${invoice.visitId}`}
-              >
-                {invoice.reference} · {invoice.quantity} invoiced ›
-              </Link>
-            ))}
-            {state.hasMore ? (
-              <p role="status">
-                More than 200 eligible pieces. Narrow the order before choosing;
-                availability totals shown here are bounded.
-              </p>
-            ) : null}
-          </>
-        ) : null}
-      </div>
-      {state && order ? (
-        <footer className="sales-v2-fulfilment-footer">
-          <strong>
-            {order.reference} · {ready} ready · {Math.max(0, open - ready)}{" "}
-            awaiting work
-          </strong>
-          <Button
-            variant="primary"
-            disabled={locked || ready <= 0}
-            onClick={() =>
-              choose(
-                state.preference === "together" && ready < open
-                  ? "reserve"
-                  : "invoice",
-              )
-            }
-          >
-            {state.preference === "together" && ready < open
-              ? `Reserve ${ready} ready pieces`
-              : `Invoice ${ready} ready pieces`}
-          </Button>
-          <small>
-            {state.preference === "together"
-              ? "Holding stock requires an explicit reservation."
-              : "Uninvoiced quantities remain on this Sales Order."}
-          </small>
-        </footer>
+                <Button disabled={busy} onClick={() => void recover(true)}>
+                  Retry same operation
+                </Button>
+              </div>
+            ) : null
+          }
+        />
+      ) : null}
+      {state && sheet === "held-preference" ? (
+        <HeldDeliveryChoice
+          state={state}
+          busy={busy}
+          locked={locked}
+          close={() => setSheet(null)}
+          save={(releaseHeld) =>
+            void commit({
+              action: "preference",
+              preference: "partial",
+              ...(releaseHeld ? { releaseHeld: true } : {}),
+              orderRevision: state.order.revision,
+              revision: state.revision,
+            })
+          }
+        />
       ) : null}
       {state && sheet === "preference" ? (
-        <DeliveryPreferenceSheet key={`${state.order.revision}:${state.revision}`} preference={state.preference} locked={locked} busy={busy} close={() => setSheet(null)} save={preference => void commit({action:"preference",preference,orderRevision:state.order.revision,revision:state.revision})}/>
-      ) : null}
-      {state && sheet === "pieces" ? (
-        <Sheet title="Confirm exact pieces" onClose={() => setSheet(null)}>
-          {state.pieces.map((piece) => {
-            const candidates = state.order.lines.filter((line) =>
-              matchesOrderPiece(line, piece),
-            );
-            if (!candidates.length) return null;
-            return (
-              <div className="sales-v2-fulfilment-piece" key={piece.id}>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(selected[piece.id])}
-                    disabled={locked}
-                    onChange={(e) => {
-                      const line =
-                        candidates.find((l) => l.id === selected[piece.id]) ||
-                        candidates[0];
-                      if (line)
-                        setSelected((old) => {
-                          const next = { ...old };
-                          if (e.target.checked) next[piece.id] = line.id;
-                          else delete next[piece.id];
-                          return next;
-                        });
-                    }}
-                  />
-                  <span>
-                    <strong>{piece.name}</strong>
-                    <small>
-                      {piece.colour} · {piece.barcode || "Lot"} ·{" "}
-                      {boot.data?.locations.find(
-                        (l) => l.id === piece.location_id,
-                      )?.name || "Recorded godown"}
-                    </small>
-                  </span>
-                </label>
-                {selected[piece.id] && candidates.length > 1 ? (
-                  <select
-                    aria-label={`Order line for ${piece.barcode || piece.name}`}
-                    value={selected[piece.id]}
-                    onChange={(e) =>
-                      setSelected((old) => ({
-                        ...old,
-                        [piece.id]: e.target.value,
-                      }))
-                    }
-                    disabled={locked}
-                  >
-                    {candidates.map((line, i) => (
-                      <option key={line.id} value={line.id}>
-                        {i + 1}. {line.name} · {line.colour || "Any colour"} ·{" "}
-                        {line.quantity - line.invoiced - line.cancelled}{" "}
-                        remaining
-                      </option>
-                    ))}
-                  </select>
-                ) : null}
-              </div>
-            );
-          })}
-          <Button
-            variant="primary"
-            disabled={locked || !selection().length}
-            onClick={() => setSheet("review")}
-          >
-            Review {purpose === "reserve" ? "reservation" : "invoice items"}
-          </Button>
-        </Sheet>
-      ) : null}
-      {state && sheet === "review" ? (
-        <Sheet
-          title={
-            purpose === "reserve"
-              ? "Review reservation"
-              : "Review invoice items"
+        <DeliveryPreferenceSheet
+          key={`${state.order.revision}:${state.revision}`}
+          preference={state.preference}
+          locked={locked}
+          busy={busy}
+          close={() => setSheet(null)}
+          save={(preference) =>
+            void commit({
+              action: "preference",
+              preference,
+              orderRevision: state.order.revision,
+              revision: state.revision,
+            })
           }
-          paused={busy}
-          onClose={() => setSheet("pieces")}
-        >
-          <p>
-            {selection().reduce((n, p) => n + p.quantity, 0)} pieces ·{" "}
-            {order?.reference}
-          </p>
-          <small>
-            {purpose === "reserve"
-              ? "Holds these exact pieces. No invoice, stock deduction or money receipt."
-              : "Opens checkout. Tax, price, location and stock are revalidated before issue. Handover remains separate."}
-          </small>
-          <Button
-            variant="primary"
-            disabled={locked}
-            onClick={() =>
-              purpose === "reserve"
-                ? void commit({
-                    action: "reserve",
-                    pieces: selection(),
-                    orderRevision: state.order.revision,
-                    revision: state.revision,
-                  })
-                : void invoice()
-            }
-          >
-            {purpose === "reserve"
-              ? "Confirm reservation"
-              : "Continue to invoice checkout"}
-          </Button>
-        </Sheet>
+        />
+      ) : null}
+      {state && pieceState && (sheet === "pieces" || sheet === "review") ? (
+        <OrderPieceSelection
+          invoiceFromOrder={params.get("view") === "source"}
+          state={pieceState}
+          purpose={purpose}
+          selected={selected}
+          setSelected={setSelected}
+          review={sheet === "review"}
+          setReview={(review) => setSheet(review ? "review" : "pieces")}
+          back={() => {
+            pieceRequest.current++;
+            setPieceLoading(false);
+            setSheet(null);
+          }}
+          busy={busy}
+          locked={locked || pieceLoading || Boolean(pieceError)}
+          error={pieceError || error}
+          loading={pieceLoading}
+          more={piecePage?.hasMore === true}
+          loadMore={() => void morePieces()}
+          retryPieces={pieceError ? () => void choose(purpose) : undefined}
+          locations={boot.data?.locations || []}
+          confirm={() => {
+            if (
+              pieceLoading ||
+              pieceError ||
+              !validFulfilmentSelection(pieceState, selected, purpose)
+            )
+              return;
+            return purpose === "reserve"
+              ? void commit({
+                  action: "reserve",
+                  pieces: selection(),
+                  orderRevision: state.order.revision,
+                  revision: state.revision,
+                })
+              : void invoice();
+          }}
+        />
       ) : null}
     </section>
   );

@@ -1,0 +1,73 @@
+.tf-app .tf-payment-safeguard-scroll {
+  padding-top: 25px;
+}
+.tf-app .tf-payment-safety-icon {
+  display: block;
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--tf-warning-soft);
+  font: 600 22px/29px var(--tf-font);
+}
+.tf-app .tf-payment-safety-icon > span {
+  position: absolute;
+  left: 16px;
+  top: 10px;
+  width: 19px;
+  text-align: left;
+}
+.tf-app .tf-payment-safeguard h2 {
+  margin: 23px 0 0;
+  min-height: 52px;
+  font: 600 19px/26px var(--tf-font);
+}
+.tf-app .tf-payment-safeguard-context {
+  margin: 16px 0 0;
+  min-height: 35px;
+  font: 400 12px/18px var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-payment-safeguard-reason {
+  margin-top: 23px;
+  min-height: 108px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  padding: 11px;
+}
+.tf-app .tf-payment-safeguard h3 {
+  margin: 0;
+  font: 600 13px/20px var(--tf-font);
+}
+.tf-app .tf-payment-safeguard-reason p {
+  margin: 10px 0 0;
+  font: 400 12px/18px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-payment-safeguard aside {
+  margin-top: 14px;
+  min-height: 109px;
+  border-radius: 12px;
+  background: var(--tf-warning-soft);
+  padding: 11px 12px;
+}
+.tf-app .tf-payment-safeguard aside p {
+  margin: 9px 0 0;
+  font: 400 11px/17px var(--tf-font);
+}
+.tf-app .tf-payment-safeguard .sales-v2-record-option {
+  margin-top: 19px;
+  width: 100%;
+}
+.tf-app .tf-payment-safeguard-note {
+  margin: 23px 0 0;
+  min-height: 40px;
+  font: 400 11px/17px var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-payment-safeguard [role="alert"],
+.tf-app .tf-payment-safeguard [role="status"] {
+  font: 400 12px/18px var(--tf-font);
+  overflow-wrap: anywhere;
+}

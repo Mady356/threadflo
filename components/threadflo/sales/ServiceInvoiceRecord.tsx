@@ -3,7 +3,9 @@ import Link from "next/link";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
 import { receiptLabel } from "@/lib/threadflo/sales-invoice-display";
-import { NavigationRow, money } from "../ui";
+import { money } from "../ui";
+import { CustomerGarmentHandover } from "./CustomerGarmentHandover";
+import "./custody.css";
 
 /** Read only: every amount is an issued/source projection. The custody link
  * records a separate physical handover; opening this invoice never does it. */
@@ -91,9 +93,7 @@ export function ServiceInvoiceRecord({
         ?.filter((receipt) => receipt.mode !== "Refund")
         .map((receipt) => (
           <div key={receipt.id} className="sales-v2-service-record-row">
-            <span>
-              {receiptLabel(receipt)}
-            </span>
+            <span>{receiptLabel(receipt)}</span>
             <strong>{money(receipt.amount)}</strong>
           </div>
         ))}
@@ -133,9 +133,9 @@ export function ServiceInvoiceRecord({
       </div>
       {custodyId ? (
         <div className="sales-v2-service-handover">
-          <NavigationRow
-            title="Record garment handover"
-            href={`/sales/services?id=${encodeURIComponent(custodyId)}`}
+          <CustomerGarmentHandover
+            key={`${visit.id}:${custodyId}`}
+            record={record}
           />
         </div>
       ) : null}

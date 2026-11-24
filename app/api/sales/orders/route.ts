@@ -14,6 +14,7 @@ import {
   validOrderWorkFilters,
 } from "@/lib/threadflo/sales-order-worklist";
 import { describeOrderImpacts } from "@/lib/server/sales-order-impact";
+import { readServiceWorkPage } from "@/lib/threadflo/sales-service-worklist";
 const headers = { "Cache-Control": "no-store" };
 export async function GET(request: Request) {
   try {
@@ -110,20 +111,25 @@ export async function GET(request: Request) {
         (params.get("q") || "").length > 100
       )
         throw new AuthError("Invalid order filters.", 400);
-      const result = await db.rpc("sales_v2_order_worklist", {
-        p_business: actor.businessId,
-        p_group: actor.businessGroupId,
-        p_entity: entity,
-        p_actor: actor.userId,
-        p_query: q,
-        p_filters: filters,
-        p_offset: offset,
-      });
+      const services = params.get("services") === "1";
+      const result = await db.rpc(
+        services ? "sales_v2_service_worklist" : "sales_v2_order_worklist",
+        {
+          p_business: actor.businessId,
+          p_group: actor.businessGroupId,
+          p_entity: entity,
+          p_actor: actor.userId,
+          p_query: q,
+          p_filters: filters,
+          p_offset: offset,
+        },
+      );
       if (result.error)
         throw new AuthError(
           "Could not verify the order worklist. The reviewed Sales worklist update must be installed; your orders are unchanged.",
           503,
         );
+      if (services) readServiceWorkPage(result.data, entity, offset);
       return NextResponse.json(result.data, { headers });
     }
     const local = salesLocalDB();

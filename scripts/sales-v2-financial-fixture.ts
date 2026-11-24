@@ -9,7 +9,7 @@ import {
 export { id };
 /** The same SQL runs in PGlite and an explicitly named empty native Postgres.
  * Never connects to hosted Supabase and never erases an existing database. */
-export async function salesV2FinancialFixture() {
+export async function salesV2FinancialFixture(options: {checkoutReceipts?:boolean;readProjections?:boolean;returnBalanceFirst?:boolean} = {}) {
   const db = await productionFixtureDB();
   try {
     await retailPurchaseFixture(db as unknown as PGlite);
@@ -65,8 +65,24 @@ export async function salesV2FinancialFixture() {
       "20261124012836_sales_v2_order_plan_overview",
       "20261124015755_sales_v2_planned_instruction_snapshot",
       "20261124025802_sales_v2_cancellation_review",
+      "20261124032337_sales_v2_fulfilment_source_projection",
+      "20261124040914_sales_v2_handover_confirmation",
+      "20261124044756_sales_v2_held_delivery_choice",
+      "20261124050104_sales_v2_reservation_balances",
+      "20261124051529_sales_v2_order_advance_ledger",
+      "20261124053318_sales_v2_reserved_checkout_guards",
+      "20261124054558_sales_v2_quantity_unit_aliases",
+      "20261124061409_sales_v2_order_piece_paging",
+      "20261124064044_sales_v2_optional_refund_reference",
+      "20261124064935_sales_v2_return_documents",
+      "20261124072533_sales_v2_aftercare_source_identity",
+      "20261124213808_sales_v2_order_link_guard_reconciliation",
     ])
       await db.exec(await readFile(`supabase/migrations/${name}.sql`, "utf8"));
+    if(options.checkoutReceipts) await db.exec(await readFile("supabase/migrations/20261124080359_sales_v2_checkout_collection_documents.sql","utf8"));
+    if(options.readProjections) for(const name of ["20261124081955_sales_v2_customer_account_projection", "20261124082744_sales_v2_invoice_index_adjustment_source"])
+      await db.exec(await readFile(`supabase/migrations/${name}.sql`,"utf8"));
+    if(options.returnBalanceFirst||process.env.THREADFLO_RETURN_BALANCE_FIRST_FIXTURE==='1')await db.exec(await readFile('supabase/migrations/20261124215002_sales_v2_return_balance_first.sql','utf8'));
     await db.query(
       "insert into customers(id,business_group_id,name,phone) values($1,$2,'Meera Textiles','')",
       [id(200), id(2)],

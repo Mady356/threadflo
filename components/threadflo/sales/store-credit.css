@@ -1,0 +1,533 @@
+/* Native SC09/15 account and SC11/16 credit controls. The 32px Figma preview
+ * status bar is not application UI. Shared actions retain their real behavior. */
+.tf-app .tf-credit-account {
+  position: absolute;
+  inset: 0;
+  z-index: 81;
+  display: flex;
+  flex-direction: column;
+  background: var(--tf-background);
+  color: var(--tf-ink);
+  font-family: var(--tf-font);
+}
+.tf-app:has(.tf-credit-account) > :is(.tf-nav, .tf-tabbar) {
+  display: none;
+}
+.tf-app .tf-credit-account > .tf-task-header {
+  height: 74px;
+  min-height: 74px;
+  padding: 16px 14px 14px;
+  background: var(--tf-card);
+}
+.tf-app .tf-credit-account .tf-task-header .tf-back {
+  border-radius: 12px;
+}
+.tf-app .tf-credit-account .tf-task-header h1 {
+  font: 600 18px/28px var(--tf-font);
+}
+.tf-app .tf-credit-account-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 18px 24px;
+}
+.tf-app .tf-credit-account-scroll > h2 {
+  margin: 0;
+  min-height: 30px;
+  font: 600 19px / normal var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-credit-account-contact {
+  height: 25px;
+  margin: 3px 0 27px;
+  font: 400 11px / normal var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-credit-account-summary {
+  min-height: 135px;
+  padding: 12px 12px 10px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  background: var(--tf-card);
+}
+.tf-app .tf-credit-account-summary > span {
+  display: block;
+  height: 21px;
+  font: 400 11px / normal var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-credit-account-summary > strong {
+  display: block;
+  margin-top: 10px;
+  min-height: 38px;
+  font: 600 27px / normal var(--tf-font);
+}
+.tf-app .tf-credit-account-summary > small {
+  display: block;
+  margin-top: 20px;
+  min-height: 22px;
+  font: 400 11px / normal var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-credit-account-activity {
+  margin-top: 33px;
+}
+.tf-app .tf-credit-account-activity h3 {
+  margin: 0 0 14px;
+  min-height: 26px;
+  font: 600 15px / normal var(--tf-font);
+}
+.tf-app .tf-credit-account-entry {
+  position: relative;
+  min-height: 68px;
+  padding: 10px 90px 8px 10px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+}
+.tf-app .tf-credit-account-entry + .tf-credit-account-entry {
+  margin-top: 12px;
+}
+.tf-app .tf-credit-account-entry > strong {
+  display: block;
+  min-height: 24px;
+  font: 600 12px / normal var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-credit-account-entry > b {
+  position: absolute;
+  top: 11px;
+  right: 13px;
+  font: 600 12px / normal var(--tf-font);
+}
+.tf-app .tf-credit-account-entry > small {
+  display: block;
+  margin-top: 3px;
+  min-height: 20px;
+  font: 400 11px / normal var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-credit-account-footer {
+  flex: none;
+  height: 123px;
+  min-height: 123px;
+  padding: 11px 18px 0;
+  border-top: 1px solid var(--tf-border);
+  background: var(--tf-card);
+}
+.tf-app .tf-credit-account-footer > strong {
+  display: block;
+  min-height: 24px;
+  font: 600 15px / normal var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app.tf-approved .tf-credit-account-footer > .tf-primary {
+  width: 100%;
+  margin-top: 4px;
+}
+.tf-app .tf-credit-account-footer > small {
+  display: block;
+  margin-top: 12px;
+  font: 400 10px / normal var(--tf-font);
+  color: var(--tf-muted);
+}
+.tf-app .tf-credit-notice {
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+  font: 400 12px/19px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-credit-notice p {
+  margin: 0 0 8px;
+}
+.tf-app .tf-store-credit-entry {
+  width: 100%;
+  min-height: 51px;
+  margin: 14px 0 0;
+  padding: 14px 11px 13px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+  color: var(--tf-ink);
+  text-align: left;
+  font: 400 12px/21px var(--tf-font);
+}
+.tf-app .tf-store-credit-entry strong {
+  font: 400 11px/22px var(--tf-font);
+  text-align: right;
+}
+.tf-app .tf-store-credit-entry-applied,
+.tf-app .tf-store-credit-entry-applied strong {
+  font-weight: 600;
+}
+.tf-app .tf-credit-read-status {
+  font: 400 11px/22px var(--tf-font);
+}
+/* Native SC10–13's compact single-item visual keeps the canonical 44px hit
+ * target; its approved visible item frame is 41px, not a smaller tap area. */
+.tf-app .tf-store-credit-checkout .sales-v2-channel {
+  gap: 0;
+}
+.tf-app .tf-store-credit-checkout .sales-v2-checkout-line {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: transparent;
+  padding-left: 11px;
+  padding-right: 11px;
+}
+.tf-app .tf-store-credit-checkout .sales-v2-checkout-line::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px 0 2px;
+  border: 1px solid var(--tf-border);
+  border-radius: 10px;
+  background: var(--tf-card);
+}
+.tf-app .tf-store-credit-checkout .sales-v2-source-location,
+.tf-app .tf-store-credit-checkout .sales-v2-price-row {
+  top: 1px;
+}
+.tf-app .tf-store-credit-checkout .sales-v2-price-row {
+  position: relative;
+}
+.tf-app .tf-store-credit-checkout .sales-v2-payment-title {
+  height: 24px;
+  min-height: 24px;
+  margin: 15px 0 -2px;
+  font: 600 14px / normal var(--tf-font);
+}
+.tf-app .tf-store-credit-checkout .sales-v2-payment > .sales-v2-inline-row {
+  min-height: 48px;
+  margin-top: 3px;
+  padding: 12px 0 0;
+  align-items: flex-start;
+}
+.tf-app.tf-approved .tf-store-credit-sheet .tf-overlay {
+  background: transparent;
+}
+.tf-app.tf-approved .tf-store-credit-sheet .tf-sheet {
+  position: relative;
+  display: block;
+  height: 380px;
+  min-height: 380px;
+  padding: 18px 18px 10px;
+  border-radius: 18px 18px 0 0;
+  box-shadow: none;
+}
+.tf-app.tf-approved .tf-store-credit-sheet .tf-grab {
+  position: absolute;
+  top: 10px;
+  left: calc(50% - 21px);
+  width: 42px;
+  height: 4px;
+  margin: 0;
+  border-radius: 2px;
+  background: var(--tf-border);
+}
+.tf-app.tf-approved .tf-store-credit-sheet .tf-sheet-head {
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+.tf-app.tf-approved .tf-store-credit-sheet .tf-sheet-head h2 {
+  margin: 0;
+  min-height: 29px;
+  font: 600 19px / normal var(--tf-font);
+}
+.tf-app.tf-approved .tf-store-credit-sheet .tf-sheet-head .tf-icon-action {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 12px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--tf-primary-soft);
+}
+.tf-app .tf-credit-chooser-source {
+  margin: 4px 0 0;
+  min-height: 23px;
+  color: var(--tf-muted);
+  font: 400 11px / normal var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-credit-chooser-available,
+.tf-app .tf-credit-chooser-remaining,
+.tf-app .tf-credit-unavailable-balance {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--tf-muted);
+  font: 400 12px / normal var(--tf-font);
+}
+.tf-app .tf-credit-chooser-available {
+  margin-top: 28px;
+  min-height: 25px;
+}
+.tf-app .tf-credit-chooser-available strong {
+  color: var(--tf-ink);
+  font: 600 13px / normal var(--tf-font);
+}
+.tf-app .tf-credit-chooser-amount {
+  display: block;
+  margin-top: 9px;
+  height: 68px;
+  padding: 7px 12px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+}
+.tf-app .tf-credit-chooser-amount > span {
+  display: block;
+  height: 21px;
+  color: var(--tf-muted);
+  font: 400 11px / normal var(--tf-font);
+}
+.tf-app .tf-credit-chooser-amount > div {
+  display: flex;
+  align-items: center;
+  margin-top: 3px;
+  color: var(--tf-ink);
+  font: 600 17px/28px var(--tf-font);
+}
+.tf-app .tf-credit-chooser-amount input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--tf-ink);
+  font: 600 17px/28px var(--tf-font);
+  box-shadow: none;
+  appearance: textfield;
+}
+.tf-app .tf-credit-chooser-amount input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.tf-app .tf-credit-chooser-remaining {
+  margin-top: 14px;
+  min-height: 26px;
+}
+.tf-app .tf-credit-chooser-remaining > span {
+  padding-top: 1px;
+}
+.tf-app .tf-credit-chooser-remaining strong,
+.tf-app .tf-credit-unavailable-balance strong {
+  color: var(--tf-ink);
+  font: 600 16px / normal var(--tf-font);
+}
+.tf-app.tf-approved .tf-store-credit-sheet .tf-sheet > .tf-primary {
+  width: 100%;
+}
+.tf-app.tf-approved .tf-store-credit-chooser .tf-sheet > .tf-primary {
+  margin-top: 19px;
+}
+.tf-app .tf-credit-sheet-caption {
+  display: block;
+  margin-top: 11px;
+  min-height: 23px;
+  color: var(--tf-muted);
+  font: 400 10px / normal var(--tf-font);
+}
+.tf-app.tf-approved .tf-store-credit-unavailable .tf-sheet {
+  height: 339px;
+  min-height: 339px;
+  padding-top: 26px;
+}
+.tf-app.tf-approved .tf-store-credit-unavailable .tf-sheet-head {
+  height: 44px;
+}
+.tf-app.tf-approved .tf-store-credit-unavailable .tf-sheet-head h2 {
+  min-height: 31px;
+  font: 600 18px / normal var(--tf-font);
+}
+.tf-app .tf-credit-unavailable-source {
+  margin: 18px 0 0;
+  color: var(--tf-muted);
+  font: 400 12px / normal var(--tf-font);
+  min-height: 23px;
+}
+.tf-app .tf-credit-unavailable-balance {
+  margin-top: 15px;
+  min-height: 26px;
+}
+.tf-app .tf-credit-unavailable-detail {
+  margin: 22px 0 0;
+  min-height: 45px;
+  color: var(--tf-muted);
+  font: 400 12px / normal var(--tf-font);
+}
+.tf-app.tf-approved .tf-store-credit-unavailable .tf-sheet > .tf-primary {
+  margin-top: 18px;
+}
+.tf-app.tf-approved .tf-store-credit-review .tf-sheet {
+  height: 392px;
+  min-height: 392px;
+}
+.tf-app.tf-approved .tf-store-credit-review .tf-grab {
+  top: 9px;
+}
+.tf-app.tf-approved .tf-store-credit-review .tf-sheet-head h2 {
+  min-height: 28px;
+  font: 600 18px / normal var(--tf-font);
+}
+.tf-app .tf-credit-review-card {
+  margin-top: 17px;
+  padding: 10px 11px 8px;
+  min-height: 161px;
+  border: 1px solid var(--tf-border);
+  border-radius: 13px;
+  background: var(--tf-card);
+}
+.tf-app .tf-store-credit-review-applied .tf-credit-review-card {
+  min-height: 192px;
+}
+.tf-app .tf-credit-review-items {
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--tf-border);
+}
+.tf-app .tf-credit-review-items > div,
+.tf-app .tf-credit-review-credit,
+.tf-app .tf-credit-review-payment,
+.tf-app .tf-credit-review-outstanding {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tf-app .tf-credit-review-items > div {
+  min-height: 24px;
+  font: 600 13px / normal var(--tf-font);
+}
+.tf-app .tf-credit-review-items strong {
+  font: 600 13px / normal var(--tf-font);
+  white-space: nowrap;
+}
+.tf-app .tf-credit-review-credit,
+.tf-app .tf-credit-review-payment {
+  margin-top: 14px;
+  min-height: 23px;
+  color: var(--tf-muted);
+  font: 400 12px / normal var(--tf-font);
+}
+.tf-app .tf-credit-review-credit strong,
+.tf-app .tf-credit-review-payment strong {
+  color: var(--tf-ink);
+  font: 600 12px / normal var(--tf-font);
+  white-space: nowrap;
+}
+.tf-app .tf-credit-review-outstanding {
+  margin-top: 15px;
+  min-height: 23px;
+  font: 600 12px / normal var(--tf-font);
+}
+.tf-app .tf-credit-review-outstanding > strong {
+  font: 600 12px / normal var(--tf-font);
+}
+.tf-app .tf-credit-review-outstanding strong:last-child {
+  font: 600 13px / normal var(--tf-font);
+}
+.tf-app
+  .tf-store-credit-review:not(.tf-store-credit-review-applied)
+  .tf-credit-review-payment {
+  margin-top: 19px;
+}
+.tf-app
+  .tf-store-credit-review:not(.tf-store-credit-review-applied)
+  .tf-credit-review-outstanding {
+  margin-top: 24px;
+}
+.tf-app.tf-approved .tf-store-credit-review .tf-sheet > .tf-primary {
+  margin-top: 21px;
+}
+.tf-app.tf-approved .tf-store-credit-review-applied .tf-sheet > .tf-primary {
+  margin-top: 18px;
+}
+.tf-app .tf-credit-chooser-error,
+.tf-app .tf-credit-review-error {
+  margin: 4px 0;
+  color: var(--tf-danger);
+  font: 400 11px/17px var(--tf-font);
+}
+.tf-app.tf-approved .tf-store-credit-sheet-error .tf-sheet {
+  height: auto;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+}
+.tf-app .tf-store-credit-review .tf-credit-sheet-caption {
+  margin-top: 10px;
+}
+.tf-app .tf-store-credit-return-link {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 82px;
+  padding: 9px 12px 11px;
+  border: 1px solid var(--tf-border);
+  border-radius: 12px;
+  background: var(--tf-card);
+  color: var(--tf-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.tf-app .tf-store-credit-return-link strong {
+  min-height: 22px;
+  font: 600 13px/22px var(--tf-font);
+}
+.tf-app .tf-store-credit-return-link small {
+  min-height: 23px;
+  color: var(--tf-muted);
+  font: 400 11px/23px var(--tf-font);
+}
+.tf-app .tf-store-credit-applied-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  margin-top: 25px;
+  padding: 10px 11px;
+  border: 1px solid var(--tf-border);
+  border-radius: 11px;
+  background: var(--tf-card);
+  color: var(--tf-ink);
+  text-decoration: none;
+  font: 400 12px/23px var(--tf-font);
+}
+/* SC14's approved linked-document row occupies the lower part of the existing
+ * source block. Keep that exact placement isolated from ordinary SI history. */
+.tf-app .tf-store-credit-issued .tf-store-credit-applied-link {
+  margin-top: -18px;
+}
+.tf-app .tf-store-credit-issued .sales-v2-service-record-source > button {
+  display: flex;
+  align-items: flex-start;
+  min-height: 44px;
+  padding-top: 9px;
+  font: 400 11px / normal var(--tf-font);
+}
+.tf-app .tf-store-credit-issued .sales-v2-service-record-source > span {
+  margin-top: 1px;
+  font: 500 11px / normal var(--tf-font);
+}
+@media (max-height: 540px) {
+  .tf-app.tf-approved .tf-store-credit-sheet .tf-sheet {
+    height: auto;
+    max-height: 95dvh;
+    overflow: auto;
+  }
+}

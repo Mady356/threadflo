@@ -1,5 +1,6 @@
 "use client";
 import type { ProductionOrderItem } from "@/lib/production/orders";
+import { validExecutionAttachments } from "@/lib/production/orders";
 import {
   validOrderAttachment,
   orderAttachmentUrl,
@@ -26,13 +27,36 @@ export function ProductionSourceEvidence({
     productionItem: item.id,
   });
   return (
-    <SourceEvidenceLinks
-      entity={entity}
-      order={order}
-      line={line}
-      source={source}
-      context={context}
-    />
+    <>
+      <SourceEvidenceLinks
+        entity={entity}
+        order={order}
+        line={line}
+        source={source}
+        context={context}
+      />
+      {item.instructions.executionAttachments !== undefined ? (
+        validExecutionAttachments(item.instructions.executionAttachments) ? (
+          <div className="sales-v2-production-source-evidence">
+            {item.instructions.executionAttachments.map((asset) => (
+              <a
+                key={asset.id}
+                href={`/api/production/orders/media?${new URLSearchParams({ entity, order: plan, item: item.id, id: asset.id })}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {asset.name} · execution {asset.kind}
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p role="status">
+            Saved execution attachments could not be verified. No source is
+            inferred.
+          </p>
+        )
+      ) : null}
+    </>
   );
 }
 /** Before a PRD exists the API independently proves current, unplanned Make

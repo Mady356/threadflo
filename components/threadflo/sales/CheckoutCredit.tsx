@@ -1,106 +1,262 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Sheet, money } from "../ui";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
-type Credit = {
-  id: string;
-  kind: "return" | "adjustment";
-  remaining: number;
-  reference: string;
+import {
+  creditSourceLabel,
+  loadStoreCreditHistory,
+  readCreditGrants,
+  selectStoreCredit,
+  type CreditGrant,
+} from "@/lib/threadflo/sales-store-credit";
+import "./store-credit.css";
+
+export type CreditCheckoutState = {
+  entity: string;
+  customer: string;
+  available: number | null;
+  applied: number;
+  grants: CreditGrant[];
+  loading: boolean;
+  error: string;
+  unavailable: boolean;
 };
+export async function loadCheckoutCredit(
+  entity: string,
+  customer: string,
+  signal?: AbortSignal,
+) {
+  const response = await fetch(
+    `/api/sales/credits?${new URLSearchParams({ entity, customer })}`,
+    { cache: "no-store", signal },
+  );
+  const body: unknown = await response.json();
+  if (!response.ok)
+    throw Error("Customer credit is unavailable. No credit has been applied.");
+  return readCreditGrants(body);
+}
+export async function creditUsedOn(
+  entity: string,
+  customer: string,
+  original: CreditGrant[],
+) {
+  try {
+    const history = await loadStoreCreditHistory({ entity, customer });
+    const ids = new Set(original.map((g) => g.id));
+    return [
+      ...new Set(
+        history.allocations
+          .filter((a) => ids.has(a.grant_id))
+          .map((a) => a.target_invoice)
+          .filter((v): v is string => Boolean(v)),
+      ),
+    ].join(", ");
+  } catch {
+    return "";
+  }
+}
+export function StoreCreditUnavailable({
+  customer,
+  references,
+  available,
+  usedOn,
+  onClose,
+}: {
+  customer: string;
+  references: string;
+  available: number;
+  usedOn: string;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className="tf-store-credit-sheet tf-store-credit-unavailable"
+      data-figma-node="2527:12664"
+    >
+      <Sheet
+        title="Credit no longer available"
+        headerAction={<span />}
+        onClose={onClose}
+      >
+        <p className="tf-credit-unavailable-source">
+          {[references, customer].filter(Boolean).join(" · ")}
+        </p>
+        <div className="tf-credit-unavailable-balance">
+          <span>Available now</span>
+          <strong>{money(available)}</strong>
+        </div>
+        <p className="tf-credit-unavailable-detail">
+          {usedOn
+            ? `The credit has already been used on ${usedOn}.`
+            : "The available credit changed. Review this checkout before issuing the invoice."}
+        </p>
+        <Button variant="primary" onClick={onClose}>
+          Back to checkout
+        </Button>
+      </Sheet>
+    </div>
+  );
+}
+/** Native SC10–12 chooser. This edits draft allocations only. A chosen credit
+ * can never rewrite a tender that staff already recorded as received. */
 export function CheckoutCredit({
   visit,
   total,
   busy,
   update,
+  onState,
 }: {
   visit: SalesVisit;
   total: number;
   busy: boolean;
   update: (fn: (v: SalesVisit) => void) => void;
+  onState?: (state: CreditCheckoutState) => void;
 }) {
-  const [credits, setCredits] = useState<Credit[]>([]),
+  const [credits, setCredits] = useState<CreditGrant[]>([]),
     [error, setError] = useState(""),
     [sheet, setSheet] = useState(false),
     [amount, setAmount] = useState(""),
-    [attempt, setAttempt] = useState(0),
-    [loading, setLoading] = useState(false);
+    [editingAmount, setEditingAmount] = useState(false),
+    [loading, setLoading] = useState(false),
+    [applying, setApplying] = useState(false),
+    [unavailable, setUnavailable] = useState<{
+      available: number;
+      original: CreditGrant[];
+      usedOn: string;
+    } | null>(null);
   const entity = String(visit.document.h.company_entity_id || ""),
-    customer = String(visit.document.h.party || "");
+    customer = String(visit.document.h.party || ""),
+    name = String(visit.document.h.customer_name || "Customer"),
+    excluded = Boolean(visit.exchange || visit.document.h.apply_return_credit),
+    applied = (visit.credits || []).reduce((sum, c) => sum + c.amount, 0),
+    scope = `${entity}:${customer}:${excluded}`;
+  const scopeRef = useRef(scope),
+    active = useRef(true),
+    controller = useRef<AbortController | null>(null);
+  scopeRef.current = scope;
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+      controller.current?.abort();
+    };
+  }, []);
+  const read = useCallback(async () => {
+    controller.current?.abort();
+    const request = new AbortController();
+    controller.current = request;
+    setError("");
+    setLoading(true);
+    try {
+      const grants = await loadCheckoutCredit(entity, customer, request.signal);
+      if (!request.signal.aborted) setCredits(grants);
+      return grants;
+    } catch (reason) {
+      if (!request.signal.aborted)
+        setError(
+          (reason as Error).message || "Could not check customer credit.",
+        );
+      throw reason;
+    } finally {
+      if (!request.signal.aborted) setLoading(false);
+    }
+  }, [entity, customer]);
   useEffect(() => {
     setCredits([]);
     setError("");
-    if (!customer || visit.exchange || visit.document.h.apply_return_credit)
-      return;
-    const controller = new AbortController();
-    setLoading(true);
-    void fetch(
-      `/api/sales/credits?${new URLSearchParams({ entity, customer })}`,
-      { cache: "no-store", signal: controller.signal },
-    )
-      .then(async (response) => {
-        const body = await response.json();
-        if (!response.ok)
-          throw Error(body.error || "Could not check customer credit.");
-        if (!controller.signal.aborted) setCredits(body.credits);
-      })
-      .catch((e) => {
-        if (!controller.signal.aborted) setError(e.message);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [
-    entity,
-    customer,
-    visit.exchange,
-    visit.document.h.apply_return_credit,
-    attempt,
-  ]);
-  const available = credits.reduce((n, c) => n + Number(c.remaining), 0),
-    applied = (visit.credits || []).reduce((n, c) => n + c.amount, 0),
-    requested = Number(amount),
+    setSheet(false);
+    setUnavailable(null);
+    setLoading(false);
+    if (customer && !excluded) void read().catch(() => {});
+    return () => controller.current?.abort();
+  }, [customer, excluded, read]);
+  const available =
+    credits.reduce((sum, c) => sum + Math.round(c.remaining * 100), 0) / 100;
+  const state = useMemo<CreditCheckoutState>(
+    () => ({
+      entity,
+      customer,
+      available: loading || error ? null : available,
+      applied,
+      grants: credits,
+      loading,
+      error,
+      unavailable: Boolean(unavailable),
+    }),
+    [
+      entity,
+      customer,
+      available,
+      applied,
+      credits,
+      loading,
+      error,
+      unavailable,
+    ],
+  );
+  useEffect(() => {
+    onState?.(state);
+  }, [onState, state]);
+  const requested = Number(amount.replaceAll(",", "")),
     valid =
       amount.trim() !== "" &&
       Number.isFinite(requested) &&
       requested >= 0 &&
       Math.abs(requested * 100 - Math.round(requested * 100)) < 1e-6 &&
       requested <= Math.min(total, available);
-  if (!customer || visit.exchange || visit.document.h.apply_return_credit)
-    return null;
-  function apply() {
-    if (!valid) return;
-    let remaining = requested;
-    const selected: NonNullable<SalesVisit["credits"]> = [];
-    for (const source of credits) {
-      const value = Math.min(remaining, Number(source.remaining));
-      if (value > 0)
-        selected.push({ id: source.id, kind: source.kind, amount: value });
-      remaining = Math.round((remaining - value) * 100) / 100;
+  if (!customer || excluded) return null;
+  const references = credits
+    .map(creditSourceLabel)
+    .filter((v, i, all) => all.indexOf(v) === i)
+    .join(", ");
+  async function apply() {
+    if (!valid || busy || applying || loading) return;
+    const original = credits,
+      atScope = scope;
+    setApplying(true);
+    try {
+      const fresh = await read();
+      if (!active.current || scopeRef.current !== atScope) return;
+      const freshAvailable =
+        fresh.reduce((sum, c) => sum + Math.round(c.remaining * 100), 0) / 100;
+      if (requested > freshAvailable) {
+        const usedOn = await creditUsedOn(entity, customer, original);
+        if (active.current && scopeRef.current === atScope) {
+          setSheet(false);
+          setUnavailable({ available: freshAvailable, original, usedOn });
+        }
+        return;
+      }
+      const selected = selectStoreCredit(fresh, requested, total);
+      update((v) => {
+        v.credits = selected;
+      });
+      setSheet(false);
+    } catch {
+      /* The retained checkout and all actual receipts stay unchanged. */
+    } finally {
+      setApplying(false);
     }
-    update((v) => {
-      v.credits = selected;
-      if (
-        v.payments.length === 1 &&
-        Math.abs(v.payments[0].amount - (total - applied)) < 0.001
-      )
-        v.payments[0].amount = Math.max(0, total - requested);
-    });
-    setSheet(false);
   }
   return (
     <>
-      {loading ? <small role="status">Checking customer credit…</small> : null}
+      {loading && !sheet ? (
+        <small className="tf-credit-read-status" role="status">
+          Checking customer credit…
+        </small>
+      ) : null}
       {error ? (
-        <div className="sales-v2-warning" role="status">
+        <div className="tf-credit-notice" role="status">
           {error}
-          <Button disabled={busy} onClick={() => setAttempt((n) => n + 1)}>
+          <Button
+            disabled={busy || applying}
+            onClick={() => void read().catch(() => {})}
+          >
             Retry credit check
           </Button>
-          {applied ? (
+          {applied > 0 ? (
             <Button
-              disabled={busy}
+              disabled={busy || applying}
               onClick={() =>
                 update((v) => {
                   v.credits = [];
@@ -114,61 +270,95 @@ export function CheckoutCredit({
       ) : null}
       {available > 0 || applied > 0 ? (
         <button
-          className="sales-v2-credit-entry"
-          disabled={busy || loading || Boolean(error)}
+          className={`tf-store-credit-entry${applied > 0 ? " tf-store-credit-entry-applied" : ""}`}
+          disabled={busy || loading || applying || Boolean(error)}
           onClick={() => {
             setAmount(String(applied || Math.min(total, available)));
+            setEditingAmount(false);
             setSheet(true);
           }}
         >
-          <span>Store credit</span>
+          <span>{applied > 0 ? "Store credit applied" : "Store credit"}</span>
           <strong>
-            {applied
-              ? `${money(applied)} applied`
+            {applied > 0
+              ? `−${money(applied)}`
               : `${money(available)} available`}{" "}
-            ›
+            <span aria-hidden="true">›</span>
           </strong>
         </button>
       ) : null}
       {sheet ? (
-        <div className="sales-v2-credit-sheet" data-figma-node="2527:12467">
-          <Sheet title="Use store credit" onClose={() => setSheet(false)}>
-            <small>
-              {String(visit.document.h.customer_name || "Customer")} ·{" "}
-              {credits
-                .map((c) => c.reference)
-                .filter(Boolean)
-                .join(", ")}
-            </small>
-            <div className="sales-v2-inline-row">
+        <div
+          className={`tf-store-credit-sheet tf-store-credit-chooser${error ? " tf-store-credit-sheet-error" : ""}`}
+          data-figma-node="2527:12467"
+        >
+          <Sheet
+            title="Use store credit"
+            paused={busy || applying}
+            onClose={() => setSheet(false)}
+          >
+            <p className="tf-credit-chooser-source">
+              {name}
+              {references ? ` · ${references}` : ""}
+            </p>
+            <div className="tf-credit-chooser-available">
               <span>Available</span>
               <strong>{money(available)}</strong>
             </div>
-            <label>
+            <label className="tf-credit-chooser-amount">
               <span>Apply to this invoice</span>
-              <input
-                type="number"
-                inputMode="decimal"
-                min="0"
-                max={Math.min(total, available)}
-                step="0.01"
-                value={amount}
-                aria-label="Store credit amount"
-                onChange={(e) => setAmount(e.target.value)}
-              />
+              <div>
+                <span aria-hidden="true">₹</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={
+                    !editingAmount && valid
+                      ? new Intl.NumberFormat("en-IN", {
+                          maximumFractionDigits: 2,
+                        }).format(requested)
+                      : amount
+                  }
+                  aria-label="Store credit amount"
+                  disabled={busy || applying}
+                  onFocus={() => setEditingAmount(true)}
+                  onBlur={() => setEditingAmount(false)}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </div>
             </label>
-            <div className="sales-v2-inline-row">
+            <div className="tf-credit-chooser-remaining">
               <span>Remaining payment</span>
               <strong>
                 {money(Math.max(0, total - (valid ? requested : 0)))}
               </strong>
             </div>
-            <Button variant="primary" disabled={busy || !valid} onClick={apply}>
-              Apply to checkout
+            {error ? (
+              <p className="tf-credit-chooser-error" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <Button
+              variant="primary"
+              disabled={busy || applying || loading || !valid}
+              onClick={() => void apply()}
+            >
+              {applying ? "Checking credit…" : "Apply to checkout"}
             </Button>
-            <small>Credit is used only when the invoice is issued.</small>
+            <small className="tf-credit-sheet-caption">
+              Credit is used only when the invoice is issued.
+            </small>
           </Sheet>
         </div>
+      ) : null}
+      {unavailable ? (
+        <StoreCreditUnavailable
+          customer={name}
+          references={unavailable.original.map(creditSourceLabel).join(", ")}
+          available={unavailable.available}
+          usedOn={unavailable.usedOn}
+          onClose={() => setUnavailable(null)}
+        />
       ) : null}
     </>
   );

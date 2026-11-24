@@ -2,57 +2,37 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { readCache, writeCache } from "@/lib/client-cache";
 import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
 import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
 import {
+  parseInvoiceIndex,
+  type InvoiceIndex,
+  type InvoiceIndexFilter as Filter,
+} from "@/lib/threadflo/sales-invoice-index";
+export type { InvoiceIndexRow } from "@/lib/threadflo/sales-invoice-index";
+import {
   meaningfulVisit,
   visitLabel,
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
-import { Button, SearchInput, TaskHeader, money } from "../ui";
+import { Button, IconButton, SearchInput, TaskHeader, money } from "../ui";
 import "./sales-v2.css";
+import "./invoice-index.css";
 
-type Filter = "All" | "Outstanding" | "Paid";
-export type InvoiceIndexRow = {
-  id: string;
-  invoice_number: string | null;
-  customer_name: string;
-  sale_type: string;
-  date: string;
-  due_date: string;
-  quantity: number;
-  total: number;
-  paid: number;
-  returned: number;
-  adjusted: number;
-  balance_due: number;
-  payment_modes: string | null;
-};
-type InvoiceIndex = {
-  invoices: InvoiceIndexRow[];
-  total: number;
-  counts: Record<Filter, number>;
-  outstandingTotal: number;
-  pageSize: number;
-  legacy: {
-    id: string;
-    invoice_number?: string;
-    customer_name?: string;
-    total: number;
-    status?: string;
-  }[];
-  legacyTotal: number;
-};
 const nodes = { All: "2475:9096", Outstanding: "2475:9134", Paid: "2475:9172" };
-const shortDate = (value: string) => invoiceDate(value).replace(/ \d{4}$/, "");
+const shortDate = (value: string | null) =>
+  value ? invoiceDate(value).replace(/ \d{4}$/, "") : "Date not recorded";
 
 /** I01–I03, backed by an invoice-only, scope-checked read projection. */
 export function SalesInvoiceIndex() {
   const auth = useAuth(),
+    router = useRouter(),
     workspace = useWorkspaceBootstrap(),
+    actor = auth.user?.id || "",
     entity = workspace.data?.activeEntityId || "",
     scope = `${auth.user?.businessId}:${auth.user?.id}:${entity}`;
   const [filter, setFilter] = useState<Filter>("All"),
@@ -105,9 +85,15 @@ export function SalesInvoiceIndex() {
     setLocalDrafts({ scope, rows });
   }, [scope, entity, auth.user?.businessId, auth.user?.id]);
   useEffect(() => {
-    if (!entity || !auth.user) return;
+    if (!entity || !actor) return;
     const controller = new AbortController(),
-      cached = readCache<InvoiceIndex>(cacheKey);
+      rawCache = readCache<unknown>(cacheKey);
+    let cached: InvoiceIndex | undefined;
+    try {
+      if (rawCache) cached = parseInvoiceIndex(rawCache, filter);
+    } catch {
+      /* A malformed cache never becomes a rendered financial source. */
+    }
     if (cached) setData({ key: cacheKey, value: cached });
     setLoading(!cached);
     setError("");
@@ -133,8 +119,9 @@ export function SalesInvoiceIndex() {
               throw Error(body.error || "Invoice history unavailable");
             }
             if (controller.signal.aborted) return;
-            writeCache(cacheKey, body);
-            setData({ key: cacheKey, value: body });
+            const source = parseInvoiceIndex(body, filter);
+            writeCache(cacheKey, source);
+            setData({ key: cacheKey, value: source });
           })
           .catch((reason) => {
             if (!controller.signal.aborted) setError(reason.message);
@@ -149,29 +136,46 @@ export function SalesInvoiceIndex() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [auth.user, entity, cacheKey, filter, query, page, attempt]);
+  }, [actor, entity, cacheKey, filter, query, page, attempt]);
   const count = current?.total ?? 0,
     countLabel =
-      filter === "Outstanding"
-        ? `${count} ${count === 1 ? "invoice needs" : "invoices need"} collection`
-        : filter === "Paid"
-          ? `${count} paid ${count === 1 ? "invoice" : "invoices"}`
-          : `${count} recent ${count === 1 ? "invoice" : "invoices"}`,
+      query.trim() && count === 0
+        ? "No matching invoices"
+        : filter === "Outstanding"
+          ? `${count} ${count === 1 ? "invoice needs" : "invoices need"} collection`
+          : filter === "Paid"
+            ? `${count} paid ${count === 1 ? "invoice" : "invoices"}`
+            : `${count} ${query.trim() ? "matching" : "recent"} ${count === 1 ? "invoice" : "invoices"}`,
     footerLabel = !current
       ? "Invoice records"
       : filter === "Outstanding"
         ? `${money(current.outstandingTotal)} awaiting collection`
         : filter === "Paid"
           ? countLabel
-          : `${count} ${count === 1 ? "invoice" : "invoices"} · ${money(current.outstandingTotal)} outstanding`;
+          : count === 0
+            ? "0 invoices"
+            : `${count} ${count === 1 ? "invoice" : "invoices"} · ${money(current.outstandingTotal)} outstanding`;
   function choose(next: Filter) {
     setFilter(next);
     setPage(1);
   }
+  const search = filter === "All" && Boolean(query.trim()),
+    oneSearchResult =
+      search && count === 1 && current?.invoices.length === 1
+        ? current.invoices[0]
+        : null;
   return (
     <section
       className={`sales-v2-invoice-index sales-v2-index-${filter.toLowerCase()}`}
-      data-figma-node={nodes[filter]}
+      data-figma-node={
+        filter === "All"
+          ? query.trim()
+            ? count === 0
+              ? "2548:13456"
+              : "2548:13248"
+            : "2548:13218"
+          : nodes[filter]
+      }
     >
       <TaskHeader title="Invoices" back="/more" backIcon="invoice-wholesale" />
       <div className="sales-v2-index-scroll">
@@ -179,16 +183,29 @@ export function SalesInvoiceIndex() {
           <p>RECORDS · SALES</p>
           <h2>Sales invoices</h2>
         </header>
-        <SearchInput
-          density="item"
-          iconSrc="/approved/icons/invoice-search.svg"
-          value={query}
-          onChange={(value) => {
-            setQuery(value);
-            setPage(1);
-          }}
-          placeholder="Search invoice, customer or reference"
-        />
+        <div className="sales-v2-index-search">
+          <SearchInput
+            density="item"
+            iconSrc="/approved/icons/invoice-search.svg"
+            value={query}
+            onChange={(value) => {
+              setQuery(value);
+              setPage(1);
+            }}
+            placeholder="Search invoice, customer or reference"
+          />
+          {query.trim() && current && count > 0 ? (
+            <IconButton
+              label="Clear search"
+              icon="return-close"
+              surface="inset"
+              onClick={() => {
+                setQuery("");
+                setPage(1);
+              }}
+            />
+          ) : null}
+        </div>
         <div className="sales-v2-index-filters" aria-label="Invoice status">
           {(["All", "Outstanding", "Paid"] as const).map((value) => (
             <button
@@ -235,12 +252,12 @@ export function SalesInvoiceIndex() {
                 </small>
                 <small>
                   {row.balance_due > 0
-                    ? `${money(row.balance_due)} outstanding${row.due_date ? ` · Due ${shortDate(row.due_date)}` : ""}`
+                    ? `${money(row.balance_due)} outstanding${row.adjustment_reference ? ` · ${row.adjustment_reference} applied` : row.due_date ? ` · Due ${shortDate(row.due_date)}` : ""}`
                     : `${row.returned || row.adjusted ? "Settled" : "Paid"}${row.payment_modes ? ` · ${row.payment_modes}` : ""}`}
                 </small>
               </Link>
             ))}
-            {!loading && count === 0 ? (
+            {!loading && count === 0 && !query.trim() ? (
               <p className="sales-v2-index-empty">
                 {query
                   ? "No matching invoices. Try another invoice, customer or reference."
@@ -307,9 +324,24 @@ export function SalesInvoiceIndex() {
         <Button
           variant="primary"
           disabled={loading || Boolean(error) || !current}
-          onClick={() => choose(filter === "All" ? "Outstanding" : "All")}
+          onClick={() => {
+            if (search && count === 0) {
+              setQuery("");
+              setPage(1);
+            } else if (oneSearchResult)
+              router.push(
+                `/sales/record-sale?visit=${encodeURIComponent(oneSearchResult.id)}`,
+              );
+            else choose(filter === "All" ? "Outstanding" : "All");
+          }}
         >
-          {filter === "All" ? "Show outstanding" : "View all invoices"}
+          {search && count === 0
+            ? "Clear search"
+            : oneSearchResult
+              ? "Open invoice"
+              : filter === "All"
+                ? "Show outstanding"
+                : "View all invoices"}
         </Button>
         <small>Records are immutable · linked financial events only</small>
       </footer>

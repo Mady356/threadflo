@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PaymentReceipt } from "./PaymentReceipt";
+import { SalesPaymentSafeguard } from "./SalesPaymentSafeguard";
 import type { VisitRecord, SalePayment } from "@/lib/threadflo/sales-visit";
 import { invoiceBalance } from "@/lib/threadflo/sales-finance";
 import {
@@ -71,8 +72,12 @@ export function RecordInvoicePayment({
   busy,
   error,
   uncertain,
+  permissionDenied = false,
+  checkedAbsent = false,
   completedOperation,
+  accountContext = false,
   onBack,
+  onInvoice,
   onHistory,
   onConfirm,
   onReconcile,
@@ -85,12 +90,16 @@ export function RecordInvoicePayment({
   busy: boolean;
   error: string;
   uncertain: boolean;
+  permissionDenied?: boolean;
+  checkedAbsent?: boolean;
   completedOperation: {
     id: string;
     action: string;
     recovered?: boolean;
   } | null;
+  accountContext?: boolean;
   onBack: () => void;
+  onInvoice?: () => void;
   onHistory: () => void;
   onConfirm: (payload: Record<string, unknown>) => Promise<boolean>;
   onReconcile: () => Promise<boolean>;
@@ -113,6 +122,8 @@ export function RecordInvoicePayment({
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [dateEditing, setDateEditing] = useState(false);
   const openedOperation = useRef(completedOperation?.id);
+  const amountInputs = useRef<HTMLFieldSetElement>(null);
+  const sourceScroll = useRef<HTMLDivElement>(null);
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
@@ -223,14 +234,54 @@ export function RecordInvoicePayment({
   const collection = record.collections?.find(
     (row) => row.event_id === resultId,
   );
+  const firstWholesaleCollection = Boolean(
+    collection &&
+      record.document.document.h.sale_type === "Wholesale" &&
+      !record.adjusted &&
+      !record.returned &&
+      collection.actual_received_total === collection.amount &&
+      collection.due_before === record.total,
+  );
   const finalPayment = Boolean(allocation && allocation.remaining === 0);
+  const entered =
+      payments.reduce(
+        (sum, p) =>
+          sum + (Number.isFinite(p.amount) ? Math.round(p.amount * 100) : 0),
+        0,
+      ) / 100,
+    overpayment = entered > due,
+    firstCreditPayment =
+      received === 0 &&
+      record.paid === 0 &&
+      !record.returned &&
+      !record.adjusted &&
+      record.document.document.h.sale_type === "Wholesale";
+  if (!collection && (uncertain || permissionDenied))
+    return (
+      <SalesPaymentSafeguard
+        permission={permissionDenied && !uncertain}
+        reference={reference}
+        context={
+          permissionDenied && !uncertain
+            ? `${reference} · ${customer}`
+            : `${reference} · ${payments.map((p) => `${money(p.amount)} ${methodLabel(p.mode).toLowerCase()}`).join(" + ")} · ${invoiceDate(date)}`
+        }
+        checkedAbsent={checkedAbsent}
+        error={error}
+        onBack={onBack}
+        onHistory={onHistory}
+        onCheck={onReconcile}
+        onRetry={onRetry}
+      />
+    );
   if (collection && receiptOpen)
     return (
       <PaymentReceipt
         collection={collection}
         onBack={() => setReceiptOpen(false)}
-        onInvoice={onBack}
+        onInvoice={onInvoice || onBack}
         visitId={record.id}
+        source={record}
       />
     );
   function change(index: number, update: Partial<SalePayment>) {
@@ -270,19 +321,29 @@ export function RecordInvoicePayment({
       className="sales-v2-collection-task"
       data-figma-node={
         collection
-          ? Number(collection.due_after) === 0
-            ? "2475:9552"
-            : "2475:9400"
-          : finalPayment
-            ? "2475:9476"
-            : "2475:9324"
+          ? accountContext
+            ? Number(collection.due_after) === 0
+              ? "2488:15826"
+              : "2488:15795"
+            : Number(collection.due_after) === 0
+              ? "2475:9552"
+              : "2475:9400"
+          : accountContext
+            ? finalPayment
+              ? "2488:15958"
+              : "2488:15857"
+            : finalPayment
+              ? "2475:9476"
+              : "2475:9324"
       }
     >
       <TaskHeader
         title={collection ? "Payment recorded" : "Record payment"}
         backIcon="invoice-wholesale"
         onBack={onBack}
-        backLabel="Back to invoice"
+        backLabel={
+          accountContext ? "Back to customer account" : "Back to invoice"
+        }
         disabled={locked}
       />
       {collection ? (
@@ -350,9 +411,11 @@ export function RecordInvoicePayment({
               <span aria-hidden="true">›</span>
             </button>
             <p className="sales-v2-collection-preserved">
-              {Number(collection.due_after) === 0
-                ? `${invoicePaymentStatus(record) === "Settled" ? "Settled" : "Fully paid"}. Original ${reference} and earlier receipts retained.`
-                : "Earlier receipts remain linked. No stock or invoice edit."}
+              {firstWholesaleCollection
+                ? "Original full-credit invoice remains unchanged."
+                : Number(collection.due_after) === 0
+                  ? `${invoicePaymentStatus(record) === "Settled" ? "Settled" : "Fully paid"}. Original ${reference} and earlier receipts retained.`
+                  : "Earlier receipts remain linked. No stock or invoice edit."}
             </p>
           </div>
           <footer className="sales-v2-service-record-footer sales-v2-record-task-footer">
@@ -360,14 +423,18 @@ export function RecordInvoicePayment({
               {collection.reference} · {money(collection.amount)} received
             </strong>
             <Button variant="primary" onClick={onBack}>
-              {invoiceBalance(record) === 0
-                ? invoicePaymentStatus(record) === "Settled"
-                  ? "View settled invoice"
-                  : "View fully paid invoice"
-                : `View invoice · ${money(invoiceBalance(record))} due`}
+              {accountContext
+                ? "Return to customer account"
+                : invoiceBalance(record) === 0
+                  ? invoicePaymentStatus(record) === "Settled"
+                    ? "View settled invoice"
+                    : "View fully paid invoice"
+                  : `View invoice · ${money(invoiceBalance(record))} due`}
             </Button>
             <small>
-              One receipt created · no duplicate invoice or stock event
+              {accountContext
+                ? `${customer} · ${invoiceBalance(record) === 0 ? (invoicePaymentStatus(record) === "Settled" ? "settled" : "paid in full") : `${money(invoiceBalance(record))} outstanding after receipt`}`
+                : "One receipt created · no duplicate invoice or stock event"}
             </small>
           </footer>
         </>
@@ -375,6 +442,7 @@ export function RecordInvoicePayment({
         <>
           <div
             className="sales-v2-collection-scroll"
+            ref={sourceScroll}
             inert={review ? true : undefined}
           >
             <header className="sales-v2-collection-heading">
@@ -394,6 +462,7 @@ export function RecordInvoicePayment({
               </div>
             </div>
             <fieldset
+              ref={amountInputs}
               disabled={locked || !ready}
               className="sales-v2-collection-payments"
             >
@@ -519,14 +588,23 @@ export function RecordInvoicePayment({
                 </p>
               )}
             </div>
-            <aside className="sales-v2-collection-validation">
+            <aside
+              className={`sales-v2-collection-validation${overpayment ? " sales-v2-collection-overpayment" : ""}`}
+              role={overpayment ? "alert" : undefined}
+            >
               <strong>
-                Projected outstanding · {money(allocation?.remaining ?? due)}
+                {overpayment
+                  ? `Payment exceeds ${money(due)} due`
+                  : `Projected outstanding · ${money(allocation?.remaining ?? due)}`}
               </strong>
               <p>
-                {payments.every((p) => p.mode === "Cash")
-                  ? "Cash counted at counter; collector confirms possession. No new tax invoice or stock movement."
-                  : "Confirm funds actually received. Bank/UPI/Card is staff-recorded, not provider-verified. No stock movement."}
+                {overpayment
+                  ? "Amount is larger than outstanding balance. No new tax invoice or stock movement."
+                  : firstCreditPayment
+                    ? "Full-credit invoice: first payment later. No new tax invoice or stock movement."
+                    : payments.every((p) => p.mode === "Cash")
+                      ? "Cash counted at counter; collector confirms possession. No new tax invoice or stock movement."
+                      : "Confirm funds actually received. Bank/UPI/Card is staff-recorded, not provider-verified. No stock movement."}
               </p>
             </aside>
             {payments.length < 4 ? (
@@ -548,7 +626,9 @@ export function RecordInvoicePayment({
                 Split payment
               </button>
             ) : null}
-            {payments.some((p) => p.amount > 0) && !allocation ? (
+            {payments.some((p) => p.amount > 0) &&
+            !allocation &&
+            !overpayment ? (
               <p role="alert" className="sales-v2-caption">
                 {validation}
               </p>
@@ -565,35 +645,67 @@ export function RecordInvoicePayment({
             inert={review ? true : undefined}
           >
             <strong>
-              {reference} · {money(allocation?.amount || 0)} received
+              {reference} ·{" "}
+              {money(overpayment ? entered : allocation?.amount || 0)}{" "}
+              {overpayment ? "exceeds due" : "received"}
             </strong>
             <Button
               variant="primary"
               disabled={
                 locked ||
-                !allocation ||
+                (!allocation && !overpayment) ||
                 !dateValid ||
                 !ready ||
                 record.collectionDocumentsAvailable === false
               }
-              onClick={() => setReview(true)}
+              onClick={() => {
+                if (overpayment) {
+                  const input =
+                    amountInputs.current?.querySelector<HTMLInputElement>(
+                      "input",
+                    );
+                  input?.focus();
+                  input?.select();
+                } else {
+                  // The approved review keeps the original invoice heading
+                  // visible behind the sheet, including after date/IME focus.
+                  if (sourceScroll.current) sourceScroll.current.scrollTop = 0;
+                  setReview(true);
+                }
+              }}
             >
-              {finalPayment
-                ? "Review final payment"
-                : `Review ${money(allocation?.amount || 0)} payment`}
+              {overpayment
+                ? "Edit payment amount"
+                : firstCreditPayment
+                  ? "Review payment"
+                  : finalPayment
+                    ? "Review final payment"
+                    : `Review ${money(allocation?.amount || 0)} payment`}
             </Button>
             <small>
               {record.collectionDocumentsAvailable === false
                 ? "Linked receipt migration required. No payment recorded."
-                : finalPayment
-                  ? "Final balance will be ₹0 when received."
-                  : "No receipt until payment is confirmed."}
+                : overpayment
+                  ? "Cannot collect more than the amount due."
+                  : firstCreditPayment
+                    ? "Full-credit invoice remains unchanged."
+                    : finalPayment
+                      ? "Final balance will be ₹0 when received."
+                      : "No receipt until payment is confirmed."}
             </small>
           </footer>
           {review && allocation ? (
             <div
               className="sales-v2-collection-review"
-              data-figma-node={finalPayment ? "2475:9514" : "2475:9362"}
+              data-figma-node={
+                accountContext
+                  ? finalPayment
+                    ? "2488:15999"
+                    : "2488:15898"
+                  : finalPayment
+                    ? "2475:9514"
+                    : "2475:9362"
+              }
             >
               <Sheet
                 title="Review payment"

@@ -11,7 +11,8 @@ export function salesLocalDB() {
     !["127.0.0.1", "localhost"].includes(parsed.hostname) ||
     !(
       parsed.pathname === "/threadflo_sales_20261001" ||
-      /^\/threadflo_sales_v2_test_[a-z0-9_]+$/.test(parsed.pathname)
+      /^\/threadflo_sales_v2_test_[a-z0-9_]+$/.test(parsed.pathname) ||
+      /^\/threadflo_production_fixture_sales_bridge_[a-z0-9_]+$/.test(parsed.pathname)
     )
   )
     throw Error(
@@ -26,6 +27,7 @@ export async function closeSalesDB() {
 const tables = new Set([
   "sales_order_attachments",
   "sales_order_attachment_claims",
+  "production_execution_attachment_uploads",
   "sales_order_reference_assets",
   "sales_order_production_impacts",
   "sales_customer_custody",
@@ -38,6 +40,8 @@ const tables = new Set([
   "sales_visits",
   "sales_receipts",
   "sales_collection_documents",
+  "sales_return_documents",
+  "sales_refund_documents",
   "sales_visit_lines",
   "sales_visit_events",
   "sales_return_resolutions",
@@ -58,6 +62,7 @@ const tables = new Set([
   "retail_customer_challenges",
   "retail_customer_permissions",
   "sales_order_fulfilment_operations",
+  "sales_order_source_matches",
   "sales_orders",
   "sales_order_revisions",
   "sales_amount_adjustments",
@@ -181,24 +186,42 @@ export function salesDatabase(): ReturnType<typeof createSupabaseAdminClient> {
         !custodyRpc &&
         ![
           "sales_v2_attachment_reserve",
+          "production_execution_attachment_reserve",
+          "production_execution_attachment_version",
           "sales_v2_cancellation_review",
+          "sales_v2_order_invoice_page",
+          "sales_v2_order_pieces_page",
           "sales_v2_cancellation_version",
+          "sales_v2_handover_confirmation_version",
+          "sales_v2_held_delivery_choice_version",
+          "sales_v2_reservation_balance_version",
+          "sales_v2_order_advance_page",
+          "sales_v2_advance_aftercare_state",
+          "sales_v2_advance_aftercare_operation",
+          "sales_v2_advance_management_state",
+          "sales_v2_advance_management_targets",
+          "sales_v2_advance_management_operation",
           "sales_v2_attachment_version",
           "sales_v2_remaining_basis",
           "sales_v2_purchase_candidates",
           "sales_v2_order_worklist",
+          "sales_v2_service_worklist",
           "sales_v2_order_work_state",
           "sales_v2_draft_worklist",
           "sales_v2_variant_version",
           "sales_v2_initial_advance_version",
           "sales_v2_order_with_initial_advance",
           "sales_v2_purchase_candidates_page",
+          "sales_v2_purchase_unavailable_page",
           "sales_v2_fulfilment_version",
           "sales_v2_order_fulfilment",
           "sales_v2_fulfilment_command",
           "sales_v2_customer_credits",
+          "sales_v2_store_credit_history",
           "sales_v2_finance_version",
+          "sales_v2_optional_refund_reference_version",
           "sales_v2_financial_state",
+          "sales_v2_exchange_links",
           "sales_v2_adjust_amount",
           "sales_visit_command",
           "sales_refund_state",

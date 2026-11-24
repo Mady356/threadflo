@@ -5,6 +5,7 @@ import { salesDatabase } from "@/lib/server/sales-database";
 import { salesFinancialState } from "@/lib/server/sales-finance";
 import { amountCorrectionPreview } from "@/lib/threadflo/sales-finance";
 import { boundedBody } from "@/lib/server/vision-storage";
+import { requireOptionalRefundReference } from "@/lib/server/sales-refund-capability";
 const headers = { "Cache-Control": "private, no-store" };
 const canonical = (v: unknown): string =>
   JSON.stringify(v, (_k, x) =>
@@ -160,6 +161,12 @@ export async function POST(request: Request) {
         },
         { headers },
       );
+    if (correction.settlement === "Refund paid") {
+      if (correction.paymentSent !== true || !["Cash", "UPI", "Card", "Bank transfer"].includes(correction.method) || typeof correction.paymentReference !== "string" || correction.paymentReference.length > 200)
+        throw new AuthError("Confirm the actual refund and review its optional payment reference.", 400);
+      if (!correction.paymentReference.trim())
+        await requireOptionalRefundReference(() => salesDatabase().rpc("sales_v2_optional_refund_reference_version", {}));
+    }
     const result = await salesDatabase().rpc("sales_v2_adjust_amount", {
       p_business: actor.businessId,
       p_group: actor.businessGroupId,

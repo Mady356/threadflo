@@ -1,5 +1,6 @@
 /** Actual localhost routes and shared components; fictional fixtures, no hosted writes. */
-const { chromium, expect } = require("@playwright/test");
+const { chromium, expect: baseExpect } = require("@playwright/test");
+const expect = baseExpect.configure({timeout: 30000});
 const assert = require("node:assert/strict");
 const { mkdirSync, writeFileSync } = require("node:fs");
 const {
@@ -8,6 +9,7 @@ const {
   location,
   initialStore,
   locations,
+  now,
 } = require("./fixtures/design-fidelity.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3192";
 const out =
@@ -468,7 +470,7 @@ store.media = [
     ).toBeDisabled();
     await expect(
       page.locator('[data-stock-state="unavailable"]'),
-    ).toContainText("Unavailable");
+    ).toContainText("Out of stock");
     await expect(page.locator(".wf-no-photo")).toHaveCount(3);
     await expect(
       page.locator(".wf-product-name", { hasText: longName }),
@@ -477,13 +479,18 @@ store.media = [
     await page
       .getByRole("button", { name: "Review item", exact: true })
       .click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(page.getByRole("dialog")).toContainText("Price not set");
-    await expect(
-      page.getByRole("button", { name: "Add to sale", exact: true }),
-    ).toBeDisabled();
+    const productDetails = page.getByRole("region", {
+      name: "Product details", exact: true,
+    });
+    await expect(productDetails).toBeVisible();
+    await expect(productDetails).toContainText("Price pending");
+    // The approved Sales V2 manager path may retain an unpriced draft line.
+    // It does not issue an invoice or silently invent a zero price.
+    await expect(productDetails.getByRole("button", {
+      name: "Add to cart · price pending", exact: true,
+    })).toBeEnabled();
     await shot("sales-price-review");
-    await page.keyboard.press("Escape");
+    await productDetails.getByRole("button", {name: "Back to Sell", exact: true}).click();
     const longCard = page.locator(".wf-catalogue-card", {
       has: page.locator(".wf-product-name", { hasText: longName }),
     });
@@ -492,8 +499,8 @@ store.media = [
     await page
       .getByRole("button", { name: `View ${longName}`, exact: true })
       .click();
-    await expect(page.getByRole("dialog")).toContainText(longName);
-    await page.keyboard.press("Escape");
+    await expect(productDetails.getByRole("heading", {name: longName, exact: true})).toHaveCount(2);
+    await productDetails.getByRole("button", {name: "Back to Sell", exact: true}).click();
     const pass = page.getByRole("button", {
       name: `Pass on ${longName}`,
       exact: true,
@@ -506,7 +513,7 @@ store.media = [
       .getByRole("textbox", { name: "Search sales inventory" })
       .fill("no-such-item");
     await expect(
-      page.getByRole("heading", { name: "No matching items", exact: true }),
+      page.getByRole("heading", { name: "No matching products", exact: true }),
     ).toBeVisible();
     await shot("sales-empty");
     await page

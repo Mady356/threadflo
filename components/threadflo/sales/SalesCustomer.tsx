@@ -7,18 +7,33 @@ import {
 } from "@/lib/threadflo/customer-details";
 import { useAuth } from "@/lib/auth";
 import { CustomerEditor } from "../CustomerEditor";
+import { SellCustomerLookup } from "./SellCustomerLookup";
 type Customer = { id: string; name: string; phone: string };
-export function SalesCustomer({
-  select,
-  entity,
-  close = () => {},
-  current,
-}: {
+type CustomerProps = {
   select: (customer: Customer) => void;
   entity: string;
   close?: () => void;
   current?: string;
-}) {
+  appearance?: "checkout" | "sell";
+  hasItems?: boolean;
+};
+export function SalesCustomer(props: CustomerProps) {
+  return props.appearance === "sell" ? (
+    <SellCustomerLookup
+      {...props}
+      close={props.close || (() => {})}
+      recovery={<CheckoutSalesCustomer {...props} />}
+    />
+  ) : (
+    <CheckoutSalesCustomer {...props} />
+  );
+}
+function CheckoutSalesCustomer({
+  select,
+  entity,
+  close = () => {},
+  current,
+}: CustomerProps) {
   const [customers, setCustomers] = useState<Customer[]>([]),
     [query, setQuery] = useState(""),
     [name, setName] = useState(""),

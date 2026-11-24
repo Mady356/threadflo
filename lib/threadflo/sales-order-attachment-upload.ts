@@ -7,7 +7,13 @@ import {
 export async function uploadOrderAttachment(
   file: File,
   descriptor: Pick<OrderAttachment, "id" | "kind">,
-  target: { entity: string; order: string; line: string },
+  target: {
+    entity: string;
+    order: string;
+    line: string;
+    productionDemand?: true;
+    revision?: number;
+  },
 ): Promise<OrderAttachment> {
   const attachment: OrderAttachment = {
     ...descriptor,
@@ -18,6 +24,13 @@ export async function uploadOrderAttachment(
   if (!validOrderAttachment(attachment))
     throw Error(
       "Choose a supported original photo, recording or measurement image/PDF up to 25 MB.",
+    );
+  if (
+    target.productionDemand &&
+    (!Number.isSafeInteger(target.revision) || target.revision! < 1)
+  )
+    throw Error(
+      "Reload the exact pending Sales Order revision before uploading execution instructions.",
     );
   const bytes = await file.arrayBuffer();
   const sha256 = Array.from(

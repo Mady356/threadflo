@@ -480,6 +480,138 @@ async function main() {
       3000,
       "3000 source advance allocated only once as 2000 + 1000",
     );
+    const progress = (
+      await db.query<any>(
+        "select sales_v2_order_invoice_page($1,$2,$3,$4,$5,0) result",
+        [id(1), id(2), id(3), id(9), order.id],
+      )
+    ).rows[0].result;
+    assert.equal(
+      progress.total,
+      5250,
+      "Only original SO portions, not the unrelated extra item",
+    );
+    assert.equal(progress.quantity, 5);
+    assert.equal(
+      progress.handed,
+      0,
+      "Unrelated take-now item is not order handover",
+    );
+    assert.equal(progress.containsUnrelatedItems, true);
+    assert.equal(progress.next, null);
+    assert.match(progress.snapshot, /^[a-f0-9]{32}$/);
+    assert.equal(progress.invoices.length, 2);
+    const firstProgress = progress.invoices.find(
+      (v: any) => v.id === first.visit.id,
+    );
+    assert.equal(firstProgress.amount, 3150);
+    assert.equal(firstProgress.invoiceTotal, 4200);
+    assert.equal(firstProgress.advance, 2000);
+    assert.equal(firstProgress.invoiceAdvance, 2000);
+    assert.equal(firstProgress.invoiceCredit, 0);
+    assert.deepEqual(firstProgress.methods, [{ method: "UPI", amount: 2200 }]);
+    assert.equal(
+      progress.invoices.find((v: any) => v.id === second.visit.id).advance,
+      1000,
+    );
+    const handoverRevision = (
+      await db.query<any>("select revision from sales_visits where id=$1", [
+        first.visit.id,
+      ])
+    ).rows[0].revision;
+    const handoverEvent = randomUUID(),
+      handoverPayload = {
+        requestHash: randomUUID(),
+        lines: allocations.map((a: any) => ({
+          id: a.invoice_line_id,
+          quantity: 1,
+        })),
+        handover: {
+          version: 1,
+          method: "Collected at counter",
+          recipient: "Fictional customer",
+          orderId: order.id,
+        },
+      };
+    const handover = (payload: any, event = randomUUID()) =>
+      db.query<any>(
+        "select sales_visit_command($1,$2,$3,$4,$5,$6,'handover','{}',$7,'{}',true) result",
+        [id(1), id(2), id(9), first.visit.id, handoverRevision, event, payload],
+      );
+    await assert.rejects(
+      handover({
+        ...handoverPayload,
+        handover: { ...handoverPayload.handover, recipient: "" },
+      }),
+      /verify_physical_handover_details/,
+    );
+    await assert.rejects(
+      handover({
+        ...handoverPayload,
+        lines: [handoverPayload.lines[0], handoverPayload.lines[0]],
+      }),
+      /verify_physical_handover_details/,
+    );
+    await assert.rejects(
+      handover({
+        ...handoverPayload,
+        handover: { ...handoverPayload.handover, orderId: randomUUID() },
+      }),
+      /handover_original_order_items_required/,
+    );
+    const custodyBefore = (
+      await db.query<any>(
+        "select (select count(*) from sale_entries)::int invoices,(select count(*) from sales_receipts)::int receipts,(select count(*) from accounting_transactions)::int money,(select count(*) from inventory_movements)::int movements",
+      )
+    ).rows[0];
+    const handed = (await handover(handoverPayload, handoverEvent)).rows[0]
+      .result;
+    assert.deepEqual(
+      (await handover(handoverPayload, handoverEvent)).rows[0].result,
+      handed,
+      "Exact handover replay precedes stale revision guard",
+    );
+    await assert.rejects(
+      handover(
+        {
+          ...handoverPayload,
+          requestHash: randomUUID(),
+          handover: {
+            ...handoverPayload.handover,
+            recipient: "Different person",
+          },
+        },
+        handoverEvent,
+      ),
+      /operation_payload_changed/,
+    );
+    assert.deepEqual(
+      (
+        await db.query<any>(
+          "select (select count(*) from sale_entries)::int invoices,(select count(*) from sales_receipts)::int receipts,(select count(*) from accounting_transactions)::int money,(select count(*) from inventory_movements)::int movements",
+        )
+      ).rows[0],
+      custodyBefore,
+      "Handover creates no second invoice, receipt, financial posting or stock movement",
+    );
+    assert.deepEqual(
+      (
+        await db.query<any>(
+          "select payload->'handover' confirmation from sales_visit_events where id=$1",
+          [handoverEvent],
+        )
+      ).rows[0].confirmation,
+      handoverPayload.handover,
+    );
+    assert.equal(
+      (
+        await db.query<any>(
+          "select sales_v2_order_invoice_page($1,$2,$3,$4,$5,0) result",
+          [id(1), id(2), id(3), id(9), order.id],
+        )
+      ).rows[0].result.handed,
+      3,
+    );
     const account = (
       await db.query<any>(
         "select party_account_read($1,$2,$3,$4,$5,'customer',0) result",
@@ -492,6 +624,71 @@ async function main() {
       6300,
       "Advance receipt + later cash = total, never duplicate advance allocations",
     );
+    // Deterministic fixture recorded-at times. The production read never
+    // rewrites dates or derives past balances from later advances.
+    await db.query(
+      "update sales_order_advances set created_at='2026-11-03T10:00:00Z' where id=$1",
+      [advanceId],
+    );
+    await db.query(
+      "update sales_order_advance_allocations set created_at=case when visit_id=$1 then '2026-11-10T10:00:00Z'::timestamptz else '2026-11-11T10:00:00Z'::timestamptz end where advance_id=$2",
+      [first.visit.id, advanceId],
+    );
+    const ledger = async () =>
+      (
+        await db.query<any>(
+          "select sales_v2_order_advance_page($1,$2,$3,$4,$5,0) result",
+          [id(1), id(2), id(3), id(9), order.id],
+        )
+      ).rows[0].result;
+    const originalLedger = await ledger();
+    assert.equal(originalLedger.received, 3000);
+    assert.equal(originalLedger.applied, 3000);
+    assert.equal(originalLedger.remaining, 0);
+    assert.deepEqual(
+      originalLedger.events.map((e: any) => [
+        e.kind,
+        e.amount,
+        e.remainingAfter,
+      ]),
+      [
+        ["received", 3000, 3000],
+        ["applied", 2000, 1000],
+        ["applied", 1000, 0],
+      ],
+    );
+    assert.equal(originalLedger.events[1].ready, 3);
+    assert.equal(originalLedger.events[1].custom, 0);
+    assert.equal(originalLedger.events[2].custom, 2);
+    order = (
+      await db.query<any>("select document from sales_orders where id=$1", [
+        order.id,
+      ])
+    ).rows[0].document;
+    const laterAdvance = randomUUID(),
+      beforeLate = (
+        await db.query<any>(
+          "select sales_v2_order_fulfilment($1,$2,$3,$4,$5) result",
+          [id(1), id(2), id(3), id(9), order.id],
+        )
+      ).rows[0].result;
+    await fulfil(
+      {
+        ...advanceRequest,
+        revision: beforeLate.revision,
+        amount: 500,
+        date: "2026-11-12",
+      },
+      laterAdvance,
+    );
+    const laterLedger = await ledger();
+    assert.equal(laterLedger.remaining, 500);
+    assert.deepEqual(
+      laterLedger.events.slice(0, 3),
+      originalLedger.events,
+      "A later receipt cannot inflate an earlier invoice's remaining advance",
+    );
+    assert.notEqual(laterLedger.snapshot, originalLedger.snapshot);
     const grants = (
       await db.query<any>(
         "select has_table_privilege('authenticated','sales_order_invoice_allocations','select') readable,has_function_privilege('service_role','sales_visit_before_v2_fulfilment(uuid,uuid,uuid,uuid,integer,uuid,text,jsonb,jsonb,jsonb,boolean)','execute') bypass",

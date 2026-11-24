@@ -6,7 +6,19 @@ import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { accountingToday } from "@/lib/threadflo/accounting-date";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
+import type { VisitRecord } from "@/lib/threadflo/sales-visit";
+import {
+  customerCustodyRecord,
+  customerCustodyIntent,
+  customerCustodyDraft,
+  custodyDate,
+  custodyIssueReference,
+  custodyInvoiceSummary,
+  type CustomerCustodyRecord,
+  type CustomerCustodyIntent,
+} from "@/lib/threadflo/sales-custody-display";
 import type { TaxProfile } from "@/lib/tax/classification";
+import { custodyWorkerReceiptUrl } from "@/lib/threadflo/sales-custody-worker-receipt";
 import { TaskHeader, Button, Sheet, NewAction, Photo, money } from "../ui";
 import { SalesCustomer } from "./SalesCustomer";
 import {
@@ -14,33 +26,10 @@ import {
   orderReferenceUrl,
 } from "./OrderReferencePhotos";
 import "./sales-v2.css";
-type Custody = {
-  id: string;
-  order_id: string;
-  service_line_id: string;
-  customer_id: string;
-  location_id: string;
-  garment: string;
-  instructions: string;
-  quote: number;
-  stage: "received" | "with_karigar" | "ready" | "handed_over";
-  revision: number;
-};
-type State = {
-  version: number;
-  custody: Custody;
-  customer: { id: string; name: string; phone: string };
-  reference: string;
-  events: { id: string; action: string; at: string }[];
-  invoice: { visitId: string; reference: string } | null;
-  referenceAssets?: string[];
-};
-type Intent = {
-  entity: string;
-  id: string;
-  operation: string;
-  request: Record<string, unknown>;
-};
+import "./custody.css";
+type Custody = CustomerCustodyRecord["custody"];
+type State = CustomerCustodyRecord;
+type Intent = CustomerCustodyIntent;
 type Service = {
   id: string;
   name: string;
@@ -52,7 +41,7 @@ const labels = {
   received: "Received from customer",
   with_karigar: "With karigar",
   ready: "Work ready",
-  handed_over: "Handed over",
+  handed_over: "Handed to customer",
 };
 export function CustomerCustody() {
   const auth = useAuth(),
@@ -70,7 +59,10 @@ function CustomerCustodyWorkspace() {
     auth = useAuth(),
     boot = useWorkspaceBootstrap(),
     entity = boot.data?.activeEntityId || "",
+    business = auth.user?.businessId || "",
+    user = auth.user?.id || "",
     id = params.get("id") || "",
+    history = params.get("history") === "1",
     isNew = params.get("new") === "1";
   const key = `threadflo:customer-custody:v1:${auth.user?.businessId}:${auth.user?.id}:${entity}:${id || "new"}`;
   const [state, setState] = useState<State | null>(null),
@@ -80,6 +72,8 @@ function CustomerCustodyWorkspace() {
     [loaded, setLoaded] = useState(false),
     [attempt, setAttempt] = useState(0),
     [pending, setPending] = useState<Intent | null>(null);
+  const [invoiceRecord, setInvoiceRecord] = useState<VisitRecord | null>(null),
+    [invoiceError, setInvoiceError] = useState("");
   const [draft, setDraft] = useState({
       id: "",
       serviceLineId: "",
@@ -101,6 +95,8 @@ function CustomerCustodyWorkspace() {
     [editingQuote, setEditingQuote] = useState(false);
   const lock = useRef(false),
     alive = useRef(true);
+  const bootstrapRef = useRef(boot.data);
+  bootstrapRef.current = boot.data;
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -108,7 +104,7 @@ function CustomerCustodyWorkspace() {
     };
   }, []);
   useEffect(() => {
-    if (!entity || !auth.user) return;
+    if (!entity || !user || !business) return;
     const controller = new AbortController();
     setState(null);
     setList([]);
@@ -118,19 +114,25 @@ function CustomerCustodyWorkspace() {
     setSheet(null);
     try {
       const saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (
+        saved !== null &&
+        (typeof saved !== "object" ||
+          Array.isArray(saved) ||
+          (!Object.hasOwn(saved, "draft") && !Object.hasOwn(saved, "pending")))
+      )
+        throw Error("Malformed retained service request");
       if (saved?.pending) {
-        if (saved.pending.entity !== entity)
-          throw Error("Recovery store changed");
-        setPending(saved.pending);
+        setPending(
+          customerCustodyIntent(saved.pending, {
+            entity,
+            id: id || saved.draft?.id,
+          }),
+        );
       }
       if (isNew)
         setDraft(
-          saved?.draft
-            ? {
-                ...saved.draft,
-                serviceLineId: saved.draft.serviceLineId || crypto.randomUUID(),
-                referenceAssets: saved.draft.referenceAssets || [],
-              }
+          saved && Object.hasOwn(saved, "draft")
+            ? customerCustodyDraft(saved.draft, crypto.randomUUID())
             : {
                 id: crypto.randomUUID(),
                 serviceLineId: crypto.randomUUID(),
@@ -140,7 +142,7 @@ function CustomerCustodyWorkspace() {
                 instructions: "",
                 quote: "",
                 location:
-                  boot.data?.locations.find(
+                  bootstrapRef.current?.locations.find(
                     (l) => l.company_entity_id === entity,
                   )?.id || "",
               },
@@ -163,7 +165,7 @@ function CustomerCustodyWorkspace() {
         const b = await r.json();
         if (!r.ok) throw Error(b.error);
         if (!controller.signal.aborted) {
-          if (id) setState(b);
+          if (id) setState(customerCustodyRecord(b, { business, entity, id }));
           else setList(b.items || []);
         }
       })
@@ -174,7 +176,30 @@ function CustomerCustodyWorkspace() {
         if (!controller.signal.aborted) setLoaded(true);
       });
     return () => controller.abort();
-  }, [entity, id, isNew, auth.user, key, attempt, boot.data]);
+  }, [entity, id, isNew, user, business, key, attempt]);
+  const invoiceId = state?.invoice?.visitId || "";
+  useEffect(() => {
+    setInvoiceRecord(null);
+    setInvoiceError("");
+    if (!invoiceId || !state) return;
+    const controller = new AbortController(),
+      original = state;
+    void fetch(`/api/sales/visits?id=${encodeURIComponent(invoiceId)}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        const body = await response.json();
+        if (!response.ok)
+          throw Error(body.error || "Saved service invoice unavailable.");
+        custodyInvoiceSummary(body, original);
+        if (!controller.signal.aborted) setInvoiceRecord(body);
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) setInvoiceError((e as Error).message);
+      });
+    return () => controller.abort();
+  }, [invoiceId, state, attempt]);
   useEffect(() => {
     if (!loaded || !isNew) return;
     try {
@@ -211,7 +236,7 @@ function CustomerCustodyWorkspace() {
       });
     return () => controller.abort();
   }, [sheet, entity]);
-  async function send(intent: Intent) {
+  async function send(intent: Intent, firstAttempt = false) {
     const r = await fetch("/api/sales/custody", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -220,15 +245,20 @@ function CustomerCustodyWorkspace() {
       body = await r.json();
     if (!alive.current) return;
     if (!r.ok) {
-      if (body.outcome === "not_applied") {
+      if (firstAttempt && body.outcome === "not_applied") {
         setPending(null);
         localStorage.setItem(key, JSON.stringify({ draft }));
       }
       throw Error(body.error || "Check the original service operation.");
     }
+    const accepted = customerCustodyRecord(body, {
+      business,
+      entity,
+      id: intent.id,
+    });
     localStorage.removeItem(key);
     setPending(null);
-    setState(body);
+    setState(accepted);
     setSheet(null);
     router.replace(`/sales/services?id=${intent.id}`);
   }
@@ -246,7 +276,7 @@ function CustomerCustodyWorkspace() {
       };
       localStorage.setItem(key, JSON.stringify({ draft, pending: intent }));
       setPending(intent);
-      await send(intent);
+      await send(intent, true);
     } catch (e) {
       setSheet(null);
       setError((e as Error).message);
@@ -269,11 +299,16 @@ function CustomerCustodyWorkspace() {
       if (!alive.current) return;
       if (!r.ok) throw Error(body.error);
       if (body.result) {
+        const accepted = customerCustodyRecord(body.result, {
+          business,
+          entity,
+          id: pending.id,
+        });
         localStorage.removeItem(key);
         setPending(null);
-        setState(body.result);
+        setState(accepted);
         router.replace(`/sales/services?id=${pending.id}`);
-      } else if (retry && body.confirmedAbsent) await send(pending);
+      } else if (retry && body.confirmedAbsent === true) await send(pending);
       else
         setError(
           "No committed result found. Retry preserves this same service request.",
@@ -371,31 +406,74 @@ function CustomerCustodyWorkspace() {
       boot.data?.locations.find(
         (l) => l.id === (c?.location_id || draft.location),
       )?.name || "Choose godown";
+  const issueReference = state ? custodyIssueReference(state) : null;
+  let issueUrl: string | null = null;
+  if (state?.issueReceipt) {
+    try {
+      issueUrl = custodyWorkerReceiptUrl(state);
+    } catch {
+      // An incomplete historical source stays readable, never a fake PDF.
+    }
+  }
+  const issueSource = issueUrl ? (
+    <a href={issueUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open worker custody receipt ${issueReference}`}>
+      {issueReference}
+    </a>
+  ) : issueReference;
+  const status =
+    c?.stage === "received"
+      ? `Received · ${location}`
+      : c?.stage === "with_karigar"
+        ? <>With karigar{issueReference ? <> · {issueSource}</> : null}</>
+        : c?.stage === "ready"
+          ? `Received back · ${location}`
+          : history
+            ? "Handed over · custody closed"
+            : "Handover confirmed";
+  let invoiceSummary: ReturnType<typeof custodyInvoiceSummary> | null = null;
+  if (invoiceRecord && state)
+    try {
+      invoiceSummary = custodyInvoiceSummary(invoiceRecord, state);
+    } catch {}
   return (
     <section
-      className="sales-v2-custody"
+      className={`sales-v2-custody tf-custody ${isNew ? "tf-custody-intake" : "tf-custody-record"}`}
       data-figma-node={
-        isNew
-          ? "2548:13510"
-          : c?.stage === "with_karigar"
-            ? "2548:13562"
-            : c?.stage === "ready"
-              ? "2548:13588"
-              : "2548:13536"
+        history
+          ? "2548:14098"
+          : c?.stage === "handed_over"
+            ? "2548:13685"
+            : isNew
+              ? "2548:13510"
+              : c?.stage === "with_karigar"
+                ? "2548:13562"
+                : c?.stage === "ready"
+                  ? "2548:13588"
+                  : "2548:13536"
       }
     >
       <TaskHeader
         title={
-          isNew
-            ? "Alteration intake"
-            : c
-              ? labels[c.stage]
-              : "Alteration services"
+          history
+            ? "Service history"
+            : isNew
+              ? "Alteration intake"
+              : c
+                ? labels[c.stage]
+                : "Alteration services"
         }
         context={
-          state ? `${state.reference} · ${state.customer.name}` : undefined
+          state
+            ? `${state.reference} · ${state.customer.name}`
+            : draft.customer.name || "Customer-owned garment"
         }
-        back={id || isNew ? "/sales/services" : "/more"}
+        back={
+          history
+            ? `/sales/services?id=${id}`
+            : id || isNew
+              ? "/sales/services"
+              : "/more"
+        }
         action={
           !id && !isNew ? (
             <NewAction onClick={() => router.push("/sales/services?new=1")} />
@@ -443,14 +521,21 @@ function CustomerCustodyWorkspace() {
             </button>
             <label className="sales-v2-custody-field">
               <small>Garment</small>
-              <input
-                value={draft.garment}
-                maxLength={500}
-                disabled={locked}
-                onChange={(e) =>
-                  setDraft((d) => ({ ...d, garment: e.target.value }))
-                }
-              />
+              <span className="tf-custody-garment-description">
+                <span className="tf-custody-garment-editor">
+                  <span aria-hidden="true">{draft.garment || " "}</span>
+                  <input
+                    aria-label="Garment"
+                    value={draft.garment}
+                    maxLength={500}
+                    disabled={locked}
+                    onChange={(e) =>
+                      setDraft((d) => ({ ...d, garment: e.target.value }))
+                    }
+                  />
+                </span>
+                <span aria-hidden="true"> · 1 piece</span>
+              </span>
             </label>
             <label className="sales-v2-custody-field">
               <small>Work</small>
@@ -525,9 +610,7 @@ function CustomerCustodyWorkspace() {
           <>
             <div className="sales-v2-custody-context">
               <h2>{state.reference}</h2>
-              <small>
-                {labels[c.stage]} · {location}
-              </small>
+              <small>{status}</small>
               <p>
                 {state.customer.name}
                 {state.customer.phone
@@ -573,7 +656,7 @@ function CustomerCustodyWorkspace() {
                 </div>
               </div>
             ) : null}
-            <h3>Custody</h3>
+            <h3 className="tf-custody-history-title">Custody</h3>
             {(["intake", "issue", "receive", "handover"] as const).map(
               (action) => {
                 const event = state.events.find((e) => e.action === action);
@@ -582,35 +665,37 @@ function CustomerCustodyWorkspace() {
                     key={action}
                     className={`sales-v2-custody-event${event ? "" : " pending"}`}
                   >
-                    {event
-                      ? `${new Date(event.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · `
-                      : ""}
+                    {event ? `${custodyDate(event.at)} · ` : ""}
                     {action === "intake"
                       ? "Received from customer"
                       : action === "issue"
                         ? event
-                          ? "Sent to karigar"
+                          ? <>Sent to karigar{issueReference ? <> · {issueSource}</> : null}</>
                           : "Not yet sent to karigar"
                         : action === "receive"
                           ? event
                             ? "Received back from karigar"
                             : "Not yet returned"
                           : event
-                            ? "Handed to customer"
+                            ? `Handed to ${state.customer.name.split(/\s+/)[0] || "customer"}`
                             : "Handover pending"}
                   </p>
                 );
               },
             )}
             <div className="sales-v2-custody-quote">
-              Quoted service · {money(c.quote)}
+              {state.invoice
+                ? invoiceSummary
+                  ? `${state.invoice.reference} · ${money(invoiceSummary.total)} ${invoiceSummary.status}`
+                  : `${state.invoice.reference} · ${invoiceError ? "Invoice details unavailable" : "Opening saved invoice…"}`
+                : `Quoted service · ${money(c.quote)}`}
             </div>
-            {state.invoice ? (
+            {c.stage === "handed_over" && !history ? (
               <Link
-                className="sales-v2-text"
-                href={`/sales?visit=${state.invoice.visitId}`}
+                className="tf-custody-history-link"
+                href={`/sales/services?id=${c.id}&history=1`}
               >
-                {state.invoice.reference} · Service invoice ›
+                View custody history ›
               </Link>
             ) : null}
           </>
@@ -643,15 +728,17 @@ function CustomerCustodyWorkspace() {
       {isNew || c ? (
         <footer className="sales-v2-custody-footer">
           <strong>
-            {isNew
-              ? `1 customer garment · ${money(Number(draft.quote) || 0)} quote`
-              : c?.stage === "with_karigar"
-                ? "1 piece with karigar"
-                : c?.stage === "ready"
-                  ? "1 garment ready for handover"
-                  : c?.stage === "handed_over"
-                    ? "Custody closed"
-                    : "1 piece in custody · no stock sale"}
+            {history
+              ? `${state?.reference} · history recorded`
+              : isNew
+                ? `1 customer garment · ${money(Number(draft.quote) || 0)} quote`
+                : c?.stage === "with_karigar"
+                  ? "1 piece with karigar"
+                  : c?.stage === "ready"
+                    ? "1 garment ready for handover"
+                    : c?.stage === "handed_over"
+                      ? `Custody closed${state?.invoice ? ` · ${state.invoice.reference} issued` : ""}`
+                      : "1 piece in custody · no stock sale"}
           </strong>
           {isNew ? (
             <Button
@@ -683,6 +770,17 @@ function CustomerCustodyWorkspace() {
               }
             >
               Receive &amp; save service
+            </Button>
+          ) : state?.invoice &&
+            (c?.stage === "ready" || c?.stage === "handed_over") ? (
+            <Button
+              variant="primary"
+              disabled={locked}
+              onClick={() =>
+                router.push(`/sales?visit=${state.invoice!.visitId}`)
+              }
+            >
+              View service invoice
             </Button>
           ) : c && c.stage !== "handed_over" ? (
             <Button

@@ -1,9 +1,14 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, Sheet, TaskHeader, money } from "../ui";
 import { accountingToday } from "@/lib/threadflo/accounting-date";
 import type { SalesOrder } from "@/lib/threadflo/sales-order";
+import {
+  readOrderAdvancePage,
+  appendOrderAdvancePage,
+  type OrderAdvancePage,
+} from "@/lib/threadflo/sales-order-advances";
 export type OrderAdvance = {
   id: string;
   amount: number;
@@ -14,24 +19,11 @@ export type OrderAdvance = {
 };
 export function OrderAdvanceLedger({
   order,
-  advances,
-  usage,
-  revision,
   locked,
   busy,
   commit,
 }: {
   order: SalesOrder;
-  advances: OrderAdvance[];
-  usage: {
-    id: string;
-    advanceId: string;
-    visitId: string;
-    amount: number;
-    reference: string;
-    date: string;
-  }[];
-  revision: number;
   locked: boolean;
   busy: boolean;
   commit: (request: Record<string, unknown>) => Promise<void>;
@@ -41,8 +33,49 @@ export function OrderAdvanceLedger({
     [method, setMethod] = useState("UPI"),
     [reference, setReference] = useState(""),
     [received, setReceived] = useState(false);
-  const total = advances.reduce((n, a) => n + Number(a.amount), 0),
-    remaining = advances.reduce((n, a) => n + Number(a.remaining), 0),
+  const [data, setData] = useState<OrderAdvancePage | null>(null),
+    [offset, setOffset] = useState(0),
+    [loading, setLoading] = useState(true),
+    [failure, setFailure] = useState(""),
+    [attempt, setAttempt] = useState(0),
+    current = useRef<OrderAdvancePage | null>(null);
+  useEffect(() => {
+    const abort = new AbortController();
+    setLoading(true);
+    setFailure("");
+    void (async () => {
+      try {
+        const r = await fetch(
+            `/api/sales/fulfilment?${new URLSearchParams({ entity: order.entity, order: order.id, view: "advance", offset: String(offset) })}`,
+            { cache: "no-store", signal: abort.signal },
+          ),
+          b = await r.json();
+        if (!r.ok)
+          throw Error(b.error || "Original advance ledger unavailable.");
+        const page = readOrderAdvancePage(b, order.id, order.entity, offset),
+          next =
+            offset && current.current
+              ? appendOrderAdvancePage(current.current, page)
+              : page;
+        if (!abort.signal.aborted) {
+          current.current = next;
+          setData(next);
+        }
+      } catch (e) {
+        if (!abort.signal.aborted)
+          setFailure(
+            e instanceof Error
+              ? e.message
+              : "Original advance ledger unavailable.",
+          );
+      } finally {
+        if (!abort.signal.aborted) setLoading(false);
+      }
+    })();
+    return () => abort.abort();
+  }, [order.id, order.entity, offset, attempt]);
+  const total = data?.received,
+    remaining = data?.remaining,
     value = Number(amount),
     valid =
       amount.trim() !== "" &&
@@ -52,78 +85,154 @@ export function OrderAdvanceLedger({
       received &&
       reference.length <= 200;
   return (
-    <div className="sales-v2-order-advance" data-figma-node="2475:10274">
+    <div
+      className="sales-v2-order-advance sales-v2-order-invoices"
+      data-figma-node="2475:10274"
+    >
       <TaskHeader
         title="Order advance"
-        back={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}`}
+        backIcon="invoice-wholesale"
+        back={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}&view=progress`}
       />
-      <div className="sales-v2-fulfilment-scroll">
-        <h2>
-          {order.reference} · {order.customer.name}
-        </h2>
-        <p className="sales-v2-caption">
-          Advance allocation across partial invoices
-        </p>
-        <div className="sales-v2-advance-summary">
-          <strong>{money(total)}</strong>
-          <span>Original advance collected</span>
-          <small>
-            {money(total - remaining)} applied · {money(remaining)} still
-            available
-          </small>
-        </div>
-        <h2>Advance usage</h2>
-        {advances.map((a) => (
-          <article className="sales-v2-advance-event" key={a.id}>
-            <div>
-              <strong>Advance received on order</strong>
-              <b>+{money(a.amount)}</b>
+      <div className="sales-v2-order-invoices-scroll">
+        {failure ? (
+          <div role="alert">
+            {failure}
+            <Button
+              disabled={loading}
+              onClick={() => {
+                current.current = null;
+                setData(null);
+                setOffset(0);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              Reload original advance ledger
+            </Button>
+          </div>
+        ) : null}
+        {!data && loading ? (
+          <p role="status">Opening original advance ledger…</p>
+        ) : null}
+        {data ? (
+          <>
+            <div className="sales-v2-order-invoices-context">
+              <strong>
+                {data.order.reference} · {data.order.customer.name}
+              </strong>
+              <small>Advance allocation across partial invoices</small>
             </div>
-            <small>
-              {a.method} · {a.reference}
-            </small>
-            <small>{a.date} · not invoice revenue when first received</small>
-          </article>
-        ))}
-        {usage.map((a) => (
-          <Link
-            className="sales-v2-advance-event"
-            key={a.id}
-            href={`/sales?visit=${a.visitId}`}
-          >
-            <div>
-              <strong>Applied to {a.reference}</strong>
-              <b>−{money(a.amount)}</b>
+            <div className="sales-v2-order-invoices-summary">
+              <strong>{money(total!)}</strong>
+              <span>Original advance collected</span>
+              <small>
+                {money(data.applied)} applied · {money(remaining!)} still
+                available
+              </small>
             </div>
-            <small>{a.date} · linked invoice</small>
-            <small>No additional cash receipt</small>
-          </Link>
-        ))}
-        <p className="sales-v2-caption">
-          Applying the same advance does not create another payment receipt or
-          double-count cash.
-        </p>
-        <Button
-          variant="navigation"
-          disabled={locked}
-          onClick={() => setOpen(true)}
-        >
-          Record advance actually received
-        </Button>
+            <h2>Advance usage</h2>
+            <div className="sales-v2-order-invoices-list">
+              {data.events.map((e) => {
+                const quantities = Object.entries(e.quantities),
+                  pcs =
+                    quantities.length === 1 &&
+                    ["pc", "pcs", "piece", "pieces"].includes(
+                      quantities[0][0].toLowerCase(),
+                    ),
+                  description = pcs
+                    ? `${quantities[0][1]} ${e.ready && e.custom ? "mixed" : e.custom ? "finished custom" : "ready-made"} pieces`
+                    : quantities.map(([unit, n]) => `${n} ${unit}`).join(" · "),
+                  content = (
+                    <>
+                      <div>
+                        <strong>
+                          {e.kind === "received"
+                            ? "Advance received on order"
+                            : `Applied to ${e.reference}`}
+                        </strong>
+                        <b>
+                          {e.kind === "received" ? "+" : "−"}
+                          {money(e.amount)}
+                        </b>
+                      </div>
+                      <p>
+                        {e.kind === "received"
+                          ? "Before invoicing · separate financial entry"
+                          : `${description} · ${e.invoiceOrdinal === 1 ? "first invoice" : e.invoiceOrdinal === 2 ? "second invoice" : `invoice ${e.invoiceOrdinal}`}`}
+                      </p>
+                      <small>
+                        {e.kind === "received"
+                          ? "Not invoice revenue when first received"
+                          : `${e.balanceExact ? "Remaining available" : "Balance at same recorded time"} · ${money(e.remainingAfter)}`}
+                      </small>
+                    </>
+                  );
+                return e.kind === "applied" ? (
+                  <Link
+                    key={`${e.kind}:${e.id}`}
+                    className="sales-v2-order-invoice-event"
+                    href={`/sales?visit=${e.visitId}`}
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <article
+                    key={`${e.kind}:${e.id}`}
+                    className="sales-v2-order-invoice-event"
+                  >
+                    {content}
+                  </article>
+                );
+              })}
+              {!data.events.length && !loading ? (
+                <p>No advance receipts recorded for this order.</p>
+              ) : null}
+              {data.next !== null ? (
+                <Button
+                  variant="secondary"
+                  disabled={loading}
+                  onClick={() => setOffset(data.next!)}
+                >
+                  {loading
+                    ? "Loading original events…"
+                    : "Show more advance events"}
+                </Button>
+              ) : null}
+            </div>
+            <p className="sales-v2-order-invoices-note">
+              Applying the same advance does not create another payment receipt
+              or double-count cash. A combined invoice is an alternative.
+            </p>
+            {data.order.status === "open" &&
+            data.order.lines.some(
+              (l) => l.quantity > l.invoiced + l.cancelled,
+            ) ? (
+              <Button
+                variant="navigation"
+                disabled={locked || loading || Boolean(failure)}
+                onClick={() => setOpen(true)}
+              >
+                Record advance actually received
+              </Button>
+            ) : null}
+          </>
+        ) : null}
       </div>
-      <footer className="sales-v2-fulfilment-footer">
-        <strong>
-          {order.reference} · {money(remaining)} unapplied advance
-        </strong>
-        <Link
-          className="tf-button tf-primary"
-          href={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}`}
-        >
-          View linked invoices
-        </Link>
-        <small>All related records retained · no duplicated balances</small>
-      </footer>
-      {open ? (
+      {data ? (
+        <footer className="sales-v2-fulfilment-footer">
+          <strong>
+            {data.order.reference} · {money(remaining!)} unapplied advance
+          </strong>
+          <Link
+            className="tf-button tf-primary"
+            href={`/sales/orders/fulfilment?id=${order.id}&entity=${order.entity}&view=progress`}
+          >
+            View linked invoices
+          </Link>
+          <small>All related records retained · no duplicated balances</small>
+        </footer>
+      ) : null}
+      {open && data ? (
         <Sheet
           title="Record order advance"
           paused={busy}
@@ -182,8 +291,8 @@ export function OrderAdvanceLedger({
               setOpen(false);
               await commit({
                 action: "advance",
-                orderRevision: order.revision,
-                revision,
+                orderRevision: data.order.revision,
+                revision: data.fulfilmentRevision,
                 amount: value,
                 method,
                 reference,

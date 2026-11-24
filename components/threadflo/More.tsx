@@ -12,7 +12,6 @@ export function More() {
       title: "Records",
       rows: [
         ["Sales invoices", "/sales/history"],
-        ["Alteration services", "/sales/services"],
         ["Purchase records", "/more/purchases"],
         ["Production records", "/production?records=1"],
       ],
@@ -58,6 +57,8 @@ export function More() {
     {
       title: "Tools",
       rows: [
+        ["Alteration services", "/sales/services"],
+        ["Legacy contact records", "/more/customers/legacy"],
         ["Documents and numbering", "/more/settings/documents"],
         ["Intelligence", "/intelligence"],
         ...(["owner", "admin"].includes(access.role)
@@ -71,7 +72,7 @@ export function More() {
     { title: "Account", rows: [["Log out", "/logout"]] },
   ];
   return (
-    <section className="tf-more-home" data-figma-node="2188:12248">
+    <section className="tf-more-home" data-figma-node="2487:10193">
       <HomeHeader title="More" />
       <div className="tf-more-groups">
         {groups.map((group) => (
@@ -85,7 +86,7 @@ export function More() {
               {group.rows
                 .filter((row) => !row[2] || canReadMaster(access, row[2]))
                 .map(([title, href]) => (
-                  <Row key={href} title={title} href={href} />
+                  <Row key={href} title={title} href={href} end={<span className="tf-more-row-chevron" aria-hidden="true">›</span>}/>
                 ))}
             </div>
           </section>

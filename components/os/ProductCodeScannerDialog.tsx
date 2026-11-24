@@ -291,7 +291,7 @@ export function ProductCodeScannerDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/35 p-4 md:items-center">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/35 p-4 md:items-center">
       <section role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-xl rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border">
         <div className="flex items-start justify-between gap-4">
           <div>

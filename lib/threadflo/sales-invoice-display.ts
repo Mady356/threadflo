@@ -64,7 +64,25 @@ export function receiptLabel(receipt: Pick<Receipt, "mode">) {
 
 export function invoicePaymentStatus(record: VisitRecord) {
   const due = invoiceBalance(record);
-  if (due <= 0) return record.returned || record.adjusted ? "Settled" : "Paid";
+  if (due <= 0) {
+    // Physical returns reduce the mutable paid aggregate, but do not erase the
+    // original receipts. Preserve native 'Paid' when those actual receipts or
+    // accepted prior allocations covered the original invoice. An ADJ/return
+    // alone clearing an underpaid balance is 'Settled', never invented cash.
+    const receipts = invoiceReceipts(record);
+    const covered = [...receipts.received, ...receipts.applied].reduce(
+      (sum, receipt) => sum + Math.round(Number(receipt.amount) * 100),
+      0,
+    );
+    const paidInFull =
+      Number.isFinite(record.total) &&
+      record.total >= 0 &&
+      (Math.round(record.paid * 100) >= Math.round(record.total * 100) ||
+        covered >= Math.round(record.total * 100));
+    return paidInFull || (!record.returned && !record.adjusted)
+      ? "Paid"
+      : "Settled";
+  }
   return record.paid > 0 ? "Partially paid" : "Unpaid";
 }
 

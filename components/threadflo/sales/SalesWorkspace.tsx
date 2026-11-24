@@ -4,6 +4,7 @@ import {SalesCartSheet} from './SalesCartSheet';
 import {SalesCheckout} from './SalesCheckout';
 import './sales-v2.css';
 import {invoiceBalance} from '@/lib/threadflo/sales-finance';
+import {checkoutStockDisplayKey} from '@/lib/threadflo/sales-checkout-stock-recovery';
 import { gstStates } from "@/lib/tax/states";
 import { saleTax } from "@/lib/tax/sales";
 import { HomeHeader } from "../foundation";
@@ -13,12 +14,17 @@ import {TallyFinancialStatus} from "./TallyFinancialStatus";
 import {PiecePicker} from '../retail/PiecePicker';
 import {type RetailCustomer} from '../retail/CustomerSignIn';
 import {SalesCustomer} from './SalesCustomer';
+import {CustomerAccountPeek} from './CustomerAccountPeek';
+import {salesAccountReturn} from '@/lib/threadflo/sales-account-navigation';
 import {ContactPermission} from '../retail/ContactPermission';
 import {SavedItems} from '../retail/SavedItems';
 import {SavedVisits} from '../retail/SavedVisits';
 import {stagePiece,type RetailPiece} from '@/lib/threadflo/retail-workflow';
 import {sameSaleVariant} from '@/lib/threadflo/sales-variant';
 import {bindReceiptPrice} from '@/lib/threadflo/sales-pricing';
+import {loadSalePieces,loadSelectedSalePiece} from '@/lib/threadflo/sales-piece-source';
+import {savedAutomaticPriceReview,savedExactPieceChanged} from '@/lib/threadflo/sales-resume-review';
+import {customerSaleTarget,customerContinuationNeedsParking,customerContinuationContact,salesVisitRoute} from '@/lib/threadflo/sales-customer-continuation';
 import {ShoppingBag,ChevronRight} from 'lucide-react';
 import { SalesProductDetails } from './SalesProductDetails';
 import {useCatalogueProfiles} from '@/lib/smart-capture/use-catalogue-profiles';
@@ -33,7 +39,7 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useAuth } from "@/lib/auth";
-import type { Bootstrap } from "@/lib/workspace-bootstrap";
+import { newSaleDocument } from '@/lib/threadflo/sales-new-document';
 import { number, type VoucherLine } from "@/lib/threadflo/voucher-config";
 import {
   retailVisitEvent,
@@ -43,7 +49,6 @@ import {
   addSaleLine,
   type SalesVisit,
 } from "@/lib/threadflo/sales-visit";
-import type { VoucherDocument } from "@/lib/threadflo/voucher-config";
 import { Button, Sheet, Photo, Empty, TaskHeader, money } from "../ui";
 import { SalesCatalogue } from "./SalesCatalogue";
 import {SalesNavigator} from './SalesNavigator';
@@ -52,6 +57,8 @@ import {localParkedDrafts,unconfirmedParkedDrafts} from '@/lib/threadflo/sales-d
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
 import { IssuedInvoiceRecord, InvoiceCollectionFooter } from "./IssuedInvoiceRecord";
 import { InvoiceDetails, InvoiceDetailsFooter } from "./InvoiceDetails";
+import { InvoicePreview, InvoicePreviewFooter, retailInvoicePreview } from "./InvoicePreview";
+import { issuedOrderId, useIssuedOrderInvoice, IssuedOrderInvoiceFooter } from "./IssuedOrderInvoice";
 import { RecordInvoicePayment } from "./RecordInvoicePayment";
 import { PaymentReceipt } from "./PaymentReceipt";
 import { InvoiceShare } from "./InvoiceShare";
@@ -67,21 +74,6 @@ import "../workflows.css";
 const ProductCodeScannerDialog = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then((m) => m.ProductCodeScannerDialog),
 );
-
-/** A new sale document for the active branch, built from the workspace bootstrap. */
-function newSaleDocument(workspace: Bootstrap, userId: string): VoucherDocument {
-  const localDate = accountingToday(),
-    entity = workspace.entities.find((e) => e.id === workspace.activeEntityId),
-    location = workspace.locations.find((l) => l.company_entity_id === workspace.activeEntityId);
-  return {
-    id: crypto.randomUUID(),
-    form: "si",
-    h: { retail_workflow_version:1, series: "MAIN", vchr: "Auto on confirmation", date: localDate, acc_date: localDate, gst_reviewed: true, supply_mode: "pickup", seller_gstin: entity?.gstin || "", company_entity_id: workspace.activeEntityId, godown: location?.id || "", from: location?.id || "", to: "", inv_ac: "Purchase A/C", sales_ac: "Sales A/C", job_ac: "Job work A/C", buyer_gstin: entity?.gstin || "", party: "", sale_type: "Retail", salesperson: userId, stage: "Embroidery", settlement: "Pending supplier confirmation", reason: "Damaged", outcome: "Refund", rate_status: "Accepted", reverse: false },
-    lines: [],
-    conf: {},
-    history: [],
-  };
-}
 
 export function SalesWorkspace() {
   const workspace = useSalesWorkspace(),
@@ -143,9 +135,9 @@ export function SalesWorkspace() {
       window.history.replaceState(
         null,
         "",
-        `/sales?visit=${initial.id}`,
+        salesVisitRoute(initial.id, query.toString()),
       );
-  }, [initial, wanted]);
+  }, [initial, wanted, query]);
 
   if (workspace.error)
     return (
@@ -167,7 +159,7 @@ export function SalesWorkspace() {
 function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   const params = useSearchParams(),
     openedAction = useRef(false),
-    returnToCollection = useRef(false);
+    returnToCollection = useRef(false),pieceScanIntent=useRef<string|null>(null);
   const [collection, setCollection] = useState<Record<string, number>>({});
   const [receiptId,setReceiptId]=useState<string|null>(params.get('receipt'));
   const workspace = useSalesWorkspace(),
@@ -177,7 +169,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     { visit, record, update } = state;
   const [draftCount, setDraftCount] = useState<number | null>(null);
   const activeClaimed=useRef('');
-  const [saleGuard, setSaleGuard] = useState<{id?:string;name?:string}|null>(null),[guardBusy,setGuardBusy]=useState(false),[guardError,setGuardError]=useState('');
+  const [saleGuard, setSaleGuard] = useState<{id?:string;name?:string;customer?:string;entity?:string}|null>(null),[guardBusy,setGuardBusy]=useState(false),[guardError,setGuardError]=useState('');
   const draftEntity = String(visit.document.h.company_entity_id || '');
   useEffect(()=>{
     if(!state.ready||state.accessDenied)return;
@@ -200,24 +192,31 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     if(state.ready&&!state.accessDenied&&resumeTarget&&/^[0-9a-f-]{36}$/i.test(resumeTarget)&&resumeTarget!==visit.id&&visit.status==='active'){
       if(visit.document.lines.length)setSaleGuard({id:resumeTarget,name:resumeName});else router.replace(`/sales?visit=${resumeTarget}`);
     }
-    else if(state.ready&&!state.accessDenied&&startNew&&visit.status==='active'&&visit.document.lines.length)setSaleGuard({});
-  },[state.ready,state.accessDenied,resumeTarget,resumeName,startNew,visit.id,visit.status,visit.document.lines.length,router]);
-  async function leaveForSale(target?:{id?:string;name?:string}) {
+    else if(state.ready&&!state.accessDenied&&startNew&&visit.status==='active'&&customerContinuationNeedsParking(visit)){
+      try{setSaleGuard(customerSaleTarget(params.get('customer'),params.get('entity'),draftEntity)||{});}
+      catch(error){setMessage((error as Error).message);}
+    }
+  },[state.ready,state.accessDenied,resumeTarget,resumeName,startNew,visit,params,draftEntity,router]);
+  async function leaveForSale(target?:{id?:string;name?:string;customer?:string;entity?:string}) {
     if(state.busy||guardBusy)return;
     if(visit.document.lines.length&&!target){setSaleGuard({});setGuardError('');return;}
     setGuardBusy(true);setGuardError('');
     try {
       if(visit.status==='active')update(v=>{v.document.h.draft_state='parked';});
       if(!await state.resumeLater()){setGuardError('Your current sale could not be retained. Keep this screen open and retry.');return;}
-      router.push(`/sales?visit=${target?.id||crypto.randomUUID()}`);
+      const next=new URLSearchParams({visit:target?.id||crypto.randomUUID()});
+      if(target?.customer&&target.entity){next.set('customer',target.customer);next.set('entity',target.entity);}
+      router.push(`/sales?${next}`);
     } finally {setGuardBusy(false);}
   }
   function closeSaleGuard(){if(!guardBusy){setSaleGuard(null);setGuardError('');if(resumeTarget||startNew)router.replace(`/sales?visit=${visit.id}`);}}
   const [cartOpen,setCartOpen]=useState(false),[checkoutOpen,setCheckoutOpen]=useState(false),[addedMessage,setAddedMessage]=useState('');
+  const [quantityUpdated,setQuantityUpdated]=useState(false);
   const restoredCheckout=useRef(false);
   useEffect(()=>{if(!state.ready||visit.status!=='active'||restoredCheckout.current)return;restoredCheckout.current=true;if(params.get('checkout')==='1')setCheckoutOpen(true);else if(visit.view==='bill')setCartOpen(true);if(visit.view==='bill')update(v=>{v.view='items';});},[state.ready,visit.status,visit.view,params,update]);
   useEffect(()=>{if(!addedMessage)return;const timer=setTimeout(()=>setAddedMessage(''),2200);return()=>clearTimeout(timer);},[addedMessage]);
   const [reviewPayment,setReviewPayment]=useState(false);
+  const [stockRecoveryDisplay,setStockRecoveryDisplay]=useState('');
   const [customerProfile,setCustomerProfile]=useState(false);
   const pendingSave=useRef<string|null>(null);
   const [sheet, setSheet] = useState<string | null>(null),
@@ -249,10 +248,13 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   const recordedDue=record?invoiceBalance(record):0;
   const custodyId=String(visit.document.lines.find(line=>line.serviceOnly)?.sourceCustodyId||'');
   const issuedService = issued && Boolean(record) && visit.document.lines.length === 1 && Boolean(visit.document.lines[0].serviceOnly);
-  const [invoicePanel, setInvoicePanel] = useState<{id: string; view: "invoice" | "history" | "details"}>({id: "", view: "invoice"}),
+  const [invoicePanel, setInvoicePanel] = useState<{id: string; view: "invoice" | "history" | "details" | "preview"}>({id: "", view: "invoice"}),
     [sharedInvoiceId, setSharedInvoiceId] = useState<string | null>(null);
+  const issuedOrderSource = useIssuedOrderInvoice(issued ? record : null);
   const invoiceHistory = invoicePanel.id === visit.id && invoicePanel.view === "history",
     invoiceDetails = invoicePanel.id === visit.id && invoicePanel.view === "details",
+    invoicePreview = invoicePanel.id === visit.id && invoicePanel.view === "preview",
+    retailPreview = Boolean(invoicePreview && record && retailInvoicePreview(record)),
     newlyIssued = issued && (params.get('issued')==='1'||['confirm','exchange'].includes(state.completedOperation?.action||'')),
     wholesaleRecord = issued && !issuedService && !newlyIssued && String(visit.document.h.sale_type).toLowerCase() === "wholesale";
   function leaveCheckout(){if(custodyId)router.push(`/sales/services?id=${custodyId}`);else{setCheckoutOpen(false);setCartOpen(true);}}
@@ -444,6 +446,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         stock.here
       )
         throw Error("No more available stock at this location.");
+      const existingLineIds = new Set(draft.document.lines.map(existing => existing.id));
       const added = addSaleLine(draft, line, unique);
       added.qty = number(added.qty) + quantity - 1;
       update((v) => {
@@ -452,7 +455,9 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       setMessage("");
       // Browsing stays interactive. Exact identity is selected explicitly in
       // the cart/checkout; adding merchandise is not a reservation or a sale.
-      setAddedMessage(`${line.name} · ${quantity} ${quantity===1?'piece':'pieces'}`);setSheet(null);
+      const selectedQuantity=number(added.qty);
+      setQuantityUpdated(existingLineIds.has(added.id));
+      setAddedMessage(`${line.name} · ${selectedQuantity} ${selectedQuantity===1?'piece':'pieces'}`);setSheet(null);
       return added.id;
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Could not add item");
@@ -525,6 +530,29 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     update(v=>{Object.assign(v.document.h,{party:c.id,customer_name:c.name,mobile:c.phone,customer_context:c.context,customer_verification_id:c.verificationId||''});if(pendingSave.current){v.reactions[pendingSave.current]='like';retailVisitEvent(v,'saved',pendingSave.current);pendingSave.current=null;}v.document.h.customer_contact_permission=JSON.stringify(c.consent||{allowed:false,scope:'saved_items_and_visits',at:new Date().toISOString()});});
     close();
   }
+  const attachedCustomer=useRef(''),customerContinuationVisit=useRef(visit);
+  customerContinuationVisit.current=visit;
+  useEffect(()=>{
+    if(!state.ready||state.accessDenied||state.busy||state.uncertain||visit.status!=='active'||customerContinuationNeedsParking(visit)||!params.get('customer'))return;
+    const controller=new AbortController();
+    let target:ReturnType<typeof customerSaleTarget>;
+    try{target=customerSaleTarget(params.get('customer'),params.get('entity'),draftEntity);}
+    catch(error){setMessage((error as Error).message);return;}
+    if(!target)return;
+    const key=`${visit.id}:${target.entity}:${target.customer}`;
+    if(attachedCustomer.current===key)return;
+    void fetch(`/api/sales/customer-profile?${new URLSearchParams({entity:target.entity,customer:target.customer})}`,{cache:'no-store',signal:controller.signal})
+      .then(async response=>{if(!response.ok)throw Error('The selected customer could not be opened. Select the customer before continuing.');return response.json();})
+      .then(body=>{
+        if(controller.signal.aborted)return;
+        const contact=customerContinuationContact(body,target!.customer);
+        if(customerContinuationVisit.current.id!==visit.id||customerContinuationNeedsParking(customerContinuationVisit.current))throw Error('The current sale changed. Select the customer explicitly; its items and receipts are unchanged.');
+        attachedCustomer.current=key;
+        update(v=>{if(customerContinuationNeedsParking(v))return;Object.assign(v.document.h,{party:contact.id,customer_name:contact.name,mobile:contact.phone,customer_context:'staff',customer_verification_id:'',customer_contact_permission:JSON.stringify({allowed:false,scope:'saved_items_and_visits',at:new Date().toISOString()})});});
+        router.replace(`/sales?visit=${visit.id}`);
+      }).catch(error=>{if(!controller.signal.aborted)setMessage((error as Error).message);});
+    return()=>controller.abort();
+  },[state.ready,state.accessDenied,state.busy,state.uncertain,visit,params,draftEntity,update,router]);
   async function resumeVisit(id:string){
     if(!(await state.resumeLater()))return;
     try{
@@ -533,12 +561,23 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       const changes:string[]=[];
       const snapshot=b.document as SalesVisit;
       if(String(snapshot.document.h.godown)!==loc)throw Error('This visit belongs to another stock location. Open it from that authorised location.');
+      const products=new Map<string,CatalogueItem>(),ids=[...new Set(snapshot.document.lines.map(line=>line.pid).filter(Boolean))];
+      for(let start=0;start<ids.length;start+=40){const fresh=await catalogueData.lookup({ids:ids.slice(start,start+40),taxDate:String(snapshot.document.h.date||'')});for(const item of fresh)products.set(item.product.id,item);}
       for(const l of snapshot.document.lines){
-        const fresh=await catalogueData.lookup({ids:[l.pid]});const item=fresh[0];
-        if(!item||item.stock.here<number(l.qty))changes.push(`${l.name}: availability changed.`);
-        else if(Number(item.line.rate)!==Number(l.rate))changes.push(`${l.name}: current price is ${money(Number(item.line.rate))}; saved price ${money(number(l.rate))}.`);
+        const item=products.get(l.pid);
+        // Exact own-order holds are intentionally absent from general free
+        // stock. Validate their original identity instead of that preview.
+        if(!l.stockId&&!l.sourceSalesOrderId&&!l.serviceOnly&&(!item||item.stock.here<number(l.qty)))changes.push(`${l.name}: availability changed.`);
         if(l.service&&(!l.readyDate||String(l.readyDate)<accountingToday()))changes.push(`${l.name}: review alteration readiness and collection date.`);
-        if(l.stockId){const q=new URLSearchParams({entity:String(snapshot.document.h.company_entity_id),location:String(snapshot.document.h.godown),product:l.pid});const p=await fetch(`/api/sales/pieces?${q}`,{cache:'no-store'});const rows=await p.json();if(!p.ok)throw Error(rows.error||'Could not check selected pieces.');if(!rows.pieces.some((u:RetailPiece)=>u.id===l.stockId&&u.quantity>=number(l.qty)&&(!l.stockBarcode||u.barcode===l.stockBarcode)&&(!l.pieceSerialized||u.revision===Number(l.stockRevision))))changes.push(`${l.name}: selected piece is unavailable.`);}
+        let actual:RetailPiece|null=null;
+        if(l.stockId){
+          actual=await loadSelectedSalePiece(l,String(snapshot.document.h.company_entity_id),String(snapshot.document.h.godown));
+          const other=snapshot.document.lines.filter(line=>line.id!==l.id&&line.stockId===l.stockId).reduce((sum,line)=>sum+number(line.qty),0);
+          if(savedExactPieceChanged(l,actual,other))changes.push(`${l.name}: selected piece is unavailable or changed.`);
+        }
+        const price=savedAutomaticPriceReview(l,{piece:actual,catalogue:item?channelItem(item,l.pricingChannel||snapshot.document.h.sale_type).line:undefined});
+        if(price.kind==='changed')changes.push(`${l.name}: current price is ${money(price.rate)}; saved price ${money(number(l.rate))}.`);
+        else if(price.kind==='unverified')changes.push(`${l.name}: current selling preset needs review; the saved price has not been changed.`);
       }
       if(changes.length){setResumeChanges({id,changes});setSheet('resume');}else router.push(`/sales?visit=${id}`);
     }catch(e){setMessage(e instanceof Error?e.message:'Could not resume visit.');}
@@ -644,19 +683,23 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   if (!state.ready) return <Empty title="Opening visit…" />;
   if(state.accessDenied)return <section className="sales-v2 sales-v2-drafts"><TaskHeader title="Sale unavailable" back="/sales"/><div className="sales-v2-drafts-body"><p role="alert">{state.error}</p><Button onClick={()=>router.push('/sales?visit='+crypto.randomUUID())}>Back to Sales</Button></div></section>;
   const receipt=record?.collections?.find(c=>c.event_id===receiptId);
-  if(receipt&&record)return <PaymentReceipt collection={receipt} visitId={record.id} onBack={()=>setReceiptId(null)} onInvoice={()=>{setReceiptId(null);setInvoicePanel({id:visit.id,view:'invoice'});}}/>;
+  const accountReturn=salesAccountReturn(params.get('accountReturn'),String(record?.customer_id||visit.document.h.party||''),String(visit.document.h.company_entity_id),visit.id);
+  if(receipt&&record)return <PaymentReceipt collection={receipt} visitId={record.id} source={record} onBack={()=>setReceiptId(null)} onInvoice={()=>{setReceiptId(null);setInvoicePanel({id:visit.id,view:'invoice'});}}/>;
   if(issued&&record&&sheet==='collect-payment')return <RecordInvoicePayment
     key={`${scope}:${visit.id}`} record={record} scope={scope}
     location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}
     canBackdate={['owner','admin'].includes(auth.user?.role||'')} busy={state.busy} error={state.error} uncertain={state.uncertain}
+    permissionDenied={state.lastRejection?.action==='payment'&&[401,403].includes(state.lastRejection.status)} checkedAbsent={state.reconciliation==='not_found'}
     completedOperation={state.completedOperation}
-    onBack={()=>setSheet(returnToCollection.current?'handover':null)}
+    accountContext={Boolean(accountReturn)}
+    onBack={()=>{if(accountReturn)router.push(accountReturn);else setSheet(returnToCollection.current?'handover':null);}}
+    onInvoice={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'invoice'});}}
     onHistory={()=>{setSheet(null);setInvoicePanel({id:visit.id,view:'history'});}}
     onConfirm={payload=>state.command('payment',payload)} onReconcile={state.reconcile} onRetry={state.retry}/>;
   const customerControl=<div className="sv-context wf-sales-context"><button className="sv-customer" disabled={readOnly} onClick={()=>{if(visit.document.h.party)setCustomerProfile(true);else setSheet('customer');}}><img src="/approved/icons/sales-customer.svg" width="17" height="17" alt=""/><strong>{String(visit.document.h.customer_name||'Walk-in')}</strong><img src="/approved/icons/sales-customer-chevron.svg" width="16" height="16" alt=""/></button>{!issued&&draftCount!==null&&draftCount>0?<Button variant="contextual" className="sales-v2-drafts-button" disabled={state.busy} onClick={async()=>{if(await state.resumeLater())router.push(`/sales/drafts?fromVisit=${visit.id}`);}}>Drafts{draftCount!==null?` (${draftCount})`:''}</Button>:null}</div>;
   return (
-    <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined} aria-hidden={checkoutBackgroundHidden ? true : undefined}>
-      {issued ? <TaskHeader title={invoiceDetails ? "Invoice details" : invoiceHistory ? "Payment history" : "Invoice"} back="/sales/history" onBack={invoiceHistory || invoiceDetails ? () => setInvoicePanel({id: visit.id, view: "invoice"}) : undefined} backLabel={invoiceHistory || invoiceDetails ? "Back to invoice" : "Back"} backIcon={invoiceDetails || wholesaleRecord ? "invoice-wholesale" : issuedService ? "people" : "invoice"}/> : visit.view==='items'?<><HomeHeader title="Sales" action={<SalesNewAction busy={state.busy||guardBusy} onClick={()=>void leaveForSale()}/>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>update(v=>{v.view='items';})}><ChevronLeft/></button><h1>Cart</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
+    <section className={`sv-workspace sales-v2${issuedService ? " sales-v2-issued-service" : issued ? " sales-v2-issued-record" : ""}${invoiceDetails ? " sales-v2-invoice-detail-view" : ""}${invoicePreview ? " sales-v2-invoice-preview-view" : ""}${retailPreview ? " sales-v2-retail-preview-view" : ""}`} ref={root} style={issued ? undefined : { height }} inert={checkoutBackgroundHidden ? true : undefined} aria-hidden={checkoutBackgroundHidden ? true : undefined}>
+      {issued ? <TaskHeader title={invoicePreview && !retailPreview ? "Invoice preview" : invoiceDetails ? "Invoice details" : invoiceHistory ? "Payment history" : "Invoice"} back={accountReturn || "/sales/history"} onBack={invoiceHistory || invoiceDetails || invoicePreview ? () => setInvoicePanel({id: visit.id, view: "invoice"}) : undefined} backLabel={invoiceHistory || invoiceDetails || invoicePreview ? "Back to invoice" : "Back"} backIcon={invoicePreview && !retailPreview || invoiceDetails || wholesaleRecord ? "invoice-wholesale" : issuedService ? "people" : "invoice"}/> : visit.view==='items'?<><HomeHeader title="Sales" action={<SalesNewAction busy={state.busy||guardBusy} onClick={()=>void leaveForSale()}/>}/><SalesNavigator active="sell" sellHref={`/sales?visit=${visit.id}`} onOrders={async()=>{if(await state.resumeLater())router.push(`/sales/orders?fromVisit=${visit.id}`);}}/></>:<header className="sv-header"><button className="sv-icon" aria-label="Back to inventory" onClick={()=>update(v=>{v.view='items';})}><ChevronLeft/></button><h1>Cart</h1><button className="sv-icon" aria-label="Visit options" onClick={()=>setSheet('options')}><MoreHorizontal/></button></header>}
       {!issued&&visit.view==='bill'?customerControl:null}
       {!issued && visit.document.h.irp_reason && <p role="status" className="sv-notice">{String(visit.document.h.irp_reason)} Draft retained for Accounts.</p>}
       {(state.error || message) && (
@@ -710,7 +753,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
                 setProduct(p);
                 setSheet("product");
               }}
-              customerControl={customerControl}
+              customerControl={<>{customerControl}{!issued&&state.ready&&visit.document.h.party?<CustomerAccountPeek key={`${scope}:${visit.document.h.party}`} entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} disabled={state.busy||state.uncertain||guardBusy} onOpen={()=>void (async()=>{if(await state.resumeLater())router.push(`/more/customers/${visit.document.h.party}/account?${new URLSearchParams({entity:String(visit.document.h.company_entity_id),sale:visit.id,entry:visit.document.lines.length?'sale':'empty-sale'})}`);})()}/>:null}</>}
               filters={() => setSheet("filters")}
               scan={()=>setScan(true)}
               request={() => {
@@ -732,8 +775,11 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
           </div>
         )}
         <div className="sv-bill-scroll">
-          {invoiceDetails && record ? <InvoiceDetails record={record} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}/> : issuedService && record ? <ServiceInvoiceRecord record={record} issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} collect={showPayment} tax={()=>setSheet('tax')}/> : issued && record ? <IssuedInvoiceRecord
+          {invoicePreview && record ? <InvoicePreview record={record} issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}/> : invoiceDetails && record ? <InvoiceDetails record={record} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} onPreview={()=>setInvoicePanel({id:visit.id,view:'preview'})}/> : issuedService && record ? <ServiceInvoiceRecord record={record} issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} collect={showPayment} tax={()=>setSheet('tax')}/> : issued && record ? <IssuedInvoiceRecord
+            orderSource={issuedOrderSource}
             postIssue={newlyIssued}
+            stockRecoveryContext={Boolean(stockRecoveryDisplay)&&stockRecoveryDisplay===checkoutStockDisplayKey(record.document)}
+            actionContext={['return','exchange','correction'].includes(params.get('context')||'')?params.get('context') as 'return'|'exchange'|'correction':undefined}
             onReceipt={setReceiptId}
             record={record}
             issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''}
@@ -743,12 +789,13 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
             details={() => setInvoicePanel({id: visit.id, view: "details"})}
             share={() => setSharedInvoiceId(visit.id)}
           />:null}
-          {issued && !newlyIssued && !issuedService && !invoiceHistory && !invoiceDetails && (
+          {issued && !newlyIssued && !issuedService && !invoiceHistory && !invoiceDetails && !invoicePreview && !['return','exchange','correction'].includes(params.get('context')||'') && (
             <details className="sales-v2-invoice-actions"><summary>Invoice actions</summary><div className="sv-issued-actions">
-              {custodyId?<Link className="wf-text-action" href={`/sales/services?id=${custodyId}`}>Customer garment custody / handover ›</Link>:<><Link className="wf-text-action" href={`/sales/sales-returns?visit=${visit.id}`}>Return goods ›</Link>
-              <Link className="wf-text-action" href={`/sales/sales-returns?visit=${visit.id}&mode=exchange`}>Exchange item ›</Link></>}
-              <Link className="wf-text-action" href={`/sales/corrections?visit=${visit.id}`}>Correct amount ›</Link>
+              {custodyId?<Link className="wf-text-action" href={`/sales/services?id=${custodyId}`}>Customer garment custody / handover ›</Link>:<><Link className="wf-text-action" href={params.get('context')==='return'?`/sales/sales-returns?visit=${visit.id}`:`/sales?visit=${visit.id}&context=return`}>Return goods ›</Link>
+              <Link className="wf-text-action" href={params.get('context')==='exchange'?`/sales/sales-returns?visit=${visit.id}&mode=exchange`:`/sales?visit=${visit.id}&context=exchange`}>Exchange item ›</Link></>}
+              <Link className="wf-text-action" href={params.get('context')==='correction'?`/sales/corrections?visit=${visit.id}`:`/sales?visit=${visit.id}&context=correction`}>Correct amount ›</Link>
               <details className="wf-invoice-other"><summary>Other: Record payment · Collection · Details ›</summary>
+              <Button onClick={()=>setInvoicePanel({id:visit.id,view:"details"})}>Details</Button>
               {record&&['owner','admin'].includes(auth.user?.role||'')?<TallyFinancialStatus visitId={record.id} revision={record.revision}/>:null}
               {recordedDue > 0 && (
                 <Button
@@ -808,15 +855,15 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
           )}
         </div>
       </div>
-      {invoiceDetails && record ? <InvoiceDetailsFooter record={record}/> : wholesaleRecord && record ? <InvoiceCollectionFooter record={record} history={invoiceHistory} collect={showPayment} share={()=>setSharedInvoiceId(visit.id)} busy={state.busy}/> : null}
-      {issued&&record?<InvoiceShare record={record} onDone={setMessage} serviceOnly={issuedService} hideFooter={wholesaleRecord || invoiceDetails} open={issuedService ? undefined : sharedInvoiceId === visit.id} onOpenChange={issuedService ? undefined : open => setSharedInvoiceId(open ? visit.id : null)}/>:null}
+      {invoicePreview && record ? <InvoicePreviewFooter record={record} share={()=>setSharedInvoiceId(visit.id)}/> : invoiceDetails && record ? <InvoiceDetailsFooter record={record}/> : issued && record && issuedOrderId(record) ? <IssuedOrderInvoiceFooter record={record} source={issuedOrderSource} share={()=>setSharedInvoiceId(visit.id)}/> : wholesaleRecord && record ? <InvoiceCollectionFooter record={record} history={invoiceHistory} collect={showPayment} share={()=>setSharedInvoiceId(visit.id)} invoice={()=>setInvoicePanel({id:visit.id,view:'invoice'})} receipt={setReceiptId} busy={state.busy}/>:null}
+      {issued&&record?<InvoiceShare record={record} accountContext={Boolean(accountReturn)} onDone={setMessage} serviceOnly={issuedService} hideFooter={wholesaleRecord || invoiceDetails || invoicePreview || Boolean(issuedOrderId(record))} onPreview={()=>setInvoicePanel({id:visit.id,view:'preview'})} open={issuedService ? undefined : sharedInvoiceId === visit.id} onOpenChange={issuedService ? undefined : open => setSharedInvoiceId(open ? visit.id : null)}/>:null}
       {saleGuard?<SalesSaleGuard visit={visit} location={workspace.data?.locations.find(place=>place.id===loc)?.name||''} resumeName={saleGuard.name} busy={guardBusy} error={guardError} close={closeSaleGuard} confirm={()=>void leaveForSale(saleGuard)}/>:null}
       {customerProfile&&visit.document.h.party?<CustomerProfile entity={String(visit.document.h.company_entity_id)} customer={String(visit.document.h.party)} onClose={()=>setCustomerProfile(false)} onUpdated={contact=>{if(!issued)update(visit=>{visit.document.h.customer_name=contact.name;visit.document.h.mobile=contact.phone;});}}/>:null}
-      {addedMessage?<div className="sales-v2-added" role="status" aria-live="polite" data-figma-node="2459:8349"><span className="sales-v2-added-check"><img src="/approved/icons/sales-cart-check.svg" width="20" height="20" alt=""/></span><div><strong>Added to cart</strong><small>{addedMessage}</small><button type="button" onClick={()=>setAddedMessage('')}>Keep browsing</button></div><Button disabled={state.busy} onClick={()=>{setAddedMessage('');setCartOpen(true);}}>View cart ›</Button></div>:null}
+      {addedMessage?<div className="sales-v2-added" role="status" aria-live="polite" data-figma-node="2459:8349"><span className="sales-v2-added-check"><img src="/approved/icons/sales-cart-check.svg" width="20" height="20" alt=""/></span><div><strong>{quantityUpdated?'Quantity updated':'Added to cart'}</strong><small>{addedMessage}</small><button type="button" onClick={()=>setAddedMessage('')}>Keep browsing</button></div><Button disabled={state.busy} onClick={()=>{setAddedMessage('');setCartOpen(true);}}>View cart ›</Button></div>:null}
       {!readOnly&&visit.document.lines.length?<footer className="sv-footer"><Button variant="primary" disabled={state.busy} onClick={()=>setCartOpen(true)}>{visit.document.lines.reduce((sum,line)=>sum+number(line.qty),0)} pcs · View cart · {money(totals.net)}</Button></footer>:null}
       {cartOpen&&!readOnly?<SalesCartSheet visit={visit} busy={state.busy} update={update} onClose={()=>{setCartOpen(false);if(visit.view==='bill')update(v=>{v.view='items';});}} onCheckout={showPayment} onPiece={id=>{setCartOpen(false);setScannedPiece(undefined);setPieceLineId(id);}} onOrder={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}`);}} onCustom={async()=>{if(await state.resumeLater())router.push(`/sales/orders?new=1&fromVisit=${visit.id}&custom=1`);}}/>:null}
-      {checkoutOpen&&!readOnly?<SalesCheckout visit={visit} busy={state.busy} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} locations={(workspace.data?.locations||[]).filter(l=>l.company_entity_id===visit.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} credit={creditApplied} needsTaxReview={needsTaxReview} error={state.error||message} uncertain={state.uncertain} update={update} onBack={leaveCheckout} onKeepDraft={()=>{update(v=>{v.document.h.draft_state='parked';});void state.resumeLater().then(ok=>{if(ok)router.push('/sales');});}} onCart={()=>{setCheckoutOpen(false);setCartOpen(true);}} onCustomer={()=>setSheet('customer')} onLocation={()=>setSheet('location')} onCharges={()=>setSheet('charges')} onTax={()=>setSheet('tax')} onPiece={id=>{setScannedPiece(undefined);setPieceLineId(id);}} onChannel={channel=>void changeChannel(channel)} onConfirm={()=>void action(visit.exchange?'exchange':'confirm',{})} onReconcile={()=>void state.reconcile()} onRetry={()=>void state.retry()}/>:null}
-      {sheet==='customer'?<SalesCustomer key={`${auth.user?.businessId}:${auth.user?.id}:${visit.document.h.company_entity_id}`} entity={String(visit.document.h.company_entity_id)} current={String(visit.document.h.party||'')} close={close} select={c=>void selectCustomer({...c,context:'staff'})}/>:null}
+      {checkoutOpen&&!readOnly?<SalesCheckout onStockReviewed={setStockRecoveryDisplay} visit={visit} busy={state.busy} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} locations={(workspace.data?.locations||[]).filter(l=>l.company_entity_id===visit.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} credit={creditApplied} needsTaxReview={needsTaxReview} error={state.error||message} uncertain={state.uncertain} pendingAction={state.pendingAction} reconciliation={state.reconciliation} confirmationRejected={state.lastAttemptRejected} update={update} onBack={leaveCheckout} onKeepDraft={async()=>{if(state.busy||state.uncertain)return false;update(v=>{v.document.h.draft_state='parked';});const retained=await state.resumeLater();if(retained){setCheckoutOpen(false);setCartOpen(false);router.push(`/sales?visit=${crypto.randomUUID()}`);}return retained;}} onCart={()=>{setCheckoutOpen(false);setCartOpen(true);}} onCustomer={()=>setSheet('customer')} onLocation={()=>setSheet('location')} onCharges={()=>setSheet('charges')} onTax={()=>setSheet('tax')} onPiece={id=>{setScannedPiece(undefined);setPieceLineId(id);}} onChannel={channel=>void changeChannel(channel)} onConfirm={()=>void action(visit.exchange?'exchange':'confirm',{})} onReconcile={()=>state.reconcile()} onAcknowledgeKnownFailure={state.acknowledgeKnownFailure} onRetry={()=>state.retry()}/>:null}
+      {sheet==='customer'?<SalesCustomer key={`${auth.user?.businessId}:${auth.user?.id}:${visit.document.h.company_entity_id}`} appearance={checkoutOpen ? 'checkout' : 'sell'} hasItems={visit.document.lines.length > 0} entity={String(visit.document.h.company_entity_id)} current={String(visit.document.h.party||'')} close={close} select={c=>void selectCustomer({...c,context:'staff'})}/>:null}
       {sheet && sheet!=='product' && sheet!=='customer' && (
         <Sheet
           title={
@@ -1736,14 +1783,21 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         </Sheet>
       )}
       {sheet==='product'&&product?<SalesProductDetails key={product.product.id} item={product} variants={variantItems} location={loc} locationName={workspace.data?.locations.find(l=>l.id===loc)?.name||''} visit={visit} busy={state.busy} canReviewPrice={canOverride} loading={variantLoading} error={variantError} retry={()=>setVariantAttempt(n=>n+1)} photo={productProfiles[0]?.photoUrl} close={close} use={candidate=>{const choice=catalogueLine(candidate),selected=visit.document.lines.some(l=>!l.service&&!l.reference&&sameSaleVariant(l,choice));return selected||Boolean(add(candidate));}}/>:null}
-      {pieceLineId&&visit.document.lines.find(l=>l.id===pieceLineId)?<PiecePicker key={pieceLineId} line={visit.document.lines.find(l=>l.id===pieceLineId)!} entity={String(visit.document.h.company_entity_id)} location={loc} existing={visit.document.lines} initialPiece={scannedPiece} onSelect={resolvePiece} onScan={()=>{setPieceLineId(null);setScannedPiece(undefined);setScan(true);}} onClose={()=>{setPieceLineId(null);setScannedPiece(undefined);}}/>:null}
+      {pieceLineId&&visit.document.lines.find(l=>l.id===pieceLineId)?<PiecePicker key={pieceLineId} line={visit.document.lines.find(l=>l.id===pieceLineId)!} entity={String(visit.document.h.company_entity_id)} location={loc} existing={visit.document.lines} initialPiece={scannedPiece} onSelect={resolvePiece} onScan={()=>{pieceScanIntent.current=pieceLineId;setPieceLineId(null);setScannedPiece(undefined);setScan(true);}} onClose={()=>{setPieceLineId(null);setScannedPiece(undefined);}}/>:null}
       {scan ? (
         <ProductCodeScannerDialog
           open
           keepScanning
-          onClose={() => setScan(false)}
+          onClose={() => {pieceScanIntent.current=null;setScan(false);}}
           title="Scan item or enter code"
           onScanValue={async (value) => {
+            const original=visit.document.lines.find(l=>l.id===pieceScanIntent.current);
+            if(original?.sourceSalesOrderId){
+              const source=await loadSalePieces(original,String(visit.document.h.company_entity_id),loc,{barcode:value});
+              if(source.pieces.length!==1)throw Error('This barcode is not a verified eligible piece for the original Sales Order line.');
+              const resolved=stagePiece(original,source.pieces[0],visit.document.lines.filter(l=>l.id!==original.id));
+              resolvePiece(resolved,original.id);pieceScanIntent.current=null;setScan(false);return true;
+            }
             const q=new URLSearchParams({entity:String(visit.document.h.company_entity_id),location:loc,barcode:value});
             const result=await fetch(`/api/sales/pieces?${q}`,{cache:'no-store'}),body=await result.json();
             if(!result.ok)throw Error(body.error||'Could not verify scanned piece.');

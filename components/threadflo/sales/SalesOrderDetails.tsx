@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { SalesOrder } from "@/lib/threadflo/sales-order";
 import { ActionLink, Button, Photo, money } from "../ui";
 import { orderReferenceUrl } from "./OrderReferencePhotos";
+import { orderActionsDisplay } from "@/lib/threadflo/sales-order-actions-display";
 export type OrderOverview = {
   version: 1;
   plans: {
@@ -113,6 +114,13 @@ export function SalesOrderDetails({
   const source = custom.find(
     (l) => l.fulfilment === "Source" && l.quantity > l.invoiced + l.cancelled,
   );
+  const sourced = custom.filter((line) => line.fulfilment === "Source"),
+    sourceRemaining = sourced.reduce(
+      (sum, line) =>
+        sum + Math.max(0, line.quantity - line.invoiced - line.cancelled),
+      0,
+    ),
+    sourceMissing = overview?.workState?.needsPurchase;
   const plans = overview?.plans.filter((p) => p.productionOrderId) || [];
   const planIds = [...new Set(plans.map((p) => p.productionOrderId!))];
   const fullyPlanned = Boolean(
@@ -147,7 +155,7 @@ export function SalesOrderDetails({
           ? "Open Production Order"
           : "View Production Orders"
         : source
-          ? "Match received item"
+          ? "View sourcing details"
           : ready.length === order.lines.length
             ? "Back to Sales Orders"
             : "Order fulfillment";
@@ -236,7 +244,13 @@ export function SalesOrderDetails({
                 {l.fulfilment === "Make"
                   ? plannedLineText(l, overview?.plans || [])
                   : l.fulfilment === "Source"
-                    ? "Source finished goods"
+                    ? l.quantity <= l.invoiced + l.cancelled
+                      ? l.cancelled >= l.quantity
+                        ? "Cancelled"
+                        : "Invoiced"
+                      : sourceMissing === sourceRemaining
+                        ? "Awaiting purchased item"
+                        : "View sourcing details"
                     : "Plan later"}
               </span>
             </div>
@@ -313,6 +327,28 @@ export function SalesOrderDetails({
                     : "Ready-made lines are not sent to Production."}
             </em>
           </div>
+        ) : sourced.length && sourceRemaining > 0 ? (
+          <div className="sales-v2-order-progress" data-figma-node="2464:15376">
+            <span>Supplier sourcing</span>
+            <small>
+              {sourceMissing === undefined
+                ? "Check received items"
+                : sourceMissing
+                  ? `${sourceMissing} awaiting receipt`
+                  : "Review actual item"}
+            </small>
+            <p>
+              {sourced.some((line) => line.code)
+                ? `Reference ${sourced
+                    .map((line) => line.code)
+                    .filter(Boolean)
+                    .join(
+                      " · ",
+                    )} · ${sourceMissing === undefined ? "review the actual article in sourcing details" : sourceMissing ? "final article not known" : "review the matched actual article"}.`
+                : "Review the original request and actual received item."}
+            </p>
+            <em>Purchase receipt creates stock; SO does not.</em>
+          </div>
         ) : ready.length === order.lines.length ? (
           <div className="sales-v2-order-progress">
             <span>Ready-made fulfillment</span>
@@ -345,7 +381,9 @@ export function SalesOrderDetails({
               ? planIds.length === 1
                 ? `${uniqueReference || "Production"} planned`
                 : `all ${makeQuantity} pieces planned`
-              : `${remaining} ${ready.length === order.lines.length ? "pieces ready to match" : "remaining"}`}
+              : source
+                ? `${sourceRemaining} ${sourceRemaining === 1 ? "piece" : "pieces"} to source`
+                : `${remaining} ${ready.length === order.lines.length ? "pieces ready to match" : "remaining"}`}
         </strong>
         <ActionLink variant="primary" href={destination}>
           {primary}
@@ -355,11 +393,13 @@ export function SalesOrderDetails({
             ? planIds.length > 1 || plans.some((p) => p.issued)
               ? "Sales Order remains open until fulfilled; planning does not move stock."
               : "Planning saved · no Job Issue or stock movement"
-            : ready.length === order.lines.length
-              ? "Order saved · stock not reserved or sold"
-              : justSaved
-                ? "Sales Order saved · no stock moved"
-                : "Planning production does not move stock."}
+            : source
+              ? "Order saved · no Purchase or stock created"
+              : ready.length === order.lines.length
+                ? "Order saved · stock not reserved or sold"
+                : justSaved
+                  ? "Sales Order saved · no stock moved"
+                  : "Planning production does not move stock."}
         </small>
       </footer>
     </>
@@ -378,12 +418,7 @@ export function SalesOrderActions({
   onEdit: () => void;
   onCancel: () => void;
 }) {
-  const ordered = order.lines.reduce((n, l) => n + l.quantity, 0),
-    invoiced = order.lines.reduce((n, l) => n + l.invoiced, 0),
-    remaining = order.lines.reduce(
-      (n, l) => n + Math.max(0, l.quantity - l.invoiced - l.cancelled),
-      0,
-    );
+  const display = orderActionsDisplay(order, overview?.plans);
   return (
     <>
       <div
@@ -395,32 +430,42 @@ export function SalesOrderActions({
             {order.reference} · {order.customer.name}
           </strong>
           <small>
-            {overview?.plans.length
-              ? "Production planned"
-              : "Customer demand saved"}
+            {display.workStarted
+              ? "Work already started"
+              : display.hasPlan
+                ? "Production planned"
+                : "Customer demand saved"}
           </small>
         </div>
         <div className="sales-v2-order-actions-summary">
           <h2>{order.reference}</h2>
           <small>
-            {ordered} ordered · {invoiced} invoiced · {remaining} open
+            {display.ordered} ordered · {display.invoiced} invoiced ·{" "}
+            {display.remaining} open
           </small>
         </div>
-        {order.lines.map((l) => (
-          <div className="sales-v2-order-actions-line" key={l.id}>
-            <strong>{l.name}</strong>
+        {display.custom.map((line) => (
+          <div className="sales-v2-order-actions-line" key={line.id}>
+            <strong>{line.name}</strong>
             <small>
-              {Math.max(0, l.quantity - l.invoiced - l.cancelled)} still
-              unbilled
-              {overview?.plans.find((p) => p.lineId === l.id)
-                ? ` · ${overview.plans.find((p) => p.lineId === l.id)!.quantity} planned`
-                : ""}
+              {line.planText ? `${line.planText} · ` : ""}
+              {line.remaining} still unbilled
             </small>
             <span>
-              {l.fulfilment === "Make"
+              {line.started
                 ? "Cannot silently stop work"
                 : "Can cancel remaining only"}
             </span>
+          </div>
+        ))}
+        {display.ready.map((group) => (
+          <div
+            className="sales-v2-order-actions-line"
+            key={`ready:${group.unit}`}
+          >
+            <strong>Ready-made items</strong>
+            <small>{group.label}</small>
+            <span>Can cancel remaining only</span>
           </div>
         ))}
         <div className="sales-v2-source-note">

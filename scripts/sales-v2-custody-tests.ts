@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { salesV2FinancialFixture, id } from "./sales-v2-financial-fixture";
 import { saleTax, voucherTotalsFromTax } from "../lib/tax/sales";
 import type { TaxProfile } from "../lib/tax/classification";
@@ -7,11 +8,28 @@ import type { VoucherDocument } from "../lib/threadflo/voucher-config";
 async function main() {
   const db = await salesV2FinancialFixture();
   try {
+    await db.exec(
+      await readFile(
+        "supabase/migrations/20261124125013_sales_customer_service_worklist.sql",
+        "utf8",
+      ),
+    );
+    const worklist = async (query = "", offset = 0, actor = id(9)) =>
+      (
+        await db.query<any>(
+          "select sales_v2_service_worklist($1,$2,$3,$4,$5,$6,$7) result",
+          [id(1), id(2), id(3), actor, query, { statuses: ["open"] }, offset],
+        )
+      ).rows[0].result;
     const custody = id(1200),
       line = id(1201),
       service = id(1202);
-    const serviceLineId = id(1205), referenceAsset = id(1206);
-    await db.query("insert into capture_assets(id,business_id,user_id,entity_id,status,target_type,target_id,line_id) values($1,$2,$3,$4,'stored','draft',$5,$6)", [referenceAsset,id(1),id(9),id(3),custody,serviceLineId]);
+    const serviceLineId = id(1205),
+      referenceAsset = id(1206);
+    await db.query(
+      "insert into capture_assets(id,business_id,user_id,entity_id,status,target_type,target_id,line_id) values($1,$2,$3,$4,'stored','draft',$5,$6)",
+      [referenceAsset, id(1), id(9), id(3), custody, serviceLineId],
+    );
     await db.query(
       "insert into external_parties(id,business_group_id,name,party_type) values($1,$2,'Fictional tailor','tailor')",
       [id(1203), id(2)],
@@ -43,10 +61,30 @@ async function main() {
     const received = await command(intake, intakeOp);
     assert.equal(received.custody.stage, "received");
     assert.equal(received.custody.service_line_id, serviceLineId);
-    assert.deepEqual(received.referenceAssets,[referenceAsset]);
-    const orderDocument = (await db.query<any>("select document from sales_orders where id=$1", [custody])).rows[0].document;
-    await assert.rejects(db.query("select sales_order_command($1,$2,$3,$4,$5,'save',$6)", [id(1),id(2),id(9),id(3),randomUUID(),orderDocument]),/manage_customer_garment_through_custody/);
-    await assert.rejects(db.query("update capture_assets set removal_requested_at=now() where id=$1", [referenceAsset]),/saved_sales_reference_must_be_retained/);
+    assert.deepEqual(received.referenceAssets, [referenceAsset]);
+    const orderDocument = (
+      await db.query<any>("select document from sales_orders where id=$1", [
+        custody,
+      ])
+    ).rows[0].document;
+    await assert.rejects(
+      db.query("select sales_order_command($1,$2,$3,$4,$5,'save',$6)", [
+        id(1),
+        id(2),
+        id(9),
+        id(3),
+        randomUUID(),
+        orderDocument,
+      ]),
+      /manage_customer_garment_through_custody/,
+    );
+    await assert.rejects(
+      db.query(
+        "update capture_assets set removal_requested_at=now() where id=$1",
+        [referenceAsset],
+      ),
+      /saved_sales_reference_must_be_retained/,
+    );
     assert.deepEqual(await command(intake, intakeOp), received);
     assert.equal(
       (await db.query<any>("select count(*) n from inventory_units")).rows[0].n,
@@ -94,6 +132,7 @@ async function main() {
       confirmed: true,
     });
     assert.equal(ready.custody.stage, "ready");
+    assert.equal((await worklist()).items[0].stage, "ready");
     await assert.rejects(
       command({ action: "handover", revision: 3, confirmed: true }),
       /ready_invoiced_service_required/,
@@ -183,6 +222,38 @@ async function main() {
     const invoiced = await confirm();
     assert.deepEqual(await confirm(), invoiced);
     assert.equal(Number(invoiced.total), 1200);
+    const exactServiceSO = (
+      await db.query<any>("select document from sales_orders where id=$1", [
+        custody,
+      ])
+    ).rows[0].document;
+    assert.equal(
+      Number(exactServiceSO.lines[0].invoiced),
+      1,
+      "Actual SI consumed all financial service demand",
+    );
+    const beforeRead = (
+      await db.query<any>(
+        "select (select count(*) from inventory_movements)::int stock,(select count(*) from sales_receipts)::int money,(select count(*) from sales_customer_custody_events)::int custody",
+      )
+    ).rows[0];
+    const pendingPhysical = await worklist();
+    assert.equal(pendingPhysical.items.length, 1);
+    assert.equal(pendingPhysical.items[0].id, custody);
+    assert.equal(
+      pendingPhysical.items[0].stage,
+      "ready",
+      "Invoicing does not hide a garment awaiting physical handover",
+    );
+    assert.deepEqual(
+      (
+        await db.query<any>(
+          "select (select count(*) from inventory_movements)::int stock,(select count(*) from sales_receipts)::int money,(select count(*) from sales_customer_custody_events)::int custody",
+        )
+      ).rows[0],
+      beforeRead,
+      "Worklist read has no stock/money/custody writes",
+    );
     assert.equal(
       (await db.query<any>("select count(*) n from inventory_units")).rows[0].n,
       0,
@@ -210,6 +281,11 @@ async function main() {
         handoverOp,
       );
     assert.equal(handed.custody.stage, "handed_over");
+    assert.equal(
+      (await worklist()).items.length,
+      0,
+      "Only actual physical handover removes a garment from unfinished alterations",
+    );
     assert.deepEqual(
       await command(
         { action: "handover", revision: 3, confirmed: true },
@@ -234,8 +310,55 @@ async function main() {
       ).rows[0].fulfilled,
       true,
     );
+    for (let n = 0; n < 41; n++)
+      await db.query("select sales_v2_custody_command($1,$2,$3,$4,$5,$6,$7)", [
+        id(1),
+        id(2),
+        id(3),
+        id(9),
+        randomUUID(),
+        randomUUID(),
+        {
+          action: "intake",
+          revision: 0,
+          customer: id(200),
+          location: id(5),
+          garment: `Fictional paging blouse ${n}`,
+          instructions: "Original instruction",
+          quote: 1200,
+          received: true,
+        },
+      ]);
+    const first = await worklist(),
+      last = await worklist("", 40);
+    assert.equal(first.items.length, 40);
+    assert.equal(first.next, 40);
+    assert.equal(last.items.length, 1);
+    assert.equal(last.next, null);
+    assert.equal(
+      new Set([...first.items, ...last.items].map((r: any) => r.id)).size,
+      41,
+    );
+    const target = last.items[0];
+    assert.equal(
+      (await worklist(target.reference)).items[0].id,
+      target.id,
+      "Search runs before bounded limit",
+    );
+    await assert.rejects(worklist("", 0, id(8)), /scope|authoris|actor/i);
+    const permissions = (
+      await db.query<any>(
+        "select prosecdef definer,has_function_privilege('anon',oid,'execute') anon,has_function_privilege('authenticated',oid,'execute') authenticated,has_function_privilege('service_role',oid,'execute') service from pg_proc where oid='sales_v2_service_worklist(uuid,uuid,uuid,uuid,text,jsonb,integer)'::regprocedure",
+      )
+    ).rows[0];
+    assert.deepEqual(permissions, {
+      definer: false,
+      anon: false,
+      authenticated: false,
+      service: true,
+    });
     console.log(
-      "PASS customer-owned custody: explicit intake demand -> real worker custody -> physical return -> reviewed service-only 1200 SI and actual UPI -> separate handover; exact replays, zero merchant stock/barcodes/Production jobs, stage and invoice guards.",
+      `PASS customer-owned custody (${db.native?"native PostgreSQL":"PGlite"}): explicit intake -> worker -> physical return -> service-only1200 SI/UPI -> separate handover; fully-invoiced ready garment retained until handover; bounded service worklist40/1, prelimit search, INVOKER/scope/default-deny, zero read stock/money/custody writes and exact replays.`,
     );
   } finally {
     await db.close();

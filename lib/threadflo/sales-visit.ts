@@ -46,7 +46,7 @@ export type SalesVisit = {
   view: "items" | "bill";
   scroll: number;
   payments: SalePayment[];
-  credits?: {id:string;kind:'return'|'adjustment';amount:number}[];
+  credits?: {id:string;kind:'return'|'adjustment'|'advance';amount:number}[];
   advanceAllocations?: {id:string;amount:number}[];
   noPurchaseReason: string;
   exchange?: {
@@ -67,8 +67,10 @@ export type SalesVisit = {
 export type VisitRecord = {
   adjusted?: number;
   balance_due?: number;
+  /** The source was read through the atomic unpaid-balance-first return protocol. */
+  returnAllocationVersion?: 1;
   remainingLineBasis?: import("./sales-finance").RemainingLineBasis[];
-  amountCorrections?: {id:string;reference:string;amount:number;date:string;reason:string;settlement:string}[];
+  amountCorrections?: {id:string;reference:string;amount:number;balanceReduction?:number;balanceAfter?:number|null;date:string;reason:string;settlement:string}[];
   lifecycle?: "In progress" | "Completed";
   invoice_number?: string;
   id: string;
@@ -86,6 +88,12 @@ export type VisitRecord = {
   receipts?: Receipt[];
   collections?: CollectionDocument[];
   collectionDocumentsAvailable?: boolean;
+  returnDocuments?: import("./sales-return-documents").SalesReturnDocument[];
+  returnDocumentsAvailable?: boolean;
+  returnDocumentsNext?: number | null;
+  exchangeLinks?: import("./sales-exchange-links").SalesExchangeLink[];
+  exchangeLinksAvailable?: boolean;
+  exchangeLinksNext?: number | null;
   credits?: {event_id:string;amount:number|string;line_id?:string}[];
   lines?: FulfilmentLine[];
   events?: { kind: string; created_at: string }[];
@@ -109,6 +117,8 @@ export type CollectionDocument = {
     location: string;
     methods: {mode: string; amount: number; reference: string}[];
     verification: "staff_recorded";
+    /** Prospective source identity, absent on older collection documents. */
+    origin?: "invoice_issue";
   };
 };
 export type Receipt = {

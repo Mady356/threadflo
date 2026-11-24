@@ -4,6 +4,10 @@ const { chromium, expect } = require("@playwright/test");
 const assert = require("node:assert/strict");
 const { mkdirSync, writeFileSync } = require("node:fs");
 const fixture = require("./fixtures/design-fidelity.cjs");
+const { reviewedOutputIdentities } = require("tsx/cjs/api").require(
+  "../lib/server/production-output-identities.ts",
+  __filename,
+);
 const base = process.env.PRODUCTION_TEST_BASE || "http://localhost:3197";
 const out =
   process.env.PRODUCTION_TEST_OUT ||
@@ -167,6 +171,29 @@ jobs.forEach((job, index) => {
             });
         }
         return route.fulfill({ json: ack });
+      });
+      await page.route("**/api/production/receive-batch/prepare", (route) => {
+        const body = route.request().postDataJSON();
+        return route.fulfill({
+          json: {
+            ...body,
+            version: 1,
+            commands: body.commands.map((command) => ({
+              ...command,
+              payload: {
+                ...command.payload,
+                identityReview: reviewedOutputIdentities(
+                  {
+                    business: "fictional-business",
+                    group: "fictional-group",
+                    entity: fixture.entity,
+                  },
+                  command,
+                ),
+              },
+            })),
+          },
+        });
       });
       await page.goto(`${base}/production?entity=${fixture.entity}`);
       await page

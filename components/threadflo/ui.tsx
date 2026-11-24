@@ -455,7 +455,13 @@ export function Sheet({
       );
     if(initialFocus === "container")root?.focus();else focusable()[0]?.focus();
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !pausedRef.current) closeRef.current();
+      if (e.key === "Escape") {
+        // Consume Escape even while paused: otherwise the browser's native
+        // <dialog> cancel can dismiss the parent after this sheet closes.
+        e.preventDefault();
+        e.stopPropagation();
+        if (!pausedRef.current) closeRef.current();
+      }
       if (e.key === "Tab") {
         const els = focusable(),
           first = els[0],

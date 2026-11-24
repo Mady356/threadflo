@@ -16,6 +16,7 @@ export type RefundPayment = {
   amount: number;
   method: RefundMethod;
   reference: string;
+  documentReference?: string | null;
   payable: string;
   date: string;
   created_at: string;

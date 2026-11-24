@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button, Sheet, money } from "../ui";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
 type Advance = { id: string; remaining: number; reference: string };
@@ -8,11 +8,20 @@ export function CheckoutAdvance({
   total,
   busy,
   update,
+  verifiedAdvances,
+  renderEntry,
 }: {
   visit: SalesVisit;
   total: number;
   busy: boolean;
   update: (fn: (v: SalesVisit) => void) => void;
+  verifiedAdvances?: Advance[];
+  renderEntry?: (state: {
+    available: number;
+    applied: number;
+    disabled: boolean;
+    open: () => void;
+  }) => ReactNode;
 }) {
   const orders = JSON.stringify(
       [
@@ -31,6 +40,7 @@ export function CheckoutAdvance({
   useEffect(() => {
     setAdvances([]);
     setError("");
+    if (verifiedAdvances !== undefined) return;
     const ids = JSON.parse(orders) as string[];
     if (!ids.length) return;
     const controller = new AbortController();
@@ -54,13 +64,17 @@ export function CheckoutAdvance({
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [orders, entity, customer, attempt]);
+  }, [orders, entity, customer, attempt, verifiedAdvances]);
+  const actualAdvances =
+    verifiedAdvances === undefined
+      ? advances
+      : verifiedAdvances.filter((row) => row.remaining > 0);
   const applied = (visit.advanceAllocations || []).reduce(
       (n, a) => n + a.amount,
       0,
     ),
     other = (visit.credits || []).reduce((n, a) => n + a.amount, 0),
-    available = advances.reduce((n, a) => n + Number(a.remaining), 0),
+    available = actualAdvances.reduce((n, a) => n + Number(a.remaining), 0),
     requested = Number(amount),
     valid =
       amount.trim() !== "" &&
@@ -72,7 +86,7 @@ export function CheckoutAdvance({
     if (!valid) return;
     let remaining = requested;
     const selected: { id: string; amount: number }[] = [];
-    for (const source of advances) {
+    for (const source of actualAdvances) {
       const amount = Math.min(remaining, Number(source.remaining));
       if (amount > 0) selected.push({ id: source.id, amount });
       remaining = Math.round((remaining - amount) * 100) / 100;
@@ -109,7 +123,17 @@ export function CheckoutAdvance({
           ) : null}
         </div>
       ) : null}
-      {available > 0 || applied > 0 ? (
+      {renderEntry ? (
+        renderEntry({
+          available,
+          applied,
+          disabled: busy || Boolean(error),
+          open: () => {
+            setAmount(String(applied || Math.min(total - other, available)));
+            setOpen(true);
+          },
+        })
+      ) : available > 0 || applied > 0 ? (
         <button
           className="sales-v2-credit-entry"
           disabled={busy || Boolean(error)}

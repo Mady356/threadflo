@@ -10,15 +10,17 @@ import { useAuth } from "@/lib/auth";
 import { useOSStore } from "@/lib/os-store";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import { visitLabel } from "@/lib/threadflo/sales-visit";
-import { Screen, SearchInput, Row, Photo, Button, Empty, money } from "../ui";
+import { Screen, SearchInput, Row, Photo, Button, Empty, TaskHeader, money } from "../ui";
 import "./sales.css";
 import "../workflows.css";
 import { ReturnSettlement } from "./ReturnSettlement";
-import {selectedReturnValue,savedReturnEventValue} from '@/lib/threadflo/sales-return-value';
+import {selectedReturnValue,savedReturnEventValue,returnFinancialAllocation} from '@/lib/threadflo/sales-return-value';
 import {MinimalReturnForm} from './MinimalReturnForm';
+import {SalesExchange} from './SalesExchange';
 import {useWorkspaceBootstrap} from '@/lib/workspace-bootstrap';
 export function SalesReturns() {
   const auth = useAuth(), store = useOSStore(), query = useSearchParams();
+  if (query.get("mode") === "exchange") return <SalesExchange />;
   return <ScopedSalesReturns key={`${auth.user?.id}:${auth.user?.businessId}:${store.activeEntityId}:${query.get("visit") || "list"}`} />;
 }
 function ScopedSalesReturns() {
@@ -98,7 +100,7 @@ function ScopedSalesReturns() {
     return () => {
       live = false;
     };
-  }, [query, auth.user]);
+  }, [query, auth.user, s.activeEntityId]);
   useEffect(() => {
     if (!auth.user) return;
     try {
@@ -162,6 +164,7 @@ function ScopedSalesReturns() {
         setDone(true);
         clearOperation();
         setError("");
+        if (["Refund", "Store credit"].includes(outcome)) router.replace(`/sales?visit=${b.id}&context=return`);
       } else
         setError(
           "No completed return found. Retry safely uses the same operation ID.",
@@ -216,7 +219,8 @@ function ScopedSalesReturns() {
     }
   }
   const lines = Object.entries(selected).filter(([, v]) => v.quantity > 0),
-    projection=done&&completedAmount!==null?{amount:completedAmount,issue:''}:selectedReturnValue(record,lines),amount=projection.amount;
+    allocation=returnFinancialAllocation(record,lines),
+    projection=done&&completedAmount!==null?{amount:completedAmount,issue:''}:allocation,amount=projection.amount;
   async function confirm() {
     if (!record || busy || sending.current || recoveryBlocked||(!op.current&&projection.issue)) return;
     sending.current = true;
@@ -235,8 +239,9 @@ function ScopedSalesReturns() {
           reason,
           ...(["owner","admin"].includes(auth.user?.role||"")?{accountingDate}:{}),
           refundMethod,
+          ...(allocation.review?{returnAllocation:allocation.review}:{}),
           ...(outcome === "Refund"||amount===0 ? { refundPayableVersion: 1 } : {}),
-          ...(outcome==='Refund'&&actualRefund&&amount>0?{actualRefund:{reference:refundReference,sent:refundSent}}:{}),
+          ...(outcome==='Refund'&&actualRefund&&allocation.excess>0?{actualRefund:{reference:refundReference,sent:refundSent}}:{}),
           lines: lines.map(([id, l]) => ({ id, ...l })),
         },
       };
@@ -262,6 +267,7 @@ function ScopedSalesReturns() {
       setReview(false);
       clearOperation();
       s.retryOperationalLoad();
+      if (["Refund", "Store credit"].includes(outcome)) router.replace(`/sales?visit=${b.id}&context=return`);
     } catch (e) {
       setReview(false);
       setError(
@@ -335,6 +341,7 @@ function ScopedSalesReturns() {
       );
     }
   }
+  if (query.get("visit") && !record) return <section className="tf-minimal-return"><TaskHeader title="Return goods" back={`/sales?visit=${query.get("visit")}&context=return`} /><div className="tf-minimal-return-scroll">{loading ? <p role="status">Loading original invoice…</p> : <><p className="tf-minimal-return-notice" role="alert">{error || "The original invoice is unavailable. No return was submitted."}</p><Button disabled={busy} onClick={() => { setLoading(true); setError(""); setAttempt(value => value + 1); }}>Reload original invoice</Button></>}</div></section>;
   if(record&&!done)return <MinimalReturnForm record={record} selected={selected} setSelected={setSelected} locations={(workspace.data?.locations||s.locations).filter(l=>l.company_entity_id===record.document.document.h.company_entity_id).map(l=>({id:l.id,name:l.name}))} location={receiving||String(record.document.document.h.godown)} setLocation={setReceiving} amount={amount} outcome={outcome} setOutcome={setOutcome} method={refundMethod} setMethod={setRefundMethod} actualRefund={actualRefund} setActualRefund={setActualRefund} refundReference={refundReference} setRefundReference={setRefundReference} refundSent={refundSent} setRefundSent={setRefundSent} busy={busy} locked={uncertain||Boolean(op.current)||recoveryBlocked} recoveryBlocked={recoveryBlocked} canReturn={canReturn} error={error} valueIssue={projection.issue} recover={reconcile} retry={()=>void confirm()} review={review} setReview={setReview} confirm={()=>{if(outcome==='Exchange')chooseReplacement();else void confirm();}}/>;
   return (
     <div className="sv-return">

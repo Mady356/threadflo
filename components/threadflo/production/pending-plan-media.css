@@ -1,0 +1,18 @@
+.pending-plan-media {
+  display: grid;
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--tf-border);
+  min-width: 0;
+}
+.pending-plan-media > p {
+  margin: 0;
+  font: 400 11px/16px var(--tf-font);
+  color: var(--tf-muted);
+  overflow-wrap: anywhere;
+}
+.pending-plan-media > strong { font: 600 13px/18px var(--tf-font); }
+.pending-plan-media > div { min-width: 0; }
+.pending-plan-media .sales-v2-instructions-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.pending-plan-media .sales-v2-production-source-evidence { display: grid; gap: 8px; }
+.pending-plan-media .sales-v2-production-source-evidence a { overflow-wrap: anywhere; }

@@ -8,7 +8,48 @@ import {
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { hashPayload, type OperationalActor } from "./operational/authz";
 import { UUID } from "./sales-workspace";
-import { validateOrder, type ProductionOrder } from "@/lib/production/orders";
+import {
+  validExecutionAttachments,
+  validateOrder,
+  type ProductionOrder,
+} from "@/lib/production/orders";
+import type { OrderAttachment } from "@/lib/threadflo/sales-order-attachments";
+import { projectPlanWork } from "@/lib/production/plan-work-state";
+
+async function withActualPlanWork(
+  a: OperationalActor,
+  entity: string,
+  orders: ProductionOrder[],
+) {
+  if (!orders.length) return orders;
+  try {
+    const local = productionLocalDB();
+    // One bounded entity-scoped read for this whole list, not one request per
+    // card. If older rows exceed the bound, absence stays explicitly unknown.
+    const rows = local
+      ? (
+          await local.query(
+            "select workspace from production_jobs where business_group_id=$1 and company_entity_id=$2 and workspace->>'status'<>'draft' order by id limit 1001",
+            [a.businessGroupId, entity],
+          )
+        ).rows
+      : await createSupabaseAdminClient()
+          .from("production_jobs")
+          .select("workspace")
+          .eq("business_group_id", a.businessGroupId)
+          .eq("company_entity_id", entity)
+          .neq("workspace->>status", "draft")
+          .order("id")
+          .range(0, 1000)
+          .then(({ data, error }) => {
+            if (error) throw error;
+            return data || [];
+          });
+    return projectPlanWork(orders, rows.slice(0, 1000), rows.length <= 1000);
+  } catch {
+    return projectPlanWork(orders, [], false);
+  }
+}
 
 export async function listProductionOrders(
   a: OperationalActor,
@@ -20,7 +61,11 @@ export async function listProductionOrders(
     { business_id: a.businessId, company_entity_id: entity },
     { order: "created_at", ascending: false, limit: 100 },
   );
-  return rows.map((row) => row.document as ProductionOrder);
+  return withActualPlanWork(
+    a,
+    entity,
+    rows.map((row) => row.document as ProductionOrder),
+  );
 }
 export async function linkedProductionOrders(
   a: OperationalActor,
@@ -61,7 +106,10 @@ export async function linkedProductionOrders(
           parameters,
         );
     if (result.error) throw result.error;
-    return result.data;
+    return {
+      ...result.data,
+      orders: await withActualPlanWork(a, entity, result.data.orders),
+    };
   } catch (error) {
     if ((error as { code?: string }).code === "42501")
       throw new AuthError(
@@ -138,6 +186,7 @@ export async function planProductionLines(
     name: string;
     workType: string;
     due: string;
+    preferredWorkerId?: string;
     planLines: {
       orderId: string;
       lineId: string;
@@ -145,12 +194,15 @@ export async function planProductionLines(
       quantity: number;
       instructions?: string;
       description?: string;
+      executionAttachments?: OrderAttachment[];
     }[];
   },
 ) {
   await productionAccess(a, body.entity, "save");
   if (
     !UUID.test(body.operationId) ||
+    (body.preferredWorkerId !== undefined &&
+      !UUID.test(body.preferredWorkerId)) ||
     !Array.isArray(body.planLines) ||
     !body.planLines.length ||
     body.planLines.length > 100 ||
@@ -185,7 +237,9 @@ export async function planProductionLines(
         (line.description !== undefined &&
           (typeof line.description !== "string" ||
             !line.description.trim() ||
-            line.description.length > 500)),
+            line.description.length > 500)) ||
+        (line.executionAttachments !== undefined &&
+          !validExecutionAttachments(line.executionAttachments)),
     )
   )
     throw new AuthError(
@@ -201,30 +255,66 @@ export async function planProductionLines(
     p_name: body.name,
     p_work_type: body.workType,
     p_due: body.due,
-    p_lines: body.planLines,
+    p_lines: body.planLines.map((line) => ({
+      orderId: line.orderId,
+      lineId: line.lineId,
+      revision: line.revision,
+      quantity: line.quantity,
+      ...(line.instructions !== undefined
+        ? { instructions: line.instructions }
+        : {}),
+      ...(line.description !== undefined
+        ? { description: line.description }
+        : {}),
+      ...(body.preferredWorkerId
+        ? { preferredWorkerId: body.preferredWorkerId }
+        : {}),
+      ...(line.executionAttachments !== undefined
+        ? { executionAttachments: line.executionAttachments }
+        : {}),
+    })),
   };
   const local = productionLocalDB();
   try {
-    if (
-      body.planLines.some(
-        (line) =>
-          line.instructions !== undefined || line.description !== undefined,
-      )
-    ) {
+    if (body.planLines.some((line) => line.executionAttachments?.length)) {
       const capability = local
         ? {
             data: (
               await local.query(
-                "select production_planned_instruction_version() version",
+                "select production_execution_attachment_version() version",
               )
             ).rows[0].version,
             error: null,
           }
         : await createSupabaseAdminClient().rpc(
-            "production_planned_instruction_version",
+            "production_execution_attachment_version",
           );
       if (capability.error || capability.data !== 1)
-        throw Error("planned_instruction_update_required");
+        throw Error("execution_attachment_update_required");
+    }
+    if (
+      body.preferredWorkerId ||
+      body.planLines.some(
+        (line) =>
+          line.instructions !== undefined || line.description !== undefined,
+      )
+    ) {
+      const capabilityName = body.preferredWorkerId
+        ? "production_planned_assignment_version"
+        : "production_planned_instruction_version";
+      const capability = local
+        ? {
+            data: (await local.query(`select ${capabilityName}() version`))
+              .rows[0].version,
+            error: null,
+          }
+        : await createSupabaseAdminClient().rpc(capabilityName);
+      if (capability.error || capability.data !== 1)
+        throw Error(
+          body.preferredWorkerId
+            ? "preferred_worker_update_required"
+            : "planned_instruction_update_required",
+        );
     }
     if (local)
       return (
@@ -244,15 +334,17 @@ export async function planProductionLines(
   } catch (error) {
     const message = (error as Error).message || "";
     const known =
-      /source_changed|demand_already_planned|incompatible_batch_lines|invalid_line_plan|invalid_planned_quantity|invalid_plan_instructions|line_not_make_demand|source_not_open_in_store/.test(
+      /source_changed|demand_already_planned|incompatible_batch_lines|invalid_line_plan|invalid_planned_quantity|invalid_plan_instructions|line_not_make_demand|source_not_open_in_store|invalid_preferred_worker|preferred_worker_unavailable|execution_attachment_not_authorised|invalid_execution_attachments/.test(
         message,
       );
     throw new AuthError(
-      known
-        ? message.includes("incompatible")
-          ? "Choose compatible reference items and units for one batch."
-          : "Sales demand changed or the selected quantities are invalid. Reload before planning."
-        : "Planning was not confirmed. Retry the original request; the planning migration must be available.",
+      /invalid_preferred_worker|preferred_worker_unavailable/.test(message)
+        ? "The preferred worker is unavailable in this store. Choose an active worker or choose later; no Job Issue was created."
+        : known
+          ? message.includes("incompatible")
+            ? "Choose compatible reference items and units for one batch."
+            : "Sales demand changed or the selected quantities are invalid. Reload before planning."
+          : "Planning was not confirmed. Retry the original request; the planning migration must be available.",
       known ? 409 : 503,
     );
   }
@@ -344,10 +436,15 @@ export async function saveProductionOrder(
       throw new AuthError("Private instruction source is not authorised", 403);
   }
   if (
+    order.items.some(
+      (item) => item.instructions.executionAttachments?.length,
+    ) ||
     order.sourceVisitId ||
     order.sourceOrderId ||
     order.sourceAllocations ||
-    order.planningVersion
+    order.planningVersion ||
+    order.preferredWorkerId !== undefined ||
+    order.preferredWorker !== undefined
   )
     throw new AuthError(
       "Use the original customer work conversion; source snapshots cannot be replaced",

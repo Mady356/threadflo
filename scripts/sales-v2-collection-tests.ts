@@ -12,7 +12,8 @@ import type {
   CollectionDocument,
 } from "../lib/threadflo/sales-visit";
 import { PDFDocument } from "pdf-lib";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import fontkit from "@pdf-lib/fontkit";
 const payment = (
   amount: number,
   mode: SalePayment["mode"] = "Cash",
@@ -61,7 +62,7 @@ const receipt: CollectionDocument = {
   created_at: "2026-11-21T10:00:00Z",
   snapshot: {
     invoice: "SI-2056",
-    customer: "मीरा Textiles",
+    customer: "मीरा वस्त्र हिन्दी कर्मचारी Textiles",
     issuer: "Fictional Studio",
     locationId: "fictional",
     location: "Main Godown",
@@ -78,6 +79,34 @@ assert.deepEqual(receipt, before);
 async function main() {
   const out = "/private/tmp/threadflo-sales-v2-qa/collection-unit";
   await mkdir(out, { recursive: true });
+  for (const [name, expected] of [
+    ["Regular", 400],
+    ["SemiBold", 600],
+  ]) {
+    const bytes = await readFile(
+      `public/fonts/threadflo/Manrope-Receipt-${name}.ttf`,
+    );
+    const font = fontkit.create(bytes),
+      view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let weight: number | undefined;
+    for (let n = 0; n < view.getUint16(4); n++) {
+      const entry = 12 + n * 16,
+        tag = bytes.toString("ascii", entry, entry + 4);
+      assert.notEqual(
+        tag,
+        "fvar",
+        "Receipt outline has no unresolved variable axes",
+      );
+      if (tag === "OS/2")
+        weight = view.getUint16(view.getUint32(entry + 8) + 4);
+    }
+    assert.equal(
+      weight,
+      expected,
+      "Receipt embeds real static weight outlines, not variable ExtraLight defaults",
+    );
+    assert.equal(font.postscriptName, `Manrope-${name}`);
+  }
   const bytes = await salesReceiptPdf(receipt, "http://localhost:3199");
   const pdf = await PDFDocument.load(bytes);
   assert.equal(pdf.getPageCount(), 1);
@@ -90,6 +119,20 @@ async function main() {
   const longPdf = await PDFDocument.load(longBytes);
   assert(longPdf.getPageCount() >= 1);
   await writeFile(`${out}/long-reference-receipt.pdf`, longBytes);
+  const multipage = structuredClone(long);
+  multipage.snapshot.issuer = "Fictional Studio ".repeat(15).trim();
+  multipage.snapshot.customer += " Fictional".repeat(8);
+  multipage.snapshot.location = "Main Godown ".repeat(20).trim();
+  multipage.snapshot.recordedBy = "Fictional staff ".repeat(15).trim();
+  const paginatedBytes = await salesReceiptPdf(
+    multipage,
+    "http://localhost:3199",
+  );
+  assert(
+    (await PDFDocument.load(paginatedBytes)).getPageCount() > 1,
+    "Long recorded source text paginates instead of clipping the page bottom",
+  );
+  await writeFile(`${out}/multipage-receipt.pdf`, paginatedBytes);
   assert.deepEqual(receipt, before);
   console.log(
     "PASS actual-money cents, overcollection/zero/precision/duplicate/reference guards, India accounting calendar, immutable corrected-balance receipt model, full-glyph Manrope/Hindi PDF and long-reference pagination.",

@@ -1,161 +1,69 @@
 "use client";
-import { useEffect, useState } from "react";
 import type { SalesVisit } from "@/lib/threadflo/sales-visit";
-import { number } from "@/lib/threadflo/voucher-config";
-import { pieceMatchesRequested } from "@/lib/threadflo/sales-variant";
-import type { RetailPiece } from "@/lib/threadflo/retail-workflow";
-import { saleTax } from "@/lib/tax/sales";
-import { TaskHeader, Button } from "../ui";
+import type { RecoveryStock } from "@/lib/threadflo/sales-checkout-stock-recovery";
+import { checkoutRecoveryTarget } from "@/lib/threadflo/sales-checkout-stock-recovery";
+import { quantityUnit } from "@/lib/threadflo/quantity-unit";
+import {
+  classificationIssue,
+  validTaxDate,
+  type TaxProfile,
+} from "@/lib/tax/classification";
+import { gstinState, validState } from "@/lib/tax/gst";
+import { Button, TaskHeader } from "../ui";
 
-type Place = { id: string; name: string };
-/** Exceptions are draft-only read projections. Counts are fetched from scoped
- * eligible stock, never inferred from a stale catalogue or another godown. */
+/** C32: valid-tax standalone conflict, using T22's same strictly scoped source.
+ * No duplicate stock loader, inferred availability or invented tax error. */
 export function SalesCheckoutException({
-  kind,
   visit,
-  locations,
+  rows,
   location,
+  loading,
+  failure,
   busy,
   error,
+  retentionFailure = "",
   back,
   edit,
+  changeLocation,
   keepDraft,
+  retry,
 }: {
-  kind: "stock" | "tax";
   visit: SalesVisit;
-  locations: Place[];
+  rows: RecoveryStock[];
   location: string;
+  loading: boolean;
+  failure: string;
   busy: boolean;
   error: string;
+  retentionFailure?: string;
   back: () => void;
   edit: () => void;
+  changeLocation: () => void;
   keepDraft: () => void;
+  retry: () => void;
 }) {
-  const [rows, setRows] = useState<
-      { place: Place; quantity: number; more: boolean }[]
-    >([]),
-    [loading, setLoading] = useState(kind === "stock"),
-    [failure, setFailure] = useState(""),
-    [attempt, setAttempt] = useState(0),
-    merchandise = visit.document.lines.filter((l) => l.pid && !l.serviceOnly),
-    line =
-      merchandise.find((l) => error.startsWith(l.name + ":")) ||
-      (new Set(merchandise.map((l) => l.pid)).size === 1
-        ? merchandise[0]
-        : undefined),
-    entity = String(visit.document.h.company_entity_id),
-    source = String(visit.document.h.godown),
-    requested = line
-      ? visit.document.lines
-          .filter(
-            (l) =>
-              l.pid === line.pid &&
-              l.unit === line.unit &&
-              l.requestedColour === line.requestedColour &&
-              l.requestedSize === line.requestedSize,
-          )
-          .reduce((n, l) => n + number(l.qty), 0)
-      : 0,
-    places = JSON.stringify(locations),
-    tax = saleTax(visit.document);
-  useEffect(() => {
-    if (kind !== "stock" || !line) return;
-    let live = true;
-    const controller = new AbortController();
-    setLoading(true);
-    setFailure("");
-    // Source first; bounded alternatives are suggestions only, never allocations.
-    const list = (JSON.parse(places) as Place[])
-      .sort((a, b) => Number(b.id === source) - Number(a.id === source))
-      .slice(0, 8);
-    void Promise.all(
-      list.map(async (place) => {
-        const q = new URLSearchParams({
-            entity,
-            location: place.id,
-            product: line.pid,
-          }),
-          r = await fetch(`/api/sales/pieces?${q}`, {
-            cache: "no-store",
-            signal: controller.signal,
-          }),
-          b = await r.json();
-        if (!r.ok) throw Error(b.error || "Could not recheck stock.");
-        return {
-          place,
-          quantity: (b.pieces || [])
-            .filter((p: RetailPiece) => pieceMatchesRequested(line, p))
-            .reduce((n: number, p: RetailPiece) => n + p.quantity, 0),
-          more: Boolean(b.hasMore),
-        };
-      }),
-    )
-      .then((next) => {
-        if (live) setRows(next);
-      })
-      .catch((e) => {
-        if (live) setFailure(e.message);
-      })
-      .finally(() => {
-        if (live) setLoading(false);
-      });
-    return () => {
-      live = false;
-      controller.abort();
-    };
-  }, [kind, line, entity, source, places, attempt]);
-  const here = rows.find((r) => r.place.id === source),
-    other = rows.find((r) => r.place.id !== source && r.quantity > 0),
-    stockRows = [
-      [
-        "Requested sale",
-        `${requested} ${line?.unit || "pieces"}${line?.variant ? ` · ${line.variant}` : ""}`,
-        "Before issue",
-      ],
-      [
-        "Available here now",
-        loading
-          ? "Checking current stock…"
-          : here
-            ? `${here.more ? "At least " : ""}${here.quantity} ${line?.unit || "pieces"} · ${location}`
-            : "Availability not confirmed",
-        here && !here.more
-          ? `${Math.max(0, requested - here.quantity)} short`
-          : "Recheck exact stock before issue",
-      ],
-    ],
-    taxRows = [
-      [
-        "Item Master tax field",
-        tax.issues.find((i) =>
-          /classification|HSN|SAC|rate|band|apparel/i.test(i),
-        ) || "Review the saved classification for this transaction",
-        "Needs correction",
-      ],
-      [
-        "Place of supply",
-        tax.issues.find((i) => /state|supply|pickup|delivery|GSTIN/i.test(i)) ||
-          "Review customer and seller details",
-        "Needs review",
-      ],
-      [
-        "Invoice document type",
-        "Determine for actual transaction",
-        "Not assumed",
-      ],
-    ];
+  const target = checkoutRecoveryTarget(visit, error),
+    here = rows.find((row) => row.place.id === visit.document.h.godown),
+    other = rows.find(
+      (row) => row.place.id !== visit.document.h.godown && row.quantity > 0,
+    ),
+    variant =
+      target?.line.variant ||
+      [target?.line.requestedColour, target?.line.requestedSize]
+        .filter(Boolean)
+        .join(" / ");
+  const quantity = (value: number) =>
+    quantityUnit(target?.line.unit || "pcs") === "pcs"
+      ? `${value} ${value === 1 ? "piece" : "pieces"}`
+      : `${value} ${target?.line.unit || "units"}`;
   return (
     <section
       className="sales-v2-task sales-v2-checkout-exception"
-      aria-label={
-        kind === "tax" ? "Invoice needs details" : "Checkout needs review"
-      }
-      data-figma-node={kind === "tax" ? "2455:8280" : "2455:8246"}
+      aria-label="Checkout needs review"
+      data-figma-node="2455:8246"
     >
       <TaskHeader
-        title={
-          kind === "tax" ? "Invoice needs details" : "Checkout needs review"
-        }
+        title="Checkout needs review"
         onBack={back}
         backIcon="invoice"
         disabled={busy}
@@ -163,76 +71,178 @@ export function SalesCheckoutException({
       <div className="sales-v2-exception-scroll">
         <header>
           <strong>
-            {kind === "tax"
-              ? "Pending validation · no invoice issued"
-              : [line?.name, location].filter(Boolean).join(" · ")}
+            {[target?.line.name, location].filter(Boolean).join(" · ")}
           </strong>
-          <small>
-            {kind === "tax" ? "Tax data missing" : "Inventory conflict"}
-          </small>
+          <small>Inventory conflict</small>
         </header>
-        {(kind === "tax"
-          ? taxRows
-          : line
-            ? stockRows
-            : [
-                ["Requested sale", "Review each cart line", "Before issue"],
-                [
-                  "Available here now",
-                  "Recheck each item at its source godown",
-                  "Availability not yet confirmed",
-                ],
-              ]
-        ).map(([title, value, note]) => (
-          <div className="sales-v2-exception-row" key={title}>
-            <strong>{title}</strong>
-            <small>{value}</small>
-            <span>{note}</span>
-          </div>
-        ))}
-        {kind === "stock" ? (
-          <button
-            className="sales-v2-exception-other"
-            onClick={edit}
-            disabled={busy}
-          >
-            <small>Other godown</small>
-            <strong>
-              {other
-                ? `${other.more ? "At least " : ""}${other.quantity} ${line?.unit || "pieces"} · ${other.place.name} · select ›`
-                : "Choose another authorised godown ›"}
-            </strong>
-          </button>
-        ) : null}
-        <aside>
-          <strong>
-            {kind === "tax"
-              ? "Do not invent a GST rate"
-              : "No hidden reservation"}
-          </strong>
+        <div className="sales-v2-exception-row">
+          <strong>Requested sale</strong>
           <small>
-            {kind === "tax"
-              ? "Hold as a draft until business, item tax code and applicable statutory fields are resolved."
-              : "Reduce quantity or deliberately change the invoice source godown. Recheck exact stock on confirmation."}
+            {target
+              ? `${quantity(target.requested)}${variant ? ` · ${variant}` : ""}`
+              : "Review each original cart line"}
+          </small>
+          <span>Before issue</span>
+        </div>
+        <div className="sales-v2-exception-row">
+          <strong>Available here now</strong>
+          <small>
+            {loading
+              ? "Checking current stock…"
+              : failure || !here
+                ? "Availability not confirmed"
+                : `${here.more ? "At least " : ""}${quantity(here.quantity)} · ${location}`}
+          </small>
+          <span>
+            {!loading && !failure && here && !here.more && target
+              ? `${Math.max(0, target.requested - here.quantity)} short`
+              : "Recheck exact stock before issue"}
+          </span>
+        </div>
+        <button
+          type="button"
+          className="sales-v2-exception-other"
+          onClick={changeLocation}
+          disabled={busy}
+        >
+          <small>Other godown</small>
+          <strong>
+            {!loading && !failure && other
+              ? `${other.more ? "At least " : ""}${quantity(other.quantity)} · ${other.place.name} · select ›`
+              : "Choose another authorised godown ›"}
+          </strong>
+        </button>
+        <aside>
+          <strong>No hidden reservation</strong>
+          <small>
+            Reduce quantity or deliberately change the invoice source godown.
+            Recheck exact stock on confirmation.
           </small>
         </aside>
         {failure ? (
-          <p role="alert">
-            {failure}
-            <Button disabled={loading} onClick={() => setAttempt((n) => n + 1)}>
+          <div role="alert">
+            <p>{failure}</p>
+            <Button disabled={loading || busy} onClick={retry}>
               Retry availability
             </Button>
-          </p>
+          </div>
         ) : null}
+        {retentionFailure ? <p role="alert">{retentionFailure}</p> : null}
       </div>
       <footer>
         <Button variant="primary" disabled={busy} onClick={edit}>
-          {kind === "tax"
-            ? "Review item tax details"
-            : "Change quantity / godown"}
+          Change quantity / godown
         </Button>
         <Button disabled={busy} onClick={keepDraft}>
-          {kind === "tax" ? "Keep as draft" : "Keep draft"}
+          Keep draft
+        </Button>
+      </footer>
+    </section>
+  );
+}
+
+/** C33 is the initial missing-details summary. Actual known source fields are
+ * not relabelled as missing simply to reproduce a sample transaction. */
+export function SalesCheckoutTaxException({
+  visit,
+  busy,
+  back,
+  edit,
+  keepDraft,
+  retentionFailure = "",
+}: {
+  visit: SalesVisit;
+  busy: boolean;
+  back: () => void;
+  edit: () => void;
+  keepDraft: () => void;
+  retentionFailure?: string;
+}) {
+  const doc = visit.document,
+    h = doc.h;
+  const classified =
+    doc.lines.length > 0 &&
+    doc.lines.every((line) => {
+      try {
+        const profile = JSON.parse(
+          String(line.tax_profile || "null"),
+        ) as TaxProfile | null;
+        return Boolean(
+          profile &&
+            profile.status === "approved" &&
+            validTaxDate(String(h.date || "")) &&
+            validTaxDate(profile.effectiveFrom) &&
+            profile.effectiveFrom <= String(h.date) &&
+            !classificationIssue(profile),
+        );
+      } catch {
+        return false;
+      }
+    });
+  const placeRecorded = Boolean(
+    gstinState(String(h.seller_gstin || "")) &&
+      ((h.supply_mode === "pickup" &&
+        !doc.lines.some((line) => line.handover === "Deliver")) ||
+        (h.supply_mode === "delivery" &&
+          validState(String(h.supply_state || "")))),
+  );
+  return (
+    <section
+      className="sales-v2-task sales-v2-checkout-exception"
+      aria-label="Invoice needs details"
+      data-figma-node="2455:8280"
+    >
+      <TaskHeader
+        title="Invoice needs details"
+        onBack={back}
+        backIcon="invoice"
+        disabled={busy}
+      />
+      <div className="sales-v2-exception-scroll">
+        <header>
+          <strong>Pending validation · no invoice issued</strong>
+          <small>Tax data missing</small>
+        </header>
+        <div className="sales-v2-exception-row">
+          <strong>Item Master tax field</strong>
+          <small>
+            {classified
+              ? "Reviewed HSN or SAC recorded"
+              : "HSN or SAC not verified"}
+          </small>
+          <span>
+            {classified ? "Retained — no default applied" : "Needs correction"}
+          </span>
+        </div>
+        <div className="sales-v2-exception-row">
+          <strong>Place of supply</strong>
+          <small>
+            {placeRecorded
+              ? "Recorded — validation still required"
+              : "Customer / seller state ambiguous"}
+          </small>
+          <span>Needs review</span>
+        </div>
+        <div className="sales-v2-exception-row">
+          <strong>Invoice document type</strong>
+          <small>Determine for actual transaction</small>
+          <span>Not assumed</span>
+        </div>
+        <aside>
+          <strong>Do not invent a GST rate</strong>
+          <small>
+            Hold as a draft until business, item tax code and applicable
+            statutory fields are resolved.
+          </small>
+        </aside>
+        {retentionFailure ? <p role="alert">{retentionFailure}</p> : null}
+      </div>
+      <footer>
+        <Button variant="primary" disabled={busy} onClick={edit}>
+          Review item tax details
+        </Button>
+        <Button disabled={busy} onClick={keepDraft}>
+          Keep as draft
         </Button>
       </footer>
     </section>

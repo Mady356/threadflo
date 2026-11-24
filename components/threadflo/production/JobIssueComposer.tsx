@@ -1,9 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Button, SearchInput } from "../ui";
-import { ChevronLeft } from "lucide-react";
-import { LocationPicker, QuantityInput } from "../foundation";
+import { Button, SearchInput, Sheet, TaskHeader } from "../ui";
+import { QuantityInput } from "../foundation";
 import {
   blankJob,
   type Job,
@@ -16,6 +15,12 @@ import { orderJSON } from "./ProductionOrders";
 import { AddWorkerForm } from "./WorkerViews";
 import { getProductDisplayCode } from "@/lib/business-product-codes";
 import { ProductionFlow } from "./ProductionFlow";
+import { workerUnavailable } from "@/lib/production/workers";
+import { validProductionPlan } from "@/lib/production/plan-work-state";
+import { nextMaterialItem } from "@/lib/production/material-item-selection";
+import { ApprovedIcon } from "../ApprovedIcon";
+import { planningDate } from "./DirectDemandPlan";
+import "./job-issue-entry.css";
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(
     (m) => m.ProductCodeScannerDialog,
@@ -59,6 +64,16 @@ export function JobIssueComposer({
         snapshot: initialOrder,
       });
       j.process ||= initialOrder.workType;
+      // A PRD preference is not an issue. Suggest only an actual active worker
+      // currently present in this scoped directory; confirmation stays manual.
+      if (!initialJob && !j.worker && initialOrder.preferredWorkerId) {
+        const preferred = data.workers.find(
+          (worker) =>
+            worker.id === initialOrder.preferredWorkerId &&
+            !workerUnavailable(worker),
+        );
+        if (preferred) j.worker = preferred.id;
+      }
     }
     return j;
   });
@@ -75,13 +90,23 @@ export function JobIssueComposer({
     [newWorker, setNewWorker] = useState(false),
     [next, setNext] = useState<number | null>(null),
     [offset, setOffset] = useState(0);
+  const [planQuery, setPlanQuery] = useState(""),
+    [planPicker, setPlanPicker] = useState(false),
+    [planScan, setPlanScan] = useState(false),
+    [plansLoading, setPlansLoading] = useState(true),
+    [plansIssue, setPlansIssue] = useState(""),
+    [planAttempt, setPlanAttempt] = useState(0),
+    [dateField, setDateField] = useState<"issueDate" | "due" | null>(null);
   const focus = useRef<Record<string, HTMLInputElement | null>>({}),
     saving = useRef(false);
   const [submitting, setSubmitting] = useState(false);
   const [restored, setRestored] = useState(false);
   const cache = `threadflo:issue-composer:v1:${user}:${entity}`;
   useEffect(() => {
-    if (initialJob || initialOrder) {setRestored(true);return;}
+    if (initialJob || initialOrder) {
+      setRestored(true);
+      return;
+    }
     try {
       const saved = JSON.parse(localStorage.getItem(cache) || "null");
       if (saved?.entity === entity && saved.status === "draft") setJob(saved);
@@ -91,7 +116,7 @@ export function JobIssueComposer({
     setRestored(true);
   }, [cache, entity, initialJob, initialOrder]);
   useEffect(() => {
-    if(!restored)return;
+    if (!restored) return;
     try {
       localStorage.setItem(cache, JSON.stringify(job));
     } catch {
@@ -100,20 +125,33 @@ export function JobIssueComposer({
   }, [job, cache, restored]);
   useEffect(() => {
     let active = true;
+    setPlansLoading(true);
+    setPlansIssue("");
     void orderJSON(
       `/api/production/orders?entity=${encodeURIComponent(entity)}`,
     )
       .then((b) => {
-        if(!Array.isArray(b.orders))throw Error('Production Orders could not be read. Retry before choosing a plan.');
+        if (
+          !Array.isArray(b.orders) ||
+          !b.orders.every((value: unknown) =>
+            validProductionPlan(value, entity),
+          )
+        )
+          throw Error(
+            "Production Orders could not be verified. Retry before choosing a plan.",
+          );
         if (active) setOrders(b.orders);
       })
       .catch((e) => {
-        if (active) setError(e.message);
+        if (active) setPlansIssue(e.message);
+      })
+      .finally(() => {
+        if (active) setPlansLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [entity]);
+  }, [entity, planAttempt]);
   useEffect(() => {
     const abort = new AbortController();
     const timer = setTimeout(() => {
@@ -124,7 +162,10 @@ export function JobIssueComposer({
         .then(async (r) => {
           const b = await r.json();
           if (!r.ok) throw Error(b.error);
-          if(!Array.isArray(b.workers))throw Error('Workers could not be read. Retry before confirming a handover.');
+          if (!Array.isArray(b.workers))
+            throw Error(
+              "Workers could not be read. Retry before confirming a handover.",
+            );
           if (!abort.signal.aborted)
             setWorkers((current) =>
               Array.from(
@@ -193,12 +234,15 @@ export function JobIssueComposer({
     });
   }
   function addStock(stock: Stock, groupId: string) {
-    const existing = job.inputs.find(
-      (i) => i.stockId === stock.id && i.orderGroupId === groupId,
+    const selection = nextMaterialItem(
+      job,
+      groupId,
+      stock.id,
+      job.receiptWorkflowVersion === 2 || (!initialJob && job.revision === 0),
     );
-    if (existing) {
+    if ("existingId" in selection) {
       setPicker(null);
-      requestAnimationFrame(() => focus.current[existing.id]?.focus());
+      requestAnimationFrame(() => focus.current[selection.existingId]?.focus());
       return;
     }
     const product =
@@ -218,6 +262,7 @@ export function JobIssueComposer({
         scrap: 0,
         loss: 0,
         orderGroupId: groupId,
+        ...selection,
       });
     });
     setPicker(null);
@@ -265,6 +310,24 @@ export function JobIssueComposer({
   async function save(confirm = false) {
     if (saving.current || disabled) return;
     setError("");
+    if (
+      !confirm &&
+      !initialJob &&
+      job.revision === 0 &&
+      (!job.worker || !job.orderGroups?.length)
+    ) {
+      // An incomplete local draft is not a Job Issue or an inventory event.
+      // Keep its original identity and entries in the existing recovery cache.
+      try {
+        localStorage.setItem(cache, JSON.stringify(job));
+        onClose();
+      } catch {
+        setError(
+          "Device draft storage unavailable. Keep this screen open and retry saving.",
+        );
+      }
+      return;
+    }
     const document = structuredClone(job);
     document.inputs = document.inputs.filter((i) => i.quantity > 0);
     if (!initialJob && document.revision === 0) {
@@ -282,8 +345,14 @@ export function JobIssueComposer({
       );
       return;
     }
-    if(confirm && document.receiptWorkflowVersion===2 && document.inputs.some(input=>!input.orderItemId)) {
-      setError('Choose the original planned item for every material allocation before confirming.');
+    if (
+      confirm &&
+      document.receiptWorkflowVersion === 2 &&
+      document.inputs.some((input) => !input.orderItemId)
+    ) {
+      setError(
+        "Choose the original planned item for every material allocation before confirming.",
+      );
       return;
     }
     saving.current = true;
@@ -334,416 +403,431 @@ export function JobIssueComposer({
   const locations = data.locations.filter(
     (l) => l.company_entity_id === entity,
   );
+  const eligiblePlans = orders.filter(
+    (order) =>
+      order.status === "planned" &&
+      !job.orderGroups?.some((group) => group.orderId === order.id),
+  );
+  function choosePlan(order: ProductionOrder) {
+    if (
+      plansLoading ||
+      plansIssue ||
+      !validProductionPlan(order, entity) ||
+      !eligiblePlans.some((value) => value.id === order.id)
+    )
+      return;
+    edit((value) => {
+      value.orderGroups!.push({
+        id: crypto.randomUUID(),
+        orderId: order.id,
+        orderRevision: order.revision,
+        snapshot: structuredClone(order),
+      });
+      value.process ||= order.workType;
+    });
+    setPlanPicker(false);
+    setPlanQuery("");
+  }
   return (
-    <ProductionFlow label="New job issue" locked={submitting} onClose={onClose}>
-      <header className="pr-flow-header">
-        <button
-          aria-label="Back from job issue"
-          disabled={submitting}
-          onClick={onClose}
-        >
-          <ChevronLeft size={19} />
-        </button>
-        <h2>{initialJob ? "Edit job issue" : "New job issue"}</h2>
-      </header>
-      <div className="pr-flow-body">
-        <div className="pr-order-form">
-          {error ? (
-            <p role="alert" className="pr-warning">
-              {error}
-            </p>
-          ) : null}
-          <div className="pr-inline-heading">
-            <label htmlFor="issue-karigar">Karigar</label>
-            <button
-              className="pr-inline-action"
-              disabled={disabled || data.permissions?.createWorker === false}
-              onClick={() => setNewWorker((v) => !v)}
-            >
-              New karigar
-            </button>
-          </div>
-          <div className="pr-field">
-            <select
-              id="issue-karigar"
-              aria-label="Karigar"
-              disabled={disabled}
-              value={job.worker}
-              onChange={(e) =>
-                edit((j) => {
-                  j.worker = e.target.value;
-                })
-              }
-            >
-              <option value="">Choose karigar</option>
-              {workers
-                .filter((w) => w.metadata?.archived !== true)
-                .map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name}
-                  </option>
-                ))}
-            </select>
-          </div>
-          {workers.length >= 50 || workerQuery ? (
-            <details>
-              <summary className="pr-inline-action">
-                Find another karigar
-              </summary>
-              <SearchInput
-                value={workerQuery}
-                onChange={setWorkerQuery}
-                placeholder="Find karigar by name or phone"
-              />
-            </details>
-          ) : null}
-          {newWorker ? (
-            <AddWorkerForm
-              types={[
-                "Embroidery",
-                "Stitching",
-                "Dyeing",
-                "Finishing",
-                "Alteration",
-              ]}
-              disabled={disabled}
-              create={async (value) => {
-                const result = await command({
-                  id: crypto.randomUUID(),
-                  revision: 0,
-                  operationId: crypto.randomUUID(),
-                  action: "worker",
-                  payload: { ...value, workType: value.workTypes[0] },
-                });
-                if (result?.worker) {
-                  setWorkers((w) => [...w, result.worker]);
-                  edit((j) => {
-                    j.worker = result.worker.id;
-                  });
-                  setNewWorker(false);
-                }
-              }}
-            />
-          ) : null}
-          <LocationPicker
-            label="Source location"
-            value={job.source}
-            locations={locations}
-            disabled={disabled || job.inputs.length > 0}
-            onChange={(v) =>
-              edit((j) => {
-                j.source = v;
+    <ProductionFlow
+      consolidated
+      className="production-issue-entry"
+      label="Job Issue"
+      locked={submitting}
+      onClose={onClose}
+    >
+      <TaskHeader
+        title="Job Issue"
+        backIcon="people"
+        onBack={onClose}
+        disabled={submitting}
+      />
+      <div className="production-issue-content" data-figma-node="2464:15949">
+        {error ? (
+          <p role="alert" className="pr-warning">
+            {error}
+          </p>
+        ) : null}
+        <label className="production-issue-field">
+          <span>Issue name</span>
+          <input
+            aria-label="Issue name"
+            value={job.name || ""}
+            maxLength={200}
+            disabled={disabled}
+            onChange={(event) =>
+              edit((value) => {
+                value.name = event.target.value;
               })
             }
           />
-          <div className="pr-two">
-            <label className="pr-field">
-              Issue date
-              <input
-                type="date"
-                value={job.issueDate || ""}
-                disabled={disabled}
-                onChange={(e) =>
-                  edit((j) => {
-                    j.issueDate = e.target.value;
-                  })
-                }
-              />
-            </label>
-            <label className="pr-field">
-              Due date (optional)
-              <input
-                type="date"
-                value={job.due}
-                disabled={disabled}
-                onChange={(e) =>
-                  edit((j) => {
-                    j.due = e.target.value;
-                  })
-                }
-              />
-            </label>
-          </div>
-          <label className="pr-field">
-            Job name (optional)
-            <input
-              value={job.name || ""}
-              maxLength={200}
-              disabled={disabled}
-              onChange={(e) =>
+        </label>
+        <div className="production-issue-field">
+          <label htmlFor="issue-karigar">Karigar</label>
+          <select
+            id="issue-karigar"
+            aria-label="Karigar"
+            disabled={disabled}
+            value={job.worker}
+            onChange={(e) => {
+              if (e.target.value === "__new") setNewWorker(true);
+              else
                 edit((j) => {
-                  j.name = e.target.value;
+                  j.worker = e.target.value;
+                });
+            }}
+          >
+            <option value="">Choose karigar</option>
+            {workers
+              .filter((w) => !workerUnavailable(w))
+              .map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                  {Array.isArray(w.metadata?.workTypes) &&
+                  w.metadata.workTypes.length
+                    ? ` · ${w.metadata.workTypes.join(" / ")}`
+                    : ""}
+                </option>
+              ))}
+            {data.permissions?.createWorker !== false ? (
+              <option value="__new">+ New karigar…</option>
+            ) : null}
+          </select>
+        </div>
+        {workers.length >= 50 || workerQuery ? (
+          <details>
+            <summary className="pr-inline-action">Find another karigar</summary>
+            <SearchInput
+              value={workerQuery}
+              onChange={setWorkerQuery}
+              placeholder="Find karigar by name or phone"
+            />
+          </details>
+        ) : null}
+        {newWorker ? (
+          <AddWorkerForm
+            types={[
+              "Embroidery",
+              "Stitching",
+              "Dyeing",
+              "Finishing",
+              "Alteration",
+            ]}
+            disabled={disabled}
+            create={async (value) => {
+              const result = await command({
+                id: crypto.randomUUID(),
+                revision: 0,
+                operationId: crypto.randomUUID(),
+                action: "worker",
+                payload: { ...value, workType: value.workTypes[0] },
+              });
+              if (result?.worker) {
+                setWorkers((w) => [...w, result.worker]);
+                edit((j) => {
+                  j.worker = result.worker.id;
+                });
+                setNewWorker(false);
+              }
+            }}
+          />
+        ) : null}
+        <section className="production-issue-dates">
+          <div>
+            <Button
+              variant="navigation"
+              aria-label="Issue date"
+              disabled={disabled}
+              onClick={() => setDateField("issueDate")}
+            >
+              {planningDate(job.issueDate || "", true)}
+            </Button>
+            <select
+              aria-label="Source location"
+              value={job.source}
+              disabled={disabled || job.inputs.length > 0}
+              onChange={(event) =>
+                edit((value) => {
+                  value.source = event.target.value;
                 })
               }
-            />
-          </label>
-          <h3 className="pr-form-section-title">What are you sending?</h3>
-          <label className="pr-field">
-            {job.orderGroups?.length
-              ? "Add Another Production Order"
-              : "Production Order 1"}
-            <select
-              aria-label="Add Another Production Order"
-              value=""
-              disabled={disabled}
-              onChange={(e) => {
-                const order = orders.find((o) => o.id === e.target.value);
-                if (order)
-                  edit((j) => {
-                    j.orderGroups!.push({
-                      id: crypto.randomUUID(),
-                      orderId: order.id,
-                      orderRevision: order.revision,
-                      snapshot: order,
-                    });
-                    if (!j.process) j.process = order.workType;
-                  });
-              }}
             >
-              <option value="">Choose Production Order</option>
-              {orders
-                .filter(
-                  (o) =>
-                    o.status === "planned" &&
-                    !job.orderGroups?.some((g) => g.orderId === o.id),
-                )
-                .map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name || o.reference} · {o.workType}
-                  </option>
-                ))}
-            </select>
-          </label>
-          {job.orderGroups?.map((group) => (
-            <section className="pr-card" key={group.id}>
-              <h3>{group.snapshot.name || group.snapshot.reference}</h3>
-              <h4>Expected back · planned</h4>
-              {group.snapshot.items.map((item) => (
-                <div className="pr-card" key={item.id}>
-                  <strong>{item.description}</strong>
-                  <p>
-                    {item.quantity} {item.unit} planned · instruction version{" "}
-                    {item.instructions.version}
-                  </p>
-                  {item.instructions.text ? (
-                    <p>{item.instructions.text}</p>
-                  ) : null}
-                  {item.instructions.attachmentIds.map((id) => (
-                    <a
-                      key={id}
-                      href={`/api/production/orders/media?entity=${entity}&order=${group.orderId}&id=${id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Open private instruction
-                    </a>
-                  ))}
-                </div>
+              <option value="">Choose source</option>
+              {locations.map((value) => (
+                <option key={value.id} value={value.id}>
+                  {value.name}
+                </option>
               ))}
-              <h4>Materials handed over</h4>
-              <div className="pr-two">
-                <Button
-                  disabled={disabled || !job.source}
-                  onClick={() => {
-                    setPicker(group.id);
-                    setOffset(0);
-                    setScan(true);
-                  }}
-                >
-                  Scan barcode
-                </Button>
-                <Button
-                  disabled={disabled || !job.source}
-                  onClick={() => {
-                    setPicker(group.id);
-                    setQuery("");
-                    setOffset(0);
-                  }}
-                >
-                  + Add line item
-                </Button>
+            </select>
+          </div>
+          <div>
+            <span>Due date</span>
+            <Button
+              variant="navigation"
+              aria-label="Due date"
+              disabled={disabled}
+              onClick={() => setDateField("due")}
+            >
+              {job.due ? planningDate(job.due) : "Add"} ›
+            </Button>
+          </div>
+        </section>
+        <div className="tf-approved-context-search production-issue-plan-search">
+          <ApprovedIcon name="search" />
+          <input
+            aria-label="Find Production Order"
+            placeholder="Find Production Order"
+            value={planQuery}
+            disabled={disabled}
+            onClick={() => setPlanPicker(true)}
+            onKeyDown={(event) => {
+              if (["Enter", "ArrowDown"].includes(event.key)) {
+                event.preventDefault();
+                setPlanPicker(true);
+              }
+            }}
+            onChange={(event) => {
+              setPlanQuery(event.target.value);
+              setPlanPicker(true);
+            }}
+          />
+          <button
+            type="button"
+            aria-label="Scan Production Order reference"
+            disabled={disabled}
+            onClick={() => setPlanScan(true)}
+          >
+            <ApprovedIcon name="scan" />
+          </button>
+        </div>
+        {job.orderGroups?.map((group) => (
+          <section className="pr-card" key={group.id}>
+            <h3>{group.snapshot.name || group.snapshot.reference}</h3>
+            <h4>Expected back · planned</h4>
+            {group.snapshot.items.map((item) => (
+              <div className="pr-card" key={item.id}>
+                <strong>{item.description}</strong>
+                <p>
+                  {item.quantity} {item.unit} planned · instruction version{" "}
+                  {item.instructions.version}
+                </p>
+                {item.instructions.text ? (
+                  <p>{item.instructions.text}</p>
+                ) : null}
+                {item.instructions.attachmentIds.map((id) => (
+                  <a
+                    key={id}
+                    href={`/api/production/orders/media?entity=${entity}&order=${group.orderId}&id=${id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open private instruction
+                  </a>
+                ))}
               </div>
-              {job.inputs
-                .filter((i) => i.orderGroupId === group.id)
-                .map((input) => {
-                  const stock =
-                    stocks.find((s) => s.id === input.stockId) ||
-                    data.stocks.find((s) => s.id === input.stockId);
-                  return (
-                    <div className="pr-card" key={input.id}>
-                      <strong>{input.name}</strong>
-                      <small>
-                        {input.code} ·{" "}
-                        {locations.find((l) => l.id === job.source)?.name}
-                      </small>
-                      <label className="pr-field">
-                        Send ({input.unit})
-                        <input
-                          ref={(node) => {
-                            focus.current[input.id] = node;
-                          }}
-                          type="number"
-                          min="0"
-                          step="any"
-                          value={input.quantity}
-                          disabled={disabled}
-                          onChange={(e) =>
-                            edit((j) => {
-                              j.inputs.find(
-                                (i) => i.id === input.id,
-                              )!.quantity = Number(e.target.value);
-                            })
-                          }
-                        />
-                      </label>
-                      {stock ? (
-                        <small>
-                          {stock.quantity} {input.unit} available
-                        </small>
-                      ) : null}
-                      <label className="pr-field">
-                        For planned item
-                        <select
-                          value={input.orderItemId || ""}
-                          disabled={disabled}
-                          onChange={(e) =>
-                            edit((j) => {
-                              j.inputs.find(
-                                (i) => i.id === input.id,
-                              )!.orderItemId = e.target.value || undefined;
-                            })
-                          }
-                        >
-                          <option value="">Shared / unallocated</option>
-                          {group.snapshot.items.map((i) => (
-                            <option key={i.id} value={i.id}>
-                              {i.description}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <Button
+            ))}
+            <h4>Materials handed over</h4>
+            <div className="pr-two">
+              <Button
+                disabled={disabled || !job.source}
+                onClick={() => {
+                  setPicker(group.id);
+                  setOffset(0);
+                  setScan(true);
+                }}
+              >
+                Scan barcode
+              </Button>
+              <Button
+                disabled={disabled || !job.source}
+                onClick={() => {
+                  setPicker(group.id);
+                  setQuery("");
+                  setOffset(0);
+                }}
+              >
+                + Add line item
+              </Button>
+            </div>
+            {job.inputs
+              .filter((i) => i.orderGroupId === group.id)
+              .map((input) => {
+                const stock =
+                  stocks.find((s) => s.id === input.stockId) ||
+                  data.stocks.find((s) => s.id === input.stockId);
+                return (
+                  <div className="pr-card" key={input.id}>
+                    <strong>{input.name}</strong>
+                    <small>
+                      {input.code} ·{" "}
+                      {locations.find((l) => l.id === job.source)?.name}
+                    </small>
+                    <label className="pr-field">
+                      Send ({input.unit})
+                      <input
+                        ref={(node) => {
+                          focus.current[input.id] = node;
+                        }}
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={input.quantity}
                         disabled={disabled}
-                        onClick={() =>
+                        onChange={(e) =>
                           edit((j) => {
-                            j.inputs = j.inputs.filter(
-                              (i) => i.id !== input.id,
-                            );
+                            j.inputs.find((i) => i.id === input.id)!.quantity =
+                              Number(e.target.value);
+                          })
+                        }
+                      />
+                    </label>
+                    {stock ? (
+                      <small>
+                        {stock.quantity} {input.unit} available
+                      </small>
+                    ) : null}
+                    <label className="pr-field">
+                      For planned item
+                      <select
+                        value={input.orderItemId || ""}
+                        disabled={disabled}
+                        onChange={(e) =>
+                          edit((j) => {
+                            j.inputs.find(
+                              (i) => i.id === input.id,
+                            )!.orderItemId = e.target.value || undefined;
                           })
                         }
                       >
-                        Remove material
-                      </Button>
-                    </div>
-                  );
-                })}
-              <Button
-                disabled={disabled}
-                onClick={() =>
-                  edit((j) => {
-                    j.orderGroups = j.orderGroups!.filter(
-                      (g) => g.id !== group.id,
-                    );
-                    j.inputs = j.inputs.filter(
-                      (i) => i.orderGroupId !== group.id,
-                    );
-                  })
-                }
-              >
-                Remove order section
-              </Button>
-            </section>
-          ))}
-          <label className="pr-field">
-            Handover-specific instructions
-            <textarea
-              value={job.instructions}
-              maxLength={10000}
+                        <option value="">Shared / unallocated</option>
+                        {group.snapshot.items.map((i) => (
+                          <option key={i.id} value={i.id}>
+                            {i.description}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <Button
+                      disabled={disabled}
+                      onClick={() =>
+                        edit((j) => {
+                          j.inputs = j.inputs.filter((i) => i.id !== input.id);
+                        })
+                      }
+                    >
+                      Remove material
+                    </Button>
+                  </div>
+                );
+              })}
+            <Button
               disabled={disabled}
-              onChange={(e) =>
+              onClick={() =>
                 edit((j) => {
-                  j.instructions = e.target.value;
+                  j.orderGroups = j.orderGroups!.filter(
+                    (g) => g.id !== group.id,
+                  );
+                  j.inputs = j.inputs.filter(
+                    (i) => i.orderGroupId !== group.id,
+                  );
                 })
               }
-            />
-          </label>
-          <details>
-            <summary className="pr-inline-action">
-              Work type{job.process ? ` · ${job.process}` : ""}
-            </summary>
+            >
+              Remove order section
+            </Button>
+          </section>
+        ))}
+        {job.orderGroups?.length ? (
+          <>
             <label className="pr-field">
-              Work type
-              <input
-                value={job.process}
-                maxLength={120}
+              Handover-specific instructions
+              <textarea
+                value={job.instructions}
+                maxLength={10000}
                 disabled={disabled}
                 onChange={(e) =>
                   edit((j) => {
-                    j.process = e.target.value;
+                    j.instructions = e.target.value;
                   })
                 }
               />
             </label>
-          </details>
-          <p className="pr-muted">
-            Confirm only the quantities physically handed over. Planned
-            quantities do not move stock.
-          </p>
-          {picker && !scan ? (
-            <section className="pr-card">
-              <h3>Select stock at source</h3>
-              <SearchInput
-                value={query}
-                onChange={(q) => {
-                  setQuery(q);
-                  setOffset(0);
-                }}
-                placeholder="Code, barcode, supplier article or WIP"
-              />
-              {loading ? <p role="status">Finding available stock…</p> : null}
-              {stocks
-                .filter((s) => s.location_id === job.source)
-                .map((s) => (
-                  <button
-                    className="pr-summary"
-                    key={s.id}
-                    disabled={disabled}
-                    onClick={() => addStock(s, picker)}
-                  >
-                    <span>
-                      {products.find((p) => p.id === s.product_id)?.title ||
-                        s.sku}
-                      <small>
-                        {s.barcode || s.sku} · {s.quantity}{" "}
-                        {s.metadata.unit || "pcs"} ·{" "}
-                        {s.metadata.receiptId
-                          ? "Returned production output"
-                          : "Stock"}
-                      </small>
-                    </span>
-                  </button>
-                ))}
-              {next !== null ? (
-                <Button disabled={loading} onClick={() => setOffset(next)}>
-                  Load more stock
-                </Button>
-              ) : null}
-              <Button onClick={() => setPicker(null)}>
-                Close stock picker
-              </Button>
-            </section>
-          ) : null}
-          {scan ? (
-            <Scanner
-              open
-              onClose={() => setScan(false)}
-              onScanValue={scanned}
-              title="Scan material or WIP reference"
+            <details>
+              <summary className="pr-inline-action">
+                Work type{job.process ? ` · ${job.process}` : ""}
+              </summary>
+              <label className="pr-field">
+                Work type
+                <input
+                  value={job.process}
+                  maxLength={120}
+                  disabled={disabled}
+                  onChange={(e) =>
+                    edit((j) => {
+                      j.process = e.target.value;
+                    })
+                  }
+                />
+              </label>
+            </details>
+            <p className="pr-muted">
+              Confirm only the quantities physically handed over. Planned
+              quantities do not move stock.
+            </p>
+          </>
+        ) : null}
+        {picker && !scan ? (
+          <section className="pr-card">
+            <h3>Select stock at source</h3>
+            <SearchInput
+              value={query}
+              onChange={(q) => {
+                setQuery(q);
+                setOffset(0);
+              }}
+              placeholder="Code, barcode, supplier article or WIP"
             />
-          ) : null}
-        </div>
+            {loading ? <p role="status">Finding available stock…</p> : null}
+            {stocks
+              .filter((s) => s.location_id === job.source)
+              .map((s) => (
+                <button
+                  className="pr-summary"
+                  key={s.id}
+                  disabled={disabled}
+                  onClick={() => addStock(s, picker)}
+                >
+                  <span>
+                    {products.find((p) => p.id === s.product_id)?.title ||
+                      s.sku}
+                    <small>
+                      {s.barcode || s.sku} · {s.quantity}{" "}
+                      {s.metadata.unit || "pcs"} ·{" "}
+                      {s.metadata.receiptId
+                        ? "Returned production output"
+                        : "Stock"}
+                    </small>
+                  </span>
+                </button>
+              ))}
+            {next !== null ? (
+              <Button disabled={loading} onClick={() => setOffset(next)}>
+                Load more stock
+              </Button>
+            ) : null}
+            <Button onClick={() => setPicker(null)}>Close stock picker</Button>
+          </section>
+        ) : null}
+        {scan ? (
+          <Scanner
+            open
+            onClose={() => setScan(false)}
+            onScanValue={scanned}
+            title="Scan material or WIP reference"
+          />
+        ) : null}
       </div>
-      <footer className="pr-flow-dock">
+      <footer className="production-issue-dock">
         <Button
           variant="primary"
           disabled={
@@ -754,14 +838,107 @@ export function JobIssueComposer({
           {submitting ? "Saving…" : "Confirm Job Issue"}
         </Button>
         <Button
+          variant="secondary"
           disabled={
-            disabled || submitting || !job.worker || !job.orderGroups?.length
+            disabled ||
+            submitting ||
+            (Boolean(initialJob) && (!job.worker || !job.orderGroups?.length))
           }
           onClick={() => void save()}
         >
           Save draft
         </Button>
       </footer>
+      {dateField ? (
+        <Sheet
+          title={dateField === "issueDate" ? "Issue date" : "Due date"}
+          onClose={() => setDateField(null)}
+        >
+          <label className="pr-field">
+            {dateField === "issueDate" ? "Issue date" : "Due date"}
+            <input
+              aria-label={
+                dateField === "issueDate"
+                  ? "Issue date value"
+                  : "Due date value"
+              }
+              type="date"
+              value={job[dateField] || ""}
+              onChange={(event) =>
+                edit((value) => {
+                  value[dateField] = event.target.value;
+                })
+              }
+            />
+          </label>
+          <Button onClick={() => setDateField(null)}>Done</Button>
+        </Sheet>
+      ) : null}
+      {planPicker ? (
+        <Sheet
+          title="Find Production Order"
+          onClose={() => setPlanPicker(false)}
+        >
+          <SearchInput
+            placeholder="Find Production Order"
+            value={planQuery}
+            onChange={setPlanQuery}
+          />
+          {plansLoading ? (
+            <p role="status">Reading available Production Orders…</p>
+          ) : plansIssue ? (
+            <>
+              <p role="alert">{plansIssue}</p>
+              <Button onClick={() => setPlanAttempt((value) => value + 1)}>
+                Retry Production Orders
+              </Button>
+            </>
+          ) : (
+            eligiblePlans
+              .filter((order) =>
+                [order.reference, order.name, order.workType]
+                  .join(" ")
+                  .toLocaleLowerCase()
+                  .includes(planQuery.trim().toLocaleLowerCase()),
+              )
+              .map((order) => (
+                <Button
+                  key={order.id}
+                  variant="navigation"
+                  onClick={() => choosePlan(order)}
+                >
+                  {order.name || order.reference} · {order.reference} ›
+                </Button>
+              ))
+          )}
+          {!plansLoading && !plansIssue && !eligiblePlans.length ? (
+            <p>No available Production Orders.</p>
+          ) : null}
+        </Sheet>
+      ) : null}
+      {planScan ? (
+        <Scanner
+          open
+          title="Scan Production Order reference"
+          manualPlaceholder="Type the Production Order reference"
+          onClose={() => setPlanScan(false)}
+          onScanValue={async (code) => {
+            const found = eligiblePlans.filter(
+              (order) =>
+                order.reference.toLocaleLowerCase() ===
+                code.trim().toLocaleLowerCase(),
+            );
+            setPlanQuery(code.trim());
+            setPlanScan(false);
+            setPlanPicker(true);
+            if (found.length !== 1)
+              setError(
+                "No unique available Production Order matches this reference. Review the eligible plans before selecting.",
+              );
+            return true;
+          }}
+        />
+      ) : null}
     </ProductionFlow>
   );
 }

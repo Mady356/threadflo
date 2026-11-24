@@ -86,6 +86,63 @@ assert.equal(
   invoicePaymentStatus({ ...record, paid: 0, balance_due: 32000 }),
   "Unpaid",
 );
+assert.equal(
+  invoicePaymentStatus({
+    ...record,
+    total: 2100,
+    paid: 1050,
+    returned: 1050,
+    adjusted: 0,
+    balance_due: 0,
+    receipts: [
+      receipt("original", "UPI", 2100),
+      receipt("refund", "Refund", 1050),
+    ],
+  }),
+  "Paid",
+  "A fully paid original remains Paid after a physical return; a refund is not another receipt",
+);
+assert.equal(
+  invoicePaymentStatus({
+    ...record,
+    total: 2100,
+    paid: 2100,
+    adjusted: 100,
+    balance_due: 0,
+    receipts: [receipt("original", "UPI", 2100)],
+  }),
+  "Paid",
+  "The original paid evidence is unchanged by a later ADJ",
+);
+assert.equal(
+  invoicePaymentStatus({
+    ...record,
+    total: 2100,
+    paid: 1050,
+    returned: 1050,
+    adjusted: 0,
+    balance_due: 0,
+    receipts: [receipt("partial", "UPI", 1050)],
+  }),
+  "Settled",
+  "An underpaid invoice cleared by a return is not relabelled fully paid",
+);
+assert.equal(
+  invoicePaymentStatus({
+    ...record,
+    total: 1950,
+    paid: 900,
+    returned: 0,
+    adjusted: 0,
+    balance_due: 0,
+    receipts: [
+      receipt("top-up", "UPI", 900),
+      receipt("applied", "Return credit", 1050),
+    ],
+  }),
+  "Paid",
+  "Accepted applied credit covers an invoice without becoming newly received cash",
+);
 assert.equal(invoiceDate("2026-11-20"), invoiceDate("2026-11-20T10:00:00Z"));
 assert.equal(invoiceDate("not recorded"), "not recorded");
 assert.equal(invoiceDate(undefined), "");

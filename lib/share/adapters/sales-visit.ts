@@ -3,7 +3,7 @@ import type { ShareAdapter } from "@/components/share/ShareSheet";
 import type { VisitRecord } from "@/lib/threadflo/sales-visit";
 import {fileSafe} from "../filename";
 export function salesVisitShareAdapter(record:VisitRecord):ShareAdapter {
-  const reference=record.invoice_number || `SAL-${record.id.slice(0,8).toUpperCase()}`;
+  const reference=record.invoice_number || String(record.document.document.h.issued_invoice_number || "Invoice");
   const itemNumber=(id:string)=>(record.lines || []).findIndex(line=>line.id===id)+1;
   const work=(record.lines || []).filter(l=>l.snapshot.service || l.snapshot.instructions || l.snapshot.measurements);
   const photos=(record.lines || []).filter(l=>typeof l.snapshot.photo === "string" && /^\/api\/(capture\/assets|visual-decomposition\/photos)\//.test(l.snapshot.photo));

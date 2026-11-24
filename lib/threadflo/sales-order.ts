@@ -2,6 +2,7 @@ import {
   validOrderAttachment,
   type OrderAttachment,
 } from "./sales-order-attachments";
+import { quantityUnit } from "./quantity-unit";
 /** Sales Orders are demand. No inventory, reservation or invoice is created here. */
 export type SalesOrderLine = {
   id: string;
@@ -141,9 +142,7 @@ export function validateSalesOrderLine(line: SalesOrderLine) {
   )
     throw Error("Review order quantities and units.");
   if (
-    !["m", "mtr", "metre", "meter", "kg", "g", "l", "litre"].includes(
-      line.unit.toLowerCase(),
-    ) &&
+    !["m", "kg", "g", "l"].includes(quantityUnit(line.unit)) &&
     !Number.isInteger(line.quantity)
   )
     throw Error("Pieces require whole quantities.");

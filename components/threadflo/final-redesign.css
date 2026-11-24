@@ -385,7 +385,7 @@
   width: 100%;
 }
 .tf-app.tf-approved .final-sales-orders {
-  background: var(--tf-background);
+  background: #f9f8fa;
   height: 100%;
   min-height: 0;
 }

@@ -6,6 +6,7 @@ import type {
   OrderProductionImpact,
 } from "@/lib/threadflo/sales-order";
 import { ActionLink, Button, TaskHeader } from "../ui";
+import "./order-revision.css";
 
 /** O17–O19 are real revision states, not another editable order or a modal.
  * Only the original save operation can leave an uncertain-money/write state. */
@@ -289,7 +290,11 @@ export function SalesOrderRevisionFlow({
                 {impacts.length ? (
                   <div className="sales-v2-source-detail">
                     <strong>Production review required</strong>
-                    <small>{linked || "Linked Production work"}</small>
+                    <small>
+                      {linked
+                        ? `${linked} · linked work`
+                        : "Linked Production work"}
+                    </small>
                     <span>Update pending</span>
                   </div>
                 ) : null}
@@ -318,7 +323,7 @@ export function SalesOrderRevisionFlow({
         {stage === "saved" ? (
           <ActionLink
             variant="primary"
-            href={`/production?section=orders&sourceOrder=${order.id}&entity=${order.entity}`}
+            href={`/production?section=orders&sourceOrderFilter=${order.id}&entity=${order.entity}`}
           >
             View linked work
           </ActionLink>

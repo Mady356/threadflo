@@ -1,0 +1,19 @@
+/* N02/N12/N33 identity lookup. Action appearance stays in approved.css. */
+.tf-app .sales-v2-sell-customer .tf-sheet{height:min(594px,calc(100dvh - 12px));min-height:0;padding:9px 18px 0;gap:0;position:relative;overflow:hidden;border-radius:18px 18px 0 0}
+.tf-app .sales-v2-sell-customer .tf-grab{width:42px;height:4px;margin:0 auto 7px;flex:none}
+.tf-app .sales-v2-sell-customer .tf-sheet-head{height:53px;min-height:53px;align-items:flex-start;padding-top:9px;flex:none}
+.tf-app .sales-v2-sell-customer .tf-sheet-head h2{font:600 19px/28px var(--tf-font);margin:0}
+.tf-app .sales-v2-sell-customer .tf-sheet-head>.tf-icon-action{position:absolute;top:20px;right:18px}
+.tf-app .sales-v2-sell-customer .sell-customer-description{min-height:43px;margin:0 0 3px;font:400 11px/16px var(--tf-font);color:var(--tf-muted)}
+.sell-customer-search{display:flex;flex-direction:column;gap:5px;flex:none;font:400 11px/18px var(--tf-font);color:var(--tf-muted)}
+.sell-customer-search input{height:44px;width:100%;border:1px solid var(--tf-border);border-radius:11px;background:var(--tf-card);padding:0 12px;font:400 13px/20px var(--tf-font);color:var(--tf-ink)}
+.sell-customer-results{display:flex;flex-direction:column;gap:9px;margin-top:10px;min-height:0;max-height:149px;overflow:auto;flex:1}
+.sell-customer-results strong{font:600 13px/20px var(--tf-font);display:block;overflow-wrap:anywhere}
+.sell-customer-results small{display:block;font:400 11px/18px var(--tf-font);color:var(--tf-muted)}
+.sell-customer-results small+small{font-size:10px;line-height:17px}
+.sell-customer-results button>span{position:absolute;right:33px;top:9px;font:600 13px/19px var(--tf-font)}
+.tf-app .sales-v2-sell-customer .sell-customer-identity{min-height:62px;flex:none;background:var(--tf-primary-soft);border-radius:11px;padding:9px 12px;margin:13px 0 0;font:400 11px/16px var(--tf-font);color:var(--tf-ink)}
+.sell-customer-footer{margin-top:auto;flex:none;padding:0 0 18px;display:grid;grid-template-rows:21px 48px 38px;gap:9px}
+.sell-customer-footer strong{font:600 12px/21px var(--tf-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sell-customer-footer small{margin-top:3px;font:400 10px/15px var(--tf-font);color:var(--tf-muted)}
+@media(max-height:650px){.sell-customer-description{min-height:32px}.sell-customer-identity{min-height:48px}.sell-customer-footer{padding-bottom:6px;grid-template-rows:21px 48px 30px}.sell-customer-results{max-height:none}}

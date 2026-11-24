@@ -4,6 +4,7 @@ import type { OperationalActor } from "./operational/authz";
 export type SalesFinancialState = {
   version: 1;
   retainedBasisVersion?: 1;
+  returnAllocationVersion?: 1;
   lineBasis?: import("@/lib/threadflo/sales-finance").RemainingLineBasis[];
   adjusted: number;
   balanceDue: number;
@@ -12,6 +13,8 @@ export type SalesFinancialState = {
     reference: string;
     amount: number;
     balanceReduction: number;
+    /** Immutable result of this exact ADJ, not today's outstanding. */
+    balanceAfter?: number | null;
     date: string;
     reason: string;
     settlement: string;
