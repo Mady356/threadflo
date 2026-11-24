@@ -27,3 +27,15 @@
 .ph-empty,.ph-loading { color:var(--tf-muted); font-size:12px; }
 @keyframes ph-spin { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { .ph-spinner { animation:none; } }
+/* More → Purchase records 2387:8335: flat read-only links, separate from Home. */
+.purchase-records-workspace { background:var(--tf-card); }
+.tf-app .purchase-records-workspace > .tf-task-header { min-height:82px; }
+.purchase-records-workspace > .purchase-home-content { padding:18px 16px 24px; gap:8px; background:var(--tf-card); }
+.purchase-records-list { display:flex; flex-direction:column; gap:8px; }
+.purchase-records-list > article { min-width:0; }
+.purchase-record-link { display:flex; align-items:center; gap:12px; min-height:72px; width:100%; padding:14px 0; border-bottom:1px solid var(--tf-border); background:var(--tf-card); color:var(--tf-ink); text-decoration:none; }
+.purchase-record-link > span { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; overflow-wrap:anywhere; }
+.purchase-record-link strong { font:500 14px/21px var(--tf-font); }
+.purchase-record-link small { color:var(--tf-muted); font:400 12px/17px var(--tf-font); }
+.purchase-record-link > img { flex:none; }
+.purchase-records-workspace .ph-empty-state { border:0; border-radius:0; padding:14px 0; }

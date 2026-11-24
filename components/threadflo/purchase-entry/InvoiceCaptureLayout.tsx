@@ -136,6 +136,7 @@ export function InvoiceCaptureLayout({
         </Button>
         <small>
           {pages.length} {pages.length === 1 ? "page" : "pages"} captured
+          {pages.length > 2 ? " · swipe for more" : ""}
         </small>
         {error ? <p role="alert">{error}</p> : null}
         {hint ? (

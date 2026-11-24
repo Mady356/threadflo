@@ -542,6 +542,12 @@ let browser;
   assert(new URL(page.url()).searchParams.get("purchase") === purchase);
   await expect(page.getByRole("button", { name: "Review return", exact: true })).toBeDisabled();
   await page.screenshot({ path: out + "/return-no-items-390.png" });
+  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`No items selected · source ${plan.invoice}`);
+  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar small')).toHaveText('Select items and quantities before recording.');
+  await expect(page.locator('.purchase-return-workspace[data-figma-node="2387:9277"] > .purchase-return-content')).toHaveCSS('background-color', 'rgb(249, 247, 250)');
+  const unselectedCards=page.locator('.purchase-return-source').filter({has:page.getByRole('button',{name:'+ Add',exact:true})});
+  await expect(unselectedCards).toHaveCount(2);
+  assert.ok((await unselectedCards.evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().height))).every(height=>Math.abs(height-62)<=1),'Unselected return cards keep the source62px density and full44px Add target');
   await page
     .getByRole("button", { name: "+ Add", exact: true })
     .first()
@@ -563,10 +569,23 @@ let browser;
   await page
     .getByLabel("Return Cotton kurta Navy M", { exact: true })
     .fill("2");
+  await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
+  await page.screenshot({path:out+'/return-one-item-390.png'});
+  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`2 pcs selected · source ${plan.invoice}`);
+  await page.getByRole('button',{name:'+ Add',exact:true}).click();
+  await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
+  await page.screenshot({path:out+'/return-multiple-items-source-390.png'});
+  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`3 pcs · 2 items · original ${plan.invoice}`);
+  await page.locator('.purchase-receipt-card').filter({hasText:'Kids shirt'}).getByRole('button',{name:'Remove',exact:true}).click();
   await page.getByRole("button", { name: "+ Add note", exact: true }).click();
   const returnNote = page.getByRole("dialog", { name: "Item note", exact: true });
   await returnNote.getByLabel("Return item note", { exact: true }).fill("Check stitching before display");
+  await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
   await page.screenshot({ path: out + "/return-item-note-390.png" });
+  await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-size','13px');
+  await expect(returnNote.getByLabel('Return item note', {exact:true})).toHaveCSS('font-weight','500');
+  await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('font-size','11px');
+  await expect(returnNote.getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('color','rgb(104, 95, 109)');
   await returnNote.getByRole("button", { name: "Save note", exact: true }).click();
   await page.getByRole("button", { name: "Edit note", exact: true }).click();
   await expect(returnNote.getByLabel("Return item note", { exact: true })).toHaveValue("Check stitching before display");
@@ -576,15 +595,18 @@ let browser;
   await expect(returnNote.getByLabel("Return item note", { exact: true })).toHaveValue("Check stitching before display");
   await returnNote.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.locator(".purchase-return-content").evaluate(element => { element.scrollTop = 0; });
-  await page.screenshot({ path: out + "/return-one-item-390.png" });
-  await page.getByRole("button", { name: "Add location", exact: true }).click();
+  await page.screenshot({ path: out + "/return-one-item-saved-note-390.png" });
+  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`2 pcs selected · source ${plan.invoice}`);
+  await page.getByRole("button", { name: "+ Add", exact: true }).click();
+  await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
+  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`3 pcs · 2 items · original ${plan.invoice}`);
+  await page.getByRole("button", { name: "Add location", exact: true }).first().click();
   await page
     .getByLabel("Cotton kurta return allocation 1", { exact: true })
     .fill("1");
   await page
     .getByLabel("Cotton kurta return allocation 2", { exact: true })
     .fill("1");
-  await page.getByRole("button", { name: "+ Add", exact: true }).click();
   await page.locator(".purchase-return-content").evaluate(element => { element.scrollTop = 0; });
   await page.screenshot({
     path: out + "/return-multiple-items-locations-390.png",
@@ -633,6 +655,7 @@ let browser;
     .getByRole("button", { name: "Supplier credit note Linked", exact: true })
     .waitFor();
   assert.equal(credit.amount, 1417.5);
+  await page.screenshot({path:out+'/return-credit-linked-390.png'});
   await page
     .getByRole("button", { name: "Share return record", exact: true })
     .click();
@@ -823,6 +846,12 @@ let browser;
     .fill("500");
   await page.getByLabel("Manual kurta GST rate %", { exact: true }).fill("5");
   await page.screenshot({ path: out + "/review-expanded-item-390.png" });
+  await page.getByRole('button',{name:'Apply item details',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Review purchase',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Edit Manual kurta',exact:true})).toHaveAttribute('aria-expanded','false');
+  await page.getByRole('button',{name:'Edit Manual kurta',exact:true}).click();
+  await expect(page.getByLabel('Manual kurta Rate · ₹/pcs',{exact:true})).toHaveValue('500');
+  await expect(page.getByLabel('Manual kurta GST rate %',{exact:true})).toHaveValue('5');
   await page.getByRole("button", { name: "Add colour", exact: true }).click();
   await page.getByLabel("New colour", { exact: true }).fill("Red");
   await page.getByLabel("New size 1", { exact: true }).fill("M");
@@ -843,6 +872,10 @@ let browser;
     .getByRole("textbox", { name: "Item note", exact: true })
     .fill("Check stitching before display");
   await page.screenshot({ path: out + "/item-note-390.png" });
+  await expect(page.getByRole('textbox',{name:'Item note',exact:true})).toHaveCSS('font-size','13px');
+  await expect(page.getByRole('textbox',{name:'Item note',exact:true})).toHaveCSS('font-weight','500');
+  await expect(page.locator('.purchase-item-note-overlay').getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('font-size','11px');
+  await expect(page.locator('.purchase-item-note-overlay').getByRole('button',{name:'Cancel',exact:true})).toHaveCSS('color','rgb(104, 95, 109)');
   await page.getByRole("button", { name: "Save note", exact: true }).click();
   await page.getByRole("button", { name: "Edit note", exact: true }).click();
   await expect(
@@ -1194,6 +1227,10 @@ let browser;
     page.getByRole("button", { name: "Review captured page 1", exact: true }),
   ).toBeVisible();
   await page.screenshot({ path: out + "/camera-one-page-390.png" });
+  assert.equal(await page.locator('.purchase-invoice-camera > .tf-task-header').evaluate(element=>element.getBoundingClientRect().height),52,'Captured-page header matches the source52px density without an OS strip');
+  assert.equal(await page.locator('.purchase-invoice-camera > .tf-task-header .tf-back').evaluate(element=>element.getBoundingClientRect().height),44,'Compact scan header preserves the44px Back target');
+  assert.equal(await page.locator('.purchase-captured-page').first().evaluate(element=>element.getBoundingClientRect().height),112,'Captured page carousel uses the source112px card height');
+  assert.equal(await page.locator('.purchase-captured-page').first().getByRole('button',{name:'Retake',exact:true}).evaluate(element=>element.getBoundingClientRect().height),44,'Captured page secondary action preserves its44px source hit target');
   await page
     .getByLabel("Invoice document file", { exact: true })
     .setInputFiles({
@@ -1296,12 +1333,23 @@ let browser;
   })).toBe(true);
   await page.locator(".purchase-review-content").evaluate(element => { element.scrollTop = 0; });
   await page.screenshot({ path: out + "/review-photo-items-390.png" });
+  await expect(page.locator('.purchase-items-heading')).toHaveCSS('background-color','rgb(255, 255, 255)');
   await page.getByRole("button", { name: "Edit Cotton kurta", exact: true }).click();
   await expect(page.getByRole("button", { name: "Edit Cotton kurta", exact: true })).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("spinbutton", { name: "Cotton kurta Quantity · pcs", exact: true })).toHaveValue("12");
   await page.locator(".purchase-review-content").evaluate(element => { element.scrollTop = 0; });
   await page.screenshot({ path: out + "/review-photo-expanded-390.png" });
-  await page.getByRole("button", { name: "Edit Cotton kurta", exact: true }).click();
+  await page.getByRole('button',{name:'Apply item details',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Edit Cotton kurta',exact:true})).toHaveAttribute('aria-expanded','false');
+  await page.getByRole('button',{name:'+ Add note',exact:true}).first().click();
+  const photoNote = page.locator('.purchase-item-note-overlay');
+  await photoNote.getByRole('textbox',{name:'Item note',exact:true}).fill('Check stitching before display');
+  await page.locator('.purchase-review-content').evaluate(element=>{element.scrollTop=0;});
+  await page.screenshot({path:out+'/photo-item-note-390.png'});
+  await expect(photoNote.getByRole('textbox',{name:'Item note',exact:true})).toHaveCSS('font-size','13px');
+  await expect(photoNote.getByRole('textbox',{name:'Item note',exact:true})).toHaveCSS('font-weight','500');
+  await photoNote.getByRole('button',{name:'Cancel',exact:true}).click();
+  await expect(page.getByRole('button',{name:'+ Add note',exact:true})).toHaveCount(2);
   const sourceResponse = page.waitForResponse(response => response.url() === reviewedPhoto.sourceUrl && response.request().resourceType() === "image");
   await page.getByRole("button", { name: /^View invoice/ }).click();
   const originalInvoice = page.getByRole("dialog", { name: "Original supplier invoice", exact: true });
@@ -1309,6 +1357,49 @@ let browser;
   assert.deepEqual(await (await sourceResponse).body(), reviewedPhotoBytes, "View original displays the actual retained fictional source bytes unchanged");
   await page.screenshot({ path: out + "/original-invoice-viewer-390.png" });
   await originalInvoice.locator(".wf-action-bar").getByRole("button", { name: "Back to purchase", exact: true }).click();
+  // Exact partial-preview fixture: staff explicitly accept16 of20 invoiced
+  // pieces from this manually reviewed photo draft. This is not OCR success.
+  const partialPreviewInvoice = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).doc, reviewedPhotoKey);
+  assert.equal(partialPreviewInvoice.sourceUrl, reviewedPhoto.sourceUrl);
+  assert.equal(partialPreviewInvoice.sourceTotal, 9240);
+  assert.deepEqual(partialPreviewInvoice.lines.map(({ qty, rate }) => ({ qty, rate })), [{ qty: 12, rate: 500 }, { qty: 8, rate: 350 }]);
+  await page.locator(".purchase-receiving-action").click();
+  const partialPreviewReceiving = page.getByRole("dialog", { name: "Received items", exact: true });
+  await expect(partialPreviewReceiving.locator(".purchase-receiving-count")).toHaveText("2 items · 20 pcs invoiced");
+  await partialPreviewReceiving.getByLabel("Received Cotton kurta", { exact: true }).fill("8");
+  await expect(partialPreviewReceiving.getByLabel("Cotton kurta allocation 1", { exact: true })).toHaveValue("8");
+  await expect(partialPreviewReceiving.getByLabel("Received Kids shirt", { exact: true })).toHaveValue("8");
+  await expect(partialPreviewReceiving.locator(".purchase-receiving-summary")).toHaveText("16 received · 4 pending");
+  await partialPreviewReceiving.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(partialPreviewReceiving).toHaveCount(0);
+  await expect(page.locator(".purchase-receiving-action")).toContainText("16 of 20 pcs received");
+  await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
+  await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
+  const partialPreview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
+  await expect(partialPreview.locator(".purchase-preview-receiving-summary")).toHaveText("16 received · 4 pending · invoice unchanged");
+  await expect(partialPreview.getByRole("button", { name: "Confirm purchase", exact: true })).toBeEnabled();
+  await expect(partialPreview).toContainText("₹9,240.00");
+  await expect(partialPreview.getByRole("button", { name: "Full document · open to read all details", exact: true })).toBeVisible();
+  await partialPreview.locator(".wf-document-preview").evaluate(element => { element.scrollTop = 0; });
+  await expect(partialPreview.getByRole("button", { name: "Full document · open to read all details", exact: true })).toBeInViewport();
+  const partialPreviewGeometry = await partialPreview.evaluate(element => {
+    const paper = element.querySelector(".wf-document-fit").getBoundingClientRect();
+    const summary = element.querySelector(".purchase-preview-receiving-summary").getBoundingClientRect();
+    return { width: paper.width, height: paper.height, summaryGap: paper.top - summary.bottom };
+  });
+  assert.ok(Math.abs(partialPreviewGeometry.width - 350) <= 1, "Partial source preview keeps the350px document width");
+  assert.ok(Math.abs(partialPreviewGeometry.height - (350 * 842 / 595)) <= 2, "The complete two-item fit preview preserves the source A4 aspect ratio");
+  assert.ok(Math.abs(partialPreviewGeometry.summaryGap - 12) <= 1, "Source partial receipt summary has12px separation before the fit document");
+  await page.screenshot({ path: out + "/purchase-preview-partial-source-390.png" });
+  await partialPreview.getByRole("button", { name: "Back to edit", exact: true }).click();
+  const partialPreviewSaved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).doc, reviewedPhotoKey);
+  assert.equal(partialPreviewSaved.id, reviewedPhoto.id, "Partial receiving keeps the same source Purchase draft identity");
+  assert.equal(partialPreviewSaved.sourceUrl, reviewedPhoto.sourceUrl, "Partial preview preserves the actual retained source identity");
+  assert.equal(partialPreviewSaved.sourceTotal, 9240, "Partial receipt does not reduce original invoice liability");
+  assert.deepEqual(partialPreviewSaved.lines.map(({ qty, rate }) => ({ qty, rate })), [{ qty: 12, rate: 500 }, { qty: 8, rate: 350 }]);
+  assert.deepEqual(partialPreviewSaved.lines.map(line => Number(line.receivedQty)), [8, 8]);
+  assert.equal(partialPreviewSaved.confirmed, false, "Preview before confirmation does not record the Purchase");
+  assert.equal(partialPreviewSaved.recordId, undefined, "Preview does not manufacture a recorded Purchase ID");
   assert.deepEqual(errors, []);
   writeFileSync(
     out + "/results.json",

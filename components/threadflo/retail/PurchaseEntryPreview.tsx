@@ -8,6 +8,7 @@ import { invoiceInterstate } from "@/lib/threadflo/purchase-invoice";
 import {
   receivingAllocations,
   receiptSummary,
+  receiptProgressSummary,
 } from "@/lib/threadflo/purchase-receiving";
 import { PurchaseInvoiceDocument } from "../PurchaseInvoiceDocument";
 import { Button, TaskHeader } from "../ui";
@@ -51,16 +52,22 @@ export function PurchaseEntryPreview({
   );
   const content = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const element = content.current;
-    if (!element) return;
-    const resize = () =>
-      element.style.setProperty(
-        "--wf-document-scale",
-        String(Math.min(1, (element.clientWidth - 40) / 595)),
-      );
+    const element = content.current,
+      paper = element?.querySelector<HTMLElement>(".pi-preview-paper");
+    if (!element || !paper) return;
+    const resize = () => {
+      const style = getComputedStyle(element),
+        available = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+        scale = Math.min(1, Math.max(0, available) / 595);
+      element.style.setProperty("--wf-document-scale", String(scale));
+      // The fit frame follows the complete live document, including long
+      // descriptions/remarks. It never clips content into a pretend A4 page.
+      element.style.setProperty("--wf-document-height", `${Math.max(842, paper.offsetHeight) * scale}px`);
+    };
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(element);
+    observer.observe(paper);
     return () => observer.disconnect();
   }, []);
   return (
@@ -76,10 +83,10 @@ export function PurchaseEntryPreview({
         }
         backDisabled={busy}
       />
-      <div className="wf-document-preview" ref={content}>
+      <div className="wf-document-preview purchase-entry-document-preview" ref={content}>
         {partial || receivingPlaces > 1 ? (
           <p className="purchase-preview-receiving-summary">
-            {receiptSummary(doc)} ·{" "}
+            {partial ? receiptProgressSummary(doc) : receiptSummary(doc)} ·{" "}
             {partial
               ? "invoice unchanged"
               : `${receivingPlaces} receiving locations`}
@@ -104,6 +111,7 @@ export function PurchaseEntryPreview({
         </div>
         <button
           className="wf-text-action"
+          aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
         >
           {expanded

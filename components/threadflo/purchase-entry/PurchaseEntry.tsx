@@ -404,7 +404,7 @@ export function PurchaseEntry(p: Props) {
       cancelled = true;
     };
   }, [matchKey, matchAttempt]);
-  const identityInput=retailFlow&&!locked?purchaseMatchingKey(doc):colourFlow&&!locked?JSON.stringify([doc.h.company_entity_id,doc.h.party,doc.h.supplier_name,doc.h.supplier_gstin,
+  const identityInput=retailFlow&&!locked?(doc.lines.length?purchaseMatchingKey(doc):''):colourFlow&&!locked?JSON.stringify([doc.h.company_entity_id,doc.h.party,doc.h.supplier_name,doc.h.supplier_gstin,
     doc.lines.map(l=>[l.id,l.supplierCode,l.category,l.name,l.photoUploadId,l.visualImageId])]):'';
   useEffect(()=>{
     if(!identityInput||offline)return;
@@ -412,6 +412,7 @@ export function PurchaseEntry(p: Props) {
     const refresh=async()=>{
       try{
         const current=latest.current.doc;
+        if(retailFlow&&!current.lines.length)return;
         const result=await captureJSON('/api/purchase-invoices/identity',{document:{...current,extractedInvoice:undefined,history:[]}});
         if(cancelled)return;
         const resolved=result.document as VoucherDocument;

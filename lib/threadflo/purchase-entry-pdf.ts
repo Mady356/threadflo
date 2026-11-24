@@ -32,15 +32,15 @@ export async function purchaseEntryPdf(
   const ink = rgb(26 / 255, 26 / 255, 46 / 255),
     muted = rgb(104 / 255, 95 / 255, 109 / 255),
     soft = rgb(226 / 255, 231 / 255, 239 / 255);
-  const left = 34,
+  const left = 35,
     width = 527,
-    right = 561,
+    right = 562,
     bottom = 794,
     h = doc.h,
     t = calculate(doc, invoiceInterstate(doc)),
     inter = invoiceInterstate(doc);
   let page = pdf.addPage([595, 842]),
-    y = 34;
+    y = 35;
   const money = (v: number) =>
     `₹${(Math.abs(v) < 0.005 ? 0 : v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const show = (key: string, defaultValue = "—") =>
@@ -109,7 +109,7 @@ export async function purchaseEntryPdf(
   }
   function next() {
     page = pdf.addPage([595, 842]);
-    y = 34;
+    y = 35;
     text("Purchase entry · continued", left, y, width, 12, 17);
     y += 29;
   }
@@ -141,13 +141,13 @@ export async function purchaseEntryPdf(
   );
   let by = y;
   by +=
-    text("BILL TO / BUYING BUSINESS", 331, by, 230, 9, 13, muted, "right") + 3;
+    text("BILL TO / BUYING BUSINESS", 332, by, 230, 9, 13, muted, "right") + 3;
   for (const value of [
     h.buyer_name,
     h.buyer_address,
     [h.buyer_phone, h.buyer_gstin].filter(Boolean).join(" · "),
   ].filter(Boolean))
-    by += text(value, 331, by, 230, 9, 13, muted, "right") + 3;
+    by += text(value, 332, by, 230, 9, 13, muted, "right") + 3;
   y = Math.max(y + 69, by) + 12;
   const sy = y;
   label("SUPPLIER", left, y, 252);
@@ -176,8 +176,8 @@ export async function purchaseEntryPdf(
   for (const [key, value] of references) {
     const height =
       Math.max(wrap(key, 78, 9).length, wrap(value, 166, 9).length) * 13;
-    text(key, 309, refY, 78);
-    text(value, 395, refY, 166);
+    text(key, 310, refY, 78);
+    text(value, 396, refY, 166);
     refY += height;
   }
   y = Math.max(refY, supplierY) + 12;
@@ -199,7 +199,7 @@ export async function purchaseEntryPdf(
     ].forEach((v, i) =>
       text(v, xs[i], y + 7, widths[i], 8, 11, muted, i > 1 ? "right" : "left"),
     );
-    y += 43;
+    y += 36;
   }
   tableHead();
   for (const line of t.lines) {
@@ -237,8 +237,8 @@ export async function purchaseEntryPdf(
       next();
       tableHead();
     }
-    const firstHeight = text(first, left, y, 183);
-    text(detail, left, y + firstHeight, 183);
+    const firstHeight = text(first, left, y + 7, 183);
+    text(detail, left, y + 7 + firstHeight, 183);
     [
       line.hsn || "—",
       `${line.qty} ${line.unit || "pcs"}`,
@@ -250,7 +250,7 @@ export async function purchaseEntryPdf(
       text(
         v,
         xs[i + 1],
-        y,
+        y + 7,
         widths[i + 1],
         9,
         13,
@@ -373,7 +373,7 @@ export async function purchaseEntryPdf(
   headers.forEach((value, i) =>
     text(value, tx[i], y, tw[i], 8, 11, muted, i ? "right" : "left"),
   );
-  y += Math.max(...headers.map((value, i) => wrap(value, tw[i], 8).length)) * 11 + 3;
+  y += Math.max(...headers.map((value, i) => wrap(value, tw[i], 8).length)) * 11 + 5;
   for (const values of [...summaryRows, summaryTotal]) {
     const height =
       Math.max(...values.map((value, i) => wrap(value, tw[i], 9).length)) * 13;
@@ -383,17 +383,17 @@ export async function purchaseEntryPdf(
     );
     y += height;
   }
-  y += 7;
+  y += 5;
   ensure(75);
   label("AMOUNT IN WORDS", left, y, 270);
-  y += 15;
-  y += text(amountInWords(t.net), left, y, 270) + 10;
-  label("REMARKS", left, y, 270);
-  y += 15;
-  y += text(show("remarks"), left, y, 270) + 10;
-  ensure(55);
-  label("ATTACHMENTS", left, y, 270);
-  y += 15;
+  y += 16;
+  y += text(amountInWords(t.net), left, y, 270) + 5;
+  text("REMARKS", left, y, 270, 9, 13, muted);
+  y += 13;
+  y += text(show("remarks"), left, y, 270) + 13;
+  ensure(39);
+  text("ATTACHMENTS", left, y, 270, 9, 13, muted);
+  y += 13;
   y += text(
     hasPurchaseSource(doc)
       ? "Original supplier invoice · saved separately"
@@ -406,7 +406,9 @@ export async function purchaseEntryPdf(
     muted,
   );
   y += text(
-    "Added product photographs · separate files",
+    doc.lines.some((line) => line.photo || line.photoUploadId)
+      ? "Added product photographs · separate files"
+      : "No product photographs attached",
     left,
     y,
     270,
@@ -423,50 +425,56 @@ export async function purchaseEntryPdf(
     ay = y;
   }
   for (const [key, value] of amountRows) {
-    text(key, 327, ay, 139);
-    text(money(value), 470, ay, 91, 9, 13, ink, "right");
+    text(key, 328, ay, 139);
+    text(money(value), 471, ay, 91, 9, 13, ink, "right");
     ay += 13;
   }
-  ay += 8;
+  ay += 4;
   const boxY = 842 - ay - 63;
-  page.drawRectangle({ x: 333, y: boxY, width: 222, height: 63, color: soft });
+  page.drawRectangle({ x: 334, y: boxY, width: 222, height: 63, color: soft });
   page.drawRectangle({
-    x: 327,
+    x: 328,
     y: boxY + 6,
     width: 234,
     height: 51,
     color: soft,
   });
-  for (const x of [333, 555])
+  for (const x of [334, 556])
     for (const by of [boxY + 6, boxY + 57])
       page.drawCircle({ x, y: by, size: 6, color: soft });
-  label("NET AMOUNT · INCLUDING GST", 337, ay + 10, 214);
-  text(money(t.net), 337, ay + 26, 214, 21, 29, ink, "right");
-  ay += 72;
-  text("Payment due", 327, ay, 95, 8, 12);
-  text(date(show("due_date")), 426, ay, 135, 8, 12);
-  ay += 24;
+  label("NET AMOUNT · INCLUDING GST", 338, ay + 10, 214);
+  text(money(t.net), 338, ay + 24, 214, 21, 29, ink, "right");
+  ay += 67;
+  text("Payment due", 328, ay, 95, 9, 13);
+  text(date(show("due_date")), 427, ay, 135, 9, 13);
+  ay += 13;
   y = Math.max(leftEnd, ay) + 12;
-  ensure(45);
-  [
+  const signoffs = [
     ["Prepared by", h.prepared_by],
     ["Received by", h.received_by_name],
     ["Approved by", h.approved_by_name],
-  ].forEach(([key, value], i) =>
-    text(`${key}: ${value || "—"}`, left + i * 176, y, 166, 8, 12, muted),
+  ].map(([key, value]) => `${key}: ${value || "—"}`),
+    signoffHeight = Math.max(...signoffs.map((value) => wrap(value, 94, 9).length)) * 13;
+  ensure(signoffHeight + 30);
+  signoffs.forEach((value, i) =>
+    text(value, left + i * 101, y, 94, 9, 13, muted),
   );
-  y += 22;
-  text(
-    "Threadflo-generated purchase entry summary. The original supplier invoice is preserved separately.",
-    left,
-    y,
-    width,
-    8,
-    12,
-    muted,
-  );
+  y += signoffHeight + 8;
+  const pageNumberTop = y;
   const pages = pdf.getPages();
   pages.forEach((p, i) => {
+    if (i === pages.length - 1) {
+      text(
+        `Threadflo-generated purchase entry summary. The original supplier invoice is preserved separately. Page ${i + 1} of ${pages.length}.`,
+        left,
+        pageNumberTop,
+        width,
+        8,
+        11,
+        muted,
+      );
+      return;
+    }
     p.drawText(`Page ${i + 1} of ${pages.length}`, {
       x: right - 55,
       y: 22,

@@ -45,7 +45,8 @@ async function main() {
       }),
       page = await ctx.newPage(),
       errors: string[] = [],
-      consoleErrors: string[] = [];
+      consoleErrors: string[] = [],
+      failedResponses: { method: string; path: string; status: number; stage: string }[] = [];
     const provenanceOutput = "/private/tmp/threadflo-purchase-strict-tests/local-e2e-screenshots";
     await mkdir(provenanceOutput, { recursive: true });
     const { installPurchaseEvidence } = createRequire(import.meta.url)("./purchase-browser-evidence.cjs") as {
@@ -58,6 +59,11 @@ async function main() {
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (message) => {
       if (message.type() === "error") consoleErrors.push(message.text().split("\n")[0]);
+    });
+    page.on("response", (response) => {
+      if (response.status() >= 400) {
+        failedResponses.push({ method: response.request().method(), path: new URL(response.url()).pathname, status: response.status(), stage: acceptanceStage });
+      }
     });
     // Refuse unrelated networks without substituting any local API response.
     await page.route("**/*", (route) => {
@@ -312,6 +318,76 @@ async function main() {
         }),
       );
     }
+    acceptanceStage = "manual new-supplier form, selected identity and durable draft";
+    const manualSupplier = {
+      name: `Fictional Supplier ${randomUUID().slice(0, 8)}`,
+      phone: "9000000000",
+      address: "Fictional local address",
+    };
+    const manualDraft = doc("Blue", 1, 0);
+    manualDraft.lines = [];
+    Object.assign(manualDraft.h, {
+      party: "", supplier_name: "", supplier_gstin: "", supplier_phone: "",
+      supplier_address: "", bill_no: "", date: "", physical_receipt_confirmed: false,
+    });
+    delete manualDraft.h.purchase_supplier_state;
+    const manualDraftKey = `threadflo:draft:v1:${user.businessId}:${user.id}:${entity}:pe:${manualDraft.id}`;
+    const supplierFinancialSnapshot = async () => ({
+      purchases: (await db.query("select * from purchase_entries where business_group_id=$1 order by id", [user.businessId])).rows,
+      accounting: (await db.query("select * from accounting_transactions where business_group_id=$1 or company_entity_id=$2 order by id", [user.businessId, entity])).rows,
+      stockUnits: (await db.query("select * from inventory_units where company_entity_id=$1 order by id", [entity])).rows,
+      stockMovements: (await db.query("select * from inventory_movements where business_group_id=$1 or from_entity_id=$2 or to_entity_id=$2 order by id", [user.businessId, entity])).rows,
+      payments: (await db.query("select * from purchase_payments where business_id=$1 order by id", [user.businessId])).rows,
+      financialOutbox: (await db.query("select * from bridge_financial_outbox where business_id=$1 order by id", [user.businessId])).rows,
+    });
+    const beforeSupplierForm = await supplierFinancialSnapshot();
+    await save(manualDraft);
+    await page.goto(`${base}/purchase/purchase-entry?draft=${manualDraft.id}`);
+    await expect(page.getByRole("heading", { name: "Purchase details", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add invoice item", exact: true })).toBeDisabled();
+    await page.getByRole("button", { name: "Choose supplier", exact: true }).click();
+    await page.getByRole("button", { name: "+ Add new supplier", exact: true }).click();
+    const supplierForm = page.getByRole("dialog", { name: "New supplier", exact: true });
+    await expect(supplierForm).toBeVisible();
+    await expect(supplierForm.getByRole("button", { name: "Add to master & continue", exact: true })).toBeDisabled();
+    await supplierForm.getByRole("textbox", { name: "Supplier name", exact: true }).fill(manualSupplier.name);
+    await supplierForm.getByRole("textbox", { name: "Phone", exact: true }).fill(manualSupplier.phone);
+    await supplierForm.getByRole("textbox", { name: "Address", exact: true }).fill(manualSupplier.address);
+    await expect(supplierForm.getByRole("textbox", { name: "GSTIN · if available", exact: true })).toHaveValue("");
+    await page.screenshot({ path: `${output}/local-manual-new-supplier-390.png` });
+    const supplierSaved = page.waitForResponse((response) => response.url().endsWith("/api/purchase-invoices/masters") && response.request().method() === "POST");
+    await supplierForm.getByRole("button", { name: "Add to master & continue", exact: true }).click();
+    const supplierResponse = await supplierSaved;
+    const manualSupplierRequest = supplierResponse.request().postDataJSON();
+    const manualSupplierRecord = await json(supplierResponse);
+    assert.equal(manualSupplierRecord.id, manualSupplierRequest.id);
+    assert.equal(manualSupplierRecord.name, manualSupplier.name);
+    assert.equal(manualSupplierRecord.gstin || "", "", "Missing GSTIN remains unknown");
+    await expect(supplierForm).toHaveCount(0);
+    const selectedSupplier = page.getByRole("button", { name: "Choose supplier", exact: true });
+    await expect(selectedSupplier).toContainText(manualSupplier.name);
+    await expect(page.getByRole("textbox", { name: "Invoice number", exact: true })).toHaveValue("");
+    await expect(page.getByLabel("Invoice date", { exact: true })).toHaveValue("");
+    await expect(page.getByRole("button", { name: "Add invoice item", exact: true })).toBeDisabled();
+    await expect(page.getByText("Draft", { exact: true })).toHaveCount(0); // Later handoff D05 overrides copied 6054 status.
+    await expect(page.getByText("Unregistered", { exact: true })).toHaveCount(0);
+    await page.screenshot({ path: `${output}/local-manual-new-supplier-selected-390.png` });
+    const readManualDraft = () => get(`/api/visual-decomposition/draft?key=${encodeURIComponent(manualDraftKey)}`);
+    await expect.poll(async () => (await readManualDraft()).doc?.h?.party).toBe(manualSupplierRecord.id);
+    const retainedManualDraft = (await readManualDraft()).doc as VoucherDocument;
+    assert.equal(retainedManualDraft.h.supplier_name, manualSupplier.name);
+    assert.equal(retainedManualDraft.h.supplier_phone, manualSupplier.phone);
+    assert.equal(retainedManualDraft.h.supplier_address, manualSupplier.address);
+    assert.equal(retainedManualDraft.h.purchase_supplier_state, "matched");
+    assert.equal(retainedManualDraft.h.purchase_supplier_create_request, undefined);
+    assert.equal(retainedManualDraft.lines.length, 0);
+    const savedManualSupplier = (await db.query("select id,name,gstin,phone,location from external_parties where id=$1 and business_group_id=$2", [manualSupplierRecord.id, user.businessId])).rows;
+    assert.deepEqual(savedManualSupplier, [{ id: manualSupplierRecord.id, name: manualSupplier.name, gstin: "", phone: manualSupplier.phone, location: manualSupplier.address }]);
+    assert.deepEqual(await post("/api/purchase-invoices/masters", manualSupplierRequest), manualSupplierRecord, "A real form request exactly replays its original supplier identity");
+    await page.reload();
+    await expect(selectedSupplier).toContainText(manualSupplier.name);
+    assert.equal((await readManualDraft()).doc.h.party, manualSupplierRecord.id);
+    assert.deepEqual(await supplierFinancialSnapshot(), beforeSupplierForm, "Creating/selecting a supplier and restoring its draft does not record a Purchase, add stock, create accounting/payment rows or enqueue finance");
     acceptanceStage = "saved draft restoration";
     const first = doc("Blue", 5, 2);
     first.lines[0].fabric = "Cotton";
@@ -402,6 +478,23 @@ async function main() {
       525,
       "Return selection shows the original full invoice liability despite partial stock",
     );
+    const recordedWorklist = await post("/api/purchase-invoices/worklist", {
+      entity, stage: originalReceipt.stage, offset: 0, localIds: [],
+      search: String(first.h.bill_no), recordsOnly: true,
+    });
+    const originalRecordSummary = recordedWorklist.receipts.find((receipt: any) => receipt.purchase_id === purchase)?.summary;
+    assert.deepEqual(originalRecordSummary, {
+      reference: record.document.h.vchr ? String(record.document.h.vchr) : null,
+      invoice: String(first.h.bill_no), quantities: [{ unit: "pcs", quantity: 5 }], total: 525,
+    }, "Recorded rows use original saved invoice identity, five invoiced pieces and full liability despite two received pieces");
+    for (const flags of [{ recordsOnly: true, stage: "draft" }, { recordsOnly: true, returnsOnly: true }, { recordsOnly: "yes" }]) {
+      assert.equal((await ctx.request.post(base + "/api/purchase-invoices/worklist", {
+        data: { entity, stage: originalReceipt.stage, offset: 0, localIds: [], ...flags },
+      })).status(), 400);
+    }
+    assert.equal((await ctx.request.post(base + "/api/purchase-invoices/worklist", {
+      data: { entity: randomUUID(), stage: originalReceipt.stage, offset: 0, localIds: [], recordsOnly: true },
+    })).status(), 403, "Recorded summary enrichment cannot read a foreign branch");
     assert(
       initial.every(
         (row) =>
@@ -997,6 +1090,10 @@ async function main() {
       403,
       "Read-only staff cannot inspect financial correction internals",
     );
+    assert.equal((await ctx.request.post(base + "/api/purchase-invoices/worklist", {
+      data: { entity, stage: "received", offset: 0, localIds: [], recordsOnly: true },
+      headers: { authorization: `Bearer ${session.data.session!.access_token}` },
+    })).status(), 403, "Read-only staff cannot inspect the Purchase record summary API");
     assert.equal(
       (
         await ctx.request.get(
@@ -1070,8 +1167,19 @@ async function main() {
     const originalFormEvidence = await linkEvidenceThroughUI(undefined, "ORIGINAL", 21.25);
     await page.screenshot({ path: `${output}/local-original-credit-evidence-390.png` });
     acceptanceStage = "More history and recorded correction navigation";
-    await page.goto(`${base}/more/purchases`);await expect(page.getByRole('heading',{name:'Purchase records',exact:true})).toBeVisible();await page.getByRole('textbox',{name:'Search supplier or invoice'}).fill(String(first.h.bill_no));
-    await page.getByRole('button',{name:new RegExp(String(first.h.bill_no))}).click();await page.waitForURL(url=>url.pathname===`/r/${purchase}`);await expect(page.getByRole('heading',{name:'Purchase recorded',exact:true})).toBeVisible();await page.screenshot({path:`${output}/local-reopened-record-390.png`});
+    await page.goto(`${base}/more/purchases`);
+    await expect(page.getByRole('heading',{name:'Purchase records',exact:true})).toBeVisible();
+    const purchaseRecords = page.getByRole("list", { name: "Purchase records", exact: true });
+    const recordedLink = purchaseRecords.locator(`a[href="/r/${purchase}"]`);
+    await expect(recordedLink).toContainText(String(first.h.bill_no));
+    await expect(recordedLink).toContainText("Example Textiles · Fictional");
+    await expect(recordedLink).toContainText(/5\s*pcs/);
+    await expect(recordedLink).toContainText(/₹\s*525/);
+    await expect(page.getByRole('textbox',{name:'Search supplier or invoice'})).toHaveCount(0);
+    await expect(purchaseRecords.locator(`a[href*="${manualDraft.id}"]`)).toHaveCount(0);
+    await expect(page.getByText("Draft", { exact: true })).toHaveCount(0);
+    await page.screenshot({path:`${output}/local-purchase-records-390.png`});
+    await recordedLink.click();await page.waitForURL(url=>url.pathname===`/r/${purchase}`);await expect(page.getByRole('heading',{name:'Purchase recorded',exact:true})).toBeVisible();await page.screenshot({path:`${output}/local-reopened-record-390.png`});
     await page.goto(
       base + correctionEvidenceHref,
     );
@@ -1097,8 +1205,10 @@ async function main() {
         ),
       );
     }
+    await writeFile(`${provenanceOutput}/browser-diagnostics.json`, JSON.stringify({ errors, consoleErrors, failedResponses }, null, 2));
     assert.deepEqual(errors, []);
     assert.deepEqual(consoleErrors, [], "The actual production UI has no browser console errors");
+    assert.deepEqual(failedResponses, [], "Actual UI requests complete without HTTP errors; negative API guard checks run separately");
     await writeFile(
       ".threadflo-local/purchase-e2e.json",
       JSON.stringify(
@@ -1106,6 +1216,7 @@ async function main() {
           purchase,
           other: other.purchaseId,
           differentSupplier: separateSupplierPurchase.purchaseId,
+          manualSupplier: { id: manualSupplierRecord.id, draftId: manualDraft.id, gstin: "unknown", browserForm: true, draftReloaded: true, financialAndStockSnapshotUnchanged: true },
           returnId: returned.body.id,
           correction: correction.id,
           evidence: { original: originalEvidence.request.id, correction: correctionEvidence.request.id, return: credit.id, browserForms: { original: originalFormEvidence, correction: correctionFormEvidence }, fileSha256: fileHash },
@@ -1116,6 +1227,15 @@ async function main() {
         2,
       ),
     );
+    await writeFile(`${output}/local-functional-state-proofs.json`, JSON.stringify({
+      schema: 1,
+      boundary: "Actual isolated local browser → authenticated APIs → local Auth/Postgres/private Storage, fictional data, no substituted API responses. Functional evidence does not certify visual parity.",
+      states: [
+        { figmaNode: "2387:6041", screenshot: "local-manual-new-supplier-390.png", draftId: manualDraft.id, supplierId: manualSupplierRecord.id, actions: ["Open Supplier from empty manual Purchase details", "Add new supplier", "Fill fictional name, phone and address; leave GSTIN unknown", "Submit actual supplier form"], assertions: ["Blank name disables save", "Actual request UUID equals saved Supplier Master identity", "Exact form request replay returns original identity", "No Purchase, stock, accounting, payment or finance outbox changes"], fixtureNote: "Source sample name/phone/address replaced with unique fictional values; GSTIN remains blank as in source. Device status is preview-only." },
+        { figmaNode: "2387:6054", screenshot: "local-manual-new-supplier-selected-390.png", draftId: manualDraft.id, supplierId: manualSupplierRecord.id, actions: ["Return from successful new-supplier form to manual Purchase details", "Read actual durable draft", "Reload actual page"], assertions: ["New Supplier Master ID/name/phone/address persist in same empty draft", "Pending supplier-create request cleared", "Blank invoice number/date remain blank and Add invoice item stays disabled", "No Unregistered inference for missing GSTIN", "No standalone Draft status per later handoff D05"], fixtureNote: "Exact newly created supplier-selected manual state with no invoice source and no items. Copied Draft text is deliberately removed by accepted handoff D05." },
+        { figmaNode: "2387:8335", screenshot: "local-purchase-records-390.png", purchaseId: purchase, actions: ["Read actual recordsOnly summary API after partial receipt", "Open /more/purchases route", "Read actual persisted invoice and supplier in canonical record link", "Open that record"], assertions: ["Source summary retains original five invoiced pieces and full525 liability despite two initially received pieces", "Recorded-only Purchase records list and actual invoice row visible", "Empty manual draft omitted", "No Draft status or unrelated search toolbar", "Matched link opens exact canonical Purchase ID and Purchase recorded page", "Invalid flag combinations400 and foreign branch/read-only role403"], fixtureNote: "Fictional recorded invoices and suppliers replace source sample records; actual local persisted rows are displayed." },
+      ],
+    }, null, 2));
     console.log(
       "PASS real local full stack: login, supplier creation/duplicate detection/exact replay, saved draft, preview/confirm, partial stock + full liability, receiving replay, supplier/article grouping across colours, source return + replay, kept-unit correction + later corrected return, immutable stock, private Storage hashes + separate original/correction/return evidence replay and actual browser form upload/link/reload, role/CSRF/stale guards and responsive actual UI.",
     );

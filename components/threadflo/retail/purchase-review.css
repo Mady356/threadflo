@@ -28,6 +28,10 @@
   justify-content: space-between;
   gap: 8px;
 }
+.purchase-source-card > div > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .purchase-source-card {
   display: grid;
   gap: 5px;
@@ -35,6 +39,25 @@
 .purchase-source-card small {
   font-size: 11px;
   color: var(--tf-muted);
+}
+.tf-app .purchase-source-card > div > .tf-action-navigation {
+  width: 165px;
+  flex: none;
+  padding: 8px;
+  gap: 9px;
+  color: var(--tf-muted);
+  font: 500 13px/18px var(--tf-font);
+}
+.purchase-source-card > div > .tf-action-navigation > span {
+  width: 145px;
+  flex: none;
+  text-align: left;
+}
+.purchase-source-card > div > .tf-action-navigation > img {
+  flex: none;
+}
+.purchase-source-card > div {
+  overflow: hidden;
 }
 .purchase-identity-action {
   border: 0;
@@ -63,6 +86,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 44px;
+  background: var(--tf-card);
 }
 .purchase-items-heading > strong {
   font-size: 14px;
@@ -73,12 +97,69 @@
 }
 .purchase-items-heading .tf-tertiary-action > span {
   width: 100%;
+  background: var(--tf-card);
 }
 .purchase-product-card {
   display: flex;
   flex-direction: column;
   gap: 9px;
   padding: 13px;
+}
+.purchase-product-card:has(> .purchase-preparation-fields) {
+  gap: 8px;
+}
+.purchase-product-card > .purchase-preparation-fields {
+  gap: 9px;
+}
+.tf-app .purchase-product-card > .purchase-preparation-fields > .tf-editable-field {
+  min-height: 56px;
+  padding: 9px;
+  gap: 4px;
+}
+.tf-app .purchase-product-card > .purchase-preparation-fields > .tf-editable-field > span {
+  font: 400 10px/14px var(--tf-font);
+}
+.tf-app .purchase-product-card > .purchase-preparation-fields > .tf-editable-field > input {
+  min-height: 18px;
+  font: 500 13px/18px var(--tf-font);
+}
+.purchase-expanded-gst {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 20px;
+  font: 400 12px/17px var(--tf-font);
+}
+.purchase-expanded-gst > span:last-child {
+  width: auto;
+  display: flex;
+  align-items: center;
+  color: var(--tf-muted);
+  font-weight: 500;
+}
+.tf-app .purchase-expanded-gst input {
+  width: 4ch;
+  text-align: right;
+  appearance: textfield;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--tf-muted);
+  font: 500 12px/17px var(--tf-font);
+}
+.purchase-expanded-gst input::-webkit-inner-spin-button,
+.purchase-expanded-gst input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.purchase-product-card > .purchase-expanded-colour-help {
+  color: var(--tf-muted);
+  font: 400 10px/14px var(--tf-font);
+}
+.purchase-product-card:has(> .purchase-preparation-fields) .purchase-product-variants > button > small {
+  font-weight: 500;
 }
 .purchase-product-identity {
   display: flex;
@@ -168,7 +249,20 @@
   border-top: 1px solid var(--tf-border);
 }
 .tf-app .purchase-product-tax > button {
-  font: 400 12px/17px var(--tf-font);
+  font: 400 11px/17px var(--tf-font);
+}
+.tf-app .purchase-product-tax > .tf-action-navigation {
+  width: 111px;
+  flex: none;
+  justify-content: flex-start;
+  color: var(--tf-muted);
+}
+.tf-app .purchase-product-card:has(> .purchase-preparation-fields) > .purchase-product-tax > button {
+  font-size: 12px;
+}
+.purchase-product-card > .purchase-product-identity .purchase-identity-action > small,
+.purchase-product-card > .purchase-product-value > small {
+  font-size: 11px;
 }
 .purchase-charge-card {
   font-size: 12px;
@@ -187,6 +281,10 @@
   position: relative;
   bottom: auto;
   flex: none;
+  padding: 10px 20px;
+  gap: 8px;
+}
+.tf-app.tf-approved .tf-primary-action-bar.purchase-review-footer {
   padding: 10px 20px;
   gap: 8px;
 }
@@ -277,13 +375,164 @@
   font: 400 13px/18px var(--tf-font);
 }
 .purchase-preview-receiving-summary {font:400 14px/20px var(--tf-font);margin:0 0 12px;}
+/* 2387:3283 uses the real HTML document at native A4 density. The fit frame
+   follows its measured height, so longer source values remain scrollable. */
+.purchase-entry-document-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  border-radius: 24px 24px 0 0;
+}
+.purchase-entry-document-preview > * { flex: none; }
+.purchase-entry-document-preview > .purchase-preview-receiving-summary { margin: 0; }
+.purchase-entry-document-preview > .wf-document-fit {
+  position: relative;
+  width: 100%;
+  height: var(--wf-document-height, calc(842px * var(--wf-document-scale, .588235)));
+  border: 0;
+  overflow: visible;
+}
+.purchase-entry-document-preview > .wf-document-fit > .pi-preview-paper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  zoom: 1;
+  transform: scale(var(--wf-document-scale, .588235));
+  transform-origin: top left;
+}
+.purchase-entry-document-preview > .wf-document-full { width: 595px; }
+.purchase-entry-document-preview .pi-preview-paper {
+  width: 595px;
+  min-height: 842px;
+  padding: 34px;
+  gap: 12px;
+  border: 0;
+  background: var(--tf-card);
+  box-shadow: inset 0 0 0 1px var(--tf-border);
+  font: 400 9px/13px var(--tf-font);
+}
+.purchase-entry-document-preview .pi-region { padding: 0; border-radius: 0; }
+.purchase-entry-document-preview .pi-document-header { gap: 17px; }
+.purchase-entry-document-preview .pi-document-header > div:first-child {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.purchase-entry-document-preview .pi-wordmark { margin: 0; }
+.purchase-entry-document-preview .pi-preview-paper h1 { margin: 0 !important; }
+.purchase-entry-document-preview .pi-document-stage { gap: 4px; color: var(--tf-muted); }
+.purchase-entry-document-preview .pi-document-stage > span,
+.purchase-entry-document-preview .pi-document-stage > small { font: 400 9px/13px var(--tf-font); color: var(--tf-muted); }
+.purchase-entry-document-preview .pi-buyer {
+  flex: none;
+  width: 230px;
+  max-width: 230px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--tf-muted);
+  font: 400 9px/13px var(--tf-font);
+}
+.purchase-entry-document-preview .pi-buyer > label,
+.purchase-entry-document-preview .pi-buyer > strong { margin: 0; font: 400 9px/13px var(--tf-font); }
+.purchase-entry-document-preview .pi-read-view > label,
+.purchase-entry-document-preview .pi-region > label,
+.purchase-entry-document-preview .pi-attachments > label { margin-bottom: 5px; font-weight: 500; }
+.purchase-entry-document-preview [data-invoice-region="meta"] .pi-read-view > label { display: none; }
+.purchase-entry-document-preview .pi-meta dt,
+.purchase-entry-document-preview .pi-meta dd { font-weight: 400; }
+.purchase-entry-document-preview .pi-table-row { line-height: 13px; }
+.purchase-entry-document-preview .pi-table-head { min-height: 36px; line-height: 11px; letter-spacing: 0; border-radius: 0; }
+.purchase-entry-document-preview .pi-table-total { border-radius: 0; }
+.purchase-entry-document-preview .pi-table-row b { font-weight: 400; }
+.purchase-entry-document-preview .pi-table-row > span > small { display: inline; margin-left: 3px; font: inherit; color: inherit; }
+.purchase-entry-document-preview .pi-table-head > span > small { display: block; margin: 0; }
+.purchase-entry-document-preview .pi-item-name small { margin: 0; font: 400 9px/13px var(--tf-font); }
+.purchase-entry-document-preview .pi-item-name small:empty { display: none; }
+.purchase-entry-document-preview .pi-transport { font: 400 9px/13px var(--tf-font); }
+.purchase-entry-document-preview .pi-transport small { font: inherit; }
+.purchase-entry-document-preview .pi-transport b { margin: 0; font-weight: 400; }
+.purchase-entry-document-preview .pi-lower-left { gap: 5px; }
+.purchase-entry-document-preview .pi-tax-table { margin: 5px 0 0; font: 400 9px/13px var(--tf-font); }
+.purchase-entry-document-preview .pi-tax-table thead { background: transparent; font: 400 8px/11px var(--tf-font); }
+.purchase-entry-document-preview .pi-tax-table th,
+.purchase-entry-document-preview .pi-tax-table td { padding: 0 6px 0 0; border: 0; font-weight: 400; }
+.purchase-entry-document-preview .pi-tax-table th:last-child,
+.purchase-entry-document-preview .pi-tax-table td:last-child { padding-right: 0; }
+.purchase-entry-document-preview .pi-tax-table + small { font: 400 8px/11px var(--tf-font); }
+.purchase-entry-document-preview .pi-lower > div:last-child { display: flex; flex-direction: column; gap: 4px; }
+.purchase-entry-document-preview .pi-paper hr { display: none; }
+.purchase-entry-document-preview .pi-due { padding: 0; font: 400 9px/13px var(--tf-font); }
+.purchase-entry-document-preview .pi-signatures { grid-template-columns: repeat(3, 94px); gap: 7px; }
+.purchase-entry-document-preview .pi-signatures > div { font: 400 9px/13px var(--tf-font); }
+.purchase-entry-document-preview .pi-footer-line { margin-top: 8px; font: 400 8px/11px var(--tf-font); }
+.purchase-entry-document-preview > .wf-text-action { width: 100%; min-height: 44px; padding: 0; display: flex; align-items: flex-start; font: 400 12px/17px var(--tf-font); }
 .tf-app.tf-approved .purchase-item-note-overlay .tf-sheet {
   height: min(586px, calc(100dvh - 16px));
-  padding-top: 14px;
+  padding-top: 20px;
+  gap: 10px;
+}
+.tf-app.tf-approved .purchase-item-note-overlay > .tf-overlay {
+  background: transparent;
+}
+.tf-app.tf-approved .purchase-item-note-overlay .tf-sheet-compact .tf-sheet-head {
+  position: relative;
+  height: 29px;
+  min-height: 29px;
+}
+.purchase-item-note-overlay .tf-sheet-head > .tf-icon-action {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+.purchase-item-note-overlay .tf-sheet-head > .tf-icon-action > img {
+  display: none;
+}
+.purchase-item-note-overlay .tf-sheet-head > .tf-icon-action::before {
+  content: "×";
+  color: var(--tf-muted);
+  font: 400 21px/29px var(--tf-font);
 }
 .purchase-item-note-overlay .tf-sheet > .tf-action-navigation {
   justify-content: flex-start;
   text-align: left;
+}
+.tf-app.tf-approved .purchase-item-note-overlay .tf-sheet-compact .tf-sheet-head h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 25px;
+}
+.purchase-item-note-overlay .tf-sheet > small {
+  color: var(--tf-muted);
+  font: 400 11px/15px var(--tf-font);
+}
+.tf-app .purchase-item-note-overlay .tf-editable-field {
+  min-height: 58px;
+  padding: 10px;
+  gap: 4px;
+}
+.tf-app .purchase-item-note-overlay .tf-editable-field > span {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 15px;
+}
+.tf-app .purchase-item-note-overlay .tf-editable-field > input {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  min-height: 18px;
+}
+.tf-app .purchase-item-note-overlay .tf-sheet > .tf-action-navigation {
+  color: var(--tf-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
 }
 .purchase-item-match-context > :last-child {
   flex: 0 1 60%;

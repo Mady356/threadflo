@@ -148,6 +148,7 @@ export function SupplierCreditNote({
     }
   }
   return (
+    <div className="purchase-supplier-credit-overlay">
     <Sheet compact title="Supplier credit note" onClose={onClose} paused={busy}>
       <div className="purchase-credit-note-form" data-figma-node="2387:10137">
         <small>
@@ -205,6 +206,7 @@ export function SupplierCreditNote({
           }}
         />
         <NavigationAction
+          className="purchase-credit-attachment"
           disabled={Boolean(pending) || busy}
           onClick={() => input.current?.click()}
         >
@@ -242,5 +244,6 @@ export function SupplierCreditNote({
         </NavigationAction>
       </div>
     </Sheet>
+    </div>
   );
 }

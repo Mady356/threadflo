@@ -125,12 +125,28 @@ async function main() {
     "6205",
     "9,240.00",
     "No supplier invoice attached",
+    "No product photographs attached",
   ])
     assert(rendered.text.includes(value), value);
   assert(
     rendered.text.includes("6,300.00") && rendered.text.includes("2,940.00"),
     "Item amounts include the actual source GST",
   );
+  const prepared = rendered.entries.find((entry) => entry.text.startsWith('Prepared by:')),
+    received = rendered.entries.find((entry) => entry.text.startsWith('Received by:')),
+    approved = rendered.entries.find((entry) => entry.text.startsWith('Approved by:')),
+    disclaimer = rendered.entries.find((entry) => entry.text.startsWith('Threadflo-generated')),
+    pageCount = rendered.entries.find((entry) => entry.text.includes('Page 1 of 1'));
+  assert(prepared && received && approved && disclaimer && pageCount, 'Signoff and actual page-count footer are retained');
+  assert.equal(prepared.y, received.y);
+  assert.equal(prepared.y, approved.y);
+  assert.equal(received.x - prepared.x, 101, 'Signatures keep the compact source column spacing');
+  assert.equal(approved.x - received.x, 101);
+  assert.equal(prepared.size, 9, 'Signoff uses legible source typography');
+  assert(prepared.y > disclaimer.y && Math.abs(pageCount.y - disclaimer.y) <= 1,
+    'Actual final-page count sits with the disclaimer below the signoffs');
+  assert(!rendered.text.includes('Sample data'), 'Real generated documents do not imply illustrative evidence');
+  assert(!rendered.text.includes('Added product photographs'), 'Absent item photographs are not described as added attachments');
   const summaryTaxable = rendered.entries.find((entry) => entry.text === "₹6,000");
   assert(summaryTaxable, "D01 summary uses compact whole rupees");
   const summaryRow = rendered.entries.filter((entry) => entry.y === summaryTaxable.y);

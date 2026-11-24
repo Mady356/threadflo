@@ -497,6 +497,27 @@ function PurchaseReturnFlow() {
           .reduce((sum, line) => sum + line.quantity, 0),
     validationIssue = !intent && quantity > 0 ? validate() : "",
     recorded = mode === "recorded";
+  const selectedItems = (plan?.items || []).filter((item) =>
+      intent
+        ? intent.lines.some((line) => line.itemId === item.id && line.quantity > 0)
+        : (allocations[item.id] || []).some((row) => row.quantity > 0),
+    ),
+    selectedUnitTotals = selectedItems.reduce<Record<string, number>>((totals, item) => {
+      const count = intent
+        ? intent.lines.filter((line) => line.itemId === item.id).reduce((sum, line) => sum + line.quantity, 0)
+        : (allocations[item.id] || []).reduce((sum, row) => sum + row.quantity, 0),
+        unit = item.unit || "units";
+      totals[unit] = (totals[unit] || 0) + count;
+      return totals;
+    }, {}),
+    selectedUnitSummary = Object.entries(selectedUnitTotals)
+      .map(([unit, count]) => `${rounded(count)} ${unit}`)
+      .join(" / "),
+    selectedFooterSummary = !selectedItems.length
+      ? `No items selected · source ${plan?.reference || plan?.invoice || ""}`
+      : selectedItems.length === 1
+        ? `${selectedUnitSummary} selected · source ${plan?.reference || plan?.invoice || ""}`
+        : `${selectedUnitSummary} · ${selectedItems.length} items · original ${plan?.reference || plan?.invoice || ""}`;
   const context = plan
     ? `${plan.invoice} · ${mode === "review" ? "original invoice stays unchanged" : plan.supplier}`
     : "Original purchase";
@@ -893,7 +914,7 @@ function PurchaseReturnFlow() {
                     </div>
                   </article>
                 ) : (
-                  <section className="purchase-return-source" key={item.id}>
+                  <section className="purchase-return-source purchase-return-unselected" key={item.id}>
                     <div>
                       <span>
                         {item.name} ·{" "}
@@ -909,7 +930,7 @@ function PurchaseReturnFlow() {
                     </div>
                     <small>
                       {item.supplierCode || item.code} · {item.quantity}{" "}
-                      {item.unit} eligible
+                      {item.unit} eligible in {plan.reference || plan.invoice}
                     </small>
                   </section>
                 );
@@ -921,8 +942,9 @@ function PurchaseReturnFlow() {
               </p>
             ) : null}
             <small>
-              Only items on the original Purchase can be returned. Review
-              quantities before confirming.
+              {!selectedItems.length && plan.items.length
+                ? "Select an original-purchase item to return."
+                : "Only items on the original Purchase can be returned. Review quantities before confirming."}
             </small>
             {validationIssue ? <p role="alert">{validationIssue}</p> : null}
           </>
@@ -1095,7 +1117,7 @@ function PurchaseReturnFlow() {
       {mode === "return" ? (
         <PrimaryActionBar flow>
           <strong>
-            {validationIssue ? 'Check return quantity' : `${quantity} selected · source ${plan?.invoice || ''}`}
+            {validationIssue ? 'Check return quantity' : selectedFooterSummary}
           </strong>
           <Button
             variant="primary"
@@ -1104,7 +1126,7 @@ function PurchaseReturnFlow() {
           >
             Review return
           </Button>
-          <small>{validationIssue || 'Only original-purchase pieces can be returned.'}</small>
+          <small>{validationIssue || (!selectedItems.length ? 'Select items and quantities before recording.' : 'Only original-purchase pieces can be returned.')}</small>
         </PrimaryActionBar>
       ) : mode === "review" ? (
         <PrimaryActionBar flow>
@@ -1116,7 +1138,7 @@ function PurchaseReturnFlow() {
           >
             {intent
               ? "Check / retry saved return"
-              : `Confirm return · ${quantity} ${plan?.items.find((item) => item.id === lines[0]?.itemId)?.unit || "pcs"}`}
+              : `Confirm return · ${selectedUnitSummary}`}
           </Button>
         </PrimaryActionBar>
       ) : null}

@@ -267,7 +267,7 @@ export function PurchaseSupplier({
     >
       <TaskHeader
         title={adding ? "New supplier" : "Supplier"}
-        context={adding ? "Review the invoice’s supplier details" : undefined}
+        context={adding ? (doc.h.purchase_manual_entry ? "Manual purchase · create supplier" : "Review the invoice’s supplier details") : undefined}
         onBack={() => (adding && !busy ? setAdding(false) : onClose())}
       />
       <div
@@ -312,8 +312,9 @@ export function PurchaseSupplier({
               </EditableField>
             ))}
             <small>
-              Adds this supplier to the same Supplier Master and selects it for
-              the purchase. No purchase is recorded.
+              {doc.h.purchase_manual_entry
+                ? "Creates a supplier record and selects it for this draft. This does not record the purchase or add stock."
+                : "Adds this supplier to the same Supplier Master and selects it for the purchase. No purchase is recorded."}
             </small>
           </>
         ) : (

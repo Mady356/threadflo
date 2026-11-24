@@ -215,7 +215,7 @@ export function RetailPurchaseReview({
                   height="18"
                   alt=""
                 />
-                View invoice{" "}
+                <span>View invoice</span>
                 <img
                   src="/approved/icons/filter-chevron.svg"
                   width="16"
@@ -303,6 +303,7 @@ export function RetailPurchaseReview({
                   <small>
                     Supplier article{" "}
                     {String(item.supplierCode || item.code || "Not set")}
+                    {expanded === item.id ? ` · ${number(item.qty)} ${item.unit || "units"}` : ""}
                   </small>
                 </button>
               </div>
@@ -316,7 +317,6 @@ export function RetailPurchaseReview({
                     ["rate", `Rate · ₹/${item.unit || "pcs"}`],
                     ["hsn", "HSN"],
                     ["disc", "Item discount %"],
-                    ["gst", "GST rate %"],
                   ].map(([key, label]) => (
                     <EditableField key={key} label={label}>
                       <input
@@ -346,20 +346,31 @@ export function RetailPurchaseReview({
                 </div>
               ) : null}
               {expanded === item.id ? (
-                <Button
-                  variant="navigation"
-                  onClick={() => edit(`new-item:${item.id}`)}
-                >
-                  Item details
-                </Button>
+                <label className="purchase-expanded-gst">
+                  <span>GST rate</span>
+                  <span>
+                    <input
+                      aria-label={`${item.name} GST rate %`}
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={String(item.gst ?? "")}
+                      onChange={(event) => update((value) => {
+                        const row = value.lines.find((line) => line.id === item.id);
+                        if (row) row.gst = event.target.value;
+                      })}
+                    />
+                    <span aria-hidden="true">%</span>
+                  </span>
+                </label>
               ) : null}
-              <div className="purchase-product-value">
+              {expanded !== item.id ? <div className="purchase-product-value">
                 <small>
                   {number(item.qty)} {String(item.unit || "pcs")} ·{" "}
                   {money(number(item.rate))}/{item.unit === 'pcs' || !item.unit ? 'pc' : String(item.unit)}
                 </small>
                 <strong>{money(t.lines[index].taxable)}</strong>
-              </div>
+              </div> : null}
               {groups.length ? (
                 <div className="purchase-product-variants">
                   {[...new Set(groups.map(row => row.colour))].map((colour) => (
@@ -383,6 +394,7 @@ export function RetailPurchaseReview({
                   ))}
                 </div>
               ) : null}
+              {expanded === item.id && groups.some((row) => row.colour) ? <small className="purchase-expanded-colour-help">Tap {[...new Set(groups.map((row) => row.colour).filter(Boolean))].join(" / ")} to edit sizes and quantities.</small> : null}
               <TertiaryAction
                 onClick={() => {
                   setAddingColour(true);
@@ -416,6 +428,11 @@ export function RetailPurchaseReview({
                   {item.note ? "Edit note" : "+ Add note"}
                 </Button>
               </div>
+              {expanded === item.id ? (
+                <Button variant="navigation" onClick={() => edit(`new-item:${item.id}`)}>
+                  Item details
+                </Button>
+              ) : null}
               {item.purchaseMatch === "ambiguous" ? (
                 <Button
                   variant="navigation"
@@ -497,10 +514,10 @@ export function RetailPurchaseReview({
         </strong>
         <Button
           variant="primary"
-          disabled={busy || errors.length > 0}
-          onClick={() => setPreview(true)}
+          disabled={busy || (!expanded && errors.length > 0)}
+          onClick={() => expanded ? setExpanded(null) : setPreview(true)}
         >
-          Review purchase entry
+          {expanded ? "Apply item details" : "Review purchase entry"}
         </Button>
         <Button disabled={busy} onClick={leave}>
           Save draft
