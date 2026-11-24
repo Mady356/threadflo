@@ -164,12 +164,12 @@ export function InvoiceCaptureLayout({
               />
             ))}
           </div>
-        ) : (
+        ) : !unsaved && !pendingPhoto ? (
           <div className="purchase-capture-help">
             <span>Capture every invoice page</span>
             <small>Your pages appear here with Retake and Remove.</small>
           </div>
-        )}
+        ) : null}
       </div>
       <PrimaryActionBar flow>
         <Button disabled={busy} onClick={onUpload}>

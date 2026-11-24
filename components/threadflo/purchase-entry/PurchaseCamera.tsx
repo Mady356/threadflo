@@ -561,12 +561,14 @@ export function PurchaseCamera({
             event.target.value = "";
           }}
         />
-        {choosingFile ? (
+        {choosingFile ? <div className="purchase-invoice-upload-overlay">
           <Sheet
             compact
             title="Choose invoice file"
+            headerAction={<span aria-hidden="true" />}
             onClose={() => setChoosingFile(false)}
           >
+            <div className="purchase-invoice-upload-options">
             <Button
               variant="primary"
               disabled={waiting}
@@ -595,8 +597,9 @@ export function PurchaseCamera({
               Browse files · PDF
             </Button>
             <Button onClick={() => setChoosingFile(false)}>Cancel</Button>
-          </Sheet>
-        ) : null}
+            </div>
+          </Sheet></div>
+        : null}
         {reviewing && session && scan ? (
           <ScanPages
             pages={session.pages}

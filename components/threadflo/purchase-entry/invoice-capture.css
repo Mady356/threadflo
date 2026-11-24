@@ -276,3 +276,6 @@
 .purchase-unsaved-source > span { display: grid; gap: 2px; }
 .purchase-unsaved-page > details { flex: 1 0 100%; }
 .purchase-unsaved-page { height: auto; min-height: 112px; }
+.tf-app.tf-approved .purchase-invoice-upload-overlay .tf-sheet { height: min(300px, calc(100dvh - 16px)); padding: 0; gap: 0; }
+.purchase-invoice-upload-overlay .tf-sheet-head { height: 75px; min-height: 75px; padding: 0 20px 10px; align-items: flex-end; }
+.purchase-invoice-upload-options { padding: 20px 20px 35px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }

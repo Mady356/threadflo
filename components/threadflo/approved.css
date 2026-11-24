@@ -258,3 +258,7 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .purchase-location-choice input { appearance: none; border: 0; background: transparent; }
 .tf-app.tf-approved .purchase-location-choice input::before { content: ""; position: absolute; width: 12px; height: 12px; top: 16px; right: 0; border: 1px solid var(--tf-muted); border-radius: 50%; }
 .tf-app.tf-approved .purchase-location-choice input:checked::before { border-color: var(--tf-ink); background: var(--tf-ink); }
+.tf-app.tf-approved .purchase-invoice-upload-overlay .tf-sheet { background: var(--tf-background); }
+.tf-app.tf-approved .purchase-invoice-upload-overlay .tf-sheet-head h2 { font: 500 20px/28px var(--tf-font); }
+.tf-app.tf-approved .purchase-invoice-upload-options { background: var(--tf-card); border-radius: 24px 24px 0 0; }
+.tf-app.tf-approved .purchase-invoice-upload-options > .tf-button { height: 50px; min-height: 50px; flex: none; border-radius: 16px; }
