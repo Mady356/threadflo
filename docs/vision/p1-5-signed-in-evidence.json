@@ -1,0 +1,141 @@
+{
+  "project": "ddteqtrpqmsmfklgbrov",
+  "base": "http://localhost:3150",
+  "at": "2026-11-24T02:45:16.974Z",
+  "run": "b1324462",
+  "evidence": [
+    {
+      "step": "seed: 8 real Auth users signed in with passwords (owner, admin, manager, purchaser, sales, item-edit-denied manager, other-branch purchaser, other-business purchaser)",
+      "result": "PASS"
+    },
+    {
+      "step": "0: PostgREST refuses anon and a signed-in member on Vision RPCs (incl. the definer evidence loader) and tables",
+      "result": "PASS",
+      "detail": [
+        {
+          "who": "authenticated",
+          "codes": [
+            "42501",
+            "42501",
+            "42501",
+            "42501"
+          ]
+        },
+        {
+          "who": "anon",
+          "codes": [
+            "42501",
+            "42501",
+            "42501",
+            "42501"
+          ]
+        }
+      ]
+    },
+    {
+      "step": "0b: the app requires a session; signed-in purchaser sees guided capture",
+      "result": "PASS",
+      "detail": {
+        "enabled": true,
+        "canReview": false
+      }
+    },
+    {
+      "step": "A: purchaser opens a product session, uploads 5 photographs to private Storage and attaches them; reopening returns the same session; sales, other-branch and other-business users are refused",
+      "result": "PASS",
+      "detail": {
+        "session": "abef019d-8fb5-470d-8bb3-1c4a913f16e8",
+        "revision": 6
+      }
+    },
+    {
+      "step": "B: motif region saved on the current photograph; sales, other-business and mismatched-size and stale-hash saves refused",
+      "result": "PASS",
+      "detail": {
+        "region": "d15d8fc6-8809-427a-ae61-ff6b6d32d5e8"
+      }
+    },
+    {
+      "step": "C-D1: specialist stored as evidence only; the garment worker ran DINOv2 on the stored crop and published the feature",
+      "result": "PASS",
+      "detail": {
+        "job": "67d94a48-ed28-4edf-af8c-85c1e4a78564",
+        "status": "needs_review",
+        "wallMs": 5559
+      }
+    },
+    {
+      "step": "A2: submit is retry-safe (one worker job) and the worker published the coverage proposal",
+      "result": "PASS",
+      "detail": {
+        "job": "9e430be9-8d33-4364-bac6-aeb27384641e",
+        "job_status": "needs_review",
+        "workflow": "submitted",
+        "review": "needs_review"
+      }
+    },
+    {
+      "step": "D2: purchaser saves the crop, manager reviews it, purchaser cannot publish, manager's snapshot holds exactly that reference and is reproducible",
+      "result": "PASS",
+      "detail": {
+        "reference": "649328d4-ffbd-40db-bd7b-f416dfedec47",
+        "snapshot": "gallery-b51a5ac9631e3109",
+        "checksum": "b51a5ac9631e3109e039fda0b99f58c1cccb38f2079c3a2676acd0ed67cc59b2"
+      }
+    },
+    {
+      "step": "D3: retrieval is not_run before the query feature, then ranks the gallery crop with an uncalibrated score; other branch and other business refused",
+      "result": "PASS",
+      "detail": {
+        "cosine": 0.169417439183485
+      }
+    },
+    {
+      "step": "E: purchaser proposes the identity, purchaser cannot confirm, manager confirms and accepts the crop",
+      "result": "PASS",
+      "detail": {
+        "identity": "a88ef6e1-cb59-4237-9527-daa9571b4069"
+      }
+    },
+    {
+      "step": "F: P2 (not photographed) refused; purchaser proposes the P1 link, cannot approve; manager approves with no operational write",
+      "result": "PASS",
+      "detail": {
+        "decision": "6e48af46-fced-46c1-a9af-2cb4d3d6db39"
+      }
+    },
+    {
+      "step": "G: the read-only commercial view lists P1 with its sales and stock",
+      "result": "PASS",
+      "detail": [
+        "identity",
+        "links",
+        "commerce",
+        "access",
+        "period",
+        "asOf",
+        "rules",
+        "retrievalQuality"
+      ]
+    },
+    {
+      "step": "H: sales, item-edit-denied, other-branch and other-business refused; purchaser requests, purchaser and link-approving manager cannot approve, independent admin approves; Passport revision 2 holds motif.family=bird by the admin",
+      "result": "PASS",
+      "detail": {
+        "promotion": "c0265178-90f8-4ac9-9121-0762e62bc6b1"
+      }
+    },
+    {
+      "step": "5/P1-4: manager revokes the crop (sales refused); promotion reads needs_review, Passport stays at revision 2, a new snapshot excludes it and the old snapshot no longer ranks it",
+      "result": "PASS"
+    },
+    {
+      "step": "cleanup",
+      "result": "removed 10 stored originals",
+      "detail": {
+        "run": "b1324462",
+        "business": "a0663a93-b3ad-4629-bde5-c2a80006c4c8"
+      }
+    }
+  ]
+}

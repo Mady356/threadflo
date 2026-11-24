@@ -1,12 +1,12 @@
 # Threadflo Vision, Phases 1–6: consolidated integration audit
 
-Branch `codex/vision-phases1-6-integration-audit`. Audited 2026-11-23. Nothing here was deployed, merged, or applied to a hosted project. No flag was enabled outside a local test process. All database work ran in throwaway PostgreSQL 17 clusters on 127.0.0.1.
+Branch `codex/vision-phases1-6-integration-audit`. Audited 2026-11-23. Nothing here was deployed or merged. Staging (`zfxf…`) and production (`heda…`) were not touched. Local database work ran in throwaway PostgreSQL 17 clusters on 127.0.0.1. P1-5 ran on 2026-11-23 against the disposable hosted project `ddteqtrpqmsmfklgbrov` only, with flags enabled in a local dev server pointed at it.
 
-**Verdict: FAIL for the end-to-end definition of done.**
+**Verdict: PASS for the backend and the signed-in API journey on a hosted project; the screen click-through and recognition accuracy are not established.**
 
-- **Backend:** passes on the real schema. Every migration from 001 to 116 applies in order. The chain from capture to an approved Product Passport attribute works through the real SQL functions and server code. Nothing operational changes except the approved Passport and the worker queue.
-- **Shipped interface:** the Purchase camera creates draft-scoped references, which are excluded from the gallery onward. P1-3 is now fixed by a product-scoped capture screen opened from the Passport; it has not been exercised signed in (P1-5).
-- **Signed-in workflow with real grants:** not run, because there is no isolated authentication environment.
+- **Backend:** passes on the real schema. Every migration from 001 to 117 applies in order, locally and on the disposable hosted project. The chain from capture to an approved Product Passport attribute works through the real SQL functions and server code. Nothing operational changes except the approved Passport and the worker queue.
+- **Shipped interface:** the Purchase camera creates draft-scoped references, which are excluded from the gallery onward. P1-3 is now fixed by a product-scoped capture screen opened from the Passport; its endpoints passed signed in on the hosted project (P1-5); the screen itself was not clicked through.
+- **Signed-in workflow with real grants:** PASS, 14 steps over HTTP with real Supabase Auth users, PostgREST grants, private Storage and the DINOv2 worker (P1-5). It found one hosted-only defect, fixed by migration 117.
 
 ## A. Executive summary
 
@@ -25,8 +25,7 @@ Branch `codex/vision-phases1-6-integration-audit`. Audited 2026-11-23. Nothing h
 **What is not established:**
 
 - How accurate recognition is on real sarees: `NOT_EVALUATED — insufficient independently reviewed real-garment evidence`.
-- That an employee can reach steps 4–8 from the shipped screens when signed in (P1-3 fixed in code, P1-5 not run).
-- That a signed-in user with real Supabase grants can do so (section F, NOT RUN).
+- That the shipped screens render and drive steps 4–8 when clicked by a signed-in employee. Their endpoints passed signed in (P1-5); the screens were not clicked.
 
 ## B. Architecture map
 
@@ -55,6 +54,7 @@ Research (separate): vision_eval_manifests / model_cards / promotion_events (110
 vision_eval_publications + definer loaders (114). Research approval is always refused.
 115: revokes EXECUTE from anon/authenticated on the functions 108/110/112/114 left at the hosted default.
 116: snapshot publication and retrieval require live source eligibility (109).
+117: the two promotion functions resolve pgcrypto from `extensions`, as hosted Supabase installs it.
 ```
 
 **Human review points:**
@@ -110,7 +110,7 @@ No model output is accepted as a product attribute. The specialist function refu
 | commit fixing P1-4 | Migration 116 (live eligibility in snapshots and retrieval) and a reviewer revoke action | `test:vision-real-schema` §9 (mutation-checked), `test:vision-flags`, `test:vision-phase3b` |
 
 **Inventory against `main`:**
-- 113 files and 11 migrations from #30 and #31 (`105`–`114`), plus the integration migrations `115` and `116`; one file per version.
+- 113 files and 11 migrations from #30 and #31 (`105`–`114`), plus the integration migrations `115`, `116` and `117`; one file per version.
 - No file is duplicated or omitted relative to the union of #30 and #31.
 
 **Other open PRs.**
@@ -129,8 +129,8 @@ No model output is accepted as a product attribute. The specialist function refu
 
 | Check | Result | Evidence |
 |---|---|---|
-| 001–116 apply once, in order | PASS | `test:vision-real-schema` §1 |
-| One file per version, 105–116 contiguous | PASS | §1, `test:vision-phase5b` |
+| 001–117 apply once, in order | PASS | `test:vision-real-schema` §1; hosted replay on `ddteqtrpqmsmfklgbrov` (P1-5) |
+| One file per version, 105–117 contiguous | PASS | §1, `test:vision-phase5b` |
 | Pre-Vision functions replaced | Only `enqueue_garment_job` and `publish_garment_job`. Bodies are kept as `*_previous`, and security mode and grants are unchanged. | §2 |
 | Pre-Vision functions dropped | None | §2 |
 | Pre-Vision triggers, policies, table RLS or grants changed | None. Vision adds triggers only to Vision tables. | §2 |
@@ -148,7 +148,7 @@ No model output is accepted as a product attribute. The specialist function refu
 **Rollback.**
 - There are no down migrations.
 - Rolling back 105 must rename `enqueue_garment_previous` and `publish_garment_previous` back before dropping the wrappers.
-- 106–116 can be dropped in reverse order once their flags are off; their tables are referenced only by Vision.
+- 106–117 can be dropped in reverse order once their flags are off; their tables are referenced only by Vision.
 - 113 writes only through `save_clothing_profile`, so any Passport change it applied stays in the document history and must be corrected with a Passport review, not by dropping tables.
 
 ## E. Permission matrix
@@ -175,7 +175,7 @@ No model output is accepted as a product attribute. The specialist function refu
 | Any Vision function or table from database role `anon` or `authenticated` | none | §6, including a member's JWT |
 
 **Not tested:**
-- Signed-in users through real Supabase Auth and PostgREST: NOT RUN (BLOCKED, no isolated auth environment).
+- Signed-in users through real Supabase Auth and PostgREST: PASS on the disposable hosted project (P1-5). A member's JWT and `anon` get `42501` on Vision RPCs (including the definer loader) and tables.
 - Service-role key exposure to the browser: inspected by source only. All Vision RPCs are called from `lib/server` through `captureDB()`, `intelligenceDB()` or `passportDatabase()`. No `NEXT_PUBLIC_` key grants service role.
 
 ## F. End-to-end workflow results
@@ -199,7 +199,8 @@ No model output is accepted as a product attribute. The specialist function refu
 | H. Passport attribute | PASS | Independent admin approves; `motif.family = ["bird"]`, `staff_observed`, producer = admin; Passport revision 1 → 2 |
 | After application | PASS | Revoking the source gives `needs_review` with no Passport change. Superseded and reversal cases are covered by `test:vision-phase6b`. |
 | Operational isolation | PASS | Across **every** non-Vision table, only `clothing_profiles` (the approved attribute) and `visual_pipeline_runs` (worker jobs) changed during the journey |
-| Signed-in browser and API workflow with real grants | **NOT RUN (BLOCKED)** | No isolated Supabase Auth and PostgREST environment. The browser check used local test mode with synthetic previews only. |
+| Signed-in API workflow with real grants | **PASS** (P1-5) | `scripts/vision-signed-in-hosted-tests.ts` on `ddteqtrpqmsmfklgbrov`; evidence in `docs/vision/p1-5-signed-in-evidence.json` |
+| Signed-in screens clicked in a browser | NOT RUN | The screens call the same endpoints; rendering and gestures were not exercised signed in |
 
 ## G. Regression results
 
@@ -282,7 +283,7 @@ None found.
   - No migration, binding rule or approval rule changed. Option (b), draft binding, was not taken.
 - **Regression:** `test:vision-phase2` checks that the Passport request is product-targeted with a distinct key, that the Purchase request and key are unchanged, and that the route and Passport link exist (mutation-checked: forcing the request back to `draft` fails it). `test:vision-real-schema` §A–H already proves the product-targeted backend journey.
 - **Browser check:** with flags on and no backend, the route renders and fails closed with the backend error and a "Return to Passport" button; the Passport shows the link.
-- **Remaining risk:** the signed-in screen journey is still not run (P1-5). Purchase-camera draft crops remain outside the gallery by design.
+- **Remaining risk:** its endpoints passed signed in (P1-5), but the screen itself was not clicked. Purchase-camera draft crops remain outside the gallery by design.
 
 ### P1-4. Stale-source references entered snapshots and retrieval; there was no revocation path (FIXED)
 
@@ -295,15 +296,30 @@ None found.
 - **Regression:**
   - `test:vision-real-schema` §9: 2,000 reviewed stale references are left out of a new snapshot, and a snapshot recorded while they were live ranks none of them (mutation-checked: an empty 116 fails). §D still ranks the live reference.
   - `test:vision-flags`: revoke refuses with 404 while the gallery flag is off. `test:vision-phase3b`: the screen sends `revoke` after confirming and drops revoked crops, and the route dispatches it.
-- **Remaining risk:** the revoke button has not been exercised signed in (P1-5).
+- **Remaining risk:** the revoke action passed signed in over HTTP (P1-5); the button itself was not clicked.
 
-### P1-5. Signed-in workflow with real Supabase grants (BLOCKED)
+### P1-5. Signed-in workflow with real Supabase grants (PASS, one defect FIXED)
 
-No isolated Supabase Auth and PostgREST environment was available. Server-level authorization was tested with real server modules and actor objects (§H, the 6B suite); database-role isolation was tested directly (§6).
+- **Environment.** Disposable hosted project `ddteqtrpqmsmfklgbrov` (PostgreSQL 17.12, pgvector 0.8.2), checked by URL, service-key `ref` claim and pooler user before any write. Credentials in the git-ignored `.env.disposable.local`; no key, token or connection string is in a commit, log or this report. A local `next dev` on port 3150 used that file only, with the six Vision flags on. The worker refused to start without `THREADFLO_EXPECTED_SUPABASE_REF` matching.
+- **Order of checks.** (1) Local gate `test:vision-real-schema`, all migrations on throwaway PG17: PASS. (2) Platform survey of the "31": no migration uses cron or `pg_net`; none alters `storage.objects` or triggers on `auth.users`; 009, 030 and 033 only insert buckets and add one restrictive policy, all allowed on hosted; the rest are `auth.users` foreign keys. Versions 001–117 are contiguous, one file each. (3) Hosted apply with psql, one file at a time, stopping on error, recorded in `supabase_migrations.schema_migrations` (117 rows).
+- **Journey** (`node --env-file=.env.disposable.local --import tsx scripts/vision-signed-in-hosted-tests.ts`), 14 steps, all PASS:
+  - **Seed:** 8 real Auth users signed in with passwords: owner, admin, manager, purchaser, sales, an item-edit-denied manager, an other-branch purchaser, and an other-business purchaser.
+  - **0:** PostgREST returns `42501` to `anon` and to a member's JWT for `list_motif_gallery`, `load_reference_evidence` (definer), `vision_capture_sessions` and `vision_attribute_promotions`. The app returns 401 without a session.
+  - **A:** product session from the Passport target; 5 JPEGs reserved, uploaded to private Storage by signed URL, verified and attached; reopening returns the same session; sales, other-branch and other-business users are refused; submit is retry-safe (one job); the worker publishes coverage.
+  - **B:** motif region on the current photograph; sales and other-business saves are refused, as are a size that doesn't match the stored photograph and a stale hash.
+  - **C–D:** the specialist result is stored as evidence only; the real worker ran DINOv2 on the stored crop (about 5.6 s wall time including process start; not a benchmark). The purchaser saves the crop and a manager reviews it; the purchaser's snapshot is refused (403); the manager's snapshot holds exactly that crop and its checksum is reproducible. Retrieval for a second product is `not_run` before its feature, then ranks the crop (`uncalibrated_ranking`, cosine 0.17 between two different photographs); other branch and other business are refused.
+  - **E–G:** the purchaser proposes, the purchaser's confirm is refused, the manager confirms and accepts the crop. A link to the unphotographed P2 is refused; the purchaser proposes the P1 link, the purchaser's approval is refused, the manager approves (`operational_write = false`). The read-only commercial view lists P1.
+  - **H:** sales, item-edit-denied, other-branch and other-business requests are refused; an invalid attribute returns 400. The purchaser requests; the purchaser and the manager who approved the link cannot approve; an independent admin approves; the Passport goes to revision 2 with `motif.family = ["bird"]` by that admin.
+  - **5 / P1-4:** sales cannot revoke; the manager revokes the crop; the promotion reads `needs_review`; the Passport stays at revision 2; a new snapshot excludes the crop and the old snapshot no longer ranks it.
+  - The run's 10 stored originals were removed from Storage; the rows stay in the disposable project for inspection.
+- **Defect found and fixed (reproducible).** Promotion request and decision returned 503 on hosted. Hosted Supabase installs pgcrypto in `extensions`; 113 pins both promotion functions to `search_path=public`, so `digest()` is not found (`function digest(bytea, unknown) does not exist`). 108–112 already pin `public, extensions`. Fix: `117_vision_promotion_search_path.sql` (`ALTER FUNCTION … SET search_path = public, extensions`; bodies and 115 grants unchanged). The local harness missed it because 001 installed pgcrypto into `public`. The harness now preinstalls pgcrypto in `extensions` with the hosted search path. Mutation check: with 117 emptied, `test:vision-real-schema` fails at H with the same 503; with 117, the gate and the hosted journey pass. Staging and production will hit this unless 117 ships with 113.
+- **Shortcut.** The Passport for P1 was seeded with the service role from the validated fixture, remapped to the uploaded photographs, rather than produced by a full garment profile run.
+- **Not covered.** Clicking the screens signed in; the Purchase-camera draft session over HTTP (covered by §D of the gate); the real-garment accuracy question (section I).
 
 ### P1-6. Merge and deployment coordination (OPEN)
 
-- **Migration ordering.** Open PRs #16, #21, #23 and #29 add timestamped migrations (`2026112…`) that sort after `116`. If any of them reaches the hosted history first, the Supabase CLI refuses 105–116 as out of order unless they are explicitly included. Decide the order and apply 105–115 as one batch.
+- **Migration ordering (re-checked).** In this branch, 001–117 are contiguous with no duplicates. Open PRs #16 (`20261119083811`) and #23 (three `20261122…` files) add timestamped migrations; #21 and #29 add none. Timestamped versions sort after `117`, so if one reaches the hosted history first, the Supabase CLI refuses 105–117 as out of order unless they are explicitly included. Decide the order and apply 105–117 as one batch. Nothing was merged.
+- **Hosted default privileges (new).** On first apply, the disposable project (created recently) granted tables created by `postgres` only `Dxtm` to `anon`, `authenticated` and `service_role`, with no function `EXECUTE`. That is Supabase's newer default. 114 of 252 tables were then unreadable even by the service role (`permission denied for table businesses`), because roughly 160 migrations rely on the older defaults that grant everything. The test environment was reset and replayed with the legacy defaults, as the local harness models them. Before applying to staging or production, read `pg_default_acl` for role `postgres` in `public` (read-only). If it shows the newer default, the migrations need explicit grants first. Not verified here, because staging was off-limits.
 - **Shared Purchase entry.** #21 edits `PurchaseCamera.tsx` and `PurchaseEntry.tsx`, where Phase 2 mounts `SareeCapture`. Re-run `test:vision-phase2` and the guided-capture browser check after whichever merges second.
 
 ### P2 findings
@@ -358,15 +374,15 @@ Synthetic fixtures prove only the contracts. Status stays `NOT_EVALUATED — ins
 | Area | Verdict | Condition |
 |---|---|---|
 | 1. Code integration | **CONDITIONAL GO** | Clean union and all Vision suites green. Merge order with #21 and #29 to be agreed (P1-6). Needs human review of the eight integration commits. |
-| 2. Database migrations | **CONDITIONAL GO** for staging only | 001–116 pass on the real schema locally. Ship 115 and 116 with 105–114. Verify hosted default privileges and the timestamped-migration order. Not applied anywhere. |
-| 3. Authenticated workflow | **NO-GO** | Signed-in run with real grants not executed (P1-5) |
-| 4. Controlled pilot | **NO-GO** | P1-5 (P1-3 and P1-4 fixed) |
+| 2. Database migrations | **CONDITIONAL GO** for staging only | 001–117 pass locally and on the disposable hosted project. Ship 115–117 with 105–114. Check staging's default privileges (P1-6) and the timestamped-migration order. Not applied to staging or production. |
+| 3. Authenticated workflow | **CONDITIONAL GO** | Signed-in API journey PASS on a hosted project with 117 (P1-5). The screens have not been clicked signed in. |
+| 4. Controlled pilot | **NO-GO** | Pending: signed-in screen click-through, the P1-6 merge order and the staging default-privilege check (P1-3, P1-4 and P1-5 are fixed or passed) |
 | 5. Research evaluation | **NO-GO** | Section I |
 | 6. Production activation | **NO-GO** | All of the above |
 
 **Proposed staged activation.** This was not executed. Use one staging environment with all flags default OFF.
 
-1. **Apply 105–116 together.** Roll back if any pre-Vision function, policy or grant differs from §2's expectation.
+1. **Apply 105–117 together.** Roll back if any pre-Vision function, policy or grant differs from §2's expectation.
 2. **`THREADFLO_GUIDED_CAPTURE`** for named pilot users. Roll back on Purchase camera errors, failed sessions, or garment queue delay.
 3. **`THREADFLO_REGION_SPECIALISTS`.** Roll back on specialist write errors.
 4. **`THREADFLO_MOTIF_GALLERY`.** Roll back on feature-job failures or unacceptable retrieval latency.
@@ -377,9 +393,9 @@ Synthetic fixtures prove only the contracts. Status stays `NOT_EVALUATED — ins
 
 ## K. Next steps (dependency order)
 
-1. Review the integration commits on the stacked PR and decide where 115 and 116 live: separate migrations, as here, or folded into 108, 110, 112 and 114 before their PRs merge.
+1. Review the integration commits on the stacked PR and decide where 115–117 live: separate migrations, as here, or folded into 108, 110, 112, 113 and 114 before their PRs merge.
 2. Review the P1-3 fix (product-scoped guided capture from the Passport).
 3. Review the P1-4 fix (migration 116 and the reviewer revoke action).
 4. Agree migration order and the Purchase-entry merge order with #16, #21, #23 and #29 (P1-6).
-5. Provision an isolated Supabase project (auth and PostgREST, migrations 001–116, test users per role) and run the signed-in journey A–H (P1-5).
+5. Review the P1-5 fix (migration 117 and the hosted-faithful harness). Read staging's default privileges, read-only (P1-6). Click through the Passport capture, review, identity, link and promotion screens signed in against the disposable project.
 6. Only then begin the staged activation in section J on staging.

@@ -32,6 +32,11 @@ create function storage.foldername(name text) returns text[] language sql immuta
 -- shortcut: pgvector is not built for this local PostgreSQL 17, so 016's single embedding column uses real[]; no Vision migration (105-114) uses vector.
 create domain extensions.vector as real[];
 create function extensions.vector_dims(real[]) returns integer language sql immutable as $$ select array_length($1, 1) $$;
+-- As on hosted: pgcrypto is preinstalled in extensions (001's create extension is then a no-op), and sessions resolve extensions
+-- through search_path, so a function pinned to search_path=public cannot see digest() (audit P1-5).
+create extension if not exists pgcrypto with schema extensions;
+do $$ begin execute format('alter database %I set search_path = "$user", public, extensions', current_database()); end $$;
+set search_path = "$user", public, extensions;
 `;
 
 export async function migrationFiles() {

@@ -122,12 +122,12 @@ async function main() {
   }
   const q = query(c.client);
   try {
-    // 1. The real chain: 001-104, then 105-116, once each, in order.
+    // 1. The real chain: 001-104, then 105-117, once each, in order.
     const files = await migrationFiles();
     const versions = files.map(file => file.name.slice(0, 3));
     assert.equal(new Set(versions).size, versions.length, "one migration per version");
     const vision = files.filter(file => file.name >= "105_").map(file => file.name);
-    assert.deepEqual(vision.map(name => name.slice(0, 3)), ["105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116"]);
+    assert.deepEqual(vision.map(name => name.slice(0, 3)), ["105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116", "117"]);
     await applyChain(c.client, "105_");
     const before = await catalogue(q);
     for (const file of files.filter(file => file.name >= "105_")) await c.client.query(await migrationText(file));
